@@ -1,0 +1,19 @@
+{
+  "screen.holo_mainmenu.title": "Главное меню Holo",
+  "screen.holo_mainmenu.version": "Holo Visuals RECODE v%s",
+  "screen.holo_mainmenu.button.singleplayer": "Одиночная игра",
+  "screen.holo_mainmenu.button.multiplayer": "Сетевая игра",
+  "screen.holo_mainmenu.button.holo_settings": "Настройки Holo",
+  "screen.holo_mainmenu.button.options": "Настройки...",
+  "screen.holo_mainmenu.button.quit": "Выйти из игры",
+  "screen.holo_mainmenu.options.title": "Настройки Holo",
+  "screen.holo_mainmenu.options.header": "НАСТРОЙКИ HOLO",
+  "screen.holo_mainmenu.options.subtitle": "ПРЕДПРОСМОТР / ВРЕМЕННЫЙ ЭКРАН",
+  "screen.holo_mainmenu.options.back": "Назад",
+  "screen.holo_mainmenu.options.placeholder": "[ заглушка настроек: %s ]",
+  "screen.holo_mainmenu.options.tab.general": "Общие",
+  "screen.holo_mainmenu.options.tab.features": "Фичи",
+  "screen.holo_mainmenu.options.tab.themes": "Темы",
+  "screen.holo_mainmenu.options.tab.hud": "HUD",
+  "screen.holo_mainmenu.options.tab.advanced": "Расширенные"
+}

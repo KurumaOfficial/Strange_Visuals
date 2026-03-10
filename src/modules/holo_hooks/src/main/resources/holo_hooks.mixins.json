@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "Holo.Project.hooks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "MixinInGameHud",
+    "MixinMinecraftClient",
+    "MixinMinecraftClient_WorldChange",
+    "MixinInGameOverlayRenderer",
+    "MixinTitleScreen",
+    "MixinSplashOverlay",
+    "MixinDownloadingTerrainScreen",
+    "MixinConnectScreen",
+    "MixinChatScreen"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

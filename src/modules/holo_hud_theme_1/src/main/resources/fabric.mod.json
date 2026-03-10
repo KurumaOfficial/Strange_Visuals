@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_hud_theme_1",
+  "version": "${version}",
+  "name": "Holo HUD Theme 1",
+  "description": "HUD тема для Holo Visuals (вариант 1)",
+  "authors": ["Kuruma"],
+  "license": "Proprietary",
+  "environment": "client",
+  "entrypoints": {
+    "holo:theme_hud": ["Holo.Project.themes.hud1.HudTheme1Provider"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*",
+    "holo_rendering": "*"
+  }
+}

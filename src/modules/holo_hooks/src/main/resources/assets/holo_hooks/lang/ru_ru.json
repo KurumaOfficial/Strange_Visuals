@@ -1,0 +1,23 @@
+{
+  "key.holo.open_gui": "Открыть Holo GUI",
+  "category.holo.general": "Holo Visuals",
+  "ui.friends_list": "Друзья",
+  "ui.friends.placeholder": "Введите ник...",
+  "ui.friends.instruction_empty": "Поиск или ENTER для добавления",
+  "ui.friends.instruction_add": "ENTER - добавить в друзья",
+  "ui.friends.empty_title": "Нет друзей :(",
+  "ui.friends.empty_subtitle": "Добавьте друзей здесь!",
+  "ui.config_manager": "Конфиги",
+  "ui.config.placeholder": "Поиск или создание...",
+  "ui.config.instruction_empty": "Введите имя, ENTER для сохранения",
+  "ui.config.instruction_exists": "ENTER - загрузить конфиг",
+  "ui.config.instruction_new": "ENTER - сохранить новый",
+  "ui.config.empty_title": "Нет конфигов :(",
+  "ui.config.empty_subtitle": "Введите имя и нажмите ENTER!",
+  "ui.config.no_match_title": "Нет совпадений",
+  "ui.config.no_match_subtitle": "Попробуйте другой запрос",
+  "ui.config.active_indicator": " (Активен)",
+  "screen.holo_hooks.connect.default_status": "Подключение...",
+  "screen.holo_hooks.connect.cancel_hint": "Нажмите ESC для отмены",
+  "screen.holo_hooks.loading_terrain": "Загрузка мира..."
+}

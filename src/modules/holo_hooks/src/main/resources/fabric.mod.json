@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_hooks",
+  "version": "${version}",
+  "name": "Holo Hooks",
+  "description": "Mixins и хуки для Holo Visuals",
+  "authors": ["Kuruma"],
+  "contact": {},
+  "license": "Proprietary",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["Holo.Project.hooks.HoloHooksEntrypoint"]
+  },
+  "mixins": ["holo_hooks.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*",
+    "holo_core": "*",
+    "holo_rendering": "*"
+  },
+  "custom": {
+    "holo:api_version": "${api_version}"
+  }
+}

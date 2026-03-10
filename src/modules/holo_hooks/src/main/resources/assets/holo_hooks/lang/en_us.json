@@ -1,0 +1,23 @@
+{
+  "key.holo.open_gui": "Open Holo GUI",
+  "category.holo.general": "Holo Visuals",
+  "ui.friends_list": "Friends",
+  "ui.friends.placeholder": "Enter nickname...",
+  "ui.friends.instruction_empty": "Search or press ENTER to add",
+  "ui.friends.instruction_add": "ENTER - add friend",
+  "ui.friends.empty_title": "No friends :(",
+  "ui.friends.empty_subtitle": "Add your friends here!",
+  "ui.config_manager": "Configs",
+  "ui.config.placeholder": "Search or create...",
+  "ui.config.instruction_empty": "Type a name, press ENTER to save",
+  "ui.config.instruction_exists": "ENTER - load config",
+  "ui.config.instruction_new": "ENTER - save new config",
+  "ui.config.empty_title": "No configs :(",
+  "ui.config.empty_subtitle": "Type a name and press ENTER!",
+  "ui.config.no_match_title": "No matches",
+  "ui.config.no_match_subtitle": "Try another query",
+  "ui.config.active_indicator": " (Active)",
+  "screen.holo_hooks.connect.default_status": "Connecting...",
+  "screen.holo_hooks.connect.cancel_hint": "Press ESC to cancel",
+  "screen.holo_hooks.loading_terrain": "Loading terrain..."
+}

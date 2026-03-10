@@ -1,0 +1,37 @@
+/**
+ * Провайдер фич для Part 2 — HUD (Draggable) элементы.
+ *
+ * <p>Содержит HUD-фичи, реализующие {@link Holo.Project.api.hud.HudElement}.
+ * Каждая фича регистрируется в {@code HudManagerService} при инициализации.</p>
+ *
+ * <p>Соответствие оригиналу:
+ * {@code DraggableRepository.setup()} → все элементы здесь.</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
+package Holo.Project.features.part2;
+
+import Holo.Project.api.feature.Feature;
+import Holo.Project.api.feature.FeatureProvider;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
+public class Part2FeatureProvider implements FeatureProvider {
+
+    @Override
+    @NotNull
+    public List<Feature> provideFeatures() {
+        return List.of(
+            new ArmorFeature(),
+            new PotionsFeature()
+        );
+    }
+
+    @Override
+    @NotNull
+    public String providerId() {
+        return "holo_features_part_2";
+    }
+}

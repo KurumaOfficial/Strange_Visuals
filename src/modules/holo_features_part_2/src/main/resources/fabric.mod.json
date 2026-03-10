@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_features_part_2",
+  "version": "${version}",
+  "name": "Holo Features Part 2",
+  "description": "Набор фич Holo Visuals (часть 2)",
+  "authors": ["Kuruma"],
+  "license": "Proprietary",
+  "environment": "client",
+  "entrypoints": {
+    "holo:features": ["Holo.Project.features.part2.Part2FeatureProvider"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*",
+    "holo_rendering": "*"
+  }
+}

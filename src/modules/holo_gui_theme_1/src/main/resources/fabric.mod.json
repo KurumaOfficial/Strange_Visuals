@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_gui_theme_1",
+  "version": "${version}",
+  "name": "Holo GUI Theme 1",
+  "description": "GUI тема для Holo Visuals (вариант 1)",
+  "authors": ["Kuruma"],
+  "license": "Proprietary",
+  "environment": "client",
+  "entrypoints": {
+    "holo:theme_gui": ["Holo.Project.themes.gui1.GuiTheme1Provider"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*",
+    "holo_rendering": "*"
+  }
+}

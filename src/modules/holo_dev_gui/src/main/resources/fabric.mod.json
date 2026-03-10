@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_dev_gui",
+  "version": "${version}",
+  "name": "Holo Dev GUI",
+  "description": "Простой UI для разработчиков — тестирование фич и диагностика",
+  "authors": ["Kuruma"],
+  "contact": {},
+  "license": "Proprietary",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["Holo.Project.devgui.HoloDevGuiEntrypoint"],
+    "holo:theme_gui": ["Holo.Project.devgui.screen.DevGuiThemeProvider"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*",
+    "holo_rendering": "*"
+  },
+  "custom": {
+    "holo:api_version": "${api_version}"
+  }
+}

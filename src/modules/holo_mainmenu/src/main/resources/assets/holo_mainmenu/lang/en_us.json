@@ -1,0 +1,19 @@
+{
+  "screen.holo_mainmenu.title": "Holo Main Menu",
+  "screen.holo_mainmenu.version": "Holo Visuals RECODE v%s",
+  "screen.holo_mainmenu.button.singleplayer": "Singleplayer",
+  "screen.holo_mainmenu.button.multiplayer": "Multiplayer",
+  "screen.holo_mainmenu.button.holo_settings": "Holo Settings",
+  "screen.holo_mainmenu.button.options": "Options...",
+  "screen.holo_mainmenu.button.quit": "Quit Game",
+  "screen.holo_mainmenu.options.title": "Holo Settings",
+  "screen.holo_mainmenu.options.header": "HOLO SETTINGS",
+  "screen.holo_mainmenu.options.subtitle": "PREVIEW / PLACEHOLDER SCREEN",
+  "screen.holo_mainmenu.options.back": "Back",
+  "screen.holo_mainmenu.options.placeholder": "[ %s settings placeholder ]",
+  "screen.holo_mainmenu.options.tab.general": "General",
+  "screen.holo_mainmenu.options.tab.features": "Features",
+  "screen.holo_mainmenu.options.tab.themes": "Themes",
+  "screen.holo_mainmenu.options.tab.hud": "HUD",
+  "screen.holo_mainmenu.options.tab.advanced": "Advanced"
+}

@@ -1,0 +1,162 @@
+{
+  "gui_open": {
+    "sounds": [
+      "holo_core:gui_open"
+    ]
+  },
+  "gui_close": {
+    "sounds": [
+      "holo_core:gui_close"
+    ]
+  },
+  "module_enable": {
+    "sounds": [
+      "holo_core:module_enable"
+    ]
+  },
+  "module_disable": {
+    "sounds": [
+      "holo_core:module_disable"
+    ]
+  },
+  "turn_on_click": {
+    "sounds": [
+      "holo_core:turn_on_click"
+    ]
+  },
+  "turn_off_click": {
+    "sounds": [
+      "holo_core:turn_off_click"
+    ]
+  },
+  "click": {
+    "sounds": [
+      "holo_core:click"
+    ]
+  },
+  "change_category": {
+    "sounds": [
+      "holo_core:change_category"
+    ]
+  },
+  "slider_step": {
+    "sounds": [
+      "holo_core:slider_step"
+    ]
+  },
+  "trinket_hit": {
+    "sounds": [
+      "holo_core:trinket_hit"
+    ]
+  },
+  "8bit": {
+    "sounds": [
+      "holo_core:8bit"
+    ]
+  },
+  "glass": {
+    "sounds": [
+      "holo_core:glass"
+    ]
+  },
+  "drum_bass": {
+    "sounds": [
+      "holo_core:drum_bass"
+    ]
+  },
+  "aimbooster_hit": {
+    "sounds": [
+      "holo_core:aimbooster_hit"
+    ]
+  },
+  "plastic_ball": {
+    "sounds": [
+      "holo_core:plastic_ball"
+    ]
+  },
+  "blip": {
+    "sounds": [
+      "holo_core:blip"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "holo_core:pop"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "holo_core:bell"
+    ]
+  },
+  "bonk": {
+    "sounds": [
+      "holo_core:bonk"
+    ]
+  },
+  "bubble": {
+    "sounds": [
+      "holo_core:bubble"
+    ]
+  },
+  "get": {
+    "sounds": [
+      "holo_core:get"
+    ]
+  },
+  "magic_pok": {
+    "sounds": [
+      "holo_core:magic_pok"
+    ]
+  },
+  "off": {
+    "sounds": [
+      "holo_core:off"
+    ]
+  },
+  "on": {
+    "sounds": [
+      "holo_core:on"
+    ]
+  },
+  "squish": {
+    "sounds": [
+      "holo_core:squish"
+    ]
+  },
+  "kill_sounds/abmiss": {
+    "sounds": [
+      "holo_core:kill_sounds/abmiss"
+    ]
+  },
+  "kill_sounds/critow": {
+    "sounds": [
+      "holo_core:kill_sounds/critow"
+    ]
+  },
+  "kill_sounds/final_blink": {
+    "sounds": [
+      "holo_core:kill_sounds/final_blink"
+    ]
+  },
+  "kill_sounds/final_pok": {
+    "sounds": [
+      "holo_core:kill_sounds/final_pok"
+    ]
+  },
+  "kill_sounds/neptune": {
+    "sounds": [
+      "holo_core:kill_sounds/neptune"
+    ]
+  },
+  "kill_sounds/rust_headshot": {
+    "sounds": [
+      "holo_core:kill_sounds/rust_headshot"
+    ]
+  },
+  "kill_sounds/whii": {
+    "sounds": [
+      "holo_core:kill_sounds/whii"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_core",
+  "version": "${version}",
+  "name": "Holo Core",
+  "description": "Ядро Holo Visuals — FeatureManager, ServiceRegistry, Diagnostics",
+  "authors": ["Kuruma"],
+  "contact": {},
+  "license": "Proprietary",
+  "icon": "assets/holo_core/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["Holo.Project.core.HoloCoreEntrypoint"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*",
+    "holo_rendering": "*"
+  },
+  "custom": {
+    "holo:api_version": "${api_version}"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "holo_rendering",
+  "version": "${version}",
+  "name": "Holo Rendering",
+  "description": "Рендер-утилиты Holo Visuals: ShapeRenderer, FontRenderer, Fonts, ScissorStack, StringUtil",
+  "authors": ["Kuruma"],
+  "contact": {},
+  "license": "Proprietary",
+  "environment": "client",
+  "entrypoints": {},
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "holo_api": "*"
+  }
+}
