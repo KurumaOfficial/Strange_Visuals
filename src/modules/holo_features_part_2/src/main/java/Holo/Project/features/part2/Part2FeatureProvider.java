@@ -25,7 +25,8 @@ public class Part2FeatureProvider implements FeatureProvider {
     public List<Feature> provideFeatures() {
         return List.of(
             new ArmorFeature(),
-            new PotionsFeature()
+            new PotionsFeature(),
+            new WatermarkFeature()
         );
     }
 

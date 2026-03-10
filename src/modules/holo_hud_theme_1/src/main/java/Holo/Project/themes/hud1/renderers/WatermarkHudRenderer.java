@@ -1,0 +1,414 @@
+/**
+ * Watermark HUD renderer for HUD Theme 1.
+ *
+ * <h2>1:1 маппинг оригинала (draggables/Watermark.java):</h2>
+ * <pre>
+ * Mono style  — все компоненты в одной горизонтальной полосе с разделителями
+ * Split style — каждый компонент в отдельном боксе
+ * super("Watermark", 10, 10, 92, 16)  →  defaultX=10, defaultY=10
+ * </pre>
+ *
+ * <h2>Компоненты (порядок фиксирован):</h2>
+ * <pre>
+ * 0: Icon        — логотип клиента (holo.png)
+ * 1: Client Name — "Holo" с анимированным градиентом
+ * 2: Role        — роль игрока из RoleService
+ * 3: User        — имя игрока
+ * 4: FPS         — счётчик кадров с интерполяцией
+ * 5: Server IP   — адрес сервера / "Singleplayer"
+ * 6: Ping        — задержка игрока
+ * 7: Memory      — загрузка RAM в %
+ * 8: CPU         — загрузка CPU в %
+ * </pre>
+ *
+ * <h2>F021 (Icons) dependency:</h2>
+ * <p>До реализации F021 иконки компонентов не отображаются.
+ * TODO F021: подключить IconsHudSettings через ServiceRegistry.</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
+package Holo.Project.themes.hud1.renderers;
+
+import Holo.Project.api.core.HoloCoreAccessor;
+import Holo.Project.api.feature.settings.WatermarkHudSettings;
+import Holo.Project.api.feature.settings.WatermarkStyle;
+import Holo.Project.api.hud.HudElementRenderer;
+import Holo.Project.api.system.font.FontRenderer;
+import Holo.Project.api.system.font.Fonts;
+import Holo.Project.api.util.HoloLogger;
+import Holo.Project.api.util.ShapeRenderer;
+import com.sun.management.OperatingSystemMXBean;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.util.math.MatrixStack;
+import org.jetbrains.annotations.NotNull;
+
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public final class WatermarkHudRenderer implements HudElementRenderer {
+
+    // ─────────────────────────────────────────────────────────── dimensions ──
+
+    /**
+     * Высота строки (компонента) в пикселях.
+     * Оригинал: lineHeight = draggable.height = 16
+     */
+    private static final int LINE_HEIGHT     = 16;
+
+    /**
+     * Горизонтальный/вертикальный паддинг внутри бокса.
+     * Оригинал: padding = 5
+     */
+    private static final int PADDING         = 5;
+
+    /**
+     * Ширина разделителя между компонентами в Mono-режиме.
+     * Оригинал: separatorSpacing = 10
+     */
+    private static final int SEPARATOR_WIDTH = 10;
+
+    /** Радиус скругления боксов. */
+    private static final int CORNER_RADIUS   = 4;
+
+    /** Максимальная ширина watermark в пикселях. */
+    private static final int MAX_WIDTH       = 300;
+
+    // ──────────────────────────────────────────────────────────────── colors ──
+
+    private static final int BG_COLOR           = 0xB2000000;  // 70% чёрный
+    private static final int OUTLINE_COLOR       = 0x30FFFFFF;  // мягкий белый
+    private static final int TEXT_PRIMARY        = 0xFFFFFFFF;
+    private static final int TEXT_SECONDARY      = 0xFFAAAAAA;
+
+    /** Цвет сепараторов по умолчанию (без coloredSeparators). */
+    private static final int SEPARATOR_DEFAULT   = 0x80FFFFFF;
+
+    /**
+     * Акцентный цвет клиента. Используется при coloredSeparators=true.
+     * TODO: получать из ClientColorService когда будет реализован
+     */
+    private static final int ACCENT_COLOR        = 0xFFCC55FF;
+    private static final int ACCENT_COLOR_END    = 0xFF55AAFF;
+
+    /** Дефолтные настройки (fallback когда WatermarkFeature ещё не загружен). */
+    private static final WatermarkHudSettings DEFAULT_SETTINGS = new WatermarkHudSettings() {
+        @Override public WatermarkStyle style() { return WatermarkStyle.MONO; }
+        @Override public boolean showBackground() { return true; }
+        @Override public boolean coloredSeparators() { return false; }
+        @Override public boolean separatorGradient() { return false; }
+        @Override public Set<String> activeComponents() { return Set.of("FPS"); }
+    };
+
+    // ─────────────────────────────────────────────────── HudElementRenderer ──
+
+    @Override
+    @NotNull
+    public String elementId() {
+        return "watermark";
+    }
+
+    @Override
+    @NotNull
+    public String displayName() {
+        return "Watermark (Theme 1)";
+    }
+
+    // ──────────────────────────────────────────────────────────────── render ──
+
+    @Override
+    public void render(@NotNull DrawContext ctx, int x, int y, float delta) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) return;
+
+        WatermarkHudSettings settings = resolveSettings();
+        List<ComponentEntry> components = buildActiveComponents(client, settings.activeComponents());
+        if (components.isEmpty()) return;
+
+        if (settings.style() == WatermarkStyle.MONO) {
+            renderMono(ctx, x, y, components, settings);
+        } else {
+            renderSplit(ctx, x, y, components, settings);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────── Mono style ──
+
+    /**
+     * Mono: один горизонтальный бокс, компоненты с разделителями.
+     *
+     * <p>Маппинг оригинала: {@code drawDraggable()} ветка {@code style != "Split"}</p>
+     */
+    private void renderMono(
+        @NotNull DrawContext ctx,
+        int x, int y,
+        @NotNull List<ComponentEntry> components,
+        @NotNull WatermarkHudSettings settings
+    ) {
+        FontRenderer font = Fonts.getSize(11, Fonts.Type.INTER_DEFAULT);
+        int separatorCount = components.size() - 1;
+
+        // Суммарная ширина: паддинг + компоненты + разделители
+        int totalWidth = PADDING;
+        for (ComponentEntry e : components) {
+            totalWidth += measureWidth(font, e);
+        }
+        totalWidth += separatorCount * SEPARATOR_WIDTH + PADDING;
+        totalWidth = Math.min(totalWidth, MAX_WIDTH);
+
+        int bgH = LINE_HEIGHT + PADDING * 2;
+
+        // Фон
+        if (settings.showBackground()) {
+            ShapeRenderer.drawRoundedRect(ctx.getMatrices(), x, y, totalWidth, bgH, CORNER_RADIUS, BG_COLOR);
+            ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), x, y, totalWidth, bgH, CORNER_RADIUS, 1.0f, 0, OUTLINE_COLOR);
+        }
+
+        // Рисуем компоненты
+        int curX = x + PADDING;
+        int textY = y + PADDING;
+        MatrixStack matrices = ctx.getMatrices();
+
+        for (int i = 0; i < components.size(); i++) {
+            ComponentEntry entry = components.get(i);
+
+            // Рисуем текст компонента
+            drawComponentText(ctx, font, matrices, entry, curX, textY);
+            curX += measureWidth(font, entry);
+
+            // Разделитель между компонентами
+            if (i < separatorCount) {
+                int sepX = curX + (SEPARATOR_WIDTH / 2);
+                int sepColor = resolveSeparatorColor(settings, i, separatorCount);
+                drawVerticalSeparator(ctx, sepX, y + 3, bgH - 6, sepColor);
+                curX += SEPARATOR_WIDTH;
+            }
+        }
+    }
+
+    // ────────────────────────────────────────────────────────── Split style ──
+
+    /**
+     * Split: каждый компонент в собственном боксе.
+     *
+     * <p>Маппинг оригинала: {@code drawDraggable()} ветка {@code style == "Split"}</p>
+     */
+    private void renderSplit(
+        @NotNull DrawContext ctx,
+        int x, int y,
+        @NotNull List<ComponentEntry> components,
+        @NotNull WatermarkHudSettings settings
+    ) {
+        FontRenderer font = Fonts.getSize(11, Fonts.Type.INTER_DEFAULT);
+        int curX = x;
+        int boxH = LINE_HEIGHT + PADDING * 2;
+        MatrixStack matrices = ctx.getMatrices();
+
+        for (ComponentEntry entry : components) {
+            int compW = measureWidth(font, entry) + PADDING * 2;
+
+            if (settings.showBackground()) {
+                ShapeRenderer.drawRoundedRect(ctx.getMatrices(), curX, y, compW, boxH, CORNER_RADIUS, BG_COLOR);
+                ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), curX, y, compW, boxH, CORNER_RADIUS, 1.0f, 0, OUTLINE_COLOR);
+            }
+
+            drawComponentText(ctx, font, matrices, entry, curX + PADDING, y + PADDING);
+            curX += compW + 2;
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────── components ──
+
+    /**
+     * Строит список активных компонентов с их текущими значениями.
+     * Порядок канонический: Icon → Client Name → Role → User → FPS → Server IP → Ping → Memory → CPU
+     */
+    @NotNull
+    private List<ComponentEntry> buildActiveComponents(
+        @NotNull MinecraftClient client,
+        @NotNull Set<String> active
+    ) {
+        List<ComponentEntry> result = new ArrayList<>(9);
+
+        // ── Client block ─────────────────────────────────────────────────────
+        if (active.contains("Icon")) {
+            // Иконка клиента — placeholder пока F021 Icons не реализован
+            // TODO F021: render holo_3.png/holo_2.png depending on theme
+            result.add(new ComponentEntry("Icon", "Holo", ComponentType.ICON));
+        }
+        if (active.contains("Client Name")) {
+            result.add(new ComponentEntry("Client Name", "Holo", ComponentType.GRADIENT));
+        }
+        if (active.contains("Role")) {
+            String role = resolveRole(client);
+            result.add(new ComponentEntry("Role", role, ComponentType.TEXT));
+        }
+        if (active.contains("User")) {
+            String name = client.player != null ? client.player.getName().getString() : "Player";
+            result.add(new ComponentEntry("User", name, ComponentType.TEXT));
+        }
+
+        // ── System block ─────────────────────────────────────────────────────
+        if (active.contains("FPS")) {
+            result.add(new ComponentEntry("FPS", getFps(client) + " FPS", ComponentType.TEXT));
+        }
+        if (active.contains("Server IP")) {
+            result.add(new ComponentEntry("Server IP", getServerAddress(client), ComponentType.TEXT));
+        }
+        if (active.contains("Ping")) {
+            result.add(new ComponentEntry("Ping", getPing(client) + "ms", ComponentType.TEXT));
+        }
+        if (active.contains("Memory")) {
+            result.add(new ComponentEntry("Memory", getMemoryPercent() + "% RAM", ComponentType.TEXT));
+        }
+        if (active.contains("CPU")) {
+            result.add(new ComponentEntry("CPU", getCpuPercent() + "% CPU", ComponentType.TEXT));
+        }
+
+        return result;
+    }
+
+    /** Рисует текстовую часть компонента. */
+    private void drawComponentText(
+        @NotNull DrawContext ctx,
+        @NotNull FontRenderer font,
+        @NotNull MatrixStack matrices,
+        @NotNull ComponentEntry entry,
+        int x, int y
+    ) {
+        if (entry.type() == ComponentType.GRADIENT || entry.type() == ComponentType.ICON) {
+            // "Holo" / иконки — анимированный градиент
+            font.drawAnimatedGradientString(matrices, entry.text(), x, y, ACCENT_COLOR, ACCENT_COLOR_END);
+        } else {
+            font.drawString(matrices, entry.text(), x, y, TEXT_PRIMARY);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────── separators ──
+
+    /** Вертикальная линия-разделитель. */
+    private static void drawVerticalSeparator(
+        @NotNull DrawContext ctx, int x, int y, int height, int color
+    ) {
+        ctx.fill(x, y, x + 1, y + height, color);
+    }
+
+    /** Цвет разделителя в зависимости от настроек. */
+    private static int resolveSeparatorColor(
+        @NotNull WatermarkHudSettings settings, int index, int total
+    ) {
+        if (!settings.coloredSeparators()) {
+            return SEPARATOR_DEFAULT;
+        }
+        if (!settings.separatorGradient()) {
+            return ACCENT_COLOR;
+        }
+        // Градиент: интерполяция accent → accentEnd по позиции разделителя
+        float t = total > 1 ? (float) index / (total - 1) : 0;
+        return interpolateColor(ACCENT_COLOR, ACCENT_COLOR_END, t);
+    }
+
+    // ────────────────────────────────────────────────────────── measurement ──
+
+    /** Ширина компонента в пикселях (только текст, без паддинга). */
+    private static int measureWidth(@NotNull FontRenderer font, @NotNull ComponentEntry entry) {
+        return (int) font.getStringWidth(entry.text());
+    }
+
+    // ───────────────────────────────────────────────────── data resolution ──
+
+    private static String resolveRole(@NotNull MinecraftClient client) {
+        // TODO: подключить RoleService когда будет реализован
+        return "User";
+    }
+
+    private static int getFps(@NotNull MinecraftClient client) {
+        return client.getCurrentFps();
+    }
+
+    private static String getServerAddress(@NotNull MinecraftClient client) {
+        ServerInfo info = client.getCurrentServerEntry();
+        if (info != null) {
+            String addr = info.address;
+            // Убираем порт :25565 если дефолтный
+            int colonIdx = addr.lastIndexOf(':');
+            if (colonIdx > 0 && addr.substring(colonIdx + 1).equals("25565")) {
+                return addr.substring(0, colonIdx);
+            }
+            return addr;
+        }
+        return "Singleplayer";
+    }
+
+    private static int getPing(@NotNull MinecraftClient client) {
+        if (client.player == null) return 0;
+        ClientPlayNetworkHandler handler = client.getNetworkHandler();
+        if (handler == null) return 0;
+        PlayerListEntry entry = handler.getPlayerListEntry(client.player.getUuid());
+        return entry != null ? entry.getLatency() : 0;
+    }
+
+    private static int getMemoryPercent() {
+        Runtime rt = Runtime.getRuntime();
+        long total = rt.totalMemory();
+        long free  = rt.freeMemory();
+        if (total == 0) return 0;
+        return (int) ((total - free) * 100L / total);
+    }
+
+    /** Загрузка CPU процесса (0-100%). Обновляется со скоростью JVM (~раз в 500ms). */
+    private static int getCpuPercent() {
+        try {
+            OperatingSystemMXBean osBean = (OperatingSystemMXBean)
+                ManagementFactory.getOperatingSystemMXBean();
+            double load = osBean.getProcessCpuLoad();
+            if (load < 0) return 0;  // -1 = недоступно
+            return Math.min(100, (int) (load * 100));
+        } catch (Exception ignored) {
+            return 0;
+        }
+    }
+
+    // ─────────────────────────────────────────────────── settings resolution ──
+
+    @NotNull
+    private static WatermarkHudSettings resolveSettings() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null) return DEFAULT_SETTINGS;
+            return core.services().get(WatermarkHudSettings.class).orElse(DEFAULT_SETTINGS);
+        } catch (Exception e) {
+            HoloLogger.debug("WatermarkHudRenderer: settings not ready, using defaults: {}", e.getMessage());
+            return DEFAULT_SETTINGS;
+        }
+    }
+
+    // ──────────────────────────────────────────────────────────── utilities ──
+
+    /** Линейная интерполяция между двумя ARGB цветами. */
+    private static int interpolateColor(int from, int to, float t) {
+        int aF = (from >> 24) & 0xFF, rF = (from >> 16) & 0xFF;
+        int gF = (from >>  8) & 0xFF, bF =  from        & 0xFF;
+        int aT = (to   >> 24) & 0xFF, rT = (to   >> 16) & 0xFF;
+        int gT = (to   >>  8) & 0xFF, bT =  to          & 0xFF;
+        int a = aF + (int)((aT - aF) * t);
+        int r = rF + (int)((rT - rF) * t);
+        int g = gF + (int)((gT - gF) * t);
+        int b = bF + (int)((bT - bF) * t);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    // ─────────────────────────────────────────────────── inner record types ──
+
+    private enum ComponentType { TEXT, GRADIENT, ICON }
+
+    private record ComponentEntry(String id, String text, ComponentType type) {}
+}

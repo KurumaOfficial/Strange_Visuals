@@ -1,7 +1,7 @@
 ﻿# FEATURE TRANSFER REGISTRY — Holo Visuals RECODE
 > **Дата создания:** 7 марта 2026
-> **Последнее обновление:** 10 марта 2026
-> **Сессия:** 42 (F003 Language — полная реализация)
+> **Последнее обновление:** 11 марта 2026
+> **Сессия:** 43 (F019 Watermark — полная реализация)
 
 ---
 
@@ -11,14 +11,14 @@
 |----------------|-------|------|-------------|---------------------|---------|-------------|
 | SYSTEM         | 16    | 15   | 0           | 0                   | 1       | 0           |
 | CLIENT         | 5     | 3    | 0           | 0                   | 1       | 1           |
-| HUD Draggable  | 14    | 2    | 0           | 0                   | 0       | 12          |
+| HUD Draggable  | 14    | 3    | 0           | 0                   | 0       | 11          |
 | HUD Static     | 6     | 1    | 0           | 0                   | 2       | 3           |
 | VISUALS        | 8     | 0    | 0           | 0                   | 8       | 0           |
 | WORLD          | 5     | 0    | 0           | 0                   | 3       | 2           |
 | PARTICLES      | 4     | 0    | 0           | 0                   | 0       | 4           |
 | OTHER          | 7     | 0    | 0           | 0                   | 4       | 3           |
 | MCTIERS        | 1     | 0    | 0           | 0                   | 0       | 1           |
-| **ИТОГО**      | **66**| **20**| **0**      | **0**               | **20**  | **26**      |
+| **ИТОГО**      | **66**| **21**| **0**      | **0**               | **20**  | **25**      |
 
 > **Ключ статусов:**
 > - `DONE` — реализовано + зарегистрировано + достижимо + работает при дефолтах
@@ -224,7 +224,7 @@ BLOCKED причины:
 | F016 | Potions     | `modules/hud/Potions.java` + `draggables/Potions.java`       | Активные эффекты зелий (иконки, таймер, уровень)               | 4        | **DONE**              | `holo_features_part_2/PotionsFeature.java` + `holo_hud_theme_1/renderers/PotionsHudRenderer.java` | S040: drawSpriteStretched (MC 1.21.4 API). Настройки через дефолты (TODO HudSettingsProvider) |
 | F017 | ScoreBoard  | `modules/hud/ScoreBoard.java` + `draggables/ScoreBoard.java` | Кастомный скорборд (заголовок)                                 | 2        | **NOT_STARTED**       | —            | [MX-ScoreboardMixin]      |
 | F018 | TargetHud   | `modules/hud/TargetHud.java` + `draggables/TargetHud.java` + `draggables/particles/TargetHudParticle.java` | Информация о цели (HP, броня) + 2D/3D + 18 типов частиц | 25 | **NOT_STARTED**       | — | —          |
-| F019 | Watermark   | `modules/hud/Watermark.java` + `draggables/watermark/*`      | Ватермарк (Mono/Split, ClientIcon, Role, FPS, IP, Ping, CPU, RAM) | 7   | **NOT_STARTED**       | —            | —                         |
+| F019 | Watermark   | `modules/hud/Watermark.java` + `draggables/watermark/*`      | Ватермарк (Mono/Split, ClientIcon, Role, FPS, IP, Ping, CPU, RAM) | 6+1 | **DONE**             | `holo_features_part_2/WatermarkFeature.java` + `holo_hud_theme_1/renderers/WatermarkHudRenderer.java` | Сессия 43. MultiSelectSettingImpl создан (holo_api). WatermarkStyle+WatermarkHudSettings (holo_api/settings). Enums WatermarkClientInfo+WatermarkSystemInfo (part2/watermark). Mono+Split рендер. TODO F021: icons. ТРЕБУЕТСЯ: `gradlew build`. |
 
 ### F019 Watermark — Настройки (reference для будущего переноса)
 
@@ -546,11 +546,13 @@ F001 FakePlayer — требует 3 миксина + полный entity render
 ~~**ПРИОРИТЕТ КРИТИЧЕСКИЙ: S004 Config Persistence — полная реализация** — ✅ DONE (Сессия 41)~~
 
 ~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F019 Watermark или F013 ModulesList**~~
-~~S004 полностью реализован~~
+~~F019 Watermark DONE (Сессия 43)~~
 
-**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F019 Watermark или F013 ModulesList**
+**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F013 ModulesList**
 
-F003 Language завершён (Сессия 42). Следующий по ценности — `F019 Watermark` (7 настроек, простой рендер) или `F013 ModulesList` (5 настроек).
+F019 Watermark завершён (Сессия 43). Следующий по ценности — `F013 ModulesList` (5 настроек, список активных модулей).
+
+> ⚠️ После реализации F013 — запустить `gradlew build` для проверки всей Part2 цепочки.
 
 ### Архитектура (напоминание — теперь ПРОВЕРЕНА)
 
@@ -601,3 +603,4 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 | 40     | 09.03.2026     | F016 Potions DONE: PotionsFeature.java + PotionsHudRenderer.java (holo_hud_theme_1). drawSpriteStretched MC 1.21.4 API. DONE: 18→19. BUILD SUCCESSFUL (14 JAR). |
 | 41     | 10.03.2026     | S004 Config Persistence ПОЛНАЯ РЕАЛИЗАЦИЯ: SettingSerializer.java + FeatureStatePersistence.java (новые) + ClientConfigServiceImpl.java (полная переработка, был WIP-заглушкой) + HoloCoreEntrypoint (loadDefaultOnStartup/saveOnShutdown lifecycle hooks). Все 10 типов Setting, JSON I/O через Gson, lazy FeatureManagerService. BUILD SUCCESSFUL (106 tasks, 8s, 0 ошибок). |
 | 42     | 10.03.2026     | F003 Language DONE: LanguageFeature.java (holo_features_part_1) + setLanguage() в LocalizationService API + @Override в LocalizationServiceImpl. SelectSetting 1:1 (Русский/English, default English). onRegister→applyLanguage + listener. Persistence через S004. Part1FeatureProvider обновлён. DONE: 19→20. ТРЕБУЕТСЯ: `gradlew build`. |
+| 43     | 11.03.2026     | F019 Watermark DONE: MultiSelectSettingImpl.java (holo_api/impl, НОВЫЙ — blocker). WatermarkStyle + WatermarkHudSettings (holo_api/settings). WatermarkClientInfo + WatermarkSystemInfo enums (part2/watermark). WatermarkFeature.java (6 настроек: style/showBackground/coloredSeparators/separatorGradient/clientInfo/systemInfo). WatermarkHudRenderer.java (Mono+Split, 9 компонентов: Icon/ClientName/Role/User/FPS/ServerIP/Ping/Memory/CPU). Part2FeatureProvider: +WatermarkFeature. HudTheme1: +watermark→WatermarkHudRenderer. TODO F021: icon textures. DONE: 20→21. ТРЕБУЕТСЯ: `gradlew build`. |

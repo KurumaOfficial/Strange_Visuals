@@ -11,10 +11,11 @@
  * HudStyle.getRenderer(elementId)      →  HudTheme1.getRenderer(elementId)
  * </pre>
  *
- * <h2>Текущие рендереры (S014):</h2>
+ * <h2>Текущие рендереры (S014, F016, F019):</h2>
  * <ul>
- *   <li>{@code "armor"} → {@link Holo.Project.themes.hud1.renderers.ArmorHudRenderer}</li>
- *   <li>{@code "potions"} → {@link Holo.Project.themes.hud1.renderers.PotionsHudRenderer}</li>
+ *   <li>{@code "armor"}     → {@link Holo.Project.themes.hud1.renderers.ArmorHudRenderer}</li>
+ *   <li>{@code "potions"}   → {@link Holo.Project.themes.hud1.renderers.PotionsHudRenderer}</li>
+ *   <li>{@code "watermark"} → {@link Holo.Project.themes.hud1.renderers.WatermarkHudRenderer}</li>
  * </ul>
  *
  * <p>Остальные HUD-элементы пока не имеют themed renderer внутри этого модуля
@@ -29,6 +30,7 @@ import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.theme.HudTheme;
 import Holo.Project.themes.hud1.renderers.ArmorHudRenderer;
 import Holo.Project.themes.hud1.renderers.PotionsHudRenderer;
+import Holo.Project.themes.hud1.renderers.WatermarkHudRenderer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,9 +51,11 @@ public final class HudTheme1 implements HudTheme {
      */
     private static final Map<String, HudElementRenderer> RENDERERS = Map.of(
         // S014: ArmorHudRenderer — первый рендерер, MVP-тест системы
-        "armor",   new ArmorHudRenderer(),
+        "armor",      new ArmorHudRenderer(),
         // F016: PotionsHudRenderer
-        "potions", new PotionsHudRenderer()
+        "potions",    new PotionsHudRenderer(),
+        // F019: WatermarkHudRenderer
+        "watermark",  new WatermarkHudRenderer()
 
         // Непокрытые элементы намеренно не регистрируются: HudManager
         // использует vanilla fallback element.render(...).
