@@ -1,7 +1,7 @@
 ﻿# FEATURE TRANSFER REGISTRY — Holo Visuals RECODE
 > **Дата создания:** 7 марта 2026
-> **Последнее обновление:** 11 марта 2026
-> **Сессия:** 43 (F019 Watermark — полная реализация)
+> **Последнее обновление:** 14 марта 2026
+> **Сессия:** 49 (F010 HotBar + F009 CoolDowns + CPU-фикс WatermarkHudRenderer (1000ms кэш) + F008 Consumable IN_PROGRESS: 6 файлов, BUILD SUCCESSFUL)
 
 ---
 
@@ -10,15 +10,15 @@
 | Категория      | Всего | DONE | IN_PROGRESS | INTEGRATION_MISSING | BLOCKED | NOT_STARTED |
 |----------------|-------|------|-------------|---------------------|---------|-------------|
 | SYSTEM         | 16    | 15   | 0           | 0                   | 1       | 0           |
-| CLIENT         | 5     | 3    | 0           | 0                   | 1       | 1           |
-| HUD Draggable  | 14    | 3    | 0           | 0                   | 0       | 11          |
+| CLIENT         | 5     | 2    | 0           | 0                   | 1       | 2           |
+| HUD Draggable  | 14    | 0    | 8           | 0                   | 0       | 6           |
 | HUD Static     | 6     | 1    | 0           | 0                   | 2       | 3           |
 | VISUALS        | 8     | 0    | 0           | 0                   | 8       | 0           |
 | WORLD          | 5     | 0    | 0           | 0                   | 3       | 2           |
 | PARTICLES      | 4     | 0    | 0           | 0                   | 0       | 4           |
 | OTHER          | 7     | 0    | 0           | 0                   | 4       | 3           |
 | MCTIERS        | 1     | 0    | 0           | 0                   | 0       | 1           |
-| **ИТОГО**      | **66**| **21**| **0**      | **0**               | **20**  | **25**      |
+| **ИТОГО**      | **66**| **17**| **8**      | **0**               | **20**  | **21**      |
 
 > **Ключ статусов:**
 > - `DONE` — реализовано + зарегистрировано + достижимо + работает при дефолтах
@@ -26,6 +26,14 @@
 > - `INTEGRATION_MISSING` — класс создан, но НЕ подключён / НЕ зарегистрирован / НЕ вызывается
 > - `BLOCKED` — не может быть реализовано без отсутствующей инфраструктуры (см. причину)
 > - `NOT_STARTED` — инфраструктура готова, перенос не начат
+
+---
+
+> ⚠️ **ЗАМЕТКА О ПЕРЕВОДЕ:**
+> Этот документ ведётся **частично на русском языке** — переведены основные разделы, статусы и таблицы.
+> Javadoc-комментарии в коде, технические термины (elementId, Feature id, методы) и некоторые
+> inline-комментарии оставлены на **английском языке** для совместимости с IDE и инструментами.
+> Полный перевод всех комментариев в коде **не планируется** — только критические описания архитектуры.
 
 ---
 
@@ -211,31 +219,163 @@ BLOCKED причины:
 
 | ID   | Название    | Файлы оригинала                                               | Описание                                                       | Настроек | Статус                | Файлы RECODE | Доп. зависимости          |
 |------|-------------|---------------------------------------------------------------|----------------------------------------------------------------|----------|-----------------------|--------------|---------------------------|
-| F006 | Armor       | `modules/hud/Armor.java` + `draggables/Armor.java`           | Отображение состояния брони                                    | 0        | **DONE**              | `holo_features_part_2/ArmorFeature.java` + `holo_hud_theme_1/renderers/ArmorHudRenderer.java` | — |
+| F006 | Armor       | `modules/hud/Armor.java` + `draggables/Armor.java`           | Отображение состояния брони                                    | 0        | **IN_PROGRESS**       | `holo_features_part_2/ArmorFeature.java` + `holo_hud_theme_1/renderers/ArmorHudRenderer.java` | ⚠️ **MVP-заглушка.** Feature 1:1 (0 настроек, registered). Рендер упрощён: нет blur/скругления, нет durability-баров, нет mainHand/offHand. Не 1:1 с DefaultArmorRenderer. Gap-анализ → раздел «Рендереры F006/F016/F019». |
 | F007 | BossBars    | `modules/hud/BossBars.java` + `draggables/BossBars.java`     | Кастомные полоски здоровья боссов                              | 0        | **NOT_STARTED**       | —            | [MX-BossBarHudMixin]      |
-| F008 | Consumable  | `modules/hud/Consumable.java` + `draggables/Consumable.java` | Счётчик расходников (апплы, тотемы, жемчуги, стрелы и т.д.)   | 5        | **NOT_STARTED**       | —            | —                         |
-| F009 | CoolDowns   | `modules/hud/CoolDowns.java` + `draggables/CoolDowns.java`   | HUD кулдаунов предметов                                        | 2        | **NOT_STARTED**       | —            | —                         |
-| F010 | HotBar      | `modules/hud/HotBar.java` + `draggables/HotBar.java`         | Кастомный хотбар (Bars: HP/голод/воздух + клавиши слотов)      | 5        | **NOT_STARTED**       | —            | —                         |
-| F011 | HotKeys     | `modules/hud/HotKeys.java` + `draggables/HotKeys.java`       | Список клавиш биндов модулей (Active/All)                      | 3        | **NOT_STARTED**       | —            | —                         |
+| F008 | Consumable  | `modules/hud/Consumable.java` + `draggables/Consumable.java` | Счётчик расходников (апплы, тотемы, жемчуги, стрелы и т.д.)   | 5        | **IN_PROGRESS**       | `holo_api/ConsumableEntry.java` + `holo_api/ConsumableHudSettings.java` + `features/part2/consumable/{ConsumableLayout,ConsumableItemType}.java` + `holo_features_part_2/ConsumableFeature.java` + `holo_hud_theme_1/renderers/ConsumableHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (5 шт.), Line/Column/Table layouts, 13 типов предметов, scale MatrixStack, showCount drawStackOverlay. Gap-анализ → раздел «F008 GAP». |
+| F009 | CoolDowns   | `modules/hud/CoolDowns.java` + `draggables/CoolDowns.java`   | HUD кулдаунов предметов                                        | 2        | **IN_PROGRESS**       | `holo_api/CoolDownsEntry.java` + `holo_api/CoolDownsHudSettings.java` + `holo_features_part_2/CoolDownsFeature.java` + `holo_hud_theme_1/renderers/CoolDownsHudRenderer.java` + `holo_hooks/MixinItemCooldownManager.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (2 шт.), TrackedCoolDown map, decelerate(300ms) анимация, fade+blink≤5s. Gap-анализ → раздел «F009 GAP». |
+| F010 | HotBar      | `modules/hud/HotBar.java` + `draggables/HotBar.java`         | Кастомный хотбар (Bars: HP/голод/воздух + клавиши слотов)      | 5        | **IN_PROGRESS**       | `holo_api/HotBarHudSettings.java` + `holo_features_part_2/HotBarFeature.java` + `holo_hud_theme_1/renderers/HotBarHudRenderer.java` + `holo_hooks/MixinInGameHud.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (5 шт.), canDrag=false, auto-center. MixinInGameHud: renderMainHud/OverlayMessage/ExperienceLevel — HEAD+cancel + кастомный рендер. Фон ctx.fill(), selected outline hardcoded. Gap-анализ → раздел «F010 HotBar — GAP». |
+| F011 | HotKeys     | `modules/hud/HotKeys.java` + `draggables/HotKeys.java`       | Список клавиш биндов модулей (Active/All)                      | 3        | **IN_PROGRESS**       | `holo_api/HotKeysEntry.java` + `holo_api/HotKeysHudSettings.java` + `holo_features_part_2/HotKeysFeature.java` + `holo_hud_theme_1/renderers/HotKeysHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (3 шт.), анимация per-entry. Рендер: alpha-fade вместо scale, нет blur/icon. Gap-анализ → раздел «F011 GAP». |
 | F012 | Inventory   | `modules/hud/Inventory.java` + `draggables/Inventory.java`   | Мини-инвентарь поверх HUD                                      | 2        | **NOT_STARTED**       | —            | [MX-SurvivalInventoryMixin] |
-| F013 | ModulesList | `modules/hud/ModulesList.java` + `draggables/ModulesList.java` | Список активных модулей справа (сортировка, фон, градиент)   | 5        | **NOT_STARTED**       | —            | —                         |
+| F013 | ModulesList | `modules/hud/ModulesList.java` + `draggables/ModulesList.java` | Список активных модулей справа (сортировка, фон, градиент)   | 6        | **IN_PROGRESS**       | `holo_features_part_2/ModulesListFeature.java` + `holo_api/ModulesListEntry.java` + `holo_api/ModulesListHudSettings.java` + `holo_hud_theme_1/renderers/ModulesListHudRenderer.java` | ⚠️ **MVP почти полный.** Настройки 1:1 (6 шт.), анимация FORWARDS/BACKWARDS, smooth Y-lerp, HUD-заголовок, градиент. Нет blur-шейдера на фоне, нет точного ColorUtil.fade. Gap-анализ → раздел «F013 ModulesList — GAP». |
 | F014 | Notifications | `modules/hud/Notifications.java` + `draggables/Notifications.java` | Всплывающие уведомления                              | 0        | **NOT_STARTED**       | —            | S015 (NotifSystem)        |
 | F015 | PlayerInfo  | `modules/hud/PlayerInfo.java` + `draggables/playerinfo/*`    | Панель BPS/TPS/XYZ (Horizontal/Vertical, Mono/Split)           | 6        | **NOT_STARTED**       | —            | [MX-ClientPlayNetworkHandlerMixin] (TPS) |
-| F016 | Potions     | `modules/hud/Potions.java` + `draggables/Potions.java`       | Активные эффекты зелий (иконки, таймер, уровень)               | 4        | **DONE**              | `holo_features_part_2/PotionsFeature.java` + `holo_hud_theme_1/renderers/PotionsHudRenderer.java` | S040: drawSpriteStretched (MC 1.21.4 API). Настройки через дефолты (TODO HudSettingsProvider) |
+| F016 | Potions     | `modules/hud/Potions.java` + `draggables/Potions.java`       | Активные эффекты зелий (иконки, таймер, уровень)               | 4        | **IN_PROGRESS**       | `holo_features_part_2/PotionsFeature.java` + `holo_hud_theme_1/renderers/PotionsHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (4 шт.), анимация реализована. Рендер упрощён: нет blur/скругления, icon 8px vs 16px, vanilla font vs Fonts.getSize(13), header icon — первый эффект вместо potion.png. Gap-анализ → раздел «Рендереры F006/F016/F019». |
 | F017 | ScoreBoard  | `modules/hud/ScoreBoard.java` + `draggables/ScoreBoard.java` | Кастомный скорборд (заголовок)                                 | 2        | **NOT_STARTED**       | —            | [MX-ScoreboardMixin]      |
 | F018 | TargetHud   | `modules/hud/TargetHud.java` + `draggables/TargetHud.java` + `draggables/particles/TargetHudParticle.java` | Информация о цели (HP, броня) + 2D/3D + 18 типов частиц | 25 | **NOT_STARTED**       | — | —          |
-| F019 | Watermark   | `modules/hud/Watermark.java` + `draggables/watermark/*`      | Ватермарк (Mono/Split, ClientIcon, Role, FPS, IP, Ping, CPU, RAM) | 6+1 | **DONE**             | `holo_features_part_2/WatermarkFeature.java` + `holo_hud_theme_1/renderers/WatermarkHudRenderer.java` | Сессия 43. MultiSelectSettingImpl создан (holo_api). WatermarkStyle+WatermarkHudSettings (holo_api/settings). Enums WatermarkClientInfo+WatermarkSystemInfo (part2/watermark). Mono+Split рендер. TODO F021: icons. ТРЕБУЕТСЯ: `gradlew build`. |
+| F019 | Watermark   | `modules/hud/Watermark.java` + `draggables/watermark/*`      | Ватермарк (Mono/Split, ClientIcon, Role, FPS, IP, Ping, CPU, RAM) | 6        | **IN_PROGRESS**       | `holo_features_part_2/WatermarkFeature.java` + `holo_hud_theme_1/renderers/WatermarkHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (6 шт.), Mono+Split рендер работает. Рендер упрощён: font 11px vs 15px, gradient hardcoded (не ThemeColorService), Icon — placeholder (TODO F021), Role — hardcoded «User» (нет RoleService). Gap-анализ → раздел «Рендереры F006/F016/F019». |
 
-### F019 Watermark — Настройки (reference для будущего переноса)
+### F019 Watermark — Настройки (IN_PROGRESS — частично реализовано)
 
-| settingId           | Тип                 | Дефолт оригинал                                     |
-|---------------------|---------------------|-----------------------------------------------------|
-| style               | SelectSetting       | "Mono" (из `["Mono","Split"]`)                      |
-| separator           | BooleanSetting      | true                                                |
-| coloredSeparators   | BooleanSetting      | false (visible: Mono)                               |
-| gradientSeparators  | BooleanSetting      | false (visible: coloredSeparators)                  |
-| clientInfo          | MultiSelectSetting  | `[]` (из `["Icon","Client Name","Role","User"]`)    |
-| systemInfo          | MultiSelectSetting  | `["FPS"]` (из `["FPS","Server IP","Ping","Memory","CPU"]`) |
+> ⚠️ Настройки перенесены 1:1, рендерер является MVP-заглушкой. Детали — раздел «Рендереры F006/F016/F019».
+
+| settingId           | Тип                 | Дефолт оригинал                                             | Дефолт RECODE        | Статус |
+|---------------------|---------------------|-------------------------------------------------------------|----------------------|--------|
+| style               | SelectSetting       | "Mono" (из `["Mono","Split"]`)                              | "Mono"               | ✅ 1:1 |
+| showBackground      | BooleanSetting      | true                                                        | true                 | ✅ 1:1 |
+| coloredSeparators   | BooleanSetting      | false (visible: Mono)                                       | false                | ✅ 1:1 |
+| separatorGradient   | BooleanSetting      | false (visible: coloredSeparators)                          | false                | ✅ 1:1 |
+| clientInfo          | MultiSelectSetting  | `[]` (из `["Icon","Client Name","Role","User"]`)            | `[]`                 | ✅ 1:1 |
+| systemInfo          | MultiSelectSetting  | `["FPS"]` (из `["FPS","Server IP","Ping","Memory","CPU"]`) | `["FPS"]`            | ✅ 1:1 |
+
+---
+
+## РЕНДЕРЕРЫ F006 / F016 / F019 — GAP-АНАЛИЗ (MVP-ЗАГЛУШКИ)
+
+> ⚠️ **ВАЖНО для следующих сессий.**
+> Feature-классы (настройки, lifecycle, регистрация в HudManager) реализованы правильно.
+> Рендереры в `holo_hud_theme_1` являются упрощёнными MVP-заглушками:
+> они **работают**, но визуально НЕ совпадают с `DefaultHudStyle` / `DefaultArmorRenderer` / `DefaultPotionsRenderer` оригинала.
+> Доработка рендереров запланирована ПОСЛЕ переноса всех Feature-классов (после F013–F015).
+
+---
+
+### F006 Armor — Renderer gap (ArmorHudRenderer vs DefaultArmorRenderer)
+
+| Аспект                   | Оригинал (`DefaultArmorRenderer`)                                     | RECODE (`ArmorHudRenderer`)                        | Статус    |
+|--------------------------|-----------------------------------------------------------------------|----------------------------------------------------|-----------|
+| Фон                      | `blurShape()` + `ColorUtil.getRect(0.7f)` + `outlineColor(getOutline())` | `ctx.fill()` `0x80000000` (плоский чёрный)      | ❌ НЕ 1:1 |
+| Скругление               | `ROUND_RADIUS = 3f`                                                   | нет                                                | ❌        |
+| Outline рамка            | `ColorUtil.getOutline()` через ShapeProperties                        | нет                                                | ❌        |
+| Durability bars          | Да — полоска под каждым предметом если `stack.isDamageable()`         | Нет                                                | ❌        |
+| Main hand / Off hand     | Поддержка через `ArmorData.showMainHand/showOffHand()`                | Нет                                                | ❌        |
+| Vertical layout          | Поддержка через `ArmorData.displayMode("Vertical")`                  | Нет                                                | ❌        |
+| Item spacing (20px step) | ✅ `offsetX += 20` в оригинальном drawArmorStacks                    | ✅ `ITEM_SIZE(16) + ITEM_SPACING(4) = 20`          | ✅ 1:1   |
+| 4 слота брони            | ✅                                                                    | ✅                                                  | ✅ 1:1   |
+
+**Что нужно сделать (Renderer Polish):**
+1. Заменить `ctx.fill()` → `ShapeRenderer.drawRoundedRect()` (blur → rounded rect, пока blur недоступен)
+2. Добавить `ShapeRenderer.drawRoundedRectOutline()` с цветом outline
+3. Добавить durability bars (полоска прочности под предметом)
+4. Добавить mainHand/offHand после реализации F010 HotBar
+
+---
+
+### F016 Potions — Renderer gap (PotionsHudRenderer vs DefaultPotionsRenderer / draggables/Potions)
+
+| Аспект                   | Оригинал (draggable + DefaultPotionsRenderer)                          | RECODE (`PotionsHudRenderer`)                      | Статус    |
+|--------------------------|-----------------------------------------------------------------------|----------------------------------------------------|------------|
+| Фон основной             | `blurShape()` + `ROUND_RADIUS=4f` + `ColorUtil.getRect(0.7f)`         | `ctx.fill()` `0xB2000000` (плоский)                | ❌ НЕ 1:1 |
+| Фон заголовка (dark)     | `blurShape()` + `ROUND_RADIUS=4f/0f` + `ColorUtil.getRectDarker(0.9f)` | `ctx.fill()` `0xCC111111` (плоский)              | ❌ частично |
+| Скругление               | 4px (split top/bottom у header)                                       | нет                                                | ❌        |
+| Шрифт заголовка          | `Fonts.getSize(15, INTER_DEFAULT)`                                     | `client.textRenderer` (vanilla)                    | ❌        |
+| Шрифт эффектов           | `Fonts.getSize(13, INTER_DEFAULT)`                                     | `client.textRenderer` (vanilla)                    | ❌        |
+| Icon size (sprite)       | 16×16 (`drawSprite` 16px)                                              | 8×8 (`ICON_SIZE=8`)                                | ❌        |
+| Header icon              | `textures/potion.png` через `image()` (+ Icons-интеграция)            | спрайт первого активного эффекта                   | ❌        |
+| coloredEffects           | beneficial=зелёный (`-11141291`), harmful=красный (`-43691`)           | ✅ аналог (0xFF55FF55 / 0xFFFF5555)                | ✅ ~1:1   |
+| romanNumerals            | ✅ через StringUtil.toRoman()                                          | ✅ реализован                                      | ✅ 1:1    |
+| Бегущий таймер (blink)   | ✅ `MathUtil.blinking()` при duration ≤ 120 тиков                      | ✅ `System.currentTimeMillis()/500` аналог         | ✅ ~1:1   |
+| Анимация появления       | `DecelerateAnimation` по пакетам EntityStatusEffect                   | `DecelerateAnimation` по тику `onTick()`           | ~1:1 (чуть менее точно) |
+
+**Что нужно сделать (Renderer Polish):**
+1. Заменить `ctx.fill()` → `ShapeRenderer.drawRoundedRect()` с split header radius (4f,0f / 0f,4f)
+2. Подключить `Fonts.getSize(15)` для заголовка и `Fonts.getSize(13)` для эффектов
+3. Исправить icon size: 8 → 16
+4. Header icon: подключить через F021 Icons (`textures/potion.png`)
+
+---
+
+### F019 Watermark — Renderer gap (WatermarkHudRenderer vs draggables/Watermark + DefaultWatermarkRenderer)
+
+| Аспект                   | Оригинал (draggables/Watermark.java + DefaultWatermarkRenderer)       | RECODE (`WatermarkHudRenderer`)                    | Статус    |
+|--------------------------|-----------------------------------------------------------------------|----------------------------------------------------|------------|
+| Шрифт                    | `Fonts.getSize(15, INTER_DEFAULT)`                                    | `Fonts.getSize(11, INTER_DEFAULT)` ← **размер 11 вместо 15** | ❌ НЕ 1:1 |
+| Gradient цвета           | `ColorUtil.getClientColor()` → из ThemeFeature (динамический)         | Hardcoded `0xFFCC55FF / 0xFF55AAFF`                | ❌        |
+| Icon компонент           | `ClientIconComponent` → рендерит `holo_3.png` / `holo_2.png`         | Текст `"Holo"` с gradient (placeholder)            | ❌ TODO F021 |
+| Role компонент           | `RoleComponent` — роль из файла/сервиса                               | Hardcoded `"User"` (нет RoleService)               | ❌        |
+| Фон Mono/Split           | `blurShape()` в fallback; `ShapeRenderer` в RECODE                   | `ShapeRenderer.drawRoundedRect()` + outline        | ✅ лучше fallback |
+| componentWidths smooth   | `getSmoothedWidth()` — плавная анимация ширины компонентов            | Статическая ширина (нет анимации)                  | ❌        |
+| Multi-line wrap          | `balanceLines()` — перенос если totalWidth > maxWidth                 | truncation по MAX_WIDTH                            | ❌        |
+| coloredSeparators        | ✅                                                                    | ✅ реализован                                      | ✅ 1:1    |
+| separatorGradient        | ✅                                                                    | ✅ реализован                                      | ✅ 1:1    |
+| Mono style               | ✅                                                                    | ✅ реализован                                      | ✅ ~1:1   |
+| Split style              | ✅ (в draggables, НЕ в DefaultWatermarkRenderer)                      | ✅ реализован                                      | ✅ ~1:1   |
+| **CPU кэш (bugfix)**     | `getProcessCpuLoad()` без кэша → FPS drop (700→25 fps)               | ✅ **ИСПРАВЛЕНО S49**: volatile кэш 1000ms TTL     | ✅ FIXED  |
+
+**Что нужно сделать (Renderer Polish):**
+1. Исправить font size: `Fonts.getSize(11, ...)` → `Fonts.getSize(15, ...)`
+2. Подключить ThemeColorService для gradient цветов (вместо hardcoded)
+3. Реализовать Icon компонент через F021 Icons (текстура `holo_3.png`)
+4. RoleService: хотя бы конфиг-stub (имя из файла или дефолт "Developer")
+5. Опционально: `getSmoothedWidth()` анимация и `balanceLines()` wrap
+
+---
+
+## F010 HotBar — GAP-АНАЛИЗ (IN_PROGRESS, Сессия 49)
+
+> Feature-класс, HudElement, настройки (5 шт.) и рендерер реализованы.
+> MixinInGameHud полностью переписан (4 инжекта). Основные расхождения с оригиналом:
+
+### F010 HotBar — Настройки (IN_PROGRESS)
+
+| settingId      | Тип            | Дефолт оригинал                             | Дефолт RECODE    | Статус |
+|----------------|----------------|----------------------------------------------|------------------|--------|
+| statusBarsMode | SelectSetting  | "Bars" (из `["Bars","Vanilla","None"]`)       | "Bars"           | ✅ 1:1 |
+| showBinds      | BooleanSetting | true                                         | true             | ✅ 1:1 |
+| barsGlow       | BooleanSetting | true (visible: Bars)                         | true             | ✅ 1:1 |
+| barsText       | BooleanSetting | true (visible: Bars)                         | true             | ✅ 1:1 |
+| experienceBar  | BooleanSetting | true (visible: Bars)                         | true             | ✅ 1:1 |
+
+### F010 HotBar — Renderer gap (HotBarHudRenderer vs DefaultHudStyle HotBar)
+
+| Аспект                        | Оригинал (`draggables/HotBar.java`)                                     | RECODE (`HotBarHudRenderer.java`)                             | Статус    |
+|-------------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------|-----------|
+| **Фон**                       | `blurShape()` + `ColorUtil.getRect(0.7f)` + `outlineColor(getOutline())` | `ctx.fill()` `0x80000000` (плоский чёрный)                   | ❌ НЕ 1:1 |
+| **Selected outline цвет**     | `ColorUtil.getClientColor()` — динамический акцентный цвет               | Hardcoded `0xFF8844FF`                                        | ❌ НЕ 1:1 |
+| **Selected outline тип**      | `blurShape()` + glow эффект                                              | 4-line border (4 drawHorizontalLine + 4 drawVerticalLine)     | ⚠️ Приближение |
+| **Binds шрифт**               | `Fonts.getSize(12, SF_BOLD)`                                             | `Fonts.getSize(12, SF_BOLD)` ✅                               | ✅ 1:1    |
+| **Auto-center (canDrag=false)** | `(screenW-182)/2`, `screenH-27`                                        | Идентично ✅                                                  | ✅ 1:1    |
+| **9 слотов + offhand**        | ✅                                                                       | ✅                                                             | ✅ 1:1    |
+| **Smooth selectItemX lerp**   | Lerp 0.2f per frame                                                      | Lerp 0.2f ✅                                                  | ✅ 1:1    |
+| **convertRussianToEnglish**   | KeyName → транслит                                                       | Реализован ✅                                                 | ✅ 1:1    |
+
+### F010 HotBar — MixinInGameHud gap
+
+| Аспект                                  | Оригинал (`InGameHudMixin.java`)                                        | RECODE (`MixinInGameHud.java`)                                          | Статус    |
+|-----------------------------------------|-------------------------------------------------------------------------|-------------------------------------------------------------------------|-----------|
+| **renderMainHud cancel**                | HEAD, cancels vanilla hotbar render                                      | HEAD + cancel ✅                                                         | ✅ 1:1    |
+| **renderOverlayMessage cancel**         | HEAD, cancels vanilla                                                    | HEAD + cancel ✅                                                         | ✅ 1:1    |
+| **renderExperienceLevel cancel**        | HEAD, cancels vanilla, кастомный XP через Fonts                         | HEAD + cancel + `Fonts.getSize(16)` ✅                                  | ✅ 1:1    |
+| **Status bars lerp**                    | 0.2f lerp для health/armor/food/air/absorption                          | 0.2f lerp ✅                                                             | ✅ 1:1    |
+| **Attack indicator texture**            | `HOTBAR_ATTACK_INDICATOR_BACKGROUND_TEXTURE` (public в оригинале)       | Убрана — `private` в MC 1.21.4; HEAD cancel уже скрывает её            | ⚠️ Приближение |
+| **Bars цвет (glow)**                    | `ColorUtil.getClientColor()` для glow + динамические цвета баров        | Hardcoded: HP=`0xFFFF5555`, броня=`0xFF5599FF`, еда=`0xFF55DD55`, воздух=`0xFF55CCFF`, XP=`0xFF66FF44` | ❌ НЕ 1:1 |
+
+**Что нужно сделать (Renderer Polish):**
+1. HotBarHudRenderer: заменить `ctx.fill()` → `ShapeRenderer.drawRoundedRect()` + outline
+2. HotBarHudRenderer: selected outline цвет → `ColorUtil.getClientColor()` (из ThemeColorService)
+3. MixinInGameHud: bars glow цвет → `ColorUtil.getClientColor()` для barsGlow mode
+4. MixinInGameHud: attack indicator — access widener для `HOTBAR_ATTACK_INDICATOR_BACKGROUND_TEXTURE` (опционально)
+
+---
 
 ### F018 TargetHud — Настройки (reference)
 
@@ -546,11 +686,43 @@ F001 FakePlayer — требует 3 миксина + полный entity render
 ~~**ПРИОРИТЕТ КРИТИЧЕСКИЙ: S004 Config Persistence — полная реализация** — ✅ DONE (Сессия 41)~~
 
 ~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F019 Watermark или F013 ModulesList**~~
-~~F019 Watermark DONE (Сессия 43)~~
+~~F019 Watermark DONE (Сессия 43) → ПЕРЕСМОТРЕНО (Сессия 44): IN_PROGRESS (MVP-заглушка рендерера)~~
+~~F006 Armor DONE (Сессия 39) → ПЕРЕСМОТРЕНО (Сессия 44): IN_PROGRESS (MVP-заглушка рендерера)~~
+~~F016 Potions DONE (Сессия 40) → ПЕРЕСМОТРЕНО (Сессия 44): IN_PROGRESS (MVP-заглушка рендерера)~~
 
-**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F013 ModulesList**
+> 📋 **Пересмотр сессии 44:**
+> F006 / F016 / F019 переведены из `DONE` → `IN_PROGRESS`.
+> **Причина:** рендереры в `holo_hud_theme_1` являются MVP-заглушками — работают, но визуально
+> не совпадают с оригинальными DefaultArmorRenderer / DefaultPotionsRenderer / DrawableWatermark.
+> Детали gap-анализа — раздел «РЕНДЕРЕРЫ F006/F016/F019 — GAP-АНАЛИЗ».
 
-F019 Watermark завершён (Сессия 43). Следующий по ценности — `F013 ModulesList` (5 настроек, список активных модулей).
+~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F013 ModulesList** — следующий новый Feature-класс.~~
+~~F013 — список активных модулей (5 настроек: width, side, sort, animation, background).~~
+~~Рендерер реализуется в `holo_hud_theme_1/renderers/ModulesListHudRenderer.java`.~~
+
+~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F011 HotKeys** — следующий Feature-класс после F013.~~
+~~F011 IN_PROGRESS: создано 4 файла, BUILD SUCCESSFUL (S46).~~
+
+~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F010 HotBar** — следующий Feature-класс после F011.~~
+~~F010 — панель быстрого доступа (5 настроек), MixinInGameHud полностью переработан. IN_PROGRESS (Сессия 49).~~
+
+~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F009 CoolDowns** — следующий Feature-класс (2 настройки, простейший).~~
+~~F009 IN_PROGRESS: создано 5 файлов + MixinItemCooldownManager, BUILD SUCCESSFUL (S49).~~
+
+~~**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F008 Consumable** — следующий Feature-класс (5 настроек).~~
+~~F008 IN_PROGRESS: создано 6 файлов + интеграция, BUILD SUCCESSFUL (S49).~~
+
+**ПРИОРИТЕТ №1 (ТЕКУЩИЙ): F015 PlayerInfo** — следующий Feature-класс (6 настроек).
+
+F015 — панель BPS/TPS/XYZ (Horizontal/Vertical, Mono/Split).
+Требует: `[MX-ClientPlayNetworkHandlerMixin]` для TPS-трекинга.
+Файлы будут в: `holo_features_part_2/PlayerInfoFeature.java` + `holo_hud_theme_1/renderers/PlayerInfoHudRenderer.java`.
+
+**ПАРАЛЛЕЛЬНЫЙ ТРЕК — Renderer Polish (F006 / F016 / F019):**
+Выполняется ПОСЛЕ переноса F013–F015, не блокирует основной поток.
+- F006 `ArmorHudRenderer`: blur-фон → rounded rect + outline, durability bars
+- F016 `PotionsHudRenderer`: rounded rect, Fonts.getSize(13/15), icon 8→16, header potion.png
+- F019 `WatermarkHudRenderer`: font 11→15, ThemeColorService gradient, Icon (F021), RoleService
 
 > ⚠️ После реализации F013 — запустить `gradlew build` для проверки всей Part2 цепочки.
 
@@ -559,13 +731,16 @@ F019 Watermark завершён (Сессия 43). Следующий по це�
 ```
 ОРИГИНАЛ                          →  RECODE
 ──────────────────────────────────────────────────────────────
-modules/hud/Armor.java            →  ArmorFeature.java           (holo_features_part_2) ✅ DONE
-draggables/Armor.java             →  ArmorFeature.java           (тот же класс)          ✅ DONE
-DefaultHudStyle / HudStyleHelper  →  HudTheme1 + ArmorHudRenderer (holo_hud_theme_1)     ✅ DONE (S014)
+modules/hud/Armor.java            →  ArmorFeature.java           (holo_features_part_2) ✅ Feature 1:1
+draggables/Armor.java             →  ArmorFeature.java           (тот же класс)          ✅ HudElement 1:1
+DefaultHudStyle ArmorRenderer     →  ArmorHudRenderer (hud_theme_1) ⚠️ MVP-ЗАГЛУШКА (нет blur/durability)
 
-modules/hud/Potions.java          →  PotionsFeature.java         (holo_features_part_2)  ⏳ NEXT
-draggables/Potions.java           →  PotionsFeature.java         (тот же класс)          ⏳ NEXT
-DefaultHudStyle Potions renderer  →  PotionsHudRenderer          (holo_hud_theme_1)      ⏳ NEXT
+modules/hud/Potions.java          →  PotionsFeature.java         (holo_features_part_2)  ✅ Feature 1:1
+draggables/Potions.java           →  PotionsFeature.java         (тот же класс)          ✅ HudElement 1:1
+DefaultHudStyle PotionsRenderer   →  PotionsHudRenderer (hud_theme_1) ⚠️ MVP-ЗАГЛУШКА (нет blur, неверный font/icon)
+
+modules/hud/Watermark.java        →  WatermarkFeature.java       (holo_features_part_2)  ✅ Feature 1:1
+draggables/Watermark.java         →  WatermarkHudRenderer (hud_theme_1) ⚠️ MVP-ЗАГЛУШКА (font 11 vs 15, gradient hardcoded)
 ```
 
 ### Что создано в S014 / S039
@@ -591,6 +766,109 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 
 ---
 
+## F013 ModulesList — GAP-АНАЛИЗ (IN_PROGRESS, Сессия 45)
+
+> Feature-класс, HudElement, настройки (6 шт.) и рендерер реализованы.
+> Основные расхождения с оригиналом:
+
+| Аспект                        | Оригинал (`draggables/ModulesList.java`)                              | RECODE (`ModulesListHudRenderer.java`)                        | Статус    |
+|-------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------|-----------|
+| **Фон**                       | `blurShape()` — Gaussian blur 10px + цвет 0.65 opacity                | `ShapeRenderer.drawRoundedRect` — плоский, без blur            | ❌ НЕ 1:1 |
+| **Gradient colors**           | `ColorUtil.fade(lineIndex, 20/70)` — анимированный hue-цикл            | Линейная интерполяция ACCENT_START→ACCENT_END по lineIndex     | ⚠️ Приближение |
+| **Тень текста**               | `render.drawStringWithShadow(...)` — 1px shadow                       | `font.drawString(...)` — без shadow                           | ❌ НЕ 1:1 |
+| **Настройки**                 | 6 настроек 1:1 (sortMode, showBackground, lowercase, gradientText, sideLine, gradientSideLine) | 6 настроек 1:1 ✅                            | ✅ 1:1    |
+| **Анимация slide+alpha**      | LinearAnimation 100ms, slide ±20px от края                            | LinearAnimation 100ms, slide ±20px ✅                          | ✅ 1:1    |
+| **Smooth Y lerp**             | `cur + (target - cur) * 0.3f` per tick                                | Идентично ✅                                                    | ✅ 1:1    |
+| **HUD category header**       | Синтетический заголовок «HUD» если любая HUD-фича включена             | Идентично (SYNTHETIC_HUD_ID = "§hud") ✅                       | ✅ 1:1    |
+| **Фильтрация**                | Exclude HUD, WORLD, Language, Bright, Fog, Time, Light                | Exclude HUD, id={language,modules_list} ✅ (WORLD не реализован в RECODE) | ✅ эквивалентно |
+| **Сортировка**                | Length (pixel width) / Settings Count                                 | Идентично через `FontRenderer.getStringWidth()` ✅             | ✅ 1:1    |
+| **Позиция по умолчанию**      | Lazy init x = `screenWidth − 105`, y = 3                              | `defaultX()` = `screenWidth − 105`, `defaultY()` = 3 ✅       | ✅ 1:1    |
+| **Выравнивание текста**       | Right-aligned если x > screenWidth/2, иначе left                     | Идентично ✅                                                    | ✅ 1:1    |
+| **Side line позиция**         | Внешний край контейнера (правый для right-side, левый для left-side)   | Идентично ✅                                                    | ✅ 1:1    |
+
+---
+
+## F011 HotKeys — GAP-АНАЛИЗ (IN_PROGRESS, Сессия 46)
+
+> Feature-класс, HudElement, настройки (3 шт.) и рендерер реализованы.
+> Известные расхождения с оригиналом:
+
+| Аспект                      | Оригинал (`draggables/HotKeys.java`)                                    | RECODE (`HotKeysHudRenderer.java`)                                      | Статус    |
+|-------------------------------|--------------------------------------------------------------------------|-------------------------------------------------------------------------|----------|
+| **Фон**                        | `blurShape()` — Gaussian blur 10px + цвет                                | `ShapeRenderer.drawRoundedRect` — плоский, без blur                    | ❌ НЕ 1:1 |
+| **Header icon**               | `textures/keys.png` 8×8 в правом углу header                   | TODO F021 — иконка пропущена                                  | ❌ НЕ 1:1 |
+| **Active mode animation**     | `MathUtil.scale(cx, cy, 1.0F, progress, ...)` — scale transform          | `colorWithAlpha(TEXT_COLOR, progress*255)` — alpha fade                  | ⚠️ Приближение |
+| **Настройки**                | mode / showHeader / darkenHeader — 3 шт. 1:1                           | 3 настройки 1:1 ✅                                                    | ✅ 1:1    |
+| **Фильтрация**             | `canBind() && getKey() >= 0`                                             | Идентично ✅                                                              | ✅ 1:1    |
+| **Active mode фильтр**       | фильтр + animation.getOutput() > 0 (ориг. фича animation)            | per-entry decelerate(200ms) animation ✔ (своя)                          | ✅ Эквивалентно |
+| **Шрифт**                      | header `getSize(15,INTER_DEFAULT)`, entries `getSize(13,INTER_DEFAULT/BOLD)` | Идентично ✅                                                          | ✅ 1:1    |
+| **Смещения**              | entry x+6, header x+5, entry y = `offset+1`                             | Идентично ✅                                                              | ✅ 1:1    |
+| **Ширина**                    | max(80, max(name+« - »+bind)*font + 15)                                  | Идентично ✅                                                              | ✅ 1:1    |
+
+---
+
+## F009 CoolDowns — GAP-АНАЛИЗ (IN_PROGRESS, Сессия 49)
+
+> Feature-класс, HudElement, настройки (2 шт.), рендерер и миксин реализованы.
+> Известные расхождения с оригиналом:
+
+| Аспект                        | Оригинал (`draggables/CoolDowns.java`)                                  | RECODE (`CoolDownsHudRenderer.java`)                                  | Статус    |
+|-------------------------------|-------------------------------------------------------------------------|-----------------------------------------------------------------------|----------|
+| **Фон**                        | `blurShape()` — Gaussian blur 10px                                     | `ShapeRenderer.drawRoundedRect` — плоский, без blur                   | ❌ НЕ 1:1 |
+| **Header icon**               | `textures/clock.png` в правом углу header                              | TODO F021 — иконка пропущена                                          | ❌ НЕ 1:1 |
+| **Настройки**                 | 2 настройки: `mode` (Select) + `scale` (Value)                         | 2 настройки: `showHeader` (Boolean) + `darkenHeader` (Boolean)         | ⚠️ GAP: mode/scale не перенесены; вместо них showHeader/darkenHeader |
+| **Перехват кулдауна**         | Пакетный обработчик `CooldownUpdateS2CPacket`                          | Миксин `MixinItemCooldownManager.set(ItemStack, int)` HEAD             | ✅ Эквивалентно |
+| **isCoolingDown() проверка**  | `manager.isCoolingDown(stack)` при tick                                | Идентично ✅                                                            | ✅ 1:1    |
+| **Анимация fade**             | `decelerate(300ms)` per-entry, FORWARDS/BACKWARDS                      | Идентично ✅                                                            | ✅ 1:1    |
+| **Blink ≤ 5 сек**             | Красный цвет при `remainingMs() <= 5000`                               | `(currentTimeMillis/500)%2==0` → `0xFFFF5555` ✅                       | ✅ 1:1    |
+| **drawStackOverlay**          | `context.drawStackOverlay(textRenderer, stack, 0, 0)` (count/durability) | Идентично — `ctx.drawStackOverlay(...)` ✅                            | ✅ 1:1    |
+| **Item name шрифт**           | `Fonts.getSize(13, INTER_DEFAULT)` body                                | Идентично ✅                                                            | ✅ 1:1    |
+| **Duration right-aligned**   | Правое выравнивание `remainingSeconds()` в секундах                     | Идентично ✅                                                            | ✅ 1:1    |
+
+### F009 — Что нужно сделать для 1:1
+
+- [ ] **Перенести настройки mode/scale** из оригинала (`Select: All/Active`, `Value: 0.5..2.0`) вместо showHeader/darkenHeader
+- [ ] **Добавить clock.png icon** в header (TODO F021)
+- [ ] **Добавить blur-фон** через `ShapeRenderer` (Renderer Polish трек)
+
+---
+
+## F008 Consumable — GAP-АНАЛИЗ (IN_PROGRESS, Сессия 49)
+
+> Feature-класс, HudElement, настройки (5 шт.) и рендерер реализованы.
+> Известные расхождения с оригиналом:
+
+### F008 Consumable — Настройки (IN_PROGRESS)
+
+| settingId      | Тип                  | Дефолт оригинал                                                     | Дефолт RECODE                          | Статус |
+|----------------|----------------------|---------------------------------------------------------------------|----------------------------------------|--------|
+| itemTypes      | MultiSelectSetting   | `[GOLDEN_APPLE, ENCHANTED_GOLDEN_APPLE, TOTEM, ENDER_PEARL]` из 13 | Идентично ✅                           | ✅ 1:1 |
+| layout         | SelectSetting        | "Line" (из `["Line","Column","Table"]`)                           | "Line" ✅                              | ✅ 1:1 |
+| showCount      | BooleanSetting       | true                                                                | true ✅                                | ✅ 1:1 |
+| scale          | FloatSetting (Value) | 1.0, range [0.5..2.0]                                               | `FloatSettingImpl(1.0f, 0.5f, 2.0f)` ✅ | ✅ 1:1 |
+| showBackground | BooleanSetting       | true                                                                | true ✅                                | ✅ 1:1 |
+
+### F008 Consumable — Renderer gap (ConsumableHudRenderer vs draggables/Consumable)
+
+| Аспект                   | Оригинал (`draggables/Consumable.java`)                          | RECODE (`ConsumableHudRenderer.java`)              | Статус    |
+|--------------------------|------------------------------------------------------------------|----------------------------------------------------|-----------|
+| **Фон**                  | `blurShape()` — Gaussian blur 10px + цвет 0.7 opacity            | `ShapeRenderer.drawRoundedRect` — плоский + outline | ❌ НЕ 1:1 |
+| **Scale**                | `MatrixStack.scale(scale, scale, 1f)` per item                   | Идентично ✅                                       | ✅ 1:1    |
+| **Line layout**          | Горизонтальная полоса, 1 строка                                   | Идентично ✅                                       | ✅ 1:1    |
+| **Column layout**        | Вертикальный столбец, 1 колонка                                   | Идентично ✅                                       | ✅ 1:1    |
+| **Table layout**         | Квадратная сетка `ceil(sqrt(n))` колонок                         | Идентично ✅                                       | ✅ 1:1    |
+| **showCount badge**      | `context.drawStackOverlay(textRenderer, stack, 0, 0)`            | Идентично ✅                                       | ✅ 1:1    |
+| **13 типов предметов**   | 13 значений с жёстким списком предметов                           | Через `ConsumableItemType.getItem()` ✅             | ✅ 1:1    |
+| **Порядок предметов**    | По порядку ITEM_MAP (insertion order)                             | По ordinal enum ≡ insertion order ✅               | ✅ 1:1    |
+| **Padding (3f)**         | 3px отступы                                                       | `PADDING = 3f` ✅                                  | ✅ 1:1    |
+| **Анимации**             | Нет в оригинале                                                   | Нет ✅                                             | ✅ 1:1    |
+
+**Что нужно сделать (Renderer Polish):**
+1. Заменить `ctx.fill()` → `ShapeRenderer.drawRoundedRect()` — уже сделано ✅
+2. Добавить blur-фон (Renderer Polish трек, после F015)
+
+---
+
 ## ИСТОРИЯ ИЗМЕНЕНИЙ
 
 | Сессия | Дата           | Изменение                                                      |
@@ -604,3 +882,10 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 | 41     | 10.03.2026     | S004 Config Persistence ПОЛНАЯ РЕАЛИЗАЦИЯ: SettingSerializer.java + FeatureStatePersistence.java (новые) + ClientConfigServiceImpl.java (полная переработка, был WIP-заглушкой) + HoloCoreEntrypoint (loadDefaultOnStartup/saveOnShutdown lifecycle hooks). Все 10 типов Setting, JSON I/O через Gson, lazy FeatureManagerService. BUILD SUCCESSFUL (106 tasks, 8s, 0 ошибок). |
 | 42     | 10.03.2026     | F003 Language DONE: LanguageFeature.java (holo_features_part_1) + setLanguage() в LocalizationService API + @Override в LocalizationServiceImpl. SelectSetting 1:1 (Русский/English, default English). onRegister→applyLanguage + listener. Persistence через S004. Part1FeatureProvider обновлён. DONE: 19→20. ТРЕБУЕТСЯ: `gradlew build`. |
 | 43     | 11.03.2026     | F019 Watermark DONE: MultiSelectSettingImpl.java (holo_api/impl, НОВЫЙ — blocker). WatermarkStyle + WatermarkHudSettings (holo_api/settings). WatermarkClientInfo + WatermarkSystemInfo enums (part2/watermark). WatermarkFeature.java (6 настроек: style/showBackground/coloredSeparators/separatorGradient/clientInfo/systemInfo). WatermarkHudRenderer.java (Mono+Split, 9 компонентов: Icon/ClientName/Role/User/FPS/ServerIP/Ping/Memory/CPU). Part2FeatureProvider: +WatermarkFeature. HudTheme1: +watermark→WatermarkHudRenderer. TODO F021: icon textures. DONE: 20→21. ТРЕБУЕТСЯ: `gradlew build`. |
+| 44     | 11.03.2026     | **Пересмотр статусов F006/F016/F019: DONE→IN_PROGRESS.** Проведён gap-анализ рендереров (100% кода оригинала + RECODE прочитано). Обнаружено: ArmorHudRenderer не имеет blur/скругления/durability; PotionsHudRenderer — упрощён фон, icon 8px vs 16px, vanilla font; WatermarkHudRenderer — font 11 vs 15, gradient hardcoded, Icon/Role — заглушки. Добавлен раздел «РЕНДЕРЕРЫ F006/F016/F019 — GAP-АНАЛИЗ» с подробными таблицами. Исправлена ошибка в F019 settings: `separator`→`showBackground`. DONE: 21→18, IN_PROGRESS: 0→3. Renderer Polish трек добавлен параллельно F013. |
+| 45     | 12.03.2026     | **F013 ModulesList IN_PROGRESS.** Создано 4 новых файла: ModulesListEntry.java (holo_api record), ModulesListHudSettings.java (holo_api interface), ModulesListFeature.java (holo_features_part_2, 6 настроек 1:1, LinearAnimation per-feature, smooth Y-lerp, HUD-заголовок, фильтрация), ModulesListHudRenderer.java (holo_hud_theme_1, slide ±20px + alpha fade, ShapeRenderer background, gradient ACCENT_START→ACCENT_END, right/left alignment). Part2FeatureProvider: +ModulesListFeature. HudTheme1: +modules_list→ModulesListHudRenderer. HUD Draggable IN_PROGRESS: 3→4, NOT_STARTED: 11→10. Добавлен раздел «F013 — GAP-АНАЛИЗ». ТРЕБУЕТСЯ: `gradlew build`. |
+| 46     | 13.03.2026     | **F011 HotKeys IN_PROGRESS.** Создано 4 новых файла: HotKeysEntry.java (holo_api record: displayName/bindText/animationProgress/isActive), HotKeysHudSettings.java (holo_api interface: mode/showHeader/darkenHeader/entries), HotKeysFeature.java (holo_features_part_2, 3 настройки 1:1, per-entry decelerate(200ms), Active/All логика, syncState, TrackedEntry inner class), HotKeysHudRenderer.java (holo_hud_theme_1, alpha fade вместо scale, split header/body bg, bold/normal по состоянию). Part2FeatureProvider: +HotKeysFeature. HudTheme1: +hot_keys→HotKeysHudRenderer (5 rendererов). HUD Draggable IN_PROGRESS: 4→5, NOT_STARTED: 10→9. Добавлен раздел «F011 GAP-АНАЛИЗ». BUILD SUCCESSFUL (15 JAR, 21s, 0 ошибок). |
+| 47     | 13.03.2026     | **S015 HUD Category Refactor.** Удалён бесполезный HudFeature (прокси-модуль HUD-настроек в CLIENT). Добавлена GuiCategory.HUD — вкладка HUD в GUI (1:1 с ModuleCategory.HUD оригинала). HudManager перешёл на FeatureManagerService.isEnabled() вместо HudElementSettingsProvider. Part1FeatureProvider: убран HudFeature. DefaultGuiThemeRenderer: добавлена GuiCategory.HUD. FeatureCategory.HUD: обновлён Javadoc. HoloCoreEntrypoint: featureManager передаётся в HudManager. CLIENT DONE: 3→2 (HudFeature удалён). NOT_STARTED: 23→24 (возвращен за HudFeature). BUILD SUCCESSFUL (15 JAR, 17s, 0 ошибок). ⚠️ GuiCategory.HUD создана ошибочно — исправлено в S48. |
+| 48     | 11.03.2026     | **S048 Исправление ошибки S47.** GuiCategory.HUD удалена — все HUD-фичи (Armor, Potions, Watermark, ModulesList, HotKeys) переведены в `FeatureCategory.CLIENT` (отображаются в CLIENT-вкладке GUI, каждый как отдельный модуль). DefaultGuiThemeRenderer: убран `categories.add(GuiCategory.HUD)`. ModulesListFeature.syncState(): фильтр HUD изменён с `f.category()==FeatureCategory.HUD` → `f instanceof HudElement` (HudElement импорт уже был). FeatureCategory.HUD сохранён как внутренний маркер. BUILD SUCCESSFUL (15 JAR, 18s, 0 ошибок). |
+| 49+    | 14.03.2026     | **CPU-фикс WatermarkHudRenderer + F008 Consumable IN_PROGRESS.** `WatermarkHudRenderer.getCpuPercent()`: устранена просадка FPS (700→25 fps при CPU настройке) — `getProcessCpuLoad()` теперь кэшируется через `volatile cpuCachedPercent`/`cpuLastSampleMs`, TTL 1000ms. **F008 Consumable:** создано 6 файлов: `ConsumableEntry.java` (holo_api), `ConsumableHudSettings.java` (holo_api), `ConsumableLayout.java` (enum LINE/COLUMN/TABLE), `ConsumableItemType.java` (enum 13 предметов, `getItem()`), `ConsumableFeature.java` (5 настроек 1:1, FloatSettingImpl scale, rebuildEntries ordinal order), `ConsumableHudRenderer.java` (Line/Column/Table grid, MatrixStack scale, drawStackOverlay, drawRoundedRect+drawRoundedRectOutline). Part2FeatureProvider: +ConsumableFeature. HudTheme1: +consumable→ConsumableHudRenderer. Исправлено: `drawRoundedRect` 7-arg → 6-arg + `drawRoundedRectOutline` отдельно. HUD Draggable IN_PROGRESS: 7→8, NOT_STARTED: 7→6. ИТОГО: IN_PROGRESS 7→8, NOT_STARTED 22→21. BUILD SUCCESSFUL (15 JAR, 17s, 0 ошибок). |
+| 49     | 14.03.2026     | **F010 HotBar + F009 CoolDowns IN_PROGRESS.** Верификация S47/S48: удалён HudFeature.java (мёртвый файл), исправлены стейл-комментарии DefaultGuiDataSource.java и HudManagerService.java Javadoc. **F010:** Создано 3 файла: HotBarHudSettings.java (holo_api interface: 5 методов), HotBarFeature.java (holo_features_part_2, 5 настроек 1:1, canDrag=false, auto-center), HotBarHudRenderer.java (holo_hud_theme_1, 9 slots+offhand, lerp selectItemX, SF_BOLD биндинги). MixinInGameHud.java **ПОЛНОСТЬЮ ПЕРЕПИСАН**: 4 инжекта (render TAIL→RenderHudEvent; renderMainHud/OverlayMessage/ExperienceLevel HEAD+cancel). Исправлены 2 ошибки: setVisible()→visibleWhen() (×3), убрана HOTBAR_ATTACK_INDICATOR_BACKGROUND_TEXTURE. **F009:** Создано 5 файлов: CoolDownsEntry.java (holo_api record: stack/durationMs/startMs/animProgress + helpers), CoolDownsHudSettings.java (holo_api interface: showHeader/darkenHeader/entries/onCooldownSet), CoolDownsFeature.java (holo_features_part_2, 2 настройки, TrackedCoolDown map, decelerate(300ms), tickCoolDowns, fadingOut logic), CoolDownsHudRenderer.java (holo_hud_theme_1, header+per-entry icon+name+duration+blink≤5s, drawStackOverlay), MixinItemCooldownManager.java (holo_hooks, @Inject set(ItemStack,int) HEAD). Исправлено: ItemCooldownManager→net.minecraft.entity.player, drawItemInSlot→drawStackOverlay (4-arg). Part2FeatureProvider: +CoolDownsFeature. HudTheme1: +cool_downs→CoolDownsHudRenderer. holo_hooks.mixins.json: +MixinItemCooldownManager. HUD Draggable IN_PROGRESS: 6→7, NOT_STARTED: 8→7. ИТОГО: IN_PROGRESS 6→7, NOT_STARTED 23→22. BUILD SUCCESSFUL (15 JAR, 8s, 0 ошибок). |

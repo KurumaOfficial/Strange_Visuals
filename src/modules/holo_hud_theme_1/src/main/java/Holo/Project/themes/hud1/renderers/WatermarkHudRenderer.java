@@ -364,17 +364,31 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         return (int) ((total - free) * 100L / total);
     }
 
-    /** Загрузка CPU процесса (0-100%). Обновляется со скоростью JVM (~раз в 500ms). */
+    /**
+     * CPU-кэш — обновляется не чаще раза в секунду.
+     *
+     * <p><b>⚠️ Баг-фикс:</b> {@code getProcessCpuLoad()} — синхронный системный вызов JMX,
+     * занимает несколько мс. При вызове каждый рендер-фрейм (~600/с) это роняло FPS
+     * с 700 до 25. Кэш с TTL 1000 мс полностью устраняет просадку.</p>
+     * TODO: в будущем вернутся к этой проблеме и сравнить с оригиналом
+     */
+    private static volatile int  cpuCachedPercent = 0;
+    private static volatile long cpuLastSampleMs  = 0L;
+
+    /** Загрузка CPU процесса (0-100%). Кэшируется на 1000 мс. */
     private static int getCpuPercent() {
+        long now = System.currentTimeMillis();
+        if (now - cpuLastSampleMs < 1_000L) return cpuCachedPercent;
         try {
             OperatingSystemMXBean osBean = (OperatingSystemMXBean)
                 ManagementFactory.getOperatingSystemMXBean();
             double load = osBean.getProcessCpuLoad();
-            if (load < 0) return 0;  // -1 = недоступно
-            return Math.min(100, (int) (load * 100));
+            cpuCachedPercent = load < 0 ? 0 : Math.min(100, (int) (load * 100));
         } catch (Exception ignored) {
-            return 0;
+            cpuCachedPercent = 0;
         }
+        cpuLastSampleMs = now;
+        return cpuCachedPercent;
     }
 
     // ─────────────────────────────────────────────────── settings resolution ──

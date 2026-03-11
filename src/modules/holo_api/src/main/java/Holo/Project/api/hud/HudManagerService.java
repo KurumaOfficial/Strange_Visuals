@@ -130,29 +130,30 @@ public interface HudManagerService {
     void resetAllPositions();
 
     // ═══════════════════════════════════════════════════════════════════════
-    // SETTINGS PROVIDER (from HudFeature)
+    // SETTINGS PROVIDER (legacy, deprecated since S48)
     // ═══════════════════════════════════════════════════════════════════════
 
     /**
      * Устанавливает провайдер настроек HUD-элементов.
      *
-     * <p>Вызывается {@code HudFeature.onRegister()} — связывает настройки из GUI
-     * (enabled/style per element) с рендер-логикой HudManager.</p>
-     *
-     * <p>Может быть вызван повторно (замена провайдера при смене HudFeature).</p>
+     * <p><b>@deprecated (S48)</b> HudFeature удалён из провайдера фич. Включённость
+     * HUD-элементов управляется через {@code FeatureManagerService.isEnabled(id)}.
+     * Метод оставлен для бинарной совместимости и возможного будущего per-element
+     * style переключения.</p>
      *
      * @param provider провайдер настроек, не null
      */
     void setSettingsProvider(@NotNull HudElementSettingsProvider provider);
 
     /**
-     * Проверяет включённость HUD-элемента через настройки HudFeature.
+     * Проверяет включённость HUD-элемента.
      *
-     * <p>Если провайдер не задан — возвращает {@code true} (дефолт = включён).
-     * Если провайдер не знает элемент — тоже возвращает {@code true}.</p>
+     * <p>Если зарегистрирован {@code FeatureManagerService} — использует его.
+     * Иначе проверяет устаревший {@code HudElementSettingsProvider} (fallback).
+     * Если провайдер не задан — возвращает {@code true} (дефолт = включён).</p>
      *
      * @param elementId ID элемента
-     * @return true если элемент разрешён к рендеру настройками HudFeature
+     * @return true если элемент разрешён к рендеру
      */
     default boolean isElementEnabled(@NotNull String elementId) {
         return true; // Override in implementation

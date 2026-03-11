@@ -170,8 +170,8 @@ public final class HoloCoreEntrypoint implements ClientModInitializer, HoloCoreA
         serviceRegistry.register(ThemeManagerService.class, themeManager);
 
         // HudManager — реестр HUD элементов + рендер через RenderHudEvent
-        // Передаём themeManager для делегирования рендера в активную HUD тему (S014+)
-        hudManager = new HudManager(eventBus, themeManager);
+        // featureManager передаётся для проверки enabled-состояния каждой HUD-фичи (1:1 с Module.isEnabled())
+        hudManager = new HudManager(eventBus, themeManager, featureManager);
         serviceRegistry.register(HudManager.class, hudManager);
         serviceRegistry.register(HudManagerService.class, hudManager);
 

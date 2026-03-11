@@ -74,7 +74,7 @@ public final class PotionsFeature implements Feature, HudElement, PotionsHudStat
     @Override
     @NotNull
     public FeatureCategory category() {
-        return FeatureCategory.HUD;
+        return FeatureCategory.CLIENT;
     }
 
     @Override

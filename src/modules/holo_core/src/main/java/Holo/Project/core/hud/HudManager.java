@@ -36,6 +36,7 @@ package Holo.Project.core.hud;
 import Holo.Project.api.event.EventBus;
 import Holo.Project.api.event.EventPriority;
 import Holo.Project.api.event.events.RenderHudEvent;
+import Holo.Project.api.feature.FeatureManagerService;
 import Holo.Project.api.hud.HudElement;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.hud.HudElementSettingsProvider;
@@ -121,9 +122,14 @@ public final class HudManager implements HudManagerService {
     private final ThemeManagerService themeManager;
 
     /**
-     * Провайдер per-element настроек — приходит из HudFeature (CLIENT-фича).
-     * Отвечает за: isEnabled(id) и getStyle(id).
+     * FeatureManagerService — для проверки enabled-состояния HUD-фичи.
+     * 1:1 с оригиналом: {@code Module.isEnabled()} проверяется перед рендером драггабла.
      */
+    @Nullable
+    private final FeatureManagerService featureManager;
+
+    /** @deprecated Оставлен для бинарной совместимости. Включённость управляется через FeatureManagerService. */
+    @Deprecated
     @Nullable
     private HudElementSettingsProvider settingsProvider;
 
@@ -143,12 +149,15 @@ public final class HudManager implements HudManagerService {
      * <p>Приоритет HIGH — HudManager рендерится раньше фич, т.к. HUD
      * должен отрисоваться до GUI-оверлеев.</p>
      *
-     * @param eventBus     шина событий, не null
-     * @param themeManager менеджер тем для делегирования рендера, может быть null
+     * @param eventBus      шина событий, не null
+     * @param themeManager  менеджер тем для делегирования рендера, может быть null
+     * @param featureManager менеджер фич для проверки enabled-состояния, может быть null
      */
-    public HudManager(@NotNull EventBus eventBus, @Nullable ThemeManagerService themeManager) {
+    public HudManager(@NotNull EventBus eventBus, @Nullable ThemeManagerService themeManager,
+                      @Nullable FeatureManagerService featureManager) {
         Objects.requireNonNull(eventBus, "eventBus cannot be null");
         this.themeManager = themeManager;
+        this.featureManager = featureManager;
         eventBus.subscribe(RenderHudEvent.class, EventPriority.HIGH, this::onRenderHud);
         HoloLogger.debug("HudManager initialized, subscribed to RenderHudEvent");
     }
@@ -259,10 +268,10 @@ public final class HudManager implements HudManagerService {
      *
      * <h2>Порядок для каждого элемента:</h2>
      * <ol>
-     *   <li>Если {@code settingsProvider.isEnabled(id) == false} — пропускаем</li>
+     *   <li>Если {@code featureManager.isEnabled(id) == false} — пропускаем (1:1: Module.isEnabled())</li>
      *   <li>Если {@code element.isVisible() == false} — пропускаем</li>
      *   <li>Если элемент перетаскивается — обновляем его позицию из мыши + snap</li>
-     *   <li>Определяем рендерер: per-element стиль → глобальная тема</li>
+     *   <li>Определяем рендерер: глобальная тема</li>
      *   <li>Если рендерер найден — рендерим и кэшируем размер</li>
      * </ol>
      *
@@ -305,8 +314,8 @@ public final class HudManager implements HudManagerService {
             HudElement element = snapshot.get(i);
             String id = element.elementId();
 
-            // 1. Per-element enabled check (HudFeature настройки)
-            if (settingsProvider != null && !settingsProvider.isEnabled(id)) {
+            // 1. Feature enabled check — 1:1: Module.isEnabled() в оригинале
+            if (featureManager != null && !featureManager.isEnabled(id)) {
                 continue;
             }
 
@@ -341,7 +350,7 @@ public final class HudManager implements HudManagerService {
                     HudElement other = snapshot.get(j);
                     String otherId = other.elementId();
                     if (!other.canDrag()) continue;
-                    if (settingsProvider != null && !settingsProvider.isEnabled(otherId)) continue;
+                    if (featureManager != null && !featureManager.isEnabled(otherId)) continue;
                     if (!other.isVisible()) continue;
 
                     HudPosition otherPos = positions.get(otherId);
@@ -426,34 +435,24 @@ public final class HudManager implements HudManagerService {
     /**
      * Определяет рендерер для конкретного элемента.
      *
-     * <p>Приоритет:</p>
-     * <ol>
-     *   <li>Per-element стиль из settingsProvider → ищем в соответствующей теме</li>
-     *   <li>"None" → null (не рендерить)</li>
-     *   <li>"" или null → глобальная активная тема</li>
-     *   <li>Конкретный ID темы → та тема</li>
-     * </ol>
+     * <p>Использует глобальную активную HUD-тему.
+     * Если settingsProvider задан (deprecated, backward compat) — учитывает per-element стиль.</p>
      */
     @Nullable
     private HudElementRenderer resolveRenderer(@NotNull String elementId, @Nullable HudTheme globalTheme) {
-        String styleId = settingsProvider != null ? settingsProvider.getStyle(elementId) : "";
-
-        if ("None".equals(styleId)) {
-            return null; // Явно отключено через настройки
+        // Per-element стиль: только для backward compat с устаревшим settingsProvider
+        if (settingsProvider != null) {
+            String styleId = settingsProvider.getStyle(elementId);
+            if ("None".equals(styleId)) return null;
+            if (!styleId.isEmpty()) {
+                HudTheme perTheme = (themeManager != null)
+                    ? themeManager.getHudTheme(styleId).orElse(globalTheme)
+                    : globalTheme;
+                return (perTheme != null) ? perTheme.getRenderer(elementId) : null;
+            }
         }
-
-        HudTheme targetTheme;
-        if (styleId == null || styleId.isEmpty()) {
-            // Используем глобальную активную тему
-            targetTheme = globalTheme;
-        } else {
-            // Конкретная тема для этого элемента
-            targetTheme = (themeManager != null)
-                ? themeManager.getHudTheme(styleId).orElse(globalTheme)
-                : globalTheme;
-        }
-
-        return (targetTheme != null) ? targetTheme.getRenderer(elementId) : null;
+        // Глобальная тема
+        return (globalTheme != null) ? globalTheme.getRenderer(elementId) : null;
     }
 
     /**
@@ -471,23 +470,29 @@ public final class HudManager implements HudManagerService {
     // HudManagerService — SETTINGS PROVIDER
     // ═══════════════════════════════════════════════════════════════════════
 
+    /**
+     * @deprecated Включённость HUD-фич управляется через {@code FeatureManagerService}.
+     * Метод оставлен для бинарной совместимости.
+     */
+    @Deprecated
     @Override
     public void setSettingsProvider(@NotNull HudElementSettingsProvider provider) {
-        this.settingsProvider = Objects.requireNonNull(provider, "settingsProvider cannot be null");
-        HoloLogger.debug("HudManager: settings provider set ({})", provider.getClass().getSimpleName());
+        this.settingsProvider = provider;
+        HoloLogger.warn("HudManager.setSettingsProvider() is deprecated. Enable/disable via FeatureManager.");
     }
 
     @Override
     public boolean isElementEnabled(@NotNull String elementId) {
-        if (settingsProvider == null) return true;
-        return settingsProvider.isEnabled(elementId);
+        if (featureManager != null) return featureManager.isEnabled(elementId);
+        if (settingsProvider != null) return settingsProvider.isEnabled(elementId);
+        return true;
     }
 
     @Override
     @NotNull
     public String getElementStyleId(@NotNull String elementId) {
-        if (settingsProvider == null) return "";
-        return settingsProvider.getStyle(elementId);
+        if (settingsProvider != null) return settingsProvider.getStyle(elementId);
+        return "";
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -515,7 +520,7 @@ public final class HudManager implements HudManagerService {
 
             // canDrag() = false у Armor (фиксированная позиция) — 1:1 с оригиналом
             if (!element.canDrag()) continue;
-            if (settingsProvider != null && !settingsProvider.isEnabled(id)) continue;
+            if (featureManager != null && !featureManager.isEnabled(id)) continue;
             // isVisible() НЕ проверяем — 1:1 с оригиналом: AbstractDraggable.mouseClicked()
             // не проверяет видимость. Элемент можно перетащить даже без активных эффектов/брони.
 

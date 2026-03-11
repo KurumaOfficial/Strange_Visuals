@@ -26,7 +26,12 @@ public class Part2FeatureProvider implements FeatureProvider {
         return List.of(
             new ArmorFeature(),
             new PotionsFeature(),
-            new WatermarkFeature()
+            new WatermarkFeature(),
+            new ModulesListFeature(),
+            new HotKeysFeature(),
+            new HotBarFeature(),
+            new CoolDownsFeature(),
+            new ConsumableFeature()
         );
     }
 

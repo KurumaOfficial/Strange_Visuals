@@ -14,7 +14,7 @@
  * <h2>Рендеринг:</h2>
  * <p>Делегирован в {@code ArmorHudRenderer} (holo_hud_theme_1) через HudManager.
  * Метод {@link #render} намеренно пустой — fallback запрещён архитектурно.
- * Включение/выключение контролирует {@code HudFeature} (CLIENT) через {@code HudManagerService}.</p>
+ * Включение/выключение отслеживает {@code FeatureManagerService} — 1:1 с Module.isEnabled() оригинала.</p>
  *
  * <h2>Настройки:</h2>
  * <p>0 настроек — 1:1 с оригиналом ({@code modules/hud/Armor.java} имеет только
@@ -72,9 +72,9 @@ public class ArmorFeature implements Feature, HudElement {
     @Override
     @NotNull
     public FeatureCategory category() {
-        // HUD-элементы используют HUD категорию — она не отображается в GUI.
-        // Включение/выключение управляется через HudFeature во вкладке CLIENT.
-        return FeatureCategory.HUD;
+        // CLIENT — отображается в CLIENT-вкладке GUI вместе с остальными HUD-модулями.
+        // HudManager проверяет FeatureManagerService.isEnabled("armor") перед рендером.
+        return FeatureCategory.CLIENT;
     }
 
     @Override
@@ -159,8 +159,7 @@ public class ArmorFeature implements Feature, HudElement {
         if (client == null || client.player == null) {
             return false;
         }
-        // Включённость контролирует HudFeature через HudManagerService.isElementEnabled("armor").
-        // HudManager вызывает isVisible() ТОЛЬКО после проверки settingsProvider.isEnabled().
+        // HudManager проверяет FeatureManagerService.isEnabled("armor") до вызова isVisible().
         // Здесь проверяем только игровое условие: у игрока есть броня.
         for (ItemStack stack : client.player.getArmorItems()) {
             if (!stack.isEmpty()) {

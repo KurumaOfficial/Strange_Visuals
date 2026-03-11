@@ -13,7 +13,8 @@
     "MixinSplashOverlay",
     "MixinDownloadingTerrainScreen",
     "MixinConnectScreen",
-    "MixinChatScreen"
+    "MixinChatScreen",
+    "MixinItemCooldownManager"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -84,7 +84,7 @@ public final class WatermarkFeature implements Feature, HudElement, WatermarkHud
     @Override
     @NotNull
     public FeatureCategory category() {
-        return FeatureCategory.HUD;
+        return FeatureCategory.CLIENT;
     }
 
     @Override

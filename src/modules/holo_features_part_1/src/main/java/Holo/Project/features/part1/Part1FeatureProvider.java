@@ -20,7 +20,6 @@ public class Part1FeatureProvider implements FeatureProvider {
         return List.of(
             new LanguageFeature(),
             new NoFireFeature(),
-            new HudFeature(),
             new StyleSwitcherFeature(),
             new ThemeFeature()
         );

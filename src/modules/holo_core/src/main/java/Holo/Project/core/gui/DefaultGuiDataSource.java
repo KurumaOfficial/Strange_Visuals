@@ -34,8 +34,10 @@ public final class DefaultGuiDataSource implements GuiDataSource {
     @Override
     @NotNull
     public Collection<Feature> features() {
-        // HUD-элементы (броня, зелья и т.d.) управляются через HudFeature в CLIENT —
-        // они не должны появляться как отдельные фичи в GUI-вкладках
+        // FeatureCategory.HUD зарезервирован как внутренний маркер (S48).
+        // HUD-фичи (Armor, Potions, Watermark и т.д.) используют FeatureCategory.CLIENT
+        // и отображаются в CLIENT-вкладке GUI как отдельные модули (1:1 с оригиналом).
+        // Фильтр страхует от случайного использования FeatureCategory.HUD в будущем.
         return featureManager.getAllFeatures().stream()
             .filter(f -> f.category() != FeatureCategory.HUD)
             .collect(Collectors.toList());
