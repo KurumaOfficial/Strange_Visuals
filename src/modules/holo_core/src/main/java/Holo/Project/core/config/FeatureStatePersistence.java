@@ -456,9 +456,17 @@ final class FeatureStatePersistence {
     private static int getIntOrDefault(@NotNull JsonObject obj, @NotNull String key, int defaultValue) {
         JsonElement el = obj.get(key);
         if (el instanceof JsonPrimitive p) {
+            if (!p.isNumber()) {
+                HoloLogger.warn("Config key '{}' expected int, got '{}'; using default {}",
+                    key, p, defaultValue);
+                return defaultValue;
+            }
             try {
                 return p.getAsInt();
-            } catch (Exception ignored) {}
+            } catch (NumberFormatException | UnsupportedOperationException e) {
+                HoloLogger.warn("Config key '{}' has invalid int value '{}'; using default {}",
+                    key, p, defaultValue);
+            }
         }
         return defaultValue;
     }

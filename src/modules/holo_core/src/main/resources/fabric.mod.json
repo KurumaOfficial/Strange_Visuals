@@ -7,7 +7,7 @@
   "authors": ["Kuruma"],
   "contact": {},
   "license": "Proprietary",
-  "icon": "assets/holo_core/icon.png",
+  "icon": "assets/holo_core/holo.png",
   "environment": "client",
   "entrypoints": {
     "client": ["Holo.Project.core.HoloCoreEntrypoint"]

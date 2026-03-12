@@ -6,7 +6,7 @@
  *
  * <h2>Жизненный цикл:</h2>
  * <ol>
- *   <li>{@code HoloCoreEntrypoint.initManagers()} → {@code new HudManager(eventBus, themeManager)}</li>
+ *   <li>{@code HoloCoreEntrypoint.initManagers()} → {@code new HudManager(eventBus, themeManager, featureManager)}</li>
  *   <li>{@code Feature.onRegister(ctx)} → {@code hudManagerService.register(this)}</li>
  *   <li>{@code RenderHudEvent} (каждый кадр) → {@code onRenderHud()} → render всех visible</li>
  * </ol>
@@ -23,7 +23,7 @@
  * <p>Маппинг оригинала: {@code HudStyleHelper.render()} → {@code theme.getRenderer(id).render()}</p>
  *
  * <h2>Позиции:</h2>
- * <p>Хранятся in-memory в сессии. В будущем — сериализация через HoloConfig.</p>
+ * <p>Хранятся in-memory в рантайме и сериализуются через config persistence при save/load конфигов.</p>
  *
  * @author Kuruma
  * @since 4.0.0
@@ -513,6 +513,10 @@ public final class HudManager implements HudManagerService {
     @Override
     @NotNull
     public String getElementStyleId(@NotNull String elementId) {
+        HudElement element = elements.get(elementId);
+        if (element != null) {
+            return element.hudStyleId();
+        }
         if (settingsProvider != null) return settingsProvider.getStyle(elementId);
         return "";
     }

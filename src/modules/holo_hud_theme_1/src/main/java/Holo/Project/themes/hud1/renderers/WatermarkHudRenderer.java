@@ -386,6 +386,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
      */
     private static volatile int  cpuCachedPercent = 0;
     private static volatile long cpuLastSampleMs  = 0L;
+    private static volatile boolean cpuMetricWarned = false;
 
     /** Загрузка CPU процесса (0-100%). Кэшируется на 1000 мс. */
     private static int getCpuPercent() {
@@ -396,7 +397,11 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
                 ManagementFactory.getOperatingSystemMXBean();
             double load = osBean.getProcessCpuLoad();
             cpuCachedPercent = load < 0 ? 0 : Math.min(100, (int) (load * 100));
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            if (!cpuMetricWarned) {
+                cpuMetricWarned = true;
+                HoloLogger.warn("WatermarkHudRenderer: CPU metric unavailable, using 0%: {}", e.getMessage());
+            }
             cpuCachedPercent = 0;
         }
         cpuLastSampleMs = now;

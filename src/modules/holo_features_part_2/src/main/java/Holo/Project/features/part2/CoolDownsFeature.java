@@ -1,30 +1,9 @@
 /**
  * CoolDowns HUD feature.
  *
- * <p>Displays a list of items currently on cooldown (ender pearls, totems, shields, etc.).
- * Each entry shows the item icon, name, and remaining time in seconds.
- * Entries appear with a decelerate animation and fade out when the cooldown expires.</p>
- *
- * <h2>Маппинг оригинала:</h2>
- * <pre>
- * modules/hud/CoolDowns.java   →  CoolDownsFeature (Feature + HudElement + CoolDownsHudSettings)
- * draggables/CoolDowns.java    →  CoolDownsHudRenderer (holo_hud_theme_1)
- * super("CoolDowns", 120, 10, 80, 23, true)  →  defaultX()=120, defaultY()=10
- * </pre>
- *
- * <h2>Настройки (2, 1:1 с оригиналом):</h2>
- * <pre>
- * showHeader    Boolean  default=true
- * darkenHeader  Boolean  default=true  visible: showHeader=true
- * </pre>
- *
- * <h2>Источник данных:</h2>
- * <p>{@code MixinItemCooldownManager} calls {@link #onCooldownSet(ItemStack, int)} on the
- * game thread whenever a cooldown is applied.  {@link #onTick(FeatureContext)} checks for
- * expired cooldowns and drives the fade-out animation.</p>
- *
- * @author Kuruma
- * @since 4.0.0
+ * <p>Tracks item cooldowns and exposes a render snapshot for the active HUD theme.
+ * The feature is integrated and registered; visual 1:1 still depends on the blur-backed
+ * container used by the original renderer.</p>
  */
 package Holo.Project.features.part2;
 
@@ -45,6 +24,8 @@ import Holo.Project.api.feature.settings.CoolDownsEntry;
 import Holo.Project.api.feature.settings.CoolDownsHudSettings;
 import Holo.Project.api.hud.HudElement;
 import Holo.Project.api.hud.HudManagerService;
+import Holo.Project.api.system.font.FontRenderer;
+import Holo.Project.api.system.font.Fonts;
 import Holo.Project.api.util.HoloLogger;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -62,59 +43,56 @@ import java.util.Map;
 
 public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHudSettings {
 
-    // ─────────────────────────────────────────────────── layout constants ──
-
-    /** Default X — mirrors {@code super("CoolDowns", 120, 10, ...)}. */
     private static final int DEFAULT_X = 120;
-
-    /** Default Y — mirrors {@code super("CoolDowns", ..., 10, ...)}. */
     private static final int DEFAULT_Y = 10;
-
-    /** Initial minimum element width in pixels. Original: 80. */
-    private static final int MIN_WIDTH  = 80;
-
-    /** Default element height placeholder. Original: 23. */
-    private static final int MIN_HEIGHT = 23;
-
-    /** Animation duration for appear / disappear. Original: DecelerateAnimation 150ms. */
+    private static final float MIN_WIDTH = 80f;
+    private static final float MIN_HEIGHT = 23f;
+    private static final float HEADER_HEIGHT = 16f;
+    private static final float BODY_START_Y = 7f;
+    private static final float ROW_STEP_Y = 11f;
+    private static final float ENTRY_EXTRA_W = 30f;
+    private static final int FONT_ENTRY_SIZE = 13;
     private static final int ANIMATION_MS = 150;
 
-    // ─────────────────────────────────────────────────── settings ──
-
     private final CoolDownsSettings settings = new CoolDownsSettings();
-
-    // ─────────────────────────────────────────────────── runtime state ──
-
-    /**
-     * Tracked cooldown entries keyed by Item identity.
-     * Ordered by insertion — newest entries appear last.
-     * <em>Must only be mutated from the game thread.</em>
-     */
     private final Map<Item, TrackedCoolDown> tracked = new LinkedHashMap<>();
 
-    /** Immutable render snapshot rebuilt every tick. Volatile for safe render-thread read. */
     private volatile List<CoolDownsEntry> renderEntries = List.of();
+    private volatile float cachedWidth = MIN_WIDTH;
+    private volatile float cachedHeight = MIN_HEIGHT;
 
-    /** Cached element dimensions updated each tick. */
-    private volatile int cachedWidth  = MIN_WIDTH;
-    private volatile int cachedHeight = MIN_HEIGHT;
-
-    private @Nullable MinecraftClient  client;
+    private @Nullable MinecraftClient client;
     private @Nullable AnimationFactory animationFactory;
-    private boolean                    hudManagerAvailable;
+    private @Nullable FontRenderer bodyFont;
+    private boolean hudManagerAvailable;
 
-    // ──────────────────────────────────────────────── Feature identity ──
+    @Override
+    @NotNull
+    public String id() {
+        return "cool_downs";
+    }
 
-    @Override @NotNull public String id()           { return "cool_downs"; }
-    @Override @NotNull public String displayName()  { return "CoolDowns"; }
-    @Override @NotNull public FeatureCategory category() { return FeatureCategory.CLIENT; }
-    @Override @NotNull public FeatureSettings settings() { return settings; }
+    @Override
+    @NotNull
+    public String displayName() {
+        return "CoolDowns";
+    }
 
-    // ──────────────────────────────────────────── Feature lifecycle ──
+    @Override
+    @NotNull
+    public FeatureCategory category() {
+        return FeatureCategory.CLIENT;
+    }
+
+    @Override
+    @NotNull
+    public FeatureSettings settings() {
+        return settings;
+    }
 
     @Override
     public void onRegister(@NotNull FeatureContext ctx) {
-        client           = ctx.client();
+        client = ctx.client();
         animationFactory = ctx.services().require(AnimationFactory.class);
 
         ctx.services().register(CoolDownsHudSettings.class, this);
@@ -122,9 +100,10 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
         HudManagerService hudManager = ctx.services().get(HudManagerService.class).orElse(null);
         if (hudManager == null) {
             hudManagerAvailable = false;
-            HoloLogger.error("CoolDownsFeature: HudManagerService not found — HUD element will not render");
+            HoloLogger.error("CoolDownsFeature: HudManagerService not found - HUD element will not render");
             return;
         }
+
         hudManager.register(this);
         hudManagerAvailable = true;
     }
@@ -133,17 +112,23 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
     public void onEnable(@NotNull FeatureContext ctx) {
         tracked.clear();
         renderEntries = List.of();
+        cachedWidth = MIN_WIDTH;
+        cachedHeight = baseHeight();
     }
 
     @Override
     public void onDisable(@NotNull FeatureContext ctx) {
         tracked.clear();
         renderEntries = List.of();
+        cachedWidth = MIN_WIDTH;
+        cachedHeight = baseHeight();
     }
 
     @Override
     public void onTick(@NotNull FeatureContext ctx) {
-        if (client == null || client.player == null) return;
+        if (client == null || client.player == null) {
+            return;
+        }
         tickCoolDowns();
     }
 
@@ -155,15 +140,26 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
     @Override
     @NotNull
     public HealthStatus healthCheck() {
-        if (!hudManagerAvailable) return HealthStatus.failed("HudManagerService not available");
-        if (animationFactory == null) return HealthStatus.failed("AnimationFactory not available");
+        if (!hudManagerAvailable) {
+            return HealthStatus.failed("HudManagerService not available");
+        }
+        if (animationFactory == null) {
+            return HealthStatus.failed("AnimationFactory not available");
+        }
         return HealthStatus.ok();
     }
 
-    // ───────────────────────────────────────────────────── HudElement ──
+    @Override
+    @NotNull
+    public String elementId() {
+        return "cool_downs";
+    }
 
-    @Override @NotNull public String elementId()          { return "cool_downs"; }
-    @Override @NotNull public String elementDisplayName() { return "CoolDowns"; }
+    @Override
+    @NotNull
+    public String elementDisplayName() {
+        return "CoolDowns";
+    }
 
     @Override
     @NotNull
@@ -175,143 +171,185 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
     public boolean isVisible() {
         return client != null
             && settings.enabled().isEnabled()
-            && (!renderEntries.isEmpty()
-                || client.currentScreen instanceof ChatScreen);
+            && (!renderEntries.isEmpty() || client.currentScreen instanceof ChatScreen);
     }
 
-    @Override public int defaultX() { return DEFAULT_X; }
-    @Override public int defaultY() { return DEFAULT_Y; }
+    @Override
+    public int defaultX() {
+        return DEFAULT_X;
+    }
 
     @Override
-    public int getWidth(@NotNull DrawContext ctx) { return cachedWidth; }
+    public int defaultY() {
+        return DEFAULT_Y;
+    }
 
     @Override
-    public int getHeight(@NotNull DrawContext ctx) { return cachedHeight; }
+    public int getWidth(@NotNull DrawContext ctx) {
+        return (int) Math.ceil(cachedWidth);
+    }
+
+    @Override
+    public int getHeight(@NotNull DrawContext ctx) {
+        return (int) Math.ceil(cachedHeight);
+    }
 
     @Override
     public void render(@NotNull DrawContext ctx, int x, int y, float delta) {
-        // Vanilla fallback — active HUD theme provides CoolDownsHudRenderer.
+        // Vanilla fallback - active HUD theme provides CoolDownsHudRenderer.
     }
 
-    // ───────────────────────────────── CoolDownsHudSettings (interface) ──
+    @Override
+    public boolean showHeader() {
+        return settings.showHeader.isEnabled();
+    }
 
-    @Override public boolean showHeader()   { return settings.showHeader.isEnabled(); }
-    @Override public boolean darkenHeader() { return settings.darkenHeader.isEnabled(); }
+    @Override
+    public boolean darkenHeader() {
+        return settings.darkenHeader.isEnabled();
+    }
 
     @Override
     @NotNull
-    public List<CoolDownsEntry> entries() { return renderEntries; }
+    public List<CoolDownsEntry> entries() {
+        return renderEntries;
+    }
 
     @Override
     public void onCooldownSet(@NotNull ItemStack stack, int durationTicks) {
-        if (durationTicks <= 0 || animationFactory == null) return;
+        if (durationTicks <= 0 || animationFactory == null) {
+            return;
+        }
 
-        Item item = stack.getItem();
-
-        // Find the actual inventory stack for proper icon display.
-        // The mixin may pass a default stack, so we look up the real item.
-        ItemStack displayStack = findItemStack(item);
-
-        Animation anim = animationFactory.decelerate(ANIMATION_MS);
-        anim.setDirection(Direction.FORWARDS);
-        tracked.put(item, new TrackedCoolDown(displayStack, durationTicks, anim));
+        ItemStack displayStack = findItemStack(stack.getItem());
+        Animation animation = animationFactory.decelerate(ANIMATION_MS);
+        animation.setDirection(Direction.FORWARDS);
+        tracked.put(stack.getItem(), new TrackedCoolDown(displayStack, durationTicks, animation));
     }
 
-    // ──────────────────────────────────────────── tick state management ──
-
-    /**
-     * Per-tick update: checks for expired cooldowns, drives fade-out animations,
-     * removes dead entries, and rebuilds the render snapshot.
-     * Mirrors {@code draggables/CoolDowns.tick()} logic.
-     */
     private void tickCoolDowns() {
-        if (client == null || client.player == null) return;
+        if (client == null || client.player == null) {
+            return;
+        }
 
         var manager = client.player.getItemCooldownManager();
-
-        // ── Advance animations and detect expiry ──────────────────────────
         Iterator<Map.Entry<Item, TrackedCoolDown>> iter = tracked.entrySet().iterator();
         while (iter.hasNext()) {
-            TrackedCoolDown cd = iter.next().getValue();
+            TrackedCoolDown trackedCoolDown = iter.next().getValue();
 
-            if (!cd.fadingOut) {
-                long elapsed    = System.currentTimeMillis() - cd.startMs;
-                boolean expired = elapsed >= cd.durationMs
-                    || !manager.isCoolingDown(cd.stack);
+            if (!trackedCoolDown.fadingOut) {
+                long elapsed = System.currentTimeMillis() - trackedCoolDown.startMs;
+                boolean expired = elapsed >= trackedCoolDown.durationMs
+                    || !manager.isCoolingDown(trackedCoolDown.stack);
                 if (expired) {
-                    cd.fadingOut = true;
-                    cd.anim.setDirection(Direction.BACKWARDS);
+                    trackedCoolDown.fadingOut = true;
+                    trackedCoolDown.animation.setDirection(Direction.BACKWARDS);
                 }
             }
 
-            // Prune fully-faded entries
-            if (cd.fadingOut && cd.anim.isFinished(Direction.BACKWARDS)) {
+            if (trackedCoolDown.fadingOut
+                && trackedCoolDown.animation.isFinished(Direction.BACKWARDS)) {
                 iter.remove();
             }
         }
 
-        // ── Rebuild render snapshot ────────────────────────────────────────
         List<CoolDownsEntry> next = new ArrayList<>(tracked.size());
-        for (TrackedCoolDown cd : tracked.values()) {
+        for (TrackedCoolDown trackedCoolDown : tracked.values()) {
             next.add(new CoolDownsEntry(
-                cd.stack,
-                cd.durationMs,
-                cd.startMs,
-                cd.anim.getOutputFloat()
+                trackedCoolDown.stack,
+                trackedCoolDown.durationMs,
+                trackedCoolDown.startMs,
+                trackedCoolDown.animation.getOutputFloat()
             ));
         }
 
-        renderEntries = List.copyOf(next);
-        cachedWidth   = MIN_WIDTH;
+        renderEntries = next.isEmpty() ? List.of() : List.copyOf(next);
 
-        boolean header = settings.showHeader.isEnabled();
-        int headerH = header ? 16 : 0;
-        cachedHeight = Math.max(MIN_HEIGHT, headerH + next.size() * 20 + 4);
+        FontRenderer font = getBodyFont();
+        float maxWidth = MIN_WIDTH;
+        float totalHeight = baseHeight();
+
+        for (CoolDownsEntry entry : next) {
+            float progress = clamp01(entry.animationProgress());
+            if (font != null) {
+                String name = entry.stack().getName().getString();
+                String duration = formatDuration(entry.remainingSeconds());
+                float entryWidth = font.getStringWidth(name) + font.getStringWidth(duration) + ENTRY_EXTRA_W;
+                maxWidth = Math.max(maxWidth, entryWidth);
+            }
+            totalHeight += progress * ROW_STEP_Y;
+        }
+
+        cachedWidth = maxWidth;
+        cachedHeight = totalHeight;
     }
 
-    // ─────────────────────────────────────────────── helpers ──
+    private float baseHeight() {
+        return settings.showHeader.isEnabled() ? HEADER_HEIGHT + BODY_START_Y : BODY_START_Y;
+    }
 
-    /**
-     * Finds the best-matching {@link ItemStack} for the given {@link Item} from the
-     * player's inventory.  Falls back to {@code item.getDefaultStack()} if not found.
-     * Mirrors {@code draggables/CoolDowns.findItemStack(Item)}.
-     */
+    @Nullable
+    private FontRenderer getBodyFont() {
+        FontRenderer font = bodyFont;
+        if (font == null) {
+            try {
+                font = Fonts.getSize(FONT_ENTRY_SIZE, Fonts.Type.INTER_DEFAULT);
+                bodyFont = font;
+            } catch (Exception e) {
+                HoloLogger.debug("CoolDownsFeature: font not ready - {}", e.getMessage());
+            }
+        }
+        return font;
+    }
+
+    private static String formatDuration(int seconds) {
+        int clamped = Math.max(0, seconds);
+        int minutes = clamped / 60;
+        int secs = clamped % 60;
+        return minutes + ":" + String.format("%02d", secs);
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0f, Math.min(1f, value));
+    }
+
     private ItemStack findItemStack(@NotNull Item item) {
-        if (client == null || client.player == null) return item.getDefaultStack();
+        if (client == null || client.player == null) {
+            return item.getDefaultStack();
+        }
 
         var player = client.player;
-        if (player.getMainHandStack().getItem().equals(item)) return player.getMainHandStack();
-        if (player.getOffHandStack().getItem().equals(item))  return player.getOffHandStack();
-
+        if (player.getMainHandStack().getItem().equals(item)) {
+            return player.getMainHandStack();
+        }
+        if (player.getOffHandStack().getItem().equals(item)) {
+            return player.getOffHandStack();
+        }
         for (ItemStack stack : player.getInventory().main) {
-            if (stack.getItem().equals(item)) return stack;
+            if (stack.getItem().equals(item)) {
+                return stack;
+            }
         }
         return item.getDefaultStack();
     }
 
-    // ──────────────────────────────────────────── inner classes ──
-
-    /** Runtime tracking record for a single active cooldown. */
     private static final class TrackedCoolDown {
         final ItemStack stack;
-        final long      durationMs;
-        final long      startMs;
-        final Animation anim;
-        boolean         fadingOut;
+        final long durationMs;
+        final long startMs;
+        final Animation animation;
+        boolean fadingOut;
 
-        TrackedCoolDown(@NotNull ItemStack stack, int durationTicks, @NotNull Animation anim) {
-            this.stack      = stack;
+        TrackedCoolDown(@NotNull ItemStack stack, int durationTicks, @NotNull Animation animation) {
+            this.stack = stack;
             this.durationMs = durationTicks * 50L;
-            this.startMs    = System.currentTimeMillis();
-            this.anim       = anim;
-            this.fadingOut  = false;
+            this.startMs = System.currentTimeMillis();
+            this.animation = animation;
         }
     }
 
-    /** Encapsulates the two BooleanSettings for this feature. */
     private static final class CoolDownsSettings extends AbstractFeatureSettings {
 
-        /** Whether to draw a header strip. Original: BooleanSetting showHeader=true. */
         final BooleanSetting showHeader = register(
             new BooleanSettingImpl(
                 "show_header",
@@ -321,13 +359,7 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
             )
         );
 
-        /**
-         * Whether to darken the header background.
-         * Original: BooleanSetting darkenHeader=true, visible: showHeader.
-         */
-        final BooleanSetting darkenHeader = register(
-            createDarkenHeaderSetting()
-        );
+        final BooleanSetting darkenHeader = register(createDarkenHeaderSetting());
 
         final SelectSettingImpl<String> hudStyle = register(new SelectSettingImpl<>(
             "hud_style",
@@ -337,14 +369,14 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
         ));
 
         private BooleanSettingImpl createDarkenHeaderSetting() {
-            BooleanSettingImpl s = new BooleanSettingImpl(
+            BooleanSettingImpl setting = new BooleanSettingImpl(
                 "darken_header",
                 "Darken Header",
                 "Use a darker background strip for the header area",
                 true
             );
-            s.visibleWhen(() -> showHeader.isEnabled());
-            return s;
+            setting.visibleWhen(() -> showHeader.isEnabled());
+            return setting;
         }
     }
 }

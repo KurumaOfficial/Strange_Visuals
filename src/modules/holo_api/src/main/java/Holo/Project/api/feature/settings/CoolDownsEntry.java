@@ -39,7 +39,7 @@ public record CoolDownsEntry(
     /**
      * Remaining cooldown time in whole seconds.
      *
-     * <p>Used by the renderer to show e.g. {@code "3s"} countdown.
+     * <p>Used by the renderer to format the timer as {@code m:ss}.
      * Returns {@code 0} once the cooldown expires.</p>
      *
      * @return remaining seconds ≥ 0

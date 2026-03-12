@@ -2,8 +2,8 @@
  * Текстуры HUD Theme 1.
  *
  * <p>Все PNG-ресурсы лежат в:<br>
- * {@code assets/holo_hud_theme_1/textures/hud/} — иконки HUD-элементов<br>
- * {@code assets/holo_hud_theme_1/textures/hotbar/} — иконки HotBar-компонентов</p>
+ * {@code assets/holo_core/textures/hud/} — shared HUD icons<br>
+ * {@code assets/holo_core/textures/hotbar/} — shared HotBar icons</p>
  *
  * <p>1:1 с оригиналом: {@code textures/<name>.png} и {@code textures/hotbar/<name>.png}</p>
  *
@@ -18,8 +18,8 @@ import net.minecraft.util.Identifier;
 
 public final class HudTextures {
 
-    /** Namespace модуля, в котором хранятся все текстуры HUD Theme 1. */
-    private static final String NS = "holo_hud_theme_1";
+    /** Shared resource namespace for HUD textures. */
+    private static final String NS = "holo_core";
 
     // ═══════════════════════════════════════════════════════════════
     // HUD Icons (textures/hud/<name>.png)
