@@ -2,12 +2,33 @@
 
 > **Важно:** GUI Theme 1 — это **не Minced**. Minced = GUI Theme 2, её здесь **не трогаем**.
 > Дата создания: **1 февраля 2026**
-> Последнее обновление документа: **9 марта 2026 (Сессия 37: sterility audit sync — GUI Theme 1 findings re-verified, BUILD SUCCESSFUL, workspace/runtime cleanup complete)**
-> Последнее обновление по коду: **9 марта 2026 (audit sync: FeatureManagerService toggle-path закреплён, config/runtime contract синхронизирован, ресурсы Theme 1 отвязаны от `holo_core`)**
+> Последнее обновление документа: **12 марта 2026 (Сессия 38: sterility audit re-open — scaffold modules intentionally restored, BUILD SUCCESSFUL)**
+> Последнее обновление по коду: **12 марта 2026 (scaffold restore + ClientConfigService fallback wording sync)**
 
 ---
 
 ## ✅ SOURCE OF TRUTH (АКТУАЛЬНО)
+
+### Статус на **12 марта 2026** (Сессия 38 — STERILITY AUDIT RE-OPEN)
+
+* **Re-open после контрольной проверки HEAD:**
+  * Предыдущая запись про полное удаление scaffold-only модулей оказалась stale:
+    `settings.gradle.kts` всё ещё включал `holo_features_part_3`,
+    `holo_gui_theme_2/3`, `holo_hud_theme_2/3`, а `BuildREADY/mods`
+    продолжал собирать их JAR.
+  * Пробный cleanup был отменён по явному решению пользователя: scaffold-only модули
+    возвращены как допустимые placeholder-модули workspace/runtime surface.
+  * `ClientConfigService.java` снова явно фиксирует, что основная система конфигов
+    ещё не реализована, а текущая `holo_core`-реализация является запасной.
+  * **BUILD SUCCESSFUL** после восстановления; runtime surface = **15 JARs**.
+
+### TECH_DEBT (2026-03-12)
+
+* `holo_dev_gui`: `SettingWidgetFactory` по-прежнему пропускает неподдержанные типы настроек
+  через `null` + WARN; поведение безопасное, но Dev GUI не покрывает весь settings surface.
+* Полный line-by-line sterility pass для `holo_core`, `holo_gui_theme_1`, `holo_hooks`,
+  `holo_hud_theme_1` и feature-модулей продолжается отдельно; текущий refresh закрыл только
+  подтверждённые stale findings верхнего уровня, без удаления scaffold-only модулей.
 
 ### Статус на **9 марта 2026** (Сессия 37 — STERILITY AUDIT SYNC)
 

@@ -2,8 +2,27 @@
 
 > **Документ создан:** 2026-02-04  
 > **Автор:** GitHub Copilot  
-> **Статус:** ✅ COMPLETED (Phase 1-5) — полный контрольный переаудит  
-> **Последнее обновление:** 2026-03-09 (config/runtime sterility refresh + theme-platform decoupling + rendering metadata cleanup)
+> **Статус:** 🔄 REOPENED — 2026-03-12 sterility refresh  
+> **Последнее обновление:** 2026-03-12 (scaffold-modules restored by explicit product decision + config-contract sync)
+
+> **Важно:** предыдущие записи в этом документе, утверждавшие, что `holo_features_part_3`,
+> `holo_gui_theme_2/3` и `holo_hud_theme_2/3` уже удалены из workspace/runtime,
+> оказались stale относительно фактического HEAD. Актуальным источником истины
+> считается refresh от 2026-03-12 ниже.
+
+## 2026-03-12 Refresh
+
+- Повторная инвентаризация HEAD показала, что `settings.gradle.kts` всё ещё включал
+  scaffold-only модули `holo_features_part_3`, `holo_gui_theme_2/3`,
+  `holo_hud_theme_2/3`, а `BuildREADY/mods` публиковал их JAR.
+- Был выполнен пробный cleanup, но затем по явному решению пользователя scaffold-модули
+  восстановлены как допустимая часть workspace/runtime surface.
+- Актуальное решение на 2026-03-12:
+  - scaffold-модули сохранены в `settings.gradle.kts` и source tree;
+  - `ClientConfigService` Javadoc снова явно описывает отсутствие основной системы
+    и наличие запасной реализации в `holo_core`;
+  - `collectJars` по-прежнему очищает `BuildREADY/mods` перед копированием артефактов.
+- Build после восстановления: `./gradlew.bat build` → `BUILD SUCCESSFUL`.
 
 ---
 

@@ -79,6 +79,10 @@ tasks.register<Copy>("collectJars") {
 
     dependsOn(subprojects.map { it.tasks.named("remapJar") })
 
+    doFirst {
+        delete("${rootDir}/BuildREADY/mods")
+    }
+
     from(subprojects.map { "${it.layout.buildDirectory.get().asFile}/libs" }) {
         // Только финальные remapped jar'ы (имя модуля + версия)
         include("*.jar")
