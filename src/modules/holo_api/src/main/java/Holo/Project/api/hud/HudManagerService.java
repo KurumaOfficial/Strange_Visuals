@@ -38,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 public interface HudManagerService {
 
@@ -129,6 +130,17 @@ public interface HudManagerService {
      */
     void resetAllPositions();
 
+    /**
+     * Возвращает снимок всех текущих позиций HUD-элементов для сериализации в конфиг.
+     *
+     * <p>Включает позиции как зарегистрированных, так и ранее зарегистрированных
+     * элементов (позиция переживает disable/enable цикл).</p>
+     *
+     * @return неизменяемая карта {@code elementId → HudPosition}
+     */
+    @NotNull
+    Map<String, HudPosition> getAllPositions();
+
     // ═══════════════════════════════════════════════════════════════════════
     // SETTINGS PROVIDER (legacy, deprecated since S48)
     // ═══════════════════════════════════════════════════════════════════════
@@ -211,6 +223,22 @@ public interface HudManagerService {
      * @return true если есть активный drag
      */
     boolean isDraggingAny();
+
+    /**
+     * Проверяет, находится ли UI в режиме редактирования (layout mode).
+     *
+     * <p>Layout mode активен когда открыт {@code ChatScreen} или {@code HoloGuiHostScreen}.
+     * В этом режиме ВСЕ перетаскиваемые HUD-элементы рендерятся, даже если
+     * {@code isVisible() == false} (нет брони, нет активных зелий и т.д.).</p>
+     *
+     * <p>1:1 с оригиналом: оригинальный ChatScreenMixin рендерил ВСЕ драггабли
+     * при открытом чате, независимо от {@code canDraw()}.</p>
+     *
+     * @return true если активен layout mode
+     */
+    default boolean isLayoutMode() {
+        return false;
+    }
 
     /**
      * Рендерит поверх текущего экрана только активно перетаскиваемые HUD-элементы.

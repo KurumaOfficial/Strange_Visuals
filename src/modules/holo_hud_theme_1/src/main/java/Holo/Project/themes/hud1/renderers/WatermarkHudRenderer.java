@@ -38,6 +38,7 @@ import Holo.Project.api.system.font.FontRenderer;
 import Holo.Project.api.system.font.Fonts;
 import Holo.Project.api.util.HoloLogger;
 import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.themes.hud1.resources.HudTextures;
 import com.sun.management.OperatingSystemMXBean;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -63,6 +64,11 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
      * Оригинал: lineHeight = draggable.height = 16
      */
     private static final int LINE_HEIGHT     = 16;
+
+    /**
+     * Размер иконки клиента (holo.png) в пикселях — 1:1 оригинал: 10x10.
+     */
+    private static final int ICON_SIZE        = 10;
 
     /**
      * Горизонтальный/вертикальный паддинг внутри бокса.
@@ -240,8 +246,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
 
         // ── Client block ─────────────────────────────────────────────────────
         if (active.contains("Icon")) {
-            // Иконка клиента — placeholder пока F021 Icons не реализован
-            // TODO F021: render holo_3.png/holo_2.png depending on theme
+            // Иконка клиента — holo.png (ICON тип рисуется через HudTextures.drawIcon)
             result.add(new ComponentEntry("Icon", "Holo", ComponentType.ICON));
         }
         if (active.contains("Client Name")) {
@@ -284,8 +289,12 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         @NotNull ComponentEntry entry,
         int x, int y
     ) {
-        if (entry.type() == ComponentType.GRADIENT || entry.type() == ComponentType.ICON) {
-            // "Holo" / иконки — анимированный градиент
+        if (entry.type() == ComponentType.ICON) {
+            // Рисуем holo.png — центрировано по вертикали относительно LINE_HEIGHT
+            int iconY = y + (LINE_HEIGHT - ICON_SIZE) / 2;
+            HudTextures.drawIcon(ctx, HudTextures.HOLO, x, iconY, ICON_SIZE);
+        } else if (entry.type() == ComponentType.GRADIENT) {
+            // Анимированный градиент для Текста (Client Name)
             font.drawAnimatedGradientString(matrices, entry.text(), x, y, ACCENT_COLOR, ACCENT_COLOR_END);
         } else {
             font.drawString(matrices, entry.text(), x, y, TEXT_PRIMARY);
@@ -318,8 +327,11 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
 
     // ────────────────────────────────────────────────────────── measurement ──
 
-    /** Ширина компонента в пикселях (только текст, без паддинга). */
+    /** Ширина компонента в пикселях (только контент, без паддинга). */
     private static int measureWidth(@NotNull FontRenderer font, @NotNull ComponentEntry entry) {
+        if (entry.type() == ComponentType.ICON) {
+            return ICON_SIZE;
+        }
         return (int) font.getStringWidth(entry.text());
     }
 

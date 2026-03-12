@@ -152,6 +152,28 @@ public abstract class MixinInGameHud {
     }
 
     // =========================================================================
+    // Inject 5: renderStatusEffectOverlay (F016 Potions HUD)
+    // Подавляет ванильный оверлей зелий (правый верхний угол) когда Potions HUD включён.
+    // В MC 1.21.4 метод переименован: renderStatusEffects → renderStatusEffectOverlay.
+    // 1:1 с оригиналом: InGameHudMixin отменял renderStatusEffects при включённом Potions.
+    // =========================================================================
+
+    @Inject(method = "renderStatusEffectOverlay", at = @At("HEAD"), cancellable = true)
+    private void holo$suppressVanillaPotions(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        if (!holo$isPotionsEnabled()) return;
+        ci.cancel();
+    }
+
+    @Unique
+    private boolean holo$isPotionsEnabled() {
+        HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+        if (core == null || !core.isInitialized()) return false;
+        return core.services().get(FeatureManagerService.class)
+            .map(fm -> fm.isEnabled("potions"))
+            .orElse(false);
+    }
+
+    // =========================================================================
     // Helpers
     // =========================================================================
 

@@ -36,7 +36,10 @@ import Holo.Project.api.feature.context.RenderContext;
 import Holo.Project.api.feature.health.HealthStatus;
 import Holo.Project.api.feature.setting.FeatureSettings;
 import Holo.Project.api.feature.setting.impl.AbstractFeatureSettings;
+import Holo.Project.api.feature.setting.impl.SelectSettingImpl;
 import Holo.Project.api.hud.HudElement;
+
+import java.util.List;
 import Holo.Project.api.hud.HudManagerService;
 import Holo.Project.api.util.HoloLogger;
 import net.minecraft.client.MinecraftClient;
@@ -149,6 +152,12 @@ public class ArmorFeature implements Feature, HudElement {
         return "Armor";
     }
 
+    @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
+    }
+
     // ═══════════════════════════════════════════════════════════════════════
     // HUD ELEMENT — VISIBILITY
     // 1:1 с оригиналом: visible() = любой непустой слот брони
@@ -227,6 +236,11 @@ public class ArmorFeature implements Feature, HudElement {
      * 1:1 с оригиналом: {@code modules/hud/Armor.java} не имеет доп. настроек.</p>
      */
     private static final class ArmorSettings extends AbstractFeatureSettings {
-        // Только enabled — больше ничего у оригинала нет
+        final SelectSettingImpl<String> hudStyle = register(new SelectSettingImpl<>(
+            "hud_style",
+            "HUD Style",
+            "Default",
+            List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+        ));
     }
 }

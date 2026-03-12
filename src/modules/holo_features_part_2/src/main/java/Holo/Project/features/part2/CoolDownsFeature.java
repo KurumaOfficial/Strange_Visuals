@@ -40,6 +40,7 @@ import Holo.Project.api.feature.setting.BooleanSetting;
 import Holo.Project.api.feature.setting.FeatureSettings;
 import Holo.Project.api.feature.setting.impl.AbstractFeatureSettings;
 import Holo.Project.api.feature.setting.impl.BooleanSettingImpl;
+import Holo.Project.api.feature.setting.impl.SelectSettingImpl;
 import Holo.Project.api.feature.settings.CoolDownsEntry;
 import Holo.Project.api.feature.settings.CoolDownsHudSettings;
 import Holo.Project.api.hud.HudElement;
@@ -163,6 +164,12 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
 
     @Override @NotNull public String elementId()          { return "cool_downs"; }
     @Override @NotNull public String elementDisplayName() { return "CoolDowns"; }
+
+    @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
+    }
 
     @Override
     public boolean isVisible() {
@@ -321,6 +328,13 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
         final BooleanSetting darkenHeader = register(
             createDarkenHeaderSetting()
         );
+
+        final SelectSettingImpl<String> hudStyle = register(new SelectSettingImpl<>(
+            "hud_style",
+            "HUD Style",
+            "Default",
+            List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+        ));
 
         private BooleanSettingImpl createDarkenHeaderSetting() {
             BooleanSettingImpl s = new BooleanSettingImpl(

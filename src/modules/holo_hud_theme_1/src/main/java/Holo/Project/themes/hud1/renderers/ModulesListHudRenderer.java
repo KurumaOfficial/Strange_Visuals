@@ -35,9 +35,9 @@ import Holo.Project.api.system.font.FontRenderer;
 import Holo.Project.api.system.font.Fonts;
 import Holo.Project.api.util.HoloLogger;
 import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.api.hud.HudManagerService;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.util.math.MatrixStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -132,7 +132,7 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
         // Capture an immutable local reference to avoid mid-frame list replacement
         List<ModulesListEntry> entries = settings.entries();
 
-        boolean isPlaceholder = entries.isEmpty() && client.currentScreen instanceof ChatScreen;
+        boolean isPlaceholder = entries.isEmpty() && resolveIsLayoutMode();
         if (entries.isEmpty() && !isPlaceholder) return;
 
         FontRenderer font        = Fonts.getSize(FONT_SIZE, Fonts.Type.INTER_BOLD);
@@ -223,6 +223,18 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
      * Resolves the current {@link ModulesListHudSettings} from the service registry.
      * Falls back to {@link #DEFAULT_SETTINGS} if the feature has not registered yet.
      */
+    private static boolean resolveIsLayoutMode() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return false;
+            return core.services().get(HudManagerService.class)
+                .map(HudManagerService::isLayoutMode)
+                .orElse(false);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static ModulesListHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();

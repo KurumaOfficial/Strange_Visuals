@@ -41,6 +41,7 @@ package Holo.Project.core.config;
 import Holo.Project.api.feature.Feature;
 import Holo.Project.api.feature.FeatureManagerService;
 import Holo.Project.api.feature.setting.Setting;
+import Holo.Project.api.hud.HudPosition;
 import Holo.Project.api.util.HoloLogger;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -50,6 +51,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -63,7 +65,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -98,7 +102,32 @@ final class FeatureStatePersistence {
      * @throws IOException если не удалось записать файл
      */
     void save(@NotNull String name, @NotNull Collection<Feature> features) throws IOException {
+        saveWithPositions(name, features, null);
+    }
+
+    /**
+     * Сохраняет состояние фич И позиции HUD-элементов в файл {@code <name>.json}.
+     *
+     * <p>Формат JSON дополняется секцией {@code "hudPositions"}:</p>
+     * <pre>{@code
+     * "hudPositions": {
+     *   "armor":   { "x": 10, "y": 20 },
+     *   "potions": { "x": 210, "y": 10 }
+     * }
+     * }</pre>
+     *
+     * @param name         имя конфига (без расширения .json)
+     * @param features     коллекция фич для сохранения
+     * @param hudPositions позиции HUD-элементов, может быть null
+     * @throws IOException если не удалось записать файл
+     */
+    void saveWithPositions(@NotNull String name, @NotNull Collection<Feature> features,
+                           @Nullable Map<String, HudPosition> hudPositions) throws IOException {
         JsonObject root = buildRootJson(features);
+
+        if (hudPositions != null && !hudPositions.isEmpty()) {
+            root.add("hudPositions", serializeHudPositions(hudPositions));
+        }
 
         Path path = getConfigPath(name);
         Files.createDirectories(path.getParent());
@@ -108,7 +137,10 @@ final class FeatureStatePersistence {
             GSON.toJson(root, writer);
         }
 
-        HoloLogger.debug("Config '{}' saved ({} features) → {}", name, features.size(), path);
+        HoloLogger.debug("Config '{}' saved ({} features, {} HUD positions) → {}",
+            name, features.size(),
+            hudPositions != null ? hudPositions.size() : 0,
+            path);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════════
@@ -191,6 +223,47 @@ final class FeatureStatePersistence {
         } catch (Exception e) {
             HoloLogger.error("Failed to load config '{}': {}", name, e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Загружает позиции HUD-элементов из секции {@code "hudPositions"} в файле конфига.
+     *
+     * <p>Безопасен к отсутствию файла или секции — возвращает пустую карту.</p>
+     *
+     * @param name имя конфига (без расширения .json)
+     * @return карта {@code elementId → [x, y]}, пустая если секция отсутствует
+     */
+    @NotNull
+    Map<String, int[]> loadHudPositions(@NotNull String name) {
+        Path path = getConfigPath(name);
+        if (!Files.exists(path)) return Map.of();
+
+        try (Reader reader = new InputStreamReader(
+                Files.newInputStream(path), StandardCharsets.UTF_8)) {
+
+            JsonElement parsed = JsonParser.parseReader(reader);
+            if (!parsed.isJsonObject()) return Map.of();
+
+            JsonObject root = parsed.getAsJsonObject();
+            JsonObject posJson = root.getAsJsonObject("hudPositions");
+            if (posJson == null) return Map.of();
+
+            Map<String, int[]> result = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> entry : posJson.entrySet()) {
+                if (!entry.getValue().isJsonObject()) continue;
+                JsonObject pos = entry.getValue().getAsJsonObject();
+                int x = getIntOrDefault(pos, "x", 0);
+                int y = getIntOrDefault(pos, "y", 0);
+                result.put(entry.getKey(), new int[]{x, y});
+            }
+
+            HoloLogger.debug("HUD positions loaded from '{}': {} entries", name, result.size());
+            return result.isEmpty() ? Map.of() : Collections.unmodifiableMap(result);
+
+        } catch (Exception e) {
+            HoloLogger.error("Failed to load HUD positions from '{}': {}", name, e.getMessage());
+            return Map.of();
         }
     }
 
@@ -320,6 +393,19 @@ final class FeatureStatePersistence {
             obj.add(e.getKey(), e.getValue());
         }
 
+        return obj;
+    }
+
+    @NotNull
+    private static JsonObject serializeHudPositions(@NotNull Map<String, HudPosition> positions) {
+        JsonObject obj = new JsonObject();
+        for (Map.Entry<String, HudPosition> entry : positions.entrySet()) {
+            HudPosition hp = entry.getValue();
+            JsonObject pos = new JsonObject();
+            pos.addProperty("x", hp.x());
+            pos.addProperty("y", hp.y());
+            obj.add(entry.getKey(), pos);
+        }
         return obj;
     }
 

@@ -19,6 +19,7 @@ import Holo.Project.api.feature.setting.BooleanSetting;
 import Holo.Project.api.feature.setting.FeatureSettings;
 import Holo.Project.api.feature.setting.impl.AbstractFeatureSettings;
 import Holo.Project.api.feature.setting.impl.BooleanSettingImpl;
+import Holo.Project.api.feature.setting.impl.SelectSettingImpl;
 import Holo.Project.api.feature.settings.PotionsHudEntry;
 import Holo.Project.api.feature.settings.PotionsHudSettings;
 import Holo.Project.api.feature.settings.PotionsHudState;
@@ -27,7 +28,6 @@ import Holo.Project.api.hud.HudManagerService;
 import Holo.Project.api.util.HoloLogger;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.Registries;
@@ -151,9 +151,17 @@ public final class PotionsFeature implements Feature, HudElement, PotionsHudStat
     }
 
     @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
+    }
+
+    @Override
     public boolean isVisible() {
-        return client != null
-            && (client.currentScreen instanceof ChatScreen || !renderEntries.isEmpty());
+        // Показываем только когда есть активные зелья.
+        // Layout mode (chat/GUI open) обрабатывается HudManager.onRenderHud() централизованно:
+        // при isLayoutMode()==true все canDrag()-элементы рендерятся вне зависимости от isVisible().
+        return client != null && !renderEntries.isEmpty();
     }
 
     @Override
@@ -360,6 +368,13 @@ public final class PotionsFeature implements Feature, HudElement, PotionsHudStat
                 true
             )
         );
+
+        final SelectSettingImpl<String> hudStyle = register(new SelectSettingImpl<>(
+            "hud_style",
+            "HUD Style",
+            "Default",
+            List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+        ));
 
         private BooleanSettingImpl createDarkenHeaderSetting() {
             BooleanSettingImpl setting = new BooleanSettingImpl(

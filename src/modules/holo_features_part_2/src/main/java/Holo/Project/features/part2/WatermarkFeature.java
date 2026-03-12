@@ -51,6 +51,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public final class WatermarkFeature implements Feature, HudElement, WatermarkHudSettings {
@@ -135,6 +136,12 @@ public final class WatermarkFeature implements Feature, HudElement, WatermarkHud
     @NotNull
     public String elementDisplayName() {
         return "Watermark";
+    }
+
+    @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
     }
 
     @Override
@@ -287,6 +294,13 @@ public final class WatermarkFeature implements Feature, HudElement, WatermarkHud
 
         // ─────────────────────────────────────────────────────────────────────
 
+        final SelectSettingImpl<String> hudStyle = new SelectSettingImpl<>(
+            "hud_style",
+            "HUD Style",
+            "Default",
+            List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+        );
+
         WatermarkSettings() {
             register(style);
             register(showBackground);
@@ -294,6 +308,7 @@ public final class WatermarkFeature implements Feature, HudElement, WatermarkHud
             register(separatorGradient);
             register(clientInfo);
             register(systemInfo);
+            register(hudStyle);
         }
     }
 }

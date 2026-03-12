@@ -22,6 +22,8 @@ package Holo.Project.core.config;
 import Holo.Project.api.config.ClientConfig;
 import Holo.Project.api.config.ClientConfigService;
 import Holo.Project.api.feature.FeatureManagerService;
+import Holo.Project.api.hud.HudManagerService;
+import Holo.Project.api.hud.HudPosition;
 import Holo.Project.api.service.ServiceRegistry;
 import Holo.Project.api.util.HoloLogger;
 import org.jetbrains.annotations.NotNull;
@@ -58,6 +60,12 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
     @Nullable
     private volatile FeatureManagerService featureManager;
 
+    /**
+     * Лениво инициализируемый HudManagerService — для сериализации позиций HUD-элементов.
+     */
+    @Nullable
+    private volatile HudManagerService hudManager;
+
     public ClientConfigServiceImpl(@NotNull ServiceRegistry services) {
         this.services = Objects.requireNonNull(services, "services cannot be null");
         this.persistence = new FeatureStatePersistence();
@@ -86,7 +94,9 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
         }
 
         try {
-            persistence.save(name, fm.getAllFeatures());
+            HudManagerService hm = resolveHudManager();
+            persistence.saveWithPositions(name, fm.getAllFeatures(),
+                hm != null ? hm.getAllPositions() : null);
             activeConfigName = name;
             refreshConfigList();
             HoloLogger.info("Config '{}' saved ({} features)", name, fm.getFeatureCount());
@@ -107,6 +117,12 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
 
         boolean ok = persistence.load(name, fm);
         if (ok) {
+            // Восстанавливаем позиции HUD-элементов
+            HudManagerService hm = resolveHudManager();
+            if (hm != null) {
+                persistence.loadHudPositions(name).forEach((id, xy) ->
+                    hm.setPosition(id, new HudPosition(xy[0], xy[1])));
+            }
             activeConfigName = name;
             refreshConfigList();
         }
@@ -137,7 +153,9 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
         }
 
         try {
-            persistence.save(name, fm.getAllFeatures());
+            HudManagerService hm = resolveHudManager();
+            persistence.saveWithPositions(name, fm.getAllFeatures(),
+                hm != null ? hm.getAllPositions() : null);
             activeConfigName = name;
             lastAutoSaveTime.set(System.currentTimeMillis());
             refreshConfigList();
@@ -219,7 +237,9 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
         }
 
         try {
-            persistence.save(name, fm.getAllFeatures());
+            HudManagerService hm = resolveHudManager();
+            persistence.saveWithPositions(name, fm.getAllFeatures(),
+                hm != null ? hm.getAllPositions() : null);
             HoloLogger.info("Config '{}' saved on shutdown ({} features)", name, fm.getFeatureCount());
         } catch (IOException e) {
             HoloLogger.error("ClientConfigService: shutdown save failed for '{}': {}", name, e.getMessage());
@@ -244,6 +264,19 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
             featureManager = services.get(FeatureManagerService.class).orElse(null);
         }
         return featureManager;
+    }
+
+    /**
+     * Лениво получает HudManagerService из реестра сервисов.
+     *
+     * @return HudManagerService или {@code null} если ещё не зарегистрирован
+     */
+    @Nullable
+    private HudManagerService resolveHudManager() {
+        if (hudManager == null) {
+            hudManager = services.get(HudManagerService.class).orElse(null);
+        }
+        return hudManager;
     }
 
     /**

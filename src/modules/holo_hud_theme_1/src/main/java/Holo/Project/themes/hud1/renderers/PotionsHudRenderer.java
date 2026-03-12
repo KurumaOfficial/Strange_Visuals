@@ -5,11 +5,11 @@ import Holo.Project.api.feature.settings.PotionsHudEntry;
 import Holo.Project.api.feature.settings.PotionsHudSettings;
 import Holo.Project.api.feature.settings.PotionsHudState;
 import Holo.Project.api.hud.HudElementRenderer;
+import Holo.Project.api.hud.HudManagerService;
 import Holo.Project.api.util.HoloLogger;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import org.jetbrains.annotations.NotNull;
@@ -94,7 +94,20 @@ public final class PotionsHudRenderer implements HudElementRenderer {
 
         ResolvedPotionsData resolved = resolveState(client);
         List<PotionsHudEntry> entries = resolved.entries();
-        boolean showPlaceholder = client.currentScreen instanceof ChatScreen && entries.isEmpty();
+
+        // Показываем плейсхолдер в layout mode (chat/GUI открыты) когда зелий нет.
+        // 1:1 с оригиналом: ChatScreenMixin рендерил ALL элементы в чате.
+        // Вместо прямой проверки ChatScreen используем HudManagerService.isLayoutMode()
+        // — это покрывает И ChatScreen, И HoloGuiHostScreen единообразно.
+        boolean inLayoutMode = false;
+        HoloCoreAccessor coreForLayout = HoloCoreAccessor.getInstance();
+        if (coreForLayout != null && coreForLayout.isInitialized()) {
+            inLayoutMode = coreForLayout.services()
+                .get(HudManagerService.class)
+                .map(HudManagerService::isLayoutMode)
+                .orElse(false);
+        }
+        boolean showPlaceholder = inLayoutMode && entries.isEmpty();
         if (entries.isEmpty() && !showPlaceholder) {
             return;
         }

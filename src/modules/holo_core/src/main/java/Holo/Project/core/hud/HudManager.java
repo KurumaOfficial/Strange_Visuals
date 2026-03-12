@@ -45,8 +45,10 @@ import Holo.Project.api.hud.HudPosition;
 import Holo.Project.api.theme.HudTheme;
 import Holo.Project.api.theme.ThemeManagerService;
 import Holo.Project.api.util.HoloLogger;
+import Holo.Project.core.gui.HoloGuiHostScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ChatScreen;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -259,6 +261,12 @@ public final class HudManager implements HudManagerService {
         HoloLogger.debug("HudManager: all positions reset to defaults");
     }
 
+    @Override
+    @NotNull
+    public Map<String, HudPosition> getAllPositions() {
+        return Collections.unmodifiableMap(positions);
+    }
+
     // ═══════════════════════════════════════════════════════════════════════
     // RENDER LOOP
     // ═══════════════════════════════════════════════════════════════════════
@@ -327,12 +335,13 @@ public final class HudManager implements HudManagerService {
             DragState drag = dragStates.get(id);
 
             // 2. Element visibility check.
-            // Исключение: если элемент активно перетаскивается — рендерим/обновляем его
-            // ВСЕГДА, даже если isVisible()==false (нет эффектов, нет брони и т.д.).
-            // 1:1 с оригиналом: ChatScreenMixin рендерит активно dragging элемент вне зависимости
-            // от canDraw() результата.
+            // Исключение 1: если элемент активно перетаскивается — рендерим ВСЕГДА.
+            // Исключение 2: если активен layout mode (ChatScreen/HoloGuiHostScreen) И элемент
+            //   canDrag() — рендерим даже без контента (нет зелий, брони и т.д.).
+            //   1:1 с оригиналом: ChatScreenMixin рендерил все draggables вне зависимости от canDraw().
             boolean isDragging = drag != null && drag.dragging;
-            if (!element.isVisible() && !isDragging) {
+            boolean inLayoutMode = isLayoutMode() && element.canDrag();
+            if (!element.isVisible() && !isDragging && !inLayoutMode) {
                 continue;
             }
 
@@ -436,11 +445,24 @@ public final class HudManager implements HudManagerService {
      * Определяет рендерер для конкретного элемента.
      *
      * <p>Использует глобальную активную HUD-тему.
-     * Если settingsProvider задан (deprecated, backward compat) — учитывает per-element стиль.</p>
+     * Если settingsProvider задан (deprecated, backward compat) — учитывает per-element стиль.
+     * Приоритет: HudElement.hudStyleId() → settingsProvider → globalTheme.</p>
      */
     @Nullable
     private HudElementRenderer resolveRenderer(@NotNull String elementId, @Nullable HudTheme globalTheme) {
-        // Per-element стиль: только для backward compat с устаревшим settingsProvider
+        // 1. Per-element стиль из HudElement.hudStyleId() (настройка "HUD Style" каждой фичи)
+        HudElement el = elements.get(elementId);
+        if (el != null) {
+            String styleId = el.hudStyleId();
+            if ("None".equals(styleId)) return null;
+            if (!styleId.isEmpty()) {
+                HudTheme perTheme = (themeManager != null)
+                    ? themeManager.getHudTheme(styleId).orElse(globalTheme)
+                    : globalTheme;
+                return (perTheme != null) ? perTheme.getRenderer(elementId) : null;
+            }
+        }
+        // 2. Per-element стиль: только для backward compat с устаревшим settingsProvider
         if (settingsProvider != null) {
             String styleId = settingsProvider.getStyle(elementId);
             if ("None".equals(styleId)) return null;
@@ -451,7 +473,7 @@ public final class HudManager implements HudManagerService {
                 return (perTheme != null) ? perTheme.getRenderer(elementId) : null;
             }
         }
-        // Глобальная тема
+        // 3. Глобальная тема
         return (globalTheme != null) ? globalTheme.getRenderer(elementId) : null;
     }
 
@@ -574,6 +596,22 @@ public final class HudManager implements HudManagerService {
             if (state.dragging) return true;
         }
         return false;
+    }
+
+    /**
+     * Проверяет, активен ли layout mode (режим редактирования HUD).
+     *
+     * <p>Layout mode = любой экран открыт во время игры (ChatScreen или HoloGuiHostScreen).
+     * В этом режиме ВСЕ draggable HUD-элементы показываются даже если isVisible()==false.</p>
+     *
+     * <p>1:1 с оригиналом: ChatScreenMixin рендерил все драггабли при открытом чате.</p>
+     */
+    @Override
+    public boolean isLayoutMode() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null || mc.currentScreen == null) return false;
+        return mc.currentScreen instanceof HoloGuiHostScreen
+            || mc.currentScreen instanceof ChatScreen;
     }
 
     /**

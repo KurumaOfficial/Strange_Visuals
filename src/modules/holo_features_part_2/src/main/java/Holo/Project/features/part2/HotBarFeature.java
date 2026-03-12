@@ -134,6 +134,12 @@ public final class HotBarFeature implements Feature, HudElement, HotBarHudSettin
     public String elementDisplayName() { return "Hot Bar"; }
 
     @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
+    }
+
+    @Override
     public boolean isVisible() {
         // Ванильное условие: игрок должен быть в игре
         // Реальная enable/disable проверка идёт через FeatureManager.isEnabled("hot_bar")
@@ -267,6 +273,7 @@ public final class HotBarFeature implements Feature, HudElement, HotBarHudSettin
          * visible: statusBarsMode == "Bars"
          */
         final BooleanSettingImpl experienceBar;
+        final SelectSettingImpl<String> hudStyle;
 
         public HotBarSettings() {
             super(true); // default enabled = true (1:1 с оригинальным Module)
@@ -314,6 +321,13 @@ public final class HotBarFeature implements Feature, HudElement, HotBarHudSettin
                 false
             ));
             experienceBar.visibleWhen(() -> BARS_MODE_BARS.equals(statusBarsMode.value()));
+
+            hudStyle = register(new SelectSettingImpl<>(
+                "hud_style",
+                "HUD Style",
+                "Default",
+                List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+            ));
         }
     }
 }

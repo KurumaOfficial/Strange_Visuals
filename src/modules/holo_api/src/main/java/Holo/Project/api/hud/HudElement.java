@@ -149,6 +149,48 @@ public interface HudElement {
         return true;
     }
 
+    /**
+     * ID HUD-темы для этого элемента.
+     *
+     * <p>Возвращает {@code ""} — использовать глобальную тему (дефолт).
+     * Возвращает {@code "None"} — не рендерить элемент.
+     * Возвращает конкретный ID темы — использовать эту тему для данного элемента.</p>
+     *
+     * <p>Фичи, имеющие настройку {@code hud_style}, должны переопределить этот метод
+     * и вернуть {@link #styleDisplayToId(String)} от значения настройки.</p>
+     *
+     * @return ID темы, "" для глобальной, "None" для отключения
+     */
+    @NotNull
+    default String hudStyleId() {
+        return ""; // Дефолт = использовать глобальную тему
+    }
+
+    /**
+     * Маппинг отображаемого имени стиля (из SelectSetting) в ID темы для HudManager.
+     *
+     * <ul>
+     *   <li>{@code "Default"} → {@code ""} (глобальная тема)</li>
+     *   <li>{@code "Theme 1"} → {@code "holo_hud_theme_1"}</li>
+     *   <li>{@code "Theme 2"} → {@code "holo_hud_theme_2"}</li>
+     *   <li>{@code "Theme 3"} → {@code "holo_hud_theme_3"}</li>
+     *   <li>{@code "None"}    → {@code "None"} (отключить рендер)</li>
+     * </ul>
+     *
+     * @param displayName отображаемое имя из SelectSetting
+     * @return ID темы для resolveRenderer()
+     */
+    @NotNull
+    static String styleDisplayToId(@NotNull String displayName) {
+        return switch (displayName) {
+            case "None"    -> "None";
+            case "Theme 1" -> "holo_hud_theme_1";
+            case "Theme 2" -> "holo_hud_theme_2";
+            case "Theme 3" -> "holo_hud_theme_3";
+            default        -> ""; // "Default" или неизвестное → глобальная тема
+        };
+    }
+
     // ═══════════════════════════════════════════════════════════════════════
     // RENDER
     // ═══════════════════════════════════════════════════════════════════════

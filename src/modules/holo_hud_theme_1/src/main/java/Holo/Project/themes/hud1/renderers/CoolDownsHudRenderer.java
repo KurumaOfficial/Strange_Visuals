@@ -31,9 +31,10 @@ import Holo.Project.api.system.font.FontRenderer;
 import Holo.Project.api.system.font.Fonts;
 import Holo.Project.api.util.HoloLogger;
 import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.themes.hud1.resources.HudTextures;
+import Holo.Project.api.hud.HudManagerService;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.util.math.MatrixStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -75,6 +76,12 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
 
     /** Header title X offset. */
     private static final float HEADER_X_OFFSET = 5f;
+
+    /** Size of the header icon (clock.png) in pixels. 1:1 with original. */
+    private static final int HEADER_ICON_SIZE  = 8;
+
+    /** Right padding for header icon from element's right edge. */
+    private static final int ICON_RIGHT_PAD    = 4;
 
     // ─────────────────────────────────────────────────── colours ──
 
@@ -124,7 +131,7 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
         boolean showH   = settings.showHeader();
         boolean darkenH = settings.darkenHeader();
 
-        boolean isPlaceholder = entries.isEmpty() && client.currentScreen instanceof ChatScreen;
+        boolean isPlaceholder = entries.isEmpty() && resolveIsLayoutMode();
         if (entries.isEmpty() && !isPlaceholder) return;
 
         FontRenderer fontHeader = Fonts.getSize(15, Fonts.Type.INTER_DEFAULT);
@@ -168,7 +175,10 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
         // ── Header title ────────────────────────────────────────────────
         if (showH) {
             fontHeader.drawString(matrices, "CoolDowns", x + HEADER_X_OFFSET, y + 4.5f, TEXT_COLOR);
-            // TODO F021 Icons: draw clock.png at x + totalW - iconSize - iconPadding
+            // Draw clock.png icon right-aligned in the header
+            int iconX = (int)(x + totalW - HEADER_ICON_SIZE - ICON_RIGHT_PAD);
+            int iconY = (int)(y + (HEADER_H - HEADER_ICON_SIZE) / 2f);
+            HudTextures.drawIcon(ctx, HudTextures.CLOCK, iconX, iconY, HEADER_ICON_SIZE, TEXT_COLOR);
         }
 
         // ── Entry rows ──────────────────────────────────────────────────
@@ -238,6 +248,18 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
     }
 
     /** Resolves live settings from the service registry, falling back to defaults. */
+    private static boolean resolveIsLayoutMode() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return false;
+            return core.services().get(HudManagerService.class)
+                .map(HudManagerService::isLayoutMode)
+                .orElse(false);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static CoolDownsHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();

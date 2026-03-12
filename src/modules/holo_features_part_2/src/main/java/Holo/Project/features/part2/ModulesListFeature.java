@@ -217,6 +217,12 @@ public final class ModulesListFeature implements Feature, HudElement, ModulesLis
     @Override @NotNull public String elementDisplayName() { return "Modules List"; }
 
     @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
+    }
+
+    @Override
     public boolean isVisible() {
         return client != null
             && settings.enabled().isEnabled()
@@ -543,6 +549,13 @@ public final class ModulesListFeature implements Feature, HudElement, ModulesLis
 
         /** Gradient progression across side-line colours. Visible only when Side Line is on. */
         final BooleanSetting gradientSideLine = register(createGradientSideLineSetting());
+
+        final SelectSettingImpl<String> hudStyle = register(new SelectSettingImpl<>(
+            "hud_style",
+            "HUD Style",
+            "Default",
+            List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+        ));
 
         private BooleanSettingImpl createGradientSideLineSetting() {
             BooleanSettingImpl s = new BooleanSettingImpl(

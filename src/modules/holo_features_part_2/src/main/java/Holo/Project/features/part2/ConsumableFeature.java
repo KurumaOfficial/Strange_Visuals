@@ -144,6 +144,12 @@ public final class ConsumableFeature implements Feature, HudElement, ConsumableH
     @Override @NotNull public String elementDisplayName() { return "Consumable"; }
 
     @Override
+    @NotNull
+    public String hudStyleId() {
+        return HudElement.styleDisplayToId(settings.hudStyle.value());
+    }
+
+    @Override
     public boolean isVisible() {
         return client != null
             && settings.enabled().isEnabled()
@@ -268,6 +274,13 @@ public final class ConsumableFeature implements Feature, HudElement, ConsumableH
             true
         );
 
+        final SelectSettingImpl<String> hudStyle = new SelectSettingImpl<>(
+            "hud_style",
+            "HUD Style",
+            "Default",
+            List.of("Default", "Theme 1", "Theme 2", "Theme 3", "None")
+        );
+
         // ─────────────────────────────────────────────────────────────────────
 
         ConsumableSettings() {
@@ -276,6 +289,7 @@ public final class ConsumableFeature implements Feature, HudElement, ConsumableH
             register(showCount);
             register(scale);
             register(showBackground);
+            register(hudStyle);
         }
     }
 }

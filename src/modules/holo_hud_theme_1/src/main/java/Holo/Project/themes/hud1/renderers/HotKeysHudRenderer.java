@@ -32,9 +32,10 @@ import Holo.Project.api.system.font.FontRenderer;
 import Holo.Project.api.system.font.Fonts;
 import Holo.Project.api.util.HoloLogger;
 import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.themes.hud1.resources.HudTextures;
+import Holo.Project.api.hud.HudManagerService;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.util.math.MatrixStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -46,6 +47,12 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
 
     /** Header strip height in pixels. Original: 16. */
     private static final float HEADER_H       = 16f;
+
+    /** Size of the header icon (keys.png) in pixels. 1:1 with original. */
+    private static final int HEADER_ICON_SIZE = 8;
+
+    /** Right padding for header icon from the element's right edge. */
+    private static final int ICON_RIGHT_PAD   = 4;
 
     /** Single entry row height. Original: 11. */
     private static final float LINE_H         = 11f;
@@ -117,7 +124,7 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
         boolean showH     = settings.showHeader();
         boolean darkenH   = settings.darkenHeader();
 
-        boolean isPlaceholder = entries.isEmpty() && client.currentScreen instanceof ChatScreen;
+        boolean isPlaceholder = entries.isEmpty() && resolveIsLayoutMode();
         if (entries.isEmpty() && !isPlaceholder) return;
 
         FontRenderer fontHeader = Fonts.getSize(15,  Fonts.Type.INTER_DEFAULT);
@@ -165,7 +172,10 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
         if (showH) {
             // Original: font.drawString(matrix, this.getName(), x + padding, y + 6.5F, text)
             fontHeader.drawString(matrices, "HotKeys", x + HEADER_X_OFFSET, y + 4.5f, TEXT_COLOR);
-            // TODO F021 Icons: draw keys.png icon at x + totalW - iconSize - iconPadding
+            // Draw keys.png icon right-aligned in the header
+            int iconX = (int)(x + totalW - HEADER_ICON_SIZE - ICON_RIGHT_PAD);
+            int iconY = (int)(y + (HEADER_H - HEADER_ICON_SIZE) / 2f);
+            HudTextures.drawIcon(ctx, HudTextures.KEYS, iconX, iconY, HEADER_ICON_SIZE, TEXT_COLOR);
         }
 
         // ── Entry rows ──────────────────────────────────────────────────
@@ -200,6 +210,18 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
     // ───────────────────────────────────────────── helpers ──
 
     /** Resolves live settings from the service registry or returns the default fallback. */
+    private static boolean resolveIsLayoutMode() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return false;
+            return core.services().get(HudManagerService.class)
+                .map(HudManagerService::isLayoutMode)
+                .orElse(false);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static HotKeysHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
