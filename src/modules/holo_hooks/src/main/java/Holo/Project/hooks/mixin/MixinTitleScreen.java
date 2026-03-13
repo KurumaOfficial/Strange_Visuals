@@ -28,7 +28,7 @@ public abstract class MixinTitleScreen {
         if (core == null || !core.isInitialized()) {
             if (!holo$coreAbsentLogged) {
                 holo$coreAbsentLogged = true;
-                HoloLogger.debug("[MixinTitleScreen] HoloCore not ready - using vanilla TitleScreen");
+                HoloLogger.warn("[MixinTitleScreen] HoloCore not ready - using vanilla TitleScreen");
             }
             return;
         }
@@ -37,7 +37,7 @@ public abstract class MixinTitleScreen {
         if (menuService == null) {
             if (!holo$serviceMissingLogged) {
                 holo$serviceMissingLogged = true;
-                HoloLogger.debug("[MixinTitleScreen] MainMenuService missing - using vanilla TitleScreen");
+                HoloLogger.warn("[MixinTitleScreen] MainMenuService missing - using vanilla TitleScreen");
             }
             return;
         }
@@ -54,20 +54,7 @@ public abstract class MixinTitleScreen {
             ci.cancel();
         } else if (!holo$openFailedLogged) {
             holo$openFailedLogged = true;
-            HoloLogger.debug("[MixinTitleScreen] MainMenuService declined Holo menu open - keeping vanilla TitleScreen");
+            HoloLogger.warn("[MixinTitleScreen] MainMenuService declined Holo menu open - keeping vanilla TitleScreen");
         }
-    }
-
-    @Unique
-    private boolean holo$shouldRedirect() {
-        HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-        if (core == null || !core.isInitialized()) {
-            return false;
-        }
-
-        return core.services()
-            .get(MainMenuService.class)
-            .map(MainMenuService::isEnabled)
-            .orElse(false);
     }
 }

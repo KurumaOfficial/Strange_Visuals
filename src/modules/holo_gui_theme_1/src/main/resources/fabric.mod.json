@@ -15,6 +15,7 @@
     "minecraft": "${minecraft_version}",
     "java": ">=21",
     "holo_api": "*",
-    "holo_rendering": "*"
+    "holo_rendering": "*",
+    "holo_core": "*"
   }
 }

@@ -77,9 +77,8 @@ public final class FriendServiceFileImpl implements FriendService {
 
     @Override
     public boolean isFriend(@NotNull String username) {
-        String lower = username.toLowerCase();
         for (String name : friends) {
-            if (name.equalsIgnoreCase(lower)) return true;
+            if (name.equalsIgnoreCase(username)) return true;
         }
         return false;
     }
@@ -125,7 +124,7 @@ public final class FriendServiceFileImpl implements FriendService {
                 }
             }
         } catch (Exception e) {
-            HoloLogger.error("FriendService: failed to load '{}': {}", FRIENDS_FILE, e.getMessage());
+            HoloLogger.error("FriendService: failed to load '" + FRIENDS_FILE + "'", e);
         }
     }
 
@@ -146,7 +145,7 @@ public final class FriendServiceFileImpl implements FriendService {
 
             Files.writeString(FRIENDS_FILE, json);
         } catch (IOException e) {
-            HoloLogger.error("FriendService: failed to save '{}': {}", FRIENDS_FILE, e.getMessage());
+            HoloLogger.error("FriendService: failed to save '" + FRIENDS_FILE + "'", e);
         }
     }
 }

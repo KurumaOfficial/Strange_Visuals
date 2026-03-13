@@ -2,13 +2,28 @@
 
 > **Документ создан:** 2026-02-04  
 > **Автор:** GitHub Copilot  
-> **Статус:** 🔄 REOPENED — 2026-03-12 sterility refresh  
-> **Последнее обновление:** 2026-03-12 (scaffold-modules restored by explicit product decision + config-contract sync)
+> **Статус:** ✅ COMPLETED — 2026-03-13 final sterility sync  
+> **Последнее обновление:** 2026-03-13 (full workspace sterility audit completed, residual findings closed, build verified)
 
 > **Важно:** предыдущие записи в этом документе, утверждавшие, что `holo_features_part_3`,
 > `holo_gui_theme_2/3` и `holo_hud_theme_2/3` уже удалены из workspace/runtime,
 > оказались stale относительно фактического HEAD. Актуальным источником истины
 > считается refresh от 2026-03-12 ниже.
+
+## 2026-03-13 Final sync
+
+- Полный sterility-аудит workspace закрыт: line-by-line прочитаны все `15` модулей, включая scaffold-only packs.
+- `holo_features_part_2` дочитан целиком; подтверждён только один low-level layering scar в `HotBarFeature`, безопасно убран без изменения runtime semantics.
+- `holo_features_part_3`, `holo_gui_theme_2/3`, `holo_hud_theme_2/3` перепроверены как **ALLOWED PLACEHOLDER**:
+  - `fabric.mod.json` честно помечен `[WIP]`;
+  - provider'ы возвращают `List.of()`;
+  - production surface не маскируется;
+  - `./gradlew.bat build` остаётся зелёным.
+- `holo_hud_theme_1` дочитан целиком:
+  - скрытый resource-contract `holo_hud_theme_1 -> holo_core` формализован: shared HUD/hotbar textures оставлены в `holo_core`, а тема теперь явно зависит от `holo_core` как pillar;
+  - закрыты silent/debug-only degradation paths в themed HUD renderers: abnormal missing-service/service-failure branches теперь поднимают one-shot `WARN/ERROR`.
+- Финальная верификация после полного прохода: `./gradlew.bat build` → `BUILD SUCCESSFUL`.
+- Текущий архитектурный вывод: на активной workspace surface неподтверждённых нарушений модульности не осталось; остаток — только явно задокументированный TECH_DEBT и разрешённые placeholder-паки.
 
 ## 2026-03-12 Refresh
 
@@ -23,6 +38,46 @@
     и наличие запасной реализации в `holo_core`;
   - `collectJars` по-прежнему очищает `BuildREADY/mods` перед копированием артефактов.
 - Build после восстановления: `./gradlew.bat build` → `BUILD SUCCESSFUL`.
+- Дополнительный refresh по `holo_api` (2026-03-12):
+  - повторно прочитаны 100% файлов модуля: `106` Java + `5` resources + `build.gradle.kts`;
+  - подтверждено: `holo_api` не импортирует runtime-код из `holo_core`/theme/feature модулей (`rg "^import Holo\\.Project\\.(?!api)"` → `0 hits`);
+  - исправлен anti-fallback в `AbstractSetting.notifyListeners()`:
+    listener exception больше не уходит в debug-only suppression, а логируется через `HoloLogger.error(...)`;
+  - исправлен `this-escape`/warning-smell в `AbstractFeatureSettings`: `register(...)` сделан `final`, unchecked cast заменён на `type.cast(...)`;
+  - 13 марта 2026 закрыты остаточные DSL/GUI-contract gaps:
+    - `Feature` теперь расширяет `DescribedFeature`, а production feature-классы поставляют реальные `description()`;
+    - в `holo_api` добавлены `BindSettingImpl` и `TextSettingImpl`, так что reference DSL снова покрывает live GUI surface.
+- Дополнительный refresh по `holo_core` (2026-03-12):
+  - повторно прочитаны 100% файлов модуля: `25` Java + `41` text resources + `build.gradle.kts`; бинарные ресурсы `217/217` проверены поштучно по path/reference;
+  - восстановлен thread-safe lazy contract `ServiceRegistryImpl.get(...)`: lazy path синхронизирован, unchecked casts убраны, `supplier.get() == null` больше не маскируется;
+  - `HudManager` больше не нарушает HUD-контракт: при отсутствии themed renderer используется vanilla fallback `HudElement.render(...)`, а не silent drop;
+  - `EventBusImpl`, `ThemeManager`, `HudManager` и file-backed core-сервисы больше не режут диагностику до `e.getMessage()`: stack trace логируется целиком;
+  - `SettingSerializer.safeApply(...)` больше не делает config-degradation silently when debug is off: invalid persisted value теперь поднимает `WARN`;
+  - удалён dead resource `assets/holo_core/sounds/brick.ogg`;
+  - build после core-pass: `./gradlew.bat build` → `BUILD SUCCESSFUL`.
+
+### 2026-03-13: Sterility audit refresh — `holo_dev_gui`
+
+- Повторно прочитаны 100% файлов модуля: `11` Java + `1` resource + `build.gradle.kts`.
+- Подтверждён и закрыт runtime contract drift в `DevGuiThemeRenderer`: render-path больше не смешивает raw window mouse coordinates со scaled `Screen`-координатами.
+- `DevMenuScreen.refreshData()` больше не держит stale `FeatureManagerService` после неуспешного refresh; диагностика feature collection теперь логирует полный exception и оставляет честную degraded row.
+- Нижняя status-bar Dev GUI больше не деградирует silently: `buildThemeInfo()` показывает явный marker `Themes: unavailable`, а `resolveCoreServices()` больше не прячет exception за debug-only logging.
+- Удалён подтверждённый dead UI surface в `DevMenuScreen` (`PANEL_RADIUS`, лишний `index` plumbing в `renderToggleButton(...)`).
+- 13 марта 2026 закрыт остаточный TECH_DEBT модуля: `SettingWidgetFactory` больше не возвращает `null`, unsupported setting types показываются через read-only `UnsupportedSettingWidget`.
+- Verification:
+  - `./gradlew.bat :holo_dev_gui:compileJava` → `BUILD SUCCESSFUL`
+  - `./gradlew.bat build` → `BUILD SUCCESSFUL`
+
+### 2026-03-13: Sterility audit refresh — `holo_features_part_1`
+
+- Повторно прочитаны 100% файлов модуля: `5` Java + `1` resource + `build.gradle.kts`.
+- `StyleSwitcherFeature` больше не делает silent no-op при отсутствии `ThemeManagerService`: missing-service branch логируется через one-shot `WARN`, а feature автоматически досинхронизирует styles, если сервис появляется позже.
+- `ThemeFeature` больше не фиксирует override settings surface в урезанном виде при поздней инициализации `ThemeManagerService`: `buildOverrides()` теперь допускает поздний sync новых targets, а health-check честно отдаёт degraded status, если менеджер тем недоступен.
+- Async system-theme probe в `ThemeFeature` больше не режет failure до debug-only строки: abnormal completion теперь поднимает full error signal с one-shot защитой от spam.
+- `NoFireFeature` / `NoFireFeatureSettings` сделаны `final`, чтобы убрать compile-warning `[this-escape]` и выровнять модуль по warning hygiene остальных feature settings.
+- Verification:
+  - `./gradlew.bat :holo_features_part_1:compileJava --rerun-tasks` → `BUILD SUCCESSFUL`
+  - `./gradlew.bat build` → `BUILD SUCCESSFUL`
 
 ---
 
@@ -52,13 +107,13 @@
 | `holo_mainmenu` | Feature | `holo_api`, `holo_core`, `holo_rendering` | ✅ DONE |
 | `holo_features_part_1` | Feature | `holo_api`, `holo_rendering` | ✅ DONE |
 | `holo_features_part_2` | Feature | `holo_api`, `holo_rendering` | ✅ DONE |
-| `holo_features_part_3` | Feature | `holo_api` | ✅ DONE |
-| `holo_gui_theme_1` | Theme | `holo_api`, `holo_rendering` | ✅ FIXED |
-| `holo_gui_theme_2` | Theme | `holo_api` | ✅ DONE |
-| `holo_gui_theme_3` | Theme | `holo_api` | ✅ DONE |
-| `holo_hud_theme_1` | Theme | `holo_api`, `holo_rendering` | ✅ DONE |
-| `holo_hud_theme_2` | Theme | `holo_api` | ✅ DONE |
-| `holo_hud_theme_3` | Theme | `holo_api` | ✅ DONE |
+| `holo_features_part_3` | Feature | `holo_api`, `holo_rendering` | ✅ DONE |
+| `holo_gui_theme_1` | Theme | `holo_api`, `holo_rendering`, `holo_core` | ✅ FIXED |
+| `holo_gui_theme_2` | Theme | `holo_api`, `holo_rendering` | ✅ DONE |
+| `holo_gui_theme_3` | Theme | `holo_api`, `holo_rendering` | ✅ DONE |
+| `holo_hud_theme_1` | Theme | `holo_api`, `holo_rendering`, `holo_core` | ✅ DONE |
+| `holo_hud_theme_2` | Theme | `holo_api`, `holo_rendering` | ✅ DONE |
+| `holo_hud_theme_3` | Theme | `holo_api`, `holo_rendering` | ✅ DONE |
 
 ---
 
@@ -97,13 +152,13 @@
 | `holo_mainmenu` | `:holo_api`, `:holo_rendering` | ✅ OK |
 | `holo_features_part_1` | `:holo_api`, `:holo_rendering` | ✅ OK |
 | `holo_features_part_2` | `:holo_api`, `:holo_rendering` | ✅ OK |
-| `holo_features_part_3` | `:holo_api` | ✅ OK |
+| `holo_features_part_3` | `:holo_api`, `:holo_rendering` | ✅ OK |
 | `holo_gui_theme_1` | `:holo_api`, `:holo_rendering` | ✅ OK |
-| `holo_gui_theme_2` | `:holo_api` | ✅ OK |
-| `holo_gui_theme_3` | `:holo_api` | ✅ OK |
+| `holo_gui_theme_2` | `:holo_api`, `:holo_rendering` | ✅ OK |
+| `holo_gui_theme_3` | `:holo_api`, `:holo_rendering` | ✅ OK |
 | `holo_hud_theme_1` | `:holo_api`, `:holo_rendering` | ✅ OK |
-| `holo_hud_theme_2` | `:holo_api` | ✅ OK |
-| `holo_hud_theme_3` | `:holo_api` | ✅ OK |
+| `holo_hud_theme_2` | `:holo_api`, `:holo_rendering` | ✅ OK |
+| `holo_hud_theme_3` | `:holo_api`, `:holo_rendering` | ✅ OK |
 
 **Gradle уровень: ✅ ВСЕ МОДУЛИ СООТВЕТСТВУЮТ ПРАВИЛАМ**
 
@@ -123,8 +178,8 @@
 | `holo_mainmenu` | + `holo_api`, `holo_core`, `holo_rendering` | — | ✅ OK |
 | `holo_features_part_1` | + `holo_api`, `holo_rendering` | — | ✅ OK |
 | `holo_features_part_2` | + `holo_api`, `holo_rendering` | — | ✅ OK |
-| `holo_gui_theme_1` | + `holo_api`, `holo_rendering` | — | ✅ OK |
-| `holo_hud_theme_1` | + `holo_api`, `holo_rendering` | — | ✅ OK |
+| `holo_gui_theme_1` | + `holo_api`, `holo_rendering`, `holo_core` | — | ✅ OK |
+| `holo_hud_theme_1` | + `holo_api`, `holo_rendering`, `holo_core` | — | ✅ OK |
 
 ### Детали обновлённого metadata-контракта: `holo_mainmenu` + `holo_rendering`
 
@@ -183,7 +238,7 @@
 | `holo_core/.../FeatureManager.java` | 322 | ✅ FIXED | Debug-лог добавлен | ✅ DONE |
 | `holo_dev_gui/.../DevMenuScreen.java` | 336 | ✅ FIXED | Debug-лог добавлен (Phase 4) | ✅ DONE |
 | `holo_dev_gui/.../DevMenuHostScreen.java` | 234 | ✅ FIXED | Debug-лог добавлен (Phase 4) | ✅ DONE |
-| `holo_api/.../AbstractSetting.java` | 150 | ✅ FIXED | Debug-лог добавлен (Phase 4) | ✅ DONE |
+| `holo_api/.../AbstractSetting.java` | 150 | ✅ FIXED | Listener exception переведён из debug-only suppression в `ERROR` лог | ✅ DONE |
 
 ### Детали нарушений
 
@@ -379,24 +434,25 @@ try {
 
 **Верифицированные файлы (Gradle):**
 - ✅ `holo_api/build.gradle.kts` — 0 зависимостей проекта
-- ✅ `holo_core/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_hooks/build.gradle.kts` — только `:holo_api` 
-- ✅ `holo_dev_gui/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_mainmenu/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_features_part_1/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_features_part_2/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_features_part_3/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_gui_theme_1/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_gui_theme_2/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_gui_theme_3/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_hud_theme_1/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_hud_theme_2/build.gradle.kts` — только `:holo_api`
-- ✅ `holo_hud_theme_3/build.gradle.kts` — только `:holo_api`
+- ✅ `holo_core/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_hooks/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_dev_gui/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_mainmenu/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_features_part_1/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_features_part_2/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_features_part_3/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_gui_theme_1/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_gui_theme_2/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_gui_theme_3/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_hud_theme_1/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_hud_theme_2/build.gradle.kts` — `:holo_api`, `:holo_rendering`
+- ✅ `holo_hud_theme_3/build.gradle.kts` — `:holo_api`, `:holo_rendering`
 
 **Верифицированные файлы (Fabric):**
-- ✅ `holo_mainmenu/fabric.mod.json` — `depends: holo_api`, `suggests: holo_core` (правильно)
-- ✅ `holo_hooks/fabric.mod.json` — `depends: holo_api, holo_core` (допустимо — инфраструктура)
-- ✅ Все остальные feature/theme модули — только `depends: holo_api`
+- ✅ `holo_core/fabric.mod.json` — `depends: holo_api, holo_rendering`
+- ✅ `holo_mainmenu/fabric.mod.json` — `depends: holo_api, holo_core, holo_rendering`
+- ✅ `holo_hooks/fabric.mod.json` — `depends: holo_api, holo_core, holo_rendering` (допустимо — инфраструктура)
+- ✅ Все feature/theme модули, включая scaffold-only packs, объявляют `depends: holo_api, holo_rendering`; placeholder-паки дополнительно честно помечены `[WIP]`
 
 **Проверенные catch-блоки (все с логированием):**
 - `MainMenuServiceImpl.java:97,127` — ✅ LOGGER.error
@@ -484,11 +540,11 @@ gradlew.bat build -> BUILD SUCCESSFUL
 - theme provider contract, user profile fallback, config UI integration, resource ownership
 
 **Новые результаты:**
-- ⚠️ theme id и display name совпадают (`"Theme 1"`) и используются как runtime lookup key
-- ⚠️ модуль зависит только от `holo_api`, но все GUI textures жёстко читаются из namespace `holo_core`
-- ⚠️ `ConfigManagerComponent` поверх stub-реализации `ClientConfigService` создаёт misleading UX
-- ✅ silent fallback для отсутствующего `DiscordService` заменён на visible degradation + warning
-- ✅ `GuiTheme1Provider` приведён к самосогласованному контракту
+- ✅ shared asset contract `holo_gui_theme_1 -> holo_core` формализован: `AlphaComponent`/`SaturationComponent` остаются на `holo_core` textures, а `fabric.mod.json` темы теперь явно зависит от `holo_core`
+- ✅ sticky fallback в `Animations` устранён: fallback-фабрика больше не кешируется навсегда до инициализации core-services
+- ✅ sticky fallback в `GuiSounds` устранён: `NoopGuiSoundService` больше не фиксируется в static field на всю сессию
+- ✅ clipboard/config failures в `ModuleCardComponent` переведены из debug-only в production-visible logging
+- ⚠️ `ConfigManagerComponent` поверх stub-реализации `ClientConfigService` всё ещё создаёт misleading UX, пока upstream config-service остаётся placeholder/fallback
 
 **Верификация:**
 ```text
@@ -496,32 +552,78 @@ gradlew.bat build -> BUILD SUCCESSFUL
 ```
 
 **Вывод:**
-- GUI Theme 1 архитектурно уже отделён от `holo_core` на уровне Java imports, но всё ещё сцеплен через theme ids и resources
-- основной remaining risk — contract ambiguity и hidden resource ownership
-- подробности и session log — в `Docs/002__CODE_STERILITY_AUDIT.md` и `Docs/003__SESSION_CODE_STERILITY_AUDIT_2026-03-08.md`
+- GUI Theme 1 теперь отделён от `holo_core` не только на уровне Java imports, но и на уровне live resources/runtime fallback semantics
+- remaining risk после pass сводится к явно задокументированным placeholder-ограничениям `ClientConfigService` и к внешнему warning-noise сторонних зависимостей, а не к неподтверждённым in-repo bugs
+- подробности и line refs — в `Docs/002__CODE_STERILITY_AUDIT.md`
 
 ### 2026-03-08: Sterility audit refresh — `holo_hooks`
 
 **Что перепроверено:**
-- 100% исходников `holo_hooks` (`10` Java + `5` resources + `build.gradle.kts`)
+- 100% исходников `holo_hooks` (`13` Java + `4` resources + `build.gradle.kts`)
 - mixin wiring, locale resources, icon/accesswidener consistency, fallback ветки
 
 **Новые результаты:**
 - ✅ исправлен broken `en_us` locale keyspace для GUI-интеграции
 - ✅ удалена битая icon-ссылка из `fabric.mod.json`
-- ⚠️ hooks-модуль всё ещё смешивает injection layer и presentation layer
-- ⚠️ остаются silent fallback-return ветки и hardcoded UX-строки в mixin-коде
-- ⚠️ `holo_hooks.accesswidener` подключён, но пуст
+- ✅ loading/connect presentation вынесена из mixin-слоя в `HoloLoadingScreenRenderer`; mixins снова отвечают только за interception/gatekeeping
+- ✅ abnormal fallback-ветки в `MixinTitleScreen`, `MixinConnectScreen`, `MixinDownloadingTerrainScreen`, `MixinSplashOverlay` больше не прячутся за debug-only logging
+- ✅ `HoloHooksEntrypoint.handleFeatureBindKeys()` больше не выключается молча при отсутствии `HoloCore`/`FeatureManagerService`
+- ✅ удалены stale mixin leftovers: `MixinTitleScreen.holo$shouldRedirect()`, `MixinSplashOverlay.progress`, `MixinSplashOverlay.reloadStartTime`
 
 **Верификация:**
 ```text
+gradlew.bat :holo_hooks:compileJava -> BUILD SUCCESSFUL
 gradlew.bat build -> BUILD SUCCESSFUL
 ```
 
 **Вывод:**
-- ресурсная консистентность `holo_hooks` улучшена
-- следующий шаг — чистить hook-layer от presentation ответственности
+- hook-layer `holo_hooks` больше не держит подтверждённых HIGH anti-fallback/dead-code остатков
+- 13 марта 2026 stale F010 suppression-path в `MixinInGameHud` удалён; hook-layer больше не держит подтверждённых residual runtime-degradation веток
 - детали зафиксированы в `Docs/002__CODE_STERILITY_AUDIT.md` и `Docs/003__SESSION_CODE_STERILITY_AUDIT_2026-03-08.md`
+
+### 2026-03-13: Sterility audit refresh — `holo_rendering`
+
+**Что перепроверено:**
+- 100% исходников `holo_rendering` (`8` Java + `8` resources + `build.gradle.kts`)
+- `fabric.mod.json`, font resources, `ShapeRenderer`, `FontRenderer`, `Fonts`, `ScissorStack`, `StringUtil`, glyph atlas plumbing
+
+**Новые результаты:**
+- ✅ `ShapeRenderer` больше не оставляет `RenderSystem.enableDepthTest()` включённым после 2D GUI/HUD draw-пути; cleanup теперь выполняется в `finally`
+- ✅ `FontRenderer.drawGradientString(...)` приведён к тому же denominator-контракту, что и animated gradient path, и больше не ломает single-character строки
+- ✅ rendering-base не получил новых metadata/resource drift; `fabric.mod.json` и фактические font assets остаются согласованными
+
+**Верификация:**
+```text
+gradlew.bat :holo_rendering:compileJava -> BUILD SUCCESSFUL
+gradlew.bat build -> BUILD SUCCESSFUL
+```
+
+**Вывод:**
+- `holo_rendering` больше не держит подтверждённый GL-state leak в GUI/HUD pipeline
+- оставшийся риск смещён из runtime-bugs в API/documentation sterility debt
+
+### 2026-03-13: Sterility audit refresh — `holo_mainmenu`
+
+**Что перепроверено:**
+- 100% исходников `holo_mainmenu` (`13` Java + `3` resources + `build.gradle.kts`)
+- entrypoint/service wiring, custom screen path, layout/render helpers, локальная palette surface и lang resources
+
+**Новые результаты:**
+- ✅ `MainMenuBackgroundRenderer` больше не держит write-only animation state, который не влиял на render pipeline
+- ✅ `MainMenuLogoRenderer` и `HoloMainMenuScreen` очищены от мёртвого `maxWidth`/`getLogoWidth()` plumbing
+- ✅ `MainMenuLayout` больше не публикует ghost-API для info-panels, который не использовался ни одним runtime path
+- ✅ `MainMenuColors` сокращён до реально используемой palette surface; мёртвые constants/helper удалены
+- ✅ compile-warning `lossy-conversions` в `MainMenuLogoRenderer` закрыт явным `float` cast, модуль собирается без локальных warning'ов
+
+**Верификация:**
+```text
+gradlew.bat :holo_mainmenu:compileJava -> BUILD SUCCESSFUL
+gradlew.bat build -> BUILD SUCCESSFUL
+```
+
+**Вывод:**
+- `holo_mainmenu` больше не держит подтверждённый dead-code surface в layout/render helper слое
+- оставшийся риск смещён из runtime wiring в documentation/placeholder semantics и будет покрываться уже следующим pass'ом
 
 ### 2026-03-08: Sterility audit refresh — `holo_mainmenu`
 
@@ -763,13 +865,15 @@ gradlew.bat build -> BUILD SUCCESSFUL
 - ✅ `ClientConfigService.setActiveConfig()` удалён как мёртвый контракт; владельцем active-config остаётся сам сервис
 - ✅ `autoSave()` больше не обновляет timestamp, если активного конфига нет
 - ✅ `DefaultGuiTheme` использует стабильный machine-id `holo_gui_theme_1`, а не display-name
-- ✅ GUI Theme 1 больше не тянет свои иконки из namespace `holo_core`: ассеты перенесены в `assets/holo_gui_theme_1`
+- ✅ GUI Theme 1 использует shared core-assets уже не скрыто: `fabric.mod.json` темы объявляет обязательный `depends` на `holo_core`, а временные локальные копии color-picker ассетов удалены
 - ✅ `holo_mainmenu/fabric.mod.json` синхронизирован с runtime-требованием к `holo_core` через обязательный `depends`
 - ✅ из `holo_hooks` удалён пустой `holo_hooks.accesswidener`: metadata и Loom-конфиг больше не держат header-only surface без правил
 - ✅ misleading naming в `DevMenuScreen` убран: сборщик фич переименован в `collectFeaturesViaService()`
 - ✅ повторная верификация закрыла stale-findings по `EventBus.unsubscribeAll()`, sound-id регистрации `module_enable/module_disable`, удалённым loading-screen/API хвостам и уже отсутствующему `ArmorSettings.java`
 - ✅ loading/connect presentation вынесена из mixin-слоя `holo_hooks` в `HoloLoadingScreenRenderer`; mixins снова занимаются interception/gatekeeping
-- ✅ в `MixinTitleScreen` / `MixinConnectScreen` / `MixinDownloadingTerrainScreen` добавлена one-shot debug-телеметрия для fallback/degradation путей
+- ✅ в `MixinTitleScreen` / `MixinConnectScreen` / `MixinDownloadingTerrainScreen` abnormal fallback-пути подняты до one-shot `WARN`
+- ✅ `MixinSplashOverlay` теперь тоже сигнализирует one-shot `WARN` при missing core/service вместо silent return
+- ✅ `HoloHooksEntrypoint` поднимает one-shot `WARN`, если feature bind polling теряет `HoloCore` или `FeatureManagerService`
 - ✅ `holo_hooks` loading/connect строки вынесены в `assets/holo_hooks/lang/*.json`
 - ✅ `holo_mainmenu` получил `assets/holo_mainmenu/lang/*.json`; `HoloMainMenuScreen` и `HoloOptionsScreen` переведены на `Text.translatable(...)`
 - ✅ stale-findings по `HoloWorldSelectScreen` / `HoloServerSelectScreen` закрыты: ghost-классы уже отсутствуют, маршруты ведут напрямую в vanilla screens
@@ -789,7 +893,7 @@ gradlew.bat build -> BUILD SUCCESSFUL
 **Вывод:**
 - закрыт отдельный CRITICAL-класс ошибок, где GUI мог показывать одно состояние фичи, а runtime оставался в другом
 - слой конфигов очищен от contract drift между API, GUI и core-реализацией
-- закрыт resource-coupling `holo_gui_theme_1 -> holo_core`, metadata drift `holo_mainmenu -> holo_core` и missing `holo_rendering` dependencies в Fabric metadata
+- закрыт скрытый metadata/resource drift вокруг `holo_gui_theme_1 -> holo_core`: `holo_core` теперь оформлен как явный pillar для shared assets; также синхронизированы `holo_mainmenu -> holo_core` и `holo_rendering` dependencies в Fabric metadata
 - открытых архитектурных findings по активной workspace surface после этого прохода не осталось
 
 ---

@@ -20,7 +20,6 @@ import Holo.Project.api.feature.health.HealthStatus;
 import Holo.Project.api.theme.ThemeManagerService;
 import Holo.Project.api.util.HoloLogger;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

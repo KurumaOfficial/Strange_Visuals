@@ -8,7 +8,6 @@
  */
 package Holo.Project.core.gui;
 
-import Holo.Project.api.feature.DescribedFeature;
 import Holo.Project.api.feature.Feature;
 import Holo.Project.api.feature.FeatureCategory;
 import Holo.Project.api.theme.gui.GuiDataSource;
@@ -63,8 +62,9 @@ public final class DefaultGuiDataSource implements GuiDataSource {
     @Override
     @Nullable
     public String description(@NotNull Feature feature) {
-        if (feature instanceof DescribedFeature described) {
-            return described.description();
+        String description = feature.description();
+        if (!description.isBlank()) {
+            return description;
         }
         return null;
     }

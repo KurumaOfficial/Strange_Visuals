@@ -13,8 +13,6 @@ import Holo.Project.api.feature.setting.Setting;
 import Holo.Project.api.feature.setting.SelectSetting;
 import Holo.Project.api.feature.setting.ValueSetting;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public final class SettingWidgetFactory {
 
     private SettingWidgetFactory() {}
@@ -23,9 +21,8 @@ public final class SettingWidgetFactory {
      * Создаёт виджет для настройки.
      *
      * @param setting настройка
-     * @return виджет или null если тип не поддерживается
+     * @return виджет для настройки; неподдержанные типы получают read-only fallback
      */
-    @Nullable
     public static SettingWidget create(@NotNull Setting<?> setting) {
         // Boolean → toggle
         if (setting instanceof BooleanSetting boolSetting) {
@@ -41,8 +38,7 @@ public final class SettingWidgetFactory {
             return new SelectSettingWidget(selectSetting);
         }
 
-        // TODO: ColorSetting, etc.
-        // Пока возвращаем null для неподдерживаемых типов
-        return null;
+        // Unsupported типы больше не скрываются silently — показываем read-only fallback.
+        return new UnsupportedSettingWidget(setting);
     }
 }

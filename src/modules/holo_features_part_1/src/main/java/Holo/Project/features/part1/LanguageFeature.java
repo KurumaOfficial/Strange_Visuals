@@ -91,6 +91,12 @@ public final class LanguageFeature implements Feature {
 
     @Override
     @NotNull
+    public String description() {
+        return "Change client language";
+    }
+
+    @Override
+    @NotNull
     public FeatureCategory category() {
         return FeatureCategory.CLIENT;
     }

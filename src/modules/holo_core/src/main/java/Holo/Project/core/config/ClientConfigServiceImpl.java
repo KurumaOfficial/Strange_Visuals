@@ -101,7 +101,7 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
             refreshConfigList();
             HoloLogger.info("Config '{}' saved ({} features)", name, fm.getFeatureCount());
         } catch (IOException e) {
-            HoloLogger.error("ClientConfigService: failed to save config '{}': {}", name, e.getMessage());
+            HoloLogger.error("ClientConfigService: failed to save config '" + name + "'", e);
         }
     }
 
@@ -161,7 +161,7 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
             refreshConfigList();
             HoloLogger.debug("Config '{}' auto-saved", name);
         } catch (IOException e) {
-            HoloLogger.error("ClientConfigService: auto-save failed for '{}': {}", name, e.getMessage());
+            HoloLogger.error("ClientConfigService: auto-save failed for '" + name + "'", e);
         }
     }
 
@@ -242,7 +242,7 @@ public final class ClientConfigServiceImpl implements ClientConfigService {
                 hm != null ? hm.getAllPositions() : null);
             HoloLogger.info("Config '{}' saved on shutdown ({} features)", name, fm.getFeatureCount());
         } catch (IOException e) {
-            HoloLogger.error("ClientConfigService: shutdown save failed for '{}': {}", name, e.getMessage());
+            HoloLogger.error("ClientConfigService: shutdown save failed for '" + name + "'", e);
         }
     }
 

@@ -38,8 +38,6 @@ public final class MainMenuBackgroundRenderer {
     private final Random random = new Random();
 
     // Состояние анимации
-    private float time = 0;
-
     public MainMenuBackgroundRenderer() {
         // Инициализируем пул частиц
         for (int i = 0; i < MAX_PARTICLES; i++) {
@@ -51,8 +49,6 @@ public final class MainMenuBackgroundRenderer {
      * Обновляет анимации фона.
      */
     public void tick() {
-        time += 0.05f;
-
         // Обновляем частицы
         for (Particle p : particles) {
             p.update();

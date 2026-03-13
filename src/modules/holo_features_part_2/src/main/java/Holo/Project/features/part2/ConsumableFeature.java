@@ -87,6 +87,7 @@ public final class ConsumableFeature implements Feature, HudElement, ConsumableH
 
     @Override @NotNull public String id()            { return "consumable"; }
     @Override @NotNull public String displayName()   { return "Consumable"; }
+    @Override @NotNull public String description()   { return "Display consumable items count"; }
     @Override @NotNull public FeatureCategory category() { return FeatureCategory.CLIENT; }
     @Override @NotNull public FeatureSettings settings() { return settings; }
 

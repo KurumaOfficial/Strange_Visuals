@@ -77,6 +77,7 @@ public final class HotBarFeature implements Feature, HudElement, HotBarHudSettin
 
     @Override @NotNull public String id()          { return "hot_bar"; }
     @Override @NotNull public String displayName() { return "Hot Bar"; }
+    @Override @NotNull public String description() { return "Hotbar appearance"; }
     @Override @NotNull public FeatureCategory category() { return FeatureCategory.CLIENT; }
     @Override @NotNull public FeatureSettings settings() { return settings; }
 
@@ -186,7 +187,7 @@ public final class HotBarFeature implements Feature, HudElement, HotBarHudSettin
         // Рендеринг делегирован HotBarHudRenderer (holo_hud_theme_1) через HudManager.
         // HudManager проверяет HudTheme.getRenderer("hot_bar") и вызывает его render().
         // Этот метод — fallback если HudTheme не предоставил рендерер.
-        // HoloLogger.warn("HotBarFeature.render() called directly — check HudTheme1 registration");
+        // Предупреждение о missing renderer централизованно пишет HudManager.
     }
 
     // ──────────────────────────────────────────────────────── HotBarHudSettings ──

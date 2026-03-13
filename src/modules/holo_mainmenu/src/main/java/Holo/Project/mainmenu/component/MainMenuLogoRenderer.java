@@ -25,15 +25,13 @@ public final class MainMenuLogoRenderer {
 
     private final int centerX;
     private final int y;
-    private final int maxWidth;
 
     // Анимация
     private float glowPhase = 0;
 
-    public MainMenuLogoRenderer(int centerX, int y, int maxWidth) {
+    public MainMenuLogoRenderer(int centerX, int y) {
         this.centerX = centerX;
         this.y = y;
-        this.maxWidth = maxWidth;
     }
 
     /**
@@ -42,7 +40,7 @@ public final class MainMenuLogoRenderer {
     public void tick() {
         glowPhase += 0.05f;
         if (glowPhase > Math.PI * 2) {
-            glowPhase -= Math.PI * 2;
+            glowPhase -= (float) (Math.PI * 2);
         }
     }
 

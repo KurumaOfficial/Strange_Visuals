@@ -62,7 +62,7 @@ public abstract class AbstractFeatureSettings implements FeatureSettings {
      * @return зарегистрированная настройка (для цепочки)
      */
     @NotNull
-    protected <T extends Setting<?>> T register(@NotNull T setting) {
+    protected final <T extends Setting<?>> T register(@NotNull T setting) {
         Objects.requireNonNull(setting, "setting cannot be null");
 
         if (settingsMap.containsKey(setting.id())) {
@@ -98,11 +98,10 @@ public abstract class AbstractFeatureSettings implements FeatureSettings {
 
     @Override
     @NotNull
-    @SuppressWarnings("unchecked")
     public <T extends Setting<?>> Optional<T> get(@NotNull String id, @NotNull Class<T> type) {
         Setting<?> setting = settingsMap.get(id);
         if (setting != null && type.isInstance(setting)) {
-            return Optional.of((T) setting);
+            return Optional.of(type.cast(setting));
         }
         return Optional.empty();
     }

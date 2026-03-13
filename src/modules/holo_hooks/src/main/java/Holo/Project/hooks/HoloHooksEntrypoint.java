@@ -41,6 +41,8 @@ public final class HoloHooksEntrypoint implements ClientModInitializer {
 
     /** Клавиша для открытия GUI (по умолчанию: Right Shift) */
     private static KeyBinding openGuiKey;
+    private static volatile boolean featureBindCoreMissingLogged = false;
+    private static volatile boolean featureBindManagerMissingLogged = false;
 
     /**
      * Набор GLFW key-кодов, которые были нажаты в прошлом тике.
@@ -161,12 +163,24 @@ public final class HoloHooksEntrypoint implements ClientModInitializer {
         }
 
         HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-        if (core == null || !core.isInitialized()) return;
+        if (core == null || !core.isInitialized()) {
+            if (!featureBindCoreMissingLogged) {
+                featureBindCoreMissingLogged = true;
+                HoloLogger.warn("Feature bind polling skipped: Holo Core not initialized");
+            }
+            return;
+        }
 
         FeatureManagerService featureManager = core.services()
             .get(FeatureManagerService.class)
             .orElse(null);
-        if (featureManager == null) return;
+        if (featureManager == null) {
+            if (!featureBindManagerMissingLogged) {
+                featureBindManagerMissingLogged = true;
+                HoloLogger.warn("Feature bind polling skipped: FeatureManagerService not available");
+            }
+            return;
+        }
 
         long windowHandle = client.getWindow().getHandle();
         Set<Integer> newPressedKeys = new HashSet<>();

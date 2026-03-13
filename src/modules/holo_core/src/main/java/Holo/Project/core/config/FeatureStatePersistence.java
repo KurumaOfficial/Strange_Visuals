@@ -221,7 +221,7 @@ final class FeatureStatePersistence {
             return true;
 
         } catch (Exception e) {
-            HoloLogger.error("Failed to load config '{}': {}", name, e.getMessage());
+            HoloLogger.error("Failed to load config '" + name + "'", e);
             return false;
         }
     }
@@ -262,7 +262,7 @@ final class FeatureStatePersistence {
             return result.isEmpty() ? Map.of() : Collections.unmodifiableMap(result);
 
         } catch (Exception e) {
-            HoloLogger.error("Failed to load HUD positions from '{}': {}", name, e.getMessage());
+            HoloLogger.error("Failed to load HUD positions from '" + name + "'", e);
             return Map.of();
         }
     }
@@ -285,7 +285,7 @@ final class FeatureStatePersistence {
             }
             return deleted;
         } catch (IOException e) {
-            HoloLogger.error("Failed to delete config '{}': {}", name, e.getMessage());
+            HoloLogger.error("Failed to delete config '" + name + "'", e);
             return false;
         }
     }
@@ -307,7 +307,7 @@ final class FeatureStatePersistence {
             HoloLogger.debug("Config '{}' renamed to '{}'", oldName, newName);
             return true;
         } catch (IOException e) {
-            HoloLogger.error("Failed to rename config '{}' → '{}': {}", oldName, newName, e.getMessage());
+            HoloLogger.error("Failed to rename config '" + oldName + "' -> '" + newName + "'", e);
             return false;
         }
     }
@@ -344,7 +344,7 @@ final class FeatureStatePersistence {
                 result.add(new ConfigEntry(configName, lastModified));
             }
         } catch (IOException e) {
-            HoloLogger.error("Failed to list configs in '{}': {}", configsDir, e.getMessage());
+            HoloLogger.error("Failed to list configs in '" + configsDir + "'", e);
         }
 
         // Сортировка: "default" первый, остальные по убыванию времени изменения

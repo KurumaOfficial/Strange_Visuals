@@ -43,10 +43,6 @@ import java.util.function.Consumer;
 
 public final class FeatureManager implements FeatureManagerService {
 
-    private final MinecraftClient client;
-    private final ServiceRegistry services;
-    private final EventBus eventBus;
-
     /** Все зарегистрированные фичи по ID */
     private final Map<String, FeatureEntry> features = new ConcurrentHashMap<>();
 
@@ -64,9 +60,9 @@ public final class FeatureManager implements FeatureManagerService {
         @NotNull ServiceRegistry services,
         @NotNull EventBus eventBus
     ) {
-        this.client = Objects.requireNonNull(client, "client cannot be null");
-        this.services = Objects.requireNonNull(services, "services cannot be null");
-        this.eventBus = Objects.requireNonNull(eventBus, "eventBus cannot be null");
+        Objects.requireNonNull(client, "client cannot be null");
+        Objects.requireNonNull(services, "services cannot be null");
+        Objects.requireNonNull(eventBus, "eventBus cannot be null");
 
         this.featureContext = new FeatureContext(client, services, eventBus);
 
@@ -106,7 +102,7 @@ public final class FeatureManager implements FeatureManagerService {
                     registerFeature(feature, modId);
                 }
             } catch (Exception e) {
-                HoloLogger.error("Failed to load features from mod '{}': {}", modId, e.getMessage());
+                HoloLogger.error("Failed to load features from mod '" + modId + "'", e);
             }
         }
 
@@ -140,7 +136,7 @@ public final class FeatureManager implements FeatureManagerService {
             HoloLogger.debug("Feature registered: {} ({})", id, feature.displayName());
         } catch (Exception e) {
             entry.setStatus(HealthStatus.failed(e));
-            HoloLogger.error("Feature '{}' failed during registration: {}", id, e.getMessage());
+            HoloLogger.error("Feature '" + id + "' failed during registration", e);
         }
 
         // Инвалидируем кэш
@@ -180,7 +176,7 @@ public final class FeatureManager implements FeatureManagerService {
         } catch (Exception e) {
             entry.setStatus(HealthStatus.failed(e));
             entry.feature.settings().enabled().setValue(false);
-            HoloLogger.error("Failed to enable feature '{}': {}", featureId, e.getMessage());
+            HoloLogger.error("Failed to enable feature '" + featureId + "'", e);
             return false;
         }
     }
@@ -210,7 +206,7 @@ public final class FeatureManager implements FeatureManagerService {
             HoloLogger.debug("Feature disabled: {}", featureId);
             return true;
         } catch (Exception e) {
-            HoloLogger.error("Error during feature '{}' disable: {}", featureId, e.getMessage());
+            HoloLogger.error("Error during feature '" + featureId + "' disable", e);
             // Всё равно считаем выключенной
             cacheInvalid = true;
             return true;
@@ -295,8 +291,7 @@ public final class FeatureManager implements FeatureManagerService {
             try {
                 entry.feature.onWorldChange(featureContext);
             } catch (Exception e) {
-                HoloLogger.error("Feature '{}' error on world change: {}",
-                    entry.feature.id(), e.getMessage());
+                HoloLogger.error("Feature '" + entry.feature.id() + "' error on world change", e);
             }
         }
     }
@@ -306,13 +301,12 @@ public final class FeatureManager implements FeatureManagerService {
 
         // Логируем только первую ошибку
         if (entry.errorCount == 1) {
-            HoloLogger.error("Feature '{}' error in {}: {}",
-                entry.feature.id(), phase, e.getMessage());
+            HoloLogger.error("Feature '" + entry.feature.id() + "' error in " + phase, e);
         }
 
         // После 3 ошибок переводим в FAILED и отключаем
         if (entry.errorCount >= 3) {
-            entry.setStatus(HealthStatus.failed("Too many errors: " + e.getMessage()));
+            entry.setStatus(HealthStatus.failed("Too many errors: " + describeError(e)));
             HoloLogger.error("Feature '{}' disabled due to repeated errors", entry.feature.id());
 
             // Принудительно выключаем
@@ -320,9 +314,7 @@ public final class FeatureManager implements FeatureManagerService {
                 entry.feature.settings().enabled().setValue(false);
                 entry.feature.onDisable(featureContext);
             } catch (Exception disableEx) {
-                // Логируем как debug — основная ошибка уже залогирована выше
-                HoloLogger.debug("Error during emergency disable of '{}': {}",
-                    entry.feature.id(), disableEx.getMessage());
+                HoloLogger.error("Error during emergency disable of '" + entry.feature.id() + "'", disableEx);
             }
 
             cacheInvalid = true;
@@ -466,6 +458,15 @@ public final class FeatureManager implements FeatureManagerService {
         for (FeatureEntry entry : features.values()) {
             consumer.accept(entry.feature.id(), entry.feature, entry.status, entry.sourceModId);
         }
+    }
+
+    @NotNull
+    private static String describeError(@NotNull Throwable error) {
+        String message = error.getMessage();
+        if (message == null || message.isBlank()) {
+            return error.getClass().getSimpleName();
+        }
+        return message;
     }
 
     // ═══════════════════════════════════════════════════════════════════════════════

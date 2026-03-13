@@ -51,28 +51,41 @@ public final class ServiceRegistryImpl implements ServiceRegistry {
 
     @Override
     @NotNull
-    @SuppressWarnings("unchecked")
     public <T> Optional<T> get(@NotNull Class<T> serviceType) {
         Objects.requireNonNull(serviceType, "serviceType cannot be null");
 
         // Сначала проверяем готовые сервисы
         Object service = services.get(serviceType);
         if (service != null) {
-            return Optional.of((T) service);
+            return Optional.of(serviceType.cast(service));
         }
 
         // Проверяем ленивые сервисы
         Supplier<?> supplier = lazyServices.get(serviceType);
-        if (supplier != null) {
-            // Создаём сервис и кэшируем
-            T impl = (T) supplier.get();
+        if (supplier == null) {
+            return Optional.empty();
+        }
+
+        synchronized (lazyServices) {
+            service = services.get(serviceType);
+            if (service != null) {
+                return Optional.of(serviceType.cast(service));
+            }
+
+            supplier = lazyServices.remove(serviceType);
+            if (supplier == null) {
+                service = services.get(serviceType);
+                return service != null ? Optional.of(serviceType.cast(service)) : Optional.empty();
+            }
+
+            T impl = serviceType.cast(Objects.requireNonNull(
+                supplier.get(),
+                () -> "Lazy service supplier returned null for " + serviceType.getName()
+            ));
             services.put(serviceType, impl);
-            lazyServices.remove(serviceType);
             HoloLogger.debug("Lazy service initialized: {}", serviceType.getSimpleName());
             return Optional.of(impl);
         }
-
-        return Optional.empty();
     }
 
     @Override

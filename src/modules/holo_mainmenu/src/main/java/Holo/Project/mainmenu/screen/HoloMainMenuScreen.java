@@ -28,7 +28,6 @@ import Holo.Project.mainmenu.util.MainMenuColors;
 import Holo.Project.mainmenu.util.MainMenuLayout;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
@@ -82,7 +81,7 @@ public final class HoloMainMenuScreen extends Screen {
         animationFactory = services.get(AnimationFactory.class).orElse(null);
 
         // Создаём layout
-        layout = new MainMenuLayout(width, height, client.getWindow().getScaleFactor());
+        layout = new MainMenuLayout(width, height);
 
         // Инициализируем компоненты
         initComponents();
@@ -104,8 +103,7 @@ public final class HoloMainMenuScreen extends Screen {
         // Логотип
         logo = new MainMenuLogoRenderer(
             layout.getLogoX(),
-            layout.getLogoY(),
-            layout.getLogoWidth()
+            layout.getLogoY()
         );
 
         // Кнопки

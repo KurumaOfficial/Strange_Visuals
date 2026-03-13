@@ -34,7 +34,7 @@ public final class SaturationComponent extends AbstractComponent {
     private static final float THUMB_THICKNESS = 3.0f;
     private static final float THUMB_SOFTNESS = 0.0f;  // 1:1 с оригиналом
 
-    /** Текстура градиента hue */
+    /** Shared hue gradient texture from holo_core pillar. */
     private static final Identifier HUE_TEXTURE = Identifier.of("holo_core", "textures/gui/color_picker/hue.png");
 
     private final Supplier<Float> hueGetter;
@@ -98,7 +98,7 @@ public final class SaturationComponent extends AbstractComponent {
 
         // Обновление значения при перетаскивании
         if (saturationDragging) {
-            float min = MathHelper.clamp((float)(mouseX - sliderX) / WIDTH, 0.0f, 1.0f);
+            float min = (float) MathHelper.clamp((mouseX - sliderX) / WIDTH, 0.0, 1.0);
             hueSetter.accept(min);
         }
     }
@@ -109,7 +109,7 @@ public final class SaturationComponent extends AbstractComponent {
             GuiMath.isHovered(mouseX, mouseY, sliderX, sliderY, WIDTH, HEIGHT);
 
         if (saturationDragging) {
-            float min = MathHelper.clamp((float)(mouseX - sliderX) / WIDTH, 0.0f, 1.0f);
+            float min = (float) MathHelper.clamp((mouseX - sliderX) / WIDTH, 0.0, 1.0);
             hueSetter.accept(min);
         }
 
@@ -125,7 +125,7 @@ public final class SaturationComponent extends AbstractComponent {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (saturationDragging) {
-            float min = MathHelper.clamp((float)(mouseX - sliderX) / WIDTH, 0.0f, 1.0f);
+            float min = (float) MathHelper.clamp((mouseX - sliderX) / WIDTH, 0.0, 1.0);
             hueSetter.accept(min);
             return true;
         }

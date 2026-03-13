@@ -146,6 +146,7 @@ public final class ModulesListFeature implements Feature, HudElement, ModulesLis
 
     @Override @NotNull public String id()          { return "modules_list"; }
     @Override @NotNull public String displayName() { return "Modules List"; }
+    @Override @NotNull public String description() { return "List of active modules"; }
     @Override @NotNull public FeatureCategory category() { return FeatureCategory.CLIENT; }
     @Override @NotNull public FeatureSettings settings() { return settings; }
 

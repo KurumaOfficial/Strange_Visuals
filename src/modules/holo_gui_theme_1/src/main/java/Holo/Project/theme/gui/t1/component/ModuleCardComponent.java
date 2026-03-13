@@ -791,7 +791,7 @@ public final class ModuleCardComponent extends BaseComponent {
             GuiSounds.click(1.5f);
         } catch (Exception e) {
             // 1:1: catch-all — оригинал глушит полностью, мы логируем
-            HoloLogger.debug("Failed to copy config for '{}': {}", feature.id(), e.getMessage());
+            HoloLogger.error("Failed to copy config for '" + feature.id() + "'.", e);
         }
     }
 
@@ -850,7 +850,7 @@ public final class ModuleCardComponent extends BaseComponent {
                     loadSetting(setting, config);
                 } catch (Exception e) {
                     // 1:1: per-setting error isolation — оригинал глушит, мы логируем
-                    HoloLogger.debug("Failed to load setting '{}': {}", setting.id(), e.getMessage());
+                    HoloLogger.error("Failed to load setting '" + setting.id() + "' for feature '" + feature.id() + "'.", e);
                 }
             }
 
@@ -861,7 +861,7 @@ public final class ModuleCardComponent extends BaseComponent {
             GuiSounds.click(2.0f);
         } catch (Exception e) {
             // 1:1: catch-all — оригинал глушит полностью, мы логируем
-            HoloLogger.debug("Failed to paste config for '{}': {}", feature.id(), e.getMessage());
+            HoloLogger.error("Failed to paste config for '" + feature.id() + "'.", e);
         }
     }
 

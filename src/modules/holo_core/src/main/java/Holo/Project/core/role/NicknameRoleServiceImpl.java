@@ -129,7 +129,7 @@ public final class NicknameRoleServiceImpl implements RoleService {
                 }
             }
         } catch (Exception e) {
-            HoloLogger.error("RoleService: failed to load '{}': {}", ROLES_FILE, e.getMessage());
+            HoloLogger.error("RoleService: failed to load '" + ROLES_FILE + "'", e);
         }
     }
 
@@ -154,7 +154,7 @@ public final class NicknameRoleServiceImpl implements RoleService {
 
             Files.writeString(ROLES_FILE, json);
         } catch (IOException e) {
-            HoloLogger.error("RoleService: failed to save '{}': {}", ROLES_FILE, e.getMessage());
+            HoloLogger.error("RoleService: failed to save '" + ROLES_FILE + "'", e);
         }
     }
 }

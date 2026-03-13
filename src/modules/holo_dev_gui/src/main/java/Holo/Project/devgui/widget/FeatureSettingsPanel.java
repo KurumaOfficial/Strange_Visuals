@@ -78,17 +78,7 @@ public final class FeatureSettingsPanel {
         FeatureSettings settings = feature.settings();
 
         for (Setting<?> setting : settings.all()) {
-            SettingWidget widget = SettingWidgetFactory.create(setting);
-            if (widget != null) {
-                widgets.add(widget);
-            } else {
-                HoloLogger.warn(
-                    "Dev GUI settings panel skipped unsupported setting '{}' ({}) for feature '{}'",
-                    setting.id(),
-                    setting.type(),
-                    feature.id()
-                );
-            }
+            widgets.add(SettingWidgetFactory.create(setting));
         }
     }
 

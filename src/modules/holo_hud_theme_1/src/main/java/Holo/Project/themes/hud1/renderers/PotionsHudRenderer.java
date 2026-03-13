@@ -72,6 +72,7 @@ public final class PotionsHudRenderer implements HudElementRenderer {
     };
 
     private static boolean missingStateWarned;
+    private static boolean stateResolutionFailedLogged;
 
     @Override
     @NotNull
@@ -259,7 +260,10 @@ public final class PotionsHudRenderer implements HudElementRenderer {
             PotionsHudSettings settings = core.services().get(PotionsHudSettings.class).orElse(DEFAULT_STATE);
             return fallbackState(client, settings);
         } catch (IllegalStateException e) {
-            HoloLogger.debug("PotionsHudRenderer: services not ready, using fallback state: {}", e.getMessage());
+            if (!stateResolutionFailedLogged) {
+                stateResolutionFailedLogged = true;
+                HoloLogger.error("PotionsHudRenderer: failed to resolve potion HUD services; using fallback state", e);
+            }
             return fallbackState(client, DEFAULT_STATE);
         }
     }

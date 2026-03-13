@@ -44,7 +44,6 @@ public class DevMenuScreen extends Screen {
     private static final int LINE_HEIGHT = 14;
     private static final int SECTION_GAP = 8;          // Отступ между заголовком секции и контентом
     private static final int ITEM_GAP = 4;             // Отступ между элементами списка
-    private static final int PANEL_RADIUS = 4;         // Скругление углов панелей
     private static final int TOP_BAR_HEIGHT = 28;      // Высота верхней панели с кнопками
     private static final int STATUS_BAR_HEIGHT = 18;   // Высота нижней статус-полосы
     private static final int CONTENT_TOP = TOP_BAR_HEIGHT + PADDING; // Y начала контента
@@ -150,6 +149,7 @@ public class DevMenuScreen extends Screen {
         featureData.clear();
         moduleData.clear();
         scrollOffset = 0;
+        featureManagerService = null;
         lastRefreshTime = System.currentTimeMillis();
 
         // Собираем данные о модулях
@@ -168,11 +168,12 @@ public class DevMenuScreen extends Screen {
         try {
             collectFeaturesViaService();
         } catch (Exception e) {
+            HoloLogger.error("DevMenuScreen: failed to collect features via FeatureManagerService", e);
             featureData.add(new FeatureDisplayData(
                 "no_features",
                 "No features loaded",
                 false,
-                HealthStatus.degraded("FeatureManagerService not accessible"),
+                HealthStatus.degraded("FeatureManagerService access failed; see log"),
                 null
             ));
         }
@@ -333,9 +334,9 @@ public class DevMenuScreen extends Screen {
 
         try {
             services = core.services();
-            return true;
+            return services != null;
         } catch (Exception e) {
-            HoloLogger.debug("Failed to resolve core services in DevMenuScreen: {}", e.getMessage());
+            HoloLogger.error("DevMenuScreen: failed to resolve core services", e);
             return false;
         }
     }
@@ -434,7 +435,7 @@ public class DevMenuScreen extends Screen {
 
             // Кнопка ON/OFF (рисуем вручную для цветного различия)
             int btnX = nameX + textRenderer.getWidth(feature.displayName) + 10;
-            renderToggleButton(context, btnX, y - 2, feature, i);
+            renderToggleButton(context, btnX, y - 2, feature);
 
             y += LINE_HEIGHT + ITEM_GAP + 4; // Чуть больше промежуток для кнопок
         }
@@ -445,7 +446,7 @@ public class DevMenuScreen extends Screen {
     private static final int TOGGLE_W = 46;
     private static final int TOGGLE_H = 18;
 
-    private void renderToggleButton(DrawContext context, int x, int y, FeatureDisplayData feature, int index) {
+    private void renderToggleButton(DrawContext context, int x, int y, FeatureDisplayData feature) {
         // Рендерим кнопку даже если featureManagerService == null — просто будет неактивной
         boolean canToggle = featureManagerService != null;
 
@@ -573,40 +574,29 @@ public class DevMenuScreen extends Screen {
     @Nullable
     private String buildThemeInfo() {
         if (!resolveCoreServices()) {
-            return null;
+            return "Themes: unavailable";
         }
 
         ThemeManagerService themeManager = services.get(ThemeManagerService.class).orElse(null);
         if (themeManager == null) {
-            return null;
+            return "Themes: unavailable";
         }
 
         String guiId = themeManager.getActiveGuiThemeId();
         String hudId = themeManager.getActiveHudThemeId();
 
-        String guiLabel = guiId;
+        String guiLabel = "<none>";
         if (guiId != null) {
             guiLabel = themeManager.getGuiTheme(guiId)
                 .map(theme -> theme.displayName() + " (" + theme.id() + ")")
                 .orElse(guiId);
         }
 
-        String hudLabel = hudId;
+        String hudLabel = "<none>";
         if (hudId != null) {
             hudLabel = themeManager.getHudTheme(hudId)
                 .map(theme -> theme.displayName() + " (" + theme.id() + ")")
                 .orElse(hudId);
-        }
-
-        if (guiLabel == null && hudLabel == null) {
-            return null;
-        }
-
-        if (guiLabel == null) {
-            guiLabel = "<none>";
-        }
-        if (hudLabel == null) {
-            hudLabel = "<none>";
         }
 
         return "GUI: " + guiLabel + " | HUD: " + hudLabel;

@@ -284,7 +284,11 @@ final class SettingSerializer {
         try {
             action.run();
         } catch (Exception e) {
-            HoloLogger.debug("SettingSerializer: cannot apply setting '{}': {}", settingId, e.getMessage());
+            HoloLogger.warn(
+                "SettingSerializer: cannot apply setting '{}' (keeping current value): {}",
+                settingId,
+                e.getMessage()
+            );
         }
     }
 }

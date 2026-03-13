@@ -418,7 +418,8 @@ public final class HudManager implements HudManagerService {
             }
 
             try {
-                HudElementRenderer renderer = resolveRenderer(id, globalTheme);
+                boolean renderingDisabled = isRenderingDisabled(id);
+                HudElementRenderer renderer = renderingDisabled ? null : resolveRenderer(id, globalTheme);
 
                 if (renderer != null) {
                     renderer.render(event.drawContext(), pos.x(), pos.y(), event.tickDelta());
@@ -428,15 +429,22 @@ public final class HudManager implements HudManagerService {
                         drag.cachedWidth  = element.getWidth(event.drawContext());
                         drag.cachedHeight = element.getHeight(event.drawContext());
                     }
-                } else {
+                } else if (!renderingDisabled) {
                     if (noRendererWarned.add(id)) {
                         HoloLogger.warn(
-                            "HUD element '{}' has no renderer in current theme — will not render. " +
-                            "Assign a theme to this element in HUD settings.", id);
+                            "HUD element '{}' has no renderer in current theme — using vanilla fallback element.render()",
+                            id
+                        );
+                    }
+
+                    element.render(event.drawContext(), pos.x(), pos.y(), event.tickDelta());
+                    if (drag != null) {
+                        drag.cachedWidth  = element.getWidth(event.drawContext());
+                        drag.cachedHeight = element.getHeight(event.drawContext());
                     }
                 }
             } catch (Exception e) {
-                HoloLogger.error("HudElement '{}' render error: {}", id, e.getMessage());
+                HoloLogger.error("HudElement '" + id + "' render error", e);
             }
         }
     }
@@ -486,6 +494,21 @@ public final class HudManager implements HudManagerService {
         String activeId = themeManager.getActiveHudThemeId();
         if (activeId == null) return null;
         return themeManager.getHudTheme(activeId).orElse(null);
+    }
+
+    private boolean isRenderingDisabled(@NotNull String elementId) {
+        HudElement element = elements.get(elementId);
+        if (element != null) {
+            String styleId = element.hudStyleId();
+            if ("None".equals(styleId)) {
+                return true;
+            }
+            if (!styleId.isEmpty()) {
+                return false;
+            }
+        }
+
+        return settingsProvider != null && "None".equals(settingsProvider.getStyle(elementId));
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -580,15 +603,13 @@ public final class HudManager implements HudManagerService {
      */
     @Override
     public void handleMouseReleased(double mouseX, double mouseY, int button) {
-        boolean hadDrag = false;
         for (Map.Entry<String, DragState> entry : dragStates.entrySet()) {
             if (entry.getValue().dragging) {
                 entry.getValue().dragging = false;
-                hadDrag = true;
                 HoloLogger.debug("HUD drag ended: '{}'", entry.getKey());
             }
         }
-        // TODO(S014-v2): вызывать scheduleSave() при hadDrag == true (персистентные позиции)
+        // TODO(S014-v2): после завершения drag триггерить сохранение позиций HUD в конфиг.
     }
 
     /**
@@ -642,12 +663,18 @@ public final class HudManager implements HudManagerService {
             if (pos == null) continue;
 
             try {
+                if (isRenderingDisabled(id)) {
+                    continue;
+                }
+
                 HudElementRenderer renderer = resolveRenderer(id, globalTheme);
                 if (renderer != null) {
                     renderer.render(ctx, pos.x(), pos.y(), delta);
+                } else {
+                    element.render(ctx, pos.x(), pos.y(), delta);
                 }
             } catch (Exception e) {
-                HoloLogger.error("HUD overlay render error for '{}': {}", id, e.getMessage());
+                HoloLogger.error("HUD overlay render error for '" + id + "'", e);
             }
         }
     }

@@ -37,7 +37,7 @@ import Holo.Project.api.feature.health.HealthStatus;
 import Holo.Project.api.feature.setting.FeatureSettings;
 import org.jetbrains.annotations.NotNull;
 
-public interface Feature {
+public interface Feature extends DescribedFeature {
 
     /**
      * Уникальный идентификатор фичи.
@@ -65,6 +65,21 @@ public interface Feature {
      */
     @NotNull
     String displayName();
+
+    /**
+     * Описание фичи для GUI.
+     *
+     * <p>По умолчанию описание отсутствует; production-фичи могут
+     * переопределить метод, чтобы `ModuleDescriptionComponent`
+     * показывал человекочитаемый summary.</p>
+     *
+     * @return описание или пустая строка если отдельного описания нет
+     */
+    @Override
+    @NotNull
+    default String description() {
+        return "";
+    }
 
     /**
      * Категория фичи для группировки в GUI.

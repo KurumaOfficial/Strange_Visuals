@@ -80,6 +80,12 @@ public final class CoolDownsFeature implements Feature, HudElement, CoolDownsHud
 
     @Override
     @NotNull
+    public String description() {
+        return "Item cooldowns";
+    }
+
+    @Override
+    @NotNull
     public FeatureCategory category() {
         return FeatureCategory.CLIENT;
     }

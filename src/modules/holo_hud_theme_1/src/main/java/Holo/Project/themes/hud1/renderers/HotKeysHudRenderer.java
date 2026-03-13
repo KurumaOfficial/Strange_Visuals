@@ -105,6 +105,7 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
     };
 
     private static boolean missingSettingsWarned;
+    private static boolean layoutModeWarned;
 
     // ─────────────────────────────────────────── HudElementRenderer ──
 
@@ -214,10 +215,18 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
             if (core == null || !core.isInitialized()) return false;
-            return core.services().get(HudManagerService.class)
-                .map(HudManagerService::isLayoutMode)
-                .orElse(false);
+            return core.services().get(HudManagerService.class).map(HudManagerService::isLayoutMode).orElseGet(() -> {
+                if (!layoutModeWarned) {
+                    layoutModeWarned = true;
+                    HoloLogger.warn("HotKeysHudRenderer: HudManagerService is missing; layout placeholder is disabled");
+                }
+                return false;
+            });
         } catch (Exception e) {
+            if (!layoutModeWarned) {
+                layoutModeWarned = true;
+                HoloLogger.error("HotKeysHudRenderer: failed to probe HudManagerService layout mode", e);
+            }
             return false;
         }
     }
@@ -225,12 +234,18 @@ public final class HotKeysHudRenderer implements HudElementRenderer {
     private static HotKeysHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-            if (core == null) return DEFAULT_SETTINGS;
-            return core.services().get(HotKeysHudSettings.class).orElse(DEFAULT_SETTINGS);
+            if (core == null || !core.isInitialized()) return DEFAULT_SETTINGS;
+            return core.services().get(HotKeysHudSettings.class).orElseGet(() -> {
+                if (!missingSettingsWarned) {
+                    missingSettingsWarned = true;
+                    HoloLogger.warn("HotKeysHudRenderer: HotKeysHudSettings service is missing; using defaults");
+                }
+                return DEFAULT_SETTINGS;
+            });
         } catch (Exception e) {
             if (!missingSettingsWarned) {
-                HoloLogger.debug("HotKeysHudRenderer: settings not ready, using defaults — {}", e.getMessage());
                 missingSettingsWarned = true;
+                HoloLogger.error("HotKeysHudRenderer: failed to resolve HotKeysHudSettings; using defaults", e);
             }
             return DEFAULT_SETTINGS;
         }

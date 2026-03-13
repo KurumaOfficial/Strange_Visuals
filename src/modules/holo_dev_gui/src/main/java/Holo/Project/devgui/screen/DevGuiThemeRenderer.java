@@ -38,8 +38,9 @@ public final class DevGuiThemeRenderer implements GuiThemeRenderer {
     public void render(@NotNull GuiThemeContext context, @NotNull RenderContext renderContext) {
         ensureInit(context);
         DrawContext drawContext = renderContext.drawContext();
-        int mouseX = (int) context.client().mouse.getX();
-        int mouseY = (int) context.client().mouse.getY();
+        MinecraftClient client = context.client();
+        int mouseX = getScaledMouseX(client);
+        int mouseY = getScaledMouseY(client);
         screen.render(drawContext, mouseX, mouseY, renderContext.tickDelta());
     }
 
@@ -103,5 +104,15 @@ public final class DevGuiThemeRenderer implements GuiThemeRenderer {
         screen.init(client, width, height);
         lastWidth = width;
         lastHeight = height;
+    }
+
+    private static int getScaledMouseX(MinecraftClient client) {
+        double mouseX = client.mouse.getX();
+        return (int) (mouseX * client.getWindow().getScaledWidth() / client.getWindow().getWidth());
+    }
+
+    private static int getScaledMouseY(MinecraftClient client) {
+        double mouseY = client.mouse.getY();
+        return (int) (mouseY * client.getWindow().getScaledHeight() / client.getWindow().getHeight());
     }
 }

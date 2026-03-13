@@ -16,6 +16,7 @@ package Holo.Project.hooks.mixin;
 
 import Holo.Project.api.core.HoloCoreAccessor;
 import Holo.Project.api.mainmenu.MainMenuService;
+import Holo.Project.api.util.HoloLogger;
 import Holo.Project.hooks.render.HoloSplashRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -35,6 +36,11 @@ import java.util.function.Consumer;
 @Mixin(SplashOverlay.class)
 public abstract class MixinSplashOverlay {
 
+    @Unique
+    private static volatile boolean holo$coreAbsentLogged = false;
+    @Unique
+    private static volatile boolean holo$serviceMissingLogged = false;
+
     @Shadow
     @Final
     private MinecraftClient client;
@@ -44,17 +50,11 @@ public abstract class MixinSplashOverlay {
     private ResourceReload reload;
 
     @Shadow
-    private float progress;
-
-    @Shadow
     @Final
     private Consumer<Optional<Throwable>> exceptionHandler;
 
     @Shadow
     private long reloadCompleteTime;
-
-    @Shadow
-    private long reloadStartTime;
 
     // Константы цвета были перемещены в HoloSplashRenderer (M-6).
     // Splash рендерится здесь намеренно: во время SplashOverlay шрифты и текстуры ещё не загружены,
@@ -71,6 +71,10 @@ public abstract class MixinSplashOverlay {
     private void holo$renderCustomSplash(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         HoloCoreAccessor core = HoloCoreAccessor.getInstance();
         if (core == null || !core.isInitialized()) {
+            if (!holo$coreAbsentLogged) {
+                holo$coreAbsentLogged = true;
+                HoloLogger.warn("[MixinSplashOverlay] HoloCore not ready - using vanilla SplashOverlay");
+            }
             return;
         }
 
@@ -78,7 +82,15 @@ public abstract class MixinSplashOverlay {
             .get(MainMenuService.class)
             .orElse(null);
 
-        if (menuService == null || !menuService.isLoadingScreenEnabled()) {
+        if (menuService == null) {
+            if (!holo$serviceMissingLogged) {
+                holo$serviceMissingLogged = true;
+                HoloLogger.warn("[MixinSplashOverlay] MainMenuService missing - using vanilla SplashOverlay");
+            }
+            return;
+        }
+
+        if (!menuService.isLoadingScreenEnabled()) {
             return;
         }
 

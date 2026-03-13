@@ -37,7 +37,7 @@ public abstract class MixinDownloadingTerrainScreen {
         if (core == null || !core.isInitialized()) {
             if (!holo$coreAbsentLogged) {
                 holo$coreAbsentLogged = true;
-                HoloLogger.debug("[MixinDownloadingTerrainScreen] HoloCore not ready - using vanilla DownloadingTerrainScreen");
+                HoloLogger.warn("[MixinDownloadingTerrainScreen] HoloCore not ready - using vanilla DownloadingTerrainScreen");
             }
             return;
         }
@@ -46,7 +46,7 @@ public abstract class MixinDownloadingTerrainScreen {
         if (menuService == null) {
             if (!holo$serviceMissingLogged) {
                 holo$serviceMissingLogged = true;
-                HoloLogger.debug("[MixinDownloadingTerrainScreen] MainMenuService missing - using vanilla DownloadingTerrainScreen");
+                HoloLogger.warn("[MixinDownloadingTerrainScreen] MainMenuService missing - using vanilla DownloadingTerrainScreen");
             }
             return;
         }

@@ -230,6 +230,7 @@ public final class FontRenderer {
         float yOffset = 0.0F;
         int lineStart = 0;
         int textLength = text.length();
+        int gradientDenominator = Math.max(1, textLength - 1);
 
         for (int i = 0; i < chars.length; i++) {
             char c = chars[i];
@@ -241,7 +242,7 @@ public final class FontRenderer {
                 Glyph glyph = locateGlyph(c);
                 if (glyph != null) {
                     if (glyph.value() != ' ') {
-                        float t = (float) i / (textLength - 1);
+                        float t = (float) i / gradientDenominator;
                         int color = interpolateColor(colorStart, colorEnd, t);
                         Identifier i1 = glyph.owner().bindToTexture;
                         DrawEntry entry = new DrawEntry(xOffset, yOffset, color, glyph);

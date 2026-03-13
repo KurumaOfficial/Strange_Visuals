@@ -96,8 +96,9 @@ public final class ThemeFeature implements Feature, ThemeColorService {
 
     private SystemThemeService systemThemeService;
     private ThemeManagerService themeManager;
-    private boolean overridesInitialized = false;
     private final Map<StyleKey, OverrideBundle> overrides = new LinkedHashMap<>();
+    private boolean missingThemeManagerLogged = false;
+    private boolean asyncDarkModeFailureLogged = false;
 
     public ThemeFeature() {
         settings.themeMode().addChangeListener(mode -> applyTheme());
@@ -116,6 +117,12 @@ public final class ThemeFeature implements Feature, ThemeColorService {
     @NotNull
     public String displayName() {
         return "Theme";
+    }
+
+    @Override
+    @NotNull
+    public String description() {
+        return "Appearance and colors";
     }
 
     @Override
@@ -141,6 +148,11 @@ public final class ThemeFeature implements Feature, ThemeColorService {
         systemThemeService = ctx.services().require(SystemThemeService.class);
         lastSystemDarkMode = systemThemeService.isSystemDarkMode();
         themeManager = ctx.services().get(ThemeManagerService.class).orElse(null);
+        if (themeManager == null) {
+            logMissingThemeManager();
+        } else {
+            missingThemeManagerLogged = false;
+        }
         buildOverrides();
         applyTheme();
     }
@@ -152,6 +164,16 @@ public final class ThemeFeature implements Feature, ThemeColorService {
 
     @Override
     public void onTick(@NotNull FeatureContext ctx) {
+        if (themeManager == null) {
+            themeManager = ctx.services().get(ThemeManagerService.class).orElse(null);
+            if (themeManager == null) {
+                logMissingThemeManager();
+            } else {
+                missingThemeManagerLogged = false;
+                buildOverrides();
+            }
+        }
+
         if (!MODE_SYSTEM.equals(settings.themeMode().value())) {
             pendingDarkModeCheck = null; // отменяем неактуальный запрос
             return;
@@ -163,12 +185,16 @@ public final class ThemeFeature implements Feature, ThemeColorService {
             pendingDarkModeCheck = null;
             try {
                 boolean isDark = check.getNow(lastSystemDarkMode);
+                asyncDarkModeFailureLogged = false;
                 if (isDark != lastSystemDarkMode) {
                     lastSystemDarkMode = isDark;
                     applyTheme();
                 }
             } catch (Exception e) {
-                HoloLogger.debug("ThemeFeature: async dark-mode probe failed: {}", e.getMessage());
+                if (!asyncDarkModeFailureLogged) {
+                    HoloLogger.error("ThemeFeature: async dark-mode probe failed", e);
+                    asyncDarkModeFailureLogged = true;
+                }
             }
         }
 
@@ -183,6 +209,9 @@ public final class ThemeFeature implements Feature, ThemeColorService {
     @Override
     @NotNull
     public HealthStatus healthCheck() {
+        if (themeManager == null) {
+            return HealthStatus.degraded("ThemeManagerService not available; override surface limited");
+        }
         return HealthStatus.ok();
     }
 
@@ -389,10 +418,6 @@ public final class ThemeFeature implements Feature, ThemeColorService {
         };
     }
     private void buildOverrides() {
-        if (overridesInitialized) {
-            return;
-        }
-
         List<String> guiThemes = resolveGuiThemes();
         List<String> hudThemes = resolveHudThemes();
         List<String> options = new ArrayList<>();
@@ -415,12 +440,13 @@ public final class ThemeFeature implements Feature, ThemeColorService {
 
         for (String option : options) {
             StyleKey key = parseStyleOption(option);
+            if (overrides.containsKey(key)) {
+                continue;
+            }
             OverrideBundle bundle = createOverrideBundle(option, key);
             overrides.put(key, bundle);
             overridesGroup.addChildren(bundle.settings());
         }
-
-        overridesInitialized = true;
     }
 
     private OverrideBundle createOverrideBundle(String option, StyleKey key) {
@@ -636,6 +662,13 @@ public final class ThemeFeature implements Feature, ThemeColorService {
             : lastSystemDarkMode;
 
                 // M-14: использован ProcessBuilder вместо устаревшего Runtime.getRuntime().exec(String[])
+    }
+
+    private void logMissingThemeManager() {
+        if (!missingThemeManagerLogged) {
+            HoloLogger.warn("ThemeFeature: ThemeManagerService not available; theme overrides are limited");
+            missingThemeManagerLogged = true;
+        }
     }
 
     // Settings container

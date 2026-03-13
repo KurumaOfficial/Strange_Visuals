@@ -41,7 +41,7 @@ public abstract class MixinConnectScreen {
         if (core == null || !core.isInitialized()) {
             if (!holo$coreAbsentLogged) {
                 holo$coreAbsentLogged = true;
-                HoloLogger.debug("[MixinConnectScreen] HoloCore not ready - using vanilla ConnectScreen");
+                HoloLogger.warn("[MixinConnectScreen] HoloCore not ready - using vanilla ConnectScreen");
             }
             return;
         }
@@ -50,7 +50,7 @@ public abstract class MixinConnectScreen {
         if (menuService == null) {
             if (!holo$serviceMissingLogged) {
                 holo$serviceMissingLogged = true;
-                HoloLogger.debug("[MixinConnectScreen] MainMenuService missing - using vanilla ConnectScreen");
+                HoloLogger.warn("[MixinConnectScreen] MainMenuService missing - using vanilla ConnectScreen");
             }
             return;
         }

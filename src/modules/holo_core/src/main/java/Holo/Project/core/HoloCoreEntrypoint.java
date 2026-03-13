@@ -6,7 +6,9 @@
  *   <li>ServiceRegistry — реестр сервисов</li>
  *   <li>EventBus — шина событий</li>
  *   <li>FeatureManager — управление фичами</li>
- *   <li>ThemeManager — управление темами</li> *   <li>HudManager — реестр HUD элементов и рендеринг</li> *   <li>Diagnostics — диагностика и healthcheck</li>
+ *   <li>ThemeManager — управление темами</li>
+ *   <li>HudManager — реестр HUD элементов и рендеринг</li>
+ *   <li>Diagnostics — диагностика и healthcheck</li>
  * </ul>
  *
  * <p>Реализует {@link Holo.Project.api.core.HoloCoreAccessor} для

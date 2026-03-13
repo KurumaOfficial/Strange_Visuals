@@ -74,6 +74,12 @@ public class ArmorFeature implements Feature, HudElement {
 
     @Override
     @NotNull
+    public String description() {
+        return "Armor durability";
+    }
+
+    @Override
+    @NotNull
     public FeatureCategory category() {
         // CLIENT — отображается в CLIENT-вкладке GUI вместе с остальными HUD-модулями.
         // HudManager проверяет FeatureManagerService.isEnabled("armor") перед рендером.

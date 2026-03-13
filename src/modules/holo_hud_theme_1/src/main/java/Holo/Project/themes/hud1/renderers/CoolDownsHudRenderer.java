@@ -203,14 +203,17 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
             if (core == null || !core.isInitialized()) {
                 return false;
             }
-            return core.services()
-                .get(HudManagerService.class)
-                .map(HudManagerService::isLayoutMode)
-                .orElse(false);
+            return core.services().get(HudManagerService.class).map(HudManagerService::isLayoutMode).orElseGet(() -> {
+                if (!layoutModeWarned) {
+                    layoutModeWarned = true;
+                    HoloLogger.warn("CoolDownsHudRenderer: HudManagerService is missing; layout placeholder is disabled");
+                }
+                return false;
+            });
         } catch (Exception e) {
             if (!layoutModeWarned) {
-                HoloLogger.debug("CoolDownsHudRenderer: layout mode probe failed - {}", e.getMessage());
                 layoutModeWarned = true;
+                HoloLogger.error("CoolDownsHudRenderer: failed to probe HudManagerService layout mode", e);
             }
             return false;
         }
@@ -219,14 +222,20 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
     private static CoolDownsHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-            if (core == null) {
+            if (core == null || !core.isInitialized()) {
                 return DEFAULT_SETTINGS;
             }
-            return core.services().get(CoolDownsHudSettings.class).orElse(DEFAULT_SETTINGS);
+            return core.services().get(CoolDownsHudSettings.class).orElseGet(() -> {
+                if (!missingSettingsWarned) {
+                    missingSettingsWarned = true;
+                    HoloLogger.warn("CoolDownsHudRenderer: CoolDownsHudSettings service is missing; using defaults");
+                }
+                return DEFAULT_SETTINGS;
+            });
         } catch (Exception e) {
             if (!missingSettingsWarned) {
-                HoloLogger.debug("CoolDownsHudRenderer: settings not ready, using defaults - {}", e.getMessage());
                 missingSettingsWarned = true;
+                HoloLogger.error("CoolDownsHudRenderer: failed to resolve CoolDownsHudSettings; using defaults", e);
             }
             return DEFAULT_SETTINGS;
         }

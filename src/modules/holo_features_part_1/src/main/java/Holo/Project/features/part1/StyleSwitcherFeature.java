@@ -36,6 +36,7 @@ public final class StyleSwitcherFeature implements Feature {
     private boolean suppressSettingChange = false;
     private int lastGuiThemeCount = -1;
     private int lastHudThemeCount = -1;
+    private boolean missingThemeManagerLogged = false;
 
     @Override
     @NotNull
@@ -47,6 +48,12 @@ public final class StyleSwitcherFeature implements Feature {
     @NotNull
     public String displayName() {
         return "Style Switcher";
+    }
+
+    @Override
+    @NotNull
+    public String description() {
+        return "Switch between different GUI and HUD styles";
     }
 
     @Override
@@ -64,6 +71,11 @@ public final class StyleSwitcherFeature implements Feature {
     @Override
     public void onRegister(@NotNull FeatureContext ctx) {
         themeManager = ctx.services().get(ThemeManagerService.class).orElse(null);
+        if (themeManager == null) {
+            logMissingThemeManager();
+        } else {
+            missingThemeManagerLogged = false;
+        }
 
         settings.guiStyle().addChangeListener(this::applyGuiStyle);
         settings.hudStyle().addChangeListener(this::applyHudStyle);
@@ -84,8 +96,13 @@ public final class StyleSwitcherFeature implements Feature {
         if (themeManager == null) {
             themeManager = ctx.services().get(ThemeManagerService.class).orElse(null);
             if (themeManager == null) {
+                logMissingThemeManager();
                 return;
             }
+            missingThemeManagerLogged = false;
+            refreshAvailableStyles();
+            applyGuiStyle(settings.guiStyle().value());
+            applyHudStyle(settings.hudStyle().value());
         }
 
         int guiCount = themeManager.getGuiThemeCount();
@@ -109,6 +126,7 @@ public final class StyleSwitcherFeature implements Feature {
 
     private void refreshAvailableStyles() {
         if (themeManager == null) {
+            logMissingThemeManager();
             return;
         }
 
@@ -144,6 +162,7 @@ public final class StyleSwitcherFeature implements Feature {
         }
 
         if (themeManager == null) {
+            logMissingThemeManager();
             return;
         }
 
@@ -165,6 +184,7 @@ public final class StyleSwitcherFeature implements Feature {
         }
 
         if (themeManager == null) {
+            logMissingThemeManager();
             return;
         }
 
@@ -296,6 +316,13 @@ public final class StyleSwitcherFeature implements Feature {
             themeManager.setActiveHudTheme(defaultId);
         } finally {
             suppressSettingChange = false;
+        }
+    }
+
+    private void logMissingThemeManager() {
+        if (!missingThemeManagerLogged) {
+            HoloLogger.warn("StyleSwitcherFeature: ThemeManagerService not available; style switching is disabled");
+            missingThemeManagerLogged = true;
         }
     }
 

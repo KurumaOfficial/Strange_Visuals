@@ -91,7 +91,6 @@ public final class EventBusImpl implements EventBus {
 
     @Override
     @NotNull
-    @SuppressWarnings("unchecked")
     public <T extends Event> T publish(@NotNull T event) {
         Objects.requireNonNull(event, "event cannot be null");
 
@@ -114,15 +113,23 @@ public final class EventBusImpl implements EventBus {
             }
 
             try {
-                ((Consumer<T>) entry.handler).accept(event);
+                dispatch(entry, event);
             } catch (Exception e) {
-                HoloLogger.error("Exception in event handler for {}: {}",
-                    event.getClass().getSimpleName(), e.getMessage());
+                HoloLogger.error(
+                    "Exception in event handler for " + event.getClass().getSimpleName(),
+                    e
+                );
                 // Не пробрасываем — изоляция ошибок
             }
         }
 
         return event;
+    }
+
+    private static <T extends Event> void dispatch(@NotNull HandlerEntry<?> entry, @NotNull T event) {
+        @SuppressWarnings("unchecked")
+        Consumer<T> handler = (Consumer<T>) entry.handler;
+        handler.accept(event);
     }
 
     @Override

@@ -25,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Animations {
 
+    private static final AnimationFactory FALLBACK_FACTORY = new FallbackAnimationFactory();
+
     @Nullable
     private static AnimationFactory factory;
 
@@ -56,7 +58,7 @@ public final class Animations {
                     "using fallback implementation (animations may be simplified)");
                 fallbackLogged = true;
             }
-            factory = new FallbackAnimationFactory();
+            return FALLBACK_FACTORY;
         }
 
         return factory;

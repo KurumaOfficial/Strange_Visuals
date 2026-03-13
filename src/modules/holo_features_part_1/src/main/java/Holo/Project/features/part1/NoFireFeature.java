@@ -37,7 +37,7 @@ import Holo.Project.api.feature.setting.impl.FloatSettingImpl;
 import Holo.Project.api.feature.settings.NoFireSettings;
 import org.jetbrains.annotations.NotNull;
 
-public class NoFireFeature implements Feature, NoFireSettings {
+public final class NoFireFeature implements Feature, NoFireSettings {
 
     private final NoFireFeatureSettings settings = new NoFireFeatureSettings();
 
@@ -55,6 +55,12 @@ public class NoFireFeature implements Feature, NoFireSettings {
     @NotNull
     public String displayName() {
         return "No Fire";
+    }
+
+    @Override
+    @NotNull
+    public String description() {
+        return "Reduce or hide fire overlay";
     }
 
     @Override
@@ -132,7 +138,7 @@ public class NoFireFeature implements Feature, NoFireSettings {
     /**
      * Настройки NoFire (1:1 с оригиналом).
      */
-    public static class NoFireFeatureSettings extends AbstractFeatureSettings {
+    public static final class NoFireFeatureSettings extends AbstractFeatureSettings {
 
         // ─────────────────────────────────────────────────────────────────────────
         // DEFAULTS (из оригинала)

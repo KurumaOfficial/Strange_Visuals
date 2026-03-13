@@ -83,7 +83,7 @@ public final class HoloConfig {
             HoloLogger.setDebugEnabled(debugLogging);
             HoloLogger.debug("Config loaded from {}", configPath);
         } catch (IOException e) {
-            HoloLogger.error("Failed to load config: {}", e.getMessage());
+            HoloLogger.error("Failed to load config", e);
         }
     }
 
@@ -106,7 +106,7 @@ public final class HoloConfig {
 
             HoloLogger.debug("Config saved to {}", configPath);
         } catch (IOException e) {
-            HoloLogger.error("Failed to save config: {}", e.getMessage());
+            HoloLogger.error("Failed to save config", e);
         }
     }
 

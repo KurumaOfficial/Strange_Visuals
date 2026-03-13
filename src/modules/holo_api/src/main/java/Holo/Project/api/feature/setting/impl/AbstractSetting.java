@@ -149,8 +149,8 @@ public abstract class AbstractSetting<T> implements Setting<T> {
             try {
                 listener.accept(newValue);
             } catch (Exception e) {
-                // Изолируем ошибки слушателей, но логируем для диагностики
-                HoloLogger.debug("Setting '" + id + "' listener error", e);
+                // Изолируем ошибки слушателей, но не скрываем их от production-логов.
+                HoloLogger.error("Setting '" + id + "' listener error", e);
             }
         }
     }

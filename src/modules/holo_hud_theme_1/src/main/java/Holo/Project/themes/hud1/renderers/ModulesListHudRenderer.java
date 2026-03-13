@@ -105,6 +105,7 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
 
     /** Rate-limited warning flag — avoids per-frame log spam. */
     private static boolean missingSettingsWarned;
+    private static boolean layoutModeWarned;
 
     // ──────────────────────────────────────────────────── HudElementRenderer ──
 
@@ -227,10 +228,18 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
             if (core == null || !core.isInitialized()) return false;
-            return core.services().get(HudManagerService.class)
-                .map(HudManagerService::isLayoutMode)
-                .orElse(false);
+            return core.services().get(HudManagerService.class).map(HudManagerService::isLayoutMode).orElseGet(() -> {
+                if (!layoutModeWarned) {
+                    layoutModeWarned = true;
+                    HoloLogger.warn("ModulesListHudRenderer: HudManagerService is missing; layout placeholder is disabled");
+                }
+                return false;
+            });
         } catch (Exception e) {
+            if (!layoutModeWarned) {
+                layoutModeWarned = true;
+                HoloLogger.error("ModulesListHudRenderer: failed to probe HudManagerService layout mode", e);
+            }
             return false;
         }
     }
@@ -238,12 +247,18 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
     private static ModulesListHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-            if (core == null) return DEFAULT_SETTINGS;
-            return core.services().get(ModulesListHudSettings.class).orElse(DEFAULT_SETTINGS);
+            if (core == null || !core.isInitialized()) return DEFAULT_SETTINGS;
+            return core.services().get(ModulesListHudSettings.class).orElseGet(() -> {
+                if (!missingSettingsWarned) {
+                    missingSettingsWarned = true;
+                    HoloLogger.warn("ModulesListHudRenderer: ModulesListHudSettings service is missing; using defaults");
+                }
+                return DEFAULT_SETTINGS;
+            });
         } catch (Exception e) {
             if (!missingSettingsWarned) {
-                HoloLogger.debug("ModulesListHudRenderer: settings not ready, using defaults — {}", e.getMessage());
                 missingSettingsWarned = true;
+                HoloLogger.error("ModulesListHudRenderer: failed to resolve ModulesListHudSettings; using defaults", e);
             }
             return DEFAULT_SETTINGS;
         }

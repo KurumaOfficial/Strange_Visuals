@@ -323,64 +323,66 @@ public final class ShapeRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
 
-        // Получаем альфу из RenderSystem
-        float alpha = RenderSystem.getShaderColor()[3];
+        try {
+            // Получаем альфу из RenderSystem
+            float alpha = RenderSystem.getShaderColor()[3];
 
-        // Создаём геометрию (квад немного больше для softness)
-        float padding = softness / 2.0f;
-        BufferBuilder buffer = Tessellator.getInstance()
-            .begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-
-        drawQuad(mat4, buffer, x - padding, y - padding, width + softness, height + softness, 0xFFFFFFFF);
-
-        // Устанавливаем шейдер и uniforms
-        ShaderProgram shader = RenderSystem.setShader(getShaderKey());
-        if (shader != null) {
-            // Геометрия
-            shader.getUniformOrDefault("size").set(scaledWidth, scaledHeight);
-            shader.getUniformOrDefault("location").set(
-                ctx.position.x,
-                mc.getWindow().getHeight() - scaledHeight - ctx.position.y
-            );
-            shader.getUniformOrDefault("radius").set(ctx.scaledRadius);
-            shader.getUniformOrDefault("thickness").set(thickness);
-            shader.getUniformOrDefault("softness").set(softness);
-
-            // Цвета
-            setColorUniform(shader, "color1", color1, alpha);
-            setColorUniform(shader, "color2", color2, alpha);
-            setColorUniform(shader, "color3", color3, alpha);
-            setColorUniform(shader, "color4", color4, alpha);
-            setColorUniform(shader, "outlineColor", outlineColor, alpha);
-
-            // Рендерим
-            BufferRenderer.drawWithGlobalProgram(buffer.end());
-        } else {
-            // DEGRADED MODE: Шейдер не загрузился — рисуем fallback с индикацией проблемы
-            //
-            // Согласно ANTI-FALLBACK ПОЛИТИКЕ:
-            // - Dev: видимый маркер + ERROR лог (один раз)
-            // - Release: мод работает, но проблема очевидна
-
-            if (!shaderErrorLogged) {
-                shaderErrorLogged = true;
-                degradedIssueCount++;
-                LOGGER.error("[Holo DEGRADED] Shader not loaded: {} - rounded rectangles will render as plain rectangles. " +
-                             "This indicates the shader was not found in assets/minecraft/shaders/core/. " +
-                             "Check that round_rect.json, round_rect.fsh, round_rect.vsh exist.",
-                             ROUND_RECT_SHADER);
-            }
-
-            // Рисуем прямоугольник с полосатым розовым узором (degraded индикатор)
-            // Это делает проблему ОЧЕВИДНОЙ для разработчика/тестера
-            buffer = Tessellator.getInstance()
+            // Создаём геометрию (квад немного больше для softness)
+            float padding = softness / 2.0f;
+            BufferBuilder buffer = Tessellator.getInstance()
                 .begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-            drawQuad(mat4, buffer, x, y, width, height, DEGRADED_INDICATOR_COLOR);
-            BufferRenderer.drawWithGlobalProgram(buffer.end());
-        }
 
-        // Восстанавливаем состояние
-        RenderSystem.disableBlend();
+            drawQuad(mat4, buffer, x - padding, y - padding, width + softness, height + softness, 0xFFFFFFFF);
+
+            // Устанавливаем шейдер и uniforms
+            ShaderProgram shader = RenderSystem.setShader(getShaderKey());
+            if (shader != null) {
+                // Геометрия
+                shader.getUniformOrDefault("size").set(scaledWidth, scaledHeight);
+                shader.getUniformOrDefault("location").set(
+                    ctx.position.x,
+                    mc.getWindow().getHeight() - scaledHeight - ctx.position.y
+                );
+                shader.getUniformOrDefault("radius").set(ctx.scaledRadius);
+                shader.getUniformOrDefault("thickness").set(thickness);
+                shader.getUniformOrDefault("softness").set(softness);
+
+                // Цвета
+                setColorUniform(shader, "color1", color1, alpha);
+                setColorUniform(shader, "color2", color2, alpha);
+                setColorUniform(shader, "color3", color3, alpha);
+                setColorUniform(shader, "color4", color4, alpha);
+                setColorUniform(shader, "outlineColor", outlineColor, alpha);
+
+                // Рендерим
+                BufferRenderer.drawWithGlobalProgram(buffer.end());
+            } else {
+                // DEGRADED MODE: Шейдер не загрузился — рисуем fallback с индикацией проблемы
+                //
+                // Согласно ANTI-FALLBACK ПОЛИТИКЕ:
+                // - Dev: видимый маркер + ERROR лог (один раз)
+                // - Release: мод работает, но проблема очевидна
+
+                if (!shaderErrorLogged) {
+                    shaderErrorLogged = true;
+                    degradedIssueCount++;
+                    LOGGER.error("[Holo DEGRADED] Shader not loaded: {} - rounded rectangles will render as plain rectangles. " +
+                                 "This indicates the shader was not found in assets/minecraft/shaders/core/. " +
+                                 "Check that round_rect.json, round_rect.fsh, round_rect.vsh exist.",
+                                 ROUND_RECT_SHADER);
+                }
+
+                // Рисуем прямоугольник с полосатым розовым узором (degraded индикатор)
+                // Это делает проблему ОЧЕВИДНОЙ для разработчика/тестера
+                buffer = Tessellator.getInstance()
+                    .begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+                drawQuad(mat4, buffer, x, y, width, height, DEGRADED_INDICATOR_COLOR);
+                BufferRenderer.drawWithGlobalProgram(buffer.end());
+            }
+        } finally {
+            RenderSystem.disableDepthTest();
+            RenderSystem.disableBlend();
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════

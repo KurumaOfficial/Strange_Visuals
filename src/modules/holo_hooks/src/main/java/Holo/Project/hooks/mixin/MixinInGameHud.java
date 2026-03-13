@@ -12,9 +12,6 @@
  *   <li>{@code renderMainHud} HEAD+cancel — если HotBar включён:
  *       подавляет ванильный хотбар, рендерит Default/Bars статус-бары,
  *       сохраняет renderMountHealth.</li>
- *   <li>{@code renderOverlayMessage} HEAD+cancel — если HotBar включён:
- *       подавляет action bar / item tooltip
- *       (TODO: кастомный рендер через HotBarHudRenderer).</li>
  *   <li>{@code renderExperienceLevel} HEAD+cancel — если HotBar включён:
  *       рендерит кастомный XP level number вместо ванильного.</li>
  * </ul>
@@ -22,7 +19,6 @@
  * <h2>Известные расхождения (GAP):</h2>
  * <ul>
  *   <li>Статус-бары (Bars mode): blurShape/rectangle -&gt; ctx.fill() (плоский)</li>
- *   <li>Overlay message / item tooltip: не рендерится пока HotBar включён</li>
  * </ul>
  *
  * @author Kuruma
@@ -118,19 +114,7 @@ public abstract class MixinInGameHud {
     }
 
     // =========================================================================
-    // Inject 3: renderOverlayMessage (F010 HotBar)
-    // 1:1 с оригиналом: просто cancel.
-    // TODO: кастомный рендер action bar / item tooltip в HotBarHudRenderer
-    // =========================================================================
-
-    @Inject(method = "renderOverlayMessage", at = @At("HEAD"), cancellable = true)
-    private void holo$renderOverlayMessage(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-        if (!holo$isHotBarEnabled()) return;
-        ci.cancel();
-    }
-
-    // =========================================================================
-    // Inject 4: renderExperienceLevel (F010 HotBar)
+    // Inject 3: renderExperienceLevel (F010 HotBar)
     // 1:1: cancel vanilla + render custom XP level number above hotbar
     // =========================================================================
 
@@ -152,7 +136,7 @@ public abstract class MixinInGameHud {
     }
 
     // =========================================================================
-    // Inject 5: renderStatusEffectOverlay (F016 Potions HUD)
+    // Inject 4: renderStatusEffectOverlay (F016 Potions HUD)
     // Подавляет ванильный оверлей зелий (правый верхний угол) когда Potions HUD включён.
     // В MC 1.21.4 метод переименован: renderStatusEffects → renderStatusEffectOverlay.
     // 1:1 с оригиналом: InGameHudMixin отменял renderStatusEffects при включённом Potions.

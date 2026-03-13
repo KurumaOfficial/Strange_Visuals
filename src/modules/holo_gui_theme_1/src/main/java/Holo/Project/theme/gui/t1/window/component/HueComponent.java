@@ -113,8 +113,8 @@ public final class HueComponent extends AbstractComponent {
 
         // Обновление значений при перетаскивании
         if (hueDragging) {
-            float newSaturation = MathHelper.clamp((float)(mouseX - fieldX) / WIDTH, 0.0f, 1.0f);
-            float newBrightness = MathHelper.clamp(1.0f - (float)(mouseY - fieldY) / HEIGHT, 0.0f, 1.0f);
+            float newSaturation = MathHelper.clamp((mouseX - fieldX) / WIDTH, 0.0f, 1.0f);
+            float newBrightness = MathHelper.clamp(1.0f - (mouseY - fieldY) / HEIGHT, 0.0f, 1.0f);
             saturationSetter.accept(newSaturation);
             brightnessSetter.accept(newBrightness);
         }

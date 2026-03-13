@@ -122,7 +122,7 @@ public final class GuiSounds {
                 HoloLogger.warn("GuiSoundService not available in ServiceRegistry, sounds are disabled");
                 fallbackLogged = true;
             }
-            service = NoopGuiSoundService.INSTANCE;
+            return NoopGuiSoundService.INSTANCE;
         }
 
         return service;

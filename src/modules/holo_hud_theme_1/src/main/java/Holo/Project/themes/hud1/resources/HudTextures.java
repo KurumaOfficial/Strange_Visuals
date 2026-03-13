@@ -2,8 +2,8 @@
  * Текстуры HUD Theme 1.
  *
  * <p>Все PNG-ресурсы лежат в:<br>
- * {@code assets/holo_core/textures/hud/} — shared HUD icons<br>
- * {@code assets/holo_core/textures/hotbar/} — shared HotBar icons</p>
+ * {@code assets/holo_core/textures/hud/} — shared HUD icons from core pillar<br>
+ * {@code assets/holo_core/textures/hotbar/} — shared HotBar icons from core pillar</p>
  *
  * <p>1:1 с оригиналом: {@code textures/<name>.png} и {@code textures/hotbar/<name>.png}</p>
  *

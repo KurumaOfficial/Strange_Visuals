@@ -140,6 +140,7 @@ public final class HotKeysFeature implements Feature, HudElement, HotKeysHudSett
 
     @Override @NotNull public String id()          { return "hot_keys"; }
     @Override @NotNull public String displayName() { return "HotKeys"; }
+    @Override @NotNull public String description() { return "Active keybinds"; }
     @Override @NotNull public FeatureCategory category() { return FeatureCategory.CLIENT; }
     @Override @NotNull public FeatureSettings settings() { return settings; }
 

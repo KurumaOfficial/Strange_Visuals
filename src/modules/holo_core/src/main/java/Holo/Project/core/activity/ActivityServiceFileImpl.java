@@ -205,7 +205,7 @@ public final class ActivityServiceFileImpl implements ActivityService {
                 }
             }
         } catch (Exception e) {
-            HoloLogger.error("ActivityService: failed to load '{}': {}", ACTIVITY_FILE, e.getMessage());
+            HoloLogger.error("ActivityService: failed to load '" + ACTIVITY_FILE + "'", e);
         }
     }
 
@@ -233,7 +233,7 @@ public final class ActivityServiceFileImpl implements ActivityService {
 
             Files.writeString(ACTIVITY_FILE, json);
         } catch (IOException e) {
-            HoloLogger.error("ActivityService: failed to save '{}': {}", ACTIVITY_FILE, e.getMessage());
+            HoloLogger.error("ActivityService: failed to save '" + ACTIVITY_FILE + "'", e);
         }
     }
 }

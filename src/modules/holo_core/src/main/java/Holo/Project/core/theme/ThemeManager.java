@@ -138,7 +138,7 @@ public final class ThemeManager implements ThemeManagerService {
                     registerGuiTheme(registration, modId);
                 }
             } catch (Exception e) {
-                HoloLogger.error("Failed to load GUI themes from mod '{}': {}", modId, e.getMessage());
+                HoloLogger.error("Failed to load GUI themes from mod '" + modId + "'", e);
             }
         }
 
@@ -168,7 +168,7 @@ public final class ThemeManager implements ThemeManagerService {
                     registerHudTheme(theme, modId);
                 }
             } catch (Exception e) {
-                HoloLogger.error("Failed to load HUD themes from mod '{}': {}", modId, e.getMessage());
+                HoloLogger.error("Failed to load HUD themes from mod '" + modId + "'", e);
             }
         }
 

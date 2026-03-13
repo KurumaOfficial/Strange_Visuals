@@ -114,6 +114,8 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         @Override public Set<String> activeComponents() { return Set.of("FPS"); }
     };
 
+    private static boolean missingSettingsWarned;
+
     // ─────────────────────────────────────────────────── HudElementRenderer ──
 
     @Override
@@ -414,10 +416,19 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
     private static WatermarkHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-            if (core == null) return DEFAULT_SETTINGS;
-            return core.services().get(WatermarkHudSettings.class).orElse(DEFAULT_SETTINGS);
+            if (core == null || !core.isInitialized()) return DEFAULT_SETTINGS;
+            return core.services().get(WatermarkHudSettings.class).orElseGet(() -> {
+                if (!missingSettingsWarned) {
+                    missingSettingsWarned = true;
+                    HoloLogger.warn("WatermarkHudRenderer: WatermarkHudSettings service is missing; using defaults");
+                }
+                return DEFAULT_SETTINGS;
+            });
         } catch (Exception e) {
-            HoloLogger.debug("WatermarkHudRenderer: settings not ready, using defaults: {}", e.getMessage());
+            if (!missingSettingsWarned) {
+                missingSettingsWarned = true;
+                HoloLogger.error("WatermarkHudRenderer: failed to resolve WatermarkHudSettings; using defaults", e);
+            }
             return DEFAULT_SETTINGS;
         }
     }

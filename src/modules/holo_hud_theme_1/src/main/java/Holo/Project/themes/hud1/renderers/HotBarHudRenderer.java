@@ -32,6 +32,7 @@ import Holo.Project.api.hud.HotBarHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.system.font.FontRenderer;
 import Holo.Project.api.system.font.Fonts;
+import Holo.Project.api.util.HoloLogger;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -78,6 +79,7 @@ public final class HotBarHudRenderer implements HudElementRenderer {
      * {@code selectItemX = MathUtil.interpolateSmooth(1.0, selectItemX, selectedSlot * 20)}</p>
      */
     private float selectItemX = 0f;
+    private static boolean missingSettingsWarned;
 
     // ──────────────────────────────────────── HudElementRenderer identity ──
 
@@ -218,10 +220,22 @@ public final class HotBarHudRenderer implements HudElementRenderer {
      * Получает showBinds из HotBarHudSettings сервиса.
      */
     private static boolean getShowBinds() {
-        HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-        if (core == null || !core.isInitialized()) return false;
-        return core.services().get(HotBarHudSettings.class)
-            .map(HotBarHudSettings::showBinds)
-            .orElse(false);
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return false;
+            return core.services().get(HotBarHudSettings.class).map(HotBarHudSettings::showBinds).orElseGet(() -> {
+                if (!missingSettingsWarned) {
+                    missingSettingsWarned = true;
+                    HoloLogger.warn("HotBarHudRenderer: HotBarHudSettings service is missing; slot bind labels are disabled");
+                }
+                return false;
+            });
+        } catch (Exception e) {
+            if (!missingSettingsWarned) {
+                missingSettingsWarned = true;
+                HoloLogger.error("HotBarHudRenderer: failed to resolve HotBarHudSettings; slot bind labels are disabled", e);
+            }
+            return false;
+        }
     }
 }

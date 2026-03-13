@@ -2,8 +2,8 @@
 
 > **Важно:** GUI Theme 1 — это **не Minced**. Minced = GUI Theme 2, её здесь **не трогаем**.
 > Дата создания: **1 февраля 2026**
-> Последнее обновление документа: **12 марта 2026 (Сессия 38: sterility audit re-open — scaffold modules intentionally restored, BUILD SUCCESSFUL)**
-> Последнее обновление по коду: **12 марта 2026 (scaffold restore + ClientConfigService fallback wording sync)**
+> Последнее обновление документа: **13 марта 2026 (Сессия 43: residual findings closed, docs synced, BUILD SUCCESSFUL)**
+> Последнее обновление по коду: **13 марта 2026 (`holo_api`/`holo_dev_gui` residual fixes, `MixinInGameHud` cleanup, final audit sync)**
 
 ---
 
@@ -22,20 +22,55 @@
     ещё не реализована, а текущая `holo_core`-реализация является запасной.
   * **BUILD SUCCESSFUL** после восстановления; runtime surface = **15 JARs**.
 
-### TECH_DEBT (2026-03-12)
+### TECH_DEBT (2026-03-13)
 
-* `holo_dev_gui`: `SettingWidgetFactory` по-прежнему пропускает неподдержанные типы настроек
-  через `null` + WARN; поведение безопасное, но Dev GUI не покрывает весь settings surface.
-* Полный line-by-line sterility pass для `holo_core`, `holo_gui_theme_1`, `holo_hooks`,
-  `holo_hud_theme_1` и feature-модулей продолжается отдельно; текущий refresh закрыл только
-  подтверждённые stale findings верхнего уровня, без удаления scaffold-only модулей.
+* Upstream `holo_dev_gui`: 13 марта 2026 закрыты runtime drift'ы диагностического GUI —
+  `DevGuiThemeRenderer` теперь конвертирует mouse input в scaled-space, `DevMenuScreen` не держит stale
+  `FeatureManagerService` после неудачного refresh, нижняя status-bar больше не теряет theme info silently,
+  а unsupported settings теперь показываются через read-only `UnsupportedSettingWidget`.
+* Upstream `holo_features_part_1`: 13 марта 2026 закрыты missing-service деградации в theme/style feature-паке —
+  `StyleSwitcherFeature` больше не no-op'ит молча без `ThemeManagerService`, а `ThemeFeature` теперь досинхронизирует
+  override targets при поздней инициализации manager'а и не режет async dark-mode failures до debug-only path.
+* Upstream `holo_features_part_2`: 13 марта 2026 дочитан весь feature-pack HUD-модулей;
+  подтверждён только low-level refactoring scar в `HotBarFeature`, убран без изменения runtime semantics.
+* Upstream `holo_api`: residual GUI/API drift закрыт — `Feature` теперь несёт базовый `description()` contract,
+  production feature-классы поставляют описания, а `BindSettingImpl` / `TextSettingImpl` восстановили parity
+  между reference DSL и live GUI settings surface.
+* Локальный runtime debt GUI Theme 1 по anti-fallback на 12 марта 2026 закрыт:
+  `Animations` и `GuiSounds` больше не кешируют degraded fallback на всю сессию, а
+  `ModuleCardComponent` больше не прячет clipboard/config failures за debug-only logging.
+* Upstream `holo_hooks`: 13 марта 2026 закрыты hook-layer silent fallback paths, которые напрямую влияли на GUI/loading UX;
+  stale suppression-path `MixinInGameHud` для `renderOverlayMessage` тоже удалён, открытых confirmed residuals не осталось.
+  abnormal деградация в `MixinTitleScreen`, `MixinConnectScreen`, `MixinDownloadingTerrainScreen`, `MixinSplashOverlay`
+  и bind-polling в `HoloHooksEntrypoint` теперь сигнализируют one-shot `WARN` вместо silent/debug-only path.
+* Upstream `holo_rendering`: 13 марта 2026 закрыты два runtime-bug'а rendering-base, которые затрагивали GUI/HUD pipeline:
+  `ShapeRenderer` больше не утекает depth-test за пределы draw-вызова, а `FontRenderer.drawGradientString(...)`
+  больше не ломает single-character gradient contract.
+* Upstream `holo_mainmenu`: 13 марта 2026 закрыт dead-code surface в layout/render helpers:
+  из модуля удалены write-only animation state, мёртвый logo-width plumbing, неиспользуемый layout API и лишние palette constants;
+  это не меняет GUI Theme 1 напрямую, но убирает ещё один источник мусорного workspace surface вокруг GUI/UX подсистем.
+* Upstream `holo_core`: 12 марта 2026 закрыт core-side contract drift для HUD —
+  `HudManager` снова делает vanilla fallback `HudElement.render(...)`, если текущая тема
+  не поставляет renderer; при следующем GUI/HUD-pass это больше не должно трактоваться как
+  silent-drop регрессия со стороны темы.
+* Upstream `holo_hud_theme_1`: 13 марта 2026 закрыт скрытый resource-contract —
+  shared HUD/hotbar icons оставлены в `holo_core`, `holo_hud_theme_1` теперь явно зависит от
+  `holo_core`, а abnormal
+  missing-service/service-failure branches themed renderers теперь поднимают one-shot `WARN/ERROR`
+  вместо silent/debug-only деградации.
+* Scaffold-only `holo_features_part_3`, `holo_gui_theme_2/3`, `holo_hud_theme_2/3` на 13 марта 2026
+  повторно подтверждены как **ALLOWED PLACEHOLDER**: `[WIP]` metadata честная, provider'ы возвращают `List.of()`,
+  production surface не маскируется, root-build остаётся зелёным.
+* Полный line-by-line sterility pass по workspace завершён; для GUI Theme 1 это означает, что локальных
+  CRITICAL/HIGH/MEDIUM долгов не осталось, а оставшийся риск сведён к разрешённым placeholder-пакам и внешнему warning-noise зависимостей.
 
 ### Статус на **9 марта 2026** (Сессия 37 — STERILITY AUDIT SYNC)
 
 * **Audit-sync после полного code sterility прохода:**
   * GUI Theme 1-специфичные findings перепроверены и закрыты: direct mutation `enabled` больше не обходит `FeatureManagerService`, config/UI contract синхронизирован с реальным persistence-service, ресурсы темы больше не тянутся из namespace `holo_core`.
+  * 12 марта 2026 закрыты оставшиеся local HIGH по runtime semantics: sticky fallback в `Animations`/`GuiSounds` и silent clipboard/config failures в `ModuleCardComponent`.
   * Runtime surface подтверждён повторно: `holo_gui_theme_1` остаётся активной production theme, а scaffold-only theme packs удалены из workspace/runtime/distribution.
-  * **TECH_DEBT:** локальных `MEDIUM/HIGH` долгов у GUI Theme 1 после audit-sync не осталось; внешний parity-gap `PotionsFeature` уже закрыт через `PotionsHudState`, а remaining work теперь сводится к общесистемным warning/ownership вопросам вне GUI Theme 1.
+  * **TECH_DEBT:** локальных долгов у GUI Theme 1 после audit-sync не осталось; remaining work сводится к разрешённым placeholder-пакам и внешним dependency warnings вне GUI Theme 1.
   * **BUILD SUCCESSFUL** после audit-sync (активный runtime surface: 10 JARs, без scaffold-only модулей).
 
 ### Статус на **6 марта 2026** (Сессия 36 — ФИНАЛЬНАЯ ВЕРИФИКАЦИЯ)

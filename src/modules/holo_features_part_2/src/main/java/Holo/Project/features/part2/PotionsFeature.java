@@ -73,6 +73,12 @@ public final class PotionsFeature implements Feature, HudElement, PotionsHudStat
 
     @Override
     @NotNull
+    public String description() {
+        return "Active potion effects";
+    }
+
+    @Override
+    @NotNull
     public FeatureCategory category() {
         return FeatureCategory.CLIENT;
     }

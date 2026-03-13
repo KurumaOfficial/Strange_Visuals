@@ -38,7 +38,7 @@ public final class AlphaComponent extends AbstractComponent {
     private static final float THUMB_THICKNESS = 3.0f;
     private static final float THUMB_SOFTNESS = 0.0f;  // 1:1 с оригиналом
 
-    /** Текстура checker pattern */
+    /** Shared alpha checker texture from holo_core pillar. */
     private static final Identifier ALPHA_TEXTURE = Identifier.of("holo_core", "textures/gui/color_picker/alpha.png");
 
     private final Supplier<Float> alphaGetter;
@@ -122,7 +122,7 @@ public final class AlphaComponent extends AbstractComponent {
 
         // Обновление значения при перетаскивании
         if (alphaDragging) {
-            float min = MathHelper.clamp((float)(mouseX - sliderX) / WIDTH, 0.0f, 1.0f);
+            float min = (float) MathHelper.clamp((mouseX - sliderX) / WIDTH, 0.0, 1.0);
             alphaSetter.accept(min);
         }
     }
@@ -133,7 +133,7 @@ public final class AlphaComponent extends AbstractComponent {
             GuiMath.isHovered(mouseX, mouseY, sliderX, sliderY, WIDTH, HEIGHT);
 
         if (alphaDragging) {
-            float min = MathHelper.clamp((float)(mouseX - sliderX) / WIDTH, 0.0f, 1.0f);
+            float min = (float) MathHelper.clamp((mouseX - sliderX) / WIDTH, 0.0, 1.0);
             alphaSetter.accept(min);
         }
 
@@ -149,7 +149,7 @@ public final class AlphaComponent extends AbstractComponent {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (alphaDragging) {
-            float min = MathHelper.clamp((float)(mouseX - sliderX) / WIDTH, 0.0f, 1.0f);
+            float min = (float) MathHelper.clamp((mouseX - sliderX) / WIDTH, 0.0, 1.0);
             alphaSetter.accept(min);
             return true;
         }

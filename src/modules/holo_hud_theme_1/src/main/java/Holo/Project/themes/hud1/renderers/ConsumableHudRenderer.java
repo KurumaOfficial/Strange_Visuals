@@ -60,6 +60,8 @@ public final class ConsumableHudRenderer implements HudElementRenderer {
         @Override @NotNull public List<ConsumableEntry> entries() { return List.of(); }
     };
 
+    private static boolean missingSettingsWarned;
+
     // ──────────────────────────────────────────────── HudElementRenderer ──
 
     @Override
@@ -150,10 +152,19 @@ public final class ConsumableHudRenderer implements HudElementRenderer {
     private static ConsumableHudSettings resolveSettings() {
         try {
             HoloCoreAccessor core = HoloCoreAccessor.getInstance();
-            if (core == null) return DEFAULT_SETTINGS;
-            return core.services().get(ConsumableHudSettings.class).orElse(DEFAULT_SETTINGS);
+            if (core == null || !core.isInitialized()) return DEFAULT_SETTINGS;
+            return core.services().get(ConsumableHudSettings.class).orElseGet(() -> {
+                if (!missingSettingsWarned) {
+                    missingSettingsWarned = true;
+                    HoloLogger.warn("ConsumableHudRenderer: ConsumableHudSettings service is missing; using defaults");
+                }
+                return DEFAULT_SETTINGS;
+            });
         } catch (Exception e) {
-            HoloLogger.debug("ConsumableHudRenderer: settings not ready, using defaults: {}", e.getMessage());
+            if (!missingSettingsWarned) {
+                missingSettingsWarned = true;
+                HoloLogger.error("ConsumableHudRenderer: failed to resolve ConsumableHudSettings; using defaults", e);
+            }
             return DEFAULT_SETTINGS;
         }
     }
