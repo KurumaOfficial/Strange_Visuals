@@ -660,8 +660,6 @@ public final class ThemeFeature implements Feature, ThemeColorService {
         return systemThemeService != null
             ? systemThemeService.isSystemDarkMode()
             : lastSystemDarkMode;
-
-                // M-14: использован ProcessBuilder вместо устаревшего Runtime.getRuntime().exec(String[])
     }
 
     private void logMissingThemeManager() {

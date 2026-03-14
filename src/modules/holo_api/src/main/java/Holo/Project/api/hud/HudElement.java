@@ -13,11 +13,10 @@
  *
  * <h2>Жизненный цикл:</h2>
  * <pre>
- * Feature.onRegister(ctx) → ctx.services().get(HudManagerService.class).register(this)
+ * Feature.onRegister(ctx) → ctx.services().require(HudManagerService.class).register(this)
  * HudManager.onRenderHud(event) → для каждого isVisible() → render(ctx, pos.x, pos.y, delta)
- * Feature.onDisable(ctx) → ctx.services().get(HudManagerService.class).unregister(elementId())
+ * Feature.onDisable(ctx) → ctx.services().require(HudManagerService.class).unregister(elementId())
  * </pre>
- *
  * <h2>Идентификаторы (1:1 с оригиналом):</h2>
  * <pre>
  *   "armor"       "watermark"    "target_hud"   "potions"

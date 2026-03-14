@@ -10,7 +10,8 @@
  *
  * <h2>Пример использования:</h2>
  * <pre>{@code
- * Animation anim = AnimationFactory.decelerate(200);
+ * AnimationFactory factory = services.require(AnimationFactory.class);
+ * Animation anim = factory.decelerate(200);
  * anim.setDirection(Direction.FORWARDS);
  *
  * // В render loop:

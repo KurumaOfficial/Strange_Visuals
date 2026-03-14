@@ -10,11 +10,13 @@
  * Animation hover = factory.decelerate(200);
  * }</pre>
  *
- * <h2>Статические методы (после инициализации Core):</h2>
+ * <h2>Типичный сценарий:</h2>
  * <pre>{@code
- * Animation hover = AnimationFactory.hover();
- * Animation expand = AnimationFactory.expand();
+ * Animation hover = factory.decelerate(200);
+ * Animation expand = factory.backOut(250, 1.05);
  * }</pre>
+ *
+ * <p>Use the injected factory instance; this API does not expose static helper methods.</p>
  *
  * @author Kuruma
  * @since 4.0.0

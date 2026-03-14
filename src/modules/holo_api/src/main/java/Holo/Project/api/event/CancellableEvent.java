@@ -1,6 +1,10 @@
 /**
  * Событие, которое можно отменить.
  *
+ * <p>Reserved API extension point for modules that need cancellable events.
+ * {@code EventBusImpl} already honors this contract even when the current
+ * base distribution has no built-in cancellable event classes.</p>
+ *
  * @author Kuruma
  * @since 4.0.0
  */

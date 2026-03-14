@@ -13,8 +13,7 @@
  * // Открытие ColorWindow
  * ColorWindow colorWindow = new ColorWindow(
  *     () -> setting.getColor(),
- *     color -> setting.setColor(color),
- *     "Primary Color"
+ *     color -> setting.setColor(color)
  * );
  * colorWindow.position(mouseX + 10, mouseY + 10);
  * WindowManager.getInstance().add(colorWindow);

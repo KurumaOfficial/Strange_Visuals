@@ -1,31 +1,32 @@
 /**
- * 1:1 РїРѕСЂС‚ РѕСЂРёРіРёРЅР°Р»СЊРЅРѕРіРѕ {@code ActivityCalendarComponent}.
+ * 1:1 порт оригинального {@code ActivityCalendarComponent}.
  *
- * <h2>РћРїРёСЃР°РЅРёРµ</h2>
- * <p>GitHub-style activity grid: 52 РЅРµРґРµР»Рё Г— 7 РґРЅРµР№.
- * РљРѕР»РѕРЅРєРё = РЅРµРґРµР»Рё (СЃР»РµРІР° вЂ” 51 РЅРµРґРµР»СЋ РЅР°Р·Р°Рґ, СЃРїСЂР°РІР° вЂ” С‚РµРєСѓС‰Р°СЏ).
- * РЎС‚СЂРѕРєРё = РґРµРЅСЊ РЅРµРґРµР»Рё (0 = РІРѕСЃРєСЂРµСЃРµРЅСЊРµ, 6 = СЃСѓР±Р±РѕС‚Р°).
- * РРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚СЊ СЏС‡РµР№РєРё = РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅС‹Р№ score Р·Р° РґРµРЅСЊ ({@code totalPlayTime/60000 + sessionsCount*5})
- * РЅРѕСЂРјРёСЂРѕРІР°РЅ РїРѕ РјР°РєСЃРёРјСѓРјСѓ Р·Р° РіРѕРґ.</p>
+ * <h2>Описание</h2>
+ * <p>GitHub-style activity grid: 52 недели × 7 дней.
+ * Колонки = недели, строки = дни недели.
+ * Интенсивность ячейки = относительный score за день
+ * ({@code totalPlayTime / 60000 + sessionsCount * 5}),
+ * нормализованный по максимуму за год.</p>
  *
- * <h3>Layout РѕСЂРёРіРёРЅР°Р»Р°:</h3>
+ * <h3>Layout оригинала</h3>
  * <ul>
- *   <li>Day labels (Mon/Wed/Fri) СЃР»РµРІР°: {@code calendarX-12, calendarY + day*5.15}</li>
- *   <li>Month labels СЃРІРµСЂС…Сѓ: {@code calendarY-10}</li>
- *   <li>Legend СЃРїСЂР°РІР° РІРЅРёР·Сѓ: {@code calendarX+103.5, calendarY+36.05+5}</li>
- *   <li>Total playtime: {@code x+4, y+55}</li>
- *   <li>CELL_SIZE = 4.0, CELL_SPACING = 1.15 (cellSpacingTotal = 5.15)</li>
+ *   <li>Day labels (Mon/Wed/Fri) слева: {@code calendarX - 12, calendarY + day * 5.15}</li>
+ *   <li>Month labels сверху: {@code calendarY - 10}</li>
+ *   <li>Legend справа внизу: {@code calendarX + 103.5, calendarY + 36.05 + 5}</li>
+ *   <li>Total playtime: {@code x + 4, y + 55}</li>
+ *   <li>{@code CELL_SIZE = 4.0}, {@code CELL_SPACING = 1.15}, шаг сетки = {@code 5.15}</li>
  * </ul>
  *
- * <h3>FALLBACK-РґР°РЅРЅС‹Рµ:</h3>
- * <p>РџСЂРё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРё {@code ActivityServiceFileImpl}: {@code totalPlayTime=0}, {@code sessionsCount=N}.
- * РРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚СЊ СЏС‡РµР№РєРё РІС‹С‡РёСЃР»СЏРµС‚СЃСЏ РёР· {@code sessionsCount*5} вЂ” РІРёР·СѓР°Р» РєРѕСЂСЂРµРєС‚РµРЅ.</p>
+ * <h3>Fallback-данные</h3>
+ * <p>При использовании {@code ActivityServiceFileImpl}: {@code totalPlayTime = 0},
+ * {@code sessionsCount = N}. Интенсивность ячейки всё равно вычисляется из
+ * {@code sessionsCount * 5}, поэтому визуал остаётся корректным.</p>
  *
- * <h3>Р’С‹Р·РѕРІ renderTooltip:</h3>
- * <p>Р РѕРґРёС‚РµР»СЊ ({@code PersonalInfoPageComponent}) РѕР±СЏР·Р°РЅ РІС‹Р·РІР°С‚СЊ {@link #renderTooltip}
- * РџРћРЎР›Р• {@code scissorManager.pop()}, РµСЃР»Рё {@link #hoveredDate} != null.</p>
+ * <h3>Вызов renderTooltip</h3>
+ * <p>Родитель ({@code PersonalInfoPageComponent}) обязан вызвать {@link #renderTooltip}
+ * после снятия scissor, если {@link #hoveredDate} != null.</p>
  *
- * @author Kuruma (1:1 РїРѕСЂС‚ РѕСЂРёРіРёРЅР°Р»Р°)
+ * @author Kuruma (1:1 порт оригинала)
  * @since 4.0.0
  * @see Holo.Project.api.activity.ActivityService
  */
@@ -50,71 +51,71 @@ import java.util.Map;
 
 public final class ActivityCalendarComponent extends BaseComponent {
 
-    // в”Ђв”Ђ Р“РµРѕРјРµС‚СЂРёСЏ (1:1 РѕСЂРёРіРёРЅР°Р») в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
-    /** Р Р°Р·РјРµСЂ РѕРґРЅРѕР№ СЏС‡РµР№РєРё РІ РїРёРєСЃРµР»СЏС…. */
+    // ── Геометрия (1:1 оригинал) ───────────────────────────────────────────
+    /** Размер одной ячейки в пикселях. */
     private static final float CELL_SIZE = 4.0f;
-    /** РџСЂРѕРјРµР¶СѓС‚РѕРє РјРµР¶РґСѓ СЏС‡РµР№РєР°РјРё. */
+    /** Промежуток между ячейками. */
     private static final float CELL_SPACING = 1.15f;
-    /** РЁР°Рі СЃРµС‚РєРё (CELL_SIZE + CELL_SPACING). */
+    /** Шаг сетки ({@code CELL_SIZE + CELL_SPACING}). */
     private static final float CELL_SPACING_TOTAL = CELL_SIZE + CELL_SPACING;
 
-    /** Р¤РѕСЂРјР°С‚С‚РµСЂ РґР»СЏ РєР»СЋС‡РµР№ РєСЌС€Р° (ISO 8601: yyyy-MM-dd). */
+    /** Форматтер для ключей кэша ({@code yyyy-MM-dd}). */
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
-    /** Р¤РѕСЂРјР°С‚С‚РµСЂ РґР»СЏ tooltip-Р·Р°РіРѕР»РѕРІРєР°. */
+    /** Форматтер заголовка tooltip. */
     private static final DateTimeFormatter TOOLTIP_DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     /**
-     * РЈСЂРѕРІРЅРё РёРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚Рё (0.0 = РЅРµС‚, 0.25/0.4/0.6/0.85 = 1/2/3/4 СѓСЂРѕРІРµРЅСЊ).
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code INTENSITY_LEVELS}.
+     * Уровни интенсивности (0.0 = нет, 0.25/0.4/0.6/0.85 = 1/2/3/4 уровень).
+     * 1:1 с оригинальным {@code INTENSITY_LEVELS}.
      */
     private static final float[] INTENSITY_LEVELS = { 0.0f, 0.25f, 0.4f, 0.6f, 0.85f };
 
-    // в”Ђв”Ђ РЎРѕСЃС‚РѕСЏРЅРёРµ РєСЌС€Р° в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
-    /** РњР°РєСЃРёРјР°Р»СЊРЅС‹Р№ score Р·Р° РіРѕРґ (РґР»СЏ РЅРѕСЂРјР°Р»РёР·Р°С†РёРё РёРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚Рё). */
+    // ── Состояние кэша ─────────────────────────────────────────────────────
+    /** Максимальный score за год для нормализации интенсивности. */
     private long cachedMaxActivity = -1L;
     private LocalDate cachedStatsDate = null;
     private Map<String, ActivityData> cachedCalendarData = null;
     private LocalDate cachedCalendarDate = null;
     private LocalDate cachedStartDate = null;
-    /** РЎС‚СЂРѕРєРѕРІС‹Рµ РєР»СЋС‡Рё РґР»СЏ РІСЃРµС… cachedDates (ISO 8601). */
+    /** Строковые ключи для всех {@code cachedDates} в формате ISO 8601. */
     private String[] cachedDateStrings = null;
-    /** РњР°СЃСЃРёРІ РґР°С‚ РґР»СЏ РІСЃРµРіРѕ РїРµСЂРёРѕРґР° (52 РЅРµРґ Г— 7 = 364 СЏС‡РµР№РєРё). */
+    /** Массив дат для всего периода ({@code 52 недель × 7 = 364 ячейки}). */
     private LocalDate[] cachedDates = null;
 
-    // в”Ђв”Ђ Hover-СЃРѕСЃС‚РѕСЏРЅРёРµ (public, С‡РёС‚Р°РµС‚СЃСЏ СЂРѕРґРёС‚РµР»РµРј РґР»СЏ renderTooltip) в”Ђв”Ђв”Ђв”Ђв”Ђ
-    /** Р”Р°С‚Р° РїРѕРґ РєСѓСЂСЃРѕСЂРѕРј (СЃС‚СЂРѕРєР° ISO 8601) РёР»Рё null. */
+    // ── Hover-состояние (читается родителем для renderTooltip) ─────────────
+    /** Дата под курсором (строка ISO 8601) или {@code null}. */
     @Nullable public String hoveredDate = null;
-    /** Р”Р°РЅРЅС‹Рµ Р°РєС‚РёРІРЅРѕСЃС‚Рё РїРѕРґ РєСѓСЂСЃРѕСЂРѕРј РёР»Рё null. */
+    /** Данные активности под курсором или {@code null}. */
     @Nullable public ActivityData hoveredActivity = null;
 
-    // в”Ђв”Ђ РЎРµСЂРІРёСЃ (РёРЅР¶РµРєС‚РёСЂСѓРµС‚СЃСЏ С‡РµСЂРµР· setter) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Сервис (инжектируется через setter) ─────────────────────────────────
     @Nullable private ActivityService activityService;
 
-    // в”Ђв”Ђ weeksToShow (1:1 РѕСЂРёРіРёРЅР°Р») в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── weeksToShow (1:1 оригинал) ──────────────────────────────────────────
     private int weeksToShow;
 
-    // в”Ђв”Ђ Constructor в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Constructor ─────────────────────────────────────────────────────────
     public ActivityCalendarComponent() {}
 
     /**
-     * РЈСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ СЃРµСЂРІРёСЃ Р°РєС‚РёРІРЅРѕСЃС‚Рё Рё СЃР±СЂР°СЃС‹РІР°РµС‚ РєСЌС€.
+     * Устанавливает сервис активности и сбрасывает кэш.
      *
-     * @param service СЃРµСЂРІРёСЃ Р°РєС‚РёРІРЅРѕСЃС‚Рё; {@code null} вЂ” РѕС‚РѕР±СЂР°Р¶Р°РµС‚СЃСЏ РїСѓСЃС‚Р°СЏ СЃРµС‚РєР°
+     * @param service сервис активности; {@code null} — отображается пустая сетка
      */
     public void setActivityService(@Nullable ActivityService service) {
         this.activityService = service;
-        // РЎР±СЂРѕСЃ РєСЌС€Р° вЂ” РґР°РЅРЅС‹Рµ РјРѕРіСѓС‚ РёР·РјРµРЅРёС‚СЊСЃСЏ
+        // Сброс кэша: данные могли измениться
         this.cachedStatsDate = null;
         this.cachedCalendarDate = null;
     }
 
-    // в”Ђв”Ђ Render в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Render ──────────────────────────────────────────────────────────────
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         MatrixStack matrix = context.getMatrices();
         renderCalendarGrid(context, mouseX, mouseY);
-        // Total playtime СЃС‚СЂРѕРєР° вЂ” 1:1 РѕСЂРёРіРёРЅР°Р»: y+55, Fonts.getSize(12), DESCRIPTION_COLOR
+        // Total playtime строка — 1:1 оригинал: y+55, Fonts.getSize(12), DESCRIPTION_COLOR
         if (activityService != null) {
             String totalTime = activityService.getFormattedTotalPlayTime();
             String label = GuiLocalization.get("ui.total_playtime").replace("%s", totalTime);
@@ -122,24 +123,24 @@ public final class ActivityCalendarComponent extends BaseComponent {
         }
     }
 
-    // в”Ђв”Ђ Calendar grid в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Calendar grid ───────────────────────────────────────────────────────
 
     /**
-     * РћСЃРЅРѕРІРЅР°СЏ РѕС‚СЂРёСЃРѕРІРєР° СЃРµС‚РєРё Р°РєС‚РёРІРЅРѕСЃС‚Рё.
-     * 1:1 СЃ {@code ActivityCalendarComponent.renderCalendarGrid()} РёР· РѕСЂРёРіРёРЅР°Р»Р°.
+     * Основная отрисовка сетки активности.
+     * 1:1 с оригинальным {@code renderCalendarGrid()}.
      */
     private void renderCalendarGrid(DrawContext context, int mouseX, int mouseY) {
         MatrixStack matrix = context.getMatrices();
         LocalDate today = LocalDate.now();
         this.weeksToShow = 52;
 
-        // РЎС‚Р°СЂС‚РѕРІР°СЏ РґР°С‚Р°: (52-1) РЅРµРґРµР»Рё РЅР°Р·Р°Рґ, РІС‹СЂРѕРІРЅРµРЅРЅР°СЏ РЅР° SUNDAY
+        // Стартовая дата: (52 - 1) недели назад, выровненная на SUNDAY
         LocalDate startDate = today.minusWeeks(this.weeksToShow - 1);
         while (startDate.getDayOfWeek() != DayOfWeek.SUNDAY) {
             startDate = startDate.minusDays(1);
         }
 
-        // РћР±РЅРѕРІР»СЏРµРј РєСЌС€ РµСЃР»Рё РЅСѓР¶РЅРѕ (1:1 СѓСЃР»РѕРІРёРµ РѕСЂРёРіРёРЅР°Р»Р°)
+        // Обновляем кэш при необходимости (1:1 условие оригинала)
         if (cachedStatsDate == null || !cachedStatsDate.equals(today)
                 || cachedCalendarDate == null || !cachedCalendarDate.equals(today)
                 || cachedStartDate == null || !cachedStartDate.equals(startDate)) {
@@ -166,7 +167,7 @@ public final class ActivityCalendarComponent extends BaseComponent {
         float calendarX = x + 15.0f;
         float calendarY = y + 15.0f;
 
-        // Day labels: С‚РѕР»СЊРєРѕ Mon/Wed/Fri (1:1 РѕСЂРёРіРёРЅР°Р», РёРЅРґРµРєСЃ = РґРµРЅСЊ РЅРµРґРµР»Рё 0=Sun)
+        // Day labels: только Mon/Wed/Fri (1:1 оригинал, индекс = день недели, 0 = Sun)
         String[] dayLabelKeys = { "", "calendar.day.mon", "", "calendar.day.wed", "", "calendar.day.fri", "" };
         for (int day = 0; day < 7; day++) {
             if (!dayLabelKeys[day].isEmpty()) {
@@ -180,7 +181,7 @@ public final class ActivityCalendarComponent extends BaseComponent {
         // Month labels
         renderMonthLabels(matrix, startDate, calendarX, calendarY - 10.0f);
 
-        // РЎР±СЂРѕСЃ hover РїРµСЂРµРґ render-РѕРј СЏС‡РµРµРє
+        // Сброс hover перед рендером ячеек
         hoveredDate = null;
         hoveredActivity = null;
 
@@ -201,7 +202,7 @@ public final class ActivityCalendarComponent extends BaseComponent {
             String dateString = cachedDateStrings[i];
             ActivityData activity = cachedCalendarData.getOrDefault(dateString, makeEmpty(dateString, currentDate));
 
-            // "Р–РёРІР°СЏ" Р°РєС‚РёРІРЅРѕСЃС‚СЊ С‚РµРєСѓС‰РµРіРѕ РґРЅСЏ вЂ” РґРѕР±Р°РІР»СЏРµРј С‚РµРєСѓС‰СѓСЋ СЃРµСЃСЃРёСЋ (1:1 РѕСЂРёРіРёРЅР°Р»)
+            // "Живая" активность текущего дня — добавляем текущую сессию (1:1 оригинал)
             if (currentDate.equals(today) && hasActiveSession) {
                 activity = getCurrentDayActivityWithSession(dateString, currentDate, activity);
             }
@@ -216,13 +217,13 @@ public final class ActivityCalendarComponent extends BaseComponent {
             ShapeRenderer.drawRoundedRect(matrix, cellX, cellY, CELL_SIZE, CELL_SIZE, 1.0f, color);
         }
 
-        // Legend (1:1 РѕСЂРёРіРёРЅР°Р»)
+        // Legend (1:1 оригинал)
         renderLegend(context, calendarX + 103.5f, calendarY + 36.05f + 5.0f);
     }
 
-    // в”Ђв”Ђ Legend в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Legend ──────────────────────────────────────────────────────────────
 
-    /** 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code renderLegend()}. */
+    /** 1:1 с оригинальным {@code renderLegend()}. */
     private void renderLegend(DrawContext context, float legendX, float legendY) {
         MatrixStack matrix = context.getMatrices();
         String lessText = GuiLocalization.get("ui.less");
@@ -253,17 +254,17 @@ public final class ActivityCalendarComponent extends BaseComponent {
         Fonts.getSize(8).drawString(matrix, moreText, moreX, legendY, GuiColors.DESCRIPTION_COLOR);
     }
 
-    // в”Ђв”Ђ Tooltip (РІС‹Р·С‹РІР°РµС‚СЃСЏ СЂРѕРґРёС‚РµР»РµРј РџРћРЎР›Р• scissor.pop()) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Tooltip (вызывается родителем после scissor.pop()) ─────────────────
 
     /**
-     * Р РµРЅРґРµСЂРёС‚ floating tooltip РїРѕРґ РєСѓСЂСЃРѕСЂРѕРј.
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code renderTooltip(DrawContext, int, int)}.
+     * Рендерит floating tooltip под курсором.
+     * 1:1 с оригинальным {@code renderTooltip(DrawContext, int, int)}.
      *
-     * <p><b>Р’С‹Р·С‹РІР°С‚СЊ РџРћРЎР›Р• {@code scissorStack.pop()}</b> вЂ” tooltip РјРѕР¶РµС‚ РІС‹С…РѕРґРёС‚СЊ Р·Р° РѕР±Р»Р°СЃС‚СЊ.</p>
+     * <p><b>Вызывать после {@code scissorStack.pop()}</b> — tooltip может выходить за область.</p>
      *
-     * @param context  РєРѕРЅС‚РµРєСЃС‚ СЂРёСЃРѕРІР°РЅРёСЏ
-     * @param mouseX   X РєСѓСЂСЃРѕСЂР°
-     * @param mouseY   Y РєСѓСЂСЃРѕСЂР°
+     * @param context контекст рисования
+     * @param mouseX X курсора
+     * @param mouseY Y курсора
      */
     public void renderTooltip(DrawContext context, int mouseX, int mouseY) {
         if (hoveredDate == null || hoveredActivity == null) return;
@@ -295,11 +296,11 @@ public final class ActivityCalendarComponent extends BaseComponent {
         Fonts.getSize(11).drawString(matrix, timeText, timeCenterX, tooltipY + 18, GuiColors.TEXT_COLOR);
     }
 
-    // в”Ђв”Ђ РРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚СЊ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Интенсивность ───────────────────────────────────────────────────────
 
     /**
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code getIntensityColorOptimized()}.
-     * Hover РґРѕР±Р°РІР»СЏРµС‚ РЅРµР±РѕР»СЊС€РѕРµ РѕСЃРІРµС‚Р»РµРЅРёРµ СЏС‡РµР№РєРё.
+     * 1:1 с оригинальным {@code getIntensityColorOptimized()}.
+     * Hover добавляет небольшое осветление ячейки.
      */
     private int getIntensityColorOptimized(
             ActivityData activity, boolean hovered,
@@ -313,15 +314,15 @@ public final class ActivityCalendarComponent extends BaseComponent {
             baseColor = GuiColors.lerp(baseRectColor, accentColor, intensity);
         }
         if (hovered) {
-            // 1:1: ColorUtil.lighter(baseColor, 2) в‰€ +30% СЏСЂРєРѕСЃС‚Рё
+            // 1:1: ColorUtil.lighter(baseColor, 2) ≈ +30% яркости
             baseColor = GuiColors.brighter(baseColor, 1.3f);
         }
         return baseColor;
     }
 
     /**
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code getRelativeIntensityLevel()}.
-     * Score = totalPlayTime/60000 + sessionsCount*5. РќРѕСЂРјРёСЂСѓРµС‚СЃСЏ РїРѕ cachedMaxActivity.
+     * 1:1 с оригинальным {@code getRelativeIntensityLevel()}.
+     * Score = {@code totalPlayTime/60000 + sessionsCount*5}, нормализуется по {@code cachedMaxActivity}.
      */
     private int getRelativeIntensityLevel(ActivityData activity) {
         if (activity.totalPlayTime() == 0L && activity.sessionsCount() == 0) {
@@ -340,8 +341,8 @@ public final class ActivityCalendarComponent extends BaseComponent {
     }
 
     /**
-     * Р’С‹С‡РёСЃР»СЏРµС‚ РјР°РєСЃРёРјР°Р»СЊРЅС‹Р№ score Р·Р° РіРѕРґ РґР»СЏ РЅРѕСЂРјР°Р»РёР·Р°С†РёРё РёРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚Рё.
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code calculateYearlyMaxActivity()}.
+    * Вычисляет максимальный score за год для нормализации интенсивности.
+    * 1:1 с оригинальным {@code calculateYearlyMaxActivity()}.
      */
     private long calculateYearlyMaxActivity(LocalDate today) {
         if (activityService == null) return 0L;
@@ -357,11 +358,11 @@ public final class ActivityCalendarComponent extends BaseComponent {
         return maxActivity;
     }
 
-    // в”Ђв”Ђ "Р–РёРІР°СЏ" Р°РєС‚РёРІРЅРѕСЃС‚СЊ С‚РµРєСѓС‰РµРіРѕ РґРЅСЏ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── "Живая" активность текущего дня ────────────────────────────────────
 
     /**
-     * Р”РѕР±Р°РІР»СЏРµС‚ С‚РµРєСѓС‰СѓСЋ СЃРµСЃСЃРёСЋ Рє Р°РєС‚РёРІРЅРѕСЃС‚Рё СЃРµРіРѕРґРЅСЏС€РЅРµРіРѕ РґРЅСЏ.
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code getCurrentDayActivityWithSession()}.
+     * Добавляет текущую сессию к активности сегодняшнего дня.
+     * 1:1 с оригинальным {@code getCurrentDayActivityWithSession()}.
      */
     private ActivityData getCurrentDayActivityWithSession(
             String dateString, LocalDate date, ActivityData base) {
@@ -374,11 +375,11 @@ public final class ActivityCalendarComponent extends BaseComponent {
                 base.totalPlayTime() + currentSessionTime);
     }
 
-    // в”Ђв”Ђ Month labels в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Month labels ────────────────────────────────────────────────────────
 
     /**
-     * Р РµРЅРґРµСЂРёС‚ РЅР°Р·РІР°РЅРёСЏ РјРµСЃСЏС†РµРІ РЅР°Рґ СЃРµС‚РєРѕР№.
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code renderMonthLabels()}.
+     * Рендерит названия месяцев над сеткой.
+     * 1:1 с оригинальным {@code renderMonthLabels()}.
      */
     private void renderMonthLabels(MatrixStack matrix, LocalDate startDate,
                                    float calendarX, float monthLabelY) {
@@ -399,38 +400,38 @@ public final class ActivityCalendarComponent extends BaseComponent {
         }
     }
 
-    // в”Ђв”Ђ РЈС‚РёР»РёС‚С‹ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Утилиты ─────────────────────────────────────────────────────────────
 
-    /** Р’РѕР·РІСЂР°С‰Р°РµС‚ ActivityData РґР»СЏ РґР°С‚С‹ РёР· СЃРµСЂРІРёСЃР°, РёР»Рё РїСѓСЃС‚СѓСЋ Р·Р°РїРёСЃСЊ. */
+    /** Возвращает {@link ActivityData} для даты из сервиса или пустую запись. */
     private ActivityData fetchActivity(String dateString, LocalDate date) {
         if (activityService == null) return makeEmpty(dateString, date);
         return activityService.getActivityForDate(date);
     }
 
-    /** РџСѓСЃС‚Р°СЏ Р·Р°РїРёСЃСЊ (0 СЃРµСЃСЃРёР№, 0 РІСЂРµРјРµРЅРё). */
+    /** Пустая запись: 0 сессий, 0 времени. */
     private static ActivityData makeEmpty(String dateString, LocalDate date) {
         return ActivityData.forCount(date, 0);
     }
 
-    /** РџСЂРѕРІРµСЂСЏРµС‚, РЅР°С…РѕРґРёС‚СЃСЏ Р»Рё РєСѓСЂСЃРѕСЂ РЅР°Рґ СЏС‡РµР№РєРѕР№ (mx, my) vs (cellX, cellY, CELL_SIZE Г— CELL_SIZE). */
+    /** Проверяет, находится ли курсор над ячейкой. */
     private static boolean isOver(double mx, double my, float cellX, float cellY) {
         return mx >= cellX && mx < cellX + CELL_SIZE && my >= cellY && my < cellY + CELL_SIZE;
     }
 
-    /** 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code formatDateForTooltip()}. */
+    /** 1:1 с оригинальным {@code formatDateForTooltip()}. */
     private static String formatDateForTooltip(String dateString) {
         LocalDate date = LocalDate.parse(dateString);
         return date.format(TOOLTIP_DATE_FORMATTER);
     }
 
     /**
-     * 1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code formatPlayTimeForTooltip()}.
-     * FALLBACK: РµСЃР»Рё totalPlayTime==0 Рё sessionsCount>0 вЂ” РїРѕРєР°Р·С‹РІР°РµС‚ "N sessions".
+     * 1:1 с оригинальным {@code formatPlayTimeForTooltip()}.
+     * FALLBACK: если {@code totalPlayTime == 0} и {@code sessionsCount > 0}, показывает {@code "N sessions"}.
      */
     private static String formatPlayTimeForTooltip(ActivityData activity) {
         long playTimeMs = activity.totalPlayTime();
         if (playTimeMs == 0L) {
-            // FALLBACK: РЅРµС‚ playtime, РЅРѕ РµСЃС‚СЊ СЃС‡С‘С‚С‡РёРє СЃРµСЃСЃРёР№
+            // FALLBACK: нет playtime, но есть счётчик сессий
             if (activity.sessionsCount() > 0) {
                 int s = activity.sessionsCount();
                 return s + (s == 1 ? " session" : " sessions");

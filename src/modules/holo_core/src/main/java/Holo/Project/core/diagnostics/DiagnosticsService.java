@@ -14,16 +14,12 @@
  */
 package Holo.Project.core.diagnostics;
 
-import Holo.Project.api.HoloApiVersion;
 import Holo.Project.api.feature.FeatureManagerService;
 import Holo.Project.api.feature.health.HealthStatus;
 import Holo.Project.api.theme.ThemeManagerService;
 import Holo.Project.api.util.HoloLogger;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class DiagnosticsService {
 
@@ -104,71 +100,4 @@ public final class DiagnosticsService {
             case FAILED -> "FAILED";
         };
     }
-
-    /**
-     * Собирает диагностику в структурированном виде.
-     *
-     * @return данные диагностики
-     */
-    @NotNull
-    public DiagnosticsData collect() {
-        List<ModuleInfo> modules = new ArrayList<>();
-        List<FeatureInfo> features = new ArrayList<>();
-
-        // Модули
-        FabricLoader.getInstance().getAllMods().stream()
-            .filter(mod -> mod.getMetadata().getId().startsWith("holo_"))
-            .forEach(mod -> {
-                modules.add(new ModuleInfo(
-                    mod.getMetadata().getId(),
-                    mod.getMetadata().getVersion().getFriendlyString(),
-                    HealthStatus.ok()
-                ));
-            });
-
-        // Фичи
-        featureManager.forEachWithStatus((id, feature, status, sourceModId) -> {
-            features.add(new FeatureInfo(
-                id,
-                feature.displayName(),
-                feature.settings().enabled().isEnabled(),
-                status,
-                sourceModId
-            ));
-        });
-
-        return new DiagnosticsData(
-            HoloApiVersion.VERSION,
-            modules,
-            features,
-            themeManager.getActiveGuiThemeId(),
-            themeManager.getActiveHudThemeId()
-        );
-    }
-
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // DATA CLASSES
-    // ═══════════════════════════════════════════════════════════════════════════════
-
-    public record DiagnosticsData(
-        String apiVersion,
-        List<ModuleInfo> modules,
-        List<FeatureInfo> features,
-        String activeGuiTheme,
-        String activeHudTheme
-    ) {}
-
-    public record ModuleInfo(
-        String id,
-        String version,
-        HealthStatus status
-    ) {}
-
-    public record FeatureInfo(
-        String id,
-        String displayName,
-        boolean enabled,
-        HealthStatus status,
-        String sourceModId
-    ) {}
 }

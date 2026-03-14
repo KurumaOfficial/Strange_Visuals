@@ -3,7 +3,7 @@
  *
  * <h2>1:1 маппинг оригинала (draggables/HotKeys.java):</h2>
  * <pre>
- * Header strip    — "HotKeys" title (font 15 INTER_DEFAULT) + keys icon placeholder
+ * Header strip    — "HotKeys" title (font 15 INTER_DEFAULT) + keys icon (HudTextures.KEYS)
  * Entries         — name (bold when active in "All" mode) + " - " + bind (13pt)
  * Active mode     — entry height animated by animationProgress (alpha fade in RECODE vs scale in original)
  * All mode        — all entries at full height; active entries use bold font

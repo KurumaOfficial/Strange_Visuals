@@ -2,13 +2,180 @@
 
 > **Документ создан:** 2026-02-04  
 > **Автор:** GitHub Copilot  
-> **Статус:** ✅ COMPLETED — 2026-03-13 final sterility sync  
-> **Последнее обновление:** 2026-03-13 (full workspace sterility audit completed, residual findings closed, build verified)
+> **Статус:** ✅ COMPLETED — 2026-03-14 holo_hud_theme_3 sterility refresh synced
+> **Последнее обновление:** 2026-03-14 (holo_hud_theme_3 sterility reopen synced, scaffold HUD contract reconfirmed, build verified)
 
 > **Важно:** предыдущие записи в этом документе, утверждавшие, что `holo_features_part_3`,
 > `holo_gui_theme_2/3` и `holo_hud_theme_2/3` уже удалены из workspace/runtime,
 > оказались stale относительно фактического HEAD. Актуальным источником истины
 > считается refresh от 2026-03-12 ниже.
+
+## 2026-03-14 Sterility audit reopen - holo_hud_theme_3
+
+- Повторно прочитан весь `holo_hud_theme_3`: `1` Java + `1` resource + `build.gradle.kts` (`3` файла, `53` строки).
+- Подтверждено:
+  - `fabric.mod.json` честно маркирует модуль как `[WIP]` и декларирует только `holo_api` / `holo_rendering` dependency surface;
+  - `HudTheme3Provider` остаётся intentional scaffold: `provideThemes()` возвращает `List.of()`, TODO-маркеры явно описывают future work, а hidden provider/runtime drift отсутствует;
+  - forbidden imports в `Holo.Project.core.*`, feature/hook/mainmenu/devgui implementation namespaces не найдены.
+- Новых findings не подтверждено: scaffold-only placeholder semantics остались честными и не требуют reopen-fix.
+- Build после проверки: `./gradlew.bat :holo_hud_theme_3:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_hud_theme_2
+
+- Повторно прочитан весь `holo_hud_theme_2`: `1` Java + `1` resource + `build.gradle.kts` (`3` файла, `53` строки).
+- Подтверждено:
+  - `fabric.mod.json` честно маркирует модуль как `[WIP]` и декларирует только `holo_api` / `holo_rendering` dependency surface;
+  - `HudTheme2Provider` остаётся intentional scaffold: `provideThemes()` возвращает `List.of()`, TODO-маркеры явно описывают future work, а hidden provider/runtime drift отсутствует;
+  - forbidden imports в `Holo.Project.core.*`, feature/hook/mainmenu/devgui implementation namespaces не найдены.
+- Новых findings не подтверждено: scaffold-only placeholder semantics остались честными и не требуют reopen-fix.
+- Build после проверки: `./gradlew.bat :holo_hud_theme_2:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_gui_theme_3
+
+- Повторно прочитан весь `holo_gui_theme_3`: `1` Java + `1` resource + `build.gradle.kts` (`3` файла, `53` строки).
+- Подтверждено:
+  - `fabric.mod.json` честно маркирует модуль как `[WIP]` и декларирует только `holo_api` / `holo_rendering` dependency surface;
+  - `GuiTheme3Provider` остаётся intentional scaffold: `provideThemes()` возвращает `List.of()`, TODO-маркеры явно описывают future work, а hidden provider/runtime drift отсутствует;
+  - forbidden imports в `Holo.Project.core.*`, feature/hook/mainmenu/devgui implementation namespaces не найдены.
+- Новых findings не подтверждено: scaffold-only placeholder semantics остались честными и не требуют reopen-fix.
+- Build после проверки: `./gradlew.bat :holo_gui_theme_3:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_gui_theme_2
+
+- Повторно прочитан весь `holo_gui_theme_2`: `1` Java + `1` resource + `build.gradle.kts` (`3` файла, `53` строки).
+- Подтверждено:
+  - `fabric.mod.json` честно маркирует модуль как `[WIP]` и декларирует только `holo_api` / `holo_rendering` dependency surface;
+  - `GuiTheme2Provider` остаётся intentional scaffold: `provideThemes()` возвращает `List.of()`, TODO-маркеры явно описывают future work, а hidden provider/runtime drift отсутствует;
+  - forbidden imports в `Holo.Project.core.*`, feature/hook/mainmenu/devgui implementation namespaces не найдены.
+- Новых findings не подтверждено: scaffold-only placeholder semantics остались честными и не требуют reopen-fix.
+- Build после проверки: `./gradlew.bat :holo_gui_theme_2:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_features_part_3
+
+- Повторно прочитан весь `holo_features_part_3`: `1` Java + `1` resource + `build.gradle.kts` (`3` файла, `48` строк).
+- Подтверждено:
+  - `fabric.mod.json` честно маркирует модуль как `[WIP]` и декларирует только `holo_api` / `holo_rendering` dependency surface;
+  - `Part3FeatureProvider` остаётся intentional scaffold: `provideFeatures()` возвращает `List.of()`, TODO-маркеры явно описывают future work, а hidden provider/runtime drift отсутствует;
+  - forbidden imports в `Holo.Project.core.*`, theme/hook/mainmenu implementation namespaces не найдены.
+- Новых findings не подтверждено: scaffold-only placeholder semantics остались честными и не требуют reopen-fix.
+- Build после проверки: `./gradlew.bat :holo_features_part_3:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_features_part_2
+
+- Повторно прочитан весь `holo_features_part_2`: `13` Java + `1` resource + `build.gradle.kts` (`15` файлов, `2756` строк).
+- Подтверждено:
+  - direct runtime imports в `Holo.Project.core.*`, GUI/HUD renderer implementation namespaces, hooks и mainmenu отсутствуют;
+  - `Part2FeatureProvider` публикует живой HUD feature surface из `ArmorFeature`, `ConsumableFeature`, `CoolDownsFeature`, `HotBarFeature`, `HotKeysFeature`, `ModulesListFeature`, `PotionsFeature`, `WatermarkFeature` без ghost/provider drift;
+  - helper enums/snapshot contracts (`ConsumableLayout`, `ConsumableItemType`, `WatermarkClientInfo`, `WatermarkSystemInfo`, potion/cooldown/hotkeys/modules snapshots) реально потребляются themed HUD/runtime path'ами.
+- Закрыт один LOW config-semantics finding:
+  - `WatermarkFeature.separatorGradient` больше не остаётся видимым вне `Mono`-режима при сохранённом `coloredSeparators=true`; conditional visibility снова совпадает с declared watermark settings contract.
+- Новых `CRITICAL`/`HIGH` нарушений и reopen'а старых HUD feature-pack drift'ов не подтверждено.
+- Build после правок: `./gradlew.bat :holo_features_part_2:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_dev_gui
+
+- Повторно прочитан весь `holo_dev_gui`: `12` Java + `1` resource + `build.gradle.kts` (`14` файлов, `1912` строк).
+- Подтверждено:
+  - direct imports в `Holo.Project.core.*` / feature implementation namespaces отсутствуют;
+  - модуль остаётся optional dev-tool темой: `fabric.mod.json` публикует `holo:theme_gui`, а `DevGuiThemeProvider` честно регистрирует `DevGuiThemeRenderer`;
+  - `UnsupportedSettingWidget` и degraded diagnostic rows в `DevMenuScreen` остаются намеренной dev-only surface, а не silent fallback/dead path.
+- Закрыт один LOW documentation-only finding:
+  - `build.gradle.kts` больше не содержит stale комментарии про «зависимость только от API» и теперь честно описывает split между `holo_api` и `holo_rendering`.
+- Новых `CRITICAL`/`HIGH` нарушений и reopen'а старых dev-gui drift'ов не подтверждено.
+- Build после правок: `./gradlew.bat :holo_dev_gui:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_hud_theme_1
+
+- Повторно прочитан весь `holo_hud_theme_1`: `11` Java + `1` resource + `build.gradle.kts` (`12` файлов, `2407` строк).
+- Подтверждено:
+  - direct runtime imports в `Holo.Project.core.*`, hook/mainmenu/devgui implementation namespaces отсутствуют;
+  - `HudTheme1` и `HudTheme1Provider` остаются живым production theme contract, а `HudTextures` честно маршрутизирует shared HUD/hotbar assets в namespace `holo_core`;
+  - MVP/GAP/TODO-комментарии renderer'ов остаются honest parity markers и не masquerade'ят finished 1:1 visual surface.
+- Закрыт один LOW documentation-only finding:
+  - stale комментарии в `HotKeysHudRenderer` и `WatermarkHudRenderer` синхронизированы с фактическим icon contract (`HudTextures.KEYS`, `HudTextures.HOLO`).
+- Новых `CRITICAL`/`HIGH` нарушений и reopen'а старых resource/runtime drift'ов не подтверждено.
+- Build после правок: `./gradlew.bat :holo_hud_theme_1:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_features_part_1
+
+- Повторно прочитан весь `holo_features_part_1`: `5` Java + `1` resource + `build.gradle.kts` (`7` файлов, `1962` строки).
+- Подтверждено:
+  - direct runtime imports в `Holo.Project.core.*`, GUI/HUD implementation namespaces и hooks отсутствуют;
+  - `Part1FeatureProvider` публикует живой runtime surface из `LanguageFeature`, `NoFireFeature`, `StyleSwitcherFeature`, `ThemeFeature` без ghost/provider drift;
+  - ранее закрытые missing-service, async dark-mode probe и warning-hygiene fixes остаются валидными, новых runtime regressions не найдено.
+- Закрыт один LOW documentation-only finding:
+  - из `ThemeFeature.querySystemDarkMode()` удалён stale комментарий от старой `ProcessBuilder`-эпохи; current feature contract честно делегирует probe в `SystemThemeService`.
+- Новых `CRITICAL`/`HIGH` нарушений и reopen'а старых feature-pack drift'ов не подтверждено.
+- Build после правок: `./gradlew.bat :holo_features_part_1:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_hooks
+
+- Повторно прочитан весь `holo_hooks`: `13` Java + `4` resources + `build.gradle.kts` (`18` файлов, `1590` строк).
+- Подтверждено:
+  - код-уровневых forbidden imports в `Holo.Project.core.*` / theme / feature implementation namespaces нет;
+  - `fabric.mod.json` и `holo_hooks.mixins.json` соответствуют фактическому hook-layer contract;
+  - mixin targets и localized resources для connect/loading/keybind surface реально используются consumer-path'ами.
+- Закрыт один LOW documentation-only finding:
+  - `build.gradle.kts` больше не содержит stale комментарий про «зависимость только от API» и честно описывает реальный dependency split между `holo_api` и `holo_rendering`.
+- Reconfirmed `NON-FINDING / ALLOWED CONTRACT`:
+  - GAP-комментарии в `MixinInGameHud` / `MixinItemCooldownManager` остаются честной parity-документацией original-vs-recode;
+  - one-shot `WARN/ERROR` fallback-ветки в loading/title/splash/bind polling уже не являются silent degradation;
+  - i18n drift по loading/connect/keybind строкам остаётся закрытым: строки вынесены в `assets/holo_hooks/lang/*.json`.
+- Build после правок: `./gradlew.bat :holo_hooks:compileJava` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_rendering
+
+- Повторно прочитан весь `holo_rendering`: `8` Java + `8` resources + `build.gradle.kts` (`17` файлов, `1601` строк).
+- Подтверждено:
+  - `fabric.mod.json` уже честно декларирует `holo_api`, поэтому старый metadata drift закрыт и не reopen'ится;
+  - shared shader/resource contract `round_rect` между `holo_rendering` и `holo_api` явно описан в `build.gradle.kts` и не является скрытым нарушением;
+  - `StringUtil.wrapLines(...)`, `Fonts.init()`, `ShapeRenderer.draw*`, `ScissorStack.push/pop(...)` и animated-gradient text surface имеют реальные live call-sites.
+- Закрыт один LOW quality finding:
+  - `StringUtil.wrapLines(...)` больше не расходится с собственным JavaDoc и теперь возвращает immutable result через `List.copyOf(...)`.
+- Reconfirmed remaining HIGH TECH_DEBT:
+  - `holo_rendering` всё ещё остаётся split-package модулем: concrete rendering/font impl-классы физически живут в отдельном модуле, но публикуются в `Holo.Project.api.*` namespace.
+- Не эскалировано выше `NON-FINDING / ALLOWED CONTRACT` в текущем reopen-pass:
+  - system-font fallback в `GlyphMap`;
+  - explicit GL-state toggles в `ShapeRenderer`;
+  - session-scope glyph texture cache без явного unload-path.
+- Build после правок: `./gradlew.bat :holo_rendering:compileJava` -> `BUILD SUCCESSFUL`, затем `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_core
+
+- Повторно прочитан `holo_core`: `25` Java + `258` resources + `build.gradle.kts` (`284` файлов суммарно).
+- Text surface дочитан полностью: `46` текстовых resource-файлов (`.json`, `.ini`, `.glsl`, `.vsh`, `.fsh`, `.svg`).
+- Новых `CRITICAL`/`HIGH` архитектурных нарушений и cross-module import drift не подтверждено.
+- Закрыты два MEDIUM quality/dead-surface findings:
+  - `DiagnosticsService` больше не тащит мёртвый structured DTO surface (`collect()`, `DiagnosticsData`, `ModuleInfo`, `FeatureInfo`), который не имел live call-sites;
+  - `ActivityServiceFileImpl` больше не содержит повреждённый mojibake documentation surface; комментарии и JavaDoc приведены к читаемому виду без изменения runtime.
+- Дополнительно подтверждено как `ALLOWED / NON-FINDING`:
+  - `HudManager.setSettingsProvider(...)` и legacy `settingsProvider` оставлены как документированная deprecated compatibility surface;
+  - file-backed fallback services в `holo_core` остаются честными fallback-реализациями, а не маскируемым production-path.
+- Build после правок: `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_api
+
+- Повторно прочитан весь `holo_api`: `108` Java + `5` resources + `build.gradle.kts` (`114` файлов, `7159` строк после текущих doc-fix'ов).
+- Новых `CRITICAL`/`HIGH` архитектурных нарушений не подтверждено.
+- Закрыты три MEDIUM contract-doc drift'а:
+  - `AnimationFactory` / `Animation` больше не показывают несуществующие статические helper methods;
+  - `HudManagerService` / `HudElement` приведены к реальному DI-контракту `ServiceRegistry.require(...)`;
+  - `CancellableEvent` явно задокументирован как разрешённый API extension-point, а не dead interface.
+- Подтверждён remaining MEDIUM TECH_DEBT: `80` публичных API-типов всё ещё несут package-level JavaDoc вместо type-level JavaDoc.
+- Build после правок: `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
+
+## 2026-03-14 Sterility audit reopen - holo_gui_theme_1
+
+- Повторно прочитан весь `holo_gui_theme_1`: `54` Java + `16` resources + `build.gradle.kts` (`71` файл, `12188` текстовых строк + `15` PNG resource paths).
+- Новых `CRITICAL`/`HIGH` архитектурных нарушений и import drift не подтверждено.
+- Подтверждено:
+  - direct imports из `Holo.Project.core.*` отсутствуют;
+  - feature toggle path идёт через `FeatureManagerService`, а не через direct mutation state;
+  - shared color-picker textures из `holo_core` являются разрешённым pillar-resource contract и подкреплены `fabric.mod.json` depends.
+- Закрыты два local documentation findings:
+  - `ActivityCalendarComponent` больше не содержит mojibake documentation surface;
+  - `window/package-info.java` больше не показывает stale `ColorWindow` ctor-example.
+- Build после правок: `./gradlew.bat build` -> `BUILD SUCCESSFUL`.
 
 ## 2026-03-13 Final sync
 
@@ -601,6 +768,28 @@ gradlew.bat build -> BUILD SUCCESSFUL
 **Вывод:**
 - `holo_rendering` больше не держит подтверждённый GL-state leak в GUI/HUD pipeline
 - оставшийся риск смещён из runtime-bugs в API/documentation sterility debt
+
+### 2026-03-14: Sterility audit reopen — `holo_mainmenu`
+
+**Что перепроверено:**
+- 100% исходников `holo_mainmenu` (`13` Java + `3` resources + `build.gradle.kts`)
+- entrypoint/service wiring, `MainMenuService` live hook path, `HoloMainMenuScreen`, `HoloOptionsScreen`, render/layout helpers, metadata и lang resources
+
+**Новые результаты:**
+- ✅ новых CRITICAL/HIGH/MEDIUM/LOW findings в reopen-pass не подтверждено
+- ✅ fallback в `HoloOptionsScreen` остаётся честным preview-path: есть `WARN`, явная placeholder-маркировка и i18n-ключи в `en_us`/`ru_ru`
+- ✅ TODO в `openSingleplayer()` / `openMultiplayer()` не маскируют dead code: текущий runtime явно делегирует в vanilla screens и не ломает menu flow
+- ✅ `fabric.mod.json` / `build.gradle.kts` и реальные imports остаются согласованными: code-level coupling идёт через `holo_api`, metadata честно требует `holo_core` и `holo_rendering`
+
+**Верификация:**
+```text
+gradlew.bat :holo_mainmenu:compileJava -> BUILD SUCCESSFUL
+gradlew.bat build -> BUILD SUCCESSFUL
+```
+
+**Вывод:**
+- `holo_mainmenu` reopen-pass закрыт без новых runtime/documentation drift
+- текущий риск по модулю ограничивается уже известной honest placeholder/backlog semantics и не эскалирует общий reopen backlog
 
 ### 2026-03-13: Sterility audit refresh — `holo_mainmenu`
 

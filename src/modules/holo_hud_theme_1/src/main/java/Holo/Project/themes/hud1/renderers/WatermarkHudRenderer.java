@@ -22,8 +22,8 @@
  * </pre>
  *
  * <h2>F021 (Icons) dependency:</h2>
- * <p>До реализации F021 иконки компонентов не отображаются.
- * TODO F021: подключить IconsHudSettings через ServiceRegistry.</p>
+ * <p>Базовый client icon ({@code holo.png}) уже рендерится через {@link Holo.Project.themes.hud1.resources.HudTextures#HOLO}.
+ * TODO F021: подключить отдельные component-specific icons / IconsHudSettings через ServiceRegistry.</p>
  *
  * @author Kuruma
  * @since 4.0.0

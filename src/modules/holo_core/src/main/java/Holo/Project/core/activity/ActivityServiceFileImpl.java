@@ -1,12 +1,12 @@
 /**
- * FALLBACK СЂРµР°Р»РёР·Р°С†РёСЏ {@link Holo.Project.api.activity.ActivityService}.
+ * FALLBACK реализация {@link Holo.Project.api.activity.ActivityService}.
  *
- * <h2>РќР°Р·РЅР°С‡РµРЅРёРµ</h2>
- * <p>РћС‚СЃР»РµР¶РёРІР°РµС‚ Р°РєС‚РёРІРЅРѕСЃС‚СЊ РёРіСЂРѕРєР° (СЃРµСЃСЃРёРё РїРѕ РґРЅСЏРј) Рё С…СЂР°РЅРёС‚ РґР°РЅРЅС‹Рµ РІ С„Р°Р№Р»Рµ
- * {@code holo/activity.json}. РСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РєР°Рє fallback РґРѕ РїРѕСЏРІР»РµРЅРёСЏ СЃРµСЂРІРµСЂРЅРѕР№
- * СЃРёСЃС‚РµРјС‹ РѕС‚СЃР»РµР¶РёРІР°РЅРёСЏ Р°РєС‚РёРІРЅРѕСЃС‚Рё.</p>
+ * <h2>Назначение</h2>
+ * <p>Отслеживает активность игрока по дням и хранит данные в файле
+ * {@code holo/activity.json}. Используется как локальный fallback до появления
+ * основной серверной системы активности.</p>
  *
- * <h3>Р¤РѕСЂРјР°С‚ {@code holo/activity.json}:</h3>
+ * <h3>Формат {@code holo/activity.json}:</h3>
  * <pre>{@code
  * {
  *   "sessions": {
@@ -15,23 +15,25 @@
  *   }
  * }
  * }</pre>
- * <p>РљР»СЋС‡Рё вЂ” РґР°С‚С‹ РІ С„РѕСЂРјР°С‚Рµ {@code yyyy-MM-dd} (ISO 8601). Р—РЅР°С‡РµРЅРёСЏ вЂ” РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРµСЃСЃРёР№ РІ СЌС‚РѕС‚ РґРµРЅСЊ.</p>
+ * <p>Ключи — даты в формате {@code yyyy-MM-dd} (ISO 8601). Значения — количество
+ * сессий в соответствующий день.</p>
  *
- * <h3>Р—Р°РїРёСЃСЊ СЃРµСЃСЃРёРё:</h3>
- * <p>{@link #recordSession(java.time.LocalDate)} РІС‹Р·С‹РІР°РµС‚СЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё РїСЂРё РєР°Р¶РґРѕРј Р·Р°РїСѓСЃРєРµ РёРіСЂС‹
- * РёР· {@code HoloCoreEntrypoint.initServices()} вЂ” РёРЅРєСЂРµРјРµРЅС‚РёСЂСѓРµС‚ СЃС‡С‘С‚С‡РёРє С‚РµРєСѓС‰РµРіРѕ РґРЅСЏ.</p>
+ * <h3>Запись сессии:</h3>
+ * <p>{@link #recordSession(java.time.LocalDate)} вызывается автоматически при каждом
+ * запуске игры из {@code HoloCoreEntrypoint.initServices()} и инкрементирует счётчик
+ * текущего дня.</p>
  *
- * <h3>РћРіСЂР°РЅРёС‡РµРЅРёСЏ FALLBACK-СЂРµР°Р»РёР·Р°С†РёРё:</h3>
+ * <h3>Ограничения fallback-реализации:</h3>
  * <ul>
- *   <li>Р”Р°РЅРЅС‹Рµ С…СЂР°РЅСЏС‚СЃСЏ С‚РѕР»СЊРєРѕ Р»РѕРєР°Р»СЊРЅРѕ вЂ” РЅРµС‚ СЃРµСЂРІРµСЂРЅРѕР№ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё.</li>
- *   <li>Р—Р°СЃС‡РёС‚С‹РІР°РµС‚СЃСЏ С„Р°РєС‚ Р·Р°РїСѓСЃРєР° РёРіСЂС‹, Р° РЅРµ РІСЂРµРјСЏ РІ РёРіСЂРµ ({@code totalPlayTime} = 0).</li>
- *   <li>{@link #getSessionStartTime()} РІРѕР·РІСЂР°С‰Р°РµС‚ 0 (РЅРµС‚ live-РѕС‚СЃР»РµР¶РёРІР°РЅРёСЏ).</li>
+ *   <li>Данные хранятся только локально — серверной синхронизации нет.</li>
+ *   <li>Фиксируется факт запуска игры, а не реальное время в сессии ({@code totalPlayTime = 0}).</li>
+ *   <li>{@link #getSessionStartTime()} возвращает {@code 0}, потому что live-отслеживание пока не реализовано.</li>
  * </ul>
  *
- * <h3>TODO: РѕСЃРЅРѕРІРЅР°СЏ СЃРёСЃС‚РµРјР° Р°РєС‚РёРІРЅРѕСЃС‚Рё (PLANNED, РЅРµ СЂРµР°Р»РёР·РѕРІР°РЅР°):</h3>
- * <p>Р’ Р±СѓРґСѓС‰РµРј РїР»Р°РЅРёСЂСѓРµС‚СЃСЏ СЃРµСЂРІРµСЂРЅР°СЏ СЃРёСЃС‚РµРјР° РѕС‚СЃР»РµР¶РёРІР°РЅРёСЏ Р°РєС‚РёРІРЅРѕСЃС‚Рё.
- * РљРѕРіРґР° РѕРЅР° РїРѕСЏРІРёС‚СЃСЏ вЂ” {@code ActivityServiceFileImpl} СЃС‚Р°РЅРµС‚ fallback'РѕРј,
- * РѕСЃРЅРѕРІРЅР°СЏ СЃРёСЃС‚РµРјР° Р±СѓРґРµС‚ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅР° РІРјРµСЃС‚Рѕ СЌС‚РѕР№ СЂРµР°Р»РёР·Р°С†РёРё РІ {@code ServiceRegistry}.</p>
+ * <h3>TODO: основная система активности (PLANNED, не реализована):</h3>
+ * <p>Когда появится серверная система активности, {@code ActivityServiceFileImpl}
+ * останется честным fallback'ом, а основная реализация будет зарегистрирована вместо
+ * него в {@code ServiceRegistry}.</p>
  *
  * @author Kuruma
  * @since 4.0.0
@@ -63,16 +65,16 @@ import java.util.Map;
 
 public final class ActivityServiceFileImpl implements ActivityService {
 
-    /** РџСѓС‚СЊ Рє С„Р°Р№Р»Сѓ Р°РєС‚РёРІРЅРѕСЃС‚Рё. */
+    /** Путь к файлу активности. */
     private static final Path ACTIVITY_FILE = Paths.get("holo", "activity.json");
 
-    /** Р¤РѕСЂРјР°С‚ РґР°С‚С‹: ISO 8601 ({@code yyyy-MM-dd}). */
+    /** Формат даты: ISO 8601 ({@code yyyy-MM-dd}). */
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
 
     /**
-     * РљР°СЂС‚Р° РґР°С‚Р° в†’ РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРµСЃСЃРёР№.
-     * {@link LinkedHashMap} РґР»СЏ СЃС‚Р°Р±РёР»СЊРЅРѕРіРѕ РїРѕСЂСЏРґРєР° РїСЂРё Р·Р°РїРёСЃРё РІ JSON.
-     * Thread-safe РЅРµ С‚СЂРµР±СѓРµС‚СЃСЏ вЂ” РІСЃС‘ РЅР° MC client-thread.
+     * Карта {@code дата -> количество сессий}.
+     * {@link LinkedHashMap} нужен для стабильного порядка записей в JSON.
+     * Отдельная thread-safety не требуется: сервис работает на client-thread.
      */
     private final Map<LocalDate, Integer> sessions = new LinkedHashMap<>();
 
@@ -82,13 +84,13 @@ public final class ActivityServiceFileImpl implements ActivityService {
                 sessions.size(), ACTIVITY_FILE);
     }
 
-    // в”Ђв”Ђ РћСЃРЅРѕРІРЅС‹Рµ РјРµС‚РѕРґС‹ (РЅСѓР¶РЅС‹ ActivityCalendarComponent) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Основные методы (нужны ActivityCalendarComponent) ───────────────────────
 
     /**
      * {@inheritDoc}
      *
-     * <p>1:1 СЃ РѕСЂРёРіРёРЅР°Р»РѕРј {@code ActivityManager.getActivityForDate(String)}.
-     * FALLBACK: {@code totalPlayTime} = 0, {@code sessionsCount} = СЂРµР°Р»СЊРЅС‹Р№ СЃС‡С‘С‚С‡РёРє.</p>
+        * <p>1:1 с оригинальным {@code ActivityManager.getActivityForDate(String)}.
+        * FALLBACK: {@code totalPlayTime = 0}, а {@code sessionsCount} берётся из локального счётчика.</p>
      */
     @Override
     @NotNull
@@ -100,8 +102,8 @@ public final class ActivityServiceFileImpl implements ActivityService {
     /**
      * {@inheritDoc}
      *
-     * <p>FALLBACK: РїРѕСЃРєРѕР»СЊРєСѓ {@code totalPlayTime} РЅРµ РѕС‚СЃР»РµР¶РёРІР°РµС‚СЃСЏ, РІРѕР·РІСЂР°С‰Р°РµС‚
-     * СЃСѓРјРјР°СЂРЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРµСЃСЃРёР№ РІ С„РѕСЂРјР°С‚Рµ "N sessions".</p>
+        * <p>FALLBACK: поскольку {@code totalPlayTime} не отслеживается, метод возвращает
+        * суммарное число сессий в формате {@code "N sessions"}.</p>
      */
     @Override
     @NotNull
@@ -113,19 +115,19 @@ public final class ActivityServiceFileImpl implements ActivityService {
     /**
      * {@inheritDoc}
      *
-     * <p>FALLBACK: РІСЃРµРіРґР° РІРѕР·РІСЂР°С‰Р°РµС‚ 0 вЂ” live-РѕС‚СЃР»РµР¶РёРІР°РЅРёРµ СЃРµСЃСЃРёРё РЅРµ СЂРµР°Р»РёР·РѕРІР°РЅРѕ.</p>
+        * <p>FALLBACK: всегда возвращает {@code 0}, потому что live-отслеживание сессии ещё не реализовано.</p>
      */
     @Override
     public long getSessionStartTime() {
         return 0L;
     }
 
-    // в”Ђв”Ђ Р’СЃРїРѕРјРѕРіР°С‚РµР»СЊРЅС‹Рµ РјРµС‚РѕРґС‹ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── Вспомогательные методы ───────────────────────────────────────────────────
 
     /**
      * {@inheritDoc}
      *
-     * <p>Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚РѕР»СЊРєРѕ Р·Р°РїРёСЃРё Р·Р° СѓРєР°Р·Р°РЅРЅС‹Р№ РіРѕРґ Рё РјРµСЃСЏС†, РѕС‚СЃРѕСЂС‚РёСЂРѕРІР°РЅРЅС‹Рµ РїРѕ РґР°С‚Рµ.</p>
+        * <p>Возвращает только записи за указанные год и месяц, отсортированные по дате.</p>
      */
     @Override
     @NotNull
@@ -144,7 +146,7 @@ public final class ActivityServiceFileImpl implements ActivityService {
     /**
      * {@inheritDoc}
      *
-     * <p>РРЅРєСЂРµРјРµРЅС‚РёСЂСѓРµС‚ СЃС‡С‘С‚С‡РёРє СЃРµСЃСЃРёР№ РґР»СЏ СѓРєР°Р·Р°РЅРЅРѕР№ РґР°С‚С‹ Рё СЃРѕС…СЂР°РЅСЏРµС‚ С„Р°Р№Р».</p>
+        * <p>Инкрементирует счётчик сессий для указанной даты и сразу сохраняет файл.</p>
      */
     @Override
     public void recordSession(@NotNull LocalDate date) {
@@ -157,7 +159,7 @@ public final class ActivityServiceFileImpl implements ActivityService {
     /**
      * {@inheritDoc}
      *
-     * <p>РЎСѓРјРјРёСЂСѓРµС‚ СЃС‡С‘С‚С‡РёРєРё СЃРµСЃСЃРёР№ Р·Р° РІСЃРµ РґРЅРё.</p>
+        * <p>Суммирует счётчики сессий по всем дням.</p>
      */
     @Override
     public int getTotalSessionCount() {
@@ -168,12 +170,12 @@ public final class ActivityServiceFileImpl implements ActivityService {
         return total;
     }
 
-    // в”Ђв”Ђ I/O в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+    // ── I/O ──────────────────────────────────────────────────────────────────────
 
     /**
-     * Р—Р°РіСЂСѓР¶Р°РµС‚ РґР°РЅРЅС‹Рµ Р°РєС‚РёРІРЅРѕСЃС‚Рё РёР· {@code holo/activity.json}.
-     * Р•СЃР»Рё С„Р°Р№Р» РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚ вЂ” РѕСЃС‚Р°РІР»СЏРµС‚ РїСѓСЃС‚СѓСЋ РєР°СЂС‚Сѓ (РЅРѕСЂРјР°Р»СЊРЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ РїСЂРё РїРµСЂРІРѕРј Р·Р°РїСѓСЃРєРµ).
-     * Р—Р°РїРёСЃРё СЃРѕСЂС‚РёСЂСѓСЋС‚СЃСЏ РїРѕ РґР°С‚Рµ РїСЂРё Р·Р°РіСЂСѓР·РєРµ.
+        * Загружает данные активности из {@code holo/activity.json}.
+        * Если файл отсутствует — оставляет пустую карту, что является нормой для первого запуска.
+        * Записи сортируются по дате ещё на этапе загрузки.
      */
     private void load() {
         if (!Files.exists(ACTIVITY_FILE)) {
@@ -188,7 +190,7 @@ public final class ActivityServiceFileImpl implements ActivityService {
 
             JsonObject sessObj = root.get("sessions").getAsJsonObject();
 
-            // РЎРѕР±РёСЂР°РµРј Рё СЃРѕСЂС‚РёСЂСѓРµРј РїРѕ РєР»СЋС‡Сѓ (РґР°С‚Рµ) РґР»СЏ СЃС‚Р°Р±РёР»СЊРЅРѕРіРѕ РїРѕСЂСЏРґРєР° РІ LinkedHashMap
+            // Собираем и сортируем по ключу-дате для стабильного порядка в LinkedHashMap.
             List<Map.Entry<String, JsonElement>> entries = new ArrayList<>(sessObj.entrySet());
             entries.sort(Map.Entry.comparingByKey());
 
@@ -210,14 +212,14 @@ public final class ActivityServiceFileImpl implements ActivityService {
     }
 
     /**
-     * РЎРѕС…СЂР°РЅСЏРµС‚ РґР°РЅРЅС‹Рµ Р°РєС‚РёРІРЅРѕСЃС‚Рё РІ {@code holo/activity.json}.
-     * Р—Р°РїРёСЃРё СЃРѕСЂС‚РёСЂСѓСЋС‚СЃСЏ РїРѕ РґР°С‚Рµ РґР»СЏ С‡РёС‚Р°РµРјРѕСЃС‚Рё С„Р°Р№Р»Р°.
+        * Сохраняет данные активности в {@code holo/activity.json}.
+        * Записи сортируются по дате для читаемости файла и стабильного diff'а.
      */
     private void save() {
         try {
             Files.createDirectories(ACTIVITY_FILE.getParent());
 
-            // РЎРѕСЂС‚РёСЂСѓРµРј РїРѕ РґР°С‚Рµ РґР»СЏ С‡РёС‚Р°РµРјРѕСЃС‚Рё
+            // Сортируем по дате для читаемого и стабильного JSON.
             JsonObject sessObj = new JsonObject();
             sessions.entrySet().stream()
                     .sorted(Map.Entry.comparingByKey())

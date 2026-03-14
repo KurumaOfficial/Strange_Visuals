@@ -15,11 +15,11 @@
  * <h2>Использование из Feature:</h2>
  * <pre>{@code
  * // В Feature.onRegister(ctx):
- * HudManagerService hud = ctx.services().get(HudManagerService.class);
+ * HudManagerService hud = ctx.services().require(HudManagerService.class);
  * hud.register(this);  // Feature реализует HudElement
  *
  * // В Feature.onDisable(ctx):
- * ctx.services().get(HudManagerService.class).unregister(elementId());
+ * ctx.services().require(HudManagerService.class).unregister(elementId());
  * }</pre>
  *
  * <h2>Реализация:</h2>

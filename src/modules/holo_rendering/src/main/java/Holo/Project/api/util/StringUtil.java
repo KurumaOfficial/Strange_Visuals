@@ -107,7 +107,7 @@ public final class StringUtil {
             lines.add(current.toString());
         }
 
-        return lines.isEmpty() ? List.of("") : lines;
+        return lines.isEmpty() ? List.of("") : List.copyOf(lines);
     }
 
     /**

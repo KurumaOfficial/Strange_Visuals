@@ -276,7 +276,8 @@ public final class WatermarkFeature implements Feature, HudElement, WatermarkHud
             "Separator Gradient",
             "Apply gradient to colored separators",
             false
-        ).visibleWhen(coloredSeparators::value);
+        ).visibleWhen(() -> style.value() == Holo.Project.api.feature.settings.WatermarkStyle.MONO
+            && coloredSeparators.value());
 
         // ── Components group ──────────────────────────────────────────────────
 

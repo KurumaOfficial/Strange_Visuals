@@ -1,38 +1,110 @@
-# Краткий итог аудита стерильности
+# Code Sterility Audit Brief
 
-> Дата: **13 марта 2026**
-> Статус: **все подтверждённые ошибки в исходниках репозитория исправлены**
-> Build: **`./gradlew.bat build` -> BUILD SUCCESSFUL**
+> Дата: 2026-03-14  
+> Статус: `COMPLETED`  
+> Объём: `15 / 15` модулей, `584 / 584` файлов перечитаны и перепроверены  
+> Последний закрытый модуль: `holo_hud_theme_3`
 
-Этот файл сделан как короткая человеческая сводка: что было проблемой, в каком файле это было, и как именно это исправлено.
+## Краткая сводка
 
-## Что было сломано и как исправлено
+- Полный reopen-pass по `Holo Visuals RECODE` завершён.
+- Подтверждённые итоги: `CRITICAL = 0`, `HIGH = 1`, `MEDIUM = 7`, `LOW = 7`.
+- Исправлено: `13` подтверждённых проблем.
+- Последний модуль `holo_hud_theme_3` правок не потребовал: scaffold-only контракт оказался честным `[WIP]` placeholder и не маскировал production drift.
 
-| Проблема | Файл | Как исправлено | Статус |
-|---|---|---|---|
-| Listener-ошибки в settings DSL почти скрывались | `src/modules/holo_api/src/main/java/Holo/Project/api/feature/setting/impl/AbstractSetting.java` | debug-only suppression заменён на полноценный `HoloLogger.error(...)`, чтобы ошибка была видна и в release-логах | FIXED |
-| Registry обещал thread-safe lazy resolution, но мог инициализировать сервисы небезопасно | `src/modules/holo_core/src/main/java/Holo/Project/core/service/ServiceRegistryImpl.java` | lazy-path синхронизирован, unchecked casts убраны, `null` от supplier больше не маскируется | FIXED |
-| HUD мог молча терять themed render path | `src/modules/holo_core/src/main/java/Holo/Project/core/hud/HudManager.java` | при отсутствии themed renderer восстановлен честный vanilla fallback вместо silent drop | FIXED |
-| GUI Theme 1 использовала shared color-picker ресурсы `holo_core`, но не объявляла `holo_core` как pillar-зависимость | `src/modules/holo_gui_theme_1/src/main/java/Holo/Project/theme/gui/t1/window/component/AlphaComponent.java`, `src/modules/holo_gui_theme_1/src/main/java/Holo/Project/theme/gui/t1/window/component/SaturationComponent.java`, `src/modules/holo_gui_theme_1/src/main/resources/fabric.mod.json` | identifiers оставлены на `holo_core`, а `fabric.mod.json` темы теперь явно зависит от `holo_core`; временные theme-копии удалены | FIXED |
-| HUD Theme 1 использовала shared HUD/hotbar ресурсы `holo_core`, но не объявляла `holo_core` как pillar-зависимость | `src/modules/holo_hud_theme_1/src/main/java/Holo/Project/themes/hud1/resources/HudTextures.java`, `src/modules/holo_hud_theme_1/src/main/resources/fabric.mod.json` | shared textures оставлены в `holo_core`, `fabric.mod.json` темы теперь явно зависит от `holo_core`, theme-дубликаты удалены | FIXED |
-| Несколько hooks и render/service путей деградировали слишком тихо | `src/modules/holo_hooks/**`, `src/modules/holo_rendering/**`, `src/modules/holo_mainmenu/**`, `src/modules/holo_features_part_1/**` | abnormal branches переведены в visible `WARN/ERROR`, silent/debug-only fallback paths убраны | FIXED |
-| Контракт описаний модулей был подключён к GUI, но фактически был мёртвым | `src/modules/holo_api/src/main/java/Holo/Project/api/feature/Feature.java`, `src/modules/holo_core/src/main/java/Holo/Project/core/gui/DefaultGuiDataSource.java`, feature-классы в `holo_features_part_1/2` | `Feature` теперь несёт `description()` как базовый контракт, production feature-классы получили реальные описания | FIXED |
-| GUI поддерживал `BindSetting` и `TextSetting`, но reference DSL не имел реализаций | `src/modules/holo_api/src/main/java/Holo/Project/api/feature/setting/impl/BindSettingImpl.java`, `src/modules/holo_api/src/main/java/Holo/Project/api/feature/setting/impl/TextSettingImpl.java` | добавлены in-repo реализации, GUI surface и DSL снова совпадают | FIXED |
-| Dev GUI пропускал неподдержанные settings через `return null` | `src/modules/holo_dev_gui/src/main/java/Holo/Project/devgui/widget/SettingWidgetFactory.java`, `src/modules/holo_dev_gui/src/main/java/Holo/Project/devgui/widget/UnsupportedSettingWidget.java`, `src/modules/holo_dev_gui/src/main/java/Holo/Project/devgui/widget/FeatureSettingsPanel.java` | вместо пропуска теперь показывается read-only fallback widget с типом и значением | FIXED |
-| В `MixinInGameHud` оставался stale suppression-path для overlay/action-bar | `src/modules/holo_hooks/src/main/java/Holo/Project/hooks/mixin/MixinInGameHud.java` | старая suppression-ветка удалена, overlay message больше не режется этим hotbar-hook'ом | FIXED |
-| Оставались локальные compile warnings | `src/modules/holo_gui_theme_1/src/main/java/Holo/Project/theme/gui/t1/window/component/HueComponent.java` и другие мелкие точки warning hygiene | убраны redundant casts и другие локальные warning-smells | FIXED |
+## Что именно было найдено и исправлено
 
-## Исправлено всё или нет
+### 1) API / JavaDoc / contract drift
 
-По подтверждённым ошибкам и audit-findings внутри исходников репозитория: **да, исправлено всё**.
+1. `src/modules/holo_api/src/main/java/Holo/Project/api/animation/AnimationFactory.java`  
+	`src/modules/holo_api/src/main/java/Holo/Project/api/animation/Animation.java`  
+	**Проблема:** JavaDoc показывал несуществующие статические вызовы `AnimationFactory.hover()/expand()/decelerate(...)`.  
+	**Исправление:** примеры переписаны на реальный контракт через `services.require(AnimationFactory.class)` и instance methods.
 
-Что осталось:
+2. `src/modules/holo_api/src/main/java/Holo/Project/api/hud/HudManagerService.java`  
+	`src/modules/holo_api/src/main/java/Holo/Project/api/hud/HudElement.java`  
+	**Проблема:** JavaDoc подсказывал использовать `ctx.services().get(...)` как готовый сервис, хотя `get(...)` возвращает `Optional`.  
+	**Исправление:** примеры синхронизированы с реальным API и переведены на `ctx.services().require(...)`.
 
-- Разрешённые scaffold/WIP-модули `holo_features_part_3`, `holo_gui_theme_2/3`, `holo_hud_theme_2/3` — это **ALLOWED PLACEHOLDER**, а не ошибки.
-- В build output может оставаться warning-noise от сторонней зависимости `gson`; это не код репозитория и не локальный bug в `src/modules`.
+3. `src/modules/holo_api/src/main/java/Holo/Project/api/*`  
+	**Проблема:** у `80` публичных API-типов JavaDoc висит на package-level, а не на самих типах.  
+	**Статус:** **не исправлено**, это один из двух оставшихся подтверждённых TECH_DEBT.
 
-## Где смотреть полный отчёт
+### 2) Dead code / runtime surface cleanup
 
-- Полный аудит: `Docs/002__CODE_STERILITY_AUDIT.md`
-- Архитектурный прогресс: `Docs/Fix/000__ARCH_AUDIT_PROGRESS.md`
-- Синхронизация GUI Theme 1: `Docs/Recode_Progres/001__GUI_THEME_1_RECODE_PLAN.md`
+4. `src/modules/holo_core/src/main/java/Holo/Project/core/diagnostics/DiagnosticsService.java`  
+	**Проблема:** внутри оставался мёртвый structured diagnostics surface: `collect()` и records `DiagnosticsData`, `ModuleInfo`, `FeatureInfo` без живых call-sites.  
+	**Исправление:** удалён неиспользуемый DTO/reporting слой, рабочий runtime-path `printDiagnostics()` сохранён.
+
+5. `src/modules/holo_dev_gui/.../SettingWidgetFactory.java`  
+	`src/modules/holo_dev_gui/.../UnsupportedSettingWidget.java`  
+	**Проблема:** unsupported setting types раньше могли пропадать через `null`-ветку.  
+	**Исправление:** `null`-возврат убран, вместо этого показывается read-only `UnsupportedSettingWidget`.
+
+### 3) UI / settings / silent degradation
+
+6. `src/modules/holo_features_part_2/src/main/java/Holo/Project/features/part2/WatermarkFeature.java`  
+	**Проблема:** `separatorGradient` мог оставаться видимым вне `Mono`-режима, если `coloredSeparators` уже был включён.  
+	**Исправление:** условие `visibleWhen(...)` усилено до проверки и `style == MONO`, и включённого `coloredSeparators`.
+
+7. `src/modules/holo_features_part_1/src/main/java/Holo/Project/features/part1/ThemeFeature.java`  
+	**Проблема:** исторически feature-layer держал platform probe и часть stale/нечестных diagnostic paths.  
+	**Исправление:** системный dark-mode probe вынесен в `SystemThemeService`, поздний sync override/settings восстановлен, async failure больше не глушится debug-only logging.
+
+8. `src/modules/holo_features_part_1/src/main/java/Holo/Project/features/part1/StyleSwitcherFeature.java`  
+	**Проблема:** при отсутствии `ThemeManagerService` мог происходить silent no-op.  
+	**Исправление:** добавлена честная one-shot диагностика и корректная досинхронизация при позднем появлении сервиса.
+
+9. `src/modules/holo_dev_gui/src/main/java/Holo/Project/devgui/screen/DevGuiThemeRenderer.java`  
+	`src/modules/holo_dev_gui/src/main/java/Holo/Project/devgui/screen/DevMenuScreen.java`  
+	**Проблема:** были подтверждены drift'ы в render/input path и degraded diagnostic rows.  
+	**Исправление:** выровнены координатные контракты render-path, убраны stale state/dead UI bits, degraded rows теперь показываются честно.
+
+### 4) Documentation / metadata / encoding drift
+
+10. `src/modules/holo_core/src/main/java/Holo/Project/core/activity/ActivityServiceFileImpl.java`  
+	 **Проблема:** JavaDoc и inline-комментарии были частично повреждены mojibake-кодировкой.  
+	 **Исправление:** документация восстановлена в нормальном UTF-8 без изменения runtime-логики.
+
+11. `src/modules/holo_gui_theme_1/src/main/java/Holo/Project/theme/gui/t1/component/ActivityCalendarComponent.java`  
+	 **Проблема:** крупный documentation surface также был повреждён mojibake.  
+	 **Исправление:** комментарии и JavaDoc восстановлены, поведение не менялось.
+
+12. `src/modules/holo_gui_theme_1/src/main/java/Holo/Project/theme/gui/t1/window/package-info.java`  
+	 **Проблема:** пример `ColorWindow` показывал старый несуществующий аргумент конструктора.  
+	 **Исправление:** package-level пример синхронизирован с реальным API.
+
+13. `src/modules/holo_rendering/src/main/java/Holo/Project/api/util/StringUtil.java`  
+	 **Проблема:** `wrapLines(...)` обещал неизменяемый список, но возвращал mutable `ArrayList`.  
+	 **Исправление:** для непустого результата возвращается неизменяемая копия.
+
+14. `src/modules/holo_hooks/build.gradle.kts`  
+	 `src/modules/holo_dev_gui/build.gradle.kts`  
+	 `src/modules/holo_features_part_1/src/main/java/Holo/Project/features/part1/ThemeFeature.java`  
+	 **Проблема:** stale comments и metadata drift больше не совпадали с реальной dependency / service surface.  
+	 **Исправление:** комментарии очищены и синхронизированы с текущим контрактом.
+
+## Что проверено и признано НЕ нарушением
+
+- `holo_features_part_3`, `holo_gui_theme_2`, `holo_gui_theme_3`, `holo_hud_theme_2`, `holo_hud_theme_3` — честные scaffold-only модули с `[WIP]` metadata и пустыми provider'ами; это не silent drift.
+- `HudManager.setSettingsProvider(...)` — deprecated compatibility anchor, а не мёртвый runtime-path.
+- Shared shader/resource contracts и часть fallback-paths задокументированы явно и не были эскалированы как hidden defect.
+
+## Что осталось как TECH_DEBT
+
+1. `HIGH` — `holo_rendering`  
+	Файлы: concrete rendering/font implementation classes в `src/modules/holo_rendering/src/main/java/Holo/Project/api/*`  
+	**Проблема:** модуль остаётся split-package surface: concrete impl-классы физически живут вне `holo_api`, но публикуются в пакетах `Holo.Project.api.*`.
+
+2. `MEDIUM` — `holo_api`  
+	Файлы: публичные API-типы по `src/modules/holo_api/src/main/java/Holo/Project/api/*`  
+	**Проблема:** у `80` публичных типов JavaDoc формально стоит как package-level, а не как type-level documentation.
+
+## Текущий статус
+
+- Аудит завершён полностью.
+- Все модули перечитаны и перепроверены.
+- Последняя валидация зелёная:
+  - `./gradlew.bat :holo_hud_theme_3:compileJava` → `BUILD SUCCESSFUL`
+  - `./gradlew.bat build` → `BUILD SUCCESSFUL`
+- Текущее состояние проекта после reopen-pass: **стабильно, собрано, audit sync завершён**.

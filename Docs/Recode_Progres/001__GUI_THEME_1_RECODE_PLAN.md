@@ -2,8 +2,8 @@
 
 > **Важно:** GUI Theme 1 — это **не Minced**. Minced = GUI Theme 2, её здесь **не трогаем**.
 > Дата создания: **1 февраля 2026**
-> Последнее обновление документа: **13 марта 2026 (Сессия 43: residual findings closed, docs synced, BUILD SUCCESSFUL)**
-> Последнее обновление по коду: **13 марта 2026 (`holo_api`/`holo_dev_gui` residual fixes, `MixinInGameHud` cleanup, final audit sync)**
+> Последнее обновление документа: **14 марта 2026 (sterility audit reopen: `holo_gui_theme_1` pass, docs synced, BUILD SUCCESSFUL)**
+> Последнее обновление по коду: **14 марта 2026 (`holo_gui_theme_1` doc-hygiene cleanup, BUILD SUCCESSFUL)**
 
 ---
 
@@ -24,6 +24,20 @@
 
 ### TECH_DEBT (2026-03-13)
 
+* Локальный `holo_gui_theme_1` (2026-03-14): reopen-pass дочитал `54` Java + `16` resources + `build.gradle.kts`.
+  Новых runtime-level `CRITICAL/HIGH` не подтверждено; закрыты два documentation-only drift'а:
+  `ActivityCalendarComponent` больше не содержит mojibake-JavaDoc/комментарии, а `window/package-info.java`
+  больше не показывает stale пример `ColorWindow` с несуществующим строковым аргументом.
+  Дополнительно переподтверждено: shared color-picker textures из `holo_core` — это разрешённый pillar-resource contract,
+  а не regress по модульности/namespace isolation.
+
+* Upstream `holo_core` (2026-03-14): повторный sterility-pass не нашёл новых runtime-level drift'ов, способных ломать GUI Theme 1.
+  Удалён dead structured diagnostics surface в `DiagnosticsService`, а `ActivityServiceFileImpl` очищен от mojibake-JavaDoc;
+  live API, который реально потребляет `ActivityCalendarComponent`, не менялся.
+* Upstream `holo_api` (2026-03-14): повторный sterility-pass не нашёл новых runtime-level нарушений для GUI Theme 1,
+  но закрыл doc-contract drift в `AnimationFactory` / `Animation` и `HudManagerService` / `HudElement`.
+  Remaining debt после этого прохода: `80` публичных API-типов всё ещё используют package-level JavaDoc вместо type-level JavaDoc;
+  это не ломает runtime, но ухудшает читаемость API и должно быть закрыто отдельным docs-pass.
 * Upstream `holo_dev_gui`: 13 марта 2026 закрыты runtime drift'ы диагностического GUI —
   `DevGuiThemeRenderer` теперь конвертирует mouse input в scaled-space, `DevMenuScreen` не держит stale
   `FeatureManagerService` после неудачного refresh, нижняя status-bar больше не теряет theme info silently,
@@ -62,12 +76,14 @@
   повторно подтверждены как **ALLOWED PLACEHOLDER**: `[WIP]` metadata честная, provider'ы возвращают `List.of()`,
   production surface не маскируется, root-build остаётся зелёным.
 * Полный line-by-line sterility pass по workspace завершён; для GUI Theme 1 это означает, что локальных
-  CRITICAL/HIGH/MEDIUM долгов не осталось, а оставшийся риск сведён к разрешённым placeholder-пакам и внешнему warning-noise зависимостей.
+  CRITICAL/HIGH/MEDIUM/LOW долгов после 2026-03-14 не осталось, а оставшийся риск сведён к разрешённым placeholder-пакам,
+  shared pillar-resource contracts и внешнему warning-noise зависимостей.
 
 ### Статус на **9 марта 2026** (Сессия 37 — STERILITY AUDIT SYNC)
 
 * **Audit-sync после полного code sterility прохода:**
-  * GUI Theme 1-специфичные findings перепроверены и закрыты: direct mutation `enabled` больше не обходит `FeatureManagerService`, config/UI contract синхронизирован с реальным persistence-service, ресурсы темы больше не тянутся из namespace `holo_core`.
+  * GUI Theme 1-специфичные findings перепроверены и закрыты: direct mutation `enabled` больше не обходит `FeatureManagerService`, config/UI contract синхронизирован с реальным persistence-service, а локальные theme icons/resources изолированы в namespace `holo_gui_theme_1`.
+    Исключение — shared color-picker textures из `holo_core`, оставленные как осознанный pillar-resource contract.
   * 12 марта 2026 закрыты оставшиеся local HIGH по runtime semantics: sticky fallback в `Animations`/`GuiSounds` и silent clipboard/config failures в `ModuleCardComponent`.
   * Runtime surface подтверждён повторно: `holo_gui_theme_1` остаётся активной production theme, а scaffold-only theme packs удалены из workspace/runtime/distribution.
   * **TECH_DEBT:** локальных долгов у GUI Theme 1 после audit-sync не осталось; remaining work сводится к разрешённым placeholder-пакам и внешним dependency warnings вне GUI Theme 1.

@@ -7,7 +7,8 @@ base {
 }
 
 dependencies {
-    // Зависимость ТОЛЬКО от API — все core-сервисы доступны через HoloCoreAccessor
-    implementation(project(":holo_api"))    // Рендер-утилиты (H-1: выделены из holo_api)
+    // Core-сервисы получаются через HoloCoreAccessor из API;
+    // concrete render/font утилиты подключаются отдельным модулем holo_rendering.
+    implementation(project(":holo_api"))
     implementation(project(":holo_rendering"))
 }
