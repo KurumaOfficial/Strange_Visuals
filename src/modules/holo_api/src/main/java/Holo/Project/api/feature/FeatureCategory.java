@@ -1,3 +1,6 @@
+package Holo.Project.api.feature;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Категории фич для группировки в GUI.
  *
@@ -6,10 +9,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature;
-
-import org.jetbrains.annotations.NotNull;
-
 public enum FeatureCategory {
 
     /** Визуальные улучшения (HUD, эффекты) */

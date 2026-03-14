@@ -1,4 +1,4 @@
-package Holo.Project.api.system.font;
+package Holo.Project.rendering.font;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -23,9 +23,9 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
-import Holo.Project.api.system.font.entry.DrawEntry;
-import Holo.Project.api.system.font.glyph.Glyph;
-import Holo.Project.api.system.font.glyph.GlyphMap;
+import Holo.Project.rendering.font.entry.DrawEntry;
+import Holo.Project.rendering.font.glyph.Glyph;
+import Holo.Project.rendering.font.glyph.GlyphMap;
 
 import java.awt.Color;
 import java.awt.Font;

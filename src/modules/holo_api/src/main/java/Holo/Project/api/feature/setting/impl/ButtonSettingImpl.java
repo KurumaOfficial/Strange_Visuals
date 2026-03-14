@@ -1,3 +1,12 @@
+package Holo.Project.api.feature.setting.impl;
+
+import Holo.Project.api.feature.setting.ButtonSetting;
+import Holo.Project.api.feature.setting.SettingType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Supplier;
+
 /**
  * Реализация {@link ButtonSetting}.
  *
@@ -14,15 +23,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting.impl;
-
-import Holo.Project.api.feature.setting.ButtonSetting;
-import Holo.Project.api.feature.setting.SettingType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.function.Supplier;
-
 public final class ButtonSettingImpl extends AbstractSetting<Boolean> implements ButtonSetting {
 
     // ═══════════════════════════════════════════════════════════════

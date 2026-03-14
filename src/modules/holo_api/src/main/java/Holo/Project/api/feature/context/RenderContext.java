@@ -1,3 +1,12 @@
+package Holo.Project.api.feature.context;
+import Holo.Project.api.event.EventBus;
+import Holo.Project.api.service.ServiceRegistry;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
+
 /**
  * Контекст рендеринга для фичи.
  *
@@ -13,16 +22,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.context;
-
-import Holo.Project.api.event.EventBus;
-import Holo.Project.api.service.ServiceRegistry;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
-
 public record RenderContext(
     @NotNull MinecraftClient client,
     @NotNull ServiceRegistry services,

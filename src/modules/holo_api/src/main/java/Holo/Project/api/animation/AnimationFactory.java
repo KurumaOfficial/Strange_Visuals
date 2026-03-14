@@ -1,3 +1,6 @@
+package Holo.Project.api.animation;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Фабрика для создания анимаций.
  *
@@ -21,10 +24,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.animation;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface AnimationFactory {
 
     // ═══════════════════════════════════════════════════════════════

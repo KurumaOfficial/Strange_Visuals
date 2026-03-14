@@ -1,3 +1,9 @@
+package Holo.Project.api.activity;
+import org.jetbrains.annotations.NotNull;
+
+import java.time.LocalDate;
+import java.util.List;
+
 /**
  * Сервис отслеживания активности игрока.
  *
@@ -27,13 +33,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.activity;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.time.LocalDate;
-import java.util.List;
-
 public interface ActivityService {
 
     /**

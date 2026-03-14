@@ -1,11 +1,4 @@
-/**
- * Implementation of GroupSetting.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting.impl;
-
 import Holo.Project.api.feature.setting.GroupSetting;
 import Holo.Project.api.feature.setting.Setting;
 import Holo.Project.api.feature.setting.SettingType;
@@ -17,6 +10,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Implementation of GroupSetting.
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
 public class GroupSettingImpl extends AbstractSetting<Boolean> implements GroupSetting {
 
     private final List<Setting<?>> children = new ArrayList<>();

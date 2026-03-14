@@ -1,9 +1,3 @@
-/**
- * Настройка-группа для вложенных настроек.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting;
 
 import org.jetbrains.annotations.NotNull;
@@ -11,9 +5,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Группа настроек (раскрывается в отдельном окне).
+ * Настройка-группа для вложенных настроек.
+ *
+ * <p>Группа настроек (раскрывается в отдельном окне).</p>
  *
  * <p>Может опционально иметь чекбокс для включения/выключения.</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
  */
 public interface GroupSetting extends Setting<Boolean> {
 

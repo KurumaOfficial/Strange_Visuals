@@ -495,3 +495,7 @@ holo_hud_theme_1  | B+      | Чистый код, minor ignored exception
 **Итоговая оценка проекта после исправлений: A- (Production-ready core, known architectural debt documented)**
 
 *Фаза 4 завершена: 22/33 findings закрыты. Оставшиеся 11 — исключительно архитектурный долг, требующий отдельного рефакторинга.*
+
+---
+
+**Update 2026-03-14:** два последних reopen-pass issue из последующего sterility-audit закрыты: split-package в `holo_rendering` устранён переносом concrete classes в `Holo.Project.rendering.*`, а type-level JavaDoc placement в `holo_api` выровнен. Финальная проверка `./gradlew.bat build` — `BUILD SUCCESSFUL`.

@@ -1,3 +1,12 @@
+package Holo.Project.api.theme.gui;
+import Holo.Project.api.event.EventBus;
+import Holo.Project.api.feature.context.RenderContext;
+import Holo.Project.api.service.ServiceRegistry;
+import net.minecraft.client.MinecraftClient;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
+
 /**
  * Контекст GUI темы.
  *
@@ -7,16 +16,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme.gui;
-
-import Holo.Project.api.event.EventBus;
-import Holo.Project.api.feature.context.RenderContext;
-import Holo.Project.api.service.ServiceRegistry;
-import net.minecraft.client.MinecraftClient;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
-
 public record GuiThemeContext(
     @NotNull MinecraftClient client,
     @NotNull ServiceRegistry services,

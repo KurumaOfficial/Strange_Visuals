@@ -1,3 +1,8 @@
+package Holo.Project.api.feature.setting;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
 /**
  * Настройка с несколькими цветами (для градиентов).
  *
@@ -7,12 +12,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-
 public interface MultiColorSetting extends Setting<List<Integer>> {
 
     @Override

@@ -30,7 +30,7 @@ import Holo.Project.api.core.HoloCoreAccessor;
 import Holo.Project.api.event.events.RenderHudEvent;
 import Holo.Project.api.feature.FeatureManagerService;
 import Holo.Project.api.hud.HotBarHudSettings;
-import Holo.Project.api.system.font.Fonts;
+import Holo.Project.rendering.font.Fonts;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;

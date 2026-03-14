@@ -1,3 +1,9 @@
+package Holo.Project.api.service;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
+import java.util.function.Supplier;
+
 /**
  * Реестр сервисов для DI между модулями.
  *
@@ -16,13 +22,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.service;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Optional;
-import java.util.function.Supplier;
-
 public interface ServiceRegistry {
 
     /**

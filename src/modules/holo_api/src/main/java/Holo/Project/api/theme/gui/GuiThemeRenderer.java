@@ -1,3 +1,7 @@
+package Holo.Project.api.theme.gui;
+import Holo.Project.api.feature.context.RenderContext;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Рендерер GUI темы — полный жизненный цикл и обработка ввода.
  *
@@ -6,11 +10,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme.gui;
-
-import Holo.Project.api.feature.context.RenderContext;
-import org.jetbrains.annotations.NotNull;
-
 public interface GuiThemeRenderer {
 
     /**

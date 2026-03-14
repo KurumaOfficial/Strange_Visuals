@@ -29,7 +29,7 @@ import Holo.Project.api.feature.settings.ConsumableEntry;
 import Holo.Project.api.feature.settings.ConsumableHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.util.HoloLogger;
-import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.rendering.util.ShapeRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;

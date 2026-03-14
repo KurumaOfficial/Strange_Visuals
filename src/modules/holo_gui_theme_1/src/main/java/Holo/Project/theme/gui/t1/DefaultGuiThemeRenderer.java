@@ -37,7 +37,7 @@ import Holo.Project.theme.gui.t1.util.GuiSounds;
 import Holo.Project.api.animation.Animation;
 import Holo.Project.api.animation.Direction;
 import Holo.Project.theme.gui.t1.util.Animations;
-import Holo.Project.api.util.ScissorStack;
+import Holo.Project.rendering.util.ScissorStack;
 import Holo.Project.theme.gui.t1.window.WindowManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;

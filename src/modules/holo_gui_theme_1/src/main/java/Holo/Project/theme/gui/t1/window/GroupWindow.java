@@ -10,14 +10,14 @@ package Holo.Project.theme.gui.t1.window;
 
 import Holo.Project.api.feature.setting.GroupSetting;
 import Holo.Project.api.feature.setting.Setting;
-import Holo.Project.api.system.font.Fonts;
+import Holo.Project.rendering.font.Fonts;
 import Holo.Project.theme.gui.t1.component.setting.AbstractSettingComponent;
 import Holo.Project.theme.gui.t1.component.setting.SettingComponentFactory;
 import Holo.Project.theme.gui.t1.component.setting.SelectSettingComponent;
 import Holo.Project.theme.gui.t1.component.setting.MultiSelectSettingComponent;
 import Holo.Project.theme.gui.t1.util.GuiColors;
 import Holo.Project.theme.gui.t1.util.GuiMath;
-import Holo.Project.api.util.ScissorStack;
+import Holo.Project.rendering.util.ScissorStack;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.NotNull;
@@ -137,7 +137,7 @@ public final class GroupWindow extends AbstractWindow {
         int bgColor = GuiColors.GUI_RECT_COLOR;  // getGuiRectColor(1.0F) = GUI_RECT_COLOR
         int outlineColor = GuiColors.OUTLINE_COLOR;
 
-        Holo.Project.api.util.ShapeRenderer.drawRoundedRectOutline(
+        Holo.Project.rendering.util.ShapeRenderer.drawRoundedRectOutline(
             context.getMatrices(),
             x, y, width, height,
             WINDOW_ROUND,      // 4.0f

@@ -8,8 +8,8 @@
 ## Краткая сводка
 
 - Полный reopen-pass по `Holo Visuals RECODE` завершён.
-- Подтверждённые итоги: `CRITICAL = 0`, `HIGH = 1`, `MEDIUM = 7`, `LOW = 7`.
-- Исправлено: `13` подтверждённых проблем.
+- Remaining findings: `CRITICAL = 0`, `HIGH = 0`, `MEDIUM = 0`, `LOW = 0`.
+- Исправлено: `15` подтверждённых проблем.
 - Последний модуль `holo_hud_theme_3` правок не потребовал: scaffold-only контракт оказался честным `[WIP]` placeholder и не маскировал production drift.
 
 ## Что именно было найдено и исправлено
@@ -28,7 +28,7 @@
 
 3. `src/modules/holo_api/src/main/java/Holo/Project/api/*`  
 	**Проблема:** у `80` публичных API-типов JavaDoc висит на package-level, а не на самих типах.  
-	**Статус:** **не исправлено**, это один из двух оставшихся подтверждённых TECH_DEBT.
+	**Исправление:** верхний JavaDoc перенесён с package-level на сами `public class/interface/enum/record` без изменения содержимого комментариев.
 
 ### 2) Dead code / runtime surface cleanup
 
@@ -90,15 +90,15 @@
 - `HudManager.setSettingsProvider(...)` — deprecated compatibility anchor, а не мёртвый runtime-path.
 - Shared shader/resource contracts и часть fallback-paths задокументированы явно и не были эскалированы как hidden defect.
 
-## Что осталось как TECH_DEBT
+## Закрытые последние TECH_DEBT
 
 1. `HIGH` — `holo_rendering`  
-	Файлы: concrete rendering/font implementation classes в `src/modules/holo_rendering/src/main/java/Holo/Project/api/*`  
-	**Проблема:** модуль остаётся split-package surface: concrete impl-классы физически живут вне `holo_api`, но публикуются в пакетах `Holo.Project.api.*`.
+	Concrete font/rendering classes перенесены из `Holo.Project.api.*` в честные пакеты `Holo.Project.rendering.font.*` и `Holo.Project.rendering.util.*`; старые файлы удалены, все imports/FQNs по workspace мигрированы.
 
 2. `MEDIUM` — `holo_api`  
-	Файлы: публичные API-типы по `src/modules/holo_api/src/main/java/Holo/Project/api/*`  
-	**Проблема:** у `80` публичных типов JavaDoc формально стоит как package-level, а не как type-level documentation.
+	Во всех затронутых `.java` файлах `holo_api` верхний JavaDoc перенесён с позиции перед `package` к документируемому публичному типу.
+
+**Открытых remaining findings по reopen-pass больше нет.**
 
 ## Текущий статус
 
@@ -107,4 +107,4 @@
 - Последняя валидация зелёная:
   - `./gradlew.bat :holo_hud_theme_3:compileJava` → `BUILD SUCCESSFUL`
   - `./gradlew.bat build` → `BUILD SUCCESSFUL`
-- Текущее состояние проекта после reopen-pass: **стабильно, собрано, audit sync завершён**.
+- Текущее состояние проекта после reopen-pass: **стабильно, собрано, audit sync завершён, remaining findings = 0**.

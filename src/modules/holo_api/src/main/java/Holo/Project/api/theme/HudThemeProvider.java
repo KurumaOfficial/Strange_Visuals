@@ -1,3 +1,8 @@
+package Holo.Project.api.theme;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
 /**
  * Провайдер HUD тем для регистрации через entrypoint.
  *
@@ -17,12 +22,6 @@
  * @since 4.0.0
  * @see HudTheme
  */
-package Holo.Project.api.theme;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-
 public interface HudThemeProvider {
 
     /**

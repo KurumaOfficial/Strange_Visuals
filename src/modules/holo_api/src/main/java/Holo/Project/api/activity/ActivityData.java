@@ -1,3 +1,6 @@
+package Holo.Project.api.activity;
+import java.time.LocalDate;
+
 /**
  * Запись активности за один день.
  *
@@ -16,10 +19,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.activity;
-
-import java.time.LocalDate;
-
 public record ActivityData(LocalDate date, int sessionsCount, long totalPlayTime) {
 
     /**

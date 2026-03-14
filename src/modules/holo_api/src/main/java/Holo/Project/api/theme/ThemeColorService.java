@@ -1,14 +1,13 @@
+package Holo.Project.api.theme;
+import Holo.Project.api.theme.palette.ColorPalette;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Service that provides theme palettes and client colors for GUI/HUD styles.
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme;
-
-import Holo.Project.api.theme.palette.ColorPalette;
-import org.jetbrains.annotations.NotNull;
-
 public interface ThemeColorService {
 
     /**

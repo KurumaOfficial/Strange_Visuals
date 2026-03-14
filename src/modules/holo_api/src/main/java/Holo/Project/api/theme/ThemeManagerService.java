@@ -1,3 +1,11 @@
+package Holo.Project.api.theme;
+import Holo.Project.api.theme.gui.GuiThemeRenderer;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Сервис управления темами GUI и HUD.
  *
@@ -23,15 +31,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme;
-
-import Holo.Project.api.theme.gui.GuiThemeRenderer;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-import java.util.Optional;
-
 public interface ThemeManagerService {
 
     // ═══════════════════════════════════════════════════════════════

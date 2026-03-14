@@ -33,7 +33,7 @@
  * @author Kuruma (перенесён из holo_gui_theme_1, Сессия 27 · 2026-03-05; флаш-фикс Сессия 28)
  * @since 4.0.0
  */
-package Holo.Project.api.util;
+package Holo.Project.rendering.util;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;

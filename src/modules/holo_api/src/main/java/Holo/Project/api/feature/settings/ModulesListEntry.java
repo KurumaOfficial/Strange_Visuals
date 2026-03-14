@@ -1,3 +1,4 @@
+package Holo.Project.api.feature.settings;
 /**
  * Snapshot record for a single animated ModulesList entry.
  *
@@ -13,8 +14,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
 public record ModulesListEntry(
     String displayName,
     float  animationProgress,

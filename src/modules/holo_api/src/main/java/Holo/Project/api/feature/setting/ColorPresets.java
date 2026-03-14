@@ -1,11 +1,11 @@
+package Holo.Project.api.feature.setting;
+
 /**
  * Дефолтные цветовые пресеты (1:1 из оригинала).
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
 public final class ColorPresets {
 
     public static final int[] DEFAULT_PRESETS = new int[]{

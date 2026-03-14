@@ -1,3 +1,9 @@
+package Holo.Project.api.feature.settings;
+import net.minecraft.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
 /**
  * Render-state contract for the CoolDowns HUD element.
  *
@@ -17,13 +23,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
-import net.minecraft.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-
 public interface CoolDownsHudSettings {
 
     // ─────────────────────────────────────────────── settings (read) ──

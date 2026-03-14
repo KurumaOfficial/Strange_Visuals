@@ -31,7 +31,7 @@
  * @author Padej_ (оригинал), Kuruma (порт)
  * @since 4.0.0
  */
-package Holo.Project.api.util;
+package Holo.Project.rendering.util;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;

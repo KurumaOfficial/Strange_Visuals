@@ -1,3 +1,6 @@
+package Holo.Project.api.animation;
+import java.util.function.DoubleUnaryOperator;
+
 /**
  * Функции плавности (easing) для анимаций.
  *
@@ -6,10 +9,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.animation;
-
-import java.util.function.DoubleUnaryOperator;
-
 public enum EasingFunction {
     /**
      * Линейная интерполяция: f(t) = t

@@ -1,4 +1,4 @@
-package Holo.Project.api.system.font.glyph;
+package Holo.Project.rendering.font.glyph;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.chars.Char2ObjectArrayMap;

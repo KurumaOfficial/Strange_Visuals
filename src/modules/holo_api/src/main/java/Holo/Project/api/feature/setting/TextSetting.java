@@ -1,13 +1,12 @@
-/**
- * Настройка текстового поля.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting;
 
 /**
- * Настройка для текстового ввода.
+ * Настройка текстового поля.
+ *
+ * <p>Настройка для текстового ввода.</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
  */
 public interface TextSetting extends Setting<String> {
 

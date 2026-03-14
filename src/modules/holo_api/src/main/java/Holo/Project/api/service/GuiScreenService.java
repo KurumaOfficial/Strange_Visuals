@@ -1,3 +1,8 @@
+package Holo.Project.api.service;
+import net.minecraft.client.gui.screen.Screen;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Сервис для открытия GUI экрана Holo.
  *
@@ -28,12 +33,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.service;
-
-import net.minecraft.client.gui.screen.Screen;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public interface GuiScreenService {
 
     /**

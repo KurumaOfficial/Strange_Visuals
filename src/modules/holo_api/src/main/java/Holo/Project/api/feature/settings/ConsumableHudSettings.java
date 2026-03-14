@@ -1,3 +1,8 @@
+package Holo.Project.api.feature.settings;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
 /**
  * Service interface exposed by {@code ConsumableFeature} to
  * {@code ConsumableHudRenderer} (and any future themed renderer).
@@ -19,12 +24,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-
 public interface ConsumableHudSettings {
 
     /**

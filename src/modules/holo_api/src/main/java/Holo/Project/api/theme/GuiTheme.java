@@ -1,3 +1,6 @@
+package Holo.Project.api.theme;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Интерфейс GUI темы.
  *
@@ -7,10 +10,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface GuiTheme {
 
     /**

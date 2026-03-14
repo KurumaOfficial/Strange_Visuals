@@ -1,3 +1,6 @@
+package Holo.Project.api.animation;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Интерфейс анимации для GUI/HUD компонентов.
  *
@@ -22,10 +25,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.animation;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface Animation {
 
     // ═══════════════════════════════════════════════════════════════

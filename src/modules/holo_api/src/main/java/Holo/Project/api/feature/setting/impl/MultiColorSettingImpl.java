@@ -1,11 +1,4 @@
-/**
- * Implementation of MultiColorSetting.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting.impl;
-
 import Holo.Project.api.feature.setting.MultiColorSetting;
 import Holo.Project.api.feature.setting.SettingType;
 import org.jetbrains.annotations.NotNull;
@@ -17,6 +10,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Implementation of MultiColorSetting.
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
 public class MultiColorSettingImpl extends AbstractSetting<List<Integer>> implements MultiColorSetting {
 
     private final List<String> colorNames;

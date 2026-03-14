@@ -1,13 +1,12 @@
+package Holo.Project.api.feature.setting;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Настройка цвета (ARGB).
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface ColorSetting extends Setting<Integer> {
 
     @Override

@@ -1,3 +1,4 @@
+package Holo.Project.api.theme;
 /**
  * Platform service for reading the current system dark/light preference.
  *
@@ -7,8 +8,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme;
-
 public interface SystemThemeService {
 
     /**

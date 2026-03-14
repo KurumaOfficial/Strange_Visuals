@@ -1,3 +1,4 @@
+package Holo.Project.api.feature.setting;
 /**
  * Типы настроек для GUI и сериализации.
  *
@@ -6,8 +7,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
 public enum SettingType {
     /** Вкл/выкл (boolean) */
     BOOLEAN,

@@ -12,7 +12,7 @@ package Holo.Project.theme.gui.t1.component;
 
 import Holo.Project.api.animation.Animation;
 import Holo.Project.api.animation.Direction;
-import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.rendering.util.ShapeRenderer;
 import Holo.Project.theme.gui.t1.resources.GuiTextures;
 import Holo.Project.theme.gui.t1.util.Animations;
 import Holo.Project.theme.gui.t1.util.GuiColors;

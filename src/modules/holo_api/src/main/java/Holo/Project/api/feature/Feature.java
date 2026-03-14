@@ -1,3 +1,10 @@
+package Holo.Project.api.feature;
+import Holo.Project.api.feature.context.FeatureContext;
+import Holo.Project.api.feature.context.RenderContext;
+import Holo.Project.api.feature.health.HealthStatus;
+import Holo.Project.api.feature.setting.FeatureSettings;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Базовый интерфейс для всех визуальных функций (Feature).
  *
@@ -29,14 +36,6 @@
  * @see FeatureContext
  * @see HealthStatus
  */
-package Holo.Project.api.feature;
-
-import Holo.Project.api.feature.context.FeatureContext;
-import Holo.Project.api.feature.context.RenderContext;
-import Holo.Project.api.feature.health.HealthStatus;
-import Holo.Project.api.feature.setting.FeatureSettings;
-import org.jetbrains.annotations.NotNull;
-
 public interface Feature extends DescribedFeature {
 
     /**

@@ -1,16 +1,15 @@
+package Holo.Project.api.feature.setting.impl;
+import Holo.Project.api.feature.setting.BindSetting;
+import Holo.Project.api.feature.setting.SettingType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Реализация BindSetting.
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting.impl;
-
-import Holo.Project.api.feature.setting.BindSetting;
-import Holo.Project.api.feature.setting.SettingType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public class BindSettingImpl extends AbstractSetting<Integer> implements BindSetting {
 
     public BindSettingImpl(

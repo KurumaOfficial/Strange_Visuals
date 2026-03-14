@@ -1,11 +1,10 @@
+package Holo.Project.api.mainmenu;
 /**
  * Service for Holo main menu and loading-screen toggles.
  *
  * <p>The interface lives in {@code holo_api}; the implementation is provided by
  * {@code holo_mainmenu} and consumed through {@code ServiceRegistry}.</p>
  */
-package Holo.Project.api.mainmenu;
-
 public interface MainMenuService {
 
     /**

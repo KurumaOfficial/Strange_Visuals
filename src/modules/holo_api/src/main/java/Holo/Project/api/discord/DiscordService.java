@@ -1,3 +1,8 @@
+package Holo.Project.api.discord;
+import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Сервис интеграции с Discord.
  *
@@ -12,12 +17,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.discord;
-
-import net.minecraft.util.Identifier;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public interface DiscordService {
 
     /**

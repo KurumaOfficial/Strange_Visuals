@@ -6,9 +6,9 @@
  */
 package Holo.Project.theme.gui.t1.component;
 
-import Holo.Project.api.system.font.FontRenderer;
-import Holo.Project.api.system.font.Fonts;
-import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.rendering.font.FontRenderer;
+import Holo.Project.rendering.font.Fonts;
+import Holo.Project.rendering.util.ShapeRenderer;
 import Holo.Project.theme.gui.t1.util.GuiColors;
 import net.minecraft.client.gui.DrawContext;
 

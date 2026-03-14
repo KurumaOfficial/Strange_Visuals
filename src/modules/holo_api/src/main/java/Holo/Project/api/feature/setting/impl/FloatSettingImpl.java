@@ -1,16 +1,15 @@
+package Holo.Project.api.feature.setting.impl;
+import Holo.Project.api.feature.setting.SettingType;
+import Holo.Project.api.feature.setting.ValueSetting;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Реализация ValueSetting для Float.
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting.impl;
-
-import Holo.Project.api.feature.setting.SettingType;
-import Holo.Project.api.feature.setting.ValueSetting;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public class FloatSettingImpl extends AbstractSetting<Float> implements ValueSetting<Float> {
 
     private final float min;

@@ -1,3 +1,12 @@
+package Holo.Project.api.feature.setting.impl;
+
+import Holo.Project.api.feature.setting.BooleanSetting;
+import Holo.Project.api.feature.setting.FeatureSettings;
+import Holo.Project.api.feature.setting.Setting;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.*;
+
 /**
  * Базовая реализация FeatureSettings.
  *
@@ -20,15 +29,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting.impl;
-
-import Holo.Project.api.feature.setting.BooleanSetting;
-import Holo.Project.api.feature.setting.FeatureSettings;
-import Holo.Project.api.feature.setting.Setting;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.*;
-
 public abstract class AbstractFeatureSettings implements FeatureSettings {
 
     private final BooleanSetting enabled;

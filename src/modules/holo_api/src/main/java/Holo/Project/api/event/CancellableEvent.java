@@ -1,3 +1,4 @@
+package Holo.Project.api.event;
 /**
  * Событие, которое можно отменить.
  *
@@ -8,8 +9,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.event;
-
 public interface CancellableEvent extends Event {
 
     /**

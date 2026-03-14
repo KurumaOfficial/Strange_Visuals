@@ -1,4 +1,4 @@
-package Holo.Project.api.system.font.glyph;
+package Holo.Project.rendering.font.glyph;
 
 public record Glyph(int u, int v, int width, int height, char value, GlyphMap owner) {
 }

@@ -1,3 +1,6 @@
+package Holo.Project.api.config;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Запись клиентского конфига (пресета настроек).
  *
@@ -9,8 +12,4 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.config;
-
-import org.jetbrains.annotations.NotNull;
-
 public record ClientConfig(@NotNull String name, long lastModifiedMs) {}

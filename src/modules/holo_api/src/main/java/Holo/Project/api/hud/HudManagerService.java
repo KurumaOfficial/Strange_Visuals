@@ -1,3 +1,11 @@
+package Holo.Project.api.hud;
+import net.minecraft.client.gui.DrawContext;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Map;
+
 /**
  * Сервис управления HUD элементами.
  *
@@ -31,15 +39,6 @@
  * @see HudElement
  * @see HudPosition
  */
-package Holo.Project.api.hud;
-
-import net.minecraft.client.gui.DrawContext;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-import java.util.Map;
-
 public interface HudManagerService {
 
     // ═══════════════════════════════════════════════════════════════════════

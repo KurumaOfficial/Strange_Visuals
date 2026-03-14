@@ -1,3 +1,6 @@
+package Holo.Project.api.feature.settings;
+import java.util.Set;
+
 /**
  * Контракт для настроек Watermark HUD.
  *
@@ -24,10 +27,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
-import java.util.Set;
-
 public interface WatermarkHudSettings {
 
     /**

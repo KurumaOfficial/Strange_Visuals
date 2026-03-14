@@ -1,3 +1,4 @@
+package Holo.Project.api.feature.settings;
 /**
  * Snapshot record for a single animated HotKeys HUD row.
  *
@@ -16,8 +17,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
 public record HotKeysEntry(
     String  displayName,
     String  bindText,

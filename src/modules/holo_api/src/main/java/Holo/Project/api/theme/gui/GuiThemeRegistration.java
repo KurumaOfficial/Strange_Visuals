@@ -1,12 +1,3 @@
-/**
- * Регистрация GUI темы вместе с рендерером.
- *
- * <p>GuiTheme остаётся метаданными, а поведение предоставляется
- * через отдельный renderer.</p>
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.theme.gui;
 
 import Holo.Project.api.theme.GuiTheme;
@@ -17,6 +8,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * Регистрация GUI темы вместе с рендерером.
+ *
+ * <p>GuiTheme остаётся метаданными, а поведение предоставляется
+ * через отдельный renderer.</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
 public final class GuiThemeRegistration {
 
     private final GuiTheme theme;

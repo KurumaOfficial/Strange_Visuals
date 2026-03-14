@@ -1,3 +1,14 @@
+package Holo.Project.api.feature.context;
+import Holo.Project.api.event.EventBus;
+import Holo.Project.api.service.ServiceRegistry;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.world.ClientWorld;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
+
 /**
  * Контекст для фичи с доступом к API и ресурсам.
  *
@@ -14,18 +25,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.context;
-
-import Holo.Project.api.event.EventBus;
-import Holo.Project.api.service.ServiceRegistry;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.world.ClientWorld;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Objects;
-
 public record FeatureContext(
     @NotNull MinecraftClient client,
     @NotNull ServiceRegistry services,

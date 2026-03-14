@@ -1,3 +1,11 @@
+package Holo.Project.api.feature;
+import Holo.Project.api.feature.health.HealthStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collection;
+import java.util.Optional;
+
 /**
  * Сервисный интерфейс для FeatureManager.
  *
@@ -13,15 +21,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature;
-
-import Holo.Project.api.feature.health.HealthStatus;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Collection;
-import java.util.Optional;
-
 public interface FeatureManagerService {
 
     // ═══════════════════════════════════════════════════════════════════════════════

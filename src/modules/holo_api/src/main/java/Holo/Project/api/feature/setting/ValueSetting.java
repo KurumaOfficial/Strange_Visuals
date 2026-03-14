@@ -1,3 +1,6 @@
+package Holo.Project.api.feature.setting;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Настройка с числовым значением (slider).
  *
@@ -7,10 +10,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface ValueSetting<T extends Number> extends Setting<T> {
 
     @Override

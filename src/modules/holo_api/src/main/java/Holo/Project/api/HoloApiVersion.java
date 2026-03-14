@@ -1,3 +1,5 @@
+package Holo.Project.api;
+
 /**
  * Информация о версии Holo API.
  *
@@ -10,8 +12,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api;
-
 public final class HoloApiVersion {
 
     /** Текущая версия API */

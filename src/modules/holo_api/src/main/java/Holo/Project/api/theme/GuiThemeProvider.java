@@ -1,3 +1,11 @@
+package Holo.Project.api.theme;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.Objects;
+
+import Holo.Project.api.theme.gui.GuiThemeRegistration;
+
 /**
  * Провайдер GUI тем для регистрации через entrypoint.
  *
@@ -17,15 +25,6 @@
  * @since 4.0.0
  * @see GuiTheme
  */
-package Holo.Project.api.theme;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-import java.util.Objects;
-
-import Holo.Project.api.theme.gui.GuiThemeRegistration;
-
 public interface GuiThemeProvider {
 
     /**

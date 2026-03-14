@@ -1,3 +1,6 @@
+package Holo.Project.api.feature.settings;
+import net.minecraft.item.ItemStack;
+
 /**
  * Snapshot record for a single animated CoolDowns HUD row.
  *
@@ -14,10 +17,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
-import net.minecraft.item.ItemStack;
-
 public record CoolDownsEntry(
     ItemStack stack,
     long      durationMs,

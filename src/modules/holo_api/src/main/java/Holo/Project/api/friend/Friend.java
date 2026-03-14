@@ -1,3 +1,6 @@
+package Holo.Project.api.friend;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Запись друга.
  *
@@ -9,8 +12,4 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.friend;
-
-import org.jetbrains.annotations.NotNull;
-
 public record Friend(@NotNull String username, boolean online) {}

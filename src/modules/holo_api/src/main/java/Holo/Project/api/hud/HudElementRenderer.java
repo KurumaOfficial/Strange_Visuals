@@ -1,3 +1,7 @@
+package Holo.Project.api.hud;
+import net.minecraft.client.gui.DrawContext;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Контракт для HUD-рендерера конкретного элемента в рамках темы.
  *
@@ -42,11 +46,6 @@
  * @see HudElement
  * @see Holo.Project.api.theme.HudTheme
  */
-package Holo.Project.api.hud;
-
-import net.minecraft.client.gui.DrawContext;
-import org.jetbrains.annotations.NotNull;
-
 public interface HudElementRenderer {
 
     /**

@@ -1,6 +1,6 @@
 package Holo.Project.theme.gui.t1.window.component;
 
-import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.rendering.util.ShapeRenderer;
 import Holo.Project.theme.gui.t1.util.GuiColors;
 import Holo.Project.theme.gui.t1.util.GuiMath;
 import net.minecraft.client.gui.DrawContext;

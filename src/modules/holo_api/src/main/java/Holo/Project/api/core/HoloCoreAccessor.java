@@ -1,3 +1,9 @@
+package Holo.Project.api.core;
+import Holo.Project.api.event.EventBus;
+import Holo.Project.api.service.ServiceRegistry;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Точка доступа к Holo Core.
  *
@@ -16,13 +22,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.core;
-
-import Holo.Project.api.event.EventBus;
-import Holo.Project.api.service.ServiceRegistry;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public interface HoloCoreAccessor {
 
     // ═══════════════════════════════════════════════════════════════

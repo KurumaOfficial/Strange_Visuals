@@ -1,3 +1,4 @@
+package Holo.Project.api.animation;
 /**
  * Направление воспроизведения анимации.
  *
@@ -7,8 +8,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.animation;
-
 public enum Direction {
     /**
      * Прямое воспроизведение: от 0 к value.

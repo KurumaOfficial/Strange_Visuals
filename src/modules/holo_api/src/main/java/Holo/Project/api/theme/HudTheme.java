@@ -1,3 +1,8 @@
+package Holo.Project.api.theme;
+import Holo.Project.api.hud.HudElementRenderer;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Интерфейс HUD темы.
  *
@@ -15,12 +20,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme;
-
-import Holo.Project.api.hud.HudElementRenderer;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public interface HudTheme {
 
     /**

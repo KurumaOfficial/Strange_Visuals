@@ -1,3 +1,6 @@
+package Holo.Project.api.feature;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Дополнительный контракт для фич с описанием.
  *
@@ -6,10 +9,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface DescribedFeature {
 
     /**

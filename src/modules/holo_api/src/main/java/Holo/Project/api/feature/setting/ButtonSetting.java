@@ -1,8 +1,16 @@
+package Holo.Project.api.feature.setting;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Настройка-кнопка (действие).
  *
  * <p>Не хранит значение — выполняет {@link Runnable} при клике.
  * Портировано 1:1 из оригинала {@code padej.holo.api.feature.module.setting.implement.ButtonSetting}.</p>
+ *
+ * <p>В отличие от других настроек, {@code ButtonSetting} не хранит
+ * пользовательское значение и всегда возвращает {@code isModified() = false}.</p>
  *
  * <h2>Оригинал:</h2>
  * <ul>
@@ -14,21 +22,10 @@
  *   <li>{@code reset()} → no-op</li>
  * </ul>
  *
+ * <p>Тип: {@link SettingType#BUTTON}</p>
+ *
  * @author Kuruma
  * @since 4.0.0
- */
-package Holo.Project.api.feature.setting;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-/**
- * Настройка-кнопка: выполняет действие при нажатии в GUI.
- *
- * <p>В отличие от других настроек, {@code ButtonSetting} не хранит
- * пользовательское значение и всегда возвращает {@code isModified() = false}.</p>
- *
- * <p>Тип: {@link SettingType#BUTTON}</p>
  */
 public interface ButtonSetting extends Setting<Boolean> {
 

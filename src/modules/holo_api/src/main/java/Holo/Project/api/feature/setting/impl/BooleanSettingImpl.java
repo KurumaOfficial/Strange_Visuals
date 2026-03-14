@@ -1,16 +1,15 @@
+package Holo.Project.api.feature.setting.impl;
+import Holo.Project.api.feature.setting.BooleanSetting;
+import Holo.Project.api.feature.setting.SettingType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Реализация BooleanSetting.
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting.impl;
-
-import Holo.Project.api.feature.setting.BooleanSetting;
-import Holo.Project.api.feature.setting.SettingType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public class BooleanSettingImpl extends AbstractSetting<Boolean> implements BooleanSetting {
 
     /**

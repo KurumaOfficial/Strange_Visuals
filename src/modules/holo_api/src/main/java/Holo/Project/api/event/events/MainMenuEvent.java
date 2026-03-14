@@ -1,15 +1,14 @@
-/**
- * События главного меню.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.event.events;
 
 import Holo.Project.api.event.Event;
 
 /**
- * Базовый класс событий главного меню.
+ * События главного меню.
+ *
+ * <p>Базовый класс событий главного меню.</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
  */
 public abstract class MainMenuEvent implements Event {
 

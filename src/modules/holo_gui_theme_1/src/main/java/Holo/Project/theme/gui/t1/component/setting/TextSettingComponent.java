@@ -17,9 +17,9 @@
 package Holo.Project.theme.gui.t1.component.setting;
 
 import Holo.Project.api.feature.setting.TextSetting;
-import Holo.Project.api.system.font.FontRenderer;
-import Holo.Project.api.system.font.Fonts;
-import Holo.Project.api.util.StringUtil;
+import Holo.Project.rendering.font.FontRenderer;
+import Holo.Project.rendering.font.Fonts;
+import Holo.Project.rendering.util.StringUtil;
 import Holo.Project.theme.gui.t1.util.GuiColors;
 import Holo.Project.theme.gui.t1.util.GuiMath;
 import Holo.Project.theme.gui.t1.util.GuiSounds;
@@ -169,7 +169,7 @@ public final class TextSettingComponent extends AbstractSettingComponent {
         int bgColor = GuiColors.multAlpha(GuiColors.GUI_RECT_COLOR, currentAlpha);
         int outlineColor = GuiColors.multAlpha(GuiColors.OUTLINE_COLOR, currentAlpha);
 
-        Holo.Project.api.util.ShapeRenderer.drawRoundedRectOutline(
+        Holo.Project.rendering.util.ShapeRenderer.drawRoundedRectOutline(
             ctx.getMatrices(),
             rectX, rectY, RECT_WIDTH, RECT_HEIGHT,
             2.0f,        // round
@@ -214,7 +214,7 @@ public final class TextSettingComponent extends AbstractSettingComponent {
             float cursorDrawX = rectX + 3.0f - xOffset + cursorX;
             float cursorDrawY = rectY + RECT_HEIGHT / 2.0f - 3.5f;
 
-            Holo.Project.api.util.ShapeRenderer.drawRoundedRect(
+            Holo.Project.rendering.util.ShapeRenderer.drawRoundedRect(
                 ctx.getMatrices(),
                 cursorDrawX, cursorDrawY, 0.5f, 7.0f,
                 0.0f,        // round

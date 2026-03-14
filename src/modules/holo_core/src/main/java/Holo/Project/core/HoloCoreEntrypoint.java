@@ -24,7 +24,7 @@ import Holo.Project.api.animation.AnimationFactory;
 import Holo.Project.api.core.HoloCoreAccessor;
 import Holo.Project.api.event.EventBus;
 import Holo.Project.api.feature.FeatureManagerService;
-import Holo.Project.api.system.font.Fonts;
+import Holo.Project.rendering.font.Fonts;
 import Holo.Project.api.sound.GuiSoundService;
 import Holo.Project.api.service.ServiceRegistry;
 import Holo.Project.api.system.localization.LocalizationService;

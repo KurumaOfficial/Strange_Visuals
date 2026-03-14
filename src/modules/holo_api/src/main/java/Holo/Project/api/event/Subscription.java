@@ -1,3 +1,4 @@
+package Holo.Project.api.event;
 /**
  * Подписка на событие.
  *
@@ -11,8 +12,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.event;
-
 public interface Subscription {
 
     /**

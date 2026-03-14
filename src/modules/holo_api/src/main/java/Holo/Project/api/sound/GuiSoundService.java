@@ -1,3 +1,6 @@
+package Holo.Project.api.sound;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Сервис воспроизведения GUI-звуков.
  *
@@ -7,10 +10,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.sound;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface GuiSoundService {
 
     /**

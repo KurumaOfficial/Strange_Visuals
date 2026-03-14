@@ -1,3 +1,7 @@
+package Holo.Project.api.feature.settings;
+import net.minecraft.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Immutable snapshot of one consumable item slot for the render thread.
  *
@@ -19,9 +23,4 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
-import net.minecraft.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-
 public record ConsumableEntry(@NotNull ItemStack stack, @NotNull String typeName) {}

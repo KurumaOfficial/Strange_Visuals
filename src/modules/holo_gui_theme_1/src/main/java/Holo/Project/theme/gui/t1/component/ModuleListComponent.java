@@ -30,7 +30,7 @@ import Holo.Project.api.theme.gui.GuiDataSource;
 import Holo.Project.theme.gui.t1.component.setting.AbstractSettingComponent;
 import Holo.Project.theme.gui.t1.model.GuiCategory;
 import Holo.Project.theme.gui.t1.util.GuiMath;
-import Holo.Project.api.util.ScissorStack;
+import Holo.Project.rendering.util.ScissorStack;
 import Holo.Project.theme.gui.t1.window.WindowManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.math.MathHelper;

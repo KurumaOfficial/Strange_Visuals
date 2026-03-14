@@ -1,3 +1,4 @@
+package Holo.Project.api.hud;
 /**
  * Service interface for HotBar HUD settings.
  *
@@ -17,8 +18,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.hud;
-
 public interface HotBarHudSettings {
 
     /**

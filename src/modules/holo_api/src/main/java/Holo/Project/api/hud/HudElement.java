@@ -1,3 +1,7 @@
+package Holo.Project.api.hud;
+import net.minecraft.client.gui.DrawContext;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Интерфейс HUD элемента — позиционируемого, рендерируемого компонента in-game HUD.
  *
@@ -29,11 +33,6 @@
  * @see HudManagerService
  * @see HudPosition
  */
-package Holo.Project.api.hud;
-
-import net.minecraft.client.gui.DrawContext;
-import org.jetbrains.annotations.NotNull;
-
 public interface HudElement {
 
     // ═══════════════════════════════════════════════════════════════════════

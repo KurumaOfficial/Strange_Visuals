@@ -1,3 +1,8 @@
+package Holo.Project.api.util;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Логгер для Holo Visuals.
  *
@@ -18,11 +23,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.util;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 public final class HoloLogger {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Holo");

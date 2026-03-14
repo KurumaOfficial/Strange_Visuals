@@ -1,11 +1,11 @@
+package Holo.Project.api.theme.palette;
+
 /**
  * Base color palette for GUI/HUD styles.
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.theme.palette;
-
 public abstract class ColorPalette {
     public abstract int mainGuiColor();
     public abstract int guiRectColor();

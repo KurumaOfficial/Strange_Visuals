@@ -21,9 +21,9 @@ import Holo.Project.theme.gui.t1.util.GuiColors;
 import Holo.Project.theme.gui.t1.util.GuiMath;
 import Holo.Project.theme.gui.t1.util.GuiSounds;
 import Holo.Project.theme.gui.t1.util.Animations;
-import Holo.Project.api.system.font.FontRenderer;
-import Holo.Project.api.system.font.Fonts;
-import Holo.Project.api.util.StringUtil;
+import Holo.Project.rendering.font.FontRenderer;
+import Holo.Project.rendering.font.Fonts;
+import Holo.Project.rendering.util.StringUtil;
 import Holo.Project.theme.gui.t1.resources.GuiTextures;
 import Holo.Project.theme.gui.t1.window.AbstractWindow;
 import Holo.Project.theme.gui.t1.window.GroupWindow;
@@ -205,7 +205,7 @@ public final class GroupSettingComponent extends AbstractSettingComponent {
         // rectangle().render(ShapeProperties.create(matrix, x, y, 8.0, 8.0)
         //   .round(1.5F).thickness(2.0F).softness(0.5F)
         //   .outlineColor(outlineStateColor).color(MathUtil.applyOpacity(stateColor, opacity)).build())
-        Holo.Project.api.util.ShapeRenderer.drawRoundedRectOutline(
+        Holo.Project.rendering.util.ShapeRenderer.drawRoundedRectOutline(
             context.getMatrices(),
             checkboxX, checkboxY, CHECKBOX_SIZE, CHECKBOX_SIZE,
             CHECKBOX_ROUND,      // 1.5f

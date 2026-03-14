@@ -1,3 +1,7 @@
+package Holo.Project.api.hud;
+
+import java.util.Objects;
+
 /**
  * Позиция HUD элемента на экране.
  *
@@ -9,10 +13,6 @@
  * @see HudElement
  * @see HudManagerService
  */
-package Holo.Project.api.hud;
-
-import java.util.Objects;
-
 public final class HudPosition {
 
     private int x;

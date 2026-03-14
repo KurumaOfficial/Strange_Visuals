@@ -1,3 +1,7 @@
+package Holo.Project.api.feature.settings;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Snapshot row for Potions HUD rendering.
  *
@@ -7,11 +11,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
-import net.minecraft.entity.effect.StatusEffectInstance;
-import org.jetbrains.annotations.NotNull;
-
 public record PotionsHudEntry(
     @NotNull StatusEffectInstance effect,
     @NotNull String label,

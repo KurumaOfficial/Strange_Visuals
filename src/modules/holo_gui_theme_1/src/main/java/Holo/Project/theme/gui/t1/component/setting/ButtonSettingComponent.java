@@ -38,10 +38,10 @@
 package Holo.Project.theme.gui.t1.component.setting;
 
 import Holo.Project.api.feature.setting.ButtonSetting;
-import Holo.Project.api.system.font.FontRenderer;
-import Holo.Project.api.system.font.Fonts;
-import Holo.Project.api.util.ShapeRenderer;
-import Holo.Project.api.util.StringUtil;
+import Holo.Project.rendering.font.FontRenderer;
+import Holo.Project.rendering.font.Fonts;
+import Holo.Project.rendering.util.ShapeRenderer;
+import Holo.Project.rendering.util.StringUtil;
 import Holo.Project.theme.gui.t1.util.GuiColors;
 import Holo.Project.theme.gui.t1.util.GuiLocalization;
 import Holo.Project.theme.gui.t1.util.GuiMath;

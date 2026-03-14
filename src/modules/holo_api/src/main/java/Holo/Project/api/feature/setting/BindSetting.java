@@ -1,15 +1,14 @@
-/**
- * Настройка привязки клавиши.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting;
 
 /**
- * Настройка для привязки клавиши (keybind).
+ * Настройка привязки клавиши.
+ *
+ * <p>Настройка для привязки клавиши (keybind).</p>
  *
  * <p>Значение — код клавиши GLFW (или -1 если не назначено).</p>
+ *
+ * @author Kuruma
+ * @since 4.0.0
  */
 public interface BindSetting extends Setting<Integer> {
 

@@ -1,3 +1,4 @@
+package Holo.Project.api.feature.settings;
 /**
  * Контракт для настроек Potions HUD.
  *
@@ -10,8 +11,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
 public interface PotionsHudSettings {
 
     /**

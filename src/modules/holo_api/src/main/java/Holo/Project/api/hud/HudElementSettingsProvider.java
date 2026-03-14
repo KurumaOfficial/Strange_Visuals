@@ -1,13 +1,12 @@
+package Holo.Project.api.hud;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Provides per-element HUD settings to {@link HudManagerService}.
  *
  * <p>Implementations usually live in a feature module and expose enable/style
  * decisions without coupling {@code HudManager} to a concrete feature class.</p>
  */
-package Holo.Project.api.hud;
-
-import org.jetbrains.annotations.NotNull;
-
 public interface HudElementSettingsProvider {
 
     /**

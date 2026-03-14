@@ -1,3 +1,9 @@
+package Holo.Project.api.feature.health;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
+
 /**
  * Статус здоровья компонента для диагностики.
  *
@@ -11,13 +17,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.health;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Objects;
-
 public record HealthStatus(
     @NotNull Status status,
     @Nullable String reason

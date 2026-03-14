@@ -1,3 +1,7 @@
+package Holo.Project.api.role;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Сервис управления ролями пользователей.
  *
@@ -28,11 +32,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.role;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 public interface RoleService {
 
     /**

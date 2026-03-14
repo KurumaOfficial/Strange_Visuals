@@ -1,11 +1,10 @@
+package Holo.Project.api.feature.setting;
 /**
  * Настройка типа boolean (вкл/выкл).
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
 public interface BooleanSetting extends Setting<Boolean> {
 
     @Override

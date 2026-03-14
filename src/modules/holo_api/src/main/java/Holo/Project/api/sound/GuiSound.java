@@ -1,15 +1,14 @@
+package Holo.Project.api.sound;
+
 /**
  * Перечень GUI-звуков (минимальный набор для GUI Theme 1).
+ *
+ * <p>Идентификаторы GUI-звуков.</p>
  *
  * <p>Должен оставаться независимым от Minecraft API.</p>
  *
  * @author Kuruma
  * @since 4.0.0
- */
-package Holo.Project.api.sound;
-
-/**
- * Идентификаторы GUI-звуков.
  */
 public enum GuiSound {
     OPEN_GUI,

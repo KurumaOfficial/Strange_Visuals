@@ -1,11 +1,10 @@
+package Holo.Project.api.event;
 /**
  * Приоритет обработчика событий.
  *
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.event;
-
 public enum EventPriority {
     /** Самый высокий приоритет (первым получает событие) */
     HIGHEST(0),

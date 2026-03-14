@@ -1,3 +1,8 @@
+package Holo.Project.api.event;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Consumer;
+
 /**
  * Шина событий для коммуникации между модулями.
  *
@@ -18,12 +23,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.event;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.function.Consumer;
-
 public interface EventBus {
 
     /**

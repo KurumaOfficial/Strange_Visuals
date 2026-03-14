@@ -1,3 +1,8 @@
+package Holo.Project.api.config;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
 /**
  * Сервис управления клиентскими конфигами (пресетами настроек фич).
  *
@@ -15,12 +20,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.config;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-
 public interface ClientConfigService {
 
     /**

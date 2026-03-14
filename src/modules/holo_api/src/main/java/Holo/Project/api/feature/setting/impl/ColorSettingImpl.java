@@ -1,11 +1,4 @@
-/**
- * Реализация ColorSetting.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting.impl;
-
 import Holo.Project.api.feature.setting.ColorPresets;
 import Holo.Project.api.feature.setting.ColorSetting;
 import Holo.Project.api.feature.setting.SettingType;
@@ -14,6 +7,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+/**
+ * Реализация ColorSetting.
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
 public class ColorSettingImpl extends AbstractSetting<Integer> implements ColorSetting {
 
     private final boolean hasAlpha;

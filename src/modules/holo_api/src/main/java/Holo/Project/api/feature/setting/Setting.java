@@ -1,3 +1,9 @@
+package Holo.Project.api.feature.setting;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
+
 /**
  * Базовый интерфейс настройки фичи.
  *
@@ -19,13 +25,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.function.Consumer;
-
 public interface Setting<T> {
 
     /**

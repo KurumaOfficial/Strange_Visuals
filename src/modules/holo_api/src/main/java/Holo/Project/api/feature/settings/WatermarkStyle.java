@@ -1,3 +1,4 @@
+package Holo.Project.api.feature.settings;
 /**
  * Стиль отображения Watermark HUD.
  *
@@ -11,8 +12,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.settings;
-
 public enum WatermarkStyle {
 
     MONO("Mono"),

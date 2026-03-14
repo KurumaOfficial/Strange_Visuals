@@ -1,3 +1,16 @@
+package Holo.Project.api.feature.setting.impl;
+
+import Holo.Project.api.feature.setting.MultiSelectSetting;
+import Holo.Project.api.feature.setting.SettingType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
 /**
  * Реализация MultiSelectSetting — настройка множественного выбора.
  *
@@ -16,19 +29,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting.impl;
-
-import Holo.Project.api.feature.setting.MultiSelectSetting;
-import Holo.Project.api.feature.setting.SettingType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-
 public final class MultiSelectSettingImpl<T extends Enum<T>>
     extends AbstractSetting<Set<T>>
     implements MultiSelectSetting<T> {

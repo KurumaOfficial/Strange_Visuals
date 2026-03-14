@@ -1,7 +1,7 @@
-package Holo.Project.api.util;
+package Holo.Project.rendering.util;
 
-import Holo.Project.api.system.font.FontRenderer;
-import Holo.Project.api.system.font.Fonts;
+import Holo.Project.rendering.font.FontRenderer;
+import Holo.Project.rendering.font.Fonts;
 import net.minecraft.client.util.InputUtil;
 import org.jetbrains.annotations.NotNull;
 

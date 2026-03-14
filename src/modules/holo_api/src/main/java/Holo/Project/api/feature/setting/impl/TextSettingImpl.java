@@ -1,11 +1,4 @@
-/**
- * Реализация TextSetting.
- *
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting.impl;
-
 import Holo.Project.api.feature.setting.SettingType;
 import Holo.Project.api.feature.setting.TextSetting;
 import org.jetbrains.annotations.NotNull;
@@ -13,6 +6,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+/**
+ * Реализация TextSetting.
+ *
+ * @author Kuruma
+ * @since 4.0.0
+ */
 public class TextSettingImpl extends AbstractSetting<String> implements TextSetting {
 
     private final int maxLength;

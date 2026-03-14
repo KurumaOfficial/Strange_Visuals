@@ -1,3 +1,8 @@
+package Holo.Project.api.feature.setting;
+import org.jetbrains.annotations.NotNull;
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Контейнер настроек фичи.
  *
@@ -27,12 +32,6 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.api.feature.setting;
-
-import org.jetbrains.annotations.NotNull;
-import java.util.List;
-import java.util.Optional;
-
 public interface FeatureSettings {
 
     /**

@@ -16,7 +16,7 @@
  */
 package Holo.Project.theme.gui.t1.window;
 
-import Holo.Project.api.util.ShapeRenderer;
+import Holo.Project.rendering.util.ShapeRenderer;
 import Holo.Project.theme.gui.t1.util.GuiColors;
 import Holo.Project.theme.gui.t1.util.GuiMath;
 import Holo.Project.theme.gui.t1.window.component.*;

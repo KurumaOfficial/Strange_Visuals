@@ -1,17 +1,3 @@
-/**
- * Абстрактная базовая реализация Setting.
- *
- * <p>Предоставляет общую логику для всех типов настроек:</p>
- * <ul>
- *   <li>Хранение id, displayName, description</li>
- *   <li>Управление значением и дефолтом</li>
- *   <li>Слушатели изменений</li>
- * </ul>
- *
- * @param <T> тип значения
- * @author Kuruma
- * @since 4.0.0
- */
 package Holo.Project.api.feature.setting.impl;
 
 import Holo.Project.api.feature.setting.Setting;
@@ -26,6 +12,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+/**
+ * Абстрактная базовая реализация Setting.
+ *
+ * <p>Предоставляет общую логику для всех типов настроек:</p>
+ * <ul>
+ *   <li>Хранение id, displayName, description</li>
+ *   <li>Управление значением и дефолтом</li>
+ *   <li>Слушатели изменений</li>
+ * </ul>
+ *
+ * @param <T> тип значения
+ * @author Kuruma
+ * @since 4.0.0
+ */
 public abstract class AbstractSetting<T> implements Setting<T> {
 
     private final String id;

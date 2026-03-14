@@ -1,3 +1,8 @@
+package Holo.Project.api.feature;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
 /**
  * Провайдер фич для регистрации через entrypoint.
  *
@@ -17,12 +22,6 @@
  * @since 4.0.0
  * @see Feature
  */
-package Holo.Project.api.feature;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-
 public interface FeatureProvider {
 
     /**

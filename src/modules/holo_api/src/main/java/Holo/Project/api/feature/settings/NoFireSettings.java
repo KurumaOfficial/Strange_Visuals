@@ -1,5 +1,9 @@
+package Holo.Project.api.feature.settings;
+
 /**
  * Контракт для настроек NoFire фичи.
+ *
+ * <p>Настройки отображения огня на экране игрока.</p>
  *
  * <p>Используется mixin'ом в holo_hooks для получения настроек
  * без прямой зависимости от реализации фичи.</p>
@@ -8,11 +12,6 @@
  *
  * @author Kuruma
  * @since 4.0.0
- */
-package Holo.Project.api.feature.settings;
-
-/**
- * Настройки отображения огня на экране игрока.
  */
 public interface NoFireSettings {
 
