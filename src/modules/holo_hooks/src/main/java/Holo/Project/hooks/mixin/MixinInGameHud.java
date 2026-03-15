@@ -158,6 +158,28 @@ public abstract class MixinInGameHud {
     }
 
     // =========================================================================
+    // Inject 5: renderCrosshair (F020 CrossHair)
+    // Подавляет ванильный прицел когда CrossHair включён.
+    // Сам рендер выполняется в CrossHairFeature.onRender() через RenderHudEvent.
+    // 1:1 с InGameHudMixin.renderCrosshair() оригинала.
+    // =========================================================================
+
+    @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
+    private void holo$suppressVanillaCrosshair(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        if (!holo$isCrosshairEnabled()) return;
+        ci.cancel();
+    }
+
+    @Unique
+    private boolean holo$isCrosshairEnabled() {
+        HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+        if (core == null || !core.isInitialized()) return false;
+        return core.services().get(FeatureManagerService.class)
+            .map(fm -> fm.isEnabled("crosshair"))
+            .orElse(false);
+    }
+
+    // =========================================================================
     // Helpers
     // =========================================================================
 

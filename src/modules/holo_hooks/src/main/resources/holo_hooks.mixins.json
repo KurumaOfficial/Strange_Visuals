@@ -21,7 +21,10 @@
     "MixinDrawContext",
     "MixinBackgroundRenderer",
     "MixinClientPlayerInteractionManager",
-    "MixinClientWorld"
+    "MixinClientWorld",
+    "MixinInventoryScreen",
+    "MixinHandledScreen_Trinket",
+    "HandledScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

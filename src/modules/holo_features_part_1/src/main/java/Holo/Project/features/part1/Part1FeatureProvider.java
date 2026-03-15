@@ -26,7 +26,8 @@ public class Part1FeatureProvider implements FeatureProvider {
             new AspectRatioFeature(), // F043: AspectRatio OTHER module
             new FogFeature(),         // F035: Fog VISUAL module
             new HitSoundsFeature(),   // F046: HitSounds OTHER module
-            new BalancerFeature()     // F050: Balancer MCTIERS module
+            new BalancerFeature(),    // F050: Balancer MCTIERS module
+            new GpsFeature()          // F036: Gps WORLD module
         );
     }
 

@@ -84,6 +84,24 @@ public final class ColorUtil {
         return getColor(red(color), green(color), blue(color), alpha);
     }
 
+    /**
+     * Умножает RGB-компоненты цвета (затемнение).
+     *
+     * <p>1:1: {@code ColorUtil.multDark(int color, float percent01)} из оригинала.</p>
+     *
+     * @param color   исходный ARGB цвет
+     * @param percent множитель [0.0..1.0]
+     * @return затемнённый цвет (альфа сохраняется)
+     */
+    public static int multDark(int color, float percent) {
+        return getColor(
+            Math.round(red(color)   * percent),
+            Math.round(green(color) * percent),
+            Math.round(blue(color)  * percent),
+            alpha(color)
+        );
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════════
     // BLENDING
     // ═══════════════════════════════════════════════════════════════════════════════

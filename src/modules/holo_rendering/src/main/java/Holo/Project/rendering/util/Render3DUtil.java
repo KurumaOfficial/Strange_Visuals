@@ -126,6 +126,10 @@ public final class Render3DUtil {
      * пока GL-состояние мирового рендера ещё активно.</p>
      */
     public static void onWorldRender() {
+        // ── WORLD PARTICLES (WorldParticleBatchRenderer) ─────────────────────────
+        // Рендеринг частиц HitParticles (F041) и будущих 3D-particle фич
+        Holo.Project.rendering.particle.WorldParticleBatchRenderer.renderBatches();
+
         // ── TEXTURE (no depth) ────────────────────────────────────────────────────
         if (!TEXTURE.isEmpty()) {
             Set<Identifier> ids = TEXTURE.stream()

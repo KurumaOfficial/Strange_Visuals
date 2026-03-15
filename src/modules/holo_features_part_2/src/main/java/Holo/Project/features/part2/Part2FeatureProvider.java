@@ -23,10 +23,6 @@ public class Part2FeatureProvider implements FeatureProvider {
     @Override
     @NotNull
     public List<Feature> provideFeatures() {
-        // TODO: [SPLIT REQUIRED] Модуль содержит 15 фич — превышает лимит 10.
-        // Необходимо перенести 5 фич в holo_features_part_3:
-        //   кандидаты: ScoreboardFeature, TargetHudFeature, BossBarsFeature,
-        //              ItemOverlayFeature, NotificationsFeature (F014/F017/F018/F022/F007)
         return List.of(
             new ArmorFeature(),
             new PotionsFeature(),
@@ -37,12 +33,7 @@ public class Part2FeatureProvider implements FeatureProvider {
             new CoolDownsFeature(),
             new ConsumableFeature(),
             new PlayerInfoFeature(),   // F015
-            new InventoryFeature(),    // F012
-            new NotificationsFeature(), // F014
-            new ScoreboardFeature(),  // F017
-            new TargetHudFeature(),   // F018
-            new BossBarsFeature(),    // F007
-            new ItemOverlayFeature()  // F022
+            new InventoryFeature()     // F012
         );
     }
 

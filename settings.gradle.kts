@@ -52,6 +52,10 @@ project(":holo_features_part_2").projectDir = file("src/modules/holo_features_pa
 include("holo_features_part_3")
 project(":holo_features_part_3").projectDir = file("src/modules/holo_features_part_3")
 
+// Четвёртый пакет фич
+include("holo_features_part_4")
+project(":holo_features_part_4").projectDir = file("src/modules/holo_features_part_4")
+
 // GUI Themes
 include("holo_gui_theme_1")
 project(":holo_gui_theme_1").projectDir = file("src/modules/holo_gui_theme_1")

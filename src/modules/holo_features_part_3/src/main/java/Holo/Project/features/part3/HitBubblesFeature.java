@@ -1,4 +1,4 @@
-/**
+п/**
  * HitBubblesFeature — 3D-пузыри при ударе (F040).
  *
  * <p>1:1 порт оригинального модуля {@code HitBubbles} (PARTICLES/OTHER).</p>

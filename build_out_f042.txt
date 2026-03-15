@@ -1,0 +1,273 @@
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/gameg/.gradle/wrapper/dists/gradle-8.12-bin/cetblhg4pflnnks72fxwobvgv/gradle-8.12/lib/native-platform-0.22-milestone-27.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+
+> Task :holo_gui_theme_2:processResources UP-TO-DATE
+> Task :holo_gui_theme_1:processResources UP-TO-DATE
+> Task :holo_features_part_3:processResources UP-TO-DATE
+> Task :holo_features_part_1:processResources UP-TO-DATE
+> Task :holo_hud_theme_1:processResources UP-TO-DATE
+> Task :holo_hooks:processResources UP-TO-DATE
+> Task :holo_features_part_2:processResources UP-TO-DATE
+> Task :holo_gui_theme_3:processResources UP-TO-DATE
+> Task :holo_dev_gui:processResources UP-TO-DATE
+> Task :holo_features_part_3:processIncludeJars UP-TO-DATE
+> Task :holo_hooks:processIncludeJars UP-TO-DATE
+> Task :holo_gui_theme_2:processIncludeJars UP-TO-DATE
+> Task :holo_dev_gui:processIncludeJars UP-TO-DATE
+> Task :holo_gui_theme_1:processIncludeJars UP-TO-DATE
+> Task :holo_features_part_2:processIncludeJars UP-TO-DATE
+> Task :holo_hud_theme_1:processIncludeJars UP-TO-DATE
+> Task :holo_features_part_1:processIncludeJars UP-TO-DATE
+> Task :holo_gui_theme_3:processIncludeJars UP-TO-DATE
+> Task :holo_core:processResources UP-TO-DATE
+> Task :holo_core:processIncludeJars UP-TO-DATE
+> Task :holo_features_part_1:sourcesJar UP-TO-DATE
+> Task :holo_hud_theme_1:sourcesJar UP-TO-DATE
+> Task :holo_features_part_3:sourcesJar UP-TO-DATE
+> Task :holo_dev_gui:sourcesJar UP-TO-DATE
+> Task :holo_features_part_2:sourcesJar UP-TO-DATE
+> Task :holo_gui_theme_2:sourcesJar UP-TO-DATE
+> Task :holo_hooks:sourcesJar UP-TO-DATE
+> Task :holo_gui_theme_3:sourcesJar UP-TO-DATE
+> Task :holo_dev_gui:processTestResources NO-SOURCE
+> Task :holo_features_part_3:processTestResources NO-SOURCE
+> Task :holo_features_part_2:processTestResources NO-SOURCE
+> Task :holo_features_part_1:processTestResources NO-SOURCE
+> Task :holo_hud_theme_1:processTestResources NO-SOURCE
+> Task :holo_gui_theme_2:processTestResources NO-SOURCE
+> Task :holo_hooks:processTestResources NO-SOURCE
+> Task :holo_gui_theme_3:processTestResources NO-SOURCE
+> Task :holo_gui_theme_1:sourcesJar UP-TO-DATE
+> Task :holo_gui_theme_1:processTestResources NO-SOURCE
+> Task :holo_core:sourcesJar UP-TO-DATE
+> Task :holo_core:processTestResources NO-SOURCE
+> Task :holo_gui_theme_3:validateAccessWidener NO-SOURCE
+> Task :holo_gui_theme_1:validateAccessWidener NO-SOURCE
+> Task :holo_gui_theme_2:validateAccessWidener NO-SOURCE
+> Task :holo_features_part_3:validateAccessWidener NO-SOURCE
+> Task :holo_features_part_2:validateAccessWidener NO-SOURCE
+> Task :holo_dev_gui:validateAccessWidener NO-SOURCE
+> Task :holo_core:validateAccessWidener NO-SOURCE
+> Task :holo_hooks:validateAccessWidener NO-SOURCE
+> Task :holo_features_part_1:validateAccessWidener NO-SOURCE
+> Task :holo_hud_theme_1:validateAccessWidener NO-SOURCE
+> Task :holo_hud_theme_3:processResources UP-TO-DATE
+> Task :holo_hud_theme_2:processResources UP-TO-DATE
+> Task :holo_mainmenu:processResources UP-TO-DATE
+> Task :holo_hud_theme_3:processIncludeJars UP-TO-DATE
+> Task :holo_hud_theme_2:processIncludeJars UP-TO-DATE
+> Task :holo_mainmenu:processIncludeJars UP-TO-DATE
+> Task :holo_hud_theme_2:sourcesJar UP-TO-DATE
+> Task :holo_hud_theme_3:sourcesJar UP-TO-DATE
+> Task :holo_hud_theme_2:processTestResources NO-SOURCE
+> Task :holo_hud_theme_3:processTestResources NO-SOURCE
+> Task :holo_mainmenu:sourcesJar UP-TO-DATE
+> Task :holo_hud_theme_2:validateAccessWidener NO-SOURCE
+> Task :holo_hud_theme_3:validateAccessWidener NO-SOURCE
+> Task :holo_mainmenu:processTestResources NO-SOURCE
+> Task :holo_mainmenu:validateAccessWidener NO-SOURCE
+> Task :holo_api:compileJava UP-TO-DATE
+> Task :holo_api:processResources UP-TO-DATE
+> Task :holo_api:classes UP-TO-DATE
+> Task :holo_api:jar UP-TO-DATE
+> Task :holo_api:compileTestJava NO-SOURCE
+> Task :holo_api:processIncludeJars UP-TO-DATE
+
+> Task :holo_rendering:compileJava
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:457: warning: [cast] redundant cast to float
+            float lx1 = (float) lerp(p1.getPx(), p1.getX(), tickDelta) - camX;
+                        ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:459: warning: [cast] redundant cast to float
+            float lz1 = (float) lerp(p1.getPz(), p1.getZ(), tickDelta) - camZ;
+                        ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:475: warning: [cast] redundant cast to float
+                float lx2 = (float) lerp(p2.getPx(), p2.getX(), tickDelta) - camX;
+                            ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:477: warning: [cast] redundant cast to float
+                float lz2 = (float) lerp(p2.getPz(), p2.getZ(), tickDelta) - camZ;
+                            ^
+4 warnings
+
+> Task :holo_rendering:processResources UP-TO-DATE
+> Task :holo_rendering:classes
+> Task :holo_rendering:compileTestJava NO-SOURCE
+> Task :holo_features_part_1:compileJava UP-TO-DATE
+> Task :holo_features_part_1:classes UP-TO-DATE
+> Task :holo_gui_theme_2:compileJava UP-TO-DATE
+> Task :holo_gui_theme_2:classes UP-TO-DATE
+> Task :holo_features_part_1:jar UP-TO-DATE
+> Task :holo_gui_theme_2:jar UP-TO-DATE
+> Task :holo_core:compileJava UP-TO-DATE
+> Task :holo_core:classes UP-TO-DATE
+> Task :holo_features_part_1:compileTestJava NO-SOURCE
+> Task :holo_features_part_2:compileJava UP-TO-DATE
+> Task :holo_features_part_2:classes UP-TO-DATE
+> Task :holo_gui_theme_2:compileTestJava NO-SOURCE
+> Task :holo_features_part_2:jar UP-TO-DATE
+> Task :holo_features_part_2:compileTestJava NO-SOURCE
+> Task :holo_gui_theme_3:compileJava UP-TO-DATE
+> Task :holo_gui_theme_3:classes UP-TO-DATE
+> Task :holo_gui_theme_3:jar UP-TO-DATE
+> Task :holo_gui_theme_3:compileTestJava NO-SOURCE
+> Task :holo_dev_gui:compileJava UP-TO-DATE
+> Task :holo_dev_gui:classes UP-TO-DATE
+> Task :holo_dev_gui:jar UP-TO-DATE
+> Task :holo_hud_theme_1:compileJava UP-TO-DATE
+> Task :holo_dev_gui:compileTestJava NO-SOURCE
+> Task :holo_rendering:jar
+> Task :holo_rendering:processIncludeJars UP-TO-DATE
+> Task :holo_gui_theme_1:compileJava UP-TO-DATE
+> Task :holo_gui_theme_1:classes UP-TO-DATE
+> Task :holo_gui_theme_1:jar UP-TO-DATE
+> Task :holo_gui_theme_1:compileTestJava NO-SOURCE
+> Task :holo_hud_theme_2:compileJava UP-TO-DATE
+> Task :holo_hud_theme_1:classes UP-TO-DATE
+> Task :holo_hud_theme_1:jar UP-TO-DATE
+> Task :holo_hud_theme_1:compileTestJava NO-SOURCE
+> Task :holo_core:jar
+> Task :holo_hud_theme_2:classes UP-TO-DATE
+> Task :holo_core:compileTestJava NO-SOURCE
+
+> Task :holo_features_part_3:compileJava FAILED
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\HitParticlesFeature.java:245: error: incompatible types: Float cannot be converted to int
+                    (int) settings.spawnFrequency.value()
+                                                       ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\HitParticlesFeature.java:347: error: incompatible types: Float cannot be converted to int
+        int count = (int) settings.amount.value();
+                                               ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:172: error: no suitable method found for subscribe(Class<TotemPopEvent>,this::onTotemPop)
+        ctx.eventBus().subscribe(TotemPopEvent.class, this::onTotemPop);
+                      ^
+    method EventBus.<T#1>subscribe(Class<T#1>,Consumer<T#1>) is not applicable
+      (inference variable T#1 has incompatible bounds
+        equality constraints: TotemPopEvent
+        upper bounds: TotemPopEvent,Event)
+    method EventBus.<T#2>subscribe(Class<T#2>,EventPriority,Consumer<T#2>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,T#2 are type-variables:
+    T#1 extends Event declared in method <T#1>subscribe(Class<T#1>,Consumer<T#1>)
+    T#2 extends Event declared in method <T#2>subscribe(Class<T#2>,EventPriority,Consumer<T#2>)
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:205: error: incompatible types: Float cannot be converted to int
+        int burst = (int) settings.particleCount.value();
+                                                      ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:214: error: incompatible types: Float cannot be converted to int
+            (int) settings.emitterDuration.value()
+                                                ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:230: error: incompatible types: Float cannot be converted to int
+        int perTick = Math.max(1, (int) settings.particleCount.value()
+                                                                    ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:231: error: incompatible types: Float cannot be converted to int
+                                   / (int) settings.emitterDuration.value());
+                                                                         ^
+7 errors
+
+> Task :holo_hooks:compileJava
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_hooks\src\main\java\Holo\Project\hooks\mixin\MixinClientPlayNetworkHandler.java:84: error: method publish in interface EventBus cannot be applied to given types;
+        core.events().publish(new TotemPopEvent(entity));
+                     ^
+  required: T
+  found:    TotemPopEvent
+  reason: inference variable T has incompatible bounds
+    upper bounds: Event
+    lower bounds: TotemPopEvent
+  where T is a type-variable:
+    T extends Event declared in method <T>publish(T)
+1 error
+
+> Task :holo_hooks:compileJava FAILED
+> Task :holo_api:remapJar
+
+[Incubating] Problems report is available at: file:///C:/Users/gameg/Desktop/Holo_Project/Holo_Visuals_RECODE/build/reports/problems/problems-report.html
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':holo_features_part_3:compileJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:172: error: no suitable method found for subscribe(Class<TotemPopEvent>,this::onTotemPop)
+          ctx.eventBus().subscribe(TotemPopEvent.class, this::onTotemPop);
+                        ^
+      method EventBus.<T#1>subscribe(Class<T#1>,Consumer<T#1>) is not applicable
+        (inference variable T#1 has incompatible bounds
+          equality constraints: TotemPopEvent
+          upper bounds: TotemPopEvent,Event)
+      method EventBus.<T#2>subscribe(Class<T#2>,EventPriority,Consumer<T#2>) is not applicable
+        (cannot infer type-variable(s) T#2
+          (actual and formal argument lists differ in length))
+    where T#1,T#2 are type-variables:
+      T#1 extends Event declared in method <T#1>subscribe(Class<T#1>,Consumer<T#1>)
+      T#2 extends Event declared in method <T#2>subscribe(Class<T#2>,EventPriority,Consumer<T#2>)C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\HitParticlesFeature.java:245: error: incompatible types: Float cannot be converted to int
+                      (int) settings.spawnFrequency.value()
+                                                         ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\HitParticlesFeature.java:347: error: incompatible types: Float cannot be converted to int
+          int count = (int) settings.amount.value();
+                                                 ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:205: error: incompatible types: Float cannot be converted to int
+          int burst = (int) settings.particleCount.value();
+                                                        ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:214: error: incompatible types: Float cannot be converted to int
+              (int) settings.emitterDuration.value()
+                                                  ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:230: error: incompatible types: Float cannot be converted to int
+          int perTick = Math.max(1, (int) settings.particleCount.value()
+                                                                      ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_features_part_3\src\main\java\Holo\Project\features\part3\TotemParticlesFeature.java:231: error: incompatible types: Float cannot be converted to int
+                                     / (int) settings.emitterDuration.value());
+                                                                           ^
+  7 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':holo_hooks:compileJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_hooks\src\main\java\Holo\Project\hooks\mixin\MixinClientPlayNetworkHandler.java:84: error: method publish in interface EventBus cannot be applied to given types;
+          core.events().publish(new TotemPopEvent(entity));
+                       ^
+    required: T
+    found:    TotemPopEvent
+    reason: inference variable T has incompatible bounds
+      upper bounds: Event
+      lower bounds: TotemPopEvent
+    where T is a type-variable:
+      T extends Event declared in method <T>publish(T)
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+==============================================================================
+
+BUILD FAILED in 26s
+67 actionable tasks: 6 executed, 61 up-to-date

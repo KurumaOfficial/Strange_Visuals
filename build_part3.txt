@@ -1,0 +1,79 @@
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/gameg/.gradle/wrapper/dists/gradle-8.12-bin/cetblhg4pflnnks72fxwobvgv/gradle-8.12/lib/native-platform-0.22-milestone-27.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+
+> Configure project :
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+
+> Task :holo_api:compileJava UP-TO-DATE
+
+> Task :holo_rendering:compileJava FAILED
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\SpatialGrid3D.java:89: error: cannot find symbol
+        gridKeyFor(x, y, z).computeIfAbsent(
+                           ^
+  symbol:   method computeIfAbsent(long,(ignored)-[...]Set())
+  location: class GridKey
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:457: warning: [cast] redundant cast to float
+            float lx1 = (float) lerp(p1.getPx(), p1.getX(), tickDelta) - camX;
+                        ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:459: warning: [cast] redundant cast to float
+            float lz1 = (float) lerp(p1.getPz(), p1.getZ(), tickDelta) - camZ;
+                        ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:475: warning: [cast] redundant cast to float
+                float lx2 = (float) lerp(p2.getPx(), p2.getX(), tickDelta) - camX;
+                            ^
+C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:477: warning: [cast] redundant cast to float
+                float lz2 = (float) lerp(p2.getPz(), p2.getZ(), tickDelta) - camZ;
+                            ^
+1 error
+4 warnings
+
+[Incubating] Problems report is available at: file:///C:/Users/gameg/Desktop/Holo_Project/Holo_Visuals_RECODE/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':holo_rendering:compileJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:457: warning: [cast] redundant cast to float
+              float lx1 = (float) lerp(p1.getPx(), p1.getX(), tickDelta) - camX;
+                          ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:459: warning: [cast] redundant cast to float
+              float lz1 = (float) lerp(p1.getPz(), p1.getZ(), tickDelta) - camZ;
+                          ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:475: warning: [cast] redundant cast to float
+                  float lx2 = (float) lerp(p2.getPx(), p2.getX(), tickDelta) - camX;
+                              ^
+  C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\WorldParticleBatchRenderer.java:477: warning: [cast] redundant cast to float
+                  float lz2 = (float) lerp(p2.getPz(), p2.getZ(), tickDelta) - camZ;
+                              ^C:\Users\gameg\Desktop\Holo_Project\Holo_Visuals_RECODE\src\modules\holo_rendering\src\main\java\Holo\Project\rendering\particle\SpatialGrid3D.java:89: error: cannot find symbol
+          gridKeyFor(x, y, z).computeIfAbsent(
+                             ^
+    symbol:   method computeIfAbsent(long,(ignored)-[...]Set())
+    location: class GridKey
+  1 error
+  4 warnings
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+BUILD FAILED in 9s
+2 actionable tasks: 1 executed, 1 up-to-date

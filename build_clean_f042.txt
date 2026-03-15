@@ -1,0 +1,286 @@
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/gameg/.gradle/wrapper/dists/gradle-8.12-bin/cetblhg4pflnnks72fxwobvgv/gradle-8.12/lib/native-platform-0.22-milestone-27.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+Fabric Loom: 1.10.2
+
+> Task :holo_gui_theme_3:clean
+> Task :holo_gui_theme_2:clean
+> Task :holo_hud_theme_2:clean
+> Task :holo_features_part_3:clean
+> Task :holo_dev_gui:clean
+> Task :holo_features_part_1:clean
+> Task :holo_features_part_2:clean
+> Task :holo_hooks:clean
+> Task :holo_hud_theme_1:clean
+> Task :holo_hud_theme_3:clean
+> Task :holo_gui_theme_1:clean
+> Task :holo_mainmenu:clean
+> Task :holo_api:clean
+> Task :holo_rendering:clean
+> Task :holo_core:clean
+> Task :holo_rendering:compileJava FROM-CACHE
+> Task :holo_api:compileJava FROM-CACHE
+> Task :holo_gui_theme_2:processResources
+> Task :holo_gui_theme_3:processResources
+> Task :holo_features_part_2:processResources
+> Task :holo_features_part_3:processResources
+> Task :holo_dev_gui:processResources
+> Task :holo_hud_theme_1:processResources
+> Task :holo_features_part_1:processResources
+> Task :holo_hooks:processResources
+> Task :holo_api:processResources
+> Task :holo_api:classes
+> Task :holo_gui_theme_1:processResources
+> Task :holo_rendering:processResources
+> Task :holo_rendering:classes
+> Task :holo_rendering:compileTestJava NO-SOURCE
+> Task :holo_gui_theme_2:compileJava FROM-CACHE
+> Task :holo_gui_theme_2:classes
+> Task :holo_features_part_3:compileJava FROM-CACHE
+> Task :holo_features_part_3:classes
+> Task :holo_dev_gui:compileJava FROM-CACHE
+> Task :holo_dev_gui:classes
+> Task :holo_gui_theme_2:jar
+> Task :holo_gui_theme_2:compileTestJava NO-SOURCE
+> Task :holo_hud_theme_1:compileJava FROM-CACHE
+> Task :holo_hud_theme_1:classes
+> Task :holo_features_part_1:compileJava FROM-CACHE
+> Task :holo_features_part_1:classes
+> Task :holo_gui_theme_2:processIncludeJars
+> Task :holo_dev_gui:jar
+> Task :holo_dev_gui:compileTestJava NO-SOURCE
+> Task :holo_dev_gui:processIncludeJars
+> Task :holo_features_part_3:jar
+> Task :holo_features_part_3:compileTestJava NO-SOURCE
+> Task :holo_features_part_3:processIncludeJars
+> Task :holo_features_part_1:jar
+> Task :holo_features_part_1:compileTestJava NO-SOURCE
+> Task :holo_hooks:compileJava FROM-CACHE
+> Task :holo_hooks:classes
+> Task :holo_features_part_1:processIncludeJars
+> Task :holo_features_part_2:compileJava FROM-CACHE
+> Task :holo_hud_theme_1:jar
+> Task :holo_features_part_2:classes
+> Task :holo_hud_theme_1:compileTestJava NO-SOURCE
+> Task :holo_hud_theme_1:processIncludeJars
+> Task :holo_core:processResources
+> Task :holo_features_part_2:jar
+> Task :holo_features_part_2:compileTestJava NO-SOURCE
+> Task :holo_features_part_2:processIncludeJars
+> Task :holo_gui_theme_1:compileJava FROM-CACHE
+> Task :holo_gui_theme_1:classes
+> Task :holo_hooks:jar
+> Task :holo_gui_theme_3:compileJava FROM-CACHE
+> Task :holo_gui_theme_3:classes
+> Task :holo_hooks:compileTestJava NO-SOURCE
+> Task :holo_hooks:processIncludeJars
+> Task :holo_gui_theme_3:jar
+> Task :holo_gui_theme_3:compileTestJava NO-SOURCE
+> Task :holo_gui_theme_3:processIncludeJars
+> Task :holo_api:jar
+> Task :holo_core:compileJava FROM-CACHE
+> Task :holo_rendering:jar
+> Task :holo_core:classes
+> Task :holo_api:compileTestJava NO-SOURCE
+> Task :holo_api:processIncludeJars
+> Task :holo_hud_theme_2:compileJava FROM-CACHE
+> Task :holo_rendering:processIncludeJars
+> Task :holo_gui_theme_1:jar
+> Task :holo_hud_theme_2:processResources
+> Task :holo_gui_theme_1:compileTestJava NO-SOURCE
+> Task :holo_gui_theme_1:processIncludeJars
+> Task :holo_core:jar
+> Task :holo_hud_theme_2:classes
+> Task :holo_hud_theme_2:jar
+> Task :holo_core:compileTestJava NO-SOURCE
+> Task :holo_core:processIncludeJars
+> Task :holo_gui_theme_2:remapJar
+> Task :holo_api:sourcesJar
+> Task :holo_gui_theme_3:remapJar
+> Task :holo_api:processTestResources NO-SOURCE
+> Task :holo_api:testClasses UP-TO-DATE
+> Task :holo_api:test NO-SOURCE
+> Task :holo_api:validateAccessWidener NO-SOURCE
+> Task :holo_api:check UP-TO-DATE
+> Task :holo_hud_theme_1:remapJar
+> Task :holo_dev_gui:sourcesJar
+> Task :holo_gui_theme_1:remapJar
+> Task :holo_dev_gui:processTestResources NO-SOURCE
+> Task :holo_dev_gui:testClasses UP-TO-DATE
+> Task :holo_dev_gui:validateAccessWidener NO-SOURCE
+> Task :holo_features_part_2:remapJar
+> Task :holo_dev_gui:remapJar
+> Task :holo_features_part_2:sourcesJar
+> Task :holo_features_part_1:sourcesJar
+> Task :holo_features_part_1:remapJar
+> Task :holo_features_part_3:sourcesJar
+> Task :holo_features_part_1:processTestResources NO-SOURCE
+> Task :holo_features_part_1:testClasses UP-TO-DATE
+> Task :holo_features_part_1:validateAccessWidener NO-SOURCE
+> Task :holo_features_part_2:processTestResources NO-SOURCE
+> Task :holo_features_part_2:testClasses UP-TO-DATE
+> Task :holo_features_part_2:validateAccessWidener NO-SOURCE
+> Task :holo_hooks:remapJar
+> Task :holo_features_part_3:remapJar
+> Task :holo_features_part_3:processTestResources NO-SOURCE
+> Task :holo_features_part_3:testClasses UP-TO-DATE
+> Task :holo_features_part_3:validateAccessWidener NO-SOURCE
+> Task :holo_gui_theme_2:sourcesJar
+> Task :holo_gui_theme_3:sourcesJar
+> Task :holo_gui_theme_1:sourcesJar
+> Task :holo_api:remapJar
+> Task :holo_gui_theme_1:processTestResources NO-SOURCE
+> Task :holo_gui_theme_1:testClasses UP-TO-DATE
+> Task :holo_gui_theme_1:validateAccessWidener NO-SOURCE
+> Task :holo_gui_theme_2:processTestResources NO-SOURCE
+> Task :holo_gui_theme_2:testClasses UP-TO-DATE
+> Task :holo_gui_theme_2:validateAccessWidener NO-SOURCE
+> Task :holo_gui_theme_3:processTestResources NO-SOURCE
+> Task :holo_gui_theme_3:testClasses UP-TO-DATE
+> Task :holo_gui_theme_3:validateAccessWidener NO-SOURCE
+> Task :holo_hooks:sourcesJar
+> Task :holo_core:sourcesJar
+> Task :holo_rendering:remapJar
+> Task :holo_core:processTestResources NO-SOURCE
+> Task :holo_core:testClasses UP-TO-DATE
+> Task :holo_core:test NO-SOURCE
+> Task :holo_core:validateAccessWidener NO-SOURCE
+> Task :holo_core:check UP-TO-DATE
+> Task :holo_dev_gui:test NO-SOURCE
+> Task :holo_dev_gui:check UP-TO-DATE
+> Task :holo_features_part_1:test NO-SOURCE
+> Task :holo_features_part_1:check UP-TO-DATE
+> Task :holo_features_part_2:test NO-SOURCE
+> Task :holo_features_part_2:check UP-TO-DATE
+> Task :holo_features_part_3:test NO-SOURCE
+> Task :holo_features_part_3:check UP-TO-DATE
+> Task :holo_gui_theme_1:test NO-SOURCE
+> Task :holo_gui_theme_1:check UP-TO-DATE
+> Task :holo_core:remapJar
+> Task :holo_gui_theme_2:test NO-SOURCE
+> Task :holo_gui_theme_3:test NO-SOURCE
+> Task :holo_gui_theme_2:check UP-TO-DATE
+> Task :holo_gui_theme_3:check UP-TO-DATE
+> Task :holo_hooks:processTestResources NO-SOURCE
+> Task :holo_hooks:testClasses UP-TO-DATE
+> Task :holo_hooks:test NO-SOURCE
+> Task :holo_hooks:validateAccessWidener NO-SOURCE
+> Task :holo_hooks:check UP-TO-DATE
+> Task :holo_hud_theme_2:compileTestJava NO-SOURCE
+> Task :holo_hud_theme_2:processIncludeJars
+> Task :holo_hud_theme_1:sourcesJar
+> Task :holo_hud_theme_1:processTestResources NO-SOURCE
+> Task :holo_hud_theme_1:testClasses UP-TO-DATE
+> Task :holo_hud_theme_1:test NO-SOURCE
+> Task :holo_hud_theme_1:validateAccessWidener NO-SOURCE
+> Task :holo_hud_theme_1:check UP-TO-DATE
+> Task :holo_gui_theme_2:remapSourcesJar
+> Task :holo_gui_theme_2:assemble
+> Task :holo_gui_theme_2:build
+> Task :holo_gui_theme_3:remapSourcesJar
+> Task :holo_gui_theme_3:assemble
+> Task :holo_gui_theme_3:build
+> Task :holo_hud_theme_2:sourcesJar
+> Task :holo_hud_theme_3:compileJava FROM-CACHE
+> Task :holo_hud_theme_2:processTestResources NO-SOURCE
+> Task :holo_hud_theme_2:testClasses UP-TO-DATE
+> Task :holo_hud_theme_2:test NO-SOURCE
+> Task :holo_hud_theme_2:validateAccessWidener NO-SOURCE
+> Task :holo_hud_theme_2:check UP-TO-DATE
+> Task :holo_hud_theme_3:processResources
+> Task :holo_hud_theme_3:classes
+> Task :holo_hud_theme_3:jar
+> Task :holo_hud_theme_3:compileTestJava NO-SOURCE
+> Task :holo_hud_theme_3:processIncludeJars
+> Task :holo_dev_gui:remapSourcesJar
+> Task :holo_dev_gui:assemble
+> Task :holo_dev_gui:build
+> Task :holo_features_part_3:remapSourcesJar
+> Task :holo_features_part_3:assemble
+> Task :holo_features_part_3:build
+> Task :holo_hud_theme_3:sourcesJar
+> Task :holo_mainmenu:compileJava FROM-CACHE
+> Task :holo_hud_theme_3:processTestResources NO-SOURCE
+> Task :holo_hud_theme_3:testClasses UP-TO-DATE
+> Task :holo_hud_theme_3:test NO-SOURCE
+> Task :holo_hud_theme_3:validateAccessWidener NO-SOURCE
+> Task :holo_hud_theme_3:check UP-TO-DATE
+> Task :holo_mainmenu:processResources
+> Task :holo_mainmenu:classes
+> Task :holo_features_part_1:remapSourcesJar
+> Task :holo_features_part_1:assemble
+> Task :holo_features_part_1:build
+> Task :holo_mainmenu:jar
+> Task :holo_mainmenu:compileTestJava NO-SOURCE
+> Task :holo_hud_theme_2:remapSourcesJar
+> Task :holo_mainmenu:processIncludeJars
+> Task :holo_rendering:sourcesJar
+> Task :holo_rendering:processTestResources NO-SOURCE
+> Task :holo_rendering:testClasses UP-TO-DATE
+> Task :holo_rendering:test NO-SOURCE
+> Task :holo_rendering:validateAccessWidener NO-SOURCE
+> Task :holo_rendering:check UP-TO-DATE
+> Task :holo_hud_theme_3:remapSourcesJar
+> Task :holo_mainmenu:sourcesJar
+> Task :holo_mainmenu:processTestResources NO-SOURCE
+> Task :holo_mainmenu:testClasses UP-TO-DATE
+> Task :holo_mainmenu:test NO-SOURCE
+> Task :holo_mainmenu:validateAccessWidener NO-SOURCE
+> Task :holo_mainmenu:check UP-TO-DATE
+> Task :holo_hud_theme_1:remapSourcesJar
+> Task :holo_hud_theme_1:assemble
+> Task :holo_hud_theme_1:build
+> Task :holo_hooks:remapSourcesJar
+> Task :holo_hooks:assemble
+> Task :holo_hooks:build
+> Task :holo_features_part_2:remapSourcesJar
+> Task :holo_features_part_2:assemble
+> Task :holo_features_part_2:build
+> Task :holo_mainmenu:remapSourcesJar
+> Task :holo_rendering:remapSourcesJar
+> Task :holo_rendering:assemble
+> Task :holo_rendering:build
+> Task :holo_hud_theme_2:remapJar
+> Task :holo_hud_theme_2:assemble
+> Task :holo_hud_theme_2:build
+> Task :holo_api:remapSourcesJar
+> Task :holo_api:assemble
+> Task :holo_api:build
+> Task :holo_gui_theme_1:remapSourcesJar
+> Task :holo_gui_theme_1:assemble
+> Task :holo_gui_theme_1:build
+> Task :holo_core:remapSourcesJar
+> Task :holo_core:assemble
+> Task :holo_core:build
+> Task :holo_hud_theme_3:remapJar
+> Task :holo_hud_theme_3:assemble
+> Task :holo_hud_theme_3:build
+> Task :holo_mainmenu:remapJar
+> Task :holo_mainmenu:assemble
+> Task :holo_mainmenu:build
+> Task :build
+> Task :collectJars UP-TO-DATE
+
+BUILD SUCCESSFUL in 37s
+121 actionable tasks: 105 executed, 15 from cache, 1 up-to-date

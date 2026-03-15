@@ -41,7 +41,7 @@
  * @author Kuruma
  * @since 4.0.0
  */
-package Holo.Project.features.part2;
+package Holo.Project.features.part3;
 
 import Holo.Project.api.feature.settings.TargetHudParticleState;
 import Holo.Project.api.feature.settings.TargetHudParticleType;
