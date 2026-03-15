@@ -16,7 +16,12 @@
     "MixinChatScreen",
     "MixinItemCooldownManager",
     "MixinClientPlayNetworkHandler",
-    "MixinBossBarHud"
+    "MixinBossBarHud",
+    "MixinGameRenderer",
+    "MixinDrawContext",
+    "MixinBackgroundRenderer",
+    "MixinClientPlayerInteractionManager",
+    "MixinClientWorld"
   ],
   "injectors": {
     "defaultRequire": 1

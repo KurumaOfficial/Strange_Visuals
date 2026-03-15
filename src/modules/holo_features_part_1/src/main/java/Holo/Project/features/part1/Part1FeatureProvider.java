@@ -22,7 +22,11 @@ public class Part1FeatureProvider implements FeatureProvider {
             new NoFireFeature(),
             new StyleSwitcherFeature(),
             new ThemeFeature(),
-            new IconsFeature()       // F021: Icons HUD module
+            new IconsFeature(),       // F021: Icons HUD module
+            new AspectRatioFeature(), // F043: AspectRatio OTHER module
+            new FogFeature(),         // F035: Fog VISUAL module
+            new HitSoundsFeature(),   // F046: HitSounds OTHER module
+            new BalancerFeature()     // F050: Balancer MCTIERS module
         );
     }
 
