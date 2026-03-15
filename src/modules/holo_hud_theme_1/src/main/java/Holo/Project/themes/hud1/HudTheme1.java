@@ -11,17 +11,23 @@
  * HudStyle.getRenderer(elementId)      →  HudTheme1.getRenderer(elementId)
  * </pre>
  *
- * <h2>Текущие рендереры (S014, F006, F016, F019, F013, F011):</h2>
+ * <h2>Текущие рендереры (S014, F006-F019):</h2>
  * <ul>
- *   <li>{@code "armor"}        → {@link Holo.Project.themes.hud1.renderers.ArmorHudRenderer}</li>
- *   <li>{@code "potions"}      → {@link Holo.Project.themes.hud1.renderers.PotionsHudRenderer}</li>
- *   <li>{@code "watermark"}    → {@link Holo.Project.themes.hud1.renderers.WatermarkHudRenderer}</li>
- *   <li>{@code "modules_list"} → {@link Holo.Project.themes.hud1.renderers.ModulesListHudRenderer}</li>
- *   <li>{@code "hot_keys"}     → {@link Holo.Project.themes.hud1.renderers.HotKeysHudRenderer}</li>
+ *   <li>{@code "armor"}         → {@link Holo.Project.themes.hud1.renderers.ArmorHudRenderer}</li>
+ *   <li>{@code "potions"}       → {@link Holo.Project.themes.hud1.renderers.PotionsHudRenderer}</li>
+ *   <li>{@code "watermark"}     → {@link Holo.Project.themes.hud1.renderers.WatermarkHudRenderer}</li>
+ *   <li>{@code "modules_list"}  → {@link Holo.Project.themes.hud1.renderers.ModulesListHudRenderer}</li>
+ *   <li>{@code "hot_keys"}      → {@link Holo.Project.themes.hud1.renderers.HotKeysHudRenderer}</li>
+ *   <li>{@code "hot_bar"}       → {@link Holo.Project.themes.hud1.renderers.HotBarHudRenderer}</li>
+ *   <li>{@code "cool_downs"}    → {@link Holo.Project.themes.hud1.renderers.CoolDownsHudRenderer}</li>
+ *   <li>{@code "consumable"}    → {@link Holo.Project.themes.hud1.renderers.ConsumableHudRenderer}</li>
+ *   <li>{@code "player_info"}   → {@link Holo.Project.themes.hud1.renderers.PlayerInfoHudRenderer}</li>
+ *   <li>{@code "inventory"}     → {@link Holo.Project.themes.hud1.renderers.InventoryHudRenderer}</li>
+ *   <li>{@code "notifications"} → {@link Holo.Project.themes.hud1.renderers.NotificationsHudRenderer}</li>
+ *   <li>{@code "scoreboard"}    → {@link Holo.Project.themes.hud1.renderers.ScoreboardHudRenderer}</li>
+ *   <li>{@code "target_hud"}    → {@link Holo.Project.themes.hud1.renderers.TargetHudHudRenderer}</li>
+ *   <li>{@code "boss_bars"}     → {@link Holo.Project.themes.hud1.renderers.BossBarsHudRenderer}</li>
  * </ul>
- *
- * <p>Остальные HUD-элементы пока не имеют themed renderer внутри этого модуля
- * и поэтому честно уходят в vanilla fallback через {@link Holo.Project.core.hud.HudManager}.</p>
  *
  * @author Kuruma
  * @since 4.0.0
@@ -31,12 +37,18 @@ package Holo.Project.themes.hud1;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.theme.HudTheme;
 import Holo.Project.themes.hud1.renderers.ArmorHudRenderer;
+import Holo.Project.themes.hud1.renderers.BossBarsHudRenderer;
 import Holo.Project.themes.hud1.renderers.ConsumableHudRenderer;
 import Holo.Project.themes.hud1.renderers.CoolDownsHudRenderer;
 import Holo.Project.themes.hud1.renderers.HotKeysHudRenderer;
 import Holo.Project.themes.hud1.renderers.ModulesListHudRenderer;
 import Holo.Project.themes.hud1.renderers.PotionsHudRenderer;
 import Holo.Project.themes.hud1.renderers.HotBarHudRenderer;
+import Holo.Project.themes.hud1.renderers.InventoryHudRenderer;
+import Holo.Project.themes.hud1.renderers.NotificationsHudRenderer;
+import Holo.Project.themes.hud1.renderers.ScoreboardHudRenderer;
+import Holo.Project.themes.hud1.renderers.TargetHudHudRenderer;
+import Holo.Project.themes.hud1.renderers.PlayerInfoHudRenderer;
 import Holo.Project.themes.hud1.renderers.WatermarkHudRenderer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -72,7 +84,19 @@ public final class HudTheme1 implements HudTheme {
         // F009: CoolDownsHudRenderer
         Map.entry("cool_downs",   new CoolDownsHudRenderer()),
         // F008: ConsumableHudRenderer
-        Map.entry("consumable",   new ConsumableHudRenderer())
+        Map.entry("consumable",   new ConsumableHudRenderer()),
+        // F015: PlayerInfoHudRenderer
+        Map.entry("player_info",  new PlayerInfoHudRenderer()),
+        // F012: InventoryHudRenderer
+        Map.entry("inventory",    new InventoryHudRenderer()),
+        // F014: NotificationsHudRenderer
+        Map.entry("notifications", new NotificationsHudRenderer()),
+        // F017: ScoreboardHudRenderer
+        Map.entry("scoreboard",    new ScoreboardHudRenderer()),
+        // F018: TargetHudHudRenderer
+        Map.entry("target_hud",    new TargetHudHudRenderer()),
+        // F007: BossBarsHudRenderer
+        Map.entry("boss_bars",     new BossBarsHudRenderer())
 
         // Непокрытые элементы намеренно не регистрируются: HudManager
         // использует vanilla fallback element.render(...).

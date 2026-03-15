@@ -14,7 +14,9 @@
     "MixinDownloadingTerrainScreen",
     "MixinConnectScreen",
     "MixinChatScreen",
-    "MixinItemCooldownManager"
+    "MixinItemCooldownManager",
+    "MixinClientPlayNetworkHandler",
+    "MixinBossBarHud"
   ],
   "injectors": {
     "defaultRequire": 1

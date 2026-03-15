@@ -31,7 +31,13 @@ public class Part2FeatureProvider implements FeatureProvider {
             new HotKeysFeature(),
             new HotBarFeature(),
             new CoolDownsFeature(),
-            new ConsumableFeature()
+            new ConsumableFeature(),
+            new PlayerInfoFeature(),   // F015
+            new InventoryFeature(),    // F012
+            new NotificationsFeature(), // F014
+            new ScoreboardFeature(),  // F017
+            new TargetHudFeature(),   // F018
+            new BossBarsFeature()     // F007
         );
     }
 

@@ -58,6 +58,11 @@ public final class HudTextures {
     /** Иконка сервера. */
     public static final Identifier SERVER  = Identifier.of(NS, "textures/hud/server.png");
 
+    /** Иконка инвентаря — используется в Inventory HUD. */
+    public static final Identifier INV     = Identifier.of(NS, "textures/hud/inv.png");
+
+    /** Иконка колокола — используется в Notifications HUD. */
+    public static final Identifier BELL    = Identifier.of(NS, "textures/hud/bell.png");
     // ═══════════════════════════════════════════════════════════════
     // HotBar Icons (textures/hotbar/<name>.png)
     // ═══════════════════════════════════════════════════════════════
