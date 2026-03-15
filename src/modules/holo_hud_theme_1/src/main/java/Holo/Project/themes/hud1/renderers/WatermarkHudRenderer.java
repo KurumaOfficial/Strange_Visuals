@@ -31,6 +31,7 @@
 package Holo.Project.themes.hud1.renderers;
 
 import Holo.Project.api.core.HoloCoreAccessor;
+import Holo.Project.api.feature.settings.IconsHudSettings;
 import Holo.Project.api.feature.settings.WatermarkHudSettings;
 import Holo.Project.api.feature.settings.WatermarkStyle;
 import Holo.Project.api.hud.HudElementRenderer;
@@ -116,6 +117,17 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
 
     private static boolean missingSettingsWarned;
 
+    // F021 Icons fallback
+    private static final IconsHudSettings DEFAULT_ICONS = new IconsHudSettings() {
+        @Override public boolean isEnabled()    { return false; }
+        @Override public boolean showIcons()    { return true; }
+        @Override public boolean coloredIcons() { return false; }
+        @Override public boolean iconGradient() { return false; }
+        @Override public int     getIconColor() { return 0xFFFFFFFF; } // holo.png default = white
+    };
+
+    private static volatile boolean missingIconsWarned;
+
     // ─────────────────────────────────────────────────── HudElementRenderer ──
 
     @Override
@@ -184,12 +196,14 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         int curX = x + PADDING;
         int textY = y + PADDING;
         MatrixStack matrices = ctx.getMatrices();
+        // F021: цвет иконки через Icons module
+        int iconColor = resolveIconSettings().getIconColor();
 
         for (int i = 0; i < components.size(); i++) {
             ComponentEntry entry = components.get(i);
 
             // Рисуем текст компонента
-            drawComponentText(ctx, font, matrices, entry, curX, textY);
+            drawComponentText(ctx, font, matrices, entry, curX, textY, iconColor);
             curX += measureWidth(font, entry);
 
             // Разделитель между компонентами
@@ -219,6 +233,8 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         int curX = x;
         int boxH = LINE_HEIGHT + PADDING * 2;
         MatrixStack matrices = ctx.getMatrices();
+        // F021
+        int iconColor = resolveIconSettings().getIconColor();
 
         for (ComponentEntry entry : components) {
             int compW = measureWidth(font, entry) + PADDING * 2;
@@ -228,7 +244,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
                 ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), curX, y, compW, boxH, CORNER_RADIUS, 1.0f, 0, OUTLINE_COLOR);
             }
 
-            drawComponentText(ctx, font, matrices, entry, curX + PADDING, y + PADDING);
+            drawComponentText(ctx, font, matrices, entry, curX + PADDING, y + PADDING, iconColor);
             curX += compW + 2;
         }
     }
@@ -289,12 +305,14 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         @NotNull FontRenderer font,
         @NotNull MatrixStack matrices,
         @NotNull ComponentEntry entry,
-        int x, int y
+        int x, int y,
+        int iconColor
     ) {
         if (entry.type() == ComponentType.ICON) {
             // Рисуем holo.png — центрировано по вертикали относительно LINE_HEIGHT
+            // F021: цвет из Icons module (getIconColor())
             int iconY = y + (LINE_HEIGHT - ICON_SIZE) / 2;
-            HudTextures.drawIcon(ctx, HudTextures.HOLO, x, iconY, ICON_SIZE);
+            HudTextures.drawIcon(ctx, HudTextures.HOLO, x, iconY, ICON_SIZE, iconColor);
         } else if (entry.type() == ComponentType.GRADIENT) {
             // Анимированный градиент для Текста (Client Name)
             font.drawAnimatedGradientString(matrices, entry.text(), x, y, ACCENT_COLOR, ACCENT_COLOR_END);
@@ -411,6 +429,27 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
     }
 
     // ─────────────────────────────────────────────────── settings resolution ──
+
+    // F021
+    private static IconsHudSettings resolveIconSettings() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return DEFAULT_ICONS;
+            return core.services().get(IconsHudSettings.class).orElseGet(() -> {
+                if (!missingIconsWarned) {
+                    missingIconsWarned = true;
+                    HoloLogger.warn("WatermarkHudRenderer: IconsHudSettings missing — using white for holo icon");
+                }
+                return DEFAULT_ICONS;
+            });
+        } catch (Exception e) {
+            if (!missingIconsWarned) {
+                missingIconsWarned = true;
+                HoloLogger.error("WatermarkHudRenderer: failed to resolve IconsHudSettings", e);
+            }
+            return DEFAULT_ICONS;
+        }
+    }
 
     @NotNull
     private static WatermarkHudSettings resolveSettings() {

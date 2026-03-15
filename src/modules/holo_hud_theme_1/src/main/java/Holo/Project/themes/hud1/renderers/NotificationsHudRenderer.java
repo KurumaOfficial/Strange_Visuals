@@ -28,6 +28,7 @@
 package Holo.Project.themes.hud1.renderers;
 
 import Holo.Project.api.core.HoloCoreAccessor;
+import Holo.Project.api.feature.settings.IconsHudSettings;
 import Holo.Project.api.feature.settings.NotificationEntry;
 import Holo.Project.api.feature.settings.NotificationsHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
@@ -107,6 +108,21 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
     private static boolean layoutModeWarned;
 
     // ═══════════════════════════════════════════════════════════════════════
+    // F021 Icons fallback
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /** Fallback когда IconsFeature ещё не загружена — иконки в TEXT_COLOR. */
+    private static final IconsHudSettings DEFAULT_ICONS = new IconsHudSettings() {
+        @Override public boolean isEnabled()    { return false; }
+        @Override public boolean showIcons()    { return true; }
+        @Override public boolean coloredIcons() { return false; }
+        @Override public boolean iconGradient() { return false; }
+        @Override public int     getIconColor() { return TEXT_COLOR; }
+    };
+
+    private static volatile boolean missingIconsWarned;
+
+    // ═══════════════════════════════════════════════════════════════════════
     // HudElementRenderer — identity
     // ═══════════════════════════════════════════════════════════════════════
 
@@ -167,8 +183,8 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
             int bgColor      = applyAlpha(BG_COLOR,      anim);
             int outlineColor = applyAlpha(OUTLINE_COLOR, anim);
             int textColorA   = applyAlpha(TEXT_COLOR,    anim);
-            // MVP: TEXT_COLOR for icon (TODO F021 Icons module — colored / gradient)
-            int iconColor    = applyAlpha(TEXT_COLOR,    anim);
+            // F021: icon color via Icons module (colored / gradient)
+            int iconColor    = applyAlpha(resolveIconSettings().getIconColor(), anim);
 
             // Background: blurShape() → ShapeRenderer.drawRoundedRect (MVP)
             ShapeRenderer.drawRoundedRect(
@@ -262,6 +278,29 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
                 HoloLogger.error("NotificationsHudRenderer: failed to resolve settings", e);
             }
             return DEFAULT_SETTINGS;
+        }
+    }
+
+    // F021
+    private static IconsHudSettings resolveIconSettings() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return DEFAULT_ICONS;
+            return core.services()
+                    .get(IconsHudSettings.class)
+                    .orElseGet(() -> {
+                        if (!missingIconsWarned) {
+                            missingIconsWarned = true;
+                            HoloLogger.warn("NotificationsHudRenderer: IconsHudSettings missing — using TEXT_COLOR for icons");
+                        }
+                        return DEFAULT_ICONS;
+                    });
+        } catch (Exception e) {
+            if (!missingIconsWarned) {
+                missingIconsWarned = true;
+                HoloLogger.error("NotificationsHudRenderer: failed to resolve IconsHudSettings", e);
+            }
+            return DEFAULT_ICONS;
         }
     }
 }

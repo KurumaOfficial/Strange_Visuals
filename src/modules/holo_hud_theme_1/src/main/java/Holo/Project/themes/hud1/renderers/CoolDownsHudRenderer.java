@@ -9,6 +9,7 @@ package Holo.Project.themes.hud1.renderers;
 import Holo.Project.api.core.HoloCoreAccessor;
 import Holo.Project.api.feature.settings.CoolDownsEntry;
 import Holo.Project.api.feature.settings.CoolDownsHudSettings;
+import Holo.Project.api.feature.settings.IconsHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.hud.HudManagerService;
 import Holo.Project.rendering.font.FontRenderer;
@@ -63,6 +64,17 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
 
     private static boolean missingSettingsWarned;
     private static boolean layoutModeWarned;
+
+    // F021 Icons fallback
+    private static final IconsHudSettings DEFAULT_ICONS = new IconsHudSettings() {
+        @Override public boolean isEnabled()    { return false; }
+        @Override public boolean showIcons()    { return true; }
+        @Override public boolean coloredIcons() { return false; }
+        @Override public boolean iconGradient() { return false; }
+        @Override public int     getIconColor() { return TEXT_COLOR; }
+    };
+
+    private static volatile boolean missingIconsWarned;
 
     @Override
     @NotNull
@@ -124,7 +136,7 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
                 (int) (x + totalWidth - HEADER_ICON_SIZE - HEADER_ICON_PAD),
                 (int) (y + HEADER_ICON_Y),
                 HEADER_ICON_SIZE,
-                TEXT_COLOR
+                resolveIconSettings().getIconColor()  // F021
             );
         } else {
             ShapeRenderer.drawRoundedRect(matrices, x, y, totalWidth, totalHeight, CORNER_RADIUS, BG_COLOR);
@@ -238,6 +250,27 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
                 HoloLogger.error("CoolDownsHudRenderer: failed to resolve CoolDownsHudSettings; using defaults", e);
             }
             return DEFAULT_SETTINGS;
+        }
+    }
+
+    // F021
+    private static IconsHudSettings resolveIconSettings() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return DEFAULT_ICONS;
+            return core.services().get(IconsHudSettings.class).orElseGet(() -> {
+                if (!missingIconsWarned) {
+                    missingIconsWarned = true;
+                    HoloLogger.warn("CoolDownsHudRenderer: IconsHudSettings missing — using TEXT_COLOR for icons");
+                }
+                return DEFAULT_ICONS;
+            });
+        } catch (Exception e) {
+            if (!missingIconsWarned) {
+                missingIconsWarned = true;
+                HoloLogger.error("CoolDownsHudRenderer: failed to resolve IconsHudSettings", e);
+            }
+            return DEFAULT_ICONS;
         }
     }
 }

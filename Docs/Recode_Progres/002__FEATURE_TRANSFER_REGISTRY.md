@@ -1,7 +1,7 @@
 ﻿# FEATURE TRANSFER REGISTRY — Holo Visuals RECODE
 > **Дата создания:** 7 марта 2026
-> **Последнее обновление:** 16 марта 2026
-> **Сессия:** 58 (F007 BossBars IN_PROGRESS: 5 файлов создано + интеграция + BUILD SUCCESSFUL)
+> **Последнее обновление:** 17 марта 2026
+> **Сессия:** 59 (F021 Icons DONE: IconsHudSettings + IconsFeature + 5 рендереров. BUILD SUCCESSFUL.)
 
 > **КРИТИЧЕСКОЕ ПРАВИЛО ПО ASSETS / PNG:**
 > - Самовольно менять PNG-ассеты, перерисовывать их, подменять другими файлами или переносить между модулями — **ЗАПРЕЩЕНО**.
@@ -18,13 +18,13 @@
 | SYSTEM         | 16    | 15   | 0           | 0                   | 1       | 0           |
 | CLIENT         | 5     | 2    | 0           | 0                   | 1       | 2           |
 | HUD Draggable  | 14    | 0    | 14          | 0                   | 0       | 0           |
-| HUD Static     | 6     | 1    | 0           | 0                   | 2       | 3           |
+| HUD Static     | 6     | 2    | 0           | 0                   | 2       | 2           |
 | VISUALS        | 8     | 0    | 0           | 0                   | 8       | 0           |
 | WORLD          | 5     | 0    | 0           | 0                   | 3       | 2           |
 | PARTICLES      | 4     | 0    | 0           | 0                   | 0       | 4           |
 | OTHER          | 7     | 0    | 0           | 0                   | 4       | 3           |
 | MCTIERS        | 1     | 0    | 0           | 0                   | 0       | 1           |
-| **ИТОГО**      | **66**| **17**| **14**     | **0**               | **20**  | **15**      |
+| **ИТОГО**      | **66**| **18**| **14**     | **0**               | **20**  | **14**      |
 
 > **Ключ статусов:**
 > - `DONE` — реализовано + зарегистрировано + достижимо + работает при дефолтах
@@ -238,7 +238,7 @@ BLOCKED причины:
 | F016 | Potions     | `modules/hud/Potions.java` + `draggables/Potions.java`       | Активные эффекты зелий (иконки, таймер, уровень)               | 4        | **IN_PROGRESS**       | `holo_features_part_2/PotionsFeature.java` + `holo_hud_theme_1/renderers/PotionsHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (4 шт.), анимация реализована. Рендер упрощён: нет blur/скругления, icon 8px vs 16px, vanilla font vs Fonts.getSize(13), header icon — первый эффект вместо potion.png. Gap-анализ → раздел «Рендереры F006/F016/F019». |
 | F017 | ScoreBoard  | `modules/hud/ScoreBoard.java` + `draggables/ScoreBoard.java` | Кастомный скорборд (заголовок)                                 | 2        | **IN_PROGRESS**       | `holo_api/ScoreboardHudSettings.java` + `holo_features_part_2/ScoreboardFeature.java` + `holo_hud_theme_1/renderers/ScoreboardHudRenderer.java` | ⚠️ **MVP-заглушка.** 2 настройки 1:1 (showHeader/darkenHeader). SIDEBAR objective, sort by value() desc + owner() ci 1:1. Font 16 INTER_BOLD, headerH=14, padding=3, динамическая ширина. NO mixin. Gap: blur→ShapeRenderer, auto-right-align MVP пропущен. |
 | F018 | TargetHud   | `modules/hud/TargetHud.java` + `draggables/TargetHud.java` + `draggables/particles/TargetHudParticle.java` | Информация о цели (HP, броня) + 2D/3D + 18 типов частиц | 25 | **IN_PROGRESS**       | `holo_api/TargetHudParticleType.java` + `holo_api/TargetHudParticleState.java` + `holo_api/TargetHudSettings.java` + `holo_features_part_2/TargetHudParticle.java` + `holo_features_part_2/TargetHudFeature.java` + `holo_hud_theme_1/renderers/TargetHudHudRenderer.java` | ⚠️ **MVP-заглушка.** 25 настроек 1:1 (7 групп). Default(100×36)+Round(120×46) рендер работает. Скин-face через PlayerListEntry.getSkinTextures(). Частицы: 18 типов (CUBE/PYRAMID/NETWORK2D→colored rect MVP). Gap: 3D ProjectionUtil пропущен; Network2D links не рисуются; blurShape→ShapeRenderer. |
-| F019 | Watermark   | `modules/hud/Watermark.java` + `draggables/watermark/*`      | Ватермарк (Mono/Split, ClientIcon, Role, FPS, IP, Ping, CPU, RAM) | 6        | **IN_PROGRESS**       | `holo_features_part_2/WatermarkFeature.java` + `holo_hud_theme_1/renderers/WatermarkHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (6 шт.), Mono+Split рендер работает. Рендер упрощён: font 11px vs 15px, gradient hardcoded (не ThemeColorService), Icon — placeholder (TODO F021), Role — hardcoded «User» (нет RoleService). Gap-анализ → раздел «Рендереры F006/F016/F019». |
+| F019 | Watermark   | `modules/hud/Watermark.java` + `draggables/watermark/*`      | Ватермарк (Mono/Split, ClientIcon, Role, FPS, IP, Ping, CPU, RAM) | 6        | **IN_PROGRESS**       | `holo_features_part_2/WatermarkFeature.java` + `holo_hud_theme_1/renderers/WatermarkHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (6 шт.), Mono+Split рендер работает. Рендер упрощён: font 11px vs 15px, gradient hardcoded (не ThemeColorService), Icon — ✅ S59 holo.png via resolveIconSettings(), Role — hardcoded «User» (нет RoleService). Gap-анализ → раздел «Рендереры F006/F016/F019». |
 
 ### F019 Watermark — Настройки (IN_PROGRESS — частично реализовано)
 
@@ -316,7 +316,7 @@ BLOCKED причины:
 |--------------------------|-----------------------------------------------------------------------|----------------------------------------------------|------------|
 | Шрифт                    | `Fonts.getSize(15, INTER_DEFAULT)`                                    | `Fonts.getSize(11, INTER_DEFAULT)` ← **размер 11 вместо 15** | ❌ НЕ 1:1 |
 | Gradient цвета           | `ColorUtil.getClientColor()` → из ThemeFeature (динамический)         | Hardcoded `0xFFCC55FF / 0xFF55AAFF`                | ❌        |
-| Icon компонент           | `ClientIconComponent` → рендерит `holo_3.png` / `holo_2.png`         | Текст `"Holo"` с gradient (placeholder)            | ❌ TODO F021 |
+| Icon компонент           | `ClientIconComponent` → рендерит `holo_3.png` / `holo_2.png`         | HudTextures.HOLO, цвет через resolveIconSettings().getIconColor() ✅ S59 | ✅ S59 |
 | Role компонент           | `RoleComponent` — роль из файла/сервиса                               | Hardcoded `"User"` (нет RoleService)               | ❌        |
 | Фон Mono/Split           | `blurShape()` в fallback; `ShapeRenderer` в RECODE                   | `ShapeRenderer.drawRoundedRect()` + outline        | ✅ лучше fallback |
 | componentWidths smooth   | `getSmoothedWidth()` — плавная анимация ширины компонентов            | Статическая ширина (нет анимации)                  | ❌        |
@@ -330,7 +330,7 @@ BLOCKED причины:
 **Что нужно сделать (Renderer Polish):**
 1. Исправить font size: `Fonts.getSize(11, ...)` → `Fonts.getSize(15, ...)`
 2. Подключить ThemeColorService для gradient цветов (вместо hardcoded)
-3. Реализовать Icon компонент через F021 Icons (текстура `holo_3.png`)
+3. ✅ **Icon компонент через F021 Icons** — подключён S59 (HudTextures.HOLO + resolveIconSettings().getIconColor())
 4. RoleService: хотя бы конфиг-stub (имя из файла или дефолт "Developer")
 5. Опционально: `getSmoothedWidth()` анимация и `balanceLines()` wrap
 
@@ -419,7 +419,7 @@ BLOCKED причины:
 | ID   | Название    | Файлы оригинала                                          | Описание                                                       | Настроек | Статус          | Файлы RECODE                                               | Примечание                        |
 |------|-------------|----------------------------------------------------------|----------------------------------------------------------------|----------|-----------------|------------------------------------------------------------|-----------------------------------|
 | F020 | CrossHair   | `modules/hud/CrossHair.java`                             | Кастомный прицел (Cross/Blob/Ring, динамика, multi-color)      | ~30      | **NOT_STARTED** | —                                                          | Рендер через MixinInGameHud ✅    |
-| F021 | Icons       | `modules/hud/Icons.java`                                 | Иконки в UI (toggle, цвет, градиент)                           | 3        | **NOT_STARTED** | —                                                          | Нет зависимостей от отсутствующих мексин |
+| F021 | Icons       | `modules/hud/Icons.java`                                 | Иконки в UI (toggle, цвет, градиент)                           | 3        | **DONE**        | `holo_api/.../feature/settings/IconsHudSettings.java` + `holo_features_part_1/.../IconsFeature.java` | Сессия 59. 3 настройки 1:1. ThemeColorService. 5 рендереров подключены. BUILD SUCCESSFUL. |
 | F022 | ItemOverlay | `modules/hud/ItemOverlay.java`                           | Кастомный оверлей предметов (прочность/стак/кулдаун)           | ~15      | **NOT_STARTED** | —                                                          | Нет зависимостей критических      |
 | F023 | NoFire      | `modules/hud/NoFire.java`                                | Скрытие/смещение/прозрачность огня на экране                   | 3        | **DONE**        | `holo_features_part_1/.../NoFireFeature.java` + `holo_hooks/.../MixinInGameOverlayRenderer.java` | Полностью реализован |
 | F024 | TabList     | `modules/hud/TabList.java`                               | Кастомный Tab-list (подсветка друзей)                          | 2        | **BLOCKED**     | —                                                          | [MX-PlayerListHudMixin]           |
@@ -476,6 +476,56 @@ BLOCKED причины:
 | blobRetractSpeed     | ValueSetting      | 5.0, range [1.0..10.0] (visible: Blob)                                       |
 | fillEnabled          | BooleanSetting    | true (visible: Blob)                                                         |
 | fillAlpha            | ValueSetting      | 0.5, range [0.0..1.0] (visible: Blob + fill)                                |
+
+---
+
+### F021 Icons — Таблица Settings (DONE)
+
+| settingId       | Тип            | Дефолт оригинал | Дефолт RECODE | Статус |
+|-----------------|----------------|-----------------|---------------|--------|
+| (enabled)       | BooleanSetting | false           | false         | ✅ 1:1 |
+| show_icons      | BooleanSetting | true            | true          | ✅ 1:1 |
+| colored_icons   | BooleanSetting | true            | true          | ✅ 1:1 |
+| icon_gradient   | BooleanSetting | true            | true          | ✅ 1:1 |
+
+### F021 Icons — Таблица Behaviour (DONE)
+
+| поведение/действие                   | оригинал                                                    | RECODE                                                        | статус |
+|--------------------------------------|-------------------------------------------------------------|---------------------------------------------------------------|--------|
+| isEnabled() = включён                | `module.isEnabled()` глобальный флаг иконок                 | `AbstractFeatureSettings.isEnabled()` (default=false)         | ✅ 1:1 |
+| showIcons() = показывать иконки      | `data.showIcons()`                                          | `settings.show_icons.getValue()`                              | ✅ 1:1 |
+| coloredIcons() = цветные иконки      | `data.coloredIcons()`                                       | `settings.colored_icons.getValue()`                           | ✅ 1:1 |
+| iconGradient() = градиентный цвет    | `data.iconGradient()`                                       | `settings.icon_gradient.getValue()`                           | ✅ 1:1 |
+| getIconColor() логика (1:1)          | `!colored→TEXT_COLOR`, `colored+gradient→fade(8)`, `colored+!gradient→getClientColor()` | Точно то же: 3 ветки + ThemeColorService fallback | ✅ 1:1 |
+| TEXT_COLOR константа                 | `0xFFCCCCCC`                                                | `0xFFCCCCCC`                                                  | ✅ 1:1 |
+
+### F021 Icons — Таблица Resources (DONE)
+
+| ресурс          | описание                                      | статус |
+|-----------------|-----------------------------------------------|--------|
+| PNG-ассеты      | Нет собственных текстур — управляет цветом чужих иконок | ✅ N/A |
+
+### F021 Icons — Таблица Integration (DONE)
+
+| компонент                 | где зарегистрирован                                           | путь вызова в рантайме                                          | статус |
+|---------------------------|---------------------------------------------------------------|-----------------------------------------------------------------|--------|
+| IconsFeature              | `Part1FeatureProvider → FeatureManager`                       | fabric.mod.json → Part1FeatureProvider → provideFeatures()     | ✅ OK  |
+| IconsHudSettings (service)| `onRegister`: `ctx.services().register(IconsHudSettings.class, this)` | ServiceRegistry → рендереры                          | ✅ OK  |
+| NotificationsHudRenderer  | `resolveIconSettings()` → `getIconColor()`                    | bell.png иконка цвет                                            | ✅ OK  |
+| InventoryHudRenderer      | `resolveIconSettings()` → `getIconColor()`                    | inv.png иконка цвет в header                                    | ✅ OK  |
+| CoolDownsHudRenderer      | `resolveIconSettings()` → `getIconColor()`                    | clock.png иконка цвет в header                                  | ✅ OK  |
+| PlayerInfoHudRenderer     | `resolveIconSettings()` → `showIcons()` + `getIconColor()`    | BPS/TPS/XYZ иконки: видимость + цвет во всех 3 layout           | ✅ OK  |
+| WatermarkHudRenderer      | `resolveIconSettings()` → `getIconColor()` → `drawComponentText(…, iconColor)` | holo.png иконка цвет                        | ✅ OK  |
+
+### F021 Icons — Таблица Dependencies (DONE)
+
+| зависимость              | тип       | доступна в RECODE?                                | статус |
+|--------------------------|-----------|---------------------------------------------------|--------|
+| AbstractFeatureSettings  | Class     | Да — holo_api                                     | ✅ OK  |
+| ServiceRegistry (S002)   | System    | Да — DONE                                         | ✅ OK  |
+| ThemeColorService (S003) | Service   | Да — зарегистрирован через ThemeFeature (F005)    | ✅ OK  |
+| BooleanSetting           | Setting   | Да — holo_api                                     | ✅ OK  |
+| FeatureCategory.CLIENT   | Enum      | Да — присутствует в FeatureCategory               | ✅ OK  |
 
 ---
 
@@ -744,7 +794,7 @@ F001 FakePlayer — требует 3 миксина + полный entity render
 Выполняется ПОСЛЕ переноса F013–F015, не блокирует основной поток.
 - F006 `ArmorHudRenderer`: blur-фон → rounded rect + outline, durability bars
 - F016 `PotionsHudRenderer`: rounded rect, Fonts.getSize(13/15), icon 8→16, header potion.png
-- F019 `WatermarkHudRenderer`: font 11→15, ThemeColorService gradient, Icon (F021), RoleService
+- F019 `WatermarkHudRenderer`: font 11→15, ThemeColorService gradient, ✅ Icon (S59), RoleService
 
 > ⚠️ После реализации F013 — запустить `gradlew build` для проверки всей Part2 цепочки.
 
@@ -932,14 +982,14 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 | **getSmoothedWidth()**      | `lerp` внутри каждого компонента для плавного изменения ширины         | Ширина вычисляется заново каждый кадр (нет lerp)           | ⚠️ Приближение |
 | **Separator цвет**          | `colorWithAlpha(WHITE, 0.5)` / accent / gradient                       | 0x80FFFFFF / ACCENT_START / cycling gradient               | ✅ 1:1    |
 | **Font**                    | `Fonts.getSize(15, INTER_DEFAULT)`                                     | Идентично ✅                                               | ✅ 1:1    |
-| **Icons через Icons-модуль** | `Icons.getInstance().isEnabled(BPS)` контролирует видимость           | TODO F021: иконки всегда показываются                      | ⚠️ Gap (F021) |
+| **Icons через Icons-модуль** | `Icons.getInstance().isEnabled(BPS)` контролирует видимость           | resolveIconSettings().showIcons() + getIconColor() ✅ S59      | ✅ 1:1 |
 | **Vertical chatHide alpha** | `chatHideAnimation.getOutput()` → multiplied into all colors           | `chatHideAlpha()` → `applyAlpha(color, alpha)` на все цвета | ✅ 1:1  |
 
 ### F015 — Что нужно сделать для 1:1
 
 - [ ] **Добавить blur-фон** вместо текущего rounded-rect fallback (Renderer Polish трек)
 - [ ] **Реализовать balanceLines()** — перенос строк если totalWidth > 300 (Renderer Polish трек)
-- [ ] **F021 Icons** — управление видимостью иконок через IconsHudSettings
+- [x] **F021 Icons** — управление видимостью иконок через IconsHudSettings ✅ S59
 
 ---
 
@@ -958,12 +1008,12 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 | Header icon             | `textures/inv.png` 8px                             | `HudTextures.INV` 8px                               | ✅ 1:1    |
 | NO mixin                | прямое чтение в `tick()`                           | прямое чтение в `onTick()`                          | ✅ 1:1    |
 | Фон                     | `blurShape()` + Gaussian blur 10px                 | `ShapeRenderer.drawRoundedRect` — плоский            | ❌ НЕ 1:1 |
-| Icon color              | через Icons-модуль                                 | hardcoded `TEXT_COLOR` (TODO F021)                  | ⚠️ Gap    |
+| Icon color              | через Icons-модуль                                 | resolveIconSettings().getIconColor() ✅ S59          | ✅ S59    |
 
 ### F012 — Что нужно сделать для 1:1
 
 - [ ] **Добавить blur-фон** вместо ShapeRenderer.drawRoundedRect (Renderer Polish трек)
-- [ ] **F021 Icons** — управление цветом иконки через IconsHudSettings
+- [x] **F021 Icons** — управление цветом иконки через IconsHudSettings ✅ S59
 
 ---
 
@@ -981,14 +1031,14 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 | Удаление istekshih      | `now > removeTime \|\| anim.isFinished(BACKWARDS)`  | то же 1:1                                                | ✅ 1:1    |
 | ChatScreen пример         | setScreen(ChatScreen) → addList(MAX_VALUE)          | onTick() polling 1:1                                  | ✅ 1:1    |
 | Авто-центрирование X   | setX((screenW-100)/2) пер tick                     | (screenW-notifWidth)/2 в рендерере                | ✅ 1:1    |
-| Икона bell.png            | 8px, цвет через Icons-модуль                      | HudTextures.BELL 8px, hardcoded TEXT_COLOR (TODO F021)| ⚠️ Gap    |
+| Икона bell.png            | 8px, цвет через Icons-модуль                      | HudTextures.BELL 8px, resolveIconSettings().getIconColor() ✅ S59 | ✅ S59 |
 | Alpha fade               | MathUtil.setAlpha(anim, ...)                        | applyAlpha(color, anim) на все цвета                | ✅ 1:1    |
 | Фон                       | blurShape() Gaussian blur                           | ShapeRenderer.drawRoundedRect (MVP)                   | ❌ НЕ 1:1 |
 
 ### F014 — Что нужно для 1:1
 
 - [ ] **Добавить blur-фон** вместо ShapeRenderer.drawRoundedRect (Renderer Polish трек)
-- [ ] **F021 Icons** — управление цветом иконки через IconsHudSettings
+- [x] **F021 Icons** — управление цветом иконки через IconsHudSettings ✅ S59
 
 ---
 
@@ -1097,6 +1147,7 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 
 | Сессия | Дата           | Изменение                                                      |
 |--------|----------------|----------------------------------------------------------------|
+| 59     | 17.03.2026     | **F021 Icons DONE.** Создано 2 новых файла: `IconsHudSettings.java` (holo_api, интерфейс: isEnabled/showIcons/coloredIcons/iconGradient/getIconColor, Javadoc с алгоритмом getIconColor), `IconsFeature.java` (holo_features_part_1, implements Feature+IconsHudSettings, FeatureCategory.CLIENT, id="icons", 3 BooleanSettings: show_icons=true/colored_icons=true/icon_gradient=true, super(false) — enabled=false 1:1, ThemeColorService кэш, getIconColor 3 ветки: !colored→0xFFCCCCCC, colored+gradient→getClientColorFade(HUD,"theme1",8), colored+!gradient→getClientColor(HUD,"theme1")). Изменены 6 файлов: `Part1FeatureProvider.java` (+new IconsFeature()), `NotificationsHudRenderer.java` (DEFAULT_ICONS fallback + resolveIconSettings() + getIconColor() для bell.png), `InventoryHudRenderer.java` (аналогично для inv.png header icon), `CoolDownsHudRenderer.java` (аналогично для clock.png header icon), `PlayerInfoHudRenderer.java` (resolveIconSettings, showIcons visibility во всех 3 layout vertical/split/mono, getIconColor для BPS/TPS/XYZ иконок, componentWidth(entry,showIcons) сигнатура), `WatermarkHudRenderer.java` (resolveIconSettings, drawComponentText(…,iconColor) сигнатура, HudTextures.drawIcon с цветом для holo.png). HUD Static: NOT_STARTED 3→2, DONE 1→2. ИТОГО: DONE 17→18, NOT_STARTED 15→14. **BUILD SUCCESSFUL (15 JAR, 23s, 0 ошибок).** |
 | 58     | 16.03.2026     | **F007 BossBars IN_PROGRESS.** Создано 5 новых файлов: `BossBarEntry.java` (holo_api, record: name/percent/argbColor), `BossBarHudSettings.java` (holo_api, контракт: entries()+syncBossBars()), `BossBarsFeature.java` (holo_features_part_2, 0 настроек 1:1, canDrag=false, mapBossBarColor: 5 hardcoded + default via textFormat, getWidth=156/getHeight=dynamic), `BossBarsHudRenderer.java` (holo_hud_theme_1, centerX=screenW/2, y=10f, BAR_W=156f, BAR_H=3.5f, Y_STEP=22f, 3 слоя ShapeRenderer + name label, withAlpha helper), `MixinBossBarHud.java` (holo_hooks, @Inject render(DrawContext,RenderTickCounter) HEAD cancellable, @Shadow bossBars, syncBossBars+ci.cancel). Интеграция: `Part2FeatureProvider` +BossBarsFeature, `HudTheme1` import+boss_bars→BossBarsHudRenderer, `holo_hooks.mixins.json` +MixinBossBarHud. Исправлены compile-ошибки: BLUE 0xFF8152FF→0xFF813CFF (арифметика new Color(8469759)), render(RenderContext)→render(DrawContext,int,int,float) (HudElement сигнатура), удалён healthStatus() (метод не существует, Feature.healthCheck() — default), добавлены elementDisplayName()/getWidth()/getHeight(). HUD Draggable IN_PROGRESS: 13→14, NOT_STARTED: 1→0. ИТОГО IN_PROGRESS: 13→14, NOT_STARTED: 16→15. **BUILD SUCCESSFUL (15 JAR, 20s, 0 ошибок).** |
 | 57     | 15.03.2026     | **F018 TargetHud IN_PROGRESS.** Создано 6 новых файлов: `TargetHudParticleType.java` (holo_api, 18 типов частиц enum), `TargetHudParticleState.java` (holo_api, record снапшота), `TargetHudSettings.java` (holo_api, контракт 25 настроек + runtime cache), `TargetHudParticle.java` (holo_features_part_2, физика частиц 1:1), `TargetHudFeature.java` (holo_features_part_2, 25 настроек в 7 группах, target tracking, scale animation, health lerp, particle spawn on hurtTime==9), `TargetHudHudRenderer.java` (holo_hud_theme_1, Default 100×36 + Round 120×46, skin face UV, HP bar, частицы). Интеграция: `Part2FeatureProvider` +TargetHudFeature, `HudTheme1` +target_hud→TargetHudHudRenderer. Исправлены compile-ошибки: `getValue()`→`value()` (MultiSelectSetting), `(int) Float`→`.intValue()` (4 места), `(long)`→`(int)` (AnimationFactory), `font.draw()`→`drawString()` (FontRenderer). HUD Draggable IN_PROGRESS: 12→13, NOT_STARTED: 2→1. ИТОГО IN_PROGRESS: 12→13, NOT_STARTED: 17→16. BUILD SUCCESSFUL (15 JAR, 21s, 0 ошибок). |
 | 37     | 07.03.2026     | Создан 002__FEATURE_TRANSFER_REGISTRY. Инвентаризация 50 фич + 16 систем. Подтверждено DONE: F004, F005, F023. |

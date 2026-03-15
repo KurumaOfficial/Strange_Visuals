@@ -32,6 +32,7 @@
 package Holo.Project.themes.hud1.renderers;
 
 import Holo.Project.api.core.HoloCoreAccessor;
+import Holo.Project.api.feature.settings.IconsHudSettings;
 import Holo.Project.api.feature.settings.InventoryHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.util.HoloLogger;
@@ -151,6 +152,21 @@ public final class InventoryHudRenderer implements HudElementRenderer {
     private static volatile boolean missingSettingsWarned;
 
     // ═══════════════════════════════════════════════════════════════════════
+    // F021 Icons fallback
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /** Fallback когда IconsFeature ещё не загружена — иконки в TEXT_COLOR. */
+    private static final IconsHudSettings DEFAULT_ICONS = new IconsHudSettings() {
+        @Override public boolean isEnabled()    { return false; }
+        @Override public boolean showIcons()    { return true; }
+        @Override public boolean coloredIcons() { return false; }
+        @Override public boolean iconGradient() { return false; }
+        @Override public int     getIconColor() { return TEXT_COLOR; }
+    };
+
+    private static volatile boolean missingIconsWarned;
+
+    // ═══════════════════════════════════════════════════════════════════════
     // HudElementRenderer
     // ═══════════════════════════════════════════════════════════════════════
 
@@ -217,14 +233,14 @@ public final class InventoryHudRenderer implements HudElementRenderer {
             font.drawString(matrices, "Inventory", x + HEADER_PAD, y + HEADER_TEXT_Y, TEXT_COLOR);
 
             // 1:1 оригинал: image().setTexture("textures/inv.png").render(x+width-iconSize-iconPad, y+4)
-            // TODO F021: iconColor from Icons module (coloredIcons / iconGradient)
+            // F021: icon color via Icons module
             HudTextures.drawIcon(
                 ctx,
                 HudTextures.INV,
                 x + TOTAL_W - ICON_SIZE - ICON_PAD,
                 y + ICON_PAD,
                 ICON_SIZE,
-                TEXT_COLOR
+                resolveIconSettings().getIconColor()
             );
         }
 
@@ -307,6 +323,29 @@ public final class InventoryHudRenderer implements HudElementRenderer {
                 HoloLogger.error("InventoryHudRenderer: failed to probe HudManagerService", e);
             }
             return false;
+        }
+    }
+
+    // F021
+    private static IconsHudSettings resolveIconSettings() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return DEFAULT_ICONS;
+            return core.services()
+                .get(IconsHudSettings.class)
+                .orElseGet(() -> {
+                    if (!missingIconsWarned) {
+                        missingIconsWarned = true;
+                        HoloLogger.warn("InventoryHudRenderer: IconsHudSettings missing — using TEXT_COLOR for icons");
+                    }
+                    return DEFAULT_ICONS;
+                });
+        } catch (Exception e) {
+            if (!missingIconsWarned) {
+                missingIconsWarned = true;
+                HoloLogger.error("InventoryHudRenderer: failed to resolve IconsHudSettings", e);
+            }
+            return DEFAULT_ICONS;
         }
     }
 }

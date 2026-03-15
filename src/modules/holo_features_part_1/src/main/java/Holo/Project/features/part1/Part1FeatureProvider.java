@@ -21,7 +21,8 @@ public class Part1FeatureProvider implements FeatureProvider {
             new LanguageFeature(),
             new NoFireFeature(),
             new StyleSwitcherFeature(),
-            new ThemeFeature()
+            new ThemeFeature(),
+            new IconsFeature()       // F021: Icons HUD module
         );
     }
 

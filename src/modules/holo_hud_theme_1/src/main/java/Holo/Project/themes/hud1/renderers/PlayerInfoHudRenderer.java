@@ -29,6 +29,7 @@
 package Holo.Project.themes.hud1.renderers;
 
 import Holo.Project.api.core.HoloCoreAccessor;
+import Holo.Project.api.feature.settings.IconsHudSettings;
 import Holo.Project.api.feature.settings.PlayerInfoHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
 import Holo.Project.api.util.HoloLogger;
@@ -164,6 +165,17 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
 
     private static volatile boolean missingSettingsWarned;
 
+    // F021 Icons fallback
+    private static final IconsHudSettings DEFAULT_ICONS = new IconsHudSettings() {
+        @Override public boolean isEnabled()    { return false; }
+        @Override public boolean showIcons()    { return true; }
+        @Override public boolean coloredIcons() { return false; }
+        @Override public boolean iconGradient() { return false; }
+        @Override public int     getIconColor() { return TEXT_COLOR; }
+    };
+
+    private static volatile boolean missingIconsWarned;
+
     // ═══════════════════════════════════════════════════════════════════════
     // HudElementRenderer
     // ═══════════════════════════════════════════════════════════════════════
@@ -233,6 +245,11 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
         // 1:1 оригинал: рендерер полностью пропускается если анимация закрыта
         if (alpha < 0.01f) return;
 
+        // F021: настройки Icons
+        IconsHudSettings icons = resolveIconSettings();
+        boolean showIcons = !icons.isEnabled() || icons.showIcons();
+        int iconTint = icons.getIconColor();
+
         int screenH = client.getWindow().getScaledHeight();
         int boxH = LINE_HEIGHT;
         int totalHeight = components.size() * (boxH + BOX_GAP) - BOX_GAP;
@@ -244,7 +261,7 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
         int curY = computedY;
 
         for (CompEntry entry : components) {
-            int compW = componentWidth(entry);
+            int compW = componentWidth(entry, showIcons);
 
             if (s.showBackground()) {
                 int bg  = applyAlpha(BG_COLOR,     alpha);
@@ -256,11 +273,16 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
             }
 
             int textCol = applyAlpha(TEXT_COLOR, alpha);
-            int textX   = x + PADDING + ICON_SIZE + ICON_TEXT_GAP;
 
-            HudTextures.drawIcon(ctx, entry.icon(),
-                x + PADDING, curY + ICON_Y_OFFSET,
-                ICON_SIZE, textCol);
+            // F021: показываем иконку только если Icons позволяет
+            int textX = x + PADDING;
+            if (showIcons) {
+                HudTextures.drawIcon(ctx, entry.icon(),
+                    x + PADDING, curY + ICON_Y_OFFSET,
+                    ICON_SIZE, applyAlpha(iconTint, alpha));
+                textX = x + PADDING + ICON_SIZE + ICON_TEXT_GAP;
+            }
+
             font.drawString(matrices, entry.text(),
                 textX, curY + TEXT_Y_OFFSET, textCol);
 
@@ -294,11 +316,16 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
         int computedY = screenH - LINE_HEIGHT - BOTTOM_H;
         int boxH      = LINE_HEIGHT;
 
+        // F021: настройки Icons
+        IconsHudSettings icons = resolveIconSettings();
+        boolean showIcons = !icons.isEnabled() || icons.showIcons();
+        int iconColor = icons.getIconColor();
+
         MatrixStack matrices = ctx.getMatrices();
         int curX = x;
 
         for (CompEntry entry : components) {
-            int compW = componentWidth(entry);
+            int compW = componentWidth(entry, showIcons);
 
             if (s.showBackground()) {
                 ShapeRenderer.drawRoundedRect(
@@ -307,12 +334,16 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
                     matrices, curX, computedY, compW, boxH, CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
             }
 
-            HudTextures.drawIcon(ctx, entry.icon(),
-                curX + PADDING, computedY + ICON_Y_OFFSET,
-                ICON_SIZE, TEXT_COLOR);
+            // F021
+            int textStartX = curX + PADDING;
+            if (showIcons) {
+                HudTextures.drawIcon(ctx, entry.icon(),
+                    curX + PADDING, computedY + ICON_Y_OFFSET,
+                    ICON_SIZE, iconColor);
+                textStartX = curX + PADDING + ICON_SIZE + ICON_TEXT_GAP;
+            }
             font.drawString(matrices, entry.text(),
-                curX + PADDING + ICON_SIZE + ICON_TEXT_GAP,
-                computedY + TEXT_Y_OFFSET, TEXT_COLOR);
+                textStartX, computedY + TEXT_Y_OFFSET, TEXT_COLOR);
 
             curX += compW + BOX_GAP;
         }
@@ -347,9 +378,16 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
         int boxH      = LINE_HEIGHT;
 
         int n = components.size();
+
+        // F021: настройки Icons
+        IconsHudSettings icons = resolveIconSettings();
+        boolean showIcons = !icons.isEnabled() || icons.showIcons();
+        int iconColor = icons.getIconColor();
+
         int totalWidth = PADDING;
         for (CompEntry entry : components) {
-            totalWidth += ICON_SIZE + ICON_TEXT_GAP + (int) entry.textWidth();
+            int iconPart = showIcons ? (ICON_SIZE + ICON_TEXT_GAP) : 0;
+            totalWidth += iconPart + (int) entry.textWidth();
         }
         totalWidth += (n - 1) * SEPARATOR_SPAN + PADDING;
 
@@ -370,11 +408,13 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
         for (int i = 0; i < n; i++) {
             CompEntry entry = components.get(i);
 
-            // Icon
-            HudTextures.drawIcon(ctx, entry.icon(),
-                curX, computedY + ICON_Y_OFFSET,
-                ICON_SIZE, TEXT_COLOR);
-            curX += ICON_SIZE + ICON_TEXT_GAP;
+            // Icon (F021)
+            if (showIcons) {
+                HudTextures.drawIcon(ctx, entry.icon(),
+                    curX, computedY + ICON_Y_OFFSET,
+                    ICON_SIZE, iconColor);
+                curX += ICON_SIZE + ICON_TEXT_GAP;
+            }
 
             // Text
             font.drawString(matrices, entry.text(),
@@ -442,8 +482,9 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
     /**
      * Total pixel width of one component box (icon + gap + text + padding × 2).
      */
-    private static int componentWidth(@NotNull CompEntry entry) {
-        return PADDING + ICON_SIZE + ICON_TEXT_GAP + (int) entry.textWidth() + PADDING;
+    private static int componentWidth(@NotNull CompEntry entry, boolean showIcons) {
+        int iconPart = showIcons ? (ICON_SIZE + ICON_TEXT_GAP) : 0;
+        return PADDING + iconPart + (int) entry.textWidth() + PADDING;
     }
 
     /**
@@ -534,6 +575,29 @@ public final class PlayerInfoHudRenderer implements HudElementRenderer {
                     "PlayerInfoHudRenderer: failed to resolve PlayerInfoHudSettings; using defaults", e);
             }
             return DEFAULT_SETTINGS;
+        }
+    }
+
+    // F021
+    private static IconsHudSettings resolveIconSettings() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return DEFAULT_ICONS;
+            return core.services()
+                .get(IconsHudSettings.class)
+                .orElseGet(() -> {
+                    if (!missingIconsWarned) {
+                        missingIconsWarned = true;
+                        HoloLogger.warn("PlayerInfoHudRenderer: IconsHudSettings missing — using TEXT_COLOR for icons");
+                    }
+                    return DEFAULT_ICONS;
+                });
+        } catch (Exception e) {
+            if (!missingIconsWarned) {
+                missingIconsWarned = true;
+                HoloLogger.error("PlayerInfoHudRenderer: failed to resolve IconsHudSettings", e);
+            }
+            return DEFAULT_ICONS;
         }
     }
 
