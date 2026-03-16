@@ -286,6 +286,10 @@ public class BossBarsFeature implements Feature, HudElement, BossBarHudSettings 
      * базовый enabled/category — никаких дополнительных setting-полей.</p>
      */
     private static final class BossBarsSettings extends AbstractFeatureSettings {
+        private BossBarsSettings() {
+            // Original Module.state defaults to false; keep RECODE disabled by default too.
+            super(false);
+        }
         // 0 дополнительных настроек — только базовый enabled
         // AbstractFeatureSettings предоставляет standard enabled setting
     }

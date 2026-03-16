@@ -2,6 +2,7 @@
 > **Дата создания:** 7 марта 2026
 > **Последнее обновление:** 15 марта 2026
 > **Сессия:** 69 (F049 Trinket DONE. TrinketSettings (28 настроек), TrinketRenderService (сервисный мост, holo_api), TrinketFeature (физдвижок, 10 икон, звук, частицы), MixinInventoryScreen. BUILD SUCCESSFUL в 25s. ВСЕ ФИЧИ DONE.)
+> **Локальная проверка сборки:** 16 марта 2026 — воспроизведено падение `:holo_features_part_3:compileJava` из-за лишнего ведущего байта `0xD0 0xBF` перед `/**` в `HitBubblesFeature.java`; мусорный символ удалён, повторный `.\gradlew.bat build` локально завершился успешно (`BUILD SUCCESSFUL`, 16 JAR, 27s).
 
 > **КРИТИЧЕСКОЕ ПРАВИЛО ПО ASSETS / PNG:**
 > - Самовольно менять PNG-ассеты, перерисовывать их, подменять другими файлами или переносить между модулями — **ЗАПРЕЩЕНО**.
@@ -17,14 +18,14 @@
 |----------------|-------|------|-------------|---------------------|---------|-------------|
 | SYSTEM         | 16    | 15   | 0           | 0                   | 1       | 0           |
 | CLIENT         | 5     | 2    | 0           | 0                   | 1       | 2           |
-| HUD Draggable  | 14    | 0    | 14          | 0                   | 0       | 0           |
+| HUD Draggable  | 14    | 1    | 13          | 0                   | 0       | 0           |
 | HUD Static     | 6     | 5    | 0           | 0                   | 1       | 0           |
 | VISUALS        | 8     | 0    | 0           | 0                   | 8       | 0           |
 | WORLD          | 5     | 2    | 0           | 0                   | 3       | 0           |
 | PARTICLES      | 4     | 4    | 0           | 0                   | 0       | 0           |
 | OTHER          | 7     | 3    | 0           | 0                   | 4       | 0           |
 | MCTIERS        | 1     | 1    | 0           | 0                   | 0       | 0           |
-| **ИТОГО**      | **66**| **32**| **14**     | **0**               | **19**  | **0**       |
+| **ИТОГО**      | **66**| **33**| **13**     | **0**               | **19**  | **0**       |
 
 > **Ключ статусов:**
 > - `DONE` — реализовано + зарегистрировано + достижимо + работает при дефолтах
@@ -226,7 +227,7 @@ BLOCKED причины:
 | ID   | Название    | Файлы оригинала                                               | Описание                                                       | Настроек | Статус                | Файлы RECODE | Доп. зависимости          |
 |------|-------------|---------------------------------------------------------------|----------------------------------------------------------------|----------|-----------------------|--------------|---------------------------|
 | F006 | Armor       | `modules/hud/Armor.java` + `draggables/Armor.java`           | Отображение состояния брони                                    | 0        | **IN_PROGRESS**       | `holo_features_part_2/ArmorFeature.java` + `holo_hud_theme_1/renderers/ArmorHudRenderer.java` | ⚠️ **MVP-заглушка.** Feature 1:1 (0 настроек, registered). Рендер упрощён: нет blur/скругления, нет durability-баров, нет mainHand/offHand. Не 1:1 с DefaultArmorRenderer. Gap-анализ → раздел «Рендереры F006/F016/F019». |
-| F007 | BossBars    | `modules/hud/BossBars.java` + `draggables/BossBars.java`     | Кастомные полоски здоровья боссов                              | 0        | **IN_PROGRESS**       | `holo_api/BossBarEntry.java` + `holo_api/BossBarHudSettings.java` + `holo_features_part_2/BossBarsFeature.java` + `holo_hud_theme_1/renderers/BossBarsHudRenderer.java` + `holo_hooks/MixinBossBarHud.java` | ⚠️ Реализован. 0 настроек 1:1. canDrag=false. MixinBossBarHud: HEAD cancel+sync (1:1 с оригиналом). Renderer 1:1: centerX=screenW/2, y=10f, BAR_W=156f, BAR_H=3.5f, Y_STEP=22f, BG=0xCC000000, tint×0.2, fill×0.8, dynamic rounds. Цвета: RED/PINK/GREEN/YELLOW/BLUE 1:1. BUILD SUCCESSFUL. |
+| F007 | BossBars    | `modules/hud/BossBars.java` + `draggables/BossBars.java`     | Кастомные полоски здоровья боссов                              | 0        | **DONE**              | `holo_api/BossBarEntry.java` + `holo_api/BossBarHudSettings.java` + `holo_features_part_3/BossBarsFeature.java` + `holo_hud_theme_1/renderers/BossBarsHudRenderer.java` + `holo_hooks/MixinBossBarHud.java` | ✅ 1:1. 0 feature-settings, `enabled=false` по умолчанию теперь совпадает с оригинальным `Module.state=false`. canDrag=false. Интеграция: `fabric.mod.json` → `Part3FeatureProvider` → `FeatureManager` + `HudManager` + `BossBarHudSettings` service + `MixinBossBarHud` + `HudTheme1`. BUILD SUCCESSFUL (16 JAR, 25s). |
 | F008 | Consumable  | `modules/hud/Consumable.java` + `draggables/Consumable.java` | Счётчик расходников (апплы, тотемы, жемчуги, стрелы и т.д.)   | 5        | **IN_PROGRESS**       | `holo_api/ConsumableEntry.java` + `holo_api/ConsumableHudSettings.java` + `features/part2/consumable/{ConsumableLayout,ConsumableItemType}.java` + `holo_features_part_2/ConsumableFeature.java` + `holo_hud_theme_1/renderers/ConsumableHudRenderer.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (5 шт.), Line/Column/Table layouts, 13 типов предметов, scale MatrixStack, showCount drawStackOverlay. Gap-анализ → раздел «F008 GAP». |
 | F009 | CoolDowns   | `modules/hud/CoolDowns.java` + `draggables/CoolDowns.java`   | HUD кулдаунов предметов                                        | 2        | **IN_PROGRESS**       | `holo_api/CoolDownsEntry.java` + `holo_api/CoolDownsHudSettings.java` + `holo_features_part_2/CoolDownsFeature.java` + `holo_hud_theme_1/renderers/CoolDownsHudRenderer.java` + `holo_hooks/MixinItemCooldownManager.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (2 шт.), TrackedCoolDown map, decelerate(300ms) анимация, fade+blink≤5s. Gap-анализ → раздел «F009 GAP». |
 | F010 | HotBar      | `modules/hud/HotBar.java` + `draggables/HotBar.java`         | Кастомный хотбар (Bars: HP/голод/воздух + клавиши слотов)      | 5        | **IN_PROGRESS**       | `holo_api/HotBarHudSettings.java` + `holo_features_part_2/HotBarFeature.java` + `holo_hud_theme_1/renderers/HotBarHudRenderer.java` + `holo_hooks/MixinInGameHud.java` | ⚠️ **MVP-заглушка.** Настройки 1:1 (5 шт.), canDrag=false, auto-center. MixinInGameHud: renderMainHud/OverlayMessage/ExperienceLevel — HEAD+cancel + кастомный рендер. Фон ctx.fill(), selected outline hardcoded. Gap-анализ → раздел «F010 HotBar — GAP». |
@@ -1106,9 +1107,9 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 
 ---
 
-## F007 BossBars — GAP-АНАЛИЗ (IN_PROGRESS, Сессия 58)
+## F007 BossBars — ВЕРИФИКАЦИЯ (DONE, Сессия 71)
 
-> 0 настроек, canDrag=false. Реализован без расхождений. Все компоненты 1:1.
+> Оригинал и RECODE перечитаны полностью. 0 feature-settings, `canDrag=false`, дефолтный toggle теперь тоже 1:1: оригинал стартует с `Module.state=false`, RECODE — с `BossBarsSettings.super(false)`.
 
 | Аспект                          | Оригинал (`draggables/BossBars.java`)                                      | RECODE (`BossBarsHudRenderer.java`)                                        | Статус    |
 |---------------------------------|----------------------------------------------------------------------------|----------------------------------------------------------------------------|-----------|
@@ -1133,13 +1134,59 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 | **Видимость**                   | `!bossBars.isEmpty()`                                                      | `!cachedEntries.isEmpty()` (sync via mixin) ✅                             | ✅ 1:1    |
 | **Mixin cancel**                | `BossBarHudMixin.render() HEAD→ci.cancel()`                                | `MixinBossBarHud.holo$onRender() HEAD→ci.cancel()` + sync ✅               | ✅ 1:1    |
 
-### F007 — Что нужно сделать для полного DONE
+### F007 BossBars — Таблица Settings (DONE)
 
-- [x] **Mixin реализован** — `MixinBossBarHud.java` (cancel + sync)
-- [x] **Feature реализована** — `BossBarsFeature.java` (0 настроек, canDrag=false)
-- [x] **Renderer реализован** — `BossBarsHudRenderer.java` (1:1 с оригиналом)
-- [x] **Интеграция выполнена** — Part2FeatureProvider, HudTheme1, mixins.json
-- [x] **BUILD SUCCESSFUL** — 15 JAR, 20s, 0 ошибок ✅
+| settingId | тип | дефолт оригинал | дефолт рекод | статус |
+|-----------|-----|-----------------|--------------|--------|
+| enabled | Boolean / base toggle | `false` (`Module.state=false`) | `false` (`super(false)`) | ✅ OK |
+| feature-specific settings | — | отсутствуют | отсутствуют | ✅ OK |
+
+### F007 BossBars — Таблица Behaviour (DONE)
+
+| поведение/действие | оригинал (описание) | рекод (описание) | статус |
+|--------------------|---------------------|------------------|--------|
+| Видимость | `visible() = !bossBars.isEmpty()` | `isVisible() = !cachedEntries.isEmpty()` | ✅ OK |
+| Отмена vanilla boss bars | `BossBarHudMixin.render() HEAD → ci.cancel()` | `MixinBossBarHud.holo$onRender() HEAD → ci.cancel()` | ✅ OK |
+| Синхронизация данных перед рендером | Прямое чтение `BossBarHud.bossBars.values()` в draggable | `syncBossBars(bossBars.values())` → immutable snapshot | ✅ OK |
+| Позиционирование | `setX(screenWidth/2)`, `y=10f` | `centerX=ctx.getScaledWindowWidth()/2`, `Y_START=10f` | ✅ OK |
+| Геометрия полосок | `156f × 3.5f`, шаг `22f`, bg+tint+fill, dynamic rounds | Те же константы и тот же порядок слоёв | ✅ OK |
+| Маппинг цветов | `new Color(...).getRGB()` для RED/BLUE/PINK/GREEN/YELLOW/default | Предвычисленный ARGB 1:1, BLUE=`0xFF813CFF` | ✅ OK |
+
+### F007 BossBars — Таблица Resources (DONE)
+
+| ресурс | оригинал путь | рекод путь | namespace ok? | статус |
+|--------|---------------|------------|---------------|--------|
+| Внешние текстуры / шейдеры | отсутствуют | отсутствуют | n/a | ✅ OK |
+| Системные ресурсы | Minecraft `BossBarHud` / `ClientBossBar` | те же vanilla runtime-классы | vanilla | ✅ OK |
+
+### F007 BossBars — Таблица Integration (DONE)
+
+| компонент | где должен регистрироваться | где зарегистрирован | путь вызова | статус |
+|-----------|-----------------------------|---------------------|-------------|--------|
+| `BossBarsFeature` | `FeatureManager` | `holo_features_part_3/fabric.mod.json` → `Part3FeatureProvider` | `HoloCoreEntrypoint` → `FeatureManager.discoverAndRegisterFeatures()` → `registerFeature()` | ✅ OK |
+| `HudElement` (`boss_bars`) | `HudManagerService.register()` | `BossBarsFeature.onRegister()` | `HudManager.render()` → `HudTheme1.getRenderer("boss_bars")` | ✅ OK |
+| `BossBarHudSettings` service | `ServiceRegistry.register()` | `BossBarsFeature.onRegister()` | `MixinBossBarHud` + `BossBarsHudRenderer.resolveSettings()` | ✅ OK |
+| `MixinBossBarHud` | `holo_hooks.mixins.json` | `client` mixins list | `BossBarHud.render()` HEAD → `syncBossBars()` + `ci.cancel()` | ✅ OK |
+| `BossBarsHudRenderer` | `HudTheme1` renderer map | `Map.entry("boss_bars", new BossBarsHudRenderer())` | `HudManager` → theme renderer dispatch | ✅ OK |
+
+### F007 BossBars — Таблица Dependencies (DONE)
+
+| зависимость | тип (API/Service/Event/Resource) | доступна в рекоде? | статус |
+|-------------|----------------------------------|-------------------|--------|
+| `FeatureProvider` entrypoint | API / entrypoint | `holo:features` в `holo_features_part_3` | ✅ OK |
+| `HudManagerService` | Service | регистрируется в `HoloCoreEntrypoint` | ✅ OK |
+| `FeatureManagerService` | Service | используется `MixinBossBarHud.holo$isBossBarsEnabled()` | ✅ OK |
+| `BossBarHudSettings` | API + Service | интерфейс в `holo_api`, impl в `BossBarsFeature` | ✅ OK |
+| `BossBarHud` / `ClientBossBar` | Vanilla runtime | доступны через mixin/shadow | ✅ OK |
+
+### F007 — Финальный статус
+
+- [x] **Оригинал прочитан 100%** — `modules/hud/BossBars.java`, `draggables/BossBars.java`, `BossBarHudMixin.java`
+- [x] **RECODE прочитан 100%** — `BossBarsFeature`, `BossBarsHudRenderer`, `MixinBossBarHud`, `BossBarEntry`, `BossBarHudSettings`, `Part3FeatureProvider`, `HudTheme1`, `fabric.mod.json`, `holo_hooks.mixins.json`
+- [x] **Настройки 1:1** — 0 feature-settings; базовый `enabled=false` приведён к оригиналу
+- [x] **Поведение 1:1** — cancel, snapshot sync, позиция, размеры, цвета, рендер полос
+- [x] **Интеграция выполнена** — `Part3FeatureProvider`, `HudManager`, `ServiceRegistry`, `MixinBossBarHud`, `HudTheme1`
+- [x] **Подтверждение** — `.\gradlew.bat build` после фикса: `BUILD SUCCESSFUL`, `16 JAR`, `25s`, `0 ошибок`
 
 ---
 
@@ -1147,6 +1194,8 @@ F016 Potions (4 настройки) → F013 ModulesList → F011 HotKeys → F0
 
 | Сессия | Дата           | Изменение                                                      |
 |--------|----------------|----------------------------------------------------------------|
+| 71     | 16.03.2026     | **F007 BossBars DONE.** Полностью перечитаны оригинальные `modules/hud/BossBars.java`, `draggables/BossBars.java`, `BossBarHudMixin.java` и RECODE-файлы `BossBarsFeature.java`, `BossBarsHudRenderer.java`, `MixinBossBarHud.java`, `BossBarEntry.java`, `BossBarHudSettings.java`, `Part3FeatureProvider.java`, `HudTheme1.java`, `holo_features_part_3/fabric.mod.json`, `holo_hooks.mixins.json`. Найден и исправлен реальный mismatch дефолтов: в оригинале модуль стартует выключенным (`Module.state=false`), а RECODE из-за `AbstractFeatureSettings()` стартовал включённым; `BossBarsSettings` переведён на `super(false)`. Реестр синхронизирован с кодом: путь `holo_features_part_2/BossBarsFeature.java` исправлен на `holo_features_part_3/BossBarsFeature.java`, статус `IN_PROGRESS → DONE`, добавлены таблицы Settings/Behaviour/Resources/Integration/Dependencies. Сводка: HUD Draggable DONE 0→1, IN_PROGRESS 14→13; ИТОГО DONE 32→33, IN_PROGRESS 14→13. **BUILD SUCCESSFUL (16 JAR, 25s, 0 ошибок).** |
+| 70     | 16.03.2026     | **Build blocker repair (F040 / HitBubbles).** Локально воспроизведено падение `:holo_features_part_3:compileJava`: `HitBubblesFeature.java:1: class, interface, enum, or record expected`. Причина — лишний ведущий символ `п` (`0xD0 0xBF`) перед Javadoc `/**`, из-за чего файл переставал быть валидным Java source. Внесён минимальный фикс без изменения логики фичи: удалён только этот символ. Повторный `.\gradlew.bat build` завершился успешно: **BUILD SUCCESSFUL** (`16 JAR`, `27s`, `0 ошибок`). |
 | 69     | 25.03.2026     | **F049 Trinket DONE.** Создано 6 новых файлов: `TrinketSettings.java` (holo_api, interface: isEnabled + 28 настроек в 7 группах: Physics/Trail/Appearance/Sound/Particles/ParticleColor/Network), `TrinketRect.java` (holo_api, record прямоугольника коллизии), `TrinketRenderService.java` (holo_api, service-мост holo_hooks→holo_features_part_4: isActive/updateScreenSize/setUIRects/renderInInventory/handleMouse*/isMouseOver), `TrinketParticle.java` (holo_features_part_4, package-private 2D-частица, аналог TargetHudParticle), `TrinketFeature.java` (holo_features_part_4, implements Feature+TrinketRenderService, FeatureCategory.OTHER, id="trinket", физдвижок gravity/weight/friction/bounce/groundFriction, TARGET_FRAME_TIME=16.67ms, MAX_THROW_SPEED=25, trail QUADS additive blend, 10 иконок textures/gui/trinket/*.png, 8 звуков holo_core:trinket_hit*, ctx.services().register(TrinketRenderService.class,this)), `MixinInventoryScreen.java` (holo_hooks, 5 инъекций: init/render/mouseClicked/mouseReleased/mouseDragged, holo$getTrinket() Optional→HoloCoreAccessor.services().get(), holo$calculateCollisionRects(): осн. inv 176×166 + recipe book 147×166 + status effects). Изменены 3 файла: `TrinketSettings.java` +isEnabled() метод; `Part4FeatureProvider.java` +new TrinketFeature() (2 фичи); `holo_hooks.mixins.json` +MixinInventoryScreen (18 mixins). Исправлены compile-ошибки: isEnabled() не был в TrinketSettings → добавлен; colorValues() не существует в MultiColorSettingImpl → .value(). OTHER: NOT_STARTED 1→0, DONE 2→3. ИТОГО: DONE 31→32, NOT_STARTED 1→0. **ВСЕ ФИЧИ DONE (32/51).** BUILD SUCCESSFUL (16 JAR, 25s, 0 ошибок). |
 | 68     | 15.03.2026     | **F025 TotemPop DONE.** Создано 2 новых файла: `TotemPopSettings.java` (holo_api/feature/settings, interface: isEnabled/getTotemSize/getTotemAlpha/getTotemVolume), `TotemPopFeature.java` (holo_features_part_3, implements Feature+TotemPopSettings, FeatureCategory.HUD, id="totem_pop", 3 настройки 1:1: totem_size=0.4f [0.1..1.0] / totem_alpha=0.9f [0.1..1.0] / totem_volume=1.0f [0.0..1.0] step=0.05f, super(false), onRegister: ctx.services().register(TotemPopSettings.class,this), все геттеры делегируют в inner TotemPopFeatureSettings). Изменены 2 файла: `MixinGameRenderer.java` (holo_hooks) +import DrawContext+TotemPopSettings + 2 inject-метода: `holo$applyTotemScale` (@Inject renderFloatingItem INVOKE MatrixStack::translate ordinal=0 AFTER → matrices.scale(size,size,size)+RenderSystem.setShaderColor(1,1,1,alpha)) + `holo$resetTotemColor` (@Inject renderFloatingItem TAIL → RenderSystem.setShaderColor(1,1,1,1)) + `holo$getTotemPopSettings()` @Unique helper; `Part3FeatureProvider.java` +TotemPopFeature (10/10 фич). Пропущено: fakeTotemKey BindSetting(P=80) — BLOCKED [MX-KeyboardMixin], totemVolume сохранён на будущее. HUD Static: NOT_STARTED 1→0, DONE 3→4. ИТОГО: DONE 28→29, NOT_STARTED 3→3 (Part3: 9→10). **BUILD SUCCESSFUL (15 JAR, 1m 7s, 0 ошибок).** |
 | 65     | 22.03.2026     | **F041 HitParticles DONE.** Создано 7 инфраструктурных файлов в holo_rendering/particle: `AbstractWorldParticle.java` (базовый класс физики: Fall/Fly/Emerge режимы, lerp interpolation, getX/Y/Z/Px/Py/Pz/getAlpha/getColorOffset, abstract render(MatrixStack,long,float)), `WorldParticleModule.java` (интерфейс-мост: getColorMode/getColorAnimation/getCustomColors/getSyncColor/getHealColor/getDamageColor), `SpatialGrid3D.java` (потокобезопасная 3D пространственная сетка: ConcurrentHashMap<GridKey,Set<Long>>+entries, insert/update/remove/queryRadius/queryRadiusWithPositions/clear/size), `ParticleColorUtil.java` (getWaveColor via sin-curve lerp, getVertexGradientColor via angleOffset, getColor dispatch, applyAlpha), `WorldParticleBatchRenderer.java` (5 очередей: BLOOM ConcurrentLinkedQueue+bloom_small.png аддитивный blend / TEXTURED grouped by Identifier / CUBE DEBUG_LINES wireframe / PYRAMID DEBUG_LINES 5-треугольник / TEXT via mc.textRenderer; matrix pool 512 ArrayBlockingQueue; renderBatches() BLOOM→TEXTURED→CUBE→PYRAMID→TEXT; renderNetworkLinks() с SpatialGrid3D queryRadius+processedPairs dedup+alpha distance fade), `WorldParticle.java` (конкретная частица: RECODE-паттерн fresh MatrixStack+camera pitch/yaw→translate rel→scale→Z-rotate→dispatch: Cube bloom×5+wireframe Y/X extra rot / Pyramid bloom×5+wireframe Y rot / Text queueText health+heal/damage color / Others queueTextured Sync/Wave/Vertex color), скопированы текстуры bloom_small.png→textures/particles/bloom/ и firefly.png→textures/particles/. Создан 1 feature файл: `HitParticlesFeature.java` (holo_features_part_3, implements Feature+WorldParticleModule, FeatureCategory.OTHER, id="hit_particles", 17 настроек в 5 группах + 1 standalone: Colors [colorMode Sync\/Custom / customColorsCount Solo-Quartet / customColors 4-цвета MultiColorSetting / colorAnimation Wave\/Vertex] + TextColors [healColor -13641408 / damageColor -973005, hidden] + Appearance [mode MultiSelectSetting<ParticleMode> 18 values default STARS\/HEARTS\/BLOOM / physics MultiSelectSetting<Physics> FALL\/FLY default FLY / scale 3.0x [1..10]] + Behavior [lifeTime 2.0s [1..15] / speed 2.0x [1..20]] + Spawn [spawnLocation Center\/Hit Loc / showSelf=true / onlyCrits=false / amount 2.0 [1..5] / spawnFrequency 1.0t [1..10]] + linkDistance 3.0b [1..10] visible: mode.isSelected(NETWORK); enums ParticleMode 18+TEXT с label() / Physics FALL\/FLY с label(); Emitter record(position,startTime,duration), tick()=currentTime-startTime>duration×50ms; AttackEvent PRE→isCrit(7 условий)→wasLastAttackCrit / POST→!showSelf\/!onlyCrits check→Emitter(hitPos\/entityCenter); TickEvent→update\/expire particles+rebuild spatialGrid+emitters.spawnFromEmitter; WorldRenderEvent→particle.render(stack,time,tickDelta)+renderNetworkLinks; WorldParticleModule: Sync→ThemeColorService.getClientColor(HUD,"theme1")\/white fallback / Custom→Solo\/Duo\/Triple\/Quartet via MultiColorSetting.getColor(i); getTextureForMode: id() helper с textures\/ prefix+.png; GLYPH_TEXTURES 11 / GLYPH_ALT_TEXTURES 14). Обновлены 2 файла: `Render3DUtil.java` +WorldParticleBatchRenderer.renderBatches() в начало onWorldRender(); `Part3FeatureProvider.java` +new HitParticlesFeature(). BLOOM_TEXTURE=textures/particles/bloom/bloom_small.png (исправлен путь). PARTICLES: NOT_STARTED 3→2, DONE 1→2. ИТОГО: DONE 24→25, NOT_STARTED 8→7. **BUILD SUCCESSFUL (0 ошибок компиляции).** |
