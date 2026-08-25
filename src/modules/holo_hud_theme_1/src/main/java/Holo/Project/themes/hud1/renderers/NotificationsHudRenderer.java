@@ -81,17 +81,29 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
     private static final float CORNER_RADIUS = 3f;
 
     // ═══════════════════════════════════════════════════════════════════════
-    // Colors (MVP approximations of ColorUtil)
-    // ═══════════════════════════════════════════════════════════════════════
+    // COLORS — 1:1 DarkPalette (ColorUtil.getRect/getOutline/getText)
+    // ═══════════════════════════════════════════════════════════════════
 
-    /** Background — 1:1 approximation of ColorUtil.getRect(0.7F). */
-    private static final int BG_COLOR      = 0xB2000000;
+    /**
+     * Цвет фона: ColorUtil.getRect(0.7F) для Dark palette.
+     * DarkPalette.rectColor = 0xFF1B1B22. multAlpha(0.7) → alpha = 178 = 0xB2.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int BG_COLOR = 0xB21B1B22;
 
-    /** Outline — 1:1 approximation of ColorUtil.getOutline(). */
-    private static final int OUTLINE_COLOR = 0x30FFFFFF;
+    /**
+     * Цвет outline: ColorUtil.getOutline() для Dark palette.
+     * DarkPalette.outlineColor = 0xFF3B3B42.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int OUTLINE_COLOR = 0xFF3B3B42;
 
-    /** Text / icon color — 1:1 approximation of ColorUtil.getText(). */
-    private static final int TEXT_COLOR    = 0xFFCCCCCC;
+    /**
+     * Цвет текста: ColorUtil.getText() для Dark palette.
+     * DarkPalette.textColor = 0xFFD4D4D8.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int TEXT_COLOR = 0xFFD4D4D8;
 
     // ═══════════════════════════════════════════════════════════════════════
     // Fallback & warning state
@@ -171,8 +183,12 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
             }
 
             // 1:1: width = iconSize + iconGap + textWidth + padding * 2.0F
-            String textStr    = notif.text().getString();
-            float  textWidth  = font.getStringWidth(textStr);
+            // Используем findStyle() для сохранения форматирования Text (цвета предметов, стили).
+            // 1:1 с оригиналом: font.drawText(matrix, notification.text, x, y) использует findStyle() внутри.
+            StringBuilder fmtBuf = new StringBuilder();
+            font.findStyle(fmtBuf, notif.text());
+            String formattedStr = fmtBuf.toString();
+            float  textWidth    = font.getStringWidth(formattedStr);
             float  notifWidth = ICON_SIZE + ICON_GAP + textWidth + PADDING * 2f;
 
             // Horizontally centered on screen (see above comment)
@@ -186,11 +202,12 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
             // F021: icon color via Icons module (colored / gradient)
             int iconColor    = applyAlpha(resolveIconSettings().getIconColor(), anim);
 
-            // Background: blurShape() → ShapeRenderer.drawRoundedRect (MVP)
-            ShapeRenderer.drawRoundedRect(
-                    matrices, startX, startY, notifWidth, ROW_HEIGHT, CORNER_RADIUS, bgColor);
+            // Background: blurShape() → ShapeRenderer.drawRoundedRectOutline (fill + outline)
+            // 1:1 оригинал: blurShape().render(round=3, outlineColor=getOutline(), color=getRect(0.7))
+            // Оригинал НЕ указывает thickness/softness → используем дефолт (thickness=1, softness=0)
             ShapeRenderer.drawRoundedRectOutline(
-                    matrices, startX, startY, notifWidth, ROW_HEIGHT, CORNER_RADIUS, 1f, 0, outlineColor);
+                    matrices, startX, startY, notifWidth, ROW_HEIGHT,
+                    CORNER_RADIUS, 1f, bgColor, outlineColor);
 
             // Bell icon — 1:1: image().setTexture("textures/bell.png")
             HudTextures.drawIcon(
@@ -203,9 +220,11 @@ public final class NotificationsHudRenderer implements HudElementRenderer {
             );
 
             // Text — 1:1: font.drawText(matrix, notification.text, startX + padding + iconSize + iconGap, startY + 6.5F)
+            // Используем formattedStr (с §-кодами из findStyle) для сохранения цветов из Text.
+            // textColorA используется как base/reset цвет (§R); форматированные сегменты используют свои цвета.
             font.drawString(
                     matrices,
-                    textStr,
+                    formattedStr,
                     startX + PADDING + ICON_SIZE + ICON_GAP,
                     startY + TEXT_Y_OFFSET,
                     textColorA

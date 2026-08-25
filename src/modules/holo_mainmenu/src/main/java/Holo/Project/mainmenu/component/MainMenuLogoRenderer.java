@@ -1,11 +1,12 @@
 /**
- * Рендерер логотипа Holo.
+ * Рендерер логотипа Holo в стиле WeTTeA.
  *
- * <p>Включает:</p>
+ * <p>Минималистичный дизайн:</p>
  * <ul>
- *   <li>Текст "HOLO VISUALS"</li>
- *   <li>Подзаголовок "RECODE"</li>
- *   <li>Анимация свечения (опционально)</li>
+ *   <li>Текст "HOLO" — крупный, тонкий, тёмный</li>
+ *   <li>Подзаголовок "VISUALS" — с letter-spacing, акцентный</li>
+ *   <li>Декоративная линия-разделитель</li>
+ *   <li>Мягкое дыхание (breathing) вместо агрессивного свечения</li>
  * </ul>
  *
  * @author Kuruma
@@ -20,14 +21,15 @@ import org.jetbrains.annotations.NotNull;
 
 public final class MainMenuLogoRenderer {
 
-    private static final String MAIN_TEXT = "HOLO VISUALS";
-    private static final String SUB_TEXT = "RECODE";
+    private static final String MAIN_TEXT = "HOLO";
+    private static final String SUB_TEXT = "V I S U A L S";
+    private static final String TAGLINE = "software & design";
 
     private final int centerX;
     private final int y;
 
-    // Анимация
-    private float glowPhase = 0;
+    // Мягкая анимация дыхания
+    private float breathPhase = 0f;
 
     public MainMenuLogoRenderer(int centerX, int y) {
         this.centerX = centerX;
@@ -38,19 +40,14 @@ public final class MainMenuLogoRenderer {
      * Обновляет анимации.
      */
     public void tick() {
-        glowPhase += 0.05f;
-        if (glowPhase > Math.PI * 2) {
-            glowPhase -= (float) (Math.PI * 2);
+        breathPhase += 0.03f;
+        if (breathPhase > (float) (Math.PI * 2)) {
+            breathPhase -= (float) (Math.PI * 2);
         }
     }
 
     /**
      * Рендерит логотип.
-     *
-     * @param context контекст рисования
-     * @param textRenderer рендерер текста
-     * @param delta дельта времени
-     * @param alpha прозрачность (для fade-in)
      */
     public void render(
         @NotNull DrawContext context,
@@ -58,51 +55,63 @@ public final class MainMenuLogoRenderer {
         float delta,
         float alpha
     ) {
-        // Расчёт пульсации свечения
-        float glowIntensity = (float) (0.7f + 0.3f * Math.sin(glowPhase));
+        float breathIntensity = 0.85f + 0.15f * (float) Math.sin(breathPhase);
 
-        // Основной текст (увеличенный)
-        renderMainText(context, textRenderer, alpha, glowIntensity);
+        // 1. Основной текст "HOLO" — крупный
+        renderMainText(context, textRenderer, alpha, breathIntensity);
 
-        // Подзаголовок
+        // 2. Декоративная линия
+        renderDividerLine(context, textRenderer, alpha);
+
+        // 3. Подзаголовок "V I S U A L S"
         renderSubText(context, textRenderer, alpha);
+
+        // 4. Тэглайн
+        renderTagline(context, textRenderer, alpha);
     }
 
     private void renderMainText(
         DrawContext context,
         TextRenderer textRenderer,
         float alpha,
-        float glowIntensity
+        float breathIntensity
     ) {
         context.getMatrices().push();
 
-        // Масштабируем текст
-        float scale = 3.0f;
+        float scale = 4.0f;
         int textWidth = textRenderer.getWidth(MAIN_TEXT);
 
-        // Позиция для центрирования
         context.getMatrices().translate(centerX, y, 0);
         context.getMatrices().scale(scale, scale, 1.0f);
 
         int x = -textWidth / 2;
-        int yOffset = 0;
 
-        // Свечение (тень с accent-цветом)
-        int glowColor = MainMenuColors.withAlpha(
-            MainMenuColors.ACCENT,
-            alpha * glowIntensity * 0.5f
-        );
-        // Рисуем "свечение" смещёнными копиями
-        context.drawText(textRenderer, MAIN_TEXT, x - 1, yOffset, glowColor, false);
-        context.drawText(textRenderer, MAIN_TEXT, x + 1, yOffset, glowColor, false);
-        context.drawText(textRenderer, MAIN_TEXT, x, yOffset - 1, glowColor, false);
-        context.drawText(textRenderer, MAIN_TEXT, x, yOffset + 1, glowColor, false);
+        // Мягкая тень (вместо неонового свечения)
+        int shadowColor = MainMenuColors.withAlpha(MainMenuColors.ACCENT, alpha * 0.08f * breathIntensity);
+        context.drawText(textRenderer, MAIN_TEXT, x, 1, shadowColor, false);
 
-        // Основной текст
+        // Основной текст — тёмный
         int textColor = MainMenuColors.withAlpha(MainMenuColors.LOGO_TEXT, alpha);
-        context.drawText(textRenderer, MAIN_TEXT, x, yOffset, textColor, true);
+        context.drawText(textRenderer, MAIN_TEXT, x, 0, textColor, false);
 
         context.getMatrices().pop();
+    }
+
+    private void renderDividerLine(DrawContext context, TextRenderer textRenderer, float alpha) {
+        // Тонкая горизонтальная линия между заголовком и подзаголовком
+        int lineWidth = 40;
+        int lineY = y + 42;
+        int lineX = centerX - lineWidth / 2;
+
+        // Левая часть — затухающая
+        int accentColor = MainMenuColors.withAlpha(MainMenuColors.ACCENT, alpha * 0.6f);
+        int fadeColor = MainMenuColors.withAlpha(MainMenuColors.ACCENT, alpha * 0.1f);
+
+        // Центральная яркая часть
+        context.fill(lineX + 10, lineY, lineX + lineWidth - 10, lineY + 1, accentColor);
+        // Затухающие концы
+        context.fill(lineX, lineY, lineX + 10, lineY + 1, fadeColor);
+        context.fill(lineX + lineWidth - 10, lineY, lineX + lineWidth, lineY + 1, fadeColor);
     }
 
     private void renderSubText(
@@ -112,20 +121,31 @@ public final class MainMenuLogoRenderer {
     ) {
         context.getMatrices().push();
 
-        // Масштаб для подзаголовка
-        float scale = 1.5f;
+        float scale = 1.0f;
         int textWidth = textRenderer.getWidth(SUB_TEXT);
 
-        // Позиция под основным текстом
-        context.getMatrices().translate(centerX, y + 35, 0);
+        context.getMatrices().translate(centerX, y + 50, 0);
         context.getMatrices().scale(scale, scale, 1.0f);
 
         int x = -textWidth / 2;
 
-        // Подзаголовок с accent-цветом
-        int textColor = MainMenuColors.withAlpha(MainMenuColors.ACCENT, alpha);
-        context.drawText(textRenderer, SUB_TEXT, x, 0, textColor, true);
+        // Акцентный цвет для подзаголовка
+        int textColor = MainMenuColors.withAlpha(MainMenuColors.LOGO_ACCENT, alpha * 0.9f);
+        context.drawText(textRenderer, SUB_TEXT, x, 0, textColor, false);
 
         context.getMatrices().pop();
+    }
+
+    private void renderTagline(
+        DrawContext context,
+        TextRenderer textRenderer,
+        float alpha
+    ) {
+        int textWidth = textRenderer.getWidth(TAGLINE);
+        int x = centerX - textWidth / 2;
+        int tagY = y + 66;
+
+        int textColor = MainMenuColors.withAlpha(MainMenuColors.TEXT_TERTIARY, alpha * 0.7f);
+        context.drawText(textRenderer, TAGLINE, x, tagY, textColor, false);
     }
 }

@@ -1,13 +1,12 @@
 /**
  * Основной экран главного меню Holo.
  *
- * <p>Заменяет ванильный TitleScreen. Включает:</p>
+ * <p>Элегантный минималистичный дизайн в стиле WeTTeA/Anthropic:</p>
  * <ul>
- *   <li>Анимированный фон</li>
- *   <li>Логотип Holo</li>
- *   <li>Основные кнопки (Singleplayer, Multiplayer, Options, Quit)</li>
- *   <li>Кнопка настроек Holo</li>
- *   <li>Информационные панели</li>
+ *   <li>Тёплый кремовый фон с мягкими частицами</li>
+ *   <li>Логотип "HOLO VISUALS" с тонким дизайном</li>
+ *   <li>Кнопки с минималистичными рамками</li>
+ *   <li>Информация о версии и дате</li>
  * </ul>
  *
  * @author Kuruma
@@ -88,7 +87,7 @@ public final class HoloMainMenuScreen extends Screen {
 
         // Запускаем fade-in
         if (animationFactory != null) {
-            fadeInAnimation = animationFactory.decelerate(400);
+            fadeInAnimation = animationFactory.decelerate(500);
             fadeInAnimation.forwards();
         }
 
@@ -173,6 +172,8 @@ public final class HoloMainMenuScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         if (!initialized) {
+            // Пока не инициализированы — рисуем фон цветом чтобы не мелькало
+            context.fill(0, 0, width, height, MainMenuColors.BACKGROUND_PRIMARY);
             super.render(context, mouseX, mouseY, delta);
             return;
         }
@@ -186,30 +187,70 @@ public final class HoloMainMenuScreen extends Screen {
         // 2. Логотип
         logo.render(context, client.textRenderer, delta, alpha);
 
-        // 3. Кнопки
+        // 3. Декоративный разделитель перед кнопками
+        renderDivider(context, alpha);
+
+        // 4. Кнопки
         for (MainMenuButtonWidget button : buttons) {
             button.render(context, client.textRenderer, mouseX, mouseY, alpha);
         }
 
-        // 4. Информация о версии
-        renderVersionInfo(context, alpha);
+        // 5. Нижняя информационная панель
+        renderFooter(context, alpha);
     }
 
-    private void renderVersionInfo(DrawContext context, float alpha) {
-        String versionText = Text.translatable("screen.holo_mainmenu.version", "4.0.0").getString();
-        int textWidth = client.textRenderer.getWidth(versionText);
-        int x = width - textWidth - 5;
-        int y = height - 12;
+    /**
+     * Тонкий горизонтальный разделитель между логотипом и кнопками.
+     */
+    private void renderDivider(DrawContext context, float alpha) {
+        int dividerY = layout.getDividerY();
+        int lineWidth = layout.getButtonWidth() - 20;
+        int lineX = layout.getCenterX() - lineWidth / 2;
 
-        int color = MainMenuColors.withAlpha(MainMenuColors.TEXT_SECONDARY, alpha);
-        context.drawText(client.textRenderer, versionText, x, y, color, true);
+        int color = MainMenuColors.withAlpha(MainMenuColors.DIVIDER, alpha);
+        context.fill(lineX, dividerY, lineX + lineWidth, dividerY + 1, color);
+    }
+
+    /**
+     * Нижняя панель с версией и информацией.
+     */
+    private void renderFooter(DrawContext context, float alpha) {
+        int footerY = layout.getFooterY();
+
+        // Версия Holo — справа
+        String versionText = "Holo v4.0.0";
+        int versionWidth = client.textRenderer.getWidth(versionText);
+        int versionColor = MainMenuColors.withAlpha(MainMenuColors.TEXT_TERTIARY, alpha * 0.6f);
+        context.drawText(
+            client.textRenderer,
+            versionText,
+            width - versionWidth - 8,
+            footerY,
+            versionColor,
+            false
+        );
+
+        // Minecraft версия — слева
+        String mcVersion = "Minecraft 1.21.4";
+        int mcColor = MainMenuColors.withAlpha(MainMenuColors.TEXT_TERTIARY, alpha * 0.4f);
+        context.drawText(
+            client.textRenderer,
+            mcVersion,
+            8,
+            footerY,
+            mcColor,
+            false
+        );
+
+        // Разделительная линия над футером
+        int lineColor = MainMenuColors.withAlpha(MainMenuColors.DIVIDER, alpha * 0.5f);
+        context.fill(8, footerY - 6, width - 8, footerY - 5, lineColor);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        // Тикаем компоненты
         if (background != null) background.tick();
         if (logo != null) logo.tick();
         for (MainMenuButtonWidget button : buttons) {
@@ -243,18 +284,14 @@ public final class HoloMainMenuScreen extends Screen {
     // ═══════════════════════════════════════════════════════════════
 
     private void openSingleplayer() {
-        // TODO (P2): реализовать Holo-версию экрана выбора мира
         client.setScreen(new SelectWorldScreen(this));
     }
 
     private void openMultiplayer() {
-        // TODO (P2): реализовать Holo-версию экрана выбора сервера
         client.setScreen(new MultiplayerScreen(this));
     }
 
     private void openHoloSettings() {
-        // Открываем Holo GUI через сервис
-        // Если сервис недоступен — открываем HoloOptionsScreen
         services.get(GuiScreenService.class).ifPresentOrElse(
             guiService -> {
                 Screen screen = guiService.createMainGuiScreen();
@@ -286,7 +323,7 @@ public final class HoloMainMenuScreen extends Screen {
 
     @Override
     public boolean shouldCloseOnEsc() {
-        return false; // Главное меню не закрывается по Escape
+        return false;
     }
 
     private static String tr(@NotNull String key) {

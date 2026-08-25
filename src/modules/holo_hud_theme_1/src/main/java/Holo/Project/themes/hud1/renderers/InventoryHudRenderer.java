@@ -131,13 +131,46 @@ public final class InventoryHudRenderer implements HudElementRenderer {
     private static final float ITEM_SCALE = 0.5f;
 
     // ═══════════════════════════════════════════════════════════════════════
-    // COLORS
-    // ═══════════════════════════════════════════════════════════════════════
+    // COLORS — 1:1 DarkPalette (ColorUtil.getRect/getRectDarker/getOutline/getText)
+    // ═══════════════════════════════════════════════════════════════════
 
-    private static final int BG_COLOR      = 0xB2000000;  // 70% чёрный
-    private static final int BG_DARKER     = 0xE6111111;  // тёмнее — для darkenHeader
-    private static final int OUTLINE_COLOR  = 0x30FFFFFF;  // мягкий белый
-    private static final int TEXT_COLOR     = 0xFFCCCCCC;
+    /**
+     * Цвет фона body: ColorUtil.getRect(0.7F) для Dark palette.
+     * DarkPalette.rectColor = 0xFF1B1B22. multAlpha(0.7) → alpha = 178 = 0xB2.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int BG_COLOR = 0xB21B1B22;
+
+    /**
+     * Тёмный фон header: ColorUtil.getRectDarker(0.9F) для Dark palette.
+     * DarkPalette.rectDarkerColor = 0xFF181820. multAlpha(0.9) → alpha = 229 = 0xE5.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int BG_DARKER = 0xE5181820;
+
+    /**
+     * Цвет outline: ColorUtil.getOutline() для Dark palette.
+     * DarkPalette.outlineColor = 0xFF3B3B42.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int OUTLINE_COLOR = 0xFF3B3B42;
+
+    /**
+     * Цвет текста: ColorUtil.getText() для Dark palette.
+     * DarkPalette.textColor = 0xFFD4D4D8.
+     * TODO: динамический расчёт через ThemeColorService.getPalette().
+     */
+    private static final int TEXT_COLOR = 0xFFD4D4D8;
+
+    // ═══════════════════════════════════════════════════════════════════
+    // OUTLINE SHAPE CONSTANTS — 1:1 with original blurShape parameters
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Толщина outline — 1:1: .thickness(2.0F) */
+    private static final float OUTLINE_THICKNESS = 2f;
+
+    /** Мягкость краёв — 1:1: .softness(1.0F) */
+    private static final float EDGE_SOFTNESS = 1f;
 
     // ═══════════════════════════════════════════════════════════════════════
     // FALLBACK SETTINGS
@@ -207,24 +240,24 @@ public final class InventoryHudRenderer implements HudElementRenderer {
                 matrices, x, y, TOTAL_W, HEADER_H,
                 4f, 0f, 4f, 0f,
                 headerBgColor);
+            // 1:1: outline thickness=2.0F, softness=1.0F, outlineColor=getOutline()
             ShapeRenderer.drawRoundedRectOutline(
                 matrices, x, y, TOTAL_W, HEADER_H,
-                CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
+                CORNER_RADIUS, OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);
 
             ShapeRenderer.drawRoundedRect(
                 matrices, x, y + HEADER_H, TOTAL_W, CONTENT_H,
                 0f, 4f, 0f, 4f,
                 BG_COLOR);
+            // 1:1: outline thickness=2.0F, softness=1.0F
             ShapeRenderer.drawRoundedRectOutline(
                 matrices, x, y + HEADER_H, TOTAL_W, CONTENT_H,
-                CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
+                CORNER_RADIUS, OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);
         } else {
-            ShapeRenderer.drawRoundedRect(
-                matrices, x, y, TOTAL_W, CONTENT_H,
-                CORNER_RADIUS, BG_COLOR);
+            // 1:1: single rounded rect with fill + outline (no header)
             ShapeRenderer.drawRoundedRectOutline(
                 matrices, x, y, TOTAL_W, CONTENT_H,
-                CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
+                CORNER_RADIUS, OUTLINE_THICKNESS, EDGE_SOFTNESS, BG_COLOR, OUTLINE_COLOR);
         }
 
         // ── Header content ────────────────────────────────────────────────────
@@ -257,11 +290,13 @@ public final class InventoryHudRenderer implements HudElementRenderer {
         for (ItemStack stack : stacks) {
             if (!stack.isEmpty()) {
                 // 1:1 оригинал: Render2DUtil.defaultDrawStack(context, stack, x+offsetX, y+offsetY, false, true, 0.5F)
-                // Pattern from ConsumableHudRenderer: translate(x+1, y+1) → scale(0.5, 0.5)
+                // drawTooltip=false, drawOverlay=true, scale=0.5
                 matrices.push();
                 matrices.translate(x + offsetX + 1f, y + offsetY + 1f, 0f);
                 matrices.scale(ITEM_SCALE, ITEM_SCALE, 1f);
                 ctx.drawItem(stack, 0, 0);
+                // 1:1: drawOverlay=true — отображает кол-во стака и полоску прочности
+                ctx.drawStackOverlay(client.textRenderer, stack, 0, 0);
                 matrices.pop();
             }
 

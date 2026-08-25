@@ -49,11 +49,13 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
     private static final float DURATION_RIGHT_PAD = 5f;
     private static final float CORNER_RADIUS = 4f;
 
-    private static final int BG_COLOR = 0xB2000000;
-    private static final int BG_DARKER = 0xE6111111;
-    private static final int OUTLINE_COLOR = 0x30FFFFFF;
-    private static final int TEXT_COLOR = 0xFFCCCCCC;
-    private static final int BLINK_COLOR = 0xFFFF5555;
+    private static final int   BG_COLOR          = 0xB21B1B22;  // DarkPalette getRect(0.7F)
+    private static final int   BG_DARKER         = 0xE5181820;  // DarkPalette getRectDarker(0.9F)
+    private static final int   OUTLINE_COLOR     = 0xFF3B3B42;  // DarkPalette getOutline()
+    private static final int   TEXT_COLOR        = 0xFFD4D4D8;  // DarkPalette getText()
+    private static final int   BLINK_COLOR       = 0xFFFF5555;
+    private static final float OUTLINE_THICKNESS = 2f;
+    private static final float EDGE_SOFTNESS     = 1f;
 
     private static final CoolDownsHudSettings DEFAULT_SETTINGS = new CoolDownsHudSettings() {
         @Override public boolean showHeader() { return true; }
@@ -125,9 +127,11 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
         if (showHeader) {
             int headerColor = darkenHeader ? BG_DARKER : BG_COLOR;
             ShapeRenderer.drawRoundedRect(matrices, x, y, totalWidth, HEADER_H, 4f, 0f, 4f, 0f, headerColor);
-            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalWidth, HEADER_H, CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
+            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalWidth, HEADER_H, CORNER_RADIUS,
+                    OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);
             ShapeRenderer.drawRoundedRect(matrices, x, y + HEADER_H, totalWidth, bodyHeight, 0f, 4f, 0f, 4f, BG_COLOR);
-            ShapeRenderer.drawRoundedRectOutline(matrices, x, y + HEADER_H, totalWidth, bodyHeight, CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
+            ShapeRenderer.drawRoundedRectOutline(matrices, x, y + HEADER_H, totalWidth, bodyHeight, CORNER_RADIUS,
+                    OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);
 
             headerFont.drawString(matrices, "CoolDowns", x + HEADER_TEXT_X, y + HEADER_TEXT_Y, TEXT_COLOR);
             HudTextures.drawIcon(
@@ -139,8 +143,8 @@ public final class CoolDownsHudRenderer implements HudElementRenderer {
                 resolveIconSettings().getIconColor()  // F021
             );
         } else {
-            ShapeRenderer.drawRoundedRect(matrices, x, y, totalWidth, totalHeight, CORNER_RADIUS, BG_COLOR);
-            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalWidth, totalHeight, CORNER_RADIUS, 1f, 0, OUTLINE_COLOR);
+            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalWidth, totalHeight, CORNER_RADIUS,
+                    OUTLINE_THICKNESS, EDGE_SOFTNESS, BG_COLOR, OUTLINE_COLOR);
         }
 
         boolean blink = (System.currentTimeMillis() / 500L) % 2L == 0L;

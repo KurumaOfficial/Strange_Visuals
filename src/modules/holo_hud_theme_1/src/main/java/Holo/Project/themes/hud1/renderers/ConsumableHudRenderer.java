@@ -41,8 +41,10 @@ public final class ConsumableHudRenderer implements HudElementRenderer {
 
     // ──────────────────────────────────────────────────── colors ──
 
-    private static final int BG_COLOR      = 0xB2000000;  // 70% чёрный
-    private static final int OUTLINE_COLOR = 0x30FFFFFF;  // мягкий белый
+    private static final int   BG_COLOR          = 0xB21B1B22;  // DarkPalette getRect(0.7F)
+    private static final int   OUTLINE_COLOR     = 0xFF3B3B42;  // DarkPalette getOutline()
+    private static final float OUTLINE_THICKNESS = 2f;
+    private static final float EDGE_SOFTNESS     = 1f;
 
     // ──────────────────────────────────────────────────── layout ──
 
@@ -112,8 +114,8 @@ public final class ConsumableHudRenderer implements HudElementRenderer {
 
         // ── Background ─────────────────────────────────────────────────────
         if (showBackground) {
-            ShapeRenderer.drawRoundedRect(matrices, x, y, totalW, totalH, CORNER_R, BG_COLOR);
-            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalW, totalH, CORNER_R, 1f, 0, OUTLINE_COLOR);
+            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalW, totalH, CORNER_R,
+                    OUTLINE_THICKNESS, EDGE_SOFTNESS, BG_COLOR, OUTLINE_COLOR);
         }
 
         // ── Items ──────────────────────────────────────────────────────────
@@ -136,7 +138,7 @@ public final class ConsumableHudRenderer implements HudElementRenderer {
 
             // Оригинал: matrix.translate(x+1, y+1, 0) → matrix.scale(scale, scale, 1)
             matrices.push();
-            matrices.translate(ix + 1f, iy + 1f, 0f);
+            matrices.translate(ix, iy, 0f);
             matrices.scale(scale, scale, 1f);
             ctx.drawItem(entry.stack(), 0, 0);
             if (showCount) {

@@ -32,6 +32,8 @@ package Holo.Project.themes.hud1.renderers;
 
 import Holo.Project.api.core.HoloCoreAccessor;
 import Holo.Project.api.feature.settings.IconsHudSettings;
+import Holo.Project.api.theme.ThemeColorService;
+import Holo.Project.api.theme.ThemeType;
 import Holo.Project.api.feature.settings.WatermarkHudSettings;
 import Holo.Project.api.feature.settings.WatermarkStyle;
 import Holo.Project.api.hud.HudElementRenderer;
@@ -83,28 +85,26 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
      */
     private static final int SEPARATOR_WIDTH = 10;
 
-    /** Радиус скругления боксов. */
-    private static final int CORNER_RADIUS   = 4;
+    /** Радиус скругления боксов. Оригинал: {@code round(3.0F)}. */
+    private static final int CORNER_RADIUS   = 3;
 
     /** Максимальная ширина watermark в пикселях. */
     private static final int MAX_WIDTH       = 300;
 
     // ──────────────────────────────────────────────────────────────── colors ──
 
-    private static final int BG_COLOR           = 0xB2000000;  // 70% чёрный
-    private static final int OUTLINE_COLOR       = 0x30FFFFFF;  // мягкий белый
-    private static final int TEXT_PRIMARY        = 0xFFFFFFFF;
-    private static final int TEXT_SECONDARY      = 0xFFAAAAAA;
-
-    /** Цвет сепараторов по умолчанию (без coloredSeparators). */
-    private static final int SEPARATOR_DEFAULT   = 0x80FFFFFF;
-
-    /**
-     * Акцентный цвет клиента. Используется при coloredSeparators=true.
-     * TODO: получать из ClientColorService когда будет реализован
-     */
-    private static final int ACCENT_COLOR        = 0xFFCC55FF;
-    private static final int ACCENT_COLOR_END    = 0xFF55AAFF;
+    /** {@code ColorUtil.getRect(0.7F)} in DarkPalette. */
+    private static final int   BG_COLOR         = 0xB21B1B22;
+    /** {@code ColorUtil.getOutline()} in DarkPalette. */
+    private static final int   OUTLINE_COLOR    = 0xFF3B3B42;
+    /** {@code ColorUtil.getText()} in DarkPalette. */
+    private static final int   TEXT_COLOR       = 0xFFD4D4D8;
+    /** {@code ColorUtil.getOutline(0.75F, 0.5F)} — semi-transparent outline for separators. */
+    private static final int   SEPARATOR_DEFAULT = 0x803B3B42;
+    /** Fallback accent when ThemeColorService unavailable. {@code ColorUtil.getClientColor()}. */
+    private static final int   ACCENT_FALLBACK   = 0xFFCC55FF;
+    private static final float OUTLINE_THICKNESS = 2f;
+    private static final float EDGE_SOFTNESS     = 1f;
 
     /** Дефолтные настройки (fallback когда WatermarkFeature ещё не загружен). */
     private static final WatermarkHudSettings DEFAULT_SETTINGS = new WatermarkHudSettings() {
@@ -173,7 +173,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         @NotNull List<ComponentEntry> components,
         @NotNull WatermarkHudSettings settings
     ) {
-        FontRenderer font = Fonts.getSize(11, Fonts.Type.INTER_DEFAULT);
+        FontRenderer font = Fonts.getSize(15, Fonts.Type.INTER_DEFAULT);
         int separatorCount = components.size() - 1;
 
         // Суммарная ширина: паддинг + компоненты + разделители
@@ -189,7 +189,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         // Фон
         if (settings.showBackground()) {
             ShapeRenderer.drawRoundedRect(ctx.getMatrices(), x, y, totalWidth, bgH, CORNER_RADIUS, BG_COLOR);
-            ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), x, y, totalWidth, bgH, CORNER_RADIUS, 1.0f, 0, OUTLINE_COLOR);
+            ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), x, y, totalWidth, bgH, CORNER_RADIUS, OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);
         }
 
         // Рисуем компоненты
@@ -229,7 +229,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         @NotNull List<ComponentEntry> components,
         @NotNull WatermarkHudSettings settings
     ) {
-        FontRenderer font = Fonts.getSize(11, Fonts.Type.INTER_DEFAULT);
+        FontRenderer font = Fonts.getSize(15, Fonts.Type.INTER_DEFAULT);
         int curX = x;
         int boxH = LINE_HEIGHT + PADDING * 2;
         MatrixStack matrices = ctx.getMatrices();
@@ -241,7 +241,7 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
 
             if (settings.showBackground()) {
                 ShapeRenderer.drawRoundedRect(ctx.getMatrices(), curX, y, compW, boxH, CORNER_RADIUS, BG_COLOR);
-                ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), curX, y, compW, boxH, CORNER_RADIUS, 1.0f, 0, OUTLINE_COLOR);
+                ShapeRenderer.drawRoundedRectOutline(ctx.getMatrices(), curX, y, compW, boxH, CORNER_RADIUS, OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);
             }
 
             drawComponentText(ctx, font, matrices, entry, curX + PADDING, y + PADDING, iconColor);
@@ -314,10 +314,11 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
             int iconY = y + (LINE_HEIGHT - ICON_SIZE) / 2;
             HudTextures.drawIcon(ctx, HudTextures.HOLO, x, iconY, ICON_SIZE, iconColor);
         } else if (entry.type() == ComponentType.GRADIENT) {
-            // Анимированный градиент для Текста (Client Name)
-            font.drawAnimatedGradientString(matrices, entry.text(), x, y, ACCENT_COLOR, ACCENT_COLOR_END);
+            // 1:1: darker(getClientColor()) → lighter(getClientColor()) (см. ClientNameComponent)
+            int base = resolveAccentSolid();
+            font.drawAnimatedGradientString(matrices, entry.text(), x, y, darkerColor(base), lighterColor(base));
         } else {
-            font.drawString(matrices, entry.text(), x, y, TEXT_PRIMARY);
+            font.drawString(matrices, entry.text(), x, y, TEXT_COLOR);
         }
     }
 
@@ -330,19 +331,20 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
         ctx.fill(x, y, x + 1, y + height, color);
     }
 
-    /** Цвет разделителя в зависимости от настроек. */
+    /** Цвет разделителя в зависимости от настроек. 1:1 с {@code Watermark.renderLineSeparators()}. */
     private static int resolveSeparatorColor(
         @NotNull WatermarkHudSettings settings, int index, int total
     ) {
         if (!settings.coloredSeparators()) {
+            // 1:1: ColorUtil.getOutline(0.75F, 0.5F)
             return SEPARATOR_DEFAULT;
         }
         if (!settings.separatorGradient()) {
-            return ACCENT_COLOR;
+            // 1:1: ColorUtil.getClientColor()
+            return resolveAccentSolid();
         }
-        // Градиент: интерполяция accent → accentEnd по позиции разделителя
-        float t = total > 1 ? (float) index / (total - 1) : 0;
-        return interpolateColor(ACCENT_COLOR, ACCENT_COLOR_END, t);
+        // 1:1: ColorUtil.fade(8) — все разделители одного анимированного цвета
+        return resolveAccentFade();
     }
 
     // ────────────────────────────────────────────────────────── measurement ──
@@ -474,17 +476,51 @@ public final class WatermarkHudRenderer implements HudElementRenderer {
 
     // ──────────────────────────────────────────────────────────── utilities ──
 
-    /** Линейная интерполяция между двумя ARGB цветами. */
-    private static int interpolateColor(int from, int to, float t) {
-        int aF = (from >> 24) & 0xFF, rF = (from >> 16) & 0xFF;
-        int gF = (from >>  8) & 0xFF, bF =  from        & 0xFF;
-        int aT = (to   >> 24) & 0xFF, rT = (to   >> 16) & 0xFF;
-        int gT = (to   >>  8) & 0xFF, bT =  to          & 0xFF;
-        int a = aF + (int)((aT - aF) * t);
-        int r = rF + (int)((rT - rF) * t);
-        int g = gF + (int)((gT - gF) * t);
-        int b = bF + (int)((bT - bF) * t);
-        return (a << 24) | (r << 16) | (g << 8) | b;
+    // ─────────────────────────── theme colour service helpers ──────────────────
+
+    /**
+     * Resolves ThemeColorService via HoloCoreAccessor.
+     */
+    private static ThemeColorService resolveThemeColorService() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return null;
+            return core.services().get(ThemeColorService.class).orElse(null);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * 1:1: {@code ColorUtil.getClientColor()} — current accent colour.
+     */
+    private static int resolveAccentSolid() {
+        ThemeColorService svc = resolveThemeColorService();
+        return svc != null ? svc.getClientColor(ThemeType.HUD, "theme1") : ACCENT_FALLBACK;
+    }
+
+    /**
+     * 1:1: {@code ColorUtil.fade(8)} — animated accent at offset 8.
+     */
+    private static int resolveAccentFade() {
+        ThemeColorService svc = resolveThemeColorService();
+        return svc != null ? svc.getClientColorFade(ThemeType.HUD, "theme1", 8) : ACCENT_FALLBACK;
+    }
+
+    /**
+     * Darkens ARGB color by ~10%. 1:1: {@code ColorUtil.darker(hex, 1)}.
+     */
+    private static int darkerColor(int c) {
+        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+        return (c & 0xFF000000) | ((r - r / 10) << 16) | ((g - g / 10) << 8) | (b - b / 10);
+    }
+
+    /**
+     * Lightens ARGB color by ~10% towards white. 1:1: {@code ColorUtil.lighter(hex, 1)}.
+     */
+    private static int lighterColor(int c) {
+        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+        return (c & 0xFF000000) | ((r + (255 - r) / 10) << 16) | ((g + (255 - g) / 10) << 8) | (b + (255 - b) / 10);
     }
 
     // ─────────────────────────────────────────────────── inner record types ──

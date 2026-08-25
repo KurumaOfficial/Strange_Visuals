@@ -1,11 +1,12 @@
 /**
  * Виджет кнопки главного меню.
  *
- * <p>Особенности:</p>
+ * <p>Минималистичный дизайн в стиле WeTTeA:</p>
  * <ul>
- *   <li>Hover-анимация через AnimationFactory</li>
- *   <li>Плавные переходы цветов</li>
- *   <li>Минимум аллокаций в render()</li>
+ *   <li>Прозрачный фон с тонкой рамкой</li>
+ *   <li>При hover: акцентная рамка, акцентный текст</li>
+ *   <li>Плавные анимации переходов</li>
+ *   <li>Без агрессивных эффектов</li>
  * </ul>
  *
  * @author Kuruma
@@ -61,12 +62,6 @@ public final class MainMenuButtonWidget {
 
     /**
      * Рендерит кнопку.
-     *
-     * @param context контекст рисования
-     * @param textRenderer рендерер текста
-     * @param mouseX позиция мыши X
-     * @param mouseY позиция мыши Y
-     * @param alpha прозрачность (для fade-in)
      */
     public void render(
         @NotNull DrawContext context,
@@ -75,7 +70,6 @@ public final class MainMenuButtonWidget {
         double mouseY,
         float alpha
     ) {
-        // Проверяем hover
         hovered = isMouseOver(mouseX, mouseY);
 
         // Обновляем анимацию при изменении hover
@@ -90,37 +84,61 @@ public final class MainMenuButtonWidget {
             }
         }
 
-        // Получаем прогресс анимации
-        float hoverProgress = hoverAnimation != null ? hoverAnimation.getOutputFloat() : (hovered ? 1.0f : 0.0f);
+        float hoverProgress = hoverAnimation != null
+            ? hoverAnimation.getOutputFloat()
+            : (hovered ? 1.0f : 0.0f);
 
-        // Интерполируем цвета
-        int bgColor = interpolateColor(
+        // ─── Фон ───
+        // Едва заметный фон при hover
+        int bgColor = MainMenuColors.lerp(
             MainMenuColors.BUTTON_BACKGROUND,
             MainMenuColors.BUTTON_BACKGROUND_HOVER,
             hoverProgress
         );
-        int borderColor = interpolateColor(
+        bgColor = MainMenuColors.withAlpha(bgColor, alpha);
+
+        // Rounded-rect approximation: заполняем основной прямоугольник
+        context.fill(x + 1, y, x + width - 1, y + height, bgColor);
+        context.fill(x, y + 1, x + width, y + height - 1, bgColor);
+
+        // ─── Рамка ───
+        int borderColor = MainMenuColors.lerp(
             MainMenuColors.BUTTON_BORDER,
             MainMenuColors.BUTTON_BORDER_HOVER,
             hoverProgress
         );
-
-        // Применяем общую alpha
-        bgColor = MainMenuColors.withAlpha(bgColor, alpha);
         borderColor = MainMenuColors.withAlpha(borderColor, alpha);
-        int textColor = MainMenuColors.withAlpha(MainMenuColors.BUTTON_TEXT, alpha);
 
-        // Рисуем фон
-        context.fill(x, y, x + width, y + height, bgColor);
+        // Верхняя и нижняя грани (с отступом 1px для скругления)
+        context.fill(x + 1, y, x + width - 1, y + 1, borderColor);
+        context.fill(x + 1, y + height - 1, x + width - 1, y + height, borderColor);
+        // Левая и правая грани (с отступом 1px)
+        context.fill(x, y + 1, x + 1, y + height - 1, borderColor);
+        context.fill(x + width - 1, y + 1, x + width, y + height - 1, borderColor);
 
-        // Рисуем рамку
-        context.drawBorder(x, y, width, height, borderColor);
+        // ─── Акцентная полоска слева при hover ───
+        if (hoverProgress > 0.01f) {
+            int accentBarColor = MainMenuColors.withAlpha(MainMenuColors.ACCENT, alpha * hoverProgress);
+            int barHeight = (int) (height * 0.5f);
+            int barY = y + (height - barHeight) / 2;
+            context.fill(x, barY, x + 2, barY + barHeight, accentBarColor);
+        }
 
-        // Рисуем текст по центру
+        // ─── Текст ───
+        int textColor = MainMenuColors.lerp(
+            MainMenuColors.BUTTON_TEXT,
+            MainMenuColors.BUTTON_TEXT_HOVER,
+            hoverProgress
+        );
+        textColor = MainMenuColors.withAlpha(textColor, alpha);
+
         int textWidth = textRenderer.getWidth(label);
         int textX = x + (width - textWidth) / 2;
-        int textY = y + (height - 9) / 2;
-        context.drawText(textRenderer, label, textX, textY, textColor, true);
+        int textY = y + (height - 9) / 2; // 9 — высота шрифта MC
+
+        // Лёгкий сдвиг вправо при hover для ощущения интерактивности
+        int offsetX = (int) (hoverProgress * 2);
+        context.drawText(textRenderer, label, textX + offsetX, textY, textColor, false);
     }
 
     /**
@@ -135,28 +153,5 @@ public final class MainMenuButtonWidget {
      */
     public void onClick() {
         action.run();
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    // Утилиты
-    // ═══════════════════════════════════════════════════════════════
-
-    private int interpolateColor(int from, int to, float progress) {
-        int fa = (from >> 24) & 0xFF;
-        int fr = (from >> 16) & 0xFF;
-        int fg = (from >> 8) & 0xFF;
-        int fb = from & 0xFF;
-
-        int ta = (to >> 24) & 0xFF;
-        int tr = (to >> 16) & 0xFF;
-        int tg = (to >> 8) & 0xFF;
-        int tb = to & 0xFF;
-
-        int a = (int) (fa + (ta - fa) * progress);
-        int r = (int) (fr + (tr - fr) * progress);
-        int g = (int) (fg + (tg - fg) * progress);
-        int b = (int) (fb + (tb - fb) * progress);
-
-        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 }

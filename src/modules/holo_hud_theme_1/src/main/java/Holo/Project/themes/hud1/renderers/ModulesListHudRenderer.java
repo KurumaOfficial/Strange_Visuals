@@ -31,9 +31,12 @@ import Holo.Project.api.core.HoloCoreAccessor;
 import Holo.Project.api.feature.settings.ModulesListEntry;
 import Holo.Project.api.feature.settings.ModulesListHudSettings;
 import Holo.Project.api.hud.HudElementRenderer;
+import Holo.Project.api.theme.ThemeColorService;
+import Holo.Project.api.theme.ThemeType;
 import Holo.Project.rendering.font.FontRenderer;
 import Holo.Project.rendering.font.Fonts;
 import Holo.Project.api.util.HoloLogger;
+import Holo.Project.rendering.util.ColorUtil;
 import Holo.Project.rendering.util.ShapeRenderer;
 import Holo.Project.api.hud.HudManagerService;
 import net.minecraft.client.MinecraftClient;
@@ -59,8 +62,8 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
     /** Width of the side-line accent strip. Original: 2.5 px. */
     private static final float SIDE_LINE_W    = 2.5f;
 
-    /** Corner radius for background and side-line shapes. */
-    private static final float CORNER_BG      = 4f;
+    /** Corner radius for background and side-line shapes. Original: round(3.0F). */
+    private static final float CORNER_BG      = 3f;
     private static final float CORNER_LINE    = 1.5f;
 
     /** Minimum container width (px). */
@@ -74,22 +77,29 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
 
     // ────────────────────────────────────────────────────────── colours ──
 
-    /** Background fill — 70 % opaque black. Same as other Theme-1 renderers. */
-    private static final int BG_COLOR         = 0xB2000000;
+    /** Background fill — 1:1 {@code ColorUtil.getRect(0.7F)} = 0xB21B1B22. */
+    private static final int BG_COLOR         = 0xB21B1B22;
 
-    /** Plain text colour when gradientText = false. */
-    private static final int TEXT_COLOR       = 0xFFCCCCCC;
+    /** Outline colour — 1:1 {@code ColorUtil.getOutline()} = 0xFF3B3B42. */
+    private static final int OUTLINE_COLOR    = 0xFF3B3B42;
+
+    /** Outline thickness — 1:1 {@code thickness(2.0F)}. */
+    private static final float OUTLINE_THICKNESS = 2f;
+
+    /** Edge softness — 1:1 {@code softness(1.0F)}. */
+    private static final float EDGE_SOFTNESS  = 1f;
+
+    /** Plain text colour — 1:1 {@code ColorUtil.getText()} = 0xFFD4D4D8. */
+    private static final int TEXT_COLOR       = 0xFFD4D4D8;
 
     /** Placeholder text colour (shown in ChatScreen when list is empty). */
     private static final int PLACEHOLDER_COLOR = 0x80FFFFFF;
 
     /**
-     * Accent gradient start and end colours.
-     * TODO: replace with ThemeColorService.getClientColorFade() when F025 is done.
-     * Original: ColorUtil.fade(lineIndex, n) cycles through the client accent hue.
+     * Fallback accent colour when ThemeColorService is unavailable.
+     * 1:1: {@code ColorUtil.getClientColor()} default.
      */
-    private static final int ACCENT_START     = 0xFFCC55FF; // purple
-    private static final int ACCENT_END       = 0xFF55AAFF; // blue
+    private static final int ACCENT_FALLBACK  = 0xFFCC55FF;
 
     // ──────────────────────────────────────────── default settings (fallback) ──
 
@@ -160,8 +170,7 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
 
         // ── Background ───────────────────────────────────────────────────
         if (settings.showBackground()) {
-            ShapeRenderer.drawRoundedRect(matrices, x, y, totalWidth, totalHeight, CORNER_BG, BG_COLOR);
-        }
+            ShapeRenderer.drawRoundedRect(matrices, x, y, totalWidth, totalHeight, CORNER_BG, BG_COLOR);            ShapeRenderer.drawRoundedRectOutline(matrices, x, y, totalWidth, totalHeight, CORNER_BG, OUTLINE_THICKNESS, EDGE_SOFTNESS, 0, OUTLINE_COLOR);        }
 
         // ── Placeholder mode ─────────────────────────────────────────────
         if (isPlaceholder) {
@@ -188,7 +197,7 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
 
             // ── Side line (no slide — anchored to container edge) ─────────
             if (settings.sideLine()) {
-                float lineX = isRightSide ? x + totalWidth - SIDE_LINE_W : x;
+                float lineX = (isRightSide ? x + totalWidth - SIDE_LINE_W : x) + slideX;
                 ShapeRenderer.drawRoundedRect(
                     matrices,
                     lineX, entryY,
@@ -210,11 +219,18 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
             }
             float textX = finalTextX + slideX;
 
-            int textColor = settings.gradientText()
-                ? colorWithAlpha(lineColor, alpha)
-                : colorWithAlpha(TEXT_COLOR, alpha);
+            // 1:1 original: gradientText&&gradientSideLine→lineColor(fade 20); gradientText&&!gradientSideLine→fade(70); !gradientText→getText()
+            int textColor;
+            if (settings.gradientText()) {
+                int gc = settings.gradientSideLine()
+                    ? colorWithAlpha(lineColor, alpha)
+                    : colorWithAlpha(resolveFadeColor(entry.lineIndex(), 70), alpha);
+                textColor = gc;
+            } else {
+                textColor = colorWithAlpha(TEXT_COLOR, alpha);
+            }
 
-            font.drawString(matrices, entry.displayName(), textX, entryY + 2, textColor);
+            font.drawString(matrices, entry.displayName(), textX, entryY + 4f, textColor);
         }
     }
 
@@ -265,22 +281,18 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
     }
 
     /**
-     * Computes the accent colour for a given entry.
-     *
-     * <p>When {@code gradientSideLine = true}: interpolates between
-     * {@link #ACCENT_START} and {@link #ACCENT_END} across all visible entries.<br>
-     * When {@code gradientSideLine = false}: returns {@link #ACCENT_START} for all.
+     * 1:1 оригинал: {@code ColorUtil.fade(lineIndex, 20)} для gradientSideLine,
+     * {@code ColorUtil.getClientColor()} (solid) иначе.
      */
     private static int computeLineColor(
             @NotNull ModulesListHudSettings settings,
             int lineIndex,
-            int totalEntries) {
+            @SuppressWarnings("unused") int totalEntries) {
 
-        if (settings.gradientSideLine() && totalEntries > 1) {
-            float t = (float) lineIndex / (totalEntries - 1);
-            return interpolateColor(ACCENT_START, ACCENT_END, t);
+        if (settings.gradientSideLine()) {
+            return resolveFadeColor(lineIndex, 20);
         }
-        return ACCENT_START;
+        return resolveAccentSolid();
     }
 
     /**
@@ -302,23 +314,79 @@ public final class ModulesListHudRenderer implements HudElementRenderer {
         return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
     }
 
+    // ────────────────────────────────────────────── ThemeColorService helpers ──
+
+    private static ThemeColorService resolveThemeColorService() {
+        try {
+            HoloCoreAccessor core = HoloCoreAccessor.getInstance();
+            if (core == null || !core.isInitialized()) return null;
+            return core.services().get(ThemeColorService.class).orElse(null);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     /**
-     * Linear interpolation between two ARGB colours.
-     *
-     * @param from  start colour
-     * @param to    end colour
-     * @param t     progress in range 0..1
-     * @return interpolated ARGB colour
+     * 1:1 {@code ColorUtil.getClientColor()} — solid accent from ThemeColorService.
      */
-    private static int interpolateColor(int from, int to, float t) {
-        int aF = (from >> 24) & 0xFF, rF = (from >> 16) & 0xFF,
-            gF = (from >>  8) & 0xFF, bF =  from        & 0xFF;
-        int aT = (to   >> 24) & 0xFF, rT = (to   >> 16) & 0xFF,
-            gT = (to   >>  8) & 0xFF, bT =  to          & 0xFF;
-        int a = aF + (int)((aT - aF) * t);
-        int r = rF + (int)((rT - rF) * t);
-        int g = gF + (int)((gT - gF) * t);
-        int b = bF + (int)((bT - bF) * t);
-        return (a << 24) | (r << 16) | (g << 8) | b;
+    private static int resolveAccentSolid() {
+        ThemeColorService svc = resolveThemeColorService();
+        if (svc == null) return ACCENT_FALLBACK;
+        try {
+            return svc.getClientColor(ThemeType.HUD, "theme1");
+        } catch (Exception ignored) {
+            return ACCENT_FALLBACK;
+        }
+    }
+
+    /**
+     * 1:1 {@code ColorUtil.fade(int index, int indexMultiplier)}:
+     * time-based oscillating accent with per-line stagger.
+     *
+     * <pre>
+     *   angle = (currentTimeMs / 8 + lineIndex * indexMultiplier) % 360
+     *   angle = angle ≥ 180 ? 360 − angle : angle   // bounce
+     *   return overCol(brighter, darker, angle / 180)
+     * </pre>
+     */
+    private static int resolveFadeColor(int lineIndex, int indexMultiplier) {
+        int base     = resolveAccentSolid();
+        int brighter = javaColorBrighter(base);
+        int darker   = javaColorDarker(base);
+        int angle    = (int)((System.currentTimeMillis() / 8L + (long)lineIndex * indexMultiplier) % 360L);
+        if (angle >= 180) angle = 360 - angle;
+        return ColorUtil.overCol(brighter, darker, angle / 180.0f);
+    }
+
+    /**
+     * 1:1 {@code java.awt.Color.brighter()} — divides each component by 0.7.
+     */
+    private static int javaColorBrighter(int color) {
+        final float FACTOR = 0.7f;
+        int r = (color >> 16) & 0xFF;
+        int g = (color >> 8)  & 0xFF;
+        int b =  color        & 0xFF;
+        int i = (int)(1.0 / (1.0 - FACTOR));
+        if (r == 0 && g == 0 && b == 0) {
+            return 0xFF000000 | (i << 16) | (i << 8) | i;
+        }
+        if (r > 0 && r < i) r = i;
+        if (g > 0 && g < i) g = i;
+        if (b > 0 && b < i) b = i;
+        return 0xFF000000
+            | (Math.min((int)(r / FACTOR), 255) << 16)
+            | (Math.min((int)(g / FACTOR), 255) << 8)
+            |  Math.min((int)(b / FACTOR), 255);
+    }
+
+    /**
+     * 1:1 {@code java.awt.Color.darker()} — multiplies each component by 0.7.
+     */
+    private static int javaColorDarker(int color) {
+        final float FACTOR = 0.7f;
+        return 0xFF000000
+            | ((int)((color >> 16 & 0xFF) * FACTOR) << 16)
+            | ((int)((color >> 8  & 0xFF) * FACTOR) << 8)
+            |  (int)((color       & 0xFF) * FACTOR);
     }
 }
