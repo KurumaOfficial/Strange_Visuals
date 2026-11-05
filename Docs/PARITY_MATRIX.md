@@ -1,0 +1,139 @@
+# PARITY_MATRIX — 50 фич Soup
+
+> **Статус:** `ACTIVE` — стартовая матрица Phase 0.  
+> **Правило:** статус меняется только после golden screenshot + теста.  
+> **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
+
+---
+
+## 1. Легенда
+
+| Статус | Значение |
+|---|---|
+| `NOT_STARTED` | Код ещё не начат |
+| `IN_PROGRESS` | Реализация начата, паритет не доказан |
+| `PARITY` | Golden diff = 0, тесты зелёные |
+| `BLOCKED` | Нужна инфраструктура/миксин/ассет |
+| `DESCoped` | Явно вырезано с ADR |
+
+Приоритеты:
+
+- `P0` — ядро идентичности, нужно для MVP.
+- `P1` — важные HUD/world/other.
+- `P2` — вторичные/сложные.
+- `P3` — visuals, самый высокий риск.
+
+---
+
+## 2. Client
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F001 | FakePlayer | 4 | P2 | `NOT_STARTED` | 3 миксина + entity rendering |
+| F002 | KeyBind | 1 | P2 | `NOT_STARTED` | Keybinding-хук |
+| F003 | Language | 1 | P0 | `NOT_STARTED` | en/ru |
+| F004 | StyleSwitcher | 2 | P0 | `NOT_STARTED` | GUI/HUD темы |
+| F005 | Theme | 11 | P0 | `NOT_STARTED` | палитры/акцент |
+
+## 3. HUD Draggable
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F006 | Armor | 0 | P0 | `NOT_STARTED` | 82×22, 4 слота |
+| F007 | BossBars | 0 | P1 | `NOT_STARTED` | 156×3.5, mixin |
+| F008 | Consumable | 5 | P1 | `NOT_STARTED` | 13 типов |
+| F009 | CoolDowns | 2 | P1 | `NOT_STARTED` | mixin cooldown |
+| F010 | HotBar | 5 | P0 | `NOT_STARTED` | 9 слотов + offhand |
+| F011 | HotKeys | 3 | P1 | `NOT_STARTED` | Active/All |
+| F012 | Inventory | 2 | P1 | `NOT_STARTED` | 9×3 |
+| F013 | ModulesList | 6 | P0 | `NOT_STARTED` | градиент/сортировка |
+| F014 | Notifications | 0 | P1 | `NOT_STARTED` | max 12 |
+| F015 | PlayerInfo | 6 | P1 | `NOT_STARTED` | BPS/TPS/XYZ |
+| F016 | Potions | 4 | P1 | `NOT_STARTED` | иконки/таймер |
+| F017 | ScoreBoard | 2 | P1 | `NOT_STARTED` | sidebar |
+| F018 | TargetHud | 25 | P0 | `NOT_STARTED` | 2D/3D + particles |
+| F019 | Watermark | 6 | P0 | `NOT_STARTED` | Mono/Split |
+
+## 4. HUD Static
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F020 | CrossHair | 31 | P0 | `NOT_STARTED` | Cross/Blob/Ring |
+| F021 | Icons | 3 | P1 | `NOT_STARTED` | цвет/градиент |
+| F022 | ItemOverlay | 15 | P1 | `NOT_STARTED` | ring/stack/cooldown |
+| F023 | NoFire | 3 | P1 | `NOT_STARTED` | fire overlay |
+| F024 | TabList | 2 | P2 | `NOT_STARTED` | PlayerListHud |
+| F025 | TotemPop | 4 | P1 | `NOT_STARTED` | fake key |
+
+## 5. Visuals
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F026 | BlockHighLight | 0 | P3 | `NOT_STARTED` | world mixin |
+| F027 | ChinaHat | 7 | P3 | `NOT_STARTED` | feature renderer |
+| F028 | FriendsTargetRender | ~20 | P3 | `NOT_STARTED` | entity render |
+| F029 | HandsShader | 43 | P3 | `NOT_STARTED` | 9 режимов + dual |
+| F030 | Hitboxes | 5 | P3 | `NOT_STARTED` | entity render |
+| F031 | JumpCircles | ~10 | P3 | `NOT_STARTED` | world render |
+| F032 | TargetRender | ~20 | P3 | `NOT_STARTED` | entity render |
+| F033 | Trails | ~15 | P3 | `NOT_STARTED` | world/player render |
+
+## 6. World
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F034 | Bright | 1 | P2 | `NOT_STARTED` | lightmap |
+| F035 | Fog | 3 | P1 | `NOT_STARTED` | fog renderer |
+| F036 | Gps | 12 | P1 | `NOT_STARTED` | waypoint/compass |
+| F037 | Light | 2 | P2 | `NOT_STARTED` | lightmap |
+| F038 | Time | 1 | P2 | `NOT_STARTED` | world properties |
+
+## 7. Particles
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F039 | AmbientParticles | ~15 | P1 | `NOT_STARTED` | 19 типов |
+| F040 | HitBubbles | 14 | P1 | `NOT_STARTED` | 3-stage |
+| F041 | HitParticles | 17 | P1 | `NOT_STARTED` | 18 типов |
+| F042 | TotemParticles | 14 | P1 | `NOT_STARTED` | 18 типов |
+
+## 8. Other
+
+| ID | Фича | Настроек | Приоритет | Статус | Примечание |
+|---|---|---:|---|---|---|
+| F043 | AspectRatio | 3 | P1 | `NOT_STARTED` | projection |
+| F044 | EndCrystal | ~13 | P2 | `NOT_STARTED` | entity renderer |
+| F045 | HandTweaks | ~20 | P2 | `NOT_STARTED` | held item |
+| F046 | HitSounds | 8 | P1 | `NOT_STARTED` | 16 звуков |
+| F047 | KillEffect | ~15 | P2 | `NOT_STARTED` | living entity |
+| F048 | NameProtect | 2 | P2 | `NOT_STARTED` | text visit |
+| F049 | Trinket | 28 | P1 | `NOT_STARTED` | физика |
+| F050 | Balancer | 1 | P1 | `NOT_STARTED` | MCTiers |
+
+---
+
+## 9. Сводка
+
+| Категория | Всего | P0 | P1 | P2 | P3 |
+|---|---:|---:|---:|---:|---:|
+| Client | 5 | 3 | 0 | 2 | 0 |
+| HUD Draggable | 14 | 5 | 9 | 0 | 0 |
+| HUD Static | 6 | 1 | 4 | 1 | 0 |
+| Visuals | 8 | 0 | 0 | 0 | 8 |
+| World | 5 | 0 | 2 | 3 | 0 |
+| Particles | 4 | 0 | 4 | 0 | 0 |
+| Other | 8 | 0 | 4 | 4 | 0 |
+| **Итого** | **50** | **9** | **23** | **10** | **8** |
+
+> `Other` в этой таблице включает F043–F050 (8 фич), в то время как в исходном реестре категория OTHER — 7 фич + MCTIERS 1. Для планирования они объединены.
+
+---
+
+## 10. Правило обновления
+
+1. Взять фичу из Soup.
+2. Снять golden screenshot.
+3. Реализовать.
+4. Добавить тест.
+5. Поставить `PARITY` только после зелёного diff.
+6. Любое отклонение — ADR.

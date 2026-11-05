@@ -1,0 +1,35 @@
+# Kuruma
+
+Minecraft `1.21.11` Fabric client. Clean-room port of Soup Visuals 3.0.0-beta visual identity.
+
+## Status
+
+Pre-alpha. The 1.21.11 project has not been started yet.
+
+## Source of truth
+
+- **Visual/behavior canon:** `Pa-dej/soup-visuals-beta-3.0.0` (Soup Visuals 3.0.0-beta, MC 1.21.4).
+- **Architecture reference:** `Holo_Visuals_RECODE` (MC 1.21.4) — contracts and module ideas only.
+- **Forbidden:** `LinkenVisuals` — no code, assets, patterns or configs.
+
+## Mandatory documents
+
+- [Documentation index](Docs/README.md)
+- [Project Constitution](Docs/000__PROJECT_CONSTITUTION.md) - frozen requirements, verbatim quotes, architecture, packaging, parity rules.
+- [Architecture](Docs/001__ARCHITECTURE.md) - modules, dependencies, bundle packaging, lifecycle, config.
+- [Visual Parity](Docs/002__VISUAL_PARITY.md) - 1:1 with Soup, golden screenshots, acceptance criteria.
+- [Render Stack](Docs/003__RENDER_STACK.md) - Blaze3D 1.21.11, pipelines, batching, blur, performance.
+- [Parity Matrix](Docs/PARITY_MATRIX.md) - 50 features, priorities, statuses.
+- [Parity Constants](Docs/PARITY_CONSTANTS.md) - registry of visual constants.
+- [Shader Inventory](Docs/SHADER_INVENTORY.md) - all Soup shaders and their port status.
+- [Agent Prompt](Docs/AGENT_PROMPT.md) - master prompt for AI implementers.
+- [ADR-0001: Platform & Toolchain](Docs/ADR/0001-platform-and-toolchain.md) - accepted versions and mapping decision.
+
+## Hard rules
+
+1. Default-settings visuals must be 1:1 with Soup Visuals.
+2. Java code must be rewritten from scratch; only colors and unavoidable visual constants may be carried over.
+3. All Soup shaders and visual assets are ported and adapted to 1.21.11.
+4. Architecture is modular JARs; the release is one bundle JAR with nested module JARs.
+5. Rendering uses the modern 1.21.11 Blaze3D stack; no legacy `RenderSystem.setShader` / `BufferRenderer` / shader JSON.
+6. Performance is GPU-bound with zero unnecessary draw calls, zero per-frame allocations in hot paths, and no full-screen blur every frame.

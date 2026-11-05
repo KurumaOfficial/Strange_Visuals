@@ -1,0 +1,87 @@
+# SHADER_INVENTORY — шейдеры Soup → 1.21.11
+
+> **Статус:** `ACTIVE`  
+> **Правило:** все шейдеры Soup переносятся и адаптируются под 1.21.11.  
+> **Java-обёртки** пишутся заново; GLSL-математика сохраняется.
+
+---
+
+## 1. Инвентарь
+
+### 1.1. `assets/minecraft/shaders/core`
+
+| # | Шейдер | Пара | Целевой пайплайн | Статус |
+|---|---|---|---|---|
+| 1 | `round` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_shape_fill` | `TODO` |
+| 2 | `round_inverted` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_inverted` | `TODO` |
+| 3 | `blur` | `.vsh` / `.fsh` / `.json` | `kuruma:post/blur` | `TODO` |
+| 4 | `arc` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_arc` | `TODO` |
+| 5 | `arc_inverted` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_arc_inverted` | `TODO` |
+
+### 1.2. `assets/holo/shaders/hand`
+
+| # | Шейдер | Пара | Целевой пайплайн | Статус |
+|---|---|---|---|---|
+| 6 | `chroma` | `.vsh` / `.fsh` | `kuruma:post/hand_chroma` | `TODO` |
+| 7 | `solid` | `.vsh` / `.fsh` | `kuruma:post/hand_solid` | `TODO` |
+| 8 | `balatro` | `.vsh` / `.fsh` | `kuruma:post/hand_balatro` | `TODO` |
+| 9 | `smoke` | `.vsh` / `.fsh` | `kuruma:post/hand_smoke` | `TODO` |
+| 10 | `stripes` | `.vsh` / `.fsh` | `kuruma:post/hand_stripes` | `TODO` |
+| 11 | `glow` | `.vsh` / `.fsh` | `kuruma:post/hand_glow` | `TODO` |
+| 12 | `glass` | `.vsh` / `.fsh` | `kuruma:post/hand_glass` | `TODO` |
+| 13 | `snow` | `.vsh` / `.fsh` | `kuruma:post/hand_snow` | `TODO` |
+| 14 | `blend` | `.vsh` / `.fsh` | `kuruma:post/hand_blend` | `TODO` |
+
+### 1.3. `assets/minced/shaders/core`
+
+| # | Шейдер | Пара | Целевой пайплайн | Статус |
+|---|---|---|---|---|
+| 15 | `rectangle` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_shape_fill` | `TODO` |
+| 16 | `circle` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_circle` | `TODO` |
+| 17 | `outline` | `.vsh` / `.fsh` / `.json` | `kuruma:sdf_shape_outline` | `TODO` |
+| 18 | `blur` | `.vsh` / `.fsh` / `.json` | `kuruma:post/blur` | `TODO` |
+| 19 | `texture` | `.vsh` / `.fsh` / `.json` | `kuruma:textured_quad` | `TODO` |
+| 20 | `msdf_font` | `.vsh` / `.fsh` / `.json` | `kuruma:msdf_text` | `TODO` |
+
+### 1.4. Include
+
+| Файл | Назначение | Статус |
+|---|---|---|
+| `assets/minced/shaders/include/common.glsl` | SDF-функции | `TODO` |
+| `assets/minecraft/shaders/include/common.glsl` | SDF-функции | `TODO` |
+
+---
+
+## 2. Правила порта
+
+1. Удалить старый `.json`-описатель; пайплайн регистрируется кодом.
+2. Привести `#version` и uniform-блоки к 1.21.11.
+3. Сохранить визуальную математику:
+   - радиусы;
+   - softness;
+   - толщина;
+   - градиенты;
+   - blur taps;
+   - distortion/refraction;
+   - blend-режимы.
+4. Каждый пайплайн получает:
+   - `RenderPipeline` с `withLocation`, `withVertexShader`, `withFragmentShader`, `withSampler`, `withUniform`, `withBlend`, `withVertexFormat`;
+   - warm-up;
+   - визуальный тест.
+5. Никаких `RenderSystem.setShader`/`BufferRenderer`.
+6. Никаких глобальных GL-состояний.
+7. Для пост-эффектов — `PostEffectProcessor` + `post_effect/*.json`.
+
+---
+
+## 3. Чек-лист шейдера
+
+- [ ] GLSL-файлы на месте.
+- [ ] Pipeline зарегистрирован.
+- [ ] Sampler/uniform объявлены.
+- [ ] Blend/depth/cull заданы.
+- [ ] Warm-up без ошибок.
+- [ ] Визуальный тест Soup vs Kuruma.
+- [ ] Нет запрещённых API.
+- [ ] Нет per-frame allocations в обёртке.
+- [ ] Статус `PORTED` + ссылка на тест.

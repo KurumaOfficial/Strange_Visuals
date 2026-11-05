@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.java text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+*.gradle text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.otf binary
+*.ttf binary
+*.jar binary
