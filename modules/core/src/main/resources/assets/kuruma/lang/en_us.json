@@ -1,0 +1,8 @@
+{
+  "module.language.name": "Language",
+  "module.language.desc": "Change client language",
+  "setting.language.language.name": "Language",
+  "setting.language.language.desc": "Select client language",
+  "locale.en_us": "English",
+  "locale.ru_ru": "Русский"
+}

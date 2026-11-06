@@ -17,7 +17,7 @@ class SettingsTest {
     void booleanSettingTracksDefaultAndListener() {
         Setting<Boolean> setting = Settings.bool("enabled", true);
         int[] changes = {0};
-        setting.onChange(() -> changes[0]++);
+        setting.addChangeListener(() -> changes[0]++);
 
         assertTrue(setting.isDefault());
         setting.set(false);
@@ -30,6 +30,26 @@ class SettingsTest {
         setting.reset();
         assertTrue(setting.value());
         assertEquals(2, changes[0]);
+    }
+
+    @Test
+    void multipleListenersCanBeRemoved() {
+        Setting<Boolean> setting = Settings.bool("flag", false);
+        int[] firstChanges = {0};
+        int[] secondChanges = {0};
+        Runnable firstListener = () -> firstChanges[0]++;
+        Runnable secondListener = () -> secondChanges[0]++;
+
+        setting.addChangeListener(firstListener);
+        setting.addChangeListener(secondListener);
+        setting.set(true);
+        assertEquals(1, firstChanges[0]);
+        assertEquals(1, secondChanges[0]);
+
+        setting.removeChangeListener(firstListener);
+        setting.set(false);
+        assertEquals(1, firstChanges[0]);
+        assertEquals(2, secondChanges[0]);
     }
 
     @Test

@@ -18,6 +18,7 @@
     "fabric-api": "*",
     "kuruma_api": ">=${version}",
     "kuruma_core": ">=${version}",
+    "kuruma_features_client": ">=${version}",
     "kuruma_hooks": ">=${version}",
     "kuruma_render": ">=${version}"
   }

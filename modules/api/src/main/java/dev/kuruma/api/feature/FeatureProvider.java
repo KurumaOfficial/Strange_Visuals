@@ -11,7 +11,7 @@ public interface FeatureProvider {
     /**
      * Registers all features contributed by this provider.
      *
-     * @param registry registration sink owned by the core runtime
+     * @param context runtime context with the feature registry and services
      */
-    void registerFeatures(FeatureRegistry registry);
+    void registerFeatures(FeatureContext context);
 }

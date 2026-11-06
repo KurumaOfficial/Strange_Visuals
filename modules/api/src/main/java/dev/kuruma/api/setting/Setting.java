@@ -70,14 +70,21 @@ public interface Setting<T> {
     }
 
     /**
-     * Registers the single change listener for this setting.
+     * Adds a change listener.
      *
-     * <p>The listener is invoked on the thread that changes the value. Passing {@code null}
-     * removes the listener.</p>
+     * <p>Listeners are invoked on the thread that changes the value. Registration and removal are
+     * safe while listeners are running.</p>
      *
-     * @param listener change listener or {@code null}
+     * @param listener change listener
      */
-    void onChange(Runnable listener);
+    void addChangeListener(Runnable listener);
+
+    /**
+     * Removes a previously added change listener.
+     *
+     * @param listener listener to remove
+     */
+    void removeChangeListener(Runnable listener);
 
     /**
      * Returns the inclusive lower bound for numeric settings.

@@ -7,14 +7,15 @@ Minecraft `1.21.11` Fabric client. Clean-room port of Soup Visuals 3.0.0-beta vi
 Pre-alpha. Phase 0 infrastructure is in place:
 
 - Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
-- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`; optional `kuruma-devtools`.
+- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`; optional `kuruma-devtools`.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
 - Modern GUI pipelines: `kuruma:pipeline/gui_solid` and SDF rounded `kuruma:pipeline/sdf_rect`.
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
+- `F003 Language` data/config/localization layer is implemented; GUI parity is pending.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` Soup features ported. The next work is the first P0 feature and its GUI/HUD integration.
+`0/50` features are parity-proven. Next: Language GUI integration, then the first GUI theme/HUD feature.
 
 ## Build
 
@@ -27,20 +28,20 @@ Prerequisites: JDK 21.
 .\gradlew.bat :modules:devtools:runClient
 ```
 
-`build` runs module tests and validates the bundle. `bundleJar` writes `build/libs/kuruma-0.1.0.jar`. Module selection for the bundle is controlled by `modules.json` or `-Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render`. The optional `:modules:devtools` module is excluded by default; include it explicitly for the render smoke overlay:
+`build` runs module tests and validates the bundle. `bundleJar` writes `build/libs/kuruma-0.1.0.jar`. Module selection for the bundle is controlled by `modules.json` or `-Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client`. The optional `:modules:devtools` module is excluded by default; include it explicitly for the render smoke overlay:
 
 ```powershell
-.\gradlew.bat bundleJar -Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:devtools
+.\gradlew.bat bundleJar -Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client,:modules:devtools
 ```
 
-The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_hooks` and `kuruma_render`. A successful smoke run also logs:
+The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_features_client`, `kuruma_hooks` and `kuruma_render`. A successful smoke run also logs:
 
 ```text
-Kuruma core initialized with 0 feature(s)
+Kuruma core initialized with 1 feature(s)
 Kuruma client tick hook active
 ```
 
-The dev run (`:modules:hooks:runClient`) loads the modules from source sets and is the fast iteration path. The bundle smoke is the release path and must be repeated for every bundle change.
+The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client` and the render smoke overlay. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
 
 ## Config
 
@@ -58,7 +59,7 @@ Path: `config/kuruma/client.json` under the Fabric config directory.
 }
 ```
 
-Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. Writes are debounced (1 s), serialized on a dedicated IO thread and performed through a temporary file plus an atomic move. Unknown keys and unknown feature sections are preserved. A file with a newer `schemaVersion` is treated as read-only and is never overwritten.
+Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. For example, `features.language.language` accepts `EN_US` or `RU_RU`. Writes are debounced (1 s), serialized on a dedicated IO thread and performed through a temporary file plus an atomic move. Unknown keys and unknown feature sections are preserved. A file with a newer `schemaVersion` is treated as read-only and is never overwritten.
 
 ## Source of truth
 

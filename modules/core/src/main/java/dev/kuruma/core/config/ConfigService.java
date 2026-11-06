@@ -73,7 +73,7 @@ public final class ConfigService implements AutoCloseable {
 
         for (ConfigIndex.FeatureSettings feature : index.features()) {
             for (Setting<?> setting : feature.settings()) {
-                setting.onChange(this::markDirty);
+                setting.addChangeListener(this::markDirty);
             }
         }
         this.executor.scheduleAtFixedRate(this::tick, pollMillis, pollMillis, TimeUnit.MILLISECONDS);

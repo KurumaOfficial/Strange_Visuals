@@ -1,6 +1,7 @@
 package dev.kuruma.api.setting;
 
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Base implementation for validated settings.
@@ -12,8 +13,8 @@ abstract class AbstractSetting<T> implements Setting<T> {
     private final SettingType type;
     private final Class<?> valueType;
     private final T defaultValue;
+    private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
     private volatile T value;
-    private volatile Runnable listener;
 
     protected AbstractSetting(String id, SettingType type, Class<?> valueType, T defaultValue) {
         this.id = requireId(id);
@@ -55,15 +56,19 @@ abstract class AbstractSetting<T> implements Setting<T> {
             return;
         }
         value = validated;
-        Runnable currentListener = listener;
-        if (currentListener != null) {
-            currentListener.run();
+        for (Runnable listener : listeners) {
+            listener.run();
         }
     }
 
     @Override
-    public final void onChange(Runnable listener) {
-        this.listener = listener;
+    public final void addChangeListener(Runnable listener) {
+        listeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    @Override
+    public final void removeChangeListener(Runnable listener) {
+        listeners.remove(listener);
     }
 
     /**

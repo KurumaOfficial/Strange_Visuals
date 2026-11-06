@@ -1,8 +1,11 @@
 package dev.kuruma.core;
 
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.core.config.ConfigService;
+import dev.kuruma.core.localization.JsonLocalizationService;
+import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -29,12 +32,15 @@ public final class KurumaCore implements ClientModInitializer {
     private static volatile KurumaCore instance;
 
     private final FeatureManager featureManager = new FeatureManager();
+    private final SimpleServiceRegistry services = new SimpleServiceRegistry();
+    private final JsonLocalizationService localizationService = new JsonLocalizationService();
     private ConfigService configService;
     private boolean firstTickLogged;
 
     @Override
     public void onInitializeClient() {
         instance = this;
+        services.register(LocalizationService.class, localizationService);
         loadFeatureProviders();
         featureManager.freeze();
         loadGuiRenderBridge();
@@ -75,12 +81,13 @@ public final class KurumaCore implements ClientModInitializer {
     private void loadFeatureProviders() {
         List<EntrypointContainer<FeatureProvider>> containers = FabricLoader.getInstance()
             .getEntrypointContainers(FEATURE_ENTRYPOINT, FeatureProvider.class);
+        CoreFeatureContext context = new CoreFeatureContext(featureManager, services);
 
         for (int i = 0; i < containers.size(); i++) {
             EntrypointContainer<FeatureProvider> container = containers.get(i);
             String providerId = container.getProvider().getMetadata().getId();
             try {
-                container.getEntrypoint().registerFeatures(featureManager);
+                container.getEntrypoint().registerFeatures(context);
             } catch (RuntimeException exception) {
                 LOGGER.error("Feature provider '{}' failed to register", providerId, exception);
             }

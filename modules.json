@@ -22,6 +22,11 @@
       "default": true
     },
     {
+      "project": ":modules:features-client",
+      "required": false,
+      "default": true
+    },
+    {
       "project": ":modules:devtools",
       "required": false,
       "default": false
