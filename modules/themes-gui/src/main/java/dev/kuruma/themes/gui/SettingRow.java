@@ -1,0 +1,524 @@
+package dev.kuruma.themes.gui;
+
+import dev.kuruma.api.localization.KurumaLocale;
+import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.Setting;
+import dev.kuruma.api.setting.SettingType;
+import dev.kuruma.api.theme.ThemePalette;
+import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.text.KurumaFonts;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.Identifier;
+
+import java.util.Objects;
+
+/**
+ * One setting row inside a feature card.
+ *
+ * <p>Rows keep their geometry and dropdown state between frames. Value strings are cached and only
+ * rebuilt when the setting value changes.</p>
+ */
+final class SettingRow {
+    private static final int FONT_SIZE = 14;
+    private static final int SMALL_FONT_SIZE = 12;
+    private static final Identifier RESET_ICON = Identifier.fromNamespaceAndPath(
+        "kuruma_themes_gui",
+        "textures/gui/reset.png"
+    );
+    private static final Identifier CHECK_ICON = Identifier.fromNamespaceAndPath(
+        "kuruma_themes_gui",
+        "textures/gui/check.png"
+    );
+
+    private final Setting<?> setting;
+    private final String label;
+    private final LocalizationService localization;
+    private final ColorClickHandler colorClickHandler;
+    private final int baseHeight;
+    private final Enum<?>[] options;
+    private final String[] optionNames;
+    private static final MultiColor EMPTY_COLORS = new MultiColor(
+        0xFFFFFFFF,
+        0xFFFFFFFF,
+        0xFFFFFFFF,
+        0xFFFFFFFF
+    );
+
+    private int x;
+    private int y;
+    private int width;
+    private int height;
+    private boolean enumOpen;
+    private boolean dragging;
+    private int selectedColorIndex;
+    private Object cachedValueSource;
+    private String cachedValue = "";
+
+    SettingRow(
+        Setting<?> setting,
+        String label,
+        LocalizationService localization,
+        ColorClickHandler colorClickHandler
+    ) {
+        this.setting = Objects.requireNonNull(setting, "setting");
+        this.label = Objects.requireNonNull(label, "label");
+        this.localization = Objects.requireNonNull(localization, "localization");
+        this.colorClickHandler = Objects.requireNonNull(colorClickHandler, "colorClickHandler");
+        this.baseHeight = switch (setting.type()) {
+            case FLOAT, INTEGER, DOUBLE -> 24;
+            default -> 18;
+        };
+        this.height = baseHeight;
+        this.options = enumOptions(setting);
+        this.optionNames = new String[options.length];
+        for (int i = 0; i < options.length; i++) {
+            optionNames[i] = displayName(options[i]);
+        }
+    }
+
+    private static Enum<?>[] enumOptions(Setting<?> setting) {
+        if (setting.type() != SettingType.ENUM) {
+            return new Enum<?>[0];
+        }
+        Object[] constants = setting.valueType().getEnumConstants();
+        if (constants == null) {
+            return new Enum<?>[0];
+        }
+        Enum<?>[] values = new Enum<?>[constants.length];
+        for (int i = 0; i < constants.length; i++) {
+            values[i] = (Enum<?>) constants[i];
+        }
+        return values;
+    }
+
+    Setting<?> setting() {
+        return setting;
+    }
+
+    String label() {
+        return label;
+    }
+
+    int height() {
+        return height;
+    }
+
+    int baseHeight() {
+        return baseHeight;
+    }
+
+    boolean isEnumOpen() {
+        return enumOpen;
+    }
+
+    void closeDropdown() {
+        enumOpen = false;
+    }
+
+    void position(int x, int y, int width) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = enumOpen ? baseHeight + 2 + options.length * 12 : baseHeight;
+    }
+
+    void render(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent
+    ) {
+        int textColor = palette.textColor();
+        int descriptionColor = palette.descriptionColor();
+        int textX = x + 9 + (setting.isDefault() ? 0 : 10);
+
+        if (!setting.isDefault()) {
+            GuiPaint.icon(graphics, RESET_ICON, x + 8, y + (baseHeight - 8) / 2, 8, descriptionColor);
+        }
+
+        switch (setting.type()) {
+            case BOOLEAN -> renderBoolean(graphics, mouseX, mouseY, palette, accent, textX, textColor);
+            case ENUM -> renderEnum(graphics, mouseX, mouseY, palette, accent, textX, textColor);
+            case FLOAT, INTEGER, DOUBLE ->
+                renderNumber(graphics, mouseX, mouseY, palette, accent, textX, textColor);
+            case COLOR -> renderColor(graphics, palette, accent, textX, textColor);
+            case MULTI_COLOR -> renderMultiColor(graphics, palette, accent, textX, textColor);
+            default -> GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+        }
+    }
+
+    private void renderBoolean(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+        boolean value = Boolean.TRUE.equals(setting.value());
+        int boxX = x + width - 16;
+        int boxY = y + (baseHeight - 8) / 2;
+        int fill = value ? accent : palette.guiRectColor();
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            boxX,
+            boxY,
+            8,
+            8,
+            2,
+            0.5f,
+            fill,
+            value ? accent : palette.outlineColor()
+        );
+        if (value) {
+            GuiPaint.icon(graphics, CHECK_ICON, boxX + 2, boxY + 2, 4, 0xFFFFFFFF);
+        }
+    }
+
+    private void renderEnum(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+
+        int buttonX = x + width - 68;
+        int buttonY = y + (baseHeight - 14) / 2;
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            buttonX,
+            buttonY,
+            61,
+            14,
+            2,
+            0.5f,
+            palette.guiRectColor(),
+            palette.outlineColor()
+        );
+        String selected = selectedName();
+        GuiPaint.text(
+            graphics,
+            selected,
+            buttonX + 4,
+            buttonY + textTop(14),
+            textColor,
+            SMALL_FONT_SIZE
+        );
+
+        if (!enumOpen) {
+            return;
+        }
+
+        Enum<?>[] options = this.options;
+        int listX = buttonX;
+        int listY = y + baseHeight + 2;
+        int listHeight = options.length * 12;
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            listX,
+            listY,
+            61,
+            listHeight,
+            3,
+            0.5f,
+            palette.guiRectColor(),
+            palette.outlineColor()
+        );
+        int optionY = listY;
+        for (int i = 0; i < options.length; i++) {
+            boolean selectedOption = options[i] == setting.value();
+            if (selectedOption) {
+                KurumaRender.roundedRect(
+                    graphics,
+                    listX + 1,
+                    optionY,
+                    59,
+                    12,
+                    2,
+                    0.5f,
+                    GuiPaint.withAlpha(accent, 0.85f)
+                );
+            }
+            GuiPaint.text(
+                graphics,
+                optionNames[i],
+                listX + 4,
+                optionY + textTop(12),
+                selectedOption ? palette.mainGuiColor() : textColor,
+                SMALL_FONT_SIZE
+            );
+            optionY += 12;
+        }
+    }
+
+    private void renderNumber(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + 4, textColor, FONT_SIZE);
+
+        String value = cachedValue();
+        int valueWidth = Math.round(KurumaFonts.width(value, SMALL_FONT_SIZE));
+        GuiPaint.text(
+            graphics,
+            value,
+            x + width - 9 - valueWidth,
+            y + 4,
+            accent,
+            SMALL_FONT_SIZE
+        );
+
+        int trackX = x + width - 54;
+        int trackY = y + baseHeight - 6;
+        int trackWidth = 45;
+        double minimum = setting.minimum();
+        double maximum = setting.maximum();
+        double valueNumber = numberValue();
+        float progress = maximum > minimum
+            ? (float) ((valueNumber - minimum) / (maximum - minimum))
+            : 0.0f;
+        progress = Math.max(0.0f, Math.min(1.0f, progress));
+
+        KurumaRender.fill(graphics, trackX, trackY, trackWidth, 1, 0x2D2E414D);
+        KurumaRender.fill(
+            graphics,
+            trackX,
+            trackY,
+            Math.max(1, Math.round(trackWidth * progress)),
+            1,
+            accent
+        );
+        int thumbX = trackX + Math.round(trackWidth * progress);
+        KurumaRender.roundedRect(graphics, thumbX - 3, trackY - 2, 6, 6, 3, 0.5f, palette.mainGuiColor());
+        KurumaRender.roundedRect(graphics, thumbX - 2, trackY - 1, 4, 4, 2, 0.5f, accent);
+    }
+
+    private void renderColor(
+        GuiGraphics graphics,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+        int color = colorValue();
+        int swatchX = x + width - 15;
+        int swatchY = y + (baseHeight - 7) / 2;
+        KurumaRender.roundedRect(graphics, swatchX, swatchY, 7, 7, 4, 0.5f, color);
+        KurumaRender.roundedRect(graphics, swatchX, swatchY, 7, 7, 4, 0.5f, palette.outlineColor());
+        KurumaRender.roundedRect(graphics, swatchX + 1, swatchY + 1, 5, 5, 3, 0.5f, color);
+    }
+
+    private void renderMultiColor(
+        GuiGraphics graphics,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+        MultiColor colors = multiColorValue();
+        int[] values = colors.toArray();
+        for (int i = 0; i < values.length; i++) {
+            int swatchX = x + width - 15 - (values.length - 1 - i) * 9;
+            int swatchY = y + (baseHeight - 7) / 2;
+            KurumaRender.roundedRect(graphics, swatchX, swatchY, 7, 7, 4, 0.5f, values[i]);
+            KurumaRender.roundedRect(
+                graphics,
+                swatchX,
+                swatchY,
+                7,
+                7,
+                4,
+                0.5f,
+                i == selectedColorIndex ? accent : palette.outlineColor()
+            );
+            KurumaRender.roundedRect(graphics, swatchX + 1, swatchY + 1, 5, 5, 3, 0.5f, values[i]);
+        }
+    }
+
+    boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) {
+            return false;
+        }
+        if (!setting.isDefault() && GuiPaint.hovered(mouseX, mouseY, x + 8, y + (baseHeight - 8) / 2, 8, 8)) {
+            setting.reset();
+            return true;
+        }
+
+        return switch (setting.type()) {
+            case BOOLEAN -> clickBoolean(mouseX, mouseY);
+            case ENUM -> clickEnum(mouseX, mouseY);
+            case FLOAT, INTEGER, DOUBLE -> clickNumber(mouseX, mouseY);
+            case COLOR -> clickColor(mouseX, mouseY);
+            case MULTI_COLOR -> clickMultiColor(mouseX, mouseY);
+            default -> false;
+        };
+    }
+
+    private boolean clickBoolean(double mouseX, double mouseY) {
+        if (!GuiPaint.hovered(mouseX, mouseY, x + width - 18, y, 20, baseHeight)) {
+            return false;
+        }
+        setValue(!Boolean.TRUE.equals(setting.value()));
+        return true;
+    }
+
+    private boolean clickEnum(double mouseX, double mouseY) {
+        int buttonX = x + width - 68;
+        int buttonY = y + (baseHeight - 14) / 2;
+        if (GuiPaint.hovered(mouseX, mouseY, buttonX, buttonY, 61, 14)) {
+            enumOpen = !enumOpen;
+            return true;
+        }
+        if (!enumOpen) {
+            return false;
+        }
+        Enum<?>[] options = this.options;
+        int listX = buttonX;
+        int listY = y + baseHeight + 2;
+        if (GuiPaint.hovered(mouseX, mouseY, listX, listY, 61, options.length * 12)) {
+            int index = (int) ((mouseY - listY) / 12);
+            if (index >= 0 && index < options.length) {
+                setEnum(options[index]);
+            }
+            enumOpen = false;
+            return true;
+        }
+        enumOpen = false;
+        return false;
+    }
+
+    private boolean clickNumber(double mouseX, double mouseY) {
+        int trackX = x + width - 54;
+        int trackY = y + baseHeight - 8;
+        if (!GuiPaint.hovered(mouseX, mouseY, trackX, trackY, 45, 6)) {
+            dragging = false;
+            return false;
+        }
+        dragging = true;
+        updateNumber(mouseX, trackX);
+        return true;
+    }
+
+    private boolean clickColor(double mouseX, double mouseY) {
+        int swatchX = x + width - 15;
+        int swatchY = y + (baseHeight - 7) / 2;
+        if (!GuiPaint.hovered(mouseX, mouseY, swatchX, swatchY, 7, 7)) {
+            return false;
+        }
+        colorClickHandler.open(setting, -1, mouseX, mouseY);
+        return true;
+    }
+
+    private boolean clickMultiColor(double mouseX, double mouseY) {
+        MultiColor colors = multiColorValue();
+        int[] values = colors.toArray();
+        for (int i = 0; i < values.length; i++) {
+            int swatchX = x + width - 15 - (values.length - 1 - i) * 9;
+            int swatchY = y + (baseHeight - 7) / 2;
+            if (GuiPaint.hovered(mouseX, mouseY, swatchX, swatchY, 7, 7)) {
+                selectedColorIndex = i;
+                colorClickHandler.open(setting, i, mouseX, mouseY);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    boolean mouseDragged(double mouseX, double mouseY) {
+        if (!dragging) {
+            return false;
+        }
+        updateNumber(mouseX, x + width - 54);
+        return true;
+    }
+
+    void mouseReleased() {
+        dragging = false;
+    }
+
+    private void updateNumber(double mouseX, int trackX) {
+        double progress = Math.max(0.0, Math.min(1.0, (mouseX - trackX) / 45.0));
+        double value = setting.minimum() + progress * (setting.maximum() - setting.minimum());
+        if (setting.type() == SettingType.INTEGER) {
+            setValue((int) Math.round(value));
+        } else if (setting.type() == SettingType.DOUBLE) {
+            setValue(value);
+        } else {
+            setValue((float) Math.round(value * 100.0) / 100.0f);
+        }
+    }
+
+    private String cachedValue() {
+        Object value = setting.value();
+        if (!Objects.equals(cachedValueSource, value)) {
+            cachedValueSource = value;
+            cachedValue = GuiPaint.formatNumber(numberValue());
+        }
+        return cachedValue;
+    }
+
+    private double numberValue() {
+        Object value = setting.value();
+        return value instanceof Number number ? number.doubleValue() : 0.0;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void setEnum(Enum<?> value) {
+        ((Setting<Enum<?>>) setting).set(value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void setValue(Object value) {
+        ((Setting<Object>) setting).set(value);
+    }
+
+    private String selectedName() {
+        Object value = setting.value();
+        for (int i = 0; i < options.length; i++) {
+            if (options[i] == value) {
+                return optionNames[i];
+            }
+        }
+        return displayName(value);
+    }
+
+    private String displayName(Object value) {
+        if (value instanceof KurumaLocale locale) {
+            return localization.get(locale.translationKey());
+        }
+        if (value instanceof Enum<?> enumValue) {
+            String name = enumValue.name();
+            return name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT);
+        }
+        return String.valueOf(value);
+    }
+
+    private int colorValue() {
+        Object value = setting.value();
+        return value instanceof Integer color ? color : 0xFFFFFFFF;
+    }
+
+    private MultiColor multiColorValue() {
+        Object value = setting.value();
+        return value instanceof MultiColor colors ? colors : EMPTY_COLORS;
+    }
+
+    private static int textTop(int rowHeight) {
+        return Math.max(2, (rowHeight - 8) / 2);
+    }
+}

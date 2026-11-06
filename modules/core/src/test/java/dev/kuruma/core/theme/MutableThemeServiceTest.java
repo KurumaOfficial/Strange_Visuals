@@ -27,6 +27,7 @@ class MutableThemeServiceTest {
 
         assertEquals(ThemePalettes.LIGHT, service.palette());
         assertArrayEquals(new int[]{0xFF112233, 0xFF445566}, service.clientColors());
+        assertEquals(0xFF112233, service.primaryClientColor());
         assertEquals(2.0f, service.fadeSpeed());
     }
 

@@ -46,6 +46,11 @@
 | GUI-011 | `GROUP_WINDOW_W` | 137 | AUDIT-RECODE | GroupWindow | Ширина окна | `CANDIDATE` |
 | GUI-012 | `GROUP_WINDOW_MAX_H` | 200 | AUDIT-RECODE | GroupWindow | Макс. высота | `CANDIDATE` |
 
+`GUI-001..010` are implemented in `Theme1Screen`/`SettingRow`/`ColorPickerWindow`; they remain
+`CANDIDATE` until the golden diff against Soup is available. The color window uses the Soup
+`150x165` size but a temporary RGBA channel editor instead of the Soup HSV square. `GUI-011..012`
+are pending the group window.
+
 ---
 
 ## 3. HUD

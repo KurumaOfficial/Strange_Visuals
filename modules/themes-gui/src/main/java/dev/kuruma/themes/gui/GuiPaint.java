@@ -1,0 +1,132 @@
+package dev.kuruma.themes.gui;
+
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import dev.kuruma.render.KurumaRender;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Small drawing helpers shared by the default GUI theme.
+ */
+final class GuiPaint {
+    private GuiPaint() {
+    }
+
+    static void outlinedRoundedRect(
+        GuiGraphics graphics,
+        int x,
+        int y,
+        int width,
+        int height,
+        int radius,
+        float softness,
+        int fill,
+        int outline
+    ) {
+        KurumaRender.roundedRect(graphics, x, y, width, height, radius, softness, outline);
+        int inset = 1;
+        int innerWidth = width - inset * 2;
+        int innerHeight = height - inset * 2;
+        if (innerWidth > 0 && innerHeight > 0) {
+            KurumaRender.roundedRect(
+                graphics,
+                x + inset,
+                y + inset,
+                innerWidth,
+                innerHeight,
+                Math.max(0, radius - inset),
+                softness,
+                fill
+            );
+        }
+    }
+
+    static void text(GuiGraphics graphics, String text, int x, int y, int color, int size) {
+        KurumaRender.text(graphics, text, x, y, color, size);
+    }
+
+    static void centeredText(
+        GuiGraphics graphics,
+        String text,
+        int centerX,
+        int y,
+        int color,
+        int size
+    ) {
+        float width = dev.kuruma.render.text.KurumaFonts.width(text, size);
+        KurumaRender.text(graphics, text, Math.round(centerX - width / 2.0f), y, color, size);
+    }
+
+    static void icon(GuiGraphics graphics, Identifier texture, int x, int y, int size, int color) {
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            texture,
+            x,
+            y,
+            0.0f,
+            0.0f,
+            size,
+            size,
+            size,
+            size,
+            color
+        );
+    }
+
+    static void icon(
+        GuiGraphics graphics,
+        RenderPipeline pipeline,
+        Identifier texture,
+        int x,
+        int y,
+        int width,
+        int height,
+        int textureWidth,
+        int textureHeight,
+        int color
+    ) {
+        graphics.blit(
+            pipeline,
+            texture,
+            x,
+            y,
+            0.0f,
+            0.0f,
+            width,
+            height,
+            textureWidth,
+            textureHeight,
+            color
+        );
+    }
+
+    static int withAlpha(int argb, float alpha) {
+        int value = Math.max(0, Math.min(255, Math.round(((argb >>> 24) & 0xFF) * alpha)));
+        return (value << 24) | (argb & 0x00FFFFFF);
+    }
+
+    static int replaceAlpha(int argb, int alpha) {
+        return ((alpha & 0xFF) << 24) | (argb & 0x00FFFFFF);
+    }
+
+    static int mix(int first, int second, float progress) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
+        int a = Math.round(((first >>> 24) & 0xFF) + (((second >>> 24) & 0xFF) - ((first >>> 24) & 0xFF)) * clamped);
+        int r = Math.round(((first >> 16) & 0xFF) + (((second >> 16) & 0xFF) - ((first >> 16) & 0xFF)) * clamped);
+        int g = Math.round(((first >> 8) & 0xFF) + (((second >> 8) & 0xFF) - ((first >> 8) & 0xFF)) * clamped);
+        int b = Math.round((first & 0xFF) + ((second & 0xFF) - (first & 0xFF)) * clamped);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    static boolean hovered(double mouseX, double mouseY, int x, int y, int width, int height) {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+    }
+
+    static String formatNumber(double value) {
+        if (Math.abs(value - Math.rint(value)) < 0.0001) {
+            return Integer.toString((int) Math.rint(value));
+        }
+        return Float.toString((float) Math.round(value * 100.0) / 100.0f);
+    }
+}

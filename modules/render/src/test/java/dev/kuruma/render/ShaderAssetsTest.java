@@ -17,7 +17,9 @@ class ShaderAssetsTest {
 
     @Test
     void bundledFontsArePackaged() {
-        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter.otf"));
-        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter_bold.otf"));
+        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter_14.png"));
+        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter_14.json"));
+        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter_bold_14.png"));
+        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter_bold_14.json"));
     }
 }

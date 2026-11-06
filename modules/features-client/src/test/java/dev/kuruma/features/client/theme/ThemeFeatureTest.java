@@ -140,6 +140,11 @@ class ThemeFeatureTest {
         }
 
         @Override
+        public int primaryClientColor() {
+            return clientColors[0];
+        }
+
+        @Override
         public float fadeSpeed() {
             return fadeSpeed;
         }

@@ -5,7 +5,9 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,14 +24,24 @@ public final class KurumaDevTools implements ClientModInitializer {
         "kuruma_devtools",
         "render_smoke"
     );
+    private static final String OPEN_MENU_PROPERTY = "kuruma.devtools.openMenu";
+    private static boolean menuOpened;
 
     @Override
     public void onInitializeClient() {
+        if (Boolean.getBoolean(OPEN_MENU_PROPERTY)) {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (!menuOpened && client.screen instanceof TitleScreen) {
+                    menuOpened = KurumaCore.openMenuScreen();
+                }
+            });
+        }
+
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, tickDelta) -> {
                 ThemeService theme = KurumaCore.service(ThemeService.class);
                 ThemePalette palette = theme.palette();
-                KurumaRender.fill(graphics, 8, 8, 96, 8, theme.clientColors()[0]);
+                KurumaRender.fill(graphics, 8, 8, 96, 8, theme.primaryClientColor());
                 KurumaRender.roundedRect(graphics, 8, 22, 96, 16, 4, 1.0f, palette.mainGuiColor());
                 KurumaRender.fill(graphics, 8, 44, 96, 4, palette.textColor());
                 KurumaRender.text(graphics, "Kuruma / Курума", 8, 54, palette.textColor(), 14);

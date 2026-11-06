@@ -7,17 +7,18 @@ Minecraft `1.21.11` Fabric client. Clean-room port of Soup Visuals 3.0.0-beta vi
 Pre-alpha. Phase 0 infrastructure is in place:
 
 - Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
-- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`; optional `kuruma-devtools`.
+- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`, `kuruma-themes-gui`; optional `kuruma-devtools`.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
 - Modern GUI pipelines: `kuruma:pipeline/gui_solid`, SDF rounded `kuruma:pipeline/sdf_rect`, and batched text `kuruma:pipeline/gui_text`.
-- Bundled Inter/Inter Bold atlases with Soup-compatible sizes (`14` = 7 GUI pixels); one render state per string, one quad per glyph.
+- Bundled pre-baked Inter/Inter Bold atlases (PNG + JSON metrics) with Soup-compatible sizes (`14` = 7 GUI pixels); no AWT at runtime, one render state per string, one quad per glyph.
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
-- `F003 Language` data/config/localization layer is implemented; GUI parity is pending.
-- `F005 Theme` settings/palettes/`ThemeService` layer is implemented; GUI parity is pending.
+- GUI Theme 1 menu shell: `322x233` panel, category rail, feature cards, enum/boolean/number rows, scrolling, drag, open/close animation, and a floating ARGB color editor; open with `0`.
+- `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
+- `F005 Theme` settings/palettes/`ThemeService` and settings GUI are implemented; HSV color-window parity and golden diff are pending.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: GUI integration for Language and Theme, then the first GUI/HUD feature.
+`0/50` features are parity-proven. Next: Theme 1 HSV color window and golden diff, then `F004 StyleSwitcher`, then the first HUD feature.
 
 ## Build
 
@@ -30,20 +31,28 @@ Prerequisites: JDK 21.
 .\gradlew.bat :modules:devtools:runClient
 ```
 
-`build` runs module tests and validates the bundle. `bundleJar` writes `build/libs/kuruma-0.1.0.jar`. Module selection for the bundle is controlled by `modules.json` or `-Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client`. The optional `:modules:devtools` module is excluded by default; include it explicitly for the render smoke overlay:
+`build` runs module tests and validates the bundle. `bundleJar` writes `build/libs/kuruma-0.1.0.jar`. Module selection for the bundle is controlled by `modules.json` or `-Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client,:modules:themes-gui`. The optional `:modules:devtools` module is excluded by default; include it explicitly for the render smoke overlay:
 
 ```powershell
-.\gradlew.bat bundleJar -Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client,:modules:devtools
+.\gradlew.bat bundleJar -Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client,:modules:themes-gui,:modules:devtools
 ```
 
-The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_features_client`, `kuruma_hooks` and `kuruma_render`. A successful smoke run also logs:
+The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_features_client`, `kuruma_hooks`, `kuruma_render` and `kuruma_themes_gui`. A successful smoke run also logs:
 
 ```text
-Kuruma core initialized with 1 feature(s)
+Kuruma theme applied: Dark (1 color(s), fade 1.0)
+Kuruma core initialized with 2 feature(s)
 Kuruma client tick hook active
 ```
 
-The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client` and the render smoke overlay. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
+Font atlases are pre-baked PNG + JSON assets. Regenerate them after changing the bundled Inter fonts or sizes:
+
+```powershell
+javac -d build/font-tool tools/FontAtlasGenerator.java
+java -cp build/font-tool FontAtlasGenerator tools/fonts modules/render/src/main/resources/assets/kuruma/fonts 8 10 12 14 15 16 18 20 24
+```
+
+The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-themes-gui` and the render smoke overlay. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
 
 ## Config
 

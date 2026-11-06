@@ -27,6 +27,11 @@
       "default": true
     },
     {
+      "project": ":modules:themes-gui",
+      "required": false,
+      "default": true
+    },
+    {
       "project": ":modules:devtools",
       "required": false,
       "default": false

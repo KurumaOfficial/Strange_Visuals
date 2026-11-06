@@ -44,6 +44,9 @@ public final class ThemeFeature implements Feature {
 
     private long lastSystemCheck;
     private boolean lastSystemDark;
+    private String lastLoggedPalette;
+    private int lastLoggedColorCount = -1;
+    private float lastLoggedFade = Float.NaN;
 
     /**
      * Creates the theme feature.
@@ -102,6 +105,11 @@ public final class ThemeFeature implements Feature {
     @Override
     public boolean isEnabledByDefault() {
         return true;
+    }
+
+    @Override
+    public boolean showEnable() {
+        return false;
     }
 
     @Override
@@ -177,11 +185,25 @@ public final class ThemeFeature implements Feature {
             case QUARTET -> colors.toArray();
         };
         themeService.apply(palette, activeColors, fadeSpeed.value());
-        LOGGER.info(
-            "Kuruma theme applied: {} ({} color(s), fade {})",
-            palette.name(),
-            activeColors.length,
-            fadeSpeed.value()
-        );
+        float fade = fadeSpeed.value();
+        if (!palette.name().equals(lastLoggedPalette)
+            || activeColors.length != lastLoggedColorCount
+            || Float.compare(fade, lastLoggedFade) != 0) {
+            lastLoggedPalette = palette.name();
+            lastLoggedColorCount = activeColors.length;
+            lastLoggedFade = fade;
+            LOGGER.info(
+                "Kuruma theme applied: {} ({} color(s), fade {})",
+                palette.name(),
+                activeColors.length,
+                fade
+            );
+        } else {
+            LOGGER.debug(
+                "Kuruma theme colors updated: {} ({} color(s))",
+                palette.name(),
+                activeColors.length
+            );
+        }
     }
 }

@@ -67,9 +67,14 @@ Evidence: `:modules:render:test`, clean-client bundle smoke and
 `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png`. These are infrastructure smokes, not Soup
 parity baselines.
 
-`gui_text` is the first batched text path. Inter and Inter Bold are bundled as OTF assets; the atlas
-is rasterized once per size, uploaded as one RGBA texture, and every string submits one render state
-with one quad per glyph. Font sizes use the Soup convention (`14` = 7 GUI pixels).
+`gui_text` is the first batched text path. Inter and Inter Bold atlases are generated offline by
+`tools/FontAtlasGenerator.java` and shipped as PNG + JSON; the runtime only uploads the atlas and
+builds quads, with no AWT classes loaded. Every string submits one render state with one quad per
+glyph. Font sizes use the Soup convention (`14` = 7 GUI pixels).
+
+The default GUI Theme 1 shell is captured in
+`tests/golden/kuruma-1.21.11/gui/theme1/default.png`. It exercises all three pipelines, the category
+rail, feature cards and the enum/boolean/number setting rows.
 
 ---
 

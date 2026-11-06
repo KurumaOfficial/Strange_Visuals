@@ -25,6 +25,11 @@ public final class MutableThemeService implements ThemeService {
     }
 
     @Override
+    public int primaryClientColor() {
+        return clientColors[0];
+    }
+
+    @Override
     public float fadeSpeed() {
         return fadeSpeed;
     }

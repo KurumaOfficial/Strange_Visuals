@@ -1,10 +1,15 @@
 package dev.kuruma.core;
 
+import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.gui.GuiTheme;
+import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.config.ConfigService;
+import dev.kuruma.core.gui.GuiThemeContextImpl;
+import dev.kuruma.core.gui.GuiThemeRegistryImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
@@ -12,6 +17,9 @@ import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +35,8 @@ import java.util.List;
 public final class KurumaCore implements ClientModInitializer {
     /** Entrypoint key used by feature modules. */
     public static final String FEATURE_ENTRYPOINT = "kuruma:features";
+    /** Entrypoint key used by GUI theme modules. */
+    public static final String THEME_GUI_ENTRYPOINT = "kuruma:theme_gui";
     /** Entrypoint key used by the hooks GUI render bridge. */
     public static final String GUI_RENDER_BRIDGE_ENTRYPOINT = "kuruma:gui_render_bridge";
 
@@ -34,9 +44,12 @@ public final class KurumaCore implements ClientModInitializer {
     private static volatile KurumaCore instance;
 
     private final FeatureManager featureManager = new FeatureManager();
+    private final FeatureCatalogImpl featureCatalog = new FeatureCatalogImpl(featureManager);
+    private final GuiThemeRegistryImpl guiThemeRegistry = new GuiThemeRegistryImpl();
     private final SimpleServiceRegistry services = new SimpleServiceRegistry();
     private final JsonLocalizationService localizationService = new JsonLocalizationService();
     private final MutableThemeService themeService = new MutableThemeService();
+    private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private boolean firstTickLogged;
 
@@ -45,8 +58,10 @@ public final class KurumaCore implements ClientModInitializer {
         instance = this;
         services.register(LocalizationService.class, localizationService);
         services.register(ThemeService.class, themeService);
+        services.register(FeatureCatalog.class, featureCatalog);
         loadFeatureProviders();
         featureManager.freeze();
+        loadGuiThemes();
         loadGuiRenderBridge();
 
         Path configFile = FabricLoader.getInstance()
@@ -69,7 +84,8 @@ public final class KurumaCore implements ClientModInitializer {
      *
      * <p>Called from the narrow Minecraft hook. The method is allocation-free in the normal path.</p>
      */
-    public static void onClientTick() {        KurumaCore core = instance;
+    public static void onClientTick() {
+        KurumaCore core = instance;
         if (core == null) {
             LOGGER.debug("Client tick received before Kuruma core initialization");
             return;
@@ -79,6 +95,43 @@ public final class KurumaCore implements ClientModInitializer {
             LOGGER.info("Kuruma client tick hook active");
         }
         core.featureManager.tick();
+    }
+
+    /**
+     * Dispatches a keyboard action into the client runtime.
+     *
+     * <p>Menu opening currently uses the Soup-compatible default key {@code 0}. The dedicated
+     * KeyBind feature will replace this fixed binding later.</p>
+     *
+     * @param key    GLFW key code
+     * @param action GLFW action
+     */
+    public static void onKeyPressed(int key, int action) {
+        KurumaCore core = instance;
+        if (core == null || action != GLFW.GLFW_PRESS || key != GLFW.GLFW_KEY_0) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null) {
+            return;
+        }
+        core.openMenu();
+    }
+
+    /**
+     * Opens the Kuruma menu with the first registered GUI theme.
+     *
+     * <p>Used by devtools screenshot automation and, later, by the KeyBind feature.</p>
+     *
+     * @return {@code true} when a menu screen was opened
+     */
+    public static boolean openMenuScreen() {
+        KurumaCore core = instance;
+        if (core == null) {
+            LOGGER.error("Cannot open the Kuruma menu before core initialization");
+            return false;
+        }
+        return core.openMenu();
     }
 
     /**
@@ -112,6 +165,49 @@ public final class KurumaCore implements ClientModInitializer {
             } catch (RuntimeException exception) {
                 LOGGER.error("Feature provider '{}' failed to register", providerId, exception);
             }
+        }
+    }
+
+    private void loadGuiThemes() {
+        guiThemeContext = new GuiThemeContextImpl(
+            featureCatalog,
+            localizationService,
+            themeService,
+            guiThemeRegistry
+        );
+        List<EntrypointContainer<GuiThemeProvider>> containers = FabricLoader.getInstance()
+            .getEntrypointContainers(THEME_GUI_ENTRYPOINT, GuiThemeProvider.class);
+        for (int i = 0; i < containers.size(); i++) {
+            EntrypointContainer<GuiThemeProvider> container = containers.get(i);
+            String providerId = container.getProvider().getMetadata().getId();
+            try {
+                container.getEntrypoint().registerThemes(guiThemeContext);
+            } catch (RuntimeException exception) {
+                LOGGER.error("GUI theme provider '{}' failed to register", providerId, exception);
+            }
+        }
+        if (guiThemeRegistry.size() == 0) {
+            LOGGER.error("No {} entrypoint registered a GUI theme; the menu is disabled", THEME_GUI_ENTRYPOINT);
+            return;
+        }
+        LOGGER.info("Loaded {} GUI theme(s)", guiThemeRegistry.size());
+    }
+
+    private boolean openMenu() {
+        List<GuiTheme> themes = guiThemeRegistry.themes();
+        if (themes.isEmpty()) {
+            LOGGER.error("Cannot open the Kuruma menu: no GUI theme is registered");
+            return false;
+        }
+        GuiTheme theme = themes.get(0);
+        try {
+            Screen screen = theme.createScreen(guiThemeContext);
+            Minecraft.getInstance().setScreen(screen);
+            LOGGER.info("Kuruma GUI opened with theme '{}'", theme.id());
+            return true;
+        } catch (RuntimeException exception) {
+            LOGGER.error("GUI theme '{}' failed to create the menu screen", theme.id(), exception);
+            return false;
         }
     }
 

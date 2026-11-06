@@ -44,6 +44,44 @@ public interface Feature {
     }
 
     /**
+     * Returns the GUI category of this feature.
+     *
+     * @return feature category
+     */
+    default FeatureCategory category() {
+        return FeatureCategory.CLIENT;
+    }
+
+    /**
+     * Returns the localization key of the feature display name.
+     *
+     * @return translation key
+     */
+    default String nameKey() {
+        return "module." + id() + ".name";
+    }
+
+    /**
+     * Returns the localization key of the feature description.
+     *
+     * @return translation key
+     */
+    default String descriptionKey() {
+        return "module." + id() + ".desc";
+    }
+
+    /**
+     * Returns whether the GUI should expose an enable checkbox for this feature.
+     *
+     * <p>Always-on client modules such as Language and Theme return {@code false}.</p>
+     *
+     * @return {@code true} when the feature is toggleable from the GUI
+     */
+    default boolean showEnable() {
+        return true;
+    }
+
+    /**
      * Called once when the feature is registered.
      *
      * <p>Heavy resources and world-dependent state must not be allocated here.</p>

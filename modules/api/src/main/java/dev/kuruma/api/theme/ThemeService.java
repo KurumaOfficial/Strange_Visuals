@@ -22,6 +22,15 @@ public interface ThemeService {
     int[] clientColors();
 
     /**
+     * Returns the first active client color without copying the color array.
+     *
+     * <p>This is the hot-path accessor for GUI/HUD code that needs a single accent color.</p>
+     *
+     * @return first active ARGB color
+     */
+    int primaryClientColor();
+
+    /**
      * Returns the color animation speed.
      *
      * @return fade speed

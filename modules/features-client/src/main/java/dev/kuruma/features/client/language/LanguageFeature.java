@@ -47,6 +47,11 @@ public final class LanguageFeature implements Feature {
     }
 
     @Override
+    public boolean showEnable() {
+        return false;
+    }
+
+    @Override
     public List<Setting<?>> settings() {
         return List.of(language);
     }

@@ -1,5 +1,9 @@
 package dev.kuruma.render.text;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -11,53 +15,45 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3x2fc;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontFormatException;
-import java.awt.FontMetrics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.font.FontRenderContext;
-import java.awt.font.GlyphVector;
-import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.Objects;
 
 /**
- * Immutable font atlas and batched text mesh builder.
+ * Immutable pre-baked font atlas and batched text mesh builder.
  *
- * <p>Glyphs are rasterized once with AWT into a single alpha atlas and uploaded as one GPU texture.
- * Drawing a string emits one quad per glyph into the caller's vertex consumer, so a string costs a
- * single GUI render state instead of one draw call per glyph.</p>
+ * <p>Atlases are generated offline by {@code tools/FontAtlasGenerator.java}; the runtime only
+ * decodes the bundled PNG and JSON metrics. No AWT classes are loaded at runtime. Drawing a string
+ * emits one quad per glyph into the caller's vertex consumer, so a string costs a single GUI render
+ * state instead of one draw call per glyph.</p>
  *
  * <p>Client-thread confined. Instances are cached by {@link KurumaFonts} and never mutated after
  * construction.</p>
  */
 public final class KurumaFont {
-    private static final int ATLAS_SIZE = 512;
-    private static final int PADDING = 1;
-    private static final FontRenderContext RENDER_CONTEXT = new FontRenderContext(null, true, true);
     private static final int FALLBACK_CHAR = '?';
 
     private final String label;
     private final float pixelSize;
     private final float ascent;
     private final float lineHeight;
+    private final int atlasWidth;
+    private final int atlasHeight;
     private final GpuTexture texture;
     private final GpuTextureView textureView;
     private final GpuSampler sampler;
     private final Glyph[] ascii = new Glyph[128];
     private final Glyph[] cyrillic = new Glyph[256];
     private final Glyph fallback;
-    private final Glyph space;
 
     /**
-     * Builds the atlas for one family and GUI size.
+     * Loads one pre-baked family/size pair and uploads its atlas.
      *
-     * @param family    font family
-     * @param guiSize   Soup-compatible size where the actual pixel size is {@code guiSize / 2}
+     * @param family  font family
+     * @param guiSize Soup-compatible size where the actual pixel size is {@code guiSize / 2}
      */
     KurumaFont(KurumaFontFamily family, int guiSize) {
         Objects.requireNonNull(family, "family");
@@ -65,39 +61,37 @@ public final class KurumaFont {
             throw new IllegalArgumentException("guiSize must be in [4, 64]");
         }
         this.label = family.assetName() + "_" + guiSize;
-        this.pixelSize = guiSize / 2.0f;
+        String basePath = "/assets/kuruma/fonts/" + label;
 
-        Font awtFont = loadFont(family);
-        BufferedImage atlas = new BufferedImage(ATLAS_SIZE, ATLAS_SIZE, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = atlas.createGraphics();
-        try {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            graphics.setRenderingHint(
-                RenderingHints.KEY_TEXT_ANTIALIASING,
-                RenderingHints.VALUE_TEXT_ANTIALIAS_ON
-            );
-            graphics.setFont(awtFont);
-            graphics.setColor(Color.WHITE);
+        JsonObject root = readJson(basePath + ".json");
+        this.pixelSize = root.get("pixelSize").getAsFloat();
+        this.ascent = root.get("ascent").getAsFloat();
+        this.lineHeight = Math.max(1.0f, root.get("lineHeight").getAsFloat());
+        this.atlasWidth = root.get("atlasWidth").getAsInt();
+        this.atlasHeight = root.get("atlasHeight").getAsInt();
 
-            FontMetrics metrics = graphics.getFontMetrics();
-            this.ascent = metrics.getAscent();
-            this.lineHeight = Math.max(1.0f, metrics.getHeight());
-            this.space = measure(awtFont, ' ');
-
-            AtlasWriter writer = new AtlasWriter(atlas, graphics);
-            for (int code = 32; code < 128; code++) {
-                ascii[code] = writer.write((char) code);
+        JsonObject glyphs = root.getAsJsonObject("glyphs");
+        for (Map.Entry<String, JsonElement> entry : glyphs.entrySet()) {
+            int code = Integer.parseInt(entry.getKey());
+            Glyph glyph = readGlyph(entry.getValue().getAsJsonArray());
+            if (code < 128) {
+                ascii[code] = glyph;
+            } else if (code >= 0x0400 && code <= 0x04FF) {
+                cyrillic[code - 0x0400] = glyph;
             }
-            for (int code = 0x0400; code <= 0x04FF; code++) {
-                cyrillic[code - 0x0400] = writer.write((char) code);
-            }
-            this.fallback = ascii[FALLBACK_CHAR] != null ? ascii[FALLBACK_CHAR] : space;
-        } finally {
-            graphics.dispose();
+        }
+        this.fallback = ascii[FALLBACK_CHAR];
+        if (fallback == null) {
+            throw new IllegalStateException("Kuruma font atlas is missing the fallback glyph: " + label);
         }
 
-        NativeImage nativeImage = toNativeImage(atlas);
+        NativeImage image = readImage(basePath + ".png");
         try {
+            if (image.getWidth() != atlasWidth || image.getHeight() != atlasHeight) {
+                throw new IllegalStateException(
+                    "Kuruma font atlas dimensions do not match metrics: " + label
+                );
+            }
             GpuDevice device = RenderSystem.getDevice();
             if (device == null) {
                 throw new IllegalStateException("Cannot create Kuruma font texture: GPU device is unavailable");
@@ -106,56 +100,56 @@ public final class KurumaFont {
                 "kuruma-font-" + label,
                 GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST,
                 TextureFormat.RGBA8,
-                ATLAS_SIZE,
-                ATLAS_SIZE,
+                atlasWidth,
+                atlasHeight,
                 1,
                 1
             );
-            device.createCommandEncoder().writeToTexture(texture, nativeImage);
+            device.createCommandEncoder().writeToTexture(texture, image);
             this.textureView = device.createTextureView(texture);
             this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         } finally {
-            nativeImage.close();
+            image.close();
         }
     }
 
-    private Font loadFont(KurumaFontFamily family) {
-        String path = "/assets/kuruma/fonts/" + family.assetName() + ".otf";
+    private JsonObject readJson(String path) {
         try (InputStream input = KurumaFont.class.getResourceAsStream(path)) {
             if (input == null) {
-                throw new IllegalStateException("Missing Kuruma font resource: " + path);
+                throw new IllegalStateException("Missing Kuruma font metrics: " + path);
             }
-            return Font.createFont(Font.TRUETYPE_FONT, input).deriveFont(Font.PLAIN, pixelSize);
-        } catch (IOException | FontFormatException exception) {
-            throw new IllegalStateException("Cannot load Kuruma font resource: " + path, exception);
+            return JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException exception) {
+            throw new IllegalStateException("Cannot read Kuruma font metrics: " + path, exception);
         }
     }
 
-    private Glyph measure(Font font, char character) {
-        GlyphVector vector = font.createGlyphVector(RENDER_CONTEXT, String.valueOf(character));
-        Rectangle2D bounds = vector.getVisualBounds();
-        float advance = (float) vector.getGlyphPosition(1).getX();
+    private NativeImage readImage(String path) {
+        try (InputStream input = KurumaFont.class.getResourceAsStream(path)) {
+            if (input == null) {
+                throw new IllegalStateException("Missing Kuruma font atlas: " + path);
+            }
+            return NativeImage.read(input);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Cannot read Kuruma font atlas: " + path, exception);
+        }
+    }
+
+    private Glyph readGlyph(JsonArray values) {
+        if (values.size() != 9) {
+            throw new IllegalStateException("Kuruma font glyph metrics must contain 9 values: " + label);
+        }
         return new Glyph(
-            0.0f,
-            0.0f,
-            0.0f,
-            0.0f,
-            advance,
-            (float) Math.ceil(bounds.getWidth()),
-            (float) Math.ceil(bounds.getHeight()),
-            (float) bounds.getX(),
-            (float) (ascent + bounds.getY())
+            values.get(0).getAsFloat(),
+            values.get(1).getAsFloat(),
+            values.get(2).getAsFloat(),
+            values.get(3).getAsFloat(),
+            values.get(4).getAsFloat(),
+            values.get(5).getAsFloat(),
+            values.get(6).getAsFloat(),
+            values.get(7).getAsFloat(),
+            values.get(8).getAsFloat()
         );
-    }
-
-    private NativeImage toNativeImage(BufferedImage image) {
-        NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, ATLAS_SIZE, ATLAS_SIZE, false);
-        for (int y = 0; y < ATLAS_SIZE; y++) {
-            for (int x = 0; x < ATLAS_SIZE; x++) {
-                nativeImage.setPixel(x, y, image.getRGB(x, y));
-            }
-        }
-        return nativeImage;
     }
 
     /**
@@ -320,73 +314,5 @@ public final class KurumaFont {
         float offsetX,
         float offsetY
     ) {
-    }
-
-    private final class AtlasWriter {
-        private final BufferedImage image;
-        private final Graphics2D graphics;
-        private int cursorX = PADDING;
-        private int cursorY = PADDING;
-        private int rowHeight;
-
-        private AtlasWriter(BufferedImage image, Graphics2D graphics) {
-            this.image = image;
-            this.graphics = graphics;
-        }
-
-        private Glyph write(char character) {
-            GlyphVector vector = graphics.getFont().createGlyphVector(RENDER_CONTEXT, String.valueOf(character));
-            Rectangle2D bounds = vector.getVisualBounds();
-            float advance = (float) vector.getGlyphPosition(1).getX();
-            int glyphWidth = (int) Math.ceil(bounds.getWidth());
-            int glyphHeight = (int) Math.ceil(bounds.getHeight());
-            if (glyphWidth <= 0 || glyphHeight <= 0) {
-                return new Glyph(0.0f, 0.0f, 0.0f, 0.0f, advance, 0.0f, 0.0f, 0.0f, 0.0f);
-            }
-
-            int cellWidth = glyphWidth + PADDING * 2;
-            int cellHeight = glyphHeight + PADDING * 2;
-            if (cellWidth > ATLAS_SIZE - PADDING * 2 || cellHeight > ATLAS_SIZE - PADDING * 2) {
-                throw new IllegalStateException(
-                    "Glyph does not fit in the Kuruma font atlas: " + character + " (" + cellWidth + "x" + cellHeight + ")"
-                );
-            }
-            if (cursorX + cellWidth > ATLAS_SIZE - PADDING) {
-                cursorX = PADDING;
-                cursorY += rowHeight + PADDING;
-                rowHeight = 0;
-            }
-            if (cursorY + cellHeight > ATLAS_SIZE - PADDING) {
-                throw new IllegalStateException(
-                    "Kuruma font atlas overflow while writing '" + character + "' for " + label
-                );
-            }
-
-            graphics.drawGlyphVector(
-                vector,
-                cursorX + PADDING - (float) bounds.getX(),
-                cursorY + PADDING - (float) bounds.getY()
-            );
-
-            float u0 = cursorX / (float) ATLAS_SIZE;
-            float v0 = cursorY / (float) ATLAS_SIZE;
-            float u1 = (cursorX + glyphWidth) / (float) ATLAS_SIZE;
-            float v1 = (cursorY + glyphHeight) / (float) ATLAS_SIZE;
-            Glyph glyph = new Glyph(
-                u0,
-                v0,
-                u1,
-                v1,
-                advance,
-                glyphWidth,
-                glyphHeight,
-                (float) bounds.getX(),
-                (float) (ascent + bounds.getY())
-            );
-
-            cursorX += cellWidth + PADDING;
-            rowHeight = Math.max(rowHeight, cellHeight);
-            return glyph;
-        }
     }
 }
