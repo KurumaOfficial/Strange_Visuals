@@ -127,4 +127,24 @@ public final class Settings {
     public static Setting<Integer> color(String id, int defaultArgb) {
         return new ColorSetting(id, defaultArgb);
     }
+
+    /**
+     * Creates a four-color setting.
+     *
+     * @param id      stable identifier, unique within the owning feature
+     * @param color1  first default ARGB color
+     * @param color2  second default ARGB color
+     * @param color3  third default ARGB color
+     * @param color4  fourth default ARGB color
+     * @return setting
+     */
+    public static Setting<MultiColor> multiColor(
+        String id,
+        int color1,
+        int color2,
+        int color3,
+        int color4
+    ) {
+        return new MultiColorSetting(id, new MultiColor(color1, color2, color3, color4));
+    }
 }

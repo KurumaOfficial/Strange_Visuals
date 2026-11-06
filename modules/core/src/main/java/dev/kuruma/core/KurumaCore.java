@@ -3,9 +3,11 @@ package dev.kuruma.core;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.GuiRenderBridge;
+import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.service.SimpleServiceRegistry;
+import dev.kuruma.core.theme.MutableThemeService;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -34,6 +36,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final FeatureManager featureManager = new FeatureManager();
     private final SimpleServiceRegistry services = new SimpleServiceRegistry();
     private final JsonLocalizationService localizationService = new JsonLocalizationService();
+    private final MutableThemeService themeService = new MutableThemeService();
     private ConfigService configService;
     private boolean firstTickLogged;
 
@@ -41,6 +44,7 @@ public final class KurumaCore implements ClientModInitializer {
     public void onInitializeClient() {
         instance = this;
         services.register(LocalizationService.class, localizationService);
+        services.register(ThemeService.class, themeService);
         loadFeatureProviders();
         featureManager.freeze();
         loadGuiRenderBridge();
@@ -65,8 +69,7 @@ public final class KurumaCore implements ClientModInitializer {
      *
      * <p>Called from the narrow Minecraft hook. The method is allocation-free in the normal path.</p>
      */
-    public static void onClientTick() {
-        KurumaCore core = instance;
+    public static void onClientTick() {        KurumaCore core = instance;
         if (core == null) {
             LOGGER.debug("Client tick received before Kuruma core initialization");
             return;
@@ -76,6 +79,24 @@ public final class KurumaCore implements ClientModInitializer {
             LOGGER.info("Kuruma client tick hook active");
         }
         core.featureManager.tick();
+    }
+
+    /**
+     * Resolves a service from the composition root.
+     *
+     * <p>Internal bridge for hooks and devtools. Feature modules must use
+     * {@link dev.kuruma.api.feature.FeatureContext} instead of this accessor.</p>
+     *
+     * @param type service contract
+     * @param <T>  service type
+     * @return registered service
+     */
+    public static <T> T service(Class<T> type) {
+        KurumaCore core = instance;
+        if (core == null) {
+            throw new IllegalStateException("Kuruma core is not initialized");
+        }
+        return core.services.get(type);
     }
 
     private void loadFeatureProviders() {

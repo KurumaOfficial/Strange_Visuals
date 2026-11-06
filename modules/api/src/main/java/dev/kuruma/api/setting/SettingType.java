@@ -17,5 +17,7 @@ public enum SettingType {
     /** Enum constant serialized by {@link Enum#name()}. */
     ENUM,
     /** ARGB color stored as a 32-bit signed integer. */
-    COLOR
+    COLOR,
+    /** Four ARGB colors serialized as a JSON array. */
+    MULTI_COLOR
 }

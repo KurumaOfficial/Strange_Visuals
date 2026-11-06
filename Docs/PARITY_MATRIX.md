@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04` DONE; `F003` in progress; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04` DONE; `F003`/`F005` in progress; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -33,7 +33,7 @@
 | F002 | KeyBind | 1 | P2 | `NOT_STARTED` | Keybinding-хук |
 | F003 | Language | 1 | P0 | `IN_PROGRESS` | en/ru; settings/config/localization готовы, GUI/golden pending |
 | F004 | StyleSwitcher | 2 | P0 | `NOT_STARTED` | GUI/HUD темы |
-| F005 | Theme | 11 | P0 | `NOT_STARTED` | палитры/акцент |
+| F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config готовы, GUI/golden pending |
 
 ## 3. HUD Draggable
 

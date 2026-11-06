@@ -53,6 +53,27 @@ class SettingsTest {
     }
 
     @Test
+    void multiColorSettingStoresFourColors() {
+        Setting<MultiColor> setting = Settings.multiColor("colors", 1, 2, 3, 4);
+
+        assertEquals(new MultiColor(1, 2, 3, 4), setting.value());
+        setting.set(new MultiColor(5, 6, 7, 8));
+        assertEquals(new MultiColor(5, 6, 7, 8), setting.value());
+        assertThrows(IllegalArgumentException.class, () -> MultiColor.of(1, 2, 3));
+    }
+
+    @Test
+    void visibilityConditionControlsSettingVisibility() {
+        Setting<Boolean> setting = Settings.bool("flag", false);
+
+        assertTrue(setting.isVisible());
+        setting.visibleWhen(() -> false);
+        assertFalse(setting.isVisible());
+        setting.visibleWhen(() -> true);
+        assertTrue(setting.isVisible());
+    }
+
+    @Test
     void integerSettingValidatesBounds() {
         Setting<Integer> setting = Settings.integer("count", 3, 0, 10);
 

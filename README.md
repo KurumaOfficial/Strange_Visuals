@@ -13,9 +13,10 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Modern GUI pipelines: `kuruma:pipeline/gui_solid` and SDF rounded `kuruma:pipeline/sdf_rect`.
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
 - `F003 Language` data/config/localization layer is implemented; GUI parity is pending.
+- `F005 Theme` settings/palettes/`ThemeService` layer is implemented; GUI parity is pending.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: Language GUI integration, then the first GUI theme/HUD feature.
+`0/50` features are parity-proven. Next: GUI integration for Language and Theme, then the first GUI/HUD feature.
 
 ## Build
 

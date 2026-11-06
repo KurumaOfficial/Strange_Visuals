@@ -1,9 +1,11 @@
 package dev.kuruma.core.config;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.Settings;
 import org.junit.jupiter.api.Test;
@@ -184,6 +186,39 @@ class ConfigServiceTest {
         }
 
         assertTrue(read(file).getAsJsonObject("features").getAsJsonObject("test").get("enabled").getAsBoolean());
+    }
+
+    @Test
+    void persistsMultiColorArray(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Setting<MultiColor> colors = Settings.multiColor(
+            "colors",
+            0xFF112233,
+            0xFF445566,
+            0xFF778899,
+            0xFFAABBCC
+        );
+
+        try (ConfigService service = newService(file, new TestFeature("test", colors))) {
+            service.load();
+            service.saveNowBlocking();
+        }
+
+        JsonArray array = read(file)
+            .getAsJsonObject("features")
+            .getAsJsonObject("test")
+            .getAsJsonArray("colors");
+        assertEquals(4, array.size());
+        assertEquals(0xFF112233, array.get(0).getAsInt());
+        assertEquals(0xFF445566, array.get(1).getAsInt());
+        assertEquals(0xFF778899, array.get(2).getAsInt());
+        assertEquals(0xFFAABBCC, array.get(3).getAsInt());
+
+        Setting<MultiColor> reloaded = Settings.multiColor("colors", 0, 0, 0, 0);
+        try (ConfigService service = newService(file, new TestFeature("test", reloaded))) {
+            service.load();
+        }
+        assertEquals(new MultiColor(0xFF112233, 0xFF445566, 0xFF778899, 0xFFAABBCC), reloaded.value());
     }
 
     @Test

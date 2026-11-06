@@ -1,5 +1,7 @@
 package dev.kuruma.api.setting;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * A typed, validated setting with a stable machine identifier.
  *
@@ -85,6 +87,21 @@ public interface Setting<T> {
      * @param listener listener to remove
      */
     void removeChangeListener(Runnable listener);
+
+    /**
+     * Sets the visibility condition used by settings GUIs.
+     *
+     * @param condition visibility condition
+     * @return this setting for chaining
+     */
+    Setting<T> visibleWhen(BooleanSupplier condition);
+
+    /**
+     * Returns whether this setting should be visible in a settings GUI.
+     *
+     * @return {@code true} when visible
+     */
+    boolean isVisible();
 
     /**
      * Returns the inclusive lower bound for numeric settings.

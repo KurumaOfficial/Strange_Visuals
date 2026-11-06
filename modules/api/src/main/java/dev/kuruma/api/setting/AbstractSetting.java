@@ -2,6 +2,7 @@ package dev.kuruma.api.setting;
 
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BooleanSupplier;
 
 /**
  * Base implementation for validated settings.
@@ -15,6 +16,7 @@ abstract class AbstractSetting<T> implements Setting<T> {
     private final T defaultValue;
     private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
     private volatile T value;
+    private volatile BooleanSupplier visibility = () -> true;
 
     protected AbstractSetting(String id, SettingType type, Class<?> valueType, T defaultValue) {
         this.id = requireId(id);
@@ -69,6 +71,17 @@ abstract class AbstractSetting<T> implements Setting<T> {
     @Override
     public final void removeChangeListener(Runnable listener) {
         listeners.remove(listener);
+    }
+
+    @Override
+    public final Setting<T> visibleWhen(BooleanSupplier condition) {
+        this.visibility = Objects.requireNonNull(condition, "condition");
+        return this;
+    }
+
+    @Override
+    public final boolean isVisible() {
+        return visibility.getAsBoolean();
     }
 
     /**

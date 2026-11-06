@@ -3,7 +3,9 @@ package dev.kuruma.features.client;
 import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.language.LanguageFeature;
+import dev.kuruma.features.client.theme.ThemeFeature;
 
 /**
  * Feature provider for the client feature module.
@@ -12,6 +14,8 @@ public final class ClientFeatureProvider implements FeatureProvider {
     @Override
     public void registerFeatures(FeatureContext context) {
         LocalizationService localization = context.service(LocalizationService.class);
+        ThemeService theme = context.service(ThemeService.class);
         context.features().register(new LanguageFeature(localization));
+        context.features().register(new ThemeFeature(theme));
     }
 }

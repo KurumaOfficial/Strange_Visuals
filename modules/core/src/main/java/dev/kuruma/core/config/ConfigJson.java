@@ -1,7 +1,9 @@
 package dev.kuruma.core.config;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.Setting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +26,15 @@ final class ConfigJson {
             case DOUBLE -> new JsonPrimitive((Double) value);
             case STRING -> new JsonPrimitive((String) value);
             case ENUM -> new JsonPrimitive(((Enum<?>) value).name());
+            case MULTI_COLOR -> {
+                MultiColor colors = (MultiColor) value;
+                JsonArray array = new JsonArray(4);
+                array.add(colors.color1());
+                array.add(colors.color2());
+                array.add(colors.color3());
+                array.add(colors.color4());
+                yield array;
+            }
         };
     }
 
@@ -37,6 +48,7 @@ final class ConfigJson {
                 case DOUBLE -> isNumber(raw) ? raw.getAsDouble() : null;
                 case STRING -> isString(raw) ? raw.getAsString() : null;
                 case ENUM -> isString(raw) ? parseEnum(setting.valueType(), raw.getAsString()) : null;
+                case MULTI_COLOR -> parseMultiColor(raw);
             };
             if (parsed == null) {
                 return false;
@@ -75,5 +87,24 @@ final class ConfigJson {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Enum<?> parseEnum(Class<?> type, String name) {
         return Enum.valueOf((Class<? extends Enum>) type, name);
+    }
+
+    private static MultiColor parseMultiColor(JsonElement element) {
+        if (!element.isJsonArray()) {
+            return null;
+        }
+        JsonArray array = element.getAsJsonArray();
+        if (array.size() != 4) {
+            return null;
+        }
+        int[] colors = new int[4];
+        for (int i = 0; i < 4; i++) {
+            JsonElement value = array.get(i);
+            if (!isIntegral(value)) {
+                return null;
+            }
+            colors[i] = value.getAsInt();
+        }
+        return new MultiColor(colors[0], colors[1], colors[2], colors[3]);
     }
 }

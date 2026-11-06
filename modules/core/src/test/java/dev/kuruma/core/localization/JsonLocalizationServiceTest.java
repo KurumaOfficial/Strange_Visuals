@@ -16,6 +16,8 @@ class JsonLocalizationServiceTest {
         assertEquals("Language", service.get(KurumaLocale.EN_US, "module.language.name"));
         assertEquals("Язык", service.get(KurumaLocale.RU_RU, "module.language.name"));
         assertEquals("Select client language", service.get(KurumaLocale.EN_US, "setting.language.language.desc"));
+        assertEquals("Theme", service.get(KurumaLocale.EN_US, "module.theme.name"));
+        assertEquals("Тема", service.get(KurumaLocale.RU_RU, "module.theme.name"));
     }
 
     @Test

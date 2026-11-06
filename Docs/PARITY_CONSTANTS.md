@@ -83,7 +83,7 @@
 
 ## 5. Цвета
 
-Цвета ведутся отдельно в палитрах (`DarkPalette`, `LightPalette` и т.д.) и не требуют записи в этот реестр, если они уже зафиксированы в `002__VISUAL_PARITY.md`/палитре. Любой цвет, взятый напрямую из Soup, фиксируется в палитре с комментарием-источником.
+Цвета ведутся отдельно в палитрах (`dev.kuruma.api.theme.ThemePalettes`: `DARK`, `LIGHT`, `SOFT_DARK`, `SOFT_LIGHT`, `custom(...)`) и не требуют записи в этот реестр, если они уже зафиксированы в `002__VISUAL_PARITY.md`/палитре. Значения перенесены из Soup `DarkPalette`, `LightPalette`, `SoftDarkPalette`, `SoftLightPalette` и `CustomPalette`. Любой цвет, взятый напрямую из Soup, фиксируется в палитре с комментарием-источником.
 
 ---
 
