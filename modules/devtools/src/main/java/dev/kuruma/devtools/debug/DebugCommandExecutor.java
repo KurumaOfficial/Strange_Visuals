@@ -1,0 +1,326 @@
+package dev.kuruma.devtools.debug;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.Setting;
+import dev.kuruma.api.setting.SettingType;
+import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.core.KurumaCore;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+/**
+ * Executes debug API commands on the Minecraft client thread.
+ */
+public final class DebugCommandExecutor {
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/debug");
+    private static final Gson GSON = new Gson();
+    private static final DateTimeFormatter SCREENSHOT_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
+
+    private final Minecraft minecraft;
+    private final FeatureCatalog catalog;
+    private final ThemeService theme;
+    private final DebugLogBuffer logs;
+    private final DebugFrameLogger frameLogger;
+
+    public DebugCommandExecutor(
+        Minecraft minecraft,
+        FeatureCatalog catalog,
+        ThemeService theme,
+        DebugLogBuffer logs,
+        DebugFrameLogger frameLogger
+    ) {
+        this.minecraft = minecraft;
+        this.catalog = catalog;
+        this.theme = theme;
+        this.logs = logs;
+        this.frameLogger = frameLogger;
+    }
+
+    JsonObject state() {
+        JsonObject root = new JsonObject();
+        root.addProperty("ok", true);
+        DebugFrameLogger.DebugSnapshot snapshot = frameLogger.snapshot();
+        root.addProperty("frame", snapshot.frame());
+        root.addProperty("fps", snapshot.fps());
+        root.addProperty("frameMs", snapshot.frameMs());
+        root.addProperty("screen", snapshot.screen());
+        root.addProperty("guiScale", snapshot.guiScale());
+        root.addProperty("guiWidth", snapshot.guiWidth());
+        root.addProperty("guiHeight", snapshot.guiHeight());
+        root.addProperty("theme", theme.palette().name());
+        root.addProperty("primaryClientColor", theme.primaryClientColor());
+        root.addProperty("frameLog", frameLogger.logFile().toAbsolutePath().toString());
+        root.addProperty("logSequence", logs.sequence());
+
+        JsonArray features = new JsonArray();
+        List<Feature> featureList = catalog.features();
+        for (int i = 0; i < featureList.size(); i++) {
+            Feature feature = featureList.get(i);
+            JsonObject featureJson = new JsonObject();
+            featureJson.addProperty("id", feature.id());
+            featureJson.addProperty("category", feature.category().name());
+            featureJson.addProperty("enabled", catalog.isEnabled(feature.id()));
+            JsonArray settings = new JsonArray();
+            List<Setting<?>> settingList = feature.settings();
+            for (int j = 0; j < settingList.size(); j++) {
+                Setting<?> setting = settingList.get(j);
+                JsonObject settingJson = new JsonObject();
+                settingJson.addProperty("id", setting.id());
+                settingJson.addProperty("type", setting.type().name());
+                settingJson.addProperty("visible", setting.isVisible());
+                settingJson.addProperty("isDefault", setting.isDefault());
+                settingJson.add("value", valueJson(setting));
+                settings.add(settingJson);
+            }
+            featureJson.add("settings", settings);
+            features.add(featureJson);
+        }
+        root.add("features", features);
+        return root;
+    }
+
+    JsonObject execute(String command, JsonObject arguments) {
+        return switch (command) {
+            case "state" -> state();
+            case "open_menu" -> openMenu();
+            case "close_menu" -> closeMenu();
+            case "set_setting" -> setSetting(arguments);
+            case "click" -> click(arguments);
+            case "key" -> key(arguments);
+            case "screenshot" -> screenshot(arguments);
+            case "logs" -> logs(arguments);
+            default -> error("Unknown command: " + command);
+        };
+    }
+
+    private JsonObject openMenu() {
+        boolean opened = KurumaCore.openMenuScreen();
+        return result("open_menu", opened);
+    }
+
+    private JsonObject closeMenu() {
+        minecraft.setScreen(null);
+        return result("close_menu", true);
+    }
+
+    private JsonObject setSetting(JsonObject arguments) {
+        String featureId = requireString(arguments, "feature");
+        String settingId = requireString(arguments, "setting");
+        JsonElement value = arguments.get("value");
+        if (value == null) {
+            return error("Missing 'value'");
+        }
+
+        Feature feature = findFeature(featureId);
+        if (feature == null) {
+            return error("Unknown feature: " + featureId);
+        }
+        Setting<?> setting = findSetting(feature, settingId);
+        if (setting == null) {
+            return error("Unknown setting: " + settingId);
+        }
+
+        Object parsed;
+        try {
+            parsed = parseValue(setting, value);
+        } catch (RuntimeException exception) {
+            return error("Invalid value for " + featureId + "." + settingId + ": " + exception.getMessage());
+        }
+
+        setValue(setting, parsed);
+        JsonObject response = result("set_setting", true);
+        response.addProperty("feature", featureId);
+        response.addProperty("setting", settingId);
+        response.add("value", valueJson(setting));
+        return response;
+    }
+
+    private JsonElement valueJson(Setting<?> setting) {
+        if (setting.type() == SettingType.MULTI_COLOR && setting.value() instanceof MultiColor colors) {
+            JsonArray array = new JsonArray(4);
+            array.add(colors.color1());
+            array.add(colors.color2());
+            array.add(colors.color3());
+            array.add(colors.color4());
+            return array;
+        }
+        return GSON.toJsonTree(setting.value());
+    }
+
+    private JsonObject click(JsonObject arguments) {
+        if (minecraft.screen == null) {
+            return error("No screen is open");
+        }
+        double x = requireNumber(arguments, "x");
+        double y = requireNumber(arguments, "y");
+        int button = arguments.has("button") ? arguments.get("button").getAsInt() : 0;
+        MouseButtonEvent event = new MouseButtonEvent(x, y, new MouseButtonInfo(button, 0));
+        boolean clicked = minecraft.screen.mouseClicked(event, false);
+        minecraft.screen.mouseReleased(event);
+        return result("click", clicked);
+    }
+
+    private JsonObject key(JsonObject arguments) {
+        int key = requireInt(arguments, "key");
+        int action = arguments.has("action") ? arguments.get("action").getAsInt() : 1;
+        KurumaCore.onKeyPressed(key, action);
+        if (minecraft.screen != null && action == 1) {
+            minecraft.screen.keyPressed(new KeyEvent(key, 0, 0));
+        }
+        return result("key", true);
+    }
+
+    private JsonObject screenshot(JsonObject arguments) {
+        String requested = arguments.has("path") ? arguments.get("path").getAsString() : null;
+        Path path = requested == null
+            ? FabricLoader.getInstance()
+                .getConfigDir()
+                .resolve("kuruma")
+                .resolve("debug")
+                .resolve("screenshots")
+                .resolve(SCREENSHOT_TIME.format(LocalDateTime.now()) + ".png")
+            : Path.of(requested);
+        try {
+            Files.createDirectories(path.getParent());
+        } catch (IOException exception) {
+            return error("Cannot create screenshot directory: " + exception.getMessage());
+        }
+
+        Screenshot.takeScreenshot(minecraft.getMainRenderTarget(), image -> {
+            try {
+                image.writeToFile(path.toFile());
+                logs.add("screenshot", path.toAbsolutePath().toString());
+            } catch (IOException exception) {
+                LOGGER.error("Kuruma debug screenshot write failed", exception);
+            } finally {
+                image.close();
+            }
+        });
+        JsonObject response = result("screenshot", true);
+        response.addProperty("path", path.toAbsolutePath().toString());
+        response.addProperty("pending", true);
+        return response;
+    }
+
+    private JsonObject logs(JsonObject arguments) {
+        int limit = arguments.has("limit") ? arguments.get("limit").getAsInt() : 200;
+        JsonArray array = new JsonArray();
+        for (String line : logs.snapshot(limit)) {
+            array.add(line);
+        }
+        JsonObject response = new JsonObject();
+        response.addProperty("ok", true);
+        response.addProperty("sequence", logs.sequence());
+        response.add("lines", array);
+        return response;
+    }
+
+    private Feature findFeature(String id) {
+        List<Feature> features = catalog.features();
+        for (int i = 0; i < features.size(); i++) {
+            if (features.get(i).id().equals(id)) {
+                return features.get(i);
+            }
+        }
+        return null;
+    }
+
+    private Setting<?> findSetting(Feature feature, String id) {
+        List<Setting<?>> settings = feature.settings();
+        for (int i = 0; i < settings.size(); i++) {
+            if (settings.get(i).id().equals(id)) {
+                return settings.get(i);
+            }
+        }
+        return null;
+    }
+
+    private Object parseValue(Setting<?> setting, JsonElement value) {
+        return switch (setting.type()) {
+            case BOOLEAN -> value.getAsBoolean();
+            case INTEGER -> value.getAsInt();
+            case FLOAT -> value.getAsFloat();
+            case DOUBLE -> value.getAsDouble();
+            case STRING -> value.getAsString();
+            case COLOR -> value.getAsInt();
+            case ENUM -> parseEnum(setting, value.getAsString());
+            case MULTI_COLOR -> {
+                JsonArray array = value.getAsJsonArray();
+                if (array.size() != 4) {
+                    throw new IllegalArgumentException("MULTI_COLOR requires 4 values");
+                }
+                yield MultiColor.of(
+                    array.get(0).getAsInt(),
+                    array.get(1).getAsInt(),
+                    array.get(2).getAsInt(),
+                    array.get(3).getAsInt()
+                );
+            }
+        };
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Object parseEnum(Setting<?> setting, String name) {
+        return Enum.valueOf((Class<? extends Enum>) setting.valueType(), name);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void setValue(Setting<?> setting, Object value) {
+        ((Setting<Object>) setting).set(value);
+    }
+
+    private String requireString(JsonObject object, String key) {
+        if (!object.has(key)) {
+            throw new IllegalArgumentException("Missing '" + key + "'");
+        }
+        return object.get(key).getAsString();
+    }
+
+    private int requireInt(JsonObject object, String key) {
+        if (!object.has(key)) {
+            throw new IllegalArgumentException("Missing '" + key + "'");
+        }
+        return object.get(key).getAsInt();
+    }
+
+    private double requireNumber(JsonObject object, String key) {
+        if (!object.has(key)) {
+            throw new IllegalArgumentException("Missing '" + key + "'");
+        }
+        return object.get(key).getAsDouble();
+    }
+
+    private JsonObject result(String command, boolean ok) {
+        JsonObject response = new JsonObject();
+        response.addProperty("ok", ok);
+        response.addProperty("command", command);
+        return response;
+    }
+
+    private JsonObject error(String message) {
+        JsonObject response = new JsonObject();
+        response.addProperty("ok", false);
+        response.addProperty("error", message);
+        return response;
+    }
+}

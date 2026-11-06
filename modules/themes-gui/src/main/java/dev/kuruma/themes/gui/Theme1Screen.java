@@ -142,14 +142,17 @@ public final class Theme1Screen extends Screen {
         menuX = Math.max(0, Math.min(menuX, width - MENU_WIDTH));
         menuY = Math.max(0, Math.min(menuY, height - MENU_HEIGHT));
 
-        float scale = 0.85f + 0.15f * easeOut(progress);
+        float scale = progress >= 0.999f ? 1.0f : 0.85f + 0.15f * easeOut(progress);
         ThemePalette palette = context.theme().palette();
         int accent = context.theme().primaryClientColor();
 
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(width / 2.0f, height / 2.0f);
-        graphics.pose().scale(scale, scale);
-        graphics.pose().translate(-width / 2.0f, -height / 2.0f);
+        boolean scaled = scale != 1.0f;
+        if (scaled) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(width / 2.0f, height / 2.0f);
+            graphics.pose().scale(scale, scale);
+            graphics.pose().translate(-width / 2.0f, -height / 2.0f);
+        }
 
         drawBackground(graphics, palette);
         drawRail(graphics, mouseX, mouseY, palette, accent, frameSeconds);
@@ -158,7 +161,9 @@ public final class Theme1Screen extends Screen {
         List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
         drawCards(graphics, cards, mouseX, mouseY, palette, accent, frameSeconds, scale);
 
-        graphics.pose().popMatrix();
+        if (scaled) {
+            graphics.pose().popMatrix();
+        }
 
         if (colorPicker != null) {
             colorPicker.render(graphics, mouseX, mouseY, palette, accent);
@@ -173,7 +178,7 @@ public final class Theme1Screen extends Screen {
             MENU_WIDTH,
             MENU_HEIGHT,
             4,
-            1.0f,
+            GuiPaint.SOFTNESS,
             palette.mainGuiColor(),
             palette.outlineColor()
         );
@@ -195,7 +200,7 @@ public final class Theme1Screen extends Screen {
             pillWidth,
             17,
             3,
-            1.0f,
+            GuiPaint.SOFTNESS,
             GuiPaint.withAlpha(palette.guiRectColor(), 0.5f),
             palette.outlineColor()
         );
@@ -237,7 +242,7 @@ public final class Theme1Screen extends Screen {
             17,
             17,
             3,
-            1.0f,
+            GuiPaint.SOFTNESS,
             GuiPaint.withAlpha(palette.guiRectColor(), 0.5f),
             accent
         );

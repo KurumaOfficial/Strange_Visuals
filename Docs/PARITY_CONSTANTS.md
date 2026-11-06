@@ -45,6 +45,7 @@
 | GUI-010 | `COLOR_WINDOW_H` | 165 | AUDIT-RECODE | ColorWindow | Высота окна | `CANDIDATE` |
 | GUI-011 | `GROUP_WINDOW_W` | 137 | AUDIT-RECODE | GroupWindow | Ширина окна | `CANDIDATE` |
 | GUI-012 | `GROUP_WINDOW_MAX_H` | 200 | AUDIT-RECODE | GroupWindow | Макс. высота | `CANDIDATE` |
+| GUI-013 | `FONT_ATLAS_SCALE` | 2 | NEW | Text | Плотность pre-baked атласа | `CANDIDATE` |
 
 `GUI-001..010` are implemented in `Theme1Screen`/`SettingRow`/`ColorPickerWindow`; they remain
 `CANDIDATE` until the golden diff against Soup is available. The color window uses the Soup

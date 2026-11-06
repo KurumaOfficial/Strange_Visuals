@@ -117,11 +117,11 @@ final class FeatureCard {
             width,
             height,
             5,
-            1.0f,
+            GuiPaint.SOFTNESS,
             palette.mainGuiColor(),
             outline
         );
-        KurumaRender.roundedRect(graphics, x, y, width, 18, 5, 1.0f, palette.guiRectColor2());
+        KurumaRender.roundedRect(graphics, x, y, width, 18, 5, GuiPaint.SOFTNESS, palette.guiRectColor2());
 
         if (showEnable && !rows.isEmpty()) {
             float rotation = collapsed ? 90.0f : 0.0f;

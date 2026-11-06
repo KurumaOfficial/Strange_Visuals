@@ -4,7 +4,7 @@
 Theme settings (`DARK`, `SOLO`, `soft=false`). The screen shows the `322x233` menu shell, the
 category rail, the localized `Client` title, and the Language/Theme feature cards rendered through
 `kuruma:pipeline/gui_solid`, `kuruma:pipeline/sdf_rect` and the batched `kuruma:pipeline/gui_text`
-path.
+path. The screenshot uses the 2x pre-baked Inter atlas and snapped glyph positions.
 
 This is an infrastructure/golden baseline for the GUI layer. It is **not** a Soup parity diff yet:
 the color editor, search/home/user panels and the remaining Theme 1 widgets are still pending.

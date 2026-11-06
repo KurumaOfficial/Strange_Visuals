@@ -10,6 +10,9 @@ import net.minecraft.resources.Identifier;
  * Small drawing helpers shared by the default GUI theme.
  */
 final class GuiPaint {
+    /** Anti-aliasing width for SDF shapes in GUI pixels. */
+    static final float SOFTNESS = 0.5f;
+
     private GuiPaint() {
     }
 

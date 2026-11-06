@@ -29,6 +29,7 @@ import javax.imageio.ImageIO;
 public final class FontAtlasGenerator {
     private static final int ATLAS_SIZE = 512;
     private static final int PADDING = 1;
+    private static final int RASTER_SCALE = 2;
     private static final FontRenderContext RENDER_CONTEXT = new FontRenderContext(null, true, true);
 
     private FontAtlasGenerator() {
@@ -55,7 +56,7 @@ public final class FontAtlasGenerator {
 
     private static void generate(Path assetDir, String family, Font base, int guiSize) throws IOException {
         float pixelSize = guiSize / 2.0f;
-        Font font = base.deriveFont(Font.PLAIN, pixelSize);
+        Font font = base.deriveFont(Font.PLAIN, pixelSize * RASTER_SCALE);
         BufferedImage atlas = new BufferedImage(ATLAS_SIZE, ATLAS_SIZE, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = atlas.createGraphics();
         StringBuilder glyphJson = new StringBuilder(8192);
@@ -70,10 +71,10 @@ public final class FontAtlasGenerator {
             graphics.setFont(font);
             graphics.setColor(Color.WHITE);
             FontMetrics metrics = graphics.getFontMetrics();
-            ascent = metrics.getAscent();
-            lineHeight = Math.max(1.0f, metrics.getHeight());
+            ascent = metrics.getAscent() / (float) RASTER_SCALE;
+            lineHeight = Math.max(1.0f, metrics.getHeight() / (float) RASTER_SCALE);
 
-            AtlasWriter writer = new AtlasWriter(atlas, graphics, ascent);
+            AtlasWriter writer = new AtlasWriter(atlas, graphics, metrics.getAscent());
             for (int code = 32; code < 128; code++) {
                 appendGlyph(glyphJson, code, writer.write((char) code));
             }
@@ -184,15 +185,15 @@ public final class FontAtlasGenerator {
             );
 
             Glyph glyph = new Glyph(
-                cursorX / (float) ATLAS_SIZE,
-                cursorY / (float) ATLAS_SIZE,
-                (cursorX + glyphWidth) / (float) ATLAS_SIZE,
-                (cursorY + glyphHeight) / (float) ATLAS_SIZE,
-                advance,
-                glyphWidth,
-                glyphHeight,
-                (float) bounds.getX(),
-                (float) (ascent + bounds.getY())
+                (cursorX + 0.5f) / (float) ATLAS_SIZE,
+                (cursorY + 0.5f) / (float) ATLAS_SIZE,
+                (cursorX + glyphWidth - 0.5f) / (float) ATLAS_SIZE,
+                (cursorY + glyphHeight - 0.5f) / (float) ATLAS_SIZE,
+                advance / RASTER_SCALE,
+                glyphWidth / (float) RASTER_SCALE,
+                glyphHeight / (float) RASTER_SCALE,
+                (float) bounds.getX() / RASTER_SCALE,
+                (float) (ascent + bounds.getY()) / RASTER_SCALE
             );
             cursorX += cellWidth + PADDING;
             rowHeight = Math.max(rowHeight, cellHeight);

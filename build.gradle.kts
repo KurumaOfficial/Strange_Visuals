@@ -32,6 +32,9 @@ val requiredModulePaths = moduleEntries
 val defaultModulePaths = moduleEntries
     .filter { it["default"] != false }
     .map { it["project"].toString() }
+val debugOnlyModulePaths = moduleEntries
+    .filter { it["debug"] == true && it["default"] == false }
+    .map { it["project"].toString() }
 
 val missingRequiredDefaults = requiredModulePaths.filter { it !in defaultModulePaths }
 if (missingRequiredDefaults.isNotEmpty()) {
@@ -39,21 +42,23 @@ if (missingRequiredDefaults.isNotEmpty()) {
 }
 
 val requestedModules = providers.gradleProperty("modules").orNull
-val modulePaths = if (requestedModules.isNullOrBlank()) {
+val releaseModulePaths = if (requestedModules.isNullOrBlank()) {
     defaultModulePaths
 } else {
     requestedModules.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 }
+val debugModulePaths = (releaseModulePaths + debugOnlyModulePaths).distinct()
+val bundleModulePaths = (releaseModulePaths + debugModulePaths).distinct()
 
-val unknownModules = modulePaths.filter { it !in allModulePaths }
+val unknownModules = bundleModulePaths.filter { it !in allModulePaths }
 if (unknownModules.isNotEmpty()) {
     throw GradleException("Unknown modules in -Pmodules: $unknownModules")
 }
-val missingRequired = requiredModulePaths.filter { it !in modulePaths }
+val missingRequired = requiredModulePaths.filter { it !in releaseModulePaths }
 if (missingRequired.isNotEmpty()) {
     throw GradleException("Required modules cannot be excluded: $missingRequired")
 }
-for (modulePath in modulePaths) {
+for (modulePath in bundleModulePaths) {
     if (findProject(modulePath) == null) {
         throw GradleException("Module $modulePath is not included in settings.gradle.kts")
     }
@@ -62,9 +67,10 @@ for (modulePath in modulePaths) {
 // Loom registers remapJar during subproject evaluation. Capture module metadata in afterEvaluate
 // so task actions never touch Project at execution time (Gradle 10 compatibility).
 val moduleInfos = linkedMapOf<String, Pair<String, String>>()
-val moduleJars = files()
+val releaseModuleJars = files()
+val debugModuleJars = files()
 
-modulePaths.forEach { modulePath ->
+bundleModulePaths.forEach { modulePath ->
     val moduleProject = project(modulePath)
     moduleProject.afterEvaluate {
         val moduleExtension = moduleProject.extensions.getByType(KurumaModuleExtension::class.java)
@@ -74,24 +80,36 @@ modulePaths.forEach { modulePath ->
             .get()
         val jarName = "$archiveName-${moduleProject.version}.jar"
         moduleInfos[modulePath] = moduleExtension.id.get() to jarName
-        moduleJars.from(moduleProject.layout.buildDirectory.file("libs/$jarName"))
+        val jarFile = moduleProject.layout.buildDirectory.file("libs/$jarName")
+        if (modulePath in releaseModulePaths) {
+            releaseModuleJars.from(jarFile)
+        }
+        if (modulePath in debugModulePaths) {
+            debugModuleJars.from(jarFile)
+        }
     }
 }
 
-val generateBundleMetadata = tasks.register("generateBundleMetadata") {
+fun registerBundleMetadata(
+    taskName: String,
+    paths: List<String>,
+    variant: String,
+    bundleVersion: String
+) = tasks.register(taskName) {
     group = "build"
-    description = "Generates the root fabric.mod.json for the Kuruma bundle."
-    val outputDir = layout.buildDirectory.dir("generated/bundle")
+    description = "Generates the root fabric.mod.json for the Kuruma $variant bundle."
+    val outputDir = layout.buildDirectory.dir("generated/bundle/$variant")
     outputs.dir(outputDir)
-    inputs.property("modulePaths", modulePaths)
+    inputs.property("modulePaths", paths)
     inputs.property("moduleInfos", providers.provider { moduleInfos.toMap() })
-    inputs.property("version", projectVersion)
+    inputs.property("version", bundleVersion)
+    inputs.property("variant", variant)
 
     doLast {
-        val moduleIds = modulePaths.map { path ->
+        val moduleIds = paths.map { path ->
             moduleInfos[path]?.first ?: throw GradleException("Missing metadata for module $path")
         }
-        val jarNames = modulePaths.map { path ->
+        val jarNames = paths.map { path ->
             moduleInfos[path]?.second ?: throw GradleException("Missing archive name for module $path")
         }
         val depends = linkedMapOf<String, Any>(
@@ -104,12 +122,13 @@ val generateBundleMetadata = tasks.register("generateBundleMetadata") {
         val metadata = linkedMapOf<String, Any>(
             "schemaVersion" to 1,
             "id" to "kuruma",
-            "version" to projectVersion,
+            "version" to bundleVersion,
             "name" to "Kuruma",
-            "description" to "Kuruma modular client for Minecraft $minecraftVersion.",
+            "description" to "Kuruma modular client for Minecraft $minecraftVersion ($variant).",
             "environment" to "client",
             "license" to "All-Rights-Reserved",
             "depends" to depends,
+            "custom" to linkedMapOf("kuruma:variant" to variant),
             "jars" to jarNames.map { jarName -> linkedMapOf("file" to "META-INF/jars/$jarName") }
         )
         val metadataFile = outputDir.get().file("fabric.mod.json").asFile
@@ -118,31 +137,66 @@ val generateBundleMetadata = tasks.register("generateBundleMetadata") {
     }
 }
 
+val releaseMetadata = registerBundleMetadata(
+    "generateReleaseBundleMetadata",
+    releaseModulePaths,
+    "release",
+    projectVersion
+)
+val debugMetadata = registerBundleMetadata(
+    "generateDebugBundleMetadata",
+    debugModulePaths,
+    "debug",
+    "$projectVersion-debug"
+)
+
 val bundleJar = tasks.register<Jar>("bundleJar") {
     group = "build"
-    description = "Builds the single Kuruma release JAR with nested module JARs."
+    description = "Builds the Kuruma release JAR with nested module JARs."
     archiveBaseName.set("kuruma")
     archiveVersion.set(projectVersion)
     destinationDirectory.set(layout.buildDirectory.dir("libs"))
     duplicatesStrategy = DuplicatesStrategy.FAIL
 
-    dependsOn(modulePaths.map { "$it:remapJar" })
-    from(moduleJars) {
+    dependsOn(releaseModulePaths.map { "$it:remapJar" })
+    from(releaseModuleJars) {
         into("META-INF/jars")
     }
-    from(generateBundleMetadata)
+    from(releaseMetadata)
+}
+
+val bundleDebugJar = tasks.register<Jar>("bundleDebugJar") {
+    group = "build"
+    description = "Builds the Kuruma debug JAR with development tooling included."
+    archiveBaseName.set("kuruma")
+    archiveVersion.set("$projectVersion-debug")
+    destinationDirectory.set(layout.buildDirectory.dir("libs"))
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+
+    dependsOn(debugModulePaths.map { "$it:remapJar" })
+    from(debugModuleJars) {
+        into("META-INF/jars")
+    }
+    from(debugMetadata)
 }
 
 val verifyBundle = tasks.register<VerifyBundleTask>("verifyBundle") {
     group = "verification"
-    description = "Validates the Kuruma bundle structure and metadata."
+    description = "Validates the Kuruma release bundle structure and metadata."
     dependsOn(bundleJar)
     bundleFile.set(bundleJar.flatMap { it.archiveFile })
 }
 
+val verifyDebugBundle = tasks.register<VerifyBundleTask>("verifyDebugBundle") {
+    group = "verification"
+    description = "Validates the Kuruma debug bundle structure and metadata."
+    dependsOn(bundleDebugJar)
+    bundleFile.set(bundleDebugJar.flatMap { it.archiveFile })
+}
+
 tasks.named("assemble") {
-    dependsOn(bundleJar)
+    dependsOn(bundleJar, bundleDebugJar)
 }
 tasks.named("check") {
-    dependsOn(verifyBundle)
+    dependsOn(verifyBundle, verifyDebugBundle)
 }

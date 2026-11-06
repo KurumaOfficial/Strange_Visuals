@@ -239,8 +239,8 @@ public final class KurumaFont {
             }
             Glyph glyph = glyph(character);
             if (glyph.width > 0.0f && glyph.height > 0.0f) {
-                float x0 = penX + glyph.offsetX;
-                float y0 = penY + glyph.offsetY;
+                float x0 = Math.round(penX + glyph.offsetX);
+                float y0 = Math.round(penY + glyph.offsetY);
                 float x1 = x0 + glyph.width;
                 float y1 = y0 + glyph.height;
                 vertex(consumer, pose, x0, y0, glyph.u0, glyph.v0, color);

@@ -7,11 +7,12 @@ Minecraft `1.21.11` Fabric client. Clean-room port of Soup Visuals 3.0.0-beta vi
 Pre-alpha. Phase 0 infrastructure is in place:
 
 - Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
-- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`, `kuruma-themes-gui`; optional `kuruma-devtools`.
+- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`, `kuruma-themes-gui`; debug-only `kuruma-devtools`.
+- Two bundles: release (`kuruma-<version>.jar`) without devtools, and debug (`kuruma-<version>-debug.jar`) with per-frame logs, HTTP API and MCP.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
 - Modern GUI pipelines: `kuruma:pipeline/gui_solid`, SDF rounded `kuruma:pipeline/sdf_rect`, and batched text `kuruma:pipeline/gui_text`.
-- Bundled pre-baked Inter/Inter Bold atlases (PNG + JSON metrics) with Soup-compatible sizes (`14` = 7 GUI pixels); no AWT at runtime, one render state per string, one quad per glyph.
+- Bundled pre-baked Inter/Inter Bold atlases (PNG + JSON metrics) at 2x raster resolution with Soup-compatible sizes (`14` = 7 GUI pixels); no AWT at runtime, snapped glyph positions, one render state per string, one quad per glyph.
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
 - GUI Theme 1 menu shell: `322x233` panel, category rail, feature cards, enum/boolean/number rows, scrolling, drag, open/close animation, and a floating ARGB color editor; open with `0`.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
@@ -27,15 +28,21 @@ Prerequisites: JDK 21.
 ```powershell
 .\gradlew.bat build
 .\gradlew.bat bundleJar
+.\gradlew.bat bundleDebugJar
 .\gradlew.bat :modules:hooks:runClient
 .\gradlew.bat :modules:devtools:runClient
 ```
 
-`build` runs module tests and validates the bundle. `bundleJar` writes `build/libs/kuruma-0.1.0.jar`. Module selection for the bundle is controlled by `modules.json` or `-Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client,:modules:themes-gui`. The optional `:modules:devtools` module is excluded by default; include it explicitly for the render smoke overlay:
+`build` runs module tests and produces both bundles:
 
-```powershell
-.\gradlew.bat bundleJar -Pmodules=:modules:api,:modules:core,:modules:hooks,:modules:render,:modules:features-client,:modules:themes-gui,:modules:devtools
+```text
+build/libs/kuruma-0.1.0.jar         # release, 6 modules, no debug tooling
+build/libs/kuruma-0.1.0-debug.jar   # debug, 7 modules, devtools + API + per-frame logs
 ```
+
+`bundleJar` builds the release bundle, `bundleDebugJar` builds the debug bundle. The debug module is
+marked `"debug": true` in `modules.json`; it never enters the release bundle. See
+`Docs/ADR/0003-build-variants-and-performance-budget.md` and `Docs/005__DEBUG_API.md`.
 
 The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_features_client`, `kuruma_hooks`, `kuruma_render` and `kuruma_themes_gui`. A successful smoke run also logs:
 
@@ -52,7 +59,7 @@ javac -d build/font-tool tools/FontAtlasGenerator.java
 java -cp build/font-tool FontAtlasGenerator tools/fonts modules/render/src/main/resources/assets/kuruma/fonts 8 10 12 14 15 16 18 20 24
 ```
 
-The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-themes-gui` and the render smoke overlay. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
+The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-themes-gui`, the render smoke overlay and the debug API. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
 
 ## Config
 
@@ -92,6 +99,8 @@ Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. F
 - [Session Bootstrap Prompt](Docs/SESSION_BOOTSTRAP_PROMPT.md) - task-agnostic prompt for any new chat.
 - [ADR-0001: Platform & Toolchain](Docs/ADR/0001-platform-and-toolchain.md) - accepted versions and mapping decision.
 - [ADR-0002: RenderPipeline registration](Docs/ADR/0002-render-pipeline-registration.md) - proposed lazy pipeline compilation and first GUI primitive.
+- [ADR-0003: Build variants & performance budget](Docs/ADR/0003-build-variants-and-performance-budget.md) - release/debug bundles and the no-visual-loss performance rule.
+- [Debug API & MCP](Docs/005__DEBUG_API.md) - debug-only HTTP/MCP automation, frame logs and screenshots.
 
 ## Hard rules
 
@@ -101,3 +110,4 @@ Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. F
 4. Architecture is modular JARs; the release is one bundle JAR with nested module JARs.
 5. Rendering uses the modern 1.21.11 Blaze3D stack; no legacy `RenderSystem.setShader` / `BufferRenderer` / shader JSON.
 6. Performance is GPU-bound with zero unnecessary draw calls, zero per-frame allocations in hot paths, and no full-screen blur every frame.
+7. We must physically hit the hardware limit: the code runs as optimized and fast as possible **without any loss of visuals and without any visible visual simplification**. Debug-only code is excluded from the release bundle, not merely disabled in a hot path.

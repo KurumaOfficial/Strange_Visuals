@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -148,6 +148,9 @@
 | INFRA-02 | Settings DSL + атомарный JSON-конфиг (`config/kuruma/client.json`, `schemaVersion` 1, debounce, сохранение неизвестных ключей) | `DONE` | 24 unit tests total (8 lifecycle, 6 settings, 10 config); реальный dev-клиент создал `config/kuruma/client.json`; bundle smoke |
 | INFRA-03 | `kuruma-render`, `kuruma:pipeline/gui_solid`, `GuiGraphics.fill`, devtools smoke overlay | `DONE` | 3 render tests; clean-client bundle smoke (5 modules incl. devtools); `Kuruma render pipeline warmed up`; `tests/golden/kuruma-1.21.11/infra/gui_solid.png` |
 | INFRA-04 | SDF rounded rectangle (`kuruma:pipeline/sdf_rect`), hooks `GuiRenderBridge`, scissor via access widener | `DONE` | 6 render tests; bridge installed; both pipelines warmed up; clean-client 5-module bundle smoke; `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png` |
+| INFRA-05 | Batched Inter text pipeline, pre-baked 2x atlases, snapped glyphs, `kuruma-themes-gui` Theme 1 shell, settings rows, ARGB editor | `DONE` | 59 tests; 6-module release smoke; devtools GUI smoke; `tests/golden/kuruma-1.21.11/gui/theme1/*.png` |
+| INFRA-06 | Debug/release bundle split: `kuruma-<version>.jar` (6 modules) and `kuruma-<version>-debug.jar` (7 modules) | `DONE` | `bundleJar` + `bundleDebugJar`; `verifyBundle` + `verifyDebugBundle`; ADR-0003 |
+| INFRA-07 | Debug per-frame log, HTTP API, MCP JSON-RPC, screenshot/setting/input commands | `DONE` | `config/kuruma/debug/frames.log` at 60 fps; `/state`, `/command`, `/mcp`; `Docs/005__DEBUG_API.md` |
 
 Статусы F001–F050 остаются `NOT_STARTED`: INFRA-01/02/03/04 не доказывают визуальный паритет Soup.
 

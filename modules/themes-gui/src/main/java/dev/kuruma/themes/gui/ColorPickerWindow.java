@@ -55,7 +55,7 @@ final class ColorPickerWindow {
             WIDTH,
             HEIGHT,
             4,
-            1.0f,
+            GuiPaint.SOFTNESS,
             palette.mainGuiColor(),
             palette.outlineColor()
         );
@@ -66,7 +66,7 @@ final class ColorPickerWindow {
             WIDTH,
             TITLE_HEIGHT,
             4,
-            1.0f,
+            GuiPaint.SOFTNESS,
             palette.guiRectColor2()
         );
 

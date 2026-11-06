@@ -1,0 +1,168 @@
+# 005 — Debug API and MCP
+
+> **Статус:** `ACTIVE`  
+> **Доступно только в:** `kuruma-<version>-debug.jar`  
+> **Модуль:** `kuruma-devtools`
+
+Debug bundle поднимает локальный HTTP-сервер и MCP JSON-RPC endpoint. Он предназначен для
+автоматического тестирования, скриншотов и управления клиентом без участия пользователя.
+
+Release bundle не содержит `kuruma-devtools`, поэтому API, per-frame логи и MCP в нём отсутствуют.
+
+---
+
+## 1. Запуск
+
+```powershell
+.\gradlew.bat build
+```
+
+Артефакты:
+
+```text
+build/libs/kuruma-<version>.jar         # release
+build/libs/kuruma-<version>-debug.jar   # debug + devtools
+```
+
+При старте debug-клиента в лог пишется:
+
+```text
+Kuruma debug API: http://127.0.0.1:8765 token=<token>
+Kuruma frame log: .../config/kuruma/debug/frames.log
+```
+
+Токен также можно задать заранее:
+
+```text
+-Dkuruma.debug.api.token=my-token
+-Dkuruma.debug.api.port=8765
+-Dkuruma.debug.api=false
+-Dkuruma.debug.frames=false
+```
+
+Сервер слушает только `127.0.0.1`. Все запросы, кроме `/health`, требуют заголовок
+`X-Kuruma-Token` или query-параметр `?token=`.
+
+---
+
+## 2. HTTP API
+
+### `GET /health`
+
+Без токена. Возвращает вариант сборки и путь к frame-логу.
+
+### `GET /state`
+
+Снимок состояния: frame, fps, frame time, screen, GUI scale, тема, список фич и значений настроек.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8765/state `
+  -Headers @{ 'X-Kuruma-Token' = '<token>' }
+```
+
+### `POST /command`
+
+Тело — JSON с полем `command`.
+
+| Команда | Аргументы | Действие |
+|---|---|---|
+| `open_menu` | — | открыть меню Kuruma |
+| `close_menu` | — | закрыть текущий screen |
+| `set_setting` | `feature`, `setting`, `value` | изменить настройку |
+| `click` | `x`, `y`, `button` | клик в GUI-координатах |
+| `key` | `key`, `action` | GLFW key press |
+| `screenshot` | `path` (optional) | снять PNG с main render target |
+| `logs` | `limit` (optional) | последние строки debug-лога |
+
+Пример:
+
+```powershell
+$headers = @{
+  'X-Kuruma-Token' = '<token>'
+  'Content-Type'   = 'application/json'
+}
+
+Invoke-RestMethod http://127.0.0.1:8765/command -Method Post -Headers $headers `
+  -Body '{"command":"set_setting","feature":"theme","setting":"thememode","value":"LIGHT"}'
+```
+
+`set_setting` поддерживает `BOOLEAN`, `INTEGER`, `FLOAT`, `DOUBLE`, `STRING`, `ENUM`, `COLOR` и
+`MULTI_COLOR` (массив из 4 ARGB int).
+
+### `GET /logs?limit=200`
+
+Возвращает кольцевой буфер debug-логов.
+
+### `POST /mcp`
+
+JSON-RPC 2.0 endpoint для MCP-клиентов. Реализованы:
+
+- `initialize`
+- `tools/list`
+- `tools/call`
+- `ping`
+- `notifications/initialized`
+
+MCP tools:
+
+| Tool | Аргументы |
+|---|---|
+| `kuruma_get_state` | — |
+| `kuruma_open_menu` | — |
+| `kuruma_close_menu` | — |
+| `kuruma_set_setting` | `feature`, `setting`, `value` |
+| `kuruma_click` | `x`, `y`, `button` |
+| `kuruma_key` | `key`, `action` |
+| `kuruma_screenshot` | `path` |
+| `kuruma_get_logs` | `limit` |
+
+Пример:
+
+```powershell
+$body = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"kuruma_get_state","arguments":{}}}'
+Invoke-RestMethod http://127.0.0.1:8765/mcp -Method Post -Headers $headers -Body $body
+```
+
+---
+
+## 3. Per-frame log
+
+Debug bundle пишет один лог-кадр на каждый отрендеренный кадр:
+
+```text
+frame=2747 fps=60.4 dt_ms=16.561 screen=net.minecraft.client.gui.screens.TitleScreen gui_scale=2 gui=427x240
+```
+
+Файл: `config/kuruma/debug/frames.log`. Запись сбрасывается на диск каждые 60 кадров.
+Консольный INFO-лог throttled до одного сообщения в секунду, чтобы не забивать консоль.
+
+---
+
+## 4. Screenshots
+
+`POST /command {"command":"screenshot"}` возвращает путь и `pending=true`. PNG появляется после
+следующего кадра в `config/kuruma/debug/screenshots/`. Это позволяет AI-агенту проверять GUI без
+участия пользователя.
+
+---
+
+## 5. Рекомендуемый цикл AI-тестирования
+
+1. Запустить debug bundle.
+2. Прочитать токен из лога.
+3. `GET /state` — убедиться, что core инициализирован.
+4. `open_menu`.
+5. `GET /state` — проверить `screen=Theme1Screen`.
+6. `set_setting` / `click` — изменить состояние.
+7. `screenshot` — получить PNG.
+8. `GET /logs` — проверить ошибки и последние кадры.
+9. Повторить.
+
+---
+
+## 6. Ограничения
+
+- API доступен только на `127.0.0.1` и только в debug bundle.
+- `screenshot` асинхронный: файл появляется после следующего кадра.
+- MCP реализован как HTTP JSON-RPC, а не stdio-transport.
+- Debug API не является частью публичного API и может меняться.
