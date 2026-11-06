@@ -23,6 +23,7 @@ Pre-alpha. The 1.21.11 project has not been started yet.
 - [Parity Constants](Docs/PARITY_CONSTANTS.md) - registry of visual constants.
 - [Shader Inventory](Docs/SHADER_INVENTORY.md) - all Soup shaders and their port status.
 - [Agent Prompt](Docs/AGENT_PROMPT.md) - master prompt for AI implementers.
+- [Session Bootstrap Prompt](Docs/SESSION_BOOTSTRAP_PROMPT.md) - task-agnostic prompt for any new chat.
 - [ADR-0001: Platform & Toolchain](Docs/ADR/0001-platform-and-toolchain.md) - accepted versions and mapping decision.
 
 ## Hard rules

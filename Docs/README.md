@@ -13,6 +13,7 @@
 | — | [Shader Inventory](SHADER_INVENTORY.md) | `ACTIVE` | Все шейдеры Soup и их статус порта |
 | ADR-0001 | [Platform & Toolchain](ADR/0001-platform-and-toolchain.md) | `ACCEPTED` | Версии, Loom, Gradle, маппинги, bundle |
 | — | [Agent Prompt](AGENT_PROMPT.md) | `ACTIVE` | Мастер-промт для AI-исполнителей |
+| — | [Session Bootstrap Prompt](SESSION_BOOTSTRAP_PROMPT.md) | `ACTIVE` | Универсальный промт для нового чата, без конкретной задачи |
 
 ## Порядок чтения
 
