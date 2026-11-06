@@ -1,0 +1,236 @@
+package dev.kuruma.core;
+
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureRegistry;
+import dev.kuruma.api.feature.FeatureStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Owns feature registration and lifecycle transitions.
+ *
+ * <p>The manager is client-thread confined. Registration is open until {@link #freeze()} is called;
+ * after that the feature set is immutable for the lifetime of the client session.</p>
+ */
+public final class FeatureManager implements FeatureRegistry {
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/core");
+    private static final int MAX_CONSECUTIVE_FAILURES = 3;
+
+    private final Map<String, ManagedFeature> features = new LinkedHashMap<>();
+    private final List<ManagedFeature> tickOrder = new ArrayList<>();
+    private boolean registrationClosed;
+
+    @Override
+    public void register(Feature feature) {
+        Objects.requireNonNull(feature, "feature");
+        if (registrationClosed) {
+            throw new IllegalStateException("Feature registration is closed");
+        }
+
+        String id = Objects.requireNonNull(feature.id(), "feature.id()");
+        if (id.isBlank()) {
+            throw new IllegalArgumentException("Feature id must not be blank");
+        }
+        if (features.containsKey(id)) {
+            throw new IllegalArgumentException("Duplicate feature id: " + id);
+        }
+
+        ManagedFeature managed = new ManagedFeature(feature);
+        features.put(id, managed);
+        tickOrder.add(managed);
+        try {
+            feature.onRegister();
+        } catch (RuntimeException exception) {
+            managed.status = FeatureStatus.FAILED;
+            LOGGER.error("Feature '{}' failed during registration", id, exception);
+        }
+    }
+
+    /**
+     * Closes registration and enables features whose default state is enabled.
+     *
+     * <p>Calling this method more than once is a no-op.</p>
+     */
+    public void freeze() {
+        if (registrationClosed) {
+            return;
+        }
+        registrationClosed = true;
+        for (int i = 0; i < tickOrder.size(); i++) {
+            ManagedFeature managed = tickOrder.get(i);
+            if (managed.status == FeatureStatus.REGISTERED && managed.feature.isEnabledByDefault()) {
+                enable(managed.feature.id());
+            }
+        }
+    }
+
+    /**
+     * Enables a feature.
+     *
+     * @param id stable feature identifier
+     * @return {@code true} when the feature is enabled after the call
+     */
+    public boolean enable(String id) {
+        ManagedFeature managed = require(id);
+        if (managed.status == FeatureStatus.ENABLED) {
+            return true;
+        }
+        if (managed.status == FeatureStatus.FAILED) {
+            LOGGER.warn("Feature '{}' is failed and cannot be enabled", id);
+            return false;
+        }
+
+        try {
+            managed.feature.onEnable();
+            managed.status = FeatureStatus.ENABLED;
+            managed.consecutiveFailures = 0;
+            return true;
+        } catch (RuntimeException exception) {
+            managed.status = FeatureStatus.FAILED;
+            LOGGER.error("Feature '{}' failed to enable", id, exception);
+            safeDisable(managed);
+            return false;
+        }
+    }
+
+    /**
+     * Disables a feature and runs its cleanup.
+     *
+     * @param id stable feature identifier
+     * @return {@code true} only when cleanup completed successfully
+     */
+    public boolean disable(String id) {
+        ManagedFeature managed = require(id);
+        if (managed.status == FeatureStatus.DISABLED) {
+            return true;
+        }
+        if (managed.status != FeatureStatus.ENABLED) {
+            return false;
+        }
+
+        try {
+            managed.feature.onDisable();
+            managed.status = FeatureStatus.DISABLED;
+            return true;
+        } catch (RuntimeException exception) {
+            managed.status = FeatureStatus.FAILED;
+            LOGGER.error("Feature '{}' failed to disable", id, exception);
+            return false;
+        }
+    }
+
+    /**
+     * Toggles a feature and returns its actual state after the operation.
+     *
+     * @param id stable feature identifier
+     * @return {@code true} when the feature is enabled after the operation
+     */
+    public boolean toggle(String id) {
+        if (isEnabled(id)) {
+            disable(id);
+        } else {
+            enable(id);
+        }
+        return isEnabled(id);
+    }
+
+    /**
+     * Returns whether a feature is currently enabled.
+     *
+     * @param id stable feature identifier
+     * @return {@code true} when the feature is enabled
+     */
+    public boolean isEnabled(String id) {
+        return require(id).status == FeatureStatus.ENABLED;
+    }
+
+    /**
+     * Returns the current lifecycle status of a feature.
+     *
+     * @param id stable feature identifier
+     * @return current status
+     */
+    public FeatureStatus status(String id) {
+        return require(id).status;
+    }
+
+    /**
+     * Returns the number of registered features.
+     *
+     * @return registered feature count
+     */
+    public int size() {
+        return features.size();
+    }
+
+    /**
+     * Ticks all enabled features.
+     *
+     * <p>This method is allocation-free in the normal path: it uses an indexed loop and no
+     * iterators, lambdas or boxing. A feature that fails three consecutive ticks is isolated and
+     * disabled.</p>
+     */
+    public void tick() {
+        for (int i = 0; i < tickOrder.size(); i++) {
+            ManagedFeature managed = tickOrder.get(i);
+            if (managed.status != FeatureStatus.ENABLED) {
+                continue;
+            }
+            try {
+                managed.feature.onTick();
+                managed.consecutiveFailures = 0;
+            } catch (RuntimeException exception) {
+                managed.consecutiveFailures++;
+                LOGGER.error(
+                    "Feature '{}' failed during tick ({}/{})",
+                    managed.feature.id(),
+                    managed.consecutiveFailures,
+                    MAX_CONSECUTIVE_FAILURES,
+                    exception
+                );
+                if (managed.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+                    LOGGER.error(
+                        "Disabling feature '{}' after {} consecutive failures",
+                        managed.feature.id(),
+                        MAX_CONSECUTIVE_FAILURES
+                    );
+                    managed.status = FeatureStatus.FAILED;
+                    safeDisable(managed);
+                }
+            }
+        }
+    }
+
+    private void safeDisable(ManagedFeature managed) {
+        try {
+            managed.feature.onDisable();
+        } catch (RuntimeException exception) {
+            LOGGER.error("Feature '{}' failed during cleanup", managed.feature.id(), exception);
+        }
+    }
+
+    private ManagedFeature require(String id) {
+        Objects.requireNonNull(id, "id");
+        ManagedFeature managed = features.get(id);
+        if (managed == null) {
+            throw new IllegalArgumentException("Unknown feature id: " + id);
+        }
+        return managed;
+    }
+
+    private static final class ManagedFeature {
+        private final Feature feature;
+        private FeatureStatus status = FeatureStatus.REGISTERED;
+        private int consecutiveFailures;
+
+        private ManagedFeature(Feature feature) {
+            this.feature = feature;
+        }
+    }
+}

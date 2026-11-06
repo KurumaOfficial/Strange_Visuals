@@ -4,7 +4,35 @@ Minecraft `1.21.11` Fabric client. Clean-room port of Soup Visuals 3.0.0-beta vi
 
 ## Status
 
-Pre-alpha. The 1.21.11 project has not been started yet.
+Pre-alpha. Phase 0 infrastructure is in place:
+
+- Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
+- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`.
+- Single release bundle with nested module JARs (`META-INF/jars/*`).
+- Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
+
+`0/50` Soup features ported. The next work is the render module and the first P0 feature.
+
+## Build
+
+Prerequisites: JDK 21.
+
+```powershell
+.\gradlew.bat build
+.\gradlew.bat bundleJar
+.\gradlew.bat :modules:hooks:runClient
+```
+
+`build` runs module tests and validates the bundle. `bundleJar` writes `build/libs/kuruma-0.1.0.jar`. Module selection for the bundle is controlled by `modules.json` or `-Pmodules=:modules:api,:modules:core,:modules:hooks`.
+
+The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core` and `kuruma_hooks`. A successful smoke run also logs:
+
+```text
+Kuruma core initialized with 0 feature(s)
+Kuruma client tick hook active
+```
+
+The dev run (`:modules:hooks:runClient`) loads the modules from source sets and is the fast iteration path. The bundle smoke is the release path and must be repeated for every bundle change.
 
 ## Source of truth
 

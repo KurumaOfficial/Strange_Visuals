@@ -1,7 +1,7 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — стартовая матрица Phase 0.  
-> **Правило:** статус меняется только после golden screenshot + теста.  
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `DONE`; 0/50 features ported.<br>
+> **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
 ---
@@ -137,3 +137,15 @@
 4. Добавить тест.
 5. Поставить `PARITY` только после зелёного diff.
 6. Любое отклонение — ADR.
+
+---
+
+## 11. Инфраструктура
+
+| ID | Элемент | Статус | Доказательство |
+|---|---|---|---|
+| INFRA-01 | Gradle 9.8.1 + Loom 1.15.5 + Java 21, модульные JAR, bundle, FeatureManager, client tick hook | `DONE` | `gradlew build`; 8 unit tests; `verifyBundle` (3 modules, 3 nested JARs); dev-client log; clean-client bundle smoke log |
+
+Статусы F001–F050 остаются `NOT_STARTED`: INFRA-01 не доказывает визуальный паритет.
+
+`kuruma-render` намеренно ещё не создан: пустой scaffold-модуль запрещён (`001__ARCHITECTURE.md`, урок 9). Модуль появится вместе с первым render-примитивом.

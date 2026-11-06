@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "project": ":modules:api",
+      "required": true
+    },
+    {
+      "project": ":modules:core",
+      "required": true
+    },
+    {
+      "project": ":modules:hooks",
+      "required": true
+    }
+  ]
+}

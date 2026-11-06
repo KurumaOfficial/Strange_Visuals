@@ -97,7 +97,7 @@
 | Minecraft | `1.21.11` |
 | Fabric Loader | `0.20.1` |
 | Fabric API | `0.141.6+1.21.11` |
-| Loom | `1.19.3` (`net.fabricmc.fabric-loom-remap`) |
+| Loom | `1.15.5` (`net.fabricmc.fabric-loom-remap`; fallback per ADR-0001) |
 | Gradle | `9.8.1` |
 | Java | `21` |
 | Маппинги | **Mojang official** |
@@ -311,7 +311,7 @@ LinkenVisuals запрещён полностью.
 | Yarn | Mojang |
 |---|---|
 | `DrawContext` | `GuiGraphics` |
-| `Identifier` | `ResourceLocation` |
+| `Identifier` | `Identifier` (`net.minecraft.resources.Identifier`) |
 | `Text` | `Component` |
 | `MatrixStack` (GUI) | `Matrix3x2fStack` |
 | `MatrixStack` (world) | `PoseStack` |
@@ -326,6 +326,8 @@ LinkenVisuals запрещён полностью.
 | `Tessellator` | `Tesselator` |
 | `ItemStack` | `ItemStack` |
 | `BlockPos` | `BlockPos` |
+
+**Важно (1.21.11):** в official Mojang mappings класс называется `net.minecraft.resources.Identifier`; `ResourceLocation` в `1.21.11` отсутствует. Проверяй имя по маппингам/IDE, не по старой таблице.
 
 **Правило:** если сомневаешься в имени — не угадывай, проверь в маппингах/IDE и зафиксируй в отчёте.
 
