@@ -3,15 +3,28 @@
   "modules": [
     {
       "project": ":modules:api",
-      "required": true
+      "required": true,
+      "default": true
     },
     {
       "project": ":modules:core",
-      "required": true
+      "required": true,
+      "default": true
     },
     {
       "project": ":modules:hooks",
-      "required": true
+      "required": true,
+      "default": true
+    },
+    {
+      "project": ":modules:render",
+      "required": true,
+      "default": true
+    },
+    {
+      "project": ":modules:devtools",
+      "required": false,
+      "default": false
     }
   ]
 }

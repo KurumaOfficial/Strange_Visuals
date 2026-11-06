@@ -153,7 +153,7 @@ kuruma-devtools     dev GUI
 
 Обязательный стек:
 
-- `RenderPipeline`, `RenderPipelines.register`.
+- `RenderPipeline`, `RenderPipelines.register` (в `1.21.11` публичного `register` нет; см. ADR-0002: пайплайн создаётся кодом и компилируется лениво/через `GpuDevice.precompilePipeline`).
 - `RenderPass`, `CommandEncoder`, `GpuDevice`, `GpuBuffer`.
 - `PostEffectProcessor` + `post_effect/*.json`.
 - `GuiRenderState`, `SimpleGuiElementRenderState`.

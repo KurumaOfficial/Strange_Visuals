@@ -52,9 +52,24 @@
 
 ---
 
-## 2. Правила порта
+## 2. Kuruma infrastructure shaders
 
-1. Удалить старый `.json`-описатель; пайплайн регистрируется кодом.
+These are new Kuruma shaders, not Soup ports. They exist to validate the modern Blaze3D path before
+the Soup shader port starts.
+
+| # | Шейдер | Пара | Целевой пайплайн | Статус |
+|---|---|---|---|---|
+| K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid` | `PORTED` (new) |
+
+Evidence: `:modules:render:test`, clean-client bundle smoke and
+`tests/golden/kuruma-1.21.11/infra/gui_solid.png`. This is an infrastructure smoke, not a Soup
+parity baseline.
+
+---
+
+## 3. Правила порта
+
+1. Удалить старый `.json`-описатель; пайплайн создаётся кодом.
 2. Привести `#version` и uniform-блоки к 1.21.11.
 3. Сохранить визуальную математику:
    - радиусы;
@@ -74,10 +89,10 @@
 
 ---
 
-## 3. Чек-лист шейдера
+## 4. Чек-лист шейдера
 
 - [ ] GLSL-файлы на месте.
-- [ ] Pipeline зарегистрирован.
+- [ ] Pipeline создан и прогрет.
 - [ ] Sampler/uniform объявлены.
 - [ ] Blend/depth/cull заданы.
 - [ ] Warm-up без ошибок.

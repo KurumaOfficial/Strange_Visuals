@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "${module_id}",
+  "version": "${version}",
+  "name": "${module_name}",
+  "description": "${module_description}",
+  "environment": "client",
+  "license": "All-Rights-Reserved",
+  "entrypoints": {
+    "client": [
+      "dev.kuruma.devtools.KurumaDevTools"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*",
+    "kuruma_api": ">=${version}",
+    "kuruma_render": ">=${version}"
+  }
+}

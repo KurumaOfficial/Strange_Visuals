@@ -29,10 +29,18 @@ val allModulePaths = moduleEntries.map {
 val requiredModulePaths = moduleEntries
     .filter { it["required"] == true }
     .map { it["project"].toString() }
+val defaultModulePaths = moduleEntries
+    .filter { it["default"] != false }
+    .map { it["project"].toString() }
+
+val missingRequiredDefaults = requiredModulePaths.filter { it !in defaultModulePaths }
+if (missingRequiredDefaults.isNotEmpty()) {
+    throw GradleException("Required modules must be included by default: $missingRequiredDefaults")
+}
 
 val requestedModules = providers.gradleProperty("modules").orNull
 val modulePaths = if (requestedModules.isNullOrBlank()) {
-    allModulePaths
+    defaultModulePaths
 } else {
     requestedModules.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 }

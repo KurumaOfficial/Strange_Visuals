@@ -13,3 +13,5 @@ rootProject.name = "kuruma"
 include(":modules:api")
 include(":modules:core")
 include(":modules:hooks")
+include(":modules:render")
+include(":modules:devtools")
