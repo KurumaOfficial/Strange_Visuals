@@ -3,6 +3,7 @@ package dev.kuruma.render;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,5 +25,29 @@ class PipelinesTest {
         assertFalse(pipeline.isWriteDepth());
         assertTrue(pipeline.getBlendFunction().isPresent());
         assertTrue(pipeline.getSamplers().isEmpty());
+    }
+
+    @Test
+    void sdfRectCarriesSdfVertexData() {
+        var pipeline = Pipelines.SDF_RECT;
+        var format = Pipelines.SDF_RECT_FORMAT;
+
+        assertEquals("kuruma:pipeline/sdf_rect", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/sdf_rect", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/sdf_rect", pipeline.getFragmentShader().toString());
+        assertEquals(format, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertTrue(pipeline.getBlendFunction().isPresent());
+        assertTrue(pipeline.getSamplers().isEmpty());
+
+        assertEquals(5, format.getElements().size());
+        assertTrue(format.contains(VertexFormatElement.POSITION));
+        assertTrue(format.contains(VertexFormatElement.COLOR));
+        assertTrue(format.contains(VertexFormatElement.UV0));
+        assertTrue(format.contains(VertexFormatElement.UV1));
+        assertTrue(format.contains(VertexFormatElement.UV2));
     }
 }

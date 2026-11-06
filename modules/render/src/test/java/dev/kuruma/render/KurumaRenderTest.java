@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class KurumaRenderTest {
     @Test
-    void zeroSizedFillIsRejectedBeforeTouchingMinecraft() {
+    void zeroSizedPrimitivesAreRejectedBeforeTouchingMinecraft() {
         assertFalse(KurumaRender.fill(null, 0, 0, 0, 1, 0xFFFFFFFF));
         assertFalse(KurumaRender.fill(null, 0, 0, 1, 0, 0xFFFFFFFF));
+        assertFalse(KurumaRender.roundedRect(null, 0, 0, 0, 1, 4, 1.0f, 0xFFFFFFFF));
+        assertFalse(KurumaRender.roundedRect(null, 0, 0, 1, 0, 4, 1.0f, 0xFFFFFFFF));
     }
 }

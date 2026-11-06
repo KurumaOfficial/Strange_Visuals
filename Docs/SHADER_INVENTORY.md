@@ -60,10 +60,11 @@ the Soup shader port starts.
 | # | Шейдер | Пара | Целевой пайплайн | Статус |
 |---|---|---|---|---|
 | K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid` | `PORTED` (new) |
+| K2 | `kuruma:core/sdf_rect` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_rect` | `PORTED` (new) |
 
 Evidence: `:modules:render:test`, clean-client bundle smoke and
-`tests/golden/kuruma-1.21.11/infra/gui_solid.png`. This is an infrastructure smoke, not a Soup
-parity baseline.
+`tests/golden/kuruma-1.21.11/infra/gui_pipelines.png`. These are infrastructure smokes, not Soup
+parity baselines.
 
 ---
 

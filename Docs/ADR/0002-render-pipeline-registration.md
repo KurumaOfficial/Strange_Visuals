@@ -49,7 +49,21 @@
 - Clean-client bundle smoke: 5 модулей, `Kuruma render pipeline warmed up: kuruma:pipeline/gui_solid`.
 - Screenshot: `tests/golden/kuruma-1.21.11/infra/gui_solid.png` (инфраструктурный smoke, не parity-эталон Soup).
 
-## 5. Условия пересмотра
+## 5. Follow-up (2026-11-06): SDF rounded rectangle
+
+- Добавлен `kuruma:pipeline/sdf_rect` с vertex layout `POSITION_COLOR + UV0 + UV1 + UV2`.
+- `SdfRectangleRenderState` передаёт размеры, радиус и softness в вершинных атрибутах.
+- `kuruma-hooks` реализует `GuiRenderBridge` и регистрируется через entrypoint
+  `kuruma:gui_render_bridge`.
+- `GuiGraphicsAccessor` даёт доступ к `GuiRenderState`; scissor берётся из
+  `GuiGraphics.scissorStack` через `kuruma_hooks.accesswidener`.
+- Devtools overlay рисует solid и SDF rounded прямоугольники; screenshot:
+  `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png`.
+- `:modules:render:test` — 6 тестов; clean-client bundle smoke подтвердил bridge и оба пайплайна.
+
+---
+
+## 6. Условия пересмотра
 
 ADR пересматривается, если:
 

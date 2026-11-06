@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import dev.kuruma.api.Kuruma;
 
 /**
@@ -32,6 +33,35 @@ public final class Pipelines {
         .withDepthWrite(false)
         .withCull(false)
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * SDF rounded-rectangle vertex layout.
+     *
+     * <p>UV1 carries width/height, UV2 carries radius/softness in 1/16 pixel units.</p>
+     */
+    public static final VertexFormat SDF_RECT_FORMAT = VertexFormat.builder()
+        .add("Position", VertexFormatElement.POSITION)
+        .add("Color", VertexFormatElement.COLOR)
+        .add("UV0", VertexFormatElement.UV0)
+        .add("UV1", VertexFormatElement.UV1)
+        .add("UV2", VertexFormatElement.UV2)
+        .build();
+
+    /**
+     * GUI rounded-rectangle pipeline evaluated by {@code kuruma:core/sdf_rect}.
+     */
+    public static final RenderPipeline SDF_RECT = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/sdf_rect"))
+        .withVertexShader(Kuruma.id("core/sdf_rect"))
+        .withFragmentShader(Kuruma.id("core/sdf_rect"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(SDF_RECT_FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
     private Pipelines() {

@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class ShaderAssetsTest {
     @Test
-    void guiSolidShadersArePackaged() {
+    void guiShadersArePackaged() {
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_solid.vsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_solid.fsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_rect.vsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_rect.fsh"));
     }
 }

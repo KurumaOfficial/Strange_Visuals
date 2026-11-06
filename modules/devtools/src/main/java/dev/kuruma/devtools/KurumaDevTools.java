@@ -25,7 +25,8 @@ public final class KurumaDevTools implements ClientModInitializer {
     public void onInitializeClient() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, tickDelta) -> {
-                KurumaRender.fill(graphics, 8, 8, 96, 16, 0xCCFF00FF);
+                KurumaRender.fill(graphics, 8, 8, 96, 8, 0xCC00FFFF);
+                KurumaRender.roundedRect(graphics, 8, 22, 96, 16, 4, 1.0f, 0xCCFF00FF);
             });
             LOGGER.info("Kuruma render smoke overlay registered for {}", RENDER_SMOKE);
         });

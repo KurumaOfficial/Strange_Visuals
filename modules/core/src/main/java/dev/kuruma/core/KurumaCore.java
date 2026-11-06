@@ -1,7 +1,9 @@
 package dev.kuruma.core;
 
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.core.config.ConfigService;
+import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
@@ -20,6 +22,8 @@ import java.util.List;
 public final class KurumaCore implements ClientModInitializer {
     /** Entrypoint key used by feature modules. */
     public static final String FEATURE_ENTRYPOINT = "kuruma:features";
+    /** Entrypoint key used by the hooks GUI render bridge. */
+    public static final String GUI_RENDER_BRIDGE_ENTRYPOINT = "kuruma:gui_render_bridge";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/core");
     private static volatile KurumaCore instance;
@@ -33,6 +37,7 @@ public final class KurumaCore implements ClientModInitializer {
         instance = this;
         loadFeatureProviders();
         featureManager.freeze();
+        loadGuiRenderBridge();
 
         Path configFile = FabricLoader.getInstance()
             .getConfigDir()
@@ -79,6 +84,23 @@ public final class KurumaCore implements ClientModInitializer {
             } catch (RuntimeException exception) {
                 LOGGER.error("Feature provider '{}' failed to register", providerId, exception);
             }
+        }
+    }
+
+    private void loadGuiRenderBridge() {
+        List<EntrypointContainer<GuiRenderBridge>> containers = FabricLoader.getInstance()
+            .getEntrypointContainers(GUI_RENDER_BRIDGE_ENTRYPOINT, GuiRenderBridge.class);
+        if (containers.isEmpty()) {
+            LOGGER.error("No {} entrypoint found; SDF GUI rendering is disabled", GUI_RENDER_BRIDGE_ENTRYPOINT);
+            return;
+        }
+
+        EntrypointContainer<GuiRenderBridge> container = containers.get(0);
+        String providerId = container.getProvider().getMetadata().getId();
+        try {
+            KurumaRender.installBridge(container.getEntrypoint());
+        } catch (RuntimeException exception) {
+            LOGGER.error("GUI render bridge provider '{}' failed to initialize", providerId, exception);
         }
     }
 }

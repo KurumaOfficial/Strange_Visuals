@@ -3,23 +3,41 @@ package dev.kuruma.render;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import dev.kuruma.api.render.GuiRenderBridge;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import org.joml.Matrix3x2f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Objects;
 
 /**
  * Entry points for Kuruma render primitives.
  *
- * <p>All methods are client-thread confined. The first draw warms up the pipeline and reports an
- * explicit error if the shader cannot be compiled.</p>
+ * <p>All methods are client-thread confined. The first draw warms up both GUI pipelines and reports
+ * an explicit error if a shader cannot be compiled.</p>
  */
 public final class KurumaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/render");
 
+    private static volatile GuiRenderBridge bridge;
+    private static volatile boolean bridgeMissingLogged;
     private static boolean warmedUp;
     private static boolean warmUpFailed;
 
     private KurumaRender() {
+    }
+
+    /**
+     * Installs the GUI render bridge supplied by {@code kuruma-hooks}.
+     *
+     * @param bridge bridge implementation
+     */
+    public static void installBridge(GuiRenderBridge bridge) {
+        KurumaRender.bridge = Objects.requireNonNull(bridge, "bridge");
+        LOGGER.info("Kuruma GUI render bridge installed");
     }
 
     /**
@@ -52,9 +70,73 @@ public final class KurumaRender {
     }
 
     /**
-     * Compiles the GUI pipeline once.
+     * Draws an SDF rounded rectangle through the Kuruma GUI pipeline.
      *
-     * @return {@code true} when the pipeline is ready for drawing
+     * @param graphics target GUI graphics
+     * @param x        left edge in GUI coordinates
+     * @param y        top edge in GUI coordinates
+     * @param width    width in GUI pixels
+     * @param height   height in GUI pixels
+     * @param radius   corner radius in GUI pixels
+     * @param softness edge softness in GUI pixels
+     * @param argb     ARGB color
+     * @return {@code true} when the rectangle was submitted
+     */
+    public static boolean roundedRect(
+        GuiGraphics graphics,
+        int x,
+        int y,
+        int width,
+        int height,
+        int radius,
+        float softness,
+        int argb
+    ) {
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
+        if (width > Short.MAX_VALUE || height > Short.MAX_VALUE) {
+            LOGGER.error("Kuruma rounded rectangle is too large: {}x{}", width, height);
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; rounded rectangles are disabled");
+            }
+            return false;
+        }
+
+        int clampedRadius = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        float clampedSoftness = Math.max(0.5f, Math.min(softness, 8.0f));
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        SdfRectangleRenderState state = new SdfRectangleRenderState(
+            Pipelines.SDF_RECT,
+            TextureSetup.noTexture(),
+            pose,
+            x,
+            y,
+            x + width,
+            y + height,
+            argb,
+            clampedRadius,
+            clampedSoftness,
+            scissor
+        );
+        currentBridge.submit(graphics, state);
+        return true;
+    }
+
+    /**
+     * Compiles the GUI pipelines once.
+     *
+     * @return {@code true} when both pipelines are ready for drawing
      */
     public static boolean warmUp() {
         if (warmedUp) {
@@ -72,18 +154,28 @@ public final class KurumaRender {
         }
 
         try {
-            CompiledRenderPipeline compiled = device.precompilePipeline(Pipelines.GUI_SOLID);
-            if (!compiled.isValid()) {
+            CompiledRenderPipeline solid = device.precompilePipeline(Pipelines.GUI_SOLID);
+            if (!solid.isValid()) {
                 warmUpFailed = true;
                 LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_SOLID.getLocation());
                 return false;
             }
+            CompiledRenderPipeline sdf = device.precompilePipeline(Pipelines.SDF_RECT);
+            if (!sdf.isValid()) {
+                warmUpFailed = true;
+                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_RECT.getLocation());
+                return false;
+            }
             warmedUp = true;
-            LOGGER.info("Kuruma render pipeline warmed up: {}", Pipelines.GUI_SOLID.getLocation());
+            LOGGER.info(
+                "Kuruma render pipelines warmed up: {}, {}",
+                Pipelines.GUI_SOLID.getLocation(),
+                Pipelines.SDF_RECT.getLocation()
+            );
             return true;
         } catch (RuntimeException exception) {
             warmUpFailed = true;
-            LOGGER.error("Kuruma pipeline {} warm-up failed", Pipelines.GUI_SOLID.getLocation(), exception);
+            LOGGER.error("Kuruma render pipeline warm-up failed", exception);
             return false;
         }
     }

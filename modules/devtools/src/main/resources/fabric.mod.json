@@ -17,6 +17,8 @@
     "java": ">=21",
     "fabric-api": "*",
     "kuruma_api": ">=${version}",
+    "kuruma_core": ">=${version}",
+    "kuruma_hooks": ">=${version}",
     "kuruma_render": ">=${version}"
   }
 }

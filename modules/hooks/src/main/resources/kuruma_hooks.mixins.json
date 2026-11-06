@@ -4,6 +4,7 @@
   "package": "dev.kuruma.hooks.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "GuiGraphicsAccessor",
     "MinecraftMixin"
   ],
   "injectors": {

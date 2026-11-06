@@ -10,10 +10,11 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`; optional `kuruma-devtools`.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
-- First modern GUI pipeline: `kuruma:pipeline/gui_solid` with a clean-client smoke screenshot.
+- Modern GUI pipelines: `kuruma:pipeline/gui_solid` and SDF rounded `kuruma:pipeline/sdf_rect`.
+- Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` Soup features ported. The next work is the SDF render primitive and the first P0 feature.
+`0/50` Soup features ported. The next work is the first P0 feature and its GUI/HUD integration.
 
 ## Build
 
