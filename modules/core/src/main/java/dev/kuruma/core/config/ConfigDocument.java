@@ -1,0 +1,185 @@
+package dev.kuruma.core.config;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import dev.kuruma.api.setting.Setting;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * In-memory config document.
+ *
+ * <p>Only known setting paths are updated. Unknown top-level keys, unknown feature sections and
+ * unknown setting keys stay in the document and are written back unchanged.</p>
+ */
+final class ConfigDocument {
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/config");
+
+    private final ConfigIndex index;
+    private JsonObject root;
+    private boolean dirty;
+    private boolean readOnly;
+
+    ConfigDocument(ConfigIndex index) {
+        this.index = Objects.requireNonNull(index, "index");
+        this.root = ConfigFile.fresh();
+        this.dirty = true;
+    }
+
+    void load(ConfigFile.ReadResult result) {
+        root = Objects.requireNonNull(result.document(), "result.document");
+        dirty = result.created();
+        readOnly = result.readOnly();
+
+        int schemaVersion = readSchemaVersion();
+        if (schemaVersion > ConfigService.SCHEMA_VERSION) {
+            readOnly = true;
+            applyDefaults();
+            LOGGER.error(
+                "Config uses schemaVersion {}, newer than supported {}; refusing to overwrite",
+                schemaVersion,
+                ConfigService.SCHEMA_VERSION
+            );
+            return;
+        }
+        if (schemaVersion < ConfigService.SCHEMA_VERSION) {
+            root.addProperty(ConfigKeys.SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
+            dirty = true;
+            LOGGER.info("Migrated config from schema {} to {}", schemaVersion, ConfigService.SCHEMA_VERSION);
+        }
+
+        ensureObject(ConfigKeys.FEATURES);
+        ensureObject(ConfigKeys.HUD_POSITIONS);
+        applySettings();
+    }
+
+    void refresh() {
+        JsonObject featuresObject = ensureObject(ConfigKeys.FEATURES);
+        ensureObject(ConfigKeys.HUD_POSITIONS);
+        for (ConfigIndex.FeatureSettings feature : index.features()) {
+            if (feature.settings().isEmpty()) {
+                continue;
+            }
+            JsonObject featureObject = ensureFeatureObject(featuresObject, feature.id());
+            for (Setting<?> setting : feature.settings()) {
+                featureObject.add(setting.id(), ConfigJson.toJson(setting));
+            }
+        }
+    }
+
+    /**
+     * Puts the document into a safe read-only state after an unexpected load failure.
+     */
+    void failSafe() {
+        readOnly = true;
+        dirty = false;
+        applyDefaults();
+    }
+
+    JsonObject root() {
+        return root;
+    }
+
+    boolean isDirty() {
+        return dirty;
+    }
+
+    boolean isReadOnly() {
+        return readOnly;
+    }
+
+    private void applySettings() {
+        JsonObject featuresObject = ensureObject(ConfigKeys.FEATURES);
+        for (ConfigIndex.FeatureSettings feature : index.features()) {
+            if (feature.settings().isEmpty()) {
+                continue;
+            }
+            JsonObject featureObject = ensureFeatureObject(featuresObject, feature.id());
+            Set<String> knownSettings = new HashSet<>();
+            for (Setting<?> setting : feature.settings()) {
+                knownSettings.add(setting.id());
+                JsonElement raw = featureObject.get(setting.id());
+                if (raw == null) {
+                    setting.reset();
+                    featureObject.add(setting.id(), ConfigJson.toJson(setting));
+                    dirty = true;
+                    continue;
+                }
+                if (!ConfigJson.applyValue(setting, raw)) {
+                    LOGGER.warn(
+                        "Invalid value for setting '{}' in feature '{}'; using default {}",
+                        setting.id(),
+                        feature.id(),
+                        setting.defaultValue()
+                    );
+                    setting.reset();
+                    featureObject.add(setting.id(), ConfigJson.toJson(setting));
+                    dirty = true;
+                }
+            }
+            for (String key : featureObject.keySet()) {
+                if (!knownSettings.contains(key)) {
+                    LOGGER.warn("Unknown setting '{}' in feature '{}' preserved", key, feature.id());
+                }
+            }
+        }
+    }
+
+    private void applyDefaults() {
+        for (ConfigIndex.FeatureSettings feature : index.features()) {
+            for (Setting<?> setting : feature.settings()) {
+                setting.reset();
+            }
+        }
+    }
+
+    private int readSchemaVersion() {
+        JsonElement element = root.get(ConfigKeys.SCHEMA_VERSION);
+        if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
+            LOGGER.warn("Config has no numeric schemaVersion; assuming {}", ConfigService.SCHEMA_VERSION);
+            root.addProperty(ConfigKeys.SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
+            dirty = true;
+            return ConfigService.SCHEMA_VERSION;
+        }
+        int schemaVersion = element.getAsInt();
+        if (schemaVersion <= 0) {
+            LOGGER.warn("Config has invalid schemaVersion {}; assuming {}", schemaVersion, ConfigService.SCHEMA_VERSION);
+            root.addProperty(ConfigKeys.SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
+            dirty = true;
+            return ConfigService.SCHEMA_VERSION;
+        }
+        return schemaVersion;
+    }
+
+    private JsonObject ensureObject(String key) {
+        JsonElement element = root.get(key);
+        if (element != null && element.isJsonObject()) {
+            return element.getAsJsonObject();
+        }
+        if (element != null) {
+            LOGGER.warn("Config key '{}' is not an object; replacing it", key);
+        }
+        JsonObject object = new JsonObject();
+        root.add(key, object);
+        dirty = true;
+        return object;
+    }
+
+    private JsonObject ensureFeatureObject(JsonObject featuresObject, String featureId) {
+        JsonElement element = featuresObject.get(featureId);
+        if (element != null && element.isJsonObject()) {
+            return element.getAsJsonObject();
+        }
+        if (element != null) {
+            LOGGER.warn("Config for feature '{}' is not an object; replacing it", featureId);
+        }
+        JsonObject object = new JsonObject();
+        featuresObject.add(featureId, object);
+        dirty = true;
+        return object;
+    }
+}

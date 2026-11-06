@@ -9,6 +9,7 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
 - Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
+- Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
 `0/50` Soup features ported. The next work is the render module and the first P0 feature.
@@ -33,6 +34,24 @@ Kuruma client tick hook active
 ```
 
 The dev run (`:modules:hooks:runClient`) loads the modules from source sets and is the fast iteration path. The bundle smoke is the release path and must be repeated for every bundle change.
+
+## Config
+
+Path: `config/kuruma/client.json` under the Fabric config directory.
+
+```json
+{
+  "schemaVersion": 1,
+  "features": {
+    "<featureId>": {
+      "<settingId>": "<typed value>"
+    }
+  },
+  "hudPositions": {}
+}
+```
+
+Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. Writes are debounced (1 s), serialized on a dedicated IO thread and performed through a temporary file plus an atomic move. Unknown keys and unknown feature sections are preserved. A file with a newer `schemaVersion` is treated as read-only and is never overwritten.
 
 ## Source of truth
 

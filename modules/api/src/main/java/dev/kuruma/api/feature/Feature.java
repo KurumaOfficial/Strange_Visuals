@@ -1,5 +1,9 @@
 package dev.kuruma.api.feature;
 
+import dev.kuruma.api.setting.Setting;
+
+import java.util.List;
+
 /**
  * A client feature with a stable identifier and an explicit lifecycle.
  *
@@ -25,6 +29,18 @@ public interface Feature {
      */
     default boolean isEnabledByDefault() {
         return false;
+    }
+
+    /**
+     * Returns the settings owned by this feature.
+     *
+     * <p>The list is indexed once during configuration startup. Implementations must return a
+     * stable list with unique setting identifiers. The default is an empty list.</p>
+     *
+     * @return immutable setting list
+     */
+    default List<Setting<?>> settings() {
+        return List.of();
     }
 
     /**

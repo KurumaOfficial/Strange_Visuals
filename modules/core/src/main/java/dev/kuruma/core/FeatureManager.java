@@ -24,6 +24,7 @@ public final class FeatureManager implements FeatureRegistry {
 
     private final Map<String, ManagedFeature> features = new LinkedHashMap<>();
     private final List<ManagedFeature> tickOrder = new ArrayList<>();
+    private List<Feature> featureSnapshot = List.of();
     private boolean registrationClosed;
 
     @Override
@@ -68,6 +69,23 @@ public final class FeatureManager implements FeatureRegistry {
                 enable(managed.feature.id());
             }
         }
+
+        List<Feature> snapshot = new ArrayList<>(tickOrder.size());
+        for (int i = 0; i < tickOrder.size(); i++) {
+            snapshot.add(tickOrder.get(i).feature);
+        }
+        featureSnapshot = List.copyOf(snapshot);
+    }
+
+    /**
+     * Returns an immutable snapshot of the registered features.
+     *
+     * <p>The snapshot is populated by {@link #freeze()} and is empty before registration closes.</p>
+     *
+     * @return immutable feature snapshot
+     */
+    public List<Feature> features() {
+        return featureSnapshot;
     }
 
     /**

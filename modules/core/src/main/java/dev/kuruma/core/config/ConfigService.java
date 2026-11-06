@@ -1,0 +1,203 @@
+package dev.kuruma.core.config;
+
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.setting.Setting;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantLock;
+
+/**
+ * Loads and persists feature settings in {@code config/kuruma/client.json}.
+ *
+ * <p>The document is versioned with {@code schemaVersion}. Unknown keys and unknown feature
+ * sections are preserved. Writes are debounced, serialized on a dedicated IO thread and performed
+ * through a temporary file plus an atomic move; the render thread is never blocked.</p>
+ */
+public final class ConfigService implements AutoCloseable {
+    /** Current configuration schema version. */
+    public static final int SCHEMA_VERSION = 1;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/config");
+
+    private final Path file;
+    private final ConfigDocument document;
+    private final ReentrantLock lock = new ReentrantLock();
+    private final ScheduledExecutorService executor;
+    private final long debounceNanos;
+    private final long minimumSaveIntervalNanos;
+    private final AtomicBoolean closed = new AtomicBoolean();
+
+    private boolean dirty;
+    private long lastChangeNanos;
+    private long lastSaveNanos;
+
+    /**
+     * Creates a service with the production timings (1 s debounce, 4 s minimum save interval).
+     *
+     * @param file     target JSON file
+     * @param features features whose settings are persisted
+     */
+    public ConfigService(Path file, List<Feature> features) {
+        this(file, features, Duration.ofSeconds(1), Duration.ofSeconds(4), Duration.ofMillis(250));
+    }
+
+    ConfigService(
+        Path file,
+        List<Feature> features,
+        Duration debounce,
+        Duration minimumSaveInterval,
+        Duration pollInterval
+    ) {
+        this.file = Objects.requireNonNull(file, "file").toAbsolutePath();
+        ConfigIndex index = new ConfigIndex(features);
+        this.document = new ConfigDocument(index);
+        this.debounceNanos = requireNonNegative(debounce, "debounce").toNanos();
+        this.minimumSaveIntervalNanos = requireNonNegative(minimumSaveInterval, "minimumSaveInterval").toNanos();
+        long pollMillis = Math.max(10L, requireNonNegative(pollInterval, "pollInterval").toMillis());
+        this.lastSaveNanos = System.nanoTime() - this.minimumSaveIntervalNanos;
+        this.executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "kuruma-config-io");
+            thread.setDaemon(true);
+            return thread;
+        });
+
+        for (ConfigIndex.FeatureSettings feature : index.features()) {
+            for (Setting<?> setting : feature.settings()) {
+                setting.onChange(this::markDirty);
+            }
+        }
+        this.executor.scheduleAtFixedRate(this::tick, pollMillis, pollMillis, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Loads the document and applies values to registered settings.
+     *
+     * <p>Missing files, invalid values and unknown keys are handled without throwing. A newer
+     * schema makes the service read-only so a future configuration is never overwritten.</p>
+     */
+    public void load() {
+        lock.lock();
+        try {
+            document.load(ConfigFile.read(file));
+            dirty = document.isDirty();
+            if (dirty) {
+                lastChangeNanos = System.nanoTime();
+            }
+            if (document.isReadOnly()) {
+                LOGGER.error("Config {} is read-only; it will not be overwritten", file);
+            }
+        } catch (RuntimeException exception) {
+            document.failSafe();
+            dirty = false;
+            LOGGER.error("Failed to load config {}; keeping defaults and refusing to overwrite", file, exception);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Marks the document dirty and restarts the debounce window.
+     */
+    public void markDirty() {
+        lock.lock();
+        try {
+            if (document.isReadOnly() || closed.get()) {
+                return;
+            }
+            dirty = true;
+            lastChangeNanos = System.nanoTime();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Writes the document synchronously if it is dirty.
+     *
+     * <p>Intended for shutdown and tests; normal operation uses the debounced IO thread.</p>
+     */
+    public void saveNowBlocking() {
+        lock.lock();
+        try {
+            if (!dirty || document.isReadOnly()) {
+                return;
+            }
+            writeLocked();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void close() {
+        if (!closed.compareAndSet(false, true)) {
+            return;
+        }
+        executor.shutdown();
+        saveNowBlocking();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                LOGGER.warn("Config IO executor did not terminate within 5 seconds");
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            LOGGER.warn("Interrupted while waiting for config IO executor", exception);
+        }
+    }
+
+    private void tick() {
+        if (closed.get()) {
+            return;
+        }
+        lock.lock();
+        try {
+            if (document.isReadOnly() || !dirty) {
+                return;
+            }
+            long now = System.nanoTime();
+            if (now - lastChangeNanos < debounceNanos) {
+                return;
+            }
+            if (now - lastSaveNanos < minimumSaveIntervalNanos) {
+                return;
+            }
+            writeLocked();
+        } catch (RuntimeException exception) {
+            LOGGER.error("Unexpected config save failure for {}", file, exception);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void writeLocked() {
+        long now = System.nanoTime();
+        try {
+            document.refresh();
+            ConfigFile.write(file, document.root());
+            dirty = false;
+            lastSaveNanos = now;
+        } catch (IOException | RuntimeException exception) {
+            LOGGER.error("Failed to write config {}", file, exception);
+            lastSaveNanos = now;
+        }
+    }
+
+    private static Duration requireNonNegative(Duration duration, String name) {
+        Objects.requireNonNull(duration, name);
+        if (duration.isNegative()) {
+            throw new IllegalArgumentException(name + " must not be negative");
+        }
+        return duration;
+    }
+}

@@ -1,0 +1,130 @@
+package dev.kuruma.api.setting;
+
+/**
+ * Factory for the Kuruma settings DSL.
+ *
+ * <p>Feature modules create settings through this class; configuration persistence and GUI
+ * rendering consume the resulting {@link Setting} contracts.</p>
+ */
+public final class Settings {
+    private Settings() {
+    }
+
+    /**
+     * Creates a boolean setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @return setting
+     */
+    public static Setting<Boolean> bool(String id, boolean defaultValue) {
+        return new BooleanSetting(id, defaultValue);
+    }
+
+    /**
+     * Creates an unbounded 32-bit integer setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @return setting
+     */
+    public static Setting<Integer> integer(String id, int defaultValue) {
+        return new IntegerSetting(id, defaultValue, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Creates a bounded 32-bit integer setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @param minimum      inclusive lower bound
+     * @param maximum      inclusive upper bound
+     * @return setting
+     */
+    public static Setting<Integer> integer(String id, int defaultValue, int minimum, int maximum) {
+        return new IntegerSetting(id, defaultValue, minimum, maximum);
+    }
+
+    /**
+     * Creates an unbounded 32-bit floating point setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @return setting
+     */
+    public static Setting<Float> floating(String id, float defaultValue) {
+        return new FloatSetting(id, defaultValue, -Float.MAX_VALUE, Float.MAX_VALUE);
+    }
+
+    /**
+     * Creates a bounded 32-bit floating point setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @param minimum      inclusive lower bound
+     * @param maximum      inclusive upper bound
+     * @return setting
+     */
+    public static Setting<Float> floating(String id, float defaultValue, float minimum, float maximum) {
+        return new FloatSetting(id, defaultValue, minimum, maximum);
+    }
+
+    /**
+     * Creates an unbounded 64-bit floating point setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @return setting
+     */
+    public static Setting<Double> decimal(String id, double defaultValue) {
+        return new DoubleSetting(id, defaultValue, -Double.MAX_VALUE, Double.MAX_VALUE);
+    }
+
+    /**
+     * Creates a bounded 64-bit floating point setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @param minimum      inclusive lower bound
+     * @param maximum      inclusive upper bound
+     * @return setting
+     */
+    public static Setting<Double> decimal(String id, double defaultValue, double minimum, double maximum) {
+        return new DoubleSetting(id, defaultValue, minimum, maximum);
+    }
+
+    /**
+     * Creates a string setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @return setting
+     */
+    public static Setting<String> string(String id, String defaultValue) {
+        return new StringSetting(id, defaultValue);
+    }
+
+    /**
+     * Creates an enum setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param enumType     enum class
+     * @param defaultValue default constant
+     * @param <E>          enum type
+     * @return setting
+     */
+    public static <E extends Enum<E>> Setting<E> enumValue(String id, Class<E> enumType, E defaultValue) {
+        return new EnumSetting<>(id, enumType, defaultValue);
+    }
+
+    /**
+     * Creates an ARGB color setting.
+     *
+     * @param id          stable identifier, unique within the owning feature
+     * @param defaultArgb default ARGB value
+     * @return setting
+     */
+    public static Setting<Integer> color(String id, int defaultArgb) {
+        return new ColorSetting(id, defaultArgb);
+    }
+}

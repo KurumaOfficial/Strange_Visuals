@@ -1,0 +1,79 @@
+package dev.kuruma.core.config;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.setting.Setting;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Typed JSON conversion for settings.
+ */
+final class ConfigJson {
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/config");
+
+    private ConfigJson() {
+    }
+
+    static JsonElement toJson(Setting<?> setting) {
+        Object value = setting.value();
+        return switch (setting.type()) {
+            case BOOLEAN -> new JsonPrimitive((Boolean) value);
+            case INTEGER, COLOR -> new JsonPrimitive((Integer) value);
+            case FLOAT -> new JsonPrimitive((Float) value);
+            case DOUBLE -> new JsonPrimitive((Double) value);
+            case STRING -> new JsonPrimitive((String) value);
+            case ENUM -> new JsonPrimitive(((Enum<?>) value).name());
+        };
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static boolean applyValue(Setting<?> setting, JsonElement raw) {
+        try {
+            Object parsed = switch (setting.type()) {
+                case BOOLEAN -> isBoolean(raw) ? raw.getAsBoolean() : null;
+                case INTEGER, COLOR -> isIntegral(raw) ? raw.getAsInt() : null;
+                case FLOAT -> isNumber(raw) ? raw.getAsFloat() : null;
+                case DOUBLE -> isNumber(raw) ? raw.getAsDouble() : null;
+                case STRING -> isString(raw) ? raw.getAsString() : null;
+                case ENUM -> isString(raw) ? parseEnum(setting.valueType(), raw.getAsString()) : null;
+            };
+            if (parsed == null) {
+                return false;
+            }
+            ((Setting) setting).set(parsed);
+            return true;
+        } catch (RuntimeException exception) {
+            LOGGER.warn("Failed to apply setting '{}': {}", setting.id(), exception.getMessage());
+            return false;
+        }
+    }
+
+    private static boolean isBoolean(JsonElement element) {
+        return element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean();
+    }
+
+    private static boolean isString(JsonElement element) {
+        return element.isJsonPrimitive() && element.getAsJsonPrimitive().isString();
+    }
+
+    private static boolean isNumber(JsonElement element) {
+        return element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber();
+    }
+
+    private static boolean isIntegral(JsonElement element) {
+        if (!isNumber(element)) {
+            return false;
+        }
+        try {
+            return element.getAsJsonPrimitive().getAsBigDecimal().stripTrailingZeros().scale() <= 0;
+        } catch (NumberFormatException exception) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Enum<?> parseEnum(Class<?> type, String name) {
+        return Enum.valueOf((Class<? extends Enum>) type, name);
+    }
+}

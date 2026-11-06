@@ -70,7 +70,9 @@ class KurumaFabricModulePlugin : Plugin<Project> {
         project.tasks.withType(JavaCompile::class.java).configureEach(Action {
             options.encoding = "UTF-8"
             options.release.set(21)
-            options.compilerArgs.add("-Xlint:all")
+            // classfile lint is disabled: Minecraft/Gson ship annotations that are not on the
+            // compile classpath, and those warnings are not actionable for Kuruma sources.
+            options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-classfile"))
         })
         project.tasks.withType(Test::class.java).configureEach(Action {
             useJUnitPlatform()

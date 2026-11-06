@@ -1,0 +1,21 @@
+package dev.kuruma.api.setting;
+
+/**
+ * Serialization and UI category of a setting value.
+ */
+public enum SettingType {
+    /** Boolean toggle. */
+    BOOLEAN,
+    /** 32-bit signed integer. */
+    INTEGER,
+    /** 32-bit floating point number. */
+    FLOAT,
+    /** 64-bit floating point number. */
+    DOUBLE,
+    /** UTF-8 string. */
+    STRING,
+    /** Enum constant serialized by {@link Enum#name()}. */
+    ENUM,
+    /** ARGB color stored as a 32-bit signed integer. */
+    COLOR
+}

@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `DONE`; 0/50 features ported.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02` DONE; 0/50 features ported.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -145,7 +145,8 @@
 | ID | Элемент | Статус | Доказательство |
 |---|---|---|---|
 | INFRA-01 | Gradle 9.8.1 + Loom 1.15.5 + Java 21, модульные JAR, bundle, FeatureManager, client tick hook | `DONE` | `gradlew build`; 8 unit tests; `verifyBundle` (3 modules, 3 nested JARs); dev-client log; clean-client bundle smoke log |
+| INFRA-02 | Settings DSL + атомарный JSON-конфиг (`config/kuruma/client.json`, `schemaVersion` 1, debounce, сохранение неизвестных ключей) | `DONE` | 24 unit tests total (8 lifecycle, 6 settings, 10 config); реальный dev-клиент создал `config/kuruma/client.json`; bundle smoke |
 
-Статусы F001–F050 остаются `NOT_STARTED`: INFRA-01 не доказывает визуальный паритет.
+Статусы F001–F050 остаются `NOT_STARTED`: INFRA-01/02 не доказывают визуальный паритет.
 
 `kuruma-render` намеренно ещё не создан: пустой scaffold-модуль запрещён (`001__ARCHITECTURE.md`, урок 9). Модуль появится вместе с первым render-примитивом.

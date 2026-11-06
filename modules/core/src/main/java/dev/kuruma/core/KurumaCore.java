@@ -1,12 +1,14 @@
 package dev.kuruma.core;
 
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.core.config.ConfigService;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -23,6 +25,7 @@ public final class KurumaCore implements ClientModInitializer {
     private static volatile KurumaCore instance;
 
     private final FeatureManager featureManager = new FeatureManager();
+    private ConfigService configService;
     private boolean firstTickLogged;
 
     @Override
@@ -30,7 +33,20 @@ public final class KurumaCore implements ClientModInitializer {
         instance = this;
         loadFeatureProviders();
         featureManager.freeze();
-        LOGGER.info("Kuruma core initialized with {} feature(s)", featureManager.size());
+
+        Path configFile = FabricLoader.getInstance()
+            .getConfigDir()
+            .resolve("kuruma")
+            .resolve("client.json");
+        configService = new ConfigService(configFile, featureManager.features());
+        configService.load();
+        Runtime.getRuntime().addShutdownHook(new Thread(configService::close, "kuruma-config-save"));
+
+        LOGGER.info(
+            "Kuruma core initialized with {} feature(s), config {}",
+            featureManager.size(),
+            configFile
+        );
     }
 
     /**
