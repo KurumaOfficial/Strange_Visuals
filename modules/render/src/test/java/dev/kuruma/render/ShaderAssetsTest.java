@@ -11,5 +11,13 @@ class ShaderAssetsTest {
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_solid.fsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_rect.vsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_rect.fsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_text.vsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_text.fsh"));
+    }
+
+    @Test
+    void bundledFontsArePackaged() {
+        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter.otf"));
+        assertNotNull(getClass().getResource("/assets/kuruma/fonts/inter_bold.otf"));
     }
 }

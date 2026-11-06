@@ -64,6 +64,27 @@ public final class Pipelines {
         .withVertexFormat(SDF_RECT_FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /**
+     * Batched GUI text pipeline.
+     *
+     * <p>All glyphs of one string are submitted as a single quad batch with the font atlas bound
+     * to {@code Sampler0}. The fragment shader uses the atlas alpha as coverage and multiplies the
+     * vertex color, so the atlas itself only needs a white glyph mask.</p>
+     */
+    public static final RenderPipeline GUI_TEXT = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/gui_text"))
+        .withVertexShader(Kuruma.id("core/gui_text"))
+        .withFragmentShader(Kuruma.id("core/gui_text"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
     private Pipelines() {
     }
 }

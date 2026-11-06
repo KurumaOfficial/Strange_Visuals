@@ -10,7 +10,8 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`; optional `kuruma-devtools`.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
-- Modern GUI pipelines: `kuruma:pipeline/gui_solid` and SDF rounded `kuruma:pipeline/sdf_rect`.
+- Modern GUI pipelines: `kuruma:pipeline/gui_solid`, SDF rounded `kuruma:pipeline/sdf_rect`, and batched text `kuruma:pipeline/gui_text`.
+- Bundled Inter/Inter Bold atlases with Soup-compatible sizes (`14` = 7 GUI pixels); one render state per string, one quad per glyph.
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
 - `F003 Language` data/config/localization layer is implemented; GUI parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService` layer is implemented; GUI parity is pending.

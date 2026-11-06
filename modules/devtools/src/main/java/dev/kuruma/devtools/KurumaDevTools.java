@@ -32,6 +32,8 @@ public final class KurumaDevTools implements ClientModInitializer {
                 KurumaRender.fill(graphics, 8, 8, 96, 8, theme.clientColors()[0]);
                 KurumaRender.roundedRect(graphics, 8, 22, 96, 16, 4, 1.0f, palette.mainGuiColor());
                 KurumaRender.fill(graphics, 8, 44, 96, 4, palette.textColor());
+                KurumaRender.text(graphics, "Kuruma / Курума", 8, 54, palette.textColor(), 14);
+                KurumaRender.text(graphics, palette.name(), 8, 68, palette.descriptionColor(), 12);
             });
             LOGGER.info("Kuruma render smoke overlay registered for {}", RENDER_SMOKE);
         });

@@ -61,10 +61,15 @@ the Soup shader port starts.
 |---|---|---|---|---|
 | K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid` | `PORTED` (new) |
 | K2 | `kuruma:core/sdf_rect` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_rect` | `PORTED` (new) |
+| K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
 
 Evidence: `:modules:render:test`, clean-client bundle smoke and
 `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png`. These are infrastructure smokes, not Soup
 parity baselines.
+
+`gui_text` is the first batched text path. Inter and Inter Bold are bundled as OTF assets; the atlas
+is rasterized once per size, uploaded as one RGBA texture, and every string submits one render state
+with one quad per glyph. Font sizes use the Soup convention (`14` = 7 GUI pixels).
 
 ---
 

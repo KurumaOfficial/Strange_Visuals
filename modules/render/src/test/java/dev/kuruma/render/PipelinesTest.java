@@ -28,6 +28,23 @@ class PipelinesTest {
     }
 
     @Test
+    void guiTextBatchesGlyphQuadsWithAtlasSampler() {
+        var pipeline = Pipelines.GUI_TEXT;
+
+        assertEquals("kuruma:pipeline/gui_text", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/gui_text", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/gui_text", pipeline.getFragmentShader().toString());
+        assertEquals(DefaultVertexFormat.POSITION_TEX_COLOR, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertTrue(pipeline.getBlendFunction().isPresent());
+        assertEquals(1, pipeline.getSamplers().size());
+        assertEquals("Sampler0", pipeline.getSamplers().getFirst());
+    }
+
+    @Test
     void sdfRectCarriesSdfVertexData() {
         var pipeline = Pipelines.SDF_RECT;
         var format = Pipelines.SDF_RECT_FORMAT;

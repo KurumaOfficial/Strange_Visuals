@@ -10,7 +10,12 @@
   `kuruma:pipeline/gui_solid`;
 - `mainGuiColor` as a `96x16` SDF rounded rectangle at `(8, 22)` with radius `4` and softness `1`
   through `kuruma:pipeline/sdf_rect`;
-- `textColor` as a `96x4` solid rectangle at `(8, 44)`.
+- `textColor` as a `96x4` solid rectangle at `(8, 44)`;
+- `Kuruma / Курума` in Inter Bold 14 at `(8, 54)`;
+- the active palette name in Inter Bold 12 at `(8, 68)`.
+
+The text path uses one batched render state per string with a single atlas texture; it is not one
+draw call per glyph.
 
 The SDF element is submitted through the hooks-side `GuiRenderBridge`; scissor propagation uses the
 `kuruma_hooks.accesswidener` access widener. The colors come from the Theme feature and prove the

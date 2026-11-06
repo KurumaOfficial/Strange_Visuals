@@ -4,6 +4,10 @@ import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.kuruma.api.render.GuiRenderBridge;
+import dev.kuruma.render.text.GuiTextRenderState;
+import dev.kuruma.render.text.KurumaFont;
+import dev.kuruma.render.text.KurumaFontFamily;
+import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -24,6 +28,7 @@ public final class KurumaRender {
 
     private static volatile GuiRenderBridge bridge;
     private static volatile boolean bridgeMissingLogged;
+    private static volatile boolean textFailureLogged;
     private static boolean warmedUp;
     private static boolean warmUpFailed;
 
@@ -134,6 +139,116 @@ public final class KurumaRender {
     }
 
     /**
+     * Draws a string with the default bold Inter atlas.
+     *
+     * <p>All glyphs of the string are submitted as one batched GUI render state.</p>
+     *
+     * @param graphics target GUI graphics
+     * @param text     text to draw
+     * @param x        left edge in GUI coordinates
+     * @param y        top edge in GUI coordinates
+     * @param argb     ARGB color
+     * @param size     Soup-compatible font size
+     * @return {@code true} when the text was submitted
+     */
+    public static boolean text(
+        GuiGraphics graphics,
+        String text,
+        int x,
+        int y,
+        int argb,
+        int size
+    ) {
+        return text(graphics, text, x, y, argb, size, KurumaFontFamily.INTER_BOLD);
+    }
+
+    /**
+     * Draws a string with a specific Kuruma font family.
+     *
+     * @param graphics target GUI graphics
+     * @param text     text to draw
+     * @param x        left edge in GUI coordinates
+     * @param y        top edge in GUI coordinates
+     * @param argb     ARGB color
+     * @param size     Soup-compatible font size
+     * @param family   font family
+     * @return {@code true} when the text was submitted
+     */
+    public static boolean text(
+        GuiGraphics graphics,
+        String text,
+        int x,
+        int y,
+        int argb,
+        int size,
+        KurumaFontFamily family
+    ) {
+        if (graphics == null || text == null || text.isEmpty()) {
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; text rendering is disabled");
+            }
+            return false;
+        }
+
+        try {
+            KurumaFont font = KurumaFonts.get(size, family);
+            Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+            ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+            GuiTextRenderState state = new GuiTextRenderState(
+                Pipelines.GUI_TEXT,
+                TextureSetup.singleTexture(font.textureView(), font.sampler()),
+                pose,
+                x,
+                y,
+                argb,
+                text,
+                font,
+                scissor
+            );
+            currentBridge.submit(graphics, state);
+            return true;
+        } catch (RuntimeException exception) {
+            if (!textFailureLogged) {
+                textFailureLogged = true;
+                LOGGER.error("Kuruma text rendering failed; text is disabled", exception);
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Submits a prebuilt GUI render state.
+     *
+     * @param graphics target GUI graphics
+     * @param state    render state
+     * @return {@code true} when submitted
+     */
+    public static boolean submit(GuiGraphics graphics, net.minecraft.client.gui.render.state.GuiElementRenderState state) {
+        if (graphics == null || state == null) {
+            return false;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; custom GUI rendering is disabled");
+            }
+            return false;
+        }
+        currentBridge.submit(graphics, state);
+        return true;
+    }
+
+    /**
      * Compiles the GUI pipelines once.
      *
      * @return {@code true} when both pipelines are ready for drawing
@@ -166,11 +281,18 @@ public final class KurumaRender {
                 LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_RECT.getLocation());
                 return false;
             }
+            CompiledRenderPipeline text = device.precompilePipeline(Pipelines.GUI_TEXT);
+            if (!text.isValid()) {
+                warmUpFailed = true;
+                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_TEXT.getLocation());
+                return false;
+            }
             warmedUp = true;
             LOGGER.info(
-                "Kuruma render pipelines warmed up: {}, {}",
+                "Kuruma render pipelines warmed up: {}, {}, {}",
                 Pipelines.GUI_SOLID.getLocation(),
-                Pipelines.SDF_RECT.getLocation()
+                Pipelines.SDF_RECT.getLocation(),
+                Pipelines.GUI_TEXT.getLocation()
             );
             return true;
         } catch (RuntimeException exception) {
