@@ -42,15 +42,54 @@
 | GUI-007 | `CHECKBOX_SIZE` | 8 | AUDIT-RECODE | Checkbox | Размер чекбокса | `CANDIDATE` |
 | GUI-008 | `COLOR_PREVIEW` | 7 | AUDIT-RECODE | Color | Превью цвета | `CANDIDATE` |
 | GUI-009 | `COLOR_WINDOW_W` | 150 | AUDIT-RECODE | ColorWindow | Ширина окна | `CANDIDATE` |
-| GUI-010 | `COLOR_WINDOW_H` | 165 | AUDIT-RECODE | ColorWindow | Высота окна | `CANDIDATE` |
+| GUI-010 | `COLOR_WINDOW_H` | 165 | AUDIT-RECODE | ColorWindow | Начальная высота при создании; фактическая высота с 33 пресетами — 154 | `CANDIDATE` |
 | GUI-011 | `GROUP_WINDOW_W` | 137 | AUDIT-RECODE | GroupWindow | Ширина окна | `CANDIDATE` |
 | GUI-012 | `GROUP_WINDOW_MAX_H` | 200 | AUDIT-RECODE | GroupWindow | Макс. высота | `CANDIDATE` |
 | GUI-013 | `FONT_ATLAS_SCALE` | 2 | NEW | Text | Плотность pre-baked атласа | `CANDIDATE` |
 
 `GUI-001..010` are implemented in `Theme1Screen`/`SettingRow`/`ColorPickerWindow`; they remain
 `CANDIDATE` until the golden diff against Soup is available. The color window uses the Soup
-`150x165` size but a temporary RGBA channel editor instead of the Soup HSV square. `GUI-011..012`
-are pending the group window.
+`150x165` creation size and the Soup HSV layout below. `GUI-011..012` are pending the group window.
+
+### 2.1. Color window (Theme 1, Soup `ColorWindow`)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| COLOR-001 | `COLOR_WINDOW_WIDTH` | 150 | `ColorComponent` / `ColorWindow` | Color window | Ширина окна | `CANDIDATE` |
+| COLOR-002 | `COLOR_WINDOW_INITIAL_HEIGHT` | 165 | `ColorComponent` | Spawn clamp | Позиционирование до первого кадра | `CANDIDATE` |
+| COLOR-003 | `COLOR_WINDOW_HEIGHT_33_PRESETS` | 154 | `ColorWindow` + `ColorPresetComponent` | Panel | `156 + yOffset - yOffset/2 - 20` при 33 пресетах | `CANDIDATE` |
+| COLOR-004 | `COLOR_WINDOW_RADIUS` | 6 | `ColorWindow.drawWindow` | Panel | Скругление окна | `CANDIDATE` |
+| COLOR-005 | `COLOR_HEADER_HEIGHT` | 17 | `ColorWindow.mouseClicked` | Drag zone | Зона перетаскивания | `CANDIDATE` |
+| COLOR-006 | `COLOR_SV_X` | 6 | `HueComponent` | SV square | Левый отступ | `CANDIDATE` |
+| COLOR-007 | `COLOR_SV_Y` | 18.5 | `HueComponent` | SV square | Верхний отступ | `CANDIDATE` |
+| COLOR-008 | `COLOR_SV_WIDTH` | 138 | `HueComponent` | SV square | Ширина | `CANDIDATE` |
+| COLOR-009 | `COLOR_SV_HEIGHT` | 50 | `HueComponent` | SV square | Высота | `CANDIDATE` |
+| COLOR-010 | `COLOR_SV_RADIUS` | 2 | `HueComponent` | SV square | Скругление | `CANDIDATE` |
+| COLOR-011 | `COLOR_HUE_Y` | 73.5 | `SaturationComponent` | Hue ruler | Позиция полосы | `CANDIDATE` |
+| COLOR-012 | `COLOR_HUE_HEIGHT` | 3 | `SaturationComponent` | Hue ruler | Видимая высота изображения | `CANDIDATE` |
+| COLOR-013 | `COLOR_ALPHA_Y` | 83.5 | `AlphaComponent` | Alpha ruler | Позиция полосы | `CANDIDATE` |
+| COLOR-014 | `COLOR_ALPHA_HEIGHT` | 4 | `AlphaComponent` | Alpha ruler | Высота полосы | `CANDIDATE` |
+| COLOR-015 | `COLOR_STRIP_WIDTH` | 138 | `SaturationComponent` / `AlphaComponent` | Rulers | Ширина полос | `CANDIDATE` |
+| COLOR-016 | `COLOR_HEX_ROW_Y` | 90.5 | `ColorEditorComponent` | HEX row | Позиция ряда | `CANDIDATE` |
+| COLOR-017 | `COLOR_HEX_BOX_HEIGHT` | 14 | `ColorEditorComponent` | HEX row | Высота боксов | `CANDIDATE` |
+| COLOR-018 | `COLOR_HEX_LABEL_WIDTH` | 31 | `ColorEditorComponent` | HEX label | Ширина лейбла | `CANDIDATE` |
+| COLOR-019 | `COLOR_HEX_FIELD_X` | 40 | `ColorEditorComponent` | HEX field | Левый отступ поля | `CANDIDATE` |
+| COLOR-020 | `COLOR_HEX_FIELD_WIDTH` | 80 | `ColorEditorComponent` | HEX field | Ширина поля | `CANDIDATE` |
+| COLOR-021 | `COLOR_ALPHA_BOX_X` | 122 | `ColorEditorComponent` | Alpha percent | Левый отступ | `CANDIDATE` |
+| COLOR-022 | `COLOR_ALPHA_BOX_WIDTH` | 22 | `ColorEditorComponent` | Alpha percent | Ширина бокса | `CANDIDATE` |
+| COLOR-023 | `COLOR_SWATCH_LABEL_Y` | 112 | `ColorPresetComponent` | Swatch label | Позиция подписи | `CANDIDATE` |
+| COLOR-024 | `COLOR_SWATCHES_Y` | 117 | `ColorPresetComponent` | Swatches | Начало сетки | `CANDIDATE` |
+| COLOR-025 | `COLOR_SWATCH_SIZE` | 8 | `ColorPresetButton` | Swatches | Размер образца | `CANDIDATE` |
+| COLOR-026 | `COLOR_SWATCH_STEP` | 13 | `ColorPresetComponent` | Swatches | Шаг по X | `CANDIDATE` |
+| COLOR-027 | `COLOR_SWATCH_COLUMNS` | 11 | `ColorPresetComponent` | Swatches | Образцов в ряд | `CANDIDATE` |
+| COLOR-028 | `COLOR_SWATCH_ROW_STEP` | 12 | `ColorPresetComponent` | Swatches | Шаг по Y | `CANDIDATE` |
+| COLOR-029 | `COLOR_WINDOW_FONT_SIZE` | 13 | `ColorEditorComponent` | HEX/alpha | Размер шрифта Soup | `CANDIDATE` |
+| COLOR-030 | `COLOR_WINDOW_SWATCH_FONT_SIZE` | 11 | `ColorPresetComponent` | Swatch label | Размер шрифта Soup | `CANDIDATE` |
+
+The 33 default swatch colors are the Soup `ColorSetting.DEFAULT_PRESETS` set and live in
+`ColorPresets.DEFAULT`; they are colors, so they are registered here only by reference. The
+hue/alpha strips are Kuruma-generated 2x textures (`tools/ColorStripGenerator.java`), not Soup
+asset copies; a pixel diff against Soup's baked `hue.png` is still pending.
 
 ---
 

@@ -27,19 +27,58 @@ final class GuiPaint {
         int fill,
         int outline
     ) {
-        KurumaRender.roundedRect(graphics, x, y, width, height, radius, softness, outline);
-        int inset = 1;
-        int innerWidth = width - inset * 2;
-        int innerHeight = height - inset * 2;
-        if (innerWidth > 0 && innerHeight > 0) {
-            KurumaRender.roundedRect(
+        outlinedRoundedRect(
+            graphics,
+            (float) x,
+            (float) y,
+            (float) width,
+            (float) height,
+            radius,
+            softness,
+            fill,
+            outline
+        );
+    }
+
+    static void outlinedRoundedRect(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float softness,
+        int fill,
+        int outline
+    ) {
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            softness,
+            outline,
+            outline,
+            outline,
+            outline
+        );
+        float inset = 1.0f;
+        float innerWidth = width - inset * 2.0f;
+        float innerHeight = height - inset * 2.0f;
+        if (innerWidth > 0.0f && innerHeight > 0.0f) {
+            KurumaRender.gradientRoundedRect(
                 graphics,
                 x + inset,
                 y + inset,
                 innerWidth,
                 innerHeight,
-                Math.max(0, radius - inset),
+                Math.max(0, radius - 1),
                 softness,
+                fill,
+                fill,
+                fill,
                 fill
             );
         }
@@ -73,6 +112,31 @@ final class GuiPaint {
             size,
             size,
             size,
+            color
+        );
+    }
+
+    static void icon(
+        GuiGraphics graphics,
+        Identifier texture,
+        int x,
+        int y,
+        int width,
+        int height,
+        int textureWidth,
+        int textureHeight,
+        int color
+    ) {
+        icon(
+            graphics,
+            RenderPipelines.GUI_TEXTURED,
+            texture,
+            x,
+            y,
+            width,
+            height,
+            textureWidth,
+            textureHeight,
             color
         );
     }

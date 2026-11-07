@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -33,7 +33,7 @@
 | F002 | KeyBind | 1 | P2 | `NOT_STARTED` | Keybinding-хук |
 | F003 | Language | 1 | P0 | `IN_PROGRESS` | en/ru; settings/config/localization + GUI row готовы, golden diff pending |
 | F004 | StyleSwitcher | 2 | P0 | `NOT_STARTED` | GUI/HUD темы |
-| F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config + GUI rows + ARGB editor готовы, HSV/golden diff pending |
+| F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config + GUI rows готовы; Theme 1 HSV color window (SV/hue/alpha/HEX/33 swatches) реализовано; Soup golden diff и полный text-editor selection/clipboard pending |
 
 ## 3. HUD Draggable
 
@@ -148,10 +148,11 @@
 | INFRA-02 | Settings DSL + атомарный JSON-конфиг (`config/kuruma/client.json`, `schemaVersion` 1, debounce, сохранение неизвестных ключей) | `DONE` | 24 unit tests total (8 lifecycle, 6 settings, 10 config); реальный dev-клиент создал `config/kuruma/client.json`; bundle smoke |
 | INFRA-03 | `kuruma-render`, `kuruma:pipeline/gui_solid`, `GuiGraphics.fill`, devtools smoke overlay | `DONE` | 3 render tests; clean-client bundle smoke (5 modules incl. devtools); `Kuruma render pipeline warmed up`; `tests/golden/kuruma-1.21.11/infra/gui_solid.png` |
 | INFRA-04 | SDF rounded rectangle (`kuruma:pipeline/sdf_rect`), hooks `GuiRenderBridge`, scissor via access widener | `DONE` | 6 render tests; bridge installed; both pipelines warmed up; clean-client 5-module bundle smoke; `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png` |
-| INFRA-05 | Batched Inter text pipeline, pre-baked 2x atlases, snapped glyphs, `kuruma-themes-gui` Theme 1 shell, settings rows, ARGB editor | `DONE` | 59 tests; 6-module release smoke; devtools GUI smoke; `tests/golden/kuruma-1.21.11/gui/theme1/*.png` |
+| INFRA-05 | Batched Inter text pipeline, pre-baked 2x atlases, snapped glyphs, `kuruma-themes-gui` Theme 1 shell, settings rows, color editor | `DONE` | 59 tests; 6-module release smoke; devtools GUI smoke; `tests/golden/kuruma-1.21.11/gui/theme1/*.png` |
 | INFRA-06 | Debug/release bundle split: `kuruma-<version>.jar` (6 modules) and `kuruma-<version>-debug.jar` (7 modules) | `DONE` | `bundleJar` + `bundleDebugJar`; `verifyBundle` + `verifyDebugBundle`; ADR-0003 |
 | INFRA-07 | Debug per-frame log, HTTP API, MCP JSON-RPC, screenshot/setting/input commands | `DONE` | `config/kuruma/debug/frames.log` at 60 fps; `/state`, `/command`, `/mcp`; `Docs/005__DEBUG_API.md` |
+| INFRA-08 | Four-corner gradient SDF rectangle (`SdfGradientRectangleRenderState`, `KurumaRender.gradientRoundedRect`) and Theme 1 HSV color window | `DONE` | 14 themes-gui tests + render tests; `tests/golden/kuruma-1.21.11/gui/theme1/color-picker.png`; devtools click/SV/preset smoke |
 
-Статусы F001–F050 остаются `NOT_STARTED`: INFRA-01/02/03/04 не доказывают визуальный паритет Soup.
+Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, остальные — `NOT_STARTED`; INFRA-01..08 не доказывают визуальный паритет Soup.
 
-`kuruma-render` содержит сплошной и SDF-скруглённый GUI-примитивы; hooks-side bridge и scissor propagation готовы. Следующий шаг — первая P0-фича и её GUI/HUD-интеграция. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
+`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. Theme 1 HSV-окно реализовано по геометрии Soup; для `PARITY` нужен golden screenshot Soup 1.21.4 и подавление различий hue-текстуры. Следующий шаг — `F004 StyleSwitcher` или первая HUD-фича после закрытия golden diff. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.

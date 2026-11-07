@@ -10,6 +10,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -166,7 +167,7 @@ public final class Theme1Screen extends Screen {
         }
 
         if (colorPicker != null) {
-            colorPicker.render(graphics, mouseX, mouseY, palette, accent);
+            colorPicker.render(graphics, palette);
         }
     }
 
@@ -432,6 +433,9 @@ public final class Theme1Screen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (colorPicker != null && colorPicker.mouseScrolled(mouseX, mouseY, vertical)) {
+            return true;
+        }
         if (GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
             scroll += vertical * 20.0;
             return true;
@@ -440,7 +444,18 @@ public final class Theme1Screen extends Screen {
     }
 
     @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (colorPicker != null && colorPicker.charTyped(event.codepoint())) {
+            return true;
+        }
+        return super.charTyped(event);
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
+        if (colorPicker != null && colorPicker.keyPressed(event)) {
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             if (colorPicker != null) {
                 colorPicker = null;
@@ -510,8 +525,8 @@ public final class Theme1Screen extends Screen {
             return;
         }
 
-        int pickerX = (int) Math.max(0, Math.min(mouseX + 10, width - ColorPickerWindow.WIDTH));
-        int pickerY = (int) Math.max(0, Math.min(mouseY + 10, height - ColorPickerWindow.HEIGHT));
+        int pickerX = (int) Math.max(0, Math.min(mouseX + 10, width - ColorPickerGeometry.WIDTH));
+        int pickerY = (int) Math.max(0, Math.min(mouseY + 10, height - ColorPickerGeometry.INITIAL_HEIGHT));
         colorPicker = new ColorPickerWindow(target, pickerX, pickerY, context.localization());
     }
 

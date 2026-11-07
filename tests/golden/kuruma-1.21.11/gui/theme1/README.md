@@ -6,9 +6,14 @@ category rail, the localized `Client` title, and the Language/Theme feature card
 `kuruma:pipeline/gui_solid`, `kuruma:pipeline/sdf_rect` and the batched `kuruma:pipeline/gui_text`
 path. The screenshot uses the 2x pre-baked Inter atlas and snapped glyph positions.
 
-This is an infrastructure/golden baseline for the GUI layer. It is **not** a Soup parity diff yet:
-the color editor, search/home/user panels and the remaining Theme 1 widgets are still pending.
+`theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
+swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
+square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+6/+83.5`, HEX row
+at `+90.5`, and a `13x12` swatch grid starting at `+6/+117` (8px swatches, 11 per row). The editor
+supports SV/hue/alpha dragging, a focusable eight-digit ARGB hex field, preset clicks and the
+alpha-percent scroll box.
 
-`theme1/color-picker.png` — the floating ARGB editor opened from the first `Client Color` swatch.
-It shows the channel sliders and the live preview. The editor is intentionally implemented as four
-RGBA channel sliders; the Soup HSV square is still a parity TODO.
+This is a Kuruma baseline, **not** a Soup parity diff yet: the Soup 1.21.4 golden screenshot is
+still missing, and Soup's baked `hue.png` has a different, non-uniform hue ramp than the
+Kuruma-generated `hue.png`. The remaining color-window work is the Soup golden diff plus selection
+and clipboard support in the hex field.

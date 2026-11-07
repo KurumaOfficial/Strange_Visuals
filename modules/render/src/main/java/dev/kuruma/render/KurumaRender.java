@@ -139,6 +139,83 @@ public final class KurumaRender {
     }
 
     /**
+     * Draws a four-corner gradient SDF rounded rectangle through the Kuruma GUI pipeline.
+     *
+     * <p>This is the only primitive needed for HSV pickers, HUD gradients and any other surface
+     * whose color cannot be expressed as a single ARGB value. All four colors are carried in the
+     * vertex stream, so the draw remains batched with the rest of the SDF geometry.</p>
+     *
+     * @param graphics    target GUI graphics
+     * @param x           left edge in GUI coordinates
+     * @param y           top edge in GUI coordinates
+     * @param width       width in GUI pixels
+     * @param height      height in GUI pixels
+     * @param radius      corner radius in GUI pixels
+     * @param softness    edge softness in GUI pixels
+     * @param topLeft     top-left ARGB color
+     * @param topRight    top-right ARGB color
+     * @param bottomLeft  bottom-left ARGB color
+     * @param bottomRight bottom-right ARGB color
+     * @return {@code true} when the rectangle was submitted
+     */
+    public static boolean gradientRoundedRect(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float softness,
+        int topLeft,
+        int topRight,
+        int bottomLeft,
+        int bottomRight
+    ) {
+        if (width <= 0.0f || height <= 0.0f) {
+            return false;
+        }
+        if (width > Short.MAX_VALUE || height > Short.MAX_VALUE) {
+            LOGGER.error("Kuruma gradient rectangle is too large: {}x{}", width, height);
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; gradient rectangles are disabled");
+            }
+            return false;
+        }
+
+        int clampedRadius = Math.max(0, Math.min(radius, (int) (Math.min(width, height) / 2.0f)));
+        float clampedSoftness = Math.max(0.5f, Math.min(softness, 8.0f));
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        SdfGradientRectangleRenderState state = new SdfGradientRectangleRenderState(
+            Pipelines.SDF_RECT,
+            TextureSetup.noTexture(),
+            pose,
+            x,
+            y,
+            x + width,
+            y + height,
+            topLeft,
+            topRight,
+            bottomLeft,
+            bottomRight,
+            clampedRadius,
+            clampedSoftness,
+            scissor
+        );
+        currentBridge.submit(graphics, state);
+        return true;
+    }
+
+    /**
      * Draws a string with the default bold Inter atlas.
      *
      * <p>All glyphs of the string are submitted as one batched GUI render state.</p>
