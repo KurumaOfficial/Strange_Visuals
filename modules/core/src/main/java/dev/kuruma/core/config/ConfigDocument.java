@@ -87,6 +87,52 @@ final class ConfigDocument {
     }
 
     /**
+     * Returns a stored feature enable state, or {@code null} when the user has not chosen one.
+     *
+     * @param featureId stable feature identifier
+     * @return persisted state or {@code null}
+     */
+    Boolean featureEnabled(String featureId) {
+        Objects.requireNonNull(featureId, "featureId");
+        JsonObject features = ensureObject(ConfigKeys.FEATURES);
+        JsonElement rawFeature = features.get(featureId);
+        if (rawFeature == null || !rawFeature.isJsonObject()) {
+            return null;
+        }
+        JsonElement raw = rawFeature.getAsJsonObject().get("enabled");
+        if (raw == null) {
+            return null;
+        }
+        if (!raw.isJsonPrimitive() || !raw.getAsJsonPrimitive().isBoolean()) {
+            LOGGER.warn("Feature '{}' has a non-boolean enabled state; using its default", featureId);
+            return null;
+        }
+        return raw.getAsBoolean();
+    }
+
+    /**
+     * Stores a feature enable state.
+     *
+     * @param featureId stable feature identifier
+     * @param enabled   new state
+     * @return {@code true} when the document changed
+     */
+    boolean setFeatureEnabled(String featureId, boolean enabled) {
+        Objects.requireNonNull(featureId, "featureId");
+        JsonObject features = ensureObject(ConfigKeys.FEATURES);
+        JsonObject featureObject = ensureFeatureObject(features, featureId);
+        JsonElement raw = featureObject.get("enabled");
+        if (raw != null && raw.isJsonPrimitive()
+            && raw.getAsJsonPrimitive().isBoolean()
+            && raw.getAsBoolean() == enabled) {
+            return false;
+        }
+        featureObject.addProperty("enabled", enabled);
+        dirty = true;
+        return true;
+    }
+
+    /**
      * Returns a stored HUD position or the supplied defaults.
      *
      * <p>The expected shape is {@code "hudPositions": {"element": {"x": 10, "y": 20}}}. Invalid
@@ -179,6 +225,7 @@ final class ConfigDocument {
             }
             JsonObject featureObject = ensureFeatureObject(featuresObject, feature.id());
             Set<String> knownSettings = new HashSet<>();
+            knownSettings.add("enabled");
             for (Setting<?> setting : feature.settings()) {
                 knownSettings.add(setting.id());
                 JsonElement raw = featureObject.get(setting.id());

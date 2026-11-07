@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigServiceTest {
@@ -258,6 +259,50 @@ class ConfigServiceTest {
             service.load();
             assertEquals(new HudPosition(10, 20), service.hudPosition("watermark", 10, 20));
             assertEquals(new HudPosition(10, 20), service.hudPosition("other", 10, 20));
+        }
+    }
+
+    @Test
+    void featureEnabledStateIsNullByDefaultAndPersists(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        try (ConfigService service = newService(file, new TestFeature("test"))) {
+            service.load();
+            assertNull(service.featureEnabled("test"));
+            service.setFeatureEnabled("test", true);
+            assertEquals(Boolean.TRUE, service.featureEnabled("test"));
+            service.saveNowBlocking();
+        }
+
+        assertTrue(
+            read(file).getAsJsonObject("features").getAsJsonObject("test").get("enabled").getAsBoolean()
+        );
+
+        try (ConfigService reloaded = newService(file, new TestFeature("test"))) {
+            reloaded.load();
+            assertEquals(Boolean.TRUE, reloaded.featureEnabled("test"));
+            reloaded.setFeatureEnabled("test", false);
+            reloaded.saveNowBlocking();
+        }
+
+        assertFalse(
+            read(file).getAsJsonObject("features").getAsJsonObject("test").get("enabled").getAsBoolean()
+        );
+    }
+
+    @Test
+    void invalidFeatureEnabledFallsBackToNull(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Files.writeString(file, """
+            {
+              "schemaVersion": 1,
+              "features": {"test": {"enabled": "yes", "count": 4}},
+              "hudPositions": {}
+            }
+            """);
+
+        try (ConfigService service = newService(file, new TestFeature("test"))) {
+            service.load();
+            assertNull(service.featureEnabled("test"));
         }
     }
 

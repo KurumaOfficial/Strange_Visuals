@@ -105,6 +105,7 @@ public final class DebugCommandExecutor {
             case "open_menu" -> openMenu();
             case "close_menu" -> closeMenu();
             case "set_setting" -> setSetting(arguments);
+            case "set_feature" -> setFeature(arguments);
             case "click" -> click(arguments);
             case "key" -> key(arguments);
             case "screenshot" -> screenshot(arguments);
@@ -152,6 +153,26 @@ public final class DebugCommandExecutor {
         response.addProperty("feature", featureId);
         response.addProperty("setting", settingId);
         response.add("value", valueJson(setting));
+        return response;
+    }
+
+    private JsonObject setFeature(JsonObject arguments) {
+        String featureId = requireString(arguments, "feature");
+        JsonElement enabledValue = arguments.get("enabled");
+        if (enabledValue == null || !enabledValue.isJsonPrimitive()
+            || !enabledValue.getAsJsonPrimitive().isBoolean()) {
+            return error("Missing boolean 'enabled'");
+        }
+        Feature feature = findFeature(featureId);
+        if (feature == null) {
+            return error("Unknown feature: " + featureId);
+        }
+
+        boolean enabled = enabledValue.getAsBoolean();
+        boolean ok = catalog.setEnabled(featureId, enabled);
+        JsonObject response = result("set_feature", ok);
+        response.addProperty("feature", featureId);
+        response.addProperty("enabled", catalog.isEnabled(featureId));
         return response;
     }
 

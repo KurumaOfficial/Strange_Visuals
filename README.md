@@ -17,12 +17,13 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - GUI Theme 1 menu shell: `322x233` panel, category rail, feature cards, enum/boolean/number rows, scrolling, drag, open/close animation, and a floating HSV color editor; open with `0`.
 - Theme 1 HSV color window follows Soup `ColorWindow` geometry: `138x50` SV square, hue and alpha rulers, focusable eight-digit ARGB hex field, alpha-percent scroll box and the 33 default Soup swatches. Rendering uses the four-corner gradient extension of `kuruma:pipeline/sdf_rect`.
 - HUD foundation: `HudElement`/`HudRenderService` API, persisted `hudPositions` in the atomic config, Fabric `HudElementRegistry` bridge at `kuruma:hud`, `hideGui` handling and three-failure isolation. A debug-only `kuruma_devtools:hud_smoke` element proves the path in a world.
+- Feature enable states are persisted as `features.<id>.enabled`; startup applies them before default-enable resolution, and user toggles are written through the same debounced atomic config.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
 - `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: `F019 Watermark` (P0, first HUD element) on top of the HUD foundation, then `F010 HotBar`; the Soup color-window golden remains a separate parity task.
+`0/50` features are parity-proven. Next: `F006 Armor` (P0, 0 settings), then `F019 Watermark` (P0) on top of the HUD foundation; the Soup color-window golden remains a separate parity task.
 
 ## Build
 
@@ -81,12 +82,16 @@ Path: `config/kuruma/client.json` under the Fabric config directory.
   "schemaVersion": 1,
   "features": {
     "<featureId>": {
+      "enabled": true,
       "<settingId>": "<typed value>"
     }
   },
   "hudPositions": {}
 }
 ```
+
+`enabled` is persisted only when the user toggles a feature; a missing key means the feature's
+`isEnabledByDefault()` value is used at startup.
 
 HUD elements store positions by stable element ID:
 

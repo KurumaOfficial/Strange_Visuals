@@ -1,5 +1,6 @@
 package dev.kuruma.core;
 
+import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.gui.GuiTheme;
@@ -77,7 +78,18 @@ public final class KurumaCore implements ClientModInitializer {
         configService = new ConfigService(configFile, featureManager.registeredFeatures());
         hudPositionService.attach(configService);
         configService.load();
+
+        List<Feature> registered = featureManager.registeredFeatures();
+        for (int i = 0; i < registered.size(); i++) {
+            Feature feature = registered.get(i);
+            Boolean enabled = configService.featureEnabled(feature.id());
+            if (enabled != null) {
+                featureManager.applyInitialState(feature.id(), enabled);
+            }
+        }
+
         featureManager.freeze();
+        featureManager.setStateListener(configService::setFeatureEnabled);
         loadGuiThemes();
         loadGuiRenderBridge();
         Runtime.getRuntime().addShutdownHook(new Thread(configService::close, "kuruma-config-save"));

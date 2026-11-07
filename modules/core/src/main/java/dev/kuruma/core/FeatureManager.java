@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 /**
  * Owns feature registration and lifecycle transitions.
@@ -25,6 +26,7 @@ public final class FeatureManager implements FeatureRegistry {
     private final Map<String, ManagedFeature> features = new LinkedHashMap<>();
     private final List<ManagedFeature> tickOrder = new ArrayList<>();
     private List<Feature> featureSnapshot = List.of();
+    private BiConsumer<String, Boolean> stateListener;
     private boolean registrationClosed;
 
     @Override
@@ -105,6 +107,44 @@ public final class FeatureManager implements FeatureRegistry {
     }
 
     /**
+     * Applies a persisted initial state before {@link #freeze()} resolves defaults.
+     *
+     * <p>An explicit enabled state calls {@link Feature#onEnable()} immediately, matching the
+     * default-enable timing. An explicit disabled state prevents a default-on feature from being
+     * enabled by {@link #freeze()}.</p>
+     *
+     * @param id      stable feature identifier
+     * @param enabled persisted state
+     */
+    public void applyInitialState(String id, boolean enabled) {
+        ManagedFeature managed = require(id);
+        if (managed.status == FeatureStatus.FAILED) {
+            return;
+        }
+        if (enabled) {
+            enable(id);
+            return;
+        }
+        if (managed.status == FeatureStatus.ENABLED) {
+            disable(id);
+            return;
+        }
+        managed.status = FeatureStatus.DISABLED;
+    }
+
+    /**
+     * Installs the state listener used to persist user toggles.
+     *
+     * <p>The listener must be installed after startup defaults are resolved so initial default
+     * states are not written back as user choices.</p>
+     *
+     * @param listener state listener, called with the stable id and the new enabled state
+     */
+    public void setStateListener(BiConsumer<String, Boolean> listener) {
+        this.stateListener = Objects.requireNonNull(listener, "listener");
+    }
+
+    /**
      * Enables a feature.
      *
      * @param id stable feature identifier
@@ -124,6 +164,7 @@ public final class FeatureManager implements FeatureRegistry {
             managed.feature.onEnable();
             managed.status = FeatureStatus.ENABLED;
             managed.consecutiveFailures = 0;
+            notifyStateChange(id, true);
             return true;
         } catch (RuntimeException exception) {
             managed.status = FeatureStatus.FAILED;
@@ -151,6 +192,7 @@ public final class FeatureManager implements FeatureRegistry {
         try {
             managed.feature.onDisable();
             managed.status = FeatureStatus.DISABLED;
+            notifyStateChange(id, false);
             return true;
         } catch (RuntimeException exception) {
             managed.status = FeatureStatus.FAILED;
@@ -238,6 +280,18 @@ public final class FeatureManager implements FeatureRegistry {
                     safeDisable(managed);
                 }
             }
+        }
+    }
+
+    private void notifyStateChange(String id, boolean enabled) {
+        BiConsumer<String, Boolean> listener = stateListener;
+        if (listener == null) {
+            return;
+        }
+        try {
+            listener.accept(id, enabled);
+        } catch (RuntimeException exception) {
+            LOGGER.error("Feature '{}' state listener failed", id, exception);
         }
     }
 

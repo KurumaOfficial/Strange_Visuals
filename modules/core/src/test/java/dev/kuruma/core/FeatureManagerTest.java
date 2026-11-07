@@ -4,6 +4,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureStatus;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -112,6 +113,41 @@ class FeatureManagerTest {
         assertTrue(manager.toggle("toggle"));
         assertFalse(manager.toggle("toggle"));
         assertFalse(manager.isEnabled("toggle"));
+    }
+
+    @Test
+    void persistedStatesOverrideDefaultsBeforeFreeze() {
+        FeatureManager manager = new FeatureManager();
+        RecordingFeature defaultOn = new RecordingFeature("default-on");
+        defaultOn.enabledByDefault = true;
+        RecordingFeature defaultOff = new RecordingFeature("default-off");
+        manager.register(defaultOn);
+        manager.register(defaultOff);
+
+        manager.applyInitialState("default-on", false);
+        manager.applyInitialState("default-off", true);
+        manager.freeze();
+
+        assertEquals(FeatureStatus.DISABLED, manager.status("default-on"));
+        assertEquals(FeatureStatus.ENABLED, manager.status("default-off"));
+        assertEquals(0, defaultOn.enabled);
+        assertEquals(1, defaultOff.enabled);
+    }
+
+    @Test
+    void stateListenerReceivesUserToggles() {
+        FeatureManager manager = new FeatureManager();
+        RecordingFeature feature = new RecordingFeature("toggle");
+        manager.register(feature);
+        manager.freeze();
+        List<String> events = new ArrayList<>();
+        manager.setStateListener((id, enabled) -> events.add(id + ":" + enabled));
+
+        manager.enable("toggle");
+        manager.disable("toggle");
+        manager.disable("toggle");
+
+        assertEquals(List.of("toggle:true", "toggle:false"), events);
     }
 
     @Test

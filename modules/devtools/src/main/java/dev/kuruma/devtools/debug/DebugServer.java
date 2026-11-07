@@ -186,6 +186,7 @@ public final class DebugServer {
                     case "kuruma_open_menu" -> "open_menu";
                     case "kuruma_close_menu" -> "close_menu";
                     case "kuruma_set_setting" -> "set_setting";
+                    case "kuruma_set_feature" -> "set_feature";
                     case "kuruma_click" -> "click";
                     case "kuruma_key" -> "key";
                     case "kuruma_screenshot" -> "screenshot";
@@ -225,6 +226,12 @@ public final class DebugServer {
             stringProperty("feature"),
             stringProperty("setting"),
             anyProperty("value")
+        ));
+        tools.add(tool(
+            "kuruma_set_feature",
+            "Enable or disable a feature and persist the state.",
+            stringProperty("feature"),
+            anyProperty("enabled")
         ));
         tools.add(tool(
             "kuruma_click",

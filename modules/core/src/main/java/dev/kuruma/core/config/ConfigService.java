@@ -123,6 +123,42 @@ public final class ConfigService implements AutoCloseable {
     }
 
     /**
+     * Returns a persisted feature enable state, or {@code null} when the user has not chosen one.
+     *
+     * @param featureId stable feature identifier
+     * @return persisted state or {@code null}
+     */
+    public Boolean featureEnabled(String featureId) {
+        lock.lock();
+        try {
+            return document.featureEnabled(featureId);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Stores a feature enable state and schedules an atomic, debounced save.
+     *
+     * @param featureId stable feature identifier
+     * @param enabled   new state
+     */
+    public void setFeatureEnabled(String featureId, boolean enabled) {
+        lock.lock();
+        try {
+            if (document.isReadOnly() || closed.get()) {
+                return;
+            }
+            if (document.setFeatureEnabled(featureId, enabled)) {
+                dirty = true;
+                lastChangeNanos = System.nanoTime();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
      * Returns a stored HUD position or the supplied defaults.
      *
      * @param elementId stable HUD element identifier

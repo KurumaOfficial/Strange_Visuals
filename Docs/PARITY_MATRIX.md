@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -153,7 +153,8 @@
 | INFRA-07 | Debug per-frame log, HTTP API, MCP JSON-RPC, screenshot/setting/input commands | `DONE` | `config/kuruma/debug/frames.log` at 60 fps; `/state`, `/command`, `/mcp`; `Docs/005__DEBUG_API.md` |
 | INFRA-08 | Four-corner gradient SDF rectangle (`SdfGradientRectangleRenderState`, `KurumaRender.gradientRoundedRect`) and Theme 1 HSV color window | `DONE` | 14 themes-gui tests + render tests; `tests/golden/kuruma-1.21.11/gui/theme1/color-picker.png`; devtools click/SV/preset smoke |
 | INFRA-09 | HUD element API (`HudElement`, `HudRenderService`), persisted `hudPositions`, Fabric `HudElementRegistry` bridge, failure isolation | `DONE` | `HudRenderServiceImplTest` + config position tests; dev-client log `Kuruma HUD bridge registered`; `tests/golden/kuruma-1.21.11/infra/hud_smoke.png` |
+| INFRA-10 | Persisted feature enable state (`features.<id>.enabled`), startup apply before default resolution, toggle listener | `DONE` | `FeatureManagerTest` (initial state/listener) + `ConfigServiceTest` (read/write/invalid); `set_feature` debug command; clean-client smoke |
 
-Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..09 не доказывают визуальный паритет Soup.
+Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..10 не доказывают визуальный паритет Soup.
 
-`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. Следующий шаг — `F019 Watermark` (P0, первый HUD-элемент) или `F010 HotBar`. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
+`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. Следующий шаг — `F019 Watermark` (P0, первый HUD-элемент) или `F006 Armor` (P0, 0 настроек). ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
