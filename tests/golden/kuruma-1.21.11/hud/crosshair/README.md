@@ -10,9 +10,12 @@ default color is the active client color (`#E91E63`); the red target color is on
 an entity is under the crosshair. `HotBar`, `Watermark` and `Armor` are disabled for this baseline,
 so the vanilla hotbar/status rows remain visible.
 
+`ring.png` is the same scene with `style=Ring`, default `ringsize=18`, `ringthickness=0.3`,
+`ringroundness=0.15` and a full attack charge. The Ring now uses the dedicated `kuruma:pipeline/sdf_arc`
+primitive; the sweep is `attackStrength × 360°`.
+
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. `Blob` and `Ring` were smoke-tested; Blob uses the SDF fill/outline path and
-Ring currently renders a full SDF ring because Soup's arc-progress shader is not ported yet. Dynamic
-drift, custom wave colors and the `BlendFunction.INVERT` path are implemented but not part of this
-baseline. The target-entity color transition and exact Soup easing curves still need golden
-comparison.
+Ring uses the SDF arc attack-progress path. Dynamic drift, custom wave colors and the
+`BlendFunction.INVERT` path are implemented but not part of this baseline. The target-entity color
+transition and exact Soup easing curves still need golden comparison.

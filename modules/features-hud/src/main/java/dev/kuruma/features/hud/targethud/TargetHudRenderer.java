@@ -70,6 +70,11 @@ final class TargetHudRenderer {
     private final TargetHudState state;
     private final ThemeService theme;
     private boolean particleModeWarningLogged;
+    private ItemStack usingItem;
+    private boolean useAnimationInitialized;
+    private long useAnimationStartMs;
+    private float useAnimationFrom;
+    private float useAnimationTo;
 
     TargetHudRenderer(TargetHudSettings settings, TargetHudState state, ThemeService theme) {
         this.settings = Objects.requireNonNull(settings, "settings");
@@ -80,6 +85,11 @@ final class TargetHudRenderer {
     void reset() {
         state.reset();
         particleModeWarningLogged = false;
+        usingItem = null;
+        useAnimationInitialized = false;
+        useAnimationStartMs = 0L;
+        useAnimationFrom = 0.0f;
+        useAnimationTo = 0.0f;
     }
 
     /**
@@ -108,8 +118,10 @@ final class TargetHudRenderer {
             state.updateHealth(health, display.getMaxHealth(), now);
             state.tickHealth(now);
             updateParticlesOnHurt(display);
+            updateUsingItem(display, now);
         } else {
             state.tickHealth(now);
+            updateUseAnimation(false, now);
         }
 
         if (show && settings.displayMode() == TargetHudDisplayMode.THREE_D) {
@@ -171,6 +183,7 @@ final class TargetHudRenderer {
         } else {
             renderDefault(graphics, target, width, height, alpha, visibility);
         }
+        renderItemUse(graphics, target, partialTick, alpha, now);
         renderParticles(graphics, partialTick, alpha);
         graphics.pose().popMatrix();
     }
@@ -242,6 +255,85 @@ final class TargetHudRenderer {
         renderFace(graphics, target, 3.0f, 3.0f, 6.0f, ROUND_FACE_SIZE, alpha, visibility);
     }
 
+    private void updateUsingItem(Player target, long nowMs) {
+        boolean using = target.isUsingItem() && !target.getActiveItem().isEmpty();
+        if (using) {
+            usingItem = target.getActiveItem();
+        }
+        updateUseAnimation(using, nowMs);
+    }
+
+    private void updateUseAnimation(boolean visible, long nowMs) {
+        float next = visible ? 1.0f : 0.0f;
+        if (!useAnimationInitialized) {
+            useAnimationInitialized = true;
+            useAnimationFrom = 0.0f;
+            useAnimationTo = next;
+            useAnimationStartMs = nowMs;
+            return;
+        }
+        if (next != useAnimationTo) {
+            useAnimationFrom = useAnimation(nowMs);
+            useAnimationTo = next;
+            useAnimationStartMs = nowMs;
+        }
+    }
+
+    private float useAnimation(long nowMs) {
+        if (!useAnimationInitialized) {
+            return 0.0f;
+        }
+        float progress = (nowMs - useAnimationStartMs) / 200.0f;
+        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
+        float eased = 1.0f - (clamped - 1.0f) * (clamped - 1.0f);
+        return useAnimationFrom + (useAnimationTo - useAnimationFrom) * eased;
+    }
+
+    private void renderItemUse(
+        GuiGraphics graphics,
+        Player target,
+        float partialTick,
+        float alpha,
+        long nowMs
+    ) {
+        if (usingItem == null || usingItem.isEmpty()) {
+            return;
+        }
+        float animation = useAnimation(nowMs);
+        if (animation < 0.01f) {
+            return;
+        }
+        float panelX = -(24.0f + 5.0f) * animation;
+        float panelY = 6.0f;
+        float panelAlpha = alpha * animation;
+        drawPanel(graphics, panelX, panelY, 24.0f, 24.0f, 12, 0.7f, panelAlpha);
+
+        float progress = 0.0f;
+        if (target.isUsingItem()) {
+            int duration = Math.max(1, usingItem.getUseDuration(target));
+            progress = Math.max(
+                0.0f,
+                Math.min(1.0f, target.getTicksUsingItem(partialTick) / (float) duration)
+            );
+        }
+        if (progress > 0.0f) {
+            int primary = theme.primaryClientColor();
+            KurumaRender.arc(
+                graphics,
+                panelX,
+                panelY,
+                24.0f,
+                24.0f,
+                0.4f,
+                0.2f,
+                progress * 360.0f,
+                HudPaint.fadeClientColor(primary, 0),
+                HudPaint.fadeClientColor(primary, 200)
+            );
+        }
+        graphics.renderItem(usingItem, Math.round(panelX + 3.0f), Math.round(panelY + 3.0f));
+    }
+
     private void drawPanel(
         GuiGraphics graphics,
         float x,
@@ -251,8 +343,21 @@ final class TargetHudRenderer {
         int radius,
         float alpha
     ) {
+        drawPanel(graphics, x, y, width, height, radius, settings.backAlpha(), alpha);
+    }
+
+    private void drawPanel(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float fillAlpha,
+        float alpha
+    ) {
         ThemePalette palette = theme.palette();
-        int fill = HudPaint.withAlpha(palette.rectColor(), settings.backAlpha() * alpha);
+        int fill = HudPaint.withAlpha(palette.rectColor(), fillAlpha * alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,

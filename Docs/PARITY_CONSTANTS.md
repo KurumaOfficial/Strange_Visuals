@@ -259,9 +259,32 @@ the maximum-width cache whether enabled or not. `MODLIST-005..007` are `CANDIDAT
 | CROSS-026 | `CROSSHAIR_DEFAULT_COLOR_ANIMATION` | `Wave` | Soup `CrossHair.colorAnimation` | Colors | Дефолт custom-режима | `CANDIDATE` |
 
 The 31 CrossHair settings are registered with Soup identifiers and defaults. Default `Cross` geometry
-is implemented exactly; `Blob` uses the SDF fill/outline path, and `Ring` currently renders a full
-SDF ring because the Soup arc-progress shader is not ported yet. The invert-color path uses
+is implemented exactly; `Blob` uses the SDF fill/outline path, and `Ring` uses the new SDF arc
+primitive with `attackStrength × 360°` sweep. The invert-color path uses
 `Blaze3D BlendFunction.INVERT` (identical to Soup's blend).
+
+### 3.6. SDF arc primitive (Soup `core/arc`)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| ARC-001 | `ARC_FRACTION_SCALE` | 10000 | Kuruma `SdfArcRenderState` | UV fixed point | Точность radius/thickness | `CANDIDATE` |
+| ARC-002 | `ARC_ANGLE_SCALE` | 10 | Kuruma `SdfArcRenderState` | UV fixed point | Точность 0.1° | `CANDIDATE` |
+| ARC-003 | `ARC_SOFTNESS` | `6 / length(size)` | Soup `core/arc` | Edge AA | Мягкость края | `CANDIDATE` |
+| ARC-004 | `ARC_START` | 0 | Soup `Arc.start` default | Ring / item-use | Начало дуги | `CANDIDATE` |
+| ARC-005 | `ARC_RING_SWEEP` | `attackStrength × 360` | Soup Ring intent | CrossHair Ring | Прогресс атаки | `CANDIDATE` |
+| ARC-006 | `ARC_ITEM_USE_SIZE` | 24 | Soup `TargetHud.drawUsingItem` | Item-use | Размер панели | `CANDIDATE` |
+| ARC-007 | `ARC_ITEM_USE_X` | `-(24 + 5) × anim` | Soup `TargetHud.drawUsingItem` | Item-use | Выезд слева | `CANDIDATE` |
+| ARC-008 | `ARC_ITEM_USE_Y` | 6 | Soup `TargetHud.drawUsingItem` | Item-use | Верхний отступ | `CANDIDATE` |
+| ARC-009 | `ARC_ITEM_USE_ROUND` | 0.4 | Soup `.round(0.4F)` | Item-use | Радиус кольца | `CANDIDATE` |
+| ARC-010 | `ARC_ITEM_USE_THICKNESS` | 0.2 | Soup `.thickness(0.2F)` | Item-use | Толщина кольца | `CANDIDATE` |
+| ARC-011 | `ARC_ITEM_USE_PANEL_ALPHA` | 0.7 | Soup `ColorUtil.getRect(0.7F)` | Item-use | Заливка панели | `CANDIDATE` |
+| ARC-012 | `ARC_ITEM_USE_ANIMATION_MS` | 200 | Soup `TargetHud.animation` | Item-use | Длительность выезда | `CANDIDATE` |
+
+The arc primitive is a new Kuruma Blaze3D pipeline (`kuruma:pipeline/sdf_arc`) that packs
+radius/thickness in 1/10000 fixed-point UV shorts, sweep in 0.1° shorts and the second RGB color in
+the normal attribute. Soup's per-draw uniform shader is therefore replaced by a batched GUI render
+state. `ARC-005` is a documented intent: Soup passes cooldown progress directly as degrees, which
+makes the visual ring nearly disappear at full charge; Kuruma uses the intended 0..360° sweep.
 
 ---
 

@@ -65,7 +65,7 @@ final class CrosshairRenderer {
         switch (style) {
             case CROSS -> renderCross(graphics, player, centerX, centerY, partialTick, color);
             case BLOB -> renderBlob(graphics, player, centerX, centerY, partialTick, color);
-            case RING -> renderRing(graphics, centerX, centerY, color);
+            case RING -> renderRing(graphics, player, centerX, centerY, partialTick, color);
         }
     }
 
@@ -269,21 +269,30 @@ final class CrosshairRenderer {
         }
     }
 
-    private void renderRing(GuiGraphics graphics, float centerX, float centerY, int color) {
+    private void renderRing(
+        GuiGraphics graphics,
+        Player player,
+        float centerX,
+        float centerY,
+        float partialTick,
+        int color
+    ) {
         float size = settings.ringSize();
-        float inner = settings.ringRoundness() * size / 2.0f;
-        float outer = (settings.ringRoundness() + settings.ringThickness()) * size / 2.0f;
-        if (outer <= 0.0f || outer <= inner) {
-            return;
-        }
-        KurumaRender.outlineRoundedRect(
+        float attackStrength = Math.max(
+            0.0f,
+            Math.min(1.0f, player.getAttackStrengthScale(partialTick))
+        );
+        float sweep = attackStrength * 360.0f;
+        KurumaRender.arc(
             graphics,
-            centerX - outer,
-            centerY - outer,
-            outer * 2.0f,
-            outer * 2.0f,
-            Math.max(1, Math.round(outer)),
-            outer - inner,
+            centerX - size / 2.0f,
+            centerY - size / 2.0f,
+            size,
+            size,
+            settings.ringRoundness(),
+            settings.ringThickness(),
+            sweep,
+            color,
             color
         );
     }

@@ -102,6 +102,39 @@ public final class Pipelines {
         .build();
 
     /**
+     * SDF arc vertex layout.
+     *
+     * <p>Extends the rectangle layout with a normal-coded second color. Start/radius/thickness and
+     * the sweep are passed as float bits in the integer UV attributes.</p>
+     */
+    public static final VertexFormat SDF_ARC_FORMAT = VertexFormat.builder()
+        .add("Position", VertexFormatElement.POSITION)
+        .add("Color", VertexFormatElement.COLOR)
+        .add("UV0", VertexFormatElement.UV0)
+        .add("UV1", VertexFormatElement.UV1)
+        .add("UV2", VertexFormatElement.UV2)
+        .add("Normal", VertexFormatElement.NORMAL)
+        .build();
+
+    /**
+     * GUI arc pipeline evaluated by {@code kuruma:core/sdf_arc}.
+     *
+     * <p>Reuses the SDF shading path with arc-specific vertex parameters.</p>
+     */
+    public static final RenderPipeline SDF_ARC = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/sdf_arc"))
+        .withVertexShader(Kuruma.id("core/sdf_arc"))
+        .withFragmentShader(Kuruma.id("core/sdf_arc"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(SDF_ARC_FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
      * Batched GUI text pipeline.
      *
      * <p>All glyphs of one string are submitted as a single quad batch with the font atlas bound

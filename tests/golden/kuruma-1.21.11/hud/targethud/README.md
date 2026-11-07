@@ -15,4 +15,6 @@ The local player name is dynamic and will differ between captures.
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. `Round`, scale/fade, target retention and the Stars particle path were
 smoke-tested. The 3D anchor projection is implemented but not golden-verified, only the Stars
-particle texture is ported, and the item-use progress panel is not implemented yet.
+particle texture is ported, and the remaining Soup particle textures are still pending. The
+item-use progress arc reuses the verified `sdf_arc` pipeline; its in-game trigger was not captured
+in this baseline.

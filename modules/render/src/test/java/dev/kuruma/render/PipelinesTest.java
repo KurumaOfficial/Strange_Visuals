@@ -84,6 +84,30 @@ class PipelinesTest {
     }
 
     @Test
+    void sdfArcUsesArcVertexLayout() {
+        var pipeline = Pipelines.SDF_ARC;
+        var format = Pipelines.SDF_ARC_FORMAT;
+
+        assertEquals("kuruma:pipeline/sdf_arc", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/sdf_arc", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/sdf_arc", pipeline.getFragmentShader().toString());
+        assertEquals(format, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertTrue(pipeline.getBlendFunction().isPresent());
+
+        assertEquals(6, format.getElements().size());
+        assertTrue(format.contains(VertexFormatElement.POSITION));
+        assertTrue(format.contains(VertexFormatElement.COLOR));
+        assertTrue(format.contains(VertexFormatElement.UV0));
+        assertTrue(format.contains(VertexFormatElement.UV1));
+        assertTrue(format.contains(VertexFormatElement.UV2));
+        assertTrue(format.contains(VertexFormatElement.NORMAL));
+    }
+
+    @Test
     void guiInvertUsesBlazeInvertBlend() {
         var pipeline = Pipelines.GUI_INVERT;
 

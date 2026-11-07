@@ -283,6 +283,82 @@ public final class KurumaRender {
     }
 
     /**
+     * Draws an SDF arc segment through the Kuruma GUI pipeline.
+     *
+     * <p>Used by Soup's Ring crosshair progress and the TargetHud item-use progress ring. The
+     * primitive is square; the smaller dimension is used when a non-square rectangle is supplied.
+     * The two colors are mixed by angle like Soup's {@code core/arc} shader.</p>
+     *
+     * @param graphics           target GUI graphics
+     * @param x                  left edge in GUI coordinates
+     * @param y                  top edge in GUI coordinates
+     * @param width              square width in GUI pixels
+     * @param height             square height in GUI pixels
+     * @param radiusFraction     inner radius as a fraction of half-size
+     * @param thicknessFraction  ring thickness as a fraction of half-size
+     * @param endDegrees         arc sweep in degrees from 0
+     * @param color              first ARGB color
+     * @param color2             second ARGB color
+     * @return {@code true} when the arc was submitted
+     */
+    public static boolean arc(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        float radiusFraction,
+        float thicknessFraction,
+        float endDegrees,
+        int color,
+        int color2
+    ) {
+        if (width <= 0.0f || height <= 0.0f || thicknessFraction <= 0.0f) {
+            return false;
+        }
+        if (endDegrees <= 0.0f) {
+            return false;
+        }
+        if (width > Short.MAX_VALUE || height > Short.MAX_VALUE) {
+            LOGGER.error("Kuruma arc is too large: {}x{}", width, height);
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; arcs are disabled");
+            }
+            return false;
+        }
+
+        float size = Math.min(width, height);
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        SdfArcRenderState state = new SdfArcRenderState(
+            Pipelines.SDF_ARC,
+            TextureSetup.noTexture(),
+            pose,
+            x,
+            y,
+            x + size,
+            y + size,
+            color,
+            color2,
+            radiusFraction,
+            thicknessFraction,
+            endDegrees,
+            scissor
+        );
+        currentBridge.submit(graphics, state);
+        return true;
+    }
+
+    /**
      * Draws a solid ARGB rectangle with float geometry.
      *
      * <p>This is the exact primitive for 0.5-pixel HUD lines such as the Soup crosshair arms;
@@ -535,14 +611,21 @@ public final class KurumaRender {
                 LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_INVERT.getLocation());
                 return false;
             }
+            CompiledRenderPipeline arc = device.precompilePipeline(Pipelines.SDF_ARC);
+            if (!arc.isValid()) {
+                warmUpFailed = true;
+                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_ARC.getLocation());
+                return false;
+            }
             warmedUp = true;
             LOGGER.info(
-                "Kuruma render pipelines warmed up: {}, {}, {}, {}, {}",
+                "Kuruma render pipelines warmed up: {}, {}, {}, {}, {}, {}",
                 Pipelines.GUI_SOLID.getLocation(),
                 Pipelines.SDF_RECT.getLocation(),
                 Pipelines.GUI_TEXT.getLocation(),
                 Pipelines.SDF_OUTLINE.getLocation(),
-                Pipelines.GUI_INVERT.getLocation()
+                Pipelines.GUI_INVERT.getLocation(),
+                Pipelines.SDF_ARC.getLocation()
             );
             return true;
         } catch (RuntimeException exception) {

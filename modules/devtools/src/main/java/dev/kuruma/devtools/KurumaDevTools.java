@@ -68,6 +68,18 @@ public final class KurumaDevTools implements ClientModInitializer {
                 KurumaRender.fill(graphics, 8, 8, 96, 8, theme.primaryClientColor());
                 KurumaRender.roundedRect(graphics, 8, 22, 96, 16, 4, 0.5f, palette.mainGuiColor());
                 KurumaRender.fill(graphics, 8, 44, 96, 4, palette.textColor());
+                KurumaRender.arc(
+                    graphics,
+                    112,
+                    8,
+                    40,
+                    40,
+                    0.55f,
+                    0.15f,
+                    270.0f,
+                    theme.primaryClientColor(),
+                    palette.textColor()
+                );
                 KurumaRender.text(graphics, "Kuruma / Курума", 8, 54, palette.textColor(), 14);
                 KurumaRender.text(graphics, palette.name(), 8, 68, palette.descriptionColor(), 12);
             });

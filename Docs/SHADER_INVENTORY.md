@@ -63,6 +63,7 @@ the Soup shader port starts.
 | K2 | `kuruma:core/sdf_rect` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_rect` | `PORTED` (new) |
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
 | K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
+| K5 | `kuruma:core/sdf_arc` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_arc` | `PORTED` (new) |
 
 K2 now also carries per-vertex four-corner colors through
 `SdfGradientRectangleRenderState`; this is the same shader and pipeline, not a separate Soup
@@ -80,14 +81,16 @@ is introduced.
 
 The `F020 CrossHair` default Cross uses `GuiSolidRenderState` on the existing `gui_solid` shader;
 invert mode uses the same shader with Blaze3D `BlendFunction.INVERT` (`kuruma:pipeline/gui_invert`).
-Blob/Ring reuse `sdf_rect`/`sdf_outline`. No new shader file is introduced.
+Blob reuses `sdf_rect`; Ring attack progress uses the new `core/sdf_arc` shader. The new
+`sdf_arc.vsh`/`sdf_arc.fsh` pair and `kuruma:pipeline/sdf_arc` are introduced for this primitive.
 
 The `F013 ModulesList` rows reuse `sdf_rect`+`sdf_outline` for the 3 px rounded panel, `gui_solid`
 for the 2.5 px side line and `gui_text` for the Inter 15 names. No new shader file is introduced.
 
 The `F018 TargetHud` panel/health bar reuse `sdf_rect`/`sdf_outline`, names and HP strings use
 `gui_text`, the skin face uses vanilla `GUI_TEXTURED`, and the Stars particle uses the same
-`GUI_TEXTURED` path with the alpha-normalized ported texture. No new shader file is introduced.
+`GUI_TEXTURED` path with the alpha-normalized ported texture. The item-use progress ring reuses the
+new `core/sdf_arc` shader; no additional shader file is introduced for TargetHud.
 
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
