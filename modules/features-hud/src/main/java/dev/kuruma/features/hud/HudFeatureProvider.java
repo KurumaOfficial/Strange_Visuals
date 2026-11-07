@@ -5,8 +5,10 @@ import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
+import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
+import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
 /**
@@ -18,8 +20,10 @@ public final class HudFeatureProvider implements FeatureProvider {
         FeatureCatalog catalog = context.service(FeatureCatalog.class);
         HudRenderService hud = context.service(HudRenderService.class);
         HudPositionService positions = context.service(HudPositionService.class);
+        VanillaHudService vanillaHud = context.service(VanillaHudService.class);
         ThemeService theme = context.service(ThemeService.class);
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme));
+        context.features().register(new HotBarFeature(hud, vanillaHud, theme));
     }
 }

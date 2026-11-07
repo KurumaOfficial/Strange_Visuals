@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "GuiGraphicsAccessor",
+    "GuiMixin",
     "KeyboardHandlerMixin",
     "MinecraftMixin"
   ],

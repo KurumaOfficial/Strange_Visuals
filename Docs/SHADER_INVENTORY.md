@@ -74,6 +74,10 @@ The `F019 Watermark` component icons use vanilla `RenderPipelines.GUI_TEXTURED`;
 shader or pipeline is introduced. A linear-filter check against Soup's image renderer remains part
 of the Watermark golden task.
 
+The `F010 HotBar` items, status-bar icons and experience icon use the vanilla item/`GUI_TEXTURED`
+paths; the HotBar panel/selection/bars reuse `sdf_rect`, `sdf_outline` and `gui_text`. No new shader
+is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

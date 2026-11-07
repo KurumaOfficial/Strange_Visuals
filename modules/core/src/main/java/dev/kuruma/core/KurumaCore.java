@@ -7,6 +7,8 @@ import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
+import dev.kuruma.api.hud.VanillaHudElement;
+import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.theme.ThemeService;
@@ -15,6 +17,7 @@ import dev.kuruma.core.gui.GuiThemeContextImpl;
 import dev.kuruma.core.gui.GuiThemeRegistryImpl;
 import dev.kuruma.core.hud.HudPositionServiceImpl;
 import dev.kuruma.core.hud.HudRenderServiceImpl;
+import dev.kuruma.core.hud.VanillaHudServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
@@ -57,6 +60,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final MutableThemeService themeService = new MutableThemeService();
     private final HudRenderServiceImpl hudRenderService = new HudRenderServiceImpl();
     private final HudPositionServiceImpl hudPositionService = new HudPositionServiceImpl();
+    private final VanillaHudServiceImpl vanillaHudService = new VanillaHudServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private boolean firstTickLogged;
@@ -69,6 +73,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(FeatureCatalog.class, featureCatalog);
         services.register(HudRenderService.class, hudRenderService);
         services.register(HudPositionService.class, hudPositionService);
+        services.register(VanillaHudService.class, vanillaHudService);
         loadFeatureProviders();
 
         Path configFile = FabricLoader.getInstance()
@@ -137,6 +142,19 @@ public final class KurumaCore implements ClientModInitializer {
             return;
         }
         core.hudRenderService.renderAll(graphics, partialTick);
+    }
+
+    /**
+     * Returns whether a vanilla HUD layer is suppressed by a feature.
+     *
+     * <p>Called from the narrow hooks mixins; reads a volatile mask and performs no allocation.</p>
+     *
+     * @param element vanilla HUD layer
+     * @return {@code true} when the layer must not render
+     */
+    public static boolean isVanillaHudHidden(VanillaHudElement element) {
+        KurumaCore core = instance;
+        return core != null && core.vanillaHudService.isHidden(element);
     }
 
     /**

@@ -42,6 +42,29 @@ public final class HudPaint {
         float height,
         ThemePalette palette
     ) {
+        panel(graphics, x, y, width, height, PANEL_RADIUS, palette);
+    }
+
+    /**
+     * Draws a Soup-style panel with an explicit corner radius.
+     *
+     * @param graphics target GUI graphics
+     * @param x        left edge
+     * @param y        top edge
+     * @param width    panel width
+     * @param height   panel height
+     * @param radius   corner radius in GUI pixels
+     * @param palette  active theme palette
+     */
+    public static void panel(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        ThemePalette palette
+    ) {
         int fill = withAlpha(palette.rectColor(), PANEL_FILL_ALPHA);
         KurumaRender.gradientRoundedRect(
             graphics,
@@ -49,7 +72,7 @@ public final class HudPaint {
             y,
             width,
             height,
-            PANEL_RADIUS,
+            radius,
             PANEL_SOFTNESS,
             fill,
             fill,
@@ -62,7 +85,7 @@ public final class HudPaint {
             y,
             width,
             height,
-            PANEL_RADIUS,
+            radius,
             PANEL_THICKNESS,
             palette.outlineColor()
         );
@@ -186,6 +209,20 @@ public final class HudPaint {
         int r = Math.min(255, Math.round(((argb >>> 16) & 0xFF) / factor));
         int g = Math.min(255, Math.round(((argb >>> 8) & 0xFF) / factor));
         int b = Math.min(255, Math.round((argb & 0xFF) / factor));
+        return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+    }
+
+    /**
+     * Matches Soup's {@code ColorUtil.multDark}: multiplies each channel by the factor.
+     *
+     * @param argb   ARGB color
+     * @param factor multiplier in {@code [0, 1]}
+     * @return adjusted color
+     */
+    public static int multDark(int argb, float factor) {
+        int r = Math.round(((argb >>> 16) & 0xFF) * factor);
+        int g = Math.round(((argb >>> 8) & 0xFF) * factor);
+        int b = Math.round((argb & 0xFF) * factor);
         return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
     }
 }

@@ -20,13 +20,14 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Feature enable states are persisted as `features.<id>.enabled`; startup applies them before default-enable resolution, and user toggles are written through the same debounced atomic config.
 - `F006 Armor` is implemented in `kuruma-features-hud`: Soup hotbar-slice layout with four armor slots, hotbar-relative positioning, hotbar-enabled panel path and persisted enable state; golden `tests/golden/kuruma-1.21.11/hud/armor/default.png`, Soup golden diff pending.
 - `F019 Watermark` is implemented for the Soup default path in `kuruma-features-hud`: six Soup settings (`Mono`/`Split`, background, separators, client info, system info), all nine components, Soup line balancing, persisted `10,10` position and the animated client-color icon. Golden `tests/golden/kuruma-1.21.11/hud/watermark/default.png`; Soup golden diff, animated `Client Name` gradient and icon-filter parity are pending.
+- `F010 HotBar` is implemented in `kuruma-features-hud`: Soup 182×22 panel, 20×20 selection ring, nine slots, offhand panel, experience level, `Default`/`Bars` status modes and `Bars Glow`/`Bars Text`/`Experience Bar` settings. `VanillaHudService` and a narrow `GuiMixin` suppress the vanilla hotbar/experience/status rows only while the feature is enabled. Golden `tests/golden/kuruma-1.21.11/hud/hotbar/default.png`; Soup golden diff, custom selected-item/overlay-message redraw and spectator/vehicle paths are pending.
 - `MULTI_SELECT` is a first-class setting type (`MultiSelect`, `MultiSelectSetting`) with JSON persistence, a Theme 1 checkbox dropdown and debug API support; it is the setting contract required by Soup HUD component lists.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
 - `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: Soup 1.21.4 goldens for `F006`/`F019`, then `F010 HotBar` (P0), which needs a hooks-side vanilla hotbar hide mixin.
+`0/50` features are parity-proven. Next: Soup 1.21.4 goldens for `F006`/`F010`/`F019`, then `F013 ModulesList` or `F020 CrossHair` (P0); the HotBar selected-item/overlay-message paths and spectator/vehicle hotbar remain separate parity items.
 
 ## Build
 
@@ -135,6 +136,7 @@ Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. F
 - [ADR-0002: RenderPipeline registration](Docs/ADR/0002-render-pipeline-registration.md) - proposed lazy pipeline compilation and first GUI primitive.
 - [ADR-0003: Build variants & performance budget](Docs/ADR/0003-build-variants-and-performance-budget.md) - release/debug bundles and the no-visual-loss performance rule.
 - [ADR-0004: MultiSelect setting](Docs/ADR/0004-multiselect-setting.md) - typed multi-select settings for HUD component lists.
+- [ADR-0005: Vanilla HUD suppression](Docs/ADR/0005-vanilla-hud-suppression.md) - per-layer vanilla HUD hiding used by HotBar.
 - [Debug API & MCP](Docs/005__DEBUG_API.md) - debug-only HTTP/MCP automation, frame logs and screenshots.
 
 ## Hard rules

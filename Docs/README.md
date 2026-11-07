@@ -16,6 +16,7 @@
 | ADR-0002 | [RenderPipeline registration](ADR/0002-render-pipeline-registration.md) | `PROPOSED` | Ленивая компиляция пайплайнов и первый GUI-примитив |
 | ADR-0003 | [Build variants & performance budget](ADR/0003-build-variants-and-performance-budget.md) | `ACCEPTED` | Release/debug bundle, правило «железо без потери визуала» |
 | ADR-0004 | [MultiSelect setting](ADR/0004-multiselect-setting.md) | `ACCEPTED` | Новый тип настройки для HUD-компонентов |
+| ADR-0005 | [Vanilla HUD suppression](ADR/0005-vanilla-hud-suppression.md) | `ACCEPTED` | Сервис скрытия vanilla-слоёв HUD |
 | 005 | [Debug API & MCP](005__DEBUG_API.md) | `ACTIVE` | HTTP/MCP, per-frame logs, screenshots, AI-автоматизация |
 | — | [Agent Prompt](AGENT_PROMPT.md) | `ACTIVE` | Мастер-промт для AI-исполнителей |
 | — | [Session Bootstrap Prompt](SESSION_BOOTSTRAP_PROMPT.md) | `ACTIVE` | Универсальный промт для нового чата, без конкретной задачи |

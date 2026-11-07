@@ -97,7 +97,7 @@ asset copies; a pixel diff against Soup's baked `hue.png` is still pending.
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
 |---|---|---|---|---|---|---|
-| HUD-001 | `HOTBAR_SLOT_STEP` | 20 | AUDIT-RECODE | HotBar | Шаг слотов | `CANDIDATE` |
+| HUD-001 | `HOTBAR_SLOT_STEP` | 20 | Soup `HotBar.drawDraggable` | HotBar | Шаг слотов | `CANDIDATE` |
 | HUD-002 | `HOTBAR_WIDTH` | 182 | AUDIT-RECODE | HotBar | Ширина хотбара | `CANDIDATE` |
 | HUD-003 | `ARMOR_ELEMENT_WIDTH` | 82 | AUDIT-RECODE | Armor | Ширина элемента | `CANDIDATE` |
 | HUD-004 | `ARMOR_ELEMENT_HEIGHT` | 22 | AUDIT-RECODE | Armor | Высота элемента | `CANDIDATE` |
@@ -159,6 +159,41 @@ of the Soup golden task.
 
 `Armor` — non-draggable элемент: позиция вычисляется от центра экрана, main arm и состояния
 `HotBar`; запись в `hudPositions` для него не используется.
+
+### 3.2. HotBar (Soup `HotBar` draggable + `HotBarStatusRenderer`)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HOTBAR-001 | `HOTBAR_WIDTH` | 182 | Soup `HotBar` constructor | Panel | Ширина панели | `CANDIDATE` |
+| HOTBAR-002 | `HOTBAR_HEIGHT` | 22 | Soup `HotBar` constructor | Panel | Высота панели | `CANDIDATE` |
+| HOTBAR-003 | `HOTBAR_PANEL_HEIGHT` | 23 | Soup `HotBar.drawDraggable` | Panel | Высота фона с обводкой | `CANDIDATE` |
+| HOTBAR-004 | `HOTBAR_BOTTOM_OFFSET` | 27 | Soup `HotBar.drawDraggable` | Position | `y = guiHeight - 27` | `CANDIDATE` |
+| HOTBAR-006 | `HOTBAR_SLOT_PADDING` | 2 | Soup `HotBar.drawDraggable` | Slots | Отступ слота от панели | `CANDIDATE` |
+| HOTBAR-007 | `HOTBAR_ITEM_INSET` | 1 | Soup `Render2DUtil.defaultDrawStack` | Items | Сдвиг предмета внутри слота | `CANDIDATE` |
+| HOTBAR-008 | `HOTBAR_SELECTION_SIZE` | 20 | Soup `HotBar.drawDraggable` | Selection | Размер рамки | `CANDIDATE` |
+| HOTBAR-009 | `HOTBAR_SELECTION_RADIUS` | 2.25 | Soup `HotBar.drawDraggable` | Selection | Скругление; Kuruma SDF API принимает int → 2 | `CANDIDATE` |
+| HOTBAR-010 | `HOTBAR_SELECTION_THICKNESS` | 3 | Soup `HotBar.drawDraggable` | Selection | Толщина рамки | `CANDIDATE` |
+| HOTBAR-011 | `HOTBAR_OFFHAND_RIGHT_OFFSET` | -28 | Soup `HotBar.drawDraggable` | Offhand | Смещение при правой руке | `CANDIDATE` |
+| HOTBAR-012 | `HOTBAR_OFFHAND_LEFT_OFFSET` | 198 | Soup `HotBar.drawDraggable` | Offhand | Смещение при левой руке | `CANDIDATE` |
+| HOTBAR-013 | `HOTBAR_OFFHAND_PANEL_SIZE` | 23 | Soup `HotBar.drawStack` | Offhand | Размер панели offhand | `CANDIDATE` |
+| HOTBAR-014 | `HOTBAR_EXP_LEVEL_FONT` | 16 | Soup `HotBar.drawExperienceBar` | Experience | Размер шрифта уровня | `CANDIDATE` |
+| HOTBAR-015 | `HOTBAR_EXP_LEVEL_Y_OFFSET` | 9.5 | Soup `HotBar.drawExperienceBar` | Experience | Позиция уровня над панелью | `CANDIDATE` |
+| HOTBAR-016 | `HOTBAR_BARS_WIDTH` | 81 | Soup `HotBarStatusRenderer` | Bars | Ширина статус-бара | `CANDIDATE` |
+| HOTBAR-017 | `HOTBAR_BARS_HEIGHT` | 9 | Soup `HotBarStatusRenderer` | Bars | Высота статус-бара | `CANDIDATE` |
+| HOTBAR-018 | `HOTBAR_BARS_RADIUS` | 2 | Soup `HotBarStatusRenderer` | Bars | Скругление | `CANDIDATE` |
+| HOTBAR-019 | `HOTBAR_BARS_OFFSET` | 91 | Soup `InGameHudMixin.renderCustomStatusBars` | Bars | Отступ от центра | `CANDIDATE` |
+| HOTBAR-020 | `HOTBAR_BARS_TOP_OFFSET` | 55 | Soup `renderCustomStatusBars` | Bars | `healthY = guiHeight - 55 + 12` | `CANDIDATE` |
+| HOTBAR-021 | `HOTBAR_BARS_ROW_OFFSET` | 12 | Soup `renderCustomStatusBars` | Bars | Внутренний сдвиг ряда | `CANDIDATE` |
+| HOTBAR-022 | `HOTBAR_BARS_ROW_GAP` | 15 | Soup `renderCustomStatusBars` | Bars | Разрыв armor/air рядов | `CANDIDATE` |
+| HOTBAR-023 | `HOTBAR_EXP_BAR_WIDTH` | 182 | Soup `renderCustomStatusBars` | Bars | Ширина полосы опыта | `CANDIDATE` |
+| HOTBAR-024 | `HOTBAR_EXP_BAR_HEIGHT` | 4 | Soup `renderCustomStatusBars` | Bars | Высота полосы опыта | `CANDIDATE` |
+| HOTBAR-025 | `HOTBAR_EXP_BAR_BOTTOM_OFFSET` | 33 | Soup `renderCustomStatusBars` | Bars | `y = guiHeight - 33` | `CANDIDATE` |
+| HOTBAR-026 | `HOTBAR_BARS_TEXT_SIZE` | 12 | Soup `HotBarStatusRenderer` | Bars text | Размер текста | `CANDIDATE` |
+
+The HotBar bar icons (`hp`, `armor`, `food`, `air`) are ported from the decoded Soup assets to
+`assets/kuruma_features_hud/textures/hud/hotbar/*.png`; provenance is in `ASSET_INVENTORY.md`.
+The selection animation curve is a `CANDIDATE`: Kuruma currently uses per-frame exponential
+smoothing, while Soup uses `MathUtil.interpolateSmooth(1.0, ...)`.
 
 ---
 

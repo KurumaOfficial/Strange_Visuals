@@ -20,6 +20,17 @@
 
 Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/watermark/`.
 
+### 1.1. HotBar status icons
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `hp.png` | `assets/minecraft/textures/hotbar/hp.png` | Health bar icon | `PORTED` |
+| `armor.png` | `assets/minecraft/textures/hotbar/armor.png` | Armor bar icon | `PORTED` |
+| `food.png` | `assets/minecraft/textures/hotbar/food.png` | Hunger bar icon | `PORTED` |
+| `air.png` | `assets/minecraft/textures/hotbar/air.png` | Air bar icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/hotbar/`.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

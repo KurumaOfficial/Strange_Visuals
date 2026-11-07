@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F019` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F010`/`F019` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -43,7 +43,7 @@
 | F007 | BossBars | 0 | P1 | `NOT_STARTED` | 156×3.5, mixin |
 | F008 | Consumable | 5 | P1 | `NOT_STARTED` | 13 типов |
 | F009 | CoolDowns | 2 | P1 | `NOT_STARTED` | mixin cooldown |
-| F010 | HotBar | 5 | P0 | `NOT_STARTED` | 9 слотов + offhand |
+| F010 | HotBar | 5 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 182×22 panel, 20×20 selection, 9 slots, offhand, exp level, Default/Bars status modes; default baseline `tests/golden/kuruma-1.21.11/hud/hotbar/default.png`; Soup 1.21.4 golden diff pending |
 | F011 | HotKeys | 3 | P1 | `NOT_STARTED` | Active/All |
 | F012 | Inventory | 2 | P1 | `NOT_STARTED` | 9×3 |
 | F013 | ModulesList | 6 | P0 | `NOT_STARTED` | градиент/сортировка |
@@ -156,7 +156,8 @@
 | INFRA-10 | Persisted feature enable state (`features.<id>.enabled`), startup apply before default resolution, toggle listener | `DONE` | `FeatureManagerTest` (initial state/listener) + `ConfigServiceTest` (read/write/invalid); `set_feature` debug command; clean-client smoke |
 | INFRA-11 | `MULTI_SELECT` setting type (`MultiSelect`, `MultiSelectSetting`), JSON array persistence, config/GUI/debug support | `DONE` | `MultiSelectSettingTest`, `ConfigServiceTest` round-trip + invalid fallback, Theme 1 checkbox dropdown; feature `F019` consumes it |
 | INFRA-12 | SDF rounded-outline primitive (`kuruma:pipeline/sdf_outline`), real border ring so panel fill keeps its alpha | `DONE` | `SdfOutlineRectangleRenderStateTest`, pipeline/shader tests, Watermark/Armor panels |
+| INFRA-13 | `VanillaHudService` + narrow `GuiMixin`: per-layer suppression of vanilla hotbar, experience level and status rows | `DONE` | `VanillaHudServiceImplTest`; dev-client `GuiMixin` apply; HotBar enable/disable smoke (vanilla hotbar restored) |
 
-Статусы F001–F050 остаются без `PARITY`: `F003`/`F005`/`F006`/`F019` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..12 не доказывают визуальный паритет Soup.
+Статусы F001–F050 остаются без `PARITY`: `F003`/`F005`/`F006`/`F010`/`F019` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..13 не доказывают визуальный паритет Soup.
 
-`kuruma-render` содержит сплошной, SDF-скруглённый, четырёхугловой градиентный и SDF-outline GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. `F006 Armor` реализован как первая HUD-фича (Soup hotbar-slice path, 4 слота, persisted enable). `F019 Watermark` реализован для дефолтного пути Soup (Mono/FPS, 6 настроек, 9 компонентов, persisted position); для `PARITY` нужен Soup 1.21.4 golden и diff, а также анимированный градиент `Client Name` и проверка линейной фильтрации иконок. Следующий шаг — Soup golden для `F006`/`F019`, затем `F010 HotBar` (P0) с mixin-скрытием vanilla hotbar. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
+`kuruma-render` содержит сплошной, SDF-скруглённый, четырёхугловой градиентный и SDF-outline GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. `F006 Armor` реализован как первая HUD-фича (Soup hotbar-slice path, 4 слота, persisted enable). `F019 Watermark` реализован для дефолтного пути Soup (Mono/FPS, 6 настроек, 9 компонентов, persisted position). `F010 HotBar` реализован для дефолтного пути Soup (182×22 panel, 9 слотов, selection, offhand, exp level), плюс `Default`/`Bars` status modes и `VanillaHudService` для скрытия vanilla-слоёв. Для `PARITY` нужны Soup 1.21.4 golden/diff, кастомный redraw selected-item-name/overlay-message, spectator/vehicle hotbar и golden-подтверждение кривой selection-анимации. Следующий шаг — Soup golden для `F006`/`F010`/`F019`, затем `F013 ModulesList` или `F020 CrossHair` (P0). ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
