@@ -196,6 +196,42 @@ The HotBar bar icons (`hp`, `armor`, `food`, `air`) are ported from the decoded 
 The selection animation curve is a `CANDIDATE`: Kuruma currently uses per-frame exponential
 smoothing, while Soup uses `MathUtil.interpolateSmooth(1.0, ...)`.
 
+### 3.3. CrossHair (Soup `CrossHair` module + `CrosshairRenderer`)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| CROSS-001 | `CROSSHAIR_WIDTH` | 4.0 | Soup `CrossHair.size1Setting` | Cross | Длина лучей | `CANDIDATE` |
+| CROSS-002 | `CROSSHAIR_HEIGHT` | 1.0 | Soup `CrossHair.size2Setting` | Cross | Толщина лучей | `CANDIDATE` |
+| CROSS-003 | `CROSSHAIR_ATTACK_INDENT` | 10.0 | Soup `CrossHair.attackSetting` | Cross | Сдвиг от перезарядки | `CANDIDATE` |
+| CROSS-004 | `CROSSHAIR_INDENT` | 0.0 | Soup `CrossHair.indentSetting` | Cross | Базовый сдвиг | `CANDIDATE` |
+| CROSS-005 | `CROSSHAIR_OUTLINE_PADDING` | 1.0 | Soup `CrosshairRenderer.renderCrosshairLines` | Cross | Чёрная обводка | `CANDIDATE` |
+| CROSS-006 | `CROSSHAIR_OUTLINE_COLOR` | `0xFF000000` | Soup `ColorUtil.BLACK` | Cross | Цвет обводки | `CANDIDATE` |
+| CROSS-007 | `CROSSHAIR_BLOB_SIZE` | 6.0 | Soup `CrossHair.blobSizeSetting` | Blob | Базовый размер | `CANDIDATE` |
+| CROSS-008 | `CROSSHAIR_BLOB_THICKNESS` | 2.0 | Soup `CrossHair.blobThicknessSetting` | Blob | Настройка Soup (в рендерере не используется) | `CANDIDATE` |
+| CROSS-009 | `CROSSHAIR_OUTLINE_THICKNESS` | 3.5 | Soup `CrossHair.outlineThicknessSetting` | Blob | Толщина outline | `CANDIDATE` |
+| CROSS-010 | `CROSSHAIR_ATTACK_SIZE_MULTIPLIER` | 0.9 | Soup `CrossHair.attackSizeMultiplierSetting` | Blob | Рост при атаке | `CANDIDATE` |
+| CROSS-011 | `CROSSHAIR_ENTITY_WIDTH_MULTIPLIER` | 0.7 | Soup `CrossHair.entityWidthMultiplierSetting` | Blob | Ширина на цели | `CANDIDATE` |
+| CROSS-012 | `CROSSHAIR_ENTITY_HEIGHT_MULTIPLIER` | 0.2 | Soup `CrossHair.entityHeightMultiplierSetting` | Blob | Высота на цели | `CANDIDATE` |
+| CROSS-013 | `CROSSHAIR_HIT_STRETCH_MULTIPLIER` | 3.0 | Soup `CrossHair.hitStretchMultiplierSetting` | Blob | Растяжение удара | `CANDIDATE` |
+| CROSS-014 | `CROSSHAIR_FILL_MAX_ALPHA` | 0.5 | Soup `CrossHair.fillMaxAlphaSetting` | Blob | Максимальная заливка | `CANDIDATE` |
+| CROSS-015 | `CROSSHAIR_COLOR_ANIMATION_SPEED` | 2.0 | Soup `CrossHair.colorAnimationSpeedSetting` | Blob | Скорость цвета | `CANDIDATE` |
+| CROSS-016 | `CROSSHAIR_HIT_ANIMATION_SPEED` | 5.0 | Soup `CrossHair.hitAnimationSpeedSetting` | Blob | Скорость удара | `CANDIDATE` |
+| CROSS-017 | `CROSSHAIR_RING_SIZE` | 18.0 | Soup `CrossHair.ringSizeSetting` | Ring | Размер кольца | `CANDIDATE` |
+| CROSS-018 | `CROSSHAIR_RING_THICKNESS` | 0.3 | Soup `CrossHair.ringThicknessSetting` | Ring | Толщина кольца | `CANDIDATE` |
+| CROSS-019 | `CROSSHAIR_RING_ROUNDNESS` | 0.15 | Soup `CrossHair.ringRoundnessSetting` | Ring | Внутренний радиус | `CANDIDATE` |
+| CROSS-020 | `CROSSHAIR_DYNAMIC_RANGE` | 15.0 | Soup `CrossHair.dynamicRangeSetting` | Dynamic | Максимальный дрейф | `CANDIDATE` |
+| CROSS-021 | `CROSSHAIR_DYNAMIC_SPEED` | 3.0 | Soup `CrossHair.dynamicSpeedSetting` | Dynamic | Скорость дрейфа | `CANDIDATE` |
+| CROSS-022 | `CROSSHAIR_DYNAMIC_BACK_SPEED` | 5.0 | Soup `CrossHair.dynamicBackSpeedSetting` | Dynamic | Возврат к центру | `CANDIDATE` |
+| CROSS-023 | `CROSSHAIR_TARGET_COLOR` | `0xFFFF0000` | Soup `CrossHair.targetColorSetting` | Colors | Цвет цели | `CANDIDATE` |
+| CROSS-024 | `CROSSHAIR_COLOR_SMOOTHING_BASE` | 2.0 | Soup `CrosshairRenderer.render` | Colors | Скорость целевого цвета для Cross | `CANDIDATE` |
+| CROSS-025 | `CROSSHAIR_DEFAULT_COLOR_COUNT` | `Solo` | Soup `CrossHair.customColorsCount` | Colors | Дефолт custom-режима | `CANDIDATE` |
+| CROSS-026 | `CROSSHAIR_DEFAULT_COLOR_ANIMATION` | `Wave` | Soup `CrossHair.colorAnimation` | Colors | Дефолт custom-режима | `CANDIDATE` |
+
+The 31 CrossHair settings are registered with Soup identifiers and defaults. Default `Cross` geometry
+is implemented exactly; `Blob` uses the SDF fill/outline path, and `Ring` currently renders a full
+SDF ring because the Soup arc-progress shader is not ported yet. The invert-color path uses
+`Blaze3D BlendFunction.INVERT` (identical to Soup's blend).
+
 ---
 
 ## 4. Анимации

@@ -82,4 +82,21 @@ class PipelinesTest {
         assertFalse(pipeline.isWriteDepth());
         assertTrue(pipeline.getBlendFunction().isPresent());
     }
+
+    @Test
+    void guiInvertUsesBlazeInvertBlend() {
+        var pipeline = Pipelines.GUI_INVERT;
+
+        assertEquals("kuruma:pipeline/gui_invert", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/gui_solid", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/gui_solid", pipeline.getFragmentShader().toString());
+        assertEquals(DefaultVertexFormat.POSITION_COLOR, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertEquals(
+            java.util.Optional.of(com.mojang.blaze3d.pipeline.BlendFunction.INVERT),
+            pipeline.getBlendFunction()
+        );
+    }
 }

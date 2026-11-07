@@ -36,6 +36,25 @@ public final class Pipelines {
         .build();
 
     /**
+     * GUI invert-blend pipeline used by the Soup crosshair invert mode.
+     *
+     * <p>Uses Blaze3D's {@link BlendFunction#INVERT}, which is exactly Soup's
+     * {@code ONE_MINUS_DST_COLOR / ONE_MINUS_SRC_COLOR} blend.</p>
+     */
+    public static final RenderPipeline GUI_INVERT = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/gui_invert"))
+        .withVertexShader(Kuruma.id("core/gui_solid"))
+        .withFragmentShader(Kuruma.id("core/gui_solid"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.INVERT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
      * SDF rounded-rectangle vertex layout.
      *
      * <p>UV1 carries width/height, UV2 carries radius/softness in 1/16 pixel units.</p>

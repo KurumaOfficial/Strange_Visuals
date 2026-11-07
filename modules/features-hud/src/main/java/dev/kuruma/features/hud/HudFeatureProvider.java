@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
+import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
@@ -25,5 +26,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));
+        context.features().register(new CrosshairFeature(hud, vanillaHud, theme));
     }
 }

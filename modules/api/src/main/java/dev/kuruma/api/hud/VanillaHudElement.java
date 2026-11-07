@@ -12,5 +12,7 @@ public enum VanillaHudElement {
     /** The vanilla experience-level number above the hotbar. */
     EXPERIENCE_LEVEL,
     /** The vanilla health, armor, food and air rows. */
-    STATUS_BARS
+    STATUS_BARS,
+    /** The vanilla crosshair. */
+    CROSSHAIR
 }

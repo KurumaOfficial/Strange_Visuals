@@ -262,7 +262,7 @@ public final class KurumaRender {
         }
 
         int clampedRadius = Math.max(0, Math.min(radius, (int) (Math.min(width, height) / 2.0f)));
-        float clampedThickness = Math.max(0.5f, Math.min(thickness, 8.0f));
+        float clampedThickness = Math.max(0.5f, Math.min(thickness, 16.0f));
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
@@ -276,6 +276,98 @@ public final class KurumaRender {
             argb,
             clampedRadius,
             clampedThickness,
+            scissor
+        );
+        currentBridge.submit(graphics, state);
+        return true;
+    }
+
+    /**
+     * Draws a solid ARGB rectangle with float geometry.
+     *
+     * <p>This is the exact primitive for 0.5-pixel HUD lines such as the Soup crosshair arms;
+     * {@link #fill} remains the integer-compatible convenience path.</p>
+     *
+     * @param graphics target GUI graphics
+     * @param x        left edge in GUI coordinates
+     * @param y        top edge in GUI coordinates
+     * @param width    width in GUI pixels
+     * @param height   height in GUI pixels
+     * @param argb     ARGB color
+     * @return {@code true} when the quad was submitted
+     */
+    public static boolean solidQuad(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int argb
+    ) {
+        return submitSolidQuad(graphics, Pipelines.GUI_SOLID, x, y, width, height, argb);
+    }
+
+    /**
+     * Draws a solid ARGB rectangle with the invert blend.
+     *
+     * <p>Used by the Soup crosshair invert mode; the blend is Blaze3D's
+     * {@link com.mojang.blaze3d.pipeline.BlendFunction#INVERT}.</p>
+     *
+     * @param graphics target GUI graphics
+     * @param x        left edge in GUI coordinates
+     * @param y        top edge in GUI coordinates
+     * @param width    width in GUI pixels
+     * @param height   height in GUI pixels
+     * @param argb     ARGB color
+     * @return {@code true} when the quad was submitted
+     */
+    public static boolean invertedQuad(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int argb
+    ) {
+        return submitSolidQuad(graphics, Pipelines.GUI_INVERT, x, y, width, height, argb);
+    }
+
+    private static boolean submitSolidQuad(
+        GuiGraphics graphics,
+        com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
+        float x,
+        float y,
+        float width,
+        float height,
+        int argb
+    ) {
+        if (width <= 0.0f || height <= 0.0f) {
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; solid quads are disabled");
+            }
+            return false;
+        }
+
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        GuiSolidRenderState state = new GuiSolidRenderState(
+            pipeline,
+            TextureSetup.noTexture(),
+            pose,
+            x,
+            y,
+            x + width,
+            y + height,
+            argb,
             scissor
         );
         currentBridge.submit(graphics, state);
@@ -437,13 +529,20 @@ public final class KurumaRender {
                 LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_OUTLINE.getLocation());
                 return false;
             }
+            CompiledRenderPipeline invert = device.precompilePipeline(Pipelines.GUI_INVERT);
+            if (!invert.isValid()) {
+                warmUpFailed = true;
+                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_INVERT.getLocation());
+                return false;
+            }
             warmedUp = true;
             LOGGER.info(
-                "Kuruma render pipelines warmed up: {}, {}, {}, {}",
+                "Kuruma render pipelines warmed up: {}, {}, {}, {}, {}",
                 Pipelines.GUI_SOLID.getLocation(),
                 Pipelines.SDF_RECT.getLocation(),
                 Pipelines.GUI_TEXT.getLocation(),
-                Pipelines.SDF_OUTLINE.getLocation()
+                Pipelines.SDF_OUTLINE.getLocation(),
+                Pipelines.GUI_INVERT.getLocation()
             );
             return true;
         } catch (RuntimeException exception) {

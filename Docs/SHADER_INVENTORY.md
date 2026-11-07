@@ -78,6 +78,10 @@ The `F010 HotBar` items, status-bar icons and experience icon use the vanilla it
 paths; the HotBar panel/selection/bars reuse `sdf_rect`, `sdf_outline` and `gui_text`. No new shader
 is introduced.
 
+The `F020 CrossHair` default Cross uses `GuiSolidRenderState` on the existing `gui_solid` shader;
+invert mode uses the same shader with Blaze3D `BlendFunction.INVERT` (`kuruma:pipeline/gui_invert`).
+Blob/Ring reuse `sdf_rect`/`sdf_outline`. No new shader file is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

@@ -15,5 +15,7 @@ class KurumaRenderTest {
         assertFalse(KurumaRender.gradientRoundedRect(null, 0, 0, 1, 0, 4, 1.0f, 0, 0, 0, 0));
         assertFalse(KurumaRender.outlineRoundedRect(null, 0, 0, 0, 1, 4, 2.0f, 0xFFFFFFFF));
         assertFalse(KurumaRender.outlineRoundedRect(null, 0, 0, 1, 0, 4, 2.0f, 0xFFFFFFFF));
+        assertFalse(KurumaRender.solidQuad(null, 0, 0, 0, 1, 0xFFFFFFFF));
+        assertFalse(KurumaRender.solidQuad(null, 0, 0, 1, 0, 0xFFFFFFFF));
     }
 }

@@ -21,13 +21,14 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - `F006 Armor` is implemented in `kuruma-features-hud`: Soup hotbar-slice layout with four armor slots, hotbar-relative positioning, hotbar-enabled panel path and persisted enable state; golden `tests/golden/kuruma-1.21.11/hud/armor/default.png`, Soup golden diff pending.
 - `F019 Watermark` is implemented for the Soup default path in `kuruma-features-hud`: six Soup settings (`Mono`/`Split`, background, separators, client info, system info), all nine components, Soup line balancing, persisted `10,10` position and the animated client-color icon. Golden `tests/golden/kuruma-1.21.11/hud/watermark/default.png`; Soup golden diff, animated `Client Name` gradient and icon-filter parity are pending.
 - `F010 HotBar` is implemented in `kuruma-features-hud`: Soup 182×22 panel, 20×20 selection ring, nine slots, offhand panel, experience level, `Default`/`Bars` status modes and `Bars Glow`/`Bars Text`/`Experience Bar` settings. `VanillaHudService` and a narrow `GuiMixin` suppress the vanilla hotbar/experience/status rows only while the feature is enabled. Golden `tests/golden/kuruma-1.21.11/hud/hotbar/default.png`; Soup golden diff, custom selected-item/overlay-message redraw and spectator/vehicle paths are pending.
+- `F020 CrossHair` is implemented in `kuruma-features-hud`: all 31 Soup settings, default `Cross` (4×1 arms, black outline, Sync color, attack indent), `Blob` fill/outline and `Ring` full-ring modes, dynamic drift, custom color wave and Blaze3D `INVERT` blend. Golden `tests/golden/kuruma-1.21.11/hud/crosshair/default.png`; Soup golden diff and the Ring arc-progress port are pending.
 - `MULTI_SELECT` is a first-class setting type (`MultiSelect`, `MultiSelectSetting`) with JSON persistence, a Theme 1 checkbox dropdown and debug API support; it is the setting contract required by Soup HUD component lists.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
 - `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: Soup 1.21.4 goldens for `F006`/`F010`/`F019`, then `F013 ModulesList` or `F020 CrossHair` (P0); the HotBar selected-item/overlay-message paths and spectator/vehicle hotbar remain separate parity items.
+`0/50` features are parity-proven. Next: Soup 1.21.4 goldens for `F006`/`F010`/`F019`/`F020`, then `F013 ModulesList` or `F018 TargetHud` (P0); the HotBar selected-item/overlay-message paths, spectator/vehicle hotbar and the CrossHair Ring arc-progress remain separate parity items.
 
 ## Build
 

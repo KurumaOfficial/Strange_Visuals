@@ -39,6 +39,17 @@ public abstract class GuiMixin {
         }
     }
 
+    @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideVanillaCrosshair(
+        GuiGraphics graphics,
+        DeltaTracker deltaTracker,
+        CallbackInfo callbackInfo
+    ) {
+        if (KurumaCore.isVanillaHudHidden(VanillaHudElement.CROSSHAIR)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Redirect(
         method = "renderHotbarAndDecorations",
         at = @At(

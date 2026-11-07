@@ -20,12 +20,12 @@ vanilla work, and the render-thread check must be allocation-free.
 
 Add `VanillaHudService` in `kuruma-api`:
 
-- `VanillaHudElement` enum: `HOTBAR`, `EXPERIENCE_LEVEL`, `STATUS_BARS`;
+- `VanillaHudElement` enum: `HOTBAR`, `EXPERIENCE_LEVEL`, `STATUS_BARS`, `CROSSHAIR`;
 - `setHidden(element, hidden)` and `isHidden(element)`;
 - core implementation stores a single `AtomicInteger` bit mask;
 - `kuruma-hooks` contains a narrow `GuiMixin` that queries
   `KurumaCore.isVanillaHudHidden(element)` and cancels only the corresponding vanilla method:
-  `renderItemHotbar`, `renderPlayerHealth`, and the inline
+  `renderItemHotbar`, `renderPlayerHealth`, `renderCrosshair`, and the inline
   `ContextualBarRenderer.renderExperienceLevel` call;
 - features set/clear their own flags in `onEnable`/`onDisable`.
 
