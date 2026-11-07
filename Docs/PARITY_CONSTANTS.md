@@ -192,6 +192,7 @@ of the Soup golden task.
 
 The HotBar bar icons (`hp`, `armor`, `food`, `air`) are ported from the decoded Soup assets to
 `assets/kuruma_features_hud/textures/hud/hotbar/*.png`; provenance is in `ASSET_INVENTORY.md`.
+`HOTBAR-005` is intentionally not duplicated: the 20-pixel slot step is registered as `HUD-001`.
 The selection animation curve is a `CANDIDATE`: Kuruma currently uses per-frame exponential
 smoothing, while Soup uses `MathUtil.interpolateSmooth(1.0, ...)`.
 
