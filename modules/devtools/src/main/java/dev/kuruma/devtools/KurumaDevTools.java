@@ -1,6 +1,8 @@
 package dev.kuruma.devtools;
 
 import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.hud.HudPositionService;
+import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
@@ -8,6 +10,7 @@ import dev.kuruma.devtools.debug.DebugCommandExecutor;
 import dev.kuruma.devtools.debug.DebugFrameLogger;
 import dev.kuruma.devtools.debug.DebugLogBuffer;
 import dev.kuruma.devtools.debug.DebugServer;
+import dev.kuruma.devtools.hud.HudSmokeElement;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -34,6 +37,8 @@ public final class KurumaDevTools implements ClientModInitializer {
     private static boolean menuOpened;
     private static boolean debugApiStarted;
     private static boolean debugApiFailed;
+    private static boolean hudSmokeRegistered;
+    private static boolean hudSmokeFailed;
     private static DebugServer debugServer;
     private static DebugFrameLogger debugFrameLogger;
 
@@ -43,6 +48,7 @@ public final class KurumaDevTools implements ClientModInitializer {
         if (debugApiEnabled) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> startDebugApi());
         }
+        ClientTickEvents.END_CLIENT_TICK.register(client -> startHudSmoke());
 
         if (Boolean.getBoolean(OPEN_MENU_PROPERTY)) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -64,6 +70,32 @@ public final class KurumaDevTools implements ClientModInitializer {
             });
             LOGGER.info("Kuruma render smoke overlay registered for {}", RENDER_SMOKE);
         });
+    }
+
+    private static void startHudSmoke() {
+        if (hudSmokeRegistered || hudSmokeFailed) {
+            return;
+        }
+        HudRenderService hud;
+        HudPositionService positions;
+        ThemeService theme;
+        try {
+            hud = KurumaCore.service(HudRenderService.class);
+            positions = KurumaCore.service(HudPositionService.class);
+            theme = KurumaCore.service(ThemeService.class);
+        } catch (IllegalStateException exception) {
+            LOGGER.debug("Kuruma HUD smoke waits for core initialization", exception);
+            return;
+        }
+
+        try {
+            hud.register(new HudSmokeElement(theme, positions));
+            hudSmokeRegistered = true;
+            LOGGER.info("Kuruma HUD smoke element registered");
+        } catch (RuntimeException exception) {
+            hudSmokeFailed = true;
+            LOGGER.error("Kuruma HUD smoke element failed to register", exception);
+        }
     }
 
     private static void startDebugApi() {

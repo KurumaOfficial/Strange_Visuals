@@ -80,6 +80,22 @@ public final class FeatureManager implements FeatureRegistry {
     /**
      * Returns an immutable snapshot of the registered features.
      *
+     * <p>Unlike {@link #features()}, this method is available before {@link #freeze()} and is used
+     * by the composition root to create the config service before default features are enabled.</p>
+     *
+     * @return immutable registered feature snapshot
+     */
+    public List<Feature> registeredFeatures() {
+        List<Feature> snapshot = new ArrayList<>(tickOrder.size());
+        for (int i = 0; i < tickOrder.size(); i++) {
+            snapshot.add(tickOrder.get(i).feature);
+        }
+        return List.copyOf(snapshot);
+    }
+
+    /**
+     * Returns an immutable snapshot of the registered features.
+     *
      * <p>The snapshot is populated by {@link #freeze()} and is empty before registration closes.</p>
      *
      * @return immutable feature snapshot

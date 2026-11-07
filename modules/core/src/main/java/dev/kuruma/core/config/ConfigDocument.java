@@ -2,6 +2,7 @@ package dev.kuruma.core.config;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.Setting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,7 @@ final class ConfigDocument {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/config");
 
     private final ConfigIndex index;
+    private final Set<String> invalidHudPositions = new HashSet<>();
     private JsonObject root;
     private boolean dirty;
     private boolean readOnly;
@@ -82,6 +84,83 @@ final class ConfigDocument {
 
     JsonObject root() {
         return root;
+    }
+
+    /**
+     * Returns a stored HUD position or the supplied defaults.
+     *
+     * <p>The expected shape is {@code "hudPositions": {"element": {"x": 10, "y": 20}}}. Invalid
+     * entries are warned about once and fall back to defaults without breaking the load.</p>
+     *
+     * @param elementId stable element identifier
+     * @param defaultX  default X
+     * @param defaultY  default Y
+     * @return stored or default position
+     */
+    HudPosition hudPosition(String elementId, int defaultX, int defaultY) {
+        Objects.requireNonNull(elementId, "elementId");
+        JsonObject positions = ensureObject(ConfigKeys.HUD_POSITIONS);
+        JsonElement raw = positions.get(elementId);
+        if (raw == null) {
+            return new HudPosition(defaultX, defaultY);
+        }
+        if (!raw.isJsonObject()) {
+            warnInvalidPosition(elementId, "entry is not an object");
+            return new HudPosition(defaultX, defaultY);
+        }
+        JsonObject entry = raw.getAsJsonObject();
+        Integer x = readCoordinate(entry.get("x"));
+        Integer y = readCoordinate(entry.get("y"));
+        if (x == null || y == null) {
+            warnInvalidPosition(elementId, "x/y must be integers");
+            return new HudPosition(defaultX, defaultY);
+        }
+        return new HudPosition(x, y);
+    }
+
+    /**
+     * Stores a HUD position.
+     *
+     * @param elementId stable element identifier
+     * @param x         horizontal coordinate
+     * @param y         vertical coordinate
+     * @return {@code true} when the document changed
+     */
+    boolean setHudPosition(String elementId, int x, int y) {
+        Objects.requireNonNull(elementId, "elementId");
+        JsonObject positions = ensureObject(ConfigKeys.HUD_POSITIONS);
+        JsonElement raw = positions.get(elementId);
+        JsonObject entry;
+        if (raw != null && raw.isJsonObject()) {
+            entry = raw.getAsJsonObject();
+        } else {
+            entry = new JsonObject();
+            positions.add(elementId, entry);
+        }
+        if (entry.has("x") && entry.has("y")) {
+            Integer currentX = readCoordinate(entry.get("x"));
+            Integer currentY = readCoordinate(entry.get("y"));
+            if (currentX != null && currentY != null && currentX == x && currentY == y) {
+                return false;
+            }
+        }
+        entry.addProperty("x", x);
+        entry.addProperty("y", y);
+        dirty = true;
+        return true;
+    }
+
+    private Integer readCoordinate(JsonElement element) {
+        if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
+            return null;
+        }
+        return element.getAsInt();
+    }
+
+    private void warnInvalidPosition(String elementId, String reason) {
+        if (invalidHudPositions.add(elementId)) {
+            LOGGER.warn("Invalid HUD position for '{}': {}; using defaults", elementId, reason);
+        }
     }
 
     boolean isDirty() {

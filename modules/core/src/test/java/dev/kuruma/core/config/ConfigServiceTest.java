@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.Settings;
@@ -219,6 +220,45 @@ class ConfigServiceTest {
             service.load();
         }
         assertEquals(new MultiColor(0xFF112233, 0xFF445566, 0xFF778899, 0xFFAABBCC), reloaded.value());
+    }
+
+    @Test
+    void hudPositionDefaultsAndPersists(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        try (ConfigService service = newService(file, new TestFeature("test"))) {
+            service.load();
+            assertEquals(new HudPosition(10, 20), service.hudPosition("watermark", 10, 20));
+            service.setHudPosition("watermark", 30, 40);
+            assertEquals(new HudPosition(30, 40), service.hudPosition("watermark", 10, 20));
+            service.saveNowBlocking();
+        }
+
+        JsonObject watermark = read(file).getAsJsonObject("hudPositions").getAsJsonObject("watermark");
+        assertEquals(30, watermark.get("x").getAsInt());
+        assertEquals(40, watermark.get("y").getAsInt());
+
+        try (ConfigService reloaded = newService(file, new TestFeature("test"))) {
+            reloaded.load();
+            assertEquals(new HudPosition(30, 40), reloaded.hudPosition("watermark", 10, 20));
+        }
+    }
+
+    @Test
+    void invalidHudPositionFallsBackToDefaults(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Files.writeString(file, """
+            {
+              "schemaVersion": 1,
+              "features": {},
+              "hudPositions": {"watermark": "not-an-object", "other": {"x": "bad", "y": 4}}
+            }
+            """);
+
+        try (ConfigService service = newService(file, new TestFeature("test"))) {
+            service.load();
+            assertEquals(new HudPosition(10, 20), service.hudPosition("watermark", 10, 20));
+            assertEquals(new HudPosition(10, 20), service.hudPosition("other", 10, 20));
+        }
     }
 
     @Test

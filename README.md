@@ -16,15 +16,18 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
 - GUI Theme 1 menu shell: `322x233` panel, category rail, feature cards, enum/boolean/number rows, scrolling, drag, open/close animation, and a floating HSV color editor; open with `0`.
 - Theme 1 HSV color window follows Soup `ColorWindow` geometry: `138x50` SV square, hue and alpha rulers, focusable eight-digit ARGB hex field, alpha-percent scroll box and the 33 default Soup swatches. Rendering uses the four-corner gradient extension of `kuruma:pipeline/sdf_rect`.
+- HUD foundation: `HudElement`/`HudRenderService` API, persisted `hudPositions` in the atomic config, Fabric `HudElementRegistry` bridge at `kuruma:hud`, `hideGui` handling and three-failure isolation. A debug-only `kuruma_devtools:hud_smoke` element proves the path in a world.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
+- `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: capture the Soup 1.21.4 golden for the color window, then `F004 StyleSwitcher`, then the first HUD feature.
+`0/50` features are parity-proven. Next: `F019 Watermark` (P0, first HUD element) on top of the HUD foundation, then `F010 HotBar`; the Soup color-window golden remains a separate parity task.
 
 ## Build
 
-Prerequisites: JDK 21.
+Prerequisites: JDK 21. The client runtime also requires Fabric Loader `0.20.1` and Fabric API
+`0.141.6+1.21.11` (the HUD bridge uses `HudElementRegistry` from Fabric API).
 
 ```powershell
 .\gradlew.bat build
@@ -67,7 +70,7 @@ javac -d build/color-tool tools/ColorStripGenerator.java
 java -cp build/color-tool ColorStripGenerator modules/themes-gui/src/main/resources/assets/kuruma_themes_gui/textures/gui
 ```
 
-The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-themes-gui`, the render smoke overlay and the debug API. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
+The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-themes-gui`, the GUI render smoke overlay, the debug-only HUD smoke element and the debug API. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
 
 ## Config
 
@@ -84,6 +87,19 @@ Path: `config/kuruma/client.json` under the Fabric config directory.
   "hudPositions": {}
 }
 ```
+
+HUD elements store positions by stable element ID:
+
+```json
+{
+  "hudPositions": {
+    "kuruma_features_hud:watermark": { "x": 10, "y": 10 }
+  }
+}
+```
+
+Positions are read through `HudPositionService`, written by the HUD editor and saved by the same
+atomic, debounced config writer as feature settings.
 
 Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. For example, `features.language.language` accepts `EN_US` or `RU_RU`. Writes are debounced (1 s), serialized on a dedicated IO thread and performed through a temporary file plus an atomic move. Unknown keys and unknown feature sections are preserved. A file with a newer `schemaVersion` is treated as read-only and is never overwritten.
 

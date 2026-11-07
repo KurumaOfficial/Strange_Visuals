@@ -1,6 +1,7 @@
 package dev.kuruma.core.config;
 
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.Setting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,6 +117,45 @@ public final class ConfigService implements AutoCloseable {
             }
             dirty = true;
             lastChangeNanos = System.nanoTime();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Returns a stored HUD position or the supplied defaults.
+     *
+     * @param elementId stable HUD element identifier
+     * @param defaultX  default horizontal coordinate
+     * @param defaultY  default vertical coordinate
+     * @return stored or default position
+     */
+    public HudPosition hudPosition(String elementId, int defaultX, int defaultY) {
+        lock.lock();
+        try {
+            return document.hudPosition(elementId, defaultX, defaultY);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Stores a HUD position and schedules an atomic, debounced save.
+     *
+     * @param elementId stable HUD element identifier
+     * @param x         horizontal coordinate
+     * @param y         vertical coordinate
+     */
+    public void setHudPosition(String elementId, int x, int y) {
+        lock.lock();
+        try {
+            if (document.isReadOnly() || closed.get()) {
+                return;
+            }
+            if (document.setHudPosition(elementId, x, y)) {
+                dirty = true;
+                lastChangeNanos = System.nanoTime();
+            }
         } finally {
             lock.unlock();
         }

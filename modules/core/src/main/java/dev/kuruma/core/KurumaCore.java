@@ -4,12 +4,16 @@ import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeProvider;
+import dev.kuruma.api.hud.HudPositionService;
+import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.gui.GuiThemeContextImpl;
 import dev.kuruma.core.gui.GuiThemeRegistryImpl;
+import dev.kuruma.core.hud.HudPositionServiceImpl;
+import dev.kuruma.core.hud.HudRenderServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
@@ -18,6 +22,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -49,6 +54,8 @@ public final class KurumaCore implements ClientModInitializer {
     private final SimpleServiceRegistry services = new SimpleServiceRegistry();
     private final JsonLocalizationService localizationService = new JsonLocalizationService();
     private final MutableThemeService themeService = new MutableThemeService();
+    private final HudRenderServiceImpl hudRenderService = new HudRenderServiceImpl();
+    private final HudPositionServiceImpl hudPositionService = new HudPositionServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private boolean firstTickLogged;
@@ -59,17 +66,20 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(LocalizationService.class, localizationService);
         services.register(ThemeService.class, themeService);
         services.register(FeatureCatalog.class, featureCatalog);
+        services.register(HudRenderService.class, hudRenderService);
+        services.register(HudPositionService.class, hudPositionService);
         loadFeatureProviders();
-        featureManager.freeze();
-        loadGuiThemes();
-        loadGuiRenderBridge();
 
         Path configFile = FabricLoader.getInstance()
             .getConfigDir()
             .resolve("kuruma")
             .resolve("client.json");
-        configService = new ConfigService(configFile, featureManager.features());
+        configService = new ConfigService(configFile, featureManager.registeredFeatures());
+        hudPositionService.attach(configService);
         configService.load();
+        featureManager.freeze();
+        loadGuiThemes();
+        loadGuiRenderBridge();
         Runtime.getRuntime().addShutdownHook(new Thread(configService::close, "kuruma-config-save"));
 
         LOGGER.info(
@@ -95,6 +105,26 @@ public final class KurumaCore implements ClientModInitializer {
             LOGGER.info("Kuruma client tick hook active");
         }
         core.featureManager.tick();
+    }
+
+    /**
+     * Dispatches the Fabric HUD layer into the registered Kuruma HUD elements.
+     *
+     * <p>Called by the hooks-side {@code HudElementRegistry} bridge. Respects the vanilla
+     * {@code hideGui} option, matching Soup's HUD visibility rule.</p>
+     *
+     * @param graphics    current GUI graphics
+     * @param partialTick game-time partial tick
+     */
+    public static void renderHud(GuiGraphics graphics, float partialTick) {
+        KurumaCore core = instance;
+        if (core == null) {
+            return;
+        }
+        if (Minecraft.getInstance().options.hideGui) {
+            return;
+        }
+        core.hudRenderService.renderAll(graphics, partialTick);
     }
 
     /**

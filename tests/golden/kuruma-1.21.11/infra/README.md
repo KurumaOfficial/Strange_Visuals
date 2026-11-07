@@ -24,3 +24,9 @@ The SDF element is submitted through the hooks-side `GuiRenderBridge`; scissor p
 This is **not** a Soup parity baseline. It only proves that the Kuruma GUI pipelines compile, warm up
 and draw through the modern GUI render path. Soup golden screenshots live under
 `tests/golden/soup-1.21.4/` and require a controlled scene per `002__VISUAL_PARITY.md`.
+
+`hud_smoke.png` — INFRA-09 HUD bridge screenshot in the existing `New World` dev save. The debug-only
+`kuruma_devtools:hud_smoke` element is rendered through Fabric `HudElementRegistry` at
+`kuruma:hud`, reads its default position `(12, 36)` from `hudPositions`, and draws the theme panel,
+accent bar and `Kuruma HUD` text through the same SDF/text pipelines as the GUI. It is a smoke
+element, not a Soup feature and not a parity baseline.

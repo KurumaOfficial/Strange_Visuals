@@ -4,6 +4,8 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureStatus;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -110,6 +112,19 @@ class FeatureManagerTest {
         assertTrue(manager.toggle("toggle"));
         assertFalse(manager.toggle("toggle"));
         assertFalse(manager.isEnabled("toggle"));
+    }
+
+    @Test
+    void registeredFeaturesAreAvailableBeforeFreeze() {
+        FeatureManager manager = new FeatureManager();
+        RecordingFeature feature = new RecordingFeature("early");
+        manager.register(feature);
+
+        assertEquals(List.of(feature), manager.registeredFeatures());
+        assertTrue(manager.features().isEmpty());
+
+        manager.freeze();
+        assertEquals(List.of(feature), manager.features());
     }
 
     @Test

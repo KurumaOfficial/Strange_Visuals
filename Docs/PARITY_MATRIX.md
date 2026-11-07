@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -32,7 +32,7 @@
 | F001 | FakePlayer | 4 | P2 | `NOT_STARTED` | 3 миксина + entity rendering |
 | F002 | KeyBind | 1 | P2 | `NOT_STARTED` | Keybinding-хук |
 | F003 | Language | 1 | P0 | `IN_PROGRESS` | en/ru; settings/config/localization + GUI row готовы, golden diff pending |
-| F004 | StyleSwitcher | 2 | P0 | `NOT_STARTED` | GUI/HUD темы |
+| F004 | StyleSwitcher | 2 | P0 | `BLOCKED` | В Soup 3.0.0-beta исходник StyleSwitcher/GUI-HUD theme registry отсутствует: темы жёстко заданы, `Theme` управляет только палитрами. Нужен owner decision: ADR на вырезание или указание версии-источника |
 | F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config + GUI rows готовы; Theme 1 HSV color window (SV/hue/alpha/HEX/33 swatches) реализовано; Soup golden diff и полный text-editor selection/clipboard pending |
 
 ## 3. HUD Draggable
@@ -152,7 +152,8 @@
 | INFRA-06 | Debug/release bundle split: `kuruma-<version>.jar` (6 modules) and `kuruma-<version>-debug.jar` (7 modules) | `DONE` | `bundleJar` + `bundleDebugJar`; `verifyBundle` + `verifyDebugBundle`; ADR-0003 |
 | INFRA-07 | Debug per-frame log, HTTP API, MCP JSON-RPC, screenshot/setting/input commands | `DONE` | `config/kuruma/debug/frames.log` at 60 fps; `/state`, `/command`, `/mcp`; `Docs/005__DEBUG_API.md` |
 | INFRA-08 | Four-corner gradient SDF rectangle (`SdfGradientRectangleRenderState`, `KurumaRender.gradientRoundedRect`) and Theme 1 HSV color window | `DONE` | 14 themes-gui tests + render tests; `tests/golden/kuruma-1.21.11/gui/theme1/color-picker.png`; devtools click/SV/preset smoke |
+| INFRA-09 | HUD element API (`HudElement`, `HudRenderService`), persisted `hudPositions`, Fabric `HudElementRegistry` bridge, failure isolation | `DONE` | `HudRenderServiceImplTest` + config position tests; dev-client log `Kuruma HUD bridge registered`; `tests/golden/kuruma-1.21.11/infra/hud_smoke.png` |
 
-Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, остальные — `NOT_STARTED`; INFRA-01..08 не доказывают визуальный паритет Soup.
+Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..09 не доказывают визуальный паритет Soup.
 
-`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. Theme 1 HSV-окно реализовано по геометрии Soup; для `PARITY` нужен golden screenshot Soup 1.21.4 и подавление различий hue-текстуры. Следующий шаг — `F004 StyleSwitcher` или первая HUD-фича после закрытия golden diff. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
+`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. Следующий шаг — `F019 Watermark` (P0, первый HUD-элемент) или `F010 HotBar`. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
