@@ -31,6 +31,19 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 
 Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/hotbar/`.
 
+### 1.2. TargetHud particle texture
+
+| Куда Kuruma | Откуда Soup | Назначение | Статус |
+|---|---|---|---|
+| `star.png` | `assets/minecraft/textures/particles/star.png` | TargetHud Stars particle | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/targethud/`.
+
+The Soup star texture is an RGB glow drawn with additive blending (`SRC_ALPHA, ONE`). Kuruma
+normalizes it to RGBA (`alpha = max(r,g,b)`) so the same shape works through the vanilla
+`GUI_TEXTURED` alpha-blend path. This is a generated alpha conversion of the ported asset, not a
+redraw. The other 17 Soup TargetHud particle textures are not ported yet.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

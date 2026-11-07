@@ -284,6 +284,49 @@ SDF ring because the Soup arc-progress shader is not ported yet. The invert-colo
 
 Цвета ведутся отдельно в палитрах (`dev.kuruma.api.theme.ThemePalettes`: `DARK`, `LIGHT`, `SOFT_DARK`, `SOFT_LIGHT`, `custom(...)`) и не требуют записи в этот реестр, если они уже зафиксированы в `002__VISUAL_PARITY.md`/палитре. Значения перенесены из Soup `DarkPalette`, `LightPalette`, `SoftDarkPalette`, `SoftLightPalette` и `CustomPalette`. Любой цвет, взятый напрямую из Soup, фиксируется в палитре с комментарием-источником.
 
+### 3.5. TargetHud (Soup `TargetHud` module + `TargetHudRenderer`)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TARGET-001 | `TARGET_DEFAULT_W` | 100 | Soup `TargetHud.updateDimensionsForStyle` | Default | Ширина панели | `CANDIDATE` |
+| TARGET-002 | `TARGET_DEFAULT_H` | 36 | Soup `TargetHud.updateDimensionsForStyle` | Default | Высота панели | `CANDIDATE` |
+| TARGET-003 | `TARGET_ROUND_W` | 120 | Soup `TargetHud.updateDimensionsForStyle` | Round | Ширина панели | `CANDIDATE` |
+| TARGET-004 | `TARGET_ROUND_H` | 46 | Soup `TargetHud.updateDimensionsForStyle` | Round | Высота панели | `CANDIDATE` |
+| TARGET-005 | `TARGET_HEALTH_BAR_WIDTH` | 61 | Soup `TargetHudRenderer.renderStyleZenith` | Default | Ширина полосы HP | `CANDIDATE` |
+| TARGET-006 | `TARGET_ROUND_HEALTH_BAR_WIDTH` | 68 | Soup `TargetHudRenderer.renderStyleAres` | Round | Ширина полосы HP | `CANDIDATE` |
+| TARGET-007 | `TARGET_HEALTH_ANIMATION_MS` | 150 | Soup `TargetHud.healthAnimation` | HP | Длительность анимации HP | `CANDIDATE` |
+| TARGET-008 | `TARGET_ANIMATION_MS` | 200 | Soup `TargetHud` scale animation | Panel | Дефолтная длительность scale/fade | `CANDIDATE` |
+| TARGET-009 | `TARGET_LIVE_TIME` | 1.0 | Soup `TargetHud.liveTime` | Retention | Секунды после потери цели | `CANDIDATE` |
+| TARGET-010 | `TARGET_BACK_ALPHA` | 0.5 | Soup `TargetHud.backAlpha` | Panel | Прозрачность фона | `CANDIDATE` |
+| TARGET-011 | `TARGET_DEFAULT_X` | 10 | Soup `TargetHud` constructor | Position | Левый край | `CANDIDATE` |
+| TARGET-012 | `TARGET_DEFAULT_Y` | 40 | Soup `TargetHud` constructor | Position | Верхний край | `CANDIDATE` |
+| TARGET-013 | `TARGET_NAME_FONT` | 18 | Soup `Fonts.getSize(18)` | Name | Размер имени | `CANDIDATE` |
+| TARGET-014 | `TARGET_DEFAULT_NAME_X` | 34 | Soup `renderStyleZenith` | Default | X имени и HP-бара | `CANDIDATE` |
+| TARGET-015 | `TARGET_DEFAULT_FACE_SIZE` | 25 | Soup `renderFace(..., 25)` | Default | Размер головы | `CANDIDATE` |
+| TARGET-016 | `TARGET_ROUND_FACE_SIZE` | 40 | Soup `renderFace(..., 40)` | Round | Размер головы | `CANDIDATE` |
+| TARGET-017 | `TARGET_HP_FONT` | 14 | Soup `Fonts.getSize(14)` | Default | Размер строки HP | `CANDIDATE` |
+| TARGET-018 | `TARGET_ROUND_HP_FONT` | 16 | Soup `Fonts.getSize(16, INTER_BOLD)` | Round | Размер строки HP | `CANDIDATE` |
+| TARGET-019 | `TARGET_DEFAULT_BAR_Y` | 27 | Soup `renderStyleZenith` | Default | Y полосы HP | `CANDIDATE` |
+| TARGET-020 | `TARGET_ROUND_BAR_Y` | 32 | Soup `renderStyleAres` | Round | Y полосы HP | `CANDIDATE` |
+| TARGET-021 | `TARGET_TRACK_COLOR` | `0xFF060712` | Soup `renderStyleZenith` | HP | Цвет фоновой полосы | `CANDIDATE` |
+| TARGET-022 | `TARGET_EQUIPMENT_Y` | -13 | Soup `renderArmorStyleZenith` | Equipment | Смещение ряда предметов | `CANDIDATE` |
+| TARGET-023 | `TARGET_EQUIPMENT_STEP` | 11 | Soup `renderArmorStyleZenith` | Equipment | Шаг слотов | `CANDIDATE` |
+| TARGET-024 | `TARGET_PARTICLE_COUNT` | 7 | Soup `TargetHud.particleCount` | Particles | Дефолтное число частиц | `CANDIDATE` |
+| TARGET-025 | `TARGET_PARTICLE_SIZE` | 6 | Soup `TargetHud.particleSize` | Particles | Размер частицы | `CANDIDATE` |
+| TARGET-026 | `TARGET_PARTICLE_LIFETIME` | 2.0 | Soup `TargetHud.particleLifetime` | Particles | Время жизни, секунды | `CANDIDATE` |
+| TARGET-027 | `TARGET_PARTICLE_MAX_RADIUS` | 50 | Soup `TargetHud.particleMaxRadius` | Particles | Максимальный радиус | `CANDIDATE` |
+| TARGET-028 | `TARGET_PARTICLE_SPEED` | 3 | Soup `TargetHud.particleSpeed` | Particles | Базовая скорость | `CANDIDATE` |
+| TARGET-029 | `TARGET_3D_MAX_DISTANCE` | 16 | Soup `ProjectionUtil.canSeeEntity` | 3D | Максимальная дистанция | `CANDIDATE` |
+| TARGET-030 | `TARGET_3D_HEAD_ANCHOR` | 0.85 | Soup `ProjectionUtil.getAnchorPos` | 3D HEAD | Доля высоты сущности | `CANDIDATE` |
+| TARGET-031 | `TARGET_3D_BODY_ANCHOR` | 0.5 | Soup `ProjectionUtil.getAnchorPos` | 3D BODY | Доля высоты сущности | `CANDIDATE` |
+| TARGET-032 | `TARGET_3D_FEET_ANCHOR` | 0.1 | Soup `ProjectionUtil.getAnchorPos` | 3D FEET | Смещение от ног | `CANDIDATE` |
+
+The default `Default`/`2D` path is implemented with the Soup panel, face, health and equipment
+geometry. The 3D anchor projection is implemented but not golden-verified. Only the Stars particle
+texture is ported; the other Soup particle textures and the item-use progress panel remain
+`NOT_STARTED` parity items. `TARGET-001..032` stay `CANDIDATE` until a Soup 1.21.4 golden confirms
+the exact geometry and animation curves.
+
 ---
 
 ## 6. Правило обновления

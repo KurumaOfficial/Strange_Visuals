@@ -185,6 +185,7 @@ public final class DebugServer {
                     case "kuruma_get_state" -> "state";
                     case "kuruma_open_menu" -> "open_menu";
                     case "kuruma_close_menu" -> "close_menu";
+                    case "kuruma_open_chat" -> "open_chat";
                     case "kuruma_set_setting" -> "set_setting";
                     case "kuruma_set_feature" -> "set_feature";
                     case "kuruma_server_command" -> "server_command";
@@ -251,6 +252,10 @@ public final class DebugServer {
             "Send a GLFW key press.",
             numberProperty("key"),
             numberProperty("action")
+        ));
+        tools.add(tool(
+            "kuruma_open_chat",
+            "Open the vanilla chat screen."
         ));
         tools.add(tool(
             "kuruma_screenshot",

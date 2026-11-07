@@ -12,6 +12,7 @@ import dev.kuruma.features.hud.armor.ArmorFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
+import dev.kuruma.features.hud.targethud.TargetHudFeature;
 import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
 /**
@@ -33,5 +34,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(
             new ModulesListFeature(catalog, hud, positions, theme, localization)
         );
+        context.features().register(new TargetHudFeature(hud, positions, theme));
     }
 }

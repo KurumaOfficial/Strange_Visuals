@@ -1,0 +1,809 @@
+package dev.kuruma.features.hud.targethud;
+
+import dev.kuruma.api.theme.ThemePalette;
+import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.text.KurumaFontFamily;
+import dev.kuruma.render.text.KurumaFonts;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Soup-compatible TargetHud renderer.
+ *
+ * <p>Default path: a 100×36 rounded panel at the draggable position, 18 px name, 30×25 skin face,
+ * 61 px health track with animated health, HP string, equipment row and optional item-use panel.
+ * The 3D mode projects the selected entity anchor through the current camera; particles support the
+ * default Stars texture, while the remaining Soup particle textures are separate parity items.</p>
+ */
+final class TargetHudRenderer {
+    static final int DEFAULT_WIDTH = 100;
+    static final int DEFAULT_HEIGHT = 36;
+    static final int ROUND_WIDTH = 120;
+    static final int ROUND_HEIGHT = 46;
+    static final float HEALTH_BAR_WIDTH = 61.0f;
+    static final String TEXTURE_NAMESPACE = "kuruma_features_hud";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/features/targethud");
+    private static final Identifier STAR_TEXTURE = Identifier.fromNamespaceAndPath(
+        TEXTURE_NAMESPACE,
+        "textures/hud/targethud/star.png"
+    );
+    private static final EquipmentSlot[] ITEM_SLOTS = {
+        EquipmentSlot.MAINHAND,
+        EquipmentSlot.OFFHAND,
+        EquipmentSlot.FEET,
+        EquipmentSlot.LEGS,
+        EquipmentSlot.CHEST,
+        EquipmentSlot.HEAD
+    };
+    private static final float FACE_SIZE = 25.0f;
+    private static final float ROUND_FACE_SIZE = 40.0f;
+    private static final int FONT_SIZE = 18;
+    private static final int HP_FONT_SIZE = 14;
+    private static final int ROUND_HP_FONT_SIZE = 16;
+    private static final int TRACK_COLOR = 0xFF060712;
+
+    private final TargetHudSettings settings;
+    private final TargetHudState state;
+    private final ThemeService theme;
+    private boolean particleModeWarningLogged;
+
+    TargetHudRenderer(TargetHudSettings settings, TargetHudState state, ThemeService theme) {
+        this.settings = Objects.requireNonNull(settings, "settings");
+        this.state = Objects.requireNonNull(state, "state");
+        this.theme = Objects.requireNonNull(theme, "theme");
+    }
+
+    void reset() {
+        state.reset();
+        particleModeWarningLogged = false;
+    }
+
+    /**
+     * Advances target selection, retention, health, animation and particles once per client tick.
+     */
+    void tick() {
+        Minecraft minecraft = Minecraft.getInstance();
+        long now = System.currentTimeMillis();
+        Player previous = state.targetEntity();
+        Player current = currentTarget(minecraft);
+        state.targetEntity(current);
+        if (current != null) {
+            state.lastTarget(current);
+            state.lastTargetTime(now);
+        } else if (previous != null) {
+            state.lastTargetTime(now);
+        }
+
+        Player display = displayTarget(minecraft, now);
+        boolean show = display != null;
+        if (display != null) {
+            float health = Math.min(
+                display.getHealth() + display.getAbsorptionAmount(),
+                display.getMaxHealth()
+            );
+            state.updateHealth(health, display.getMaxHealth(), now);
+            state.tickHealth(now);
+            updateParticlesOnHurt(display);
+        } else {
+            state.tickHealth(now);
+        }
+
+        if (show && settings.displayMode() == TargetHudDisplayMode.THREE_D) {
+            show = canSee(display);
+        }
+        state.updateAnimation(
+            show,
+            settings.animationType(),
+            Math.round(settings.animationSpeed()),
+            now
+        );
+        tickParticles();
+    }
+
+    /**
+     * Renders the target HUD at the supplied persisted position.
+     *
+     * @param graphics   GUI graphics
+     * @param x          element left edge
+     * @param y          element top edge
+     * @param partialTick render partial tick
+     */
+    void render(GuiGraphics graphics, int x, int y, float partialTick) {
+        long now = System.currentTimeMillis();
+        float animation = state.value(now);
+        Player target = state.lastTarget();
+        if (target == null || animation < 0.01f) {
+            return;
+        }
+
+        TargetHudStyle style = settings.style();
+        float width = style == TargetHudStyle.ROUND ? ROUND_WIDTH : DEFAULT_WIDTH;
+        float height = style == TargetHudStyle.ROUND ? ROUND_HEIGHT : DEFAULT_HEIGHT;
+        float scaleMultiplier = settings.animationMode() == TargetHudAnimationMode.FADE
+            ? 1.0f
+            : animation;
+        float alpha = settings.animationMode() == TargetHudAnimationMode.SCALE
+            ? 1.0f
+            : animation;
+        float userScale = settings.scale();
+
+        graphics.pose().pushMatrix();
+        if (settings.displayMode() == TargetHudDisplayMode.THREE_D) {
+            ScreenPoint point = project(graphics, target, partialTick, height);
+            if (point == null) {
+                graphics.pose().popMatrix();
+                return;
+            }
+            graphics.pose().translate(point.x + settings.xOffset(), point.y);
+        } else {
+            graphics.pose().translate(x + width / 2.0f, y + height / 2.0f);
+        }
+        graphics.pose().scale(userScale * scaleMultiplier, userScale * scaleMultiplier);
+        graphics.pose().translate(-width / 2.0f, -height / 2.0f);
+
+        Visibility visibility = visibility(target);
+        if (style == TargetHudStyle.ROUND) {
+            renderRound(graphics, target, width, height, alpha, visibility);
+        } else {
+            renderDefault(graphics, target, width, height, alpha, visibility);
+        }
+        renderParticles(graphics, partialTick, alpha);
+        graphics.pose().popMatrix();
+    }
+
+    private void renderDefault(
+        GuiGraphics graphics,
+        Player target,
+        float width,
+        float height,
+        float alpha,
+        Visibility visibility
+    ) {
+        ThemePalette palette = theme.palette();
+        drawPanel(graphics, 0.0f, 0.0f, width, height, 3, alpha);
+        float health = displayHealth(visibility);
+        String name = displayName(target, visibility);
+        drawText(graphics, name, 34.0f, 8.0f, palette.textColor(), FONT_SIZE, KurumaFontFamily.INTER_BOLD, alpha);
+
+        drawHealthTrack(graphics, 34.0f, 27.0f, HEALTH_BAR_WIDTH, 2.0f, 1.0f, alpha);
+        drawHealthBar(graphics, 34.0f, 27.0f, health, 2.0f, 1.0f, alpha);
+
+        String hp = healthString(target, visibility);
+        float textWidth = KurumaFonts.width(hp, HP_FONT_SIZE, KurumaFontFamily.INTER_BOLD);
+        float textX = Math.max(34.0f, Math.min(34.0f + health - textWidth / 2.0f, 95.0f - textWidth));
+        drawText(graphics, hp, textX, 21.0f, palette.textColor(), HP_FONT_SIZE, KurumaFontFamily.INTER_BOLD, alpha);
+
+        renderFace(graphics, target, 5.0f, 5.5f, 3.0f, FACE_SIZE, alpha, visibility);
+        renderEquipment(graphics, target, width, alpha);
+    }
+
+    private void renderRound(
+        GuiGraphics graphics,
+        Player target,
+        float width,
+        float height,
+        float alpha,
+        Visibility visibility
+    ) {
+        ThemePalette palette = theme.palette();
+        drawPanel(graphics, 0.0f, 0.0f, width, height, 7, alpha);
+        float health = displayHealth(visibility);
+        float healthBarWidth = health * 68.0f / HEALTH_BAR_WIDTH;
+        String name = displayName(target, visibility);
+        drawText(
+            graphics,
+            name,
+            48.0f,
+            7.0f,
+            palette.textColor(),
+            FONT_SIZE,
+            KurumaFontFamily.INTER_BOLD,
+            alpha
+        );
+
+        drawHealthTrack(graphics, 48.0f, 32.0f, 68.0f, 9.0f, 2.0f, alpha);
+        drawHealthBar(graphics, 48.0f, 32.0f, healthBarWidth, 9.0f, 2.0f, alpha);
+
+        String hp = "HP: " + healthString(target, visibility);
+        drawText(
+            graphics,
+            hp,
+            48.0f,
+            20.5f,
+            palette.textColor(),
+            ROUND_HP_FONT_SIZE,
+            KurumaFontFamily.INTER_BOLD,
+            alpha
+        );
+        renderFace(graphics, target, 3.0f, 3.0f, 6.0f, ROUND_FACE_SIZE, alpha, visibility);
+    }
+
+    private void drawPanel(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float alpha
+    ) {
+        ThemePalette palette = theme.palette();
+        int fill = HudPaint.withAlpha(palette.rectColor(), settings.backAlpha() * alpha);
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            1.0f,
+            fill,
+            fill,
+            fill,
+            fill
+        );
+        KurumaRender.outlineRoundedRect(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            2.0f,
+            HudPaint.withAlpha(palette.outlineColor(), alpha)
+        );
+    }
+
+    private void drawHealthTrack(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        float radius,
+        float alpha
+    ) {
+        int color = HudPaint.withAlpha(TRACK_COLOR, alpha);
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            Math.max(1, Math.round(radius)),
+            0.5f,
+            color,
+            color,
+            color,
+            color
+        );
+    }
+
+    private void drawHealthBar(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        float radius,
+        float alpha
+    ) {
+        if (width <= 0.0f) {
+            return;
+        }
+        int primary = theme.primaryClientColor();
+        int glow = HudPaint.withAlpha(primary, 0.2f * alpha);
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            x - 1.0f,
+            y - 1.0f,
+            width + 2.0f,
+            height + 2.0f,
+            Math.max(1, Math.round(radius + 0.5f)),
+            2.0f,
+            glow,
+            glow,
+            glow,
+            glow
+        );
+        int color = HudPaint.withAlpha(primary, alpha);
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            Math.max(1, Math.round(radius)),
+            0.5f,
+            color,
+            color,
+            color,
+            color
+        );
+    }
+
+    private void renderFace(
+        GuiGraphics graphics,
+        Player target,
+        float x,
+        float y,
+        float radius,
+        float size,
+        float alpha,
+        Visibility visibility
+    ) {
+        if (visibility != Visibility.FULL) {
+            if (visibility == Visibility.PARTIAL) {
+                int color = HudPaint.withAlpha(theme.palette().rectColor(), 0.2f * alpha);
+                KurumaRender.gradientRoundedRect(
+                    graphics,
+                    x,
+                    y,
+                    size,
+                    size,
+                    Math.max(1, Math.round(radius)),
+                    1.0f,
+                    color,
+                    color,
+                    color,
+                    color
+                );
+                KurumaRender.outlineRoundedRect(
+                    graphics,
+                    x,
+                    y,
+                    size,
+                    size,
+                    Math.max(1, Math.round(radius)),
+                    2.0f,
+                    HudPaint.withAlpha(theme.palette().outlineColor(), alpha)
+                );
+            }
+            return;
+        }
+        if (!(target instanceof AbstractClientPlayer clientPlayer)) {
+            return;
+        }
+        Identifier texture = clientPlayer.getSkin().body().texturePath();
+
+        int background = HudPaint.withAlpha(theme.palette().rectColor(), alpha);
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            x,
+            y,
+            size,
+            size,
+            Math.max(1, Math.round(radius)),
+            0.5f,
+            background,
+            background,
+            background,
+            background
+        );
+
+        float hurtScale = 1.0f;
+        if (target.hurtTime > 0) {
+            float hurtProgress = target.hurtTime / 10.0f;
+            hurtScale = (float) (1.0 - 0.075 * Math.sin(hurtProgress * Math.PI));
+        }
+        int tint = paletteTint(target);
+        graphics.pose().pushMatrix();
+        float centerX = x + size / 2.0f;
+        float centerY = y + size / 2.0f;
+        graphics.pose().translate(centerX, centerY);
+        graphics.pose().scale(hurtScale, hurtScale);
+        graphics.pose().translate(-centerX, -centerY);
+        blitFace(graphics, texture, x, y, size, 8.0f, tint, alpha);
+        blitFace(graphics, texture, x, y, size, 40.0f, tint, alpha);
+        graphics.pose().popMatrix();
+    }
+
+    private void blitFace(
+        GuiGraphics graphics,
+        Identifier texture,
+        float x,
+        float y,
+        float size,
+        float u,
+        int tint,
+        float alpha
+    ) {
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            texture,
+            Math.round(x),
+            Math.round(y),
+            u,
+            8.0f,
+            Math.round(size),
+            Math.round(size),
+            8,
+            8,
+            64,
+            64,
+            HudPaint.withAlpha(tint, alpha)
+        );
+    }
+
+    private int paletteTint(Player target) {
+        int color = 0xFFFFFFFF;
+        if (target.hurtTime <= 0) {
+            return color;
+        }
+        float factor = 1.0f + target.hurtTime / 4.0f;
+        int green = Math.min(255, Math.round(255 / factor));
+        int blue = Math.min(255, Math.round(255 / factor));
+        return 0xFFFF0000 | (green << 8) | blue;
+    }
+
+    private void renderEquipment(GuiGraphics graphics, Player target, float width, float alpha) {
+        int count = 0;
+        for (int i = 0; i < ITEM_SLOTS.length; i++) {
+            if (!target.getItemBySlot(ITEM_SLOTS[i]).isEmpty()) {
+                count++;
+            }
+        }
+        if (count == 0) {
+            return;
+        }
+        float startX = width / 2.0f - count * 5.5f;
+        drawPanel(graphics, startX, -13.0f, count * 11.0f, 11.0f, 3, alpha);
+        float itemX = startX + 0.5f;
+        Minecraft minecraft = Minecraft.getInstance();
+        for (int i = 0; i < ITEM_SLOTS.length; i++) {
+            ItemStack stack = target.getItemBySlot(ITEM_SLOTS[i]);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(itemX, 0.5f);
+            graphics.pose().scale(0.5f, 0.5f);
+            graphics.renderItem(stack, 0, 0);
+            graphics.renderItemDecorations(minecraft.font, stack, 0, 0);
+            graphics.pose().popMatrix();
+            itemX += 11.0f;
+        }
+    }
+
+    private void drawText(
+        GuiGraphics graphics,
+        String text,
+        float x,
+        float y,
+        int color,
+        int size,
+        KurumaFontFamily family,
+        float alpha
+    ) {
+        KurumaRender.text(
+            graphics,
+            text,
+            Math.round(x),
+            Math.round(y),
+            HudPaint.withAlpha(color, alpha),
+            size,
+            family
+        );
+    }
+
+    private String displayName(Player target, Visibility visibility) {
+        return visibility == Visibility.FULL ? target.getName().getString() : "???";
+    }
+
+    private float displayHealth(Visibility visibility) {
+        float health = state.animatedHealth();
+        return visibility == Visibility.FULL ? health : HEALTH_BAR_WIDTH;
+    }
+
+    private String healthString(Player target, Visibility visibility) {
+        if (visibility != Visibility.FULL) {
+            return "??";
+        }
+        float health = Math.min(
+            target.getHealth() + target.getAbsorptionAmount(),
+            target.getMaxHealth()
+        );
+        return String.format(Locale.ROOT, "%.1f", health).replace(".0", "");
+    }
+
+    private Player currentTarget(Minecraft minecraft) {
+        if (!(minecraft.hitResult instanceof EntityHitResult entityHit)) {
+            return null;
+        }
+        if (!(entityHit.getEntity() instanceof Player player)) {
+            return null;
+        }
+        if (player.isDeadOrDying() || !player.isAlive()) {
+            return null;
+        }
+        return visibility(player) == Visibility.INVISIBLE ? null : player;
+    }
+
+    private Player displayTarget(Minecraft minecraft, long now) {
+        Player target = state.targetEntity();
+        if (target != null) {
+            return target;
+        }
+        if (minecraft.screen instanceof ChatScreen
+            && minecraft.player != null
+            && minecraft.player.isAlive()) {
+            state.lastTarget(minecraft.player);
+            state.lastTargetTime(now);
+            return minecraft.player;
+        }
+        Player last = state.lastTarget();
+        if (last == null || !last.isAlive()) {
+            return null;
+        }
+        if (settings.liveTime() <= 0.0f) {
+            return null;
+        }
+        return now - state.lastTargetTime() < (long) (settings.liveTime() * 1000.0f) ? last : null;
+    }
+
+    private Visibility visibility(Player player) {
+        if (!player.isInvisible()) {
+            return Visibility.FULL;
+        }
+        if (!player.hasEffect(MobEffects.INVISIBILITY) && !player.isCurrentlyGlowing()) {
+            return player.getArmorValue() > 0 ? Visibility.PARTIAL : Visibility.INVISIBLE;
+        }
+        return Visibility.PARTIAL;
+    }
+
+    private boolean canSee(Player target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return false;
+        }
+        if (minecraft.player.distanceToSqr(target) > 16.0 * 16.0) {
+            return false;
+        }
+        if (!minecraft.player.hasLineOfSight(target)) {
+            return false;
+        }
+        return visibility(target) != Visibility.INVISIBLE;
+    }
+
+    private ScreenPoint project(
+        GuiGraphics graphics,
+        Player target,
+        float partialTick,
+        float hudHeight
+    ) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Camera camera = minecraft.gameRenderer.getMainCamera();
+        Vec3 cameraPos = camera.position();
+        Vec3 entityPos = target.getPosition(partialTick);
+        double height = target.getBoundingBox().maxY - target.getBoundingBox().minY;
+        double anchorOffset = switch (settings.anchor()) {
+            case HEAD -> height * 0.85;
+            case BODY -> height * 0.5;
+            case FEET -> 0.1;
+        };
+        Vector3f view = new Vector3f(
+            (float) (entityPos.x - cameraPos.x),
+            (float) (entityPos.y + anchorOffset - cameraPos.y),
+            (float) (entityPos.z - cameraPos.z)
+        );
+        view.rotate(new Quaternionf(camera.rotation()).conjugate());
+        Matrix4f projection = minecraft.gameRenderer.getProjectionMatrix(
+            minecraft.options.fov().get().floatValue()
+        );
+        Vector4f clip = projection.transform(new Vector4f(view.x, view.y, view.z, 1.0f));
+        if (clip.w <= 0.0f) {
+            return null;
+        }
+        float ndcX = clip.x / clip.w;
+        float ndcY = clip.y / clip.w;
+        float ndcZ = clip.z / clip.w;
+        if (ndcZ < -1.0f || ndcZ > 1.0f) {
+            return null;
+        }
+        float screenX = (ndcX * 0.5f + 0.5f) * graphics.guiWidth();
+        float screenY = (1.0f - (ndcY * 0.5f + 0.5f)) * graphics.guiHeight();
+        if (screenX < 0.0f || screenY < 0.0f
+            || screenX > graphics.guiWidth() || screenY > graphics.guiHeight()) {
+            return null;
+        }
+        float centerY = screenY;
+        switch (settings.anchor()) {
+            case HEAD -> centerY -= hudHeight / 2.0f + 5.0f;
+            case FEET -> centerY += hudHeight / 2.0f + 5.0f;
+            case BODY -> {
+            }
+        }
+        return new ScreenPoint(screenX, centerY);
+    }
+
+    private void updateParticlesOnHurt(Player target) {
+        if (!settings.particles() || target.hurtTime != 9) {
+            if (target.hurtTime == 8) {
+                state.sentParticles(false);
+            }
+            state.lastHurtTime(target.hurtTime);
+            return;
+        }
+        if (!state.sentParticles() && state.lastHurtTime() != 9) {
+            spawnParticles(target);
+            state.sentParticles(true);
+        }
+        state.lastHurtTime(target.hurtTime);
+    }
+
+    private void spawnParticles(Player target) {
+        TargetHudParticleMode mode = selectedParticleMode();
+        if (mode == null) {
+            return;
+        }
+        int count = settings.particleCount();
+        float size = settings.particleSize();
+        float speed = settings.particleSpeed();
+        float lifetime = settings.particleLifetime();
+        float maxRadius = settings.particleMaxRadius();
+        float spawnX;
+        float spawnY;
+        if (settings.particleSpawnLoc() == TargetHudSpawnLocation.HP_BAR) {
+            if (settings.style() == TargetHudStyle.ROUND) {
+                spawnX = 48.0f + state.animatedHealth() * 68.0f / HEALTH_BAR_WIDTH;
+                spawnY = 36.5f;
+            } else {
+                spawnX = 34.0f + state.animatedHealth();
+                spawnY = 28.0f;
+            }
+        } else if (settings.style() == TargetHudStyle.ROUND) {
+            spawnX = 23.0f;
+            spawnY = 23.0f;
+        } else {
+            spawnX = 15.0f;
+            spawnY = 18.0f;
+        }
+
+        for (int i = 0; i < count; i++) {
+            float motionX = (float) (Math.random() * 2.0 - 1.0) * speed;
+            float motionY = (float) (Math.random() * 2.0 - 1.0) * speed;
+            state.particles().add(
+                new TargetHudParticle(
+                    spawnX,
+                    spawnY,
+                    motionX,
+                    motionY,
+                    size,
+                    particleColor(i),
+                    mode,
+                    lifetime,
+                    speed,
+                    maxRadius
+                )
+            );
+        }
+    }
+
+    private TargetHudParticleMode selectedParticleMode() {
+        List<TargetHudParticleMode> selected = settings.particleMode().selected();
+        if (selected.isEmpty() || selected.contains(TargetHudParticleMode.STARS)) {
+            return TargetHudParticleMode.STARS;
+        }
+        if (!particleModeWarningLogged) {
+            particleModeWarningLogged = true;
+            LOGGER.warn(
+                "TargetHud particle mode(s) {} are not ported yet; only Stars is available",
+                selected
+            );
+        }
+        return null;
+    }
+
+    private int particleColor(int index) {
+        if (settings.particleColorMode() == TargetHudColorMode.CUSTOM) {
+            int count = switch (settings.particleColorCount()) {
+                case SOLO -> 1;
+                case DUO -> 2;
+                case TRIPLE -> 3;
+                case QUARTET -> 4;
+            };
+            int bucket;
+            if (settings.particleColorAnimation() == TargetHudParticleColorAnimation.VERTEX) {
+                bucket = index % count;
+            } else {
+                float phase = (System.currentTimeMillis() / 1000.0f + index * 0.1f) % 1.0f;
+                bucket = (int) (phase * count);
+            }
+            return colorAt(settings.particleColors(), bucket);
+        }
+        return theme.primaryClientColor();
+    }
+
+    private static int colorAt(dev.kuruma.api.setting.MultiColor colors, int index) {
+        return switch (index) {
+            case 0 -> colors.color1();
+            case 1 -> colors.color2();
+            case 2 -> colors.color3();
+            default -> colors.color4();
+        };
+    }
+
+    private void tickParticles() {
+        List<TargetHudParticle> particles = state.particles();
+        for (int i = particles.size() - 1; i >= 0; i--) {
+            if (particles.get(i).update()) {
+                particles.remove(i);
+            }
+        }
+    }
+
+    private void renderParticles(GuiGraphics graphics, float partialTick, float alpha) {
+        List<TargetHudParticle> particles = state.particles();
+        if (particles.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < particles.size(); i++) {
+            TargetHudParticle particle = particles.get(i);
+            if (particle.type() != TargetHudParticleMode.STARS) {
+                continue;
+            }
+            float particleAlpha = particle.alpha() * alpha;
+            if (particleAlpha <= 0.01f) {
+                continue;
+            }
+            float x = particle.previousX() + (particle.x() - particle.previousX()) * partialTick;
+            float y = particle.previousY() + (particle.y() - particle.previousY()) * partialTick;
+            float rotation = particle.previousRotation()
+                + (particle.rotation() - particle.previousRotation()) * partialTick;
+            int size = Math.max(1, Math.round(particle.size()));
+            int color = HudPaint.withAlpha(particle.color(), particleAlpha);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, y);
+            graphics.pose().rotate((float) Math.toRadians(rotation));
+            graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                STAR_TEXTURE,
+                -size / 2,
+                -size / 2,
+                0.0f,
+                0.0f,
+                size,
+                size,
+                256,
+                256,
+                256,
+                256,
+                color
+            );
+            graphics.pose().popMatrix();
+        }
+    }
+
+    enum Visibility {
+        FULL,
+        PARTIAL,
+        INVISIBLE
+    }
+
+    private record ScreenPoint(float x, float y) {
+    }
+}

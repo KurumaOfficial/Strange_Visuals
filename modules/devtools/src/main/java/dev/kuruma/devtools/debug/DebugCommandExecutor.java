@@ -106,6 +106,7 @@ public final class DebugCommandExecutor {
             case "state" -> state();
             case "open_menu" -> openMenu();
             case "close_menu" -> closeMenu();
+            case "open_chat" -> openChat();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
             case "server_command" -> serverCommand(arguments);
@@ -125,6 +126,11 @@ public final class DebugCommandExecutor {
     private JsonObject closeMenu() {
         minecraft.setScreen(null);
         return result("close_menu", true);
+    }
+
+    private JsonObject openChat() {
+        minecraft.openChatScreen(net.minecraft.client.gui.components.ChatComponent.ChatMethod.MESSAGE);
+        return result("open_chat", true);
     }
 
     private JsonObject setSetting(JsonObject arguments) {
