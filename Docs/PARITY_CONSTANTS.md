@@ -119,6 +119,44 @@ asset copies; a pixel diff against Soup's baked `hue.png` is still pending.
 | HUD-020 | `ARMOR_PANEL_RADIUS` | 3 | Soup `Armor.drawDraggable` | Armor | Радиус панели HotBar | `CANDIDATE` |
 | HUD-021 | `ARMOR_PANEL_HEIGHT` | 23 | Soup `Armor.drawDraggable` | Armor | Высота панели HotBar | `CANDIDATE` |
 
+### 3.1. Watermark (Soup `Watermark` draggable path)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HUD-022 | `WATERMARK_DEFAULT_X` | 10 | Soup `Watermark` constructor | Position | Дефолтная позиция | `CANDIDATE` |
+| HUD-023 | `WATERMARK_DEFAULT_Y` | 10 | Soup `Watermark` constructor | Position | Дефолтная позиция | `CANDIDATE` |
+| HUD-024 | `WATERMARK_INITIAL_WIDTH` | 92 | Soup `Watermark` constructor | Draggable metadata | Стартовая ширина | `CANDIDATE` |
+| HUD-025 | `WATERMARK_INITIAL_HEIGHT` | 16 | Soup `Watermark` constructor | Draggable metadata | Стартовая высота | `CANDIDATE` |
+| HUD-026 | `WATERMARK_LINE_HEIGHT` | 16 | Soup `Watermark.drawMonoStyle` | Row | Высота строки/панели | `CANDIDATE` |
+| HUD-027 | `WATERMARK_LINE_GAP` | 4 | Soup `Watermark.drawMonoStyle` | Multi-line | Расстояние между строками | `CANDIDATE` |
+| HUD-028 | `WATERMARK_PADDING` | 5 | Soup `Watermark.drawMonoStyle` | Panel | Горизонтальный padding | `CANDIDATE` |
+| HUD-029 | `WATERMARK_SEPARATOR_SPACING` | 10 | Soup `Watermark.drawMonoStyle` | Separators | Расстояние между компонентами | `CANDIDATE` |
+| HUD-030 | `WATERMARK_ICON_GAP` | 4 | Soup `Watermark.drawMonoStyle` | Icon row | Разрыв после ClientIcon | `CANDIDATE` |
+| HUD-031 | `WATERMARK_MAX_CONTENT_WIDTH` | 300 | Soup `Watermark.drawMonoStyle` | Wrapping | Порог переноса | `CANDIDATE` |
+| HUD-032 | `WATERMARK_PANEL_RADIUS` | 3 | Soup `Watermark.drawMonoStyle` | Panel | Скругление | `CANDIDATE` |
+| HUD-033 | `WATERMARK_PANEL_FILL_ALPHA` | 0.7 | Soup `ColorUtil.getRect(0.7F)` | Panel | Прозрачность фона | `CANDIDATE` |
+| HUD-034 | `WATERMARK_FONT_SIZE` | 15 | Soup `Fonts.getSize(15, INTER_DEFAULT)` | Text | Размер шрифта | `CANDIDATE` |
+| HUD-035 | `WATERMARK_TEXT_Y_OFFSET` | 6.5 | Soup component `font.drawString(..., y + 6.5F)` | Text | Вертикальное центрирование | `CANDIDATE` |
+| HUD-036 | `WATERMARK_COMPONENT_ICON_SIZE` | 8 | Soup components `iconSize` | Icons | Размер иконок | `CANDIDATE` |
+| HUD-037 | `WATERMARK_COMPONENT_ICON_X_OFFSET` | -1 | Soup components `xIconOffset` | Icons | Левый сдвиг | `CANDIDATE` |
+| HUD-038 | `WATERMARK_COMPONENT_ICON_Y_OFFSET` | 4 | Soup components `yIconOffset` | Icons | Верхний сдвиг | `CANDIDATE` |
+| HUD-039 | `WATERMARK_COMPONENT_ICON_TEXT_GAP` | 2 | Soup components `iconOffset = iconSize + 2` | Icons/text | Разрыв иконка→текст | `CANDIDATE` |
+| HUD-040 | `WATERMARK_SEPARATOR_WIDTH` | 0.5 | Soup `Watermark.renderLineSeparators` | Divider | Толщина разделителя | `CANDIDATE` |
+| HUD-041 | `WATERMARK_SEPARATOR_HEIGHT` | 8 | Soup `renderLineSeparators` | Divider | Высота разделителя | `CANDIDATE` |
+| HUD-042 | `WATERMARK_SEPARATOR_Y_OFFSET` | 4 | Soup `renderLineSeparators` | Divider | Верхний отступ | `CANDIDATE` |
+| HUD-043 | `WATERMARK_SEPARATOR_ALPHA` | 0.75 | Soup `ColorUtil.getOutline(0.75F, 0.5F)` | Divider | Прозрачность | `CANDIDATE` |
+| HUD-044 | `WATERMARK_SEPARATOR_BRIGHTNESS` | 0.5 | Soup `ColorUtil.getOutline(0.75F, 0.5F)` | Divider | Яркость | `CANDIDATE` |
+| HUD-045 | `WATERMARK_CLIENT_ICON_SIZE` | 14.8 | Soup `ClientIconComponent` | Icon component | Размер логотипа | `CANDIDATE` |
+| HUD-046 | `WATERMARK_CLIENT_ICON_Y_OFFSET` | 0.5 | Soup `ClientIconComponent` | Icon component | Вертикальный сдвиг | `CANDIDATE` |
+| HUD-047 | `WATERMARK_PANEL_THICKNESS` | 2 | Soup `Watermark.drawMonoStyle` `.thickness(2.0F)` | Panel outline | Толщина реальной SDF-обводки | `CANDIDATE` |
+
+The Soup `Watermark` icons (`frame`, `user`, `server`, `ping`, `ram`, `cpu`, `role/user`,
+`particles/holo_3`) are ported as `assets/kuruma_features_hud/textures/hud/watermark/*.png` with
+Kuruma-owned names (`client_icon.png` replaces the legacy `holo_3.png` filename). They are visual
+assets, allowed by constitution §4.1; provenance is recorded in `Docs/ASSET_INVENTORY.md`.
+`F019` currently renders icons through vanilla `GUI_TEXTURED`; a linear-filter parity check is part
+of the Soup golden task.
+
 `Armor` — non-draggable элемент: позиция вычисляется от центра экрана, main arm и состояния
 `HotBar`; запись в `hudPositions` для него не используется.
 

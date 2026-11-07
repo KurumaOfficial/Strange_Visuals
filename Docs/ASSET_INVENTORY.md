@@ -1,0 +1,43 @@
+# ASSET_INVENTORY — визуальные ассеты
+
+> **Статус:** `ACTIVE`  
+> **Правило:** каждый ассет, перенесённый из Soup, фиксируется с источником и назначением.
+
+---
+
+## 1. Watermark icons
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `frame.png` | `assets/minecraft/textures/frame.png` | FPS component icon | `PORTED` |
+| `user.png` | `assets/minecraft/textures/user.png` | User component icon | `PORTED` |
+| `server.png` | `assets/minecraft/textures/server.png` | Server IP component icon | `PORTED` |
+| `ping.png` | `assets/minecraft/textures/ping.png` | Ping component icon | `PORTED` |
+| `ram.png` | `assets/minecraft/textures/ram.png` | Memory component icon | `PORTED` |
+| `cpu.png` | `assets/minecraft/textures/cpu.png` | CPU component icon | `PORTED` |
+| `role_user.png` | `assets/minecraft/textures/role/user.png` | Default role icon | `PORTED` |
+| `client_icon.png` | `assets/minecraft/textures/particles/holo_3.png` | ClientIcon component | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/watermark/`.
+
+The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
+decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
+Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.
+
+License: the Soup source distribution does not declare a per-asset license. The assets are ported
+under constitution §4.1 (visual parity assets) as an owner-approved port scope; a formal license
+line for the final distribution remains an owner decision.
+
+---
+
+## 2. Fonts
+
+Inter/Inter Bold atlases are generated offline from the bundled OFL-licensed Inter fonts by
+`tools/FontAtlasGenerator.java`. No AWT is used at runtime.
+
+---
+
+## 3. Generated textures
+
+The HSV picker hue/alpha strips are generated offline by `tools/ColorStripGenerator.java`; they are
+Kuruma-generated rather than Soup asset copies.

@@ -3,9 +3,11 @@ package dev.kuruma.features.hud;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
+import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
 /**
  * Feature provider for the HUD feature module.
@@ -15,7 +17,9 @@ public final class HudFeatureProvider implements FeatureProvider {
     public void registerFeatures(FeatureContext context) {
         FeatureCatalog catalog = context.service(FeatureCatalog.class);
         HudRenderService hud = context.service(HudRenderService.class);
+        HudPositionService positions = context.service(HudPositionService.class);
         ThemeService theme = context.service(ThemeService.class);
         context.features().register(new ArmorFeature(catalog, hud, theme));
+        context.features().register(new WatermarkFeature(hud, positions, theme));
     }
 }

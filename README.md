@@ -11,7 +11,7 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Two bundles: release (`kuruma-<version>.jar`) without devtools, and debug (`kuruma-<version>-debug.jar`) with per-frame logs, HTTP API and MCP.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
-- Modern GUI pipelines: `kuruma:pipeline/gui_solid`, SDF rounded `kuruma:pipeline/sdf_rect`, and batched text `kuruma:pipeline/gui_text`.
+- Modern GUI pipelines: `kuruma:pipeline/gui_solid`, SDF rounded `kuruma:pipeline/sdf_rect`, SDF outline `kuruma:pipeline/sdf_outline`, and batched text `kuruma:pipeline/gui_text`.
 - Bundled pre-baked Inter/Inter Bold atlases (PNG + JSON metrics) at 2x raster resolution with Soup-compatible sizes (`14` = 7 GUI pixels, plus `11`/`13` for the color window); no AWT at runtime, snapped glyph positions, one render state per string, one quad per glyph.
 - Hooks-side `GuiRenderBridge` with GUI scissor propagation via access widener.
 - GUI Theme 1 menu shell: `322x233` panel, category rail, feature cards, enum/boolean/number rows, scrolling, drag, open/close animation, and a floating HSV color editor; open with `0`.
@@ -19,12 +19,14 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - HUD foundation: `HudElement`/`HudRenderService` API, persisted `hudPositions` in the atomic config, Fabric `HudElementRegistry` bridge at `kuruma:hud`, `hideGui` handling and three-failure isolation. A debug-only `kuruma_devtools:hud_smoke` element proves the path in a world.
 - Feature enable states are persisted as `features.<id>.enabled`; startup applies them before default-enable resolution, and user toggles are written through the same debounced atomic config.
 - `F006 Armor` is implemented in `kuruma-features-hud`: Soup hotbar-slice layout with four armor slots, hotbar-relative positioning, hotbar-enabled panel path and persisted enable state; golden `tests/golden/kuruma-1.21.11/hud/armor/default.png`, Soup golden diff pending.
+- `F019 Watermark` is implemented for the Soup default path in `kuruma-features-hud`: six Soup settings (`Mono`/`Split`, background, separators, client info, system info), all nine components, Soup line balancing, persisted `10,10` position and the animated client-color icon. Golden `tests/golden/kuruma-1.21.11/hud/watermark/default.png`; Soup golden diff, animated `Client Name` gradient and icon-filter parity are pending.
+- `MULTI_SELECT` is a first-class setting type (`MultiSelect`, `MultiSelectSetting`) with JSON persistence, a Theme 1 checkbox dropdown and debug API support; it is the setting contract required by Soup HUD component lists.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
 - `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: `F019 Watermark` (P0, default Mono/FPS), then `F010 HotBar`; the Soup color-window and Armor golden diffs remain separate parity tasks.
+`0/50` features are parity-proven. Next: Soup 1.21.4 goldens for `F006`/`F019`, then `F010 HotBar` (P0), which needs a hooks-side vanilla hotbar hide mixin.
 
 ## Build
 
@@ -125,12 +127,14 @@ Settings are typed and validated by `kuruma-api`; `kuruma-core` persists them. F
 - [Render Stack](Docs/003__RENDER_STACK.md) - Blaze3D 1.21.11, pipelines, batching, blur, performance.
 - [Parity Matrix](Docs/PARITY_MATRIX.md) - 50 features, priorities, statuses.
 - [Parity Constants](Docs/PARITY_CONSTANTS.md) - registry of visual constants.
+- [Asset Inventory](Docs/ASSET_INVENTORY.md) - source and status of visual assets.
 - [Shader Inventory](Docs/SHADER_INVENTORY.md) - all Soup shaders and their port status.
 - [Agent Prompt](Docs/AGENT_PROMPT.md) - master prompt for AI implementers.
 - [Session Bootstrap Prompt](Docs/SESSION_BOOTSTRAP_PROMPT.md) - task-agnostic prompt for any new chat.
 - [ADR-0001: Platform & Toolchain](Docs/ADR/0001-platform-and-toolchain.md) - accepted versions and mapping decision.
 - [ADR-0002: RenderPipeline registration](Docs/ADR/0002-render-pipeline-registration.md) - proposed lazy pipeline compilation and first GUI primitive.
 - [ADR-0003: Build variants & performance budget](Docs/ADR/0003-build-variants-and-performance-budget.md) - release/debug bundles and the no-visual-loss performance rule.
+- [ADR-0004: MultiSelect setting](Docs/ADR/0004-multiselect-setting.md) - typed multi-select settings for HUD component lists.
 - [Debug API & MCP](Docs/005__DEBUG_API.md) - debug-only HTTP/MCP automation, frame logs and screenshots.
 
 ## Hard rules

@@ -3,9 +3,8 @@ package dev.kuruma.features.hud.armor;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.hud.HudElement;
-import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
-import dev.kuruma.render.KurumaRender;
+import dev.kuruma.features.hud.HudPaint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -109,36 +108,7 @@ public final class ArmorHudElement implements HudElement {
     }
 
     private void drawPanel(GuiGraphics graphics, int x, int y) {
-        ThemePalette palette = theme.palette();
-        int outline = palette.outlineColor();
-        int fill = withAlpha(palette.rectColor(), 0.7f);
-
-        KurumaRender.gradientRoundedRect(
-            graphics,
-            x - 0.5f,
-            y - 0.5f,
-            ARMOR_WIDTH + 1.0f,
-            ARMOR_HEIGHT + 1.0f,
-            3,
-            1.0f,
-            outline,
-            outline,
-            outline,
-            outline
-        );
-        KurumaRender.gradientRoundedRect(
-            graphics,
-            x + 0.5f,
-            y + 0.5f,
-            ARMOR_WIDTH - 1.0f,
-            ARMOR_HEIGHT - 1.0f,
-            2,
-            1.0f,
-            fill,
-            fill,
-            fill,
-            fill
-        );
+        HudPaint.panel(graphics, x, y, ARMOR_WIDTH, ARMOR_HEIGHT, theme.palette());
     }
 
     private static void drawHotbarSlice(
@@ -174,10 +144,5 @@ public final class ArmorHudElement implements HudElement {
             graphics.renderItemDecorations(font, stack, drawX, y);
             drawX += SLOT_STEP;
         }
-    }
-
-    private static int withAlpha(int argb, float alpha) {
-        int value = Math.max(0, Math.min(255, Math.round(((argb >>> 24) & 0xFF) * alpha)));
-        return (value << 24) | (argb & 0x00FFFFFF);
     }
 }

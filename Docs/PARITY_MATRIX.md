@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F019` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -52,7 +52,7 @@
 | F016 | Potions | 4 | P1 | `NOT_STARTED` | иконки/таймер |
 | F017 | ScoreBoard | 2 | P1 | `NOT_STARTED` | sidebar |
 | F018 | TargetHud | 25 | P0 | `NOT_STARTED` | 2D/3D + particles |
-| F019 | Watermark | 6 | P0 | `NOT_STARTED` | Mono/Split |
+| F019 | Watermark | 6 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup Mono/Split, 9 components, 2 MultiSelect settings, persisted `10,10`; default Mono/FPS baseline `tests/golden/kuruma-1.21.11/hud/watermark/default.png`; Soup 1.21.4 golden diff pending |
 
 ## 4. HUD Static
 
@@ -154,7 +154,9 @@
 | INFRA-08 | Four-corner gradient SDF rectangle (`SdfGradientRectangleRenderState`, `KurumaRender.gradientRoundedRect`) and Theme 1 HSV color window | `DONE` | 14 themes-gui tests + render tests; `tests/golden/kuruma-1.21.11/gui/theme1/color-picker.png`; devtools click/SV/preset smoke |
 | INFRA-09 | HUD element API (`HudElement`, `HudRenderService`), persisted `hudPositions`, Fabric `HudElementRegistry` bridge, failure isolation | `DONE` | `HudRenderServiceImplTest` + config position tests; dev-client log `Kuruma HUD bridge registered`; `tests/golden/kuruma-1.21.11/infra/hud_smoke.png` |
 | INFRA-10 | Persisted feature enable state (`features.<id>.enabled`), startup apply before default resolution, toggle listener | `DONE` | `FeatureManagerTest` (initial state/listener) + `ConfigServiceTest` (read/write/invalid); `set_feature` debug command; clean-client smoke |
+| INFRA-11 | `MULTI_SELECT` setting type (`MultiSelect`, `MultiSelectSetting`), JSON array persistence, config/GUI/debug support | `DONE` | `MultiSelectSettingTest`, `ConfigServiceTest` round-trip + invalid fallback, Theme 1 checkbox dropdown; feature `F019` consumes it |
+| INFRA-12 | SDF rounded-outline primitive (`kuruma:pipeline/sdf_outline`), real border ring so panel fill keeps its alpha | `DONE` | `SdfOutlineRectangleRenderStateTest`, pipeline/shader tests, Watermark/Armor panels |
 
-Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..10 не доказывают визуальный паритет Soup.
+Статусы F001–F050 остаются без `PARITY`: `F003`/`F005`/`F006`/`F019` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..12 не доказывают визуальный паритет Soup.
 
-`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. `F006 Armor` реализован как первая HUD-фича (Soup hotbar-slice path, 4 слота, persisted enable); для `PARITY` нужен Soup 1.21.4 golden и diff. Следующий шаг — `F019 Watermark` (P0, default Mono/FPS). ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
+`kuruma-render` содержит сплошной, SDF-скруглённый, четырёхугловой градиентный и SDF-outline GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. `F006 Armor` реализован как первая HUD-фича (Soup hotbar-slice path, 4 слота, persisted enable). `F019 Watermark` реализован для дефолтного пути Soup (Mono/FPS, 6 настроек, 9 компонентов, persisted position); для `PARITY` нужен Soup 1.21.4 golden и diff, а также анимированный градиент `Client Name` и проверка линейной фильтрации иконок. Следующий шаг — Soup golden для `F006`/`F019`, затем `F010 HotBar` (P0) с mixin-скрытием vanilla hotbar. ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
