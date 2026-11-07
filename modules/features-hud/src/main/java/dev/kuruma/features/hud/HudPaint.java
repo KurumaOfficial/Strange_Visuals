@@ -65,7 +65,59 @@ public final class HudPaint {
         int radius,
         ThemePalette palette
     ) {
-        int fill = withAlpha(palette.rectColor(), PANEL_FILL_ALPHA);
+        panel(graphics, x, y, width, height, radius, palette, 1.0f);
+    }
+
+    /**
+     * Draws a Soup-style panel with an opacity multiplier and the default corner radius.
+     *
+     * @param graphics target GUI graphics
+     * @param x        left edge
+     * @param y        top edge
+     * @param width    panel width
+     * @param height   panel height
+     * @param palette  active theme palette
+     * @param alpha    opacity multiplier in {@code [0, 1]}
+     */
+    public static void panel(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        ThemePalette palette,
+        float alpha
+    ) {
+        panel(graphics, x, y, width, height, PANEL_RADIUS, palette, alpha);
+    }
+
+    /**
+     * Draws a Soup-style panel with an explicit corner radius and opacity multiplier.
+     *
+     * <p>ModulesList fades every row in and out, so the panel fill and outline must follow the same
+     * animation alpha as the text. A multiplier of {@code 1} matches the unanimated panel.</p>
+     *
+     * @param graphics target GUI graphics
+     * @param x        left edge
+     * @param y        top edge
+     * @param width    panel width
+     * @param height   panel height
+     * @param radius   corner radius in GUI pixels
+     * @param palette  active theme palette
+     * @param alpha    opacity multiplier in {@code [0, 1]}
+     */
+    public static void panel(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        ThemePalette palette,
+        float alpha
+    ) {
+        float opacity = Math.max(0.0f, Math.min(1.0f, alpha));
+        int fill = withAlpha(palette.rectColor(), PANEL_FILL_ALPHA * opacity);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,
@@ -87,7 +139,7 @@ public final class HudPaint {
             height,
             radius,
             PANEL_THICKNESS,
-            palette.outlineColor()
+            withAlpha(palette.outlineColor(), opacity)
         );
     }
 
@@ -150,7 +202,24 @@ public final class HudPaint {
      * @return animated color
      */
     public static int fadeClientColor(int argb) {
-        int angle = (int) ((System.currentTimeMillis() / 8L) % 360L);
+        return fadeClientColor(argb, 0);
+    }
+
+    /**
+     * Returns Soup's animated client-color gradient value with a line index offset.
+     *
+     * <p>Matches {@code ColorUtil.fade(index, indexMultiplier)}: the base cycle is 8 ms per step,
+     * folded at 180 degrees, and the index shifts the phase for per-line gradients.</p>
+     *
+     * @param argb  primary client color
+     * @param index phase offset
+     * @return animated color
+     */
+    public static int fadeClientColor(int argb, int index) {
+        int angle = (int) (((System.currentTimeMillis() / 8L) + index) % 360L);
+        if (angle < 0) {
+            angle += 360;
+        }
         if (angle >= 180) {
             angle = 360 - angle;
         }

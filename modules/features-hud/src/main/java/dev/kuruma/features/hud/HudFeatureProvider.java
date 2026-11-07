@@ -6,10 +6,12 @@ import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudService;
+import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
+import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
 import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
 /**
@@ -23,9 +25,13 @@ public final class HudFeatureProvider implements FeatureProvider {
         HudPositionService positions = context.service(HudPositionService.class);
         VanillaHudService vanillaHud = context.service(VanillaHudService.class);
         ThemeService theme = context.service(ThemeService.class);
+        LocalizationService localization = context.service(LocalizationService.class);
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));
         context.features().register(new CrosshairFeature(hud, vanillaHud, theme));
+        context.features().register(
+            new ModulesListFeature(catalog, hud, positions, theme, localization)
+        );
     }
 }

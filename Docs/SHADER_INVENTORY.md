@@ -82,6 +82,9 @@ The `F020 CrossHair` default Cross uses `GuiSolidRenderState` on the existing `g
 invert mode uses the same shader with Blaze3D `BlendFunction.INVERT` (`kuruma:pipeline/gui_invert`).
 Blob/Ring reuse `sdf_rect`/`sdf_outline`. No new shader file is introduced.
 
+The `F013 ModulesList` rows reuse `sdf_rect`+`sdf_outline` for the 3 px rounded panel, `gui_solid`
+for the 2.5 px side line and `gui_text` for the Inter 15 names. No new shader file is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

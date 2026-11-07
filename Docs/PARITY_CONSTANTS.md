@@ -196,7 +196,38 @@ The HotBar bar icons (`hp`, `armor`, `food`, `air`) are ported from the decoded 
 The selection animation curve is a `CANDIDATE`: Kuruma currently uses per-frame exponential
 smoothing, while Soup uses `MathUtil.interpolateSmooth(1.0, ...)`.
 
-### 3.3. CrossHair (Soup `CrossHair` module + `CrosshairRenderer`)
+### 3.3. ModulesList (Soup `ModulesList` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| MODLIST-001 | `MODULES_LIST_PADDING` | 4.0 | Soup `ModulesList.drawDraggable` | Строка | Горизонтальный отступ текста | `CANDIDATE` |
+| MODLIST-002 | `MODULES_LIST_LINE_HEIGHT` | 12.0 | Soup `ModulesList.drawDraggable` | Строка | Высота строки и шаг | `CANDIDATE` |
+| MODLIST-003 | `MODULES_LIST_LINE_GAP` | 0.0 | Soup `ModulesList.drawDraggable` | Строка | Дополнительный шаг | `CANDIDATE` |
+| MODLIST-004 | `MODULES_LIST_SIDE_LINE_WIDTH` | 2.5 | Soup `ModulesList.drawDraggable` | Side line | Ширина боковой линии | `CANDIDATE` |
+| MODLIST-005 | `MODULES_LIST_ANIMATION_MS` | 100 | Soup `LinearAnimation().setMs(100)` | Строка | Длительность fade/slide | `CANDIDATE` |
+| MODLIST-006 | `MODULES_LIST_SLIDE_DISTANCE` | 20.0 | Soup `ModulesList.drawDraggable` | Строка | Смещение при появлении | `CANDIDATE` |
+| MODLIST-007 | `MODULES_LIST_Y_SMOOTHING` | 0.3 | Soup `ModulesList.updateSortedModules` | Строка | Интерполяция позиции за тик | `CANDIDATE` |
+| MODLIST-008 | `MODULES_LIST_PLACEHOLDER_PADDING` | 5.0 | Soup `ModulesList.getPlaceholder` path | Placeholder | Отступ текста | `CANDIDATE` |
+| MODLIST-009 | `MODULES_LIST_PLACEHOLDER_HEIGHT` | 16.0 | Soup `ModulesList.getPlaceholder` path | Placeholder | Высота панели | `CANDIDATE` |
+| MODLIST-010 | `MODULES_LIST_PLACEHOLDER_TEXT_Y` | 5.5 | Soup `ModulesList.getPlaceholder` path | Placeholder | Смещение текста | `CANDIDATE` |
+| MODLIST-011 | `MODULES_LIST_DEFAULT_RIGHT_OFFSET` | 105 | Soup `ModulesList.drawDraggable` | Позиция | `x = guiWidth - 105` | `CANDIDATE` |
+| MODLIST-012 | `MODULES_LIST_DEFAULT_Y` | 3 | Soup `ModulesList` constructor | Позиция | Верхний отступ | `CANDIDATE` |
+| MODLIST-013 | `MODULES_LIST_TEXT_Y_OFFSET` | 4.0 | Soup `ModulesList.drawDraggable` | Строка | Смещение текста в строке | `CANDIDATE` |
+| MODLIST-014 | `MODULES_LIST_SIDE_LINE_EXTRA_HEIGHT` | 0.45 | Soup `ModulesList.drawDraggable` | Side line | `lineHeight + 0.45` | `CANDIDATE` |
+| MODLIST-015 | `MODULES_LIST_RIGHT_GAP` | -0.4 | Soup `ModulesList.drawDraggable` | Right side | Сдвиг фона | `CANDIDATE` |
+| MODLIST-016 | `MODULES_LIST_LEFT_GAP` | -2.1 | Soup `ModulesList.drawDraggable` | Left side | Сдвиг фона | `CANDIDATE` |
+| MODLIST-017 | `MODULES_LIST_SIDE_LINE_GRADIENT_STEP` | 20 | Soup `ColorUtil.fade(index, 20)` | Side line | Фаза градиента | `CANDIDATE` |
+| MODLIST-018 | `MODULES_LIST_TEXT_GRADIENT_STEP` | 70 | Soup `ColorUtil.fade(index, 70)` | Текст | Фаза градиента | `CANDIDATE` |
+| MODLIST-019 | `MODULES_LIST_FONT_SIZE` | 15 | Soup `Fonts.getSize(15, INTER_BOLD)` | Строка | Размер шрифта | `CANDIDATE` |
+| MODLIST-020 | `MODULES_LIST_PANEL_RADIUS` | 3 | Soup `blurShape().round(3.0F)` | Строка | Скругление фона | `CANDIDATE` |
+| MODLIST-021 | `MODULES_LIST_PANEL_FILL_ALPHA` | 0.7 | Soup `ColorUtil.getRect(0.7F)` | Строка | Заливка фона | `CANDIDATE` |
+
+Soup excludes `Language`, `Bright`, `Fog`, `Time` and `Light` from individual rows, hides all
+`HUD`/`WORLD` features behind the synthetic `HUD`/`World` labels, and includes every other module in
+the maximum-width cache whether enabled or not. `MODLIST-005..007` are `CANDIDATE` until a Soup
+1.21.4 golden confirms the animation timing and the 0.3 per-tick Y smoothing.
+
+### 3.4. CrossHair (Soup `CrossHair` module + `CrosshairRenderer`)
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
 |---|---|---|---|---|---|---|
