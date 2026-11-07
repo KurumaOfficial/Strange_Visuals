@@ -18,6 +18,8 @@
   "locale.ru_ru": "Русский",
   "module.theme.name": "Theme",
   "module.theme.desc": "Appearance and colors",
+  "module.armor.name": "Armor",
+  "module.armor.desc": "Armor durability",
   "group.theme.appearance.name": "Appearance",
   "group.theme.appearance.desc": "Theme appearance settings",
   "setting.theme.thememode.name": "Theme Mode",

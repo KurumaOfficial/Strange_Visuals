@@ -106,6 +106,7 @@ public final class DebugCommandExecutor {
             case "close_menu" -> closeMenu();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
+            case "server_command" -> serverCommand(arguments);
             case "click" -> click(arguments);
             case "key" -> key(arguments);
             case "screenshot" -> screenshot(arguments);
@@ -173,6 +174,17 @@ public final class DebugCommandExecutor {
         JsonObject response = result("set_feature", ok);
         response.addProperty("feature", featureId);
         response.addProperty("enabled", catalog.isEnabled(featureId));
+        return response;
+    }
+
+    private JsonObject serverCommand(JsonObject arguments) {
+        String command = requireString(arguments, "value");
+        if (minecraft.player == null || minecraft.player.connection == null) {
+            return error("No local player connection");
+        }
+        minecraft.player.connection.sendCommand(command);
+        JsonObject response = result("server_command", true);
+        response.addProperty("value", command);
         return response;
     }
 

@@ -108,6 +108,19 @@ asset copies; a pixel diff against Soup's baked `hue.png` is still pending.
 | HUD-009 | `TARGETHUD_DEFAULT_H` | 36 | AUDIT-RECODE | TargetHud | Высота | `CANDIDATE` |
 | HUD-010 | `TARGETHUD_ROUND_W` | 120 | AUDIT-RECODE | TargetHud | Ширина Round | `CANDIDATE` |
 | HUD-011 | `TARGETHUD_ROUND_H` | 46 | AUDIT-RECODE | TargetHud | Высота Round | `CANDIDATE` |
+| HUD-012 | `ARMOR_WIDTH` | 82 | Soup `Armor` | Armor | Ширина элемента | `CANDIDATE` |
+| HUD-013 | `ARMOR_HEIGHT` | 22 | Soup `Armor` | Armor | Высота элемента | `CANDIDATE` |
+| HUD-014 | `ARMOR_SLOT_STEP` | 20 | Soup `Armor.drawArmorStacks` | Armor | Шаг слотов | `CANDIDATE` |
+| HUD-015 | `ARMOR_RIGHT_HAND_OFFSET` | 100 | Soup `Armor.drawDraggable` | Armor | Смещение при правой руке | `CANDIDATE` |
+| HUD-016 | `ARMOR_LEFT_HAND_OFFSET` | -187 | Soup `Armor.drawDraggable` | Armor | Смещение при левой руке | `CANDIDATE` |
+| HUD-017 | `ARMOR_HOTBAR_Y_OFFSET` | -19 | Soup `Armor.drawDraggable` | Armor | Y без HotBar | `CANDIDATE` |
+| HUD-018 | `ARMOR_HOTBAR_ENABLED_Y_OFFSET` | -27 | Soup `Armor.drawDraggable` | Armor | Y с HotBar | `CANDIDATE` |
+| HUD-019 | `ARMOR_HOTBAR_SLICE_WIDTH` | 41 | Soup `Armor.drawDraggable` | Armor | Ширина двух срезов hotbar | `CANDIDATE` |
+| HUD-020 | `ARMOR_PANEL_RADIUS` | 3 | Soup `Armor.drawDraggable` | Armor | Радиус панели HotBar | `CANDIDATE` |
+| HUD-021 | `ARMOR_PANEL_HEIGHT` | 23 | Soup `Armor.drawDraggable` | Armor | Высота панели HotBar | `CANDIDATE` |
+
+`Armor` — non-draggable элемент: позиция вычисляется от центра экрана, main arm и состояния
+`HotBar`; запись в `hudPositions` для него не используется.
 
 ---
 

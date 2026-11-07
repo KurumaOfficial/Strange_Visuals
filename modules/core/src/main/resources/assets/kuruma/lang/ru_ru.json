@@ -18,6 +18,8 @@
   "locale.ru_ru": "Русский",
   "module.theme.name": "Тема",
   "module.theme.desc": "Настроить внешний вид и цвета клиента",
+  "module.armor.name": "Броня",
+  "module.armor.desc": "Прочность брони",
   "group.theme.appearance.name": "Внешний вид",
   "group.theme.appearance.desc": "Настройки внешнего вида темы",
   "setting.theme.thememode.name": "Режим темы",

@@ -7,7 +7,7 @@ Minecraft `1.21.11` Fabric client. Clean-room port of Soup Visuals 3.0.0-beta vi
 Pre-alpha. Phase 0 infrastructure is in place:
 
 - Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
-- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`, `kuruma-themes-gui`; debug-only `kuruma-devtools`.
+- Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`, `kuruma-features-hud`, `kuruma-themes-gui`; debug-only `kuruma-devtools`.
 - Two bundles: release (`kuruma-<version>.jar`) without devtools, and debug (`kuruma-<version>-debug.jar`) with per-frame logs, HTTP API and MCP.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
@@ -18,12 +18,13 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - Theme 1 HSV color window follows Soup `ColorWindow` geometry: `138x50` SV square, hue and alpha rulers, focusable eight-digit ARGB hex field, alpha-percent scroll box and the 33 default Soup swatches. Rendering uses the four-corner gradient extension of `kuruma:pipeline/sdf_rect`.
 - HUD foundation: `HudElement`/`HudRenderService` API, persisted `hudPositions` in the atomic config, Fabric `HudElementRegistry` bridge at `kuruma:hud`, `hideGui` handling and three-failure isolation. A debug-only `kuruma_devtools:hud_smoke` element proves the path in a world.
 - Feature enable states are persisted as `features.<id>.enabled`; startup applies them before default-enable resolution, and user toggles are written through the same debounced atomic config.
+- `F006 Armor` is implemented in `kuruma-features-hud`: Soup hotbar-slice layout with four armor slots, hotbar-relative positioning, hotbar-enabled panel path and persisted enable state; golden `tests/golden/kuruma-1.21.11/hud/armor/default.png`, Soup golden diff pending.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
 - `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
 - `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 
-`0/50` features are parity-proven. Next: `F006 Armor` (P0, 0 settings), then `F019 Watermark` (P0) on top of the HUD foundation; the Soup color-window golden remains a separate parity task.
+`0/50` features are parity-proven. Next: `F019 Watermark` (P0, default Mono/FPS), then `F010 HotBar`; the Soup color-window and Armor golden diffs remain separate parity tasks.
 
 ## Build
 
@@ -41,19 +42,20 @@ Prerequisites: JDK 21. The client runtime also requires Fabric Loader `0.20.1` a
 `build` runs module tests and produces both bundles:
 
 ```text
-build/libs/kuruma-0.1.0.jar         # release, 6 modules, no debug tooling
-build/libs/kuruma-0.1.0-debug.jar   # debug, 7 modules, devtools + API + per-frame logs
+build/libs/kuruma-0.1.0.jar         # release, 7 modules, no debug tooling
+build/libs/kuruma-0.1.0-debug.jar   # debug, 8 modules, devtools + API + per-frame logs
 ```
 
 `bundleJar` builds the release bundle, `bundleDebugJar` builds the debug bundle. The debug module is
 marked `"debug": true` in `modules.json`; it never enters the release bundle. See
 `Docs/ADR/0003-build-variants-and-performance-budget.md` and `Docs/005__DEBUG_API.md`.
 
-The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_features_client`, `kuruma_hooks`, `kuruma_render` and `kuruma_themes_gui`. A successful smoke run also logs:
+The release bundle is smoke-tested by placing it in a clean Fabric client's `mods/` directory. Fabric Loader must report `kuruma` with nested `kuruma_api`, `kuruma_core`, `kuruma_features_client`, `kuruma_features_hud`, `kuruma_hooks`, `kuruma_render` and `kuruma_themes_gui`. A successful smoke run also logs:
 
 ```text
 Kuruma theme applied: Dark (1 color(s), fade 1.0)
-Kuruma core initialized with 2 feature(s)
+Kuruma HUD bridge registered as kuruma:hud
+Kuruma core initialized with 3 feature(s)
 Kuruma client tick hook active
 ```
 
@@ -71,7 +73,7 @@ javac -d build/color-tool tools/ColorStripGenerator.java
 java -cp build/color-tool ColorStripGenerator modules/themes-gui/src/main/resources/assets/kuruma_themes_gui/textures/gui
 ```
 
-The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-themes-gui`, the GUI render smoke overlay, the debug-only HUD smoke element and the debug API. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
+The devtools run (`:modules:devtools:runClient`) loads the full dev stack, including `kuruma-features-client`, `kuruma-features-hud`, `kuruma-themes-gui`, the GUI render smoke overlay, the optional HUD smoke element and the debug API. Set `-Dkuruma.devtools.openMenu=true` (for example via `JAVA_TOOL_OPTIONS`) to open the GUI automatically for screenshots, and `-Dkuruma.devtools.hudSmoke=true` to show the HUD smoke element. The hooks run (`:modules:hooks:runClient`) is the minimal core/render/hooks path. The bundle smoke is the release path and must be repeated for every bundle change.
 
 ## Config
 

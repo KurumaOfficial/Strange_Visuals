@@ -34,6 +34,7 @@ public final class KurumaDevTools implements ClientModInitializer {
         "render_smoke"
     );
     private static final String OPEN_MENU_PROPERTY = "kuruma.devtools.openMenu";
+    private static final String HUD_SMOKE_PROPERTY = "kuruma.devtools.hudSmoke";
     private static boolean menuOpened;
     private static boolean debugApiStarted;
     private static boolean debugApiFailed;
@@ -48,7 +49,9 @@ public final class KurumaDevTools implements ClientModInitializer {
         if (debugApiEnabled) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> startDebugApi());
         }
-        ClientTickEvents.END_CLIENT_TICK.register(client -> startHudSmoke());
+        if (Boolean.getBoolean(HUD_SMOKE_PROPERTY)) {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> startHudSmoke());
+        }
 
         if (Boolean.getBoolean(OPEN_MENU_PROPERTY)) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {

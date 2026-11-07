@@ -70,6 +70,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `close_menu` | — | закрыть текущий screen |
 | `set_setting` | `feature`, `setting`, `value` | изменить настройку |
 | `set_feature` | `feature`, `enabled` | включить/выключить фичу и сохранить состояние |
+| `server_command` | `value` | выполнить vanilla-команду от локального игрока |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action` | GLFW key press |
 | `screenshot` | `path` (optional) | снять PNG с main render target |
@@ -113,6 +114,7 @@ MCP tools:
 | `kuruma_close_menu` | — |
 | `kuruma_set_setting` | `feature`, `setting`, `value` |
 | `kuruma_set_feature` | `feature`, `enabled` |
+| `kuruma_server_command` | `value` |
 | `kuruma_click` | `x`, `y`, `button` |
 | `kuruma_key` | `key`, `action` |
 | `kuruma_screenshot` | `path` |

@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10` DONE; GUI Theme 1 shell DONE; `F003`/`F005` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -39,7 +39,7 @@
 
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
-| F006 | Armor | 0 | P0 | `NOT_STARTED` | 82×22, 4 слота |
+| F006 | Armor | 0 | P0 | `IN_PROGRESS` | `kuruma-features-hud`, Soup hotbar-slice layout, 4 armor slots, persisted enable; `tests/golden/kuruma-1.21.11/hud/armor/default.png`; Soup 1.21.4 golden diff pending |
 | F007 | BossBars | 0 | P1 | `NOT_STARTED` | 156×3.5, mixin |
 | F008 | Consumable | 5 | P1 | `NOT_STARTED` | 13 типов |
 | F009 | CoolDowns | 2 | P1 | `NOT_STARTED` | mixin cooldown |
@@ -157,4 +157,4 @@
 
 Статусы F001–F050 остаются без `PARITY`: `F003`/`F005` — `IN_PROGRESS`, `F004` — `BLOCKED`, остальные — `NOT_STARTED`; INFRA-01..10 не доказывают визуальный паритет Soup.
 
-`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. Следующий шаг — `F019 Watermark` (P0, первый HUD-элемент) или `F006 Armor` (P0, 0 настроек). ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.
+`kuruma-render` содержит сплошной, SDF-скруглённый и четырёхугловой градиентный GUI-примитивы; hooks-side bridge и scissor propagation готовы. HUD-инфраструктура готова: элементы регистрируются в `onEnable`, позиции сохраняются в `hudPositions`, enable-state фич сохраняется в `features.<id>.enabled`, Fabric-слой `kuruma:hud` вызывает core-рендерер, `hideGui` соблюдается. `F006 Armor` реализован как первая HUD-фича (Soup hotbar-slice path, 4 слота, persisted enable); для `PARITY` нужен Soup 1.21.4 golden и diff. Следующий шаг — `F019 Watermark` (P0, default Mono/FPS). ADR-0002 имеет статус `PROPOSED` и требует подписи владельца перед релизом.

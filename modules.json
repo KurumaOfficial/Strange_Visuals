@@ -27,6 +27,11 @@
       "default": true
     },
     {
+      "project": ":modules:features-hud",
+      "required": false,
+      "default": true
+    },
+    {
       "project": ":modules:themes-gui",
       "required": false,
       "default": true
