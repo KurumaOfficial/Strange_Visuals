@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.MultiSelect;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.Settings;
 import org.junit.jupiter.api.Test;
@@ -224,6 +225,77 @@ class ConfigServiceTest {
     }
 
     @Test
+    void persistsMultiSelectArray(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Setting<MultiSelect<Variant>> selection = Settings.multiSelect(
+            "variants",
+            Variant.class,
+            List.of(Variant.FPS, Variant.PING, Variant.NAME),
+            List.of(Variant.FPS)
+        );
+
+        try (ConfigService service = newService(file, new TestFeature("test", selection))) {
+            service.load();
+            selection.set(MultiSelect.of(
+                Variant.class,
+                List.of(Variant.FPS, Variant.PING, Variant.NAME),
+                List.of(Variant.NAME, Variant.PING)
+            ));
+            service.saveNowBlocking();
+        }
+
+        JsonArray array = read(file)
+            .getAsJsonObject("features")
+            .getAsJsonObject("test")
+            .getAsJsonArray("variants");
+        assertEquals(2, array.size());
+        assertEquals("NAME", array.get(0).getAsString());
+        assertEquals("PING", array.get(1).getAsString());
+
+        Setting<MultiSelect<Variant>> reloaded = Settings.multiSelect(
+            "variants",
+            Variant.class,
+            List.of(Variant.FPS, Variant.PING, Variant.NAME),
+            List.of(Variant.FPS)
+        );
+        try (ConfigService service = newService(file, new TestFeature("test", reloaded))) {
+            service.load();
+        }
+        assertEquals(List.of(Variant.NAME, Variant.PING), reloaded.value().selected());
+    }
+
+    @Test
+    void invalidMultiSelectFallsBackToDefault(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Files.writeString(file, """
+            {
+              "schemaVersion": 1,
+              "features": {"test": {"variants": ["UNKNOWN", 7]}},
+              "hudPositions": {}
+            }
+            """);
+        Setting<MultiSelect<Variant>> selection = Settings.multiSelect(
+            "variants",
+            Variant.class,
+            List.of(Variant.FPS, Variant.PING),
+            List.of(Variant.FPS)
+        );
+
+        try (ConfigService service = newService(file, new TestFeature("test", selection))) {
+            service.load();
+            assertEquals(List.of(Variant.FPS), selection.value().selected());
+            service.saveNowBlocking();
+        }
+
+        JsonArray array = read(file)
+            .getAsJsonObject("features")
+            .getAsJsonObject("test")
+            .getAsJsonArray("variants");
+        assertEquals(1, array.size());
+        assertEquals("FPS", array.get(0).getAsString());
+    }
+
+    @Test
     void hudPositionDefaultsAndPersists(@TempDir Path tempDir) throws IOException {
         Path file = tempDir.resolve("client.json");
         try (ConfigService service = newService(file, new TestFeature("test"))) {
@@ -353,5 +425,11 @@ class ConfigServiceTest {
         public List<Setting<?>> settings() {
             return settings;
         }
+    }
+
+    private enum Variant {
+        NAME,
+        PING,
+        FPS
     }
 }

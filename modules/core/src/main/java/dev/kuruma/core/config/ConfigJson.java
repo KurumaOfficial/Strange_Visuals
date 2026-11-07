@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.MultiSelect;
+import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +37,14 @@ final class ConfigJson {
                 array.add(colors.color4());
                 yield array;
             }
+            case MULTI_SELECT -> {
+                MultiSelect<?> selection = (MultiSelect<?>) value;
+                JsonArray array = new JsonArray(selection.size());
+                for (Enum<?> option : selection.selected()) {
+                    array.add(option.name());
+                }
+                yield array;
+            }
         };
     }
 
@@ -49,6 +59,7 @@ final class ConfigJson {
                 case STRING -> isString(raw) ? raw.getAsString() : null;
                 case ENUM -> isString(raw) ? parseEnum(setting.valueType(), raw.getAsString()) : null;
                 case MULTI_COLOR -> parseMultiColor(raw);
+                case MULTI_SELECT -> parseMultiSelect(setting, raw);
             };
             if (parsed == null) {
                 return false;
@@ -106,5 +117,20 @@ final class ConfigJson {
             colors[i] = value.getAsInt();
         }
         return new MultiColor(colors[0], colors[1], colors[2], colors[3]);
+    }
+
+    private static MultiSelect<?> parseMultiSelect(Setting<?> setting, JsonElement element) {
+        if (!(setting instanceof MultiSelectSetting<?> multiSelect) || !element.isJsonArray()) {
+            return null;
+        }
+        JsonArray array = element.getAsJsonArray();
+        java.util.List<String> names = new java.util.ArrayList<>(array.size());
+        for (JsonElement value : array) {
+            if (!isString(value)) {
+                return null;
+            }
+            names.add(value.getAsString());
+        }
+        return multiSelect.selectionOf(names);
     }
 }

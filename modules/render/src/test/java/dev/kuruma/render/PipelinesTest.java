@@ -67,4 +67,19 @@ class PipelinesTest {
         assertTrue(format.contains(VertexFormatElement.UV1));
         assertTrue(format.contains(VertexFormatElement.UV2));
     }
+
+    @Test
+    void sdfOutlineReusesSdfVertexFormat() {
+        var pipeline = Pipelines.SDF_OUTLINE;
+
+        assertEquals("kuruma:pipeline/sdf_outline", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/sdf_rect", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/sdf_outline", pipeline.getFragmentShader().toString());
+        assertEquals(Pipelines.SDF_RECT_FORMAT, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertTrue(pipeline.getBlendFunction().isPresent());
+    }
 }

@@ -7,6 +7,8 @@ import com.google.gson.JsonObject;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.MultiSelect;
+import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.theme.ThemeService;
@@ -197,6 +199,13 @@ public final class DebugCommandExecutor {
             array.add(colors.color4());
             return array;
         }
+        if (setting.type() == SettingType.MULTI_SELECT && setting.value() instanceof MultiSelect<?> selection) {
+            JsonArray array = new JsonArray(selection.size());
+            for (Enum<?> option : selection.selected()) {
+                array.add(option.name());
+            }
+            return array;
+        }
         return GSON.toJsonTree(setting.value());
     }
 
@@ -309,7 +318,20 @@ public final class DebugCommandExecutor {
                     array.get(3).getAsInt()
                 );
             }
+            case MULTI_SELECT -> parseMultiSelect(setting, value);
         };
+    }
+
+    private MultiSelect<?> parseMultiSelect(Setting<?> setting, JsonElement value) {
+        if (!(setting instanceof MultiSelectSetting<?> multiSelect)) {
+            throw new IllegalArgumentException("MULTI_SELECT setting has no option metadata");
+        }
+        JsonArray array = value.getAsJsonArray();
+        List<String> names = new java.util.ArrayList<>(array.size());
+        for (JsonElement element : array) {
+            names.add(element.getAsString());
+        }
+        return multiSelect.selectionOf(names);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

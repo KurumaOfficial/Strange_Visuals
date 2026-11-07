@@ -19,5 +19,7 @@ public enum SettingType {
     /** ARGB color stored as a 32-bit signed integer. */
     COLOR,
     /** Four ARGB colors serialized as a JSON array. */
-    MULTI_COLOR
+    MULTI_COLOR,
+    /** Ordered subset of enum constants serialized as a JSON string array. */
+    MULTI_SELECT
 }

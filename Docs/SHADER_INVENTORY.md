@@ -62,12 +62,21 @@ the Soup shader port starts.
 | K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid` | `PORTED` (new) |
 | K2 | `kuruma:core/sdf_rect` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_rect` | `PORTED` (new) |
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
+| K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
 
 K2 now also carries per-vertex four-corner colors through
 `SdfGradientRectangleRenderState`; this is the same shader and pipeline, not a separate Soup
 port. The HSV picker uses it for the SV square and the alpha overlay. Evidence:
 `SdfGradientRectangleRenderStateTest`, `ColorPickerGeometryTest` and
 `tests/golden/kuruma-1.21.11/gui/theme1/color-picker.png`.
+
+The `F019 Watermark` component icons use vanilla `RenderPipelines.GUI_TEXTURED`; no new Kuruma
+shader or pipeline is introduced. A linear-filter check against Soup's image renderer remains part
+of the Watermark golden task.
+
+K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
+panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
+used by `HudPaint.panel` for Watermark and Armor.
 
 Evidence: `:modules:render:test`, clean-client bundle smoke and
 `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png`. These are infrastructure smokes, not Soup

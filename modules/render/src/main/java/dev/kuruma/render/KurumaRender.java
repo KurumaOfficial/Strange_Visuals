@@ -216,6 +216,73 @@ public final class KurumaRender {
     }
 
     /**
+     * Draws a rounded outline ring through the Kuruma GUI pipeline.
+     *
+     * <p>The interior is left untouched, so a translucent panel drawn underneath keeps its alpha.
+     * This is the Soup-compatible panel border primitive.</p>
+     *
+     * @param graphics  target GUI graphics
+     * @param x         left edge in GUI coordinates
+     * @param y         top edge in GUI coordinates
+     * @param width     width in GUI pixels
+     * @param height    height in GUI pixels
+     * @param radius    corner radius in GUI pixels
+     * @param thickness border thickness in GUI pixels
+     * @param argb      ARGB outline color
+     * @return {@code true} when the outline was submitted
+     */
+    public static boolean outlineRoundedRect(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float thickness,
+        int argb
+    ) {
+        if (width <= 0.0f || height <= 0.0f) {
+            return false;
+        }
+        if (width > Short.MAX_VALUE || height > Short.MAX_VALUE) {
+            LOGGER.error("Kuruma rounded outline is too large: {}x{}", width, height);
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; rounded outlines are disabled");
+            }
+            return false;
+        }
+
+        int clampedRadius = Math.max(0, Math.min(radius, (int) (Math.min(width, height) / 2.0f)));
+        float clampedThickness = Math.max(0.5f, Math.min(thickness, 8.0f));
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
+            Pipelines.SDF_OUTLINE,
+            TextureSetup.noTexture(),
+            pose,
+            x,
+            y,
+            x + width,
+            y + height,
+            argb,
+            clampedRadius,
+            clampedThickness,
+            scissor
+        );
+        currentBridge.submit(graphics, state);
+        return true;
+    }
+
+    /**
      * Draws a string with the default bold Inter atlas.
      *
      * <p>All glyphs of the string are submitted as one batched GUI render state.</p>
@@ -364,12 +431,19 @@ public final class KurumaRender {
                 LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_TEXT.getLocation());
                 return false;
             }
+            CompiledRenderPipeline outline = device.precompilePipeline(Pipelines.SDF_OUTLINE);
+            if (!outline.isValid()) {
+                warmUpFailed = true;
+                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_OUTLINE.getLocation());
+                return false;
+            }
             warmedUp = true;
             LOGGER.info(
-                "Kuruma render pipelines warmed up: {}, {}, {}",
+                "Kuruma render pipelines warmed up: {}, {}, {}, {}",
                 Pipelines.GUI_SOLID.getLocation(),
                 Pipelines.SDF_RECT.getLocation(),
-                Pipelines.GUI_TEXT.getLocation()
+                Pipelines.GUI_TEXT.getLocation(),
+                Pipelines.SDF_OUTLINE.getLocation()
             );
             return true;
         } catch (RuntimeException exception) {

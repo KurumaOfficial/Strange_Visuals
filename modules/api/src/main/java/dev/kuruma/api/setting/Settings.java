@@ -1,5 +1,7 @@
 package dev.kuruma.api.setting;
 
+import java.util.List;
+
 /**
  * Factory for the Kuruma settings DSL.
  *
@@ -126,6 +128,27 @@ public final class Settings {
      */
     public static Setting<Integer> color(String id, int defaultArgb) {
         return new ColorSetting(id, defaultArgb);
+    }
+
+    /**
+     * Creates an ordered multi-select setting over an enum.
+     *
+     * @param id              stable identifier, unique within the owning feature
+     * @param enumType        enum type of the options
+     * @param options         selectable options in display order
+     * @param defaultSelected options selected by default
+     * @param <E>             enum option type
+     * @return setting
+     * @throws IllegalArgumentException when the option list is empty, duplicated or the defaults
+     *                                  are not selectable
+     */
+    public static <E extends Enum<E>> Setting<MultiSelect<E>> multiSelect(
+        String id,
+        Class<E> enumType,
+        List<E> options,
+        List<E> defaultSelected
+    ) {
+        return new MultiSelectSetting<>(id, enumType, options, defaultSelected);
     }
 
     /**

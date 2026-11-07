@@ -2,7 +2,10 @@ package dev.kuruma.themes.gui;
 
 import dev.kuruma.api.localization.KurumaLocale;
 import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.localization.Translatable;
 import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.MultiSelect;
+import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.theme.ThemePalette;
@@ -11,6 +14,8 @@ import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -38,6 +43,8 @@ final class SettingRow {
     private final int baseHeight;
     private final Enum<?>[] options;
     private final String[] optionNames;
+    private final Enum<?>[] multiOptions;
+    private final String[] multiOptionNames;
     private static final MultiColor EMPTY_COLORS = new MultiColor(
         0xFFFFFFFF,
         0xFFFFFFFF,
@@ -49,11 +56,13 @@ final class SettingRow {
     private int y;
     private int width;
     private int height;
-    private boolean enumOpen;
+    private boolean dropdownOpen;
     private boolean dragging;
     private int selectedColorIndex;
     private Object cachedValueSource;
     private String cachedValue = "";
+    private Object cachedMultiSource;
+    private String cachedMultiSummary = "";
 
     SettingRow(
         Setting<?> setting,
@@ -75,6 +84,23 @@ final class SettingRow {
         for (int i = 0; i < options.length; i++) {
             optionNames[i] = displayName(options[i]);
         }
+        this.multiOptions = multiSelectOptions(setting);
+        this.multiOptionNames = new String[multiOptions.length];
+        for (int i = 0; i < multiOptions.length; i++) {
+            multiOptionNames[i] = displayName(multiOptions[i]);
+        }
+    }
+
+    private static Enum<?>[] multiSelectOptions(Setting<?> setting) {
+        if (!(setting instanceof MultiSelectSetting<?> multiSelect)) {
+            return new Enum<?>[0];
+        }
+        List<? extends Enum<?>> declared = multiSelect.options();
+        Enum<?>[] values = new Enum<?>[declared.size()];
+        for (int i = 0; i < declared.size(); i++) {
+            values[i] = declared.get(i);
+        }
+        return values;
     }
 
     private static Enum<?>[] enumOptions(Setting<?> setting) {
@@ -108,19 +134,31 @@ final class SettingRow {
         return baseHeight;
     }
 
-    boolean isEnumOpen() {
-        return enumOpen;
+    boolean isDropdownOpen() {
+        return dropdownOpen;
     }
 
     void closeDropdown() {
-        enumOpen = false;
+        dropdownOpen = false;
     }
 
     void position(int x, int y, int width) {
         this.x = x;
         this.y = y;
         this.width = width;
-        this.height = enumOpen ? baseHeight + 2 + options.length * 12 : baseHeight;
+        this.height = dropdownOpen ? baseHeight + 2 + dropdownOptionCount() * 12 : baseHeight;
+    }
+
+    private int dropdownOptionCount() {
+        return setting.type() == SettingType.MULTI_SELECT ? multiOptions.length : options.length;
+    }
+
+    private Enum<?>[] dropdownOptions() {
+        return setting.type() == SettingType.MULTI_SELECT ? multiOptions : options;
+    }
+
+    private String[] dropdownOptionNames() {
+        return setting.type() == SettingType.MULTI_SELECT ? multiOptionNames : optionNames;
     }
 
     void render(
@@ -145,6 +183,7 @@ final class SettingRow {
                 renderNumber(graphics, mouseX, mouseY, palette, accent, textX, textColor);
             case COLOR -> renderColor(graphics, palette, accent, textX, textColor);
             case MULTI_COLOR -> renderMultiColor(graphics, palette, accent, textX, textColor);
+            case MULTI_SELECT -> renderMultiSelect(graphics, palette, accent, textX, textColor);
             default -> GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
         }
     }
@@ -213,7 +252,7 @@ final class SettingRow {
             SMALL_FONT_SIZE
         );
 
-        if (!enumOpen) {
+        if (!dropdownOpen) {
             return;
         }
 
@@ -257,6 +296,140 @@ final class SettingRow {
             );
             optionY += 12;
         }
+    }
+
+    private void renderMultiSelect(
+        GuiGraphics graphics,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+
+        int buttonX = x + width - 68;
+        int buttonY = y + (baseHeight - 14) / 2;
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            buttonX,
+            buttonY,
+            61,
+            14,
+            2,
+            0.5f,
+            palette.guiRectColor(),
+            palette.outlineColor()
+        );
+        GuiPaint.text(
+            graphics,
+            truncateToWidth(multiSelectSummary(), 54),
+            buttonX + 4,
+            buttonY + textTop(14),
+            textColor,
+            SMALL_FONT_SIZE
+        );
+
+        if (!dropdownOpen) {
+            return;
+        }
+
+        Enum<?>[] options = dropdownOptions();
+        String[] names = dropdownOptionNames();
+        int listX = buttonX;
+        int listY = y + baseHeight + 2;
+        int listHeight = options.length * 12;
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            listX,
+            listY,
+            61,
+            listHeight,
+            3,
+            0.5f,
+            palette.guiRectColor(),
+            palette.outlineColor()
+        );
+        MultiSelect<?> selection = multiSelectValue();
+        int optionY = listY;
+        for (int i = 0; i < options.length; i++) {
+            boolean selected = selection != null && contains(selection, options[i]);
+            if (selected) {
+                KurumaRender.roundedRect(
+                    graphics,
+                    listX + 1,
+                    optionY,
+                    59,
+                    12,
+                    2,
+                    0.5f,
+                    GuiPaint.withAlpha(accent, 0.85f)
+                );
+            }
+            int boxX = listX + 4;
+            int boxY = optionY + 2;
+            GuiPaint.outlinedRoundedRect(
+                graphics,
+                boxX,
+                boxY,
+                8,
+                8,
+                2,
+                0.5f,
+                selected ? accent : palette.guiRectColor(),
+                selected ? accent : palette.outlineColor()
+            );
+            if (selected) {
+                GuiPaint.icon(graphics, CHECK_ICON, boxX + 2, boxY + 2, 4, 0xFFFFFFFF);
+            }
+            GuiPaint.text(
+                graphics,
+                truncateToWidth(names[i], 40),
+                listX + 16,
+                optionY + textTop(12),
+                selected ? palette.mainGuiColor() : textColor,
+                SMALL_FONT_SIZE
+            );
+            optionY += 12;
+        }
+    }
+
+    private MultiSelect<?> multiSelectValue() {
+        Object value = setting.value();
+        return value instanceof MultiSelect<?> selection ? selection : null;
+    }
+
+    private String multiSelectSummary() {
+        MultiSelect<?> selection = multiSelectValue();
+        if (Objects.equals(cachedMultiSource, selection)) {
+            return cachedMultiSummary;
+        }
+        cachedMultiSource = selection;
+        if (selection == null || selection.isEmpty()) {
+            cachedMultiSummary = localization.get("gui.multi.none");
+            return cachedMultiSummary;
+        }
+        String first = displayName(selection.selected().get(0));
+        cachedMultiSummary = selection.size() == 1
+            ? first
+            : first + " +" + (selection.size() - 1);
+        return cachedMultiSummary;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean contains(MultiSelect<?> selection, Enum<?> option) {
+        return ((MultiSelect) selection).contains(option);
+    }
+
+    private static String truncateToWidth(String text, int maxWidth) {
+        if (KurumaFonts.width(text, SMALL_FONT_SIZE) <= maxWidth) {
+            return text;
+        }
+        String suffix = "...";
+        int end = text.length();
+        while (end > 0 && KurumaFonts.width(text.substring(0, end) + suffix, SMALL_FONT_SIZE) > maxWidth) {
+            end--;
+        }
+        return text.substring(0, end) + suffix;
     }
 
     private void renderNumber(
@@ -365,6 +538,7 @@ final class SettingRow {
             case FLOAT, INTEGER, DOUBLE -> clickNumber(mouseX, mouseY);
             case COLOR -> clickColor(mouseX, mouseY);
             case MULTI_COLOR -> clickMultiColor(mouseX, mouseY);
+            case MULTI_SELECT -> clickMultiSelect(mouseX, mouseY);
             default -> false;
         };
     }
@@ -381,10 +555,10 @@ final class SettingRow {
         int buttonX = x + width - 68;
         int buttonY = y + (baseHeight - 14) / 2;
         if (GuiPaint.hovered(mouseX, mouseY, buttonX, buttonY, 61, 14)) {
-            enumOpen = !enumOpen;
+            dropdownOpen = !dropdownOpen;
             return true;
         }
-        if (!enumOpen) {
+        if (!dropdownOpen) {
             return false;
         }
         Enum<?>[] options = this.options;
@@ -395,10 +569,10 @@ final class SettingRow {
             if (index >= 0 && index < options.length) {
                 setEnum(options[index]);
             }
-            enumOpen = false;
+            dropdownOpen = false;
             return true;
         }
-        enumOpen = false;
+        dropdownOpen = false;
         return false;
     }
 
@@ -437,6 +611,51 @@ final class SettingRow {
             }
         }
         return false;
+    }
+
+    private boolean clickMultiSelect(double mouseX, double mouseY) {
+        int buttonX = x + width - 68;
+        int buttonY = y + (baseHeight - 14) / 2;
+        if (GuiPaint.hovered(mouseX, mouseY, buttonX, buttonY, 61, 14)) {
+            dropdownOpen = !dropdownOpen;
+            return true;
+        }
+        if (!dropdownOpen) {
+            return false;
+        }
+        Enum<?>[] options = dropdownOptions();
+        int listX = buttonX;
+        int listY = y + baseHeight + 2;
+        if (GuiPaint.hovered(mouseX, mouseY, listX, listY, 61, options.length * 12)) {
+            int index = (int) ((mouseY - listY) / 12);
+            if (index >= 0 && index < options.length) {
+                toggleMultiOption(options[index]);
+            }
+            return true;
+        }
+        dropdownOpen = false;
+        return false;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void toggleMultiOption(Enum<?> option) {
+        if (!(setting instanceof MultiSelectSetting<?> multiSelect)) {
+            return;
+        }
+        MultiSelect<?> selection = multiSelectValue();
+        if (selection == null) {
+            return;
+        }
+        List<String> names = new ArrayList<>(selection.size() + 1);
+        for (Enum<?> value : selection.selected()) {
+            if (!value.equals(option)) {
+                names.add(value.name());
+            }
+        }
+        if (!contains(selection, option)) {
+            names.add(option.name());
+        }
+        ((Setting) setting).set(multiSelect.selectionOf(names));
     }
 
     boolean mouseDragged(double mouseX, double mouseY) {
@@ -498,6 +717,9 @@ final class SettingRow {
     }
 
     private String displayName(Object value) {
+        if (value instanceof Translatable translatable) {
+            return localization.get(translatable.translationKey());
+        }
         if (value instanceof KurumaLocale locale) {
             return localization.get(locale.translationKey());
         }

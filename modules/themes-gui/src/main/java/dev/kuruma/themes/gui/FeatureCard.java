@@ -229,7 +229,7 @@ final class FeatureCard {
 
     boolean hasOpenDropdown() {
         for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).isEnumOpen()) {
+            if (rows.get(i).isDropdownOpen()) {
                 return true;
             }
         }

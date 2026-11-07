@@ -65,6 +65,24 @@ public final class Pipelines {
         .build();
 
     /**
+     * GUI rounded-outline pipeline evaluated by {@code kuruma:core/sdf_outline}.
+     *
+     * <p>Emits only the border ring so the panel interior keeps its alpha.</p>
+     */
+    public static final RenderPipeline SDF_OUTLINE = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/sdf_outline"))
+        .withVertexShader(Kuruma.id("core/sdf_rect"))
+        .withFragmentShader(Kuruma.id("core/sdf_outline"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(SDF_RECT_FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
      * Batched GUI text pipeline.
      *
      * <p>All glyphs of one string are submitted as a single quad batch with the font atlas bound
