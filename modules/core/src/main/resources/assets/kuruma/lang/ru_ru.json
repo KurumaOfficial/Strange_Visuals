@@ -490,5 +490,22 @@
   "setting.endcrystal.modelparts.inner_glass.name": "Inner Glass",
   "setting.endcrystal.modelparts.cube.name": "Cube",
   "module.blockhighlight.name": "Подсветка блоков",
-  "module.blockhighlight.desc": "Подсвечивать блоки на которые вы смотрите"
+  "module.blockhighlight.desc": "Подсвечивать блоки на которые вы смотрите",
+  "module.hitboxes.name": "Хитбоксы",
+  "module.hitboxes.desc": "Отображать хитбоксы сущностей",
+  "setting.hitboxes.rendermode.name": "Режим отрисовки",
+  "setting.hitboxes.rendermode.desc": "Выбрать режим отрисовки хитбоксов",
+  "setting.hitboxes.eyesline.name": "Линия глаз",
+  "setting.hitboxes.eyesline.desc": "Рисовать линию от глаз",
+  "setting.hitboxes.colormode.name": "Режим цвета",
+  "setting.hitboxes.colormode.desc": "Режим цвета",
+  "setting.hitboxes.color.name": "Цвет хитбокса",
+  "setting.hitboxes.color.desc": "Пользовательский цвет хитбокса",
+  "setting.hitboxes.friendcolor.name": "Цвет хитбокса друга",
+  "setting.hitboxes.friendcolor.desc": "Пользовательский цвет хитбоксов друзей",
+  "setting.hitboxes.rendermode.fill.name": "Fill",
+  "setting.hitboxes.rendermode.outline.name": "Outline",
+  "setting.hitboxes.rendermode.both.name": "Both",
+  "setting.hitboxes.colormode.sync.name": "Sync",
+  "setting.hitboxes.colormode.custom.name": "Custom"
 }

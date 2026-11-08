@@ -3,6 +3,7 @@ package dev.kuruma.features.client.blockhighlight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.WorldGeometry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -28,10 +29,6 @@ import java.util.Objects;
  * alpha fill and the {@code 2.0} wide outline with depth testing.</p>
  */
 final class BlockHighLightRenderer {
-    static final float FILL_ALPHA = 0.1f;
-    static final float LINE_WIDTH = 2.0f;
-    static final double BOX_INFLATE = 0.001;
-
     private final ThemeService theme;
     private final Map<VoxelShape, List<AABB>> shapeBoxes = new IdentityHashMap<>();
     private boolean active;
@@ -78,17 +75,13 @@ final class BlockHighLightRenderer {
         PoseStack pose = context.matrices();
         MultiBufferSource consumers = context.consumers();
         VertexConsumer fill = consumers.getBuffer(RenderTypes.debugQuads());
-        int fillColor = multiplyAlpha(color, FILL_ALPHA);
         List<AABB> boxes = boxes(shape);
         for (int i = 0; i < boxes.size(); i++) {
-            emitBox(pose, fill, boxes.get(i), x, y, z, fillColor);
+            WorldGeometry.drawBox(pose, fill, null, boxes.get(i), x, y, z, color, true, false);
         }
         VertexConsumer lines = consumers.getBuffer(RenderTypes.lines());
-        ShapeRenderer.renderShape(pose, lines, shape, x, y, z, color, LINE_WIDTH);
-        if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
-            bufferSource.endBatch(RenderTypes.debugQuads());
-            bufferSource.endBatch(RenderTypes.lines());
-        }
+        ShapeRenderer.renderShape(pose, lines, shape, x, y, z, color, WorldGeometry.LINE_WIDTH);
+        WorldGeometry.flush(consumers);
     }
 
     /**
@@ -99,64 +92,5 @@ final class BlockHighLightRenderer {
      */
     List<AABB> boxes(VoxelShape shape) {
         return shapeBoxes.computeIfAbsent(shape, key -> List.copyOf(key.toAabbs()));
-    }
-
-    /**
-     * Multiplies the existing alpha channel by a factor.
-     *
-     * @param color     ARGB color
-     * @param factor    alpha factor
-     * @return color with the scaled alpha
-     */
-    static int multiplyAlpha(int color, float factor) {
-        int alpha = Math.round(((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, factor)));
-        return (alpha << 24) | (color & 0x00FFFFFF);
-    }
-
-    private static void emitBox(
-        PoseStack pose,
-        VertexConsumer consumer,
-        AABB box,
-        double x,
-        double y,
-        double z,
-        int color
-    ) {
-        double x1 = x + box.minX - BOX_INFLATE;
-        double y1 = y + box.minY - BOX_INFLATE;
-        double z1 = z + box.minZ - BOX_INFLATE;
-        double x2 = x + box.maxX + BOX_INFLATE;
-        double y2 = y + box.maxY + BOX_INFLATE;
-        double z2 = z + box.maxZ + BOX_INFLATE;
-        quad(pose, consumer, color, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2);
-        quad(pose, consumer, color, x1, y1, z1, x1, y2, z1, x2, y2, z1, x2, y1, z1);
-        quad(pose, consumer, color, x2, y1, z1, x2, y2, z1, x2, y2, z2, x2, y1, z2);
-        quad(pose, consumer, color, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2);
-        quad(pose, consumer, color, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1);
-        quad(pose, consumer, color, x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1);
-    }
-
-    private static void quad(
-        PoseStack pose,
-        VertexConsumer consumer,
-        int color,
-        double x1,
-        double y1,
-        double z1,
-        double x2,
-        double y2,
-        double z2,
-        double x3,
-        double y3,
-        double z3,
-        double x4,
-        double y4,
-        double z4
-    ) {
-        PoseStack.Pose entry = pose.last();
-        consumer.addVertex(entry, (float) x1, (float) y1, (float) z1).setColor(color);
-        consumer.addVertex(entry, (float) x2, (float) y2, (float) z2).setColor(color);
-        consumer.addVertex(entry, (float) x3, (float) y3, (float) z3).setColor(color);
-        consumer.addVertex(entry, (float) x4, (float) y4, (float) z4).setColor(color);
     }
 }

@@ -121,6 +121,12 @@ or the vanilla font.
 
 `F038 Time` ports no assets: it only rewrites the vanilla client day-time value.
 
+`F026 BlockHighLight` ports no assets: it reuses the vanilla block outline shape and the world
+`debug_quads`/`lines` render types.
+
+`F030 Hitboxes` ports no assets: it draws entity bounding boxes with the world
+`debug_quads`/`lines` render types.
+
 ### 1.8. EndCrystal texture
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |

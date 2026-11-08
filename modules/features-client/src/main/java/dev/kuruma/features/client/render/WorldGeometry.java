@@ -1,0 +1,197 @@
+package dev.kuruma.features.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Shared camera-relative world geometry for the Soup-style box features.
+ *
+ * <p>Fill uses the vanilla {@code debug_quads} render type with Soup's {@code 0.1} alpha and
+ * outline uses {@code lines} with a {@code 2.0} line width. Callers accumulate all geometry for a
+ * frame and invoke {@link #flush(MultiBufferSource)} once at the end.</p>
+ */
+public final class WorldGeometry {
+    /** Soup {@code drawBox} fill alpha. */
+    public static final float FILL_ALPHA = 0.1f;
+    /** Soup {@code drawBox} line width. */
+    public static final float LINE_WIDTH = 2.0f;
+    /** Soup {@code drawBox} box expansion. */
+    public static final double INFLATE = 0.001;
+
+    private WorldGeometry() {
+    }
+
+    /**
+     * Emits a filled and/or outlined box.
+     *
+     * @param pose      camera-relative pose stack
+     * @param fill      fill buffer, or {@code null} when only the outline is needed
+     * @param outline   outline buffer, or {@code null} when only the fill is needed
+     * @param box       box in block/world coordinates
+     * @param x         x offset applied to every vertex (normally {@code -camera.x})
+     * @param y         y offset applied to every vertex (normally {@code -camera.y})
+     * @param z         z offset applied to every vertex (normally {@code -camera.z})
+     * @param color     ARGB color
+     * @param drawFill  whether to emit the six fill faces
+     * @param drawOutline whether to emit the twelve outline edges
+     */
+    public static void drawBox(
+        PoseStack pose,
+        VertexConsumer fill,
+        VertexConsumer outline,
+        AABB box,
+        double x,
+        double y,
+        double z,
+        int color,
+        boolean drawFill,
+        boolean drawOutline
+    ) {
+        double x1 = x + box.minX - INFLATE;
+        double y1 = y + box.minY - INFLATE;
+        double z1 = z + box.minZ - INFLATE;
+        double x2 = x + box.maxX + INFLATE;
+        double y2 = y + box.maxY + INFLATE;
+        double z2 = z + box.maxZ + INFLATE;
+        if (drawFill && fill != null) {
+            int fillColor = multiplyAlpha(color, FILL_ALPHA);
+            quad(pose, fill, fillColor, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2);
+            quad(pose, fill, fillColor, x1, y1, z1, x1, y2, z1, x2, y2, z1, x2, y1, z1);
+            quad(pose, fill, fillColor, x2, y1, z1, x2, y2, z1, x2, y2, z2, x2, y1, z2);
+            quad(pose, fill, fillColor, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2);
+            quad(pose, fill, fillColor, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1);
+            quad(pose, fill, fillColor, x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1);
+        }
+        if (drawOutline && outline != null) {
+            drawLine(pose, outline, x1, y1, z1, x2, y1, z1, color, LINE_WIDTH);
+            drawLine(pose, outline, x2, y1, z1, x2, y1, z2, color, LINE_WIDTH);
+            drawLine(pose, outline, x2, y1, z2, x1, y1, z2, color, LINE_WIDTH);
+            drawLine(pose, outline, x1, y1, z2, x1, y1, z1, color, LINE_WIDTH);
+            drawLine(pose, outline, x1, y1, z2, x1, y2, z2, color, LINE_WIDTH);
+            drawLine(pose, outline, x1, y1, z1, x1, y2, z1, color, LINE_WIDTH);
+            drawLine(pose, outline, x2, y1, z2, x2, y2, z2, color, LINE_WIDTH);
+            drawLine(pose, outline, x2, y1, z1, x2, y2, z1, color, LINE_WIDTH);
+            drawLine(pose, outline, x1, y2, z1, x2, y2, z1, color, LINE_WIDTH);
+            drawLine(pose, outline, x2, y2, z1, x2, y2, z2, color, LINE_WIDTH);
+            drawLine(pose, outline, x2, y2, z2, x1, y2, z2, color, LINE_WIDTH);
+            drawLine(pose, outline, x1, y2, z2, x1, y2, z1, color, LINE_WIDTH);
+        }
+    }
+
+    /**
+     * Emits one line with a normalized direction normal and a fixed line width.
+     *
+     * @param pose    camera-relative pose stack
+     * @param outline line buffer
+     * @param x1      start x
+     * @param y1      start y
+     * @param z1      start z
+     * @param x2      end x
+     * @param y2      end y
+     * @param z2      end z
+     * @param color   ARGB color
+     * @param width   line width
+     */
+    public static void drawLine(
+        PoseStack pose,
+        VertexConsumer outline,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        int color,
+        float width
+    ) {
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+        double dz = z2 - z1;
+        double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length < 1.0e-6) {
+            return;
+        }
+        float nx = (float) (dx / length);
+        float ny = (float) (dy / length);
+        float nz = (float) (dz / length);
+        PoseStack.Pose entry = pose.last();
+        outline.addVertex(entry, (float) x1, (float) y1, (float) z1)
+            .setColor(color)
+            .setNormal(entry, nx, ny, nz)
+            .setLineWidth(width);
+        outline.addVertex(entry, (float) x2, (float) y2, (float) z2)
+            .setColor(color)
+            .setNormal(entry, nx, ny, nz)
+            .setLineWidth(width);
+    }
+
+    /**
+     * Flushes the shared world batches.
+     *
+     * @param consumers world buffer source
+     */
+    public static void flush(MultiBufferSource consumers) {
+        if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
+            bufferSource.endBatch(RenderTypes.debugQuads());
+            bufferSource.endBatch(RenderTypes.lines());
+        }
+    }
+
+    /**
+     * Multiplies the existing alpha channel by a factor.
+     *
+     * @param color  ARGB color
+     * @param factor alpha factor
+     * @return color with the scaled alpha
+     */
+    public static int multiplyAlpha(int color, float factor) {
+        int alpha = Math.round(((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, factor)));
+        return (alpha << 24) | (color & 0x00FFFFFF);
+    }
+
+    /**
+     * Lerps RGB channels toward red while keeping alpha, matching Soup's damage tint.
+     *
+     * @param color    ARGB color
+     * @param progress tint progress in {@code [0, 1]}
+     * @return tinted color
+     */
+    public static int lerpToRed(int color, float progress) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
+        int alpha = (color >>> 24) & 0xFF;
+        int red = (color >>> 16) & 0xFF;
+        int green = (color >>> 8) & 0xFF;
+        int blue = color & 0xFF;
+        int newRed = Math.round(red + (255 - red) * clamped);
+        int newGreen = Math.round(green + (0 - green) * clamped);
+        int newBlue = Math.round(blue + (0 - blue) * clamped);
+        return (alpha << 24) | (newRed << 16) | (newGreen << 8) | newBlue;
+    }
+
+    private static void quad(
+        PoseStack pose,
+        VertexConsumer consumer,
+        int color,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        double x3,
+        double y3,
+        double z3,
+        double x4,
+        double y4,
+        double z4
+    ) {
+        PoseStack.Pose entry = pose.last();
+        consumer.addVertex(entry, (float) x1, (float) y1, (float) z1).setColor(color);
+        consumer.addVertex(entry, (float) x2, (float) y2, (float) z2).setColor(color);
+        consumer.addVertex(entry, (float) x3, (float) y3, (float) z3).setColor(color);
+        consumer.addVertex(entry, (float) x4, (float) y4, (float) z4).setColor(color);
+    }
+}

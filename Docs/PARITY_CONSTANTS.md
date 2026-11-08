@@ -827,6 +827,32 @@ suppresses vanilla and the feature draws in the same pass with the vanilla `debu
 render types. The crosshair check matches Soup's `BlockHitResult` type filter. `BH-001..009` stay
 `CANDIDATE` until a Soup 1.21.4 golden confirms the exact fill shade and line thickness.
 
+### 3.25. Hitboxes (Soup `Hitboxes` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HT-001 | `RENDER_MODE_DEFAULT` | `Both` | Soup `rendermode` | Settings | Fill + outline | `CANDIDATE` |
+| HT-002 | `EYES_LINE_DEFAULT` | `false` | Soup `eyesline` | Settings | Красный квадрат глаз | `CANDIDATE` |
+| HT-003 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет темы | `CANDIDATE` |
+| HT-004 | `HITBOX_COLOR_DEFAULT` | `0xFFFFFFFF` | Soup `color` | Settings | Белый custom-цвет | `CANDIDATE` |
+| HT-005 | `FRIEND_COLOR_DEFAULT` | `0xFF00FF00` | Soup `friendcolor` | Settings | Зелёный friend-цвет | `CANDIDATE` |
+| HT-006 | `LINE_WIDTH` | `2.0` | Soup `drawBox(..., 2.0F, ...)` | Outline | Толщина линий | `CANDIDATE` |
+| HT-007 | `FILL_ALPHA` | `0.1` | Soup `drawBox` → `multAlpha(color, 0.1F)` | Fill | Прозрачность заливки | `CANDIDATE` |
+| HT-008 | `BOX_INFLATE` | `0.001` block | Soup `drawBox` → `expand(0.001)` | Fill | Защита от z-fighting | `CANDIDATE` |
+| HT-009 | `EYES_COLOR` | `0xFFFF0000` | Soup `ColorUtil.RED` | Eyes line | Красный квадрат | `CANDIDATE` |
+| HT-010 | `EYES_WIDTH` | сущности `getWidth()` | Soup `renderBox` | Eyes line | Размер квадрата | `CANDIDATE` |
+| HT-011 | `DAMAGE_TINT` | `clamp(hurtTime / 10, 0, 1)` → red | Soup `gradientToRed` | Living box | Цвет при уроне | `CANDIDATE` |
+| HT-012 | `FRUSTUM_CULL` | `WorldExtractionContext.frustum()` | Soup `ProjectionUtil.canSee` | Render | Отсечение | `CANDIDATE` |
+| HT-013 | `FIRST_PERSON_SELF` | skip local player | Soup `renderBox` | Render | Не рисовать себя | `CANDIDATE` |
+| HT-014 | `ENTITY_FILTER` | all rendered entities | Soup `world.getEntities()` | Render | Область охвата | `CANDIDATE` |
+| HT-015 | `FRIEND_LOOKUP` | `FriendService` (empty) | Soup `FriendUtils` | Colors | Цвет друга | `CANDIDATE` |
+
+1.21.11 no longer calls `EntityRenderDispatcher.renderHitbox`; the feature draws from
+`WorldRenderEvents.AFTER_ENTITIES` and culls with the frustum captured in `END_EXTRACTION`. Fill and
+outline are emitted in separate passes because the world buffer source ends the previous shared
+batch when a different render type is requested. `HT-001..015` stay `CANDIDATE` until a Soup 1.21.4
+golden confirms the exact box shade, eyes line and debug-flag behavior.
+
 ---
 
 ## 6. Правило обновления

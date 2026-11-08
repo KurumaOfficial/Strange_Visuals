@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F034`/`F035`/`F036`/`F037`/`F038`/`F043`/`F044` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F030`/`F034`/`F035`/`F036`/`F037`/`F038`/`F043`/`F044` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -73,7 +73,7 @@
 | F027 | ChinaHat | 7 | P3 | `NOT_STARTED` | feature renderer |
 | F028 | FriendsTargetRender | ~20 | P3 | `NOT_STARTED` | entity render |
 | F029 | HandsShader | 43 | P3 | `NOT_STARTED` | 9 режимов + dual |
-| F030 | Hitboxes | 5 | P3 | `NOT_STARTED` | entity render |
+| F030 | Hitboxes | 5 | P3 | `IN_PROGRESS` | `kuruma-features-client`; all 5 Soup settings (`rendermode=Both`, `eyesline=false`, `colormode=Sync`, `color=0xFFFFFFFF`, `friendcolor=0xFF00FF00`); `HitboxesFeature` renders Soup-style fill/outline boxes in `WorldRenderEvents.AFTER_ENTITIES` with extraction-frustum culling, damage tint, optional red eyes square and the theme/friend colors; `FriendService`/`EmptyFriendService` provides the friend lookup (empty list until friend management lands); Soup styles vanilla `F3+B` hitboxes, while Kuruma renders whenever the feature is enabled because 1.21.11 no longer exposes `EntityRenderDispatcher.renderHitbox`; goldens `tests/golden/kuruma-1.21.11/world/hitboxes/default.png` and `eyesline.png`; Soup 1.21.4 golden diff pending |
 | F031 | JumpCircles | ~10 | P3 | `NOT_STARTED` | world render |
 | F032 | TargetRender | ~20 | P3 | `NOT_STARTED` | entity render |
 | F033 | Trails | ~15 | P3 | `NOT_STARTED` | world/player render |

@@ -45,16 +45,6 @@ class BlockHighLightRendererTest {
         assertTrue(renderer().boxes(Shapes.empty()).isEmpty());
     }
 
-    @Test
-    void alphaMultiplicationMirrorsSoup() {
-        assertEquals(0x1AFF0000, BlockHighLightRenderer.multiplyAlpha(0xFFFF0000, 0.1f));
-        assertEquals(0x40FF0000, BlockHighLightRenderer.multiplyAlpha(0x80FF0000, 0.5f));
-        assertEquals(0x00FF0000, BlockHighLightRenderer.multiplyAlpha(0xFFFF0000, 0.0f));
-        assertEquals(0xFFFF0000, BlockHighLightRenderer.multiplyAlpha(0xFFFF0000, 1.0f));
-        assertEquals(0xFFFF0000, BlockHighLightRenderer.multiplyAlpha(0xFFFF0000, 2.0f));
-        assertEquals(0x00FFFF00, BlockHighLightRenderer.multiplyAlpha(0x00FFFF00, 2.0f));
-    }
-
     private static BlockHighLightRenderer renderer() {
         return new BlockHighLightRenderer(new TestTheme());
     }

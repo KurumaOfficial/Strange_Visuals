@@ -490,5 +490,22 @@
   "setting.endcrystal.modelparts.inner_glass.name": "Inner Glass",
   "setting.endcrystal.modelparts.cube.name": "Cube",
   "module.blockhighlight.name": "Block Highlight",
-  "module.blockhighlight.desc": "Blocks you're looking at"
+  "module.blockhighlight.desc": "Blocks you're looking at",
+  "module.hitboxes.name": "Hitboxes",
+  "module.hitboxes.desc": "Entity hitboxes",
+  "setting.hitboxes.rendermode.name": "Render Mode",
+  "setting.hitboxes.rendermode.desc": "Choose hitbox rendering mode",
+  "setting.hitboxes.eyesline.name": "Eyes Line",
+  "setting.hitboxes.eyesline.desc": "Draw line from eyes",
+  "setting.hitboxes.colormode.name": "Color Mode",
+  "setting.hitboxes.colormode.desc": "Color mode",
+  "setting.hitboxes.color.name": "Hitbox Color",
+  "setting.hitboxes.color.desc": "Custom hitbox color",
+  "setting.hitboxes.friendcolor.name": "Friend Hitbox Color",
+  "setting.hitboxes.friendcolor.desc": "Custom color for friend hitboxes",
+  "setting.hitboxes.rendermode.fill.name": "Fill",
+  "setting.hitboxes.rendermode.outline.name": "Outline",
+  "setting.hitboxes.rendermode.both.name": "Both",
+  "setting.hitboxes.colormode.sync.name": "Sync",
+  "setting.hitboxes.colormode.custom.name": "Custom"
 }

@@ -1,0 +1,27 @@
+# Kuruma World — Hitboxes
+
+`default.png` — `F030 Hitboxes` on Minecraft `1.21.11`, GUI scale `2`, `en_us`, Soup defaults
+(`rendermode=Both`, `eyesline=false`, `colormode=Sync`, `color=0xFFFFFFFF`,
+`friendcolor=0xFF00FF00`). Survival in the clean `WatermarkWorld` scene at the spawn viewpoint
+(`time=6000`, clear weather, full health/hunger, empty hotbar, no chat).
+
+A small grass platform at `y=79` holds a `minecraft:cow` at `-38.5 80 -67` and a
+`minecraft:pig` at `-35.5 80 -67`, both `NoAI`, seven blocks south of the player. The Soup Sync
+color tints both boxes with the theme accent (`0xFFE91E63`); each box uses the `0.1` fill and the
+`2.0` outline, and living boxes are tinted toward red by `hurtTime`. All other Kuruma features are
+disabled.
+
+`eyesline.png` repeats the shot with `eyesline=true`. The four red eye-level lines form a square
+around each entity and read as a red bar from the front.
+
+Smoke checks covered feature on/off, `Fill`/`Outline`/`Both` modes, the custom cyan color, the
+eyes line, and a `damage` hit on the cow (the living box tint). FPS stayed at the scene baseline
+with the feature enabled or disabled. No render or pipeline errors were logged.
+
+This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
+scene is still missing. Soup styles vanilla `F3+B` hitboxes through
+`EntityRenderDispatcher.renderHitbox`; 1.21.11 no longer exposes that hook, so Kuruma draws the
+same boxes whenever the feature is enabled. Soup also skips entity types hidden in its box
+repository and resolves friend colors through `FriendUtils`; Kuruma has no box repository yet and
+uses the empty `FriendService` until friend management lands. Multi-color theme animation is
+represented by the theme primary color.
