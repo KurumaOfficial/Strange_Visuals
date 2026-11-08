@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
+import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
@@ -20,6 +21,7 @@ import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.features.hud.icons.IconsFeature;
 import dev.kuruma.features.hud.inventory.InventoryFeature;
+import dev.kuruma.features.hud.itemoverlay.ItemOverlayFeature;
 import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
 import dev.kuruma.features.hud.nofire.NoFireFeature;
 import dev.kuruma.features.hud.playerinfo.PlayerInfoFeature;
@@ -74,5 +76,8 @@ public final class HudFeatureProvider implements FeatureProvider {
                 cooldownFeed
             )
         );
+        ItemOverlayFeature itemOverlay = new ItemOverlayFeature(theme);
+        context.features().register(itemOverlay);
+        context.services().register(ItemOverlayService.class, itemOverlay.bridge());
     }
 }

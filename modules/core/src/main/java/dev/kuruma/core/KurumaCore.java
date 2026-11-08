@@ -12,6 +12,7 @@ import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.GuiRenderBridge;
+import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
@@ -72,6 +73,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
+    private ItemOverlayService itemOverlayService;
     private boolean firstTickLogged;
 
     @Override
@@ -87,6 +89,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(FireOverlayService.class, fireOverlayService);
         services.register(CooldownFeedService.class, cooldownFeedService);
         loadFeatureProviders();
+        itemOverlayService = services.find(ItemOverlayService.class);
 
         Path configFile = FabricLoader.getInstance()
             .getConfigDir()
@@ -189,6 +192,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static FireOverlayService fireOverlayService() {
         KurumaCore core = instance;
         return core == null ? null : core.fireOverlayService;
+    }
+
+    /**
+     * Returns the item-overlay bridge, or {@code null} before registration.
+     *
+     * @return item-overlay service
+     */
+    public static ItemOverlayService itemOverlayService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.itemOverlayService;
     }
 
     /**

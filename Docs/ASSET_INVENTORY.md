@@ -107,6 +107,10 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 The decoded source is a 32×32 RGBA texture, tinted by the shared `IconStyle` through
 `GUI_TEXTURED`.
 
+`F022 ItemOverlay` ports no assets: the durability/cooldown bars are solid `GuiGraphics` fills,
+the cooldown ring uses the shared SDF arc pipeline and the stack count uses the bundled Inter font
+or the vanilla font.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

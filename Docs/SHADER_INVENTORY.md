@@ -132,6 +132,11 @@ clock icon uses `GUI_TEXTURED` and row item icons use `GuiGraphics.renderItem` a
 Cooldown data arrives through a read-only `ClientPacketListenerMixin` hook on `handleItemCooldown`
 and the `CooldownFeedService` queue; no shader or pipeline is introduced.
 
+The `F022 ItemOverlay` durability bar and cooldown bar use vanilla `GuiGraphics.fill` with
+`RenderPipelines.GUI`, the cooldown ring reuses `kuruma:pipeline/sdf_arc`, the stack count uses
+`gui_text` (or the vanilla font) and the item scale is a pose transform around the core item draw.
+No shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

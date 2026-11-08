@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F023` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -60,7 +60,7 @@
 |---|---|---:|---|---|---|
 | F020 | CrossHair | 31 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 31 settings, default Cross 4×1 + black outline + Sync color + attack indent; Blob and Ring modes with SDF arc attack progress; default baseline `tests/golden/kuruma-1.21.11/hud/crosshair/default.png`, Ring baseline `.../crosshair/ring.png`; Soup 1.21.4 golden diff pending |
 | F021 | Icons | 3 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; settings-only `icons` feature with Soup 3 settings (`showicons=true`, `coloredicons=true`, `icongradient=true`, gradient visible only with colored icons); shared `IconStyle` feeds Watermark/Potions/Inventory/PlayerInfo regardless of the feature enable state; `showicons=false` hides Watermark component and PlayerInfo icons while header icons stay; default baseline `tests/golden/kuruma-1.21.11/hud/icons/default.png` and `.../icons/noicons.png`; Soup 1.21.4 golden diff pending |
-| F022 | ItemOverlay | 15 | P1 | `NOT_STARTED` | ring/stack/cooldown |
+| F022 | ItemOverlay | 19 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; all 19 Soup settings (scale, durability bar/shadow/color mode/count/gradient/animation, stack count/font/prefix/color, cooldown style/number/color/alpha) with Soup defaults; `ItemOverlayService` + `GuiGraphicsMixin` hook the private 1.21.11 `renderItem`, `renderItemBar`, `renderItemCount` and `renderItemCooldown`; Bar and Ring cooldown styles, Soup wave palette, custom font/count prefix and themed alpha; default baseline `tests/golden/kuruma-1.21.11/hud/itemoverlay/default.png`, Ring baseline `.../itemoverlay/ring.png`; Soup 1.21.4 golden diff pending |
 | F023 | NoFire | 3 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 3 settings (`hidefire=false`, `yoffset=-0.2` in `[-0.5,0]`, `firealpha=0.5` in `[0,1]`), sliders hidden while fire is fully hidden; `ScreenEffectRendererMixin` cancels `renderFire`, offsets the first pose translate and redirects the quad alpha through `FireOverlayService`; default baseline `tests/golden/kuruma-1.21.11/hud/nofire/default.png`; Soup 1.21.4 golden diff pending |
 | F024 | TabList | 2 | P2 | `NOT_STARTED` | PlayerListHud |
 | F025 | TotemPop | 4 | P1 | `NOT_STARTED` | fake key |

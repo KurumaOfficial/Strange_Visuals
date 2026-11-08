@@ -34,4 +34,17 @@ public final class SimpleServiceRegistry implements ServiceRegistry {
         }
         return type.cast(service);
     }
+
+    /**
+     * Resolves an optional service.
+     *
+     * @param type service contract
+     * @param <T>  service type
+     * @return registered service, or {@code null} when absent
+     */
+    public <T> T find(Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        Object service = services.get(type);
+        return service == null ? null : type.cast(service);
+    }
 }

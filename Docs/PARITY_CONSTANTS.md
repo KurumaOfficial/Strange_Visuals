@@ -612,6 +612,43 @@ fade even while the group is still cooling; rows otherwise live while
 `ItemCooldowns.isOnCooldown(stack)` reports true. `COOL-001..020` stay `CANDIDATE` until a Soup
 1.21.4 golden confirms the item offsets and blink phase.
 
+### 3.16. ItemOverlay (Soup `ItemOverlay` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| IOV-001 | `ENABLE_ITEM_SCALE_DEFAULT` | `false` | Soup `enableItemScale` | Settings | Масштаб выключен | `CANDIDATE` |
+| IOV-002 | `ITEM_SCALE_DEFAULT` | `1.0` in `[0.5, 2.0]` | Soup `itemScale` | Settings | Масштаб предметов | `CANDIDATE` |
+| IOV-003 | `CUSTOM_DURABILITY_BAR_DEFAULT` | `true` | Soup `customDurabilityBar` | Settings | Своя полоса прочности | `CANDIDATE` |
+| IOV-004 | `DURABILITY_BAR_SHADOW_DEFAULT` | `true` | Soup `durabilityBarShadow` | Settings | Чёрная подложка | `CANDIDATE` |
+| IOV-005 | `BAR_COLOR_MODE_DEFAULT` | `Sync` | Soup `barColorMode` | Settings | Цвет из темы | `CANDIDATE` |
+| IOV-006 | `BAR_COLOR_COUNT_DEFAULT` | `Solo` | Soup `customBarColorsCount` | Settings | Один цвет по умолчанию | `CANDIDATE` |
+| IOV-007 | `BAR_GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `customBarColors` | Settings | Пресет градиента | `CANDIDATE` |
+| IOV-008 | `BAR_COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `barColorAnimation` | Settings | Анимация градиента | `CANDIDATE` |
+| IOV-009 | `CUSTOM_STACK_COUNT_DEFAULT` | `true` | Soup `customStackCount` | Settings | Свой счётчик | `CANDIDATE` |
+| IOV-010 | `USE_CUSTOM_FONT_DEFAULT` | `true` | Soup `useCustomFont` | Settings | Шрифт счётчика | `CANDIDATE` |
+| IOV-011 | `ADD_PREFIX_DEFAULT` | `true` | Soup `addPrefix` | Settings | Префикс `x` | `CANDIDATE` |
+| IOV-012 | `CUSTOM_COLOR_DEFAULT` | `false` | Soup `enableCustomColor` | Settings | Цвет счётчика из темы | `CANDIDATE` |
+| IOV-013 | `STACK_COUNT_COLOR_DEFAULT` | `0xFFFFFFFF` | Soup `stackCountColor` | Settings | Белый цвет | `CANDIDATE` |
+| IOV-014 | `CUSTOM_COOLDOWN_DEFAULT` | `true` | Soup `customCooldown` | Settings | Свой кулдаун | `CANDIDATE` |
+| IOV-015 | `COOLDOWN_STYLE_DEFAULT` | `Bar` | Soup `cooldownStyle` | Settings | Полоса по умолчанию | `CANDIDATE` |
+| IOV-016 | `SHOW_COOLDOWN_NUMBER_DEFAULT` | `false` | Soup `showCooldownNumber` | Settings | Число выключено | `CANDIDATE` |
+| IOV-017 | `COOLDOWN_COLOR_MODE_DEFAULT` | `Sync` | Soup `cooldownColorMode` | Settings | Цвет из темы | `CANDIDATE` |
+| IOV-018 | `COOLDOWN_COLOR_DEFAULT` | `0xFFFFFFFF` | Soup `cooldownColor` | Settings | Белый цвет | `CANDIDATE` |
+| IOV-019 | `COOLDOWN_ALPHA_DEFAULT` | `0.5` in `[0, 1]` | Soup `cooldownAlpha` | Settings | Полупрозрачный оверлей | `CANDIDATE` |
+| IOV-020 | `BAR_GEOMETRY` | x+2, y+13, 13×1; shadow 13×2 | Soup `renderItemBar` | Durability | Геометрия полосы | `CANDIDATE` |
+| IOV-021 | `COUNT_GEOMETRY` | size 18, x+17−width, y+10 custom / y+9 vanilla | Soup `renderStackCount` | Stack count | Позиция счётчика | `CANDIDATE` |
+| IOV-022 | `COOLDOWN_RING` | x−2, y−2, 20×20, radius 0.27, thickness 0.25 | Soup `renderCooldownRing` | Cooldown | Геометрия кольца | `CANDIDATE` |
+| IOV-023 | `COOLDOWN_BAR` | 16×16, bottom-anchored, y-scale = progress | Soup `renderCooldownBar` | Cooldown | Геометрия полосы | `CANDIDATE` |
+| IOV-024 | `COOLDOWN_NUMBER` | size 14, x+8 centred, y+8 | Soup `renderCooldownNumber` | Cooldown | Позиция числа | `CANDIDATE` |
+| IOV-025 | `WAVE_TIMING` | 8 ms per step (2 colors), 10 ms per step (3–4 colors) | Soup `getWaveColor` | Durability | Скорость волны | `CANDIDATE` |
+| IOV-026 | `MIN_VISIBLE_PROGRESS` | `0.01` | Soup `renderCooldown*` | Cooldown | Порог отрисовки | `CANDIDATE` |
+
+`ItemOverlayService` is registered by the HUD provider and resolved by `KurumaCore`; the
+`GuiGraphicsMixin` hooks the private core `renderItem`, `renderItemBar`, `renderItemCount` and
+`renderItemCooldown` methods of 1.21.11. The item scale wraps the single item-draw method exactly
+once; custom bar/count/cooldown paths cancel only the matching vanilla decoration. `IOV-001..026`
+stay `CANDIDATE` until a Soup 1.21.4 golden confirms the offsets and wave phase.
+
 ---
 
 ## 6. Правило обновления
