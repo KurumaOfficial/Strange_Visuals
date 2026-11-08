@@ -16,5 +16,7 @@ public enum VanillaHudElement {
     /** The vanilla crosshair. */
     CROSSHAIR,
     /** The vanilla scoreboard sidebar. */
-    SCOREBOARD
+    SCOREBOARD,
+    /** The vanilla boss-bar overlay. */
+    BOSS_BARS
 }

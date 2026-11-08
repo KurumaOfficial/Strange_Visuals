@@ -269,4 +269,7 @@
   "setting.playerinfo.separatorgradient.desc": "Включить градиентную анимацию для перегородок",
   "setting.playerinfo.components.name": "Компоненты",
   "setting.playerinfo.components.desc": "Выбрать отображаемые компоненты информации"
+,
+  "module.bossbars.name": "Полоски боссов",
+  "module.bossbars.desc": "Настроить полоски здоровья боссов"
 }

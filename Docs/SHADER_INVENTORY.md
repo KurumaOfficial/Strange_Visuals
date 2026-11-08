@@ -110,6 +110,11 @@ the `gui_solid` quad and the LA icon masks use `GUI_TEXTURED` after alpha normal
 by a read-only `ClientPacketListenerMixin` hook on `handleSetTime`; no shader or pipeline is
 introduced.
 
+The `F007 BossBars` tracks/washes/progress fills reuse `sdf_rect`, the squared growing edge and
+names use `gui_solid`/`gui_text`. The vanilla overlay is suppressed by `BossBarHudMixin`, which also
+exposes the live `events` map through the `BossBarSource` interface; no shader or pipeline is
+introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

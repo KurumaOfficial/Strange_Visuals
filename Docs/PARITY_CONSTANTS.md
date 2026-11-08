@@ -484,6 +484,36 @@ caches strings and target widths, eases component widths with the render partial
 fixed arrays for enabled components and line grouping. `PFI-001..023` stay `CANDIDATE` until a Soup
 1.21.4 golden confirms the line baselines and vertical chat behavior.
 
+### 3.11. BossBars (Soup `BossBars` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| BOSS-001 | `BOSS_WIDTH` | 156 | Soup `width` | Bar | Ширина бара | `CANDIDATE` |
+| BOSS-002 | `BOSS_HEIGHT` | 3.5 | Soup `height` | Bar | Высота бара | `CANDIDATE` |
+| BOSS-003 | `BOSS_RADIUS` | 1.75 | Soup `round(1.75F)` | Bar | Радиус скругления | `CANDIDATE` |
+| BOSS-004 | `BOSS_NAME_Y` | 10 | Soup `y = 10` | Bar | Y имени первой строки | `CANDIDATE` |
+| BOSS-005 | `BOSS_BAR_Y_OFFSET` | 10 | Soup `y + 10` | Bar | Смещение бара от имени | `CANDIDATE` |
+| BOSS-006 | `BOSS_ROW_STEP` | 22 | Soup `y += 22` | Bar | Шаг строк | `CANDIDATE` |
+| BOSS-007 | `BOSS_NAME_FONT` | 18 | Soup `Fonts.getSize(18)` | Name | Размер имени | `CANDIDATE` |
+| BOSS-008 | `BOSS_TRACK_ALPHA` | 0.8 | Soup `getRect(0.8F)` | Bar | Заливка трека | `CANDIDATE` |
+| BOSS-009 | `BOSS_COLOR_ALPHA` | 0.2 | Soup `multAlpha(color, 0.2F)` | Bar | Цветовая вуаль | `CANDIDATE` |
+| BOSS-010 | `BOSS_PROGRESS_ALPHA` | 0.8 | Soup `multAlpha(color, 0.8F)` | Bar | Заливка прогресса | `CANDIDATE` |
+| BOSS-011 | `BOSS_COLOR_RED` | `0xFF5AB4` | Soup `Color(16734900)` | Bar | Цвет RED | `CANDIDATE` |
+| BOSS-012 | `BOSS_COLOR_BLUE` | `0x813CFF` | Soup `Color(8469759)` | Bar | Цвет BLUE | `CANDIDATE` |
+| BOSS-013 | `BOSS_COLOR_PINK` | `0xFF3737` | Soup `Color(16725815)` | Bar | Цвет PINK | `CANDIDATE` |
+| BOSS-014 | `BOSS_COLOR_GREEN` | `0x00A0FF` | Soup `Color(41215)` | Bar | Цвет GREEN | `CANDIDATE` |
+| BOSS-015 | `BOSS_COLOR_YELLOW` | `0x55FF55` | Soup `Color(5635925)` | Bar | Цвет YELLOW | `CANDIDATE` |
+| BOSS-016 | `BOSS_DEFAULT_COLOR` | `BossBarColor.getFormatting()` | Soup `getTextFormat().getColorValue()` | Bar | PURPLE/WHITE | `CANDIDATE` |
+| BOSS-017 | `BOSS_API_RADIUS` | 2 | Kuruma integer SDF radius | Bar | Округление 1.75 до int | `CANDIDATE` |
+
+Soup's `BossBars` uses its own five-color table instead of vanilla colors; Kuruma keeps those exact
+values (the GREEN/YELLOW entries intentionally read as blue/green). PURPLE and WHITE use the modern
+`BossBarColor.getFormatting()` RGB. Soup draws the growing fill with per-corner radii (left cap
+rounded, right edge flat); Kuruma's integer SDF rect rounds both ends and overlays a 1.75 px solid
+cap on the right edge while progress is below 100%. The live event map is exposed by the hooks
+`BossBarHudMixin` implementing `BossBarSource`; `BOSS-001..017` stay `CANDIDATE` until a Soup 1.21.4
+golden confirms the row geometry.
+
 ---
 
 ## 6. Правило обновления

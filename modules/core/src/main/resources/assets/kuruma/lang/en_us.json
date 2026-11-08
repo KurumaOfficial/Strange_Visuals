@@ -269,4 +269,7 @@
   "setting.playerinfo.separatorgradient.desc": "Gradient animation for separators",
   "setting.playerinfo.components.name": "Components",
   "setting.playerinfo.components.desc": "Information components to show"
+,
+  "module.bossbars.name": "Boss Bars",
+  "module.bossbars.desc": "Boss health bars"
 }
