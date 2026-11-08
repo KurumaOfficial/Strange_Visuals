@@ -694,6 +694,37 @@ Soup 1.21.4 overrode `GameRenderer.getBasicProjectionMatrix`; 1.21.11 builds the
 allocating a second `Matrix4f`, so culling and the level projection stay consistent. `AR-001..012`
 stay `CANDIDATE` until a Soup 1.21.4 golden confirms the preset framing and the missing zoom path.
 
+### 3.19. Gps (Soup `Gps` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| GPS-001 | `ANCHOR_DEFAULT` | `Point` | Soup `anchor` | Settings | Якорь стрелки | `CANDIDATE` |
+| GPS-002 | `ARROW_TYPE_DEFAULT` | `Fill` | Soup `arrowtype` | Settings | Текстура стрелки | `CANDIDATE` |
+| GPS-003 | `ARROW_SIZE_DEFAULT` | `16` in `[8, 32]` | Soup `arrowsize` | Arrow | Размер стрелки | `CANDIDATE` |
+| GPS-004 | `ARROW_RADIUS_DEFAULT` | `50` in `[30, 100]` | Soup `arrowradius` | Arrow | Радиус Crosshair-якоря | `CANDIDATE` |
+| GPS-005 | `MARKER_SIZE_DEFAULT` | `16` in `[8, 32]` | Soup `markersize` | Marker | Размер маркера | `CANDIDATE` |
+| GPS-006 | `SHOW_DISTANCE_DEFAULT` | `false` | Soup `showdistance` | Distance | Текст дистанции | `CANDIDATE` |
+| GPS-007 | `DISTANCE_POSITION_DEFAULT` | `Arrow` | Soup `distanceposition` | Distance | Где показывать дистанцию | `CANDIDATE` |
+| GPS-008 | `DISTANCE_TEXT_POSITION_DEFAULT` | `Bottom` | Soup `distancetextposition` | Distance | Позиция текста | `CANDIDATE` |
+| GPS-009 | `DISTANCE_COLOR_DEFAULT` | `0xFFFFFFFF` | Soup `distancecolor` | Distance | Цвет текста | `CANDIDATE` |
+| GPS-010 | `SHOW_BEAM_DEFAULT` | `true` | Soup `showbeam` | Marker | Показ маркера | `CANDIDATE` |
+| GPS-011 | `AUTO_DELETE_DEFAULT` | `false` | Soup `autodelete` | State | Автоудаление | `CANDIDATE` |
+| GPS-012 | `AUTO_DELETE_DISTANCE_DEFAULT` | `5` in `[1, 10]` | Soup `autodeletedistance` | State | Порог удаления | `CANDIDATE` |
+| GPS-013 | `POINT_ANCHOR` | center X, `guiHeight / 4` | Soup `onDraw` | Arrow | Позиция Point | `CANDIDATE` |
+| GPS-014 | `CROSSHAIR_ANCHOR` | center, `centerY - radius` | Soup `onDraw` | Arrow | Позиция Crosshair | `CANDIDATE` |
+| GPS-015 | `SPRINT_RADIUS` | 0→12, 150 ms decelerate | Soup `radiusAnim` | Arrow | Реакция на спринт | `CANDIDATE` |
+| GPS-016 | `ARROW_ROTATION` | `-(atan2(dx, dz) * 180/π) - yaw` | Soup `getRotationToTarget` | Arrow | Поворот стрелки | `CANDIDATE` |
+| GPS-017 | `DISTANCE_FORMAT` | `%.1fm`, font 15 | Soup `String.format` | Distance | Формат дистанции | `CANDIDATE` |
+| GPS-018 | `MARKER_PROJECTION` | world +0.5, margin 100 | Soup `ProjectionUtil` | Marker | World→screen | `CANDIDATE` |
+| GPS-019 | `TEXTURE_GRADIENT` | top accent, bottom `multDark(0.4)×alpha 0.5` | Soup vertex colors | Arrow/Marker | Градиент текстур | `CANDIDATE` |
+| GPS-020 | `COMMAND_TREE` | `/gps clear`, `/gps x y z`, `/gps x z` | Soup `registerCommands` | Commands | Управление целью | `CANDIDATE` |
+| GPS-021 | `TEXTURE_SIZES` | arrow 128×128, marker 64×64 | Soup 512/256 normalized | Assets | Размеры после ресемплинга | `CANDIDATE` |
+
+1.21.11 has no `DrawEvent`; the arrow/marker render through the HUD bridge. `GpsTextureQuad`
+implements `GuiElementRenderState` with four independent vertex colors, so the Soup bottom fade is
+preserved without a new pipeline. `GPS-001..021` stay `CANDIDATE` until a Soup 1.21.4 golden
+confirms the anchor offsets and projection margins.
+
 ---
 
 ## 6. Правило обновления

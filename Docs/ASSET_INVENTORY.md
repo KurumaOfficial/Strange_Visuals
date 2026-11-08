@@ -115,6 +115,21 @@ or the vanilla font.
 
 `F043 AspectRatio` ports no assets: it only rewrites the vanilla projection matrix element.
 
+### 1.7. Gps arrow and marker textures
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `arrow_fill.png` | `assets/minecraft/textures/arrows/arrow_fill.png` | Fill arrow | `PORTED` |
+| `arrow_outline.png` | `assets/minecraft/textures/arrows/arrow_outline.png` | Outline arrow | `PORTED` |
+| `loc.png` | `assets/minecraft/textures/loc.png` | World location marker | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/gps/`.
+
+The decoded white RGBA masks are 512×512 (arrows) and 256×256 (marker); they are resampled to
+128×128 and 64×64 with Lanczos before packaging, then tinted per vertex through `GUI_TEXTURED`.
+The reduction keeps the 16–32 px on-screen sizes crisp and avoids the large-texture GUI blit path
+that did not render on 1.21.11.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

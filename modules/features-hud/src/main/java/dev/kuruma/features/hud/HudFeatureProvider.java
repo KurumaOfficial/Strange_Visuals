@@ -17,6 +17,7 @@ import dev.kuruma.features.hud.bossbars.BossBarsFeature;
 import dev.kuruma.features.hud.consumable.ConsumableFeature;
 import dev.kuruma.features.hud.cooldowns.CoolDownsFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
+import dev.kuruma.features.hud.gps.GpsFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.features.hud.icons.IconsFeature;
@@ -79,5 +80,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         ItemOverlayFeature itemOverlay = new ItemOverlayFeature(theme);
         context.features().register(itemOverlay);
         context.services().register(ItemOverlayService.class, itemOverlay.bridge());
+        context.features().register(new GpsFeature(hud, theme, localization));
     }
 }
