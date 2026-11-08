@@ -148,6 +148,9 @@ The `F036 Gps` arrow and marker use vanilla `GUI_TEXTURED` through a custom `Gui
 with four per-vertex colors (`GpsTextureQuad`); the distance text uses `gui_text`. No shader or
 pipeline is introduced.
 
+The `F034 Bright` feature reuses the vanilla lightmap path: `LightTextureMixin` only replaces the
+gamma local before the lightmap UBO is rebuilt. No shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

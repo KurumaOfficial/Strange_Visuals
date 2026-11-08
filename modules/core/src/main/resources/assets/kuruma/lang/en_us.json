@@ -438,4 +438,9 @@
   "setting.gps.distancetextposition.above.name": "Above",
   "setting.gps.distancetextposition.follow.name": "Follow",
   "setting.gps.distancetextposition.bottom.name": "Bottom"
+,
+  "module.bright.name": "Bright",
+  "module.bright.desc": "World brightness settings",
+  "setting.worldtweaks.bright.name": "Bright",
+  "setting.worldtweaks.bright.desc": "Maximum brightness value"
 }

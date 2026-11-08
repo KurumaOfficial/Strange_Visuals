@@ -12,6 +12,7 @@
     "GuiGraphicsMixin",
     "GuiMixin",
     "KeyboardHandlerMixin",
+    "LightTextureMixin",
     "MinecraftMixin",
     "ScreenEffectRendererMixin"
   ],

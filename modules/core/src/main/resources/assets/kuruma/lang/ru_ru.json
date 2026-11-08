@@ -438,4 +438,9 @@
   "setting.gps.distancetextposition.above.name": "Above",
   "setting.gps.distancetextposition.follow.name": "Follow",
   "setting.gps.distancetextposition.bottom.name": "Bottom"
+,
+  "module.bright.name": "Яркость",
+  "module.bright.desc": "Настройка яркости мира",
+  "setting.worldtweaks.bright.name": "Яркость",
+  "setting.worldtweaks.bright.desc": "Устанавливает максимальную яркость"
 }

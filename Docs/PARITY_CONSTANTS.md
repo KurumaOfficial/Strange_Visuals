@@ -725,6 +725,22 @@ implements `GuiElementRenderState` with four independent vertex colors, so the S
 preserved without a new pipeline. `GPS-001..021` stay `CANDIDATE` until a Soup 1.21.4 golden
 confirms the anchor offsets and projection margins.
 
+### 3.20. Bright (Soup `Bright` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| BR-001 | `BRIGHT_DEFAULT` | `1.0` in `[0, 1]` | Soup `bright` | Settings | Яркость | `CANDIDATE` |
+| BR-002 | `GAMMA_MULTIPLIER` | `10` | Soup `bright * 10.0F` | Lightmap | Масштаб слайдера | `CANDIDATE` |
+| BR-003 | `GAMMA_RESULT` | `max(vanillaGamma, bright × 10)` | Soup `Math.max` | Lightmap | Не затемнять светлее ванильного | `CANDIDATE` |
+| BR-004 | `GAMMA_TARGET` | `LightTexture.updateLightTexture` local gamma | 1.21.11 adaptation | Lightmap | Точка применения | `CANDIDATE` |
+| BR-005 | `BRIGHT_PUBLISH` | enable + each tick | Kuruma lifecycle | Service | Обновление состояния | `CANDIDATE` |
+| BR-006 | `BRIGHT_CLAMP` | `[0, 1]` | Kuruma service | Service | Защита значения | `CANDIDATE` |
+
+Soup 1.21.4 modified the gamma option read through `SimpleOption.getValue`. 1.21.11 stores the same
+value in a local of `LightTexture.updateLightTexture`; the mixin replaces that local after its
+store, so no shader or pipeline changes. `BR-001..006` stay `CANDIDATE` until a Soup 1.21.4 golden
+confirms the night-light levels.
+
 ---
 
 ## 6. Правило обновления
