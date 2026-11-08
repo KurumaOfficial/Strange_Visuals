@@ -42,9 +42,10 @@ final class PlayerInfoValue {
         return smoothedWidth;
     }
 
-    void text(String value) {
+    void text(String value, boolean showIcons) {
         text = value;
-        targetWidth = PlayerInfoRenderer.ICON_OFFSET
+        float iconOffset = showIcons ? PlayerInfoRenderer.ICON_OFFSET : 0.0f;
+        targetWidth = iconOffset
             + KurumaFonts.width(value, PlayerInfoRenderer.FONT_SIZE, KurumaFontFamily.INTER);
     }
 

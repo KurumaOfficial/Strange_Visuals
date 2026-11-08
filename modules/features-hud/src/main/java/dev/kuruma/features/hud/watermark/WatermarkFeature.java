@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.hud.icons.IconStyle;
 
 import java.util.List;
 import java.util.Objects;
@@ -36,14 +37,20 @@ public final class WatermarkFeature implements Feature {
     public WatermarkFeature(
         HudRenderService hud,
         HudPositionService positions,
-        ThemeService theme
+        ThemeService theme,
+        IconStyle iconStyle
     ) {
         this.hud = Objects.requireNonNull(hud, "hud");
         Objects.requireNonNull(positions, "positions");
         Objects.requireNonNull(theme, "theme");
         this.settings = new WatermarkSettings();
         this.state = new WatermarkState();
-        WatermarkRenderer renderer = new WatermarkRenderer(settings, state, theme);
+        WatermarkRenderer renderer = new WatermarkRenderer(
+            settings,
+            state,
+            theme,
+            Objects.requireNonNull(iconStyle, "iconStyle")
+        );
         this.element = new WatermarkHudElement(positions, renderer, state);
     }
 

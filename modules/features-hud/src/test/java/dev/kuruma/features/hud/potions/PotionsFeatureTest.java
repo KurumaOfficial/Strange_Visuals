@@ -10,6 +10,7 @@ import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.hud.icons.IconStyle;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -45,7 +46,8 @@ class PotionsFeatureTest {
             new PotionsSettings(),
             new PotionsState(),
             new TestTheme(),
-            new TestLocalization()
+            new TestLocalization(),
+            new IconStyle()
         );
         PotionsHudElement element = new PotionsHudElement(positions, renderer);
 
@@ -58,7 +60,13 @@ class PotionsFeatureTest {
     }
 
     private static PotionsFeature newFeature(TestHud hud, TestPositions positions) {
-        return new PotionsFeature(hud, positions, new TestTheme(), new TestLocalization());
+        return new PotionsFeature(
+            hud,
+            positions,
+            new TestTheme(),
+            new TestLocalization(),
+            new IconStyle()
+        );
     }
 
     private static final class TestHud implements HudRenderService {

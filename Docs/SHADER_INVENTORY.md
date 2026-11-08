@@ -119,6 +119,10 @@ The `F023 NoFire` feature does not add GUI draws: `ScreenEffectRendererMixin` ed
 overlay pass (cancel, pose translate, quad alpha) through the `FireOverlayService` volatile state. No
 shader or pipeline is introduced.
 
+The `F021 Icons` feature has no draws of its own. Its shared `IconStyle` only selects the tint passed
+to existing `GUI_TEXTURED` icon blits and toggles Watermark/PlayerInfo component icons; no shader or
+pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

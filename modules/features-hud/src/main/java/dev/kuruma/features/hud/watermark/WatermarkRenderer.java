@@ -3,11 +3,14 @@ package dev.kuruma.features.hud.watermark;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFontFamily;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+
+import java.util.Objects;
 
 /**
  * Soup-compatible Watermark renderer.
@@ -33,16 +36,23 @@ final class WatermarkRenderer {
     private final WatermarkState state;
     private final WatermarkMetrics metrics;
     private final ThemeService theme;
+    private final IconStyle iconStyle;
     private final WatermarkLayout layout = new WatermarkLayout();
     private final WatermarkComponent[] components = new WatermarkComponent[WatermarkLayout.MAX_COMPONENTS];
     private final float[] widths = new float[WatermarkLayout.MAX_COMPONENTS];
     private final Identifier[] iconIds = new Identifier[COMPONENT_VALUES.length];
 
-    WatermarkRenderer(WatermarkSettings settings, WatermarkState state, ThemeService theme) {
+    WatermarkRenderer(
+        WatermarkSettings settings,
+        WatermarkState state,
+        ThemeService theme,
+        IconStyle iconStyle
+    ) {
         this.settings = settings;
         this.state = state;
         this.metrics = new WatermarkMetrics();
         this.theme = theme;
+        this.iconStyle = Objects.requireNonNull(iconStyle, "iconStyle");
         for (WatermarkComponent component : COMPONENT_VALUES) {
             String path = component.iconTexture();
             iconIds[component.ordinal()] = path == null
@@ -57,7 +67,7 @@ final class WatermarkRenderer {
             return;
         }
         for (int i = 0; i < count; i++) {
-            widths[i] = metrics.width(components[i], state);
+            widths[i] = metrics.width(components[i], state, iconStyle.showIcons());
         }
         WatermarkStyle style = settings.style();
         layout.compute(style, components, widths, count);
@@ -212,36 +222,52 @@ final class WatermarkRenderer {
         float y,
         ThemePalette palette
     ) {
+        boolean icons = iconStyle.showIcons();
+        float textX = icons ? x + WatermarkMetrics.ICON_OFFSET : x;
         switch (component) {
             case ICON -> renderClientIcon(graphics, x, y, palette);
             case CLIENT_NAME -> drawText(graphics, "Kuruma", x, y, clientNameColor());
             case ROLE -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, "USER", x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, "USER", textX, y, palette.textColor());
             }
             case USER -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, state.userText(), x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, state.userText(), textX, y, palette.textColor());
             }
             case FPS -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, state.fpsText(), x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, state.fpsText(), textX, y, palette.textColor());
             }
             case SERVER_IP -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, state.serverText(), x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, state.serverText(), textX, y, palette.textColor());
             }
             case PING -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, state.pingText(), x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, state.pingText(), textX, y, palette.textColor());
             }
             case MEMORY -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, state.memoryText(), x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, state.memoryText(), textX, y, palette.textColor());
             }
             case CPU -> {
-                drawComponentIcon(graphics, component, x, y);
-                drawText(graphics, state.cpuText(), x + WatermarkMetrics.ICON_OFFSET, y, palette.textColor());
+                if (icons) {
+                    drawComponentIcon(graphics, component, x, y);
+                }
+                drawText(graphics, state.cpuText(), textX, y, palette.textColor());
             }
         }
     }
@@ -295,7 +321,7 @@ final class WatermarkRenderer {
             SOURCE_ICON_SIZE,
             SOURCE_ICON_SIZE,
             SOURCE_ICON_SIZE,
-            HudPaint.fadeClientColor(theme.primaryClientColor())
+            iconStyle.color(theme)
         );
     }
 

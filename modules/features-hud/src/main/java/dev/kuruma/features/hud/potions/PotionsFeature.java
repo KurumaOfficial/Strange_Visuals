@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.hud.icons.IconStyle;
 import net.minecraft.client.Minecraft;
 
 import java.util.List;
@@ -39,7 +40,8 @@ public final class PotionsFeature implements Feature {
         HudRenderService hud,
         HudPositionService positions,
         ThemeService theme,
-        LocalizationService localization
+        LocalizationService localization,
+        IconStyle iconStyle
     ) {
         this.hud = Objects.requireNonNull(hud, "hud");
         Objects.requireNonNull(positions, "positions");
@@ -49,7 +51,8 @@ public final class PotionsFeature implements Feature {
             settings,
             state,
             Objects.requireNonNull(theme, "theme"),
-            Objects.requireNonNull(localization, "localization")
+            Objects.requireNonNull(localization, "localization"),
+            Objects.requireNonNull(iconStyle, "iconStyle")
         );
         this.element = new PotionsHudElement(positions, renderer);
     }

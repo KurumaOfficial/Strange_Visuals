@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.ServerTpsService;
+import dev.kuruma.features.hud.icons.IconStyle;
 import net.minecraft.client.Minecraft;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public final class PlayerInfoFeature implements Feature {
 
     private final HudRenderService hud;
     private final ServerTpsService serverTps;
+    private final IconStyle iconStyle;
     private final PlayerInfoSettings settings;
     private final PlayerInfoState state;
     private final PlayerInfoHudElement element;
@@ -37,16 +39,19 @@ public final class PlayerInfoFeature implements Feature {
     public PlayerInfoFeature(
         HudRenderService hud,
         ThemeService theme,
-        ServerTpsService serverTps
+        ServerTpsService serverTps,
+        IconStyle iconStyle
     ) {
         this.hud = Objects.requireNonNull(hud, "hud");
         this.serverTps = Objects.requireNonNull(serverTps, "serverTps");
+        this.iconStyle = Objects.requireNonNull(iconStyle, "iconStyle");
         this.settings = new PlayerInfoSettings();
         this.state = new PlayerInfoState();
         PlayerInfoRenderer renderer = new PlayerInfoRenderer(
             settings,
             state,
-            Objects.requireNonNull(theme, "theme")
+            Objects.requireNonNull(theme, "theme"),
+            iconStyle
         );
         this.element = new PlayerInfoHudElement(renderer);
     }
@@ -74,7 +79,7 @@ public final class PlayerInfoFeature implements Feature {
 
     @Override
     public void onTick() {
-        state.tick(Minecraft.getInstance().player, serverTps.tps());
+        state.tick(Minecraft.getInstance().player, serverTps.tps(), iconStyle.showIcons());
     }
 
     @Override

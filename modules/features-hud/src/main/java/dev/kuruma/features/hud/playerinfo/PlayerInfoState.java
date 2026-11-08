@@ -39,22 +39,23 @@ final class PlayerInfoState {
         return values;
     }
 
-    void tick(Player player, float serverTps) {
+    void tick(Player player, float serverTps, boolean showIcons) {
         if (player == null) {
-            bps.text(format(0.0) + " BPS");
+            bps.text(format(0.0) + " BPS", showIcons);
         } else {
             double dx = player.getX() - player.xOld;
             double dy = player.getY() - player.yOld;
             double dz = player.getZ() - player.zOld;
             double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            bps.text(format(distance * 20.0) + " BPS");
+            bps.text(format(distance * 20.0) + " BPS", showIcons);
             lastPosition = player.blockPosition();
             xyz.text(
-                lastPosition.getX() + ", " + lastPosition.getY() + ", " + lastPosition.getZ()
+                lastPosition.getX() + ", " + lastPosition.getY() + ", " + lastPosition.getZ(),
+                showIcons
             );
         }
         smoothedTps += (Math.max(0.0f, Math.min(MAX_TPS, serverTps)) - smoothedTps) * 0.5f;
-        tps.text(format(smoothedTps) + " TPS");
+        tps.text(format(smoothedTps) + " TPS", showIcons);
     }
 
     void reset() {

@@ -281,4 +281,13 @@
   "setting.nofire.yoffset.desc": "Vertical fire offset",
   "setting.nofire.firealpha.name": "Alpha",
   "setting.nofire.firealpha.desc": "Fire overlay transparency"
+,
+  "module.icons.name": "Icons",
+  "module.icons.desc": "Global icon settings for HUD modules",
+  "setting.icons.showicons.name": "Show Icons",
+  "setting.icons.showicons.desc": "Display icons in HUD modules",
+  "setting.icons.coloredicons.name": "Colored Icons",
+  "setting.icons.coloredicons.desc": "Use client color for icons",
+  "setting.icons.icongradient.name": "Icon Gradient",
+  "setting.icons.icongradient.desc": "Gradient animation for icons"
 }

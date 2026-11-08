@@ -281,4 +281,13 @@
   "setting.nofire.yoffset.desc": "Вертикальное смещение наложения огня",
   "setting.nofire.firealpha.name": "Прозрачность",
   "setting.nofire.firealpha.desc": "Прозрачность наложения огня"
+,
+  "module.icons.name": "Иконки",
+  "module.icons.desc": "Глобальные настройки иконок для HUD модулей",
+  "setting.icons.showicons.name": "Показывать иконки",
+  "setting.icons.showicons.desc": "Отображать иконки в HUD модулях",
+  "setting.icons.coloredicons.name": "Цветные иконки",
+  "setting.icons.coloredicons.desc": "Использовать цвет клиента для иконок",
+  "setting.icons.icongradient.name": "Переливание иконок",
+  "setting.icons.icongradient.desc": "Градиентная анимация для иконок"
 }

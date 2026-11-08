@@ -32,18 +32,19 @@ final class WatermarkMetrics {
     private String cachedServer = "";
     private float cachedServerWidth;
 
-    float width(WatermarkComponent component, WatermarkState state) {
+    float width(WatermarkComponent component, WatermarkState state, boolean showIcons) {
         ensureConstants();
+        float iconOffset = showIcons ? ICON_OFFSET : 0.0f;
         return switch (component) {
             case ICON -> LINE_HEIGHT;
             case CLIENT_NAME -> clientNameWidth;
-            case ROLE -> ICON_OFFSET + roleWidth;
-            case USER -> ICON_OFFSET + textWidth(state.userText(), true);
-            case FPS -> ICON_OFFSET + digitWidth(digits(state.fpsCount())) + fpsSuffix - 1.0f;
-            case SERVER_IP -> ICON_OFFSET + textWidth(state.serverText(), false);
-            case PING -> ICON_OFFSET + digitWidth(digits(state.ping())) + pingSuffix;
-            case MEMORY -> ICON_OFFSET + digitWidth(digits(state.memoryPercent())) + percentSuffix;
-            case CPU -> ICON_OFFSET + digitWidth(digits((int) state.cpuPercent())) + cpuSuffix;
+            case ROLE -> iconOffset + roleWidth;
+            case USER -> iconOffset + textWidth(state.userText(), true);
+            case FPS -> iconOffset + digitWidth(digits(state.fpsCount())) + fpsSuffix - 1.0f;
+            case SERVER_IP -> iconOffset + textWidth(state.serverText(), false);
+            case PING -> iconOffset + digitWidth(digits(state.ping())) + pingSuffix;
+            case MEMORY -> iconOffset + digitWidth(digits(state.memoryPercent())) + percentSuffix;
+            case CPU -> iconOffset + digitWidth(digits((int) state.cpuPercent())) + cpuSuffix;
         };
     }
 

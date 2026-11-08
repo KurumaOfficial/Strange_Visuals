@@ -4,6 +4,7 @@ import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
@@ -49,18 +50,21 @@ final class PotionsRenderer {
     private final PotionsState state;
     private final ThemeService theme;
     private final LocalizationService localization;
+    private final IconStyle iconStyle;
     private final String headerText;
 
     PotionsRenderer(
         PotionsSettings settings,
         PotionsState state,
         ThemeService theme,
-        LocalizationService localization
+        LocalizationService localization,
+        IconStyle iconStyle
     ) {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.state = Objects.requireNonNull(state, "state");
         this.theme = Objects.requireNonNull(theme, "theme");
         this.localization = Objects.requireNonNull(localization, "localization");
+        this.iconStyle = Objects.requireNonNull(iconStyle, "iconStyle");
         this.headerText = localization.get("module.potions.name");
     }
 
@@ -245,7 +249,7 @@ final class PotionsRenderer {
             32,
             32,
             32,
-            HudPaint.fadeClientColor(theme.primaryClientColor(), 8)
+            iconStyle.color(theme)
         );
     }
 

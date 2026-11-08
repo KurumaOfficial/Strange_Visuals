@@ -3,6 +3,7 @@ package dev.kuruma.features.hud.playerinfo;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFontFamily;
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,7 @@ final class PlayerInfoRenderer {
     private final PlayerInfoSettings settings;
     private final PlayerInfoState state;
     private final ThemeService theme;
+    private final IconStyle iconStyle;
     private final float[] widths = new float[3];
     private final int[] enabled = new int[3];
     private final int[] lineOf = new int[3];
@@ -51,11 +53,13 @@ final class PlayerInfoRenderer {
     PlayerInfoRenderer(
         PlayerInfoSettings settings,
         PlayerInfoState state,
-        ThemeService theme
+        ThemeService theme,
+        IconStyle iconStyle
     ) {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.state = Objects.requireNonNull(state, "state");
         this.theme = Objects.requireNonNull(theme, "theme");
+        this.iconStyle = Objects.requireNonNull(iconStyle, "iconStyle");
     }
 
     static float horizontalY(int guiHeight) {
@@ -303,29 +307,29 @@ final class PlayerInfoRenderer {
         float alpha,
         ThemePalette palette
     ) {
-        int iconColor = tint(
-            HudPaint.fadeClientColor(theme.primaryClientColor(), 8),
-            alpha
-        );
-        graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
-            value.icon(),
-            Math.round(x - 1.0f),
-            Math.round(y + 4.0f),
-            0.0f,
-            0.0f,
-            8,
-            8,
-            32,
-            32,
-            32,
-            32,
-            iconColor
-        );
+        boolean icons = iconStyle.showIcons();
+        if (icons) {
+            int iconColor = tint(iconStyle.color(theme), alpha);
+            graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                value.icon(),
+                Math.round(x - 1.0f),
+                Math.round(y + 4.0f),
+                0.0f,
+                0.0f,
+                8,
+                8,
+                32,
+                32,
+                32,
+                32,
+                iconColor
+            );
+        }
         KurumaRender.text(
             graphics,
             value.text(),
-            Math.round(x + ICON_OFFSET),
+            Math.round(x + (icons ? ICON_OFFSET : 0.0f)),
             (int) (y + 6.5f),
             tint(palette.textColor(), alpha),
             FONT_SIZE,

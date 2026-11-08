@@ -7,6 +7,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.ServerTpsService;
+import dev.kuruma.features.hud.icons.IconStyle;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -23,7 +24,8 @@ class PlayerInfoFeatureTest {
         PlayerInfoFeature feature = new PlayerInfoFeature(
             hud,
             new TestTheme(),
-            new TestTps()
+            new TestTps(),
+            new IconStyle()
         );
 
         assertFalse(feature.isEnabledByDefault());

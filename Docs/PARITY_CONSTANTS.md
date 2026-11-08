@@ -533,6 +533,26 @@ after the first `PoseStack.translate`, and redirects the quad `setColor` alpha. 
 service resets so the vanilla 0.9 alpha and zero offset return. `FIRE-001..008` stay `CANDIDATE`
 until a Soup 1.21.4 golden confirms the visual delta.
 
+### 3.13. Icons (Soup `Icons` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| ICONS-001 | `ICONS_SHOW_DEFAULT` | true | Soup `showIcons` | Settings | Показывать иконки | `CANDIDATE` |
+| ICONS-002 | `ICONS_COLORED_DEFAULT` | true | Soup `coloredIcons` | Settings | Цветные иконки | `CANDIDATE` |
+| ICONS-003 | `ICONS_GRADIENT_DEFAULT` | true | Soup `iconGradient` | Settings | Анимированный градиент | `CANDIDATE` |
+| ICONS-004 | `ICONS_GRADIENT_INDEX` | 8 | Soup `ColorUtil.fade(8)` | Icons | Фаза градиента | `CANDIDATE` |
+| ICONS-005 | `ICONS_TEXT_FALLBACK` | theme text | Soup `ColorUtil.getText()` | Icons | Цвет без colored icons | `CANDIDATE` |
+| ICONS-006 | `ICONS_CLIENT_COLOR` | theme primary | Soup `ColorUtil.getClientColor()` | Icons | Цвет без градиента | `CANDIDATE` |
+| ICONS-007 | `ICONS_SETTINGS_ONLY` | no element | Soup `Icons` module | Feature | Настройки без HUD | `CANDIDATE` |
+
+Soup consumes the `Icons` settings directly from other draggables, independent of the module's
+enable state. Kuruma mirrors this with a shared `IconStyle` object owned by `IconsFeature`: Watermark
+component icons (visibility, width offset and tint), Potions/Inventory header icons (tint only, as in
+Soup) and PlayerInfo component icons (visibility and tint) read the same values. The Watermark
+client-icon art keeps its own animated gradient and is not governed by these settings.
+`ICONS-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the tint phase and show/hide
+layout deltas.
+
 ---
 
 ## 6. Правило обновления

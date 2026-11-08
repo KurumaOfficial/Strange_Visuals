@@ -14,6 +14,8 @@ import dev.kuruma.features.hud.armor.ArmorFeature;
 import dev.kuruma.features.hud.bossbars.BossBarsFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
+import dev.kuruma.features.hud.icons.IconStyle;
+import dev.kuruma.features.hud.icons.IconsFeature;
 import dev.kuruma.features.hud.inventory.InventoryFeature;
 import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
 import dev.kuruma.features.hud.nofire.NoFireFeature;
@@ -37,18 +39,24 @@ public final class HudFeatureProvider implements FeatureProvider {
         LocalizationService localization = context.service(LocalizationService.class);
         ServerTpsService serverTps = context.service(ServerTpsService.class);
         FireOverlayService fire = context.service(FireOverlayService.class);
+        IconStyle iconStyle = new IconStyle();
+        context.features().register(new IconsFeature(iconStyle));
         context.features().register(new ArmorFeature(catalog, hud, theme));
-        context.features().register(new WatermarkFeature(hud, positions, theme));
+        context.features().register(new WatermarkFeature(hud, positions, theme, iconStyle));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));
         context.features().register(new CrosshairFeature(hud, vanillaHud, theme));
         context.features().register(
             new ModulesListFeature(catalog, hud, positions, theme, localization)
         );
         context.features().register(new TargetHudFeature(hud, positions, theme));
-        context.features().register(new PotionsFeature(hud, positions, theme, localization));
-        context.features().register(new InventoryFeature(hud, positions, theme, localization));
+        context.features().register(
+            new PotionsFeature(hud, positions, theme, localization, iconStyle)
+        );
+        context.features().register(
+            new InventoryFeature(hud, positions, theme, localization, iconStyle)
+        );
         context.features().register(new ScoreBoardFeature(hud, positions, vanillaHud, theme));
-        context.features().register(new PlayerInfoFeature(hud, theme, serverTps));
+        context.features().register(new PlayerInfoFeature(hud, theme, serverTps, iconStyle));
         context.features().register(new BossBarsFeature(hud, vanillaHud, theme));
         context.features().register(new NoFireFeature(fire));
     }
