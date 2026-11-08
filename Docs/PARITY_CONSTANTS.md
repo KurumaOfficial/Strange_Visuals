@@ -350,6 +350,47 @@ implemented: textured atlases, random Glyph/Things variants, Cube/Pyramid wirefr
 links. The item-use progress arc is implemented on `sdf_arc`. `TARGET-001..032` stay `CANDIDATE`
 until a Soup 1.21.4 golden confirms the exact geometry and animation curves.
 
+### 3.7. Potions (Soup `Potions` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| POTION-001 | `POTION_DEFAULT_WIDTH` | 80 | Soup `Potions` constructor | Panel | Минимальная ширина | `CANDIDATE` |
+| POTION-002 | `POTION_DEFAULT_HEIGHT` | 23 | Soup `Potions` constructor | Panel | Стартовая высота | `CANDIDATE` |
+| POTION-003 | `POTION_HEADER_HEIGHT` | 16 | Soup `drawDraggable` | Header | Высота заголовка | `CANDIDATE` |
+| POTION-004 | `POTION_BODY_OFFSET` | 7 | Soup `drawDraggable` | Panel | Отступ без заголовка | `CANDIDATE` |
+| POTION-005 | `POTION_ROW_STEP` | 11 | Soup `offset += 11 × anim` | Rows | Шаг строки | `CANDIDATE` |
+| POTION-006 | `POTION_PADDING` | 5 | Soup `padding` | Header | Левый отступ заголовка | `CANDIDATE` |
+| POTION-007 | `POTION_ICON_SIZE` | 8 | Soup `iconSize` | Header | Размер иконки potion.png | `CANDIDATE` |
+| POTION-008 | `POTION_ICON_PADDING` | 4 | Soup `iconPadding` | Header | Правый отступ иконки | `CANDIDATE` |
+| POTION-009 | `POTION_EFFECT_ICON_X` | 5 | Soup `getX() + 5` | Rows | X иконки эффекта | `CANDIDATE` |
+| POTION-010 | `POTION_EFFECT_ICON_Y` | `centerY - 2` | Soup `(int)centerY - 2` | Rows | Y иконки эффекта | `CANDIDATE` |
+| POTION-011 | `POTION_DIVIDER_X` | 14 | Soup `getX() + 14` | Rows | X разделителя | `CANDIDATE` |
+| POTION-012 | `POTION_DIVIDER_SIZE` | `0.5 × 7` | Soup `rectangle()` | Rows | Размер разделителя | `CANDIDATE` |
+| POTION-013 | `POTION_DIVIDER_ALPHA` | 0.75 | Soup `getOutline(0.75F, 0.5F)` | Rows | Альфа разделителя | `CANDIDATE` |
+| POTION-014 | `POTION_TEXT_X` | 18 | Soup `getX() + 18` | Rows | X текста эффекта | `CANDIDATE` |
+| POTION-015 | `POTION_TEXT_Y` | `centerY + 1` | Soup `centerY + 1.0F` | Rows | Y текста эффекта | `CANDIDATE` |
+| POTION-016 | `POTION_HEADER_FONT` | 15 | Soup `Fonts.getSize(15)` | Header | Размер заголовка | `CANDIDATE` |
+| POTION-017 | `POTION_HEADER_TEXT_Y` | 6.5 | Soup `getY() + 6.5F` | Header | Y текста заголовка | `CANDIDATE` |
+| POTION-018 | `POTION_ROW_FONT` | 13 | Soup `Fonts.getSize(13)` | Rows | Размер строки | `CANDIDATE` |
+| POTION-019 | `POTION_HEADER_FILL_ALPHA` | 0.9 / 0.7 | Soup `getRectDarker(0.9F)` / `getRect(0.7F)` | Header | Заливка (darken on/off) | `CANDIDATE` |
+| POTION-020 | `POTION_PANEL_FILL_ALPHA` | 0.7 | Soup `getRect(0.7F)` | Panel | Заливка панели | `CANDIDATE` |
+| POTION-021 | `POTION_FADE_MS` | 150 | Soup `DecelerateAnimation().setMs(150)` | Rows | Длительность fade | `CANDIDATE` |
+| POTION-022 | `POTION_DEFAULT_X` | 210 | Soup `Potions` constructor | Position | Левый край | `CANDIDATE` |
+| POTION-023 | `POTION_DEFAULT_Y` | 10 | Soup `Potions` constructor | Position | Верхний край | `CANDIDATE` |
+| POTION-024 | `POTION_BENEFICIAL_COLOR` | `0xFF55FF55` | Soup `-11141291` | Rows | Цвет полезных | `CANDIDATE` |
+| POTION-025 | `POTION_HARMFUL_COLOR` | `0xFFFF5555` | Soup `-43691` | Rows | Цвет вредных | `CANDIDATE` |
+| POTION-026 | `POTION_BLINK_MS` | 1000 | Soup `MathUtil.blinking(1000.0, 8.0F)` | Rows | Период мигания | `CANDIDATE` |
+| POTION-027 | `POTION_BLINK_STEPS` | 8 | Soup `blinking(..., 8.0F)` | Rows | Шаги треугольной волны | `CANDIDATE` |
+| POTION-028 | `POTION_BLINK_TICKS` | 120 | Soup `getDuration() <= 120` | Rows | Порог мигания | `CANDIDATE` |
+| POTION-029 | `POTION_MAX_MINUTES` | 60 | Soup `mins <= 60` | Duration | Порог `**:**` | `CANDIDATE` |
+| POTION-030 | `POTION_ICON_FADE_INDEX` | 8 | Soup `ColorUtil.fade(8)` | Header | Индекс анимации иконки | `CANDIDATE` |
+
+The panel and rows reuse the verified `sdf_rect`/`sdf_outline`/`gui_text`/`GUI_TEXTURED` paths; the
+effect icons use `Gui.getMobEffectSprite` with vanilla's `mob_effect` atlas. Soup draws the header
+with top-only rounding and the body with bottom-only rounding; the current SDF wrapper exposes a
+single radius per rect, so Kuruma composes two radius-4 panels (documented visual approximation).
+`POTION-001..030` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the geometry and blink.
+
 ---
 
 ## 6. Правило обновления

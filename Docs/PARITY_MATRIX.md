@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F010`/`F013`/`F018`/`F019`/`F020` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F010`/`F013`/`F016`/`F018`/`F019`/`F020` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -49,7 +49,7 @@
 | F013 | ModulesList | 6 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 6 settings, enabled-module rows, HUD/World labels, Length/Settings Count sorting, 100 ms slide/fade, side-line gradient; default top-right `guiWidth-105,3`; default baseline `tests/golden/kuruma-1.21.11/hud/moduleslist/default.png`; Soup 1.21.4 golden diff pending |
 | F014 | Notifications | 0 | P1 | `NOT_STARTED` | max 12 |
 | F015 | PlayerInfo | 6 | P1 | `NOT_STARTED` | BPS/TPS/XYZ |
-| F016 | Potions | 4 | P1 | `NOT_STARTED` | иконки/таймер |
+| F016 | Potions | 4 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 4 settings (`showheader`, `darkenheader`, `romannumerals`, `coloredeffects`), 80×23 minimum panel, 16 px header + 13 px rows, vanilla mob-effect sprites, `m:ss` duration with `**:**` over 60 min, beneficial/harmful colors, 150 ms row fade; default baseline `tests/golden/kuruma-1.21.11/hud/potions/default.png`; Soup 1.21.4 golden diff pending |
 | F017 | ScoreBoard | 2 | P1 | `NOT_STARTED` | sidebar |
 | F018 | TargetHud | 24 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; source has 24 Soup settings, default `Default`/`2D` with skin face, HP bar/text, equipment row, 200 ms scale/fade, target retention, all 18 particle modes (textured, Glyph/Things variants, Cube/Pyramid wireframes, Network2D links), item-use progress arc; basic 3D projection; default baseline `tests/golden/kuruma-1.21.11/hud/targethud/default.png`; Soup 1.21.4 golden diff pending |
 | F019 | Watermark | 6 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup Mono/Split, 9 components, 2 MultiSelect settings, persisted `10,10`; default Mono/FPS baseline `tests/golden/kuruma-1.21.11/hud/watermark/default.png`; Soup 1.21.4 golden diff pending |

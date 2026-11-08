@@ -229,4 +229,15 @@
   "setting.targethud.linkdistance.desc": "Max network particle distance",
   "setting.targethud.maxlinks.name": "Max Links",
   "setting.targethud.maxlinks.desc": "Max connections per particle"
+,
+  "module.potions.name": "Potions",
+  "module.potions.desc": "Active potion effects",
+  "setting.potions.showheader.name": "Show Header",
+  "setting.potions.showheader.desc": "Header with title and icon",
+  "setting.potions.darkenheader.name": "Darken Header",
+  "setting.potions.darkenheader.desc": "Darker header",
+  "setting.potions.romannumerals.name": "Roman Numerals",
+  "setting.potions.romannumerals.desc": "Display effect levels as Roman numerals",
+  "setting.potions.coloredeffects.name": "Colored Effects",
+  "setting.potions.coloredeffects.desc": "Use potion effect colors for text"
 }

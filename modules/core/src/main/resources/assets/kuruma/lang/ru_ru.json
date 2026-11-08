@@ -229,4 +229,15 @@
   "setting.targethud.linkdistance.desc": "Макс. дистанция сетевых партиклов",
   "setting.targethud.maxlinks.name": "Макс. связей",
   "setting.targethud.maxlinks.desc": "Максимальное количество соединений на один узел"
+,
+  "module.potions.name": "Зелья",
+  "module.potions.desc": "Отображать активные эффекты зелий",
+  "setting.potions.showheader.name": "Показывать шапку",
+  "setting.potions.showheader.desc": "Отображать шапку с названием и иконкой",
+  "setting.potions.darkenheader.name": "Затемнение шапки",
+  "setting.potions.darkenheader.desc": "Сделать шапку темнее области контента",
+  "setting.potions.romannumerals.name": "Римские цифры",
+  "setting.potions.romannumerals.desc": "Отображать уровни эффектов римскими цифрами",
+  "setting.potions.coloredeffects.name": "Цветные эффекты",
+  "setting.potions.coloredeffects.desc": "Использовать цвета эффектов зелий для текста"
 }

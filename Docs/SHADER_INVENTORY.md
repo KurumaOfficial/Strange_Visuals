@@ -93,6 +93,10 @@ the same `GUI_TEXTURED` path with alpha-normalized RGBA textures. Cube/Pyramid w
 Network2D links use `KurumaRender.line` on the existing `gui_solid` pipeline. The item-use progress
 ring reuses the new `core/sdf_arc` shader; no additional shader file is introduced for TargetHud.
 
+The `F016 Potions` panel/header reuse `sdf_rect`/`sdf_outline`, the header and effect rows use
+`gui_text`, and the header icon plus vanilla `Gui.getMobEffectSprite` effect sprites use
+`RenderPipelines.GUI_TEXTURED`. No new shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

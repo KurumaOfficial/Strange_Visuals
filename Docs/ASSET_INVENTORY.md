@@ -59,6 +59,18 @@ the same shape works through the vanilla `GUI_TEXTURED` alpha-blend path. Legacy
 containing `holo` are renamed to `logo.png`/`legacy_logo.png`. Cube, Pyramid and Network2D are
 geometry/line modes rendered through the `gui_solid` line primitive; they have no texture asset.
 
+### 1.3. Potions header icon
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `potion.png` | `assets/minecraft/textures/potion.png` | Potions header icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/potions/`.
+
+The source is the decoded 32×32 RGBA original from `texture_workdir/decoded/...`; effect icons are
+not ported as assets and come from vanilla's `mob_effect` atlas through
+`Gui.getMobEffectSprite`/`blitSprite`.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.
