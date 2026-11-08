@@ -10,6 +10,7 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudElement;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.ServerTpsService;
@@ -20,6 +21,7 @@ import dev.kuruma.core.hud.HudPositionServiceImpl;
 import dev.kuruma.core.hud.HudRenderServiceImpl;
 import dev.kuruma.core.hud.VanillaHudServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
+import dev.kuruma.core.render.FireOverlayServiceImpl;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
 import dev.kuruma.core.world.ServerTpsServiceImpl;
@@ -64,6 +66,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final HudPositionServiceImpl hudPositionService = new HudPositionServiceImpl();
     private final VanillaHudServiceImpl vanillaHudService = new VanillaHudServiceImpl();
     private final ServerTpsServiceImpl serverTpsService = new ServerTpsServiceImpl();
+    private final FireOverlayServiceImpl fireOverlayService = new FireOverlayServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private boolean firstTickLogged;
@@ -78,6 +81,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(HudPositionService.class, hudPositionService);
         services.register(VanillaHudService.class, vanillaHudService);
         services.register(ServerTpsService.class, serverTpsService);
+        services.register(FireOverlayService.class, fireOverlayService);
         loadFeatureProviders();
 
         Path configFile = FabricLoader.getInstance()
@@ -171,6 +175,16 @@ public final class KurumaCore implements ClientModInitializer {
         if (core != null) {
             core.serverTpsService.recordTimePacket();
         }
+    }
+
+    /**
+     * Returns the fire-overlay bridge, or {@code null} before core initialization.
+     *
+     * @return fire-overlay service
+     */
+    public static FireOverlayService fireOverlayService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.fireOverlayService;
     }
 
     /**

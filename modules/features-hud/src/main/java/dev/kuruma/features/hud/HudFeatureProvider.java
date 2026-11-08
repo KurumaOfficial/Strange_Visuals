@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.ServerTpsService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
@@ -15,6 +16,7 @@ import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.inventory.InventoryFeature;
 import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
+import dev.kuruma.features.hud.nofire.NoFireFeature;
 import dev.kuruma.features.hud.playerinfo.PlayerInfoFeature;
 import dev.kuruma.features.hud.potions.PotionsFeature;
 import dev.kuruma.features.hud.scoreboard.ScoreBoardFeature;
@@ -34,6 +36,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         ThemeService theme = context.service(ThemeService.class);
         LocalizationService localization = context.service(LocalizationService.class);
         ServerTpsService serverTps = context.service(ServerTpsService.class);
+        FireOverlayService fire = context.service(FireOverlayService.class);
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));
@@ -47,5 +50,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(new ScoreBoardFeature(hud, positions, vanillaHud, theme));
         context.features().register(new PlayerInfoFeature(hud, theme, serverTps));
         context.features().register(new BossBarsFeature(hud, vanillaHud, theme));
+        context.features().register(new NoFireFeature(fire));
     }
 }

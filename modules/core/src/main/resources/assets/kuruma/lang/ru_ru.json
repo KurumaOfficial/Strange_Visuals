@@ -272,4 +272,13 @@
 ,
   "module.bossbars.name": "Полоски боссов",
   "module.bossbars.desc": "Настроить полоски здоровья боссов"
+,
+  "module.nofire.name": "Без огня",
+  "module.nofire.desc": "Уменьшить или скрыть наложение огня",
+  "setting.nofire.hidefire.name": "Скрыть огонь",
+  "setting.nofire.hidefire.desc": "Скрыть наложение огня",
+  "setting.nofire.yoffset.name": "Y Смещение",
+  "setting.nofire.yoffset.desc": "Вертикальное смещение наложения огня",
+  "setting.nofire.firealpha.name": "Прозрачность",
+  "setting.nofire.firealpha.desc": "Прозрачность наложения огня"
 }

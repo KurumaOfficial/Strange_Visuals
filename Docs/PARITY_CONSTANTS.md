@@ -514,6 +514,25 @@ cap on the right edge while progress is below 100%. The live event map is expose
 `BossBarHudMixin` implementing `BossBarSource`; `BOSS-001..017` stay `CANDIDATE` until a Soup 1.21.4
 golden confirms the row geometry.
 
+### 3.12. NoFire (Soup `NoFire` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| FIRE-001 | `FIRE_HIDE_DEFAULT` | false | Soup `hideFire` | Setting | Скрывать огонь | `CANDIDATE` |
+| FIRE-002 | `FIRE_Y_OFFSET_DEFAULT` | -0.2 | Soup `yOffset` | Fire | Смещение оверлея | `CANDIDATE` |
+| FIRE-003 | `FIRE_Y_OFFSET_RANGE` | -0.5..0.0 | Soup `range(-0.5F, 0.0F)` | Setting | Границы слайдера | `CANDIDATE` |
+| FIRE-004 | `FIRE_ALPHA_DEFAULT` | 0.5 | Soup `fireAlpha` | Fire | Прозрачность | `CANDIDATE` |
+| FIRE-005 | `FIRE_ALPHA_RANGE` | 0.0..1.0 | Soup `range(0.0F, 1.0F)` | Setting | Границы слайдера | `CANDIDATE` |
+| FIRE-006 | `FIRE_VANILLA_ALPHA` | 0.9 | Vanilla `renderFire` quad alpha | Fire | Значение при выключенной фиче | `CANDIDATE` |
+| FIRE-007 | `FIRE_TRANSLATE_ORDINAL` | 0 | Soup mixin `ordinal = 0` | Fire | Инъекция Y-сдвига | `CANDIDATE` |
+| FIRE-008 | `FIRE_SLIDER_VISIBILITY` | `!hideFire` | Soup `visible(...)` | Setting | Слайдеры скрыты при hide | `CANDIDATE` |
+
+The feature publishes `active/hidden/yOffset/alpha` to `FireOverlayService` every client tick;
+`ScreenEffectRendererMixin` cancels `renderFire` for the hidden path, injects the extra translate
+after the first `PoseStack.translate`, and redirects the quad `setColor` alpha. On disable the
+service resets so the vanilla 0.9 alpha and zero offset return. `FIRE-001..008` stay `CANDIDATE`
+until a Soup 1.21.4 golden confirms the visual delta.
+
 ---
 
 ## 6. Правило обновления

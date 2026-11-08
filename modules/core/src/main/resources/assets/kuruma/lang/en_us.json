@@ -272,4 +272,13 @@
 ,
   "module.bossbars.name": "Boss Bars",
   "module.bossbars.desc": "Boss health bars"
+,
+  "module.nofire.name": "No Fire",
+  "module.nofire.desc": "Reduce or hide fire overlay",
+  "setting.nofire.hidefire.name": "Hide Fire",
+  "setting.nofire.hidefire.desc": "Hide fire overlay",
+  "setting.nofire.yoffset.name": "Y Offset",
+  "setting.nofire.yoffset.desc": "Vertical fire offset",
+  "setting.nofire.firealpha.name": "Alpha",
+  "setting.nofire.firealpha.desc": "Fire overlay transparency"
 }
