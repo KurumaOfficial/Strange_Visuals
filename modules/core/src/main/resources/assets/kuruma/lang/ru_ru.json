@@ -443,4 +443,11 @@
   "module.bright.desc": "Настройка яркости мира",
   "setting.worldtweaks.bright.name": "Яркость",
   "setting.worldtweaks.bright.desc": "Устанавливает максимальную яркость"
+,
+  "module.light.name": "Свет",
+  "module.light.desc": "Настройка цвета освещения",
+  "setting.worldtweaks.customlightcolor.name": "Свой цвет света",
+  "setting.worldtweaks.customlightcolor.desc": "Использовать свой цвет света",
+  "setting.worldtweaks.lightcolor.name": "Цвет света",
+  "setting.worldtweaks.lightcolor.desc": "Кастомный цвет света"
 }

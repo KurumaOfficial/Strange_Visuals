@@ -117,6 +117,8 @@ or the vanilla font.
 
 `F034 Bright` ports no assets: it only rewrites the vanilla lightmap gamma.
 
+`F037 Light` ports no assets: it only rewrites the vanilla lightmap color vectors.
+
 ### 1.7. Gps arrow and marker textures
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |

@@ -741,6 +741,24 @@ value in a local of `LightTexture.updateLightTexture`; the mixin replaces that l
 store, so no shader or pipeline changes. `BR-001..006` stay `CANDIDATE` until a Soup 1.21.4 golden
 confirms the night-light levels.
 
+### 3.21. Light (Soup `Light` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| LT-001 | `CUSTOM_COLOR_DEFAULT` | `false` | Soup `customlightcolor` | Settings | Цвет из темы | `CANDIDATE` |
+| LT-002 | `LIGHT_COLOR_DEFAULT` | `0xFFD97757` | Soup `lightcolor` | Settings | Тёплый пресет | `CANDIDATE` |
+| LT-003 | `LIGHT_COLOR_SOURCE` | theme primary or custom | Soup `ColorUtil.getClientColor()` | Lightmap | Источник цвета | `CANDIDATE` |
+| LT-004 | `SKY_LIGHT_COLOR` | first `putVec3` | Soup sky uniform | Lightmap | Цвет неба | `CANDIDATE` |
+| LT-005 | `AMBIENT_LIGHT_COLOR` | second `putVec3` | Soup block uniform | Lightmap | Цвет ambient/block | `CANDIDATE` |
+| LT-006 | `LIGHT_COMPONENTS` | `channel / 255.0` | Soup `ColorUtil.*f` | Lightmap | ARGB → Vector3f | `CANDIDATE` |
+| LT-007 | `LIGHT_PUBLISH` | enable + each tick | Kuruma lifecycle | Service | Обновление цвета | `CANDIDATE` |
+| LT-008 | `LIGHT_RESET` | vanilla white | Kuruma service | Service | Восстановление | `CANDIDATE` |
+
+1.21.11 builds a lightmap UBO through `Std140Builder.putVec3`; the first vector is the sky light
+color and the second the ambient/block color. The two `@ModifyArg` hooks replace both with the same
+Soup color, matching Soup's pair of `Uniform.set` calls. `LT-001..008` stay `CANDIDATE` until a
+Soup 1.21.4 golden confirms the tint strength.
+
 ---
 
 ## 6. Правило обновления

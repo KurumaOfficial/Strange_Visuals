@@ -151,6 +151,10 @@ pipeline is introduced.
 The `F034 Bright` feature reuses the vanilla lightmap path: `LightTextureMixin` only replaces the
 gamma local before the lightmap UBO is rebuilt. No shader or pipeline is introduced.
 
+The `F037 Light` feature reuses the same lightmap path: two `@ModifyArg` hooks replace the
+`SkyLightColor` and `AmbientColor` vectors in the vanilla lightmap UBO. No shader or pipeline is
+introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

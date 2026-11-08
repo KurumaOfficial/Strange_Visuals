@@ -443,4 +443,11 @@
   "module.bright.desc": "World brightness settings",
   "setting.worldtweaks.bright.name": "Bright",
   "setting.worldtweaks.bright.desc": "Maximum brightness value"
+,
+  "module.light.name": "Light",
+  "module.light.desc": "Light color customization",
+  "setting.worldtweaks.customlightcolor.name": "Custom Light Color",
+  "setting.worldtweaks.customlightcolor.desc": "Use custom light color",
+  "setting.worldtweaks.lightcolor.name": "Light Color",
+  "setting.worldtweaks.lightcolor.desc": "Custom light color"
 }
