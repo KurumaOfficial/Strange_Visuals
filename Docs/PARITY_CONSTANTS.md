@@ -449,6 +449,41 @@ one ARGB per row, so per-span colors embedded in a server-provided display name 
 `SCORE-001..015` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the width/height metrics and
 line baseline.
 
+### 3.10. PlayerInfo (Soup `PlayerInfo` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| PFI-001 | `PFI_FONT` | 15 | Soup `Fonts.getSize(15)` | Text | Размер значений | `CANDIDATE` |
+| PFI-002 | `PFI_ICON_SIZE` | 8 | Soup `iconSize` | Icons | Размер иконок | `CANDIDATE` |
+| PFI-003 | `PFI_ICON_OFFSET` | 10 | `iconSize + 2` | Text | Смещение текста от иконки | `CANDIDATE` |
+| PFI-004 | `PFI_ICON_X_OFFSET` | -1 | Soup `xIconOffset` | Icons | Смещение иконки | `CANDIDATE` |
+| PFI-005 | `PFI_ICON_Y_OFFSET` | 4 | Soup `yIconOffset` | Icons | Смещение иконки | `CANDIDATE` |
+| PFI-006 | `PFI_TEXT_Y` | 6.5 | Soup `font.drawString(..., y + 6.5F)` | Text | Базовая линия | `CANDIDATE` |
+| PFI-007 | `PFI_PADDING` | 5 | Soup `padding` | Layout | Отступ контента | `CANDIDATE` |
+| PFI-008 | `PFI_LINE_HEIGHT` | 16 | Soup `lineHeight` | Layout | Высота строки/панели | `CANDIDATE` |
+| PFI-009 | `PFI_LINE_GAP` | 4 | Soup `lineGap` | Layout | Зазор между строками | `CANDIDATE` |
+| PFI-010 | `PFI_MONO_SEPARATOR` | 10 | Soup `separatorSpacing` | Mono | Зазор под разделитель | `CANDIDATE` |
+| PFI-011 | `PFI_SPLIT_GAP` | 4 | Soup `componentGap` | Split | Зазор между панелями | `CANDIDATE` |
+| PFI-012 | `PFI_MAX_LINE_WIDTH` | 300 | Soup `maxWidth` | Layout | Порог переноса | `CANDIDATE` |
+| PFI-013 | `PFI_VERTICAL_GAP` | 2 | Soup `lineGap` | Vertical | Зазор без общей панели | `CANDIDATE` |
+| PFI-014 | `PFI_VERTICAL_GAP_MONO_BG` | -6 | Soup `lineGap` | Vertical Mono | Слияние строк в панель | `CANDIDATE` |
+| PFI-015 | `PFI_CHAT_OFFSET` | -13 | Soup chat offset | Vertical | Сдвиг при открытом чате | `CANDIDATE` |
+| PFI-016 | `PFI_CHAT_ANIMATION_MS` | 250 | Soup `chatHideAnimation` | Vertical | Длительность fade | `CANDIDATE` |
+| PFI-017 | `PFI_HORIZONTAL_Y_OFFSET` | 24 | Soup `getScaledHeight() - 24` | Horizontal | Нижний якорь | `CANDIDATE` |
+| PFI-018 | `PFI_VERTICAL_BOTTOM_OFFSET` | 5 | Soup `getScaledHeight() - totalHeight - 5` | Vertical | Нижний якорь | `CANDIDATE` |
+| PFI-019 | `PFI_X` | 3 | Soup `PlayerInfo` constructor | Position | Фиксированный X | `CANDIDATE` |
+| PFI-020 | `PFI_SEPARATOR_SIZE` | `0.5 × 8` | Soup `rectangle()` | Mono | Размер разделителя | `CANDIDATE` |
+| PFI-021 | `PFI_ROUND_PRECISION` | 0.1 | Soup `MathUtil.round(value, 0.1F)` | BPS/TPS | Округление значений | `CANDIDATE` |
+| PFI-022 | `PFI_TPS_PACKET_WINDOW` | 1 s / 20 ticks | `WorldTimeUpdateS2CPacket` cadence | TPS | Окно измерения | `CANDIDATE` |
+| PFI-023 | `PFI_MAX_TPS` | 20 | Soup `ServerUtil` | TPS | Верхняя граница | `CANDIDATE` |
+
+BPS is `sqrt(dx² + dy² + dz²) × 20` using the player's per-tick position delta; XYZ is the block
+position; TPS eases towards the shared `ServerTpsService` value, which Kuruma measures from the
+vanilla time-packet cadence (`ClientPacketListenerMixin` + `ServerTpsServiceImpl`). The render loop
+caches strings and target widths, eases component widths with the render partial tick and reuses
+fixed arrays for enabled components and line grouping. `PFI-001..023` stay `CANDIDATE` until a Soup
+1.21.4 golden confirms the line baselines and vertical chat behavior.
+
 ---
 
 ## 6. Правило обновления

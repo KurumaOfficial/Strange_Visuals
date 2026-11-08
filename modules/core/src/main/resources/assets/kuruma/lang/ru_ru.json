@@ -254,4 +254,19 @@
   "setting.scoreboard.showheader.desc": "Отображать шапку с названием",
   "setting.scoreboard.darkenheader.name": "Затемнение шапки",
   "setting.scoreboard.darkenheader.desc": "Сделать шапку темнее области контента"
+,
+  "module.playerinfo.name": "Информация об игроке",
+  "module.playerinfo.desc": "Отображать статистику игрока",
+  "setting.playerinfo.position.name": "Позиция",
+  "setting.playerinfo.position.desc": "Ориентация расположения",
+  "setting.playerinfo.style.name": "Стиль",
+  "setting.playerinfo.style.desc": "Стиль информации",
+  "setting.playerinfo.showbackground.name": "Показывать фон",
+  "setting.playerinfo.showbackground.desc": "Отображать фон для компонентов",
+  "setting.playerinfo.coloredseparators.name": "Цветные перегородки",
+  "setting.playerinfo.coloredseparators.desc": "Использовать цвет клиента для перегородок",
+  "setting.playerinfo.separatorgradient.name": "Переливающиеся перегородки",
+  "setting.playerinfo.separatorgradient.desc": "Включить градиентную анимацию для перегородок",
+  "setting.playerinfo.components.name": "Компоненты",
+  "setting.playerinfo.components.desc": "Выбрать отображаемые компоненты информации"
 }

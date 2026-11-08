@@ -105,6 +105,11 @@ The `F017 ScoreBoard` panel/header reuse `sdf_rect`/`sdf_outline` and all title/
 `gui_text`. The replacement panel is accompanied by a new `VanillaHudElement.SCOREBOARD` bit and a
 `GuiMixin` cancellation of the vanilla sidebar; no shader or pipeline is introduced.
 
+The `F015 PlayerInfo` panels reuse `sdf_rect`/`sdf_outline`, values use `gui_text`, separators use
+the `gui_solid` quad and the LA icon masks use `GUI_TEXTURED` after alpha normalization. TPS is fed
+by a read-only `ClientPacketListenerMixin` hook on `handleSetTime`; no shader or pipeline is
+introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

@@ -12,6 +12,7 @@ import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.api.world.ServerTpsService;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.gui.GuiThemeContextImpl;
 import dev.kuruma.core.gui.GuiThemeRegistryImpl;
@@ -21,6 +22,7 @@ import dev.kuruma.core.hud.VanillaHudServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
+import dev.kuruma.core.world.ServerTpsServiceImpl;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -61,6 +63,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final HudRenderServiceImpl hudRenderService = new HudRenderServiceImpl();
     private final HudPositionServiceImpl hudPositionService = new HudPositionServiceImpl();
     private final VanillaHudServiceImpl vanillaHudService = new VanillaHudServiceImpl();
+    private final ServerTpsServiceImpl serverTpsService = new ServerTpsServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private boolean firstTickLogged;
@@ -74,6 +77,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(HudRenderService.class, hudRenderService);
         services.register(HudPositionService.class, hudPositionService);
         services.register(VanillaHudService.class, vanillaHudService);
+        services.register(ServerTpsService.class, serverTpsService);
         loadFeatureProviders();
 
         Path configFile = FabricLoader.getInstance()
@@ -155,6 +159,18 @@ public final class KurumaCore implements ClientModInitializer {
     public static boolean isVanillaHudHidden(VanillaHudElement element) {
         KurumaCore core = instance;
         return core != null && core.vanillaHudService.isHidden(element);
+    }
+
+    /**
+     * Records one server time packet for the TPS estimate.
+     *
+     * <p>Called from the hooks packet mixin on the client thread.</p>
+     */
+    public static void recordServerTimePacket() {
+        KurumaCore core = instance;
+        if (core != null) {
+            core.serverTpsService.recordTimePacket();
+        }
     }
 
     /**

@@ -82,6 +82,20 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 The source is the decoded 32×32 RGBA original; the preview itself renders live inventory items, so no
 item assets are ported for this feature.
 
+### 1.5. PlayerInfo icons
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `bps.png` | `assets/minecraft/textures/bps.png` | BPS component icon | `PORTED` |
+| `tps.png` | `assets/minecraft/textures/tps.png` | TPS component icon | `PORTED` |
+| `xyz.png` | `assets/minecraft/textures/xyz.png` | XYZ component icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/playerinfo/`.
+
+The decoded sources are 32×32 LA masks. They are converted to RGBA with white RGB and
+`alpha = a × luminance` so the animated client color can tint them through `GUI_TEXTURED`, using the
+same alpha-normalization rule as the TargetHud particle atlases.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.
