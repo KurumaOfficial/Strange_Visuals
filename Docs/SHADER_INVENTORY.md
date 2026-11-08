@@ -101,6 +101,10 @@ The `F012 Inventory` panel/header reuse `sdf_rect`/`sdf_outline` and the header 
 the `GUI_TEXTURED` icon. Live inventory stacks are drawn through vanilla `GuiGraphics.renderItem`
 and `renderItemDecorations` under a 0.5 pose scale; no Kuruma shader is introduced.
 
+The `F017 ScoreBoard` panel/header reuse `sdf_rect`/`sdf_outline` and all title/entry text uses
+`gui_text`. The replacement panel is accompanied by a new `VanillaHudElement.SCOREBOARD` bit and a
+`GuiMixin` cancellation of the vanilla sidebar; no shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

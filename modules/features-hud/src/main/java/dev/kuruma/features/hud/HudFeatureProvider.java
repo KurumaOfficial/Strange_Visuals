@@ -14,6 +14,7 @@ import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.inventory.InventoryFeature;
 import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
 import dev.kuruma.features.hud.potions.PotionsFeature;
+import dev.kuruma.features.hud.scoreboard.ScoreBoardFeature;
 import dev.kuruma.features.hud.targethud.TargetHudFeature;
 import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
@@ -39,5 +40,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(new TargetHudFeature(hud, positions, theme));
         context.features().register(new PotionsFeature(hud, positions, theme, localization));
         context.features().register(new InventoryFeature(hud, positions, theme, localization));
+        context.features().register(new ScoreBoardFeature(hud, positions, vanillaHud, theme));
     }
 }

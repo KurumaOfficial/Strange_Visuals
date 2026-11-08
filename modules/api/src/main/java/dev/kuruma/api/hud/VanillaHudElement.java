@@ -14,5 +14,7 @@ public enum VanillaHudElement {
     /** The vanilla health, armor, food and air rows. */
     STATUS_BARS,
     /** The vanilla crosshair. */
-    CROSSHAIR
+    CROSSHAIR,
+    /** The vanilla scoreboard sidebar. */
+    SCOREBOARD
 }

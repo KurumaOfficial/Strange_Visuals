@@ -247,4 +247,11 @@
   "setting.inventory.showheader.desc": "Отображать шапку с названием и иконкой",
   "setting.inventory.darkenheader.name": "Затемнение шапки",
   "setting.inventory.darkenheader.desc": "Сделать шапку темнее области контента"
+,
+  "module.scoreboard.name": "Табло",
+  "module.scoreboard.desc": "Настроить отображение табло",
+  "setting.scoreboard.showheader.name": "Показывать шапку",
+  "setting.scoreboard.showheader.desc": "Отображать шапку с названием",
+  "setting.scoreboard.darkenheader.name": "Затемнение шапки",
+  "setting.scoreboard.darkenheader.desc": "Сделать шапку темнее области контента"
 }

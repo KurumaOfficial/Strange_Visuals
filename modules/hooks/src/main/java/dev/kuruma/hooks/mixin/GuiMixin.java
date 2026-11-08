@@ -50,6 +50,17 @@ public abstract class GuiMixin {
         }
     }
 
+    @Inject(method = "renderScoreboardSidebar", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideVanillaScoreboard(
+        GuiGraphics graphics,
+        DeltaTracker deltaTracker,
+        CallbackInfo callbackInfo
+    ) {
+        if (KurumaCore.isVanillaHudHidden(VanillaHudElement.SCOREBOARD)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Redirect(
         method = "renderHotbarAndDecorations",
         at = @At(

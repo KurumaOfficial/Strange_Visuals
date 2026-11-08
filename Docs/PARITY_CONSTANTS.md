@@ -421,6 +421,34 @@ cell and are skipped in the draw loop. The header/body split uses the same two-r
 as Potions. `INV-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the grid offsets and
 item scale.
 
+### 3.9. ScoreBoard (Soup `ScoreBoard` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| SCORE-001 | `SCORE_MIN_WIDTH` | 100 | Soup `drawDraggable` | Panel | Минимальная ширина | `CANDIDATE` |
+| SCORE-002 | `SCORE_HEADER_HEIGHT` | 14 | Soup `headerHeight` | Header | Высота заголовка | `CANDIDATE` |
+| SCORE-003 | `SCORE_PADDING` | 3 | Soup `padding` | Panel | Отступ контента | `CANDIDATE` |
+| SCORE-004 | `SCORE_ROW_STEP` | 11 | Soup font line advance | Rows | Шаг строки | `CANDIDATE` |
+| SCORE-005 | `SCORE_WIDTH_PADDING` | 7 | `padding × 2 + 1` | Panel | Добавка к ширине текста | `CANDIDATE` |
+| SCORE-006 | `SCORE_FONT` | 16 | Soup `Fonts.getSize(16)` | Text | Размер заголовка и строк | `CANDIDATE` |
+| SCORE-007 | `SCORE_HEADER_TEXT_Y` | 4.5 | Soup `getY() + padding + 1.5F` | Header | Y заголовка | `CANDIDATE` |
+| SCORE-008 | `SCORE_HEADER_FILL_ALPHA` | 0.9 / 0.7 | Soup `getRectDarker(0.9F)` / `getRect(0.7F)` | Header | Заливка (darken on/off) | `CANDIDATE` |
+| SCORE-009 | `SCORE_PANEL_FILL_ALPHA` | 0.7 | Soup `getRect(0.7F)` | Panel | Заливка панели | `CANDIDATE` |
+| SCORE-010 | `SCORE_DEFAULT_X` | 10 | Soup `ScoreBoard` constructor | Position | Левый край | `CANDIDATE` |
+| SCORE-011 | `SCORE_DEFAULT_Y` | 100 | Soup `ScoreBoard` constructor | Position | Верхний край | `CANDIDATE` |
+| SCORE-012 | `SCORE_DEFAULT_HEIGHT` | 120 | Soup `ScoreBoard` constructor | Panel | Стартовая высота | `CANDIDATE` |
+| SCORE-013 | `SCORE_SORT_SCORE` | descending | Soup `comparing(score).reversed()` | Rows | Порядок по очкам | `CANDIDATE` |
+| SCORE-014 | `SCORE_SORT_NAME` | case-insensitive asc | Soup `thenComparing(name)` | Rows | Порядок при равенстве | `CANDIDATE` |
+| SCORE-015 | `SCORE_RIGHT_PIN_HALF` | `x > guiWidth / 2` | Soup `drawDraggable` | Position | Прижатие правого края | `CANDIDATE` |
+
+Soup reads `DisplaySlot.SIDEBAR`, decorates each owner with `PlayerTeam.formatNameForTeam`, draws no
+score values and hides the vanilla sidebar while the module is enabled. Kuruma mirrors this with
+`Scoreboard.getDisplayObjective`/`listPlayerScores`/`getPlayersTeam`, a cached tick-time row list and
+a narrow `GuiMixin` cancellation driven by `VanillaHudElement.SCOREBOARD`. Team colors are applied as
+one ARGB per row, so per-span colors embedded in a server-provided display name are flattened.
+`SCORE-001..015` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the width/height metrics and
+line baseline.
+
 ---
 
 ## 6. Правило обновления

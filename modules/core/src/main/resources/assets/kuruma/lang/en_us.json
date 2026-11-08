@@ -247,4 +247,11 @@
   "setting.inventory.showheader.desc": "Header with title and icon",
   "setting.inventory.darkenheader.name": "Darken Header",
   "setting.inventory.darkenheader.desc": "Darker header"
+,
+  "module.scoreboard.name": "ScoreBoard",
+  "module.scoreboard.desc": "Scoreboard display",
+  "setting.scoreboard.showheader.name": "Show Header",
+  "setting.scoreboard.showheader.desc": "Display header with title",
+  "setting.scoreboard.darkenheader.name": "Darken Header",
+  "setting.scoreboard.darkenheader.desc": "Darker header"
 }
