@@ -57,7 +57,7 @@ Soup draws these textures with additive blending (`SRC_ALPHA, ONE`). Kuruma conv
 texture to RGBA (`alpha = a × max(r,g,b)`; grayscale masks become white RGB with luminance alpha) so
 the same shape works through the vanilla `GUI_TEXTURED` alpha-blend path. Legacy Soup filenames
 containing `holo` are renamed to `logo.png`/`legacy_logo.png`. Cube, Pyramid and Network2D are
-geometry/line modes and have no ported texture yet.
+geometry/line modes rendered through the `gui_solid` line primitive; they have no texture asset.
 
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.

@@ -359,6 +359,53 @@ public final class KurumaRender {
     }
 
     /**
+     * Draws a straight line as a thin solid quad.
+     *
+     * <p>Used by TargetHud Network2D links and Cube/Pyramid wireframes. The quad is positioned at
+     * the line midpoint and rotated into place, so it participates in the same GUI batching as
+     * {@link #solidQuad}.</p>
+     *
+     * @param graphics  target GUI graphics
+     * @param x1        first endpoint X
+     * @param y1        first endpoint Y
+     * @param x2        second endpoint X
+     * @param y2        second endpoint Y
+     * @param thickness line thickness in GUI pixels
+     * @param argb      ARGB color
+     * @return {@code true} when the line was submitted
+     */
+    public static boolean line(
+        GuiGraphics graphics,
+        float x1,
+        float y1,
+        float x2,
+        float y2,
+        float thickness,
+        int argb
+    ) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        if (length < 0.01f || thickness <= 0.0f) {
+            return false;
+        }
+        float midX = (x1 + x2) * 0.5f;
+        float midY = (y1 + y2) * 0.5f;
+        float angle = (float) Math.atan2(dy, dx);
+        if (graphics == null) {
+            return false;
+        }
+        graphics.pose().pushMatrix();
+        try {
+            graphics.pose().translate(midX, midY);
+            graphics.pose().rotate(angle);
+            return solidQuad(graphics, -length * 0.5f, -thickness * 0.5f, length, thickness, argb);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    /**
      * Draws a solid ARGB rectangle with float geometry.
      *
      * <p>This is the exact primitive for 0.5-pixel HUD lines such as the Soup crosshair arms;

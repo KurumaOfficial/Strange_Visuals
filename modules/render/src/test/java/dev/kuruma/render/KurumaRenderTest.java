@@ -21,5 +21,8 @@ class KurumaRenderTest {
         assertFalse(KurumaRender.arc(null, 0, 0, 1, 0, 0.5f, 0.2f, 360, 0xFFFFFFFF, 0xFFFFFFFF));
         assertFalse(KurumaRender.arc(null, 0, 0, 18, 18, 0.5f, 0.0f, 360, 0xFFFFFFFF, 0xFFFFFFFF));
         assertFalse(KurumaRender.arc(null, 0, 0, 18, 18, 0.5f, 0.2f, 0, 0xFFFFFFFF, 0xFFFFFFFF));
+        assertFalse(KurumaRender.line(null, 0, 0, 0, 0, 1.0f, 0xFFFFFFFF));
+        assertFalse(KurumaRender.line(null, 0, 0, 1, 1, 0.0f, 0xFFFFFFFF));
+        assertFalse(KurumaRender.line(null, 0, 0, 1, 1, 1.0f, 0xFFFFFFFF));
     }
 }

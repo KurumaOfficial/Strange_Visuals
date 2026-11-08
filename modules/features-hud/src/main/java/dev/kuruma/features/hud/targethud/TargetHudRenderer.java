@@ -23,8 +23,6 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Locale;
@@ -47,7 +45,6 @@ final class TargetHudRenderer {
     static final float HEALTH_BAR_WIDTH = 61.0f;
     static final String TEXTURE_NAMESPACE = "kuruma_features_hud";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/features/targethud");
     private static final String PARTICLE_PATH = "textures/hud/targethud/particles/";
     private static final Identifier[] MODE_TEXTURES = buildModeTextures();
     private static final Identifier[] GLYPH_TEXTURES = buildTextures(
@@ -64,6 +61,15 @@ final class TargetHudRenderer {
             "line", "quad", "logo", "logo_2", "triangle", "zigzag"
         }
     );
+    private static final int[][] CUBE_EDGES = {
+        {0, 1}, {1, 2}, {2, 3}, {3, 0},
+        {4, 5}, {5, 6}, {6, 7}, {7, 4},
+        {0, 4}, {1, 5}, {2, 6}, {3, 7}
+    };
+    private static final int[][] PYRAMID_EDGES = {
+        {0, 1}, {1, 2}, {2, 0}, {3, 0}, {3, 1}, {3, 2}
+    };
+    private static final float LINE_THICKNESS = 0.5f;
     private static final EquipmentSlot[] ITEM_SLOTS = {
         EquipmentSlot.MAINHAND,
         EquipmentSlot.OFFHAND,
@@ -82,7 +88,7 @@ final class TargetHudRenderer {
     private final TargetHudSettings settings;
     private final TargetHudState state;
     private final ThemeService theme;
-    private boolean particleModeWarningLogged;
+    private int[] linkCounts = new int[32];
     private ItemStack usingItem;
     private boolean useAnimationInitialized;
     private long useAnimationStartMs;
@@ -97,7 +103,6 @@ final class TargetHudRenderer {
 
     void reset() {
         state.reset();
-        particleModeWarningLogged = false;
         usingItem = null;
         useAnimationInitialized = false;
         useAnimationStartMs = 0L;
@@ -198,6 +203,7 @@ final class TargetHudRenderer {
         }
         renderItemUse(graphics, target, partialTick, alpha, now);
         renderParticles(graphics, partialTick, alpha);
+        renderNetworkLinks(graphics, partialTick, alpha);
         graphics.pose().popMatrix();
     }
 
@@ -803,9 +809,6 @@ final class TargetHudRenderer {
 
         for (int i = 0; i < count; i++) {
             Identifier texture = textureFor(mode);
-            if (texture == null) {
-                continue;
-            }
             float motionX = (float) (Math.random() * 2.0 - 1.0) * speed;
             float motionY = (float) (Math.random() * 2.0 - 1.0) * speed;
             state.particles().add(
@@ -831,27 +834,7 @@ final class TargetHudRenderer {
         if (selected.isEmpty()) {
             return TargetHudParticleMode.STARS;
         }
-        TargetHudParticleMode mode = selected.get(
-            ThreadLocalRandom.current().nextInt(selected.size())
-        );
-        if (!supportsTexture(mode)) {
-            if (!particleModeWarningLogged) {
-                particleModeWarningLogged = true;
-                LOGGER.warn(
-                    "TargetHud particle mode(s) {} include a non-textured mode; "
-                        + "Cube, Pyramid and Network2D are not ported yet",
-                    selected
-                );
-            }
-            return null;
-        }
-        return mode;
-    }
-
-    private static boolean supportsTexture(TargetHudParticleMode mode) {
-        return mode == TargetHudParticleMode.GLYPH
-            || mode == TargetHudParticleMode.THINGS
-            || mode.hasTexture();
+        return selected.get(ThreadLocalRandom.current().nextInt(selected.size()));
     }
 
     private static Identifier textureFor(TargetHudParticleMode mode) {
@@ -929,15 +912,8 @@ final class TargetHudRenderer {
 
     private void renderParticles(GuiGraphics graphics, float partialTick, float alpha) {
         List<TargetHudParticle> particles = state.particles();
-        if (particles.isEmpty()) {
-            return;
-        }
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle particle = particles.get(i);
-            Identifier texture = particle.texture();
-            if (texture == null) {
-                continue;
-            }
             float particleAlpha = particle.alpha() * alpha;
             if (particleAlpha <= 0.01f) {
                 continue;
@@ -946,27 +922,218 @@ final class TargetHudRenderer {
             float y = particle.previousY() + (particle.y() - particle.previousY()) * partialTick;
             float rotation = particle.previousRotation()
                 + (particle.rotation() - particle.previousRotation()) * partialTick;
-            int size = Math.max(1, Math.round(particle.size()));
-            int color = HudPaint.withAlpha(particle.color(), particleAlpha);
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(x, y);
-            graphics.pose().rotate((float) Math.toRadians(rotation));
-            graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
-                texture,
-                -size / 2,
-                -size / 2,
-                0.0f,
-                0.0f,
-                size,
-                size,
-                256,
-                256,
-                256,
-                256,
+            Identifier texture = particle.texture();
+            if (texture != null) {
+                renderTexturedParticle(graphics, texture, x, y, rotation, particle, particleAlpha);
+            } else if (particle.type() == TargetHudParticleMode.CUBE) {
+                renderCube(graphics, x, y, rotation, particle, particleAlpha);
+            } else if (particle.type() == TargetHudParticleMode.PYRAMID) {
+                renderPyramid(graphics, x, y, rotation, particle, particleAlpha);
+            }
+        }
+    }
+
+    private void renderTexturedParticle(
+        GuiGraphics graphics,
+        Identifier texture,
+        float x,
+        float y,
+        float rotation,
+        TargetHudParticle particle,
+        float alpha
+    ) {
+        int size = Math.max(1, Math.round(particle.size()));
+        int color = HudPaint.withAlpha(particle.color(), alpha);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().rotate((float) Math.toRadians(rotation));
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            texture,
+            -size / 2,
+            -size / 2,
+            0.0f,
+            0.0f,
+            size,
+            size,
+            256,
+            256,
+            256,
+            256,
+            color
+        );
+        graphics.pose().popMatrix();
+    }
+
+    private void renderCube(
+        GuiGraphics graphics,
+        float centerX,
+        float centerY,
+        float rotation,
+        TargetHudParticle particle,
+        float alpha
+    ) {
+        float[] projected = projectCube(particle.size(), rotation);
+        int color = HudPaint.withAlpha(particle.color(), alpha);
+        for (int i = 0; i < CUBE_EDGES.length; i++) {
+            int a = CUBE_EDGES[i][0];
+            int b = CUBE_EDGES[i][1];
+            KurumaRender.line(
+                graphics,
+                centerX + projected[a * 2],
+                centerY + projected[a * 2 + 1],
+                centerX + projected[b * 2],
+                centerY + projected[b * 2 + 1],
+                LINE_THICKNESS,
                 color
             );
-            graphics.pose().popMatrix();
+        }
+    }
+
+    private static float[] projectCube(float size, float rotationDegrees) {
+        float yaw = (float) Math.toRadians(rotationDegrees);
+        float pitch = (float) Math.toRadians(rotationDegrees * 0.7f);
+        float cosYaw = (float) Math.cos(yaw);
+        float sinYaw = (float) Math.sin(yaw);
+        float cosPitch = (float) Math.cos(pitch);
+        float sinPitch = (float) Math.sin(pitch);
+        float[] projected = new float[16];
+        float[] corners = {
+            -0.5f, -0.5f, -0.5f,
+            0.5f, -0.5f, -0.5f,
+            0.5f, 0.5f, -0.5f,
+            -0.5f, 0.5f, -0.5f,
+            -0.5f, -0.5f, 0.5f,
+            0.5f, -0.5f, 0.5f,
+            0.5f, 0.5f, 0.5f,
+            -0.5f, 0.5f, 0.5f
+        };
+        for (int i = 0; i < 8; i++) {
+            float x = corners[i * 3];
+            float y = corners[i * 3 + 1];
+            float z = corners[i * 3 + 2];
+            float rotatedX = x * cosYaw + z * sinYaw;
+            float rotatedZ = -x * sinYaw + z * cosYaw;
+            float rotatedY = y * cosPitch - rotatedZ * sinPitch;
+            projected[i * 2] = rotatedX * size;
+            projected[i * 2 + 1] = rotatedY * size;
+        }
+        return projected;
+    }
+
+    private void renderPyramid(
+        GuiGraphics graphics,
+        float centerX,
+        float centerY,
+        float rotation,
+        TargetHudParticle particle,
+        float alpha
+    ) {
+        float[] projected = projectPyramid(particle.size(), rotation);
+        int color = HudPaint.withAlpha(particle.color(), alpha);
+        for (int i = 0; i < PYRAMID_EDGES.length; i++) {
+            int a = PYRAMID_EDGES[i][0];
+            int b = PYRAMID_EDGES[i][1];
+            KurumaRender.line(
+                graphics,
+                centerX + projected[a * 2],
+                centerY + projected[a * 2 + 1],
+                centerX + projected[b * 2],
+                centerY + projected[b * 2 + 1],
+                LINE_THICKNESS,
+                color
+            );
+        }
+    }
+
+    private static float[] projectPyramid(float size, float rotationDegrees) {
+        float yaw = (float) Math.toRadians(rotationDegrees);
+        float pitch = (float) Math.toRadians(rotationDegrees * 0.7f);
+        float cosYaw = (float) Math.cos(yaw);
+        float sinYaw = (float) Math.sin(yaw);
+        float cosPitch = (float) Math.cos(pitch);
+        float sinPitch = (float) Math.sin(pitch);
+        float sqrt3 = (float) Math.sqrt(3.0);
+        float sqrt6 = (float) Math.sqrt(6.0);
+        float[] base = {
+            0.0f, 0.0f, sqrt6 / 4.0f,
+            -0.5f, -sqrt3 / 6.0f, -sqrt6 / 12.0f,
+            0.5f, -sqrt3 / 6.0f, -sqrt6 / 12.0f,
+            0.0f, sqrt3 / 3.0f, -sqrt6 / 12.0f
+        };
+        float[] projected = new float[8];
+        for (int i = 0; i < 4; i++) {
+            float x = base[i * 3] * size;
+            float y = base[i * 3 + 1] * size;
+            float z = base[i * 3 + 2] * size;
+            float rotatedX = x * cosYaw + z * sinYaw;
+            float rotatedZ = -x * sinYaw + z * cosYaw;
+            float rotatedY = y * cosPitch - rotatedZ * sinPitch;
+            projected[i * 2] = rotatedX;
+            projected[i * 2 + 1] = rotatedY;
+        }
+        return projected;
+    }
+
+    private void renderNetworkLinks(GuiGraphics graphics, float partialTick, float alpha) {
+        List<TargetHudParticle> particles = state.particles();
+        if (particles.size() < 2) {
+            return;
+        }
+        if (linkCounts.length < particles.size()) {
+            linkCounts = new int[particles.size()];
+        }
+        for (int i = 0; i < particles.size(); i++) {
+            linkCounts[i] = 0;
+        }
+        float maxDistance = settings.linkDistance();
+        int maxLinks = settings.maxLinks();
+        int color = theme.primaryClientColor();
+        for (int i = 0; i < particles.size(); i++) {
+            TargetHudParticle first = particles.get(i);
+            if (first.type() != TargetHudParticleMode.NETWORK_2D) {
+                continue;
+            }
+            float firstX = first.previousX() + (first.x() - first.previousX()) * partialTick;
+            float firstY = first.previousY() + (first.y() - first.previousY()) * partialTick;
+            for (int j = i + 1; j < particles.size(); j++) {
+                if (linkCounts[i] >= maxLinks) {
+                    break;
+                }
+                TargetHudParticle second = particles.get(j);
+                if (second.type() != TargetHudParticleMode.NETWORK_2D
+                    || linkCounts[j] >= maxLinks) {
+                    continue;
+                }
+                float secondX = second.previousX()
+                    + (second.x() - second.previousX()) * partialTick;
+                float secondY = second.previousY()
+                    + (second.y() - second.previousY()) * partialTick;
+                float dx = secondX - firstX;
+                float dy = secondY - firstY;
+                float distance = (float) Math.sqrt(dx * dx + dy * dy);
+                if (distance <= 0.01f || distance >= maxDistance) {
+                    continue;
+                }
+                float linkAlpha = Math.min(
+                    1.0f - distance / maxDistance,
+                    Math.min(first.alpha(), second.alpha()) * alpha
+                );
+                if (linkAlpha <= 0.01f) {
+                    continue;
+                }
+                KurumaRender.line(
+                    graphics,
+                    firstX,
+                    firstY,
+                    secondX,
+                    secondY,
+                    LINE_THICKNESS,
+                    HudPaint.withAlpha(color, linkAlpha)
+                );
+                linkCounts[i]++;
+                linkCounts[j]++;
+            }
         }
     }
 

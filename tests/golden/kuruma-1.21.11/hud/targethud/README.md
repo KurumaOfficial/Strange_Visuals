@@ -13,7 +13,7 @@ The panel is at Soup's default `10,40` GUI position with the local player's skin
 The local player name is dynamic and will differ between captures.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. `Round`, scale/fade, target retention, Stars/Hearts/Sword textured particle
-paths were smoke-tested. The 3D anchor projection is implemented but not golden-verified; the
-Cube/Pyramid/Network2D particle modes are still pending. The item-use progress arc reuses the
-verified `sdf_arc` pipeline; its in-game trigger was not captured in this baseline.
+scene is still missing. `Round`, scale/fade, target retention and the textured/geometry particle
+paths were smoke-tested. The 3D anchor projection is implemented but not golden-verified. The
+item-use progress arc reuses the verified `sdf_arc` pipeline; its in-game trigger was not captured
+in this baseline.

@@ -89,8 +89,9 @@ for the 2.5 px side line and `gui_text` for the Inter 15 names. No new shader fi
 
 The `F018 TargetHud` panel/health bar reuse `sdf_rect`/`sdf_outline`, names and HP strings use
 `gui_text`, the skin face uses vanilla `GUI_TEXTURED`, and the ported textual particle atlases reuse
-the same `GUI_TEXTURED` path with alpha-normalized RGBA textures. The item-use progress ring reuses
-the new `core/sdf_arc` shader; no additional shader file is introduced for TargetHud.
+the same `GUI_TEXTURED` path with alpha-normalized RGBA textures. Cube/Pyramid wireframes and
+Network2D links use `KurumaRender.line` on the existing `gui_solid` pipeline. The item-use progress
+ring reuses the new `core/sdf_arc` shader; no additional shader file is introduced for TargetHud.
 
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
