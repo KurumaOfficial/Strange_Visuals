@@ -649,6 +649,29 @@ fade even while the group is still cooling; rows otherwise live while
 once; custom bar/count/cooldown paths cancel only the matching vanilla decoration. `IOV-001..026`
 stay `CANDIDATE` until a Soup 1.21.4 golden confirms the offsets and wave phase.
 
+### 3.17. Fog (Soup `Fog` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| FOG-001 | `FOG_DISTANCE_DEFAULT` | `100` in `[20, 200]` | Soup `fogdistance` | Settings | Дальность тумана | `CANDIDATE` |
+| FOG-002 | `CUSTOM_FOG_COLOR_DEFAULT` | `false` | Soup `customfogcolor` | Settings | Цвет из темы | `CANDIDATE` |
+| FOG-003 | `FOG_COLOR_DEFAULT` | `0xFFD97757` | Soup `fogcolor` | Settings | Тёплый пресет | `CANDIDATE` |
+| FOG-004 | `CUSTOM_FOG_START` | `2.0` | Soup `new Fog(2.0F, distance, SPHERE, ...)` | Terrain fog | Начало тумана | `CANDIDATE` |
+| FOG-005 | `CUSTOM_FOG_SHAPE` | sphere | Soup `FogShape.SPHERE` | Terrain fog | Сферическая дистанция | `CANDIDATE` |
+| FOG-006 | `RENDER_DISTANCE_FOG` | disabled while active | Soup replaces terrain `Fog` | Terrain fog | Убирает цилиндрический слой | `CANDIDATE` |
+| FOG-007 | `SKY_CLOUD_ENDS` | vanilla | Soup `FOG_TERRAIN` only | Sky/clouds | Дальность неба/облаков | `CANDIDATE` |
+| FOG-008 | `FOG_COLOR_SOURCE` | theme primary or custom | Soup `ColorUtil.getClientColor()` | Terrain fog | Цвет тумана | `CANDIDATE` |
+| FOG-009 | `FOG_GATING` | atmospheric only | Soup `shouldntApplyCustomFog` | Terrain fog | Вода/лава/порошок/слепота/тьма | `CANDIDATE` |
+| FOG-010 | `FOG_PUBLISH` | enable + each tick | Kuruma lifecycle | Service | Обновление состояния | `CANDIDATE` |
+| FOG-011 | `FOG_DISTANCE_CLAMP` | `[20, 200]` | Kuruma service | Service | Защита uniform | `CANDIDATE` |
+| FOG-012 | `FOG_COLOR_COMPONENTS` | `channel / 255.0` | Soup `ColorUtil.*f` | Terrain fog | ARGB → Vector4f | `CANDIDATE` |
+
+Soup 1.21.4 exposes `BackgroundRenderer.getFogColor`/`applyFog`; 1.21.11 builds one `FogData` and
+uploads it through `FogRenderer.updateBuffer`. Kuruma's `@ModifyArgs` handler edits the color and
+the environmental/render-distance ends directly, so the shared fog color reaches terrain, sky and
+cloud fog exactly as Soup's single color vector did. `FOG-001..012` stay `CANDIDATE` until a Soup
+1.21.4 golden confirms the sky tint and the 2-block start.
+
 ---
 
 ## 6. Правило обновления

@@ -11,6 +11,7 @@ import dev.kuruma.api.hud.VanillaHudElement;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
+import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.theme.ThemeService;
@@ -24,6 +25,7 @@ import dev.kuruma.core.hud.HudRenderServiceImpl;
 import dev.kuruma.core.hud.VanillaHudServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.render.FireOverlayServiceImpl;
+import dev.kuruma.core.render.FogServiceImpl;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
 import dev.kuruma.core.world.CooldownFeedServiceImpl;
@@ -70,6 +72,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final VanillaHudServiceImpl vanillaHudService = new VanillaHudServiceImpl();
     private final ServerTpsServiceImpl serverTpsService = new ServerTpsServiceImpl();
     private final FireOverlayServiceImpl fireOverlayService = new FireOverlayServiceImpl();
+    private final FogServiceImpl fogService = new FogServiceImpl();
     private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
@@ -87,6 +90,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(VanillaHudService.class, vanillaHudService);
         services.register(ServerTpsService.class, serverTpsService);
         services.register(FireOverlayService.class, fireOverlayService);
+        services.register(FogService.class, fogService);
         services.register(CooldownFeedService.class, cooldownFeedService);
         loadFeatureProviders();
         itemOverlayService = services.find(ItemOverlayService.class);
@@ -202,6 +206,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static ItemOverlayService itemOverlayService() {
         KurumaCore core = instance;
         return core == null ? null : core.itemOverlayService;
+    }
+
+    /**
+     * Returns the terrain-fog bridge, or {@code null} before core initialization.
+     *
+     * @return fog service
+     */
+    public static FogService fogService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.fogService;
     }
 
     /**

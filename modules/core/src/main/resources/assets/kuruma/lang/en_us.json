@@ -376,4 +376,13 @@
   "setting.itemoverlay.cooldownstyle.ring.name": "Ring",
   "setting.itemoverlay.cooldowncolormode.sync.name": "Sync",
   "setting.itemoverlay.cooldowncolormode.custom.name": "Custom"
+,
+  "module.fog.name": "Fog",
+  "module.fog.desc": "Fog distance and appearance",
+  "setting.worldtweaks.fogdistance.name": "Fog Distance",
+  "setting.worldtweaks.fogdistance.desc": "Fog distance value",
+  "setting.worldtweaks.customfogcolor.name": "Custom Fog Color",
+  "setting.worldtweaks.customfogcolor.desc": "Use custom fog color",
+  "setting.worldtweaks.fogcolor.name": "Fog Color",
+  "setting.worldtweaks.fogcolor.desc": "Custom fog color"
 }

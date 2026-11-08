@@ -137,6 +137,9 @@ The `F022 ItemOverlay` durability bar and cooldown bar use vanilla `GuiGraphics.
 `gui_text` (or the vanilla font) and the item scale is a pose transform around the core item draw.
 No shader or pipeline is introduced.
 
+The `F035 Fog` feature reuses the vanilla `Fog` UBO shader path: `FogRendererMixin` only rewrites
+the color and distance args before `FogRenderer.updateBuffer`. No shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

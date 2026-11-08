@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F035` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -83,7 +83,7 @@
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
 | F034 | Bright | 1 | P2 | `NOT_STARTED` | lightmap |
-| F035 | Fog | 3 | P1 | `NOT_STARTED` | fog renderer |
+| F035 | Fog | 3 | P1 | `IN_PROGRESS` | `kuruma-features-client`; all 3 Soup settings (`fogdistance=100` in `[20,200]`, `customfogcolor=false`, `fogcolor=0xFFD97757` visible only with custom color); `FogService` + `FogRendererMixin` modify the 1.21.11 `FogData` uniform via `@ModifyArgs` on `updateBuffer`; atmospheric-only gating skips water/lava/powder-snow, blindness and darkness; custom terrain fog starts at 2 blocks, ends at the configured distance and disables cylindrical render-distance fog, matching Soup's spherical replacement; sky/cloud fog ends stay vanilla while the shared fog color is synced; default baseline `tests/golden/kuruma-1.21.11/world/fog/default.png`; Soup 1.21.4 golden diff pending |
 | F036 | Gps | 12 | P1 | `NOT_STARTED` | waypoint/compass |
 | F037 | Light | 2 | P2 | `NOT_STARTED` | lightmap |
 | F038 | Time | 1 | P2 | `NOT_STARTED` | world properties |

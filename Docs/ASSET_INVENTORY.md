@@ -111,6 +111,8 @@ The decoded source is a 32×32 RGBA texture, tinted by the shared `IconStyle` th
 the cooldown ring uses the shared SDF arc pipeline and the stack count uses the bundled Inter font
 or the vanilla font.
 
+`F035 Fog` ports no assets: it only rewrites the vanilla fog uniform.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

@@ -376,4 +376,13 @@
   "setting.itemoverlay.cooldownstyle.ring.name": "Ring",
   "setting.itemoverlay.cooldowncolormode.sync.name": "Sync",
   "setting.itemoverlay.cooldowncolormode.custom.name": "Custom"
+,
+  "module.fog.name": "Туман",
+  "module.fog.desc": "Расстояние и внешний вид тумана",
+  "setting.worldtweaks.fogdistance.name": "Дистанция тумана",
+  "setting.worldtweaks.fogdistance.desc": "Устанавливает дальность тумана",
+  "setting.worldtweaks.customfogcolor.name": "Свой цвет тумана",
+  "setting.worldtweaks.customfogcolor.desc": "Использовать свой цвет тумана",
+  "setting.worldtweaks.fogcolor.name": "Цвет тумана",
+  "setting.worldtweaks.fogcolor.desc": "Кастомный цвет тумана"
 }
