@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F010`/`F013`/`F016`/`F018`/`F019`/`F020` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F010`/`F012`/`F013`/`F016`/`F018`/`F019`/`F020` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -45,7 +45,7 @@
 | F009 | CoolDowns | 2 | P1 | `NOT_STARTED` | mixin cooldown |
 | F010 | HotBar | 5 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 182×22 panel, 20×20 selection, 9 slots, offhand, exp level, Default/Bars status modes; default baseline `tests/golden/kuruma-1.21.11/hud/hotbar/default.png`; Soup 1.21.4 golden diff pending |
 | F011 | HotKeys | 3 | P1 | `NOT_STARTED` | Active/All |
-| F012 | Inventory | 2 | P1 | `NOT_STARTED` | 9×3 |
+| F012 | Inventory | 2 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 2 settings (`showheader`, `darkenheader`), fixed 123×63 panel or 123×47 without header, 16 px header, 9×3 main-inventory grid (slots 9–35) at 13 px step and half-size items with stack decorations; default baseline `tests/golden/kuruma-1.21.11/hud/inventory/default.png`; Soup 1.21.4 golden diff pending |
 | F013 | ModulesList | 6 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 6 settings, enabled-module rows, HUD/World labels, Length/Settings Count sorting, 100 ms slide/fade, side-line gradient; default top-right `guiWidth-105,3`; default baseline `tests/golden/kuruma-1.21.11/hud/moduleslist/default.png`; Soup 1.21.4 golden diff pending |
 | F014 | Notifications | 0 | P1 | `NOT_STARTED` | max 12 |
 | F015 | PlayerInfo | 6 | P1 | `NOT_STARTED` | BPS/TPS/XYZ |

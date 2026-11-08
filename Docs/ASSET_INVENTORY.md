@@ -71,6 +71,17 @@ The source is the decoded 32×32 RGBA original from `texture_workdir/decoded/...
 not ported as assets and come from vanilla's `mob_effect` atlas through
 `Gui.getMobEffectSprite`/`blitSprite`.
 
+### 1.4. Inventory header icon
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `inv.png` | `assets/minecraft/textures/inv.png` | Inventory header icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/inventory/`.
+
+The source is the decoded 32×32 RGBA original; the preview itself renders live inventory items, so no
+item assets are ported for this feature.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

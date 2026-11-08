@@ -240,4 +240,11 @@
   "setting.potions.romannumerals.desc": "Display effect levels as Roman numerals",
   "setting.potions.coloredeffects.name": "Colored Effects",
   "setting.potions.coloredeffects.desc": "Use potion effect colors for text"
+,
+  "module.inventory.name": "Inventory",
+  "module.inventory.desc": "Inventory preview",
+  "setting.inventory.showheader.name": "Show Header",
+  "setting.inventory.showheader.desc": "Header with title and icon",
+  "setting.inventory.darkenheader.name": "Darken Header",
+  "setting.inventory.darkenheader.desc": "Darker header"
 }

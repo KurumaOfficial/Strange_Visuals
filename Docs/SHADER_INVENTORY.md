@@ -97,6 +97,10 @@ The `F016 Potions` panel/header reuse `sdf_rect`/`sdf_outline`, the header and e
 `gui_text`, and the header icon plus vanilla `Gui.getMobEffectSprite` effect sprites use
 `RenderPipelines.GUI_TEXTURED`. No new shader or pipeline is introduced.
 
+The `F012 Inventory` panel/header reuse `sdf_rect`/`sdf_outline` and the header uses `gui_text` plus
+the `GUI_TEXTURED` icon. Live inventory stacks are drawn through vanilla `GuiGraphics.renderItem`
+and `renderItemDecorations` under a 0.5 pose scale; no Kuruma shader is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

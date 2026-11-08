@@ -391,6 +391,36 @@ with top-only rounding and the body with bottom-only rounding; the current SDF w
 single radius per rect, so Kuruma composes two radius-4 panels (documented visual approximation).
 `POTION-001..030` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the geometry and blink.
 
+### 3.8. Inventory (Soup `Inventory` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| INV-001 | `INV_DEFAULT_WIDTH` | 123 | Soup `Inventory` constructor | Panel | Ширина панели | `CANDIDATE` |
+| INV-002 | `INV_DEFAULT_HEIGHT` | 60 | Soup `Inventory` constructor | Panel | Стартовая высота | `CANDIDATE` |
+| INV-003 | `INV_HEADER_HEIGHT` | 16 | Soup `drawDraggable` | Header | Высота заголовка | `CANDIDATE` |
+| INV-004 | `INV_ITEMS_PER_ROW` | 9 | Soup `itemsPerRow` | Grid | Колонок в ряду | `CANDIDATE` |
+| INV-005 | `INV_TOTAL_ITEMS` | 27 | Soup `totalItems` | Grid | Слотов 9×3 | `CANDIDATE` |
+| INV-006 | `INV_ITEM_STEP` | 13 | Soup `itemSize` | Grid | Шаг слота | `CANDIDATE` |
+| INV-007 | `INV_ITEM_PADDING` | 4 | Soup `itemPadding` | Grid | Отступ сетки | `CANDIDATE` |
+| INV-008 | `INV_ITEM_SCALE` | 0.5 | Soup `defaultDrawStack(..., 0.5F)` | Grid | Масштаб предмета | `CANDIDATE` |
+| INV-009 | `INV_ITEM_OFFSET` | 1 | Soup `translate(x + 1, y + 1)` | Grid | Смещение предмета | `CANDIDATE` |
+| INV-010 | `INV_CONTENT_HEIGHT` | 47 | `3 × 13 + 2 × 4` | Panel | Высота контента | `CANDIDATE` |
+| INV-011 | `INV_PANEL_HEIGHT` | 63 / 47 | Soup `headerHeight + contentHeight` | Panel | Высота с заголовком/без | `CANDIDATE` |
+| INV-012 | `INV_DEFAULT_X` | 390 | Soup `Inventory` constructor | Position | Левый край | `CANDIDATE` |
+| INV-013 | `INV_DEFAULT_Y` | 10 | Soup `Inventory` constructor | Position | Верхний край | `CANDIDATE` |
+| INV-014 | `INV_SLOT_RANGE` | 9..35 | Soup `IntStream.range(9, 36)` | Grid | Слоты основной инвентарной сетки | `CANDIDATE` |
+| INV-015 | `INV_HEADER_FILL_ALPHA` | 0.9 / 0.7 | Soup `getRectDarker(0.9F)` / `getRect(0.7F)` | Header | Заливка (darken on/off) | `CANDIDATE` |
+| INV-016 | `INV_PANEL_FILL_ALPHA` | 0.7 | Soup `getRect(0.7F)` | Panel | Заливка панели | `CANDIDATE` |
+| INV-017 | `INV_PADDING` | 5 | Soup `padding` | Header | Левый отступ заголовка | `CANDIDATE` |
+| INV-018 | `INV_ICON_SIZE` | 8 | Soup `iconSize` | Header | Размер иконки inv.png | `CANDIDATE` |
+| INV-019 | `INV_ICON_PADDING` | 4 | Soup `iconPadding` | Header | Правый отступ иконки | `CANDIDATE` |
+| INV-020 | `INV_ICON_FADE_INDEX` | 8 | Soup `ColorUtil.fade(8)` | Header | Индекс анимации иконки | `CANDIDATE` |
+
+The 27 slots are the main inventory (`container.9..35`), not the hotbar; empty stacks keep their grid
+cell and are skipped in the draw loop. The header/body split uses the same two-radius-4 approximation
+as Potions. `INV-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the grid offsets and
+item scale.
+
 ---
 
 ## 6. Правило обновления
