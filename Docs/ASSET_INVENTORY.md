@@ -161,6 +161,19 @@ License: the Soup source distribution does not declare a per-asset license. The 
 under constitution §4.1 (visual parity assets) as an owner-approved port scope; a formal license
 line for the final distribution remains an owner decision.
 
+### 1.9. HitSounds sounds
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `assets/minecraft/sounds.json` | `assets/minecraft/sounds.json` | 16 hit-sound entries | `PORTED` |
+| `assets/minecraft/sounds/*.ogg` | `assets/minecraft/sounds/*.ogg` | 16 hit sounds | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/minecraft/`.
+
+Files: `trinket_hit`, `8bit`, `glass`, `drum_bass`, `aimbooster_hit`, `plastic_ball`, `blip`,
+`pop`, `bell`, `bonk`, `bubble`, `get`, `magic_pok`, `off`, `on`, `squish`. The JSON keeps only
+these entries; Minecraft merges it with the vanilla `sounds.json` from other resource packs.
+
 ---
 
 ## 2. Fonts

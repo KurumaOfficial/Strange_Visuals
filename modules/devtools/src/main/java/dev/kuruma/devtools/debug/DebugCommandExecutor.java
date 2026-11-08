@@ -21,6 +21,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.EntityHitResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -115,6 +116,7 @@ public final class DebugCommandExecutor {
             case "key" -> key(arguments);
             case "screenshot" -> screenshot(arguments);
             case "use_item" -> useItem(arguments);
+            case "attack" -> attack();
             case "logs" -> logs(arguments);
             default -> error("Unknown command: " + command);
         };
@@ -253,6 +255,17 @@ public final class DebugCommandExecutor {
         }
         minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
         return result("use_item", true);
+    }
+
+    private JsonObject attack() {
+        if (minecraft.player == null || minecraft.gameMode == null) {
+            return error("No player in world");
+        }
+        if (!(minecraft.hitResult instanceof EntityHitResult entityHit)) {
+            return error("Crosshair is not on an entity");
+        }
+        minecraft.gameMode.attack(minecraft.player, entityHit.getEntity());
+        return result("attack", true);
     }
 
     private JsonObject screenshot(JsonObject arguments) {

@@ -74,6 +74,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action` | GLFW key press |
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |
+| `attack` | — | атаковать сущность под прицелом через `MultiPlayerGameMode.attack` |
 | `screenshot` | `path` (optional) | снять PNG с main render target |
 | `logs` | `limit` (optional) | последние строки debug-лога |
 

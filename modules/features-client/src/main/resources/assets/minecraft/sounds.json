@@ -1,0 +1,82 @@
+{
+  "trinket_hit": {
+    "sounds": [
+      "minecraft:trinket_hit"
+    ]
+  },
+  "8bit": {
+    "sounds": [
+      "minecraft:8bit"
+    ]
+  },
+  "glass": {
+    "sounds": [
+      "minecraft:glass"
+    ]
+  },
+  "drum_bass": {
+    "sounds": [
+      "minecraft:drum_bass"
+    ]
+  },
+  "aimbooster_hit": {
+    "sounds": [
+      "minecraft:aimbooster_hit"
+    ]
+  },
+  "plastic_ball": {
+    "sounds": [
+      "minecraft:plastic_ball"
+    ]
+  },
+  "blip": {
+    "sounds": [
+      "minecraft:blip"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "minecraft:pop"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "minecraft:bell"
+    ]
+  },
+  "bonk": {
+    "sounds": [
+      "minecraft:bonk"
+    ]
+  },
+  "bubble": {
+    "sounds": [
+      "minecraft:bubble"
+    ]
+  },
+  "get": {
+    "sounds": [
+      "minecraft:get"
+    ]
+  },
+  "magic_pok": {
+    "sounds": [
+      "minecraft:magic_pok"
+    ]
+  },
+  "off": {
+    "sounds": [
+      "minecraft:off"
+    ]
+  },
+  "on": {
+    "sounds": [
+      "minecraft:on"
+    ]
+  },
+  "squish": {
+    "sounds": [
+      "minecraft:squish"
+    ]
+  }
+}

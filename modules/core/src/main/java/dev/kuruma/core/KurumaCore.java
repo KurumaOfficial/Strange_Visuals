@@ -20,6 +20,7 @@ import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.social.FriendService;
+import dev.kuruma.api.sound.HitSoundService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
@@ -94,6 +95,7 @@ public final class KurumaCore implements ClientModInitializer {
     private ConfigService configService;
     private ItemOverlayService itemOverlayService;
     private EndCrystalService endCrystalService;
+    private HitSoundService hitSoundService;
     private boolean firstTickLogged;
 
     @Override
@@ -117,6 +119,7 @@ public final class KurumaCore implements ClientModInitializer {
         loadFeatureProviders();
         itemOverlayService = services.find(ItemOverlayService.class);
         endCrystalService = services.find(EndCrystalService.class);
+        hitSoundService = services.find(HitSoundService.class);
 
         Path configFile = FabricLoader.getInstance()
             .getConfigDir()
@@ -289,6 +292,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static EndCrystalService endCrystalService() {
         KurumaCore core = instance;
         return core == null ? null : core.endCrystalService;
+    }
+
+    /**
+     * Returns the hit-sound volume bridge, or {@code null} before registration.
+     *
+     * @return hit-sound service
+     */
+    public static HitSoundService hitSoundService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.hitSoundService;
     }
 
     /**

@@ -853,6 +853,32 @@ outline are emitted in separate passes because the world buffer source ends the 
 batch when a different render type is requested. `HT-001..015` stay `CANDIDATE` until a Soup 1.21.4
 golden confirms the exact box shade, eyes line and debug-flag behavior.
 
+### 3.26. HitSounds (Soup `HitSounds` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HS-001 | `CUSTOM_SOUND_DEFAULT` | `false` | Soup `enablecustomsound` | Settings | Кастомный звук выключен | `CANDIDATE` |
+| HS-002 | `SOUND_TYPE_DEFAULT` | `Hit` | Soup `soundtype` | Settings | Базовый звук | `CANDIDATE` |
+| HS-003 | `VOLUME_DEFAULT` | `1.0` in `[0.1, 2.0]` | Soup `volume` | Custom sound | Громкость | `CANDIDATE` |
+| HS-004 | `PITCH_DEFAULT` | `1.0` in `[0.5, 2.0]` | Soup `pitch` | Custom sound | Высота тона | `CANDIDATE` |
+| HS-005 | `ONLY_CRITS_DEFAULT` | `false` | Soup `onlycrits` | Custom sound | Только криты | `CANDIDATE` |
+| HS-006 | `SWEEP_VOLUME_DEFAULT` | `1.0` in `[0, 2]` | Soup `sweepvolume` | Vanilla mixin | Громкость взмаха | `CANDIDATE` |
+| HS-007 | `CRIT_VOLUME_DEFAULT` | `1.0` in `[0, 2]` | Soup `critvolume` | Vanilla mixin | Громкость крита | `CANDIDATE` |
+| HS-008 | `KNOCKBACK_VOLUME_DEFAULT` | `1.0` in `[0, 2]` | Soup `knockbackvolume` | Vanilla mixin | Громкость отбрасывания | `CANDIDATE` |
+| HS-009 | `SOUND_PALETTE` | 16 IDs | Soup `soundtype` | Registry | `trinket_hit`, `8bit`, `glass`, `drum_bass`, `aimbooster_hit`, `plastic_ball`, `blip`, `pop`, `bell`, `bonk`, `bubble`, `get`, `magic_pok`, `off`, `on`, `squish` | `CANDIDATE` |
+| HS-010 | `SOUND_NAMESPACE` | `minecraft` | Soup `SoundManager` | Registry | ID регистрируются в vanilla namespace | `CANDIDATE` |
+| HS-011 | `ATTACK_HOOK` | `AttackEntityCallback` (pre) | Soup `EventAttack` pre | Custom sound | Точка удара | `CANDIDATE` |
+| HS-012 | `CRIT_CHECK` | `cooldown>0.9` ∧ fall ∧ !ground ∧ !climb ∧ !water ∧ !blindness ∧ !sprint ∧ no vehicle | Soup `isCrit` | Only crits | Условие крита | `CANDIDATE` |
+| HS-013 | `VANILLA_VOLUME_HOOK` | `@ModifyVariable` volume | Soup `ClientWorldMixin` | Vanilla sounds | Множители громкости | `CANDIDATE` |
+| HS-014 | `SOUND_CATEGORY` | `MASTER` | Soup `playSound` | Custom sound | Канал звука | `CANDIDATE` |
+| HS-015 | `ASSET_MERGE` | `assets/minecraft/sounds.json` | Soup distribution | Assets | 16 ogg + JSON | `CANDIDATE` |
+
+1.21.11 exposes the client attack through Fabric's `AttackEntityCallback`, which fires at the
+`MultiPlayerGameMode.attack` packet point (Soup's pre-attack event). The custom sound uses the
+16 Soup ogg files registered under `minecraft:`; vanilla attack volumes are scaled by
+`ClientLevelSoundMixin`. `HS-001..015` stay `CANDIDATE` until a Soup 1.21.4 audio comparison
+confirms the exact sound set and volume behavior.
+
 ---
 
 ## 6. Правило обновления

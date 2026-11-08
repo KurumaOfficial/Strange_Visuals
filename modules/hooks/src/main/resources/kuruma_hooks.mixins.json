@@ -8,6 +8,7 @@
     "ClientPacketListenerMixin",
     "ClientLevelDataMixin",
     "ClientLevelMixin",
+    "ClientLevelSoundMixin",
     "EndCrystalRendererMixin",
     "FogRendererMixin",
     "GameRendererMixin",

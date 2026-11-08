@@ -171,6 +171,10 @@ The `F030 Hitboxes` feature reuses the same `debug_quads` and `lines` render typ
 ends the previous batch when another render type is requested. No shader or pipeline is
 introduced.
 
+The `F046 HitSounds` feature registers 16 vanilla-namespace sound events and reuses
+`ClientLevel.playSound` through one volume `@ModifyVariable`; it introduces no shader, render type
+or pipeline.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.
