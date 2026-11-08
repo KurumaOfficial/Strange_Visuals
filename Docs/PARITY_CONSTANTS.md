@@ -777,6 +777,37 @@ argument on every tick/packet. The value is raw day time (`0` sunrise, `6` noon,
 `18` midnight), not clock hours. `TM-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 confirms the exact mapping.
 
+### 3.23. EndCrystal (Soup `EndCrystal` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| EC-001 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет из темы | `CANDIDATE` |
+| EC-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Один цвет | `CANDIDATE` |
+| EC-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет градиента | `CANDIDATE` |
+| EC-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Анимация цвета | `CANDIDATE` |
+| EC-005 | `MODEL_PARTS_DEFAULT` | all three | Soup `modelparts` | Model | Outer/Inner/Cube | `CANDIDATE` |
+| EC-006 | `Y_OFFSET_DEFAULT` | `0` in `[-2, 2]` | Soup `yoffset` | Model | Смещение | `CANDIDATE` |
+| EC-007 | `SIZE_DEFAULT` | `2.0` in `[0.5, 3.0]` | Soup `size` | Model | Масштаб | `CANDIDATE` |
+| EC-008 | `ANIMATION_SPEED_DEFAULT` | `1.0` in `[0.1, 3.0]` | Soup `animationspeed` | Model | Скорость вращения | `CANDIDATE` |
+| EC-009 | `BREAK_DURATION_DEFAULT` | `1.0` in `[0.1, 3.0]` | Soup `breakduration` | Phantom | Длительность | `CANDIDATE` |
+| EC-010 | `BREAK_SCALE_DEFAULT` | `0.5` in `[0, 2]` | Soup `breakscalemultiplier` | Phantom | Расширение | `CANDIDATE` |
+| EC-011 | `MODEL_TRANSFORM` | `T(-0.5+yOffset) · T(0.5) · S(size) · T(-0.5)` | Soup renderer | Model | Позиция и масштаб | `CANDIDATE` |
+| EC-012 | `CRYSTAL_TEXTURE` | `alt_crystal.png` | Soup asset | Model | Своя текстура | `CANDIDATE` |
+| EC-013 | `CRYSTAL_RENDER_TYPE` | `beaconBeam(texture, true)` | Soup `getBeaconBeam` | Model | Тип рендера | `CANDIDATE` |
+| EC-014 | `BASE_OFFSET` | `(x+y+z)×100 % 360` | Soup renderer | Vertex colors | Фаза градиента | `CANDIDATE` |
+| EC-015 | `VERTEX_OFFSETS` | `0/90/180/270` | Soup renderer | Vertex colors | Цвета частей | `CANDIDATE` |
+| EC-016 | `WAVE_TIMING` | 8 ms (2 colors), 10 ms (3–4) | Soup particle util | Wave | Скорость волны | `CANDIDATE` |
+| EC-017 | `PHANTOM_DURATION` | `600 / breakDuration` ms | Soup `addPhantomCrystal` | Phantom | Время жизни | `CANDIDATE` |
+| EC-018 | `PHANTOM_ALPHA` | `1 − eased progress` | Soup renderer | Phantom | Затухание | `CANDIDATE` |
+| EC-019 | `PHANTOM_SCALE` | `size × (1 + breakScale × progress)` | Soup renderer | Phantom | Расширение | `CANDIDATE` |
+| EC-020 | `REMOVAL_MATCH` | `0.1` block | Soup `checkRemovedCrystal` | Phantom | Поиск позиции | `CANDIDATE` |
+
+1.21.11 renders entities through `SubmitNodeCollector.submitCustomGeometry`; the service snapshots
+the four `ModelPart` poses per crystal and submits one custom geometry pass. Break phantoms are
+tracked from `ClientLevel.removeEntity` and submitted in `WorldRenderEvents.AFTER_ENTITIES`.
+`EC-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the texture appearance, model
+part offsets and break timing.
+
 ---
 
 ## 6. Правило обновления

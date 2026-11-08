@@ -158,6 +158,10 @@ introduced.
 The `F038 Time` feature reuses the vanilla client-world time path: `ClientLevelDataMixin` only
 replaces the `setDayTime` argument. No shader or pipeline is introduced.
 
+The `F044 EndCrystal` feature reuses the vanilla `beaconBeam` entity render type through
+`SubmitNodeCollector.submitCustomGeometry`; only the model texture, pose snapshots and per-part
+colors are custom. No shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

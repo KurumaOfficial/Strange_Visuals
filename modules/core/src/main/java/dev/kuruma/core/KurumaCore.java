@@ -12,6 +12,7 @@ import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.BrightService;
+import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
@@ -89,6 +90,7 @@ public final class KurumaCore implements ClientModInitializer {
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private ItemOverlayService itemOverlayService;
+    private EndCrystalService endCrystalService;
     private boolean firstTickLogged;
 
     @Override
@@ -110,6 +112,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(CooldownFeedService.class, cooldownFeedService);
         loadFeatureProviders();
         itemOverlayService = services.find(ItemOverlayService.class);
+        endCrystalService = services.find(EndCrystalService.class);
 
         Path configFile = FabricLoader.getInstance()
             .getConfigDir()
@@ -272,6 +275,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static TimeService timeService() {
         KurumaCore core = instance;
         return core == null ? null : core.timeService;
+    }
+
+    /**
+     * Returns the end-crystal bridge, or {@code null} before registration.
+     *
+     * @return end-crystal service
+     */
+    public static EndCrystalService endCrystalService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.endCrystalService;
     }
 
     /**

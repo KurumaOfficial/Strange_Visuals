@@ -121,6 +121,17 @@ or the vanilla font.
 
 `F038 Time` ports no assets: it only rewrites the vanilla client day-time value.
 
+### 1.8. EndCrystal texture
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `alt_crystal.png` | `assets/minecraft/textures/entity/alt_crystal.png` | End-crystal model texture | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/entity/`.
+
+The decoded source is a 256×128 LA mask and is used as-is through the vanilla `beaconBeam` render
+type; the model's white glass/cube regions take the per-part color from the EndCrystal service.
+
 ### 1.7. Gps arrow and marker textures
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |

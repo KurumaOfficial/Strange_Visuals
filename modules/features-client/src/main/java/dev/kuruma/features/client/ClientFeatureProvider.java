@@ -5,12 +5,14 @@ import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.BrightService;
+import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.aspectratio.AspectRatioFeature;
 import dev.kuruma.features.client.bright.BrightFeature;
+import dev.kuruma.features.client.endcrystal.EndCrystalFeature;
 import dev.kuruma.features.client.fog.FogFeature;
 import dev.kuruma.features.client.light.LightFeature;
 import dev.kuruma.features.client.language.LanguageFeature;
@@ -37,5 +39,8 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new BrightFeature(bright));
         context.features().register(new LightFeature(light, theme));
         context.features().register(new TimeFeature(time));
+        EndCrystalFeature endCrystal = new EndCrystalFeature(theme);
+        context.features().register(endCrystal);
+        context.services().register(EndCrystalService.class, endCrystal.bridge());
     }
 }

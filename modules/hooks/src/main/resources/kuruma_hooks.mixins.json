@@ -7,6 +7,8 @@
     "BossBarHudMixin",
     "ClientPacketListenerMixin",
     "ClientLevelDataMixin",
+    "ClientLevelMixin",
+    "EndCrystalRendererMixin",
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiGraphicsAccessor",
