@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.world.InteractionHand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -113,6 +114,7 @@ public final class DebugCommandExecutor {
             case "click" -> click(arguments);
             case "key" -> key(arguments);
             case "screenshot" -> screenshot(arguments);
+            case "use_item" -> useItem(arguments);
             case "logs" -> logs(arguments);
             default -> error("Unknown command: " + command);
         };
@@ -236,6 +238,21 @@ public final class DebugCommandExecutor {
             minecraft.screen.keyPressed(new KeyEvent(key, 0, 0));
         }
         return result("key", true);
+    }
+
+    private JsonObject useItem(JsonObject arguments) {
+        if (minecraft.player == null || minecraft.gameMode == null) {
+            return error("No player in world");
+        }
+        if (arguments.has("slot")) {
+            int slot = arguments.get("slot").getAsInt();
+            if (slot < 0 || slot > 8) {
+                return error("Slot must be in 0..8");
+            }
+            minecraft.player.getInventory().setSelectedSlot(slot);
+        }
+        minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
+        return result("use_item", true);
     }
 
     private JsonObject screenshot(JsonObject arguments) {

@@ -316,4 +316,11 @@
   "setting.consumable.item.ender_pearl.name": "Ender Pearl",
   "setting.consumable.item.firework_rocket.name": "Firework Rocket",
   "setting.consumable.item.experience_bottle.name": "Experience Bottle"
+,
+  "module.cooldowns.name": "Cooldowns",
+  "module.cooldowns.desc": "Item cooldowns",
+  "setting.cooldowns.showheader.name": "Show Header",
+  "setting.cooldowns.showheader.desc": "Header with title and icon",
+  "setting.cooldowns.darkenheader.name": "Darken Header",
+  "setting.cooldowns.darkenheader.desc": "Darker header"
 }

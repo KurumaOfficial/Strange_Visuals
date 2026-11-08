@@ -13,6 +13,7 @@ import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.gui.GuiThemeContextImpl;
@@ -24,6 +25,7 @@ import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.render.FireOverlayServiceImpl;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
+import dev.kuruma.core.world.CooldownFeedServiceImpl;
 import dev.kuruma.core.world.ServerTpsServiceImpl;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
@@ -67,6 +69,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final VanillaHudServiceImpl vanillaHudService = new VanillaHudServiceImpl();
     private final ServerTpsServiceImpl serverTpsService = new ServerTpsServiceImpl();
     private final FireOverlayServiceImpl fireOverlayService = new FireOverlayServiceImpl();
+    private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private boolean firstTickLogged;
@@ -82,6 +85,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(VanillaHudService.class, vanillaHudService);
         services.register(ServerTpsService.class, serverTpsService);
         services.register(FireOverlayService.class, fireOverlayService);
+        services.register(CooldownFeedService.class, cooldownFeedService);
         loadFeatureProviders();
 
         Path configFile = FabricLoader.getInstance()
@@ -185,6 +189,29 @@ public final class KurumaCore implements ClientModInitializer {
     public static FireOverlayService fireOverlayService() {
         KurumaCore core = instance;
         return core == null ? null : core.fireOverlayService;
+    }
+
+    /**
+     * Records one item-cooldown packet.
+     *
+     * @param group cooldown group
+     * @param ticks duration in ticks
+     */
+    public static void recordCooldownPacket(net.minecraft.resources.Identifier group, int ticks) {
+        KurumaCore core = instance;
+        if (core != null) {
+            core.cooldownFeedService.push(group, ticks);
+        }
+    }
+
+    /**
+     * Returns the cooldown packet feed, or {@code null} before core initialization.
+     *
+     * @return cooldown feed service
+     */
+    public static CooldownFeedService cooldownFeedService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.cooldownFeedService;
     }
 
     /**

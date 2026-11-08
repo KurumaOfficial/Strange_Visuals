@@ -96,6 +96,17 @@ The decoded sources are 32×32 LA masks. They are converted to RGBA with white R
 `alpha = a × luminance` so the animated client color can tint them through `GUI_TEXTURED`, using the
 same alpha-normalization rule as the TargetHud particle atlases.
 
+### 1.6. CoolDowns header icon
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `clock.png` | `assets/minecraft/textures/clock.png` | CoolDowns header icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/cooldowns/`.
+
+The decoded source is a 32×32 RGBA texture, tinted by the shared `IconStyle` through
+`GUI_TEXTURED`.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

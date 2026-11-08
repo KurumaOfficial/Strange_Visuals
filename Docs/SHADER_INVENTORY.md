@@ -127,6 +127,11 @@ The `F008 Consumable` panel reuses `sdf_rect`/`sdf_outline`; item cells use vani
 `GuiGraphics.renderItem` and `renderItemDecorations` under the configured pose scale. No shader or
 pipeline is introduced.
 
+The `F009 CoolDowns` panel/header reuse `sdf_rect`/`sdf_outline`, names/timers use `gui_text`, the
+clock icon uses `GUI_TEXTURED` and row item icons use `GuiGraphics.renderItem` at half scale.
+Cooldown data arrives through a read-only `ClientPacketListenerMixin` hook on `handleItemCooldown`
+and the `CooldownFeedService` queue; no shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

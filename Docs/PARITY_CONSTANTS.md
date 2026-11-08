@@ -579,6 +579,39 @@ and `Table` a `ceil(sqrt(n))` grid. Soup's item names are exposed through Kuruma
 the multi-select renders localized labels. `CONS-001..015` stay `CANDIDATE` until a Soup 1.21.4
 golden confirms the cell offsets and scaled decorations.
 
+### 3.15. CoolDowns (Soup `CoolDowns` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| COOL-001 | `COOLDOWNS_DEFAULT_X` | 120 | Soup constructor | Position | Левый край | `CANDIDATE` |
+| COOL-002 | `COOLDOWNS_DEFAULT_Y` | 10 | Soup constructor | Position | Верхний край | `CANDIDATE` |
+| COOL-003 | `COOLDOWNS_DEFAULT_WIDTH` | 80 | Soup constructor | Panel | Минимальная ширина | `CANDIDATE` |
+| COOL-004 | `COOLDOWNS_DEFAULT_HEIGHT` | 23 | Soup constructor | Panel | Стартовая высота | `CANDIDATE` |
+| COOL-005 | `COOLDOWNS_HEADER_HEIGHT` | 16 | Soup `headerHeight` | Header | Высота заголовка | `CANDIDATE` |
+| COOL-006 | `COOLDOWNS_ROW_STEP` | 11 | Soup `offset += 11 × anim` | Rows | Шаг строки | `CANDIDATE` |
+| COOL-007 | `COOLDOWNS_FONT` | 13 | Soup `Fonts.getSize(13)` | Rows | Размер строки | `CANDIDATE` |
+| COOL-008 | `COOLDOWNS_HEADER_FONT` | 15 | Soup `Fonts.getSize(15)` | Header | Размер заголовка | `CANDIDATE` |
+| COOL-009 | `COOLDOWNS_PADDING` | 5 | Soup `padding` | Panel | Отступ контента | `CANDIDATE` |
+| COOL-010 | `COOLDOWNS_ITEM_X` | 4 | Soup `getX() + 4` | Rows | X иконки предмета | `CANDIDATE` |
+| COOL-011 | `COOLDOWNS_ITEM_SCALE` | 0.5 | Soup `defaultDrawStack(..., 0.5F)` | Rows | Масштаб иконки | `CANDIDATE` |
+| COOL-012 | `COOLDOWNS_DIVIDER` | `0.5 × 6` at x 15 | Soup `rectangle()` | Rows | Разделитель | `CANDIDATE` |
+| COOL-013 | `COOLDOWNS_TEXT_X` | 18 | Soup `getX() + 18` | Rows | X имени | `CANDIDATE` |
+| COOL-014 | `COOLDOWNS_WIDTH_EXTRA` | 30 | Soup `width(...) + 30` | Panel | Добавка к ширине | `CANDIDATE` |
+| COOL-015 | `COOLDOWNS_FADE_MS` | 150 | Soup `DecelerateAnimation().setMs(150)` | Rows | Длительность fade | `CANDIDATE` |
+| COOL-016 | `COOLDOWNS_BLINK_SECONDS` | 5 | Soup `time <= 5` | Rows | Порог мигания | `CANDIDATE` |
+| COOL-017 | `COOLDOWNS_BLINK_COLOR` | `0xFF55FF55` | Soup `-11141291` | Rows | Цвет мигания | `CANDIDATE` |
+| COOL-018 | `COOLDOWNS_BLINK_WAVE` | 1000 ms / 8 steps | Soup `MathUtil.blinking` | Rows | Форма мигания | `CANDIDATE` |
+| COOL-019 | `COOLDOWNS_DURATION_FORMAT` | `m:SS` | Soup `StringUtil.getDuration` | Rows | Формат таймера | `CANDIDATE` |
+| COOL-020 | `COOLDOWNS_FEED_LIMIT` | 64 | Kuruma queue implementation | Feed | Ограничение очереди | `CANDIDATE` |
+
+Modern `ClientboundCooldownPacket` carries a cooldown group and a tick duration instead of an item.
+`ClientPacketListenerMixin` forwards each packet to `CooldownFeedServiceImpl`; the feature resolves
+the group against the main hand, off hand and full inventory through
+`ItemCooldowns.getCooldownGroup`. Rows are retired when a newer packet replaces the same group and
+fade even while the group is still cooling; rows otherwise live while
+`ItemCooldowns.isOnCooldown(stack)` reports true. `COOL-001..020` stay `CANDIDATE` until a Soup
+1.21.4 golden confirms the item offsets and blink phase.
+
 ---
 
 ## 6. Правило обновления

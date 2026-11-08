@@ -9,10 +9,12 @@ import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
 import dev.kuruma.features.hud.bossbars.BossBarsFeature;
 import dev.kuruma.features.hud.consumable.ConsumableFeature;
+import dev.kuruma.features.hud.cooldowns.CoolDownsFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.icons.IconStyle;
@@ -41,6 +43,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         ServerTpsService serverTps = context.service(ServerTpsService.class);
         FireOverlayService fire = context.service(FireOverlayService.class);
         IconStyle iconStyle = new IconStyle();
+        CooldownFeedService cooldownFeed = context.service(CooldownFeedService.class);
         context.features().register(new IconsFeature(iconStyle));
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme, iconStyle));
@@ -61,5 +64,15 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(new BossBarsFeature(hud, vanillaHud, theme));
         context.features().register(new NoFireFeature(fire));
         context.features().register(new ConsumableFeature(hud, positions, theme));
+        context.features().register(
+            new CoolDownsFeature(
+                hud,
+                positions,
+                theme,
+                iconStyle,
+                localization,
+                cooldownFeed
+            )
+        );
     }
 }
