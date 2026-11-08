@@ -450,4 +450,9 @@
   "setting.worldtweaks.customlightcolor.desc": "Использовать свой цвет света",
   "setting.worldtweaks.lightcolor.name": "Цвет света",
   "setting.worldtweaks.lightcolor.desc": "Кастомный цвет света"
+,
+  "module.time.name": "Время",
+  "module.time.desc": "Управление временем суток",
+  "setting.worldtweaks.time.name": "Время",
+  "setting.worldtweaks.time.desc": "Устанавливает время"
 }

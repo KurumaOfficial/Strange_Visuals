@@ -6,6 +6,7 @@
   "client": [
     "BossBarHudMixin",
     "ClientPacketListenerMixin",
+    "ClientLevelDataMixin",
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiGraphicsAccessor",

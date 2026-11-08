@@ -759,6 +759,24 @@ color and the second the ambient/block color. The two `@ModifyArg` hooks replace
 Soup color, matching Soup's pair of `Uniform.set` calls. `LT-001..008` stay `CANDIDATE` until a
 Soup 1.21.4 golden confirms the tint strength.
 
+### 3.22. Time (Soup `Time` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TM-001 | `TIME_DEFAULT` | `12.0` in `[0, 24]` | Soup `time` | Settings | Значение по умолчанию | `CANDIDATE` |
+| TM-002 | `TICKS_PER_HOUR` | `1000` | Soup `getInt() * 1000L` | World time | Масштаб слайдера | `CANDIDATE` |
+| TM-003 | `HOUR_TRUNCATION` | `(long) hours` | Soup `getInt()` | World time | Отбрасывание дробной части | `CANDIDATE` |
+| TM-004 | `TIME_TARGET` | `ClientLevelData.setDayTime` | 1.21.11 adaptation | World time | Точка применения | `CANDIDATE` |
+| TM-005 | `TIME_PUBLISH` | enable + each tick | Kuruma lifecycle | Service | Обновление состояния | `CANDIDATE` |
+| TM-006 | `TIME_CLAMP` | `[0, 24]` | Kuruma service | Service | Защита значения | `CANDIDATE` |
+| TM-007 | `TIME_RESET` | server-driven | Kuruma service | Service | Восстановление | `CANDIDATE` |
+
+Soup 1.21.4 cancelled `ClientWorld.Properties.setTimeOfDay` and wrote the fixed value. 1.21.11
+stores the same field through `ClientLevel.ClientLevelData.setDayTime`; the mixin replaces the
+argument on every tick/packet. The value is raw day time (`0` sunrise, `6` noon, `12` sunset,
+`18` midnight), not clock hours. `TM-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
+confirms the exact mapping.
+
 ---
 
 ## 6. Правило обновления

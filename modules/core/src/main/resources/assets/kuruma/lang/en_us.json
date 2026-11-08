@@ -450,4 +450,9 @@
   "setting.worldtweaks.customlightcolor.desc": "Use custom light color",
   "setting.worldtweaks.lightcolor.name": "Light Color",
   "setting.worldtweaks.lightcolor.desc": "Custom light color"
+,
+  "module.time.name": "Time",
+  "module.time.desc": "World time control",
+  "setting.worldtweaks.time.name": "Time",
+  "setting.worldtweaks.time.desc": "Sets the value of the time"
 }

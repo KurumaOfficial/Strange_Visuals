@@ -17,6 +17,7 @@ import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.render.LightService;
+import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
@@ -32,6 +33,7 @@ import dev.kuruma.core.render.BrightServiceImpl;
 import dev.kuruma.core.render.FireOverlayServiceImpl;
 import dev.kuruma.core.render.FogServiceImpl;
 import dev.kuruma.core.render.LightServiceImpl;
+import dev.kuruma.core.render.TimeServiceImpl;
 import dev.kuruma.core.service.SimpleServiceRegistry;
 import dev.kuruma.core.theme.MutableThemeService;
 import dev.kuruma.core.world.CooldownFeedServiceImpl;
@@ -82,6 +84,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final AspectRatioServiceImpl aspectRatioService = new AspectRatioServiceImpl();
     private final BrightServiceImpl brightService = new BrightServiceImpl();
     private final LightServiceImpl lightService = new LightServiceImpl();
+    private final TimeServiceImpl timeService = new TimeServiceImpl();
     private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
@@ -103,6 +106,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(AspectRatioService.class, aspectRatioService);
         services.register(BrightService.class, brightService);
         services.register(LightService.class, lightService);
+        services.register(TimeService.class, timeService);
         services.register(CooldownFeedService.class, cooldownFeedService);
         loadFeatureProviders();
         itemOverlayService = services.find(ItemOverlayService.class);
@@ -258,6 +262,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static LightService lightService() {
         KurumaCore core = instance;
         return core == null ? null : core.lightService;
+    }
+
+    /**
+     * Returns the client-world-time bridge, or {@code null} before core initialization.
+     *
+     * @return time service
+     */
+    public static TimeService timeService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.timeService;
     }
 
     /**

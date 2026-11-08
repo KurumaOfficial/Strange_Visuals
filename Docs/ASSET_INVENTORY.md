@@ -119,6 +119,8 @@ or the vanilla font.
 
 `F037 Light` ports no assets: it only rewrites the vanilla lightmap color vectors.
 
+`F038 Time` ports no assets: it only rewrites the vanilla client day-time value.
+
 ### 1.7. Gps arrow and marker textures
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |

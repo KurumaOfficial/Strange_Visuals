@@ -7,6 +7,7 @@ import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.BrightService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.LightService;
+import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.aspectratio.AspectRatioFeature;
 import dev.kuruma.features.client.bright.BrightFeature;
@@ -14,6 +15,7 @@ import dev.kuruma.features.client.fog.FogFeature;
 import dev.kuruma.features.client.light.LightFeature;
 import dev.kuruma.features.client.language.LanguageFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
+import dev.kuruma.features.client.time.TimeFeature;
 
 /**
  * Feature provider for the client feature module.
@@ -27,11 +29,13 @@ public final class ClientFeatureProvider implements FeatureProvider {
         AspectRatioService aspectRatio = context.service(AspectRatioService.class);
         BrightService bright = context.service(BrightService.class);
         LightService light = context.service(LightService.class);
+        TimeService time = context.service(TimeService.class);
         context.features().register(new LanguageFeature(localization));
         context.features().register(new ThemeFeature(theme));
         context.features().register(new FogFeature(fog, theme));
         context.features().register(new AspectRatioFeature(aspectRatio));
         context.features().register(new BrightFeature(bright));
         context.features().register(new LightFeature(light, theme));
+        context.features().register(new TimeFeature(time));
     }
 }
