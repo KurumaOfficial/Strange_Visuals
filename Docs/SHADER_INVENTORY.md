@@ -140,6 +140,10 @@ No shader or pipeline is introduced.
 The `F035 Fog` feature reuses the vanilla `Fog` UBO shader path: `FogRendererMixin` only rewrites
 the color and distance args before `FogRenderer.updateBuffer`. No shader or pipeline is introduced.
 
+The `F043 AspectRatio` feature reuses the vanilla level perspective shader path: `GameRendererMixin`
+only replaces the `m00` element of the matrix built by `GameRenderer.getProjectionMatrix`. No shader,
+pipeline or extra matrix allocation is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

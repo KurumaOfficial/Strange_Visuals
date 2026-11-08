@@ -385,4 +385,17 @@
   "setting.worldtweaks.customfogcolor.desc": "Использовать свой цвет тумана",
   "setting.worldtweaks.fogcolor.name": "Цвет тумана",
   "setting.worldtweaks.fogcolor.desc": "Кастомный цвет тумана"
+,
+  "module.aspectratio.name": "Соотношение сторон",
+  "module.aspectratio.desc": "Изменить соотношение сторон изображения игры",
+  "setting.aspectratio.usepreset.name": "Использовать пресет",
+  "setting.aspectratio.usepreset.desc": "Использовать пресет",
+  "setting.aspectratio.preset.name": "Пресет",
+  "setting.aspectratio.preset.desc": "Пресет соотношения сторон",
+  "setting.aspectratio.factor.name": "Коэффициент",
+  "setting.aspectratio.factor.desc": "Коэффициент соотношения",
+  "setting.aspectratio.preset.16_9.name": "16:9",
+  "setting.aspectratio.preset.5_4.name": "5:4",
+  "setting.aspectratio.preset.4_3.name": "4:3",
+  "setting.aspectratio.preset.21_9.name": "21:9"
 }

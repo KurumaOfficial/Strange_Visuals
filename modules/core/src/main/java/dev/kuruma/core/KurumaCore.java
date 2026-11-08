@@ -10,6 +10,7 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudElement;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
@@ -24,6 +25,7 @@ import dev.kuruma.core.hud.HudPositionServiceImpl;
 import dev.kuruma.core.hud.HudRenderServiceImpl;
 import dev.kuruma.core.hud.VanillaHudServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
+import dev.kuruma.core.render.AspectRatioServiceImpl;
 import dev.kuruma.core.render.FireOverlayServiceImpl;
 import dev.kuruma.core.render.FogServiceImpl;
 import dev.kuruma.core.service.SimpleServiceRegistry;
@@ -73,6 +75,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final ServerTpsServiceImpl serverTpsService = new ServerTpsServiceImpl();
     private final FireOverlayServiceImpl fireOverlayService = new FireOverlayServiceImpl();
     private final FogServiceImpl fogService = new FogServiceImpl();
+    private final AspectRatioServiceImpl aspectRatioService = new AspectRatioServiceImpl();
     private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
@@ -91,6 +94,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(ServerTpsService.class, serverTpsService);
         services.register(FireOverlayService.class, fireOverlayService);
         services.register(FogService.class, fogService);
+        services.register(AspectRatioService.class, aspectRatioService);
         services.register(CooldownFeedService.class, cooldownFeedService);
         loadFeatureProviders();
         itemOverlayService = services.find(ItemOverlayService.class);
@@ -216,6 +220,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static FogService fogService() {
         KurumaCore core = instance;
         return core == null ? null : core.fogService;
+    }
+
+    /**
+     * Returns the projection-aspect bridge, or {@code null} before core initialization.
+     *
+     * @return aspect-ratio service
+     */
+    public static AspectRatioService aspectRatioService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.aspectRatioService;
     }
 
     /**

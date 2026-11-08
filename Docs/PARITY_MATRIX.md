@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F035` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F035`/`F043` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -101,7 +101,7 @@
 
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
-| F043 | AspectRatio | 3 | P1 | `NOT_STARTED` | projection |
+| F043 | AspectRatio | 3 | P1 | `IN_PROGRESS` | `kuruma-features-client`; all 3 Soup settings (`usepreset=false`, `preset=16:9`, `factor=1.0` in `[0.5,1.5]`, mutually exclusive preset/factor visibility); `AspectRatioService` + `GameRendererMixin` rewrite the level projection at `GameRenderer.getProjectionMatrix` RETURN by replacing `m00 = m11 / ratio`, preserving the vanilla near plane and depth-far distance with no extra allocation; Soup presets `16:9=1.7777778`, `5:4=1.25`, `4:3=1.3333334`, `21:9=2.3333333`; 1.21.11 has no separate zoom fields on this path, so Soup's zoom translation is not applicable; default baseline `tests/golden/kuruma-1.21.11/other/aspectratio/default.png`; Soup 1.21.4 golden diff pending |
 | F044 | EndCrystal | ~13 | P2 | `NOT_STARTED` | entity renderer |
 | F045 | HandTweaks | ~20 | P2 | `NOT_STARTED` | held item |
 | F046 | HitSounds | 8 | P1 | `NOT_STARTED` | 16 звуков |

@@ -672,6 +672,28 @@ the environmental/render-distance ends directly, so the shared fog color reaches
 cloud fog exactly as Soup's single color vector did. `FOG-001..012` stay `CANDIDATE` until a Soup
 1.21.4 golden confirms the sky tint and the 2-block start.
 
+### 3.18. AspectRatio (Soup `AspectRatio` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| AR-001 | `USE_PRESET_DEFAULT` | `false` | Soup `usepreset` | Settings | Кастомный factor по умолчанию | `CANDIDATE` |
+| AR-002 | `PRESET_DEFAULT` | `16:9` | Soup `preset` | Settings | Пресет по умолчанию | `CANDIDATE` |
+| AR-003 | `FACTOR_DEFAULT` | `1.0` in `[0.5, 1.5]` | Soup `factor` | Settings | Кастомный aspect | `CANDIDATE` |
+| AR-004 | `PRESET_16_9` | `1.7777778` | Soup `getRatio` | Projection | 16:9 | `CANDIDATE` |
+| AR-005 | `PRESET_5_4` | `1.25` | Soup `getRatio` | Projection | 5:4 | `CANDIDATE` |
+| AR-006 | `PRESET_4_3` | `1.3333334` | Soup `getRatio` | Projection | 4:3 | `CANDIDATE` |
+| AR-007 | `PRESET_21_9` | `2.3333333` | Soup `getRatio` | Projection | 21:9 | `CANDIDATE` |
+| AR-008 | `RATIO_SOURCE` | preset or factor | Soup `getRatio` | Projection | Выбор значения | `CANDIDATE` |
+| AR-009 | `PROJECTION_ELEMENT` | `m00 = m11 / ratio` | Soup perspective rebuild | Projection | Смена горизонтального FOV | `CANDIDATE` |
+| AR-010 | `PROJECTION_PRESERVE` | near `0.05`, far `getDepthFar()` | Vanilla 1.21.11 | Projection | Сохранить глубину | `CANDIDATE` |
+| AR-011 | `ZOOM_HANDLING` | none on 1.21.11 path | Soup `zoom/zoomX/zoomY` | Projection | В 1.21.11 нет этих полей | `CANDIDATE` |
+| AR-012 | `ASPECT_PUBLISH` | enable + each tick | Kuruma lifecycle | Service | Обновление ratio | `CANDIDATE` |
+
+Soup 1.21.4 overrode `GameRenderer.getBasicProjectionMatrix`; 1.21.11 builds the same perspective in
+`GameRenderer.getProjectionMatrix`. The mixin mutates the returned matrix in place instead of
+allocating a second `Matrix4f`, so culling and the level projection stay consistent. `AR-001..012`
+stay `CANDIDATE` until a Soup 1.21.4 golden confirms the preset framing and the missing zoom path.
+
 ---
 
 ## 6. Правило обновления

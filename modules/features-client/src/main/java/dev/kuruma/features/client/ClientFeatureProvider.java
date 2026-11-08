@@ -3,8 +3,10 @@ package dev.kuruma.features.client;
 import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.aspectratio.AspectRatioFeature;
 import dev.kuruma.features.client.fog.FogFeature;
 import dev.kuruma.features.client.language.LanguageFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
@@ -18,8 +20,10 @@ public final class ClientFeatureProvider implements FeatureProvider {
         LocalizationService localization = context.service(LocalizationService.class);
         ThemeService theme = context.service(ThemeService.class);
         FogService fog = context.service(FogService.class);
+        AspectRatioService aspectRatio = context.service(AspectRatioService.class);
         context.features().register(new LanguageFeature(localization));
         context.features().register(new ThemeFeature(theme));
         context.features().register(new FogFeature(fog, theme));
+        context.features().register(new AspectRatioFeature(aspectRatio));
     }
 }

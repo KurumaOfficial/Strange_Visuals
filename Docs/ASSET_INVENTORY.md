@@ -113,6 +113,8 @@ or the vanilla font.
 
 `F035 Fog` ports no assets: it only rewrites the vanilla fog uniform.
 
+`F043 AspectRatio` ports no assets: it only rewrites the vanilla projection matrix element.
+
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.
 Kuruma-owned file names avoid the forbidden legacy `Holo` identifier.

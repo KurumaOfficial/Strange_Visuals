@@ -385,4 +385,17 @@
   "setting.worldtweaks.customfogcolor.desc": "Use custom fog color",
   "setting.worldtweaks.fogcolor.name": "Fog Color",
   "setting.worldtweaks.fogcolor.desc": "Custom fog color"
+,
+  "module.aspectratio.name": "Aspect Ratio",
+  "module.aspectratio.desc": "Game view aspect ratio",
+  "setting.aspectratio.usepreset.name": "Use Preset",
+  "setting.aspectratio.usepreset.desc": "Use a preset aspect ratio instead of custom value",
+  "setting.aspectratio.preset.name": "Preset",
+  "setting.aspectratio.preset.desc": "Preset aspect ratio",
+  "setting.aspectratio.factor.name": "Factor",
+  "setting.aspectratio.factor.desc": "Custom aspect ratio factor",
+  "setting.aspectratio.preset.16_9.name": "16:9",
+  "setting.aspectratio.preset.5_4.name": "5:4",
+  "setting.aspectratio.preset.4_3.name": "4:3",
+  "setting.aspectratio.preset.21_9.name": "21:9"
 }
