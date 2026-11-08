@@ -4,26 +4,41 @@ package dev.kuruma.features.hud.targethud;
  * Particle modes in Soup order.
  *
  * <p>Soup's public option name {@code Holo Old} is represented as {@link #LEGACY_LOGO} so no legacy
- * product name enters the Kuruma codebase. Only {@link #STARS} has a ported texture in this task;
- * the remaining modes are selectable but their textures/geometry are separate parity items.</p>
+ * product name enters the Kuruma codebase. Textured modes use the ported particle atlases; {@link
+ * #GLYPH} and {@link #THINGS} pick one of their variant textures at spawn. Cube, Pyramid and
+ * Network2D are geometry/line modes and remain separate parity items.</p>
  */
 enum TargetHudParticleMode {
-    STARS,
-    HEARTS,
-    BLOOM,
-    GLYPH,
-    THINGS,
-    BLINK,
-    CORON,
-    DOLLAR,
-    FLAME,
-    GEOMETRIC,
-    SNOWFLAKE,
-    LOGO,
-    VIRUS,
-    LEGACY_LOGO,
-    SWORD,
-    CUBE,
-    PYRAMID,
-    NETWORK_2D
+    STARS("star.png"),
+    HEARTS("hearts.png"),
+    BLOOM("bloom.png"),
+    GLYPH(null),
+    THINGS(null),
+    BLINK("blink.png"),
+    CORON("coron.png"),
+    DOLLAR("dollar.png"),
+    FLAME("flame.png"),
+    GEOMETRIC("geometric.png"),
+    SNOWFLAKE("snowflake.png"),
+    LOGO("logo.png"),
+    VIRUS("virus.png"),
+    LEGACY_LOGO("legacy_logo.png"),
+    SWORD("sword.png"),
+    CUBE(null),
+    PYRAMID(null),
+    NETWORK_2D(null);
+
+    private final String texturePath;
+
+    TargetHudParticleMode(String texturePath) {
+        this.texturePath = texturePath;
+    }
+
+    String texturePath() {
+        return texturePath;
+    }
+
+    boolean hasTexture() {
+        return texturePath != null;
+    }
 }

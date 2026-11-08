@@ -31,18 +31,33 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 
 Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/hotbar/`.
 
-### 1.2. TargetHud particle texture
+### 1.2. TargetHud particle textures
 
-| Куда Kuruma | Откуда Soup | Назначение | Статус |
+| Куда Kuruma | Откуда Soup | Режим | Статус |
 |---|---|---|---|
-| `star.png` | `assets/minecraft/textures/particles/star.png` | TargetHud Stars particle | `PORTED` |
+| `particles/star.png` | `textures/particles/star.png` | Stars | `PORTED` |
+| `particles/hearts.png` | `textures/particles/heart.png` | Hearts | `PORTED` |
+| `particles/bloom.png` | `textures/particles/firefly.png` | Bloom | `PORTED` |
+| `particles/blink.png` | `textures/particles/blink.png` | Blink | `PORTED` |
+| `particles/coron.png` | `textures/particles/coron.png` | Coron | `PORTED` |
+| `particles/dollar.png` | `textures/particles/dollar.png` | Dollar | `PORTED` |
+| `particles/flame.png` | `textures/particles/flame.png` | Flame | `PORTED` |
+| `particles/geometric.png` | `textures/particles/geometric.png` | Geometric | `PORTED` |
+| `particles/snowflake.png` | `textures/particles/snowflake.png` | Snowflake | `PORTED` |
+| `particles/logo.png` | `textures/particles/holo_3.png` | Logo | `PORTED` |
+| `particles/virus.png` | `textures/particles/virus.png` | Virus | `PORTED` |
+| `particles/legacy_logo.png` | `textures/vanilla/HOLO_OLD.png` | Legacy Logo | `PORTED` |
+| `particles/sword.png` | `textures/vanilla/sword.png` | Sword | `PORTED` |
+| `particles/glyph/*.png` | `textures/particles/glyph/*.png` | Glyph variants (11) | `PORTED` |
+| `particles/glyph_alt/*.png` | `textures/particles/glyph_alt/*.png` | Things variants (14) | `PORTED` |
 
-Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/targethud/`.
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/targethud/particles/`.
 
-The Soup star texture is an RGB glow drawn with additive blending (`SRC_ALPHA, ONE`). Kuruma
-normalizes it to RGBA (`alpha = max(r,g,b)`) so the same shape works through the vanilla
-`GUI_TEXTURED` alpha-blend path. This is a generated alpha conversion of the ported asset, not a
-redraw. The other 17 Soup TargetHud particle textures are not ported yet.
+Soup draws these textures with additive blending (`SRC_ALPHA, ONE`). Kuruma converts each decoded
+texture to RGBA (`alpha = a × max(r,g,b)`; grayscale masks become white RGB with luminance alpha) so
+the same shape works through the vanilla `GUI_TEXTURED` alpha-blend path. Legacy Soup filenames
+containing `holo` are renamed to `logo.png`/`legacy_logo.png`. Cube, Pyramid and Network2D are
+geometry/line modes and have no ported texture yet.
 
 The Soup copies ship with a corrupted PNG signature in `assets/minecraft/textures/*.png`; the
 decoded originals from the same Soup distribution (`texture_workdir/decoded/...`) are used instead.

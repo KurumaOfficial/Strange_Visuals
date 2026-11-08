@@ -29,14 +29,15 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Soup-compatible TargetHud renderer.
  *
  * <p>Default path: a 100×36 rounded panel at the draggable position, 18 px name, 30×25 skin face,
  * 61 px health track with animated health, HP string, equipment row and optional item-use panel.
- * The 3D mode projects the selected entity anchor through the current camera; particles support the
- * default Stars texture, while the remaining Soup particle textures are separate parity items.</p>
+ * The 3D mode projects the selected entity anchor through the current camera; textured particle
+ * modes use the ported Soup atlases, while Cube/Pyramid/Network2D remain separate parity items.</p>
  */
 final class TargetHudRenderer {
     static final int DEFAULT_WIDTH = 100;
@@ -47,9 +48,21 @@ final class TargetHudRenderer {
     static final String TEXTURE_NAMESPACE = "kuruma_features_hud";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/features/targethud");
-    private static final Identifier STAR_TEXTURE = Identifier.fromNamespaceAndPath(
-        TEXTURE_NAMESPACE,
-        "textures/hud/targethud/star.png"
+    private static final String PARTICLE_PATH = "textures/hud/targethud/particles/";
+    private static final Identifier[] MODE_TEXTURES = buildModeTextures();
+    private static final Identifier[] GLYPH_TEXTURES = buildTextures(
+        "glyph",
+        new String[]{
+            "abs", "arrow", "arrow_line", "circle", "cross", "inf", "line", "quad", "star",
+            "triangle", "zigzag"
+        }
+    );
+    private static final Identifier[] GLYPH_ALT_TEXTURES = buildTextures(
+        "glyph_alt",
+        new String[]{
+            "abs", "arrow", "arrow_line", "blink_outline", "circle", "cross", "flower", "inf",
+            "line", "quad", "logo", "logo_2", "triangle", "zigzag"
+        }
     );
     private static final EquipmentSlot[] ITEM_SLOTS = {
         EquipmentSlot.MAINHAND,
@@ -789,6 +802,10 @@ final class TargetHudRenderer {
         }
 
         for (int i = 0; i < count; i++) {
+            Identifier texture = textureFor(mode);
+            if (texture == null) {
+                continue;
+            }
             float motionX = (float) (Math.random() * 2.0 - 1.0) * speed;
             float motionY = (float) (Math.random() * 2.0 - 1.0) * speed;
             state.particles().add(
@@ -800,6 +817,7 @@ final class TargetHudRenderer {
                     size,
                     particleColor(i),
                     mode,
+                    texture,
                     lifetime,
                     speed,
                     maxRadius
@@ -810,17 +828,65 @@ final class TargetHudRenderer {
 
     private TargetHudParticleMode selectedParticleMode() {
         List<TargetHudParticleMode> selected = settings.particleMode().selected();
-        if (selected.isEmpty() || selected.contains(TargetHudParticleMode.STARS)) {
+        if (selected.isEmpty()) {
             return TargetHudParticleMode.STARS;
         }
-        if (!particleModeWarningLogged) {
-            particleModeWarningLogged = true;
-            LOGGER.warn(
-                "TargetHud particle mode(s) {} are not ported yet; only Stars is available",
-                selected
+        TargetHudParticleMode mode = selected.get(
+            ThreadLocalRandom.current().nextInt(selected.size())
+        );
+        if (!supportsTexture(mode)) {
+            if (!particleModeWarningLogged) {
+                particleModeWarningLogged = true;
+                LOGGER.warn(
+                    "TargetHud particle mode(s) {} include a non-textured mode; "
+                        + "Cube, Pyramid and Network2D are not ported yet",
+                    selected
+                );
+            }
+            return null;
+        }
+        return mode;
+    }
+
+    private static boolean supportsTexture(TargetHudParticleMode mode) {
+        return mode == TargetHudParticleMode.GLYPH
+            || mode == TargetHudParticleMode.THINGS
+            || mode.hasTexture();
+    }
+
+    private static Identifier textureFor(TargetHudParticleMode mode) {
+        if (mode == TargetHudParticleMode.GLYPH) {
+            return GLYPH_TEXTURES[ThreadLocalRandom.current().nextInt(GLYPH_TEXTURES.length)];
+        }
+        if (mode == TargetHudParticleMode.THINGS) {
+            return GLYPH_ALT_TEXTURES[
+                ThreadLocalRandom.current().nextInt(GLYPH_ALT_TEXTURES.length)
+            ];
+        }
+        return mode.hasTexture() ? MODE_TEXTURES[mode.ordinal()] : null;
+    }
+
+    private static Identifier[] buildModeTextures() {
+        TargetHudParticleMode[] modes = TargetHudParticleMode.values();
+        Identifier[] textures = new Identifier[modes.length];
+        for (int i = 0; i < modes.length; i++) {
+            String path = modes[i].texturePath();
+            textures[i] = path == null
+                ? null
+                : Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, PARTICLE_PATH + path);
+        }
+        return textures;
+    }
+
+    private static Identifier[] buildTextures(String folder, String[] names) {
+        Identifier[] textures = new Identifier[names.length];
+        for (int i = 0; i < names.length; i++) {
+            textures[i] = Identifier.fromNamespaceAndPath(
+                TEXTURE_NAMESPACE,
+                PARTICLE_PATH + folder + "/" + names[i] + ".png"
             );
         }
-        return null;
+        return textures;
     }
 
     private int particleColor(int index) {
@@ -868,7 +934,8 @@ final class TargetHudRenderer {
         }
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle particle = particles.get(i);
-            if (particle.type() != TargetHudParticleMode.STARS) {
+            Identifier texture = particle.texture();
+            if (texture == null) {
                 continue;
             }
             float particleAlpha = particle.alpha() * alpha;
@@ -886,7 +953,7 @@ final class TargetHudRenderer {
             graphics.pose().rotate((float) Math.toRadians(rotation));
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
-                STAR_TEXTURE,
+                texture,
                 -size / 2,
                 -size / 2,
                 0.0f,

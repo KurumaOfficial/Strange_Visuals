@@ -345,10 +345,11 @@ makes the visual ring nearly disappear at full charge; Kuruma uses the intended 
 | TARGET-032 | `TARGET_3D_FEET_ANCHOR` | 0.1 | Soup `ProjectionUtil.getAnchorPos` | 3D FEET | Смещение от ног | `CANDIDATE` |
 
 The default `Default`/`2D` path is implemented with the Soup panel, face, health and equipment
-geometry. The 3D anchor projection is implemented but not golden-verified. Only the Stars particle
-texture is ported; the other Soup particle textures and the item-use progress panel remain
-`NOT_STARTED` parity items. `TARGET-001..032` stay `CANDIDATE` until a Soup 1.21.4 golden confirms
-the exact geometry and animation curves.
+geometry. The 3D anchor projection is implemented but not golden-verified. All textured particle
+modes plus the Glyph/Things variant atlases are ported; Cube, Pyramid and Network2D are the
+remaining particle parity items. The item-use progress arc is implemented on `sdf_arc`.
+`TARGET-001..032` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact geometry and
+animation curves.
 
 ---
 

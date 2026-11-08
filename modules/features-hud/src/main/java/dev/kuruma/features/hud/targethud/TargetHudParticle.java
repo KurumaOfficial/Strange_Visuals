@@ -1,14 +1,15 @@
 package dev.kuruma.features.hud.targethud;
 
+import net.minecraft.resources.Identifier;
+
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * One TargetHud particle.
  *
  * <p>Motion, drag, radial slowdown, rotation and 20-tick lifetime mirror Soup's
- * {@code TargetHudParticle}. Only the {@link TargetHudParticleMode#STARS} texture is ported in this
- * task; the particle model is kept independent of rendering so more modes can be added without
- * changing the spawn logic.</p>
+ * {@code TargetHudParticle}. The particle stores the texture chosen at spawn so Glyph/Things can
+ * pick a random variant without allocating in the render loop.</p>
  */
 final class TargetHudParticle {
     private final float spawnX;
@@ -16,6 +17,7 @@ final class TargetHudParticle {
     private final float baseSpeed;
     private final float maxRadius;
     private final TargetHudParticleMode type;
+    private final Identifier texture;
     private final int color;
     private final int maxAge;
 
@@ -40,6 +42,7 @@ final class TargetHudParticle {
         float size,
         int color,
         TargetHudParticleMode type,
+        Identifier texture,
         float lifetime,
         float baseSpeed,
         float maxRadius
@@ -55,6 +58,7 @@ final class TargetHudParticle {
         this.size = size;
         this.color = color;
         this.type = type;
+        this.texture = texture;
         this.baseSpeed = baseSpeed;
         this.maxRadius = maxRadius;
         int baseAge = Math.max(1, (int) (lifetime * 20.0f));
@@ -130,5 +134,9 @@ final class TargetHudParticle {
 
     TargetHudParticleMode type() {
         return type;
+    }
+
+    Identifier texture() {
+        return texture;
     }
 }
