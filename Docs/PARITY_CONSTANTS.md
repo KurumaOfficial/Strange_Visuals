@@ -808,6 +808,25 @@ tracked from `ClientLevel.removeEntity` and submitted in `WorldRenderEvents.AFTE
 `EC-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the texture appearance, model
 part offsets and break timing.
 
+### 3.24. BlockHighLight (Soup `BlockHighLight` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| BH-001 | `FILL_ALPHA` | `0.1` | Soup `drawBox` → `ColorUtil.multAlpha(color, 0.1F)` | Fill | Прозрачность заливки | `CANDIDATE` |
+| BH-002 | `LINE_WIDTH` | `2.0` | Soup `drawShapeAlternative(..., 2.0F, ...)` | Outline | Толщина линий | `CANDIDATE` |
+| BH-003 | `DEPTH` | `true` | Soup `drawShapeAlternative(..., true)` | Fill + outline | Depth-тест | `CANDIDATE` |
+| BH-004 | `BOX_INFLATE` | `0.001` block | Soup `drawBox` → `box.expand(0.001)` | Fill | Защита от z-fighting | `CANDIDATE` |
+| BH-005 | `FILL_QUADS` | 6 faces per box | Soup `drawBox` | Fill | Геометрия заливки | `CANDIDATE` |
+| BH-006 | `OUTLINE_SHAPE` | `BlockState.getShape(level, pos)` | Soup `getOutlineShape(world, pos)` | Outline | Форма блока | `CANDIDATE` |
+| BH-007 | `TARGET_FILTER` | `BlockHitResult.Type.BLOCK` | Soup `onWorldRender` | Target | Только блоки | `CANDIDATE` |
+| BH-008 | `COLOR` | theme primary | Soup `ColorUtil.getClientColor()` | Fill + outline | Цвет темы | `CANDIDATE` |
+| BH-009 | `SHAPE_BOX_CACHE` | per `VoxelShape` | Soup `SHAPE_OUTLINES` | Fill | Кэш боксов | `CANDIDATE` |
+
+1.21.11 exposes the outline pass as `WorldRenderEvents.BEFORE_BLOCK_OUTLINE`; returning `false`
+suppresses vanilla and the feature draws in the same pass with the vanilla `debug_quads` and `lines`
+render types. The crosshair check matches Soup's `BlockHitResult` type filter. `BH-001..009` stay
+`CANDIDATE` until a Soup 1.21.4 golden confirms the exact fill shade and line thickness.
+
 ---
 
 ## 6. Правило обновления

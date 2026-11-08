@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F034`/`F035`/`F036`/`F037`/`F038`/`F043`/`F044` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F034`/`F035`/`F036`/`F037`/`F038`/`F043`/`F044` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -69,7 +69,7 @@
 
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
-| F026 | BlockHighLight | 0 | P3 | `NOT_STARTED` | world mixin |
+| F026 | BlockHighLight | 0 | P3 | `IN_PROGRESS` | `kuruma-features-client`; no settings; `BEFORE_BLOCK_OUTLINE` cancels the vanilla outline and draws Soup's shape highlight (theme color, fill alpha `0.1`, line width `2.0`, depth on) through the vanilla `debug_quads` and `lines` render types; crosshair must be a `BlockHitResult` of type `BLOCK`; box list cached per `VoxelShape`; goldens `tests/golden/kuruma-1.21.11/world/blockhighlight/default.png` (full block) and `partial.png` (stairs); Soup 1.21.4 golden diff pending |
 | F027 | ChinaHat | 7 | P3 | `NOT_STARTED` | feature renderer |
 | F028 | FriendsTargetRender | ~20 | P3 | `NOT_STARTED` | entity render |
 | F029 | HandsShader | 43 | P3 | `NOT_STARTED` | 9 режимов + dual |

@@ -162,6 +162,10 @@ The `F044 EndCrystal` feature reuses the vanilla `beaconBeam` entity render type
 `SubmitNodeCollector.submitCustomGeometry`; only the model texture, pose snapshots and per-part
 colors are custom. No shader or pipeline is introduced.
 
+The `F026 BlockHighLight` feature reuses the vanilla `debug_quads` and `lines` render types in the
+`BEFORE_BLOCK_OUTLINE` pass; the fill and 2 px outline are emitted as ordinary vertices through the
+world `MultiBufferSource`. No shader or pipeline is introduced.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

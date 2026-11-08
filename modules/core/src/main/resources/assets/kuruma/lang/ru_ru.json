@@ -488,5 +488,7 @@
   "setting.endcrystal.coloranimation.vertex.name": "Vertex",
   "setting.endcrystal.modelparts.outer_glass.name": "Outer Glass",
   "setting.endcrystal.modelparts.inner_glass.name": "Inner Glass",
-  "setting.endcrystal.modelparts.cube.name": "Cube"
+  "setting.endcrystal.modelparts.cube.name": "Cube",
+  "module.blockhighlight.name": "Подсветка блоков",
+  "module.blockhighlight.desc": "Подсвечивать блоки на которые вы смотрите"
 }
