@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F023` in progress; `F004` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F023` in progress; `F004` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -41,7 +41,7 @@
 |---|---|---:|---|---|---|
 | F006 | Armor | 0 | P0 | `IN_PROGRESS` | `kuruma-features-hud`, Soup hotbar-slice layout, 4 armor slots, persisted enable; `tests/golden/kuruma-1.21.11/hud/armor/default.png`; Soup 1.21.4 golden diff pending |
 | F007 | BossBars | 0 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; no Soup settings, centred 156×3.5 bars with 18 px names and 22 px rows, Soup color table, track/20% wash/80% progress layers, right cap squared while growing; vanilla overlay suppressed through `VanillaHudElement.BOSS_BARS` + `BossBarHudMixin`, live events exposed by the `BossBarSource` accessor; default baseline `tests/golden/kuruma-1.21.11/hud/bossbars/default.png`; Soup 1.21.4 golden diff pending |
-| F008 | Consumable | 5 | P1 | `NOT_STARTED` | 13 типов |
+| F008 | Consumable | 5 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 5 settings (`itemtypes` multi-select of 13 items with four defaults, `layout` Line/Column/Table, `showcount=true`, `scale=1.0` in `[0.5,2.0]`, `showbackground=true`); live inventory counts with scaled item cells and stack overlays; default `400,200`; default baseline `tests/golden/kuruma-1.21.11/hud/consumable/default.png`, Table/1.5 baseline `.../consumable/table.png`; Soup 1.21.4 golden diff pending |
 | F009 | CoolDowns | 2 | P1 | `NOT_STARTED` | mixin cooldown |
 | F010 | HotBar | 5 | P0 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 182×22 panel, 20×20 selection, 9 slots, offhand, exp level, Default/Bars status modes; default baseline `tests/golden/kuruma-1.21.11/hud/hotbar/default.png`; Soup 1.21.4 golden diff pending |
 | F011 | HotKeys | 3 | P1 | `NOT_STARTED` | Active/All |

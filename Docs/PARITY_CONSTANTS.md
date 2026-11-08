@@ -553,6 +553,32 @@ client-icon art keeps its own animated gradient and is not governed by these set
 `ICONS-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the tint phase and show/hide
 layout deltas.
 
+### 3.14. Consumable (Soup `Consumable` draggable)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| CONS-001 | `CONSUMABLE_DEFAULT_X` | 400 | Soup constructor | Position | Левый край | `CANDIDATE` |
+| CONS-002 | `CONSUMABLE_DEFAULT_Y` | 200 | Soup constructor | Position | Верхний край | `CANDIDATE` |
+| CONS-003 | `CONSUMABLE_DEFAULT_WIDTH` | 140 | Soup constructor | Panel | Стартовая ширина | `CANDIDATE` |
+| CONS-004 | `CONSUMABLE_DEFAULT_HEIGHT` | 80 | Soup constructor | Panel | Стартовая высота | `CANDIDATE` |
+| CONS-005 | `CONSUMABLE_PADDING` | 3 | Soup `padding` | Layout | Отступ сетки | `CANDIDATE` |
+| CONS-006 | `CONSUMABLE_ITEM_SIZE` | `16 × scale + 2` | Soup `itemSize` | Layout | Шаг ячейки | `CANDIDATE` |
+| CONS-007 | `CONSUMABLE_SCALE_DEFAULT` | 1.0 | Soup `scale` | Setting | Масштаб | `CANDIDATE` |
+| CONS-008 | `CONSUMABLE_SCALE_RANGE` | 0.5..2.0 | Soup `range` | Setting | Границы слайдера | `CANDIDATE` |
+| CONS-009 | `CONSUMABLE_LAYOUT_DEFAULT` | Line | Soup `layout` | Layout | Линейный режим | `CANDIDATE` |
+| CONS-010 | `CONSUMABLE_SHOW_COUNT_DEFAULT` | true | Soup `showCount` | Items | Оверлей количества | `CANDIDATE` |
+| CONS-011 | `CONSUMABLE_BACKGROUND_DEFAULT` | true | Soup `showBackground` | Panel | Фон панели | `CANDIDATE` |
+| CONS-012 | `CONSUMABLE_TABLE_COLUMNS` | `ceil(sqrt(n))` | Soup `Table` | Layout | Колонки таблицы | `CANDIDATE` |
+| CONS-013 | `CONSUMABLE_DEFAULT_ITEMS` | 4 | Soup `selected(...)` | Settings | Golden/Enchanted/Totem/Pearl | `CANDIDATE` |
+| CONS-014 | `CONSUMABLE_ITEM_TYPES` | 13 | Soup `value(...)` | Settings | Полный список типов | `CANDIDATE` |
+| CONS-015 | `CONSUMABLE_COUNT_SOURCE` | inventory 0..size | Soup `countItem` | Counts | Сумма count по слотам | `CANDIDATE` |
+
+Counts are summed across the full player inventory each client tick; a ready `ItemStack` per visible
+type is cached so the render loop only performs item draws. `Line` uses one row, `Column` one column
+and `Table` a `ceil(sqrt(n))` grid. Soup's item names are exposed through Kuruma translation keys so
+the multi-select renders localized labels. `CONS-001..015` stay `CANDIDATE` until a Soup 1.21.4
+golden confirms the cell offsets and scaled decorations.
+
 ---
 
 ## 6. Правило обновления

@@ -12,6 +12,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.ServerTpsService;
 import dev.kuruma.features.hud.armor.ArmorFeature;
 import dev.kuruma.features.hud.bossbars.BossBarsFeature;
+import dev.kuruma.features.hud.consumable.ConsumableFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
 import dev.kuruma.features.hud.icons.IconStyle;
@@ -59,5 +60,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(new PlayerInfoFeature(hud, theme, serverTps, iconStyle));
         context.features().register(new BossBarsFeature(hud, vanillaHud, theme));
         context.features().register(new NoFireFeature(fire));
+        context.features().register(new ConsumableFeature(hud, positions, theme));
     }
 }
