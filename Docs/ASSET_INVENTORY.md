@@ -233,6 +233,32 @@ The decoded Soup sources are opaque black-background masks. Kuruma sets alpha to
 channel and keeps the original RGB, so the vanilla alpha pipeline reproduces the luminance mask;
 colored textures keep their color. No Soup `legacy` filename contains the forbidden legacy name.
 
+### 1.13. World particle masks
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `star.png` | `textures/particles/star.png` | Stars | `PORTED` |
+| `heart.png` | `textures/particles/heart.png` | Hearts | `PORTED` |
+| `firefly.png` | `textures/particles/firefly.png` | Bloom | `PORTED` |
+| `blink.png` | `textures/particles/blink.png` | Blink | `PORTED` |
+| `coron.png` | `textures/particles/coron.png` | Coron | `PORTED` |
+| `dollar.png` | `textures/particles/dollar.png` | Dollar | `PORTED` |
+| `flame.png` | `textures/particles/flame.png` | Flame | `PORTED` |
+| `geometric.png` | `textures/particles/geometric.png` | Geometric | `PORTED` |
+| `snowflake.png` | `textures/particles/snowflake.png` | Snowflake | `PORTED` |
+| `holo_3.png` | `textures/particles/holo_3.png` | Logo | `PORTED` |
+| `virus.png` | `textures/particles/virus.png` | Virus | `PORTED` |
+| `holo_old.png` | `textures/vanilla/holo_old.png` | Holo Old | `PORTED` |
+| `sword.png` | `textures/vanilla/sword.png` | Sword | `PORTED` |
+| `glyph/*.png` | `textures/particles/glyph/*.png` | Glyph (11) | `PORTED` |
+| `glyph_alt/*.png` | `textures/particles/glyph_alt/*.png` | Things (14) | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/particles/`.
+
+The masks are the alpha-converted TargetHud copies already used by `F018`. The shared
+`ParticleRenderer` consumes them through `entityTranslucentEmissive`; Cube/Pyramid/Network are
+geometry and have no textures.
+
 ---
 
 ## 2. Fonts

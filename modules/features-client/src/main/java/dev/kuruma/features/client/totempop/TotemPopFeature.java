@@ -4,6 +4,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.input.KeyInputListener;
 import dev.kuruma.api.input.KeyInputService;
+import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.Settings;
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,7 @@ public final class TotemPopFeature implements Feature {
     private final Setting<Integer> fakeTotemKey;
     private final List<Setting<?>> settings;
     private final KeyInputService keyInput;
+    private final TotemParticleService totemParticles;
     private final KeyInputListener listener = this::onKey;
     private boolean active;
 
@@ -47,13 +49,14 @@ public final class TotemPopFeature implements Feature {
      *
      * @param keyInput key dispatcher
      */
-    public TotemPopFeature(KeyInputService keyInput) {
+    public TotemPopFeature(KeyInputService keyInput, TotemParticleService totemParticles) {
         this.totemSize = Settings.floating("size", 0.4f, 0.1f, 1.0f);
         this.totemAlpha = Settings.floating("alpha", 0.9f, 0.1f, 1.0f);
         this.totemVolume = Settings.floating("volume", 1.0f, 0.0f, 1.0f);
         this.fakeTotemKey = Settings.keyBind("fakekey", DEFAULT_FAKE_KEY);
         this.settings = List.of(totemSize, totemAlpha, totemVolume, fakeTotemKey);
         this.keyInput = Objects.requireNonNull(keyInput, "keyInput");
+        this.totemParticles = totemParticles;
     }
 
     @Override
@@ -101,20 +104,24 @@ public final class TotemPopFeature implements Feature {
     }
 
     private void playTotemEffect(ClientLevel level, LivingEntity entity) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int index = 0; index < 30; index++) {
-            double x = entity.getX() + (random.nextDouble() - 0.5) * entity.getBbWidth() * 2.0;
-            double y = entity.getY() + random.nextDouble() * entity.getBbHeight();
-            double z = entity.getZ() + (random.nextDouble() - 0.5) * entity.getBbWidth() * 2.0;
-            level.addParticle(
-                ParticleTypes.TOTEM_OF_UNDYING,
-                x,
-                y,
-                z,
-                (random.nextDouble() - 0.5) * 0.4,
-                random.nextDouble() * 0.5,
-                (random.nextDouble() - 0.5) * 0.4
-            );
+        if (totemParticles != null && totemParticles.active()) {
+            totemParticles.onTotem(entity);
+        } else {
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            for (int index = 0; index < 30; index++) {
+                double x = entity.getX() + (random.nextDouble() - 0.5) * entity.getBbWidth() * 2.0;
+                double y = entity.getY() + random.nextDouble() * entity.getBbHeight();
+                double z = entity.getZ() + (random.nextDouble() - 0.5) * entity.getBbWidth() * 2.0;
+                level.addParticle(
+                    ParticleTypes.TOTEM_OF_UNDYING,
+                    x,
+                    y,
+                    z,
+                    (random.nextDouble() - 0.5) * 0.4,
+                    random.nextDouble() * 0.5,
+                    (random.nextDouble() - 0.5) * 0.4
+                );
+            }
         }
         level.playLocalSound(
             entity.getX(),

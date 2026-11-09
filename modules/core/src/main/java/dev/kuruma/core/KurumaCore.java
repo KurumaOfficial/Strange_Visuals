@@ -22,6 +22,7 @@ import dev.kuruma.api.render.HandTweakService;
 import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
+import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.sound.HitSoundService;
 import dev.kuruma.api.text.NameProtectionService;
@@ -102,6 +103,7 @@ public final class KurumaCore implements ClientModInitializer {
     private EndCrystalService endCrystalService;
     private HitSoundService hitSoundService;
     private HandTweakService handTweakService;
+    private TotemParticleService totemParticleService;
     private NameProtectionService nameProtectionService;
     private boolean firstTickLogged;
 
@@ -130,6 +132,7 @@ public final class KurumaCore implements ClientModInitializer {
         endCrystalService = services.find(EndCrystalService.class);
         hitSoundService = services.find(HitSoundService.class);
         handTweakService = services.find(HandTweakService.class);
+        totemParticleService = services.find(TotemParticleService.class);
         nameProtectionService = services.find(NameProtectionService.class);
 
         Path configFile = FabricLoader.getInstance()
@@ -323,6 +326,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static HandTweakService handTweakService() {
         KurumaCore core = instance;
         return core == null ? null : core.handTweakService;
+    }
+
+    /**
+     * Returns the totem-particle bridge, or {@code null} before registration.
+     *
+     * @return totem-particle service
+     */
+    public static TotemParticleService totemParticleService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.totemParticleService;
     }
 
     /**

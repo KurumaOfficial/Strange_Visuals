@@ -12,6 +12,7 @@ import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.HandTweakService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
+import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.sound.HitSoundService;
 import dev.kuruma.api.text.NameProtectionService;
@@ -35,6 +36,7 @@ import dev.kuruma.features.client.nameprotect.NameProtectFeature;
 import dev.kuruma.features.client.targetrender.TargetRenderFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
 import dev.kuruma.features.client.time.TimeFeature;
+import dev.kuruma.features.client.totemparticles.TotemParticlesFeature;
 import dev.kuruma.features.client.totempop.TotemPopFeature;
 import dev.kuruma.features.client.trails.TrailsFeature;
 
@@ -55,7 +57,10 @@ public final class ClientFeatureProvider implements FeatureProvider {
         KeyInputService keyInput = context.service(KeyInputService.class);
         MenuService menus = context.service(MenuService.class);
         context.features().register(new KeyBindFeature(keyInput, menus));
-        context.features().register(new TotemPopFeature(keyInput));
+        TotemParticlesFeature totemParticles = new TotemParticlesFeature(theme);
+        context.features().register(totemParticles);
+        context.services().register(TotemParticleService.class, totemParticles);
+        context.features().register(new TotemPopFeature(keyInput, totemParticles));
         context.features().register(new LanguageFeature(localization));
         context.features().register(new ThemeFeature(theme));
         context.features().register(new FogFeature(fog, theme));

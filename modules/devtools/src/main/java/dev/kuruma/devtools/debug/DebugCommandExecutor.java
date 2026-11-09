@@ -10,6 +10,7 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiSelect;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
+import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
@@ -119,6 +120,7 @@ public final class DebugCommandExecutor {
             case "use_item" -> useItem(arguments);
             case "attack" -> attack();
             case "jump" -> jump();
+            case "totem" -> totem();
             case "move" -> move(arguments);
             case "perspective" -> perspective(arguments);
             case "logs" -> logs(arguments);
@@ -278,6 +280,18 @@ public final class DebugCommandExecutor {
         }
         minecraft.player.jumpFromGround();
         return result("jump", true);
+    }
+
+    private JsonObject totem() {
+        if (minecraft.player == null) {
+            return error("No player in world");
+        }
+        TotemParticleService service = KurumaCore.totemParticleService();
+        if (service == null || !service.active()) {
+            return error("TotemParticles is not active");
+        }
+        service.onTotem(minecraft.player);
+        return result("totem", true);
     }
 
     private JsonObject move(JsonObject arguments) {

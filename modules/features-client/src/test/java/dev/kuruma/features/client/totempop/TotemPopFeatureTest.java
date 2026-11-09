@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TotemPopFeatureTest {
     @Test
     void mirrorsSoupDefaults() {
-        TotemPopFeature feature = new TotemPopFeature(new TestInput());
+        TotemPopFeature feature = new TotemPopFeature(new TestInput(), null);
 
         assertEquals("totempop", feature.id());
         assertEquals(FeatureCategory.HUD, feature.category());
@@ -30,7 +30,7 @@ class TotemPopFeatureTest {
     @Test
     void registersItsListener() {
         TestInput input = new TestInput();
-        TotemPopFeature feature = new TotemPopFeature(input);
+        TotemPopFeature feature = new TotemPopFeature(input, null);
 
         feature.onRegister();
 

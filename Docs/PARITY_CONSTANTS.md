@@ -1142,6 +1142,36 @@ The ten legacy masks and two bloom masks are converted to white RGB + luminance 
 legacy art keeps its RGB. `TG-001..022` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the
 exact quad size, billboard order and ghost trajectories.
 
+### 3.37. TotemParticles (Soup `TotemParticles` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TPP-001 | `COLOR_MODE_DEFAULT` | `Vanilla` | Soup `colormode` | Settings | Ванильные цвета | `CANDIDATE` |
+| TPP-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Палитра | `CANDIDATE` |
+| TPP-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет | `CANDIDATE` |
+| TPP-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Волна/вершины | `CANDIDATE` |
+| TPP-005 | `MODE_DEFAULT` | `Bloom` | Soup `mode` | Settings | 18 режимов | `CANDIDATE` |
+| TPP-006 | `PHYSICS_DEFAULT` | `Fly` | Soup `physics` | Settings | Fall/Fly | `CANDIDATE` |
+| TPP-007 | `PARTICLE_COUNT_DEFAULT` | `30` in `[10, 70]` | Soup `particlecount` | Emitter | Количество | `CANDIDATE` |
+| TPP-008 | `EMITTER_DURATION_DEFAULT` | `30` in `[10, 60]` | Soup `emitterduration` | Emitter | Длительность | `CANDIDATE` |
+| TPP-009 | `LIFETIME_DEFAULT` | `3` s in `[1, 10]` | Soup `lifetime` | Particles | Жизнь | `CANDIDATE` |
+| TPP-010 | `SPEED_DEFAULT` | `0.5` in `[0.1, 3]` | Soup `speed` | Motion | Скорость | `CANDIDATE` |
+| TPP-011 | `SCALE_DEFAULT` | `1.5` in `[0.5, 3]` | Soup `scale` | Render | Размер | `CANDIDATE` |
+| TPP-012 | `LINK_DISTANCE_DEFAULT` | `1.0` in `[0.5, 2]` | Soup `linkdistance` | Network | Связи | `CANDIDATE` |
+| TPP-013 | `MOTION` | gaussian `0.1 × speed` | Soup `initMotion` | Physics | Разлёт | `CANDIDATE` |
+| TPP-014 | `PHYSICS` | friction `0.9`, Fly gravity `−0.001`, Fall gravity `−0.001` | Soup `AbstractParticle` | Physics | Движение | `CANDIDATE` |
+| TPP-015 | `AGE` | `lifeTime × 20 + random(0..20)` ticks | Soup `AbstractParticle` | Lifetime | Затухание | `CANDIDATE` |
+| TPP-016 | `EMITTER` | initial burst + `max(1, count / duration)` per tick | Soup `TotemParticles` | Emitter | Поток | `CANDIDATE` |
+| TPP-017 | `VANILLA_COLORS` | 25% warm `(0.6..0.8, 0.6..0.9, 0..0.2)`, else green `(0.1..0.3, 0.4..0.7, 0..0.2)` | Soup `getParticleColor` | Color | Ванильный разброс | `CANDIDATE` |
+| TPP-018 | `RENDER_SCALE` | `0.07` world units × size | Soup `WorldParticle` | Render | Масштаб | `CANDIDATE` |
+| TPP-019 | `TEXTURES` | 13 masks + 11 Glyph + 14 Things | Soup particle assets | Render | Ассеты | `CANDIDATE` |
+| TPP-020 | `TOTEM_EVENT` | entity status `35` | Soup `ClientPlayNetworkHandlerMixin` | Hook | Реальный тотем | `CANDIDATE` |
+
+1.21.11 exposes `ClientboundEntityEventPacket` status 35 through
+`ClientPacketListener.handleEntityEvent`; the hook cancels vanilla handling, replays `TOTEM_USE` and
+the floating item, and forwards the entity to the feature. `TPP-001..020` stay `CANDIDATE` until a
+Soup 1.21.4 golden confirms the texture set, additive blend and emitter timing.
+
 ---
 
 ## 6. Правило обновления
