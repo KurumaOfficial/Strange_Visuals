@@ -910,6 +910,35 @@ batch after all bubbles. The Soup `Holo` style is renamed `Aura` under the Kurum
 `BB-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive glow, exact
 billboard orientation and alpha/scale timing.
 
+### 3.28. FakePlayer (Soup `FakePlayer` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| FP-001 | `AUTO_TOTEM_DEFAULT` | `false` | Soup `autototem` | Settings | Авто-тотем | `CANDIDATE` |
+| FP-002 | `REGEN_DEFAULT` | `true` | Soup `regen` | Settings | Регенерация | `CANDIDATE` |
+| FP-003 | `INVISIBILITY_DEFAULT` | `false` | Soup `invisibility` | Settings | Невидимость | `CANDIDATE` |
+| FP-004 | `ARMOR_DEFAULT` | empty | Soup `armor` | Settings | Броня | `CANDIDATE` |
+| FP-005 | `PROFILE_NAME` | `[Fake]` | Soup `FakePlayerEntity` | Entity | Имя | `CANDIDATE` |
+| FP-006 | `PROFILE_UUID` | synthetic from owner UUID | Soup profile copy (adapted) | Entity | Уникальный UUID | `CANDIDATE` |
+| FP-007 | `SPAWN` | owner position/rotation/health | Soup `copyDataFromLocalPlayer` | Entity | Стартовое состояние | `CANDIDATE` |
+| FP-008 | `PHYSICS` | `noGravity`, `noPhysics`, not pushable | Soup entity overrides | Entity | Стабильный манекен | `CANDIDATE` |
+| FP-009 | `PROJECTILES` | `canBeHitByProjectile=false` | Soup entity override | Entity | Игнорировать снаряды | `CANDIDATE` |
+| FP-010 | `ATTACK_CANCEL` | `AttackEntityCallback` → `FAIL` | Soup packet cancel | Combat | Локальный удар | `CANDIDATE` |
+| FP-011 | `DAMAGE_TABLE` | sword/axe/pickaxe/shovel values | Soup `getDamageForItem` | Combat | Базовый урон | `CANDIDATE` |
+| FP-012 | `STRENGTH_WEAKNESS` | `+3×(amp+1)` / `−4×(amp+1)` | Soup `calculateDamage` | Combat | Эффекты | `CANDIDATE` |
+| FP-013 | `CRIT_MULTIPLIER` | `×1.5` | Soup `handleAttack` | Combat | Крит | `CANDIDATE` |
+| FP-014 | `HURT_ANIMATION` | `hurtTime=10`, `hurtDuration=10` | Soup damage | Entity | Красный флеш | `CANDIDATE` |
+| FP-015 | `REGEN_RATE` | every 10 ticks, `+10` up to `20` | Soup `onTick` | Entity | Восстановление | `CANDIDATE` |
+| FP-016 | `TOTEM_POP` | `health+absorption <= damage` → `health=1`, `absorption=8` | Soup totem branch | Combat | Авто-тотем | `CANDIDATE` |
+| FP-017 | `DEATH_REMOVE` | 10 ticks after death | Soup `deathTime` | Entity | Удаление | `CANDIDATE` |
+| FP-018 | `DEATH_BEHAVIOR` | module stays enabled in Kuruma | Soup disables module | Lifecycle | Расхождение | `CANDIDATE` |
+
+1.21.11 exposes the client attack through Fabric's `AttackEntityCallback`; returning `FAIL` cancels
+the packet, so no `PlayerInteractEntityC2SPacket` reflection is needed. The dummy uses a synthetic
+UUID to avoid the duplicate-entity warning when the local profile UUID is reused.
+`FP-001..018` stay `CANDIDATE` until a Soup 1.21.4 golden confirms skin/name rendering and the
+exact death/disable flow.
+
 ---
 
 ## 6. Правило обновления

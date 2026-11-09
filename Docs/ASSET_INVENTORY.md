@@ -127,6 +127,9 @@ or the vanilla font.
 `F030 Hitboxes` ports no assets: it draws entity bounding boxes with the world
 `debug_quads`/`lines` render types.
 
+`F001 FakePlayer` ports no assets: it reuses the vanilla player model and a default/synthetic
+profile skin.
+
 ### 1.8. EndCrystal texture
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |

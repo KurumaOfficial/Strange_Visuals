@@ -597,5 +597,19 @@
   "setting.hitbubbles.interpolation.bounce.name": "Bounce",
   "setting.hitbubbles.interpolation.ease_out.name": "Ease Out",
   "setting.hitbubbles.interpolation.spring.name": "Spring",
-  "setting.hitbubbles.interpolation.decelerate.name": "Decelerate"
+  "setting.hitbubbles.interpolation.decelerate.name": "Decelerate",
+  "module.fakeplayer.name": "Fake Player",
+  "module.fakeplayer.desc": "Fake player for testing",
+  "setting.fakeplayer.autototem.name": "Auto Totem",
+  "setting.fakeplayer.autototem.desc": "Automatically equip totem",
+  "setting.fakeplayer.regen.name": "Regen",
+  "setting.fakeplayer.regen.desc": "Enable regeneration",
+  "setting.fakeplayer.invisibility.name": "Invisibility",
+  "setting.fakeplayer.invisibility.desc": "Make the fake player invisible",
+  "setting.fakeplayer.armor.name": "Armor",
+  "setting.fakeplayer.armor.desc": "Equip armor pieces",
+  "setting.fakeplayer.armor.helmet.name": "Helmet",
+  "setting.fakeplayer.armor.chestplate.name": "Chestplate",
+  "setting.fakeplayer.armor.leggings.name": "Leggings",
+  "setting.fakeplayer.armor.boots.name": "Boots"
 }

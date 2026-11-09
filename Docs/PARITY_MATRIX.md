@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F030`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F046` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F001`/`F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F030`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F046` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -29,7 +29,7 @@
 
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
-| F001 | FakePlayer | 4 | P2 | `NOT_STARTED` | 3 миксина + entity rendering |
+| F001 | FakePlayer | 4 | P2 | `IN_PROGRESS` | `kuruma-features-client`; all 4 Soup settings (`autototem=false`, `regen=true`, `invisibility=false`, empty armor multiselect); `FakePlayerEntity extends RemotePlayer` spawned client-side with a synthetic `[Fake]` profile, no gravity/physics, no pushing/projectiles; `AttackEntityCallback` cancels the real attack and applies Soup damage (item table, strength/weakness, crit), hurt animation, sounds, crit particles and offhand-totem pop; damage/regen/armor/invisibility tick; golden `tests/golden/kuruma-1.21.11/other/fakeplayer/default.png`; Soup disables the module on dummy death while Kuruma keeps it enabled with no dummy until toggled; Soup 1.21.4 golden diff pending |
 | F002 | KeyBind | 1 | P2 | `NOT_STARTED` | Keybinding-хук |
 | F003 | Language | 1 | P0 | `IN_PROGRESS` | en/ru; settings/config/localization + GUI row готовы, golden diff pending |
 | F004 | StyleSwitcher | 2 | P0 | `BLOCKED` | В Soup 3.0.0-beta исходник StyleSwitcher/GUI-HUD theme registry отсутствует: темы жёстко заданы, `Theme` управляет только палитрами. Нужен owner decision: ADR на вырезание или указание версии-источника |
