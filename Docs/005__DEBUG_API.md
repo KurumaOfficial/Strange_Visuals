@@ -74,7 +74,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action` | GLFW key press; событие также проходит через `KeyInputService` |
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |
-| `attack` | — | атаковать сущность под прицелом через `MultiPlayerGameMode.attack` |
+| `attack` | — | атаковать сущность под прицелом через `MultiPlayerGameMode.attack`; также запускает smoke `HitBubbles`/`HitParticles` |
 | `jump` | — | прыгнуть с земли через `LocalPlayer.jumpFromGround` (для smoke JumpCircles) |
 | `totem` | — | вызвать custom-эффект TotemParticles у локального игрока (для smoke) |
 | `move` | `x`, `y`, `z` (optional) | задать `deltaMovement` игрока для smoke-движения (Trails) |

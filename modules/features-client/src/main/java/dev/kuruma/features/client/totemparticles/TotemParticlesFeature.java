@@ -6,6 +6,7 @@ import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.particles.ParticleColorMode;
+import dev.kuruma.features.client.particles.ParticleGlyphs;
 import dev.kuruma.features.client.particles.ParticleMode;
 import dev.kuruma.features.client.particles.ParticlePhysics;
 import dev.kuruma.features.client.particles.ParticleRenderer;
@@ -29,16 +30,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class TotemParticlesFeature implements Feature, TotemParticleService {
     /** Stable feature identifier. */
     public static final String ID = "totemparticles";
-
-    private static final String[] GLYPH_TEXTURES = {
-        "abs.png", "arrow.png", "arrow_line.png", "circle.png", "cross.png",
-        "inf.png", "line.png", "quad.png", "star.png", "triangle.png", "zigzag.png"
-    };
-    private static final String[] GLYPH_ALT_TEXTURES = {
-        "abs.png", "arrow.png", "arrow_line.png", "blink_outline.png", "circle.png",
-        "cross.png", "flower.png", "inf.png", "line.png", "quad.png", "holo.png",
-        "holo_2.png", "triangle.png", "zigzag.png"
-    };
 
     private final TotemParticlesSettings settings;
     private final ParticleRenderer renderer;
@@ -100,7 +91,13 @@ public final class TotemParticlesFeature implements Feature, TotemParticleServic
         if (!active || entity == null) {
             return;
         }
-        emitters.add(new Emitter(entity, System.currentTimeMillis(), settings.emitterDuration()));
+        emitters.add(
+            new Emitter(
+                entity,
+                System.currentTimeMillis(),
+                (int) settings.emitterDuration()
+            )
+        );
         int count = Math.round(settings.particleCount());
         for (int index = 0; index < count; index++) {
             spawn(entity);
@@ -121,7 +118,7 @@ public final class TotemParticlesFeature implements Feature, TotemParticleServic
             }
             int perTick = Math.max(
                 1,
-                Math.round(settings.particleCount() / settings.emitterDuration())
+                (int) settings.particleCount() / (int) settings.emitterDuration()
             );
             for (int spawn = 0; spawn < perTick; spawn++) {
                 spawn(emitter.entity());
@@ -142,9 +139,9 @@ public final class TotemParticlesFeature implements Feature, TotemParticleServic
             : randomPhysics(random);
         String glyph = null;
         if (mode == ParticleMode.GLYPH) {
-            glyph = GLYPH_TEXTURES[random.nextInt(GLYPH_TEXTURES.length)];
+            glyph = ParticleGlyphs.randomGlyph(random);
         } else if (mode == ParticleMode.THINGS) {
-            glyph = GLYPH_ALT_TEXTURES[random.nextInt(GLYPH_ALT_TEXTURES.length)];
+            glyph = ParticleGlyphs.randomThing(random);
         }
         particles.add(new WorldParticle(
             (float) entity.getX(),
@@ -224,9 +221,9 @@ public final class TotemParticlesFeature implements Feature, TotemParticleServic
         );
     }
 
-    private record Emitter(Entity entity, long startMs, float durationTicks) {
+    private record Emitter(Entity entity, long startMs, int durationTicks) {
         boolean expired(long now) {
-            return now - startMs > (long) (durationTicks * 50.0f);
+            return now - startMs > (long) durationTicks * 50L;
         }
     }
 }

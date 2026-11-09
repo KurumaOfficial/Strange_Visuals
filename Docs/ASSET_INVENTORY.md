@@ -257,7 +257,10 @@ Location: `modules/features-client/src/main/resources/assets/kuruma_features_cli
 
 The masks are the alpha-converted TargetHud copies already used by `F018`. The shared
 `ParticleRenderer` consumes them through `entityTranslucentEmissive`; Cube/Pyramid/Network are
-geometry and have no textures.
+geometry and have no textures. Both `F042 TotemParticles` and `F041 HitParticles` use this same
+texture set and the shared Glyph/Things pools. Soup's `glyph_alt/holo.png` and
+`glyph_alt/holo_2.png` are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the
+`ParticleGlyphs` pools reference only the packaged names and a test verifies every file exists.
 
 ---
 

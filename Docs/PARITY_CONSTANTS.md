@@ -1172,6 +1172,36 @@ exact quad size, billboard order and ghost trajectories.
 the floating item, and forwards the entity to the feature. `TPP-001..020` stay `CANDIDATE` until a
 Soup 1.21.4 golden confirms the texture set, additive blend and emitter timing.
 
+### 3.38. HitParticles (Soup `HitParticles` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HP-001 | `COLOR_MODE_DEFAULT` | `Sync`, options `Sync`/`Custom` | Soup `colormode` | Settings | Только два режима | `CANDIDATE` |
+| HP-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Палитра | `CANDIDATE` |
+| HP-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет | `CANDIDATE` |
+| HP-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Волна/вершины | `CANDIDATE` |
+| HP-005 | `MODE_DEFAULT` | `Stars`, `Hearts`, `Bloom` | Soup `mode` | Settings | 18 режимов, без `Text` | `CANDIDATE` |
+| HP-006 | `PHYSICS_DEFAULT` | `Fly` | Soup `physics` | Settings | Fall/Fly | `CANDIDATE` |
+| HP-007 | `SCALE_DEFAULT` | `3` in `[1, 10]` | Soup `scale` | Render | Размер | `CANDIDATE` |
+| HP-008 | `HEAL_COLOR` | `0xFF2FD940` | Soup `healcolor` | Settings | Мёртвый Text-режим | `CANDIDATE` |
+| HP-009 | `DAMAGE_COLOR` | `0xFFF12733` | Soup `damagecolor` | Settings | Мёртвый Text-режим | `CANDIDATE` |
+| HP-010 | `LINK_DISTANCE_DEFAULT` | `3` in `[1, 10]` | Soup `linkdistance` | Network | Связи | `CANDIDATE` |
+| HP-011 | `SPAWN_LOC_DEFAULT` | `Hit Loc` | Soup `spawnloc` | Emitter | Точка попадания | `CANDIDATE` |
+| HP-012 | `SHOW_SELF_DEFAULT` | `true` | Soup `showself` | Hit filter | Удар по себе | `CANDIDATE` |
+| HP-013 | `ONLY_CRITS_DEFAULT` | `false` | Soup `onlycrits` | Hit filter | Критический удар | `CANDIDATE` |
+| HP-014 | `AMOUNT_DEFAULT` | `2` in `[1, 5]` | Soup `amount` | Emitter | Частиц за тик | `CANDIDATE` |
+| HP-015 | `SPAWN_FREQUENCY_DEFAULT` | `1` in `[1, 10]` ticks | Soup `spawnfrequency` | Emitter | Длительность эмиттера | `CANDIDATE` |
+| HP-016 | `LIFETIME_DEFAULT` | `2` s in `[1, 15]` | Soup `lifetime` | Particles | Жизнь | `CANDIDATE` |
+| HP-017 | `SPEED_DEFAULT` | `2` in `[1, 20]` | Soup `speed` | Motion | Скорость | `CANDIDATE` |
+| HP-018 | `MOTION` | gaussian `0.05 × speed` | Soup `HitParticles.initMotion` | Physics | Разлёт | `CANDIDATE` |
+| HP-019 | `EMITTER` | `amount` particles per tick for `spawnfrequency` ticks | Soup `HitParticles` | Emitter | Поток | `CANDIDATE` |
+| HP-020 | `CRIT` | attack strength `> 0.9`, falling, not grounded/climbing/in water/blind/vehicle/sprinting | Soup `isCrit` | Attack | Only Crits | `CANDIDATE` |
+
+The `AttackEntityCallback` listener must be registered before `FakePlayer`, otherwise Fabric stops
+the callback chain at FakePlayer's `FAIL` result and no hit particles spawn on the training dummy.
+`HP-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, particle
+scale and hit-position offset.
+
 ---
 
 ## 6. Правило обновления

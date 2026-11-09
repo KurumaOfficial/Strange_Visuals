@@ -26,6 +26,7 @@ import dev.kuruma.features.client.fog.FogFeature;
 import dev.kuruma.features.client.fakeplayer.FakePlayerFeature;
 import dev.kuruma.features.client.hitboxes.HitboxesFeature;
 import dev.kuruma.features.client.hitbubbles.HitBubblesFeature;
+import dev.kuruma.features.client.hitparticles.HitParticlesFeature;
 import dev.kuruma.features.client.handtweaks.HandTweaksFeature;
 import dev.kuruma.features.client.hitsounds.HitSoundsFeature;
 import dev.kuruma.features.client.jumpcircles.JumpCirclesFeature;
@@ -70,6 +71,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new TimeFeature(time));
         context.features().register(new BlockHighLightFeature(theme));
         context.features().register(new HitboxesFeature(theme, friends));
+        context.features().register(new HitParticlesFeature(theme));
         context.features().register(new FakePlayerFeature());
         context.features().register(new HitBubblesFeature(theme));
         context.features().register(new JumpCirclesFeature(theme));
