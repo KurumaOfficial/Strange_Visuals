@@ -15,6 +15,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -117,6 +118,8 @@ public final class DebugCommandExecutor {
             case "screenshot" -> screenshot(arguments);
             case "use_item" -> useItem(arguments);
             case "attack" -> attack();
+            case "jump" -> jump();
+            case "perspective" -> perspective(arguments);
             case "logs" -> logs(arguments);
             default -> error("Unknown command: " + command);
         };
@@ -266,6 +269,31 @@ public final class DebugCommandExecutor {
         }
         minecraft.gameMode.attack(minecraft.player, entityHit.getEntity());
         return result("attack", true);
+    }
+
+    private JsonObject jump() {
+        if (minecraft.player == null) {
+            return error("No player in world");
+        }
+        minecraft.player.jumpFromGround();
+        return result("jump", true);
+    }
+
+    private JsonObject perspective(JsonObject arguments) {
+        String mode = arguments.has("mode")
+            ? arguments.get("mode").getAsString()
+            : "THIRD_PERSON_BACK";
+        CameraType type = switch (mode) {
+            case "FIRST_PERSON" -> CameraType.FIRST_PERSON;
+            case "THIRD_PERSON_BACK" -> CameraType.THIRD_PERSON_BACK;
+            case "THIRD_PERSON_FRONT" -> CameraType.THIRD_PERSON_FRONT;
+            default -> null;
+        };
+        if (type == null) {
+            return error("Unknown perspective: " + mode);
+        }
+        minecraft.options.setCameraType(type);
+        return result("perspective", true);
     }
 
     private JsonObject screenshot(JsonObject arguments) {

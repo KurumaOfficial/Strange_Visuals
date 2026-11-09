@@ -181,6 +181,14 @@ alpha-converted Soup circle masks. It introduces no custom shader, render type o
 The `F001 FakePlayer` feature reuses the vanilla `RemotePlayer` entity and player renderer. It
 introduces no custom shader, render type or pipeline.
 
+The `F031 JumpCircles` feature reuses `RenderTypes.entityTranslucentEmissive` with the shared
+alpha-converted Soup circle masks and one batch flush per frame. It introduces no custom shader,
+render type or pipeline.
+
+The `F027 ChinaHat` feature reuses the vanilla `debugQuads` (cone fill, both sides) and `lines`
+(brim outline) render types in `WorldRenderEvents.AFTER_ENTITIES`, with one flush after both passes.
+It introduces no custom shader, render type or pipeline.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

@@ -1,0 +1,25 @@
+# Kuruma World — Jump Circles
+
+`default.png` — `F031 JumpCircles` on Minecraft `1.21.11`, GUI scale `2`, `en_us`, Soup defaults
+(`colormode=Sync`, `colorcount=Solo`, Soup four-color palette, `coloranimation=Wave`,
+`circlestyle=Default`, `animationtype=Both`, `1.0/1.5/1.0` durations, `Bounce`/`Smooth`,
+`rotatespeed=2.0`, `circlescale=1.0`). Survival in the clean `WatermarkWorld` scene at the spawn
+viewpoint (`time=6000`, clear weather, full health/hunger, empty hotbar, no chat) with the camera in
+`THIRD_PERSON_BACK`, yaw `180`, pitch `35`.
+
+The devtools `jump` command called `LocalPlayer.jumpFromGround()`; the screenshot was taken about
+0.55 s later, while the 1.0 s appear stage and 1.5 s hold stage still overlap the player. The Soup
+Sync color tints the 2×1 ground quad with the theme accent (`0xFFE91E63`). The quad lies in the
+world XZ plane at the take-off position plus `0.01`, the ground-plane equivalent of Soup's
+camera-relative `X90` quad, and rotates with the per-circle random angular velocity. All other
+Kuruma features are disabled.
+
+Smoke checks covered the four textures (`Default`, `Bold`, `Portal`, `Aura`), a custom green/yellow
+BOLD palette, `Wave`/`Vertex` colors, the three animation channels and the full
+appear/hold/disappear lifecycle. No texture, pipeline or batch errors were logged. `Aura` is the
+Kuruma name for Soup's `Holo` style.
+
+This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
+scene is still missing. Soup hooks `LivingEntity.jump`; Kuruma approximates it in the client tick
+with an `onGround` transition plus `deltaY > 0.1`. The flat quad is visually equivalent to Soup's
+camera-relative tilt; additive glow and stage timing remain parity items.

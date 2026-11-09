@@ -939,6 +939,64 @@ UUID to avoid the duplicate-entity warning when the local profile UUID is reused
 `FP-001..018` stay `CANDIDATE` until a Soup 1.21.4 golden confirms skin/name rendering and the
 exact death/disable flow.
 
+### 3.29. ChinaHat (Soup `ChinaHat` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| CH-001 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет темы | `CANDIDATE` |
+| CH-002 | `COLOR_COUNT_DEFAULT` | `Quartet` | Soup `colorcount` | Settings | Четыре цвета | `CANDIDATE` |
+| CH-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет градиента | `CANDIDATE` |
+| CH-004 | `CENTER_ALPHA_DEFAULT` | `1.0` in `[0, 1]` | Soup `centeralpha` | Render | Прозрачность вершины | `CANDIDATE` |
+| CH-005 | `EDGE_ALPHA_DEFAULT` | `0.4` in `[0, 1]` | Soup `edgealpha` | Render | Прозрачность краёв | `CANDIDATE` |
+| CH-006 | `RENDER_ON_FRIENDS_DEFAULT` | `true` | Soup `renderonfriends` | Friends | Шляпа на друзьях | `CANDIDATE` |
+| CH-007 | `ROTATION_SPEED_DEFAULT` | `-0.2` in `[-3, 3]` | Soup `rotationspeed` | Animation | Скорость вращения | `CANDIDATE` |
+| CH-008 | `ANCHOR` | `playerY + bbHeight` | Soup player feature anchor | Render | Точка шляпы | `CANDIDATE` |
+| CH-009 | `CONE_GEOMETRY` | apex `y=0.3`, brim `y=0`, radius `0.65` | Soup hat model | Render | Форма конуса | `CANDIDATE` |
+| CH-010 | `CONE_SEGMENTS` | `360/9 = 40` | Soup hat model | Render | Треугольники | `CANDIDATE` |
+| CH-011 | `HEAD_TRACKING` | yaw `yHeadRotO→yHeadRot`, pitch `xRotO→xRot` by partialTick | Soup player feature | Render | Наклон за головой | `CANDIDATE` |
+| CH-012 | `UNDERSIDE_DARKEN` | center `−10%/step ×1`, edge `−10%/step ×4` | Soup `ColorUtil.darker` | Render | Тёмная изнанка | `CANDIDATE` |
+| CH-013 | `OUTLINE` | `darker(angle, 1)`, alpha `0xFF`, width `4.0` | Soup hat outline | Render | Кромка | `CANDIDATE` |
+| CH-014 | `SPIN_RATE` | `rotationSpeed × 360°/s` | Soup hat animation | Animation | Вращение | `CANDIDATE` |
+| CH-015 | `FIRST_PERSON_SELF` | self hidden in first person | Soup player feature | Render | Не перекрывать камеру | `CANDIDATE` |
+
+1.21.11 does not expose Soup's player feature renderer, so the hat is a world-space cone using
+`RenderTypes.debugQuads` (fill, duplicated last vertex per triangle) and `RenderTypes.lines`
+(brim outline), both flushed once per frame. `CH-001..015` stay `CANDIDATE` until a Soup 1.21.4
+golden confirms the exact cone proportions and gradient direction.
+
+### 3.30. JumpCircles (Soup `JumpCircles` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| JC-001 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет темы | `CANDIDATE` |
+| JC-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Один цвет | `CANDIDATE` |
+| JC-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет градиента | `CANDIDATE` |
+| JC-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Анимация цвета | `CANDIDATE` |
+| JC-005 | `CIRCLE_STYLE_DEFAULT` | `Default` | Soup `circlestyle` | Settings | Текстура | `CANDIDATE` |
+| JC-006 | `ANIMATION_TYPE_DEFAULT` | `Both` | Soup `animationtype` | Settings | Fade + scale | `CANDIDATE` |
+| JC-007 | `STAGE_DEFAULTS` | `1.0 / 1.5 / 1.0` s | Soup durations | Animation | Появление/жизнь/исчезновение | `CANDIDATE` |
+| JC-008 | `INTERPOLATION_DEFAULTS` | `Bounce` / `Smooth` | Soup interpolation | Animation | Кривые | `CANDIDATE` |
+| JC-009 | `ROTATE_DEFAULT` | `2.0` in `[0.5, 5.0]` | Soup `rotatespeed` | Animation | Скорость вращения | `CANDIDATE` |
+| JC-010 | `SCALE_DEFAULT` | `1.0` in `[0.5, 3.0]` | Soup `circlescale` | Render | Размер | `CANDIDATE` |
+| JC-011 | `QUAD_SIZE` | `2 × scale` | Soup renderer | Render | Сторона квада | `CANDIDATE` |
+| JC-012 | `ORIENTATION` | world XZ ground decal (Soup: camera rotation → translate → `X90`) | Soup `JumpCircleRenderer` | Render | Круг лежит на земле | `CANDIDATE` |
+| JC-013 | `SPAWN_POINT` | `playerX/Y+0.01/Z` at take-off | Soup `jump` event | Spawn | Позиция круга | `CANDIDATE` |
+| JC-014 | `JUMP_DETECTION` | `onGround` transition ∧ `deltaY > 0.1` ∧ !passenger | Soup `LivingEntity.jump` (adapted) | Spawn | Триггер | `CANDIDATE` |
+| JC-015 | `ANGULAR_VELOCITY` | `random(1..3)` | Soup circle | Animation | Направление/скорость | `CANDIDATE` |
+| JC-016 | `WAVE_TIMING` | 8 ms (2 colors), 10 ms (3–4) | Soup renderer | Colors | Волна | `CANDIDATE` |
+| JC-017 | `VERTEX_OFFSETS` | `0/90/180/270` | Soup renderer | Colors | Vertex-градиент | `CANDIDATE` |
+| JC-018 | `ALPHA_SCALE` | `Fade/Both` → alpha=value; `Scale/Both` → scale×value | Soup renderer | Animation | Каналы | `CANDIDATE` |
+| JC-019 | `TEXTURES` | Default/Bold/Portal/Aura | Soup circles | Render | 4 стиля | `CANDIDATE` |
+| JC-020 | `DISAPPEAR_ROTATION` | roll × `(1 − disappearProgress)` | Soup renderer | Animation | Замедление | `CANDIDATE` |
+| JC-021 | `FRAME_DELTA` | clamp `0.1` s, normalize `1/60` s | Soup frame-time rotation | Animation | Скорость от времени | `CANDIDATE` |
+
+1.21.11 has no exposed `LivingEntity.jump` hook usable here, so jump detection is approximated in
+the client tick from the take-off transition plus upward velocity; a normal jump and the devtools
+`jump` command both trigger it. The circle renders with
+`RenderTypes.entityTranslucentEmissive` and the shared alpha-converted Soup circle masks; the Soup
+`Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until a Soup 1.21.4 golden confirms
+the ground-plane orientation, quad size and stage timing.
+
 ---
 
 ## 6. Правило обновления
