@@ -879,6 +879,37 @@ golden confirms the exact box shade, eyes line and debug-flag behavior.
 `ClientLevelSoundMixin`. `HS-001..015` stay `CANDIDATE` until a Soup 1.21.4 audio comparison
 confirms the exact sound set and volume behavior.
 
+### 3.27. HitBubbles (Soup `HitBubbles` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| BB-001 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет темы | `CANDIDATE` |
+| BB-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Один цвет | `CANDIDATE` |
+| BB-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет градиента | `CANDIDATE` |
+| BB-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Анимация цвета | `CANDIDATE` |
+| BB-005 | `BUBBLE_STYLE_DEFAULT` | `Portal` | Soup `bubblestyle` | Settings | Текстура | `CANDIDATE` |
+| BB-006 | `ANIMATION_TYPE_DEFAULT` | `Both` | Soup `animationtype` | Settings | Fade + scale | `CANDIDATE` |
+| BB-007 | `STAGE_DEFAULTS` | `0.3 / 0.5 / 0.5` s | Soup durations | Animation | Появление/жизнь/исчезновение | `CANDIDATE` |
+| BB-008 | `INTERPOLATION_DEFAULTS` | `Bounce` / `Smooth` | Soup interpolation | Animation | Кривые | `CANDIDATE` |
+| BB-009 | `ROTATE_DEFAULT` | `2.0` in `[0.5, 5.0]` | Soup `rotatespeed` | Animation | Скорость вращения | `CANDIDATE` |
+| BB-010 | `SCALE_DEFAULT` | `0.75` in `[0.5, 2.0]` | Soup `scale` | Render | Размер | `CANDIDATE` |
+| BB-011 | `ONLY_CRITS_DEFAULT` | `false` | Soup `onlycrits` | Spawn | Только криты | `CANDIDATE` |
+| BB-012 | `QUAD_SIZE` | `2 × scale` | Soup renderer | Render | Сторона квада | `CANDIDATE` |
+| BB-013 | `BILLBOARD` | camera rotation → hit yaw → pitch → roll | Soup renderer | Render | Ориентация | `CANDIDATE` |
+| BB-014 | `HIT_POINT` | `EntityHitResult.location` или центр цели | Soup `getHitPos` | Spawn | Позиция пузыря | `CANDIDATE` |
+| BB-015 | `ANGULAR_VELOCITY` | `random(1..3)` | Soup bubble | Animation | Направление/скорость | `CANDIDATE` |
+| BB-016 | `WAVE_TIMING` | 8 ms (2 colors), 10 ms (3–4) | Soup renderer | Colors | Волна | `CANDIDATE` |
+| BB-017 | `VERTEX_OFFSETS` | `0/90/180/270` | Soup renderer | Colors | Vertex-градиент | `CANDIDATE` |
+| BB-018 | `ALPHA_SCALE` | `Fade/Both` → alpha=value; `Scale/Both` → scale×value | Soup renderer | Animation | Каналы | `CANDIDATE` |
+| BB-019 | `TEXTURES` | Default/Bold/Portal/Aura | Soup circles | Render | 4 стиля | `CANDIDATE` |
+| BB-020 | `DISAPPEAR_ROTATION` | roll × `(1 − disappearProgress)` | Soup renderer | Animation | Замедление | `CANDIDATE` |
+
+1.21.11 has no per-frame immediate world renderer for this feature; the bubble uses
+`RenderTypes.entityTranslucentEmissive` with alpha-converted Soup circle masks and flushes one
+batch after all bubbles. The Soup `Holo` style is renamed `Aura` under the Kuruma naming rule.
+`BB-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive glow, exact
+billboard orientation and alpha/scale timing.
+
 ---
 
 ## 6. Правило обновления

@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F030`/`F034`/`F035`/`F036`/`F037`/`F038`/`F043`/`F044`/`F046` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F030`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F046` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -93,7 +93,7 @@
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
 | F039 | AmbientParticles | ~15 | P1 | `NOT_STARTED` | 19 типов |
-| F040 | HitBubbles | 14 | P1 | `NOT_STARTED` | 3-stage |
+| F040 | HitBubbles | 14 | P1 | `IN_PROGRESS` | `kuruma-features-client`; all 14 Soup settings (`colormode=Sync`, `colorcount=Solo`, Soup four-color palette, `coloranimation=Wave`, `bubblestyle=Portal`, `animationtype=Both`, `0.3/0.5/0.5` durations, `Bounce`/`Smooth`, `rotatespeed=2.0`, `scale=0.75`, `onlycrits=false`); shared `AnimationInterpolation`/`ThreeStageAnimation`, `AttackEntityCallback` spawns a billboard at the hit point, `entityTranslucentEmissive` renders the alpha-converted Soup circle masks; `Holo` style renamed `Aura`; golden `tests/golden/kuruma-1.21.11/world/hitbubbles/default.png` (audio/visual smoke: all four styles and custom color); Soup 1.21.4 golden diff pending |
 | F041 | HitParticles | 17 | P1 | `NOT_STARTED` | 18 типов |
 | F042 | TotemParticles | 14 | P1 | `NOT_STARTED` | 18 типов |
 

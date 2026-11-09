@@ -175,6 +175,9 @@ The `F046 HitSounds` feature registers 16 vanilla-namespace sound events and reu
 `ClientLevel.playSound` through one volume `@ModifyVariable`; it introduces no shader, render type
 or pipeline.
 
+The `F040 HitBubbles` feature reuses `RenderTypes.entityTranslucentEmissive` with four
+alpha-converted Soup circle masks. It introduces no custom shader, render type or pipeline.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

@@ -4,13 +4,12 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.sound.HitSoundService;
+import dev.kuruma.features.client.combat.CriticalHit;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 
@@ -58,7 +57,7 @@ public final class HitSoundsFeature implements Feature, HitSoundService {
             if (!active || player != minecraft.player) {
                 return InteractionResult.PASS;
             }
-            boolean crit = isCritical(player);
+            boolean crit = CriticalHit.isCritical(player);
             if (shouldPlay(settings.customSound(), settings.onlyCrits(), crit)
                 && world instanceof ClientLevel level) {
                 level.playLocalSound(
@@ -113,22 +112,5 @@ public final class HitSoundsFeature implements Feature, HitSoundService {
      */
     static boolean shouldPlay(boolean customSound, boolean onlyCrits, boolean crit) {
         return customSound && (!onlyCrits || crit);
-    }
-
-    /**
-     * Mirrors Soup's critical-hit check at the pre-attack point.
-     *
-     * @param player local player
-     * @return {@code true} when the attack is critical
-     */
-    static boolean isCritical(Player player) {
-        return player.getAttackStrengthScale(0.5f) > 0.9f
-            && player.fallDistance > 0.0
-            && !player.onGround()
-            && !player.onClimbable()
-            && !player.isInWater()
-            && !player.hasEffect(MobEffects.BLINDNESS)
-            && !player.isSprinting()
-            && player.getVehicle() == null;
     }
 }

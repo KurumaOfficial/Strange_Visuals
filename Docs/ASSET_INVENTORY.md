@@ -174,6 +174,22 @@ Files: `trinket_hit`, `8bit`, `glass`, `drum_bass`, `aimbooster_hit`, `plastic_b
 `pop`, `bell`, `bonk`, `bubble`, `get`, `magic_pok`, `off`, `on`, `squish`. The JSON keeps only
 these entries; Minecraft merges it with the vanilla `sounds.json` from other resource packs.
 
+### 1.10. HitBubbles circle masks
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `default.png` | `assets/minecraft/textures/circles/circle.png` | Default bubble | `PORTED` |
+| `bold.png` | `assets/minecraft/textures/circles/circle_bold.png` | Bold bubble | `PORTED` |
+| `portal.png` | `assets/minecraft/textures/circles/portal.png` | Portal bubble | `PORTED` |
+| `aura.png` | `assets/minecraft/textures/circles/holo.png` | Aura bubble | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/circles/`.
+
+The decoded Soup sources are 512×512 white-on-black masks. Kuruma converts each pixel to white RGB
+with luminance as alpha, so the vanilla `entityTranslucentEmissive` pipeline can tint and blend the
+ring without a black background. The Soup `Holo` filename/style is renamed `Aura` under the Kuruma
+naming rule.
+
 ---
 
 ## 2. Fonts
