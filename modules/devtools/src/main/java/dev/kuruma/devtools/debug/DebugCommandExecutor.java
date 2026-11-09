@@ -376,7 +376,7 @@ public final class DebugCommandExecutor {
     private Object parseValue(Setting<?> setting, JsonElement value) {
         return switch (setting.type()) {
             case BOOLEAN -> value.getAsBoolean();
-            case INTEGER -> value.getAsInt();
+            case INTEGER, KEYBIND -> value.getAsInt();
             case FLOAT -> value.getAsFloat();
             case DOUBLE -> value.getAsDouble();
             case STRING -> value.getAsString();

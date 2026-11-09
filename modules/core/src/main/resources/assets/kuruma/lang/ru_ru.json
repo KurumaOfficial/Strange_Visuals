@@ -795,4 +795,19 @@
   "setting.trails.style.solid.name": "Сплошной",
   "setting.trails.style.faded.name": "Затухающий",
   "setting.trails.style.invert.name": "Инверт"
+,
+  "module.keybind.name": "Привязка клавиш",
+  "module.keybind.desc": "Настроить привязки клавиш",
+  "module.totempop.name": "Тотемы",
+  "module.totempop.desc": "Отображать уведомления об использовании тотема",
+  "setting.keybind.openmenu.name": "Открыть меню",
+  "setting.keybind.openmenu.desc": "Клавиша для открытия меню",
+  "setting.totempop.size.name": "Размер тотема",
+  "setting.totempop.size.desc": "Размер иконки тотема",
+  "setting.totempop.alpha.name": "Прозрачность тотема",
+  "setting.totempop.alpha.desc": "Прозрачность иконки тотема",
+  "setting.totempop.volume.name": "Громкость тотема",
+  "setting.totempop.volume.desc": "Громкость звука разрыва тотема",
+  "setting.totempop.fakekey.name": "Клавиша фейк тотема",
+  "setting.totempop.fakekey.desc": "Клавиша для фейкового использования тотема"
 }

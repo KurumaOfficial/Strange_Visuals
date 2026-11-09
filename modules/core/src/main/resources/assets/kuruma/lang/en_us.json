@@ -795,4 +795,19 @@
   "setting.trails.style.solid.name": "Solid",
   "setting.trails.style.faded.name": "Faded",
   "setting.trails.style.invert.name": "Invert"
+,
+  "module.keybind.name": "KeyBind",
+  "module.keybind.desc": "Configure key bindings",
+  "module.totempop.name": "Totem Pop",
+  "module.totempop.desc": "Totem pop notifications",
+  "setting.keybind.openmenu.name": "Open Menu",
+  "setting.keybind.openmenu.desc": "Keybind to open menu",
+  "setting.totempop.size.name": "Totem Size",
+  "setting.totempop.size.desc": "Size of totem icon",
+  "setting.totempop.alpha.name": "Totem Alpha",
+  "setting.totempop.alpha.desc": "Transparency of totem icon",
+  "setting.totempop.volume.name": "Totem Volume",
+  "setting.totempop.volume.desc": "Volume of totem pop sound",
+  "setting.totempop.fakekey.name": "Fake Totem Key",
+  "setting.totempop.fakekey.desc": "Fake totem pop keybind"
 }

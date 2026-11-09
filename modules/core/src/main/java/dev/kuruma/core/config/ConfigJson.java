@@ -23,7 +23,7 @@ final class ConfigJson {
         Object value = setting.value();
         return switch (setting.type()) {
             case BOOLEAN -> new JsonPrimitive((Boolean) value);
-            case INTEGER, COLOR -> new JsonPrimitive((Integer) value);
+            case INTEGER, KEYBIND, COLOR -> new JsonPrimitive((Integer) value);
             case FLOAT -> new JsonPrimitive((Float) value);
             case DOUBLE -> new JsonPrimitive((Double) value);
             case STRING -> new JsonPrimitive((String) value);
@@ -53,7 +53,7 @@ final class ConfigJson {
         try {
             Object parsed = switch (setting.type()) {
                 case BOOLEAN -> isBoolean(raw) ? raw.getAsBoolean() : null;
-                case INTEGER, COLOR -> isIntegral(raw) ? raw.getAsInt() : null;
+                case INTEGER, KEYBIND, COLOR -> isIntegral(raw) ? raw.getAsInt() : null;
                 case FLOAT -> isNumber(raw) ? raw.getAsFloat() : null;
                 case DOUBLE -> isNumber(raw) ? raw.getAsDouble() : null;
                 case STRING -> isString(raw) ? raw.getAsString() : null;

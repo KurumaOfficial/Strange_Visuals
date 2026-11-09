@@ -1076,6 +1076,39 @@ disabled and no depth write; Kuruma reuses `debugQuads` for the ribbon and `line
 billboards. `TR-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the ribbon shading
 and tail blend.
 
+### 3.34. KeyBind (Soup `KeyBind` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| KB-001 | `OPEN_MENU_DEFAULT` | `0` (GLFW `0`) | Soup `openmenu` | Settings | Клавиша меню | `CANDIDATE` |
+| KB-002 | `KEYBIND_TYPE` | GLFW code `-1..348` | Soup `BindSetting` | Settings | Хранимый формат | `CANDIDATE` |
+| KB-003 | `ALWAYS_ON` | `true`, no GUI checkbox | Soup `Module(..., false)` | Lifecycle | Меню нельзя выключить | `CANDIDATE` |
+| KB-004 | `DISPATCH` | press only, no screen | Soup `KeyEvent` | Input | Открытие меню | `CANDIDATE` |
+| KB-005 | `ROW_CAPTURE` | next key, Esc cancels | Soup `BindSetting` UI | GUI | Переназначение | `CANDIDATE` |
+
+1.21.11 has no public GLFW-code constructor on `InputConstants.Key`; the Theme 1 row reads the name
+through `GLFW.glfwGetKeyName` and falls back to `InputConstants.Type.KEYSYM`. The always-on feature
+registers one `KeyInputListener`; the core `KeyInputServiceImpl` dispatches every press, release and
+repeat, and the feature consumes only a matching press with no screen open. `KB-001..005` stay
+`CANDIDATE` until Soup's saved bind file is compared.
+
+### 3.35. TotemPop (Soup `TotemPop` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TP-001 | `SIZE_DEFAULT` | `0.4` in `[0.1, 1]` | Soup `size` | TotemParticles | Размер частиц | `CANDIDATE` |
+| TP-002 | `ALPHA_DEFAULT` | `0.9` in `[0.1, 1]` | Soup `alpha` | TotemParticles | Прозрачность | `CANDIDATE` |
+| TP-003 | `VOLUME_DEFAULT` | `1.0` in `[0, 1]` | Soup `volume` | Sound | Громкость | `CANDIDATE` |
+| TP-004 | `FAKE_KEY_DEFAULT` | `80` (GLFW `P`) | Soup `fakekey` | Input | Ручной тотем | `CANDIDATE` |
+| TP-005 | `PARTICLE_COUNT` | `30` | Soup vanilla fallback | Effect | Количество частиц | `CANDIDATE` |
+| TP-006 | `SOUND` | `ITEM_TOTEM_USE` | Soup `playSound` | Effect | Звук | `CANDIDATE` |
+| TP-007 | `FLOATING_ITEM` | totem of undying, self only | Soup `showFloatingItem` | Effect | Анимация предмета | `CANDIDATE` |
+
+1.21.11 renamed `GameRenderer.showFloatingItem` to `displayItemActivation`. The vanilla fallback
+spawns 30 `TOTEM_OF_UNDYING` particles around the entity, plays `TOTEM_USE` locally at `volume` and
+shows the floating item for the local player. `size` and `alpha` are inert until `F042
+TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden/audio comparison.
+
 ---
 
 ## 6. Правило обновления

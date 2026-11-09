@@ -68,11 +68,11 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 |---|---|---|
 | `open_menu` | — | открыть меню Kuruma |
 | `close_menu` | — | закрыть текущий screen |
-| `set_setting` | `feature`, `setting`, `value` | изменить настройку |
+| `set_setting` | `feature`, `setting`, `value` | изменить настройку; для `KEYBIND` значение — GLFW key code |
 | `set_feature` | `feature`, `enabled` | включить/выключить фичу и сохранить состояние |
 | `server_command` | `value` | выполнить команду от локального игрока (vanilla или Fabric client command) |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
-| `key` | `key`, `action` | GLFW key press |
+| `key` | `key`, `action` | GLFW key press; событие также проходит через `KeyInputService` |
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |
 | `attack` | — | атаковать сущность под прицелом через `MultiPlayerGameMode.attack` |
 | `jump` | — | прыгнуть с земли через `LocalPlayer.jumpFromGround` (для smoke JumpCircles) |

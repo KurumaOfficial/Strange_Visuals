@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F001`/`F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F027`/`F030`/`F031`/`F033`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F045`/`F046`/`F048` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F001`/`F002`/`F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F025`/`F026`/`F027`/`F030`/`F031`/`F033`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F045`/`F046`/`F048` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -30,7 +30,7 @@
 | ID | Фича | Настроек | Приоритет | Статус | Примечание |
 |---|---|---:|---|---|---|
 | F001 | FakePlayer | 4 | P2 | `IN_PROGRESS` | `kuruma-features-client`; all 4 Soup settings (`autototem=false`, `regen=true`, `invisibility=false`, empty armor multiselect); `FakePlayerEntity extends RemotePlayer` spawned client-side with a synthetic `[Fake]` profile, no gravity/physics, no pushing/projectiles; `AttackEntityCallback` cancels the real attack and applies Soup damage (item table, strength/weakness, crit), hurt animation, sounds, crit particles and offhand-totem pop; damage/regen/armor/invisibility tick; golden `tests/golden/kuruma-1.21.11/other/fakeplayer/default.png`; Soup disables the module on dummy death while Kuruma keeps it enabled with no dummy until toggled; Soup 1.21.4 golden diff pending |
-| F002 | KeyBind | 1 | P2 | `NOT_STARTED` | Keybinding-хук |
+| F002 | KeyBind | 1 | P2 | `IN_PROGRESS` | `kuruma-features-client`; Soup's single `openmenu` bind (default `0`/GLFW `0`) as the new `KEYBIND` setting type, always-on with no GUI checkbox; `KeyInputService` dispatches GLFW events and the `MenuService` opens `Theme1Screen` only from the world with no screen; the Theme 1 row captures a key press (Esc cancels) and shows its GLFW name; no Soup 1.21.4 keybind file comparison yet |
 | F003 | Language | 1 | P0 | `IN_PROGRESS` | en/ru; settings/config/localization + GUI row готовы, golden diff pending |
 | F004 | StyleSwitcher | 2 | P0 | `BLOCKED` | В Soup 3.0.0-beta исходник StyleSwitcher/GUI-HUD theme registry отсутствует: темы жёстко заданы, `Theme` управляет только палитрами. Нужен owner decision: ADR на вырезание или указание версии-источника |
 | F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config + GUI rows готовы; Theme 1 HSV color window (SV/hue/alpha/HEX/33 swatches) реализовано; Soup golden diff и полный text-editor selection/clipboard pending |
@@ -63,7 +63,7 @@
 | F022 | ItemOverlay | 19 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; all 19 Soup settings (scale, durability bar/shadow/color mode/count/gradient/animation, stack count/font/prefix/color, cooldown style/number/color/alpha) with Soup defaults; `ItemOverlayService` + `GuiGraphicsMixin` hook the private 1.21.11 `renderItem`, `renderItemBar`, `renderItemCount` and `renderItemCooldown`; Bar and Ring cooldown styles, Soup wave palette, custom font/count prefix and themed alpha; default baseline `tests/golden/kuruma-1.21.11/hud/itemoverlay/default.png`, Ring baseline `.../itemoverlay/ring.png`; Soup 1.21.4 golden diff pending |
 | F023 | NoFire | 3 | P1 | `IN_PROGRESS` | `kuruma-features-hud`; Soup 3 settings (`hidefire=false`, `yoffset=-0.2` in `[-0.5,0]`, `firealpha=0.5` in `[0,1]`), sliders hidden while fire is fully hidden; `ScreenEffectRendererMixin` cancels `renderFire`, offsets the first pose translate and redirects the quad alpha through `FireOverlayService`; default baseline `tests/golden/kuruma-1.21.11/hud/nofire/default.png`; Soup 1.21.4 golden diff pending |
 | F024 | TabList | 2 | P2 | `BLOCKED` | Soup's TabList only highlights friends through `FriendUtils` and renders client-user badges through `ClientUserRepository`/`BadgeRenderer`; Kuruma has no friend repository, friend list UI or client-user badge source yet. Settings-only implementation would be a no-op, so the feature stays blocked until that infrastructure is specified |
-| F025 | TotemPop | 4 | P1 | `NOT_STARTED` | fake key |
+| F025 | TotemPop | 4 | P1 | `IN_PROGRESS` | `kuruma-features-client`; all 4 Soup settings (`size=0.4`, `alpha=0.9`, `volume=1.0`, `fakekey=P`); the new key dispatcher plays 30 `TOTEM_OF_UNDYING` particles, `TOTEM_USE` at the configured volume and the vanilla floating totem item; `size`/`alpha` are retained for the not-yet-ported `F042 TotemParticles`; golden `tests/golden/kuruma-1.21.11/other/totempop/default.png`; Soup 1.21.4 golden diff pending |
 
 ## 5. Visuals
 

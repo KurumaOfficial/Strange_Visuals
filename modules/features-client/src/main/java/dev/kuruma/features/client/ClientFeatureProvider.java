@@ -2,6 +2,8 @@ package dev.kuruma.features.client;
 
 import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.gui.MenuService;
+import dev.kuruma.api.input.KeyInputService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.BrightService;
@@ -26,11 +28,13 @@ import dev.kuruma.features.client.hitbubbles.HitBubblesFeature;
 import dev.kuruma.features.client.handtweaks.HandTweaksFeature;
 import dev.kuruma.features.client.hitsounds.HitSoundsFeature;
 import dev.kuruma.features.client.jumpcircles.JumpCirclesFeature;
+import dev.kuruma.features.client.keybind.KeyBindFeature;
 import dev.kuruma.features.client.light.LightFeature;
 import dev.kuruma.features.client.language.LanguageFeature;
 import dev.kuruma.features.client.nameprotect.NameProtectFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
 import dev.kuruma.features.client.time.TimeFeature;
+import dev.kuruma.features.client.totempop.TotemPopFeature;
 import dev.kuruma.features.client.trails.TrailsFeature;
 
 /**
@@ -47,6 +51,10 @@ public final class ClientFeatureProvider implements FeatureProvider {
         LightService light = context.service(LightService.class);
         TimeService time = context.service(TimeService.class);
         FriendService friends = context.service(FriendService.class);
+        KeyInputService keyInput = context.service(KeyInputService.class);
+        MenuService menus = context.service(MenuService.class);
+        context.features().register(new KeyBindFeature(keyInput, menus));
+        context.features().register(new TotemPopFeature(keyInput));
         context.features().register(new LanguageFeature(localization));
         context.features().register(new ThemeFeature(theme));
         context.features().register(new FogFeature(fog, theme));

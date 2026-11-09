@@ -16,6 +16,8 @@ public enum SettingType {
     STRING,
     /** Enum constant serialized by {@link Enum#name()}. */
     ENUM,
+    /** GLFW key code stored as a 32-bit signed integer. */
+    KEYBIND,
     /** ARGB color stored as a 32-bit signed integer. */
     COLOR,
     /** Four ARGB colors serialized as a JSON array. */

@@ -223,6 +223,16 @@ final class FeatureCard {
         }
     }
 
+    boolean keyPressed(int key) {
+        for (int i = 0; i < rows.size(); i++) {
+            SettingRow row = rows.get(i);
+            if (row.setting().isVisible() && row.keyPressed(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     boolean isHover(double mouseX, double mouseY) {
         return GuiPaint.hovered(mouseX, mouseY, x, y, width, height);
     }

@@ -456,6 +456,12 @@ public final class Theme1Screen extends Screen {
         if (colorPicker != null && colorPicker.keyPressed(event)) {
             return true;
         }
+        List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+        for (int i = 0; i < cards.size(); i++) {
+            if (cards.get(i).keyPressed(event.key())) {
+                return true;
+            }
+        }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             if (colorPicker != null) {
                 colorPicker = null;

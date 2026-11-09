@@ -11,8 +11,10 @@ import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFonts;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +60,7 @@ final class SettingRow {
     private int height;
     private boolean dropdownOpen;
     private boolean dragging;
+    private boolean capturingKey;
     private int selectedColorIndex;
     private Object cachedValueSource;
     private String cachedValue = "";
@@ -181,6 +184,7 @@ final class SettingRow {
             case ENUM -> renderEnum(graphics, mouseX, mouseY, palette, accent, textX, textColor);
             case FLOAT, INTEGER, DOUBLE ->
                 renderNumber(graphics, mouseX, mouseY, palette, accent, textX, textColor);
+            case KEYBIND -> renderKeyBind(graphics, palette, accent, textX, textColor);
             case COLOR -> renderColor(graphics, palette, accent, textX, textColor);
             case MULTI_COLOR -> renderMultiColor(graphics, palette, accent, textX, textColor);
             case MULTI_SELECT -> renderMultiSelect(graphics, palette, accent, textX, textColor);
@@ -479,6 +483,69 @@ final class SettingRow {
         KurumaRender.roundedRect(graphics, thumbX - 2, trackY - 1, 4, 4, 2, 0.5f, accent);
     }
 
+    private void renderKeyBind(
+        GuiGraphics graphics,
+        ThemePalette palette,
+        int accent,
+        int textX,
+        int textColor
+    ) {
+        GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
+        int buttonX = x + width - 68;
+        int buttonY = y + (baseHeight - 14) / 2;
+        int border = capturingKey ? accent : palette.outlineColor();
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            buttonX,
+            buttonY,
+            61,
+            14,
+            2,
+            0.5f,
+            palette.guiRectColor(),
+            border
+        );
+        String name = capturingKey ? "..." : keyName();
+        GuiPaint.text(
+            graphics,
+            truncateToWidth(name, 54),
+            buttonX + 4,
+            buttonY + textTop(14),
+            capturingKey ? accent : textColor,
+            SMALL_FONT_SIZE
+        );
+    }
+
+    private String keyName() {
+        Object value = setting.value();
+        int key = value instanceof Integer integer ? integer : -1;
+        if (key < 0) {
+            return "...";
+        }
+        if (key >= GLFW.GLFW_KEY_A && key <= GLFW.GLFW_KEY_Z) {
+            return String.valueOf((char) ('A' + key - GLFW.GLFW_KEY_A));
+        }
+        if (key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {
+            return String.valueOf((char) ('0' + key - GLFW.GLFW_KEY_0));
+        }
+        String glfwName = GLFW.glfwGetKeyName(key, 0);
+        if (glfwName != null && !glfwName.isBlank()) {
+            return glfwName.toUpperCase(java.util.Locale.ROOT);
+        }
+        return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+    }
+
+    boolean keyPressed(int key) {
+        if (!capturingKey) {
+            return false;
+        }
+        capturingKey = false;
+        if (key != GLFW.GLFW_KEY_ESCAPE) {
+            setValue(key);
+        }
+        return true;
+    }
+
     private void renderColor(
         GuiGraphics graphics,
         ThemePalette palette,
@@ -536,6 +603,7 @@ final class SettingRow {
             case BOOLEAN -> clickBoolean(mouseX, mouseY);
             case ENUM -> clickEnum(mouseX, mouseY);
             case FLOAT, INTEGER, DOUBLE -> clickNumber(mouseX, mouseY);
+            case KEYBIND -> clickKeyBind(mouseX, mouseY);
             case COLOR -> clickColor(mouseX, mouseY);
             case MULTI_COLOR -> clickMultiColor(mouseX, mouseY);
             case MULTI_SELECT -> clickMultiSelect(mouseX, mouseY);
@@ -585,6 +653,16 @@ final class SettingRow {
         }
         dragging = true;
         updateNumber(mouseX, trackX);
+        return true;
+    }
+
+    private boolean clickKeyBind(double mouseX, double mouseY) {
+        int buttonX = x + width - 68;
+        int buttonY = y + (baseHeight - 14) / 2;
+        if (!GuiPaint.hovered(mouseX, mouseY, buttonX, buttonY, 61, 14)) {
+            return false;
+        }
+        capturingKey = true;
         return true;
     }
 

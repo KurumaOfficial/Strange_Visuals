@@ -5,10 +5,12 @@ import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeProvider;
+import dev.kuruma.api.gui.MenuService;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.hud.VanillaHudElement;
 import dev.kuruma.api.hud.VanillaHudService;
+import dev.kuruma.api.input.KeyInputService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.BrightService;
@@ -32,6 +34,7 @@ import dev.kuruma.core.gui.GuiThemeRegistryImpl;
 import dev.kuruma.core.hud.HudPositionServiceImpl;
 import dev.kuruma.core.hud.HudRenderServiceImpl;
 import dev.kuruma.core.hud.VanillaHudServiceImpl;
+import dev.kuruma.core.input.KeyInputServiceImpl;
 import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.render.AspectRatioServiceImpl;
 import dev.kuruma.core.render.BrightServiceImpl;
@@ -51,7 +54,6 @@ import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -92,6 +94,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final LightServiceImpl lightService = new LightServiceImpl();
     private final TimeServiceImpl timeService = new TimeServiceImpl();
     private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
+    private final KeyInputServiceImpl keyInputService = new KeyInputServiceImpl();
     private final EmptyFriendService friendService = new EmptyFriendService();
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
@@ -120,6 +123,8 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(TimeService.class, timeService);
         services.register(CooldownFeedService.class, cooldownFeedService);
         services.register(FriendService.class, friendService);
+        services.register(KeyInputService.class, keyInputService);
+        services.register(MenuService.class, this::openMenu);
         loadFeatureProviders();
         itemOverlayService = services.find(ItemOverlayService.class);
         endCrystalService = services.find(EndCrystalService.class);
@@ -364,14 +369,10 @@ public final class KurumaCore implements ClientModInitializer {
      */
     public static void onKeyPressed(int key, int action) {
         KurumaCore core = instance;
-        if (core == null || action != GLFW.GLFW_PRESS || key != GLFW.GLFW_KEY_0) {
+        if (core == null) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen != null) {
-            return;
-        }
-        core.openMenu();
+        core.keyInputService.dispatch(key, action);
     }
 
     /**

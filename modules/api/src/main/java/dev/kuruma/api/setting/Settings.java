@@ -132,6 +132,17 @@ public final class Settings {
     }
 
     /**
+     * Creates a GLFW key-code setting.
+     *
+     * @param id         stable identifier, unique within the owning feature
+     * @param defaultKey default GLFW key code
+     * @return setting
+     */
+    public static Setting<Integer> keyBind(String id, int defaultKey) {
+        return new KeyBindSetting(id, defaultKey);
+    }
+
+    /**
      * Creates an ARGB color setting.
      *
      * @param id          stable identifier, unique within the owning feature
