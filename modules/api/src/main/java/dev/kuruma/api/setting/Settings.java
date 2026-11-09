@@ -107,6 +107,18 @@ public final class Settings {
     }
 
     /**
+     * Creates a length-limited string setting.
+     *
+     * @param id           stable identifier, unique within the owning feature
+     * @param defaultValue default value
+     * @param maxLength    maximum stored length, positive
+     * @return setting
+     */
+    public static Setting<String> string(String id, String defaultValue, int maxLength) {
+        return new StringSetting(id, defaultValue, maxLength);
+    }
+
+    /**
      * Creates an enum setting.
      *
      * @param id           stable identifier, unique within the owning feature

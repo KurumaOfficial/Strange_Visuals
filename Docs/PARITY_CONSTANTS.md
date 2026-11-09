@@ -997,6 +997,26 @@ the client tick from the take-off transition plus upward velocity; a normal jump
 `Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until a Soup 1.21.4 golden confirms
 the ground-plane orientation, quad size and stage timing.
 
+### 3.31. NameProtect (Soup `NameProtect` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| NP-001 | `NAME_DEFAULT` | `Protect` | Soup `name` | Settings | Замена по умолчанию | `CANDIDATE` |
+| NP-002 | `NAME_MAX_LENGTH` | `16` | Soup `TextSetting.setMax(16)` | Settings | Лимит replacement | `CANDIDATE` |
+| NP-003 | `FRIENDS_DEFAULT` | `true` | Soup `friends` | Settings | Скрывать ники друзей | `CANDIDATE` |
+| NP-004 | `MATCH` | case-insensitive, whole word | Soup `TextFactoryEvent.replaceText` | Replacement | `\b`-границы | `CANDIDATE` |
+| NP-005 | `REPLACE_OWN` | session username | Soup `mc.getSession().getUsername()` | Replacement | Локальный ник | `CANDIDATE` |
+| NP-006 | `REPLACE_FRIENDS` | `FriendUtils.getFriends().name` | Soup friend repository | Replacement | Ники друзей | `CANDIDATE` |
+| NP-007 | `TEXT_HOOK` | `StringDecomposer.iterateFormatted` args | Soup `TextVisitFactoryMixin` (1.21.4) | Mixin | Все rendered strings | `CANDIDATE` |
+| NP-008 | `HOT_PATH` | original string when no match | Kuruma adaptation | Performance | Без лишних аллокаций | `CANDIDATE` |
+
+1.21.11 renamed Soup's `TextVisitFactory` to `StringDecomposer`; the mixin rewrites the input
+`String` at the head of the five-argument `iterateFormatted` overload, which the three- and
+four-argument overloads delegate to. Friend names are exposed by the new
+`FriendService.friendNames()` default method; the current empty repository returns no names, so only
+the session name is replaced until friend management lands. `NP-001..008` stay `CANDIDATE` until a
+Soup 1.21.4 golden confirms chat, tab-list and nametag output.
+
 ---
 
 ## 6. Правило обновления

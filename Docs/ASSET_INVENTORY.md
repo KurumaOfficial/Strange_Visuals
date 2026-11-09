@@ -195,6 +195,7 @@ JumpCircles defaults to `default.png`. The Soup `Holo` filename/style is renamed
 Kuruma naming rule.
 
 `F027 ChinaHat` ports no texture assets: the cone, gradient and brim outline are generated geometry.
+`F048 NameProtect` ports no assets; it rewrites rendered strings through the existing text pipeline.
 
 ---
 

@@ -21,6 +21,7 @@ import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.sound.HitSoundService;
+import dev.kuruma.api.text.NameProtectionService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
@@ -96,6 +97,7 @@ public final class KurumaCore implements ClientModInitializer {
     private ItemOverlayService itemOverlayService;
     private EndCrystalService endCrystalService;
     private HitSoundService hitSoundService;
+    private NameProtectionService nameProtectionService;
     private boolean firstTickLogged;
 
     @Override
@@ -120,6 +122,7 @@ public final class KurumaCore implements ClientModInitializer {
         itemOverlayService = services.find(ItemOverlayService.class);
         endCrystalService = services.find(EndCrystalService.class);
         hitSoundService = services.find(HitSoundService.class);
+        nameProtectionService = services.find(NameProtectionService.class);
 
         Path configFile = FabricLoader.getInstance()
             .getConfigDir()
@@ -302,6 +305,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static HitSoundService hitSoundService() {
         KurumaCore core = instance;
         return core == null ? null : core.hitSoundService;
+    }
+
+    /**
+     * Returns the name-protection bridge, or {@code null} before registration.
+     *
+     * @return name-protection service
+     */
+    public static NameProtectionService nameProtectionService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.nameProtectionService;
     }
 
     /**

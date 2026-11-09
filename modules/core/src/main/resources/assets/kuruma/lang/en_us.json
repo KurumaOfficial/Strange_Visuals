@@ -677,4 +677,11 @@
   "setting.chinahat.colorcount.duo.name": "Duo",
   "setting.chinahat.colorcount.triple.name": "Triple",
   "setting.chinahat.colorcount.quartet.name": "Quartet"
+,
+  "module.nameprotect.name": "Name Protect",
+  "module.nameprotect.desc": "Player name privacy",
+  "setting.nameprotect.name.name": "Name",
+  "setting.nameprotect.name.desc": "Nickname to replace",
+  "setting.nameprotect.friends.name": "Friends",
+  "setting.nameprotect.friends.desc": "Hides friends' nicknames"
 }

@@ -1,5 +1,6 @@
 package dev.kuruma.api.social;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -17,4 +18,15 @@ public interface FriendService {
      * @return {@code true} when the player is on the friend list
      */
     boolean isFriend(UUID playerId);
+
+    /**
+     * Returns the friend names available for text replacement.
+     *
+     * <p>The default is empty until friend management lands.</p>
+     *
+     * @return immutable friend-name list
+     */
+    default List<String> friendNames() {
+        return List.of();
+    }
 }

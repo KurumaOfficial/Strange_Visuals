@@ -11,6 +11,7 @@ import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.sound.HitSoundService;
+import dev.kuruma.api.text.NameProtectionService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.aspectratio.AspectRatioFeature;
 import dev.kuruma.features.client.blockhighlight.BlockHighLightFeature;
@@ -25,6 +26,7 @@ import dev.kuruma.features.client.hitsounds.HitSoundsFeature;
 import dev.kuruma.features.client.jumpcircles.JumpCirclesFeature;
 import dev.kuruma.features.client.light.LightFeature;
 import dev.kuruma.features.client.language.LanguageFeature;
+import dev.kuruma.features.client.nameprotect.NameProtectFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
 import dev.kuruma.features.client.time.TimeFeature;
 
@@ -55,6 +57,9 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new HitBubblesFeature(theme));
         context.features().register(new JumpCirclesFeature(theme));
         context.features().register(new ChinaHatFeature(theme, friends));
+        NameProtectFeature nameProtect = new NameProtectFeature(friends);
+        context.features().register(nameProtect);
+        context.services().register(NameProtectionService.class, nameProtect);
         HitSoundsFeature hitSounds = new HitSoundsFeature();
         context.features().register(hitSounds);
         context.services().register(HitSoundService.class, hitSounds);

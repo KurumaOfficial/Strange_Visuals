@@ -18,7 +18,8 @@
     "KeyboardHandlerMixin",
     "LightTextureMixin",
     "MinecraftMixin",
-    "ScreenEffectRendererMixin"
+    "ScreenEffectRendererMixin",
+    "StringDecomposerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

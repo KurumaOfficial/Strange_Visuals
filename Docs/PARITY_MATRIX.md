@@ -1,6 +1,6 @@
 # PARITY_MATRIX — 50 фич Soup
 
-> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F001`/`F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F027`/`F030`/`F031`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F046` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
+> **Статус:** `ACTIVE` — Phase 0 infrastructure `INFRA-01/02/03/04/05/06/07/08/09/10/11/12/13/14/15` DONE; GUI Theme 1 shell DONE; `F001`/`F003`/`F005`/`F006`/`F007`/`F008`/`F009`/`F010`/`F012`/`F013`/`F015`/`F016`/`F017`/`F018`/`F019`/`F020`/`F021`/`F022`/`F023`/`F026`/`F027`/`F030`/`F031`/`F034`/`F035`/`F036`/`F037`/`F038`/`F040`/`F043`/`F044`/`F046`/`F048` in progress; `F004`/`F024` blocked; 0/50 parity-proven.<br>
 > **Правило:** статус фичи меняется только после golden screenshot + теста.<br>
 > **Источник:** Soup Visuals `3.0.0-beta`; количества настроек — из аудита RECODE, помечены `~`, если приблизительны.
 
@@ -106,7 +106,7 @@
 | F045 | HandTweaks | ~20 | P2 | `NOT_STARTED` | held item |
 | F046 | HitSounds | 8 | P1 | `IN_PROGRESS` | `kuruma-features-client`; all 8 Soup settings (`enablecustomsound=false`, `soundtype=Hit`, 16-entry palette, `volume=1.0` in `[0.1,2]`, `pitch=1.0` in `[0.5,2]`, `onlycrits=false`, `sweepvolume`/`critvolume`/`knockbackvolume=1.0` in `[0,2]`); `AttackEntityCallback` plays the selected client sound on hit, `HitSoundService` + `ClientLevelSoundMixin @ModifyVariable` scale the three vanilla attack sounds; 16 Soup ogg assets and `assets/minecraft/sounds.json` ported; no visual golden (audio-only feature), attack smoke verified all 16 types with no missing-sound errors; Soup 1.21.4 audio comparison pending |
 | F047 | KillEffect | ~15 | P2 | `NOT_STARTED` | living entity |
-| F048 | NameProtect | 2 | P2 | `NOT_STARTED` | text visit |
+| F048 | NameProtect | 2 | P2 | `IN_PROGRESS` | `kuruma-features-client`; both Soup settings (`name=Protect`, 16-character limit, `friends=true`); `NameProtectionService` + `StringDecomposerMixin` replace every whole-word, case-insensitive occurrence in rendered text, including chat, tab list, nametags, scoreboard and HUD strings; friend names come from `FriendService.friendNames()` (empty until the friend repository lands); no-match strings keep the original instance; golden `tests/golden/kuruma-1.21.11/other/nameprotect/default.png`; Soup 1.21.4 golden diff pending |
 | F049 | Trinket | 28 | P1 | `NOT_STARTED` | физика |
 | F050 | Balancer | 1 | P1 | `NOT_STARTED` | MCTiers |
 

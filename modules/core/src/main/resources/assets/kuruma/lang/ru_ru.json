@@ -677,4 +677,11 @@
   "setting.chinahat.colorcount.duo.name": "Duo",
   "setting.chinahat.colorcount.triple.name": "Triple",
   "setting.chinahat.colorcount.quartet.name": "Quartet"
+,
+  "module.nameprotect.name": "Защита имени",
+  "module.nameprotect.desc": "Скрыть имена игроков для приватности",
+  "setting.nameprotect.name.name": "Имя",
+  "setting.nameprotect.name.desc": "Ник который будет заменён на ваш",
+  "setting.nameprotect.friends.name": "Друзья",
+  "setting.nameprotect.friends.desc": "Скрывать ники друзей"
 }
