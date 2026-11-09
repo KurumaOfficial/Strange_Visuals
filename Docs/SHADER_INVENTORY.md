@@ -201,6 +201,9 @@ The `F033 Trails` feature reuses `debugQuads` for the ribbon, `lines` for debug 
 `entityTranslucentEmissive` with the firefly texture for Tail billboards. It introduces no custom
 shader, render type or pipeline.
 
+The `F032 TargetRender` feature reuses `entityTranslucentEmissive` for Legacy and Ghosts billboards
+and `lines` for the Circle ring. It introduces no custom shader, render type or pipeline.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

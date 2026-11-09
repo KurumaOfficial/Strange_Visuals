@@ -1109,6 +1109,39 @@ spawns 30 `TOTEM_OF_UNDYING` particles around the entity, plays `TOTEM_USE` loca
 shows the floating item for the local player. `size` and `alpha` are inert until `F042
 TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden/audio comparison.
 
+### 3.36. TargetRender (Soup `TargetRender` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TG-001 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет темы | `CANDIDATE` |
+| TG-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Палитра | `CANDIDATE` |
+| TG-003 | `RENDER_TYPE_DEFAULT` | `Legacy` | Soup `rendertype` | Settings | Legacy/Circle/Ghosts | `CANDIDATE` |
+| TG-004 | `LEGACY_TEXTURE_DEFAULT` | `Capture` | Soup `legacytexture` | Settings | 10 текстур | `CANDIDATE` |
+| TG-005 | `OPTIMAL_AIM_DEFAULT` | `false` | Soup `optimalaim` | Legacy | Ближайшая точка AABB | `CANDIDATE` |
+| TG-006 | `STATIC_MODE_DEFAULT` | `false` | Soup `staticmode` | Legacy | Фиксированный угол | `CANDIDATE` |
+| TG-007 | `LEGACY_SIZE_DEFAULT` | `1.0` in `[0.5, 1.5]` | Soup `legacysize` | Legacy | Размер | `CANDIDATE` |
+| TG-008 | `GHOST_TEXTURE_DEFAULT` | `Soft` | Soup `ghoststexture` | Ghosts | Bloom/Soft | `CANDIDATE` |
+| TG-009 | `GHOST_BLEND_DEFAULT` | `Plasma` | Soup `ghostsblend` | Ghosts | Smoke/Plasma | `CANDIDATE` |
+| TG-010 | `GHOST_LENGTH_DEFAULT` | `1.3` in `[0.5, 1.5]` | Soup `ghostslength` | Ghosts | Длина | `CANDIDATE` |
+| TG-011 | `GHOST_TRAJECTORY_DEFAULT` | `Standard` | Soup `ghoststrajectory` | Ghosts | Стандарт/Спираль/Атом | `CANDIDATE` |
+| TG-012 | `GHOST_RADIUS_DEFAULT` | `1.6` in `[0.5, 2]` | Soup `ghostsradiusmodifier` | Ghosts | Радиус | `CANDIDATE` |
+| TG-013 | `GHOST_START_END_SIZE` | `0.7` / `0.1` | Soup ghost sizes | Ghosts | Масштаб | `CANDIDATE` |
+| TG-014 | `GHOST_COUNT_DEFAULT` | `4` in `[1, 8]` | Soup `ghostscount` | Ghosts | Количество | `CANDIDATE` |
+| TG-015 | `GHOST_SUBDIVISION_DEFAULT` | `5` in `[1, 8]` | Soup `ghostssubdivision` | Ghosts | Сглаживание | `CANDIDATE` |
+| TG-016 | `FOLLOW_TIME_DEFAULT` | `0` in `[0, 10]` | Soup `followtime` | Tracking | Удержание цели | `CANDIDATE` |
+| TG-017 | `SPEED_MOD_DEFAULT` | `0.5` in `[0.5, 2]` | Soup `speedmod` | Animation | Скорость | `CANDIDATE` |
+| TG-018 | `MAX_DISTANCE_DEFAULT` | `64` in `[16, 128]` | Soup `maxdistance` | Tracking | Дистанция | `CANDIDATE` |
+| TG-019 | `ANIMATION` | 500 ms fade, ESP/circle tick speeds | Soup animation | Render | Появление/вращение | `CANDIDATE` |
+| TG-020 | `LEGACY_QUAD` | `(2.2 − animation) × size` | Soup `drawLegacy` | Legacy | Размер квада | `CANDIDATE` |
+| TG-021 | `CIRCLE` | 90 segments, `width × 0.9`, `|sin|` height wave | Soup `drawCircle` | Circle | Кольцо | `CANDIDATE` |
+| TG-022 | `TEXTURES` | 10 legacy + Bloom/Soft | Soup distribution | Render | Ассеты | `CANDIDATE` |
+
+1.21.11 exposes no per-target immediate renderer, so Legacy/Ghosts use
+`entityTranslucentEmissive` billboards and Circle uses `lines` with per-vertex colors and widths.
+The ten legacy masks and two bloom masks are converted to white RGB + luminance alpha; colored
+legacy art keeps its RGB. `TG-001..022` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the
+exact quad size, billboard order and ghost trajectories.
+
 ---
 
 ## 6. Правило обновления

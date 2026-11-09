@@ -210,6 +210,29 @@ The 256×256 RGBA firefly mask is reused from the already alpha-converted Target
 copy. Soup renders Tail billboards with additive blending; Kuruma uses the vanilla
 `entityTranslucentEmissive` alpha path.
 
+### 1.12. TargetRender textures
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `legacy/amongus.png` | `textures/legacy/amongus.png` | Amogus | `PORTED` |
+| `legacy/bo.png` | `textures/legacy/bo.png` | Bo | `PORTED` |
+| `legacy/capture.png` | `textures/legacy/capture.png` | Capture (default) | `PORTED` |
+| `legacy/jeka.png` | `textures/legacy/jeka.png` | Jeka | `PORTED` |
+| `legacy/marker.png` | `textures/legacy/marker.png` | Marker | `PORTED` |
+| `legacy/scifi.png` | `textures/legacy/scifi.png` | Scifi | `PORTED` |
+| `legacy/simple.png` | `textures/legacy/simple.png` | Simple | `PORTED` |
+| `legacy/skull.png` | `textures/legacy/skull.png` | Skull | `PORTED` |
+| `legacy/vegas.png` | `textures/legacy/vegas.png` | Vegas | `PORTED` |
+| `legacy/rockfly.png` | `textures/legacy/rockfly.png` | Rockfly | `PORTED` |
+| `ghost/bloom.png` | `textures/particles/bloom/bloom.png` | Ghost Bloom | `PORTED` |
+| `ghost/bloom_soft.png` | `textures/particles/bloom/bloom_soft.png` | Ghost Soft (default) | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/targetrender/`.
+
+The decoded Soup sources are opaque black-background masks. Kuruma sets alpha to the maximum RGB
+channel and keeps the original RGB, so the vanilla alpha pipeline reproduces the luminance mask;
+colored textures keep their color. No Soup `legacy` filename contains the forbidden legacy name.
+
 ---
 
 ## 2. Fonts
