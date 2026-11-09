@@ -1017,6 +1017,33 @@ four-argument overloads delegate to. Friend names are exposed by the new
 the session name is replaced until friend management lands. `NP-001..008` stay `CANDIDATE` until a
 Soup 1.21.4 golden confirms chat, tab-list and nametag output.
 
+### 3.32. HandTweaks (Soup `HandTweaks` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HT-001 | `ENABLE_SWING_DEFAULT` | `false` | Soup `enableswing` | Settings | Кастомный замах выключен | `CANDIDATE` |
+| HT-002 | `SWING_TYPE_DEFAULT` | `Vanilla` | Soup `swingtype` | Settings | Пресеты `Swipe`/`Down`/`Smooth`/`Power`/`Feast`/`Custom` | `CANDIDATE` |
+| HT-003 | `SWING_SPEED_DEFAULT` | `1.0` in `[0.5, 2.0]` | Soup `swingspeed` | Duration | Длительность замаха | `CANDIDATE` |
+| HT-004 | `CUSTOM_TRANSLATE_DEFAULT` | `0.56 / -0.32 / -0.72` in `[-2, 2]` | Soup custom translate | Swing | Базовая позиция Custom | `CANDIDATE` |
+| HT-005 | `CUSTOM_ROTATE_DEFAULT` | `0 / 0 / 0` in `[-180, 180]` | Soup custom rotate | Swing | Базовый поворот Custom | `CANDIDATE` |
+| HT-006 | `CUSTOM_SWING_ROTATE_DEFAULT` | `-60 / 0 / 0` in `[-180, 180]` | Soup custom swing rotate | Swing | Анимированный поворот Custom | `CANDIDATE` |
+| HT-007 | `MAIN_OFFSET_DEFAULT` | `0 / 0 / 0`; X/Y `[-1, 1]`, Z `[-2.5, 2.5]` | Soup main position | Render | Смещение основной руки | `CANDIDATE` |
+| HT-008 | `MAIN_ROTATION_DEFAULT` | `0 / 0 / 0` in `[-180, 180]` | Soup main rotation | Render | Поворот основной руки | `CANDIDATE` |
+| HT-009 | `MAIN_SCALE_DEFAULT` | `1.0` in `[0.1, 2.0]` | Soup `mainhandscale` | Render | Масштаб основной руки | `CANDIDATE` |
+| HT-010 | `OFF_OFFSET_DEFAULT` | `0 / 0 / 0`; X/Y `[-1, 1]`, Z `[-2.5, 2.5]` | Soup off position | Render | Смещение второй руки | `CANDIDATE` |
+| HT-011 | `OFF_ROTATION_DEFAULT` | `0 / 0 / 0` in `[-180, 180]` | Soup off rotation | Render | Поворот второй руки | `CANDIDATE` |
+| HT-012 | `OFF_SCALE_DEFAULT` | `1.0` in `[0.1, 2.0]` | Soup `offhandscale` | Render | Масштаб второй руки | `CANDIDATE` |
+| HT-013 | `SWING_DURATION` | `max(1, round(vanilla × swingSpeed))` | Soup `SwingDurationEvent` (adapted) | Animation | Скорость замаха | `CANDIDATE` |
+| HT-014 | `CROSSBOW_GUARD` | main-hand crossbow skips offsets | Soup `onHandOffset` | Render | Не ломать арбалет | `CANDIDATE` |
+| HT-015 | `SWING_HOOK` | main-hand `swingArm` call, ordinal 2 | Soup `HeldItemRendererMixin` | Mixin | Замена анимации | `CANDIDATE` |
+| HT-016 | `SCALE_HOOK` | `renderItem` wrap inside `renderArmWithItem` | Soup `HandScaleEvent` | Mixin | Масштаб предмета | `CANDIDATE` |
+
+1.21.11 renamed Soup's `HeldItemRenderer` to `ItemInHandRenderer` and `Hand` to `InteractionHand`;
+`getHandSwingDuration` no longer exists, so the duration hook targets the private
+`getCurrentSwingDuration` and scales its result. The offset hook runs after the single
+`PoseStack.pushPose` in `renderArmWithItem`. `HT-001..016` stay `CANDIDATE` until a Soup 1.21.4
+golden confirms the six presets and crossbow behavior.
+
 ---
 
 ## 6. Правило обновления

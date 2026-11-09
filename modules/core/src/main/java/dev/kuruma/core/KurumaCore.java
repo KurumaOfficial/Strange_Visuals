@@ -16,6 +16,7 @@ import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
+import dev.kuruma.api.render.HandTweakService;
 import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
@@ -97,6 +98,7 @@ public final class KurumaCore implements ClientModInitializer {
     private ItemOverlayService itemOverlayService;
     private EndCrystalService endCrystalService;
     private HitSoundService hitSoundService;
+    private HandTweakService handTweakService;
     private NameProtectionService nameProtectionService;
     private boolean firstTickLogged;
 
@@ -122,6 +124,7 @@ public final class KurumaCore implements ClientModInitializer {
         itemOverlayService = services.find(ItemOverlayService.class);
         endCrystalService = services.find(EndCrystalService.class);
         hitSoundService = services.find(HitSoundService.class);
+        handTweakService = services.find(HandTweakService.class);
         nameProtectionService = services.find(NameProtectionService.class);
 
         Path configFile = FabricLoader.getInstance()
@@ -305,6 +308,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static HitSoundService hitSoundService() {
         KurumaCore core = instance;
         return core == null ? null : core.hitSoundService;
+    }
+
+    /**
+     * Returns the hand-tweak bridge, or {@code null} before registration.
+     *
+     * @return hand-tweak service
+     */
+    public static HandTweakService handTweakService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.handTweakService;
     }
 
     /**

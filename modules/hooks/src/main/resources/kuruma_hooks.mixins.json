@@ -15,8 +15,10 @@
     "GuiGraphicsAccessor",
     "GuiGraphicsMixin",
     "GuiMixin",
+    "ItemInHandRendererMixin",
     "KeyboardHandlerMixin",
     "LightTextureMixin",
+    "LivingEntityMixin",
     "MinecraftMixin",
     "ScreenEffectRendererMixin",
     "StringDecomposerMixin"
