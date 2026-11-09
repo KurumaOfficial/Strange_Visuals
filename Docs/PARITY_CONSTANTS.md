@@ -1287,6 +1287,29 @@ friend repository exists.
 `NT-001..013` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact panel radius, text
 offsets, animation curve and sound timing.
 
+### 3.42. HotKeys (Soup `HotKeys` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| HK-001 | `MODE_DEFAULT` | `All`, options `Active`/`All` | Soup `mode` | Settings | Фильтр | `CANDIDATE` |
+| HK-002 | `SHOW_HEADER_DEFAULT` | `true` | Soup `showheader` | Settings | Заголовок | `CANDIDATE` |
+| HK-003 | `DARKEN_HEADER_DEFAULT` | `true` | Soup `darkenheader` | Settings | Тёмный заголовок | `CANDIDATE` |
+| HK-004 | `HEADER_HEIGHT` | `16` px | Soup `HotKeys` draggable | Layout | Заголовок | `CANDIDATE` |
+| HK-005 | `ROW_HEIGHT` | `11` px | Soup `HotKeys` draggable | Layout | Строки | `CANDIDATE` |
+| HK-006 | `PADDING` | `5` px, row text at `6` px | Soup `HotKeys` draggable | Layout | Отступы | `CANDIDATE` |
+| HK-007 | `MIN_WIDTH` | `80` px; row width = text + `15` px | Soup `HotKeys` draggable | Layout | Ширина | `CANDIDATE` |
+| HK-008 | `FONTS` | header `15` Inter, rows `13` Inter / Inter Bold | Soup `HotKeys` draggable | Render | Шрифты | `CANDIDATE` |
+| HK-009 | `ACTIVE_FILTER` | only enabled owning features | Soup `Active` mode | Filter | Активные | `CANDIDATE` |
+| HK-010 | `BOLD` | bold row when `All` and the owning feature is enabled | Soup `HotKeys` draggable | Render | Активность | `CANDIDATE` |
+| HK-011 | `KEY_NAME` | A-Z, 0-9, GLFW name, `InputConstants` fallback | Soup `StringUtil.getBindName` | Render | Клавиша | `CANDIDATE` |
+| HK-012 | `SOURCE` | registered `KEYBIND` settings; key `< 0` skipped | Kuruma adaptation | Data | Нет module-level binds | `CANDIDATE` |
+| HK-013 | `POSITION` | default `300,10` | Soup `HotKeys` draggable | Layout | Позиция | `CANDIDATE` |
+| HK-014 | `ICON` | 32×32 Soup keys mask, drawn at `8×8` | Soup `textures/keys.png` | Render | Иконка | `CANDIDATE` |
+| HK-015 | `VISIBILITY` | hidden when no rows | Soup `HotKeys.visible()` | Layout | Пустой список | `CANDIDATE` |
+
+`HK-001..015` stay `CANDIDATE` until Soup's module-level keybind model is added to Kuruma and a
+Soup 1.21.4 golden confirms the header split, row offsets and icon color.
+
 ---
 
 ## 6. Правило обновления

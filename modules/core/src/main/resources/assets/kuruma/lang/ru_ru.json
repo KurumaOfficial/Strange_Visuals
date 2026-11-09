@@ -1073,4 +1073,15 @@
   "module.notifications.desc": "Отображать уведомления о переключении модулей",
   "notification.module.enabled": "Модуль %s - включен!",
   "notification.module.disabled": "Модуль %s - выключен!"
+,
+  "setting.hotkeys.mode.active.name": "Активные",
+  "setting.hotkeys.mode.all.name": "Все",
+  "module.hotkeys.name": "Горячие клавиши",
+  "module.hotkeys.desc": "Отображать активные горячие клавиши",
+  "setting.hotkeys.mode.name": "Режим",
+  "setting.hotkeys.mode.desc": "Выбрать способ отображения горячих клавиш",
+  "setting.hotkeys.showheader.name": "Показывать шапку",
+  "setting.hotkeys.showheader.desc": "Отображать шапку с названием и иконкой",
+  "setting.hotkeys.darkenheader.name": "Затемнение шапки",
+  "setting.hotkeys.darkenheader.desc": "Сделать шапку темнее области контента"
 }

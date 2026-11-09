@@ -212,6 +212,9 @@ one batch per frame. No custom shader, render type or pipeline is introduced.
 `F014 Notifications` reuses the existing HUD SDF panels, `GUI_TEXTURED` for the bell icon and the
 Inter font. It introduces no custom shader, render type or pipeline.
 
+`F011 HotKeys` reuses the same HUD SDF panel and `GUI_TEXTURED` for the keys icon, with the Inter
+fonts. It introduces no custom shader, render type or pipeline.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

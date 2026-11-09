@@ -20,6 +20,7 @@ import dev.kuruma.features.hud.cooldowns.CoolDownsFeature;
 import dev.kuruma.features.hud.crosshair.CrosshairFeature;
 import dev.kuruma.features.hud.gps.GpsFeature;
 import dev.kuruma.features.hud.hotbar.HotBarFeature;
+import dev.kuruma.features.hud.hotkeys.HotKeysFeature;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.features.hud.icons.IconsFeature;
 import dev.kuruma.features.hud.inventory.InventoryFeature;
@@ -60,6 +61,9 @@ public final class HudFeatureProvider implements FeatureProvider {
         );
         context.features().register(notifications);
         context.services().register(NotificationService.class, notifications);
+        context.features().register(
+            new HotKeysFeature(catalog, hud, positions, theme, localization, iconStyle)
+        );
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme, iconStyle));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));

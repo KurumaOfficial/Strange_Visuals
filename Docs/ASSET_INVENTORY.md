@@ -282,6 +282,17 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 The decoded source is a 32×32 RGBA icon. It is drawn through `RenderPipelines.GUI_TEXTURED` at 8×8
 and tinted by the shared `IconStyle`, matching Soup's `textures/bell.png` notification icon.
 
+### 1.15. HotKeys icon
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `keys.png` | `assets/minecraft/textures/keys.png` | HotKeys header icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/hotkeys/`.
+
+The decoded source is a 32×32 RGBA keyboard icon, drawn at 8×8 through `RenderPipelines.GUI_TEXTURED`
+and tinted by `IconStyle`.
+
 ---
 
 ## 2. Fonts

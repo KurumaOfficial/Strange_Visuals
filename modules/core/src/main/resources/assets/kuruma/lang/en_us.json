@@ -1073,4 +1073,15 @@
   "module.notifications.desc": "Module toggle notifications",
   "notification.module.enabled": "Module %s - enabled!",
   "notification.module.disabled": "Module %s - disabled!"
+,
+  "setting.hotkeys.mode.active.name": "Active",
+  "setting.hotkeys.mode.all.name": "All",
+  "module.hotkeys.name": "Hotkeys",
+  "module.hotkeys.desc": "Active keybinds",
+  "setting.hotkeys.mode.name": "Mode",
+  "setting.hotkeys.mode.desc": "Choose how to display Hot Keys",
+  "setting.hotkeys.showheader.name": "Show Header",
+  "setting.hotkeys.showheader.desc": "Header with title and icon",
+  "setting.hotkeys.darkenheader.name": "Darken Header",
+  "setting.hotkeys.darkenheader.desc": "Darker header"
 }
