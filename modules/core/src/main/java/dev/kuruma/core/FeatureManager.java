@@ -27,6 +27,7 @@ public final class FeatureManager implements FeatureRegistry {
     private final List<ManagedFeature> tickOrder = new ArrayList<>();
     private List<Feature> featureSnapshot = List.of();
     private BiConsumer<String, Boolean> stateListener;
+    private BiConsumer<String, Boolean> notificationListener;
     private boolean registrationClosed;
 
     @Override
@@ -142,6 +143,18 @@ public final class FeatureManager implements FeatureRegistry {
      */
     public void setStateListener(BiConsumer<String, Boolean> listener) {
         this.stateListener = Objects.requireNonNull(listener, "listener");
+    }
+
+    /**
+     * Installs the runtime notification listener.
+     *
+     * <p>Unlike the persistence listener, this listener is only called for user-driven toggles
+     * after startup defaults have been resolved.</p>
+     *
+     * @param listener notification listener, called with the stable id and the new enabled state
+     */
+    public void setNotificationListener(BiConsumer<String, Boolean> listener) {
+        this.notificationListener = Objects.requireNonNull(listener, "listener");
     }
 
     /**
@@ -284,14 +297,23 @@ public final class FeatureManager implements FeatureRegistry {
     }
 
     private void notifyStateChange(String id, boolean enabled) {
-        BiConsumer<String, Boolean> listener = stateListener;
+        notifyListener(stateListener, id, enabled, "state");
+        notifyListener(notificationListener, id, enabled, "notification");
+    }
+
+    private void notifyListener(
+        BiConsumer<String, Boolean> listener,
+        String id,
+        boolean enabled,
+        String kind
+    ) {
         if (listener == null) {
             return;
         }
         try {
             listener.accept(id, enabled);
         } catch (RuntimeException exception) {
-            LOGGER.error("Feature '{}' state listener failed", id, exception);
+            LOGGER.error("Feature '{}' {} listener failed", id, kind, exception);
         }
     }
 

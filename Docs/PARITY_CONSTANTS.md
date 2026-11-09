@@ -1266,6 +1266,27 @@ trail fade and population maintenance.
 lifetime and sound timing. The friend branch is wired to `FriendService` but cannot trigger until a
 friend repository exists.
 
+### 3.41. Notifications (Soup `Notifications` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| NT-001 | `SETTINGS` | none, disabled by default | Soup `Notifications` | Feature | Настройки отсутствуют | `CANDIDATE` |
+| NT-002 | `MAX_ROWS` | `12` | Soup `Notifications` | Stack | Лимит | `CANDIDATE` |
+| NT-003 | `ROW_HEIGHT` | `15` px, gap `3` px | Soup `Notifications` | Layout | Строки | `CANDIDATE` |
+| NT-004 | `PANEL` | radius `3`, padding `5`, icon `8`, icon gap `3`, font `12` | Soup `Notifications` | Render | Панель | `CANDIDATE` |
+| NT-005 | `FADE` | `300` ms in, `300` ms out; row offset follows alpha | Soup `DecelerateAnimation` | Animation | Появление | `CANDIDATE` |
+| NT-006 | `ENABLED_MESSAGE` | `Module %s - enabled!`, name `0xFF55FF55` | Soup `Module` | Text | Включение | `CANDIDATE` |
+| NT-007 | `DISABLED_MESSAGE` | `Module %s - disabled!`, name `0xFFFF5555` | Soup `Module` | Text | Выключение | `CANDIDATE` |
+| NT-008 | `DURATION` | `2000` ms | Soup `Module` | Lifetime | Время показа | `CANDIDATE` |
+| NT-009 | `SOUNDS` | `minecraft:module_enable`, `minecraft:module_disable`, volume/pitch `1` | Soup `SoundManager` | Sound | Звук | `CANDIDATE` |
+| NT-010 | `SAMPLE` | `Example Notification` while chat is open, infinite until close | Soup `setScreen(ChatScreen)` | Sample | Демо | `CANDIDATE` |
+| NT-011 | `ORDER` | remove-time descending, largest first | Soup `addList` | Stack | Порядок | `CANDIDATE` |
+| NT-012 | `POSITION` | default `y=50`, X centered | Soup `Notifications` draggable | Layout | Позиция | `CANDIDATE` |
+| NT-013 | `BELL` | 32×32 Soup bell mask, tinted by `IconStyle` | Soup `textures/bell.png` | Render | Иконка | `CANDIDATE` |
+
+`NT-001..013` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact panel radius, text
+offsets, animation curve and sound timing.
+
 ---
 
 ## 6. Правило обновления

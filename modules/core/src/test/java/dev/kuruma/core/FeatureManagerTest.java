@@ -151,6 +151,22 @@ class FeatureManagerTest {
     }
 
     @Test
+    void notificationListenerReceivesUserToggles() {
+        FeatureManager manager = new FeatureManager();
+        RecordingFeature feature = new RecordingFeature("toggle");
+        manager.register(feature);
+        manager.freeze();
+        List<String> events = new ArrayList<>();
+        manager.setNotificationListener((id, enabled) -> events.add(id + ":" + enabled));
+
+        manager.enable("toggle");
+        manager.disable("toggle");
+        manager.disable("toggle");
+
+        assertEquals(List.of("toggle:true", "toggle:false"), events);
+    }
+
+    @Test
     void registeredFeaturesAreAvailableBeforeFreeze() {
         FeatureManager manager = new FeatureManager();
         RecordingFeature feature = new RecordingFeature("early");

@@ -113,5 +113,15 @@
     "sounds": [
       "minecraft:kill_sounds/whii"
     ]
+  },
+  "module_enable": {
+    "sounds": [
+      "minecraft:module_enable"
+    ]
+  },
+  "module_disable": {
+    "sounds": [
+      "minecraft:module_disable"
+    ]
   }
 }

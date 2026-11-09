@@ -168,18 +168,21 @@ line for the final distribution remains an owner decision.
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |
 |---|---|---|---|
-| `assets/minecraft/sounds.json` | `assets/minecraft/sounds.json` | 16 hit-sound + 7 kill-sound entries | `PORTED` |
+| `assets/minecraft/sounds.json` | `assets/minecraft/sounds.json` | 16 hit + 7 kill + 2 module entries | `PORTED` |
 | `assets/minecraft/sounds/*.ogg` | `assets/minecraft/sounds/*.ogg` | 16 hit sounds | `PORTED` |
 | `assets/minecraft/sounds/kill_sounds/*.ogg` | `assets/minecraft/sounds/kill_sounds/*.ogg` | 7 kill sounds | `PORTED` |
+| `assets/minecraft/sounds/module_*.ogg` | `assets/minecraft/sounds/module_*.ogg` | 2 module toggle sounds | `PORTED` |
 
 Location: `modules/features-client/src/main/resources/assets/minecraft/`.
 
 Hit files: `trinket_hit`, `8bit`, `glass`, `drum_bass`, `aimbooster_hit`, `plastic_ball`, `blip`,
 `pop`, `bell`, `bonk`, `bubble`, `get`, `magic_pok`, `off`, `on`, `squish`. Kill files:
-`abmiss`, `critow`, `final_blink`, `final_pok`, `neptune`, `rust_headshot`, `whii`. The JSON keeps
-only these entries; Minecraft merges it with the vanilla `sounds.json` from other resource packs.
-`KillSoundType` recreates Soup's `minecraft:kill_sounds/*` identifiers and registers them once from
-`KillEffectFeature.onRegister`.
+`abmiss`, `critow`, `final_blink`, `final_pok`, `neptune`, `rust_headshot`, `whii`. Module files:
+`module_enable`, `module_disable`. The JSON keeps only these entries; Minecraft merges it with the
+vanilla `sounds.json` from other resource packs. `KillSoundType` recreates Soup's
+`minecraft:kill_sounds/*` identifiers and registers them once from
+`KillEffectFeature.onRegister`; `NotificationSound` recreates the two `minecraft:module_*`
+identifiers for `NotificationsFeature`.
 
 ### 1.10. HitBubbles / JumpCircles circle masks
 
@@ -267,6 +270,17 @@ texture set and the shared Glyph/Things pools. `F039` additionally renders the s
 trail through `entityTranslucentEmissive`. Soup's `glyph_alt/holo.png` and `glyph_alt/holo_2.png`
 are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the `ParticleGlyphs` pools
 reference only the packaged names and a test verifies every file exists.
+
+### 1.14. Notifications bell
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `bell.png` | `assets/minecraft/textures/bell.png` | Notification icon | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/notifications/`.
+
+The decoded source is a 32×32 RGBA icon. It is drawn through `RenderPipelines.GUI_TEXTURED` at 8×8
+and tinted by the shared `IconStyle`, matching Soup's `textures/bell.png` notification icon.
 
 ---
 

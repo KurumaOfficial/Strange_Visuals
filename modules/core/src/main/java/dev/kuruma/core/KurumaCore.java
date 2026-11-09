@@ -8,6 +8,7 @@ import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.api.gui.MenuService;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
+import dev.kuruma.api.hud.NotificationService;
 import dev.kuruma.api.hud.VanillaHudElement;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.input.KeyInputService;
@@ -154,6 +155,12 @@ public final class KurumaCore implements ClientModInitializer {
 
         featureManager.freeze();
         featureManager.setStateListener(configService::setFeatureEnabled);
+        featureManager.setNotificationListener((id, enabled) -> {
+            NotificationService service = services.find(NotificationService.class);
+            if (service != null) {
+                service.onFeatureToggled(id, enabled);
+            }
+        });
         loadGuiThemes();
         loadGuiRenderBridge();
         Runtime.getRuntime().addShutdownHook(new Thread(configService::close, "kuruma-config-save"));

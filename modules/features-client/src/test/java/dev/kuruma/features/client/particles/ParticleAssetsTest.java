@@ -43,6 +43,18 @@ class ParticleAssetsTest {
         }
     }
 
+    @Test
+    void moduleNotificationSoundsArePackaged() {
+        String sounds = read("/assets/minecraft/sounds.json");
+        for (String name : new String[]{"module_enable", "module_disable"}) {
+            assertResource("/assets/minecraft/sounds/" + name + ".ogg");
+            assertTrue(
+                sounds.contains("\"" + name + "\""),
+                "missing sounds.json entry " + name
+            );
+        }
+    }
+
     private static void assertResource(String path) {
         try (InputStream stream = ParticleAssetsTest.class.getResourceAsStream(path)) {
             assertNotNull(stream, "missing asset " + path);

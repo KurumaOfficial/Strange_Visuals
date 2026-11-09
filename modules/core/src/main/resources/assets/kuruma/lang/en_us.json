@@ -1067,4 +1067,10 @@
   "setting.killeffect.soundvolume.desc": "Volume of the kill sound",
   "setting.killeffect.soundpitch.name": "Sound Pitch",
   "setting.killeffect.soundpitch.desc": "Pitch of the kill sound"
+,
+  "notification.sample": "Example Notification",
+  "module.notifications.name": "Notifications",
+  "module.notifications.desc": "Module toggle notifications",
+  "notification.module.enabled": "Module %s - enabled!",
+  "notification.module.disabled": "Module %s - disabled!"
 }

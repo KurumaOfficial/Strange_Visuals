@@ -1067,4 +1067,10 @@
   "setting.killeffect.soundvolume.desc": "Громкость звука убийства",
   "setting.killeffect.soundpitch.name": "Высота звука",
   "setting.killeffect.soundpitch.desc": "Высота тона звука убийства"
+,
+  "notification.sample": "Пример Уведомления",
+  "module.notifications.name": "Уведомления",
+  "module.notifications.desc": "Отображать уведомления о переключении модулей",
+  "notification.module.enabled": "Модуль %s - включен!",
+  "notification.module.disabled": "Модуль %s - выключен!"
 }

@@ -5,6 +5,7 @@ import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
+import dev.kuruma.api.hud.NotificationService;
 import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
@@ -25,6 +26,7 @@ import dev.kuruma.features.hud.inventory.InventoryFeature;
 import dev.kuruma.features.hud.itemoverlay.ItemOverlayFeature;
 import dev.kuruma.features.hud.moduleslist.ModulesListFeature;
 import dev.kuruma.features.hud.nofire.NoFireFeature;
+import dev.kuruma.features.hud.notifications.NotificationsFeature;
 import dev.kuruma.features.hud.playerinfo.PlayerInfoFeature;
 import dev.kuruma.features.hud.potions.PotionsFeature;
 import dev.kuruma.features.hud.scoreboard.ScoreBoardFeature;
@@ -48,6 +50,16 @@ public final class HudFeatureProvider implements FeatureProvider {
         IconStyle iconStyle = new IconStyle();
         CooldownFeedService cooldownFeed = context.service(CooldownFeedService.class);
         context.features().register(new IconsFeature(iconStyle));
+        NotificationsFeature notifications = new NotificationsFeature(
+            catalog,
+            hud,
+            positions,
+            theme,
+            localization,
+            iconStyle
+        );
+        context.features().register(notifications);
+        context.services().register(NotificationService.class, notifications);
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme, iconStyle));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));
