@@ -2,6 +2,7 @@ package dev.kuruma.features.client.hitparticles;
 
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.features.client.particles.ParticleGlyphs;
+import dev.kuruma.features.client.particles.SyncCustomColorMode;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -25,12 +26,12 @@ class HitParticlesFeatureTest {
     @Test
     void colorAndSpawnLabelsAreLocalizable() {
         assertEquals(
-            "setting.hitparticles.colormode.sync.name",
-            HitColorMode.SYNC.translationKey()
+            "setting.particles.colormode.sync.name",
+            SyncCustomColorMode.SYNC.translationKey()
         );
         assertEquals(
-            "setting.hitparticles.colormode.custom.name",
-            HitColorMode.CUSTOM.translationKey()
+            "setting.particles.colormode.custom.name",
+            SyncCustomColorMode.CUSTOM.translationKey()
         );
         assertEquals(
             "setting.hitparticles.spawnloc.center.name",

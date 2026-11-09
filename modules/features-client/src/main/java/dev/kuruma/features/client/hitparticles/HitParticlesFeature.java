@@ -10,6 +10,7 @@ import dev.kuruma.features.client.particles.ParticleGlyphs;
 import dev.kuruma.features.client.particles.ParticleMode;
 import dev.kuruma.features.client.particles.ParticlePhysics;
 import dev.kuruma.features.client.particles.ParticleRenderer;
+import dev.kuruma.features.client.particles.SyncCustomColorMode;
 import dev.kuruma.features.client.particles.WorldParticle;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -215,7 +216,7 @@ public final class HitParticlesFeature implements Feature {
     }
 
     private int particleColor() {
-        return settings.colorMode() == HitColorMode.SYNC
+        return settings.colorMode() == SyncCustomColorMode.SYNC
             ? theme.primaryClientColor()
             : settings.colors().color1();
     }
@@ -239,7 +240,7 @@ public final class HitParticlesFeature implements Feature {
             context,
             particles,
             new ParticleRenderer.ParticleStyle(
-                settings.colorMode() == HitColorMode.SYNC
+                settings.colorMode() == SyncCustomColorMode.SYNC
                     ? ParticleColorMode.SYNC
                     : ParticleColorMode.CUSTOM,
                 settings.colorCount(),

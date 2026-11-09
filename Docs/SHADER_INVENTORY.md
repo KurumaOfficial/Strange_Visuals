@@ -204,10 +204,10 @@ shader, render type or pipeline.
 The `F032 TargetRender` feature reuses `entityTranslucentEmissive` for Legacy and Ghosts billboards
 and `lines` for the Circle ring. It introduces no custom shader, render type or pipeline.
 
-The shared particle engine (`F042 TotemParticles` and `F041 HitParticles`) reuses
-`entityTranslucentEmissive` for textured modes and `lines` for Cube/Pyramid/Network. It groups
-particles by render type and flushes each batch once per frame; no custom shader, render type or
-pipeline is introduced.
+The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
+and `F047 KillEffect`) reuses `entityTranslucentEmissive` for textured modes and `lines` for
+Cube/Pyramid/Network. The Ambient firefly trail also uses `entityTranslucentEmissive` and flushes
+one batch per frame. No custom shader, render type or pipeline is introduced.
 
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is

@@ -8,6 +8,7 @@ import dev.kuruma.features.client.particles.ParticleColorAnimation;
 import dev.kuruma.features.client.particles.ParticleColorCount;
 import dev.kuruma.features.client.particles.ParticleMode;
 import dev.kuruma.features.client.particles.ParticlePhysics;
+import dev.kuruma.features.client.particles.SyncCustomColorMode;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ import java.util.List;
  * Soup keeps integer ranges for amount, spawn frequency, lifetime and speed.</p>
  */
 final class HitParticlesSettings {
-    private final Setting<HitColorMode> colorMode;
+    private final Setting<SyncCustomColorMode> colorMode;
     private final Setting<ParticleColorCount> colorCount;
     private final Setting<MultiColor> colors;
     private final Setting<ParticleColorAnimation> colorAnimation;
@@ -41,26 +42,26 @@ final class HitParticlesSettings {
     HitParticlesSettings() {
         this.colorMode = Settings.enumValue(
             "colormode",
-            HitColorMode.class,
-            HitColorMode.SYNC
+            SyncCustomColorMode.class,
+            SyncCustomColorMode.SYNC
         );
         this.colorCount = Settings.enumValue(
             "colorcount",
             ParticleColorCount.class,
             ParticleColorCount.SOLO
-        ).visibleWhen(() -> colorMode.value() == HitColorMode.CUSTOM);
+        ).visibleWhen(() -> colorMode.value() == SyncCustomColorMode.CUSTOM);
         this.colors = Settings.multiColor(
             "gradientcolors",
             0xFFE91E63,
             0xFF3574F0,
             0xFF9B59B6,
             0xFFF9C12B
-        ).visibleWhen(() -> colorMode.value() == HitColorMode.CUSTOM);
+        ).visibleWhen(() -> colorMode.value() == SyncCustomColorMode.CUSTOM);
         this.colorAnimation = Settings.enumValue(
             "coloranimation",
             ParticleColorAnimation.class,
             ParticleColorAnimation.WAVE
-        ).visibleWhen(() -> colorMode.value() == HitColorMode.CUSTOM);
+        ).visibleWhen(() -> colorMode.value() == SyncCustomColorMode.CUSTOM);
         this.mode = Settings.multiSelect(
             "mode",
             ParticleMode.class,
@@ -117,7 +118,7 @@ final class HitParticlesSettings {
         return all;
     }
 
-    HitColorMode colorMode() {
+    SyncCustomColorMode colorMode() {
         return colorMode.value();
     }
 

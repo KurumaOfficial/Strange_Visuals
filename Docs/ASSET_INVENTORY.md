@@ -164,18 +164,22 @@ License: the Soup source distribution does not declare a per-asset license. The 
 under constitution §4.1 (visual parity assets) as an owner-approved port scope; a formal license
 line for the final distribution remains an owner decision.
 
-### 1.9. HitSounds sounds
+### 1.9. HitSounds / KillEffect sounds
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |
 |---|---|---|---|
-| `assets/minecraft/sounds.json` | `assets/minecraft/sounds.json` | 16 hit-sound entries | `PORTED` |
+| `assets/minecraft/sounds.json` | `assets/minecraft/sounds.json` | 16 hit-sound + 7 kill-sound entries | `PORTED` |
 | `assets/minecraft/sounds/*.ogg` | `assets/minecraft/sounds/*.ogg` | 16 hit sounds | `PORTED` |
+| `assets/minecraft/sounds/kill_sounds/*.ogg` | `assets/minecraft/sounds/kill_sounds/*.ogg` | 7 kill sounds | `PORTED` |
 
 Location: `modules/features-client/src/main/resources/assets/minecraft/`.
 
-Files: `trinket_hit`, `8bit`, `glass`, `drum_bass`, `aimbooster_hit`, `plastic_ball`, `blip`,
-`pop`, `bell`, `bonk`, `bubble`, `get`, `magic_pok`, `off`, `on`, `squish`. The JSON keeps only
-these entries; Minecraft merges it with the vanilla `sounds.json` from other resource packs.
+Hit files: `trinket_hit`, `8bit`, `glass`, `drum_bass`, `aimbooster_hit`, `plastic_ball`, `blip`,
+`pop`, `bell`, `bonk`, `bubble`, `get`, `magic_pok`, `off`, `on`, `squish`. Kill files:
+`abmiss`, `critow`, `final_blink`, `final_pok`, `neptune`, `rust_headshot`, `whii`. The JSON keeps
+only these entries; Minecraft merges it with the vanilla `sounds.json` from other resource packs.
+`KillSoundType` recreates Soup's `minecraft:kill_sounds/*` identifiers and registers them once from
+`KillEffectFeature.onRegister`.
 
 ### 1.10. HitBubbles / JumpCircles circle masks
 
@@ -239,7 +243,8 @@ colored textures keep their color. No Soup `legacy` filename contains the forbid
 |---|---|---|---|
 | `star.png` | `textures/particles/star.png` | Stars | `PORTED` |
 | `heart.png` | `textures/particles/heart.png` | Hearts | `PORTED` |
-| `firefly.png` | `textures/particles/firefly.png` | Bloom | `PORTED` |
+| `bloom_small.png` | `textures/particles/bloom/bloom_small.png` | Bloom | `PORTED` |
+| `firefly.png` | `textures/particles/firefly.png` | Firefly | `PORTED` |
 | `blink.png` | `textures/particles/blink.png` | Blink | `PORTED` |
 | `coron.png` | `textures/particles/coron.png` | Coron | `PORTED` |
 | `dollar.png` | `textures/particles/dollar.png` | Dollar | `PORTED` |
@@ -255,12 +260,13 @@ colored textures keep their color. No Soup `legacy` filename contains the forbid
 
 Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/particles/`.
 
-The masks are the alpha-converted TargetHud copies already used by `F018`. The shared
-`ParticleRenderer` consumes them through `entityTranslucentEmissive`; Cube/Pyramid/Network are
-geometry and have no textures. Both `F042 TotemParticles` and `F041 HitParticles` use this same
-texture set and the shared Glyph/Things pools. Soup's `glyph_alt/holo.png` and
-`glyph_alt/holo_2.png` are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the
-`ParticleGlyphs` pools reference only the packaged names and a test verifies every file exists.
+The masks are alpha-converted Soup luminance masks. The shared `ParticleRenderer` consumes them
+through `entityTranslucentEmissive`; Cube/Pyramid/Network are geometry and have no textures.
+`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles` and `F047 KillEffect` use this
+texture set and the shared Glyph/Things pools. `F039` additionally renders the separate Firefly
+trail through `entityTranslucentEmissive`. Soup's `glyph_alt/holo.png` and `glyph_alt/holo_2.png`
+are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the `ParticleGlyphs` pools
+reference only the packaged names and a test verifies every file exists.
 
 ---
 

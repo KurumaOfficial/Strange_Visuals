@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,6 +35,7 @@ public final class ParticleRenderer {
     private final ThemeService theme;
     private final Map<Identifier, RenderType> renderTypes = new HashMap<>();
     private final Set<RenderType> usedTextured = new LinkedHashSet<>();
+    private final List<WorldParticle> networkScratch = new ArrayList<>();
     private final int[] palette = new int[4];
     private final org.joml.Quaternionf spinRotation = new org.joml.Quaternionf();
     private long frameTime;
@@ -188,33 +190,29 @@ public final class ParticleRenderer {
         Vec3 cameraPos,
         float partialTick
     ) {
-        boolean hasNetwork = false;
+        networkScratch.clear();
         for (int index = 0; index < particles.size(); index++) {
-            if (particles.get(index).mode() == ParticleMode.NETWORK) {
-                hasNetwork = true;
-                break;
+            WorldParticle particle = particles.get(index);
+            if (particle.mode() == ParticleMode.NETWORK) {
+                networkScratch.add(particle);
             }
         }
-        if (!hasNetwork) {
+        if (networkScratch.size() < 2) {
             return;
         }
         VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
         usedLines = true;
         float maxDistance = style.linkDistance();
         double maxDistanceSq = maxDistance * maxDistance;
-        for (int first = 0; first < particles.size(); first++) {
-            WorldParticle a = particles.get(first);
-            if (a.mode() != ParticleMode.NETWORK) {
-                continue;
-            }
+        int maxLinks = style.maxLinks();
+        for (int first = 0; first < networkScratch.size(); first++) {
+            WorldParticle a = networkScratch.get(first);
             float ax = a.x(partialTick);
             float ay = a.y(partialTick);
             float az = a.z(partialTick);
-            for (int second = first + 1; second < particles.size(); second++) {
-                WorldParticle b = particles.get(second);
-                if (b.mode() != ParticleMode.NETWORK) {
-                    continue;
-                }
+            int links = 0;
+            for (int second = first + 1; second < networkScratch.size(); second++) {
+                WorldParticle b = networkScratch.get(second);
                 float bx = b.x(partialTick);
                 float by = b.y(partialTick);
                 float bz = b.z(partialTick);
@@ -237,6 +235,10 @@ public final class ParticleRenderer {
                     color,
                     1.0f
                 );
+                links++;
+                if (maxLinks > 0 && links >= maxLinks) {
+                    break;
+                }
             }
         }
     }
@@ -459,7 +461,17 @@ public final class ParticleRenderer {
         ParticleColorCount colorCount,
         MultiColor colors,
         ParticleColorAnimation colorAnimation,
-        float linkDistance
+        float linkDistance,
+        int maxLinks
     ) {
+        public ParticleStyle(
+            ParticleColorMode colorMode,
+            ParticleColorCount colorCount,
+            MultiColor colors,
+            ParticleColorAnimation colorAnimation,
+            float linkDistance
+        ) {
+            this(colorMode, colorCount, colors, colorAnimation, linkDistance, 0);
+        }
     }
 }

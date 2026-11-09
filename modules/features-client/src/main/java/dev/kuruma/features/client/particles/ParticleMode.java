@@ -8,7 +8,7 @@ import dev.kuruma.api.localization.Translatable;
 public enum ParticleMode implements Translatable {
     STARS("stars", "star.png"),
     HEARTS("hearts", "heart.png"),
-    BLOOM("bloom", "firefly.png"),
+    BLOOM("bloom", "bloom_small.png"),
     GLYPH("glyph", null),
     THINGS("things", null),
     BLINK("blink", "blink.png"),

@@ -8,8 +8,9 @@ Survival in the open forest respawn clearing, `time=6000`, clear weather, first 
 
 The devtools `attack` command hit an `armor_stand` placed three blocks ahead with `NoGravity` and
 `ShowArms`. Three attacks were issued 250 ms apart and the screenshot was taken about 0.4 s after the
-last hit: the default two particles per hit are visible as small magenta Stars/Hearts/Bloom around
-the hit point. All other Kuruma features are disabled.
+last hit: the default two particles per hit are visible as small magenta Stars/Hearts around the hit
+point, with the corrected Soup `bloom_small.png` adding a much softer glow. All other Kuruma
+features are disabled.
 
 Smoke checks covered the `Center` spawn location, `Network` links with Custom/Duo/Wave colors,
 `Glyph` textures, `Only Crits` (a ground hit spawns nothing), and an all-18-mode stress run with

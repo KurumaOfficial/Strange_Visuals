@@ -1202,6 +1202,70 @@ the callback chain at FakePlayer's `FAIL` result and no hit particles spawn on t
 `HP-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, particle
 scale and hit-position offset.
 
+### 3.39. AmbientParticles (Soup `AmbientParticles` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| AP-001 | `COLOR_MODE_DEFAULT` | `Sync`, options `Sync`/`Custom` | Soup `colormode` | Settings | Два режима | `CANDIDATE` |
+| AP-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Палитра | `CANDIDATE` |
+| AP-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет | `CANDIDATE` |
+| AP-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Волна/вершины | `CANDIDATE` |
+| AP-005 | `MODE_DEFAULT` | `Stars` | Soup `mode` | Settings | 19 режимов, включая Firefly | `CANDIDATE` |
+| AP-006 | `PHYSICS_DEFAULT` | `Fly` | Soup `physics` | Settings | Fall/Fly/Emerge | `CANDIDATE` |
+| AP-007 | `REGULAR_COUNT_DEFAULT` | `100` in `[20, 500]` | Soup `regularcount` | Population | Количество | `CANDIDATE` |
+| AP-008 | `REGULAR_SCALE_DEFAULT` | `2.5` in `[0.1, 15]` | Soup `regularscale` | Render | Размер | `CANDIDATE` |
+| AP-009 | `FIREFLY_COUNT_DEFAULT` | `30` in `[10, 100]` | Soup `fireflycount` | Population | Светлячки | `CANDIDATE` |
+| AP-010 | `FIREFLY_SCALE_DEFAULT` | `1.0` in `[0.3, 3]` | Soup `fireflyscale` | Render | Размер | `CANDIDATE` |
+| AP-011 | `FIREFLY_TRAIL_DEFAULT` | `20` in `[5, 60]` ticks | Soup `firefly.traillength` | Trail | Длина следа | `CANDIDATE` |
+| AP-012 | `GEOMETRICS_COUNT_DEFAULT` | `50` in `[10, 200]` | Soup `geometricscount` | Population | Cube/Pyramid | `CANDIDATE` |
+| AP-013 | `GEOMETRICS_SCALE_DEFAULT` | `2.0` in `[0.5, 15]` | Soup `geometricsscale` | Render | Размер | `CANDIDATE` |
+| AP-014 | `LINK_DISTANCE_DEFAULT` | `5` in `[2, 8]` | Soup `linkdistance` | Network | Связи | `CANDIDATE` |
+| AP-015 | `MAX_LINKS_DEFAULT` | `5` in `[1, 10]` | Soup `maxlinks` | Network | Лимит связей | `CANDIDATE` |
+| AP-016 | `SPAWN_RADIUS_DEFAULT` | `25` in `[10, 40]` | Soup `spawnradius` | Spawn | Радиус | `CANDIDATE` |
+| AP-017 | `SPAWN_HEIGHT_DEFAULT` | `4` in `[2, 20]` | Soup `spawnheight` | Spawn | Высота | `CANDIDATE` |
+| AP-018 | `BASE_MOTION` | Fall `(0, -0.2..-0.05, 0)`, Emerge `(±0.2, 0.4..0.7, ±0.2)`, Fly `(±0.4, ±0.1, ±0.4)` | Soup `AbstractParticle.initMotion` | Physics | Движение | `CANDIDATE` |
+| AP-019 | `AMBIENT_LIFETIME` | `lifeTime=0` → age/maxAge `100..200` ticks | Soup `AbstractParticle` | Lifetime | Затухание | `CANDIDATE` |
+| AP-020 | `FIREFLY_LIFETIME` | `100..300` ticks; `-4` when >10 blocks, `-8` inside a block | Soup `FireFlyParticle` | Lifetime | Жизнь | `CANDIDATE` |
+| AP-021 | `FIREFLY_MOTION` | `±0.2` x/z, `±0.1` y, friction `0.99` | Soup `FireFlyParticle` | Physics | Движение | `CANDIDATE` |
+| AP-022 | `FIREFLY_TRAIL` | one segment per tick, `1 - index/total` color position, size in world units | Soup `FireFlyParticle` | Render | След | `CANDIDATE` |
+| AP-023 | `SPAWN_POSITION` | x/z ±radius; y `player+2..height`; Emerge `player-1..-3` | Soup `spawnParticle` | Spawn | Позиция | `CANDIDATE` |
+
+`AP-001..023` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, firefly
+trail fade and population maintenance.
+
+### 3.40. KillEffect (Soup `KillEffect` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| KE-001 | `EFFECT_TYPE_DEFAULT` | `Particles` | Soup `effecttype` | Effect | Локальный килл | `CANDIDATE` |
+| KE-002 | `FRIEND_EFFECT_TYPE_DEFAULT` | `Thunder` | Soup `friendeffecttype` | Effect | Килл друга | `CANDIDATE` |
+| KE-003 | `SHOW_FOR_FRIENDS_DEFAULT` | `true` | Soup `showforfriends` | Filter | Друзья | `CANDIDATE` |
+| KE-004 | `TARGET_TYPE_DEFAULT` | `Both` | Soup `targettype` | Filter | Mobs/Player/Both | `CANDIDATE` |
+| KE-005 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Два режима | `CANDIDATE` |
+| KE-006 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Палитра | `CANDIDATE` |
+| KE-007 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет | `CANDIDATE` |
+| KE-008 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Волна/вершины | `CANDIDATE` |
+| KE-009 | `MODE_DEFAULT` | `Stars`, `Hearts`, `Bloom` | Soup `mode` | Settings | 18 режимов | `CANDIDATE` |
+| KE-010 | `PHYSICS_DEFAULT` | `Emerge` | Soup `physics` | Settings | Fall/Fly/Emerge | `CANDIDATE` |
+| KE-011 | `SCALE_DEFAULT` | `1.5` in `[0.5, 5]` | Soup `scale` | Render | Размер | `CANDIDATE` |
+| KE-012 | `LIFETIME_DEFAULT` | `3` s in `[1, 10]` | Soup `lifetime` | Particles | Жизнь | `CANDIDATE` |
+| KE-013 | `SPEED_DEFAULT` | `1` in `[0.1, 3]` | Soup `speed` | Motion | Скорость | `CANDIDATE` |
+| KE-014 | `AMOUNT_DEFAULT` | `30` in `[10, 70]` | Soup `amount` | Particles | Количество | `CANDIDATE` |
+| KE-015 | `LINK_DISTANCE_DEFAULT` | `1` in `[0.5, 2]` | Soup `linkdistance` | Network | Связи | `CANDIDATE` |
+| KE-016 | `SOUND_ENABLED_DEFAULT` | `false` | Soup `enablesound` | Sound | Выключен | `CANDIDATE` |
+| KE-017 | `SOUND_TYPE_DEFAULT` | `Neptune` | Soup `soundtype` | Sound | 7 звуков | `CANDIDATE` |
+| KE-018 | `SOUND_VOLUME_DEFAULT` | `1` in `[0.1, 2]` | Soup `soundvolume` | Sound | Громкость | `CANDIDATE` |
+| KE-019 | `SOUND_PITCH_DEFAULT` | `1` in `[0.5, 2]` | Soup `soundpitch` | Sound | Тон | `CANDIDATE` |
+| KE-020 | `ATTACK_MEMORY` | `5000` ms | Soup `ATTACK_TIMEOUT` | Tracking | Недавняя атака | `CANDIDATE` |
+| KE-021 | `KILL_TRIGGER` | recent local/friend attack or player kill credit; Both/Mobs/Player filter | Soup `onEntityKilled` | Tracking | Смерть | `CANDIDATE` |
+| KE-022 | `PARTICLE_MOTION` | gaussian `0.05 × speed` | Soup `KillEffect.initMotion` | Physics | Разлёт | `CANDIDATE` |
+| KE-023 | `THUNDER` | visual-only `LightningBolt` at the entity center | Soup `spawnThunderEffect` | Effect | Гром | `CANDIDATE` |
+| KE-024 | `SOUNDS` | seven `minecraft:kill_sounds/*` oggs | Soup `SoundManager` | Sound | Ассеты | `CANDIDATE` |
+
+`KE-001..024` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, thunder
+lifetime and sound timing. The friend branch is wired to `FriendService` but cannot trigger until a
+friend repository exists.
+
 ---
 
 ## 6. Правило обновления

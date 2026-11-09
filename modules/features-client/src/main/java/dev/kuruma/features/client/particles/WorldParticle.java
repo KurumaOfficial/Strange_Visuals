@@ -43,6 +43,40 @@ public final class WorldParticle {
         float scale,
         float motionStrength
     ) {
+        this(
+            x,
+            y,
+            z,
+            color,
+            rotationAngle,
+            rotationSpeed,
+            health,
+            mode,
+            physics,
+            glyphTexture,
+            lifeTime,
+            scale,
+            motionStrength,
+            ParticleMotion.GAUSSIAN
+        );
+    }
+
+    public WorldParticle(
+        float x,
+        float y,
+        float z,
+        int color,
+        float rotationAngle,
+        float rotationSpeed,
+        float health,
+        ParticleMode mode,
+        ParticlePhysics physics,
+        String glyphTexture,
+        float lifeTime,
+        float scale,
+        float motionStrength,
+        ParticleMotion motion
+    ) {
         this.x = x;
         this.y = y;
         this.z = z;
@@ -60,11 +94,32 @@ public final class WorldParticle {
         this.scale = scale;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         this.colorOffset = random.nextInt(3600);
-        this.maxAge = Math.max(1, (int) (lifeTime * 20.0f));
-        this.age = maxAge + random.nextInt(21);
-        this.motionX = (float) (random.nextGaussian() * motionStrength);
-        this.motionY = (float) (random.nextGaussian() * motionStrength);
-        this.motionZ = (float) (random.nextGaussian() * motionStrength);
+        if (lifeTime > 0.0f) {
+            this.maxAge = Math.max(1, (int) (lifeTime * 20.0f));
+            this.age = maxAge + random.nextInt(21);
+        } else {
+            this.age = random.nextInt(100, 201);
+            this.maxAge = this.age;
+        }
+        if (motion == ParticleMotion.BASE) {
+            if (physics == ParticlePhysics.FALL) {
+                this.motionX = 0.0f;
+                this.motionY = (float) random.nextDouble(-0.2, -0.05);
+                this.motionZ = 0.0f;
+            } else if (physics == ParticlePhysics.EMERGE) {
+                this.motionX = (float) random.nextDouble(-0.2, 0.2);
+                this.motionY = (float) random.nextDouble(0.4, 0.7);
+                this.motionZ = (float) random.nextDouble(-0.2, 0.2);
+            } else {
+                this.motionX = (float) random.nextDouble(-0.4, 0.4);
+                this.motionY = (float) random.nextDouble(-0.1, 0.1);
+                this.motionZ = (float) random.nextDouble(-0.4, 0.4);
+            }
+        } else {
+            this.motionX = (float) (random.nextGaussian() * motionStrength);
+            this.motionY = (float) (random.nextGaussian() * motionStrength);
+            this.motionZ = (float) (random.nextGaussian() * motionStrength);
+        }
     }
 
     /**
@@ -141,5 +196,21 @@ public final class WorldParticle {
 
     public String glyphTexture() {
         return glyphTexture;
+    }
+
+    float motionX() {
+        return motionX;
+    }
+
+    float motionY() {
+        return motionY;
+    }
+
+    float motionZ() {
+        return motionZ;
+    }
+
+    int maxAge() {
+        return maxAge;
     }
 }

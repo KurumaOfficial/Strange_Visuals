@@ -8,6 +8,7 @@ import dev.kuruma.features.client.particles.ParticleColorAnimation;
 import dev.kuruma.features.client.particles.ParticleColorCount;
 import dev.kuruma.features.client.particles.ParticleMode;
 import dev.kuruma.features.client.particles.ParticlePhysics;
+import dev.kuruma.features.client.particles.SyncCustomColorMode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,7 +23,7 @@ class HitParticlesSettingsTest {
         HitParticlesSettings settings = new HitParticlesSettings();
 
         assertEquals(17, settings.all().size());
-        assertEquals(HitColorMode.SYNC, settings.colorMode());
+        assertEquals(SyncCustomColorMode.SYNC, settings.colorMode());
         assertEquals(ParticleColorCount.SOLO, settings.colorCount());
         assertEquals(
             new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B),
@@ -95,7 +96,7 @@ class HitParticlesSettingsTest {
         assertFalse(setting(settings, "healcolor").isVisible());
         assertFalse(setting(settings, "damagecolor").isVisible());
 
-        set(colorMode, HitColorMode.CUSTOM);
+        set(colorMode, SyncCustomColorMode.CUSTOM);
         assertTrue(count.isVisible());
         assertTrue(colors.isVisible());
         assertTrue(animation.isVisible());
@@ -144,9 +145,9 @@ class HitParticlesSettingsTest {
 
     @Test
     void colorAndSpawnOptionsMatchSoup() {
-        assertEquals(2, HitColorMode.values().length);
-        assertEquals(HitColorMode.SYNC, HitColorMode.values()[0]);
-        assertEquals(HitColorMode.CUSTOM, HitColorMode.values()[1]);
+        assertEquals(2, SyncCustomColorMode.values().length);
+        assertEquals(SyncCustomColorMode.SYNC, SyncCustomColorMode.values()[0]);
+        assertEquals(SyncCustomColorMode.CUSTOM, SyncCustomColorMode.values()[1]);
         assertEquals(2, HitSpawnLocation.values().length);
         assertEquals(HitSpawnLocation.CENTER, HitSpawnLocation.values()[0]);
         assertEquals(HitSpawnLocation.HIT_LOC, HitSpawnLocation.values()[1]);

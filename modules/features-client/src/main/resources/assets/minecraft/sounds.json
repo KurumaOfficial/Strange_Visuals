@@ -78,5 +78,40 @@
     "sounds": [
       "minecraft:squish"
     ]
+  },
+  "kill_sounds/abmiss": {
+    "sounds": [
+      "minecraft:kill_sounds/abmiss"
+    ]
+  },
+  "kill_sounds/critow": {
+    "sounds": [
+      "minecraft:kill_sounds/critow"
+    ]
+  },
+  "kill_sounds/final_blink": {
+    "sounds": [
+      "minecraft:kill_sounds/final_blink"
+    ]
+  },
+  "kill_sounds/final_pok": {
+    "sounds": [
+      "minecraft:kill_sounds/final_pok"
+    ]
+  },
+  "kill_sounds/neptune": {
+    "sounds": [
+      "minecraft:kill_sounds/neptune"
+    ]
+  },
+  "kill_sounds/rust_headshot": {
+    "sounds": [
+      "minecraft:kill_sounds/rust_headshot"
+    ]
+  },
+  "kill_sounds/whii": {
+    "sounds": [
+      "minecraft:kill_sounds/whii"
+    ]
   }
 }
