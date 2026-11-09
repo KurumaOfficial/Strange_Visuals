@@ -198,6 +198,18 @@ Kuruma naming rule.
 `F048 NameProtect` ports no assets; it rewrites rendered strings through the existing text pipeline.
 `F045 HandTweaks` ports no assets; it only transforms the vanilla first-person item pose.
 
+### 1.11. Trails tail texture
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `tail.png` | `assets/minecraft/textures/particles/firefly.png` | Tail billboard | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/particles/`.
+
+The 256×256 RGBA firefly mask is reused from the already alpha-converted TargetHud `bloom.png`
+copy. Soup renders Tail billboards with additive blending; Kuruma uses the vanilla
+`entityTranslucentEmissive` alpha path.
+
 ---
 
 ## 2. Fonts

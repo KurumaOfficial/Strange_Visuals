@@ -119,6 +119,7 @@ public final class DebugCommandExecutor {
             case "use_item" -> useItem(arguments);
             case "attack" -> attack();
             case "jump" -> jump();
+            case "move" -> move(arguments);
             case "perspective" -> perspective(arguments);
             case "logs" -> logs(arguments);
             default -> error("Unknown command: " + command);
@@ -277,6 +278,17 @@ public final class DebugCommandExecutor {
         }
         minecraft.player.jumpFromGround();
         return result("jump", true);
+    }
+
+    private JsonObject move(JsonObject arguments) {
+        if (minecraft.player == null) {
+            return error("No player in world");
+        }
+        double x = arguments.has("x") ? arguments.get("x").getAsDouble() : 0.0;
+        double y = arguments.has("y") ? arguments.get("y").getAsDouble() : 0.0;
+        double z = arguments.has("z") ? arguments.get("z").getAsDouble() : 0.0;
+        minecraft.player.setDeltaMovement(x, y, z);
+        return result("move", true);
     }
 
     private JsonObject perspective(JsonObject arguments) {

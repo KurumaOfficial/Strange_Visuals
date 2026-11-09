@@ -1044,6 +1044,38 @@ Soup 1.21.4 golden confirms chat, tab-list and nametag output.
 `PoseStack.pushPose` in `renderArmWithItem`. `HT-001..016` stay `CANDIDATE` until a Soup 1.21.4
 golden confirms the six presets and crossbow behavior.
 
+### 3.33. Trails (Soup `Trails` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TR-001 | `COLOR_MODE_DEFAULT` | `Sync` | Soup `colormode` | Settings | Цвет темы | `CANDIDATE` |
+| TR-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Один цвет | `CANDIDATE` |
+| TR-003 | `GRADIENT_DEFAULTS` | `0xFFE91E63`, `0xFF3574F0`, `0xFF9B59B6`, `0xFFF9C12B` | Soup `gradientcolors` | Settings | Пресет | `CANDIDATE` |
+| TR-004 | `COLOR_ANIMATION_DEFAULT` | `Wave` | Soup `coloranimation` | Settings | Волна/вершины | `CANDIDATE` |
+| TR-005 | `PLAYERS_DEFAULT` | `Trail` | Soup `players` | Settings | Режим | `CANDIDATE` |
+| TR-006 | `FRIENDS_DEFAULT` | `false` | Soup `friends` | Settings | Только друзья | `CANDIDATE` |
+| TR-007 | `ONLY_F5_DEFAULT` | `false` | Soup `onlyf5` | Settings | Скрыть себя в F5 | `CANDIDATE` |
+| TR-008 | `STYLE_DEFAULT` | `Solid` | Soup `style` | Settings | Solid/Faded/Invert | `CANDIDATE` |
+| TR-009 | `RENDER_HALF_DEFAULT` | `false` | Soup `renderhalf` | Settings | Половина ленты | `CANDIDATE` |
+| TR-010 | `ALPHA_FACTOR_DEFAULT` | `50` in `[0, 100]` | Soup `alphafactor` | Invert | Инверсия alpha | `CANDIDATE` |
+| TR-011 | `TRAIL_ALPHA_DEFAULT` | `100` in `[0, 100]` | Soup `alpha` | Render | Общая alpha | `CANDIDATE` |
+| TR-012 | `DOWN_DEFAULT` | `0` in `[-1, 1]` | Soup `down` | Render | Вертикальный сдвиг | `CANDIDATE` |
+| TR-013 | `HEIGHT_DEFAULT` | `100` in `[10, 100]` | Soup `height` | Render | Высота ленты | `CANDIDATE` |
+| TR-014 | `DURATION_DEFAULT` | `1.5` s in `[1, 4]` | Soup `duration` | Lifetime | Время жизни | `CANDIDATE` |
+| TR-015 | `DEBUG_LINES_DEFAULT` | `false` | Soup `debuglines` | Debug | Линии | `CANDIDATE` |
+| TR-016 | `LINE_WIDTH_DEFAULT` | `3.0` in `[1.5, 5]` | Soup `linewidth` | Debug | Толщина | `CANDIDATE` |
+| TR-017 | `SUBDIVISION` | `min(10, max(1, ceil(distance × 3)))` | Soup `updateTrails` | History | Плотность сегментов | `CANDIDATE` |
+| TR-018 | `TAIL` | `0.6` half-size, `y + 0.9`, firefly texture | Soup `renderTailBatch` | Render | Хвост | `CANDIDATE` |
+| TR-019 | `RIBBON` | height × entityHeight, center offset, `down` | Soup `renderTrailBatch` | Render | Лента | `CANDIDATE` |
+| TR-020 | `SYNC_TAIL_TINT` | lerp toward white by `(1 − progress)²` | Soup `renderTailBatch` | Tail color | Затухание хвоста | `CANDIDATE` |
+
+1.21.11 does not expose Soup's per-entity trail list; Kuruma keeps a client-side
+`UUID → List<Trail>` map in the feature. Soup uses a custom `POSITION_COLOR` layer with culling
+disabled and no depth write; Kuruma reuses `debugQuads` for the ribbon and `lines` for debug edges
+(one batch flush each), and `entityTranslucentEmissive` with the ported firefly texture for Tail
+billboards. `TR-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the ribbon shading
+and tail blend.
+
 ---
 
 ## 6. Правило обновления

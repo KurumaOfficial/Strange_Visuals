@@ -76,6 +76,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |
 | `attack` | — | атаковать сущность под прицелом через `MultiPlayerGameMode.attack` |
 | `jump` | — | прыгнуть с земли через `LocalPlayer.jumpFromGround` (для smoke JumpCircles) |
+| `move` | `x`, `y`, `z` (optional) | задать `deltaMovement` игрока для smoke-движения (Trails) |
 | `perspective` | `mode` (optional) | `FIRST_PERSON`, `THIRD_PERSON_BACK` или `THIRD_PERSON_FRONT`; по умолчанию `THIRD_PERSON_BACK` |
 | `screenshot` | `path` (optional) | снять PNG с main render target |
 | `logs` | `limit` (optional) | последние строки debug-лога |

@@ -197,6 +197,10 @@ The `F045 HandTweaks` feature only transforms the existing first-person item pos
 `PoseStack`; the vanilla item render types and pipelines stay in use. It introduces no shader,
 render type or pipeline.
 
+The `F033 Trails` feature reuses `debugQuads` for the ribbon, `lines` for debug edges and
+`entityTranslucentEmissive` with the firefly texture for Tail billboards. It introduces no custom
+shader, render type or pipeline.
+
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
 used by `HudPaint.panel` for Watermark and Armor.

@@ -31,6 +31,7 @@ import dev.kuruma.features.client.language.LanguageFeature;
 import dev.kuruma.features.client.nameprotect.NameProtectFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
 import dev.kuruma.features.client.time.TimeFeature;
+import dev.kuruma.features.client.trails.TrailsFeature;
 
 /**
  * Feature provider for the client feature module.
@@ -59,6 +60,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new HitBubblesFeature(theme));
         context.features().register(new JumpCirclesFeature(theme));
         context.features().register(new ChinaHatFeature(theme, friends));
+        context.features().register(new TrailsFeature(theme, friends));
         NameProtectFeature nameProtect = new NameProtectFeature(friends);
         context.features().register(nameProtect);
         context.services().register(NameProtectionService.class, nameProtect);

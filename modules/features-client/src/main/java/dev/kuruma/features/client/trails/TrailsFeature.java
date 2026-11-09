@@ -1,0 +1,194 @@
+package dev.kuruma.features.client.trails;
+
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.setting.Setting;
+import dev.kuruma.api.social.FriendService;
+import dev.kuruma.api.theme.ThemeService;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Soup-compatible Trails feature.
+ *
+ * <p>Builds per-player position history on the client tick and renders either a translucent ribbon
+ * trail or additive Tail billboards in the after-entities pass.</p>
+ */
+public final class TrailsFeature implements Feature {
+    /** Stable feature identifier. */
+    public static final String ID = "trails";
+
+    private final TrailsSettings settings;
+    private final FriendService friends;
+    private final ThemeService theme;
+    private final Map<UUID, List<Trail>> trails = new HashMap<>();
+    private final TrailsRenderer renderer;
+    private boolean active;
+    private ClientLevel lastLevel;
+
+    /**
+     * Creates the Trails feature.
+     *
+     * @param theme   active theme service
+     * @param friends friend lookup
+     */
+    public TrailsFeature(ThemeService theme, FriendService friends) {
+        this.settings = new TrailsSettings();
+        this.friends = Objects.requireNonNull(friends, "friends");
+        this.theme = Objects.requireNonNull(theme, "theme");
+        this.renderer = new TrailsRenderer(settings, theme, friends);
+    }
+
+    @Override
+    public String id() {
+        return ID;
+    }
+
+    @Override
+    public FeatureCategory category() {
+        return FeatureCategory.VISUALS;
+    }
+
+    @Override
+    public List<Setting<?>> settings() {
+        return settings.all();
+    }
+
+    @Override
+    public void onRegister() {
+        WorldRenderEvents.AFTER_ENTITIES.register(this::render);
+    }
+
+    @Override
+    public void onEnable() {
+        active = true;
+        lastLevel = null;
+        trails.clear();
+    }
+
+    @Override
+    public void onDisable() {
+        active = false;
+        lastLevel = null;
+        trails.clear();
+    }
+
+    @Override
+    public void onTick() {
+        if (!active) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        LocalPlayer self = minecraft.player;
+        if (level == null || self == null) {
+            return;
+        }
+        if (level != lastLevel) {
+            trails.clear();
+            lastLevel = level;
+        }
+        if (settings.players() == TrailPlayers.NONE) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long lifetime = (long) (settings.trailDuration() * 1000.0f);
+        int color = settings.colorMode() == TrailColorMode.CUSTOM
+            ? settings.colors().color1()
+            : theme.primaryClientColor();
+        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+
+        for (AbstractClientPlayer player : level.players()) {
+            List<Trail> playerTrails = trails.computeIfAbsent(
+                player.getUUID(),
+                ignored -> new ArrayList<>()
+            );
+            if (player != self
+                && (!settings.friends() || !friends.isFriend(player.getUUID()))) {
+                playerTrails.clear();
+                continue;
+            }
+            if (!shouldRecord(player, self, firstPerson)) {
+                continue;
+            }
+            Vec3 current = new Vec3(player.getX(), player.getY(), player.getZ());
+            Vec3 previous = playerTrails.isEmpty()
+                ? new Vec3(player.xo, player.yo, player.zo)
+                : playerTrails.getLast().to();
+            double distance = previous.distanceTo(current);
+            int subdivisions = Math.min(10, Math.max(1, (int) Math.ceil(distance * 3.0)));
+            if (distance < 1.0e-4) {
+                continue;
+            }
+            for (int index = 0; index < subdivisions; index++) {
+                float from = (float) index / subdivisions;
+                float to = (float) (index + 1) / subdivisions;
+                playerTrails.add(new Trail(
+                    lerp(previous, current, from),
+                    lerp(previous, current, to),
+                    color,
+                    player.getBbHeight(),
+                    lifetime,
+                    now
+                ));
+            }
+        }
+        for (List<Trail> playerTrails : trails.values()) {
+            playerTrails.removeIf(trail -> trail.expired(now));
+        }
+    }
+
+    private boolean shouldRecord(
+        AbstractClientPlayer player,
+        LocalPlayer self,
+        boolean firstPerson
+    ) {
+        if (player == self) {
+            Vec3 velocity = player.getDeltaMovement();
+            boolean moving = velocity.x != 0.0 || velocity.z != 0.0;
+            return moving && (!settings.onlyF5() || !firstPerson);
+        }
+        return player.getX() != player.xo || player.getZ() != player.zo;
+    }
+
+    private static Vec3 lerp(Vec3 from, Vec3 to, float progress) {
+        return new Vec3(
+            from.x + (to.x - from.x) * progress,
+            from.y + (to.y - from.y) * progress,
+            from.z + (to.z - from.z) * progress
+        );
+    }
+
+    private void render(WorldRenderContext context) {
+        if (!active) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        LocalPlayer self = minecraft.player;
+        if (level == null || self == null) {
+            return;
+        }
+        if (level != lastLevel) {
+            trails.clear();
+            lastLevel = level;
+        }
+        if (trails.isEmpty()) {
+            return;
+        }
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        renderer.render(context, level, self, trails, partialTick);
+    }
+}
