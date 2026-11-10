@@ -23,6 +23,7 @@ class SdfRectangleRenderStateTest {
             60,
             0xFF112233,
             8,
+            SdfCorners.ALL,
             1.0f,
             null
         );
@@ -52,6 +53,7 @@ class SdfRectangleRenderStateTest {
             60,
             0xFFFFFFFF,
             8,
+            SdfCorners.ALL,
             1.0f,
             null
         );

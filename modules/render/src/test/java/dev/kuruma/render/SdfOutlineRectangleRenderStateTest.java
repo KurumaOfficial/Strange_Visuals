@@ -22,6 +22,7 @@ class SdfOutlineRectangleRenderStateTest {
             36.0f,
             0xFF3A3A42,
             3,
+            SdfCorners.ALL,
             2.0f,
             null
         );
@@ -50,6 +51,7 @@ class SdfOutlineRectangleRenderStateTest {
             60.75f,
             0xFFFFFFFF,
             3,
+            SdfCorners.ALL,
             2.0f,
             null
         );

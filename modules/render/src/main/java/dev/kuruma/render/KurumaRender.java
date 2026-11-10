@@ -131,6 +131,7 @@ public final class KurumaRender {
             y + height,
             argb,
             clampedRadius,
+            SdfCorners.ALL,
             clampedSoftness,
             scissor
         );
@@ -166,6 +167,56 @@ public final class KurumaRender {
         float height,
         int radius,
         float softness,
+        int topLeft,
+        int topRight,
+        int bottomLeft,
+        int bottomRight
+    ) {
+        return gradientRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            softness,
+            SdfCorners.ALL,
+            topLeft,
+            topRight,
+            bottomLeft,
+            bottomRight
+        );
+    }
+
+    /**
+     * Draws a four-corner gradient SDF rectangle with a subset of rounded corners.
+     *
+     * <p>{@code cornerMask} uses the {@link SdfCorners} bits. Split panel headers use top-only or
+     * bottom-only masks to avoid the double-rounded seam of two uniformly rounded rectangles.</p>
+     *
+     * @param graphics    target GUI graphics
+     * @param x           left edge in GUI coordinates
+     * @param y           top edge in GUI coordinates
+     * @param width       width in GUI pixels
+     * @param height      height in GUI pixels
+     * @param radius      corner radius in GUI pixels
+     * @param softness    edge softness in GUI pixels
+     * @param cornerMask  rounded-corner bit mask
+     * @param topLeft     top-left ARGB color
+     * @param topRight    top-right ARGB color
+     * @param bottomLeft  bottom-left ARGB color
+     * @param bottomRight bottom-right ARGB color
+     * @return {@code true} when the rectangle was submitted
+     */
+    public static boolean gradientRoundedRectCorners(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float softness,
+        int cornerMask,
         int topLeft,
         int topRight,
         int bottomLeft,
@@ -208,6 +259,7 @@ public final class KurumaRender {
             bottomLeft,
             bottomRight,
             clampedRadius,
+            cornerMask,
             clampedSoftness,
             scissor
         );
@@ -239,6 +291,44 @@ public final class KurumaRender {
         float height,
         int radius,
         float thickness,
+        int argb
+    ) {
+        return outlineRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            thickness,
+            SdfCorners.ALL,
+            argb
+        );
+    }
+
+    /**
+     * Draws a rounded outline ring with a subset of rounded corners.
+     *
+     * @param graphics    target GUI graphics
+     * @param x           left edge in GUI coordinates
+     * @param y           top edge in GUI coordinates
+     * @param width       width in GUI pixels
+     * @param height      height in GUI pixels
+     * @param radius      corner radius in GUI pixels
+     * @param thickness   border thickness in GUI pixels
+     * @param cornerMask  rounded-corner bit mask
+     * @param argb        ARGB outline color
+     * @return {@code true} when the outline was submitted
+     */
+    public static boolean outlineRoundedRectCorners(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        float thickness,
+        int cornerMask,
         int argb
     ) {
         if (width <= 0.0f || height <= 0.0f) {
@@ -275,6 +365,7 @@ public final class KurumaRender {
             y + height,
             argb,
             clampedRadius,
+            cornerMask,
             clampedThickness,
             scissor
         );

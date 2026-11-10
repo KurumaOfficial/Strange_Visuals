@@ -14,7 +14,7 @@ the local player name and effect durations are dynamic and will differ between c
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. `showheader`, `darkenheader`, `romannumerals` and `coloredeffects` were
-smoke-tested in-game. Soup draws the header with top-only corners and the body with bottom-only
-corners; Kuruma currently composes two radius-4 SDF panels, so the exact split corner radii remain a
-documented approximation. The duration blink curve matches Soup's 1000 ms / 8-step triangle wave but
+smoke-tested in-game. Soup draws the header with top-only corners and the body with bottom-only corners; Kuruma now
+encodes the corner mask in the SDF vertex stream, so the header and body meet with square seam
+corners instead of two rounded seams. The duration blink curve matches Soup's 1000 ms / 8-step triangle wave but
 was not captured inside this baseline.

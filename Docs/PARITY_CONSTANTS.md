@@ -87,6 +87,9 @@
 | COLOR-030 | `COLOR_WINDOW_SWATCH_FONT_SIZE` | 11 | `ColorPresetComponent` | Swatch label | Размер шрифта Soup | `CANDIDATE` |
 | COLOR-031 | `COLOR_SELECTION` | `0xFF5585E8` | Soup `TextComponent` | HEX field | Selection highlight | `CANDIDATE` |
 | COLOR-032 | `COLOR_SELECTION_GEOMETRY` | `y+94`, height `8`, radius `1` | Soup `TextComponent` | HEX field | Selection rectangle | `CANDIDATE` |
+| COLOR-033 | `SDF_CORNER_MASK` | `1=TL`, `2=TR`, `4=BL`, `8=BR`, `15=all` | Kuruma `SdfCorners` | SDF rects | Split panels | `CANDIDATE` |
+| COLOR-034 | `SDF_CORNER_ENCODING` | negative `UV2.x` = `(radius << 4) | mask`; positive = uniform radius | Kuruma `SdfCorners` | SDF rects | Vertex packing | `CANDIDATE` |
+| COLOR-035 | `SDF_SPLIT_RADIUS_MAX` | `15` px for split masks; uniform radius keeps the full range | Kuruma `SdfCorners` | SDF rects | Packing limit | `CANDIDATE` |
 
 The 33 default swatch colors are the Soup `ColorSetting.DEFAULT_PRESETS` set and live in
 `ColorPresets.DEFAULT`; they are colors, so they are registered here only by reference. The

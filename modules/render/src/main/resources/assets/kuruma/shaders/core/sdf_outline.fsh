@@ -21,12 +21,29 @@ float roundedBoxSdf(vec2 point, vec2 halfSize, float radius) {
 
 void main() {
     vec2 halfSize = rectSize * 0.5;
-    float radius = min(sdfParams.x, min(halfSize.x, halfSize.y));
+    float radius = sdfParams.x;
+    int cornerMask = 15;
+    if (radius < 0.0) {
+        float packedCorners = -radius * 16.0;
+        radius = floor(packedCorners / 16.0);
+        cornerMask = int(mod(packedCorners, 16.0) + 0.5);
+    }
     float thickness = max(sdfParams.y, 0.5);
     float softness = 1.0;
 
     vec2 point = localCoord * rectSize - halfSize;
-    float distance = roundedBoxSdf(point, halfSize, radius);
+    float cornerRadius = radius;
+    if (point.x < 0.0 && point.y < 0.0) {
+        cornerRadius = (cornerMask & 1) != 0 ? radius : 0.0;
+    } else if (point.x >= 0.0 && point.y < 0.0) {
+        cornerRadius = (cornerMask & 2) != 0 ? radius : 0.0;
+    } else if (point.x < 0.0 && point.y >= 0.0) {
+        cornerRadius = (cornerMask & 4) != 0 ? radius : 0.0;
+    } else {
+        cornerRadius = (cornerMask & 8) != 0 ? radius : 0.0;
+    }
+    cornerRadius = min(cornerRadius, min(halfSize.x, halfSize.y));
+    float distance = roundedBoxSdf(point, halfSize, cornerRadius);
 
     float outer = 1.0 - smoothstep(-softness, softness, distance);
     float inner = 1.0 - smoothstep(-thickness - softness, -thickness + softness, distance);

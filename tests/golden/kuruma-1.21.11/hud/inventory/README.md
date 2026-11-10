@@ -17,6 +17,6 @@ is the same drag mechanism a user would use on a narrower GUI.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. The `showheader=false` (47 px, no header) and `darkenheader=false` paths were
-smoke-tested in-game. Soup draws the header with top-only corners and the body with bottom-only
-corners; Kuruma currently composes two radius-4 SDF panels, so the exact split corner radii remain a
-documented approximation.
+smoke-tested in-game. Soup draws the header with top-only corners and the body with bottom-only corners; Kuruma now
+encodes the corner mask in the SDF vertex stream, so the header and body meet with square seam
+corners instead of two rounded seams.

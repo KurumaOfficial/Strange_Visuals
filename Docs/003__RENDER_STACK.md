@@ -86,6 +86,7 @@ kuruma-render
 - vertex: `POSITION_TEXTURE_COLOR_NORMAL` или эквивалент;
 - fragment: SDF-функция;
 - uniforms: размер, радиусы, толщина, softness, 4 цвета, outline;
+- per-corner маска: отрицательный `UV2.x` хранит `(radius << 4) | mask`; `15` — все четыре угла, split-панели используют `3`/`12`;
 - blend: translucent;
 - depth: off для GUI/HUD, on для мира.
 

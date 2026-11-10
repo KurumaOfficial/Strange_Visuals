@@ -6,6 +6,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.SdfCorners;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.Minecraft;
@@ -96,7 +97,10 @@ final class PotionsRenderer {
         }
 
         ThemePalette palette = theme.palette();
-        drawPanel(graphics, x, y, width, offset, 0.7f, 1.0f);
+        int panelCorners = showHeader
+            ? SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
+            : SdfCorners.ALL;
+        drawPanel(graphics, x, y, width, offset, 0.7f, 1.0f, panelCorners);
         if (showHeader) {
             drawHeader(graphics, x, y, width, palette);
         }
@@ -171,11 +175,12 @@ final class PotionsRenderer {
         float width,
         float height,
         float fillAlpha,
-        float outlineAlpha
+        float outlineAlpha,
+        int cornerMask
     ) {
         ThemePalette palette = theme.palette();
         int fill = HudPaint.withAlpha(palette.rectColor(), fillAlpha);
-        KurumaRender.gradientRoundedRect(
+        KurumaRender.gradientRoundedRectCorners(
             graphics,
             x,
             y,
@@ -183,12 +188,13 @@ final class PotionsRenderer {
             height,
             4,
             1.0f,
+            cornerMask,
             fill,
             fill,
             fill,
             fill
         );
-        KurumaRender.outlineRoundedRect(
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -196,6 +202,7 @@ final class PotionsRenderer {
             height,
             4,
             2.0f,
+            cornerMask,
             HudPaint.withAlpha(palette.outlineColor(), outlineAlpha)
         );
     }
@@ -204,7 +211,8 @@ final class PotionsRenderer {
         int fill = settings.darkenHeader()
             ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
             : HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
+        int corners = SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT;
+        KurumaRender.gradientRoundedRectCorners(
             graphics,
             x,
             y,
@@ -212,12 +220,13 @@ final class PotionsRenderer {
             HEADER_HEIGHT,
             4,
             1.0f,
+            corners,
             fill,
             fill,
             fill,
             fill
         );
-        KurumaRender.outlineRoundedRect(
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -225,6 +234,7 @@ final class PotionsRenderer {
             HEADER_HEIGHT,
             4,
             2.0f,
+            corners,
             palette.outlineColor()
         );
         KurumaRender.text(

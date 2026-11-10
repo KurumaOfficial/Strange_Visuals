@@ -6,6 +6,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.SdfCorners;
 import dev.kuruma.render.text.KurumaFontFamily;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -100,7 +101,10 @@ final class InventoryRenderer {
 
         boolean showHeader = settings.showHeader();
         ThemePalette palette = theme.palette();
-        drawPanel(graphics, x, y, DEFAULT_WIDTH, panelHeight(showHeader), palette);
+        int panelCorners = showHeader
+            ? SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
+            : SdfCorners.ALL;
+        drawPanel(graphics, x, y, DEFAULT_WIDTH, panelHeight(showHeader), palette, panelCorners);
         if (showHeader) {
             drawHeader(graphics, x, y, palette);
         }
@@ -129,10 +133,11 @@ final class InventoryRenderer {
         float y,
         float width,
         float height,
-        ThemePalette palette
+        ThemePalette palette,
+        int cornerMask
     ) {
         int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
+        KurumaRender.gradientRoundedRectCorners(
             graphics,
             x,
             y,
@@ -140,12 +145,13 @@ final class InventoryRenderer {
             height,
             4,
             1.0f,
+            cornerMask,
             fill,
             fill,
             fill,
             fill
         );
-        KurumaRender.outlineRoundedRect(
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -153,6 +159,7 @@ final class InventoryRenderer {
             height,
             4,
             2.0f,
+            cornerMask,
             palette.outlineColor()
         );
     }
@@ -161,7 +168,8 @@ final class InventoryRenderer {
         int fill = settings.darkenHeader()
             ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
             : HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
+        int corners = SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT;
+        KurumaRender.gradientRoundedRectCorners(
             graphics,
             x,
             y,
@@ -169,12 +177,13 @@ final class InventoryRenderer {
             HEADER_HEIGHT,
             4,
             1.0f,
+            corners,
             fill,
             fill,
             fill,
             fill
         );
-        KurumaRender.outlineRoundedRect(
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -182,6 +191,7 @@ final class InventoryRenderer {
             HEADER_HEIGHT,
             4,
             2.0f,
+            corners,
             palette.outlineColor()
         );
         KurumaRender.text(

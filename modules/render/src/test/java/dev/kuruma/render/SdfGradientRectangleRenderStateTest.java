@@ -28,6 +28,7 @@ class SdfGradientRectangleRenderStateTest {
             0xFF333333,
             0xFF444444,
             8,
+            SdfCorners.ALL,
             1.0f,
             null
         );
@@ -62,6 +63,7 @@ class SdfGradientRectangleRenderStateTest {
             0xFFFFFFFF,
             0xFFFFFFFF,
             0,
+            SdfCorners.ALL,
             1.0f,
             null
         );

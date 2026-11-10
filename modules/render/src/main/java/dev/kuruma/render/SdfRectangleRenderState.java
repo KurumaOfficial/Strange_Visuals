@@ -27,6 +27,7 @@ public record SdfRectangleRenderState(
     int y1,
     int color,
     int radius,
+    int cornerMask,
     float softness,
     ScreenRectangle scissorArea
 ) implements GuiElementRenderState {
@@ -36,7 +37,7 @@ public record SdfRectangleRenderState(
     public void buildVertices(VertexConsumer consumer) {
         int width = x1 - x0;
         int height = y1 - y0;
-        int radiusFixed = Math.round(radius * FIXED_POINT);
+        int radiusFixed = SdfCorners.pack(radius, cornerMask);
         int softnessFixed = Math.round(softness * FIXED_POINT);
 
         vertex(consumer, x0, y0, 0.0f, 0.0f, width, height, radiusFixed, softnessFixed);
