@@ -75,7 +75,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `select_slot` | `slot` | выбрать слот хотбара 0..8 без использования предмета |
 | `server_command` | `value` | выполнить команду от локального игрока (vanilla или Fabric client command) |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
-| `key` | `key`, `action` | GLFW key press; событие также проходит через `KeyInputService` |
+| `key` | `key`, `action`, `modifiers` (optional) | GLFW key press; событие также проходит через `KeyInputService`; `modifiers` передаются в screen `KeyEvent` (Ctrl = 2, Shift = 1) |
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |
 | `attack` | — | атаковать сущность под прицелом через `MultiPlayerGameMode.attack`; также запускает smoke `HitBubbles`/`HitParticles` |
 | `jump` | — | прыгнуть с земли через `LocalPlayer.jumpFromGround` (для smoke JumpCircles) |

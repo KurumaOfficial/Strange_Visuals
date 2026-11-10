@@ -33,6 +33,8 @@ final class ColorPickerWindow {
     private boolean svDragging;
     private boolean hueDragging;
     private boolean alphaDragging;
+    private boolean hexDragging;
+    private long lastHexClickTime;
     private int lastSyncedColor;
     private boolean synced;
     private int lastAlphaPercent = -1;
@@ -95,6 +97,18 @@ final class ColorPickerWindow {
         return hexEditor.cursorWidth();
     }
 
+    boolean hexHasSelection() {
+        return hexEditor.hasSelection();
+    }
+
+    float hexSelectionStartWidth() {
+        return hexEditor.selectionStartWidth();
+    }
+
+    float hexSelectionEndWidth() {
+        return hexEditor.selectionEndWidth();
+    }
+
     String alphaLabel() {
         return alphaLabel;
     }
@@ -145,7 +159,15 @@ final class ColorPickerWindow {
         }
         if (ColorPickerGeometry.hovered(mouseX, mouseY, x + ColorPickerGeometry.HEX_FIELD_X, y + ColorPickerGeometry.HEX_Y,
             ColorPickerGeometry.HEX_FIELD_WIDTH, ColorPickerGeometry.HEX_BOX_HEIGHT)) {
-            hexEditor.begin(hsv.toArgb(), cursorIndexAt(mouseX));
+            long now = System.currentTimeMillis();
+            if (now - lastHexClickTime < 250L) {
+                hexEditor.selectAll();
+                hexDragging = false;
+            } else {
+                hexEditor.begin(hsv.toArgb(), cursorIndexAt(mouseX));
+                hexDragging = true;
+            }
+            lastHexClickTime = now;
             return true;
         }
         if (ColorPickerGeometry.hovered(mouseX, mouseY, x + ColorPickerGeometry.ALPHA_BOX_X, y + ColorPickerGeometry.HEX_Y,
@@ -184,6 +206,10 @@ final class ColorPickerWindow {
             updateAlpha(mouseX);
             return true;
         }
+        if (hexDragging) {
+            hexEditor.extendSelectionTo(cursorIndexAt(mouseX));
+            return true;
+        }
         return false;
     }
 
@@ -191,11 +217,12 @@ final class ColorPickerWindow {
         if (button != 0) {
             return false;
         }
-        boolean handled = windowDragging || svDragging || hueDragging || alphaDragging;
+        boolean handled = windowDragging || svDragging || hueDragging || alphaDragging || hexDragging;
         windowDragging = false;
         svDragging = false;
         hueDragging = false;
         alphaDragging = false;
+        hexDragging = false;
         return handled;
     }
 

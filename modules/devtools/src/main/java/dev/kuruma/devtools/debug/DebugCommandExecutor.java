@@ -316,9 +316,10 @@ public final class DebugCommandExecutor {
     private JsonObject key(JsonObject arguments) {
         int key = requireInt(arguments, "key");
         int action = arguments.has("action") ? arguments.get("action").getAsInt() : 1;
+        int modifiers = arguments.has("modifiers") ? arguments.get("modifiers").getAsInt() : 0;
         KurumaCore.onKeyPressed(key, action);
         if (minecraft.screen != null && action == 1) {
-            minecraft.screen.keyPressed(new KeyEvent(key, 0, 0));
+            minecraft.screen.keyPressed(new KeyEvent(key, 0, modifiers));
         }
         return result("key", true);
     }

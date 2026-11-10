@@ -22,5 +22,7 @@ renders `G` while the other cards keep `N/A`.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: the Soup 1.21.4 golden screenshot is
 still missing, and Soup's baked `hue.png` has a different, non-uniform hue ramp than the
-Kuruma-generated `hue.png`. The remaining color-window work is the Soup golden diff plus selection
-and clipboard support in the hex field.
+Kuruma-generated `hue.png`. The hex field now supports drag and Shift selection, Home/End, Ctrl+A/C/X/V, selection
+replacement and the Soup `0xFF5585E8` highlight. `theme1/hex-selection.png` shows a Ctrl+A
+selection on the eight-digit ARGB buffer; the cursor is hidden while a selection is active.
+The remaining color-window work is the Soup golden diff.

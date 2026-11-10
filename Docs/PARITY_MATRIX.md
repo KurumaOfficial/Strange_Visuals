@@ -33,7 +33,7 @@
 | F002 | KeyBind | 1 | P2 | `IN_PROGRESS` | `kuruma-features-client`; Soup's single `openmenu` bind (default `0`/GLFW `0`) as the new `KEYBIND` setting type, always-on with no GUI checkbox; `KeyInputService` dispatches GLFW events and the `MenuService` opens `Theme1Screen` only from the world with no screen; the Theme 1 row captures a key press (Esc cancels) and shows its GLFW name; no Soup 1.21.4 keybind file comparison yet |
 | F003 | Language | 1 | P0 | `IN_PROGRESS` | en/ru; settings/config/localization + GUI row готовы, golden diff pending |
 | F004 | StyleSwitcher | 2 | P0 | `BLOCKED` | В Soup 3.0.0-beta исходник StyleSwitcher/GUI-HUD theme registry отсутствует: темы жёстко заданы, `Theme` управляет только палитрами. Нужен owner decision: ADR на вырезание или указание версии-источника |
-| F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config + GUI rows готовы; Theme 1 HSV color window (SV/hue/alpha/HEX/33 swatches) реализовано; Soup golden diff и полный text-editor selection/clipboard pending |
+| F005 | Theme | 12 | P0 | `IN_PROGRESS` | 12 настроек по факту Soup; palettes/ThemeService/config + GUI rows готовы; Theme 1 HSV color window (SV/hue/alpha/HEX/33 swatches) реализовано; hex text editor supports drag/Shift selection, Home/End, Ctrl+A/C/X/V and a `0xFF5585E8` highlight; Soup golden diff pending |
 
 ## 3. HUD Draggable
 

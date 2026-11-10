@@ -82,6 +82,50 @@ class ColorHexEditorTest {
     }
 
     @Test
+    void shiftNavigationSelectsAndTypingReplacesTheSelection() {
+        ColorHexEditor editor = new ColorHexEditor(LOCALIZATION);
+        editor.begin(0xFF112233, 0);
+        editor.keyPressed(new KeyEvent(GLFW.GLFW_KEY_RIGHT, 0, GLFW.GLFW_MOD_SHIFT));
+        editor.keyPressed(new KeyEvent(GLFW.GLFW_KEY_RIGHT, 0, GLFW.GLFW_MOD_SHIFT));
+
+        assertTrue(editor.hasSelection());
+        assertEquals(0, editor.selectionStart());
+        assertEquals(2, editor.selectionEnd());
+
+        editor.charTyped('a');
+        assertFalse(editor.hasSelection());
+        assertEquals("#A112233", editor.display());
+        assertEquals(-1L, editor.apply());
+    }
+
+    @Test
+    void controlASelectsAllAndBackspaceDeletesIt() {
+        ColorHexEditor editor = new ColorHexEditor(LOCALIZATION);
+        editor.begin(0xFF112233, 8);
+        editor.keyPressed(new KeyEvent(GLFW.GLFW_KEY_A, 0, GLFW.GLFW_MOD_CONTROL));
+
+        assertTrue(editor.hasSelection());
+        assertEquals(0, editor.selectionStart());
+        assertEquals(8, editor.selectionEnd());
+
+        editor.keyPressed(new KeyEvent(GLFW.GLFW_KEY_BACKSPACE, 0, 0));
+        assertFalse(editor.hasSelection());
+        assertEquals("#", editor.display());
+        assertEquals(-1L, editor.apply());
+    }
+
+    @Test
+    void shiftHomeSelectsBackToStart() {
+        ColorHexEditor editor = new ColorHexEditor(LOCALIZATION);
+        editor.begin(0xFF112233, 8);
+        editor.keyPressed(new KeyEvent(GLFW.GLFW_KEY_HOME, 0, GLFW.GLFW_MOD_SHIFT));
+
+        assertTrue(editor.hasSelection());
+        assertEquals(0, editor.selectionStart());
+        assertEquals(8, editor.selectionEnd());
+    }
+
+    @Test
     void rejectsNonHexCharacters() {
         ColorHexEditor editor = new ColorHexEditor(LOCALIZATION);
         editor.begin(0xFF112233, 8);

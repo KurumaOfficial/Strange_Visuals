@@ -67,7 +67,7 @@ Pre-alpha. Phase 0 infrastructure is in place:
 - `F047 KillEffect` is implemented in `kuruma-features-client`: all 19 Soup settings, a 5-second attack tracker for local and friend kills, Both/Mobs/Player filtering, the shared particle burst and a visual-only LightningBolt for Thunder. The seven Soup `minecraft:kill_sounds/*` oggs are ported and registered; the friend branch uses the persistent `FriendService` list and is empty until names are added. Goldens `tests/golden/kuruma-1.21.11/particles/killeffect/default.png` and `thunder.png`; the Soup 1.21.4 golden diff is pending.
 - `MULTI_SELECT` is a first-class setting type (`MultiSelect`, `MultiSelectSetting`) with JSON persistence, a Theme 1 checkbox dropdown and debug API support; it is the setting contract required by Soup HUD component lists.
 - `F003 Language` data/config/localization layer and settings GUI are implemented; golden parity is pending.
-- `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented; the Soup 1.21.4 golden diff and full hex selection/clipboard behavior are pending.
+- `F005 Theme` settings/palettes/`ThemeService`, settings GUI and the HSV color window are implemented. The hex field supports drag and Shift selection, Home/End, Ctrl+A/C/X/V, selection replacement and the Soup `0xFF5585E8` highlight; the Soup 1.21.4 golden diff is pending.
 - `F004 StyleSwitcher` is blocked: Soup `3.0.0-beta` has no StyleSwitcher or GUI/HUD theme registry source; it only has the palette `Theme` module.
 - Feature lifecycle and client tick hook verified in a dev client and in a clean-client bundle smoke test.
 

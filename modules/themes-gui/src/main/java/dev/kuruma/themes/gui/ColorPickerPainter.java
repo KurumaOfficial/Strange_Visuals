@@ -23,6 +23,7 @@ final class ColorPickerPainter {
     private static final int HUE_TEXTURE_WIDTH = 276;
     private static final int HUE_TEXTURE_HEIGHT = 8;
     private static final int WHITE = 0xFFFFFFFF;
+    private static final int SELECTION_COLOR = 0xFF5585E8;
     private static final float OUTLINE_ALPHA = 0.8f;
 
     private ColorPickerPainter() {
@@ -244,6 +245,25 @@ final class ColorPickerPainter {
             WHITE,
             ColorPickerGeometry.FONT_SIZE
         );
+        if (window.hexHasSelection()) {
+            float startX = x + 45 + window.hexSelectionStartWidth();
+            float endX = x + 45 + window.hexSelectionEndWidth();
+            if (endX > startX) {
+                KurumaRender.gradientRoundedRect(
+                    graphics,
+                    startX,
+                    y + 94,
+                    endX - startX,
+                    8.0f,
+                    1,
+                    0.5f,
+                    SELECTION_COLOR,
+                    SELECTION_COLOR,
+                    SELECTION_COLOR,
+                    SELECTION_COLOR
+                );
+            }
+        }
         GuiPaint.text(
             graphics,
             window.hexDisplay(),
@@ -252,7 +272,8 @@ final class ColorPickerPainter {
             window.isHexFocused() ? WHITE : palette.descriptionColor(),
             ColorPickerGeometry.FONT_SIZE
         );
-        if (window.isHexFocused() && System.currentTimeMillis() % 1000L < 500L) {
+        if (window.isHexFocused() && !window.hexHasSelection()
+            && System.currentTimeMillis() % 1000L < 500L) {
             KurumaRender.gradientRoundedRect(
                 graphics,
                 x + 45 + window.hexCursorWidth(),

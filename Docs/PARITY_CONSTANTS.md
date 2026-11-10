@@ -85,6 +85,8 @@
 | COLOR-028 | `COLOR_SWATCH_ROW_STEP` | 12 | `ColorPresetComponent` | Swatches | Шаг по Y | `CANDIDATE` |
 | COLOR-029 | `COLOR_WINDOW_FONT_SIZE` | 13 | `ColorEditorComponent` | HEX/alpha | Размер шрифта Soup | `CANDIDATE` |
 | COLOR-030 | `COLOR_WINDOW_SWATCH_FONT_SIZE` | 11 | `ColorPresetComponent` | Swatch label | Размер шрифта Soup | `CANDIDATE` |
+| COLOR-031 | `COLOR_SELECTION` | `0xFF5585E8` | Soup `TextComponent` | HEX field | Selection highlight | `CANDIDATE` |
+| COLOR-032 | `COLOR_SELECTION_GEOMETRY` | `y+94`, height `8`, radius `1` | Soup `TextComponent` | HEX field | Selection rectangle | `CANDIDATE` |
 
 The 33 default swatch colors are the Soup `ColorSetting.DEFAULT_PRESETS` set and live in
 `ColorPresets.DEFAULT`; they are colors, so they are registered here only by reference. The
