@@ -333,6 +333,27 @@ gradient are not ported yet; the local client-user list is the badge source.
 
 ---
 
+### 1.18. HandsShader shaders
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `solid.fsh` | `assets/holo/shaders/hand/solid.fsh` | Solid gradient | `PORTED` |
+| `chroma.fsh` | `assets/holo/shaders/hand/chroma.fsh` | Chroma | `PORTED` |
+| `balatro.fsh` | `assets/holo/shaders/hand/balatro.fsh` | Balatro | `PORTED` |
+| `smoke.fsh` | `assets/holo/shaders/hand/smoke.fsh` | Smoke | `PORTED` |
+| `stripes.fsh` | `assets/holo/shaders/hand/stripes.fsh` | Stripes | `PORTED` |
+| `snow.fsh` | `assets/holo/shaders/hand/snow.fsh` | Snow | `PORTED` |
+| `glow.fsh` | `assets/holo/shaders/hand/glow.fsh` | Glow | `PORTED` |
+| `glass.fsh` | `assets/holo/shaders/hand/glass.fsh` | Glass | `PORTED` |
+| `blend.fsh` | `assets/holo/shaders/hand/blend.fsh` | Dual blend | `PORTED` |
+
+Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/shaders/hand/`.
+The ports share a std140 `HandUniforms` block, use `#moj_import <minecraft:globals.glsl>` for
+time/screen size and rely on the vanilla `core/screenquad` vertex shader. The Soup `.vsh` files are
+not copied.
+
+---
+
 ## 2. Fonts
 
 Inter/Inter Bold atlases are generated offline from the bundled OFL-licensed Inter fonts by

@@ -19,6 +19,7 @@ import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
+import dev.kuruma.api.render.HandShaderService;
 import dev.kuruma.api.render.HandTweakService;
 import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.render.LightService;
@@ -109,6 +110,7 @@ public final class KurumaCore implements ClientModInitializer {
     private EndCrystalService endCrystalService;
     private HitSoundService hitSoundService;
     private HandTweakService handTweakService;
+    private HandShaderService handShaderService;
     private TotemParticleService totemParticleService;
     private NameProtectionService nameProtectionService;
     private boolean firstTickLogged;
@@ -148,6 +150,7 @@ public final class KurumaCore implements ClientModInitializer {
         endCrystalService = services.find(EndCrystalService.class);
         hitSoundService = services.find(HitSoundService.class);
         handTweakService = services.find(HandTweakService.class);
+        handShaderService = services.find(HandShaderService.class);
         totemParticleService = services.find(TotemParticleService.class);
         nameProtectionService = services.find(NameProtectionService.class);
 
@@ -348,6 +351,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static HandTweakService handTweakService() {
         KurumaCore core = instance;
         return core == null ? null : core.handTweakService;
+    }
+
+    /**
+     * Returns the hand-shader bridge, or {@code null} before registration.
+     *
+     * @return hand-shader service
+     */
+    public static HandShaderService handShaderService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.handShaderService;
     }
 
     /**

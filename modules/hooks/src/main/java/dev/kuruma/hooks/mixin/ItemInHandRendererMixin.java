@@ -4,9 +4,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.render.HandShaderService;
 import dev.kuruma.api.render.HandTweakService;
 import dev.kuruma.core.KurumaCore;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +26,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
+    @Inject(method = "renderHandsWithItems", at = @At("HEAD"))
+    private void kuruma$beforeHandShader(
+        float tickDelta,
+        PoseStack matrices,
+        SubmitNodeCollector collector,
+        LocalPlayer player,
+        int light,
+        CallbackInfo ci
+    ) {
+        HandShaderService service = KurumaCore.handShaderService();
+        if (service != null) {
+            service.beforeHands();
+        }
+    }
+
+    @Inject(method = "renderHandsWithItems", at = @At("TAIL"))
+    private void kuruma$afterHandShader(
+        float tickDelta,
+        PoseStack matrices,
+        SubmitNodeCollector collector,
+        LocalPlayer player,
+        int light,
+        CallbackInfo ci
+    ) {
+        HandShaderService service = KurumaCore.handShaderService();
+        if (service != null) {
+            service.afterHands();
+        }
+    }
+
     @Inject(
         method = "renderArmWithItem",
         at = @At(

@@ -1382,6 +1382,28 @@ Ghosts animation. The local TargetRender module keeps its own settings; F028 onl
 shared style snapshot and the friend-specific tracking.
 
 
+### 3.46. HandsShader (Soup `HandsShader` module)
+
+| ID | Константа | Значение | Источник | Область | Назначение | Статус |
+|---|---|---|---|---|---|---|
+| HS-001 | `DUAL_DEFAULT` | `true`, main `Glass`, shader1 `Glow`, shader2 `Smoke`, blend `Add`, intensity `1.0`, strengths `1.0` | Soup `HandsShader` | Settings | Режим | `CANDIDATE` |
+| HS-002 | `MODE_ORDER` | `None`, `Solid`, `Chroma`, `Balatro`, `Smoke`, `Stripes`, `Glow`, `Glass`, `Snow` | Soup `SelectSetting` | Settings | Порядок | `CANDIDATE` |
+| HS-003 | `SOLID_DEFAULT` | `0xFFE91E63` / `0xFF9B59B6`, speed `0.5` в `[0.1,1]` | Soup `solidColor*`/`gradientSpeed` | Solid | Градиент | `CANDIDATE` |
+| HS-004 | `CHROMA_DEFAULT` | speed `0.3` в `[0.05,1]`, saturation `0.5` в `[0.1,1]`, brightness `1.0` в `[0.5,1.5]` | Soup `chroma*` | Chroma | Параметры | `CANDIDATE` |
+| HS-005 | `BALATRO_DEFAULT` | speed `0.5` в `[0.1,2]`, `0xFFDE443B`/`0xFF006BB4`/`0xFF162325`/`0xFF596600` | Soup `balatro*` | Balatro | Палитра | `CANDIDATE` |
+| HS-006 | `SMOKE_DEFAULT` | `0xFF95A5A6`, intensity `1.0` в `[0.1,3]`, speed `0.5` в `[0.1,2]` | Soup `smoke*` | Smoke | Параметры | `CANDIDATE` |
+| HS-007 | `STRIPES_DEFAULT` | `0xFF778889`/`0xFF5A6566`, width `0.3` в `[0.05,0.5]`, speed `0.3` в `[0.1,2]` | Soup `stripes*` | Stripes | Параметры | `CANDIDATE` |
+| HS-008 | `SNOW_DEFAULT` | white `0xFFFFFFFF`, intensity `1.0` в `[0.1,3]`, speed `1.0` в `[0.1,2]`, 500 flakes | Soup `snow*` | Snow | Параметры | `CANDIDATE` |
+| HS-009 | `GLOW_DEFAULT` | fill `true`, radius `0.04` в `[0.01,0.2]`, power `0.75` в `[0.1,2]`, `0xFF3498DB`, dispersion `5` в `[1,10]` | Soup `glow*`/`fillGlow` | Glow | Параметры | `CANDIDATE` |
+| HS-010 | `GLASS_DEFAULT` | blur `50` в `[5,200]`, quality `10` в `[3,20]`, direction `10` в `[4,16]`, refraction `1.0` в `[0,3]`, brightness `1.1` в `[0.5,2]`, chromatic `true`, distortion `false`, hide hand `true`, background blur `70` в `[10,100]` | Soup `glass*` | Glass | Параметры | `CANDIDATE` |
+| HS-011 | `DEPTH_MASK` | 3×3 min depth, `smoothstep(0.99, 0.98)`, discard `< 0.01` | Soup hand shaders | Render | Маска руки | `CANDIDATE` |
+| HS-012 | `POST_CHAIN` | programmatic `PostChain`; copy main colour to a persistent target, sample that copy plus main depth, output main | Kuruma 1.21.11 bridge | Render | Пост-эффект | `CANDIDATE` |
+| HS-013 | `HIDE_HAND` | hand colour −> dummy colour target, main depth preserved | Kuruma 1.21.11 bridge | Render | Скрытие руки | `CANDIDATE` |
+| HS-014 | `DUAL_PASS` | two persistent effect targets + one final blend pass | Soup `renderDualShader` | Render | Двойной режим | `CANDIDATE` |
+
+`HS-001..014` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the animated shader output,
+glass blur sampling and the dual blend result.
+
 ---
 
 ## 6. Правило обновления
