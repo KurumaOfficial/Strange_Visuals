@@ -188,6 +188,7 @@ public final class DebugServer {
                     case "kuruma_open_chat" -> "open_chat";
                     case "kuruma_set_setting" -> "set_setting";
                     case "kuruma_set_feature" -> "set_feature";
+                    case "kuruma_set_bind" -> "set_bind";
                     case "kuruma_server_command" -> "server_command";
                     case "kuruma_click" -> "click";
                     case "kuruma_key" -> "key";
@@ -234,6 +235,12 @@ public final class DebugServer {
             "Enable or disable a feature and persist the state.",
             stringProperty("feature"),
             anyProperty("enabled")
+        ));
+        tools.add(tool(
+            "kuruma_set_bind",
+            "Set or clear (key=-1) a feature module bind.",
+            stringProperty("feature"),
+            anyProperty("key")
         ));
         tools.add(tool(
             "kuruma_server_command",

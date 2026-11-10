@@ -1,5 +1,6 @@
 package dev.kuruma.api.gui;
 
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.theme.ThemeService;
@@ -14,6 +15,13 @@ public interface GuiThemeContext {
      * @return feature catalog
      */
     FeatureCatalog features();
+
+    /**
+     * Returns the module-level keybind registry.
+     *
+     * @return feature bindings
+     */
+    FeatureBindings bindings();
 
     /**
      * Returns the localization service.

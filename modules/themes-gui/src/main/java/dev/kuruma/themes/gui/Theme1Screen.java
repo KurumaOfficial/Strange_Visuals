@@ -107,6 +107,7 @@ public final class Theme1Screen extends Screen {
             FeatureCard card = new FeatureCard(
                 feature,
                 context.features(),
+                context.bindings(),
                 context.localization(),
                 this::openColorPicker
             );
@@ -365,6 +366,7 @@ public final class Theme1Screen extends Screen {
                     category = RAIL[i];
                     scroll = 0;
                     smoothScroll = 0;
+                    cancelBindings(null);
                     closeDropdowns();
                 }
                 return true;
@@ -375,10 +377,14 @@ public final class Theme1Screen extends Screen {
             List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
             for (int i = 0; i < cards.size(); i++) {
                 FeatureCard card = cards.get(i);
-                if (card.isHover(mouseX, mouseY) && card.mouseClicked(mouseX, mouseY, button)) {
-                    return true;
+                if (card.isHover(mouseX, mouseY)) {
+                    cancelBindings(card);
+                    if (card.mouseClicked(mouseX, mouseY, button)) {
+                        return true;
+                    }
                 }
             }
+            cancelBindings(null);
             closeDropdowns();
         }
         return super.mouseClicked(event, doubleClick);
@@ -490,6 +496,17 @@ public final class Theme1Screen extends Screen {
         for (List<FeatureCard> cards : cardsByCategory.values()) {
             for (int i = 0; i < cards.size(); i++) {
                 cards.get(i).closeDropdowns();
+            }
+        }
+    }
+
+    private void cancelBindings(FeatureCard except) {
+        for (List<FeatureCard> cards : cardsByCategory.values()) {
+            for (int i = 0; i < cards.size(); i++) {
+                FeatureCard card = cards.get(i);
+                if (card != except) {
+                    card.cancelBinding();
+                }
             }
         }
     }

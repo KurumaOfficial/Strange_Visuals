@@ -1,5 +1,6 @@
 package dev.kuruma.devtools;
 
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
@@ -123,9 +124,11 @@ public final class KurumaDevTools implements ClientModInitializer {
             return;
         }
         FeatureCatalog catalog;
+        FeatureBindings bindings;
         ThemeService theme;
         try {
             catalog = KurumaCore.service(FeatureCatalog.class);
+            bindings = KurumaCore.service(FeatureBindings.class);
             theme = KurumaCore.service(ThemeService.class);
         } catch (IllegalStateException exception) {
             LOGGER.debug("Kuruma debug API waits for core initialization", exception);
@@ -140,6 +143,7 @@ public final class KurumaDevTools implements ClientModInitializer {
             DebugCommandExecutor executor = new DebugCommandExecutor(
                 Minecraft.getInstance(),
                 catalog,
+                bindings,
                 theme,
                 logs,
                 frameLogger

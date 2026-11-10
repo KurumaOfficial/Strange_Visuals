@@ -2,6 +2,7 @@ package dev.kuruma.core.config;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.Setting;
 import org.slf4j.Logger;
@@ -99,7 +100,7 @@ final class ConfigDocument {
         if (rawFeature == null || !rawFeature.isJsonObject()) {
             return null;
         }
-        JsonElement raw = rawFeature.getAsJsonObject().get("enabled");
+        JsonElement raw = rawFeature.getAsJsonObject().get(ConfigKeys.ENABLED);
         if (raw == null) {
             return null;
         }
@@ -108,6 +109,57 @@ final class ConfigDocument {
             return null;
         }
         return raw.getAsBoolean();
+    }
+
+    /**
+     * Returns a stored module-level bind, or {@code null} when the user has not chosen one.
+     *
+     * @param featureId stable feature identifier
+     * @return persisted GLFW code or {@code null}
+     */
+    Integer featureBind(String featureId) {
+        Objects.requireNonNull(featureId, "featureId");
+        JsonObject features = ensureObject(ConfigKeys.FEATURES);
+        JsonElement rawFeature = features.get(featureId);
+        if (rawFeature == null || !rawFeature.isJsonObject()) {
+            return null;
+        }
+        JsonElement raw = rawFeature.getAsJsonObject().get(ConfigKeys.BIND);
+        if (raw == null) {
+            return null;
+        }
+        if (!raw.isJsonPrimitive() || !raw.getAsJsonPrimitive().isNumber()) {
+            LOGGER.warn("Feature '{}' has a non-numeric bind; using no bind", featureId);
+            return null;
+        }
+        int key = raw.getAsInt();
+        if (key < FeatureBindings.UNBOUND) {
+            LOGGER.warn("Feature '{}' has an invalid bind {}; using no bind", featureId, key);
+            return null;
+        }
+        return key;
+    }
+
+    /**
+     * Stores a module-level bind.
+     *
+     * @param featureId stable feature identifier
+     * @param key       GLFW key or mouse button code, or {@code -1} to clear
+     * @return {@code true} when the document changed
+     */
+    boolean setFeatureBind(String featureId, int key) {
+        Objects.requireNonNull(featureId, "featureId");
+        JsonObject features = ensureObject(ConfigKeys.FEATURES);
+        JsonObject featureObject = ensureFeatureObject(features, featureId);
+        JsonElement raw = featureObject.get(ConfigKeys.BIND);
+        if (raw != null && raw.isJsonPrimitive()
+            && raw.getAsJsonPrimitive().isNumber()
+            && raw.getAsInt() == key) {
+            return false;
+        }
+        featureObject.addProperty(ConfigKeys.BIND, key);
+        dirty = true;
+        return true;
     }
 
     /**
@@ -121,13 +173,13 @@ final class ConfigDocument {
         Objects.requireNonNull(featureId, "featureId");
         JsonObject features = ensureObject(ConfigKeys.FEATURES);
         JsonObject featureObject = ensureFeatureObject(features, featureId);
-        JsonElement raw = featureObject.get("enabled");
+        JsonElement raw = featureObject.get(ConfigKeys.ENABLED);
         if (raw != null && raw.isJsonPrimitive()
             && raw.getAsJsonPrimitive().isBoolean()
             && raw.getAsBoolean() == enabled) {
             return false;
         }
-        featureObject.addProperty("enabled", enabled);
+        featureObject.addProperty(ConfigKeys.ENABLED, enabled);
         dirty = true;
         return true;
     }
@@ -225,7 +277,8 @@ final class ConfigDocument {
             }
             JsonObject featureObject = ensureFeatureObject(featuresObject, feature.id());
             Set<String> knownSettings = new HashSet<>();
-            knownSettings.add("enabled");
+            knownSettings.add(ConfigKeys.ENABLED);
+            knownSettings.add(ConfigKeys.BIND);
             for (Setting<?> setting : feature.settings()) {
                 knownSettings.add(setting.id());
                 JsonElement raw = featureObject.get(setting.id());

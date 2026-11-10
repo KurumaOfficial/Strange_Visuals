@@ -1,6 +1,7 @@
 package dev.kuruma.core.config;
 
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.Setting;
 import org.slf4j.Logger;
@@ -156,6 +157,51 @@ public final class ConfigService implements AutoCloseable {
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * Returns a persisted module-level bind, or {@code null} when the user has not chosen one.
+     *
+     * @param featureId stable feature identifier
+     * @return persisted GLFW code or {@code null}
+     */
+    public Integer featureBind(String featureId) {
+        lock.lock();
+        try {
+            return document.featureBind(featureId);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Stores a module-level bind and schedules an atomic, debounced save.
+     *
+     * @param featureId stable feature identifier
+     * @param key       GLFW key or mouse button code, or {@code -1} to clear
+     */
+    public void setFeatureBind(String featureId, int key) {
+        lock.lock();
+        try {
+            if (document.isReadOnly() || closed.get()) {
+                return;
+            }
+            if (document.setFeatureBind(featureId, key)) {
+                dirty = true;
+                lastChangeNanos = System.nanoTime();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Clears a persisted module-level bind and schedules an atomic, debounced save.
+     *
+     * @param featureId stable feature identifier
+     */
+    public void clearFeatureBind(String featureId) {
+        setFeatureBind(featureId, FeatureBindings.UNBOUND);
     }
 
     /**

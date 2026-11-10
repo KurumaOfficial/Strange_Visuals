@@ -52,6 +52,7 @@ Kuruma frame log: .../config/kuruma/debug/frames.log
 Без токена. Возвращает вариант сборки и путь к frame-логу.
 
 ### `GET /state`
+Возвращает `bindable` и `bind` для каждой фичи (module-level байнд, `-1` = не задан).
 
 Снимок состояния: frame, fps, frame time, screen, GUI scale, тема, список фич и значений настроек.
 
@@ -70,6 +71,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `close_menu` | — | закрыть текущий screen |
 | `set_setting` | `feature`, `setting`, `value` | изменить настройку; для `KEYBIND` значение — GLFW key code |
 | `set_feature` | `feature`, `enabled` | включить/выключить фичу и сохранить состояние |
+| `set_bind` | `feature`, `key` | задать module-level байнд (`key=-1` очищает); ключ или mouse button, сохраняется в конфиг |
 | `server_command` | `value` | выполнить команду от локального игрока (vanilla или Fabric client command) |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action` | GLFW key press; событие также проходит через `KeyInputService` |
@@ -120,6 +122,7 @@ MCP tools:
 | `kuruma_close_menu` | — |
 | `kuruma_set_setting` | `feature`, `setting`, `value` |
 | `kuruma_set_feature` | `feature`, `enabled` |
+| `kuruma_set_bind` | `feature`, `key` |
 | `kuruma_server_command` | `value` |
 | `kuruma_click` | `x`, `y`, `button` |
 | `kuruma_key` | `key`, `action` |

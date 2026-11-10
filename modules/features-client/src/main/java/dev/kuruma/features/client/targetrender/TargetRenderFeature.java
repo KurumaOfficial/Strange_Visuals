@@ -65,6 +65,11 @@ public final class TargetRenderFeature implements Feature {
     }
 
     @Override
+    public boolean bindable() {
+        return false;
+    }
+
+    @Override
     public List<Setting<?>> settings() {
         return settings.all();
     }

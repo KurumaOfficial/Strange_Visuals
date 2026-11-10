@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiSelect;
@@ -47,6 +48,7 @@ public final class DebugCommandExecutor {
 
     private final Minecraft minecraft;
     private final FeatureCatalog catalog;
+    private final FeatureBindings bindings;
     private final ThemeService theme;
     private final DebugLogBuffer logs;
     private final DebugFrameLogger frameLogger;
@@ -54,12 +56,14 @@ public final class DebugCommandExecutor {
     public DebugCommandExecutor(
         Minecraft minecraft,
         FeatureCatalog catalog,
+        FeatureBindings bindings,
         ThemeService theme,
         DebugLogBuffer logs,
         DebugFrameLogger frameLogger
     ) {
         this.minecraft = minecraft;
         this.catalog = catalog;
+        this.bindings = bindings;
         this.theme = theme;
         this.logs = logs;
         this.frameLogger = frameLogger;
@@ -89,6 +93,8 @@ public final class DebugCommandExecutor {
             featureJson.addProperty("id", feature.id());
             featureJson.addProperty("category", feature.category().name());
             featureJson.addProperty("enabled", catalog.isEnabled(feature.id()));
+            featureJson.addProperty("bindable", bindings.bindable(feature.id()));
+            featureJson.addProperty("bind", bindings.bind(feature.id()));
             JsonArray settings = new JsonArray();
             List<Setting<?>> settingList = feature.settings();
             for (int j = 0; j < settingList.size(); j++) {
@@ -120,6 +126,7 @@ public final class DebugCommandExecutor {
             case "client_players" -> clientPlayers();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
+            case "set_bind" -> setBind(arguments);
             case "server_command" -> serverCommand(arguments);
             case "click" -> click(arguments);
             case "key" -> key(arguments);
@@ -245,8 +252,25 @@ public final class DebugCommandExecutor {
         return response;
     }
 
-    private JsonObject serverCommand(JsonObject arguments) {
-        String command = requireString(arguments, "value");
+    private JsonObject setBind(JsonObject arguments) {
+        String featureId = requireString(arguments, "feature");
+        int key = requireInt(arguments, "key");
+        Feature feature = findFeature(featureId);
+        if (feature == null) {
+            return error("Unknown feature: " + featureId);
+        }
+        try {
+            bindings.setBind(featureId, key);
+        } catch (IllegalArgumentException exception) {
+            return error(exception.getMessage());
+        }
+        JsonObject response = result("set_bind", true);
+        response.addProperty("feature", featureId);
+        response.addProperty("bind", bindings.bind(featureId));
+        return response;
+    }
+
+    private JsonObject serverCommand(JsonObject arguments) {        String command = requireString(arguments, "value");
         if (minecraft.player == null || minecraft.player.connection == null) {
             return error("No local player connection");
         }

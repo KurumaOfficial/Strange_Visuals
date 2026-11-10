@@ -1301,14 +1301,17 @@ offsets, animation curve and sound timing.
 | HK-008 | `FONTS` | header `15` Inter, rows `13` Inter / Inter Bold | Soup `HotKeys` draggable | Render | Шрифты | `CANDIDATE` |
 | HK-009 | `ACTIVE_FILTER` | only enabled owning features | Soup `Active` mode | Filter | Активные | `CANDIDATE` |
 | HK-010 | `BOLD` | bold row when `All` and the owning feature is enabled | Soup `HotKeys` draggable | Render | Активность | `CANDIDATE` |
-| HK-011 | `KEY_NAME` | A-Z, 0-9, GLFW name, `InputConstants` fallback | Soup `StringUtil.getBindName` | Render | Клавиша | `CANDIDATE` |
-| HK-012 | `SOURCE` | registered `KEYBIND` settings; key `< 0` skipped | Kuruma adaptation | Data | Нет module-level binds | `CANDIDATE` |
+| HK-011 | `KEY_NAME` | Soup `InputConstants` translation-key transformation; mouse codes `0..7` use `MOUSE *` | Soup `StringUtil.getBindName` | Render | Клавиша | `CANDIDATE` |
+| HK-012 | `SOURCE` | module-level `FeatureBindings`; unbound `-1` skipped; non-bindable modules skipped | Soup `Module.getKey()` | Data | Модульные байнды | `CANDIDATE` |
 | HK-013 | `POSITION` | default `300,10` | Soup `HotKeys` draggable | Layout | Позиция | `CANDIDATE` |
 | HK-014 | `ICON` | 32×32 Soup keys mask, drawn at `8×8` | Soup `textures/keys.png` | Render | Иконка | `CANDIDATE` |
 | HK-015 | `VISIBILITY` | hidden when no rows | Soup `HotKeys.visible()` | Layout | Пустой список | `CANDIDATE` |
+| HK-016 | `BIND_DEFAULT` | `-1` / `N/A`; click the header bind box, then a key or mouse button; Esc clears | Soup `Module.key` + `drawBind` | Interaction | Управление | `CANDIDATE` |
+| HK-017 | `MOUSE_THRESHOLD` | code `< 8` is a mouse button, otherwise a keyboard key | Soup `PlayerIntersectionUtil.getKeyType` | Input | Мышь | `CANDIDATE` |
 
-`HK-001..015` stay `CANDIDATE` until Soup's module-level keybind model is added to Kuruma and a
-Soup 1.21.4 golden confirms the header split, row offsets and icon color.
+`HK-001..017` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the header split, row offsets
+and icon color. The module-bind model and the GUI bind control are implemented. Binds are toggle-only:
+Soup's `ModuleSwitcher` also handles only `type == 1`, while its Hold mode is not dispatched.
 
 ### 3.43. Trinket (Soup `Trinket` module)
 

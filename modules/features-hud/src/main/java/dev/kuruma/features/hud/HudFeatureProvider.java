@@ -1,5 +1,6 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
@@ -45,6 +46,7 @@ public final class HudFeatureProvider implements FeatureProvider {
     @Override
     public void registerFeatures(FeatureContext context) {
         FeatureCatalog catalog = context.service(FeatureCatalog.class);
+        FeatureBindings bindings = context.service(FeatureBindings.class);
         HudRenderService hud = context.service(HudRenderService.class);
         HudPositionService positions = context.service(HudPositionService.class);
         VanillaHudService vanillaHud = context.service(VanillaHudService.class);
@@ -68,7 +70,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(notifications);
         context.services().register(NotificationService.class, notifications);
         context.features().register(
-            new HotKeysFeature(catalog, hud, positions, theme, localization, iconStyle)
+            new HotKeysFeature(catalog, bindings, hud, positions, theme, localization, iconStyle)
         );
         context.features().register(new TrinketFeature(theme));
         context.features().register(new TabListFeature(friends, clientUsers, theme));

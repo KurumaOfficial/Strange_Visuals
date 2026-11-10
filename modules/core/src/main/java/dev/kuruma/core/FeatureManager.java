@@ -230,6 +230,21 @@ public final class FeatureManager implements FeatureRegistry {
     }
 
     /**
+     * Returns the registered feature with the specified identifier.
+     *
+     * <p>This lookup is available before {@link #freeze()} and is used by startup services that
+     * need feature metadata while registration is still open.</p>
+     *
+     * @param id stable feature identifier
+     * @return feature, or {@code null} when no feature with that identifier is registered
+     */
+    public Feature findFeature(String id) {
+        Objects.requireNonNull(id, "id");
+        ManagedFeature managed = features.get(id);
+        return managed == null ? null : managed.feature;
+    }
+
+    /**
      * Returns whether a feature is currently enabled.
      *
      * @param id stable feature identifier

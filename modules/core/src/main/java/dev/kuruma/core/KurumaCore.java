@@ -1,6 +1,7 @@
 package dev.kuruma.core;
 
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.gui.GuiTheme;
@@ -86,6 +87,7 @@ public final class KurumaCore implements ClientModInitializer {
 
     private final FeatureManager featureManager = new FeatureManager();
     private final FeatureCatalogImpl featureCatalog = new FeatureCatalogImpl(featureManager);
+    private final FeatureBindingsImpl featureBindings = new FeatureBindingsImpl(featureManager);
     private final GuiThemeRegistryImpl guiThemeRegistry = new GuiThemeRegistryImpl();
     private final SimpleServiceRegistry services = new SimpleServiceRegistry();
     private final JsonLocalizationService localizationService = new JsonLocalizationService();
@@ -113,6 +115,7 @@ public final class KurumaCore implements ClientModInitializer {
     private HandShaderService handShaderService;
     private TotemParticleService totemParticleService;
     private NameProtectionService nameProtectionService;
+    private FeatureBindDispatcher featureBindDispatcher;
     private boolean firstTickLogged;
 
     @Override
@@ -121,6 +124,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(LocalizationService.class, localizationService);
         services.register(ThemeService.class, themeService);
         services.register(FeatureCatalog.class, featureCatalog);
+        services.register(FeatureBindings.class, featureBindings);
         services.register(HudRenderService.class, hudRenderService);
         services.register(HudPositionService.class, hudPositionService);
         services.register(VanillaHudService.class, vanillaHudService);
@@ -165,6 +169,10 @@ public final class KurumaCore implements ClientModInitializer {
         List<Feature> registered = featureManager.registeredFeatures();
         for (int i = 0; i < registered.size(); i++) {
             Feature feature = registered.get(i);
+            Integer bind = configService.featureBind(feature.id());
+            if (bind != null) {
+                applyInitialBind(feature.id(), bind);
+            }
             Boolean enabled = configService.featureEnabled(feature.id());
             if (enabled != null) {
                 featureManager.applyInitialState(feature.id(), enabled);
@@ -173,6 +181,12 @@ public final class KurumaCore implements ClientModInitializer {
 
         featureManager.freeze();
         featureManager.setStateListener(configService::setFeatureEnabled);
+        featureBindings.setChangeListener(configService::setFeatureBind);
+        featureBindDispatcher = new FeatureBindDispatcher(
+            featureCatalog,
+            featureBindings,
+            keyInputService
+        );
         featureManager.setNotificationListener((id, enabled) -> {
             NotificationService service = services.find(NotificationService.class);
             if (service != null) {
@@ -409,8 +423,9 @@ public final class KurumaCore implements ClientModInitializer {
     /**
      * Dispatches a keyboard action into the client runtime.
      *
-     * <p>Menu opening currently uses the Soup-compatible default key {@code 0}. The dedicated
-     * KeyBind feature will replace this fixed binding later.</p>
+     * <p>Keyboard presses arrive from the narrow {@code KeyboardHandler} hook. Mouse buttons use
+     * the same dispatcher through {@link #onMouseButton(int, int)} so module binds can use Soup's
+     * shared key/mouse code space.</p>
      *
      * @param key    GLFW key code
      * @param action GLFW action
@@ -421,6 +436,20 @@ public final class KurumaCore implements ClientModInitializer {
             return;
         }
         core.keyInputService.dispatch(key, action);
+    }
+
+    /**
+     * Dispatches a mouse button action into the client runtime.
+     *
+     * @param button GLFW mouse button code
+     * @param action GLFW action
+     */
+    public static void onMouseButton(int button, int action) {
+        KurumaCore core = instance;
+        if (core == null) {
+            return;
+        }
+        core.keyInputService.dispatch(button, action);
     }
 
     /**
@@ -457,6 +486,20 @@ public final class KurumaCore implements ClientModInitializer {
         return core.services.get(type);
     }
 
+    private void applyInitialBind(String featureId, int key) {
+        try {
+            featureBindings.setBind(featureId, key);
+        } catch (IllegalArgumentException exception) {
+            LOGGER.warn(
+                "Ignoring persisted bind {} for feature '{}': {}",
+                key,
+                featureId,
+                exception.getMessage()
+            );
+            configService.setFeatureBind(featureId, FeatureBindings.UNBOUND);
+        }
+    }
+
     private void loadFeatureProviders() {
         List<EntrypointContainer<FeatureProvider>> containers = FabricLoader.getInstance()
             .getEntrypointContainers(FEATURE_ENTRYPOINT, FeatureProvider.class);
@@ -476,6 +519,7 @@ public final class KurumaCore implements ClientModInitializer {
     private void loadGuiThemes() {
         guiThemeContext = new GuiThemeContextImpl(
             featureCatalog,
+            featureBindings,
             localizationService,
             themeService,
             guiThemeRegistry

@@ -379,6 +379,53 @@ class ConfigServiceTest {
     }
 
     @Test
+    void featureBindIsNullByDefaultAndPersists(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        try (ConfigService service = newService(file, new TestFeature("test"))) {
+            service.load();
+            assertNull(service.featureBind("test"));
+            service.setFeatureBind("test", 71);
+            assertEquals(71, service.featureBind("test"));
+            service.saveNowBlocking();
+        }
+
+        assertEquals(
+            71,
+            read(file).getAsJsonObject("features").getAsJsonObject("test").get("bind").getAsInt()
+        );
+
+        try (ConfigService reloaded = newService(file, new TestFeature("test"))) {
+            reloaded.load();
+            assertEquals(71, reloaded.featureBind("test"));
+            reloaded.clearFeatureBind("test");
+            reloaded.saveNowBlocking();
+        }
+
+        assertEquals(
+            -1,
+            read(file).getAsJsonObject("features").getAsJsonObject("test").get("bind").getAsInt()
+        );
+    }
+
+    @Test
+    void invalidFeatureBindFallsBackToNull(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Files.writeString(file, """
+            {
+              "schemaVersion": 1,
+              "features": {"test": {"bind": "G"}, "other": {"bind": -9}},
+              "hudPositions": {}
+            }
+            """);
+
+        try (ConfigService service = newService(file, new TestFeature("test"))) {
+            service.load();
+            assertNull(service.featureBind("test"));
+            assertNull(service.featureBind("other"));
+        }
+    }
+
+    @Test
     void createsParentDirectories(@TempDir Path tempDir) throws IOException {
         Path file = tempDir.resolve("nested/kuruma/client.json");
         Setting<Boolean> enabled = Settings.bool("enabled", true);

@@ -19,9 +19,12 @@ public interface KeyInputService {
     void removeListener(KeyInputListener listener);
 
     /**
-     * Dispatches one GLFW key event to all listeners.
+     * Dispatches one input event to all listeners.
      *
-     * @param key    GLFW key code
+     * <p>Keyboard events use GLFW key codes and mouse events use GLFW mouse button codes
+     * {@code 0..7}, matching Soup's shared key/mouse bind space.</p>
+     *
+     * @param key    GLFW key or mouse button code
      * @param action GLFW action
      * @return {@code true} when a listener consumed the event
      */

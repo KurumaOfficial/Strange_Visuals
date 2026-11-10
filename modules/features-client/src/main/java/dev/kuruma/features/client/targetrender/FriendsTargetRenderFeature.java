@@ -83,6 +83,11 @@ public final class FriendsTargetRenderFeature implements Feature {
     }
 
     @Override
+    public boolean bindable() {
+        return false;
+    }
+
+    @Override
     public List<Setting<?>> settings() {
         return settings.all();
     }

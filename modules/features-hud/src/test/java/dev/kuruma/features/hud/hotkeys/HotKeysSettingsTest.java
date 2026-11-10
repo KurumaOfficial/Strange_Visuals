@@ -35,15 +35,6 @@ class HotKeysSettingsTest {
         assertFalse(darkenHeader.isVisible());
     }
 
-    @Test
-    void keyNamesMatchSoupFormatting() {
-        assertEquals("A", HotKeysKeyNames.name(org.lwjgl.glfw.GLFW.GLFW_KEY_A));
-        assertEquals("P", HotKeysKeyNames.name(org.lwjgl.glfw.GLFW.GLFW_KEY_P));
-        assertEquals("0", HotKeysKeyNames.name(org.lwjgl.glfw.GLFW.GLFW_KEY_0));
-        assertEquals("9", HotKeysKeyNames.name(org.lwjgl.glfw.GLFW.GLFW_KEY_9));
-        assertEquals("...", HotKeysKeyNames.name(-1));
-    }
-
     private static Setting<?> setting(HotKeysSettings settings, String id) {
         return settings.all()
             .stream()

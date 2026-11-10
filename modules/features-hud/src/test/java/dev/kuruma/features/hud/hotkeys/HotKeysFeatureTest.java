@@ -1,6 +1,7 @@
 package dev.kuruma.features.hud.hotkeys;
 
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.HudElement;
@@ -10,7 +11,6 @@ import dev.kuruma.api.hud.HudRenderService;
 import dev.kuruma.api.localization.KurumaLocale;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.setting.Setting;
-import dev.kuruma.api.setting.Settings;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
@@ -19,7 +19,9 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,11 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HotKeysFeatureTest {
     @Test
-    void featureRegistersAndListsKeybinds() {
+    void featureRegistersAndListsModuleBinds() {
         TestHud hud = new TestHud();
         TestCatalog catalog = new TestCatalog();
         catalog.enabled = true;
-        HotKeysFeature feature = feature(hud, new TestPositions(), catalog);
+        TestBindings bindings = new TestBindings(catalog);
+        bindings.setBind("totempop", GLFW.GLFW_KEY_P);
+        HotKeysFeature feature = feature(hud, new TestPositions(), catalog, bindings);
 
         assertEquals("hotkeys", feature.id());
         assertEquals(FeatureCategory.HUD, feature.category());
@@ -54,11 +58,33 @@ class HotKeysFeatureTest {
     }
 
     @Test
+    void unboundAndNonBindableFeaturesAreHidden() {
+        TestHud hud = new TestHud();
+        TestCatalog catalog = new TestCatalog();
+        catalog.enabled = true;
+        TestBindings bindings = new TestBindings(catalog);
+        HotKeysFeature feature = feature(hud, new TestPositions(), catalog, bindings);
+
+        feature.onEnable();
+        assertTrue(feature.entries().isEmpty());
+
+        bindings.setBind("totempop", GLFW.GLFW_KEY_G);
+        feature.onTick();
+        assertEquals(1, feature.entries().size());
+
+        bindings.setBind("totempop", FeatureBindings.UNBOUND);
+        feature.onTick();
+        assertTrue(feature.entries().isEmpty());
+    }
+
+    @Test
     void activeModeFiltersDisabledFeatures() {
         TestHud hud = new TestHud();
         TestCatalog catalog = new TestCatalog();
         catalog.enabled = false;
-        HotKeysFeature feature = feature(hud, new TestPositions(), catalog);
+        TestBindings bindings = new TestBindings(catalog);
+        bindings.setBind("totempop", GLFW.GLFW_KEY_P);
+        HotKeysFeature feature = feature(hud, new TestPositions(), catalog, bindings);
         feature.onEnable();
         assertEquals(1, feature.entries().size());
 
@@ -74,10 +100,12 @@ class HotKeysFeatureTest {
     private static HotKeysFeature feature(
         TestHud hud,
         TestPositions positions,
-        TestCatalog catalog
+        TestCatalog catalog,
+        FeatureBindings bindings
     ) {
         return new HotKeysFeature(
             catalog,
+            bindings,
             hud,
             positions,
             new TestTheme(),
@@ -99,35 +127,48 @@ class HotKeysFeatureTest {
         ((Setting<Object>) setting).set(value);
     }
 
-    private static final class KeyFeature implements Feature {
-        private final Setting<Integer> key = Settings.keyBind(
-            "fakekey",
-            GLFW.GLFW_KEY_P
-        );
+    private static final class ModuleFeature implements Feature {
+        private final String id;
+        private final FeatureCategory category;
+        private final boolean bindable;
+
+        private ModuleFeature(String id, FeatureCategory category, boolean bindable) {
+            this.id = id;
+            this.category = category;
+            this.bindable = bindable;
+        }
 
         @Override
         public String id() {
-            return "totempop";
+            return id;
+        }
+
+        @Override
+        public FeatureCategory category() {
+            return category;
         }
 
         @Override
         public String nameKey() {
-            return "module.totempop.name";
+            return "module." + id + ".name";
         }
 
         @Override
-        public List<Setting<?>> settings() {
-            return List.of(key);
+        public boolean bindable() {
+            return bindable;
         }
     }
 
     private static final class TestCatalog implements FeatureCatalog {
-        private final Feature feature = new KeyFeature();
+        private final List<Feature> features = List.of(
+            new ModuleFeature("totempop", FeatureCategory.HUD, true),
+            new ModuleFeature("targetrender", FeatureCategory.VISUALS, false)
+        );
         private boolean enabled;
 
         @Override
         public List<Feature> features() {
-            return List.of(feature);
+            return features;
         }
 
         @Override
@@ -139,6 +180,35 @@ class HotKeysFeatureTest {
         public boolean setEnabled(String id, boolean enabled) {
             this.enabled = enabled;
             return true;
+        }
+    }
+
+    private static final class TestBindings implements FeatureBindings {
+        private final TestCatalog catalog;
+        private final Map<String, Integer> binds = new HashMap<>();
+
+        private TestBindings(TestCatalog catalog) {
+            this.catalog = catalog;
+        }
+
+        @Override
+        public int bind(String featureId) {
+            return binds.getOrDefault(featureId, UNBOUND);
+        }
+
+        @Override
+        public boolean bindable(String featureId) {
+            for (Feature feature : catalog.features()) {
+                if (feature.id().equals(featureId)) {
+                    return feature.bindable();
+                }
+            }
+            throw new IllegalArgumentException("Unknown feature id: " + featureId);
+        }
+
+        @Override
+        public void setBind(String featureId, int key) {
+            binds.put(featureId, key);
         }
     }
 
@@ -186,6 +256,7 @@ class HotKeysFeatureTest {
         public String get(String key, Object... args) {
             return switch (key) {
                 case "module.totempop.name" -> "Totem Pop";
+                case "module.targetrender.name" -> "Target Render";
                 case "module.hotkeys.name" -> "Hotkeys";
                 default -> key;
             };

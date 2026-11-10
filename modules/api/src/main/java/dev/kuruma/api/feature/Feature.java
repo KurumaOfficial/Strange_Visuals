@@ -82,6 +82,19 @@ public interface Feature {
     }
 
     /**
+     * Returns whether this feature may own a module-level keybind.
+     *
+     * <p>Soup modules are bindable by default; render overlays that are driven by another feature
+     * return {@code false}. A bindable feature still needs {@link #showEnable()} to expose the bind
+     * control in the GUI, matching Soup's module card.</p>
+     *
+     * @return {@code true} when the feature can be bound to an input
+     */
+    default boolean bindable() {
+        return true;
+    }
+
+    /**
      * Called once when the feature is registered.
      *
      * <p>Heavy resources and world-dependent state must not be allocated here.</p>

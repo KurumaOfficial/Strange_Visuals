@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Dispatches keyboard presses into the Kuruma client runtime.
  *
  * <p>Only presses for the active game window are forwarded. The runtime decides which key opens the
- * menu so the binding can move into the KeyBind feature later without changing this hook.</p>
+ * menu and which module binds toggle; mouse buttons use the separate {@code MouseHandler} hook.</p>
  */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {

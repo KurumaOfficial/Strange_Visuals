@@ -2,9 +2,11 @@
 
 `theme1/default.png` — default GUI Theme 1 on Minecraft `1.21.11`, GUI scale `2`, `en_us`, default
 Theme settings (`DARK`, `SOLO`, `soft=false`). The screen shows the `322x233` menu shell, the
-category rail, the localized `Client` title, and the Language/Theme feature cards rendered through
-`kuruma:pipeline/gui_solid`, `kuruma:pipeline/sdf_rect` and the batched `kuruma:pipeline/gui_text`
-path. The screenshot uses the 2x pre-baked Inter atlas and snapped glyph positions.
+category rail, the localized `Client` title, and the Fake Player/Language/Theme/KeyBind feature
+cards rendered through `kuruma:pipeline/gui_solid`, `kuruma:pipeline/sdf_rect` and the batched
+`kuruma:pipeline/gui_text` path. The screenshot uses the 2x pre-baked Inter atlas, snapped glyph
+positions and the opt-in devtools render-smoke overlay. Each toggleable feature header now shows
+the Soup-style module bind box: `N/A` when unbound, or the current key/mouse name after a bind.
 
 `theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
 swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
@@ -12,6 +14,11 @@ square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+
 at `+90.5`, and a `13x12` swatch grid starting at `+6/+117` (8px swatches, 11 per row). The editor
 supports SV/hue/alpha dragging, a focusable eight-digit ARGB hex field, preset clicks and the
 alpha-percent scroll box.
+
+Module bind capture is covered by the same header control: clicking the box enters capture,
+the next key or mouse button is stored, and Escape clears it without closing the menu.
+`theme1/bind.png` shows the `World` category after `Time` was bound to `G`; the Time header
+renders `G` while the other cards keep `N/A`.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: the Soup 1.21.4 golden screenshot is
 still missing, and Soup's baked `hue.png` has a different, non-uniform hue ramp than the

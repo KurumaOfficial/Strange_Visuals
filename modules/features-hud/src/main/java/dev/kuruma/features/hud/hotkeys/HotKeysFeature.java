@@ -1,13 +1,14 @@
 package dev.kuruma.features.hud.hotkeys;
 
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.HudPositionService;
 import dev.kuruma.api.hud.HudRenderService;
+import dev.kuruma.api.input.KeyNames;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.setting.Setting;
-import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.icons.IconStyle;
 
@@ -18,15 +19,16 @@ import java.util.Objects;
 /**
  * Soup-compatible HotKeys feature.
  *
- * <p>Soup lists modules that own a keybind. Kuruma features do not have module-level binds yet, so
- * this port lists the registered {@code KEYBIND} settings (currently KeyBind and TotemPop) and
- * filters them by the owning feature's enabled state in {@code Active} mode.</p>
+ * <p>Soup lists modules that own a module-level keybind. This port reads the shared
+ * {@link FeatureBindings} registry, skips non-bindable modules and applies the Active/All filter.
+ * In All mode an enabled row is bold; Active mode hides disabled modules.</p>
  */
 public final class HotKeysFeature implements Feature {
     /** Stable feature identifier. */
     public static final String ID = "hotkeys";
 
     private final FeatureCatalog catalog;
+    private final FeatureBindings bindings;
     private final HudRenderService hud;
     private final LocalizationService localization;
     private final HotKeysSettings settings;
@@ -38,6 +40,7 @@ public final class HotKeysFeature implements Feature {
      * Creates the HotKeys feature.
      *
      * @param catalog      live feature catalog
+     * @param bindings     module-level keybind registry
      * @param hud          HUD registration service
      * @param positions    persisted HUD position service
      * @param theme        active theme service
@@ -46,6 +49,7 @@ public final class HotKeysFeature implements Feature {
      */
     public HotKeysFeature(
         FeatureCatalog catalog,
+        FeatureBindings bindings,
         HudRenderService hud,
         HudPositionService positions,
         ThemeService theme,
@@ -53,6 +57,7 @@ public final class HotKeysFeature implements Feature {
         IconStyle iconStyle
     ) {
         this.catalog = Objects.requireNonNull(catalog, "catalog");
+        this.bindings = Objects.requireNonNull(bindings, "bindings");
         this.hud = Objects.requireNonNull(hud, "hud");
         this.localization = Objects.requireNonNull(localization, "localization");
         this.settings = new HotKeysSettings();
@@ -124,23 +129,23 @@ public final class HotKeysFeature implements Feature {
         List<Feature> features = catalog.features();
         for (int featureIndex = 0; featureIndex < features.size(); featureIndex++) {
             Feature feature = features.get(featureIndex);
-            boolean enabled = catalog.isEnabled(feature.id());
+            String featureId = feature.id();
+            if (!bindings.bindable(featureId)) {
+                continue;
+            }
+            int key = bindings.bind(featureId);
+            if (key == FeatureBindings.UNBOUND) {
+                continue;
+            }
+            boolean enabled = catalog.isEnabled(featureId);
             if (mode == HotKeysMode.ACTIVE && !enabled) {
                 continue;
             }
-            String name = localization.get(feature.nameKey());
-            List<Setting<?>> featureSettings = feature.settings();
-            for (int settingIndex = 0; settingIndex < featureSettings.size(); settingIndex++) {
-                Setting<?> setting = featureSettings.get(settingIndex);
-                if (setting.type() != SettingType.KEYBIND) {
-                    continue;
-                }
-                Object value = setting.value();
-                if (!(value instanceof Integer key) || key < 0) {
-                    continue;
-                }
-                entries.add(new HotKeysEntry(name, HotKeysKeyNames.name(key), enabled));
-            }
+            entries.add(new HotKeysEntry(
+                localization.get(feature.nameKey()),
+                KeyNames.name(key),
+                enabled
+            ));
         }
     }
 }

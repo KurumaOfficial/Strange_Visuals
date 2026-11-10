@@ -20,6 +20,7 @@
     "LightTextureMixin",
     "LivingEntityMixin",
     "MinecraftMixin",
+    "MouseHandlerMixin",
     "ScreenEffectRendererMixin",
     "StringDecomposerMixin"
   ],

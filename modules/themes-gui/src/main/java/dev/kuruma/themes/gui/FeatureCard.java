@@ -1,13 +1,17 @@
 package dev.kuruma.themes.gui;
 
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.input.KeyNames;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +32,7 @@ final class FeatureCard {
 
     private final Feature feature;
     private final FeatureCatalog catalog;
+    private final FeatureBindings bindings;
     private final List<SettingRow> rows = new ArrayList<>();
     private final boolean showEnable;
     private final int baseHeight;
@@ -39,15 +44,22 @@ final class FeatureCard {
     private int width;
     private int height;
     private boolean collapsed;
+    private boolean binding;
+    private int bindKeyCache = Integer.MIN_VALUE;
+    private boolean bindBindingCache;
+    private String bindLabelCache = "";
+    private float bindLabelWidth;
 
     FeatureCard(
         Feature feature,
         FeatureCatalog catalog,
+        FeatureBindings bindings,
         LocalizationService localization,
         ColorClickHandler colorClickHandler
     ) {
         this.feature = Objects.requireNonNull(feature, "feature");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
+        this.bindings = Objects.requireNonNull(bindings, "bindings");
         this.showEnable = feature.showEnable();
         this.baseHeight = showEnable ? 46 : 28;
         this.collapsed = showEnable && !feature.settings().isEmpty();
@@ -136,6 +148,33 @@ final class FeatureCard {
         int nameX = showEnable && !rows.isEmpty() ? x + 18 : x + 9;
         GuiPaint.text(graphics, name, nameX, y + 5, palette.textColor(), 14);
 
+        if (showEnable && feature.bindable()) {
+            refreshBindLabel();
+            String label = bindLabelCache;
+            float labelWidth = bindLabelWidth;
+            float boxX = x + width - labelWidth - 15.0f;
+            float boxY = y + 4.5f;
+            GuiPaint.outlinedRoundedRect(
+                graphics,
+                boxX,
+                boxY,
+                labelWidth + 6.0f,
+                9.0f,
+                2,
+                GuiPaint.SOFTNESS,
+                palette.guiRectColor(),
+                palette.outlineColor()
+            );
+            GuiPaint.text(
+                graphics,
+                label,
+                Math.round(x + width - 12.0f - labelWidth),
+                y + 5,
+                binding ? accent : palette.descriptionColor(),
+                12
+            );
+        }
+
         if (showEnable) {
             GuiPaint.text(
                 graphics,
@@ -175,6 +214,15 @@ final class FeatureCard {
     }
 
     boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (showEnable && feature.bindable() && bindButtonHovered(mouseX, mouseY)) {
+            binding = !binding;
+            return true;
+        }
+        if (binding) {
+            bindings.setBind(feature.id(), button);
+            binding = false;
+            return true;
+        }
         if (button != 0) {
             return false;
         }
@@ -223,7 +271,20 @@ final class FeatureCard {
         }
     }
 
+    void cancelBinding() {
+        binding = false;
+    }
+
     boolean keyPressed(int key) {
+        if (binding) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                bindings.clearBind(feature.id());
+            } else {
+                bindings.setBind(feature.id(), key);
+            }
+            binding = false;
+            return true;
+        }
         for (int i = 0; i < rows.size(); i++) {
             SettingRow row = rows.get(i);
             if (row.setting().isVisible() && row.keyPressed(key)) {
@@ -231,6 +292,26 @@ final class FeatureCard {
             }
         }
         return false;
+    }
+
+    private void refreshBindLabel() {
+        int key = bindings.bind(feature.id());
+        if (key == bindKeyCache && binding == bindBindingCache) {
+            return;
+        }
+        bindKeyCache = key;
+        bindBindingCache = binding;
+        String name = KeyNames.name(key);
+        bindLabelCache = binding ? "(" + name + ") ..." : name;
+        bindLabelWidth = KurumaFonts.width(bindLabelCache, 12);
+    }
+
+    private boolean bindButtonHovered(double mouseX, double mouseY) {
+        refreshBindLabel();
+        int boxX = Math.round(x + width - bindLabelWidth - 15.0f);
+        int boxY = Math.round(y + 4.5f);
+        int boxWidth = Math.round(bindLabelWidth + 6.0f);
+        return GuiPaint.hovered(mouseX, mouseY, boxX, boxY, boxWidth, 9);
     }
 
     boolean isHover(double mouseX, double mouseY) {
