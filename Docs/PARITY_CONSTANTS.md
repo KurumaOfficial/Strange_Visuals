@@ -433,9 +433,9 @@ with top-only rounding and the body with bottom-only rounding; Kuruma carries th
 | INV-020 | `INV_ICON_FADE_INDEX` | 8 | Soup `ColorUtil.fade(8)` | Header | Индекс анимации иконки | `CANDIDATE` |
 
 The 27 slots are the main inventory (`container.9..35`), not the hotbar; empty stacks keep their grid
-cell and are skipped in the draw loop. The header/body split uses the same two-radius-4 approximation
-as Potions. `INV-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the grid offsets and
-item scale.
+cell and are skipped in the draw loop. The header uses top-only corners and the body bottom-only
+corners; the body is drawn after the header, matching Soup's square seam. `INV-001..020` stay
+`CANDIDATE` until a Soup 1.21.4 golden confirms the grid offsets and item scale.
 
 ### 3.9. ScoreBoard (Soup `ScoreBoard` draggable)
 
