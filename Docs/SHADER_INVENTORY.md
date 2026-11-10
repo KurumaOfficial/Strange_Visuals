@@ -203,6 +203,8 @@ shader, render type or pipeline.
 
 The `F032 TargetRender` feature reuses `entityTranslucentEmissive` for Legacy and Ghosts billboards
 and `lines` for the Circle ring. It introduces no custom shader, render type or pipeline.
+`F028 FriendsTargetRender` shares the same `TargetRenderRenderer` and style snapshot, so it adds no
+new shader, render type or pipeline either.
 
 The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
 and `F047 KillEffect`) reuses `entityTranslucentEmissive` for textured modes and `lines` for

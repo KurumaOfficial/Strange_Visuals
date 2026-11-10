@@ -239,6 +239,8 @@ Location: `modules/features-client/src/main/resources/assets/kuruma_features_cli
 The decoded Soup sources are opaque black-background masks. Kuruma sets alpha to the maximum RGB
 channel and keeps the original RGB, so the vanilla alpha pipeline reproduces the luminance mask;
 colored textures keep their color. No Soup `legacy` filename contains the forbidden legacy name.
+`F028 FriendsTargetRender` reuses the same Legacy and Ghost texture set through the shared style
+renderer; it adds no assets of its own.
 
 ### 1.13. World particle masks
 

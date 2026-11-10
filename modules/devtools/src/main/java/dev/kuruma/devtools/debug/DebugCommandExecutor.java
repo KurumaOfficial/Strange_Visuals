@@ -18,6 +18,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -115,6 +117,7 @@ public final class DebugCommandExecutor {
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
             case "tablist" -> tablist(arguments);
+            case "client_players" -> clientPlayers();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
             case "server_command" -> serverCommand(arguments);
@@ -153,6 +156,27 @@ public final class DebugCommandExecutor {
         }
         minecraft.setScreen(new InventoryScreen(minecraft.player));
         return result("open_inventory", true);
+    }
+
+    private JsonObject clientPlayers() {
+        JsonArray players = new JsonArray();
+        if (minecraft.level != null) {
+            for (Entity entity : minecraft.level.entitiesForRendering()) {
+                if (!(entity instanceof AbstractClientPlayer player)) {
+                    continue;
+                }
+                JsonObject entry = new JsonObject();
+                entry.addProperty("name", player.getGameProfile().name());
+                entry.addProperty("uuid", player.getUUID().toString());
+                entry.addProperty("x", player.getX());
+                entry.addProperty("y", player.getY());
+                entry.addProperty("z", player.getZ());
+                players.add(entry);
+            }
+        }
+        JsonObject response = result("client_players", true);
+        response.add("players", players);
+        return response;
     }
 
     private JsonObject hideGui(JsonObject arguments) {

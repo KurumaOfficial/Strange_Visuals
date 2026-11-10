@@ -29,7 +29,7 @@ final class FriendCommand {
                         .then(ClientCommandManager.literal("add")
                             .then(ClientCommandManager.argument(
                                 "name",
-                                StringArgumentType.word()
+                                StringArgumentType.greedyString()
                             ).executes(commandContext -> {
                                 String name = StringArgumentType.getString(
                                     commandContext,
@@ -57,7 +57,7 @@ final class FriendCommand {
                         .then(ClientCommandManager.literal("remove")
                             .then(ClientCommandManager.argument(
                                 "name",
-                                StringArgumentType.word()
+                                StringArgumentType.greedyString()
                             ).executes(commandContext -> {
                                 String name = StringArgumentType.getString(
                                     commandContext,

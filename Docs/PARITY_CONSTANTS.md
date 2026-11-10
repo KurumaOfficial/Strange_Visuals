@@ -1360,6 +1360,24 @@ translucent alpha and the friend-name resolution. Soup's localization describes 
 color, but its `getFriendBackgroundColor` returns the fixed `0xAA2ECC71`; Kuruma follows the code.
 
 
+### 3.45. FriendsTargetRender (Soup `FriendsTargetRender` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| FR-001 | `COLOR_DEFAULT` | `Custom`, `Solo`, Soup palette | Soup `colormode`/`colorcount`/`gradientcolors` | Style | Палитра | `CANDIDATE` |
+| FR-002 | `LEGACY_DEFAULT` | `Legacy`, `Capture`, optimal aim `false`, size `1` in `[0.5,1.5]` | Soup `rendertype`/`legacytexture`/`optimalaim`/`legacysize` | Legacy | Стиль | `CANDIDATE` |
+| FR-003 | `GHOSTS_DEFAULT` | `Soft`, `Plasma`, length `1.3` in `[0.5,1.5]`, `Standard`, radius `1.6` in `[0.5,2]`, end `0.1`, start `0.7`, count `4` in `[1,8]`, subdivision `5` in `[1,8]` | Soup ghost settings | Ghosts | Стиль | `CANDIDATE` |
+| FR-004 | `PRIORITY_DEFAULT` | `Friend`; show-on `Friends` | Soup `priority`/`showon` | Behavior | Приоритет | `CANDIDATE` |
+| FR-005 | `BEHAVIOR_DEFAULT` | follow `5` s in `[0,10]`, speed `0.7` in `[0.5,2]`, max distance `128` in `[16,128]` | Soup `followtime`/`speedmod`/`maxdistance` | Behavior | Дальность | `CANDIDATE` |
+| FR-006 | `FRIEND_RAYCAST` | friend not self, `3.3` blocks (`5.3` creative), target alive/not spectator, line of sight and `≤16` blocks | Soup `getFriendTarget`/`canFriendSeeTarget` | Tracking | Захват | `CANDIDATE` |
+| FR-007 | `RENDER` | 500 ms fade, unique target keeps max animation, Self priority skips the local target, red hurt tint | Soup `onWorldRender` | Render | Отрисовка | `CANDIDATE` |
+| FR-008 | `SHARED_STYLE` | `TargetRenderStyle` snapshot consumed by the same `TargetRenderRenderer` | Kuruma refactor | Render | Переиспользование | `CANDIDATE` |
+
+`FR-001..008` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the friend raycast, fade and
+Ghosts animation. The local TargetRender module keeps its own settings; F028 only supplies the
+shared style snapshot and the friend-specific tracking.
+
+
 ---
 
 ## 6. Правило обновления

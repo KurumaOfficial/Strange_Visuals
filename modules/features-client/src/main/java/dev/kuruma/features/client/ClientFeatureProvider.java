@@ -36,6 +36,7 @@ import dev.kuruma.features.client.killeffect.KillEffectFeature;
 import dev.kuruma.features.client.light.LightFeature;
 import dev.kuruma.features.client.language.LanguageFeature;
 import dev.kuruma.features.client.nameprotect.NameProtectFeature;
+import dev.kuruma.features.client.targetrender.FriendsTargetRenderFeature;
 import dev.kuruma.features.client.targetrender.TargetRenderFeature;
 import dev.kuruma.features.client.theme.ThemeFeature;
 import dev.kuruma.features.client.time.TimeFeature;
@@ -81,7 +82,11 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new JumpCirclesFeature(theme));
         context.features().register(new ChinaHatFeature(theme, friends));
         context.features().register(new TrailsFeature(theme, friends));
-        context.features().register(new TargetRenderFeature(theme));
+        TargetRenderFeature targetRender = new TargetRenderFeature(theme);
+        context.features().register(targetRender);
+        context.features().register(
+            new FriendsTargetRenderFeature(theme, friends, targetRender)
+        );
         NameProtectFeature nameProtect = new NameProtectFeature(friends);
         context.features().register(nameProtect);
         context.services().register(NameProtectionService.class, nameProtect);

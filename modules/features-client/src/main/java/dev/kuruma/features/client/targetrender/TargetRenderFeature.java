@@ -50,7 +50,6 @@ public final class TargetRenderFeature implements Feature {
     public TargetRenderFeature(ThemeService theme) {
         this.settings = new TargetRenderSettings();
         this.renderer = new TargetRenderRenderer(
-            settings,
             Objects.requireNonNull(theme, "theme")
         );
     }
@@ -168,7 +167,16 @@ public final class TargetRenderFeature implements Feature {
         );
         float circle = Mth.lerp(partialTick, previousCircleStep, circleStep);
         double esp = Mth.lerp(partialTick, previousEspValue, espValue);
-        renderer.render(context, renderTarget, animation, red, partialTick, circle, esp);
+        renderer.render(
+            context,
+            renderTarget,
+            animation,
+            red,
+            partialTick,
+            circle,
+            esp,
+            settings.style()
+        );
     }
 
     private LivingEntity resolveRenderTarget() {
@@ -180,6 +188,10 @@ public final class TargetRenderFeature implements Feature {
         }
         long followMs = (long) (settings.followTime() * 1000.0f);
         return System.currentTimeMillis() - lastTargetMs < followMs ? lastTarget : null;
+    }
+
+    LivingEntity currentTarget() {
+        return target != null && valid(target) ? target : null;
     }
 
     private static boolean valid(LivingEntity entity) {

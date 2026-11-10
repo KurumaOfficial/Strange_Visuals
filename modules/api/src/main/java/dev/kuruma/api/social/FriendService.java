@@ -20,6 +20,19 @@ public interface FriendService {
     boolean isFriend(UUID playerId);
 
     /**
+     * Returns whether a player name is on the friend list.
+     *
+     * <p>Name lookup covers client-side players that are not present in the connection's tab list,
+     * such as the fake-player dummy.</p>
+     *
+     * @param name player name
+     * @return {@code true} when the name is on the friend list
+     */
+    default boolean isFriendName(String name) {
+        return false;
+    }
+
+    /**
      * Returns the friend names available for text replacement.
      *
      * <p>The default is empty until friend management lands.</p>

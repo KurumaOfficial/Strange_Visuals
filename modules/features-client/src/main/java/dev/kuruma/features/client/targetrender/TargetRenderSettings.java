@@ -213,4 +213,27 @@ final class TargetRenderSettings {
     float maxDistance() {
         return maxDistance.value();
     }
+
+    TargetRenderStyle style() {
+        return new TargetRenderStyle(
+            colorMode(),
+            colorCount(),
+            colors(),
+            renderType(),
+            legacyTexture(),
+            optimalAim(),
+            staticMode(),
+            legacySize(),
+            ghostTexture(),
+            ghostBlend(),
+            ghostLength(),
+            ghostTrajectory(),
+            ghostRadiusModifier(),
+            ghostEndSize(),
+            ghostStartSize(),
+            ghostCount(),
+            ghostSubdivision(),
+            speedMod()
+        );
+    }
 }

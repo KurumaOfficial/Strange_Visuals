@@ -11,6 +11,7 @@ import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.social.FriendService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -112,7 +113,8 @@ public final class MutableFriendService implements FriendService, FriendManageme
         save();
     }
 
-    private boolean isFriendName(String name) {
+    @Override
+    public boolean isFriendName(String name) {
         return findIgnoreCase(name) != null;
     }
 
@@ -190,7 +192,16 @@ public final class MutableFriendService implements FriendService, FriendManageme
 
     private static String resolvePlayerName(UUID playerId) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.getConnection() == null) {
+        if (minecraft == null) {
+            return null;
+        }
+        if (minecraft.level != null) {
+            Player player = minecraft.level.getPlayerByUUID(playerId);
+            if (player != null) {
+                return player.getGameProfile().name();
+            }
+        }
+        if (minecraft.getConnection() == null) {
             return null;
         }
         PlayerInfo info = minecraft.getConnection().getPlayerInfo(playerId);

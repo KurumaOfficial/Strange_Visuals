@@ -29,13 +29,12 @@ import java.util.Objects;
 final class TargetRenderRenderer {
     private static final int CIRCLE_SEGMENTS = 90;
 
-    private final TargetRenderSettings settings;
     private final ThemeService theme;
+    private TargetRenderStyle style;
     private final int[] palette = new int[4];
     private final Quaternionf spin = new Quaternionf();
 
-    TargetRenderRenderer(TargetRenderSettings settings, ThemeService theme) {
-        this.settings = Objects.requireNonNull(settings, "settings");
+    TargetRenderRenderer(ThemeService theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
     }
 
@@ -46,13 +45,15 @@ final class TargetRenderRenderer {
         float red,
         float partialTick,
         float circleStep,
-        double espAngle
+        double espAngle,
+        TargetRenderStyle style
     ) {
+        this.style = style;
         Camera camera = context.gameRenderer().getMainCamera();
         PoseStack pose = context.matrices();
         MultiBufferSource consumers = context.consumers();
         int paletteSize = updatePalette();
-        switch (settings.renderType()) {
+        switch (style.renderType()) {
             case LEGACY -> renderLegacy(
                 pose,
                 consumers,
@@ -100,10 +101,10 @@ final class TargetRenderRenderer {
         double espAngle
     ) {
         Vec3 cameraPos = camera.position();
-        Vec3 targetPos = settings.optimalAim()
+        Vec3 targetPos = style.optimalAim()
             ? closestPoint(target.getBoundingBox(), cameraPos)
             : target.getPosition(partialTick).add(0.0, target.getBbHeight() / 2.0, 0.0);
-        float size = (2.2f - animation) * settings.legacySize();
+        float size = (2.2f - animation) * style.legacySize();
         float half = size / 2.0f;
         int[] colors = {
             tint(gradientColor(0, paletteSize), red, animation),
@@ -112,7 +113,7 @@ final class TargetRenderRenderer {
             tint(gradientColor(3, paletteSize), red, animation)
         };
         RenderType renderType = RenderTypes.entityTranslucentEmissive(
-            settings.legacyTexture().texture()
+            style.legacyTexture().texture()
         );
         VertexConsumer consumer = consumers.getBuffer(renderType);
         pose.pushPose();
@@ -124,7 +125,7 @@ final class TargetRenderRenderer {
             );
             pose.mulPose(camera.rotation());
             spin.rotationZ((float) Math.toRadians(
-                settings.staticMode() ? -90.0 : espAngle
+                style.staticMode() ? -90.0 : espAngle
             ));
             pose.mulPose(spin);
             billboardQuad(consumer, pose.last(), -half, -half, half, half, colors);
@@ -208,16 +209,16 @@ final class TargetRenderRenderer {
         Vec3 targetPos = target.getPosition(partialTick).subtract(cameraPos);
         float halfHeight = target.getBbHeight() / 2.0f + 0.1f;
         float width = target.getBbWidth();
-        float speed = settings.speedMod();
-        int ghosts = Math.max(1, Math.round(settings.ghostCount()));
-        int baseLength = Math.max(1, Math.round(10.0f * settings.ghostLength()));
-        int subdivisions = Math.max(1, Math.round(settings.ghostSubdivision()));
+        float speed = style.speedMod();
+        int ghosts = Math.max(1, Math.round(style.ghostCount()));
+        int baseLength = Math.max(1, Math.round(10.0f * style.ghostLength()));
+        int subdivisions = Math.max(1, Math.round(style.ghostSubdivision()));
         double phaseStep = Math.toRadians(360.0 / ghosts);
         double time = target.tickCount + partialTick;
-        TargetGhostTrajectory trajectory = settings.ghostTrajectory();
-        float blendAlpha = settings.ghostBlend() == TargetGhostBlend.PLASMA ? 1.0f : 0.75f;
+        TargetGhostTrajectory trajectory = style.ghostTrajectory();
+        float blendAlpha = style.ghostBlend() == TargetGhostBlend.PLASMA ? 1.0f : 0.75f;
         RenderType renderType = RenderTypes.entityTranslucentEmissive(
-            settings.ghostTexture().texture()
+            style.ghostTexture().texture()
         );
         VertexConsumer consumer = consumers.getBuffer(renderType);
 
@@ -272,8 +273,8 @@ final class TargetRenderRenderer {
                         ),
                         trail * animation * blendAlpha
                     );
-                    float baseScale = settings.ghostEndSize()
-                        + (settings.ghostStartSize() - settings.ghostEndSize())
+                    float baseScale = style.ghostEndSize()
+                        + (style.ghostStartSize() - style.ghostEndSize())
                         * ghostPosition;
                     float scale = baseScale * animation;
                     pose.pushPose();
@@ -373,7 +374,7 @@ final class TargetRenderRenderer {
     }
 
     private int gradientColor(int index, int paletteSize) {
-        if (settings.colorMode() == TargetColorMode.CUSTOM) {
+        if (style.colorMode() == TargetColorMode.CUSTOM) {
             return palette[index % paletteSize];
         }
         return theme.primaryClientColor();
@@ -381,7 +382,7 @@ final class TargetRenderRenderer {
 
     private int circleColor(int index, int paletteSize, float red) {
         int color;
-        if (settings.colorMode() == TargetColorMode.CUSTOM) {
+        if (style.colorMode() == TargetColorMode.CUSTOM) {
             float degreesPerColor = 360.0f / paletteSize;
             float currentDegree = index * 360.0f / CIRCLE_SEGMENTS;
             int colorIndex = (int) (currentDegree / degreesPerColor) % paletteSize;
@@ -396,7 +397,7 @@ final class TargetRenderRenderer {
 
     private int ghostColor(float position, int paletteSize, float red) {
         int color;
-        if (settings.colorMode() == TargetColorMode.CUSTOM) {
+        if (style.colorMode() == TargetColorMode.CUSTOM) {
             float clamped = Math.max(0.0f, Math.min(1.0f, position));
             float scaled = clamped * (paletteSize - 1);
             int index = Math.min((int) Math.floor(scaled), paletteSize - 2);
@@ -417,8 +418,8 @@ final class TargetRenderRenderer {
     }
 
     private int updatePalette() {
-        MultiColor colors = settings.colors();
-        int count = switch (settings.colorCount()) {
+        MultiColor colors = style.colors();
+        int count = switch (style.colorCount()) {
             case SOLO -> 1;
             case DUO -> 2;
             case TRIPLE -> 3;
