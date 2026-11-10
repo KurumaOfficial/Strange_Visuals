@@ -11,11 +11,17 @@ The panel uses Soup's default `10,100` position, a 14 px centred title and 11 px
 HotBar, Watermark, Armor, CrossHair, ModulesList, Potions, Inventory and TargetHud are disabled for
 this baseline.
 
+`spans.png` — a dedicated `Kuruma Spans` objective with a `light_purple` title, a `red` team whose
+suffix is explicitly `gold`, and an `aqua` team whose suffix is explicitly `light_purple`. The
+summary row is `R Alpha!` in red with a gold `!`, `A Bravo!` in aqua with a light-purple `!`, and
+the unstyled `Charlie` row in the theme text color. This verifies per-span colors and bold state
+from nested component styles instead of flattening the whole line to one team color.
+
 The vanilla sidebar is suppressed through `VanillaHudElement.SCOREBOARD` and the `GuiMixin`
 cancellation of `Gui.renderScoreboardSidebar`, so only the Kuruma panel is visible.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. The `showheader=false` (69 px, no title) and `darkenheader=false` paths were
-smoke-tested in-game. Team colors are applied as one ARGB per row, so colors embedded in a
-server-provided display name are flattened; per-span colors remain a parity item. The header/body
-split uses the same two-radius-4 approximation as Potions/Inventory.
+smoke-tested in-game. The header/body split uses the same two-radius-4 approximation as
+Potions/Inventory. Italic/underline/strikethrough flags are not yet rendered by the Kuruma font
+atlas; color and bold are preserved.

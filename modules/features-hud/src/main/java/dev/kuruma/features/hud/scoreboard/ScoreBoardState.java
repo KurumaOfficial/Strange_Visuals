@@ -24,15 +24,15 @@ import java.util.List;
  */
 final class ScoreBoardState {
     private final List<ScoreBoardRow> rows = new ArrayList<>();
-    private String title = "";
+    private final List<ScoreBoardSpan> titleSpans = new ArrayList<>();
     private float titleWidth;
 
     List<ScoreBoardRow> rows() {
         return rows;
     }
 
-    String title() {
-        return title;
+    List<ScoreBoardSpan> titleSpans() {
+        return titleSpans;
     }
 
     float titleWidth() {
@@ -41,7 +41,7 @@ final class ScoreBoardState {
 
     void tick(ClientLevel level) {
         rows.clear();
-        title = "";
+        titleSpans.clear();
         titleWidth = 0.0f;
         if (level == null) {
             return;
@@ -52,8 +52,8 @@ final class ScoreBoardState {
             return;
         }
         Component displayName = objective.getDisplayName();
-        title = displayName.getString();
-        titleWidth = KurumaFonts.width(title, ScoreBoardRenderer.FONT_SIZE, KurumaFontFamily.INTER);
+        titleSpans.addAll(ScoreBoardSpans.of(displayName));
+        titleWidth = width(titleSpans);
 
         List<PlayerScoreEntry> entries = new ArrayList<>(scoreboard.listPlayerScores(objective));
         entries.sort(
@@ -64,21 +64,32 @@ final class ScoreBoardState {
         for (int i = 0; i < entries.size(); i++) {
             PlayerScoreEntry entry = entries.get(i);
             PlayerTeam team = scoreboard.getPlayersTeam(entry.owner());
-            String name = PlayerTeam.formatNameForTeam(team, entry.ownerName()).getString();
-            Integer teamColor = team == null ? null : team.getColor().getColor();
-            rows.add(
-                new ScoreBoardRow(
-                    name,
-                    KurumaFonts.width(name, ScoreBoardRenderer.FONT_SIZE, KurumaFontFamily.INTER),
-                    teamColor
-                )
-            );
+            Component formatted = PlayerTeam.formatNameForTeam(team, entry.ownerName());
+            List<ScoreBoardSpan> spans = ScoreBoardSpans.of(formatted);
+            Integer teamRgb = team == null ? null : team.getColor().getColor();
+            int fallbackColor = teamRgb == null
+                ? ScoreBoardSpans.DEFAULT_COLOR
+                : 0xFF000000 | teamRgb;
+            rows.add(new ScoreBoardRow(spans, width(spans), fallbackColor));
         }
     }
 
     void reset() {
         rows.clear();
-        title = "";
+        titleSpans.clear();
         titleWidth = 0.0f;
+    }
+
+    private static float width(List<ScoreBoardSpan> spans) {
+        float width = 0.0f;
+        for (int i = 0; i < spans.size(); i++) {
+            ScoreBoardSpan span = spans.get(i);
+            width += KurumaFonts.width(
+                span.text(),
+                ScoreBoardRenderer.FONT_SIZE,
+                span.bold() ? KurumaFontFamily.INTER_BOLD : KurumaFontFamily.INTER
+            );
+        }
+        return width;
     }
 }

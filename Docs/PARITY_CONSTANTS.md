@@ -449,13 +449,16 @@ item scale.
 | SCORE-013 | `SCORE_SORT_SCORE` | descending | Soup `comparing(score).reversed()` | Rows | Порядок по очкам | `CANDIDATE` |
 | SCORE-014 | `SCORE_SORT_NAME` | case-insensitive asc | Soup `thenComparing(name)` | Rows | Порядок при равенстве | `CANDIDATE` |
 | SCORE-015 | `SCORE_RIGHT_PIN_HALF` | `x > guiWidth / 2` | Soup `drawDraggable` | Position | Прижатие правого края | `CANDIDATE` |
+| SCORE-016 | `SPAN_SOURCE` | `Component.toFlatList(Style.EMPTY)`; explicit ARGB + bold per span | Kuruma `ScoreBoardSpans` | Rows | Per-span styles | `CANDIDATE` |
+| SCORE-017 | `SPAN_MERGE` | adjacent spans with the same color/bold are merged | Kuruma `ScoreBoardSpans` | Rows | Fewer draw calls | `CANDIDATE` |
 
 Soup reads `DisplaySlot.SIDEBAR`, decorates each owner with `PlayerTeam.formatNameForTeam`, draws no
 score values and hides the vanilla sidebar while the module is enabled. Kuruma mirrors this with
 `Scoreboard.getDisplayObjective`/`listPlayerScores`/`getPlayersTeam`, a cached tick-time row list and
-a narrow `GuiMixin` cancellation driven by `VanillaHudElement.SCOREBOARD`. Team colors are applied as
-one ARGB per row, so per-span colors embedded in a server-provided display name are flattened.
-`SCORE-001..015` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the width/height metrics and
+a narrow `GuiMixin` cancellation driven by `VanillaHudElement.SCOREBOARD`. Components are flattened
+with inherited styles, so explicit prefix/suffix colors and bold survive; unstyled spans fall back to
+the team color. Italic/underline/strikethrough are not rendered by the current Kuruma font atlas.
+`SCORE-001..017` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the width/height metrics and
 line baseline.
 
 ### 3.10. PlayerInfo (Soup `PlayerInfo` draggable)

@@ -5,6 +5,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFontFamily;
+import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.List;
@@ -92,17 +93,15 @@ final class ScoreBoardRenderer {
         int defaultTextColor = palette.textColor();
         for (int i = 0; i < rows.size(); i++) {
             ScoreBoardRow row = rows.get(i);
-            int color = row.teamColor() == null
+            int color = row.fallbackColor() == ScoreBoardSpans.DEFAULT_COLOR
                 ? defaultTextColor
-                : 0xFF000000 | row.teamColor();
-            KurumaRender.text(
+                : row.fallbackColor();
+            drawSpans(
                 graphics,
-                row.name(),
+                row.spans(),
                 renderX + PADDING,
                 y + rowOffset(i, showHeader),
-                color,
-                FONT_SIZE,
-                KurumaFontFamily.INTER
+                color
             );
         }
     }
@@ -168,14 +167,45 @@ final class ScoreBoardRenderer {
             2.0f,
             palette.outlineColor()
         );
-        KurumaRender.text(
+        drawSpans(
             graphics,
-            state.title(),
+            state.titleSpans(),
             Math.round(x + (width - state.titleWidth()) / 2.0f),
             (int) (y + PADDING + 1.5f),
-            palette.textColor(),
-            FONT_SIZE,
-            KurumaFontFamily.INTER
+            palette.textColor()
         );
+    }
+
+    private static void drawSpans(
+        GuiGraphics graphics,
+        List<ScoreBoardSpan> spans,
+        int x,
+        int y,
+        int fallbackColor
+    ) {
+        float offset = x;
+        for (int i = 0; i < spans.size(); i++) {
+            ScoreBoardSpan span = spans.get(i);
+            int color = span.color() == ScoreBoardSpans.DEFAULT_COLOR
+                ? fallbackColor
+                : span.color();
+            KurumaFontFamily family = span.bold()
+                ? KurumaFontFamily.INTER_BOLD
+                : KurumaFontFamily.INTER;
+            KurumaRender.text(
+                graphics,
+                span.text(),
+                Math.round(offset),
+                y,
+                color,
+                FONT_SIZE,
+                family
+            );
+            offset += KurumaFonts.width(
+                span.text(),
+                FONT_SIZE,
+                family
+            );
+        }
     }
 }
