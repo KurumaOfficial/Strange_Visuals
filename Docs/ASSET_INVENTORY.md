@@ -319,6 +319,18 @@ atlases in section 1.2; no additional Trinket particle assets are shipped. Soup'
 `textures/particles/bloom/bloom_small.png`, which is already packaged for the shared world particle
 renderer but is not yet drawn behind Cube/Pyramid trinket particles.
 
+### 1.17. TabList client-user badge
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `badge.png` | `assets/minecraft/textures/holo.png` | Client-user badge | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/tablist/`.
+
+The 256×256 RGBA badge is drawn at 10×10 px through `RenderPipelines.GUI_TEXTURED` and tinted by the
+active theme color with `0.9` alpha. Soup's role-specific `role/rat.png` badge and animated role
+gradient are not ported yet; the local client-user list is the badge source.
+
 ---
 
 ## 2. Fonts

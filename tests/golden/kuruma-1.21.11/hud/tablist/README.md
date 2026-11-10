@@ -15,7 +15,12 @@ the current `PlayerInfo` from the first `getGameMode` call in the row loop, and 
 color immediately before the name draw. This matches Soup's friend-background order without adding
 a separate tab-list screen.
 
+`client_user.png` adds `Player667` through `/kuruma clientuser add Player667`. The same row now
+draws the 10×10 `badge.png` at `(x, y−1)` and shifts the name by 12 px. The badge uses the active
+theme accent at `0.9` alpha; Soup animates a per-role corner gradient (`BadgeRenderer`) that needs
+a role source, so only the geometry and alpha match for now.
+
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Client-user badges need a badge source and remain a separate parity item;
-the friend storage and `/kuruma friend add/remove/list/clear` command are Kuruma infrastructure
-adaptations, while Soup uses its friend repository and menu.
+scene is still missing. The friend and client-user storage plus the `/kuruma friend` and
+`/kuruma clientuser` commands are Kuruma infrastructure adaptations, while Soup uses its presence
+backend and menu.

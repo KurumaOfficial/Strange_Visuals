@@ -217,9 +217,8 @@ Inter font. It introduces no custom shader, render type or pipeline.
 `F011 HotKeys` reuses the same HUD SDF panel and `GUI_TEXTURED` for the keys icon, with the Inter
 fonts. It introduces no custom shader, render type or pipeline.
 
-`F024 TabList` reuses vanilla `GuiGraphics.fill` and the vanilla font for the tab-list overlay; the
-mixin only submits one additional friend-row fill. It introduces no custom shader, render type or
-pipeline.
+`F024 TabList` reuses vanilla `GuiGraphics.fill`, `GUI_TEXTURED` for the 10 px client-user badge and
+the vanilla font for the tab-list overlay. It introduces no custom shader, render type or pipeline.
 
 `F049 Trinket` draws the inventory icon, trail points and textured particles through vanilla
 `RenderPipelines.GUI_TEXTURED`; Cube/Pyramid wireframes and Network2D links reuse `gui_solid` through

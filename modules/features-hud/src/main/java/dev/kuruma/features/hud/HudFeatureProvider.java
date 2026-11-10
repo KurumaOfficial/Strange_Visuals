@@ -10,6 +10,7 @@ import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.ItemOverlayService;
+import dev.kuruma.api.social.ClientUserService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
@@ -50,6 +51,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         ThemeService theme = context.service(ThemeService.class);
         LocalizationService localization = context.service(LocalizationService.class);
         FriendService friends = context.service(FriendService.class);
+        ClientUserService clientUsers = context.service(ClientUserService.class);
         ServerTpsService serverTps = context.service(ServerTpsService.class);
         FireOverlayService fire = context.service(FireOverlayService.class);
         IconStyle iconStyle = new IconStyle();
@@ -69,7 +71,7 @@ public final class HudFeatureProvider implements FeatureProvider {
             new HotKeysFeature(catalog, hud, positions, theme, localization, iconStyle)
         );
         context.features().register(new TrinketFeature(theme));
-        context.features().register(new TabListFeature(friends));
+        context.features().register(new TabListFeature(friends, clientUsers, theme));
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme, iconStyle));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));

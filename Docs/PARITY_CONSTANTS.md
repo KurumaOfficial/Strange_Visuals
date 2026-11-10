@@ -1354,10 +1354,14 @@ the visible default behaviour matches, and the port avoids a cross-feature depen
 | TL-003 | `SYNC_COLOR` | `0xAA2ECC71` | Soup `getFriendBackgroundColor` | Render | Sync-цвет | `CANDIDATE` |
 | TL-004 | `ROW_OVERLAY` | third `GuiGraphics.fill` call, name via `drawString(Font, Component, III)`, lookup by `profile.id` | Soup `PlayerListHudMixin` | Render | Подсветка строки | `CANDIDATE` |
 | TL-005 | `FRIEND_STORAGE` | `config/kuruma/friends.json`, `/kuruma friend add/remove/list/clear` | Kuruma infrastructure | Persistence | Список друзей | `CANDIDATE` |
+| TL-006 | `CLIENT_USER_BADGE` | `10×10` px icon at `(x, y−1)`, name shifted by `12` px, `0.9` alpha, theme tint | Soup `BadgeRenderer` | Render | Бейдж | `CANDIDATE` |
+| TL-007 | `CLIENT_USER_STORAGE` | `config/kuruma/client-users.json`, `/kuruma clientuser add/remove/list/clear` | Kuruma infrastructure | Persistence | Список клиентов | `CANDIDATE` |
 
-`TL-001..005` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the row fill order, the
-translucent alpha and the friend-name resolution. Soup's localization describes Sync as the theme
-color, but its `getFriendBackgroundColor` returns the fixed `0xAA2ECC71`; Kuruma follows the code.
+`TL-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the row fill order, the
+translucent alpha, the badge icon/role gradient and the name resolution. Soup's localization
+describes Sync as the theme color, but its `getFriendBackgroundColor` returns the fixed
+`0xAA2ECC71`; Kuruma follows the code. The badge source is a local list adaptation; Soup receives
+client users from its presence backend.
 
 
 ### 3.45. FriendsTargetRender (Soup `FriendsTargetRender` module)

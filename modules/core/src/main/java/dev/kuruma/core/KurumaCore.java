@@ -24,6 +24,8 @@ import dev.kuruma.api.render.ItemOverlayService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.render.TotemParticleService;
+import dev.kuruma.api.social.ClientUserManagementService;
+import dev.kuruma.api.social.ClientUserService;
 import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.sound.HitSoundService;
@@ -46,6 +48,7 @@ import dev.kuruma.core.render.FogServiceImpl;
 import dev.kuruma.core.render.LightServiceImpl;
 import dev.kuruma.core.render.TimeServiceImpl;
 import dev.kuruma.core.service.SimpleServiceRegistry;
+import dev.kuruma.core.social.MutableClientUserService;
 import dev.kuruma.core.social.MutableFriendService;
 import dev.kuruma.core.theme.MutableThemeService;
 import dev.kuruma.core.world.CooldownFeedServiceImpl;
@@ -99,6 +102,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final CooldownFeedServiceImpl cooldownFeedService = new CooldownFeedServiceImpl();
     private final KeyInputServiceImpl keyInputService = new KeyInputServiceImpl();
     private MutableFriendService friendService;
+    private MutableClientUserService clientUserService;
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
     private ItemOverlayService itemOverlayService;
@@ -132,6 +136,11 @@ public final class KurumaCore implements ClientModInitializer {
         friendService = new MutableFriendService(configDirectory.resolve("friends.json"));
         services.register(FriendService.class, friendService);
         services.register(FriendManagementService.class, friendService);
+        clientUserService = new MutableClientUserService(
+            configDirectory.resolve("client-users.json")
+        );
+        services.register(ClientUserService.class, clientUserService);
+        services.register(ClientUserManagementService.class, clientUserService);
         services.register(KeyInputService.class, keyInputService);
         services.register(MenuService.class, this::openMenu);
         loadFeatureProviders();

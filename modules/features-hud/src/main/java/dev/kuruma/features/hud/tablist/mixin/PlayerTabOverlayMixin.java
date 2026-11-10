@@ -1,10 +1,12 @@
 package dev.kuruma.features.hud.tablist.mixin;
 
+import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.tablist.TabListColors;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.Objective;
@@ -119,8 +121,27 @@ public abstract class PlayerTabOverlayMixin {
                 TabListColors.color()
             );
         }
+        int nameX = x;
+        if (kuruma$player != null && TabListColors.isClientUser(kuruma$player)) {
+            graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TabListColors.badgeTexture(),
+                x,
+                y - 1,
+                0.0f,
+                0.0f,
+                10,
+                10,
+                256,
+                256,
+                256,
+                256,
+                HudPaint.withAlpha(TabListColors.badgeColor(), 0.9f)
+            );
+            nameX += 12;
+        }
         kuruma$hasBackground = false;
         kuruma$player = null;
-        graphics.drawString(font, text, x, y, color);
+        graphics.drawString(font, text, nameX, y, color);
     }
 }
