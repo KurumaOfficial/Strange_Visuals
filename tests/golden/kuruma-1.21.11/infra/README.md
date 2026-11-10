@@ -4,7 +4,8 @@
 `(8, 8)` drawn through `kuruma:pipeline/gui_solid`.
 
 `gui_pipelines.png` — current clean-client bundle smoke on Minecraft `1.21.11` with the optional
-`kuruma_devtools` module. The overlay reads the live `ThemeService` and draws:
+`kuruma_devtools` module. The overlay is opt-in (`-Dkuruma.devtools.renderSmoke=true`) so feature
+screens and goldens do not inherit the debug chrome. It reads the live `ThemeService` and draws:
 
 - the first client color as a `96x8` solid rectangle at `(8, 8)` through
   `kuruma:pipeline/gui_solid`;

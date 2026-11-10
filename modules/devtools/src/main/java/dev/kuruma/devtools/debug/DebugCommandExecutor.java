@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -111,6 +112,8 @@ public final class DebugCommandExecutor {
             case "open_menu" -> openMenu();
             case "close_menu" -> closeMenu();
             case "open_chat" -> openChat();
+            case "open_inventory" -> openInventory();
+            case "hide_gui" -> hideGui(arguments);
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
             case "server_command" -> serverCommand(arguments);
@@ -141,6 +144,20 @@ public final class DebugCommandExecutor {
     private JsonObject openChat() {
         minecraft.openChatScreen(net.minecraft.client.gui.components.ChatComponent.ChatMethod.MESSAGE);
         return result("open_chat", true);
+    }
+
+    private JsonObject openInventory() {
+        if (minecraft.player == null) {
+            return error("No player in world");
+        }
+        minecraft.setScreen(new InventoryScreen(minecraft.player));
+        return result("open_inventory", true);
+    }
+
+    private JsonObject hideGui(JsonObject arguments) {
+        boolean hidden = arguments.has("hidden") && arguments.get("hidden").getAsBoolean();
+        minecraft.options.hideGui = hidden;
+        return result("hide_gui", true);
     }
 
     private JsonObject setSetting(JsonObject arguments) {

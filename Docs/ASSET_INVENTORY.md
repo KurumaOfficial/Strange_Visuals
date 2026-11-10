@@ -293,6 +293,30 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 The decoded source is a 32×32 RGBA keyboard icon, drawn at 8×8 through `RenderPipelines.GUI_TEXTURED`
 and tinted by `IconStyle`.
 
+### 1.16. Trinket icons
+
+| Файл Kuruma | Источник Soup | Назначение | Статус |
+|---|---|---|---|
+| `atom.png` | `assets/minecraft/textures/trinket/atom.png` | Atom (default) | `PORTED` |
+| `ball.png` | `assets/minecraft/textures/trinket/ball.png` | Ball | `PORTED` |
+| `banana.png` | `assets/minecraft/textures/trinket/banana.png` | Banana | `PORTED` |
+| `cat.png` | `assets/minecraft/textures/trinket/cat.png` | Cat | `PORTED` |
+| `donut.png` | `assets/minecraft/textures/trinket/donut.png` | Donut | `PORTED` |
+| `flame.png` | `assets/minecraft/textures/trinket/flame.png` | Flame | `PORTED` |
+| `flower.png` | `assets/minecraft/textures/trinket/flower.png` | Flower | `PORTED` |
+| `gem.png` | `assets/minecraft/textures/trinket/gem.png` | Gem | `PORTED` |
+| `ghost.png` | `assets/minecraft/textures/trinket/ghost.png` | Ghost | `PORTED` |
+| `mctiers.png` | `assets/minecraft/textures/trinket/mctiers.png` | MCTiers | `PORTED` |
+
+Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/textures/hud/trinket/`.
+
+The nine regular icons are 64×64 RGBA; the MCTiers icon is 32×32 `LA`. `F049 Trinket` draws them
+through `RenderPipelines.GUI_TEXTURED` at the configured 8–32 px icon size and tints them with the
+active client color or the custom icon color. The bounce trail and particle modes reuse the TargetHud
+atlases in section 1.2; no additional Trinket particle assets are shipped. Soup's 3D Bloom glow uses
+`textures/particles/bloom/bloom_small.png`, which is already packaged for the shared world particle
+renderer but is not yet drawn behind Cube/Pyramid trinket particles.
+
 ---
 
 ## 2. Fonts

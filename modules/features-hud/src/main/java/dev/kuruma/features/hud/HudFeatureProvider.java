@@ -32,6 +32,7 @@ import dev.kuruma.features.hud.playerinfo.PlayerInfoFeature;
 import dev.kuruma.features.hud.potions.PotionsFeature;
 import dev.kuruma.features.hud.scoreboard.ScoreBoardFeature;
 import dev.kuruma.features.hud.targethud.TargetHudFeature;
+import dev.kuruma.features.hud.trinket.TrinketFeature;
 import dev.kuruma.features.hud.watermark.WatermarkFeature;
 
 /**
@@ -64,6 +65,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         context.features().register(
             new HotKeysFeature(catalog, hud, positions, theme, localization, iconStyle)
         );
+        context.features().register(new TrinketFeature(theme));
         context.features().register(new ArmorFeature(catalog, hud, theme));
         context.features().register(new WatermarkFeature(hud, positions, theme, iconStyle));
         context.features().register(new HotBarFeature(hud, vanillaHud, theme));

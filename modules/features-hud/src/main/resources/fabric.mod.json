@@ -6,6 +6,7 @@
   "description": "${module_description}",
   "environment": "client",
   "license": "All-Rights-Reserved",
+  "accessWidener": "kuruma_features_hud.accesswidener",
   "entrypoints": {
     "kuruma:features": [
       "dev.kuruma.features.hud.HudFeatureProvider"
@@ -16,6 +17,7 @@
     "minecraft": "~${minecraft_version}",
     "java": ">=21",
     "kuruma_api": ">=${version}",
-    "kuruma_render": ">=${version}"
+    "kuruma_render": ">=${version}",
+    "fabric-api": ">=0.141.6"
   }
 }

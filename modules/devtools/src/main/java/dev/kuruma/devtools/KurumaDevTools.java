@@ -24,8 +24,10 @@ import org.slf4j.LoggerFactory;
 /**
  * Development-only diagnostics.
  *
- * <p>The current smoke overlay draws Kuruma GUI pipeline rectangles using the live
- * {@link ThemeService} palette on every screen. This module is excluded from the default bundle.</p>
+ * <p>The opt-in smoke overlay draws Kuruma GUI pipeline rectangles using the live
+ * {@link ThemeService} palette on every screen when {@code -Dkuruma.devtools.renderSmoke=true} is
+ * set. It is off by default so feature goldens do not inherit the debug chrome. This module is
+ * excluded from the default bundle.</p>
  */
 public final class KurumaDevTools implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/devtools");
@@ -35,6 +37,7 @@ public final class KurumaDevTools implements ClientModInitializer {
     );
     private static final String OPEN_MENU_PROPERTY = "kuruma.devtools.openMenu";
     private static final String HUD_SMOKE_PROPERTY = "kuruma.devtools.hudSmoke";
+    private static final String RENDER_SMOKE_PROPERTY = "kuruma.devtools.renderSmoke";
     private static boolean menuOpened;
     private static boolean debugApiStarted;
     private static boolean debugApiFailed;
@@ -61,30 +64,32 @@ public final class KurumaDevTools implements ClientModInitializer {
             });
         }
 
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, tickDelta) -> {
-                ThemeService theme = KurumaCore.service(ThemeService.class);
-                ThemePalette palette = theme.palette();
-                KurumaRender.fill(graphics, 8, 8, 96, 8, theme.primaryClientColor());
-                KurumaRender.roundedRect(graphics, 8, 22, 96, 16, 4, 0.5f, palette.mainGuiColor());
-                KurumaRender.fill(graphics, 8, 44, 96, 4, palette.textColor());
-                KurumaRender.arc(
-                    graphics,
-                    112,
-                    8,
-                    40,
-                    40,
-                    0.55f,
-                    0.15f,
-                    270.0f,
-                    theme.primaryClientColor(),
-                    palette.textColor()
-                );
-                KurumaRender.text(graphics, "Kuruma / Курума", 8, 54, palette.textColor(), 14);
-                KurumaRender.text(graphics, palette.name(), 8, 68, palette.descriptionColor(), 12);
+        if (Boolean.getBoolean(RENDER_SMOKE_PROPERTY)) {
+            ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+                ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, tickDelta) -> {
+                    ThemeService theme = KurumaCore.service(ThemeService.class);
+                    ThemePalette palette = theme.palette();
+                    KurumaRender.fill(graphics, 8, 8, 96, 8, theme.primaryClientColor());
+                    KurumaRender.roundedRect(graphics, 8, 22, 96, 16, 4, 0.5f, palette.mainGuiColor());
+                    KurumaRender.fill(graphics, 8, 44, 96, 4, palette.textColor());
+                    KurumaRender.arc(
+                        graphics,
+                        112,
+                        8,
+                        40,
+                        40,
+                        0.55f,
+                        0.15f,
+                        270.0f,
+                        theme.primaryClientColor(),
+                        palette.textColor()
+                    );
+                    KurumaRender.text(graphics, "Kuruma / Курума", 8, 54, palette.textColor(), 14);
+                    KurumaRender.text(graphics, palette.name(), 8, 68, palette.descriptionColor(), 12);
+                });
+                LOGGER.info("Kuruma render smoke overlay registered for {}", RENDER_SMOKE);
             });
-            LOGGER.info("Kuruma render smoke overlay registered for {}", RENDER_SMOKE);
-        });
+        }
     }
 
     private static void startHudSmoke() {

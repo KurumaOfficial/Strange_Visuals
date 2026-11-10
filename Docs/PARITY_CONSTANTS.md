@@ -1310,6 +1310,41 @@ offsets, animation curve and sound timing.
 `HK-001..015` stay `CANDIDATE` until Soup's module-level keybind model is added to Kuruma and a
 Soup 1.21.4 golden confirms the header split, row offsets and icon color.
 
+### 3.43. Trinket (Soup `Trinket` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TR-001 | `GRAVITY_DEFAULT` | `0.5` in `[0, 2]` | Soup `gravity` | Physics | Гравитация | `CANDIDATE` |
+| TR-002 | `WEIGHT_DEFAULT` | `1` in `[0, 1.5]` | Soup `weight` | Physics | Вес | `CANDIDATE` |
+| TR-003 | `FRICTION_DEFAULT` | `0.98` in `[0.8, 1]` | Soup `friction` | Physics | Трение | `CANDIDATE` |
+| TR-004 | `BOUNCE_DEFAULT` | `0.7` in `[0, 1]` | Soup `bounce` | Physics | Отскок | `CANDIDATE` |
+| TR-005 | `GROUND_FRICTION_DEFAULT` | `0.9` in `[0.7, 1]` | Soup `groundfriction` | Physics | Трение о пол | `CANDIDATE` |
+| TR-006 | `TRAIL_ENABLED_DEFAULT` | `true` | Soup `enabletrail` | Trail | Трейл | `CANDIDATE` |
+| TR-007 | `TRAIL_COLOR_DEFAULT` | `Sync`, custom `0xFFFFFFFF` | Soup `trailcolormode`/`trailcolor` | Trail | Цвет | `CANDIDATE` |
+| TR-008 | `MIN_SPEED_DEFAULT` | `0.5` in `[0.1, 5]` | Soup `minspeed` | Trail | Порог | `CANDIDATE` |
+| TR-009 | `TRAIL_LENGTH_DEFAULT` | `15` in `[5, 30]` frames | Soup `traillength` | Trail | Длина | `CANDIDATE` |
+| TR-010 | `TRAIL_SIZE_DEFAULT` | `1` in `[0.5, 2]` | Soup `trailsizemodifier` | Trail | Размер | `CANDIDATE` |
+| TR-011 | `ICON_DEFAULT` | `Atom`, `16` px in `[8, 32]` | Soup `icontype`/`iconsize` | Icon | Иконка | `CANDIDATE` |
+| TR-012 | `ICON_COLOR_DEFAULT` | `Sync`, custom `0xFFFFFFFF` | Soup `iconcolormode`/`iconcolor` | Icon | Цвет | `CANDIDATE` |
+| TR-013 | `SOUND_DEFAULT` | `Default`, volume `1` in `[0, 2]` | Soup `soundtype`/`soundvolume` | Sound | Звук | `CANDIDATE` |
+| TR-014 | `PARTICLES_DEFAULT` | `Bloom+Stars`, `7` × size `6`, speed `3`, radius `50`, lifetime `2` | Soup `enableparticles`/`particlemode`/... | Particles | Частицы | `CANDIDATE` |
+| TR-015 | `PARTICLE_COLOR_DEFAULT` | `Sync`, `Solo`, Soup palette, `Wave` | Soup `particlecolormode`/... | Particles | Цвет | `CANDIDATE` |
+| TR-016 | `NETWORK_DEFAULT` | link `50` in `[10, 150]`, max links `3` in `[1, 10]` | Soup `linkdistance`/`maxlinks` | Network2D | Связи | `CANDIDATE` |
+| TR-017 | `PHYSICS` | `vy += gravity×weight×dt`, `friction^dt`, ground `groundfriction^dt`, rest `0.5`, bounce sound above `2`, `dt ≤ 3` frames | Soup `PhysicsIconRenderer` | Physics | Движение | `CANDIDATE` |
+| TR-018 | `TRAIL_FRAME` | one frame per `16` ms, max age `traillength×16`, `4` interpolation steps, `progress=index/(frames×5+4)`, size `icon×(1−progress×0.66)×speedFactor×modifier+10`, alpha `(1−progress)×speedFactor×0.8` | Soup `PhysicsIconRenderer` | Trail | Формула | `CANDIDATE` |
+| TR-019 | `BOUNCE_SOUND` | cooldown `100` ms, volume `min(speed/10,1)×volume`, pitch `0.8..1.2` | Soup `playBounceSound` | Sound | Отскок | `CANDIDATE` |
+| TR-020 | `BOUNCE_PARTICLES` | `particlecount` at bounce, lifetime `×4`, radial slowdown `1−r²/radius²`, random mode | Soup `spawnBounceParticles` | Particles | Всплеск | `CANDIDATE` |
+| TR-021 | `ICON_TEXTURES` | 9 × 64 px + MCTiers 32 px | Soup `textures/trinket/*.png` | Assets | Иконки | `CANDIDATE` |
+| TR-022 | `DRAG` | 5-record mouse history, throw `1.2×`, max speed `25` | Soup `PhysicsIconRenderer` | Drag | Бросок | `CANDIDATE` |
+| TR-023 | `SCREEN_SCOPE` | survival `InventoryScreen` only; inventory `176×166`, recipe book `147×166` when `invX>centerX+10`, status effects `120/32` px wide at `32` px tall, step `33` (`132/(n−1)` above five) | Soup `SurvivalInventoryMixin` | Collision | Панели | `CANDIDATE` |
+
+`TR-001..023` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact trail blend, icon
+texture sizing, panel collision order and particle order.
+
+Kuruma renders trinket particles independently of TargetHud's `particles` setting; Soup's
+`TargetHudParticle.render` skips them when that setting is off. With Soup defaults both are on, so
+the visible default behaviour matches, and the port avoids a cross-feature dependency.
+
 ---
 
 ## 6. Правило обновления

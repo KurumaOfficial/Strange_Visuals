@@ -1,0 +1,24 @@
+# Kuruma HUD — Trinket
+
+`default.png` — `F049 Trinket` on Minecraft `1.21.11`, GUI scale `2`, `en_us`. Survival inventory in
+the open forest clearing (`time=6000`, clear weather), with the Kuruma HUD hidden so the inventory
+screen is unobstructed.
+
+The `trinket` feature was enabled with Soup defaults (`gravity=0.5`, `weight=1`, `friction=0.98`,
+`bounce=0.7`, `groundfriction=0.9`, trail on, `icontype=Atom` at `16` px, `enableparticles=true`,
+`particlemode=Bloom+Stars`). The screenshot was taken ten seconds after opening the inventory, once
+the initial fall, bounce particles and trail had expired. The 16 px Atom icon rests on the top edge
+of the `176×166` inventory panel, tinted by the active client color.
+
+The renderer is driven by Fabric screen events on `InventoryScreen` only, matching Soup's
+`SurvivalInventoryMixin`. Physics collides with the screen edges, the inventory rectangle, the
+optional `147×166` recipe-book rectangle and the `120/32` px status-effect panels (step `33`, or
+`132/(n−1)` for more than five effects). Smoke checks covered the fall and edge bounce, the seven
+Bloom+Stars bounce particles, the four-step bloom trail above `0.5` speed, and the eight bounce
+sound types without missing-resource errors. Drag/throw is wired through the same screen events but
+was not automatable in this smoke run, so it remains a manual check.
+
+This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
+scene is still missing. Pending parity items are Soup's additive particle blend,
+`ONE / ONE_MINUS_SRC_COLOR` trail blend, the `bloom_small` glow behind Cube/Pyramid particles, and
+the exact particle draw order.
