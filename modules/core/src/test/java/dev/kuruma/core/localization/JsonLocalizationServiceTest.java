@@ -1,9 +1,15 @@
 package dev.kuruma.core.localization;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.kuruma.api.localization.KurumaLocale;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,6 +35,25 @@ class JsonLocalizationServiceTest {
         assertEquals(KurumaLocale.RU_RU, service.locale());
         assertEquals("Язык", service.get("module.language.name"));
         assertTrue(service.hasTranslation("module.language.name"));
+    }
+
+    @Test
+    void bundledLanguagesHaveMatchingKeys() throws IOException {
+        Set<String> en = keys("en_us");
+        Set<String> ru = keys("ru_ru");
+
+        assertEquals(en, ru);
+    }
+
+    private static Set<String> keys(String code) throws IOException {
+        String path = "/assets/kuruma/lang/" + code + ".json";
+        try (InputStreamReader reader = new InputStreamReader(
+            JsonLocalizationServiceTest.class.getResourceAsStream(path),
+            StandardCharsets.UTF_8
+        )) {
+            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            return root.keySet();
+        }
     }
 
     @Test
