@@ -9,6 +9,12 @@ hidden by redirecting its colour output to a dummy target while the depth buffer
 silhouette. The post chain copies the main colour, runs Glow and Smoke over the hand-shaped depth
 mask, and blends the two additive layers back into the frame.
 
+`solid.png` uses `dualshadermode=false` and `mainshader=Solid` so the hand silhouette shows the
+Soup pink/purple gradient. `glass.png` uses a single `Glass` shader with `glasshidehand=false`;
+the hand texture stays visible under the liquid-glass effect. `glass_hidden.png` uses the same
+single `Glass` shader with `glasshidehand=true` and the default `glassbackgroundblur=70`; only the
+blurred scene behind the hidden hand remains inside the silhouette.
+
 `HandShaderRenderer` builds the chain programmatically through the 1.21.11 `PostChain` API with
 persistent colour targets. The shaders share one std140 `HandUniforms` block and use
 `minecraft:globals.glsl` for time and screen size.
