@@ -1,0 +1,55 @@
+# Soup 1.21.4 reference screenshots
+
+These are qualitative reference captures from the genuine **Soup Visuals `3.0.0-beta`** source
+archive (`soup-visuals-beta-3.0.0-master`), built with Fabric Loom 1.7.4, Minecraft `1.21.4`, Fabric
+Loader `0.16.14` and JDK 21. They are not automated pixel baselines yet: the target client is
+Minecraft `1.21.11`, so font rasterisation, vanilla HUD sprites, world lighting and a few version
+constants can differ even when the Soup geometry matches.
+
+## Capture setup
+
+- Test-only local copy of the Soup source. `ClientConnectionKickMixin` was removed from the local
+  mixin list because it rejects all server connections; a local HTTP harness was added for
+  `set_module`, `set_bind`, `server_command`, `screenshot`, `join_world` and `prepare`.
+  Neither change draws anything or alters Soup's visuals.
+- `WatermarkWorld` save downgraded from `1.21.11` to `1.21.4` by rewriting `level.dat`
+  (`DataVersion=4189`). Player position `-36.87, 80, -74.49`, yaw `0`, pitch `0`.
+- GUI scale `2` (427×240 logical, 854×480 physical), `en_us`, time `6000`, clear weather, vanilla
+  HUD visible, no chat lines or tutorial toast in the final frames.
+- Soup defaults unless noted. Inventory was moved to `290,10` for the capture because Soup's
+  default `390,10` puts the 123 px panel partly off-screen at this GUI width.
+
+## Files
+
+| File | Scenario |
+|---|---|
+| `watermark.png` | Watermark default: FPS only, `10,10`. |
+| `potions.png` | Potions with Speed II and Regeneration III, `210,10`. |
+| `inventory.png` | Inventory with 18 filled main-inventory slots, `290,10`. |
+| `scoreboard.png` | `Kuruma Board` sidebar with six entries and red/blue teams, `10,100`. |
+| `hotbar.png` | HotBar default, apple selected, shield offhand, experience level 0. |
+| `hotkeys.png` | HotKeys `All` mode with module binds. |
+| `moduleslist.png` | ModulesList with the default right-edge anchor. |
+| `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
+| `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
+| `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
+| `consumable.png` | Consumable default Line layout (clipped at the right edge). |
+| `notifications.png` | Three module-state notifications at `0,50`. |
+
+## What the audit changed in Kuruma
+
+The side-by-side pass found several real mismatches that were corrected in `a8ca736`:
+
+- Soup's font renderer translates glyphs by `-3` GUI pixels; Kuruma fonts now use the same baseline.
+- Soup's SDF `thickness`/`softness` are physical pixels, so Kuruma HUD borders are now 0.5× the
+  former GUI values (2 → 1, 3 → 1.5).
+- ScoreBoard rows are 9 px, use Inter Bold and split top/bottom corners; the previous 11 px rows
+  and uniform panel were visibly wrong.
+- BossBars' named color table was shifted (`RED` used PINK etc.); the names now map to Soup's
+  `PINK 0xFF5AB4`, `PURPLE 0x813CFF`, `RED 0xFF3737`, `BLUE 0x00A0FF`, `GREEN 0x55FF55`, with
+  formatting fallback for yellow/white.
+- Potions, Inventory, ScoreBoard, HotKeys and CoolDowns now draw the header first and the body
+  second with top-only/bottom-only corners, matching Soup's square seam.
+- Notifications use a rounded fill without an outline, as Soup's `blur.render` call does.
+- HotKeys width is measured with the regular 13 px face even when the active row is bold, matching
+  Soup's clipping behaviour.
