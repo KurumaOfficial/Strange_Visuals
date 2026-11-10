@@ -2,6 +2,7 @@ package dev.kuruma.features.client.fakeplayer;
 
 import com.mojang.authlib.GameProfile;
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.features.client.combat.CriticalHit;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.Items;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -38,6 +40,7 @@ public final class FakePlayerFeature implements Feature {
     public static final String ID = "fakeplayer";
 
     private final FakePlayerSettings settings;
+    private final FeatureCatalog catalog;
     private FakePlayerEntity fakePlayer;
     private ItemStack helmet;
     private ItemStack chestplate;
@@ -46,13 +49,16 @@ public final class FakePlayerFeature implements Feature {
     private int regenTicks;
     private int deathTicks;
     private boolean active;
-    private boolean dead;
 
     /**
      * Creates the FakePlayer feature.
+     *
+     * @param catalog live feature catalog used to disable the module after a dummy death, matching
+     *                Soup's {@code setState(false)}
      */
-    public FakePlayerFeature() {
+    public FakePlayerFeature(FeatureCatalog catalog) {
         this.settings = new FakePlayerSettings();
+        this.catalog = Objects.requireNonNull(catalog, "catalog");
     }
 
     @Override
@@ -88,14 +94,12 @@ public final class FakePlayerFeature implements Feature {
     @Override
     public void onEnable() {
         active = true;
-        dead = false;
         spawn();
     }
 
     @Override
     public void onDisable() {
         active = false;
-        dead = false;
         remove();
         regenTicks = 0;
         deathTicks = 0;
@@ -116,16 +120,12 @@ public final class FakePlayerFeature implements Feature {
             fakePlayer = null;
         }
         if (fakePlayer == null) {
-            if (!dead) {
-                spawn();
-            }
             return;
         }
         if (fakePlayer.isDeadOrDying()) {
             deathTicks++;
             if (deathTicks > 10) {
-                remove();
-                dead = true;
+                handleDeath();
             }
             return;
         }
@@ -137,6 +137,14 @@ public final class FakePlayerFeature implements Feature {
                 fakePlayer.setHealth(Math.min(fakePlayer.getHealth() + 10.0f, 20.0f));
             }
         }
+    }
+
+    /**
+     * Disables the feature after the dummy's death animation, matching Soup's
+     * {@code setState(false)} path. The normal lifecycle removes the entity and resets counters.
+     */
+    void handleDeath() {
+        catalog.setEnabled(ID, false);
     }
 
     private static UUID fakeUuid(UUID owner) {

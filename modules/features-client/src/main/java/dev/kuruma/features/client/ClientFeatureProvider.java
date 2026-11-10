@@ -1,5 +1,6 @@
 package dev.kuruma.features.client;
 
+import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureContext;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.gui.MenuService;
@@ -55,6 +56,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
     public void registerFeatures(FeatureContext context) {
         LocalizationService localization = context.service(LocalizationService.class);
         ThemeService theme = context.service(ThemeService.class);
+        FeatureCatalog catalog = context.service(FeatureCatalog.class);
         FogService fog = context.service(FogService.class);
         AspectRatioService aspectRatio = context.service(AspectRatioService.class);
         BrightService bright = context.service(BrightService.class);
@@ -81,7 +83,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new AmbientParticlesFeature(theme));
         context.features().register(new HitParticlesFeature(theme));
         context.features().register(new KillEffectFeature(theme, friends));
-        context.features().register(new FakePlayerFeature());
+        context.features().register(new FakePlayerFeature(catalog));
         context.features().register(new HitBubblesFeature(theme));
         context.features().register(new JumpCirclesFeature(theme));
         context.features().register(new ChinaHatFeature(theme, friends));

@@ -943,7 +943,7 @@ billboard orientation and alpha/scale timing.
 | FP-015 | `REGEN_RATE` | every 10 ticks, `+10` up to `20` | Soup `onTick` | Entity | Восстановление | `CANDIDATE` |
 | FP-016 | `TOTEM_POP` | `health+absorption <= damage` → `health=1`, `absorption=8` | Soup totem branch | Combat | Авто-тотем | `CANDIDATE` |
 | FP-017 | `DEATH_REMOVE` | 10 ticks after death | Soup `deathTime` | Entity | Удаление | `CANDIDATE` |
-| FP-018 | `DEATH_BEHAVIOR` | module stays enabled in Kuruma | Soup disables module | Lifecycle | Расхождение | `CANDIDATE` |
+| FP-018 | DEATH_BEHAVIOR | module disables through FeatureCatalog after the 10-tick death animation | Soup setState(false) | Lifecycle | Авто-отключение | CANDIDATE |
 
 1.21.11 exposes the client attack through Fabric's `AttackEntityCallback`; returning `FAIL` cancels
 the packet, so no `PlayerInteractEntityC2SPacket` reflection is needed. The dummy uses a synthetic
