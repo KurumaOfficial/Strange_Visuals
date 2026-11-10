@@ -72,6 +72,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `set_setting` | `feature`, `setting`, `value` | изменить настройку; для `KEYBIND` значение — GLFW key code |
 | `set_feature` | `feature`, `enabled` | включить/выключить фичу и сохранить состояние |
 | `set_bind` | `feature`, `key` | задать module-level байнд (`key=-1` очищает); ключ или mouse button, сохраняется в конфиг |
+| `select_slot` | `slot` | выбрать слот хотбара 0..8 без использования предмета |
 | `server_command` | `value` | выполнить команду от локального игрока (vanilla или Fabric client command) |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action` | GLFW key press; событие также проходит через `KeyInputService` |
@@ -123,6 +124,7 @@ MCP tools:
 | `kuruma_set_setting` | `feature`, `setting`, `value` |
 | `kuruma_set_feature` | `feature`, `enabled` |
 | `kuruma_set_bind` | `feature`, `key` |
+| `kuruma_select_slot` | `slot` |
 | `kuruma_server_command` | `value` |
 | `kuruma_click` | `x`, `y`, `button` |
 | `kuruma_key` | `key`, `action` |

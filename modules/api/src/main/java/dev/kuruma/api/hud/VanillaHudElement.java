@@ -18,5 +18,9 @@ public enum VanillaHudElement {
     /** The vanilla scoreboard sidebar. */
     SCOREBOARD,
     /** The vanilla boss-bar overlay. */
-    BOSS_BARS
+    BOSS_BARS,
+    /** The vanilla selected-item name above the hotbar. */
+    SELECTED_ITEM_NAME,
+    /** The vanilla action-bar / overlay message above the hotbar. */
+    OVERLAY_MESSAGE
 }

@@ -22,6 +22,7 @@
     "MinecraftMixin",
     "MouseHandlerMixin",
     "ScreenEffectRendererMixin",
+    "SpectatorGuiMixin",
     "StringDecomposerMixin"
   ],
   "injectors": {

@@ -71,6 +71,8 @@ public final class HotBarFeature implements Feature {
         hud.register(element);
         vanillaHud.setHidden(VanillaHudElement.HOTBAR, true);
         vanillaHud.setHidden(VanillaHudElement.EXPERIENCE_LEVEL, true);
+        vanillaHud.setHidden(VanillaHudElement.SELECTED_ITEM_NAME, true);
+        vanillaHud.setHidden(VanillaHudElement.OVERLAY_MESSAGE, true);
         updateStatusBars();
         settings.statusBarsModeSetting().addChangeListener(statusModeListener);
     }
@@ -85,6 +87,8 @@ public final class HotBarFeature implements Feature {
         settings.statusBarsModeSetting().removeChangeListener(statusModeListener);
         vanillaHud.setHidden(VanillaHudElement.HOTBAR, false);
         vanillaHud.setHidden(VanillaHudElement.EXPERIENCE_LEVEL, false);
+        vanillaHud.setHidden(VanillaHudElement.SELECTED_ITEM_NAME, false);
+        vanillaHud.setHidden(VanillaHudElement.OVERLAY_MESSAGE, false);
         vanillaHud.setHidden(VanillaHudElement.STATUS_BARS, false);
         hud.unregister(element.id());
     }

@@ -127,6 +127,7 @@ public final class DebugCommandExecutor {
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
             case "set_bind" -> setBind(arguments);
+            case "select_slot" -> selectSlot(arguments);
             case "server_command" -> serverCommand(arguments);
             case "click" -> click(arguments);
             case "key" -> key(arguments);
@@ -322,8 +323,21 @@ public final class DebugCommandExecutor {
         return result("key", true);
     }
 
-    private JsonObject useItem(JsonObject arguments) {
-        if (minecraft.player == null || minecraft.gameMode == null) {
+    private JsonObject selectSlot(JsonObject arguments) {
+        if (minecraft.player == null) {
+            return error("No player in world");
+        }
+        int slot = requireInt(arguments, "slot");
+        if (slot < 0 || slot > 8) {
+            return error("Slot must be in 0..8");
+        }
+        minecraft.player.getInventory().setSelectedSlot(slot);
+        JsonObject response = result("select_slot", true);
+        response.addProperty("slot", slot);
+        return response;
+    }
+
+    private JsonObject useItem(JsonObject arguments) {        if (minecraft.player == null || minecraft.gameMode == null) {
             return error("No player in world");
         }
         if (arguments.has("slot")) {

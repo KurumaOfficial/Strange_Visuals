@@ -15,9 +15,20 @@ Geometry: Soup's 182×22 centered bar at `y = guiHeight - 27`, panel at `x-0.5/y
 `y - 9.5`. `Bars` mode (health/armor/food/air/experience bars and the four Soup icons) was smoke-
 tested but is not the default baseline.
 
+`item.png` — selected slot `1` after switching from slot `0`, so the Soup `drawOverlayInfo` held-item
+row shows `Diamond Sword` at `guiHeight - 75`, with the 4 px horizontal / 3 px vertical padding,
+70% rect fill and Soup's 10-tick fade. The vanilla selected-item-name path is suppressed while
+HotBar is enabled.
+
+`actionbar.png` — `/title @s actionbar` text rendered by the same custom row at
+`guiHeight - 75 - 17`; the vanilla `renderOverlayMessage` path is suppressed.
+
+`spectator.png` — spectator mode with HotBar enabled. Vanilla switches from
+`Gui.renderItemHotbar` to `SpectatorGui.renderHotbar`; that path is suppressed too, so only the
+Kuruma bar remains. Vehicle health stays on the vanilla path because vanilla keeps
+`renderItemHotbar` while riding.
+
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. The vanilla selected-item-name and overlay-message text are currently left
-on the vanilla path instead of Soup's custom `drawOverlayInfo`; spectator and vehicle hotbar paths
-are not covered; the selection animation curve is a candidate. The item and armor sprites are
-vanilla and may differ between versions; the mod overlay is the panel, selection, slot layout,
-experience level and optional bars.
+scene is still missing. The selection animation curve is a candidate; the item and armor sprites
+are vanilla and may differ between versions; the mod overlay is the panel, selection, slot layout,
+experience level, optional bars and the selected-item/action-bar rows.

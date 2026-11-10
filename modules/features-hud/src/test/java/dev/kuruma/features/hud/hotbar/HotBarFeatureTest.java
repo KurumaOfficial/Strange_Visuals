@@ -30,6 +30,8 @@ class HotBarFeatureTest {
         assertEquals(1, hud.elements.size());
         assertTrue(vanillaHud.hidden.contains(VanillaHudElement.HOTBAR));
         assertTrue(vanillaHud.hidden.contains(VanillaHudElement.EXPERIENCE_LEVEL));
+        assertTrue(vanillaHud.hidden.contains(VanillaHudElement.SELECTED_ITEM_NAME));
+        assertTrue(vanillaHud.hidden.contains(VanillaHudElement.OVERLAY_MESSAGE));
         assertFalse(vanillaHud.hidden.contains(VanillaHudElement.STATUS_BARS));
 
         set(feature.settings().get(0), HotBarStatusMode.BARS);

@@ -61,6 +61,27 @@ public abstract class GuiMixin {
         }
     }
 
+    @Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideVanillaSelectedItemName(
+        GuiGraphics graphics,
+        CallbackInfo callbackInfo
+    ) {
+        if (KurumaCore.isVanillaHudHidden(VanillaHudElement.SELECTED_ITEM_NAME)) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "renderOverlayMessage", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideVanillaOverlayMessage(
+        GuiGraphics graphics,
+        DeltaTracker deltaTracker,
+        CallbackInfo callbackInfo
+    ) {
+        if (KurumaCore.isVanillaHudHidden(VanillaHudElement.OVERLAY_MESSAGE)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Redirect(
         method = "renderHotbarAndDecorations",
         at = @At(

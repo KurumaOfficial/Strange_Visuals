@@ -189,11 +189,20 @@ of the Soup golden task.
 | HOTBAR-024 | `HOTBAR_EXP_BAR_HEIGHT` | 4 | Soup `renderCustomStatusBars` | Bars | Высота полосы опыта | `CANDIDATE` |
 | HOTBAR-025 | `HOTBAR_EXP_BAR_BOTTOM_OFFSET` | 33 | Soup `renderCustomStatusBars` | Bars | `y = guiHeight - 33` | `CANDIDATE` |
 | HOTBAR-026 | `HOTBAR_BARS_TEXT_SIZE` | 12 | Soup `HotBarStatusRenderer` | Bars text | Размер текста | `CANDIDATE` |
+| HOTBAR-027 | `OVERLAY_BOTTOM_OFFSET` | 75 | Soup `HotBar.drawOverlayInfo` | Overlay | `heightStart = guiHeight - 75` | `CANDIDATE` |
+| HOTBAR-028 | `OVERLAY_SECOND_ROW_OFFSET` | 17 | Soup `HotBar.drawOverlayInfo` | Overlay | Action bar above the held-item row | `CANDIDATE` |
+| HOTBAR-029 | `OVERLAY_PADDING` | 4 px horizontal, 3 px vertical | Soup `HotBar.drawOverlayInfo` | Overlay | Background padding | `CANDIDATE` |
+| HOTBAR-030 | `OVERLAY_FONT` | Inter 14 regular | Soup `HotBar.drawOverlayInfo` | Overlay | Text row | `CANDIDATE` |
+| HOTBAR-031 | `OVERLAY_FILL` | 70% rect fill, radius 2 | Soup `ColorUtil.getRect(0.7F)` | Overlay | Row background | `CANDIDATE` |
+| HOTBAR-032 | `OVERLAY_FADE` | `clamp(ticks × 256 / 10 / 255, 0, 1)` | Soup `MathUtil.setAlpha` | Overlay | Fade | `CANDIDATE` |
+| HOTBAR-033 | `SUPPRESSED_VANILLA` | selected-item name, overlay message, spectator hotbar | Soup `InGameHudMixin` | Hooks | No duplicate rows | `CANDIDATE` |
 
 The HotBar bar icons (`hp`, `armor`, `food`, `air`) are ported from the decoded Soup assets to
 `assets/kuruma_features_hud/textures/hud/hotbar/*.png`; provenance is in `ASSET_INVENTORY.md`.
 `HOTBAR-005` is intentionally not duplicated: the 20-pixel slot step is registered as `HUD-001`.
-The selection animation curve is a `CANDIDATE`: Kuruma currently uses per-frame exponential
+The selected-item and action-bar rows are implemented through the same `HotBarRenderer`; the
+vanilla selected-item name, overlay message and spectator hotbar are suppressed while HotBar is
+enabled. The selection animation curve is a `CANDIDATE`: Kuruma currently uses per-frame exponential
 smoothing, while Soup uses `MathUtil.interpolateSmooth(1.0, ...)`.
 
 ### 3.3. ModulesList (Soup `ModulesList` draggable)

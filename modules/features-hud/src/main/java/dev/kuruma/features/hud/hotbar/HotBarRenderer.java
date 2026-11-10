@@ -8,7 +8,9 @@ import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +29,14 @@ final class HotBarRenderer {
     private static final int ITEM_Y_OFFSET = SLOT_Y_OFFSET + HotBarGeometry.ITEM_INSET;
     private static final int EXP_LEVEL_COLOR = 0xFF00FF00;
     private static final int EXP_LEVEL_SIZE = HotBarGeometry.EXP_LEVEL_FONT;
+    private static final int INFO_FONT = 14;
+    private static final float INFO_PADDING_X = 4.0f;
+    private static final float INFO_PADDING_Y = 3.0f;
+    private static final float INFO_BOX_HEIGHT = INFO_FONT / 2.15f + INFO_PADDING_Y * 2.0f;
+    private static final float INFO_TEXT_OFFSET_Y = 2.5f;
+    private static final float INFO_SECOND_ROW_OFFSET = 17.0f;
+    private static final float INFO_BOTTOM_OFFSET = 75.0f;
+    private static final float INFO_FADE_DIVISOR = 10.0f * 255.0f;
 
     private final HotBarSettings settings;
     private final HotBarState state;
@@ -112,10 +122,83 @@ final class HotBarRenderer {
                 graphics.guiHeight()
             );
         }
+
+        drawOverlayInfo(graphics, minecraft, palette);
     }
 
-    private void drawExperienceLevel(GuiGraphics graphics, Player player, int y) {
-        String text = state.experienceText();
+    private void drawOverlayInfo(
+        GuiGraphics graphics,
+        Minecraft minecraft,
+        ThemePalette palette
+    ) {
+        Gui gui = minecraft.gui;
+        float centerX = graphics.guiWidth() / 2.0f;
+        float baseY = graphics.guiHeight() - INFO_BOTTOM_OFFSET;
+        ItemStack highlighted = gui.lastToolHighlight;
+        drawInfoLine(
+            graphics,
+            highlighted == null || highlighted.isEmpty() ? null : highlighted.getHoverName(),
+            gui.toolHighlightTimer,
+            centerX,
+            baseY,
+            palette
+        );
+        drawInfoLine(
+            graphics,
+            gui.overlayMessageString,
+            gui.overlayMessageTime,
+            centerX,
+            baseY - INFO_SECOND_ROW_OFFSET,
+            palette
+        );
+    }
+
+    private void drawInfoLine(
+        GuiGraphics graphics,
+        Component text,
+        int ticks,
+        float centerX,
+        float baselineY,
+        ThemePalette palette
+    ) {
+        if (text == null || ticks <= 0) {
+            return;
+        }
+        String value = text.getString();
+        if (value.isEmpty()) {
+            return;
+        }
+        float alpha = Math.min(1.0f, ticks * 256.0f / INFO_FADE_DIVISOR);
+        float textWidth = KurumaFonts.width(value, INFO_FONT, KurumaFontFamily.INTER);
+        float boxX = centerX - textWidth / 2.0f - INFO_PADDING_X;
+        float boxY = baselineY - INFO_PADDING_Y;
+        float boxWidth = textWidth + INFO_PADDING_X * 2.0f;
+        int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f * alpha);
+        KurumaRender.gradientRoundedRect(
+            graphics,
+            boxX,
+            boxY,
+            boxWidth,
+            INFO_BOX_HEIGHT,
+            2,
+            0.5f,
+            fill,
+            fill,
+            fill,
+            fill
+        );
+        KurumaRender.text(
+            graphics,
+            value,
+            Math.round(centerX - textWidth / 2.0f),
+            Math.round(baselineY + INFO_TEXT_OFFSET_Y),
+            HudPaint.withAlpha(palette.textColor(), alpha),
+            INFO_FONT,
+            KurumaFontFamily.INTER
+        );
+    }
+
+    private void drawExperienceLevel(GuiGraphics graphics, Player player, int y) {        String text = state.experienceText();
         float width = KurumaFonts.width(text, EXP_LEVEL_SIZE, KurumaFontFamily.INTER_BOLD);
         int textX = Math.round(graphics.guiWidth() / 2.0f - width / 2.0f);
         int textY = Math.round(y - HotBarGeometry.EXP_LEVEL_Y_OFFSET);
