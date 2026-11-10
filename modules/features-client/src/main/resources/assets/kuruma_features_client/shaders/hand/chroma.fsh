@@ -59,7 +59,8 @@ void main() {
 
     float mask = smoothstep(0.99, 0.98, minDepth);
     if (mask < 0.01) {
-        discard;
+        outColor = vec4(0.0);
+        return;
     }
 
     vec3 chromaColor = createChromaEffect(uv, GameTime);

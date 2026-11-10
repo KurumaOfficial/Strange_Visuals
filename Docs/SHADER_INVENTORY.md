@@ -31,6 +31,7 @@
 | 12 | `glass` | `.vsh` / `.fsh` | `kuruma_features_client:hand/glass` | `PORTED` |
 | 13 | `snow` | `.vsh` / `.fsh` | `kuruma_features_client:hand/snow` | `PORTED` |
 | 14 | `blend` | `.vsh` / `.fsh` | `kuruma_features_client:hand/blend` | `PORTED` |
+| 14a | `composite` | `.fsh` | `kuruma_features_client:hand/composite` | `PORTED` |
 
 ### 1.3. `assets/minced/shaders/core`
 
@@ -193,7 +194,7 @@ The `F048 NameProtect` feature rewrites the input string of `StringDecomposer.it
 before the existing GUI/text pipelines consume it. It introduces no shader, render type or
 pipeline.
 
-The `F029 HandsShader` feature adds nine Kuruma shaders under `assets/kuruma_features_client/shaders/hand/` (`solid`, `chroma`, `balatro`, `smoke`, `stripes`, `snow`, `glow`, `glass`, `blend`). They reuse the vanilla `core/screenquad` vertex shader and `minecraft:globals.glsl`, and share one std140 `HandUniforms` block. `HandShaderRenderer` builds a programmatic `PostChain`: a `post/blit` pass copies the main colour into a persistent target, effect passes sample that copy plus the main depth buffer, and a final `hand/blend` pass writes the dual-mode result back to `minecraft:main`. Glass hide-hand redirects hand colour to a dummy `TextureTarget` while depth stays in the main target. The chain is rebuilt when a setting changes.
+The `F029 HandsShader` feature adds ten Kuruma shaders under `assets/kuruma_features_client/shaders/hand/` (`solid`, `chroma`, `balatro`, `smoke`, `stripes`, `snow`, `glow`, `glass`, `blend`, `composite`). They reuse the vanilla `core/screenquad` vertex shader and `minecraft:globals.glsl`, and share one std140 `HandUniforms` block. `HandShaderRenderer` builds a programmatic `PostChain`: a `post/blit` pass copies the main colour into a persistent target, effect passes sample that copy plus the main depth buffer, a final `hand/blend` pass combines dual-mode effects, and `hand/composite` applies the effect alpha over the copied base colour before writing `minecraft:main`. Glass hide-hand redirects hand colour to a dummy `TextureTarget` while depth stays in the main target. The chain is rebuilt when a setting changes.
 
 The `F045 HandTweaks` feature only transforms the existing first-person item pose through
 `PoseStack`; the vanilla item render types and pipelines stay in use. It introduces no shader,

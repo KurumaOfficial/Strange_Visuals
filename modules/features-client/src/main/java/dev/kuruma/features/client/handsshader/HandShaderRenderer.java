@@ -31,7 +31,8 @@ import java.util.Set;
  * <p>Each frame copies the main colour target into a persistent post-chain target, then runs the
  * selected effect shader with that copy plus the main depth buffer. The depth mask restricts the
  * result to the first-person hand silhouette. Dual mode renders two effects into persistent targets
- * and combines them in a final blend pass.</p>
+ * and combines them in a final blend pass. A composite pass applies the effect alpha over the
+ * copied base colour, matching Soup's alpha blending without relying on fixed-function blend.</p>
  */
 final class HandShaderRenderer {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/handsshader");
@@ -39,6 +40,7 @@ final class HandShaderRenderer {
     private static final Identifier COPY_TARGET = id("hand_copy");
     private static final Identifier SHADER1_TARGET = id("hand_shader1");
     private static final Identifier SHADER2_TARGET = id("hand_shader2");
+    private static final Identifier RESULT_TARGET = id("hand_result");
     private static final Identifier SCREENQUAD = Identifier.withDefaultNamespace(
         "core/screenquad"
     );
@@ -195,19 +197,23 @@ final class HandShaderRenderer {
         if (dual) {
             HandShaderMode first = settings.shader1();
             HandShaderMode second = settings.shader2();
+            targets.put(SHADER1_TARGET, persistentTarget());
+            targets.put(SHADER2_TARGET, persistentTarget());
+            targets.put(RESULT_TARGET, persistentTarget());
             if (first != HandShaderMode.NONE) {
-                targets.put(SHADER1_TARGET, persistentTarget());
                 passes.add(effectPass(first, SHADER1_TARGET));
             }
             if (second != HandShaderMode.NONE) {
-                targets.put(SHADER2_TARGET, persistentTarget());
                 passes.add(effectPass(second, SHADER2_TARGET));
             }
             Identifier firstInput = first == HandShaderMode.NONE ? COPY_TARGET : SHADER1_TARGET;
             Identifier secondInput = second == HandShaderMode.NONE ? COPY_TARGET : SHADER2_TARGET;
             passes.add(blendPass(firstInput, secondInput));
+            passes.add(compositePass(RESULT_TARGET));
         } else {
-            passes.add(effectPass(settings.mainShader(), PostChain.MAIN_TARGET_ID));
+            targets.put(SHADER1_TARGET, persistentTarget());
+            passes.add(effectPass(settings.mainShader(), SHADER1_TARGET));
+            passes.add(compositePass(SHADER1_TARGET));
         }
         return new PostChainConfig(targets, passes);
     }
@@ -266,8 +272,21 @@ final class HandShaderRenderer {
                     false
                 )
             ),
-            PostChain.MAIN_TARGET_ID,
+            RESULT_TARGET,
             Map.of("HandUniforms", handUniforms())
+        );
+    }
+
+    private PostChainConfig.Pass compositePass(Identifier effect) {
+        return new PostChainConfig.Pass(
+            SCREENQUAD,
+            id("hand/composite"),
+            List.of(
+                new PostChainConfig.TargetInput("EffectTexture", effect, false, true),
+                new PostChainConfig.TargetInput("BaseTexture", COPY_TARGET, false, true)
+            ),
+            PostChain.MAIN_TARGET_ID,
+            Map.of()
         );
     }
 

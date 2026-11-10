@@ -346,6 +346,7 @@ gradient are not ported yet; the local client-user list is the badge source.
 | `glow.fsh` | `assets/holo/shaders/hand/glow.fsh` | Glow | `PORTED` |
 | `glass.fsh` | `assets/holo/shaders/hand/glass.fsh` | Glass | `PORTED` |
 | `blend.fsh` | `assets/holo/shaders/hand/blend.fsh` | Dual blend | `PORTED` |
+| `composite.fsh` | Kuruma composite pass | Alpha composite | `PORTED` |
 
 Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/shaders/hand/`.
 The ports share a std140 `HandUniforms` block, use `#moj_import <minecraft:globals.glsl>` for

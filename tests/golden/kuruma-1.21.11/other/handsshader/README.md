@@ -7,7 +7,7 @@ The feature was enabled with Soup defaults: `dualshadermode=true`, `mainshader=G
 `shader1=Glow`, `shader2=Smoke`, `blendmode=Add`, `glasshidehand=true`. The first-person hand is
 hidden by redirecting its colour output to a dummy target while the depth buffer keeps the hand
 silhouette. The post chain copies the main colour, runs Glow and Smoke over the hand-shaped depth
-mask, and blends the two additive layers back into the frame.
+mask, combines the two additive layers, and composites the effect alpha over the copied base colour.
 
 `solid.png` uses `dualshadermode=false` and `mainshader=Solid` so the hand silhouette shows the
 Soup pink/purple gradient. `glass.png` uses a single `Glass` shader with `glasshidehand=false`;
@@ -16,7 +16,7 @@ single `Glass` shader with `glasshidehand=true` and the default `glassbackground
 blurred scene behind the hidden hand remains inside the silhouette.
 
 `HandShaderRenderer` builds the chain programmatically through the 1.21.11 `PostChain` API with
-persistent colour targets. The shaders share one std140 `HandUniforms` block and use
+persistent colour targets and a final alpha composite pass. The shaders share one std140 `HandUniforms` block and use
 `minecraft:globals.glsl` for time and screen size.
 
 This is a Kuruma baseline, **not** a Soup parity diff: a Soup `1.21.4` golden under the same scene

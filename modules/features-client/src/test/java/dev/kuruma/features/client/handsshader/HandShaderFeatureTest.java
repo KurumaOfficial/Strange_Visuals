@@ -26,7 +26,8 @@ class HandShaderFeatureTest {
     @Test
     void shadersArePackaged() {
         for (String shader : new String[]{
-            "solid", "chroma", "balatro", "smoke", "stripes", "snow", "glow", "glass", "blend"
+            "solid", "chroma", "balatro", "smoke", "stripes", "snow", "glow", "glass", "blend",
+            "composite"
         }) {
             String path = "/assets/kuruma_features_client/shaders/hand/" + shader + ".fsh";
             try (java.io.InputStream stream = HandShaderFeatureTest.class.getResourceAsStream(path)) {
