@@ -87,7 +87,7 @@ final class ScoreBoardState {
             width += KurumaFonts.width(
                 span.text(),
                 ScoreBoardRenderer.FONT_SIZE,
-                span.bold() ? KurumaFontFamily.INTER_BOLD : KurumaFontFamily.INTER
+                KurumaFontFamily.INTER_BOLD
             );
         }
         return width;

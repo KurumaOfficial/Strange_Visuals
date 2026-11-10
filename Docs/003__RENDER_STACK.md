@@ -87,6 +87,8 @@ kuruma-render
 - fragment: SDF-функция;
 - uniforms: размер, радиусы, толщина, softness, 4 цвета, outline;
 - per-corner маска: отрицательный `UV2.x` хранит `(radius << 4) | mask`; `15` — все четыре угла, split-панели используют `3`/`12`;
+- Soup `thickness`/`softness` задаются в физических пикселях; Kuruma SDF принимает GUI-пиксели, поэтому значения умножаются на `0.5` (2 -> 1, 3 -> 1.5);
+- текст: Soup сдвигает глифы на `-3` GUI px перед масштабированием; `KurumaFont` повторяет этот baseline, поэтому координаты Soup можно передавать без ручной поправки;
 - blend: translucent;
 - depth: off для GUI/HUD, on для мира.
 

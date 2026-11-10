@@ -6,6 +6,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.SdfCorners;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,7 +34,7 @@ final class HotKeysRenderer {
     private static final int HEADER_ICON_SOURCE = 32;
     private static final int HEADER_FONT = 15;
     private static final int ROW_FONT = 13;
-    private static final float HEADER_TEXT_Y = 6.5f;
+    private static final float HEADER_TEXT_Y = 5.0f;
     private static final float ROW_TEXT_Y = 1.0f;
     private static final Identifier KEYS_ICON = Identifier.fromNamespaceAndPath(
         "kuruma_features_hud",
@@ -66,45 +67,50 @@ final class HotKeysRenderer {
         float width = MIN_WIDTH;
         for (int index = 0; index < entries.size(); index++) {
             HotKeysEntry entry = entries.get(index);
-            KurumaFontFamily family = mode == HotKeysMode.ALL && entry.active()
-                ? KurumaFontFamily.INTER_BOLD
-                : KurumaFontFamily.INTER;
-            float nameWidth = KurumaFonts.width(entry.name(), ROW_FONT, family);
-            float keyWidth = KurumaFonts.width(" - " + entry.key(), ROW_FONT, KurumaFontFamily.INTER);
-            width = Math.max(width, nameWidth + keyWidth + ROW_PADDING * 2.0f + 3.0f);
+            width = Math.max(
+                width,
+                KurumaFonts.width(entry.name() + " - " + entry.key(), ROW_FONT, KurumaFontFamily.INTER) + 15.0f
+            );
         }
-        float height = (showHeader ? HEADER_HEIGHT + 7.0f : 7.0f) + entries.size() * ROW_HEIGHT;
+        float bodyTop = showHeader ? HEADER_HEIGHT : 0.0f;
+        float height = bodyTop + 7.0f + entries.size() * ROW_HEIGHT;
         ThemePalette palette = theme.palette();
-        HudPaint.panel(graphics, x, y, width, height, palette);
         if (showHeader) {
-            if (settings.darkenHeader()) {
-                KurumaRender.gradientRoundedRect(
-                    graphics,
-                    x,
-                    y,
-                    width,
-                    HEADER_HEIGHT,
-                    3,
-                    1.0f,
-                    HudPaint.withAlpha(0xFF000000, 0.12f),
-                    HudPaint.withAlpha(0xFF000000, 0.12f),
-                    HudPaint.withAlpha(0xFF000000, 0.12f),
-                    HudPaint.withAlpha(0xFF000000, 0.12f)
-                );
-            }
-            KurumaRender.gradientRoundedRect(
+            drawPanel(
+                graphics,
+                x,
+                y,
+                width,
+                HEADER_HEIGHT,
+                palette,
+                SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT,
+                settings.darkenHeader()
+                    ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
+                    : HudPaint.withAlpha(palette.rectColor(), 0.7f)
+            );
+            drawPanel(
                 graphics,
                 x,
                 y + HEADER_HEIGHT,
                 width,
-                1.0f,
-                0,
-                0.5f,
-                HudPaint.withAlpha(palette.outlineColor(), 0.7f),
-                HudPaint.withAlpha(palette.outlineColor(), 0.7f),
-                HudPaint.withAlpha(palette.outlineColor(), 0.7f),
-                HudPaint.withAlpha(palette.outlineColor(), 0.7f)
+                height - HEADER_HEIGHT,
+                palette,
+                SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT,
+                HudPaint.withAlpha(palette.rectColor(), 0.7f)
             );
+        } else {
+            drawPanel(
+                graphics,
+                x,
+                y,
+                width,
+                height,
+                palette,
+                SdfCorners.ALL,
+                HudPaint.withAlpha(palette.rectColor(), 0.7f)
+            );
+        }
+        if (showHeader) {
             KurumaRender.text(
                 graphics,
                 localization.get("module.hotkeys.name"),
@@ -155,5 +161,42 @@ final class HotKeysRenderer {
             );
             textY += ROW_HEIGHT;
         }
+    }
+
+    private static void drawPanel(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        float width,
+        float height,
+        ThemePalette palette,
+        int cornerMask,
+        int fill
+    ) {
+        KurumaRender.gradientRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            4,
+            0.5f,
+            cornerMask,
+            fill,
+            fill,
+            fill,
+            fill
+        );
+        KurumaRender.outlineRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            4,
+            1.0f,
+            cornerMask,
+            palette.outlineColor()
+        );
     }
 }

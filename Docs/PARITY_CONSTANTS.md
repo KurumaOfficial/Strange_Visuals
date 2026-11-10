@@ -90,6 +90,8 @@
 | COLOR-033 | `SDF_CORNER_MASK` | `1=TL`, `2=TR`, `4=BL`, `8=BR`, `15=all` | Kuruma `SdfCorners` | SDF rects | Split panels | `CANDIDATE` |
 | COLOR-034 | `SDF_CORNER_ENCODING` | negative `UV2.x` = `(radius << 4) | mask`; positive = uniform radius | Kuruma `SdfCorners` | SDF rects | Vertex packing | `CANDIDATE` |
 | COLOR-035 | `SDF_SPLIT_RADIUS_MAX` | `15` px for split masks; uniform radius keeps the full range | Kuruma `SdfCorners` | SDF rects | Packing limit | `CANDIDATE` |
+| COLOR-036 | `SDF_THICKNESS_UNIT` | Soup `thickness`/`softness` are physical pixels; Kuruma converts to GUI pixels (x0.5) | Soup `core/round.fsh` | HUD panels | Border thickness parity | `CANDIDATE` |
+| COLOR-037 | `TEXT_BASELINE_OFFSET` | -3 GUI px before glyph scaling | Soup `FontRenderer.drawGlyphs` (`translate(x, y - 3F)`) | All text | Ink-row parity | `CANDIDATE` |
 
 The 33 default swatch colors are the Soup `ColorSetting.DEFAULT_PRESETS` set and live in
 `ColorPresets.DEFAULT`; they are colors, so they are registered here only by reference. The
@@ -401,8 +403,8 @@ until a Soup 1.21.4 golden confirms the exact geometry and animation curves.
 
 The panel and rows reuse the verified `sdf_rect`/`sdf_outline`/`gui_text`/`GUI_TEXTURED` paths; the
 effect icons use `Gui.getMobEffectSprite` with vanilla's `mob_effect` atlas. Soup draws the header
-with top-only rounding and the body with bottom-only rounding; the current SDF wrapper exposes a
-single radius per rect, so Kuruma composes two radius-4 panels (documented visual approximation).
+with top-only rounding and the body with bottom-only rounding; Kuruma carries the corner mask in
+`UV2.x` and draws the body after the header, so the seam has square corners and a single outline.
 `POTION-001..030` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the geometry and blink.
 
 ### 3.8. Inventory (Soup `Inventory` draggable)
@@ -442,9 +444,9 @@ item scale.
 | SCORE-001 | `SCORE_MIN_WIDTH` | 100 | Soup `drawDraggable` | Panel | Минимальная ширина | `CANDIDATE` |
 | SCORE-002 | `SCORE_HEADER_HEIGHT` | 14 | Soup `headerHeight` | Header | Высота заголовка | `CANDIDATE` |
 | SCORE-003 | `SCORE_PADDING` | 3 | Soup `padding` | Panel | Отступ контента | `CANDIDATE` |
-| SCORE-004 | `SCORE_ROW_STEP` | 11 | Soup font line advance | Rows | Шаг строки | `CANDIDATE` |
+| SCORE-004 | `SCORE_ROW_STEP` | 9 | Soup font line advance (`glyphHeight 20 -> (20 - 2) / 2`) | Rows | Шаг строки | `CANDIDATE` |
 | SCORE-005 | `SCORE_WIDTH_PADDING` | 7 | `padding × 2 + 1` | Panel | Добавка к ширине текста | `CANDIDATE` |
-| SCORE-006 | `SCORE_FONT` | 16 | Soup `Fonts.getSize(16)` | Text | Размер заголовка и строк | `CANDIDATE` |
+| SCORE-006 | `SCORE_FONT` | 16 Inter Bold | Soup `Fonts.getSize(16)` (default `INTER_BOLD`) | Text | Размер и начертание заголовка/строк | `CANDIDATE` |
 | SCORE-007 | `SCORE_HEADER_TEXT_Y` | 4.5 | Soup `getY() + padding + 1.5F` | Header | Y заголовка | `CANDIDATE` |
 | SCORE-008 | `SCORE_HEADER_FILL_ALPHA` | 0.9 / 0.7 | Soup `getRectDarker(0.9F)` / `getRect(0.7F)` | Header | Заливка (darken on/off) | `CANDIDATE` |
 | SCORE-009 | `SCORE_PANEL_FILL_ALPHA` | 0.7 | Soup `getRect(0.7F)` | Panel | Заливка панели | `CANDIDATE` |
@@ -456,6 +458,8 @@ item scale.
 | SCORE-015 | `SCORE_RIGHT_PIN_HALF` | `x > guiWidth / 2` | Soup `drawDraggable` | Position | Прижатие правого края | `CANDIDATE` |
 | SCORE-016 | `SPAN_SOURCE` | `Component.toFlatList(Style.EMPTY)`; explicit ARGB + bold per span | Kuruma `ScoreBoardSpans` | Rows | Per-span styles | `CANDIDATE` |
 | SCORE-017 | `SPAN_MERGE` | adjacent spans with the same color/bold are merged | Kuruma `ScoreBoardSpans` | Rows | Fewer draw calls | `CANDIDATE` |
+| SCORE-018 | `SCORE_CONTENT_LINE_HEIGHT` | 9.26 | Soup `font.getStringHeight(text) / 2.16F` | Body | Высота тела на строку | `CANDIDATE` |
+| SCORE-019 | `SCORE_PANEL_SPLIT` | header top-only, body bottom-only | Soup `round(4,0,4,0)` / `round(0,4,0,4)` | Panel | Square seam corners | `CANDIDATE` |
 
 Soup reads `DisplaySlot.SIDEBAR`, decorates each owner with `PlayerTeam.formatNameForTeam`, draws no
 score values and hides the vanilla sidebar while the module is enabled. Kuruma mirrors this with
@@ -463,8 +467,9 @@ score values and hides the vanilla sidebar while the module is enabled. Kuruma m
 a narrow `GuiMixin` cancellation driven by `VanillaHudElement.SCOREBOARD`. Components are flattened
 with inherited styles, so explicit prefix/suffix colors and bold survive; unstyled spans fall back to
 the team color. Italic/underline/strikethrough are not rendered by the current Kuruma font atlas.
-`SCORE-001..017` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the width/height metrics and
-line baseline.
+The header is drawn first with top-only corners, then the body with bottom-only corners, matching
+Soup's draw order. `SCORE-001..019` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the
+width/height metrics and line baseline.
 
 ### 3.10. PlayerInfo (Soup `PlayerInfo` draggable)
 
@@ -515,20 +520,21 @@ fixed arrays for enabled components and line grouping. `PFI-001..023` stay `CAND
 | BOSS-008 | `BOSS_TRACK_ALPHA` | 0.8 | Soup `getRect(0.8F)` | Bar | Заливка трека | `CANDIDATE` |
 | BOSS-009 | `BOSS_COLOR_ALPHA` | 0.2 | Soup `multAlpha(color, 0.2F)` | Bar | Цветовая вуаль | `CANDIDATE` |
 | BOSS-010 | `BOSS_PROGRESS_ALPHA` | 0.8 | Soup `multAlpha(color, 0.8F)` | Bar | Заливка прогресса | `CANDIDATE` |
-| BOSS-011 | `BOSS_COLOR_RED` | `0xFF5AB4` | Soup `Color(16734900)` | Bar | Цвет RED | `CANDIDATE` |
-| BOSS-012 | `BOSS_COLOR_BLUE` | `0x813CFF` | Soup `Color(8469759)` | Bar | Цвет BLUE | `CANDIDATE` |
-| BOSS-013 | `BOSS_COLOR_PINK` | `0xFF3737` | Soup `Color(16725815)` | Bar | Цвет PINK | `CANDIDATE` |
-| BOSS-014 | `BOSS_COLOR_GREEN` | `0x00A0FF` | Soup `Color(41215)` | Bar | Цвет GREEN | `CANDIDATE` |
-| BOSS-015 | `BOSS_COLOR_YELLOW` | `0x55FF55` | Soup `Color(5635925)` | Bar | Цвет YELLOW | `CANDIDATE` |
-| BOSS-016 | `BOSS_DEFAULT_COLOR` | `BossBarColor.getFormatting()` | Soup `getTextFormat().getColorValue()` | Bar | PURPLE/WHITE | `CANDIDATE` |
+| BOSS-011 | `BOSS_COLOR_PINK` | `0xFF5AB4` | Soup `Color(0xFF5AB4)` | Bar | Цвет PINK | `CANDIDATE` |
+| BOSS-012 | `BOSS_COLOR_PURPLE` | `0x813CFF` | Soup `Color(0x813CFF)` | Bar | Цвет PURPLE | `CANDIDATE` |
+| BOSS-013 | `BOSS_COLOR_RED` | `0xFF3737` | Soup `Color(0xFF3737)` | Bar | Цвет RED | `CANDIDATE` |
+| BOSS-014 | `BOSS_COLOR_BLUE` | `0x00A0FF` | Soup `Color(0x00A0FF)` | Bar | Цвет BLUE | `CANDIDATE` |
+| BOSS-015 | `BOSS_COLOR_GREEN` | `0x55FF55` | Soup `Color(0x55FF55)` | Bar | Цвет GREEN | `CANDIDATE` |
+| BOSS-016 | `BOSS_DEFAULT_COLOR` | `BossBarColor.getFormatting()` | Soup `getTextFormat().getColorValue()` | Bar | YELLOW/WHITE fallback | `CANDIDATE` |
+| BOSS-018 | `BOSS_NAME_STYLE` | 18 Inter Bold | Soup `Fonts.getSize(18)` | Name | Начертание имени | `CANDIDATE` |
 | BOSS-017 | `BOSS_API_RADIUS` | 2 | Kuruma integer SDF radius | Bar | Округление 1.75 до int | `CANDIDATE` |
 
-Soup's `BossBars` uses its own five-color table instead of vanilla colors; Kuruma keeps those exact
-values (the GREEN/YELLOW entries intentionally read as blue/green). PURPLE and WHITE use the modern
-`BossBarColor.getFormatting()` RGB. Soup draws the growing fill with per-corner radii (left cap
+Soup's `BossBars` uses its own five-color table instead of vanilla colors; Kuruma keeps the same
+named mapping (PINK `0xFF5AB4`, PURPLE `0x813CFF`, RED `0xFF3737`, BLUE `0x00A0FF`, GREEN `0x55FF55`).
+YELLOW and WHITE use the modern `BossBarColor.getFormatting()` RGB. Soup draws the growing fill with per-corner radii (left cap
 rounded, right edge flat); Kuruma's integer SDF rect rounds both ends and overlays a 1.75 px solid
 cap on the right edge while progress is below 100%. The live event map is exposed by the hooks
-`BossBarHudMixin` implementing `BossBarSource`; `BOSS-001..017` stay `CANDIDATE` until a Soup 1.21.4
+`BossBarHudMixin` implementing `BossBarSource`; `BOSS-001..018` stay `CANDIDATE` until a Soup 1.21.4
 golden confirms the row geometry.
 
 ### 3.12. NoFire (Soup `NoFire` module)

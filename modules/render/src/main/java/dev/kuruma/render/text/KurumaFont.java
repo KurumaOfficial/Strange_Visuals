@@ -35,6 +35,8 @@ import java.util.Objects;
  */
 public final class KurumaFont {
     private static final int FALLBACK_CHAR = '?';
+    /** Soup's font renderer offsets every glyph by -3 GUI pixels before scaling. */
+    private static final float SOUP_BASELINE_OFFSET = -3.0f;
 
     private final String label;
     private final float pixelSize;
@@ -229,7 +231,9 @@ public final class KurumaFont {
         String text
     ) {
         float penX = x;
-        float penY = y;
+        // Soup's font renderer translates glyphs by -3 GUI pixels before scaling; matching that
+        // baseline keeps HUD and GUI text on the same ink rows as Soup at every size.
+        float penY = y + SOUP_BASELINE_OFFSET;
         for (int i = 0; i < text.length(); i++) {
             char character = text.charAt(i);
             if (character == '\n') {

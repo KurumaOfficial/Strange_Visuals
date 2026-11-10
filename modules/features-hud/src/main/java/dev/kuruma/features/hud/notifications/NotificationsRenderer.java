@@ -71,7 +71,20 @@ final class NotificationsRenderer {
             float panelWidth = ICON_SIZE + ICON_GAP + textWidth + PADDING * 2.0f;
             float panelX = (graphics.guiWidth() - panelWidth) / 2.0f;
             float panelY = y + offset;
-            HudPaint.panel(graphics, panelX, panelY, panelWidth, HEIGHT, palette, alpha);
+            int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f * alpha);
+            KurumaRender.gradientRoundedRect(
+                graphics,
+                panelX,
+                panelY,
+                panelWidth,
+                HEIGHT,
+                3,
+                0.5f,
+                fill,
+                fill,
+                fill,
+                fill
+            );
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 BELL,

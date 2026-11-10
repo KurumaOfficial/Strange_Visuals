@@ -330,7 +330,7 @@ final class PlayerInfoRenderer {
             graphics,
             value.text(),
             Math.round(x + (icons ? ICON_OFFSET : 0.0f)),
-            (int) (y + 6.5f),
+            (int) (y + 5.0f),
             tint(palette.textColor(), alpha),
             FONT_SIZE,
             KurumaFontFamily.INTER
@@ -372,7 +372,7 @@ final class PlayerInfoRenderer {
             width,
             height,
             3,
-            1.0f,
+            0.5f,
             fill,
             fill,
             fill,
@@ -385,7 +385,7 @@ final class PlayerInfoRenderer {
             width,
             height,
             3,
-            2.0f,
+            1.0f,
             tint(palette.outlineColor(), alpha)
         );
     }

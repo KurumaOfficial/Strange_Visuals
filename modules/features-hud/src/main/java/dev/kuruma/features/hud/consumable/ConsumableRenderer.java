@@ -89,7 +89,7 @@ final class ConsumableRenderer {
                 width,
                 height,
                 4,
-                1.0f,
+                0.5f,
                 fill,
                 fill,
                 fill,
@@ -102,7 +102,7 @@ final class ConsumableRenderer {
                 width,
                 height,
                 4,
-                2.0f,
+                1.0f,
                 palette.outlineColor()
             );
         }

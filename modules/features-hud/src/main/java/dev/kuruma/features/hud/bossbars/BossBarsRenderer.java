@@ -55,11 +55,11 @@ final class BossBarsRenderer {
 
     static int barColor(BossEvent.BossBarColor color) {
         return switch (color) {
-            case RED -> 0xFFFF5AB4;
-            case BLUE -> 0xFF813CFF;
-            case PINK -> 0xFFFF3737;
-            case GREEN -> 0xFF00A0FF;
-            case YELLOW -> 0xFF55FF55;
+            case PINK -> 0xFFFF5AB4;
+            case PURPLE -> 0xFF813CFF;
+            case RED -> 0xFFFF3737;
+            case BLUE -> 0xFF00A0FF;
+            case GREEN -> 0xFF55FF55;
             default -> {
                 Integer rgb = color.getFormatting().getColor();
                 yield rgb == null ? 0xFFFFFFFF : 0xFF000000 | rgb;
@@ -118,7 +118,7 @@ final class BossBarsRenderer {
             }
 
             String name = bar.getName().getString();
-            float nameWidth = KurumaFonts.width(name, NAME_FONT, KurumaFontFamily.INTER);
+            float nameWidth = KurumaFonts.width(name, NAME_FONT, KurumaFontFamily.INTER_BOLD);
             KurumaRender.text(
                 graphics,
                 name,
@@ -126,7 +126,7 @@ final class BossBarsRenderer {
                 (int) nameY,
                 palette.textColor(),
                 NAME_FONT,
-                KurumaFontFamily.INTER
+                KurumaFontFamily.INTER_BOLD
             );
             index++;
         }
@@ -149,7 +149,7 @@ final class BossBarsRenderer {
             width,
             BAR_HEIGHT,
             BAR_RADIUS_INT,
-            1.0f,
+            0.5f,
             color,
             color,
             color,

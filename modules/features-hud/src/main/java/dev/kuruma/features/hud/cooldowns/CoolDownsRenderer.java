@@ -6,6 +6,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.icons.IconStyle;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.SdfCorners;
 import dev.kuruma.render.text.KurumaFontFamily;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -118,9 +119,19 @@ final class CoolDownsRenderer {
         }
 
         ThemePalette palette = theme.palette();
-        drawPanel(graphics, x, y, panelWidth, offset, palette);
         if (showHeader) {
             drawHeader(graphics, x, y, panelWidth, palette);
+            drawPanel(
+                graphics,
+                x,
+                y + HEADER_HEIGHT,
+                panelWidth,
+                offset - HEADER_HEIGHT,
+                palette,
+                SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
+            );
+        } else {
+            drawPanel(graphics, x, y, panelWidth, offset, palette, SdfCorners.ALL);
         }
 
         float centerX = x + panelWidth / 2.0f;
@@ -138,7 +149,7 @@ final class CoolDownsRenderer {
             graphics.pose().translate(-centerX, -centerY);
 
             graphics.pose().pushMatrix();
-            graphics.pose().translate(x + ITEM_X, centerY - 3.0f);
+            graphics.pose().translate(x + ITEM_X + 1.0f, centerY - 2.0f);
             graphics.pose().scale(0.5f, 0.5f);
             graphics.renderItem(row.stack(), 0, 0);
             graphics.pose().popMatrix();
@@ -190,10 +201,25 @@ final class CoolDownsRenderer {
         float y,
         float width,
         float height,
-        ThemePalette palette
+        ThemePalette palette,
+        int cornerMask
     ) {
         int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
+        KurumaRender.gradientRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            4,
+            0.5f,
+            cornerMask,
+            fill,
+            fill,
+            fill,
+            fill
+        );
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -201,19 +227,7 @@ final class CoolDownsRenderer {
             height,
             4,
             1.0f,
-            fill,
-            fill,
-            fill,
-            fill
-        );
-        KurumaRender.outlineRoundedRect(
-            graphics,
-            x,
-            y,
-            width,
-            height,
-            4,
-            2.0f,
+            cornerMask,
             palette.outlineColor()
         );
     }
@@ -228,7 +242,22 @@ final class CoolDownsRenderer {
         int fill = settings.darkenHeader()
             ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
             : HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
+        int corners = SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT;
+        KurumaRender.gradientRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            HEADER_HEIGHT,
+            4,
+            0.5f,
+            corners,
+            fill,
+            fill,
+            fill,
+            fill
+        );
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -236,26 +265,14 @@ final class CoolDownsRenderer {
             HEADER_HEIGHT,
             4,
             1.0f,
-            fill,
-            fill,
-            fill,
-            fill
-        );
-        KurumaRender.outlineRoundedRect(
-            graphics,
-            x,
-            y,
-            width,
-            HEADER_HEIGHT,
-            4,
-            2.0f,
+            corners,
             palette.outlineColor()
         );
         KurumaRender.text(
             graphics,
             headerText,
             Math.round(x + PADDING),
-            (int) (y + 6.5f),
+            (int) (y + 5.0f),
             palette.textColor(),
             HEADER_FONT_SIZE,
             KurumaFontFamily.INTER

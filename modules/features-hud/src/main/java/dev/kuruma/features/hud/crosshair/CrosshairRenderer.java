@@ -248,7 +248,7 @@ final class CrosshairRenderer {
                 width,
                 height,
                 radius,
-                1.0f,
+                0.5f,
                 fill,
                 fill,
                 fill,
@@ -263,7 +263,7 @@ final class CrosshairRenderer {
                 width,
                 height,
                 radius,
-                settings.outlineThickness(),
+                settings.outlineThickness() * 0.5f,
                 color
             );
         }

@@ -101,12 +101,19 @@ final class InventoryRenderer {
 
         boolean showHeader = settings.showHeader();
         ThemePalette palette = theme.palette();
-        int panelCorners = showHeader
-            ? SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
-            : SdfCorners.ALL;
-        drawPanel(graphics, x, y, DEFAULT_WIDTH, panelHeight(showHeader), palette, panelCorners);
         if (showHeader) {
             drawHeader(graphics, x, y, palette);
+            drawPanel(
+                graphics,
+                x,
+                y + HEADER_HEIGHT,
+                DEFAULT_WIDTH,
+                CONTENT_HEIGHT,
+                palette,
+                SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
+            );
+        } else {
+            drawPanel(graphics, x, y, DEFAULT_WIDTH, CONTENT_HEIGHT, palette, SdfCorners.ALL);
         }
 
         int top = contentTop(showHeader);
@@ -144,7 +151,7 @@ final class InventoryRenderer {
             width,
             height,
             4,
-            1.0f,
+            0.5f,
             cornerMask,
             fill,
             fill,
@@ -158,7 +165,7 @@ final class InventoryRenderer {
             width,
             height,
             4,
-            2.0f,
+            1.0f,
             cornerMask,
             palette.outlineColor()
         );
@@ -176,7 +183,7 @@ final class InventoryRenderer {
             DEFAULT_WIDTH,
             HEADER_HEIGHT,
             4,
-            1.0f,
+            0.5f,
             corners,
             fill,
             fill,
@@ -190,7 +197,7 @@ final class InventoryRenderer {
             DEFAULT_WIDTH,
             HEADER_HEIGHT,
             4,
-            2.0f,
+            1.0f,
             corners,
             palette.outlineColor()
         );
@@ -198,7 +205,7 @@ final class InventoryRenderer {
             graphics,
             headerText,
             Math.round(x + PADDING),
-            (int) (y + 6.5f),
+            (int) (y + 5.0f),
             palette.textColor(),
             15,
             KurumaFontFamily.INTER

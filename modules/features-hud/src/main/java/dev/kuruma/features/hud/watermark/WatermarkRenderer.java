@@ -24,7 +24,7 @@ final class WatermarkRenderer {
     private static final String NAMESPACE = "kuruma_features_hud";
     private static final WatermarkComponent[] COMPONENT_VALUES = WatermarkComponent.values();
     private static final int FONT_SIZE = 15;
-    private static final float TEXT_Y_OFFSET = 6.5f;
+    private static final float TEXT_Y_OFFSET = 5.0f;
     private static final float ICON_Y_OFFSET = 4.0f;
     private static final float ICON_X_OFFSET = -1.0f;
     private static final int COMPONENT_ICON_SIZE = 8;

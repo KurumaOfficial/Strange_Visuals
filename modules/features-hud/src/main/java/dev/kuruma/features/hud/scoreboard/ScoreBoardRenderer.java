@@ -4,6 +4,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.SdfCorners;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,8 +25,10 @@ final class ScoreBoardRenderer {
     static final int MIN_WIDTH = 100;
     static final int HEADER_HEIGHT = 14;
     static final int PADDING = 3;
-    static final int ROW_STEP = 11;
+    static final int ROW_STEP = 9;
     static final int FONT_SIZE = 16;
+    /** Soup derives the body height from {@code fontHeight / 2.16}; one 16 px row is ~9.26 px. */
+    static final float CONTENT_LINE_HEIGHT = 9.26f;
 
     private final ScoreBoardSettings settings;
     private final ScoreBoardState state;
@@ -47,7 +50,7 @@ final class ScoreBoardRenderer {
     }
 
     static int contentHeight(int rows) {
-        return rows * ROW_STEP + PADDING;
+        return Math.round(rows * CONTENT_LINE_HEIGHT + PADDING);
     }
 
     static int panelHeight(int rows, boolean showHeader) {
@@ -85,9 +88,25 @@ final class ScoreBoardRenderer {
         lastWidth = width;
 
         ThemePalette palette = theme.palette();
-        drawPanel(graphics, renderX, y, width, height, palette);
         if (showHeader) {
-            drawHeader(graphics, renderX, y, width, palette);
+            int headerCorners = SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT;
+            int bodyCorners = SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT;
+            drawPanel(graphics, renderX, y, width, HEADER_HEIGHT, palette, headerCorners,
+                settings.darkenHeader()
+                    ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
+                    : HudPaint.withAlpha(palette.rectColor(), 0.7f));
+            drawPanel(graphics, renderX, y + HEADER_HEIGHT, width, height - HEADER_HEIGHT, palette, bodyCorners,
+                HudPaint.withAlpha(palette.rectColor(), 0.7f));
+            drawSpans(
+                graphics,
+                state.titleSpans(),
+                Math.round(renderX + (width - state.titleWidth()) / 2.0f),
+                (int) (y + PADDING + 1.5f),
+                palette.textColor()
+            );
+        } else {
+            drawPanel(graphics, renderX, y, width, height, palette, SdfCorners.ALL,
+                HudPaint.withAlpha(palette.rectColor(), 0.7f));
         }
 
         int defaultTextColor = palette.textColor();
@@ -112,10 +131,25 @@ final class ScoreBoardRenderer {
         float y,
         float width,
         float height,
-        ThemePalette palette
+        ThemePalette palette,
+        int cornerMask,
+        int fill
     ) {
-        int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
+        KurumaRender.gradientRoundedRectCorners(
+            graphics,
+            x,
+            y,
+            width,
+            height,
+            4,
+            0.5f,
+            cornerMask,
+            fill,
+            fill,
+            fill,
+            fill
+        );
+        KurumaRender.outlineRoundedRectCorners(
             graphics,
             x,
             y,
@@ -123,56 +157,8 @@ final class ScoreBoardRenderer {
             height,
             4,
             1.0f,
-            fill,
-            fill,
-            fill,
-            fill
-        );
-        KurumaRender.outlineRoundedRect(
-            graphics,
-            x,
-            y,
-            width,
-            height,
-            4,
-            2.0f,
+            cornerMask,
             palette.outlineColor()
-        );
-    }
-
-    private void drawHeader(GuiGraphics graphics, float x, float y, float width, ThemePalette palette) {
-        int fill = settings.darkenHeader()
-            ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
-            : HudPaint.withAlpha(palette.rectColor(), 0.7f);
-        KurumaRender.gradientRoundedRect(
-            graphics,
-            x,
-            y,
-            width,
-            HEADER_HEIGHT,
-            4,
-            1.0f,
-            fill,
-            fill,
-            fill,
-            fill
-        );
-        KurumaRender.outlineRoundedRect(
-            graphics,
-            x,
-            y,
-            width,
-            HEADER_HEIGHT,
-            4,
-            2.0f,
-            palette.outlineColor()
-        );
-        drawSpans(
-            graphics,
-            state.titleSpans(),
-            Math.round(x + (width - state.titleWidth()) / 2.0f),
-            (int) (y + PADDING + 1.5f),
-            palette.textColor()
         );
     }
 
@@ -189,9 +175,7 @@ final class ScoreBoardRenderer {
             int color = span.color() == ScoreBoardSpans.DEFAULT_COLOR
                 ? fallbackColor
                 : span.color();
-            KurumaFontFamily family = span.bold()
-                ? KurumaFontFamily.INTER_BOLD
-                : KurumaFontFamily.INTER;
+            KurumaFontFamily family = KurumaFontFamily.INTER_BOLD;
             KurumaRender.text(
                 graphics,
                 span.text(),

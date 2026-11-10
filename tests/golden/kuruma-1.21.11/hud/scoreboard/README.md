@@ -7,7 +7,7 @@
 The sidebar objective is `Kuruma Board` with six entries sorted by score descending: `Alpha` (100,
 `red` team with the `RED ` prefix), `Bravo` (90, `blue` team with the ` AQ` suffix and aqua color),
 `Charlie` (80), `Delta` (70), `Echo` (60) and `Foxtrot` (50). Scores are intentionally not drawn.
-The panel uses Soup's default `10,100` position, a 14 px centred title and 11 px rows.
+The panel uses Soup's default `10,100` position, a 14 px centred Inter Bold title and 9 px rows (Soup's `glyphHeight 20 -> (20 - 2) / 2` line advance).
 HotBar, Watermark, Armor, CrossHair, ModulesList, Potions, Inventory and TargetHud are disabled for
 this baseline.
 
@@ -22,6 +22,7 @@ cancellation of `Gui.renderScoreboardSidebar`, so only the Kuruma panel is visib
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. The `showheader=false` (69 px, no title) and `darkenheader=false` paths were
-smoke-tested in-game. The header/body split uses the same two-radius-4 approximation as
-Potions/Inventory. Italic/underline/strikethrough flags are not yet rendered by the Kuruma font
-atlas; color and bold are preserved.
+smoke-tested in-game. The header uses top-only corners and the body bottom-only corners; the body is
+drawn after the header so the seam has square corners. The previous two-radius approximation is
+retired. Italic/underline/strikethrough flags are not yet rendered by the Kuruma font atlas; color
+and bold are preserved.

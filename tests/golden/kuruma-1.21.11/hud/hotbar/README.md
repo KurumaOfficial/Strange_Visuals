@@ -5,8 +5,8 @@
 `experiencebar=false`), in survival in the clean `WatermarkWorld` scene (`time=6000`, clear weather,
 no chat/toast/debug HUD).
 
-Scene: selected slot `0`, diamond sword / apple ×16 / torch ×64 in the first three slots, diamond
-armor equipped, experience level `3`. `Armor` and `Watermark` features are disabled for this
+Scene: selected slot `0` (apple ×16), shield in the offhand, diamond armor equipped, experience
+level `0`. `Armor` and `Watermark` features are disabled for this
 baseline; the armor icons above the hearts and the hearts/hunger rows are vanilla `Default` mode.
 
 Geometry: Soup's 182×22 centered bar at `y = guiHeight - 27`, panel at `x-0.5/y-0.5` size 183×23,

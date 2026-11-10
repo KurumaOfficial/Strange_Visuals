@@ -1,8 +1,8 @@
 # Kuruma HUD — Armor
 
 `default.png` — `F006 Armor` on Minecraft `1.21.11`, GUI scale `2`, `en_us`, default Armor settings
-(the feature has no settings), with four diamond armor pieces equipped in a clean `New World`
-scene (no chat, tutorial toast or debug HUD).
+(the feature has no settings), with four diamond armor pieces equipped in the clean `WatermarkWorld`
+scene at 854×480 (no chat, tutorial toast or debug HUD).
 
 The element is hotbar-relative and non-draggable. With the optional `HotBar` feature disabled it
 composes two `41x22` slices of the vanilla `minecraft:hud/hotbar` sprite around four armor slots

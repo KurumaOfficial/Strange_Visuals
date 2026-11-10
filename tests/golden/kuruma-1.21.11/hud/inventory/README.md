@@ -4,10 +4,11 @@
 (`showheader=true`, `darkenheader=true`), in survival in the clean `WatermarkWorld` scene
 (`time=6000`, clear weather, no chat input visible).
 
-The panel is the Soup 123×63 layout (16 px header + 47 px content) with one stack in every main
-inventory slot `9..35`: the 9×3 grid uses a 13 px step, 4 px padding and half-size items
+The panel is the Soup 123×63 layout (16 px header + 47 px content) with 18 stacks in main
+inventory slots `9..26`: the 9×3 grid uses a 13 px step, 4 px padding and half-size items
 (`8×8` GUI pixels) with stack counts. The header shows `Inventory` and the animated client-color
-`inv.png` icon. HotBar, Watermark, Armor, CrossHair, ModulesList, Potions and TargetHud are disabled
+`inv.png` icon. The capture uses `290,10` (a deliberate test override; Soup's `390,10` default is
+clipped at GUI scale 2) so the full 123 px panel is visible. HotBar, Watermark, Armor, CrossHair, ModulesList, Potions and TargetHud are disabled
 for this baseline. The preview reads the live inventory each client tick, so the captured item set is
 dynamic.
 

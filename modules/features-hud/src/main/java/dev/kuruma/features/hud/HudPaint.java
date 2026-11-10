@@ -11,8 +11,8 @@ import net.minecraft.client.gui.GuiGraphics;
  * rounded outline and 70% fill from two SDF rectangles, matching the existing Armor panel path.</p>
  */
 public final class HudPaint {
-    private static final float PANEL_SOFTNESS = 1.0f;
-    private static final float PANEL_THICKNESS = 2.0f;
+    private static final float PANEL_SOFTNESS = 0.5f;
+    private static final float PANEL_THICKNESS = 1.0f;
     private static final int PANEL_RADIUS = 3;
     private static final float PANEL_FILL_ALPHA = 0.7f;
     private static final double BRIGHTER_FACTOR = 1.0 / 0.7;

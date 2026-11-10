@@ -384,7 +384,7 @@ final class TargetHudRenderer {
             width,
             height,
             radius,
-            1.0f,
+            0.5f,
             fill,
             fill,
             fill,
@@ -397,7 +397,7 @@ final class TargetHudRenderer {
             width,
             height,
             radius,
-            2.0f,
+            1.0f,
             HudPaint.withAlpha(palette.outlineColor(), alpha)
         );
     }

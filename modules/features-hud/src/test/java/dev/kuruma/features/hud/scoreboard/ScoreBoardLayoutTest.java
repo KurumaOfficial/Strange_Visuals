@@ -17,20 +17,20 @@ class ScoreBoardLayoutTest {
     void panelHeightMatchesHeaderAndRows() {
         assertEquals(14, ScoreBoardRenderer.HEADER_HEIGHT);
         assertEquals(3, ScoreBoardRenderer.PADDING);
-        assertEquals(11, ScoreBoardRenderer.ROW_STEP);
+        assertEquals(9, ScoreBoardRenderer.ROW_STEP);
         assertEquals(3, ScoreBoardRenderer.contentHeight(0));
-        assertEquals(36, ScoreBoardRenderer.contentHeight(3));
-        assertEquals(36, ScoreBoardRenderer.panelHeight(3, false));
-        assertEquals(50, ScoreBoardRenderer.panelHeight(3, true));
-        assertEquals(149, ScoreBoardRenderer.panelHeight(12, true));
+        assertEquals(31, ScoreBoardRenderer.contentHeight(3));
+        assertEquals(31, ScoreBoardRenderer.panelHeight(3, false));
+        assertEquals(45, ScoreBoardRenderer.panelHeight(3, true));
+        assertEquals(128, ScoreBoardRenderer.panelHeight(12, true));
     }
 
     @Test
     void rowsStartBelowHeaderWithPadding() {
         assertEquals(17, ScoreBoardRenderer.rowOffset(0, true));
-        assertEquals(28, ScoreBoardRenderer.rowOffset(1, true));
+        assertEquals(26, ScoreBoardRenderer.rowOffset(1, true));
         assertEquals(3, ScoreBoardRenderer.rowOffset(0, false));
-        assertEquals(25, ScoreBoardRenderer.rowOffset(2, false));
+        assertEquals(21, ScoreBoardRenderer.rowOffset(2, false));
     }
 
     @Test

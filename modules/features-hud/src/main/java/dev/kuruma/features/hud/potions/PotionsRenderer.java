@@ -97,12 +97,20 @@ final class PotionsRenderer {
         }
 
         ThemePalette palette = theme.palette();
-        int panelCorners = showHeader
-            ? SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
-            : SdfCorners.ALL;
-        drawPanel(graphics, x, y, width, offset, 0.7f, 1.0f, panelCorners);
         if (showHeader) {
             drawHeader(graphics, x, y, width, palette);
+            drawPanel(
+                graphics,
+                x,
+                y + HEADER_HEIGHT,
+                width,
+                offset - HEADER_HEIGHT,
+                0.7f,
+                1.0f,
+                SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT
+            );
+        } else {
+            drawPanel(graphics, x, y, width, offset, 0.7f, 1.0f, SdfCorners.ALL);
         }
 
         float centerX = x + width / 2.0f;
@@ -187,7 +195,7 @@ final class PotionsRenderer {
             width,
             height,
             4,
-            1.0f,
+            0.5f,
             cornerMask,
             fill,
             fill,
@@ -201,7 +209,7 @@ final class PotionsRenderer {
             width,
             height,
             4,
-            2.0f,
+            1.0f,
             cornerMask,
             HudPaint.withAlpha(palette.outlineColor(), outlineAlpha)
         );
@@ -219,7 +227,7 @@ final class PotionsRenderer {
             width,
             HEADER_HEIGHT,
             4,
-            1.0f,
+            0.5f,
             corners,
             fill,
             fill,
@@ -233,7 +241,7 @@ final class PotionsRenderer {
             width,
             HEADER_HEIGHT,
             4,
-            2.0f,
+            1.0f,
             corners,
             palette.outlineColor()
         );
@@ -241,7 +249,7 @@ final class PotionsRenderer {
             graphics,
             headerText,
             Math.round(x + PADDING),
-            (int) (y + 6.5f),
+            (int) (y + 5.0f),
             palette.textColor(),
             HEADER_FONT_SIZE,
             KurumaFontFamily.INTER

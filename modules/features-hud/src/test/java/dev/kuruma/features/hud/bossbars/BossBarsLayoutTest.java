@@ -19,19 +19,19 @@ class BossBarsLayoutTest {
 
     @Test
     void colorTableMatchesSoup() {
-        assertEquals(0xFFFF5AB4, BossBarsRenderer.barColor(BossEvent.BossBarColor.RED));
-        assertEquals(0xFF813CFF, BossBarsRenderer.barColor(BossEvent.BossBarColor.BLUE));
-        assertEquals(0xFFFF3737, BossBarsRenderer.barColor(BossEvent.BossBarColor.PINK));
-        assertEquals(0xFF00A0FF, BossBarsRenderer.barColor(BossEvent.BossBarColor.GREEN));
-        assertEquals(0xFF55FF55, BossBarsRenderer.barColor(BossEvent.BossBarColor.YELLOW));
+        assertEquals(0xFFFF5AB4, BossBarsRenderer.barColor(BossEvent.BossBarColor.PINK));
+        assertEquals(0xFF813CFF, BossBarsRenderer.barColor(BossEvent.BossBarColor.PURPLE));
+        assertEquals(0xFFFF3737, BossBarsRenderer.barColor(BossEvent.BossBarColor.RED));
+        assertEquals(0xFF00A0FF, BossBarsRenderer.barColor(BossEvent.BossBarColor.BLUE));
+        assertEquals(0xFF55FF55, BossBarsRenderer.barColor(BossEvent.BossBarColor.GREEN));
     }
 
     @Test
     void defaultColorsUseFormattingRgb() {
-        int purple = BossBarsRenderer.barColor(BossEvent.BossBarColor.PURPLE);
+        int yellow = BossBarsRenderer.barColor(BossEvent.BossBarColor.YELLOW);
         int white = BossBarsRenderer.barColor(BossEvent.BossBarColor.WHITE);
 
-        assertEquals(0xFF0000AA, purple);
+        assertEquals(0xFFFFFF55, yellow);
         assertEquals(0xFFFFFFFF, white);
     }
 }

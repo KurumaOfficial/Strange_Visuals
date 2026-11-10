@@ -2,9 +2,8 @@
 
 `default.png` — `F015 PlayerInfo` on Minecraft `1.21.11`, GUI scale `2`, `en_us`, Soup defaults
 (`position=Horizontal`, `style=Split`, `showbackground=true`, `coloredseparators=false`,
-`separatorgradient=false`, all three components). The screenshot uses a 1280×720 window (640×360
-logical) so the horizontal split row does not overlap the centred vanilla hotbar; the other HUD
-goldens use 854×480.
+`separatorgradient=false`, all three components). The screenshot uses the shared 854×480 window (427×240 logical); the third XYZ box overlaps the
+left edge of the vanilla hotbar exactly as Soup's horizontal split row does.
 
 The panel is anchored at the Soup horizontal position (`guiHeight - 24`, fixed `x=3`) and shows
 `0.0 BPS`, `20.0 TPS` and `-37, 80, -75` in three split boxes with 8 px animated client-color icons,

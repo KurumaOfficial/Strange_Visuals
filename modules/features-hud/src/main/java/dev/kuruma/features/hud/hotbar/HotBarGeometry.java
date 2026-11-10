@@ -16,7 +16,7 @@ final class HotBarGeometry {
     static final int BOTTOM_OFFSET = 27;
     static final int SELECTION_SIZE = 20;
     static final int SELECTION_RADIUS = 2;
-    static final float SELECTION_THICKNESS = 3.0f;
+    static final float SELECTION_THICKNESS = 1.5f;
     static final int OFFHAND_PANEL_SIZE = 23;
     static final int OFFHAND_RIGHT_OFFSET = -28;
     static final int OFFHAND_LEFT_OFFSET = 198;
