@@ -1404,6 +1404,18 @@ shared style snapshot and the friend-specific tracking.
 `HS-001..014` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the animated shader output,
 glass blur sampling and the dual blend result.
 
+### 3.47. Balancer (Soup `Balancer` module)
+
+| ID | Константа | Значение | Источник | Область | Назначение | Статус |
+|---|---|---|---|---|---|---|
+| BA-001 | `FIX_TYPE_DEFAULT` | `Vanilla`; варианты `Vanilla`, `UHC`, `Pot`, `NethOP`, `SMP`, `Sword`, `Axe`, `Mace` | Soup `Balancer.fixType` | Settings | Тип балансировки | `CANDIDATE` |
+| BA-002 | `FIX_TYPE_IDS` | `vanilla`, `uhc`, `pot`, `nethop`, `smp`, `sword`, `axe`, `mace` | Soup `rpcIcon` | Metadata | RPC-идентификатор | `CANDIDATE` |
+| BA-003 | `MODULE_SHELL` | категория `MCTIERS`, одна настройка, по умолчанию выключен; backend MCTiers отсутствует | Kuruma infrastructure | Runtime | Оболочка модуля | `CANDIDATE` |
+
+`BA-001..003` stay `CANDIDATE` until the Soup MCTiers RPC/hotbar-balance backend is available for
+a behavioural comparison. Kuruma persists and exposes the selected fix type but performs no network
+action.
+
 ---
 
 ## 6. Правило обновления

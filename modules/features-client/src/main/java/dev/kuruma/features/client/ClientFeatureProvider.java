@@ -20,6 +20,7 @@ import dev.kuruma.api.text.NameProtectionService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.ambientparticles.AmbientParticlesFeature;
 import dev.kuruma.features.client.aspectratio.AspectRatioFeature;
+import dev.kuruma.features.client.balancer.BalancerFeature;
 import dev.kuruma.features.client.blockhighlight.BlockHighLightFeature;
 import dev.kuruma.features.client.bright.BrightFeature;
 import dev.kuruma.features.client.chinahat.ChinaHatFeature;
@@ -71,6 +72,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new ThemeFeature(theme));
         context.features().register(new FogFeature(fog, theme));
         context.features().register(new AspectRatioFeature(aspectRatio));
+        context.features().register(new BalancerFeature());
         context.features().register(new BrightFeature(bright));
         context.features().register(new LightFeature(light, theme));
         context.features().register(new TimeFeature(time));
