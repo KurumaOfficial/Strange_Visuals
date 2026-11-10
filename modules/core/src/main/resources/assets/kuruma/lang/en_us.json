@@ -1190,5 +1190,13 @@
   "setting.trinket.linkdistance.name": "Link Distance",
   "setting.trinket.linkdistance.desc": "Max network particle distance",
   "setting.trinket.maxlinks.name": "Max Links",
-  "setting.trinket.maxlinks.desc": "Max connections per particle"
+  "setting.trinket.maxlinks.desc": "Max connections per particle",
+  "module.tablist.name": "Tab List",
+  "module.tablist.desc": "Player list (Tab) settings",
+  "setting.tablist.friendcolormode.name": "Friend Color Mode",
+  "setting.tablist.friendcolormode.desc": "Sync - use theme color, Custom - custom color",
+  "setting.tablist.friendcolormode.sync.name": "Sync",
+  "setting.tablist.friendcolormode.custom.name": "Custom",
+  "setting.tablist.friendcolor.name": "Friend Background Color",
+  "setting.tablist.friendcolor.desc": "Background color for friend names in player list"
 }

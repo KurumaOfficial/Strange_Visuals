@@ -7,6 +7,12 @@
   "environment": "client",
   "license": "All-Rights-Reserved",
   "accessWidener": "kuruma_features_hud.accesswidener",
+  "mixins": [
+    {
+      "config": "kuruma_features_hud.mixins.json",
+      "environment": "client"
+    }
+  ],
   "entrypoints": {
     "kuruma:features": [
       "dev.kuruma.features.hud.HudFeatureProvider"

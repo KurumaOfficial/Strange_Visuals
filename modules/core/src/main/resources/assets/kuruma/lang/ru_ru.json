@@ -1190,5 +1190,13 @@
   "setting.trinket.linkdistance.name": "Дистанция связей",
   "setting.trinket.linkdistance.desc": "Макс. дистанция сетевых партиклов",
   "setting.trinket.maxlinks.name": "Макс. связей",
-  "setting.trinket.maxlinks.desc": "Максимальное количество соединений на один узел"
+  "setting.trinket.maxlinks.desc": "Максимальное количество соединений на один узел",
+  "module.tablist.name": "Список игроков",
+  "module.tablist.desc": "Настройки списка игроков (Tab)",
+  "setting.tablist.friendcolormode.name": "Режим цвета друзей",
+  "setting.tablist.friendcolormode.desc": "Sync - использовать цвет темы, Custom - пользовательский цвет",
+  "setting.tablist.friendcolormode.sync.name": "Синхро",
+  "setting.tablist.friendcolormode.custom.name": "Кастом",
+  "setting.tablist.friendcolor.name": "Цвет фона друзей",
+  "setting.tablist.friendcolor.desc": "Цвет фона для имён друзей в списке игроков"
 }

@@ -18,8 +18,8 @@ from the setup attack had already faded.
 
 Sound smoke used `enablesound=true` and `soundtype=Neptune`; the seven ported
 `minecraft:kill_sounds/*` oggs are registered from `KillEffectFeature.onRegister` and no
-unknown-sound or missing-resource errors were logged. The friend branch is wired to `FriendService`
-but stays inactive until a friend repository exists.
+unknown-sound or missing-resource errors were logged. The friend branch is wired to the persistent
+`FriendService` and works once names are added with `/kuruma friend add`.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
 scene is still missing. Soup draws textured particles with additive blending; Kuruma uses the

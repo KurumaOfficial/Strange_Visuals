@@ -29,5 +29,7 @@ public final class KurumaHooks implements ClientModInitializer {
             )
         );
         LOGGER.info("Kuruma HUD bridge registered as {}", HUD_LAYER);
+        FriendCommand.register();
+        LOGGER.info("Kuruma friend command registered");
     }
 }

@@ -23,5 +23,5 @@ scene is still missing. Soup styles vanilla `F3+B` hitboxes through
 `EntityRenderDispatcher.renderHitbox`; 1.21.11 no longer exposes that hook, so Kuruma draws the
 same boxes whenever the feature is enabled. Soup also skips entity types hidden in its box
 repository and resolves friend colors through `FriendUtils`; Kuruma has no box repository yet and
-uses the empty `FriendService` until friend management lands. Multi-color theme animation is
-represented by the theme primary color.
+uses the persistent `FriendService` (empty by default; `/kuruma friend add`). Multi-color theme
+animation is represented by the theme primary color.

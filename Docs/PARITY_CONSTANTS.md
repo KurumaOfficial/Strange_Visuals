@@ -845,7 +845,7 @@ render types. The crosshair check matches Soup's `BlockHitResult` type filter. `
 | HT-012 | `FRUSTUM_CULL` | `WorldExtractionContext.frustum()` | Soup `ProjectionUtil.canSee` | Render | Отсечение | `CANDIDATE` |
 | HT-013 | `FIRST_PERSON_SELF` | skip local player | Soup `renderBox` | Render | Не рисовать себя | `CANDIDATE` |
 | HT-014 | `ENTITY_FILTER` | all rendered entities | Soup `world.getEntities()` | Render | Область охвата | `CANDIDATE` |
-| HT-015 | `FRIEND_LOOKUP` | `FriendService` (empty) | Soup `FriendUtils` | Colors | Цвет друга | `CANDIDATE` |
+| HT-015 | `FRIEND_LOOKUP` | `FriendService` (persistent) | Soup `FriendUtils` | Colors | Цвет друга | `CANDIDATE` |
 
 1.21.11 no longer calls `EntityRenderDispatcher.renderHitbox`; the feature draws from
 `WorldRenderEvents.AFTER_ENTITIES` and culls with the frustum captured in `END_EXTRACTION`. Fill and
@@ -1013,8 +1013,8 @@ the ground-plane orientation, quad size and stage timing.
 1.21.11 renamed Soup's `TextVisitFactory` to `StringDecomposer`; the mixin rewrites the input
 `String` at the head of the five-argument `iterateFormatted` overload, which the three- and
 four-argument overloads delegate to. Friend names are exposed by the new
-`FriendService.friendNames()` default method; the current empty repository returns no names, so only
-the session name is replaced until friend management lands. `NP-001..008` stay `CANDIDATE` until a
+`FriendService.friendNames()` default method; the persistent repository is empty by default; once names are added,
+both the session name and friend names are replaced. `NP-001..008` stay `CANDIDATE` until a
 Soup 1.21.4 golden confirms chat, tab-list and nametag output.
 
 ### 3.32. HandTweaks (Soup `HandTweaks` module)
@@ -1344,6 +1344,21 @@ texture sizing, panel collision order and particle order.
 Kuruma renders trinket particles independently of TargetHud's `particles` setting; Soup's
 `TargetHudParticle.render` skips them when that setting is off. With Soup defaults both are on, so
 the visible default behaviour matches, and the port avoids a cross-feature dependency.
+
+### 3.44. TabList (Soup `TabList` module)
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TL-001 | `FRIEND_COLOR_MODE_DEFAULT` | `Sync` | Soup `friendcolormode` | Settings | Режим цвета | `CANDIDATE` |
+| TL-002 | `FRIEND_COLOR_DEFAULT` | `0xAA2ECC71` in Custom | Soup `friendcolor` | Settings | Цвет фона | `CANDIDATE` |
+| TL-003 | `SYNC_COLOR` | `0xAA2ECC71` | Soup `getFriendBackgroundColor` | Render | Sync-цвет | `CANDIDATE` |
+| TL-004 | `ROW_OVERLAY` | third `GuiGraphics.fill` call, name via `drawString(Font, Component, III)`, lookup by `profile.id` | Soup `PlayerListHudMixin` | Render | Подсветка строки | `CANDIDATE` |
+| TL-005 | `FRIEND_STORAGE` | `config/kuruma/friends.json`, `/kuruma friend add/remove/list/clear` | Kuruma infrastructure | Persistence | Список друзей | `CANDIDATE` |
+
+`TL-001..005` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the row fill order, the
+translucent alpha and the friend-name resolution. Soup's localization describes Sync as the theme
+color, but its `getFriendBackgroundColor` returns the fixed `0xAA2ECC71`; Kuruma follows the code.
+
 
 ---
 

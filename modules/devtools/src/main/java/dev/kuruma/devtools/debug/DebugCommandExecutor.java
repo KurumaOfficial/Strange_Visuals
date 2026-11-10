@@ -114,6 +114,7 @@ public final class DebugCommandExecutor {
             case "open_chat" -> openChat();
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
+            case "tablist" -> tablist(arguments);
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
             case "server_command" -> serverCommand(arguments);
@@ -158,6 +159,14 @@ public final class DebugCommandExecutor {
         boolean hidden = arguments.has("hidden") && arguments.get("hidden").getAsBoolean();
         minecraft.options.hideGui = hidden;
         return result("hide_gui", true);
+    }
+
+    private JsonObject tablist(JsonObject arguments) {
+        boolean visible = arguments.has("visible") && arguments.get("visible").getAsBoolean();
+        DebugTabList.setForced(visible);
+        minecraft.options.keyPlayerList.setDown(visible);
+        minecraft.gui.getTabList().setVisible(visible);
+        return result("tablist", true);
     }
 
     private JsonObject setSetting(JsonObject arguments) {

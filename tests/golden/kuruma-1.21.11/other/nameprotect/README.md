@@ -16,5 +16,6 @@ replacement name; unit tests cover case-insensitive matching, word boundaries (`
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden is still missing.
 Soup hooks `TextVisitFactory`; 1.21.11 renamed it to `StringDecomposer.iterateFormatted`. Friend
-names are read from `FriendService.friendNames()`, which is empty until the friend repository lands,
-so only the local session name is replaced in the current build.
+names are read from `FriendService.friendNames()` backed by the persistent repository; it is empty
+until names are added with `/kuruma friend add`, so only the local session name is replaced in this
+capture.
