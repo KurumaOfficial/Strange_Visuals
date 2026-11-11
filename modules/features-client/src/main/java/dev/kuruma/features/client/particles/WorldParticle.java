@@ -28,6 +28,7 @@ public final class WorldParticle {
     private final int maxAge;
     private int age;
     private boolean visible = true;
+    private int ticksSinceLastUpdate;
 
     public WorldParticle(
         float x,
@@ -129,7 +130,17 @@ public final class WorldParticle {
      * @return {@code true} when the particle expired
      */
     public boolean update() {
-        age--;
+        if (!visible) {
+            ticksSinceLastUpdate++;
+            if (ticksSinceLastUpdate < 20) {
+                return false;
+            }
+            age -= ticksSinceLastUpdate;
+            ticksSinceLastUpdate = 0;
+        } else {
+            age--;
+            ticksSinceLastUpdate = 0;
+        }
         if (age < 0) {
             return true;
         }

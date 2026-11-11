@@ -26,8 +26,9 @@ Smoke checks covered Cube/Pyramid with Emerge physics, the all-19-mode stress ru
 per particle), the default population maintenance and the additive firefly batch at 10/0.3/5 and
 30/1/20 settings. No missing textures, pipeline or batch errors were logged. Frame time stayed at
 the 30 fps inactive-window cap during the captures. Particles and fireflies now cache the extraction
-frustum, skip off-screen work and age invisible fireflies by `2` per tick like Soup; this capture
-predates that culling pass, so a recapture is pending.
+frustum, skip off-screen work and age invisible fireflies by `2` per tick like Soup; regular world
+particles freeze for 19 invisible ticks and then age by the accumulated count, matching
+`AbstractParticle.update`. This capture predates that culling pass, so a recapture is pending.
 
 This is a Kuruma baseline, **not** an automated parity diff: same-version pixel comparison is still
 pending. The Soup `1.21.4` references `tests/golden/soup-1.21.4/ambientparticles.png`,

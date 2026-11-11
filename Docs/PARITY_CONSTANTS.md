@@ -1323,7 +1323,9 @@ thickness/bloom and the random visible distribution. Network links use Soup's ne
 distance cap, camera-distance fade and per-endpoint colors; the generic non-Ambient network modes
 keep their unlimited pair set. Firefly Trail objects are pooled and store float coordinates, so the
 per-tick trail growth and per-frame interpolation do not allocate vectors. Both regular and
-firefly particles cache the extraction frustum and use Soup's visible-state aging; the hot path
+firefly particles cache the extraction frustum and use Soup's visible-state aging; regular world
+particles freeze for 19 invisible ticks and then age by the accumulated count, matching
+`AbstractParticle.update`, while invisible fireflies lose two ticks per tick. The hot path
 approximates Soup's tiny AABB with seven point tests instead of allocating a box per particle.
 The settings, population maintenance and exact trail fade still need the same-version diff.
 

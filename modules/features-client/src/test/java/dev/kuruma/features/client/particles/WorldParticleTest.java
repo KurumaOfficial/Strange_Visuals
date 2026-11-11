@@ -68,6 +68,21 @@ class WorldParticleTest {
         }
     }
 
+    @Test
+    void invisibleParticleFreezesThenAgesInTwentyTickChunks() {
+        WorldParticle particle = particle(ParticlePhysics.FLY, 2.0f, 1.0f);
+        particle.setVisible(false);
+        float initialAlpha = particle.alpha();
+
+        for (int tick = 0; tick < 19; tick++) {
+            assertFalse(particle.update());
+        }
+        assertEquals(initialAlpha, particle.alpha());
+
+        assertFalse(particle.update());
+        assertTrue(particle.alpha() < initialAlpha);
+    }
+
     private static WorldParticle particle(
         ParticlePhysics physics,
         float lifeTime,
