@@ -23,6 +23,7 @@ class TargetHudParticleAssetsTest {
         }
         assertWhiteRgb(PATH + "glyph_alt/logo.png", "glyph_alt/logo.png");
         assertWhiteRgb(PATH + "glyph_alt/logo_2.png", "glyph_alt/logo_2.png");
+        assertWhiteRgb(PATH + "bloom_small.png", "bloom_small.png");
     }
 
     private static void assertWhiteRgb(String path, String label) throws IOException {

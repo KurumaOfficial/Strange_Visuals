@@ -16,6 +16,9 @@ public final class HudParticleTextures {
     /** Additive Bloom particle mask. */
     public static final Identifier BLOOM = texture("bloom.png");
 
+    /** Small additive mask used by Cube/Pyramid geometric glow. */
+    public static final Identifier BLOOM_SMALL = texture("bloom_small.png");
+
     /** Opaque grayscale mask for the screen-blended Trinket trail. */
     public static final Identifier TRAIL = texture("trail.png");
 

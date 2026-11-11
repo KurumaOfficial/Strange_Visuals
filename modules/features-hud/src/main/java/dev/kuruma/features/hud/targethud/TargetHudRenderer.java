@@ -1140,7 +1140,7 @@ final class TargetHudRenderer {
         int color = PaletteColor.withAlpha(particle.color(), alpha);
         graphics.blit(
             Pipelines.GUI_TEXTURED_ADDITIVE,
-            MODE_TEXTURES[TargetHudParticleMode.BLOOM.ordinal()],
+            HudParticleTextures.BLOOM_SMALL,
             Math.round(x - size / 2.0f),
             Math.round(y - size / 2.0f),
             0.0f,

@@ -38,6 +38,7 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 | `particles/star.png` | `textures/particles/star.png` | Stars | `PORTED` |
 | `particles/hearts.png` | `textures/particles/heart.png` | Hearts | `PORTED` |
 | `particles/bloom.png` | `textures/particles/firefly.png` | Bloom | `PORTED` |
+| `particles/bloom_small.png` | `textures/particles/bloom/bloom_small.png` | Cube/Pyramid geometric glow | `PORTED` |
 | `particles/blink.png` | `textures/particles/blink.png` | Blink | `PORTED` |
 | `particles/coron.png` | `textures/particles/coron.png` | Coron | `PORTED` |
 | `particles/dollar.png` | `textures/particles/dollar.png` | Dollar | `PORTED` |
@@ -66,6 +67,8 @@ the source grayscale RGB on top of the luminance alpha, which squared the glow u
 blending. `TargetHudParticleAssetsTest` now pins the white-RGB convention for every textured mode.
 `trail.png` is the separate opaque grayscale Soup `bloom.png` mask for Trinket's screen-blended trail;
 it must stay opaque, because `ONE, ONE_MINUS_SRC_COLOR` reads RGB rather than alpha.
+`bloom_small.png` is the separate white-RGB additive mask for Cube/Pyramid geometric glow, matching
+Soup's `TargetHudParticle.renderBloomEffect`.
 
 ### 1.3. Potions header icon
 
@@ -322,10 +325,10 @@ The nine regular icons are 64×64 RGBA; the MCTiers icon is 32×32 `LA`. `F049 T
 through `RenderPipelines.GUI_TEXTURED` at the configured 8–32 px icon size and tints them with the
 active client color or the custom icon color. The bounce trail and particle modes reuse the TargetHud
 atlases in section 1.2; no additional Trinket particle assets are shipped. Soup's 3D Bloom glow uses
-`textures/particles/bloom/bloom_small.png`; the Kuruma Trinket atlas reuses `bloom.png` and now draws
-it behind Cube/Pyramid particles at Soup's `5 × size` scale. The same file is the trail texture, so
-no duplicate asset is shipped; the blend and render order now follow Soup's additive particles,
-screen trail and deferred Cube/Pyramid passes.
+`textures/particles/bloom/bloom_small.png`; the shared `bloom_small.png` atlas is drawn behind
+Cube/Pyramid particles at Soup's `5 × size` scale. The screen-blended trail uses the separate
+opaque `trail.png` mask, so the additive glow and screen trail do not fight over one asset. The blend
+and render order now follow Soup's additive particles, screen trail and deferred Cube/Pyramid passes.
 
 ### 1.17. TabList client-user badge
 

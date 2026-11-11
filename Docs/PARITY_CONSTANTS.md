@@ -1445,7 +1445,7 @@ Soup's `ModuleSwitcher` also handles only `type == 1`, while its Hold mode is no
 | TR-023 | `SCREEN_SCOPE` | survival `InventoryScreen` only; inventory `176×166`, recipe book `147×166` when `invX>centerX+10`, status effects `120/32` px wide at `32` px tall, step `33` (`132/(n−1)` above five) | Soup `SurvivalInventoryMixin` | Collision | Панели | `CANDIDATE` |
 | TR-024 | `PARTICLE_BLEND` | `SRC_ALPHA, ONE` | Soup `PhysicsIconRenderer` particles | Render | Аддитивные частицы | `CANDIDATE` |
 | TR-025 | `TRAIL_BLEND` | `ONE, ONE_MINUS_SRC_COLOR` | Soup `PhysicsIconRenderer` trail | Render | Screen-трейл | `CANDIDATE` |
-| TR-026 | `GEOMETRIC_BLOOM` | `5 × particleSize`, `bloom.png`, additive | Soup `TargetHudParticle.renderBloomEffect` | Render | Свечение Cube/Pyramid | `CANDIDATE` |
+| TR-026 | `GEOMETRIC_BLOOM` | `5 × particleSize`, `bloom_small.png`, additive | Soup `TargetHudParticle.renderBloomEffect` | Render | Свечение Cube/Pyramid | `CANDIDATE` |
 
 `TR-001..026` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact trail/particle blend,
 icon texture sizing and panel collision order.

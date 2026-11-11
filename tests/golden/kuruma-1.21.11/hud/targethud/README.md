@@ -52,8 +52,9 @@ first within each node's link cap.
 `particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the
 Network2D link web around the face match the Soup references
 `targethud-particles-cube.png`, `targethud-particles-pyramid.png` and
-`targethud-particles-network.png`. Cube/Pyramid also draw Soup's `5 × size` additive bloom before
-the wireframes, and 3D mode applies Soup's `1 − depth / 10` particle scale. The remaining textured
+`targethud-particles-network.png`. Cube/Pyramid also draw Soup's `5 × size` additive
+`bloom_small.png` glow before the wireframes, and 3D mode applies Soup's `1 − depth / 10` particle
+scale. The remaining textured
 variants share the same sprite path as Stars but are not individually captured.
 
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:

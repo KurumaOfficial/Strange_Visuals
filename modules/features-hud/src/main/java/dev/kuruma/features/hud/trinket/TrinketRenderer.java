@@ -35,7 +35,6 @@ import static dev.kuruma.features.hud.HudParticleGeometry.projectPyramid;
  * receives the collision rectangles from the screen hook instead of querying the screen itself.</p>
  */
 final class TrinketRenderer {
-    private static final Identifier BLOOM_TEXTURE = HudParticleTextures.BLOOM;
     private static final Identifier TRAIL_TEXTURE = HudParticleTextures.TRAIL;
     private static final Identifier[] MODE_TEXTURES = buildModeTextures();
     private static final float TARGET_FRAME_MS = 16.67f;
@@ -590,7 +589,7 @@ final class TrinketRenderer {
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
         graphics.blit(
             Pipelines.GUI_TEXTURED_ADDITIVE,
-            BLOOM_TEXTURE,
+            HudParticleTextures.BLOOM_SMALL,
             Math.round(x - size / 2.0f),
             Math.round(y - size / 2.0f),
             0.0f,

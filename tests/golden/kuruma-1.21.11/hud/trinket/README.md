@@ -19,7 +19,7 @@ sound types without missing-resource errors. Drag/throw is wired through the sam
 was not automatable in this smoke run, so it remains a manual check.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Cube/Pyramid particles draw the `5 × size` `bloom.png` glow before their
+scene is still missing. Cube/Pyramid particles draw the `5 × size` `bloom_small.png` glow before their
 wireframes. Particles and the bloom use the additive `gui_textured_additive` pipeline, and the trail
 uses the `gui_textured_screen` pipeline, matching Soup's `SRC_ALPHA/ONE` and
 `ONE/ONE_MINUS_SRC_COLOR` blends. The trail uses the separate opaque grayscale `trail.png` mask,
