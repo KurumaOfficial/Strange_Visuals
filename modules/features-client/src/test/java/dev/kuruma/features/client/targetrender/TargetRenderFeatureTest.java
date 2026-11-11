@@ -7,6 +7,8 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,6 +46,29 @@ class TargetRenderFeatureTest {
         assertEquals(0.5f, TargetRenderRenderer.absSinAnimation(0.0), 1.0e-6);
         assertEquals(1.0f, TargetRenderRenderer.absSinAnimation(Math.PI / 2.0), 1.0e-6);
         assertEquals(0.0f, TargetRenderRenderer.absSinAnimation(-Math.PI / 2.0), 1.0e-6);
+    }
+
+    @Test
+    void circleTableCoversClosingSegment() throws ReflectiveOperationException {
+        Field cosField = TargetRenderRenderer.class.getDeclaredField("CIRCLE_COS");
+        Field sinField = TargetRenderRenderer.class.getDeclaredField("CIRCLE_SIN");
+        cosField.setAccessible(true);
+        sinField.setAccessible(true);
+        double[] cos = (double[]) cosField.get(null);
+        double[] sin = (double[]) sinField.get(null);
+
+        int segments = 90;
+        assertEquals(segments + 2, cos.length);
+        assertEquals(segments + 2, sin.length);
+        for (int index = 0; index <= segments; index++) {
+            double angle = Math.PI * 2.0 * index / segments;
+            assertEquals(Math.cos(angle), cos[index], 1.0e-12);
+            assertEquals(Math.sin(angle), sin[index], 1.0e-12);
+            assertTrue(index + 1 < cos.length);
+        }
+        double closingAngle = Math.PI * 2.0 * (segments + 1) / segments;
+        assertEquals(Math.cos(closingAngle), cos[segments + 1], 1.0e-12);
+        assertEquals(Math.sin(closingAngle), sin[segments + 1], 1.0e-12);
     }
 
     private static final class TestTheme implements ThemeService {

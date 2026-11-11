@@ -31,11 +31,12 @@ import java.util.Objects;
  */
 final class TargetRenderRenderer {
     private static final int CIRCLE_SEGMENTS = 90;
-    private static final double[] CIRCLE_COS = new double[CIRCLE_SEGMENTS + 1];
-    private static final double[] CIRCLE_SIN = new double[CIRCLE_SEGMENTS + 1];
+    // One extra entry past the closing vertex so index + 1 is always addressable.
+    private static final double[] CIRCLE_COS = new double[CIRCLE_SEGMENTS + 2];
+    private static final double[] CIRCLE_SIN = new double[CIRCLE_SEGMENTS + 2];
 
     static {
-        for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
+        for (int index = 0; index <= CIRCLE_SEGMENTS + 1; index++) {
             double angle = Math.PI * 2.0 * index / CIRCLE_SEGMENTS;
             CIRCLE_COS[index] = Math.cos(angle);
             CIRCLE_SIN[index] = Math.sin(angle);
@@ -72,7 +73,6 @@ final class TargetRenderRenderer {
         PoseStack pose = context.matrices();
         MultiBufferSource consumers = context.consumers();
         int paletteSize = updatePalette();
-        Vec3 aimOrigin = player.getEyePosition(partialTick);
         double ghostTime = player.tickCount - 1.0 + partialTick;
         boolean targetVisible = !target.isInvisibleTo(player);
         switch (style.renderType()) {
@@ -86,7 +86,7 @@ final class TargetRenderRenderer {
                 partialTick,
                 paletteSize,
                 espAngle,
-                aimOrigin,
+                player,
                 nowMs,
                 targetVisible
             );
@@ -125,7 +125,7 @@ final class TargetRenderRenderer {
         float partialTick,
         int paletteSize,
         double espAngle,
-        Vec3 aimOrigin,
+        LocalPlayer player,
         long nowMs,
         boolean targetVisible
     ) {
@@ -134,6 +134,7 @@ final class TargetRenderRenderer {
         double targetY;
         double targetZ;
         if (style.optimalAim()) {
+            Vec3 aimOrigin = player.getEyePosition(partialTick);
             AABB box = target.getBoundingBox();
             targetX = Mth.clamp(aimOrigin.x, box.minX, box.maxX);
             targetY = Mth.clamp(aimOrigin.y, box.minY, box.maxY);
