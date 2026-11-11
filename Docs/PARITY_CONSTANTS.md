@@ -389,8 +389,10 @@ after the panel with only the user scale, matching Soup's `renderParticlesAlways
 appear/disappear scale and fade do not transform them. Network2D links pick the nearest eligible
 particles first, matching Soup's distance-sorted spatial query and per-node link cap. Cube/Pyramid
 vertices, edge tables and projections are shared with Trinket through `HudParticleGeometry`, which
-reuses caller-provided buffers instead of allocating per frame. `TARGET-001..037` stay `CANDIDATE`
-until a Soup 1.21.4 pixel diff confirms the exact geometry and animation curves.
+reuses caller-provided buffers instead of allocating per frame. The 3D anchor projection also reuses
+its view/rotation/clip vectors and lerps the entity position without a per-frame `Vec3`.
+`TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the exact geometry and
+animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 

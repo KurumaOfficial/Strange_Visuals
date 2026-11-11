@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -95,6 +96,9 @@ final class TargetHudRenderer {
     private final List<Identifier> particleTextures = new ArrayList<>();
     private final float[] cubeProjection = new float[HudParticleGeometry.CUBE_PROJECTION_LENGTH];
     private final float[] pyramidProjection = new float[HudParticleGeometry.PYRAMID_PROJECTION_LENGTH];
+    private final Vector3f projectView = new Vector3f();
+    private final Quaternionf projectRotation = new Quaternionf();
+    private final Vector4f projectClip = new Vector4f();
     private int[] linkCounts = new int[32];
     private int[] linkStamp = new int[32];
     private ItemStack usingItem;
@@ -819,29 +823,33 @@ final class TargetHudRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         Camera camera = minecraft.gameRenderer.getMainCamera();
         Vec3 cameraPos = camera.position();
-        Vec3 entityPos = target.getPosition(partialTick);
-        double height = target.getBoundingBox().maxY - target.getBoundingBox().minY;
+        double entityX = Mth.lerp(partialTick, target.xo, target.getX());
+        double entityY = Mth.lerp(partialTick, target.yo, target.getY());
+        double entityZ = Mth.lerp(partialTick, target.zo, target.getZ());
+        double height = target.getBbHeight();
         double anchorOffset = switch (settings.anchor()) {
             case HEAD -> height * 0.85;
             case BODY -> height * 0.5;
             case FEET -> 0.1;
         };
-        Vector3f view = new Vector3f(
-            (float) (entityPos.x - cameraPos.x),
-            (float) (entityPos.y + anchorOffset - cameraPos.y),
-            (float) (entityPos.z - cameraPos.z)
+        projectView.set(
+            (float) (entityX - cameraPos.x),
+            (float) (entityY + anchorOffset - cameraPos.y),
+            (float) (entityZ - cameraPos.z)
         );
-        view.rotate(new Quaternionf(camera.rotation()).conjugate());
+        projectRotation.set(camera.rotation()).conjugate();
+        projectView.rotate(projectRotation);
         Matrix4f projection = minecraft.gameRenderer.getProjectionMatrix(
             minecraft.options.fov().get().floatValue()
         );
-        Vector4f clip = projection.transform(new Vector4f(view.x, view.y, view.z, 1.0f));
-        if (clip.w <= 0.0f) {
+        projectClip.set(projectView.x, projectView.y, projectView.z, 1.0f);
+        projection.transform(projectClip);
+        if (projectClip.w <= 0.0f) {
             return null;
         }
-        float ndcX = clip.x / clip.w;
-        float ndcY = clip.y / clip.w;
-        float ndcZ = clip.z / clip.w;
+        float ndcX = projectClip.x / projectClip.w;
+        float ndcY = projectClip.y / projectClip.w;
+        float ndcZ = projectClip.z / projectClip.w;
         if (ndcZ < -1.0f || ndcZ > 1.0f) {
             return null;
         }
