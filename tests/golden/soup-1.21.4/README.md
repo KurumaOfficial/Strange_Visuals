@@ -53,6 +53,7 @@ constants can differ even when the Soup geometry matches.
 | `light.png` | Light default with the Soup theme accent: magenta world tint, blue sky. |
 | `totemparticles.png` | TotemParticles default at night, four bursts 250 ms apart, green/yellow Bloom cloud. |
 | `trails.png` | Trails Solid/Sync ribbon after sideways movement, third-person back. |
+| `gps.png` | Gps Point/Fill arrow and projected location pin toward `-36 80 -20`, first-person yaw `0`. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |

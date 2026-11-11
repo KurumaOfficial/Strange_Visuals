@@ -17,5 +17,11 @@ anchor, Outline arrow, distance labels on the arrow (Above) and marker, and the 
 (target at the player position cleared on the next tick with the localized "target reached"
 message). The sprint radius animation is covered by unit tests (0→12 over 150 ms).
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Exact anchor offsets and the `ProjectionUtil` margin remain parity items.
+This is a Kuruma baseline, **not** an automated parity diff: same-version pixel comparison is still
+pending. The Soup `1.21.4` reference `tests/golden/soup-1.21.4/gps.png` uses the same player
+position, first-person yaw `0` and target `-36 80 -20` with the Point/Fill defaults. The arrow and
+projected pin land on the same screen coordinates (arrow roughly `x 410..436`, `y 124..146`; pin top
+around `244`); only the theme accent differs (Soup light pink, Kuruma crimson). The Soup scene keeps
+the stone target block and held items, so the backdrop differs - the overlay geometry is the
+comparison focus. Exact anchor offsets, the `ProjectionUtil` margin and sub-pixel marker height
+remain parity items.
