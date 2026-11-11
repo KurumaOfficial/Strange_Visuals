@@ -1140,9 +1140,11 @@ disabled and no depth write; Kuruma reproduces that contract with the `trail_rib
 and one batch flush, reuses `lines` for debug edges, and
 `KurumaRenderTypes.additiveTextured` with the ported firefly texture for Tail billboards. The ribbon
 alpha triplets and tail colors are written into reusable per-renderer buffers instead of allocating
-per segment or per trail. `TR-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4
-pixel diff confirms the ribbon shading and tail blend; the qualitative reference now shows a
-comparable broad translucent ribbon, with exact alpha falloff and Tail bloom still open.
+per segment or per trail. Trail endpoints are stored as floats, so history creation and per-frame
+interpolation do not allocate `Vec3` objects. `TR-001..020` stay `CANDIDATE` until the automated
+same-version Soup 1.21.4 pixel diff confirms the ribbon shading and tail blend; the qualitative
+reference now shows a comparable broad translucent ribbon, with exact alpha falloff and Tail bloom
+still open.
 
 ### 3.34. KeyBind (Soup `KeyBind` module)
 

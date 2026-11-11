@@ -176,8 +176,6 @@ final class TrailsRenderer {
         for (int index = 0; index < trails.size() - 1; index++) {
             Trail current = trails.get(index);
             Trail next = trails.get(index + 1);
-            Vec3 currentPos = current.interpolate(partialTick);
-            Vec3 nextPos = next.interpolate(partialTick);
             float currentAlpha = current.alpha() * baseAlpha / 255.0f;
             float nextAlpha = next.alpha() * baseAlpha / 255.0f;
             int currentColor = animatedColor(current, current.progress(), paletteSize, nowMs);
@@ -186,13 +184,13 @@ final class TrailsRenderer {
             float nextHeight = next.entityHeight() * heightPercent;
             float currentOffset = current.entityHeight() / 2.0f;
             float nextOffset = next.entityHeight() / 2.0f;
-            float x1 = (float) currentPos.x;
-            float y1 = (float) currentPos.y + currentOffset - currentHeight / 2.0f
+            float x1 = current.interpolateX(partialTick);
+            float y1 = current.interpolateY(partialTick) + currentOffset - currentHeight / 2.0f
                 + settings.down();
-            float z1 = (float) currentPos.z;
-            float x2 = (float) nextPos.x;
-            float y2 = (float) nextPos.y + nextOffset - nextHeight / 2.0f + settings.down();
-            float z2 = (float) nextPos.z;
+            float z1 = current.interpolateZ(partialTick);
+            float x2 = next.interpolateX(partialTick);
+            float y2 = next.interpolateY(partialTick) + nextOffset - nextHeight / 2.0f + settings.down();
+            float z2 = next.interpolateZ(partialTick);
             int[] currentAlphas = segmentAlphas(this.currentAlphas, currentHeight, currentAlpha);
             int[] nextAlphas = segmentAlphas(this.nextAlphas, nextHeight, nextAlpha);
 
@@ -280,8 +278,6 @@ final class TrailsRenderer {
         for (int index = 0; index < trails.size() - 1; index++) {
             Trail current = trails.get(index);
             Trail next = trails.get(index + 1);
-            Vec3 currentPos = current.interpolate(partialTick);
-            Vec3 nextPos = next.interpolate(partialTick);
             float currentHeight = current.entityHeight() * heightPercent;
             float nextHeight = next.entityHeight() * heightPercent;
             float currentOffset = current.entityHeight() / 2.0f;
@@ -293,17 +289,23 @@ final class TrailsRenderer {
                 averageColor(currentColor, nextColor),
                 averageAlpha
             );
-            double currentBottom = currentPos.y + currentOffset - currentHeight / 2.0f
+            float currentX = current.interpolateX(partialTick);
+            float currentY = current.interpolateY(partialTick);
+            float currentZ = current.interpolateZ(partialTick);
+            float nextX = next.interpolateX(partialTick);
+            float nextY = next.interpolateY(partialTick);
+            float nextZ = next.interpolateZ(partialTick);
+            double currentBottom = currentY + currentOffset - currentHeight / 2.0f
                 + settings.down();
-            double nextBottom = nextPos.y + nextOffset - nextHeight / 2.0f + settings.down();
-            double currentTop = currentPos.y + currentOffset + currentHeight / 2.0f
+            double nextBottom = nextY + nextOffset - nextHeight / 2.0f + settings.down();
+            double currentTop = currentY + currentOffset + currentHeight / 2.0f
                 + settings.down();
-            double nextTop = nextPos.y + nextOffset + nextHeight / 2.0f + settings.down();
+            double nextTop = nextY + nextOffset + nextHeight / 2.0f + settings.down();
             WorldGeometry.drawLine(
                 pose,
                 consumer,
-                currentPos.x, currentBottom, currentPos.z,
-                nextPos.x, nextBottom, nextPos.z,
+                currentX, currentBottom, currentZ,
+                nextX, nextBottom, nextZ,
                 color,
                 settings.lineWidth()
             );
@@ -311,8 +313,8 @@ final class TrailsRenderer {
                 WorldGeometry.drawLine(
                     pose,
                     consumer,
-                    currentPos.x, currentTop, currentPos.z,
-                    nextPos.x, nextTop, nextPos.z,
+                    currentX, currentTop, currentZ,
+                    nextX, nextTop, nextZ,
                     color,
                     settings.lineWidth()
                 );
@@ -332,15 +334,14 @@ final class TrailsRenderer {
         long nowMs
     ) {
         for (Trail trail : trails) {
-            Vec3 pos = trail.interpolate(partialTick);
             float alpha = trail.alpha();
             int[] colors = tailColors(trail, alpha, paletteSize, nowMs);
             pose.pushPose();
             try {
                 pose.translate(
-                    pos.x - cameraPos.x,
-                    pos.y - cameraPos.y + 0.9,
-                    pos.z - cameraPos.z
+                    trail.interpolateX(partialTick) - cameraPos.x,
+                    trail.interpolateY(partialTick) - cameraPos.y + 0.9,
+                    trail.interpolateZ(partialTick) - cameraPos.z
                 );
                 billboardRotation.set(camera.rotation());
                 pose.mulPose(billboardRotation);

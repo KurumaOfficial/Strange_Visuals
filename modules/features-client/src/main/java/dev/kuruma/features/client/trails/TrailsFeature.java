@@ -123,11 +123,22 @@ public final class TrailsFeature implements Feature {
             if (!shouldRecord(player, self, firstPerson)) {
                 continue;
             }
-            Vec3 current = new Vec3(player.getX(), player.getY(), player.getZ());
-            Vec3 previous = playerTrails.isEmpty()
-                ? new Vec3(player.xo, player.yo, player.zo)
-                : playerTrails.getLast().to();
-            double distance = previous.distanceTo(current);
+            double currentX = player.getX();
+            double currentY = player.getY();
+            double currentZ = player.getZ();
+            double previousX = playerTrails.isEmpty()
+                ? player.xo
+                : playerTrails.getLast().toX();
+            double previousY = playerTrails.isEmpty()
+                ? player.yo
+                : playerTrails.getLast().toY();
+            double previousZ = playerTrails.isEmpty()
+                ? player.zo
+                : playerTrails.getLast().toZ();
+            double dx = previousX - currentX;
+            double dy = previousY - currentY;
+            double dz = previousZ - currentZ;
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
             int subdivisions = Math.min(10, Math.max(1, (int) Math.ceil(distance * 3.0)));
             if (distance < 1.0e-4) {
                 continue;
@@ -136,8 +147,12 @@ public final class TrailsFeature implements Feature {
                 float from = (float) index / subdivisions;
                 float to = (float) (index + 1) / subdivisions;
                 playerTrails.add(new Trail(
-                    lerp(previous, current, from),
-                    lerp(previous, current, to),
+                    (float) (previousX + (currentX - previousX) * from),
+                    (float) (previousY + (currentY - previousY) * from),
+                    (float) (previousZ + (currentZ - previousZ) * from),
+                    (float) (previousX + (currentX - previousX) * to),
+                    (float) (previousY + (currentY - previousY) * to),
+                    (float) (previousZ + (currentZ - previousZ) * to),
                     color,
                     player.getBbHeight(),
                     lifetime,
@@ -161,14 +176,6 @@ public final class TrailsFeature implements Feature {
             return moving && (!settings.onlyF5() || !firstPerson);
         }
         return player.getX() != player.xo || player.getZ() != player.zo;
-    }
-
-    private static Vec3 lerp(Vec3 from, Vec3 to, float progress) {
-        return new Vec3(
-            from.x + (to.x - from.x) * progress,
-            from.y + (to.y - from.y) * progress,
-            from.z + (to.z - from.z) * progress
-        );
     }
 
     private void render(WorldRenderContext context) {
