@@ -16,6 +16,8 @@ Smoke checks covered feature on/off (vanilla black outline returns when disabled
 stair shapes, and a clean log with no render or pipeline errors. FPS stayed at the scene baseline
 (about 110 FPS on the same frame cadence) with the feature enabled or disabled.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup's `ColorUtil.getClientColor()` can animate a multi-color theme, while
-Kuruma uses the theme primary color; exact fill shade and line thickness remain parity items.
+The Soup `1.21.4` reference is `tests/golden/soup-1.21.4/blockhighlight.png`. The block silhouette,
+`0.1` fill alpha, `2.0` outline width and pink client color match at GUI scale 2. Soup's
+`ColorUtil.getClientColor()` can animate a multi-color theme while Kuruma uses the theme primary
+color; with the Dark theme both resolve to the same pink. The automated same-version pixel diff is
+still pending.

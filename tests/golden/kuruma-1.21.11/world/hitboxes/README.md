@@ -18,10 +18,11 @@ Smoke checks covered feature on/off, `Fill`/`Outline`/`Both` modes, the custom c
 eyes line, and a `damage` hit on the cow (the living box tint). FPS stayed at the scene baseline
 with the feature enabled or disabled. No render or pipeline errors were logged.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup styles vanilla `F3+B` hitboxes through
-`EntityRenderDispatcher.renderHitbox`; 1.21.11 no longer exposes that hook, so Kuruma draws the
-same boxes whenever the feature is enabled. Soup also skips entity types hidden in its box
-repository and resolves friend colors through `FriendUtils`; Kuruma has no box repository yet and
-uses the persistent `FriendService` (empty by default; `/kuruma friend add`). Multi-color theme
-animation is represented by the theme primary color.
+The Soup `1.21.4` reference is `tests/golden/soup-1.21.4/hitboxes.png`. Soup only styles vanilla
+hitboxes, so the reference was captured with the vanilla hitbox renderer enabled through the
+test-only harness. The box silhouettes, `0.1` fill, `2.0` outline and pink Sync color match.
+Kuruma draws the same boxes whenever the feature is enabled because 1.21.11 no longer exposes
+`EntityRenderDispatcher.renderHitbox`. Soup skips entity types hidden in its box repository and
+resolves friend colors through `FriendUtils`; Kuruma has no box repository yet and uses the
+persistent `FriendService` (empty by default; `/kuruma friend add`). Multi-color theme animation is
+represented by the theme primary color, and the automated same-version pixel diff is pending.
