@@ -220,6 +220,6 @@ public final class HandTweaksFeature implements Feature, HandTweakService {
         if (!active || !settings.enableSwing()) {
             return vanillaDuration;
         }
-        return Math.max(1, Math.round(vanillaDuration * settings.swingSpeed()));
+        return Math.max(1, (int) (vanillaDuration * settings.swingSpeed()));
     }
 }

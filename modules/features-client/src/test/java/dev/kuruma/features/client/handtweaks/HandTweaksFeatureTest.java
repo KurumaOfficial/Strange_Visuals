@@ -39,6 +39,9 @@ class HandTweaksFeatureTest {
         set(feature, "swingspeed", 0.5f);
         assertEquals(3, feature.swingDuration(6));
         assertEquals(1, feature.swingDuration(1));
+        set(feature, "swingspeed", 1.5f);
+        assertEquals(9, feature.swingDuration(6));
+        assertEquals(10, feature.swingDuration(7));
     }
 
     @Test

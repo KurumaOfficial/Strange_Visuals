@@ -1085,7 +1085,7 @@ Soup 1.21.4 golden confirms chat, tab-list and nametag output.
 | HT-010 | `OFF_OFFSET_DEFAULT` | `0 / 0 / 0`; X/Y `[-1, 1]`, Z `[-2.5, 2.5]` | Soup off position | Render | Смещение второй руки | `CANDIDATE` |
 | HT-011 | `OFF_ROTATION_DEFAULT` | `0 / 0 / 0` in `[-180, 180]` | Soup off rotation | Render | Поворот второй руки | `CANDIDATE` |
 | HT-012 | `OFF_SCALE_DEFAULT` | `1.0` in `[0.1, 2.0]` | Soup `offhandscale` | Render | Масштаб второй руки | `CANDIDATE` |
-| HT-013 | `SWING_DURATION` | `max(1, round(vanilla × swingSpeed))` | Soup `SwingDurationEvent` (adapted) | Animation | Скорость замаха | `CANDIDATE` |
+| HT-013 | `SWING_DURATION` | `max(1, (int) (vanilla × swingSpeed))` | Soup `SwingDurationEvent` (adapted) | Animation | Скорость замаха | `CANDIDATE` |
 | HT-014 | `CROSSBOW_GUARD` | main-hand crossbow skips offsets | Soup `onHandOffset` | Render | Не ломать арбалет | `CANDIDATE` |
 | HT-015 | `SWING_HOOK` | main-hand `swingArm` call, ordinal 2 | Soup `HeldItemRendererMixin` | Mixin | Замена анимации | `CANDIDATE` |
 | HT-016 | `SCALE_HOOK` | `renderItem` wrap inside `renderArmWithItem` | Soup `HandScaleEvent` | Mixin | Масштаб предмета | `CANDIDATE` |
