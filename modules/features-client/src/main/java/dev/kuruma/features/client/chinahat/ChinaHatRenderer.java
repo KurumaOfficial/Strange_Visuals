@@ -99,10 +99,24 @@ final class ChinaHatRenderer {
     }
 
     private boolean skip(AbstractClientPlayer player, Minecraft minecraft) {
-        if (player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
-            return true;
+        if (player == minecraft.player) {
+            return minecraft.options.getCameraType().isFirstPerson();
         }
-        return !settings.renderOnFriends() && friends.isFriend(player.getUUID());
+        return !shouldRenderOther(settings.renderOnFriends(), friends.isFriend(player.getUUID()));
+    }
+
+    /**
+     * Returns whether another player should receive a hat.
+     *
+     * <p>Soup keeps a friends-only player cache and uses {@code renderOnFriends} as the switch for
+     * that cache; non-friends never receive a hat, even when the switch is on.</p>
+     *
+     * @param renderOnFriends configured friend switch
+     * @param friend          whether the player is in the friend list
+     * @return {@code true} only for a friend while the switch is on
+     */
+    static boolean shouldRenderOther(boolean renderOnFriends, boolean friend) {
+        return renderOnFriends && friend;
     }
 
     private void applyTransform(

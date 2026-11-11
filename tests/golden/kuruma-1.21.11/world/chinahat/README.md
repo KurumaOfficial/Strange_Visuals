@@ -6,8 +6,9 @@
 `WatermarkWorld` scene at the spawn viewpoint (`time=6000`, clear weather, full health/hunger, empty
 hotbar, no chat), first person, yaw `0`, pitch `0`.
 
-The `F001 FakePlayer` dummy was spawned at `-36.87 80 -71.5` in front of the player, so the
-screenshot shows the Soup Sync cone on a real player model: theme accent `0xFFE91E63`, apex
+The `F001 FakePlayer` dummy was spawned at `-36.87 80 -71.5` in front of the player. For reproducible
+captures under Soup's self+friends-only visibility, add the dummy to the friend list; the screenshot
+shows the Soup Sync cone on a real player model: theme accent `0xFFE91E63`, apex
 `y=0.3` above the head, `0.65` brim radius, 9° segments, darker underside and the 4 px brim outline.
 The local player is hidden because the hat is not drawn on the first-person self. All other Kuruma
 features are disabled.

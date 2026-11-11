@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChinaHatRendererTest {
     @Test
@@ -26,6 +28,14 @@ class ChinaHatRendererTest {
         assertEquals(0x66FF0000, ChinaHatRenderer.withAlpha(0xFFFF0000, 0.4f));
         assertEquals(0x00FF0000, ChinaHatRenderer.withAlpha(0xFFFF0000, 0.0f));
         assertEquals(0xFFFF0000, ChinaHatRenderer.withAlpha(0xFFFF0000, 2.0f));
+    }
+
+    @Test
+    void otherPlayersNeedFriendsAndTheFriendSwitch() {
+        assertTrue(ChinaHatRenderer.shouldRenderOther(true, true));
+        assertFalse(ChinaHatRenderer.shouldRenderOther(true, false));
+        assertFalse(ChinaHatRenderer.shouldRenderOther(false, true));
+        assertFalse(ChinaHatRenderer.shouldRenderOther(false, false));
     }
 
     @Test

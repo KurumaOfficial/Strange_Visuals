@@ -1004,11 +1004,13 @@ exact death/disable flow.
 | CH-013 | `OUTLINE` | `darker(angle, 1)`, alpha `0xFF`, width `4.0` | Soup hat outline | Render | Кромка | `CANDIDATE` |
 | CH-014 | `SPIN_RATE` | `rotationSpeed × 360°/s` | Soup hat animation | Animation | Вращение | `CANDIDATE` |
 | CH-015 | `FIRST_PERSON_SELF` | self hidden in first person | Soup player feature | Render | Не перекрывать камеру | `CANDIDATE` |
+| CH-016 | `FRIEND_VISIBILITY` | self + friends only; `renderOnFriends` toggles friends | Soup `PLAYER_CACHE` | Visibility | Кому рисовать шляпу | `CANDIDATE` |
 
 1.21.11 does not expose Soup's player feature renderer, so the hat is a world-space cone using
 `RenderTypes.debugQuads` (fill, duplicated last vertex per triangle) and `RenderTypes.lines`
-(brim outline), both flushed once per frame. `CH-001..015` stay `CANDIDATE` until a Soup 1.21.4
-golden confirms the exact cone proportions and gradient direction.
+(brim outline), both flushed once per frame. Non-self players render only when they are in the
+friend list and `renderonfriends` is on, matching Soup's friends-only cache. `CH-001..016` stay
+`CANDIDATE` until a Soup 1.21.4 golden confirms the exact cone proportions and gradient direction.
 
 ### 3.30. JumpCircles (Soup `JumpCircles` module)
 
