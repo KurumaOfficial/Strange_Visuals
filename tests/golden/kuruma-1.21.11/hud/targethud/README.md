@@ -45,7 +45,8 @@ additive particle masks were also re-normalized to white RGB with their alpha pr
 Stars, Logo, Legacy Logo and Sword now reach the intended brightness instead of squared falloff;
 these captures predate that fix as well. Particles and Network2D links now render after the panel
 with only the user scale, matching Soup's independent particle pass; the panel appear/disappear
-animation no longer fades or scales them.
+animation no longer fades or scales them, and Network2D links pick the nearest eligible particles
+first within each node's link cap.
 
 `particles_cube.png`, `particles_pyramid.png` and `particles_network.png` repeat the same hit with
 `particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the

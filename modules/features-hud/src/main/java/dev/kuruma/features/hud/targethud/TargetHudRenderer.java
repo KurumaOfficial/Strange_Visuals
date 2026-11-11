@@ -96,6 +96,7 @@ final class TargetHudRenderer {
     private final float[] cubeProjection = new float[HudParticleGeometry.CUBE_PROJECTION_LENGTH];
     private final float[] pyramidProjection = new float[HudParticleGeometry.PYRAMID_PROJECTION_LENGTH];
     private int[] linkCounts = new int[32];
+    private int[] linkStamp = new int[32];
     private ItemStack usingItem;
     private boolean useAnimationInitialized;
     private long useAnimationStartMs;
@@ -235,8 +236,8 @@ final class TargetHudRenderer {
                 graphics.pose().translate(originX, originY);
                 graphics.pose().scale(userScale, userScale);
                 graphics.pose().translate(-width / 2.0f, -height / 2.0f);
-                renderParticles(graphics, partialTick, 1.0f, particleDepth);
-                renderNetworkLinks(graphics, partialTick, 1.0f);
+                renderParticles(graphics, partialTick, particleDepth);
+                renderNetworkLinks(graphics, partialTick);
             } finally {
                 graphics.pose().popMatrix();
             }
@@ -1010,14 +1011,13 @@ final class TargetHudRenderer {
     private void renderParticles(
         GuiGraphics graphics,
         float partialTick,
-        float alpha,
         float depthScale
     ) {
         List<TargetHudParticle> particles = state.particles();
         particleTextures.clear();
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle particle = particles.get(i);
-            float particleAlpha = particle.alpha() * alpha;
+            float particleAlpha = particle.alpha();
             if (particleAlpha <= 0.01f) {
                 continue;
             }
@@ -1041,7 +1041,7 @@ final class TargetHudRenderer {
             Identifier texture = particleTextures.get(textureIndex);
             for (int i = 0; i < particles.size(); i++) {
                 TargetHudParticle particle = particles.get(i);
-                if (particle.alpha() * alpha <= 0.01f
+                if (particle.alpha() <= 0.01f
                     || !texture.equals(particle.texture())) {
                     continue;
                 }
@@ -1058,7 +1058,7 @@ final class TargetHudRenderer {
                     y,
                     rotation,
                     particle,
-                    particle.alpha() * alpha,
+                    particle.alpha(),
                     depthScale
                 );
             }
@@ -1069,7 +1069,6 @@ final class TargetHudRenderer {
             graphics,
             particles,
             partialTick,
-            alpha,
             depthScale,
             TargetHudParticleMode.CUBE
         );
@@ -1077,7 +1076,6 @@ final class TargetHudRenderer {
             graphics,
             particles,
             partialTick,
-            alpha,
             depthScale,
             TargetHudParticleMode.PYRAMID
         );
@@ -1087,13 +1085,12 @@ final class TargetHudRenderer {
         GuiGraphics graphics,
         List<TargetHudParticle> particles,
         float partialTick,
-        float alpha,
         float depthScale,
         TargetHudParticleMode mode
     ) {
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle particle = particles.get(i);
-            if (particle.type() != mode || particle.alpha() * alpha <= 0.01f) {
+            if (particle.type() != mode || particle.alpha() <= 0.01f) {
                 continue;
             }
             float x = particle.previousX() + (particle.x() - particle.previousX()) * partialTick;
@@ -1101,7 +1098,7 @@ final class TargetHudRenderer {
             float rotation = particle.previousRotation()
                 + (particle.rotation() - particle.previousRotation()) * partialTick;
             if (mode == TargetHudParticleMode.CUBE) {
-                renderCube(graphics, x, y, rotation, particle, particle.alpha() * alpha, depthScale);
+                renderCube(graphics, x, y, rotation, particle, particle.alpha(), depthScale);
             } else {
                 renderPyramid(
                     graphics,
@@ -1109,7 +1106,7 @@ final class TargetHudRenderer {
                     y,
                     rotation,
                     particle,
-                    particle.alpha() * alpha,
+                    particle.alpha(),
                     depthScale
                 );
             }
@@ -1228,13 +1225,14 @@ final class TargetHudRenderer {
         }
     }
 
-    private void renderNetworkLinks(GuiGraphics graphics, float partialTick, float alpha) {
+    private void renderNetworkLinks(GuiGraphics graphics, float partialTick) {
         List<TargetHudParticle> particles = state.particles();
         if (particles.size() < 2) {
             return;
         }
         if (linkCounts.length < particles.size()) {
             linkCounts = new int[particles.size()];
+            linkStamp = new int[particles.size()];
         }
         for (int i = 0; i < particles.size(); i++) {
             linkCounts[i] = 0;
@@ -1242,50 +1240,66 @@ final class TargetHudRenderer {
         float maxDistance = settings.linkDistance();
         int maxLinks = settings.maxLinks();
         int color = theme.primaryClientColor();
+        int stamp = 0;
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle first = particles.get(i);
-            if (first.type() != TargetHudParticleMode.NETWORK_2D) {
+            if (first.type() != TargetHudParticleMode.NETWORK_2D
+                || linkCounts[i] >= maxLinks) {
                 continue;
             }
             float firstX = first.previousX() + (first.x() - first.previousX()) * partialTick;
             float firstY = first.previousY() + (first.y() - first.previousY()) * partialTick;
-            for (int j = i + 1; j < particles.size(); j++) {
-                if (linkCounts[i] >= maxLinks) {
+            int currentStamp = ++stamp;
+            while (linkCounts[i] < maxLinks) {
+                int nearest = -1;
+                float nearestDistance = maxDistance;
+                float nearestX = 0.0f;
+                float nearestY = 0.0f;
+                for (int j = i + 1; j < particles.size(); j++) {
+                    TargetHudParticle second = particles.get(j);
+                    if (second.type() != TargetHudParticleMode.NETWORK_2D
+                        || linkCounts[j] >= maxLinks
+                        || linkStamp[j] == currentStamp) {
+                        continue;
+                    }
+                    float secondX = second.previousX()
+                        + (second.x() - second.previousX()) * partialTick;
+                    float secondY = second.previousY()
+                        + (second.y() - second.previousY()) * partialTick;
+                    float dx = secondX - firstX;
+                    float dy = secondY - firstY;
+                    float distance = (float) Math.sqrt(dx * dx + dy * dy);
+                    if (distance <= 0.01f
+                        || distance >= nearestDistance
+                        || distance >= maxDistance) {
+                        continue;
+                    }
+                    nearest = j;
+                    nearestDistance = distance;
+                    nearestX = secondX;
+                    nearestY = secondY;
+                }
+                if (nearest < 0) {
                     break;
                 }
-                TargetHudParticle second = particles.get(j);
-                if (second.type() != TargetHudParticleMode.NETWORK_2D
-                    || linkCounts[j] >= maxLinks) {
-                    continue;
-                }
-                float secondX = second.previousX()
-                    + (second.x() - second.previousX()) * partialTick;
-                float secondY = second.previousY()
-                    + (second.y() - second.previousY()) * partialTick;
-                float dx = secondX - firstX;
-                float dy = secondY - firstY;
-                float distance = (float) Math.sqrt(dx * dx + dy * dy);
-                if (distance <= 0.01f || distance >= maxDistance) {
-                    continue;
-                }
                 float linkAlpha = Math.min(
-                    1.0f - distance / maxDistance,
-                    Math.min(first.alpha(), second.alpha()) * alpha
+                    1.0f - nearestDistance / maxDistance,
+                    Math.min(first.alpha(), particles.get(nearest).alpha())
                 );
-                if (linkAlpha <= 0.01f) {
-                    continue;
+                if (linkAlpha > 0.01f) {
+                    KurumaRender.line(
+                        graphics,
+                        firstX,
+                        firstY,
+                        nearestX,
+                        nearestY,
+                        LINE_THICKNESS,
+                        PaletteColor.withAlpha(color, linkAlpha)
+                    );
+                    linkCounts[i]++;
+                    linkCounts[nearest]++;
                 }
-                KurumaRender.line(
-                    graphics,
-                    firstX,
-                    firstY,
-                    secondX,
-                    secondY,
-                    LINE_THICKNESS,
-                    PaletteColor.withAlpha(color, linkAlpha)
-                );
-                linkCounts[i]++;
-                linkCounts[j]++;
+                linkStamp[nearest] = currentStamp;
             }
         }
     }
