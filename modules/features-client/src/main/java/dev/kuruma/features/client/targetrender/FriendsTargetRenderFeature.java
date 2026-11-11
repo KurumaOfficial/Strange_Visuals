@@ -18,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +46,9 @@ public final class FriendsTargetRenderFeature implements Feature {
     private final TargetRenderRenderer renderer;
     private final Map<UUID, FriendTargetData> friendTargets = new HashMap<>();
     private final Set<UUID> seenFriends = new HashSet<>();
+    private final Map<LivingEntity, RenderCandidate> uniqueTargets = new HashMap<>();
+    private final List<RenderCandidate> candidatePool = new ArrayList<>();
+    private int candidateCount;
     private boolean active;
     private long lastFrameNs;
     private long lastTick = -1L;
@@ -188,7 +192,11 @@ public final class FriendsTargetRenderFeature implements Feature {
         long now = System.currentTimeMillis();
         long followMs = (long) (settings.followTime() * 1000.0f);
         LivingEntity playerTarget = targetRender.currentTarget();
-        Map<LivingEntity, RenderCandidate> uniqueTargets = new HashMap<>();
+        uniqueTargets.clear();
+        for (int index = 0; index < candidatePool.size(); index++) {
+            candidatePool.get(index).target = null;
+        }
+        candidateCount = 0;
         float frameDelta = frameDelta();
 
         for (FriendTargetData data : friendTargets.values()) {
@@ -215,11 +223,20 @@ public final class FriendsTargetRenderFeature implements Feature {
                 continue;
             }
             RenderCandidate existing = uniqueTargets.get(data.lastTarget);
-            if (existing == null || data.animation > existing.animation) {
-                uniqueTargets.put(
-                    data.lastTarget,
-                    new RenderCandidate(data.lastTarget, data.animation)
-                );
+            if (existing == null) {
+                RenderCandidate candidate;
+                if (candidateCount < candidatePool.size()) {
+                    candidate = candidatePool.get(candidateCount);
+                } else {
+                    candidate = new RenderCandidate();
+                    candidatePool.add(candidate);
+                }
+                candidateCount++;
+                candidate.target = data.lastTarget;
+                candidate.animation = data.animation;
+                uniqueTargets.put(data.lastTarget, candidate);
+            } else if (data.animation > existing.animation) {
+                existing.animation = data.animation;
             }
         }
 
@@ -329,6 +346,8 @@ public final class FriendsTargetRenderFeature implements Feature {
         }
     }
 
-    private record RenderCandidate(LivingEntity target, float animation) {
+    private static final class RenderCandidate {
+        private LivingEntity target;
+        private float animation;
     }
 }
