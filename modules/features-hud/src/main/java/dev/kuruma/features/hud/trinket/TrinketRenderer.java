@@ -39,7 +39,10 @@ final class TrinketRenderer {
         "kuruma_features_hud",
         PARTICLE_PATH + "bloom.png"
     );
-    private static final Identifier TRAIL_TEXTURE = BLOOM_TEXTURE;
+    private static final Identifier TRAIL_TEXTURE = Identifier.fromNamespaceAndPath(
+        "kuruma_features_hud",
+        PARTICLE_PATH + "trail.png"
+    );
     private static final Identifier[] MODE_TEXTURES = buildModeTextures();
     private static final Identifier[] GLYPH_TEXTURES = buildTextures(
         "glyph",

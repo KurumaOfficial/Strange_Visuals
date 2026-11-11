@@ -48,6 +48,7 @@ Location: `modules/features-hud/src/main/resources/assets/kuruma_features_hud/te
 | `particles/virus.png` | `textures/particles/virus.png` | Virus | `PORTED` |
 | `particles/legacy_logo.png` | `textures/vanilla/HOLO_OLD.png` | Legacy Logo | `PORTED` |
 | `particles/sword.png` | `textures/vanilla/sword.png` | Sword | `PORTED` |
+| `particles/trail.png` | `textures/particles/bloom/bloom.png` | Trinket screen trail | `PORTED` |
 | `particles/glyph/*.png` | `textures/particles/glyph/*.png` | Glyph variants (11) | `PORTED` |
 | `particles/glyph_alt/*.png` | `textures/particles/glyph_alt/*.png` | Things variants (14) | `PORTED` |
 
@@ -63,6 +64,8 @@ geometry/line modes rendered through the `gui_solid` line primitive; they have n
 variants were re-normalized to white RGB while preserving their alpha channel. They previously kept
 the source grayscale RGB on top of the luminance alpha, which squared the glow under additive
 blending. `TargetHudParticleAssetsTest` now pins the white-RGB convention for every textured mode.
+`trail.png` is the separate opaque grayscale Soup `bloom.png` mask for Trinket's screen-blended trail;
+it must stay opaque, because `ONE, ONE_MINUS_SRC_COLOR` reads RGB rather than alpha.
 
 ### 1.3. Potions header icon
 

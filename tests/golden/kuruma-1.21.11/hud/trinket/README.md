@@ -22,7 +22,9 @@ This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golde
 scene is still missing. Cube/Pyramid particles draw the `5 × size` `bloom.png` glow before their
 wireframes. Particles and the bloom use the additive `gui_textured_additive` pipeline, and the trail
 uses the `gui_textured_screen` pipeline, matching Soup's `SRC_ALPHA/ONE` and
-`ONE/ONE_MINUS_SRC_COLOR` blends. Particle ordering now follows Soup: textured particles in spawn
+`ONE/ONE_MINUS_SRC_COLOR` blends. The trail uses the separate opaque grayscale `trail.png` mask,
+because the screen blend reads RGB rather than alpha; particles use the white-RGB additive masks.
+Particle ordering now follows Soup: textured particles in spawn
 order, then all Cube wireframes, then all Pyramid wireframes. Trail, particle and link alpha now use
 Soup's truncating `(int) (alpha × 255)` replacement; this capture predates that one-step refinement,
 so a recapture is pending. The additive particle masks were also re-normalized to white RGB with

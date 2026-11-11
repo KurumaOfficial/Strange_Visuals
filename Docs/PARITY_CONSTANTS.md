@@ -1439,7 +1439,8 @@ the visible default behaviour matches, and the port avoids a cross-feature depen
 particle and Network2D link alpha use Soup's truncating `(int) (alpha × 255)` replacement through
 `PaletteColor.withAlpha`. Cube/Pyramid vertices, edge tables and projections come from the shared
 `HudParticleGeometry` helper with reusable per-renderer buffers. Textured additive masks use white RGB
-plus luminance alpha, so the tint is not attenuated twice.
+plus luminance alpha, so the tint is not attenuated twice. The screen-blended Trinket trail uses the
+separate opaque grayscale `trail.png` mask, since `ONE, ONE_MINUS_SRC_COLOR` reads RGB.
 
 ### 3.44. TabList (Soup `TabList` module)
 
