@@ -10,8 +10,10 @@ foliage, water and the held hand receive the Soup pink light tint while the sky 
 normal blue. The smoke run also covered the custom `0xFF3366FF` color (blue light tint) and the
 feature off (vanilla white light).
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup's `Light` also modified the block-light uniform; in 1.21.11 that value
-is the lightmap `AmbientColor` vector, which is mixed only by the dimension ambient-light factor,
-so the overworld tint is dominated by `SkyLightColor`. Exact per-dimension tint strength remains a
-parity item.
+The Soup `1.21.4` reference `tests/golden/soup-1.21.4/light.png` shows the same effect at the spawn
+viewpoint: terrain, water and the held hand are tinted while the sky stays blue. Soup's default theme
+accent produces a magenta/purple tint, while Kuruma's Dark theme `0xFFE91E63` produces a red/pink
+tint; theme colors are intentionally different. Soup's `Light` also modified the block-light
+uniform; in 1.21.11 that value is the lightmap `AmbientColor` vector, mixed only by the dimension
+ambient-light factor, so the overworld tint is dominated by `SkyLightColor`. Exact per-dimension
+tint strength remains a parity item.

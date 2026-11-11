@@ -50,6 +50,7 @@ constants can differ even when the Soup geometry matches.
 | `endcrystal.png` | EndCrystal default on a summoned crystal at `-36 82 -60`, pink Sync cube. |
 | `hitparticles.png` | HitParticles default on an armor stand after three attacks, pink Stars/Hearts/Bloom burst. |
 | `hitbubbles.png` | HitBubbles default on a cow after one attack, pink Portal ring. |
+| `light.png` | Light default with the Soup theme accent: magenta world tint, blue sky. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
