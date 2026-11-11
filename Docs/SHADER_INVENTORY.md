@@ -60,7 +60,7 @@ the Soup shader port starts.
 
 | # | Шейдер | Пара | Целевой пайплайн | Статус |
 |---|---|---|---|---|
-| K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid` | `PORTED` (new) |
+| K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid`, `kuruma:pipeline/trail_ribbon` | `PORTED` (new) |
 | K2 | `kuruma:core/sdf_rect` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_rect` | `PORTED` (new) |
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
 | K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
@@ -209,9 +209,13 @@ The `F045 HandTweaks` feature only transforms the existing first-person item pos
 `PoseStack`; the vanilla item render types and pipelines stay in use. It introduces no shader,
 render type or pipeline.
 
-The `F033 Trails` feature reuses `debugQuads` for the ribbon and `lines` for debug edges. Tail
-billboards use `kuruma:core/particle_textured` through `KurumaRenderTypes.additiveTextured` with the
-Soup firefly texture, matching Soup's additive `SRC_ALPHA, ONE` Tail batch.
+The `F033 Trails` feature batches ribbons through `kuruma:pipeline/trail_ribbon`, a second pipeline
+on the texture-free `core/gui_solid` shader: `POSITION_COLOR` quads, `LEQUAL` depth test, depth
+write off, no cull and `SRC_ALPHA, ONE_MINUS_SRC_ALPHA` blending, mirroring Soup's custom
+`POSITION_COLOR` layer. Debug edges reuse `lines`. Tail billboards use
+`kuruma:core/particle_textured` through `KurumaRenderTypes.additiveTextured` with the Soup firefly
+texture, matching Soup's additive `SRC_ALPHA, ONE` Tail batch. `KurumaRender.warmUp` precompiles
+`trail_ribbon` as well.
 
 The `F032 TargetRender` feature uses `KurumaRenderTypes.additiveTextured` for Legacy and Ghosts
 Plasma, `KurumaRenderTypes.smokeTextured` for Ghosts Smoke and the shared

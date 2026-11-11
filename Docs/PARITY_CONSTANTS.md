@@ -1118,11 +1118,13 @@ golden confirms the six presets and crossbow behavior.
 
 1.21.11 does not expose Soup's per-entity trail list; Kuruma keeps a client-side
 `UUID → List<Trail>` map in the feature. Soup uses a custom `POSITION_COLOR` layer with culling
-disabled and no depth write; Kuruma reuses `debugQuads` for the ribbon and `lines` for debug edges
-(one batch flush each), and `KurumaRenderTypes.additiveTextured` with the ported firefly texture for
-Tail billboards. `TR-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel
-diff confirms the ribbon shading and tail blend; the qualitative reference already shows that Soup's
-ribbon is longer and more translucent with a stronger gradient.
+disabled and no depth write; Kuruma reproduces that contract with the `trail_ribbon` pipeline
+(`POSITION_COLOR`, `LEQUAL` depth test, depth write off, no cull, `SRC_ALPHA, ONE_MINUS_SRC_ALPHA`)
+and one batch flush, reuses `lines` for debug edges, and
+`KurumaRenderTypes.additiveTextured` with the ported firefly texture for Tail billboards.
+`TR-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
+ribbon shading and tail blend; the qualitative reference now shows a comparable broad translucent
+ribbon, with exact alpha falloff and Tail bloom still open.
 
 ### 3.34. KeyBind (Soup `KeyBind` module)
 

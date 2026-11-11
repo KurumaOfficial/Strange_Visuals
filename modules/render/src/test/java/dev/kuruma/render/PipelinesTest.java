@@ -125,6 +125,25 @@ class PipelinesTest {
     }
 
     @Test
+    void trailRibbonUsesTranslucentDepthState() {
+        var pipeline = Pipelines.TRAIL_RIBBON;
+
+        assertEquals("kuruma:pipeline/trail_ribbon", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/gui_solid", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/gui_solid", pipeline.getFragmentShader().toString());
+        assertEquals(DefaultVertexFormat.POSITION_COLOR, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.LEQUAL_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertEquals(
+            java.util.Optional.of(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT),
+            pipeline.getBlendFunction()
+        );
+        assertTrue(pipeline.getSamplers().isEmpty());
+    }
+
+    @Test
     void particleAdditiveUsesSoupBlend() {
         var pipeline = Pipelines.PARTICLE_ADDITIVE;
 

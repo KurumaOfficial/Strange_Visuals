@@ -194,6 +194,26 @@ public final class Pipelines {
         SMOKE_SCREEN
     );
 
+    /**
+     * World-space translucent trail ribbon.
+     *
+     * <p>Matches Soup's {@code POSITION_COLOR} ribbon batch: depth test on, depth write off, no
+     * cull and standard {@code SRC_ALPHA, ONE_MINUS_SRC_ALPHA} blending. Reuses the GUI solid
+     * shader because it is the same position/color contract without a texture.</p>
+     */
+    public static final RenderPipeline TRAIL_RIBBON = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/trail_ribbon"))
+        .withVertexShader(Kuruma.id("core/gui_solid"))
+        .withFragmentShader(Kuruma.id("core/gui_solid"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
     private static RenderPipeline particlePipeline(String name, BlendFunction blend) {
         return RenderPipeline.builder()
             .withLocation(Kuruma.id("pipeline/" + name))

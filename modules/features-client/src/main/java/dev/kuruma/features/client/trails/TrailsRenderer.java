@@ -30,7 +30,7 @@ import java.util.UUID;
 /**
  * Soup-compatible trail renderer.
  *
- * <p>Trail quads reuse the translucent vanilla {@code lightning} render type, debug lines reuse
+ * <p>Trail quads use the custom translucent {@code trail_ribbon} pipeline, debug lines reuse
  * {@code lines}, and Tail billboards use the Soup additive firefly texture path.</p>
  */
 final class TrailsRenderer {
@@ -43,6 +43,7 @@ final class TrailsRenderer {
     private final TrailsSettings settings;
     private final ThemeService theme;
     private final FriendService friends;
+    private final RenderType trailType = KurumaRenderTypes.trailRibbon();
     private final RenderType tailType = KurumaRenderTypes.additiveTextured(TAIL_TEXTURE);
     private final int[] palette = new int[4];
     private final Quaternionf billboardRotation = new Quaternionf();
@@ -85,7 +86,7 @@ final class TrailsRenderer {
                 continue;
             }
             if (trailsMode) {
-                VertexConsumer quads = consumers.getBuffer(RenderTypes.debugQuads());
+                VertexConsumer quads = consumers.getBuffer(trailType);
                 drewTrails |= renderTrailQuads(pose, quads, playerTrails, paletteSize, partialTick);
                 if (settings.debugLines() && playerTrails.size() >= 2) {
                     VertexConsumer lines = consumers.getBuffer(RenderTypes.lines());
@@ -111,7 +112,7 @@ final class TrailsRenderer {
 
         if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
             if (drewTrails) {
-                bufferSource.endBatch(RenderTypes.debugQuads());
+                bufferSource.endBatch(trailType);
             }
             if (drewLines) {
                 bufferSource.endBatch(RenderTypes.lines());

@@ -1,6 +1,7 @@
 package dev.kuruma.render;
 
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.kuruma.api.render.GuiRenderBridge;
@@ -15,6 +16,7 @@ import org.joml.Matrix3x2f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -31,6 +33,17 @@ public final class KurumaRender {
     private static volatile boolean textFailureLogged;
     private static boolean warmedUp;
     private static boolean warmUpFailed;
+    private static final List<RenderPipeline> WARM_UP_PIPELINES = List.of(
+        Pipelines.GUI_SOLID,
+        Pipelines.SDF_RECT,
+        Pipelines.GUI_TEXT,
+        Pipelines.SDF_OUTLINE,
+        Pipelines.GUI_INVERT,
+        Pipelines.SDF_ARC,
+        Pipelines.PARTICLE_ADDITIVE,
+        Pipelines.PARTICLE_SMOKE,
+        Pipelines.TRAIL_RIBBON
+    );
 
     private KurumaRender() {
     }
@@ -719,71 +732,26 @@ public final class KurumaRender {
         }
 
         try {
-            CompiledRenderPipeline solid = device.precompilePipeline(Pipelines.GUI_SOLID);
-            if (!solid.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_SOLID.getLocation());
-                return false;
-            }
-            CompiledRenderPipeline sdf = device.precompilePipeline(Pipelines.SDF_RECT);
-            if (!sdf.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_RECT.getLocation());
-                return false;
-            }
-            CompiledRenderPipeline text = device.precompilePipeline(Pipelines.GUI_TEXT);
-            if (!text.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_TEXT.getLocation());
-                return false;
-            }
-            CompiledRenderPipeline outline = device.precompilePipeline(Pipelines.SDF_OUTLINE);
-            if (!outline.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_OUTLINE.getLocation());
-                return false;
-            }
-            CompiledRenderPipeline invert = device.precompilePipeline(Pipelines.GUI_INVERT);
-            if (!invert.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.GUI_INVERT.getLocation());
-                return false;
-            }
-            CompiledRenderPipeline arc = device.precompilePipeline(Pipelines.SDF_ARC);
-            if (!arc.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_ARC.getLocation());
-                return false;
-            }
-            CompiledRenderPipeline particle = device.precompilePipeline(Pipelines.PARTICLE_ADDITIVE);
-            if (!particle.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error(
-                    "Kuruma pipeline {} failed to compile",
-                    Pipelines.PARTICLE_ADDITIVE.getLocation()
-                );
-                return false;
-            }
-            CompiledRenderPipeline smoke = device.precompilePipeline(Pipelines.PARTICLE_SMOKE);
-            if (!smoke.isValid()) {
-                warmUpFailed = true;
-                LOGGER.error(
-                    "Kuruma pipeline {} failed to compile",
-                    Pipelines.PARTICLE_SMOKE.getLocation()
-                );
-                return false;
+            for (RenderPipeline pipeline : WARM_UP_PIPELINES) {
+                CompiledRenderPipeline compiled = device.precompilePipeline(pipeline);
+                if (!compiled.isValid()) {
+                    warmUpFailed = true;
+                    LOGGER.error(
+                        "Kuruma pipeline {} failed to compile",
+                        pipeline.getLocation()
+                    );
+                    return false;
+                }
             }
             warmedUp = true;
             LOGGER.info(
-                "Kuruma render pipelines warmed up: {}, {}, {}, {}, {}, {}, {}, {}",
-                Pipelines.GUI_SOLID.getLocation(),
-                Pipelines.SDF_RECT.getLocation(),
-                Pipelines.GUI_TEXT.getLocation(),
-                Pipelines.SDF_OUTLINE.getLocation(),
-                Pipelines.GUI_INVERT.getLocation(),
-                Pipelines.SDF_ARC.getLocation(),
-                Pipelines.PARTICLE_ADDITIVE.getLocation(),
-                Pipelines.PARTICLE_SMOKE.getLocation()
+                "Kuruma render pipelines warmed up: {}",
+                String.join(
+                    ", ",
+                    WARM_UP_PIPELINES.stream()
+                        .map(pipeline -> pipeline.getLocation().toString())
+                        .toList()
+                )
             );
             return true;
         } catch (RuntimeException exception) {

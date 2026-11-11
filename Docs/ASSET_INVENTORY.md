@@ -210,7 +210,8 @@ rule.
 
 Trails Tail reuses `firefly.png` with the same additive textured pipeline as the AmbientParticles
 firefly trail. Soup also uses `assets/minecraft/textures/particles/firefly.png` for both, so no
-separate Kuruma tail copy is shipped.
+separate Kuruma tail copy is shipped. The ribbon itself is untextured: `trail_ribbon` draws
+`POSITION_COLOR` quads through the texture-free `core/gui_solid` shader.
 
 ### 1.12. TargetRender textures
 

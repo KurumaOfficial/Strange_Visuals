@@ -18,6 +18,19 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class KurumaRenderTypes {
     private static final Map<Identifier, RenderType> ADDITIVE_TEXTURED = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> SMOKE_TEXTURED = new ConcurrentHashMap<>();
+    private static final RenderType TRAIL_RIBBON = RenderType.create(
+        "kuruma_trail_ribbon",
+        RenderSetup.builder(Pipelines.TRAIL_RIBBON).createRenderSetup()
+    );
+
+    /**
+     * Returns the cached translucent trail-ribbon render type.
+     *
+     * @return trail-ribbon render type
+     */
+    public static RenderType trailRibbon() {
+        return TRAIL_RIBBON;
+    }
 
     /**
      * Returns the cached additive textured render type for a texture.
