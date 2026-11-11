@@ -21,7 +21,20 @@ Smoke checks covered Cube/Pyramid with Emerge physics, the all-19-mode stress ru
 per particle) and the default population maintenance. Frame time stayed near the baseline
 (about 28–30 fps on the dev client). No missing textures or material errors were logged.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup draws textured particles with additive blending; Kuruma uses the
-vanilla `entityTranslucentEmissive` alpha path and `lines` for Cube/Pyramid/Network. Exact firefly
-trail size, blend and visibility culling remain parity items.
+This is a Kuruma baseline, **not** an automated parity diff: same-version pixel comparison is still
+pending. The Soup `1.21.4` references `tests/golden/soup-1.21.4/ambientparticles.png`,
+`ambientparticles-firefly.png` and `ambientparticles-network.png` use the same defaults at
+`-36.87 80 -74.49`, first person, pitch `-10`, day/clear. The Soup scene keeps the held shield and
+hand item, so the backdrop differs; the particle field is the comparison focus.
+
+`ambientparticles.png`: Soup's small theme-tinted Stars are sparse and subtle like Kuruma's; the
+glyphs match (small pink star/flower shapes) and only the theme accent differs.
+
+`ambientparticles-firefly.png`: the largest gap. Soup's 20-tick trails are long, soft, bright
+pink-white streaks with a white-hot core; Kuruma's `entityTranslucentEmissive` path produces short,
+saturated crimson blobs. Soup draws the firefly texture with additive `SRC_ALPHA, ONE` blending and
+depth write off, while Kuruma still uses the alpha path. Exact trail size, additive blend and
+visibility culling remain parity items.
+
+`ambientparticles-network.png`: both draw thin theme-colored links with a similar density and
+five-link cap; Soup is light pink, Kuruma crimson, because of the theme accent.

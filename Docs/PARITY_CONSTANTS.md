@@ -1273,8 +1273,10 @@ scale and hit-position offset.
 | AP-022 | `FIREFLY_TRAIL` | one segment per tick, `1 - index/total` color position, size in world units | Soup `FireFlyParticle` | Render | След | `CANDIDATE` |
 | AP-023 | `SPAWN_POSITION` | x/z ±radius; y `player+2..height`; Emerge `player-1..-3` | Soup `spawnParticle` | Spawn | Позиция | `CANDIDATE` |
 
-`AP-001..023` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, firefly
-trail fade and population maintenance.
+`AP-001..023` remain `CANDIDATE` until the same-version pixel diff is automated. The Soup `1.21.4`
+reference confirms the additive `SRC_ALPHA, ONE` blend with depth write off and the long, soft
+firefly trail shape; the settings, population maintenance and exact trail fade still need the
+same-version diff.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 
