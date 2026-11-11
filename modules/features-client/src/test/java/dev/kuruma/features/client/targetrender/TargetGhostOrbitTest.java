@@ -88,8 +88,8 @@ class TargetGhostOrbitTest {
             40.0
         );
         assertNotEquals(
-            orbit.atomicTrig(0).cosX(),
-            later.atomicTrig(0).cosX(),
+            orbit.atomicTrig(0, null).cosX(),
+            later.atomicTrig(0, null).cosX(),
             1.0e-6
         );
     }
@@ -100,7 +100,7 @@ class TargetGhostOrbitTest {
             ghost,
             step,
             orbit.phaseShift(ghost),
-            orbit.atomicTrig(ghost),
+            orbit.atomicTrig(ghost, null),
             out
         );
         return out;

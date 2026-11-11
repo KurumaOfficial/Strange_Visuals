@@ -37,6 +37,7 @@ final class TargetRenderRenderer {
     private final int[] palette = new int[4];
     private final Quaternionf spin = new Quaternionf();
     private final Vector3f ghostOffset = new Vector3f();
+    private final TargetGhostOrbit.AtomicTrig ghostTrig = new TargetGhostOrbit.AtomicTrig();
 
     TargetRenderRenderer(ThemeService theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
@@ -254,7 +255,7 @@ final class TargetRenderRenderer {
 
         for (int ghost = 0; ghost < ghosts; ghost++) {
             double phaseShift = orbit.phaseShift(ghost);
-            TargetGhostOrbit.AtomicTrig trig = orbit.atomicTrig(ghost);
+            TargetGhostOrbit.AtomicTrig trig = orbit.atomicTrig(ghost, ghostTrig);
             for (int step = 0; step < baseLength; step++) {
                 for (int sub = 0; sub < subdivisions; sub++) {
                     float t = (float) sub / subdivisions;

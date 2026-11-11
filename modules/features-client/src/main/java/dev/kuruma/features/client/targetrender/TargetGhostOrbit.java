@@ -56,14 +56,17 @@ final class TargetGhostOrbit {
      * Precomputes the three-axis rotation used by the atomic trajectory.
      *
      * @param ghost zero-based ghost index
+     * @param out   destination trig, or {@code null} to allocate one
      * @return rotation trig; identity for non-atomic trajectories
      */
-    AtomicTrig atomicTrig(int ghost) {
+    AtomicTrig atomicTrig(int ghost, AtomicTrig out) {
+        AtomicTrig trig = out == null ? new AtomicTrig() : out;
         if (trajectory != TargetGhostTrajectory.ATOMIC) {
-            return AtomicTrig.IDENTITY;
+            trig.identity();
+            return trig;
         }
         double shift = phaseShift(ghost);
-        return new AtomicTrig(
+        trig.set(
             Math.cos(shift + time * 0.02),
             Math.sin(shift + time * 0.02),
             Math.cos(shift * 1.618 + time * 0.024),
@@ -71,6 +74,7 @@ final class TargetGhostOrbit {
             Math.cos(shift * 2.618 + time * 0.016),
             Math.sin(shift * 2.618 + time * 0.016)
         );
+        return trig;
     }
 
     /**
@@ -150,22 +154,61 @@ final class TargetGhostOrbit {
 
     /**
      * Per-ghost atomic rotation trig.
-     *
-     * @param cosX x-axis cosine
-     * @param sinX x-axis sine
-     * @param cosY y-axis cosine
-     * @param sinY y-axis sine
-     * @param cosZ z-axis cosine
-     * @param sinZ z-axis sine
      */
-    record AtomicTrig(
-        double cosX,
-        double sinX,
-        double cosY,
-        double sinY,
-        double cosZ,
-        double sinZ
-    ) {
-        static final AtomicTrig IDENTITY = new AtomicTrig(1.0, 0.0, 1.0, 0.0, 1.0, 0.0);
+    static final class AtomicTrig {
+        private double cosX;
+        private double sinX;
+        private double cosY;
+        private double sinY;
+        private double cosZ;
+        private double sinZ;
+
+        AtomicTrig() {
+            identity();
+        }
+
+        void identity() {
+            set(1.0, 0.0, 1.0, 0.0, 1.0, 0.0);
+        }
+
+        void set(
+            double cosX,
+            double sinX,
+            double cosY,
+            double sinY,
+            double cosZ,
+            double sinZ
+        ) {
+            this.cosX = cosX;
+            this.sinX = sinX;
+            this.cosY = cosY;
+            this.sinY = sinY;
+            this.cosZ = cosZ;
+            this.sinZ = sinZ;
+        }
+
+        double cosX() {
+            return cosX;
+        }
+
+        double sinX() {
+            return sinX;
+        }
+
+        double cosY() {
+            return cosY;
+        }
+
+        double sinY() {
+            return sinY;
+        }
+
+        double cosZ() {
+            return cosZ;
+        }
+
+        double sinZ() {
+            return sinZ;
+        }
     }
 }
