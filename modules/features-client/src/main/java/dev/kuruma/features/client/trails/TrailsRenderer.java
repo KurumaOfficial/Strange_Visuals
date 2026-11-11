@@ -176,10 +176,10 @@ final class TrailsRenderer {
         for (int index = 0; index < trails.size() - 1; index++) {
             Trail current = trails.get(index);
             Trail next = trails.get(index + 1);
-            float currentAlpha = current.alpha() * baseAlpha / 255.0f;
-            float nextAlpha = next.alpha() * baseAlpha / 255.0f;
-            int currentColor = animatedColor(current, current.progress(), paletteSize, nowMs);
-            int nextColor = animatedColor(next, next.progress(), paletteSize, nowMs);
+            float currentAlpha = current.alpha(nowMs) * baseAlpha / 255.0f;
+            float nextAlpha = next.alpha(nowMs) * baseAlpha / 255.0f;
+            int currentColor = animatedColor(current, current.progress(nowMs), paletteSize, nowMs);
+            int nextColor = animatedColor(next, next.progress(nowMs), paletteSize, nowMs);
             float currentHeight = current.entityHeight() * heightPercent;
             float nextHeight = next.entityHeight() * heightPercent;
             float currentOffset = current.entityHeight() / 2.0f;
@@ -282,9 +282,9 @@ final class TrailsRenderer {
             float nextHeight = next.entityHeight() * heightPercent;
             float currentOffset = current.entityHeight() / 2.0f;
             float nextOffset = next.entityHeight() / 2.0f;
-            int currentColor = animatedColor(current, current.progress(), paletteSize, nowMs);
-            int nextColor = animatedColor(next, next.progress(), paletteSize, nowMs);
-            float averageAlpha = (current.alpha() + next.alpha()) / 2.0f;
+            int currentColor = animatedColor(current, current.progress(nowMs), paletteSize, nowMs);
+            int nextColor = animatedColor(next, next.progress(nowMs), paletteSize, nowMs);
+            float averageAlpha = (current.alpha(nowMs) + next.alpha(nowMs)) / 2.0f;
             int color = PaletteColor.multiplyAlpha(
                 averageColor(currentColor, nextColor),
                 averageAlpha
@@ -334,7 +334,7 @@ final class TrailsRenderer {
         long nowMs
     ) {
         for (Trail trail : trails) {
-            float alpha = trail.alpha();
+            float alpha = trail.alpha(nowMs);
             int[] colors = tailColors(trail, alpha, paletteSize, nowMs);
             pose.pushPose();
             try {
@@ -374,7 +374,7 @@ final class TrailsRenderer {
             return tailColorBuffer;
         }
         int base = trail.color();
-        float factor = (float) Math.pow(1.0f - trail.progress(), 2.0);
+        float factor = (float) Math.pow(1.0f - trail.progress(nowMs), 2.0);
         int color = PaletteColor.multiplyAlpha(lerpToWhite(base, factor), alpha);
         tailColorBuffer[0] = color;
         tailColorBuffer[1] = color;

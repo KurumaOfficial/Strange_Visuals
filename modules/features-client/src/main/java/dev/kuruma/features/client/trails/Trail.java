@@ -110,13 +110,13 @@ final class Trail {
         return entityHeight;
     }
 
-    float progress() {
-        updateCache();
+    float progress(long nowMs) {
+        updateCache(nowMs);
         return progress;
     }
 
-    float alpha() {
-        updateCache();
+    float alpha(long nowMs) {
+        updateCache(nowMs);
         return alpha;
     }
 
@@ -124,13 +124,12 @@ final class Trail {
         return nowMs - creationMs >= lifetimeMs;
     }
 
-    private void updateCache() {
-        long now = System.currentTimeMillis();
-        if (now == cacheMs) {
+    private void updateCache(long nowMs) {
+        if (nowMs == cacheMs) {
             return;
         }
-        cacheMs = now;
-        progress = Math.min(1.0f, (float) (now - creationMs) / (float) lifetimeMs);
+        cacheMs = nowMs;
+        progress = Math.min(1.0f, (float) (nowMs - creationMs) / (float) lifetimeMs);
         alpha = 1.0f - progress;
     }
 }
