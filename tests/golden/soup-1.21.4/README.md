@@ -28,6 +28,9 @@ constants can differ even when the Soup geometry matches.
 | `inventory.png` | Inventory with 18 filled main-inventory slots, `290,10`. |
 | `scoreboard.png` | `Kuruma Board` sidebar with six entries and red/blue teams, `10,100`. |
 | `hotbar.png` | HotBar default, apple selected, shield offhand, experience level 0. |
+| `hotbar-bars.png` | HotBar `Bars` mode with health, armor, hunger and experience visible. |
+| `crosshair-blob.png` | Crosshair `Blob` at default 6 px size, pink client color. |
+| `crosshair-ring.png` | Crosshair `Ring` at default 18 px size, 0.3 thickness, 0.15 roundness. |
 | `hotkeys.png` | HotKeys `All` mode with module binds. |
 | `moduleslist.png` | ModulesList with the default right-edge anchor. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
@@ -53,3 +56,7 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
 - Notifications use a rounded fill without an outline, as Soup's `blur.render` call does.
 - HotKeys width is measured with the regular 13 px face even when the active row is bold, matching
   Soup's clipping behaviour.
+- HotBar bars now use Soup's physical-pixel glow softness (10 → 5 GUI, experience 3 → 1.5 GUI).
+- Crosshair `Ring` now uses Soup's `roundness × GUI scale` inner radius, `ringthickness` unchanged,
+  and Soup's one-sided SDF edge ramps. The previous version rendered an over-thick, glowing ring; the
+  current Ring matches Soup's outer box and band width pixel-for-pixel at GUI scale 2.

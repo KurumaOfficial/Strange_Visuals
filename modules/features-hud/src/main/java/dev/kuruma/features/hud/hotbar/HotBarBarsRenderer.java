@@ -40,7 +40,7 @@ final class HotBarBarsRenderer {
     private static final int ICON_SIZE = 6;
     private static final int SOURCE_ICON_SIZE = 32;
     private static final int BAR_TEXT_SIZE = 12;
-    private static final float GLOW_SOFTNESS = 8.0f;
+    private static final float GLOW_SOFTNESS = 5.0f;
 
     private HotBarBarsRenderer() {
     }
@@ -231,7 +231,7 @@ final class HotBarBarsRenderer {
                 filled,
                 HotBarGeometry.EXP_BAR_HEIGHT,
                 HotBarGeometry.BARS_RADIUS,
-                3.0f,
+                1.5f,
                 HudPaint.withAlpha(EXPERIENCE_END, 0.2f),
                 HudPaint.withAlpha(EXPERIENCE_END, 0.2f),
                 HudPaint.withAlpha(EXPERIENCE_END, 0.2f),

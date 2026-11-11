@@ -283,13 +283,14 @@ final class CrosshairRenderer {
             Math.min(1.0f, player.getAttackStrengthScale(partialTick))
         );
         float sweep = attackStrength * 360.0f;
+        float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
         KurumaRender.arc(
             graphics,
             centerX - size / 2.0f,
             centerY - size / 2.0f,
             size,
             size,
-            settings.ringRoundness(),
+            settings.ringRoundness() * guiScale,
             settings.ringThickness(),
             sweep,
             color,

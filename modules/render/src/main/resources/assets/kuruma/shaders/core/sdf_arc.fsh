@@ -27,12 +27,16 @@ void main() {
     float size = max(float(arcUv1.x), 1.0);
     vec2 point = localCoord * 2.0 - 1.0;
     float distance = length(point);
-    float softness = 6.0 / max(1.0, length(vec2(size, size)));
+    // Soup's shader uses 6 physical pixels over a physical-pixel size vector. Kuruma passes
+    // GUI-pixel sizes, so 3.0 keeps the same antialias width at GUI scale 2.
+    float softness = 3.0 / max(1.0, length(vec2(size, size)));
 
-    float inner = smoothstep(radius - softness, radius + softness, distance);
+    // Match Soup's one-sided edge ramps: the band starts fading in at `radius` and is fully
+    // opaque at `radius + thickness - softness`, instead of widening past both edges.
+    float inner = smoothstep(radius, radius + softness, distance);
     float outer = 1.0 - smoothstep(
         radius + thickness - softness,
-        radius + thickness + softness,
+        radius + thickness,
         distance
     );
     float bandAlpha = max(inner * outer, 0.0);
@@ -42,8 +46,10 @@ void main() {
     if (endAngle >= TWO_PI - 0.0001) {
         angleAlpha = 1.0;
     } else {
-        float startAlpha = smoothstep(startAngle - softness, startAngle + softness, angle);
-        float endAlpha = 1.0 - smoothstep(endAngle - softness, endAngle + softness, angle);
+        // Soup pads the sweep by 0.1 rad and ramps inward from each cap, so partial arcs keep
+        // the same angular falloff instead of growing by a full softness on both sides.
+        float startAlpha = smoothstep(startAngle - 0.1, startAngle - 0.1 + softness, angle);
+        float endAlpha = 1.0 - smoothstep(endAngle + 0.1 - softness, endAngle + 0.1, angle);
         angleAlpha = startAlpha * endAlpha;
     }
 

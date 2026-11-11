@@ -285,7 +285,7 @@ primitive with `attackStrength × 360°` sweep. The invert-color path uses
 |---|---|---|---|---|---|---|
 | ARC-001 | `ARC_FRACTION_SCALE` | 10000 | Kuruma `SdfArcRenderState` | UV fixed point | Точность radius/thickness | `CANDIDATE` |
 | ARC-002 | `ARC_ANGLE_SCALE` | 10 | Kuruma `SdfArcRenderState` | UV fixed point | Точность 0.1° | `CANDIDATE` |
-| ARC-003 | `ARC_SOFTNESS` | `6 / length(size)` | Soup `core/arc` | Edge AA | Мягкость края | `CANDIDATE` |
+| ARC-003 | `ARC_SOFTNESS` | `3 / length(size)` (GUI px), one-sided edge ramps | Soup `core/arc` | Edge AA | Мягкость края; Soup uses 6 physical px at GUI scale 2 | `CANDIDATE` |
 | ARC-004 | `ARC_START` | 0 | Soup `Arc.start` default | Ring / item-use | Начало дуги | `CANDIDATE` |
 | ARC-005 | `ARC_RING_SWEEP` | `attackStrength × 360` | Soup Ring intent | CrossHair Ring | Прогресс атаки | `CANDIDATE` |
 | ARC-006 | `ARC_ITEM_USE_SIZE` | 24 | Soup `TargetHud.drawUsingItem` | Item-use | Размер панели | `CANDIDATE` |
@@ -299,8 +299,11 @@ primitive with `attackStrength × 360°` sweep. The invert-color path uses
 The arc primitive is a new Kuruma Blaze3D pipeline (`kuruma:pipeline/sdf_arc`) that packs
 radius/thickness in 1/10000 fixed-point UV shorts, sweep in 0.1° shorts and the second RGB color in
 the normal attribute. Soup's per-draw uniform shader is therefore replaced by a batched GUI render
-state. `ARC-005` is a documented intent: Soup passes cooldown progress directly as degrees, which
-makes the visual ring nearly disappear at full charge; Kuruma uses the intended 0..360° sweep.
+state. Soup's `radius` and `thickness` are normalized against half the physical quad size; Kuruma's
+quad size is in GUI pixels, so `CrossHair.Ring` passes `roundness × GUI scale` as the radius fraction
+and `ringthickness` unchanged, which reproduces Soup's `18 px` box at GUI scale 2. `ARC-005` is a
+documented intent: Soup passes cooldown progress directly as degrees, which makes the visual ring
+nearly disappear at full charge; Kuruma uses the intended 0..360° sweep.
 
 ---
 

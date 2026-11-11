@@ -12,8 +12,10 @@ baseline; the armor icons above the hearts and the hearts/hunger rows are vanill
 Geometry: Soup's 182×22 centered bar at `y = guiHeight - 27`, panel at `x-0.5/y-0.5` size 183×23,
 20×20 selection ring at `x + selectItemX + 1, y+1`, nine slots at `x + i*20 + 2` with the item at
 `slot + 1`, 23×23 offhand panel, and the Inter Bold 16 experience-level string at
-`y - 9.5`. `Bars` mode (health/armor/food/air/experience bars and the four Soup icons) was smoke-
-tested but is not the default baseline.
+`y - 9.5`. `Bars` mode (health/armor/food/air/experience bars and the four Soup icons) is compared
+qualitatively against `tests/golden/soup-1.21.4/hotbar-bars.png` but is not the default baseline. Its
+glow softness follows Soup's physical-pixel values at GUI scale 2: `10 → 5` for the status bars and
+`3 → 1.5` for the experience bar.
 
 `item.png` — selected slot `1` after switching from slot `0`, so the Soup `drawOverlayInfo` held-item
 row shows `Diamond Sword` at `guiHeight - 75`, with the 4 px horizontal / 3 px vertical padding,

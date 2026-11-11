@@ -11,11 +11,16 @@ an entity is under the crosshair. `HotBar`, `Watermark` and `Armor` are disabled
 so the vanilla hotbar/status rows remain visible.
 
 `ring.png` is the same scene with `style=Ring`, default `ringsize=18`, `ringthickness=0.3`,
-`ringroundness=0.15` and a full attack charge. The Ring now uses the dedicated `kuruma:pipeline/sdf_arc`
-primitive; the sweep is `attackStrength × 360°`.
+`ringroundness=0.15` and a full attack charge. The Ring uses the dedicated `kuruma:pipeline/sdf_arc`
+primitive; the sweep is `attackStrength × 360°`. Soup's arc shader normalizes radius/thickness against
+half the quad, so the radius fraction is `ringroundness × GUI scale` and the thickness is passed
+unchanged; the shader AA is `3 / length(size)` in GUI pixels, matching Soup's 6 physical pixels at
+GUI scale 2, and both band edges use Soup's one-sided ramps. Against the Soup `1.21.4` Ring capture
+the resulting outer box (`417..436`) and inner/outer band runs match exactly at 2× scale.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. `Blob` and `Ring` were smoke-tested; Blob uses the SDF fill/outline path and
-Ring uses the SDF arc attack-progress path. Dynamic drift, custom wave colors and the
-`BlendFunction.INVERT` path are implemented but not part of this baseline. The target-entity color
-transition and exact Soup easing curves still need golden comparison.
+This is a Kuruma baseline, **not** a strict Soup pixel diff yet: `tests/golden/soup-1.21.4/` now has a
+qualitative Soup `1.21.4` capture of the same Ring/Blob defaults, but the automated same-version diff
+is still pending. Blob uses the SDF fill/outline path and Ring uses the SDF arc attack-progress path.
+Dynamic drift, custom wave colors and the `BlendFunction.INVERT` path are implemented but not part of
+this baseline. The target-entity color transition and exact Soup easing curves still need golden
+comparison.
