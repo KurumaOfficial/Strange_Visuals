@@ -10,6 +10,8 @@ import dev.kuruma.features.client.render.WorldGeometry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -167,6 +169,10 @@ final class ChinaHatRenderer {
         PoseStack pose,
         VertexConsumer consumer
     ) {
+        if (Minecraft.getInstance().screen instanceof InventoryScreen
+            || Minecraft.getInstance().screen instanceof CreativeModeInventoryScreen) {
+            return;
+        }
         for (int angle = 0; angle < 360; angle += STEP) {
             float angle1 = (float) Math.toRadians(angle);
             float angle2 = (float) Math.toRadians(angle + STEP);

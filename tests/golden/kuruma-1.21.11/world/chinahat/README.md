@@ -22,7 +22,9 @@ world-space cone; the local player's skin/armor also differ by profile. This is 
 comparison, not a pixel diff.
 
 Smoke checks covered the Sync and custom rainbow palettes with every color count, the center/edge
-alpha sliders and the rotation speed. No pipeline, batch or entity-render errors were logged.
+alpha sliders and the rotation speed. The brim outline is skipped while the survival or creative
+inventory is open, matching Soup's `renderHatOutline` guard. No pipeline, batch or entity-render
+errors were logged.
 
 The Soup `1.21.4` reference now exists, so the hat silhouette, brim and Sync color are qualitatively
 compared. Soup draws the hat in the player feature renderer; 1.21.11 does not expose that renderer
