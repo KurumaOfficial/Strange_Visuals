@@ -379,9 +379,10 @@ the HP bar lands on the same screen pixels (`y 223..225` for HEAD, `341..343` fo
 Soup's `0.1` offset but is not captured at this camera distance. All 18 particle modes are
 implemented: textured atlases, random Glyph/Things variants, Cube/Pyramid wireframes and Network2D
 links. `Stars` is reference-captured after a fake-player hit and matches Soup's sprite, count, size
-and client-color mix; Cube/Pyramid/Network2D remain smoke-tested. The item-use progress arc is
-implemented on `sdf_arc`. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms
-the exact geometry and animation curves.
+and client-color mix; `Cube`, `Pyramid` and `Network2D` are also reference-captured and match their
+wireframe/link geometry. The remaining textured variants share the Stars sprite path. The item-use
+progress arc is implemented on `sdf_arc`. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4
+pixel diff confirms the exact geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 

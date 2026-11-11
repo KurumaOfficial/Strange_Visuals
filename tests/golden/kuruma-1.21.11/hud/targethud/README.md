@@ -29,8 +29,14 @@ distance.
 `particlespawnloc=Face`, count `7`, size `6`, speed `3`, lifetime `2` and Sync color. Captured
 ~80 ms after the hit so the stars are still around the face. Soup's equivalent reference is
 `tests/golden/soup-1.21.4/targethud-particles.png`; the star sprite shape, size, count and pink
-client-color mix match, while the exact positions are random. Cube/Pyramid/Network2D remain
-smoke-tested but are not reference-captured.
+client-color mix match, while the exact positions are random.
+
+`particles_cube.png`, `particles_pyramid.png` and `particles_network.png` repeat the same hit with
+`particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the
+Network2D link web around the face match the Soup references
+`targethud-particles-cube.png`, `targethud-particles-pyramid.png` and
+`targethud-particles-network.png`. The remaining textured variants share the same sprite path as
+Stars but are not individually captured.
 
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
 open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,
