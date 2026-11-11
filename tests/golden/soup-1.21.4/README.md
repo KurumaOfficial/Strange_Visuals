@@ -10,7 +10,8 @@ constants can differ even when the Soup geometry matches.
 
 - Test-only local copy of the Soup source. `ClientConnectionKickMixin` was removed from the local
   mixin list because it rejects all server connections; a local HTTP harness was added for
-  `set_module`, `set_bind`, `server_command`, `screenshot`, `join_world` and `prepare`.
+  `set_module`, `set_bind`, `server_command`, `screenshot`, `join_world`, `prepare` and
+  `perspective` (third-person captures such as ChinaHat).
   Neither change draws anything or alters Soup's visuals.
 - `WatermarkWorld` save downgraded from `1.21.11` to `1.21.4` by rewriting `level.dat`
   (`DataVersion=4189`). Player position `-36.87, 80, -74.49`, yaw `0`, pitch `0`.
@@ -44,6 +45,7 @@ constants can differ even when the Soup geometry matches.
 | `fog.png` | Fog default `fogdistance=100`, pink theme fog. |
 | `tablist.png` | TabList with the local player as friend/client user, green row and badge. |
 | `nofire.png` | NoFire defaults (`hidefire=false`, `yoffset=-0.2`, `firealpha=0.5`) with the player burning; orange tint below the stone target. |
+| `chinahat.png` | ChinaHat defaults on the local player in third-person back, pink Sync cone. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |

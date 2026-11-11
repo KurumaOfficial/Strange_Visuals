@@ -12,10 +12,19 @@ screenshot shows the Soup Sync cone on a real player model: theme accent `0xFFE9
 The local player is hidden because the hat is not drawn on the first-person self. All other Kuruma
 features are disabled.
 
+`third_person.png` - the local player in third-person back at `-36.87 80 -74.49`, yaw `0`, pitch `0`,
+with the Soup Sync cone. The corresponding Soup `1.21.4` reference
+`tests/golden/soup-1.21.4/chinahat.png` uses the same camera/position and shows the same pink cone:
+the apex height, `0.65` brim radius, 9-degree segments, 4 px brim outline and Sync pink match
+qualitatively. Soup's brim underside is a slightly thicker dark band and its apex top is a little
+flatter because Soup draws the hat through the player feature renderer, while Kuruma has to build a
+world-space cone; the local player's skin/armor also differ by profile. This is a qualitative
+comparison, not a pixel diff.
+
 Smoke checks covered the Sync and custom rainbow palettes with every color count, the center/edge
 alpha sliders and the rotation speed. No pipeline, batch or entity-render errors were logged.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup draws the hat in the player feature renderer; 1.21.11 does not expose
-that renderer to mods, so Kuruma draws a world-space cone with `debugQuads`/`lines`. Exact cone
-proportions, gradient direction and friend behavior remain parity items.
+The Soup `1.21.4` reference now exists, so the hat silhouette, brim and Sync color are qualitatively
+compared. Soup draws the hat in the player feature renderer; 1.21.11 does not expose that renderer
+to mods, so Kuruma draws a world-space cone with `debugQuads`/`lines`. Exact cone proportions, the
+brim-underside thickness, gradient direction and friend behavior remain qualitative parity items.
