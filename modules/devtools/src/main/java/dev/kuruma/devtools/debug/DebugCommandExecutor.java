@@ -168,6 +168,7 @@ public final class DebugCommandExecutor {
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
             case "target" -> target(arguments);
+            case "target_hit" -> targetHit();
             case "target_use" -> targetUse(arguments);
             case "client_players" -> clientPlayers();
             case "set_setting" -> setSetting(arguments);
@@ -466,6 +467,17 @@ public final class DebugCommandExecutor {
         response.addProperty("x", x);
         response.addProperty("y", y);
         response.addProperty("z", z);
+        return response;
+    }
+
+    private JsonObject targetHit() {
+        if (debugTarget == null) {
+            return error("No debug target");
+        }
+        debugTarget.hurtTime = 10;
+        debugTarget.setHealth(Math.max(1.0f, debugTarget.getHealth() - 1.0f));
+        JsonObject response = result("target_hit", true);
+        response.addProperty("health", debugTarget.getHealth());
         return response;
     }
 

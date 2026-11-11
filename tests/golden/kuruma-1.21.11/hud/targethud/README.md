@@ -31,18 +31,21 @@ camera stands on a temporary stone block at `-37 79 -78`, removed after the capt
 reference is not captured, but the anchor constant and placement are the audited Soup formula and
 the projection is the same one verified by HEAD/BODY.
 
-`particles.png` uses the live `[Fake]` target at 19 HP after a hit, with `particlemode=Stars`,
+`particles.png` uses the live `[Fake]` target at 19 HP after the devtools `target_hit` action
+(simulated client-side hurt), with `particlemode=Stars`,
 `particlespawnloc=Face`, count `7`, size `6`, speed `3`, lifetime `2` and Sync color. Captured
 ~80 ms after the hit so the stars are still around the face. Soup's equivalent reference is
 `tests/golden/soup-1.21.4/targethud-particles.png`; the star sprite shape, size, count and pink
-client-color mix match, while the exact positions are random.
+client-color mix match, while the exact positions are random. Textured particles now use the
+additive `gui_textured_additive` pipeline, matching Soup's `SRC_ALPHA/ONE` blend.
 
 `particles_cube.png`, `particles_pyramid.png` and `particles_network.png` repeat the same hit with
 `particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the
 Network2D link web around the face match the Soup references
 `targethud-particles-cube.png`, `targethud-particles-pyramid.png` and
-`targethud-particles-network.png`. The remaining textured variants share the same sprite path as
-Stars but are not individually captured.
+`targethud-particles-network.png`. Cube/Pyramid also draw Soup's `5 × size` additive bloom before
+the wireframes. The remaining textured variants share the same sprite path as Stars but are not
+individually captured.
 
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
 open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,

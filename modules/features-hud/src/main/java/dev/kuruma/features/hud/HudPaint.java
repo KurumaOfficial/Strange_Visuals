@@ -173,6 +173,18 @@ public final class HudPaint {
         return (value << 24) | (argb & 0x00FFFFFF);
     }
 
+    /**
+     * Returns Soup's geometric bloom size in GUI pixels.
+     *
+     * <p>Both TargetHud and Trinket draw the cube/pyramid glow at five times the particle edge.</p>
+     *
+     * @param particleSize cube/pyramid edge in GUI pixels
+     * @return five times the particle size, at least one pixel
+     */
+    public static int geometricBloomSize(float particleSize) {
+        return Math.max(1, Math.round(particleSize * 5.0f));
+    }
+
     public static int replaceAlpha(int argb, int alpha) {
         return ((alpha & 0xFF) << 24) | (argb & 0x00FFFFFF);
     }

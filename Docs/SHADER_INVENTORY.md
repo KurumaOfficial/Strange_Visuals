@@ -99,10 +99,10 @@ The `F013 ModulesList` rows reuse `sdf_rect`+`sdf_outline` for the 3 px rounded 
 for the 2.5 px side line and `gui_text` for the Inter 15 names. No new shader file is introduced.
 
 The `F018 TargetHud` panel/health bar reuse `sdf_rect`/`sdf_outline`, names and HP strings use
-`gui_text`, the skin face uses vanilla `GUI_TEXTURED`, and the ported textual particle atlases reuse
-the same `GUI_TEXTURED` path with alpha-normalized RGBA textures. Cube/Pyramid wireframes and
-Network2D links use `KurumaRender.line` on the existing `gui_solid` pipeline. The item-use progress
-ring reuses the new `core/sdf_arc` shader; no additional shader file is introduced for TargetHud.
+`gui_text`, the skin face uses vanilla `GUI_TEXTURED`, and the textured particle atlases now use K7's
+`gui_textured_additive` pipeline with alpha-normalized RGBA textures. Cube/Pyramid particles draw
+the `5 × size` bloom before their wireframes, and Network2D links use `KurumaRender.line` on the
+existing `gui_solid` pipeline. The item-use progress ring reuses the new `core/sdf_arc` shader.
 
 The `F016 Potions` panel/header reuse `sdf_rect`/`sdf_outline`, the header and effect rows use
 `gui_text`, and the header icon plus vanilla `Gui.getMobEffectSprite` effect sprites use

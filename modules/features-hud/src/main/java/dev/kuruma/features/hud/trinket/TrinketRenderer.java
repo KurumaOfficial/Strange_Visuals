@@ -586,7 +586,7 @@ final class TrinketRenderer {
         float alpha,
         float partialTick
     ) {
-        int size = geometricBloomSize(particle.size());
+        int size = HudPaint.geometricBloomSize(particle.size());
         int color = HudPaint.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
@@ -605,16 +605,6 @@ final class TrinketRenderer {
             256,
             color
         );
-    }
-
-    /**
-     * Returns Soup's geometric bloom size in GUI pixels.
-     *
-     * @param particleSize cube/pyramid edge in GUI pixels
-     * @return five times the particle size
-     */
-    static int geometricBloomSize(float particleSize) {
-        return Math.max(1, Math.round(particleSize * 5.0f));
     }
 
     private static void renderCube(

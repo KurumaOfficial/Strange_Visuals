@@ -53,8 +53,8 @@ class TrinketFeatureTest {
 
     @Test
     void geometricBloomUsesSoupFiveTimesSize() {
-        assertEquals(30, TrinketRenderer.geometricBloomSize(6.0f));
-        assertEquals(1, TrinketRenderer.geometricBloomSize(0.0f));
+        assertEquals(30, dev.kuruma.features.hud.HudPaint.geometricBloomSize(6.0f));
+        assertEquals(1, dev.kuruma.features.hud.HudPaint.geometricBloomSize(0.0f));
     }
 
     @Test

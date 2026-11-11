@@ -85,6 +85,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `client_players` | — | список клиентских игроков (для harness) |
 | `target` | `name` (optional), `distance` (optional), `remove` (optional) | создать client-side `RemotePlayer` с заданным именем для TargetHud capture; `remove=true` удаляет его |
 | `target_use` | `progress` (optional, 0..1) | выдать debug-target golden apple, включить use и выставить прогресс, чтобы снять TargetHud item-use arc |
+| `target_hit` | — | Симулирует удар по debug-target: `hurtTime=10` и `-1` HP, чтобы снять TargetHud particle golden без серверной сущности |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action`, `modifiers` (optional) | GLFW key press; событие также проходит через `KeyInputService`; `modifiers` передаются в screen `KeyEvent` (Ctrl = 2, Shift = 1) |
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |

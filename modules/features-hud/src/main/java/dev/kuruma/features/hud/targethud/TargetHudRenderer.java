@@ -4,6 +4,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.Pipelines;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.Camera;
@@ -963,8 +964,10 @@ final class TargetHudRenderer {
             if (texture != null) {
                 renderTexturedParticle(graphics, texture, x, y, rotation, particle, particleAlpha);
             } else if (particle.type() == TargetHudParticleMode.CUBE) {
+                renderGeometricBloom(graphics, x, y, particle, particleAlpha);
                 renderCube(graphics, x, y, rotation, particle, particleAlpha);
             } else if (particle.type() == TargetHudParticleMode.PYRAMID) {
+                renderGeometricBloom(graphics, x, y, particle, particleAlpha);
                 renderPyramid(graphics, x, y, rotation, particle, particleAlpha);
             }
         }
@@ -985,7 +988,7 @@ final class TargetHudRenderer {
         graphics.pose().translate(x, y);
         graphics.pose().rotate((float) Math.toRadians(rotation));
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            Pipelines.GUI_TEXTURED_ADDITIVE,
             texture,
             -size / 2,
             -size / 2,
@@ -1000,6 +1003,32 @@ final class TargetHudRenderer {
             color
         );
         graphics.pose().popMatrix();
+    }
+
+    private void renderGeometricBloom(
+        GuiGraphics graphics,
+        float x,
+        float y,
+        TargetHudParticle particle,
+        float alpha
+    ) {
+        int size = HudPaint.geometricBloomSize(particle.size());
+        int color = HudPaint.withAlpha(particle.color(), alpha);
+        graphics.blit(
+            Pipelines.GUI_TEXTURED_ADDITIVE,
+            MODE_TEXTURES[TargetHudParticleMode.BLOOM.ordinal()],
+            Math.round(x - size / 2.0f),
+            Math.round(y - size / 2.0f),
+            0.0f,
+            0.0f,
+            size,
+            size,
+            256,
+            256,
+            256,
+            256,
+            color
+        );
     }
 
     private void renderCube(
