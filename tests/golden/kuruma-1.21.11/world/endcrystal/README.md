@@ -16,6 +16,9 @@ Smoke checks covered the Sync and custom `0xFF3366FF` colors, Wave and Vertex an
 `breakduration=0.1` produced an expanding, fading copy for 6 seconds before it was removed. The
 phantom is tracked from `ClientLevel.removeEntity` and submitted after entities.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup used `EndCrystalEntityRendererMixin.render`; 1.21.11 uses a submit
-collector, so exact model-part visibility and texture sampling remain parity items.
+The Soup `1.21.4` reference `tests/golden/soup-1.21.4/endcrystal.png` shows the same summoned crystal
+at `-36 82 -60` from the spawn viewpoint in first person; the stone target block was temporarily
+removed to expose it. Soup's Sync cube is smaller and softer than Kuruma's larger flat-shaded custom
+cube. Soup used `EndCrystalEntityRendererMixin.render`; 1.21.11 uses a submit collector, so exact
+model scale, model-part visibility and texture sampling remain parity items. The Soup player's
+armor/held items differ from the Kuruma save and are not part of the crystal comparison.

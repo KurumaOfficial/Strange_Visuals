@@ -47,6 +47,7 @@ constants can differ even when the Soup geometry matches.
 | `nofire.png` | NoFire defaults (`hidefire=false`, `yoffset=-0.2`, `firealpha=0.5`) with the player burning; orange tint below the stone target. |
 | `chinahat.png` | ChinaHat defaults on the local player in third-person back, pink Sync cone. |
 | `jumpcircles.png` | JumpCircles default, third-person back, 550 ms after a jump; pink Sync ring. |
+| `endcrystal.png` | EndCrystal default on a summoned crystal at `-36 82 -60`, pink Sync cube. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
