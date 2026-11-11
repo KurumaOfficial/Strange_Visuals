@@ -1,5 +1,7 @@
 package dev.kuruma.features.client.particles;
 
+import net.minecraft.resources.Identifier;
+
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -25,6 +27,7 @@ public final class WorldParticle {
     private final ParticleMode mode;
     private final ParticlePhysics physics;
     private final String glyphTexture;
+    private final Identifier texture;
     private final int maxAge;
     private int age;
     private boolean visible = true;
@@ -93,6 +96,9 @@ public final class WorldParticle {
         this.mode = mode;
         this.physics = physics;
         this.glyphTexture = glyphTexture;
+        this.texture = mode.textured()
+            ? ParticleTextures.texture(mode, glyphTexture)
+            : null;
         this.scale = scale;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         this.colorOffset = random.nextInt(3600);
@@ -216,6 +222,10 @@ public final class WorldParticle {
 
     public String glyphTexture() {
         return glyphTexture;
+    }
+
+    public Identifier texture() {
+        return texture;
     }
 
     float motionX() {

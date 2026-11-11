@@ -1337,7 +1337,9 @@ firefly particles cache the extraction frustum and use Soup's visible-state agin
 particles freeze for 19 invisible ticks and then age by the accumulated count, matching
 `AbstractParticle.update`, while invisible fireflies lose two ticks per tick. The hot path
 approximates Soup's tiny AABB with seven point tests instead of allocating a box per particle.
-The settings, population maintenance and exact trail fade still need the same-version diff.
+Textured world particles resolve their atlas identifier once at spawn through `ParticleTextures`;
+the render loop reuses the cached `Identifier` and render type instead of building a path string every
+frame. The settings, population maintenance and exact trail fade still need the same-version diff.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 

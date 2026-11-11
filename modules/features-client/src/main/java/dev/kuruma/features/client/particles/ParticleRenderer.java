@@ -109,7 +109,7 @@ public final class ParticleRenderer {
             float z = worldZ - (float) cameraPos.z;
             float alpha = particle.alpha();
             if (mode.textured()) {
-                Identifier texture = texture(mode, particle.glyphTexture());
+                Identifier texture = particle.texture();
                 RenderType renderType = renderTypes.computeIfAbsent(
                     texture,
                     KurumaRenderTypes::additiveTextured
@@ -129,7 +129,7 @@ public final class ParticleRenderer {
                     partialTick
                 );
             } else if (mode == ParticleMode.CUBE || mode == ParticleMode.PYRAMID) {
-                Identifier bloomTexture = texture(ParticleMode.BLOOM, null);
+                Identifier bloomTexture = ParticleTextures.texture(ParticleMode.BLOOM, null);
                 RenderType bloomType = renderTypes.computeIfAbsent(
                     bloomTexture,
                     KurumaRenderTypes::additiveTextured
@@ -480,21 +480,6 @@ public final class ParticleRenderer {
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(LightTexture.FULL_BRIGHT)
             .setNormal(entry, 0.0f, 0.0f, 1.0f);
-    }
-
-    private static Identifier texture(ParticleMode mode, String glyph) {
-        String path;
-        if (mode == ParticleMode.GLYPH) {
-            path = "glyph/" + glyph;
-        } else if (mode == ParticleMode.THINGS) {
-            path = "glyph_alt/" + glyph;
-        } else {
-            path = mode.textureFile();
-        }
-        return Identifier.fromNamespaceAndPath(
-            "kuruma_features_client",
-            "textures/particles/" + path
-        );
     }
 
     private int color(
