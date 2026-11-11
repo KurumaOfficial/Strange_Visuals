@@ -6,6 +6,7 @@
   "description": "${module_description}",
   "environment": "client",
   "license": "All-Rights-Reserved",
+  "accessWidener": "kuruma_render.accesswidener",
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "~${minecraft_version}",

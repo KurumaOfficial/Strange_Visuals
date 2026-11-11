@@ -207,15 +207,9 @@ Kuruma naming rule.
 
 ### 1.11. Trails tail texture
 
-| Файл Kuruma | Источник Soup | Назначение | Статус |
-|---|---|---|---|
-| `tail.png` | `assets/minecraft/textures/particles/firefly.png` | Tail billboard | `PORTED` |
-
-Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/particles/`.
-
-The 256×256 RGBA firefly mask is reused from the already alpha-converted TargetHud `bloom.png`
-copy. Soup renders Tail billboards with additive blending; Kuruma uses the vanilla
-`entityTranslucentEmissive` alpha path.
+Trails Tail reuses `firefly.png` with the same additive textured pipeline as the AmbientParticles
+firefly trail. Soup also uses `assets/minecraft/textures/particles/firefly.png` for both, so no
+separate Kuruma tail copy is shipped.
 
 ### 1.12. TargetRender textures
 
@@ -268,8 +262,9 @@ Location: `modules/features-client/src/main/resources/assets/kuruma_features_cli
 The masks are alpha-converted Soup luminance masks. The shared `ParticleRenderer` consumes them
 through `entityTranslucentEmissive`; Cube/Pyramid/Network are geometry and have no textures.
 `F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles` and `F047 KillEffect` use this
-texture set and the shared Glyph/Things pools. `F039` additionally renders the separate Firefly
-trail through `entityTranslucentEmissive`. Soup's `glyph_alt/holo.png` and `glyph_alt/holo_2.png`
+texture set and the shared Glyph/Things pools. `firefly.png` is the exception: it keeps Soup's
+original grayscale RGB with opaque alpha and is consumed by the additive textured pipeline for the
+AmbientParticles Firefly trail and Trails Tail. Soup's `glyph_alt/holo.png` and `glyph_alt/holo_2.png`
 are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the `ParticleGlyphs` pools
 reference only the packaged names and a test verifies every file exists.
 

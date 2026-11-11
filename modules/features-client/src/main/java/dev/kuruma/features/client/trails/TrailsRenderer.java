@@ -6,6 +6,7 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.render.WorldGeometry;
+import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -30,19 +31,19 @@ import java.util.UUID;
  * Soup-compatible trail renderer.
  *
  * <p>Trail quads reuse the translucent vanilla {@code lightning} render type, debug lines reuse
- * {@code lines}, and Tail billboards reuse {@code entityTranslucentEmissive} with the Soup firefly
- * texture.</p>
+ * {@code lines}, and Tail billboards use the Soup additive firefly texture path.</p>
  */
 final class TrailsRenderer {
     private static final Identifier TAIL_TEXTURE = Identifier.fromNamespaceAndPath(
         "kuruma_features_client",
-        "textures/particles/tail.png"
+        "textures/particles/firefly.png"
     );
     private static final float TAIL_SIZE = 0.6f;
 
     private final TrailsSettings settings;
     private final ThemeService theme;
     private final FriendService friends;
+    private final RenderType tailType = KurumaRenderTypes.additiveTextured(TAIL_TEXTURE);
     private final int[] palette = new int[4];
     private final Quaternionf billboardRotation = new Quaternionf();
 
@@ -67,7 +68,6 @@ final class TrailsRenderer {
         int paletteSize = updatePalette();
         boolean trailsMode = settings.players() == TrailPlayers.TRAIL;
         boolean tailMode = settings.players() == TrailPlayers.TAIL;
-        RenderType tailType = RenderTypes.entityTranslucentEmissive(TAIL_TEXTURE);
         boolean drewTrails = false;
         boolean drewLines = false;
         boolean drewTails = false;

@@ -71,6 +71,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 |---|---|---|
 | `open_menu` | — | открыть меню Kuruma |
 | `close_menu` | — | закрыть текущий screen |
+| `clear_chat` | — | очистить историю чата (для чистых capture) |
 | `set_setting` | `feature`, `setting`, `value` | изменить настройку; для `KEYBIND` значение — GLFW key code |
 | `set_feature` | `feature`, `enabled` | включить/выключить фичу и сохранить состояние |
 | `set_bind` | `feature`, `key` | задать module-level байнд (`key=-1` очищает); ключ или mouse button, сохраняется в конфиг |

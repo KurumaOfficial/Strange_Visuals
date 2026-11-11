@@ -2,12 +2,12 @@ package dev.kuruma.features.client.ambientparticles;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -15,14 +15,14 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Renders the Firefly trail with the shared emissive texture path.
+ * Renders the Firefly trail through the Soup additive textured path.
  */
 final class FireflyRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
         "kuruma_features_client",
         "textures/particles/firefly.png"
     );
-    private final RenderType renderType = RenderTypes.entityTranslucentEmissive(TEXTURE);
+    private final RenderType renderType = KurumaRenderTypes.additiveTextured(TEXTURE);
 
     void render(
         WorldRenderContext context,

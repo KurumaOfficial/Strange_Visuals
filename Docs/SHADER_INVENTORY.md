@@ -65,6 +65,12 @@ the Soup shader port starts.
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
 | K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
 | K5 | `kuruma:core/sdf_arc` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_arc` | `PORTED` (new) |
+| K6 | `kuruma:core/particle_additive` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive` | `PORTED` (new) |
+
+K6 is the first world-space Kuruma pipeline: Soup's textured particle batch (`POSITION_TEX_COLOR`,
+depth test on, depth write off, no cull) with additive `SRC_ALPHA, ONE` blending. The AmbientParticles
+Firefly trail and Trails Tail consume it through cached `KurumaRenderTypes.additiveTextured` render
+types; `KurumaRender.warmUp` precompiles it together with the GUI pipelines.
 
 K2 now also carries per-vertex four-corner colors through
 `SdfGradientRectangleRenderState`; this is the same shader and pipeline, not a separate Soup
@@ -200,9 +206,9 @@ The `F045 HandTweaks` feature only transforms the existing first-person item pos
 `PoseStack`; the vanilla item render types and pipelines stay in use. It introduces no shader,
 render type or pipeline.
 
-The `F033 Trails` feature reuses `debugQuads` for the ribbon, `lines` for debug edges and
-`entityTranslucentEmissive` with the firefly texture for Tail billboards. It introduces no custom
-shader, render type or pipeline.
+The `F033 Trails` feature reuses `debugQuads` for the ribbon and `lines` for debug edges. Tail
+billboards use `kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` with the
+Soup firefly texture, matching Soup's additive `SRC_ALPHA, ONE` Tail batch.
 
 The `F032 TargetRender` feature reuses `entityTranslucentEmissive` for Legacy and Ghosts billboards
 and `lines` for the Circle ring. It introduces no custom shader, render type or pipeline.
@@ -210,9 +216,10 @@ and `lines` for the Circle ring. It introduces no custom shader, render type or 
 new shader, render type or pipeline either.
 
 The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
-and `F047 KillEffect`) reuses `entityTranslucentEmissive` for textured modes and `lines` for
-Cube/Pyramid/Network. The Ambient firefly trail also uses `entityTranslucentEmissive` and flushes
-one batch per frame. No custom shader, render type or pipeline is introduced.
+and `F047 KillEffect`) still reuses `entityTranslucentEmissive` for textured modes and `lines` for
+Cube/Pyramid/Network. The Ambient firefly trail is the exception: it uses
+`kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` and flushes one batch per
+frame, matching Soup's additive firefly batch.
 
 `F014 Notifications` reuses the existing HUD SDF panels, `GUI_TEXTURED` for the bell icon and the
 Inter font. It introduces no custom shader, render type or pipeline.

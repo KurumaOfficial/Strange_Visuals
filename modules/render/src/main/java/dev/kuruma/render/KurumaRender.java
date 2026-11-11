@@ -755,15 +755,25 @@ public final class KurumaRender {
                 LOGGER.error("Kuruma pipeline {} failed to compile", Pipelines.SDF_ARC.getLocation());
                 return false;
             }
+            CompiledRenderPipeline particle = device.precompilePipeline(Pipelines.PARTICLE_ADDITIVE);
+            if (!particle.isValid()) {
+                warmUpFailed = true;
+                LOGGER.error(
+                    "Kuruma pipeline {} failed to compile",
+                    Pipelines.PARTICLE_ADDITIVE.getLocation()
+                );
+                return false;
+            }
             warmedUp = true;
             LOGGER.info(
-                "Kuruma render pipelines warmed up: {}, {}, {}, {}, {}, {}",
+                "Kuruma render pipelines warmed up: {}, {}, {}, {}, {}, {}, {}",
                 Pipelines.GUI_SOLID.getLocation(),
                 Pipelines.SDF_RECT.getLocation(),
                 Pipelines.GUI_TEXT.getLocation(),
                 Pipelines.SDF_OUTLINE.getLocation(),
                 Pipelines.GUI_INVERT.getLocation(),
-                Pipelines.SDF_ARC.getLocation()
+                Pipelines.SDF_ARC.getLocation(),
+                Pipelines.PARTICLE_ADDITIVE.getLocation()
             );
             return true;
         } catch (RuntimeException exception) {

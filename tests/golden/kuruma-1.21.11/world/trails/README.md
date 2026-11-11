@@ -20,7 +20,7 @@ The Soup `1.21.4` reference `tests/golden/soup-1.21.4/trails.png` uses the same 
 and sideways movement. Soup's ribbon is longer and more translucent with a stronger gradient;
 Kuruma's `debugQuads` ribbon is shorter and more solid. The pink Sync color matches. Soup uses a
 custom no-cull/no-depth-write `POSITION_COLOR` layer; Kuruma reuses `debugQuads` for the ribbon,
-which can introduce depth-write differences. Tail billboards use the vanilla
-`entityTranslucentEmissive` alpha path instead of Soup's additive blend. Exact alpha/gradient,
-ribbon length and depth behavior remain parity items; the player skin/items differ between the two
-saves.
+which can introduce depth-write differences. Tail billboards now use the additive
+`particle_additive` pipeline and the Soup grayscale firefly texture, matching Soup's additive blend.
+Exact alpha/gradient, ribbon length and depth behavior remain parity items; the player skin/items
+differ between the two saves.

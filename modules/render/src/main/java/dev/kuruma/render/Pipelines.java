@@ -3,6 +3,8 @@ package dev.kuruma.render;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -16,6 +18,17 @@ import dev.kuruma.api.Kuruma;
  * a one-time warm-up so a broken shader is reported before the first visible draw.</p>
  */
 public final class Pipelines {
+    /**
+     * Soup's additive particle blend: {@code SRC_ALPHA, ONE}.
+     *
+     * <p>Blaze3D's built-in {@link BlendFunction#ADDITIVE} is {@code ONE, ONE}; Soup multiplies the
+     * source by its alpha before adding, so the trail quads accumulate into a white-hot core.</p>
+     */
+    public static final BlendFunction ADDITIVE_SRC_ALPHA = new BlendFunction(
+        SourceFactor.SRC_ALPHA,
+        DestFactor.ONE
+    );
+
     /**
      * GUI solid-color pipeline.
      *
@@ -150,6 +163,27 @@ public final class Pipelines {
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * World-space additive textured quads used by the Soup particle trail ports.
+     *
+     * <p>Matches Soup's {@code POSITION_TEX_COLOR} batch: depth test on, depth write off, no cull,
+     * and additive {@code SRC_ALPHA, ONE} blending. The texture is bound through {@code Sampler0}.
+     * </p>
+     */
+    public static final RenderPipeline PARTICLE_ADDITIVE = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/particle_additive"))
+        .withVertexShader(Kuruma.id("core/particle_additive"))
+        .withFragmentShader(Kuruma.id("core/particle_additive"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(ADDITIVE_SRC_ALPHA)
+        .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
         .withDepthWrite(false)
         .withCull(false)
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
