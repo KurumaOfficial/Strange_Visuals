@@ -181,10 +181,12 @@ final class TargetHudRenderer {
         float originX;
         float originY;
         float particleDepth = 1.0f;
+        boolean renderPanel = target != null && animation >= 0.01f;
         boolean renderParticleOverlay = true;
         if (settings.displayMode() == TargetHudDisplayMode.THREE_D && target != null) {
             ScreenPoint point = project(graphics, target, partialTick, height);
             if (point == null) {
+                renderPanel = false;
                 renderParticleOverlay = false;
                 originX = x + width / 2.0f;
                 originY = y + height / 2.0f;
@@ -198,7 +200,7 @@ final class TargetHudRenderer {
             originY = y + height / 2.0f;
         }
 
-        if (target != null && animation >= 0.01f) {
+        if (renderPanel) {
             float scaleMultiplier = settings.animationMode() == TargetHudAnimationMode.FADE
                 ? 1.0f
                 : animation;
