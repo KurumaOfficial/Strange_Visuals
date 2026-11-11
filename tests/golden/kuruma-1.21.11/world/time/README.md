@@ -12,6 +12,7 @@ The value is Soup's raw day-time mapping: the mixin sets `ClientLevelData.dayTim
 Smoke checks covered `0` (sunrise), `6` (noon), `12` (sunset), `18` (night) and the feature off
 (server time `6000`). Disabling the feature immediately restores the server-driven time.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. The exact hour-to-day-time mapping and packet/tick interaction remain parity
-items.
+The Soup `1.21.4` reference is `tests/golden/soup-1.21.4/time.png` at the same `time=12.0` and spawn
+viewpoint. The `hours × 1000` mapping matches (both show the sunset phase), but 1.21.11's sky and
+lighting render cooler/bluer than 1.21.4, so the exact sky gradient remains a version-dependent
+parity item.

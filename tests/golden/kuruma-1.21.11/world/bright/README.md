@@ -10,6 +10,6 @@ and the held hand are fully lit while the sky stays night-dark. The smoke run al
 `bright=0.5` (intermediate light) and `bright=0.0` (identical to vanilla); disabling the feature
 immediately restores the vanilla gamma.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. The exact night-light level produced by Soup's gamma override remains a
-parity item.
+The Soup `1.21.4` reference is `tests/golden/soup-1.21.4/bright.png` at the same night time and
+spawn viewpoint. Both show fully lit terrain/water with a dark night sky, matching the `bright=1.0`
+gamma override. The automated same-version pixel diff is still pending.

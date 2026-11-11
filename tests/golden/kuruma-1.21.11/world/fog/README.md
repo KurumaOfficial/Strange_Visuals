@@ -15,6 +15,7 @@ Smoke checks covered `fogdistance=20` (near-total blue when combined with a cust
 black blindness fog, no custom tint). Other gated cases are water/lava/powder-snow submersion and
 darkness.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup's 1.21.4 `BackgroundRenderer` split is now a single `FogData` upload;
-the exact sky tint and 2-block start remain parity items.
+The Soup `1.21.4` reference is `tests/golden/soup-1.21.4/fog.png` at the same spawn viewpoint.
+Both show the pink theme-synced terrain fog, pink/purple horizon and tinted clouds with the default
+`fogdistance=100`. Soup's `BackgroundRenderer` split is a single `FogData` upload in 1.21.11; the
+exact sky tint and 2-block start remain version-sensitive parity items.

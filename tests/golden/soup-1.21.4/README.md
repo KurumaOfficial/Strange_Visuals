@@ -36,6 +36,9 @@ constants can differ even when the Soup geometry matches.
 | `moduleslist-categories.png` | ModulesList with `KeyBind`, `Theme` and the `HUD` category row. |
 | `blockhighlight.png` | BlockHighLight on a stone block, pink fill/outline. |
 | `hitboxes.png` | Hitboxes on a cow and pig, pink fill/outline. |
+| `time.png` | Time module at `time=12.0`, sunset phase. |
+| `bright.png` | Bright `1.0` at night, terrain fully lit. |
+| `fog.png` | Fog default `fogdistance=100`, pink theme fog. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
