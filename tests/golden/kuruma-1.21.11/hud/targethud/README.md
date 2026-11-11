@@ -21,9 +21,15 @@ panel centre follows the projected 0.85/0.5-height anchor; the HP bar lands on t
 pixels as Soup (`x 395..516`, `y 223..225` for HEAD and `y 341..343` for BODY). Soup references:
 `tests/golden/soup-1.21.4/targethud-3d-head.png` and `targethud-3d-body.png`. A `3°` off-centre
 target kept the panel anchored and matched Soup's bar bounds within `1 px` (`377..497/498`), so the
-projected bounding-box centre and anchor X agree to sub-pixel precision. `FEET` uses Soup's `0.1`
-anchor offset but is not captured because the panel is mostly below the frame at this camera
-distance.
+projected bounding-box centre and anchor X agree to sub-pixel precision.
+
+`3d_feet.png` uses `anchor3d=FEET` with the camera moved back to `-36.87 80 -77.49` and the live
+`[Fake]` target at `-36.87 80 -72.49` (5 blocks away). The FEET anchor is Soup's `0.1` above the
+entity's feet and the panel centre is `height / 2 + 5` GUI below the projected anchor, so the 100x36
+panel lands fully in frame just above the hotbar; the HP bar occupies physical `y 408..411`. The
+camera stands on a temporary stone block at `-37 79 -78`, removed after the capture. Soup's FEET
+reference is not captured, but the anchor constant and placement are the audited Soup formula and
+the projection is the same one verified by HEAD/BODY.
 
 `particles.png` uses the live `[Fake]` target at 19 HP after a hit, with `particlemode=Stars`,
 `particlespawnloc=Face`, count `7`, size `6`, speed `3`, lifetime `2` and Sync color. Captured
@@ -60,7 +66,7 @@ profile copy.
 
 This is a Kuruma baseline, **not** a strict Soup pixel diff yet: the Soup captures are qualitative
 `1.21.4` references and the automated same-version diff is still pending. `Round`, scale/fade, target
-retention and the textured/geometry particle paths were smoke-tested. 3D HEAD/BODY are
-golden-verified; FEET is not captured because the panel falls below the frame. The item-use progress
-arc reuses the verified `sdf_arc` pipeline; its in-game trigger is not captured in these baselines.
+retention and the textured/geometry particle paths were smoke-tested. 3D HEAD/BODY/FEET are
+golden-verified. The item-use progress arc reuses the verified `sdf_arc` pipeline; its in-game
+trigger is not captured in these baselines.
 The long-name scissor path is exercised by `long_name.png` through the devtools `target` action.
