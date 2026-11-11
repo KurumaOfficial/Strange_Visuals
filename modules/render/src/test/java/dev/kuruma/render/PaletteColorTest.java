@@ -33,6 +33,15 @@ class PaletteColorTest {
     }
 
     @Test
+    void alphaReplacementClampsAndTruncates() {
+        assertEquals(0xFFFF0000, PaletteColor.withAlpha(0x80FF0000, 1.0f));
+        assertEquals(0x66FF0000, PaletteColor.withAlpha(0xFFFF0000, 0.4f));
+        assertEquals(0x7FFF0000, PaletteColor.withAlpha(0xFFFF0000, 0.5f));
+        assertEquals(0x00FF0000, PaletteColor.withAlpha(0xFFFF0000, 0.0f));
+        assertEquals(0xFFFF0000, PaletteColor.withAlpha(0xFFFF0000, 2.0f));
+    }
+
+    @Test
     void emptyPaletteFallsBackToWhite() {
         assertEquals(0xFFFFFFFF, PaletteColor.wave(null, 0, 0L, 1.0f, 0));
         assertEquals(0x80FFFFFF, PaletteColor.vertex(new int[0], 0, 0, 0L, 0.5f));

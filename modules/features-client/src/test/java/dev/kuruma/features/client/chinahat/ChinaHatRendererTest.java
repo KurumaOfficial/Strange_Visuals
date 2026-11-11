@@ -23,14 +23,6 @@ class ChinaHatRendererTest {
     }
 
     @Test
-    void alphaReplacementClamps() {
-        assertEquals(0xFFFF0000, ChinaHatRenderer.withAlpha(0x80FF0000, 1.0f));
-        assertEquals(0x66FF0000, ChinaHatRenderer.withAlpha(0xFFFF0000, 0.4f));
-        assertEquals(0x00FF0000, ChinaHatRenderer.withAlpha(0xFFFF0000, 0.0f));
-        assertEquals(0xFFFF0000, ChinaHatRenderer.withAlpha(0xFFFF0000, 2.0f));
-    }
-
-    @Test
     void otherPlayersNeedFriendsAndTheFriendSwitch() {
         assertTrue(ChinaHatRenderer.shouldRenderOther(true, true));
         assertFalse(ChinaHatRenderer.shouldRenderOther(true, false));

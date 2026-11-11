@@ -94,6 +94,21 @@ public final class PaletteColor {
     }
 
     /**
+     * Replaces the alpha channel using Soup's raw {@code (int) (alpha * 255)} cast.
+     *
+     * <p>Soup uses this truncating replacement for firefly trails, hat geometry and HUD particles,
+     * while {@link #multiplyAlpha(int, float)} follows {@code ColorUtil.multAlpha}'s rounding.</p>
+     *
+     * @param color ARGB color
+     * @param alpha alpha multiplier in {@code [0, 1]}
+     * @return color with the replaced alpha
+     */
+    public static int withAlpha(int color, float alpha) {
+        int value = (int) (Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f);
+        return (value << 24) | (color & 0x00FFFFFF);
+    }
+
+    /**
      * Returns Soup's animated brighter/darker accent shade.
      *
      * <p>Matches {@code ColorUtil.fade(8, index, brighter, darker)}: an 8 ms-per-step cycle folded

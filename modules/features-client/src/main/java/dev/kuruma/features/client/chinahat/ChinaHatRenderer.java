@@ -156,9 +156,9 @@ final class ChinaHatRenderer {
             float z2 = -Mth.cos(angle2) * RADIUS;
             int base1 = gradientColor(angle);
             int base2 = gradientColor(angle + STEP);
-            int center = withAlpha(base1, settings.centerAlpha());
-            int edge1 = withAlpha(base1, settings.edgeAlpha());
-            int edge2 = withAlpha(base2, settings.edgeAlpha());
+            int center = PaletteColor.withAlpha(base1, settings.centerAlpha());
+            int edge1 = PaletteColor.withAlpha(base1, settings.edgeAlpha());
+            int edge2 = PaletteColor.withAlpha(base2, settings.edgeAlpha());
             triangle(
                 pose, consumer,
                 center, edge1, edge2,
@@ -166,9 +166,9 @@ final class ChinaHatRenderer {
                 x1, 0.0f, z1,
                 x2, 0.0f, z2
             );
-            int darkCenter = withAlpha(darken(base1, 1), settings.centerAlpha());
-            int darkEdge1 = withAlpha(darken(base1, 4), settings.edgeAlpha());
-            int darkEdge2 = withAlpha(darken(base2, 4), settings.edgeAlpha());
+            int darkCenter = PaletteColor.withAlpha(darken(base1, 1), settings.centerAlpha());
+            int darkEdge1 = PaletteColor.withAlpha(darken(base1, 4), settings.edgeAlpha());
+            int darkEdge2 = PaletteColor.withAlpha(darken(base2, 4), settings.edgeAlpha());
             triangle(
                 pose, consumer,
                 darkCenter, darkEdge2, darkEdge1,
@@ -276,18 +276,6 @@ final class ChinaHatRenderer {
             b -= b / 10;
         }
         return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    /**
-     * Replaces the alpha channel.
-     *
-     * @param color ARGB color
-     * @param alpha alpha in {@code [0, 1]}
-     * @return color with the new alpha
-     */
-    static int withAlpha(int color, float alpha) {
-        int outAlpha = (int) (Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f);
-        return (outAlpha << 24) | (color & 0x00FFFFFF);
     }
 
 }

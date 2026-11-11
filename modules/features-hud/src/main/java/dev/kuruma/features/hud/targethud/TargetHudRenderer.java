@@ -4,6 +4,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.Pipelines;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
@@ -1099,7 +1100,7 @@ final class TargetHudRenderer {
         float depthScale
     ) {
         int size = Math.max(1, Math.round(particle.size() * depthScale));
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().rotate((float) Math.toRadians(rotation));
@@ -1130,7 +1131,7 @@ final class TargetHudRenderer {
         float depthScale
     ) {
         int size = HudPaint.geometricBloomSize(particle.size() * depthScale);
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         graphics.blit(
             Pipelines.GUI_TEXTURED_ADDITIVE,
             MODE_TEXTURES[TargetHudParticleMode.BLOOM.ordinal()],
@@ -1158,7 +1159,7 @@ final class TargetHudRenderer {
         float depthScale
     ) {
         float[] projected = projectCube(particle.size() * depthScale, rotation);
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         for (int i = 0; i < CUBE_EDGES.length; i++) {
             int a = CUBE_EDGES[i][0];
             int b = CUBE_EDGES[i][1];
@@ -1215,7 +1216,7 @@ final class TargetHudRenderer {
         float depthScale
     ) {
         float[] projected = projectPyramid(particle.size() * depthScale, rotation);
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         for (int i = 0; i < PYRAMID_EDGES.length; i++) {
             int a = PYRAMID_EDGES[i][0];
             int b = PYRAMID_EDGES[i][1];
@@ -1314,7 +1315,7 @@ final class TargetHudRenderer {
                     secondX,
                     secondY,
                     LINE_THICKNESS,
-                    HudPaint.withAlpha(color, linkAlpha)
+                    PaletteColor.withAlpha(color, linkAlpha)
                 );
                 linkCounts[i]++;
                 linkCounts[j]++;

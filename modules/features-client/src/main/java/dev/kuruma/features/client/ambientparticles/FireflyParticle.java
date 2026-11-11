@@ -131,19 +131,12 @@ public final class FireflyParticle {
                 customColors.length - 2
             );
             float local = scaled - segment;
-            return withAlpha(
+            return PaletteColor.withAlpha(
                 PaletteColor.mix(customColors[segment], customColors[segment + 1], local),
                 alpha
             );
         }
-        return withAlpha(color, alpha);
-    }
-
-    private static int withAlpha(int color, float alpha) {
-        int alphaByte = (int) (
-            Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f
-        );
-        return (alphaByte << 24) | (color & 0x00FFFFFF);
+        return PaletteColor.withAlpha(color, alpha);
     }
 
     /**

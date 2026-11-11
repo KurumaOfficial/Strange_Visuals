@@ -3,6 +3,7 @@ package dev.kuruma.features.hud.trinket;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.Pipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -303,7 +304,7 @@ final class TrinketRenderer {
             256,
             256,
             256,
-            HudPaint.withAlpha(color, opacity)
+            PaletteColor.withAlpha(color, opacity)
         );
     }
 
@@ -561,7 +562,7 @@ final class TrinketRenderer {
         float partialTick
     ) {
         int size = Math.max(1, Math.round(particle.size()));
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
         float rotation = Mth.lerp(
@@ -597,7 +598,7 @@ final class TrinketRenderer {
         float partialTick
     ) {
         int size = HudPaint.geometricBloomSize(particle.size());
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
         graphics.blit(
@@ -629,7 +630,7 @@ final class TrinketRenderer {
             particle.rotation()
         );
         float[] projected = projectCube(particle.size(), rotation);
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
         for (int index = 0; index < CUBE_EDGES.length; index++) {
@@ -659,7 +660,7 @@ final class TrinketRenderer {
             particle.rotation()
         );
         float[] projected = projectPyramid(particle.size(), rotation);
-        int color = HudPaint.withAlpha(particle.color(), alpha);
+        int color = PaletteColor.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
         for (int index = 0; index < PYRAMID_EDGES.length; index++) {
@@ -726,7 +727,7 @@ final class TrinketRenderer {
                     b.x(),
                     b.y(),
                     LINE_THICKNESS,
-                    HudPaint.withAlpha(color, alpha)
+                    PaletteColor.withAlpha(color, alpha)
                 );
                 linkCounts[first]++;
                 linkCounts[second]++;

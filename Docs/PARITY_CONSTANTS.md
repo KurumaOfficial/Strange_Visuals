@@ -381,8 +381,10 @@ implemented: textured atlases, random Glyph/Things variants, Cube/Pyramid wirefr
 links. `Stars` is reference-captured after a fake-player hit and matches Soup's sprite, count, size
 and client-color mix; `Cube`, `Pyramid` and `Network2D` are also reference-captured and match their
 wireframe/link geometry. The remaining textured variants share the Stars sprite path. The item-use
-progress arc is implemented on `sdf_arc`. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4
-pixel diff confirms the exact geometry and animation curves.
+progress arc is implemented on `sdf_arc`. Particle and Network2D link alpha use Soup's raw
+`(int) (alpha × 255)` replacement through `PaletteColor.withAlpha`, while panel fills keep
+`ColorUtil.multAlpha`'s rounding. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff
+confirms the exact geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 
@@ -1427,7 +1429,9 @@ icon texture sizing and panel collision order.
 
 Kuruma renders trinket particles independently of TargetHud's `particles` setting; Soup's
 `TargetHudParticle.render` skips them when that setting is off. With Soup defaults both are on, so
-the visible default behaviour matches, and the port avoids a cross-feature dependency.
+the visible default behaviour matches, and the port avoids a cross-feature dependency. Trail,
+particle and Network2D link alpha use Soup's truncating `(int) (alpha × 255)` replacement through
+`PaletteColor.withAlpha`.
 
 ### 3.44. TabList (Soup `TabList` module)
 
