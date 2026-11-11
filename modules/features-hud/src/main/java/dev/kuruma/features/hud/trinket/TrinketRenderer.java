@@ -49,6 +49,7 @@ final class TrinketRenderer {
     private final ThemeService theme;
     private final Deque<PositionRecord> dragHistory = new ArrayDeque<>();
     private final Deque<TrailFrame> trailFrames = new ArrayDeque<>();
+    private final Deque<TrailFrame> trailFramePool = new ArrayDeque<>();
     private final List<TrinketParticle> particles = new ArrayList<>();
     private final float[] cubeProjection = new float[HudParticleGeometry.CUBE_PROJECTION_LENGTH];
     private final float[] pyramidProjection = new float[HudParticleGeometry.PYRAMID_PROJECTION_LENGTH];
@@ -156,12 +157,17 @@ final class TrinketRenderer {
 
     private void saveTrailFrame(long now) {
         if (now - lastTrailSaveTime >= TRAIL_SAVE_INTERVAL_MS) {
-            trailFrames.addFirst(new TrailFrame(posX, posY, now));
+            TrailFrame frame = trailFramePool.pollLast();
+            if (frame == null) {
+                frame = new TrailFrame();
+            }
+            frame.reset(posX, posY, now);
+            trailFrames.addFirst(frame);
             lastTrailSaveTime = now;
         }
         long maxAge = settings.trailLength() * TRAIL_SAVE_INTERVAL_MS;
         while (!trailFrames.isEmpty() && now - trailFrames.getLast().timestamp > maxAge) {
-            trailFrames.removeLast();
+            trailFramePool.addLast(trailFrames.removeLast());
         }
     }
 
@@ -820,7 +826,19 @@ final class TrinketRenderer {
     record Rect(float minX, float minY, float maxX, float maxY) {
     }
 
-    private record TrailFrame(float x, float y, long timestamp) {
+    private static final class TrailFrame {
+        private float x;
+        private float y;
+        private long timestamp;
+
+        private TrailFrame() {
+        }
+
+        private void reset(float x, float y, long timestamp) {
+            this.x = x;
+            this.y = y;
+            this.timestamp = timestamp;
+        }
     }
 
     private record PositionRecord(float x, float y, long time) {
