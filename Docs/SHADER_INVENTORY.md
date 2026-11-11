@@ -216,10 +216,9 @@ and `lines` for the Circle ring. It introduces no custom shader, render type or 
 new shader, render type or pipeline either.
 
 The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
-and `F047 KillEffect`) still reuses `entityTranslucentEmissive` for textured modes and `lines` for
-Cube/Pyramid/Network. The Ambient firefly trail is the exception: it uses
-`kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` and flushes one batch per
-frame, matching Soup's additive firefly batch.
+and `F047 KillEffect`) uses `kuruma:core/particle_additive` for textured modes and `lines` for
+Cube/Pyramid/Network. The Ambient firefly trail and Trails Tail also use the same additive pipeline
+through `KurumaRenderTypes.additiveTextured`, matching Soup's textured-particle blend.
 
 `F014 Notifications` reuses the existing HUD SDF panels, `GUI_TEXTURED` for the bell icon and the
 Inter font. It introduces no custom shader, render type or pipeline.

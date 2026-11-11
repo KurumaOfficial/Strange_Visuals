@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.client.render.WorldGeometry;
+import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LightTexture;
@@ -26,7 +27,7 @@ import java.util.Set;
 /**
  * Shared textured/line particle renderer.
  *
- * <p>Textured modes use {@code entityTranslucentEmissive}; Cube/Pyramid/Network use {@code lines}.
+ * <p>Textured modes use the Soup additive textured path; Cube/Pyramid/Network use {@code lines}.
  * All particles are grouped by render type and each batch is flushed once per frame.</p>
  */
 public final class ParticleRenderer {
@@ -85,7 +86,7 @@ public final class ParticleRenderer {
                 Identifier texture = texture(mode, particle.glyphTexture());
                 RenderType renderType = renderTypes.computeIfAbsent(
                     texture,
-                    RenderTypes::entityTranslucentEmissive
+                    KurumaRenderTypes::additiveTextured
                 );
                 usedTextured.add(renderType);
                 VertexConsumer consumer = consumers.getBuffer(renderType);

@@ -259,14 +259,15 @@ renderer; it adds no assets of its own.
 
 Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/particles/`.
 
-The masks are alpha-converted Soup luminance masks. The shared `ParticleRenderer` consumes them
-through `entityTranslucentEmissive`; Cube/Pyramid/Network are geometry and have no textures.
+The masks are stored as white RGB + alpha, except `firefly.png`, which keeps Soup's grayscale RGB
+with opaque alpha. The shared `ParticleRenderer` consumes them through the additive
+`kuruma:pipeline/particle_additive`; Cube/Pyramid/Network are geometry and have no textures.
 `F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles` and `F047 KillEffect` use this
-texture set and the shared Glyph/Things pools. `firefly.png` is the exception: it keeps Soup's
-original grayscale RGB with opaque alpha and is consumed by the additive textured pipeline for the
-AmbientParticles Firefly trail and Trails Tail. Soup's `glyph_alt/holo.png` and `glyph_alt/holo_2.png`
-are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the `ParticleGlyphs` pools
-reference only the packaged names and a test verifies every file exists.
+texture set and the shared Glyph/Things pools. `star.png`, `bloom_small.png`, `holo_3.png`,
+`sword.png`, `glyph_alt/logo.png` and `glyph_alt/logo_2.png` were normalized to white RGB so the
+additive blend matches Soup's grayscale-opaque originals. Soup's `glyph_alt/holo.png` and
+`glyph_alt/holo_2.png` are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the
+`ParticleGlyphs` pools reference only the packaged names and a test verifies every file exists.
 
 ### 1.14. Notifications bell
 

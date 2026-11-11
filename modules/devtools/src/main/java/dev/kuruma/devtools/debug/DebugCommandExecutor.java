@@ -159,6 +159,8 @@ public final class DebugCommandExecutor {
             case "open_menu" -> openMenu();
             case "close_menu" -> closeMenu();
             case "clear_chat" -> clearChat();
+            case "hit_result" -> hitResult();
+            case "vanilla_particles" -> vanillaParticles(arguments);
             case "open_chat" -> openChat();
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
@@ -200,6 +202,50 @@ public final class DebugCommandExecutor {
     private JsonObject clearChat() {
         minecraft.gui.getChat().clearMessages(true);
         return result("clear_chat", true);
+    }
+
+    private JsonObject hitResult() {
+        JsonObject response = result("hit_result", true);
+        if (minecraft.hitResult == null) {
+            response.addProperty("type", "NONE");
+            return response;
+        }
+        response.addProperty("type", minecraft.hitResult.getType().name());
+        response.addProperty("x", minecraft.hitResult.getLocation().x);
+        response.addProperty("y", minecraft.hitResult.getLocation().y);
+        response.addProperty("z", minecraft.hitResult.getLocation().z);
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult block) {
+            response.addProperty("blockPos", block.getBlockPos().toShortString());
+            if (minecraft.level != null) {
+                response.addProperty(
+                    "block",
+                    minecraft.level.getBlockState(block.getBlockPos()).toString()
+                );
+            }
+        }
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult entity) {
+            response.addProperty("entityId", entity.getEntity().getId());
+            response.addProperty("entityType", entity.getEntity().getType().toString());
+            response.addProperty("entityName", entity.getEntity().getName().getString());
+        }
+        return response;
+    }
+
+    private JsonObject vanillaParticles(JsonObject arguments) {
+        String mode = requireString(arguments, "mode");
+        net.minecraft.server.level.ParticleStatus status = switch (mode) {
+            case "ALL" -> net.minecraft.server.level.ParticleStatus.ALL;
+            case "DECREASED" -> net.minecraft.server.level.ParticleStatus.DECREASED;
+            case "MINIMAL" -> net.minecraft.server.level.ParticleStatus.MINIMAL;
+            default -> null;
+        };
+        if (status == null) {
+            return error("Unknown particle mode: " + mode);
+        }
+        minecraft.options.particles().set(status);
+        JsonObject response = result("vanilla_particles", true);
+        response.addProperty("mode", status.name());
+        return response;
     }
 
     private JsonObject openChat() {

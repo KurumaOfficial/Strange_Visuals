@@ -31,7 +31,8 @@ pending. The Soup `1.21.4` references `tests/golden/soup-1.21.4/ambientparticles
 hand item, so the backdrop differs; the particle field is the comparison focus.
 
 `ambientparticles.png`: Soup's small theme-tinted Stars are sparse and subtle like Kuruma's; the
-glyphs match (small pink star/flower shapes) and only the theme accent differs.
+glyphs match (small pink star/flower shapes) and only the theme accent differs. The shared textured
+particle batch now uses the same additive path, so the Stars accumulate a white-hot core like Soup.
 
 `ambientparticles-firefly.png`: Soup's 20-tick trails are long, soft, bright pink-white streaks with
 a white-hot core. Kuruma now uses the same additive grayscale texture path, so the white-hot core and

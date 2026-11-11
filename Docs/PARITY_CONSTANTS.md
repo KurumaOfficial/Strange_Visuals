@@ -1219,9 +1219,10 @@ still uses alpha billboards/lines while Soup uses additive textured batches.
 1.21.11 exposes `ClientboundEntityEventPacket` status 35 through
 `ClientPacketListener.handleEntityEvent`; the hook cancels vanilla handling, replays `TOTEM_USE` and
 the floating item, and forwards the entity to the feature. The Soup `1.21.4` reference shows much
-larger, softer and brighter additive Bloom glows than Kuruma's small dense dots.
-`TPP-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
-texture set, additive blend and emitter timing.
+larger, softer and brighter additive Bloom glows than the previous alpha path; Kuruma now uses the
+same additive `particle_additive` blend, so the white-hot core matches, but Soup's glows remain
+larger/softer. `TPP-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel
+diff confirms the texture set, exact scale and emitter timing.
 
 ### 3.38. HitParticles (Soup `HitParticles` module)
 
@@ -1251,8 +1252,9 @@ texture set, additive blend and emitter timing.
 The `AttackEntityCallback` listener must be registered before `FakePlayer`, otherwise Fabric stops
 the callback chain at FakePlayer's `FAIL` result and no hit particles spawn on the training dummy.
 `HP-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
-additive blend, particle scale and hit-position offset; the qualitative reference already shows a
-larger, brighter and denser burst than Kuruma's small, sparse particles.
+exact particle scale, bloom glow, spawn amount/timing and hit-position offset. Kuruma now uses the
+additive `particle_additive` blend, so the per-hit white-hot spark matches Soup's blend; the
+qualitative reference still shows a larger and denser burst.
 
 ### 3.39. AmbientParticles (Soup `AmbientParticles` module)
 
@@ -1286,9 +1288,10 @@ larger, brighter and denser burst than Kuruma's small, sparse particles.
 `AP-001..024` remain `CANDIDATE` until the same-version pixel diff is automated. The Soup `1.21.4`
 reference confirms the additive `SRC_ALPHA, ONE` blend with depth write off and the long, soft
 firefly trail shape. Kuruma now consumes the grayscale `firefly.png` through
-`kuruma:pipeline/particle_additive`; the remaining firefly gap is trail thickness/bloom and the
-random visible distribution. The settings, population maintenance and exact trail fade still need
-the same-version diff.
+`kuruma:pipeline/particle_additive`, and the shared textured batch (Stars/Hearts/Bloom and the other
+regular modes) uses the same additive pipeline; the remaining firefly gap is trail thickness/bloom
+and the random visible distribution. The settings, population maintenance and exact trail fade
+still need the same-version diff.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 
@@ -1319,9 +1322,10 @@ the same-version diff.
 | KE-023 | `THUNDER` | visual-only `LightningBolt` at the entity center | Soup `spawnThunderEffect` | Effect | Гром | `CANDIDATE` |
 | KE-024 | `SOUNDS` | seven `minecraft:kill_sounds/*` oggs | Soup `SoundManager` | Sound | Ассеты | `CANDIDATE` |
 
-`KE-001..024` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, thunder
-lifetime and sound timing. The friend branch is wired to `FriendService` but cannot trigger until a
-friend repository exists.
+`KE-001..024` stay `CANDIDATE` until a same-scene Soup 1.21.4 golden confirms the exact additive
+burst scale/lifetime, thunder lifetime and sound timing. Kuruma now uses the additive
+`particle_additive` blend, matching Soup's textured-particle blend; the friend branch is wired to
+`FriendService` but cannot trigger until a friend repository exists.
 
 ### 3.41. Notifications (Soup `Notifications` module)
 
