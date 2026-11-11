@@ -195,11 +195,12 @@ identifiers for `NotificationsFeature`.
 
 Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/circles/`.
 
-The decoded Soup sources are 512×512 white-on-black masks. Kuruma converts each pixel to white RGB
-with luminance as alpha, so the vanilla `entityTranslucentEmissive` pipeline can tint and blend the
-ring without a black background. `F040 HitBubbles` and `F031 JumpCircles` share the same four masks;
-JumpCircles defaults to `default.png`. The Soup `Holo` filename/style is renamed `Aura` under the
-Kuruma naming rule.
+The decoded Soup sources are 512×512 white-on-black masks. Kuruma stores them as white RGB with
+luminance alpha and consumes them through `kuruma:pipeline/particle_additive`, so the white core
+accumulates like Soup's grayscale-opaque originals without a black background. `F040 HitBubbles` and
+`F031 JumpCircles` share the same four masks and the shared `WorldBillboard` helpers; JumpCircles
+defaults to `default.png`. The Soup `Holo` filename/style is renamed `Aura` under the Kuruma naming
+rule.
 
 `F027 ChinaHat` ports no texture assets: the cone, gradient and brim outline are generated geometry.
 `F048 NameProtect` ports no assets; it rewrites rendered strings through the existing text pipeline.

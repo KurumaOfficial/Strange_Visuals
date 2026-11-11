@@ -182,15 +182,17 @@ The `F046 HitSounds` feature registers 16 vanilla-namespace sound events and reu
 `ClientLevel.playSound` through one volume `@ModifyVariable`; it introduces no shader, render type
 or pipeline.
 
-The `F040 HitBubbles` feature reuses `RenderTypes.entityTranslucentEmissive` with four
-alpha-converted Soup circle masks. It introduces no custom shader, render type or pipeline.
+The `F040 HitBubbles` feature reuses `kuruma:core/particle_additive` through
+`KurumaRenderTypes.additiveTextured` and the shared `WorldBillboard.cameraFacing` helper with the four
+circle masks. It reuses the K6 pipeline instead of introducing a separate shader or render type.
 
 The `F001 FakePlayer` feature reuses the vanilla `RemotePlayer` entity and player renderer. It
 introduces no custom shader, render type or pipeline.
 
-The `F031 JumpCircles` feature reuses `RenderTypes.entityTranslucentEmissive` with the shared
-alpha-converted Soup circle masks and one batch flush per frame. It introduces no custom shader,
-render type or pipeline.
+The `F031 JumpCircles` feature reuses `kuruma:core/particle_additive` through
+`KurumaRenderTypes.additiveTextured` and the shared `WorldBillboard.groundPlane` helper with the four
+circle masks and one batch flush per frame. It reuses the K6 pipeline instead of introducing a
+separate shader or render type.
 
 The `F027 ChinaHat` feature reuses the vanilla `debugQuads` (cone fill, both sides) and `lines`
 (brim outline) render types in `WorldRenderEvents.AFTER_ENTITIES`, with one flush after both passes.

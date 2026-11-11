@@ -4,13 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.WorldBillboard;
+import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
@@ -43,7 +42,7 @@ final class JumpCirclesRenderer {
         Vec3 cameraPos = camera.position();
         PoseStack pose = context.matrices();
         MultiBufferSource consumers = context.consumers();
-        RenderType renderType = RenderTypes.entityTranslucentEmissive(
+        RenderType renderType = KurumaRenderTypes.additiveTextured(
             settings.circleTexture().texture()
         );
         VertexConsumer consumer = consumers.getBuffer(renderType);
@@ -74,7 +73,15 @@ final class JumpCirclesRenderer {
                 );
                 spinRotation.rotationY((float) Math.toRadians(circle.rotationAngle()));
                 pose.mulPose(spinRotation);
-                quad(consumer, pose, size, color0, color1, color2, color3);
+                WorldBillboard.groundPlane(
+                    pose,
+                    consumer,
+                    size,
+                    color0,
+                    color1,
+                    color2,
+                    color3
+                );
             } finally {
                 pose.popPose();
             }
@@ -82,41 +89,6 @@ final class JumpCirclesRenderer {
         if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
             bufferSource.endBatch(renderType);
         }
-    }
-
-    private static void quad(
-        VertexConsumer consumer,
-        PoseStack pose,
-        float size,
-        int color0,
-        int color1,
-        int color2,
-        int color3
-    ) {
-        float half = size / 2.0f;
-        PoseStack.Pose entry = pose.last();
-        vertex(consumer, entry, -half, 0.0f, -half, 0.0f, 0.0f, color0);
-        vertex(consumer, entry, half, 0.0f, -half, 1.0f, 0.0f, color1);
-        vertex(consumer, entry, half, 0.0f, half, 1.0f, 1.0f, color2);
-        vertex(consumer, entry, -half, 0.0f, half, 0.0f, 1.0f, color3);
-    }
-
-    private static void vertex(
-        VertexConsumer consumer,
-        PoseStack.Pose entry,
-        float x,
-        float y,
-        float z,
-        float u,
-        float v,
-        int color
-    ) {
-        consumer.addVertex(entry, x, y, z)
-            .setColor(color)
-            .setUv(u, v)
-            .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(LightTexture.FULL_BRIGHT)
-            .setNormal(entry, 0.0f, 1.0f, 0.0f);
     }
 
     private int updatePalette() {

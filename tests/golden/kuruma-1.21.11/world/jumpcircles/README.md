@@ -9,7 +9,7 @@ viewpoint (`time=6000`, clear weather, full health/hunger, empty hotbar, no chat
 
 The devtools `jump` command called `LocalPlayer.jumpFromGround()`; the screenshot was taken about
 0.55 s later, while the 1.0 s appear stage and 1.5 s hold stage still overlap the player. The Soup
-Sync color tints the 2×1 ground quad with the theme accent (`0xFFE91E63`). The quad lies in the
+Sync color tints the 2×2 ground quad with the theme accent (`0xFFE91E63`). The quad lies in the
 world XZ plane at the take-off position plus `0.01`, the ground-plane equivalent of Soup's
 camera-relative `X90` quad, and rotates with the per-circle random angular velocity. All other
 Kuruma features are disabled.
@@ -20,9 +20,10 @@ appear/hold/disappear lifecycle. No texture, pipeline or batch errors were logge
 Kuruma name for Soup's `Holo` style.
 
 The Soup `1.21.4` reference `tests/golden/soup-1.21.4/jumpcircles.png` uses the same camera and
-position and shows the ring at the player's feet with the Sync pink. Kuruma matches the ground
-position and color, but Soup's ring is wider with a soft additive glow; Kuruma's flat ground quad is
-crisper and smaller. Soup hooks `LivingEntity.jump`; Kuruma approximates it in the client tick with
-an `onGround` transition plus `deltaY > 0.1`. Additive glow, radius and stage timing remain parity
-items. Soup's player wears diamond armor and holds a shield/torch; Kuruma's golden uses the save's
-skin/items, so those differences are not part of the circle comparison.
+position and shows the ring at the player's feet with the Sync pink. Kuruma now uses the additive
+`kuruma:pipeline/particle_additive` batch and the shared `WorldBillboard.groundPlane` helper, so the
+ring shares Soup's white-hot accumulation and depth-write-off behavior. Soup's ring is still wider
+and softer; exact radius and stage timing remain parity items. Soup hooks `LivingEntity.jump`;
+Kuruma approximates it in the client tick with an `onGround` transition plus `deltaY > 0.1`. Soup's
+player wears diamond armor and holds a shield/torch; Kuruma's golden uses the save's skin/items, so
+those differences are not part of the circle comparison.

@@ -949,11 +949,12 @@ confirms the exact sound set and volume behavior.
 | BB-020 | `DISAPPEAR_ROTATION` | roll × `(1 − disappearProgress)` | Soup renderer | Animation | Замедление | `CANDIDATE` |
 
 1.21.11 has no per-frame immediate world renderer for this feature; the bubble uses
-`RenderTypes.entityTranslucentEmissive` with alpha-converted Soup circle masks and flushes one
-batch after all bubbles. The Soup `Holo` style is renamed `Aura` under the Kuruma naming rule.
-`BB-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
-additive glow, exact billboard orientation and alpha/scale timing; the qualitative reference already
-shows a brighter/whiter Portal ring with a stronger additive glow than Kuruma's softer/pinker ring.
+`kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` and the shared
+`WorldBillboard.cameraFacing` helper with the Soup circle masks, flushing one batch after all
+bubbles. The Soup `Holo` style is renamed `Aura` under the Kuruma naming rule. `BB-001..020` stay
+`CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the exact billboard
+orientation and alpha/scale timing; the qualitative reference already shows the same bright additive
+Portal ring.
 
 ### 3.28. FakePlayer (Soup `FakePlayer` module)
 
@@ -1037,11 +1038,11 @@ golden confirms the exact cone proportions and gradient direction.
 
 1.21.11 has no exposed `LivingEntity.jump` hook usable here, so jump detection is approximated in
 the client tick from the take-off transition plus upward velocity; a normal jump and the devtools
-`jump` command both trigger it. The circle renders with
-`RenderTypes.entityTranslucentEmissive` and the shared alpha-converted Soup circle masks; the Soup
-`Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until the automated same-version Soup
-1.21.4 pixel diff confirms the ground-plane orientation, quad size and stage timing; the qualitative
-reference already shows Soup's wider, soft additive ring against Kuruma's crisper, smaller quad.
+`jump` command both trigger it. The circle renders with `kuruma:core/particle_additive` through
+`KurumaRenderTypes.additiveTextured` and the shared `WorldBillboard.groundPlane` helper with the Soup
+circle masks; the Soup `Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until the
+automated same-version Soup 1.21.4 pixel diff confirms the ground-plane orientation, quad size and
+stage timing; the qualitative reference already shows the same additive white-hot ring.
 
 ### 3.31. NameProtect (Soup `NameProtect` module)
 

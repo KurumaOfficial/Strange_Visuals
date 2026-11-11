@@ -17,9 +17,8 @@ the three animation channels and the full appear/hold/disappear lifecycle. No te
 entity-render errors were logged. `Aura` is the Kuruma name for Soup's `Holo` style.
 
 The Soup `1.21.4` reference `tests/golden/soup-1.21.4/hitbubbles.png` uses the same cow position and
-attack timing. Soup's Portal ring is brighter and whiter with a stronger additive glow, while
-Kuruma's ring is softer and pinker. Soup draws the circle textures with an additive blend; Kuruma
-converts the white-on-black masks to white RGB + luminance alpha and uses the vanilla
-`entityTranslucentEmissive` alpha blend. Additive glow, exact billboard tilt and stage timing remain
-parity items. The Soup scene also shows the platform's stone target block behind the cow; the Kuruma
-golden does not, but the cow and ring are the comparison focus.
+attack timing. Soup's Portal ring is brighter and whiter with a stronger additive glow. Kuruma now
+uses the additive `kuruma:pipeline/particle_additive` batch and the shared
+`WorldBillboard.cameraFacing` helper, so the ring shares Soup's white-hot accumulation and
+depth-write-off behavior. Exact billboard tilt and stage timing remain parity items. Both scenes show
+the stone target block behind the cow; the cow and ring are the comparison focus.
