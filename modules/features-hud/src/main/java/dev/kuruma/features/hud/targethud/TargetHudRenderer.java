@@ -184,6 +184,7 @@ final class TargetHudRenderer {
             : animation;
         float userScale = settings.scale();
 
+        float particleDepth = 1.0f;
         graphics.pose().pushMatrix();
         if (settings.displayMode() == TargetHudDisplayMode.THREE_D) {
             ScreenPoint point = project(graphics, target, partialTick, height);
@@ -191,6 +192,7 @@ final class TargetHudRenderer {
                 graphics.pose().popMatrix();
                 return;
             }
+            particleDepth = point.depthFactor();
             graphics.pose().translate(point.x + settings.xOffset(), point.y);
         } else {
             graphics.pose().translate(x + width / 2.0f, y + height / 2.0f);
@@ -205,7 +207,7 @@ final class TargetHudRenderer {
             renderDefault(graphics, target, width, height, alpha, visibility);
         }
         renderItemUse(graphics, target, partialTick, alpha, now);
-        renderParticles(graphics, partialTick, alpha);
+        renderParticles(graphics, partialTick, alpha, particleDepth);
         renderNetworkLinks(graphics, partialTick, alpha);
         graphics.pose().popMatrix();
     }
@@ -799,7 +801,8 @@ final class TargetHudRenderer {
             case BODY -> {
             }
         }
-        return new ScreenPoint(screenX, centerY);
+        float depth = Math.max(0.0f, Math.min(1.0f, ndcZ * 0.5f + 0.5f));
+        return new ScreenPoint(screenX, centerY, particleDepthFactor(depth));
     }
 
     private void updateParticlesOnHurt(Player target) {
@@ -948,7 +951,12 @@ final class TargetHudRenderer {
         }
     }
 
-    private void renderParticles(GuiGraphics graphics, float partialTick, float alpha) {
+    private void renderParticles(
+        GuiGraphics graphics,
+        float partialTick,
+        float alpha,
+        float depthScale
+    ) {
         List<TargetHudParticle> particles = state.particles();
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle particle = particles.get(i);
@@ -962,13 +970,22 @@ final class TargetHudRenderer {
                 + (particle.rotation() - particle.previousRotation()) * partialTick;
             Identifier texture = particle.texture();
             if (texture != null) {
-                renderTexturedParticle(graphics, texture, x, y, rotation, particle, particleAlpha);
+                renderTexturedParticle(
+                    graphics,
+                    texture,
+                    x,
+                    y,
+                    rotation,
+                    particle,
+                    particleAlpha,
+                    depthScale
+                );
             } else if (particle.type() == TargetHudParticleMode.CUBE) {
-                renderGeometricBloom(graphics, x, y, particle, particleAlpha);
-                renderCube(graphics, x, y, rotation, particle, particleAlpha);
+                renderGeometricBloom(graphics, x, y, particle, particleAlpha, depthScale);
+                renderCube(graphics, x, y, rotation, particle, particleAlpha, depthScale);
             } else if (particle.type() == TargetHudParticleMode.PYRAMID) {
-                renderGeometricBloom(graphics, x, y, particle, particleAlpha);
-                renderPyramid(graphics, x, y, rotation, particle, particleAlpha);
+                renderGeometricBloom(graphics, x, y, particle, particleAlpha, depthScale);
+                renderPyramid(graphics, x, y, rotation, particle, particleAlpha, depthScale);
             }
         }
     }
@@ -980,9 +997,10 @@ final class TargetHudRenderer {
         float y,
         float rotation,
         TargetHudParticle particle,
-        float alpha
+        float alpha,
+        float depthScale
     ) {
-        int size = Math.max(1, Math.round(particle.size()));
+        int size = Math.max(1, Math.round(particle.size() * depthScale));
         int color = HudPaint.withAlpha(particle.color(), alpha);
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
@@ -1010,9 +1028,10 @@ final class TargetHudRenderer {
         float x,
         float y,
         TargetHudParticle particle,
-        float alpha
+        float alpha,
+        float depthScale
     ) {
-        int size = HudPaint.geometricBloomSize(particle.size());
+        int size = HudPaint.geometricBloomSize(particle.size() * depthScale);
         int color = HudPaint.withAlpha(particle.color(), alpha);
         graphics.blit(
             Pipelines.GUI_TEXTURED_ADDITIVE,
@@ -1037,9 +1056,10 @@ final class TargetHudRenderer {
         float centerY,
         float rotation,
         TargetHudParticle particle,
-        float alpha
+        float alpha,
+        float depthScale
     ) {
-        float[] projected = projectCube(particle.size(), rotation);
+        float[] projected = projectCube(particle.size() * depthScale, rotation);
         int color = HudPaint.withAlpha(particle.color(), alpha);
         for (int i = 0; i < CUBE_EDGES.length; i++) {
             int a = CUBE_EDGES[i][0];
@@ -1093,9 +1113,10 @@ final class TargetHudRenderer {
         float centerY,
         float rotation,
         TargetHudParticle particle,
-        float alpha
+        float alpha,
+        float depthScale
     ) {
-        float[] projected = projectPyramid(particle.size(), rotation);
+        float[] projected = projectPyramid(particle.size() * depthScale, rotation);
         int color = HudPaint.withAlpha(particle.color(), alpha);
         for (int i = 0; i < PYRAMID_EDGES.length; i++) {
             int a = PYRAMID_EDGES[i][0];
@@ -1209,6 +1230,20 @@ final class TargetHudRenderer {
         INVISIBLE
     }
 
-    private record ScreenPoint(float x, float y) {
+    /**
+     * Returns Soup's 3D particle depth scale.
+     *
+     * <p>Soup clamps {@code 1 - depth / 10} to {@code [0.1, 1]}, where {@code depth} is the
+     * normalized NDC depth {@code z * 0.5 + 0.5}. The resulting scale is close to one but keeps
+     * particles slightly smaller on the far side of the target.</p>
+     *
+     * @param depth normalized depth in {@code [0, 1]}
+     * @return particle scale in {@code [0.9, 1]}
+     */
+    static float particleDepthFactor(float depth) {
+        return Math.max(0.1f, Math.min(1.0f, 1.0f - depth / 10.0f));
+    }
+
+    private record ScreenPoint(float x, float y, float depthFactor) {
     }
 }

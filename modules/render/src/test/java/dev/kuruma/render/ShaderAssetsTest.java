@@ -14,6 +14,12 @@ class ShaderAssetsTest {
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_outline.fsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_text.vsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_text.fsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_textured.vsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_textured.fsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_arc.vsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_arc.fsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/particle_textured.vsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/particle_textured.fsh"));
     }
 
     @Test

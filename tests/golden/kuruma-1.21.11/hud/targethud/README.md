@@ -44,8 +44,8 @@ additive `gui_textured_additive` pipeline, matching Soup's `SRC_ALPHA/ONE` blend
 Network2D link web around the face match the Soup references
 `targethud-particles-cube.png`, `targethud-particles-pyramid.png` and
 `targethud-particles-network.png`. Cube/Pyramid also draw Soup's `5 × size` additive bloom before
-the wireframes. The remaining textured variants share the same sprite path as Stars but are not
-individually captured.
+the wireframes, and 3D mode applies Soup's `1 − depth / 10` particle scale. The remaining textured
+variants share the same sprite path as Stars but are not individually captured.
 
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
 open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,
