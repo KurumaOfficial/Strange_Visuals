@@ -18,7 +18,11 @@ Smoke checks covered the `Center` spawn location, `Network` links with Custom/Du
 rendered 250+ particles plus Network links without missing textures, material errors or frame-time
 regression (about 30–32 fps before and during the burst on the dev client).
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup draws textured particles with additive blending; Kuruma uses the
-vanilla `entityTranslucentEmissive` alpha path and `lines` for Cube/Pyramid/Network. Exact blend,
-particle scale and the hit-position offset remain parity items.
+The Soup `1.21.4` reference `tests/golden/soup-1.21.4/hitparticles.png` uses the same armor-stand
+target and three attacks 250 ms apart, captured 400 ms after the last hit. Soup's Stars/Hearts/Bloom
+burst is larger, brighter and denser than Kuruma's small, sparse particles. The Soup player stands on
+the platform with the stone target block, while the Kuruma golden uses the forest clearing; the armor
+stand and hit timing are equivalent. Soup draws textured particles with additive blending; Kuruma
+uses the vanilla `entityTranslucentEmissive` alpha path and `lines` for Cube/Pyramid/Network. The
+reference confirms that exact blend, particle scale, bloom glow and hit-position offset remain parity
+items.
