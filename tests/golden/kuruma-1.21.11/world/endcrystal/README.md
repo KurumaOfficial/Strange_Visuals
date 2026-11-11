@@ -14,7 +14,9 @@ are disabled.
 Smoke checks covered the Sync and custom `0xFF3366FF` colors, Wave and Vertex animations, the
 `Cube`-only model-part selection, and the break phantom: killing the crystal with
 `breakduration=0.1` produced an expanding, fading copy for 6 seconds before it was removed. The
-phantom is tracked from `ClientLevel.removeEntity` and submitted after entities.
+phantom is tracked from `ClientLevel.removeEntity` and submitted after entities; its fade multiplies
+the existing alpha with Soup's truncating `(int)` cast. `default.png` shows a live crystal only, so
+the phantom fade is covered by the unit test rather than the image.
 
 The Soup `1.21.4` reference `tests/golden/soup-1.21.4/endcrystal.png` shows the same summoned crystal
 at `-36 82 -60` from the spawn viewpoint in first person; the stone target block was temporarily

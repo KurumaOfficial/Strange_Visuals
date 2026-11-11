@@ -23,4 +23,6 @@ scene is still missing. Cube/Pyramid particles draw the `5 × size` `bloom.png` 
 wireframes. Particles and the bloom use the additive `gui_textured_additive` pipeline, and the trail
 uses the `gui_textured_screen` pipeline, matching Soup's `SRC_ALPHA/ONE` and
 `ONE/ONE_MINUS_SRC_COLOR` blends. Particle ordering now follows Soup: textured particles in spawn
-order, then all Cube wireframes, then all Pyramid wireframes.
+order, then all Cube wireframes, then all Pyramid wireframes. Trail, particle and link alpha now use
+Soup's truncating `(int) (alpha × 255)` replacement; this capture predates that one-step refinement,
+so a recapture is pending.

@@ -12,7 +12,9 @@ the field is intentionally sparse and subtle like Soup.
 `firefly.png` — the same view with `mode=Firefly` only, after four to five seconds so the 20-tick
 trails are established. The separate `FireflyParticle` renderer draws the Soup grayscale firefly
 texture as fading camera-facing trail quads through the additive `kuruma:pipeline/particle_additive`
-(`SRC_ALPHA, ONE`, depth test on, depth write off).
+(`SRC_ALPHA, ONE`, depth test on, depth write off). Trail alpha now uses Soup's truncating
+`(int) (alpha × 255)` replacement; this capture predates that one-step refinement, so a recapture is
+pending.
 
 `network.png` — `mode=Network` only at the default five-block link distance and five-link cap. The
 shared `lines` renderer receives a non-zero `maxLinks` style, so each particle contributes at most
