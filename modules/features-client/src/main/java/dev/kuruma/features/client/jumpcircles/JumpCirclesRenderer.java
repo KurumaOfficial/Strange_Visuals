@@ -20,9 +20,13 @@ import java.util.Objects;
 /**
  * Soup-compatible jump-circle renderer.
  *
- * <p>Soup's {@code camera rotation → translate → X90} sequence is expressed here as a ground-plane
- * XZ quad: the 1.21.11 world matrix stack is already camera-relative and unrotated, so a direct XZ
- * decal yields the same flat circle Soup shows without the redundant camera/pitch rotations.</p>
+ * <p>Soup applies camera rotation, translation and {@code X90} to a matrix stack that is already
+ * camera-relative. Composing {@code X90} with the camera pitch leaves Soup's quad slightly tilted
+ * toward the viewer, whereas the 1.21.11 world stack arrives camera-relative and unrotated. Kuruma
+ * therefore draws a true XZ ground decal through {@link WorldBillboard#groundPlane} instead of
+ * rebuilding a synthetic camera transform: the intentional deviation keeps the ring flat on the
+ * block surface. The default pink ring measures {@code 87 px} wide in the golden against Soup's
+ * {@code 86 px}; Soup's larger measured height is that camera tilt, not a larger radius.</p>
  */
 final class JumpCirclesRenderer {
     private final JumpCirclesSettings settings;

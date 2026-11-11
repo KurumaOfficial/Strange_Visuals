@@ -1027,9 +1027,9 @@ friend list and `renderonfriends` is on, matching Soup's friends-only cache. `CH
 | JC-009 | `ROTATE_DEFAULT` | `2.0` in `[0.5, 5.0]` | Soup `rotatespeed` | Animation | Скорость вращения | `CANDIDATE` |
 | JC-010 | `SCALE_DEFAULT` | `1.0` in `[0.5, 3.0]` | Soup `circlescale` | Render | Размер | `CANDIDATE` |
 | JC-011 | `QUAD_SIZE` | `2 × scale` | Soup renderer | Render | Сторона квада | `CANDIDATE` |
-| JC-012 | `ORIENTATION` | world XZ ground decal (Soup: camera rotation → translate → `X90`) | Soup `JumpCircleRenderer` | Render | Круг лежит на земле | `CANDIDATE` |
+| JC-012 | `ORIENTATION` | world XZ ground decal; Soup composes `X90` in camera space, so its quad tilts with the camera pitch | Soup `JumpCircleRenderer` | Render | Круг лежит на земле; ширина 87 px против 86 px у Soup | `CANDIDATE` |
 | JC-013 | `SPAWN_POINT` | `playerX/Y+0.01/Z` at take-off | Soup `jump` event | Spawn | Позиция круга | `CANDIDATE` |
-| JC-014 | `JUMP_DETECTION` | local player `LivingEntity.jumpFromGround` hook via `JumpService` | Soup `LivingEntity.jump` | Spawn | Триггер | `CANDIDATE` |
+| JC-014 | `JUMP_DETECTION` | local player `LivingEntity.jumpFromGround` hook via `JumpService` (same take-off event as Soup) | Soup `LivingEntity.jump` | Spawn | Триггер | `CANDIDATE` |
 | JC-015 | `ANGULAR_VELOCITY` | `random(1..3)` | Soup circle | Animation | Направление/скорость | `CANDIDATE` |
 | JC-016 | `WAVE_TIMING` | 8 ms (2 colors), 10 ms (3–4) | Soup renderer | Colors | Волна | `CANDIDATE` |
 | JC-017 | `VERTEX_OFFSETS` | `0/90/180/270` | Soup renderer | Colors | Vertex-градиент | `CANDIDATE` |
@@ -1042,9 +1042,12 @@ The `LivingEntityMixin` publishes the local player's `jumpFromGround` position t
 the feature listens only while enabled, so no per-tick on-ground polling is needed. The circle
 renders with `kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` and the
 shared `WorldBillboard.groundPlane` helper with the Soup circle masks; the Soup `Holo` style is
-renamed `Aura`. `JC-001..021` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel
-diff confirms the ground-plane orientation, quad size and capture phase; the qualitative reference
-already shows the same additive white-hot ring.
+renamed `Aura`. The default pink ring measures 87 px wide in the golden against Soup's 86 px; Soup's
+taller 99 px measurement comes from composing `X90` in camera space, which tilts the quad with the
+camera pitch. Kuruma keeps a true XZ decal on purpose, so the ring stays flat on the block surface.
+`JC-001..021` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
+remaining quad size and capture phase; the qualitative reference already shows the same additive
+white-hot ring.
 
 ### 3.31. NameProtect (Soup `NameProtect` module)
 

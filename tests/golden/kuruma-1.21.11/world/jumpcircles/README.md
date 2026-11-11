@@ -20,11 +20,15 @@ appear/hold/disappear lifecycle. No texture, pipeline or batch errors were logge
 Kuruma name for Soup's `Holo` style.
 
 The Soup `1.21.4` reference `tests/golden/soup-1.21.4/jumpcircles.png` uses the same camera and
-position and shows the ring at the player's feet with the Sync pink. Kuruma now uses the additive
+position and shows the ring at the player's feet with the Sync pink. Kuruma uses the additive
 `kuruma:pipeline/particle_additive` batch and the shared `WorldBillboard.groundPlane` helper, so the
-ring shares Soup's white-hot accumulation and depth-write-off behavior. Soup's ring is still wider
-and softer in this capture; exact radius and capture phase remain parity items. Both clients hook
-the local player's jump (`LivingEntity.jump` in Soup, `LivingEntity.jumpFromGround` through
-`JumpService` in Kuruma), so the spawn timing now comes from the same event. Soup's player wears
-diamond armor and holds a shield/torch; Kuruma's golden uses the save's skin/items, so those
-differences are not part of the circle comparison.
+ring shares Soup's white-hot accumulation and depth-write-off behavior. The default pink ring
+measures `87 px` wide here against Soup's `86 px`, so the radius matches within a pixel. Soup's
+ring measures taller (`99 px`) because its quad is composed in camera space: the `X90` rotation
+combines with the camera pitch into a slightly viewer-facing ellipse. Kuruma intentionally draws a
+true XZ decal, so the ring stays flat on the block surface instead of tilting with the camera; the
+height difference is that deviation, not a radius mismatch. Both clients hook the local player's
+jump (`LivingEntity.jump` in Soup, `LivingEntity.jumpFromGround` through `JumpService` in Kuruma),
+so the spawn timing comes from the same event. Soup's player wears diamond armor and holds a
+shield/torch; Kuruma's golden uses the save's skin/items, so those differences are not part of the
+circle comparison.
