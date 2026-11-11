@@ -1467,8 +1467,8 @@ particle and Network2D link alpha use Soup's truncating `(int) (alpha × 255)` r
 plus luminance alpha, so the tint is not attenuated twice. The screen-blended Trinket trail uses the
 separate opaque grayscale `trail.png` mask, since `ONE, ONE_MINUS_SRC_COLOR` reads RGB.
 `HudParticleTextures` owns the shared atlas paths, Bloom/trail identifiers and Glyph/Things pools;
-`HudParticle` owns the shared Soup motion model used by both HUDs. Trinket trail frames are pooled and
-reset instead of allocated every 16 ms.
+`HudParticle` owns the shared Soup motion model used by both HUDs. Trinket trail frames and drag
+`PositionRecord`s are pooled and reset instead of allocated every 16 ms / mouse event.
 
 ### 3.44. TabList (Soup `TabList` module)
 

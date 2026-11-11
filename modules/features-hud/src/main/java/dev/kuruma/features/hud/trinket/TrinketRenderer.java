@@ -48,6 +48,7 @@ final class TrinketRenderer {
     private final TrinketSettings settings;
     private final ThemeService theme;
     private final Deque<PositionRecord> dragHistory = new ArrayDeque<>();
+    private final Deque<PositionRecord> positionPool = new ArrayDeque<>();
     private final Deque<TrailFrame> trailFrames = new ArrayDeque<>();
     private final Deque<TrailFrame> trailFramePool = new ArrayDeque<>();
     private final List<TrinketParticle> particles = new ArrayList<>();
@@ -741,8 +742,14 @@ final class TrinketRenderer {
         velocityY = 0.0f;
         dragOffsetX = (float) mouseX - posX;
         dragOffsetY = (float) mouseY - posY;
-        dragHistory.clear();
+        clearDragHistory();
         return true;
+    }
+
+    private void clearDragHistory() {
+        while (!dragHistory.isEmpty()) {
+            positionPool.addLast(dragHistory.removeFirst());
+        }
     }
 
     void mouseDragged(double mouseX, double mouseY) {
@@ -755,9 +762,14 @@ final class TrinketRenderer {
         float newY = (float) mouseY - dragOffsetY;
         posX = Math.max(0.0f, Math.min(screenWidth - iconSize, newX));
         posY = Math.max(0.0f, Math.min(screenHeight - iconSize, newY));
-        dragHistory.addLast(new PositionRecord(posX, posY, System.currentTimeMillis()));
+        PositionRecord record = positionPool.pollLast();
+        if (record == null) {
+            record = new PositionRecord();
+        }
+        record.reset(posX, posY, System.currentTimeMillis());
+        dragHistory.addLast(record);
         if (dragHistory.size() > 5) {
-            dragHistory.removeFirst();
+            positionPool.addLast(dragHistory.removeFirst());
         }
     }
 
@@ -841,6 +853,18 @@ final class TrinketRenderer {
         }
     }
 
-    private record PositionRecord(float x, float y, long time) {
+    private static final class PositionRecord {
+        private float x;
+        private float y;
+        private long time;
+
+        private PositionRecord() {
+        }
+
+        private void reset(float x, float y, long time) {
+            this.x = x;
+            this.y = y;
+            this.time = time;
+        }
     }
 }
