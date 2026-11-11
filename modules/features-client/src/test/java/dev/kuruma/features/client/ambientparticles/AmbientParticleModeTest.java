@@ -42,5 +42,10 @@ class AmbientParticleModeTest {
             "setting.particles.mode.network.name",
             AmbientParticleMode.NETWORK.translationKey()
         );
+        assertEquals(ParticleMode.LEGACY_LOGO, AmbientParticleMode.LEGACY_LOGO.particleMode());
+        assertEquals(
+            "setting.particles.mode.legacy_logo.name",
+            AmbientParticleMode.LEGACY_LOGO.translationKey()
+        );
     }
 }

@@ -24,6 +24,8 @@ class ParticleAssetsTest {
             );
         }
         assertEquals("bloom_small.png", ParticleMode.BLOOM.textureFile());
+        assertEquals("logo.png", ParticleMode.LOGO.textureFile());
+        assertEquals("legacy_logo.png", ParticleMode.LEGACY_LOGO.textureFile());
         assertResource(
             "/assets/kuruma_features_client/textures/particles/firefly.png"
         );
