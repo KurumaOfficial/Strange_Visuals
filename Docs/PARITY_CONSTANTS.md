@@ -1311,15 +1311,18 @@ qualitative reference still shows a larger and denser burst.
 | AP-024 | `FIREFLY_RENDER` | `POSITION_TEX_COLOR`, depth test on, depth write off, `SRC_ALPHA/ONE`, grayscale opaque-alpha texture | Soup `ParticleBatchRenderer.renderFireflyBatch` | Render | Аддитивный след | `CANDIDATE` |
 
 | AP-025 | `GEOMETRIC_BLOOM` | `5 × scale`, `bloom_small.png`, additive, behind Cube/Pyramid | Soup `drawCubeBloom`/`drawPyramidBloom` | Render | Свечение геометрии | `CANDIDATE` |
+| AP-026 | `NETWORK_LINKS` | nearest-first, `Y+0.1`, cap `maxLinks`/half/quarter by camera distance² `<100`/`<400`/else, fade `max(0.1, 1−(d²−100)/300)`, per-endpoint colors | Soup `AmbientParticles.renderNetworkLinks` | Network | Связи | `CANDIDATE` |
 
-`AP-001..025` remain `CANDIDATE` until the same-version pixel diff is automated. The Soup `1.21.4`
+`AP-001..026` remain `CANDIDATE` until the same-version pixel diff is automated. The Soup `1.21.4`
 reference confirms the additive `SRC_ALPHA, ONE` blend with depth write off and the long, soft
 firefly trail shape. Kuruma now consumes the grayscale `firefly.png` through
 `kuruma:pipeline/particle_additive`, and the shared textured batch (Stars/Hearts/Bloom and the other
 regular modes) uses the same additive pipeline. Cube/Pyramid also draw Soup's `5 × scale`
 `bloom_small` glow through the same additive type; the remaining firefly gap is trail
-thickness/bloom and the random visible distribution. The settings, population maintenance and exact
-trail fade still need the same-version diff.
+thickness/bloom and the random visible distribution. Network links use Soup's nearest-first
+distance cap, camera-distance fade and per-endpoint colors; the generic non-Ambient network modes
+keep their unlimited pair set. The settings, population maintenance and exact trail fade still need
+the same-version diff.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 

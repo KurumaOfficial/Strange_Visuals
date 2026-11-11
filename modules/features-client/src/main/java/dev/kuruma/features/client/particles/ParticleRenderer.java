@@ -39,6 +39,8 @@ public final class ParticleRenderer {
     private final Set<RenderType> usedTextured = new LinkedHashSet<>();
     private final List<WorldParticle> networkScratch = new ArrayList<>();
     private final int[] palette = new int[4];
+    private int[] linkStamp = new int[32];
+    private int linkStampCounter;
     private final org.joml.Quaternionf spinRotation = new org.joml.Quaternionf();
     private long frameTime;
     private boolean usedLines;
@@ -295,40 +297,93 @@ public final class ParticleRenderer {
         float maxDistance = style.linkDistance();
         double maxDistanceSq = maxDistance * maxDistance;
         int maxLinks = style.maxLinks();
+        if (linkStamp.length < networkScratch.size()) {
+            linkStamp = new int[networkScratch.size()];
+        }
+        float cameraX = (float) cameraPos.x;
+        float cameraY = (float) cameraPos.y;
+        float cameraZ = (float) cameraPos.z;
         for (int first = 0; first < networkScratch.size(); first++) {
             WorldParticle a = networkScratch.get(first);
             float ax = a.x(partialTick);
-            float ay = a.y(partialTick);
+            float ay = a.y(partialTick) + 0.1f;
             float az = a.z(partialTick);
+            double cameraDistanceSq = (ax - cameraX) * (ax - cameraX)
+                + (ay - cameraY) * (ay - cameraY)
+                + (az - cameraZ) * (az - cameraZ);
+            int effectiveMaxLinks;
+            boolean distanceCapped = maxLinks > 0;
+            if (!distanceCapped) {
+                effectiveMaxLinks = Integer.MAX_VALUE;
+            } else if (cameraDistanceSq < 100.0) {
+                effectiveMaxLinks = maxLinks;
+            } else if (cameraDistanceSq < 400.0) {
+                effectiveMaxLinks = Math.max(1, maxLinks / 2);
+            } else {
+                effectiveMaxLinks = Math.max(1, maxLinks / 4);
+            }
+            float distanceFade = distanceCapped && cameraDistanceSq > 100.0
+                ? Math.max(0.1f, 1.0f - (float) (cameraDistanceSq - 100.0) / 300.0f)
+                : 1.0f;
+
+            int currentStamp = ++linkStampCounter;
             int links = 0;
-            for (int second = first + 1; second < networkScratch.size(); second++) {
-                WorldParticle b = networkScratch.get(second);
-                float bx = b.x(partialTick);
-                float by = b.y(partialTick);
-                float bz = b.z(partialTick);
-                double dx = ax - bx;
-                double dy = ay - by;
-                double dz = az - bz;
-                if (dx * dx + dy * dy + dz * dz > maxDistanceSq) {
+            while (links < effectiveMaxLinks) {
+                int nearest = -1;
+                double nearestDistanceSq = maxDistanceSq;
+                float nearestX = 0.0f;
+                float nearestY = 0.0f;
+                float nearestZ = 0.0f;
+                for (int second = first + 1; second < networkScratch.size(); second++) {
+                    if (linkStamp[second] == currentStamp) {
+                        continue;
+                    }
+                    WorldParticle b = networkScratch.get(second);
+                    float bx = b.x(partialTick);
+                    float by = b.y(partialTick) + 0.1f;
+                    float bz = b.z(partialTick);
+                    double dx = ax - bx;
+                    double dy = ay - by;
+                    double dz = az - bz;
+                    double distanceSq = dx * dx + dy * dy + dz * dz;
+                    if (distanceSq >= nearestDistanceSq || distanceSq > maxDistanceSq) {
+                        continue;
+                    }
+                    nearest = second;
+                    nearestDistanceSq = distanceSq;
+                    nearestX = bx;
+                    nearestY = by;
+                    nearestZ = bz;
+                }
+                if (nearest < 0) {
+                    break;
+                }
+                linkStamp[nearest] = currentStamp;
+                double distance = Math.sqrt(nearestDistanceSq);
+                if (distance <= 0.01) {
                     continue;
                 }
-                float alpha = (a.alpha() + b.alpha()) / 2.0f;
-                int color = averageColor(
-                    color(style, a, alpha, 0),
-                    color(style, b, alpha, 0)
-                );
+                WorldParticle b = networkScratch.get(nearest);
+                float lineAlpha = (float) (1.0 - distance / maxDistance);
+                float alpha = Math.min(
+                    lineAlpha,
+                    Math.min(a.alpha(), b.alpha())
+                ) * distanceFade;
+                if (alpha <= 0.01f) {
+                    continue;
+                }
+                int color1 = color(style, a, alpha, 0);
+                int color2 = color(style, b, alpha, 0);
                 WorldGeometry.drawLine(
                     pose,
                     consumer,
-                    ax - cameraPos.x, ay - cameraPos.y, az - cameraPos.z,
-                    bx - cameraPos.x, by - cameraPos.y, bz - cameraPos.z,
-                    color,
+                    ax - cameraX, ay - cameraY, az - cameraZ,
+                    nearestX - cameraX, nearestY - cameraY, nearestZ - cameraZ,
+                    color1,
+                    color2,
                     1.0f
                 );
                 links++;
-                if (maxLinks > 0 && links >= maxLinks) {
-                    break;
-                }
             }
         }
     }
@@ -451,14 +506,6 @@ public final class ParticleRenderer {
         palette[2] = colors.color3();
         palette[3] = colors.color4();
         paletteCount = style.colorCount().count();
-    }
-
-    private static int averageColor(int first, int second) {
-        int a = (((first >>> 24) & 0xFF) + ((second >>> 24) & 0xFF)) / 2;
-        int r = (((first >>> 16) & 0xFF) + ((second >>> 16) & 0xFF)) / 2;
-        int g = (((first >>> 8) & 0xFF) + ((second >>> 8) & 0xFF)) / 2;
-        int b = ((first & 0xFF) + (second & 0xFF)) / 2;
-        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     /**

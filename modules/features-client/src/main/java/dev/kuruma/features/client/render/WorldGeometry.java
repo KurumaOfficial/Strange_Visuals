@@ -108,6 +108,37 @@ public final class WorldGeometry {
         int color,
         float width
     ) {
+        drawLine(pose, outline, x1, y1, z1, x2, y2, z2, color, color, width);
+    }
+
+    /**
+     * Emits one line with per-endpoint colors, a normalized direction normal and a fixed line width.
+     *
+     * @param pose    camera-relative pose stack
+     * @param outline line buffer
+     * @param x1      start x
+     * @param y1      start y
+     * @param z1      start z
+     * @param x2      end x
+     * @param y2      end y
+     * @param z2      end z
+     * @param color1  start ARGB color
+     * @param color2  end ARGB color
+     * @param width   line width
+     */
+    public static void drawLine(
+        PoseStack pose,
+        VertexConsumer outline,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        int color1,
+        int color2,
+        float width
+    ) {
         double dx = x2 - x1;
         double dy = y2 - y1;
         double dz = z2 - z1;
@@ -120,11 +151,11 @@ public final class WorldGeometry {
         float nz = (float) (dz / length);
         PoseStack.Pose entry = pose.last();
         outline.addVertex(entry, (float) x1, (float) y1, (float) z1)
-            .setColor(color)
+            .setColor(color1)
             .setNormal(entry, nx, ny, nz)
             .setLineWidth(width);
         outline.addVertex(entry, (float) x2, (float) y2, (float) z2)
-            .setColor(color)
+            .setColor(color2)
             .setNormal(entry, nx, ny, nz)
             .setLineWidth(width);
     }

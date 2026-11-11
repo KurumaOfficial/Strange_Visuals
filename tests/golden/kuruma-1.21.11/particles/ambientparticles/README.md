@@ -18,7 +18,8 @@ pending.
 
 `network.png` — `mode=Network` only at the default five-block link distance and five-link cap. The
 shared `lines` renderer receives a non-zero `maxLinks` style, so each particle contributes at most
-five links.
+five links. Links now use Soup's nearest-first order, the `+0.1` Y offset, the camera-distance link
+cap/fade and per-endpoint colors; this capture predates those refinements, so a recapture is pending.
 
 Smoke checks covered Cube/Pyramid with Emerge physics, the all-19-mode stress run
 (`regularcount=500`, `fireflycount=100`, `geometricscount=200`, scale 5, 40-tick trails, 10 links
