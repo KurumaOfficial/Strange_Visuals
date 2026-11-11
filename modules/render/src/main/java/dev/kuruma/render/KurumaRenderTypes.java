@@ -11,13 +11,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Kuruma-owned world render types.
  *
- * <p>Both helpers mirror Soup's textured quad batches: the texture is bound to {@code Sampler0}
+ * <p>The helpers mirror Soup's textured quad batches: the texture is bound to {@code Sampler0}
  * and the pipeline supplies the blend and depth state. Render types are cached per texture because
  * vanilla creates one buffer per type.</p>
  */
 public final class KurumaRenderTypes {
     private static final Map<Identifier, RenderType> ADDITIVE_TEXTURED = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> SMOKE_TEXTURED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> OVERLAY_TEXTURED = new ConcurrentHashMap<>();
     private static final RenderType TRAIL_RIBBON = RenderType.create(
         "kuruma_trail_ribbon",
         RenderSetup.builder(Pipelines.TRAIL_RIBBON).createRenderSetup()
@@ -43,6 +44,24 @@ public final class KurumaRenderTypes {
             ADDITIVE_TEXTURED,
             "kuruma_additive_textured",
             Pipelines.PARTICLE_ADDITIVE,
+            texture
+        );
+    }
+
+    /**
+     * Returns the cached depth-free additive render type for a texture.
+     *
+     * <p>Used by the Legacy reticle when the target is visible, matching Soup's non-depth
+     * {@code TEXTURE} batch.</p>
+     *
+     * @param texture texture identifier
+     * @return additive overlay render type
+     */
+    public static RenderType additiveOverlayTextured(Identifier texture) {
+        return textured(
+            OVERLAY_TEXTURED,
+            "kuruma_additive_overlay_textured",
+            Pipelines.PARTICLE_ADDITIVE_OVERLAY,
             texture
         );
     }

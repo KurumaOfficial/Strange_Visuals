@@ -164,6 +164,10 @@ public final class TargetRenderFeature implements Feature {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null) {
+            return;
+        }
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float red = Mth.clamp(
             (renderTarget.hurtTime - partialTick) / 10.0f,
@@ -174,12 +178,14 @@ public final class TargetRenderFeature implements Feature {
         double esp = Mth.lerp(partialTick, previousEspValue, espValue);
         renderer.render(
             context,
+            player,
             renderTarget,
             animation,
             red,
             partialTick,
             circle,
             esp,
+            System.currentTimeMillis(),
             settings.style()
         );
     }

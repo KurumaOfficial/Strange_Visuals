@@ -29,6 +29,22 @@ class TargetRenderFeatureTest {
         assertEquals(0x000000FF, TargetRenderRenderer.multiplyAlpha(0xFF0000FF, 0.0f));
     }
 
+    @Test
+    void legacyGradientMatchesSoupFade() {
+        int accent = 0xFFE91E63;
+
+        assertEquals(0xFFFF2A8D, TargetRenderRenderer.legacyGradient(accent, 0, 0L));
+        assertEquals(0xFFA31545, TargetRenderRenderer.legacyGradient(accent, 45, 0L));
+        assertEquals(0xFFD11F69, TargetRenderRenderer.legacyGradient(accent, 0, 720L));
+    }
+
+    @Test
+    void absSinAnimationMatchesSoup() {
+        assertEquals(0.5f, TargetRenderRenderer.absSinAnimation(0.0), 1.0e-6);
+        assertEquals(1.0f, TargetRenderRenderer.absSinAnimation(Math.PI / 2.0), 1.0e-6);
+        assertEquals(0.0f, TargetRenderRenderer.absSinAnimation(-Math.PI / 2.0), 1.0e-6);
+    }
+
     private static final class TestTheme implements ThemeService {
         @Override
         public ThemePalette palette() {

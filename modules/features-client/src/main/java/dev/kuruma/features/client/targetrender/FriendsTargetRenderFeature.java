@@ -229,6 +229,10 @@ public final class FriendsTargetRenderFeature implements Feature {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null) {
+            return;
+        }
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float circle = Mth.lerp(partialTick, previousCircleStep, circleStep);
         double esp = Mth.lerp(partialTick, previousEspValue, espValue);
@@ -240,12 +244,14 @@ public final class FriendsTargetRenderFeature implements Feature {
             );
             renderer.render(
                 context,
+                player,
                 candidate.target,
                 candidate.animation,
                 red,
                 partialTick,
                 circle,
                 esp,
+                now,
                 settings.style()
             );
         }

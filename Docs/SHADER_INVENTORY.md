@@ -65,11 +65,13 @@ the Soup shader port starts.
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
 | K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
 | K5 | `kuruma:core/sdf_arc` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_arc` | `PORTED` (new) |
-| K6 | `kuruma:core/particle_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive`, `kuruma:pipeline/particle_smoke` | `PORTED` (new) |
+| K6 | `kuruma:core/particle_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive`, `kuruma:pipeline/particle_additive_overlay`, `kuruma:pipeline/particle_smoke` | `PORTED` (new) |
 
 K6 is the first world-space Kuruma shader: Soup's textured quad batch (`POSITION_TEX_COLOR`, depth
-test on, depth write off, no cull). Two pipelines share it: additive `SRC_ALPHA, ONE` for particles,
-circles, Legacy and Ghosts Plasma, and the screen blend `ONE, ONE_MINUS_SRC_COLOR` for Ghosts Smoke.
+test on, depth write off, no cull). Three pipelines share it: additive `SRC_ALPHA, ONE` for
+particles, circles, Ghosts Plasma and the depth-tested Legacy reticle, the same blend without a
+depth test for the visible Legacy reticle, and the screen blend `ONE, ONE_MINUS_SRC_COLOR` for
+Ghosts Smoke.
 The features consume them through cached `KurumaRenderTypes.additiveTextured`/`smokeTextured` render
 types; `KurumaRender.warmUp` precompiles both pipelines together with the GUI pipelines.
 
@@ -217,10 +219,12 @@ write off, no cull and `SRC_ALPHA, ONE_MINUS_SRC_ALPHA` blending, mirroring Soup
 texture, matching Soup's additive `SRC_ALPHA, ONE` Tail batch. `KurumaRender.warmUp` precompiles
 `trail_ribbon` as well.
 
-The `F032 TargetRender` feature uses `KurumaRenderTypes.additiveTextured` for Legacy and Ghosts
-Plasma, `KurumaRenderTypes.smokeTextured` for Ghosts Smoke and the shared
-`WorldBillboard.cameraFacing` helper; Circle uses `lines`. `F028 FriendsTargetRender` shares the same
-renderer and style snapshot, so it adds no new shader or pipeline either.
+The `F032 TargetRender` feature uses `KurumaRenderTypes.additiveOverlayTextured` for a visible
+Legacy target and `KurumaRenderTypes.additiveTextured` for an invisible one or Ghosts Plasma,
+`KurumaRenderTypes.smokeTextured` for Ghosts Smoke and the shared `WorldBillboard.cameraFacing`
+helper; Circle uses `lines`. `PARTICLE_ADDITIVE_OVERLAY` is a third pipeline on the same K6 shader,
+with the depth test disabled for Soup's visible-target reticle. `F028 FriendsTargetRender` shares
+the same renderer and style snapshot, so it adds no new shader or pipeline either.
 
 The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
 and `F047 KillEffect`) uses `kuruma:core/particle_textured` for textured modes and `lines` for

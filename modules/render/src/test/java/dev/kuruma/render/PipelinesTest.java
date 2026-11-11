@@ -163,6 +163,28 @@ class PipelinesTest {
     }
 
     @Test
+    void particleOverlaySkipsDepthTest() {
+        var pipeline = Pipelines.PARTICLE_ADDITIVE_OVERLAY;
+
+        assertEquals(
+            "kuruma:pipeline/particle_additive_overlay",
+            pipeline.getLocation().toString()
+        );
+        assertEquals("kuruma:core/particle_textured", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/particle_textured", pipeline.getFragmentShader().toString());
+        assertEquals(DefaultVertexFormat.POSITION_TEX_COLOR, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertEquals(
+            java.util.Optional.of(Pipelines.ADDITIVE_SRC_ALPHA),
+            pipeline.getBlendFunction()
+        );
+        assertEquals(java.util.List.of("Sampler0"), pipeline.getSamplers());
+    }
+
+    @Test
     void particleSmokeUsesSoupScreenBlend() {
         var pipeline = Pipelines.PARTICLE_SMOKE;
 

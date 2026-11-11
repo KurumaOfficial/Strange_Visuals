@@ -195,6 +195,19 @@ public final class Pipelines {
     );
 
     /**
+     * Additive textured overlay pipeline without depth testing.
+     *
+     * <p>Soup draws the visible Legacy reticle through its non-depth {@code TEXTURE} batch so the
+     * brackets stay on top of the tracked entity. The geometry and blend are otherwise identical to
+     * {@link #PARTICLE_ADDITIVE}.</p>
+     */
+    public static final RenderPipeline PARTICLE_ADDITIVE_OVERLAY = particlePipeline(
+        "particle_additive_overlay",
+        ADDITIVE_SRC_ALPHA,
+        DepthTestFunction.NO_DEPTH_TEST
+    );
+
+    /**
      * World-space translucent trail ribbon.
      *
      * <p>Matches Soup's {@code POSITION_COLOR} ribbon batch: depth test on, depth write off, no
@@ -215,6 +228,14 @@ public final class Pipelines {
         .build();
 
     private static RenderPipeline particlePipeline(String name, BlendFunction blend) {
+        return particlePipeline(name, blend, DepthTestFunction.LEQUAL_DEPTH_TEST);
+    }
+
+    private static RenderPipeline particlePipeline(
+        String name,
+        BlendFunction blend,
+        DepthTestFunction depthTest
+    ) {
         return RenderPipeline.builder()
             .withLocation(Kuruma.id("pipeline/" + name))
             .withVertexShader(Kuruma.id("core/particle_textured"))
@@ -223,7 +244,7 @@ public final class Pipelines {
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
             .withUniform("Projection", UniformType.UNIFORM_BUFFER)
             .withBlend(blend)
-            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+            .withDepthTestFunction(depthTest)
             .withDepthWrite(false)
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)

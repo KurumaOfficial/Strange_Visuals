@@ -9,21 +9,28 @@ defaults (`colormode=Sync`, `colorcount=Solo`, Soup palette, `rendertype=Legacy`
 viewpoint (`-36.87 80 -74.49`, `time=6000`, clear weather, first person), facing a client-side
 `[Fake]` RemotePlayer spawned by the devtools `target` command three blocks away.
 
-The screenshot was taken about 0.32 s after the crosshair re-acquired the dummy, so the Capture
-corner brackets are visible during the 500 ms fade. `circle.png` uses `rendertype=Circle` with the
-animated ring and per-vertex gradient; `ghosts.png` uses `rendertype=Ghosts` with the Soft texture,
-Plasma blend and Standard trajectory.
+The screenshot was taken about 0.6 s after the feature re-acquired the dummy, during the 500 ms
+fade. The Capture brackets draw through the depth-free additive overlay, matching Soup's non-depth
+`TEXTURE` batch for a visible target; an invisible target falls back to the depth-tested additive
+batch. The four corner colors use Soup's animated brighter/darker accent fade (`22/0/45/67` corner
+indices). `circle.png` uses `rendertype=Circle`; the two vertical ring positions use Soup's
+`|1 + sin(x)| / 2` wave rather than a plain `|sin|`. `ghosts.png` uses `rendertype=Ghosts` with the
+Soft texture, Plasma blend and Standard trajectory.
 
-Smoke checks covered all three render modes, the Ghosts Plasma and Smoke blends, target
-acquisition/loss and the last-target follow path. Unit tests cover the 20 settings,
-visibility/ranges, texture namespaces, feature metadata and the color helpers.
+Ghost geometry now matches Soup exactly: one billboard is `baseScale * animation` world units wide
+(not twice that), the trajectory clock is the local player's interpolated `tickCount - 1`, the Spiral
+multiplier is the configured `round(10 * length)` trail length, and the radius modifier comes from
+`ghostsradiusmodifier` instead of a hardcoded `1.6`. The orbit math lives in `TargetGhostOrbit` so
+the trajectory formulas are unit-tested and the render loop reuses one scratch vector per frame.
+
+Smoke checks covered all three render modes, the Ghosts Plasma and Smoke blends, the visible/
+invisible Legacy depth paths, target acquisition/loss and the last-target follow path. Unit tests
+cover the 20 settings, visibility/ranges, texture namespaces, feature metadata, the color/fade
+helpers, the `|1 + sin| / 2` wave and the Standard/Spiral/Atomic orbit math.
 
 This is a Kuruma baseline, **not** an automated parity diff: same-version pixel comparison is still
 pending. The Soup `1.21.4` references `tests/golden/soup-1.21.4/targetrender.png`,
 `targetrender-circle.png` and `targetrender-ghosts.png` use the same dummy, three-block distance,
-first-person aim and defaults. Soup's legacy Capture reticle is the same bracket family tinted by
-the theme; Kuruma now uses the additive `particle_additive` batch and the shared
-`WorldBillboard.cameraFacing` helper, so the reticle has the same white-hot accumulation. It is still
-wider and at a different rotation phase. Circle is a moving band around the target; both rings sit at
-different `circleStep` phases. Ghosts Plasma is now additive and white-hot like Soup, with the Smoke
-variant using the `particle_smoke` screen blend; Ghosts scale/trajectory phase remains a parity item.
+first-person aim and defaults. The Capture bracket family and additive white-hot accumulation now
+match Soup; the exact rotation phase, Circle wave phase and Ghosts phase remain capture-dependent,
+so they are not treated as fixed constants.

@@ -41,6 +41,7 @@ public final class KurumaRender {
         Pipelines.GUI_INVERT,
         Pipelines.SDF_ARC,
         Pipelines.PARTICLE_ADDITIVE,
+        Pipelines.PARTICLE_ADDITIVE_OVERLAY,
         Pipelines.PARTICLE_SMOKE,
         Pipelines.TRAIL_RIBBON
     );

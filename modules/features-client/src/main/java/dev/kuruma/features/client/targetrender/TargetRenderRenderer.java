@@ -9,6 +9,7 @@ import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.Objects;
 
@@ -33,6 +35,7 @@ final class TargetRenderRenderer {
     private TargetRenderStyle style;
     private final int[] palette = new int[4];
     private final Quaternionf spin = new Quaternionf();
+    private final Vector3f ghostOffset = new Vector3f();
 
     TargetRenderRenderer(ThemeService theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
@@ -40,12 +43,14 @@ final class TargetRenderRenderer {
 
     void render(
         WorldRenderContext context,
+        LocalPlayer player,
         LivingEntity target,
         float animation,
         float red,
         float partialTick,
         float circleStep,
         double espAngle,
+        long nowMs,
         TargetRenderStyle style
     ) {
         this.style = style;
@@ -53,6 +58,9 @@ final class TargetRenderRenderer {
         PoseStack pose = context.matrices();
         MultiBufferSource consumers = context.consumers();
         int paletteSize = updatePalette();
+        Vec3 aimOrigin = player.getEyePosition(partialTick);
+        double ghostTime = player.tickCount - 1.0 + partialTick;
+        boolean targetVisible = !target.isInvisibleTo(player);
         switch (style.renderType()) {
             case LEGACY -> renderLegacy(
                 pose,
@@ -63,7 +71,10 @@ final class TargetRenderRenderer {
                 red,
                 partialTick,
                 paletteSize,
-                espAngle
+                espAngle,
+                aimOrigin,
+                nowMs,
+                targetVisible
             );
             case CIRCLE -> renderCircle(
                 pose,
@@ -84,7 +95,8 @@ final class TargetRenderRenderer {
                 animation,
                 red,
                 partialTick,
-                paletteSize
+                paletteSize,
+                ghostTime
             );
         }
     }
@@ -98,22 +110,25 @@ final class TargetRenderRenderer {
         float red,
         float partialTick,
         int paletteSize,
-        double espAngle
+        double espAngle,
+        Vec3 aimOrigin,
+        long nowMs,
+        boolean targetVisible
     ) {
         Vec3 cameraPos = camera.position();
         Vec3 targetPos = style.optimalAim()
-            ? closestPoint(target.getBoundingBox(), cameraPos)
+            ? closestPoint(target.getBoundingBox(), aimOrigin)
             : target.getPosition(partialTick).add(0.0, target.getBbHeight() / 2.0, 0.0);
         float size = (2.2f - animation) * style.legacySize();
         int[] colors = {
-            tint(gradientColor(0, paletteSize), red, animation),
-            tint(gradientColor(1, paletteSize), red, animation),
-            tint(gradientColor(2, paletteSize), red, animation),
-            tint(gradientColor(3, paletteSize), red, animation)
+            tint(legacyColor(22, paletteSize, nowMs), red, animation),
+            tint(legacyColor(0, paletteSize, nowMs), red, animation),
+            tint(legacyColor(45, paletteSize, nowMs), red, animation),
+            tint(legacyColor(67, paletteSize, nowMs), red, animation)
         };
-        RenderType renderType = KurumaRenderTypes.additiveTextured(
-            style.legacyTexture().texture()
-        );
+        RenderType renderType = targetVisible
+            ? KurumaRenderTypes.additiveOverlayTextured(style.legacyTexture().texture())
+            : KurumaRenderTypes.additiveTextured(style.legacyTexture().texture());
         VertexConsumer consumer = consumers.getBuffer(renderType);
         pose.pushPose();
         try {
@@ -159,8 +174,8 @@ final class TargetRenderRenderer {
         Vec3 targetPos = target.getPosition(partialTick);
         float width = target.getBbWidth() * 0.9f;
         float height = target.getBbHeight();
-        float yAnim = Math.abs(Mth.sin(circleStep)) * height;
-        float yAnim2 = Math.abs(Mth.sin(circleStep - 0.45f)) * height;
+        float yAnim = absSinAnimation(circleStep) * height;
+        float yAnim2 = absSinAnimation(circleStep - 0.45f) * height;
         VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
         pose.pushPose();
         try {
@@ -174,15 +189,14 @@ final class TargetRenderRenderer {
                 double nextX = Math.cos(nextAngle) * width;
                 double nextZ = Math.sin(nextAngle) * width;
                 int color = circleColor(index, paletteSize, red);
-                int bottomColor = multiplyAlpha(color, 0.6f * animation);
-                int topColor = multiplyAlpha(color, 0.0f);
+                int ringColor = multiplyAlpha(color, animation);
                 line(
                     entry,
                     consumer,
                     targetPos.x + x, targetPos.y + yAnim, targetPos.z + z,
                     targetPos.x + x, targetPos.y + yAnim2, targetPos.z + z,
-                    bottomColor,
-                    topColor,
+                    multiplyAlpha(color, 0.6f * animation),
+                    multiplyAlpha(color, 0.0f),
                     3.0f
                 );
                 line(
@@ -190,7 +204,8 @@ final class TargetRenderRenderer {
                     consumer,
                     targetPos.x + x, targetPos.y + yAnim, targetPos.z + z,
                     targetPos.x + nextX, targetPos.y + yAnim, targetPos.z + nextZ,
-                    color, multiplyAlpha(color, animation),
+                    ringColor,
+                    ringColor,
                     3.0f
                 );
             }
@@ -210,7 +225,8 @@ final class TargetRenderRenderer {
         float animation,
         float red,
         float partialTick,
-        int paletteSize
+        int paletteSize,
+        double time
     ) {
         Vec3 cameraPos = camera.position();
         Vec3 targetPos = target.getPosition(partialTick).subtract(cameraPos);
@@ -220,56 +236,30 @@ final class TargetRenderRenderer {
         int ghosts = Math.max(1, Math.round(style.ghostCount()));
         int baseLength = Math.max(1, Math.round(10.0f * style.ghostLength()));
         int subdivisions = Math.max(1, Math.round(style.ghostSubdivision()));
-        double phaseStep = Math.toRadians(360.0 / ghosts);
-        double time = target.tickCount + partialTick;
-        TargetGhostTrajectory trajectory = style.ghostTrajectory();
+        TargetGhostOrbit orbit = new TargetGhostOrbit(
+            style.ghostTrajectory(),
+            ghosts,
+            baseLength,
+            width,
+            style.ghostRadiusModifier(),
+            halfHeight,
+            speed,
+            time
+        );
         RenderType renderType = style.ghostBlend() == TargetGhostBlend.PLASMA
             ? KurumaRenderTypes.additiveTextured(style.ghostTexture().texture())
             : KurumaRenderTypes.smokeTextured(style.ghostTexture().texture());
         VertexConsumer consumer = consumers.getBuffer(renderType);
 
         for (int ghost = 0; ghost < ghosts; ghost++) {
-            double phaseShift = phaseStep * ghost;
-            double cosX = 0.0;
-            double sinX = 0.0;
-            double cosY = 0.0;
-            double sinY = 0.0;
-            double cosZ = 0.0;
-            double sinZ = 0.0;
-            if (trajectory == TargetGhostTrajectory.ATOMIC) {
-                double angleX = phaseStep * ghost + time * 0.02;
-                double angleY = phaseStep * ghost * 1.618 + time * 0.024;
-                double angleZ = phaseStep * ghost * 2.618 + time * 0.016;
-                cosX = Math.cos(angleX);
-                sinX = Math.sin(angleX);
-                cosY = Math.cos(angleY);
-                sinY = Math.sin(angleY);
-                cosZ = Math.cos(angleZ);
-                sinZ = Math.sin(angleZ);
-            }
+            double phaseShift = orbit.phaseShift(ghost);
+            TargetGhostOrbit.AtomicTrig trig = orbit.atomicTrig(ghost);
             for (int step = 0; step < baseLength; step++) {
                 for (int sub = 0; sub < subdivisions; sub++) {
                     float t = (float) sub / subdivisions;
                     float currentStep = step + t;
                     float ghostPosition = 1.0f - currentStep / baseLength;
-                    Vec3 offset = ghostOffset(
-                        trajectory,
-                        ghost,
-                        ghosts,
-                        currentStep,
-                        phaseShift,
-                        phaseStep,
-                        time,
-                        speed,
-                        width,
-                        halfHeight,
-                        cosX,
-                        sinX,
-                        cosY,
-                        sinY,
-                        cosZ,
-                        sinZ
-                    );
+                    orbit.offset(ghost, currentStep, phaseShift, trig, ghostOffset);
                     float trail = 1.0f - currentStep / baseLength;
                     int color = multiplyAlpha(
                         ghostColor(
@@ -286,16 +276,16 @@ final class TargetRenderRenderer {
                     pose.pushPose();
                     try {
                         pose.translate(
-                            targetPos.x + offset.x,
-                            targetPos.y + offset.y,
-                            targetPos.z + offset.z
+                            targetPos.x + ghostOffset.x,
+                            targetPos.y + ghostOffset.y,
+                            targetPos.z + ghostOffset.z
                         );
                         pose.mulPose(camera.rotation());
                         pose.scale(scale, scale, scale);
                         WorldBillboard.cameraFacing(
                             pose,
                             consumer,
-                            2.0f,
+                            1.0f,
                             color,
                             color,
                             color,
@@ -312,65 +302,6 @@ final class TargetRenderRenderer {
         }
     }
 
-    @SuppressWarnings("ParameterNumber")
-    private static Vec3 ghostOffset(
-        TargetGhostTrajectory trajectory,
-        int ghost,
-        int ghosts,
-        float currentStep,
-        double phaseShift,
-        double phaseStep,
-        double time,
-        float speed,
-        float width,
-        float halfHeight,
-        double cosX,
-        double sinX,
-        double cosY,
-        double sinY,
-        double cosZ,
-        double sinZ
-    ) {
-        if (trajectory == TargetGhostTrajectory.SPIRAL) {
-            double radians = ((currentStep / 2.0 + time * speed) * 10.0
-                + Math.toDegrees(phaseShift)) * Math.PI / 180.0;
-            double sinQuad = Math.sin(
-                (time * 2.5 * speed + currentStep * (ghost + halfHeight))
-                    * 2.0 * Math.PI / 180.0
-            ) / 2.0;
-            return new Vec3(
-                Math.cos(radians) * width * 1.6,
-                halfHeight + sinQuad,
-                Math.sin(radians) * width * 1.6
-            );
-        }
-        if (trajectory == TargetGhostTrajectory.ATOMIC) {
-            double radians = (time * speed + currentStep * 0.5) * 0.15 + phaseShift;
-            double radius = width * 1.6;
-            double baseX = Math.cos(radians * 2.0 + ghost) * radius;
-            double baseY = Math.sin(radians * 2.0 + ghost) * radius;
-            double tempY = baseY * cosX;
-            double tempZ = baseY * sinX;
-            double tempX = baseX * cosY + tempZ * sinY;
-            tempZ = -baseX * sinY + tempZ * cosY;
-            double finalX = tempX * cosZ - tempY * sinZ;
-            tempY = tempX * sinZ + tempY * cosZ;
-            return new Vec3(finalX, halfHeight + tempY, tempZ);
-        }
-        int orbit = ghost / 3;
-        int perOrbit = (ghosts + 2) / 3;
-        double orbitShift = orbit * Math.PI * 2.0 / Math.max(1, perOrbit);
-        double radians = (time * speed + currentStep * 0.5) * 0.3 + orbitShift;
-        double radius = width * 1.6 * 0.7;
-        double s = Math.sin(radians) * radius;
-        double c = Math.cos(radians) * radius;
-        return switch (ghost % 3) {
-            case 0 -> new Vec3(s, halfHeight + c, -c);
-            case 1 -> new Vec3(-s, halfHeight + s, -c);
-            default -> new Vec3(s, halfHeight - c, -c);
-        };
-    }
-
     private static Vec3 closestPoint(AABB box, Vec3 point) {
         return new Vec3(
             Mth.clamp(point.x, box.minX, box.maxX),
@@ -379,11 +310,51 @@ final class TargetRenderRenderer {
         );
     }
 
-    private int gradientColor(int index, int paletteSize) {
+    private int legacyColor(int index, int paletteSize, long nowMs) {
         if (style.colorMode() == TargetColorMode.CUSTOM) {
             return palette[index % paletteSize];
         }
-        return theme.primaryClientColor();
+        return legacyGradient(theme.primaryClientColor(), index, nowMs);
+    }
+
+    /**
+     * Soup's animated brighter/darker accent shade for the Legacy corners.
+     *
+     * <p>Soup calls {@code ColorUtil.fade(index * 4)} for Sync mode: the primary client color is
+     * converted to a brighter and a darker Java {@code Color}, then interpolated by a
+     * {@code (now / 8 + index * 4) mod 360} triangle wave folded at 180 degrees.</p>
+     *
+     * @param color primary client color
+     * @param index Soup corner index (22, 0, 45 or 67)
+     * @param nowMs current time
+     * @return interpolated corner color
+     */
+    static int legacyGradient(int color, int index, long nowMs) {
+        int angle = (int) ((nowMs / 8L + index * 4L) % 360L);
+        if (angle >= 180) {
+            angle = 360 - angle;
+        }
+        return mix(brighten(color), darken(color), angle / 180.0f);
+    }
+
+    static int brighten(int color) {
+        return scaleRgb(color, 1.0f / 0.7f, 255);
+    }
+
+    static int darken(int color) {
+        return scaleRgb(color, 0.7f, 255);
+    }
+
+    private static int scaleRgb(int color, float factor, int limit) {
+        int alpha = color >>> 24;
+        int red = Math.min(limit, (int) (((color >> 16) & 0xFF) * factor));
+        int green = Math.min(limit, (int) (((color >> 8) & 0xFF) * factor));
+        int blue = Math.min(limit, (int) ((color & 0xFF) * factor));
+        return (alpha << 24) | (red << 16) | (green << 8) | blue;
+    }
+
+    static float absSinAnimation(double input) {
+        return (float) (Math.abs(1.0 + Math.sin(input)) / 2.0);
     }
 
     private int circleColor(int index, int paletteSize, float red) {

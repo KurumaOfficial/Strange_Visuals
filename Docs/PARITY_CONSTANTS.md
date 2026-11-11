@@ -1167,7 +1167,7 @@ TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 | TG-002 | `COLOR_COUNT_DEFAULT` | `Solo` | Soup `colorcount` | Settings | Палитра | `CANDIDATE` |
 | TG-003 | `RENDER_TYPE_DEFAULT` | `Legacy` | Soup `rendertype` | Settings | Legacy/Circle/Ghosts | `CANDIDATE` |
 | TG-004 | `LEGACY_TEXTURE_DEFAULT` | `Capture` | Soup `legacytexture` | Settings | 10 текстур | `CANDIDATE` |
-| TG-005 | `OPTIMAL_AIM_DEFAULT` | `false` | Soup `optimalaim` | Legacy | Ближайшая точка AABB | `CANDIDATE` |
+| TG-005 | `OPTIMAL_AIM_DEFAULT` | `false` | Soup `optimalaim` | Legacy | Ближайшая точка AABB от глаз игрока | `CANDIDATE` |
 | TG-006 | `STATIC_MODE_DEFAULT` | `false` | Soup `staticmode` | Legacy | Фиксированный угол | `CANDIDATE` |
 | TG-007 | `LEGACY_SIZE_DEFAULT` | `1.0` in `[0.5, 1.5]` | Soup `legacysize` | Legacy | Размер | `CANDIDATE` |
 | TG-008 | `GHOST_TEXTURE_DEFAULT` | `Soft` | Soup `ghoststexture` | Ghosts | Bloom/Soft | `CANDIDATE` |
@@ -1183,16 +1183,22 @@ TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 | TG-018 | `MAX_DISTANCE_DEFAULT` | `64` in `[16, 128]` | Soup `maxdistance` | Tracking | Дистанция | `CANDIDATE` |
 | TG-019 | `ANIMATION` | 500 ms fade, ESP/circle tick speeds | Soup animation | Render | Появление/вращение | `CANDIDATE` |
 | TG-020 | `LEGACY_QUAD` | `(2.2 − animation) × size` | Soup `drawLegacy` | Legacy | Размер квада | `CANDIDATE` |
-| TG-021 | `CIRCLE` | 90 segments, `width × 0.9`, `|sin|` height wave | Soup `drawCircle` | Circle | Кольцо | `CANDIDATE` |
+| TG-021 | `CIRCLE` | 90 segments, `width × 0.9`, `abs(1 + sin(x)) / 2` height wave | Soup `drawCircle` | Circle | Кольцо | `CANDIDATE` |
 | TG-022 | `TEXTURES` | 10 legacy + Bloom/Soft | Soup distribution | Render | Ассеты | `CANDIDATE` |
+| TG-023 | `LEGACY_OVERLAY` | visible target → no depth test; invisible → depth test | Soup `drawLegacy` `!canSee` | Legacy | Перекрытие цели | `CANDIDATE` |
+| TG-024 | `LEGACY_FADE` | brighter/darker accent, `(now / 8 + index × 4) mod 360`, folded at 180 | Soup `ColorUtil.fade` | Legacy | Угловой градиент | `CANDIDATE` |
+| TG-025 | `GHOST_QUAD` | `baseScale × animation` world units; time `player.tickCount − 1 + partialTick`; spiral `baseLength`; radius from `ghostsradiusmodifier` | Soup `drawGhosts` | Ghosts | Размер/фаза/радиус | `CANDIDATE` |
 
-1.21.11 exposes no per-target immediate renderer, so Legacy and Ghosts Plasma use
-`KurumaRenderTypes.additiveTextured`, Ghosts Smoke uses `KurumaRenderTypes.smokeTextured`, and both
-use the shared `WorldBillboard.cameraFacing` helper; Circle uses `lines`. The ten legacy masks and
-two bloom masks are stored as grayscale opaque Soup masks. The Soup `1.21.4` references confirm the
-Capture/Circle/Ghosts families and the dummy framing. `TG-001..022` stay `CANDIDATE` until the
-automated same-version Soup 1.21.4 pixel diff confirms the exact quad size, rotation/scale phase and
-ghost trajectories.
+1.21.11 exposes no per-target immediate renderer, so Legacy uses
+`KurumaRenderTypes.additiveOverlayTextured` for visible targets and
+`KurumaRenderTypes.additiveTextured` for invisible ones, Ghosts Plasma uses the depth-tested additive
+type, Ghosts Smoke uses `KurumaRenderTypes.smokeTextured`, and both share
+`WorldBillboard.cameraFacing`; Circle uses `lines`. The ten legacy masks and two bloom masks are
+stored as grayscale opaque Soup masks. The ghost orbit math lives in `TargetGhostOrbit` with
+unit tests for the Standard/Spiral/Atomic formulas. The Soup `1.21.4` references confirm the
+Capture/Circle/Ghosts families and the dummy framing. `TG-001..025` stay `CANDIDATE` until the
+automated same-version Soup 1.21.4 pixel diff confirms the capture-dependent rotation/wave/ghost
+phases.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 
