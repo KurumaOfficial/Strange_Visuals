@@ -1220,10 +1220,11 @@ type, Ghosts Smoke uses `KurumaRenderTypes.smokeTextured`, and both share
 `WorldBillboard.cameraFacing`; Circle uses `lines`. The ten legacy masks and two bloom masks are
 stored as grayscale opaque Soup masks. The ghost orbit math lives in `TargetGhostOrbit` with
 unit tests for the Standard/Spiral/Atomic formulas; the renderer reuses its `AtomicTrig` scratch
-instead of allocating one rotation record per ghost per frame. The Soup `1.21.4` references confirm
-the Capture/Circle/Ghosts families and the dummy framing. `TG-001..025` stay `CANDIDATE` until the
-automated same-version Soup 1.21.4 pixel diff confirms the capture-dependent rotation/wave/ghost
-phases.
+instead of allocating one rotation record per ghost per frame, and Legacy/Circle/Ghosts interpolate
+target positions from primitives instead of per-frame `Vec3`/color arrays. The Soup `1.21.4`
+references confirm the Capture/Circle/Ghosts families and the dummy framing. `TG-001..025` stay
+`CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the capture-dependent
+rotation/wave/ghost phases.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 

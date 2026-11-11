@@ -35,6 +35,7 @@ final class TargetRenderRenderer {
     private final ThemeService theme;
     private TargetRenderStyle style;
     private final int[] palette = new int[4];
+    private final int[] legacyColors = new int[4];
     private final Quaternionf spin = new Quaternionf();
     private final Vector3f ghostOffset = new Vector3f();
     private final TargetGhostOrbit.AtomicTrig ghostTrig = new TargetGhostOrbit.AtomicTrig();
@@ -118,16 +119,25 @@ final class TargetRenderRenderer {
         boolean targetVisible
     ) {
         Vec3 cameraPos = camera.position();
-        Vec3 targetPos = style.optimalAim()
-            ? closestPoint(target.getBoundingBox(), aimOrigin)
-            : target.getPosition(partialTick).add(0.0, target.getBbHeight() / 2.0, 0.0);
+        double targetX;
+        double targetY;
+        double targetZ;
+        if (style.optimalAim()) {
+            AABB box = target.getBoundingBox();
+            targetX = Mth.clamp(aimOrigin.x, box.minX, box.maxX);
+            targetY = Mth.clamp(aimOrigin.y, box.minY, box.maxY);
+            targetZ = Mth.clamp(aimOrigin.z, box.minZ, box.maxZ);
+        } else {
+            targetX = Mth.lerp(partialTick, target.xo, target.getX());
+            targetY = Mth.lerp(partialTick, target.yo, target.getY())
+                + target.getBbHeight() / 2.0;
+            targetZ = Mth.lerp(partialTick, target.zo, target.getZ());
+        }
         float size = (2.2f - animation) * style.legacySize();
-        int[] colors = {
-            tint(legacyColor(22, paletteSize, nowMs), red, animation),
-            tint(legacyColor(0, paletteSize, nowMs), red, animation),
-            tint(legacyColor(45, paletteSize, nowMs), red, animation),
-            tint(legacyColor(67, paletteSize, nowMs), red, animation)
-        };
+        legacyColors[0] = tint(legacyColor(22, paletteSize, nowMs), red, animation);
+        legacyColors[1] = tint(legacyColor(0, paletteSize, nowMs), red, animation);
+        legacyColors[2] = tint(legacyColor(45, paletteSize, nowMs), red, animation);
+        legacyColors[3] = tint(legacyColor(67, paletteSize, nowMs), red, animation);
         RenderType renderType = targetVisible
             ? KurumaRenderTypes.additiveOverlayTextured(style.legacyTexture().texture())
             : KurumaRenderTypes.additiveTextured(style.legacyTexture().texture());
@@ -135,9 +145,9 @@ final class TargetRenderRenderer {
         pose.pushPose();
         try {
             pose.translate(
-                targetPos.x - cameraPos.x,
-                targetPos.y - cameraPos.y,
-                targetPos.z - cameraPos.z
+                targetX - cameraPos.x,
+                targetY - cameraPos.y,
+                targetZ - cameraPos.z
             );
             pose.mulPose(camera.rotation());
             spin.rotationZ((float) Math.toRadians(
@@ -148,10 +158,10 @@ final class TargetRenderRenderer {
                 pose,
                 consumer,
                 size,
-                colors[0],
-                colors[1],
-                colors[2],
-                colors[3]
+                legacyColors[0],
+                legacyColors[1],
+                legacyColors[2],
+                legacyColors[3]
             );
         } finally {
             pose.popPose();
@@ -173,7 +183,9 @@ final class TargetRenderRenderer {
         int paletteSize
     ) {
         Vec3 cameraPos = camera.position();
-        Vec3 targetPos = target.getPosition(partialTick);
+        double targetX = Mth.lerp(partialTick, target.xo, target.getX());
+        double targetY = Mth.lerp(partialTick, target.yo, target.getY());
+        double targetZ = Mth.lerp(partialTick, target.zo, target.getZ());
         float width = target.getBbWidth() * 0.9f;
         float height = target.getBbHeight();
         float yAnim = absSinAnimation(circleStep) * height;
@@ -195,8 +207,8 @@ final class TargetRenderRenderer {
                 line(
                     entry,
                     consumer,
-                    targetPos.x + x, targetPos.y + yAnim, targetPos.z + z,
-                    targetPos.x + x, targetPos.y + yAnim2, targetPos.z + z,
+                    targetX + x, targetY + yAnim, targetZ + z,
+                    targetX + x, targetY + yAnim2, targetZ + z,
                     PaletteColor.multiplyAlpha(color, 0.6f * animation),
                     PaletteColor.multiplyAlpha(color, 0.0f),
                     3.0f
@@ -204,8 +216,8 @@ final class TargetRenderRenderer {
                 line(
                     entry,
                     consumer,
-                    targetPos.x + x, targetPos.y + yAnim, targetPos.z + z,
-                    targetPos.x + nextX, targetPos.y + yAnim, targetPos.z + nextZ,
+                    targetX + x, targetY + yAnim, targetZ + z,
+                    targetX + nextX, targetY + yAnim, targetZ + nextZ,
                     ringColor,
                     ringColor,
                     3.0f
@@ -231,7 +243,9 @@ final class TargetRenderRenderer {
         double time
     ) {
         Vec3 cameraPos = camera.position();
-        Vec3 targetPos = target.getPosition(partialTick).subtract(cameraPos);
+        double targetX = Mth.lerp(partialTick, target.xo, target.getX()) - cameraPos.x;
+        double targetY = Mth.lerp(partialTick, target.yo, target.getY()) - cameraPos.y;
+        double targetZ = Mth.lerp(partialTick, target.zo, target.getZ()) - cameraPos.z;
         float halfHeight = target.getBbHeight() / 2.0f + 0.1f;
         float width = target.getBbWidth();
         float speed = style.speedMod();
@@ -278,9 +292,9 @@ final class TargetRenderRenderer {
                     pose.pushPose();
                     try {
                         pose.translate(
-                            targetPos.x + ghostOffset.x,
-                            targetPos.y + ghostOffset.y,
-                            targetPos.z + ghostOffset.z
+                            targetX + ghostOffset.x,
+                            targetY + ghostOffset.y,
+                            targetZ + ghostOffset.z
                         );
                         pose.mulPose(camera.rotation());
                         pose.scale(scale, scale, scale);
@@ -302,14 +316,6 @@ final class TargetRenderRenderer {
         if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
             bufferSource.endBatch(renderType);
         }
-    }
-
-    private static Vec3 closestPoint(AABB box, Vec3 point) {
-        return new Vec3(
-            Mth.clamp(point.x, box.minX, box.maxX),
-            Mth.clamp(point.y, box.minY, box.maxY),
-            Mth.clamp(point.z, box.minZ, box.maxZ)
-        );
     }
 
     private int legacyColor(int index, int paletteSize, long nowMs) {
