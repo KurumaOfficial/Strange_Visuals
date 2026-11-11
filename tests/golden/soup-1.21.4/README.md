@@ -52,6 +52,7 @@ constants can differ even when the Soup geometry matches.
 | `hitbubbles.png` | HitBubbles default on a cow after one attack, pink Portal ring. |
 | `light.png` | Light default with the Soup theme accent: magenta world tint, blue sky. |
 | `totemparticles.png` | TotemParticles default at night, four bursts 250 ms apart, green/yellow Bloom cloud. |
+| `trails.png` | Trails Solid/Sync ribbon after sideways movement, third-person back. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
