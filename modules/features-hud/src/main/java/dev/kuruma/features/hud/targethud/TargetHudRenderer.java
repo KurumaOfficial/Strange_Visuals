@@ -25,6 +25,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -91,6 +92,7 @@ final class TargetHudRenderer {
     private final TargetHudSettings settings;
     private final TargetHudState state;
     private final ThemeService theme;
+    private final List<Identifier> particleTextures = new ArrayList<>();
     private int[] linkCounts = new int[32];
     private ItemStack usingItem;
     private boolean useAnimationInitialized;
@@ -958,18 +960,43 @@ final class TargetHudRenderer {
         float depthScale
     ) {
         List<TargetHudParticle> particles = state.particles();
+        particleTextures.clear();
         for (int i = 0; i < particles.size(); i++) {
             TargetHudParticle particle = particles.get(i);
             float particleAlpha = particle.alpha() * alpha;
             if (particleAlpha <= 0.01f) {
                 continue;
             }
-            float x = particle.previousX() + (particle.x() - particle.previousX()) * partialTick;
-            float y = particle.previousY() + (particle.y() - particle.previousY()) * partialTick;
-            float rotation = particle.previousRotation()
-                + (particle.rotation() - particle.previousRotation()) * partialTick;
             Identifier texture = particle.texture();
             if (texture != null) {
+                if (!particleTextures.contains(texture)) {
+                    particleTextures.add(texture);
+                }
+            } else if (particle.type() == TargetHudParticleMode.CUBE
+                || particle.type() == TargetHudParticleMode.PYRAMID) {
+                float x = particle.previousX()
+                    + (particle.x() - particle.previousX()) * partialTick;
+                float y = particle.previousY()
+                    + (particle.y() - particle.previousY()) * partialTick;
+                renderGeometricBloom(graphics, x, y, particle, particleAlpha, depthScale);
+            }
+        }
+
+        // Soup groups textured particles by atlas before flushing the batch.
+        for (int textureIndex = 0; textureIndex < particleTextures.size(); textureIndex++) {
+            Identifier texture = particleTextures.get(textureIndex);
+            for (int i = 0; i < particles.size(); i++) {
+                TargetHudParticle particle = particles.get(i);
+                if (particle.alpha() * alpha <= 0.01f
+                    || !texture.equals(particle.texture())) {
+                    continue;
+                }
+                float x = particle.previousX()
+                    + (particle.x() - particle.previousX()) * partialTick;
+                float y = particle.previousY()
+                    + (particle.y() - particle.previousY()) * partialTick;
+                float rotation = particle.previousRotation()
+                    + (particle.rotation() - particle.previousRotation()) * partialTick;
                 renderTexturedParticle(
                     graphics,
                     texture,
@@ -977,15 +1004,60 @@ final class TargetHudRenderer {
                     y,
                     rotation,
                     particle,
-                    particleAlpha,
+                    particle.alpha() * alpha,
                     depthScale
                 );
-            } else if (particle.type() == TargetHudParticleMode.CUBE) {
-                renderGeometricBloom(graphics, x, y, particle, particleAlpha, depthScale);
-                renderCube(graphics, x, y, rotation, particle, particleAlpha, depthScale);
-            } else if (particle.type() == TargetHudParticleMode.PYRAMID) {
-                renderGeometricBloom(graphics, x, y, particle, particleAlpha, depthScale);
-                renderPyramid(graphics, x, y, rotation, particle, particleAlpha, depthScale);
+            }
+        }
+
+        // Soup queues Cube and Pyramid wireframes and flushes them after the textured batch.
+        renderGeometricPass(
+            graphics,
+            particles,
+            partialTick,
+            alpha,
+            depthScale,
+            TargetHudParticleMode.CUBE
+        );
+        renderGeometricPass(
+            graphics,
+            particles,
+            partialTick,
+            alpha,
+            depthScale,
+            TargetHudParticleMode.PYRAMID
+        );
+    }
+
+    private void renderGeometricPass(
+        GuiGraphics graphics,
+        List<TargetHudParticle> particles,
+        float partialTick,
+        float alpha,
+        float depthScale,
+        TargetHudParticleMode mode
+    ) {
+        for (int i = 0; i < particles.size(); i++) {
+            TargetHudParticle particle = particles.get(i);
+            if (particle.type() != mode || particle.alpha() * alpha <= 0.01f) {
+                continue;
+            }
+            float x = particle.previousX() + (particle.x() - particle.previousX()) * partialTick;
+            float y = particle.previousY() + (particle.y() - particle.previousY()) * partialTick;
+            float rotation = particle.previousRotation()
+                + (particle.rotation() - particle.previousRotation()) * partialTick;
+            if (mode == TargetHudParticleMode.CUBE) {
+                renderCube(graphics, x, y, rotation, particle, particle.alpha() * alpha, depthScale);
+            } else {
+                renderPyramid(
+                    graphics,
+                    x,
+                    y,
+                    rotation,
+                    particle,
+                    particle.alpha() * alpha,
+                    depthScale
+                );
             }
         }
     }

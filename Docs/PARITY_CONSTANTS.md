@@ -1418,7 +1418,7 @@ Soup's `ModuleSwitcher` also handles only `type == 1`, while its Hold mode is no
 | TR-026 | `GEOMETRIC_BLOOM` | `5 × particleSize`, `bloom.png`, additive | Soup `TargetHudParticle.renderBloomEffect` | Render | Свечение Cube/Pyramid | `CANDIDATE` |
 
 `TR-001..026` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact trail/particle blend,
-icon texture sizing, panel collision order and particle order.
+icon texture sizing and panel collision order.
 
 Kuruma renders trinket particles independently of TargetHud's `particles` setting; Soup's
 `TargetHudParticle.render` skips them when that setting is off. With Soup defaults both are on, so

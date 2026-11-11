@@ -37,7 +37,9 @@ the projection is the same one verified by HEAD/BODY.
 ~80 ms after the hit so the stars are still around the face. Soup's equivalent reference is
 `tests/golden/soup-1.21.4/targethud-particles.png`; the star sprite shape, size, count and pink
 client-color mix match, while the exact positions are random. Textured particles now use the
-additive `gui_textured_additive` pipeline, matching Soup's `SRC_ALPHA/ONE` blend.
+additive `gui_textured_additive` pipeline, matching Soup's `SRC_ALPHA/ONE` blend; they are grouped
+by atlas, and the Cube/Pyramid wireframes flush after the textured batch like Soup's particle
+batcher.
 
 `particles_cube.png`, `particles_pyramid.png` and `particles_network.png` repeat the same hit with
 `particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the

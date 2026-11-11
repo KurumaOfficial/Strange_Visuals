@@ -316,7 +316,8 @@ active client color or the custom icon color. The bounce trail and particle mode
 atlases in section 1.2; no additional Trinket particle assets are shipped. Soup's 3D Bloom glow uses
 `textures/particles/bloom/bloom_small.png`; the Kuruma Trinket atlas reuses `bloom.png` and now draws
 it behind Cube/Pyramid particles at Soup's `5 × size` scale. The same file is the trail texture, so
-no duplicate asset is shipped; the additive blend and exact draw order remain parity items.
+no duplicate asset is shipped; the blend and render order now follow Soup's additive particles,
+screen trail and deferred Cube/Pyramid passes.
 
 ### 1.17. TabList client-user badge
 

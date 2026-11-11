@@ -22,4 +22,5 @@ This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golde
 scene is still missing. Cube/Pyramid particles draw the `5 × size` `bloom.png` glow before their
 wireframes. Particles and the bloom use the additive `gui_textured_additive` pipeline, and the trail
 uses the `gui_textured_screen` pipeline, matching Soup's `SRC_ALPHA/ONE` and
-`ONE/ONE_MINUS_SRC_COLOR` blends. The exact particle draw order remains a parity item.
+`ONE/ONE_MINUS_SRC_COLOR` blends. Particle ordering now follows Soup: textured particles in spawn
+order, then all Cube wireframes, then all Pyramid wireframes.

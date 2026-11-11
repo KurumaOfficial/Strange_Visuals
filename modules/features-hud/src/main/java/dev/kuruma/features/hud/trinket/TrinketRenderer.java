@@ -533,12 +533,22 @@ final class TrinketRenderer {
             }
             if (particle.texture() != null) {
                 renderTexturedParticle(graphics, particle, alpha, partialTick);
-            } else if (particle.type() == TrinketParticleMode.CUBE) {
+            } else if (particle.type() == TrinketParticleMode.CUBE
+                || particle.type() == TrinketParticleMode.PYRAMID) {
                 renderGeometricBloom(graphics, particle, alpha, partialTick);
-                renderCube(graphics, particle, alpha, partialTick);
-            } else if (particle.type() == TrinketParticleMode.PYRAMID) {
-                renderGeometricBloom(graphics, particle, alpha, partialTick);
-                renderPyramid(graphics, particle, alpha, partialTick);
+            }
+        }
+        // Soup queues Cube and Pyramid wireframes and paints them after every 2D particle.
+        for (int index = 0; index < particles.size(); index++) {
+            TrinketParticle particle = particles.get(index);
+            if (particle.type() == TrinketParticleMode.CUBE && particle.alpha() > 0.01f) {
+                renderCube(graphics, particle, particle.alpha(), partialTick);
+            }
+        }
+        for (int index = 0; index < particles.size(); index++) {
+            TrinketParticle particle = particles.get(index);
+            if (particle.type() == TrinketParticleMode.PYRAMID && particle.alpha() > 0.01f) {
+                renderPyramid(graphics, particle, particle.alpha(), partialTick);
             }
         }
         renderNetworkLinks(graphics);
