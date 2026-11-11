@@ -390,10 +390,11 @@ appear/disappear scale and fade do not transform them. Network2D links pick the 
 particles first, matching Soup's distance-sorted spatial query and per-node link cap. Cube/Pyramid
 vertices, edge tables and projections are shared with Trinket through `HudParticleGeometry`, which
 reuses caller-provided buffers instead of allocating per frame. `HudParticleTextures` owns the shared
-Bloom/trail identifiers and Glyph/Things name pools so the two HUDs cannot drift. The 3D anchor
-projection also reuses its view/rotation/clip vectors and lerps the entity position without a
-per-frame `Vec3`. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the
-exact geometry and animation curves.
+Bloom/trail identifiers and Glyph/Things name pools so the two HUDs cannot drift, and `HudParticle`
+owns the shared Soup particle motion for TargetHud and Trinket. The 3D anchor projection also reuses
+its view/rotation/clip vectors and lerps the entity position without a per-frame `Vec3`.
+`TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the exact geometry and
+animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 
@@ -1457,7 +1458,8 @@ particle and Network2D link alpha use Soup's truncating `(int) (alpha × 255)` r
 `HudParticleGeometry` helper with reusable per-renderer buffers. Textured additive masks use white RGB
 plus luminance alpha, so the tint is not attenuated twice. The screen-blended Trinket trail uses the
 separate opaque grayscale `trail.png` mask, since `ONE, ONE_MINUS_SRC_COLOR` reads RGB.
-`HudParticleTextures` owns the shared atlas paths, Bloom/trail identifiers and Glyph/Things pools.
+`HudParticleTextures` owns the shared atlas paths, Bloom/trail identifiers and Glyph/Things pools;
+`HudParticle` owns the shared Soup motion model used by both HUDs.
 
 ### 3.44. TabList (Soup `TabList` module)
 
