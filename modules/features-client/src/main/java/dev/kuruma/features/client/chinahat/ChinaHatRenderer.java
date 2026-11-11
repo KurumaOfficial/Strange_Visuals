@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldGeometry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
@@ -225,7 +226,7 @@ final class ChinaHatRenderer {
         int index1 = (int) (normalized / degreesPerColor) % count;
         int index2 = (index1 + 1) % count;
         float factor = (normalized % degreesPerColor) / degreesPerColor;
-        return mix(colorAt(colors, index1), colorAt(colors, index2), factor);
+        return PaletteColor.mix(colorAt(colors, index1), colorAt(colors, index2), factor);
     }
 
     private static int colorAt(MultiColor colors, int index) {
@@ -269,18 +270,4 @@ final class ChinaHatRenderer {
         return (outAlpha << 24) | (color & 0x00FFFFFF);
     }
 
-    private static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return (int) (start + (end - start) * progress);
-    }
 }

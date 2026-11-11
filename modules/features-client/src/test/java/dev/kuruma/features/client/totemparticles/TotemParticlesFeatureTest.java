@@ -5,6 +5,7 @@ import dev.kuruma.features.client.particles.ParticleMode;
 import dev.kuruma.features.client.particles.ParticlePhysics;
 import dev.kuruma.features.client.particles.ParticleRenderer;
 import dev.kuruma.features.client.particles.WorldParticle;
+import dev.kuruma.features.client.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,8 +47,8 @@ class TotemParticlesFeatureTest {
 
     @Test
     void colorHelpersMatchSoup() {
-        assertEquals(0xFF7F007F, ParticleRenderer.mix(0xFFFF0000, 0xFF0000FF, 0.5f));
-        assertEquals(0x80FF0000, ParticleRenderer.multiplyAlpha(0xFFFF0000, 0.5f));
+        assertEquals(0xFF7F007F, PaletteColor.mix(0xFFFF0000, 0xFF0000FF, 0.5f));
+        assertEquals(0x80FF0000, PaletteColor.multiplyAlpha(0xFFFF0000, 0.5f));
     }
 
     private static final class TestTheme implements dev.kuruma.api.theme.ThemeService {

@@ -4,6 +4,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,9 +25,9 @@ class TargetRenderFeatureTest {
 
     @Test
     void colorHelpersMatchSoup() {
-        assertEquals(0xFF7F007F, TargetRenderRenderer.mix(0xFFFF0000, 0xFF0000FF, 0.5f));
-        assertEquals(0x80FF0000, TargetRenderRenderer.multiplyAlpha(0xFFFF0000, 0.5f));
-        assertEquals(0x000000FF, TargetRenderRenderer.multiplyAlpha(0xFF0000FF, 0.0f));
+        assertEquals(0xFF7F007F, PaletteColor.mix(0xFFFF0000, 0xFF0000FF, 0.5f));
+        assertEquals(0x80FF0000, PaletteColor.multiplyAlpha(0xFFFF0000, 0.5f));
+        assertEquals(0x000000FF, PaletteColor.multiplyAlpha(0xFF0000FF, 0.0f));
     }
 
     @Test

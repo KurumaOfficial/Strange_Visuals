@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.object.crystal.EndCrystalModel;
@@ -41,6 +42,7 @@ final class EndCrystalRenderService implements EndCrystalService {
 
     private final EndCrystalSettings settings;
     private final ThemeService theme;
+    private final int[] palette = new int[4];
     private final Map<Vec3, CrystalModelState> activeCrystals = new HashMap<>();
     private final List<BreakPhantom> phantoms = new ArrayList<>();
     private boolean active;
@@ -85,7 +87,11 @@ final class EndCrystalRenderService implements EndCrystalService {
         activeCrystals.put(new Vec3(state.x, state.y, state.z), poses);
         int baseOffset = baseOffset(state.x, state.y, state.z);
         boolean vertex = settings.vertexMode();
-        int[] colors = vertex ? vertexColors(baseOffset) : new int[]{normalColor()};
+        int paletteSize = updatePalette();
+        long nowMs = System.currentTimeMillis();
+        int[] colors = vertex
+            ? vertexColors(baseOffset, paletteSize, nowMs)
+            : new int[]{normalColor(paletteSize, nowMs)};
 
         pose.pushPose();
         try {
@@ -125,6 +131,7 @@ final class EndCrystalRenderService implements EndCrystalService {
             return;
         }
         long now = System.currentTimeMillis();
+        int paletteSize = updatePalette();
         phantoms.removeIf(phantom -> phantom.finished(now));
         for (BreakPhantom phantom : phantoms) {
             float progress = phantom.progress(now);
@@ -136,7 +143,9 @@ final class EndCrystalRenderService implements EndCrystalService {
                 * (1.0f + settings.breakScaleMultiplier() * progress);
             boolean vertex = settings.vertexMode();
             int baseOffset = baseOffset(phantom.pos.x, phantom.pos.y, phantom.pos.z);
-            int[] colors = vertex ? vertexColors(baseOffset) : new int[]{normalColor()};
+            int[] colors = vertex
+                ? vertexColors(baseOffset, paletteSize, now)
+                : new int[]{normalColor(paletteSize, now)};
             for (int i = 0; i < colors.length; i++) {
                 colors[i] = applyAlpha(colors[i], fade);
             }
@@ -351,88 +360,39 @@ final class EndCrystalRenderService implements EndCrystalService {
         );
     }
 
-    private int normalColor() {
+    private int normalColor(int count, long nowMs) {
         if (settings.colorMode() == CrystalColorMode.SYNC) {
             return theme.primaryClientColor();
         }
-        return waveColor(palette(), System.currentTimeMillis(), 0);
+        return PaletteColor.wave(palette, count, nowMs, 1.0f, 0);
     }
 
-    private int[] vertexColors(int baseOffset) {
-        int[] palette = palette();
+    private int[] vertexColors(int baseOffset, int count, long nowMs) {
         return new int[]{
-            vertexColor(palette, baseOffset, System.currentTimeMillis()),
-            vertexColor(palette, baseOffset + 90, System.currentTimeMillis()),
-            vertexColor(palette, baseOffset + 180, System.currentTimeMillis()),
-            vertexColor(palette, baseOffset + 270, System.currentTimeMillis())
+            PaletteColor.vertex(palette, count, baseOffset, nowMs, 1.0f),
+            PaletteColor.vertex(palette, count, baseOffset + 90, nowMs, 1.0f),
+            PaletteColor.vertex(palette, count, baseOffset + 180, nowMs, 1.0f),
+            PaletteColor.vertex(palette, count, baseOffset + 270, nowMs, 1.0f)
         };
     }
 
-    private int[] palette() {
+    private int updatePalette() {
         MultiColor colors = settings.customColors();
-        return switch (settings.customColorsCount()) {
-            case SOLO -> new int[]{colors.color1()};
-            case DUO -> new int[]{colors.color1(), colors.color2()};
-            case TRIPLE -> new int[]{colors.color1(), colors.color2(), colors.color3()};
-            case QUARTET -> colors.toArray();
+        int count = switch (settings.customColorsCount()) {
+            case SOLO -> 1;
+            case DUO -> 2;
+            case TRIPLE -> 3;
+            case QUARTET -> 4;
         };
-    }
-
-    static int waveColor(int[] colors, long nowMs, int offset) {
-        if (colors.length == 1) {
-            return colors[0];
-        }
-        if (colors.length == 2) {
-            int angle = (int) ((nowMs / 8L + offset) % 360L);
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return mix(colors[0], colors[1], angle / 180.0f);
-        }
-        float timeProgress = (float) ((nowMs / 10L + offset) % (colors.length * 360L)) / 360.0f;
-        int index1 = (int) Math.floor(timeProgress) % colors.length;
-        int index2 = (index1 + 1) % colors.length;
-        float lerp = timeProgress - (float) Math.floor(timeProgress);
-        return mix(colors[index1], colors[index2], lerp);
-    }
-
-    static int vertexColor(int[] colors, int angleOffset, long nowMs) {
-        if (colors.length == 1) {
-            return colors[0];
-        }
-        int angle = (int) ((nowMs / 8L + angleOffset) % 360L);
-        if (colors.length == 2) {
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return mix(colors[0], colors[1], angle / 180.0f);
-        }
-        float progress = angle / 360.0f;
-        float colorIndex = progress * colors.length;
-        int index1 = (int) colorIndex % colors.length;
-        int index2 = (index1 + 1) % colors.length;
-        float lerp = colorIndex - (int) colorIndex;
-        return mix(colors[index1], colors[index2], lerp);
+        palette[0] = colors.color1();
+        palette[1] = colors.color2();
+        palette[2] = colors.color3();
+        palette[3] = colors.color4();
+        return count;
     }
 
     static int applyAlpha(int color, float fade) {
-        int alpha = Math.round(((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, fade)));
-        return (alpha << 24) | (color & 0x00FFFFFF);
-    }
-
-    private static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return Math.round(start + (end - start) * progress);
+        return PaletteColor.multiplyAlpha(color, fade);
     }
 
     private static int baseOffset(double x, double y, double z) {

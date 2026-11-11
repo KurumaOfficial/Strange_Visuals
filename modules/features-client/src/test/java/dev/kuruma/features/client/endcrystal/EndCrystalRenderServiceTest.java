@@ -3,6 +3,7 @@ package dev.kuruma.features.client.endcrystal;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,9 +25,11 @@ class EndCrystalRenderServiceTest {
 
     @Test
     void singleWaveColorIsStatic() {
-        assertEquals(0xFFFF0000, EndCrystalRenderService.waveColor(
+        assertEquals(0xFFFF0000, PaletteColor.wave(
             new int[]{0xFFFF0000},
+            1,
             12_345L,
+            1.0f,
             0
         ));
     }
@@ -35,18 +38,18 @@ class EndCrystalRenderServiceTest {
     void twoColorWaveFoldsAtHalfCycle() {
         int[] colors = new int[]{0xFFFF0000, 0xFF0000FF};
 
-        assertEquals(0xFFFF0000, EndCrystalRenderService.waveColor(colors, 0L, 0));
-        assertEquals(0xFF800080, EndCrystalRenderService.waveColor(colors, 8L * 90L, 0));
-        assertEquals(0xFF0000FF, EndCrystalRenderService.waveColor(colors, 8L * 180L, 0));
+        assertEquals(0xFFFF0000, PaletteColor.wave(colors, 2, 0L, 1.0f, 0));
+        assertEquals(0xFF7F007F, PaletteColor.wave(colors, 2, 8L * 90L, 1.0f, 0));
+        assertEquals(0xFF0000FF, PaletteColor.wave(colors, 2, 8L * 180L, 1.0f, 0));
     }
 
     @Test
     void vertexGradientUsesAngleOffset() {
         int[] colors = new int[]{0xFFFF0000, 0xFF00FF00, 0xFF0000FF};
 
-        assertEquals(0xFFFF0000, EndCrystalRenderService.vertexColor(colors, 0, 0L));
-        assertEquals(0xFF00FF00, EndCrystalRenderService.vertexColor(colors, 0, 8L * 120L));
-        assertEquals(0xFF008080, EndCrystalRenderService.vertexColor(colors, 0, 8L * 180L));
+        assertEquals(0xFFFF0000, PaletteColor.vertex(colors, 3, 0, 0L, 1.0f));
+        assertEquals(0xFF00FF00, PaletteColor.vertex(colors, 3, 0, 8L * 120L, 1.0f));
+        assertEquals(0xFF007F7F, PaletteColor.vertex(colors, 3, 0, 8L * 180L, 1.0f));
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldBillboard;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.render.KurumaRenderTypes;
@@ -189,14 +190,14 @@ final class TargetRenderRenderer {
                 double nextX = Math.cos(nextAngle) * width;
                 double nextZ = Math.sin(nextAngle) * width;
                 int color = circleColor(index, paletteSize, red);
-                int ringColor = multiplyAlpha(color, animation);
+                int ringColor = PaletteColor.multiplyAlpha(color, animation);
                 line(
                     entry,
                     consumer,
                     targetPos.x + x, targetPos.y + yAnim, targetPos.z + z,
                     targetPos.x + x, targetPos.y + yAnim2, targetPos.z + z,
-                    multiplyAlpha(color, 0.6f * animation),
-                    multiplyAlpha(color, 0.0f),
+                    PaletteColor.multiplyAlpha(color, 0.6f * animation),
+                    PaletteColor.multiplyAlpha(color, 0.0f),
                     3.0f
                 );
                 line(
@@ -261,7 +262,7 @@ final class TargetRenderRenderer {
                     float ghostPosition = 1.0f - currentStep / baseLength;
                     orbit.offset(ghost, currentStep, phaseShift, trig, ghostOffset);
                     float trail = 1.0f - currentStep / baseLength;
-                    int color = multiplyAlpha(
+                    int color = PaletteColor.multiplyAlpha(
                         ghostColor(
                             ghostPosition,
                             paletteSize,
@@ -334,7 +335,7 @@ final class TargetRenderRenderer {
         if (angle >= 180) {
             angle = 360 - angle;
         }
-        return mix(brighten(color), darken(color), angle / 180.0f);
+        return PaletteColor.mix(brighten(color), darken(color), angle / 180.0f);
     }
 
     static int brighten(int color) {
@@ -365,7 +366,7 @@ final class TargetRenderRenderer {
             int colorIndex = (int) (currentDegree / degreesPerColor) % paletteSize;
             int nextIndex = (colorIndex + 1) % paletteSize;
             float factor = currentDegree % degreesPerColor / degreesPerColor;
-            color = mix(palette[colorIndex], palette[nextIndex], factor);
+            color = PaletteColor.mix(palette[colorIndex], palette[nextIndex], factor);
         } else {
             color = theme.primaryClientColor();
         }
@@ -382,7 +383,7 @@ final class TargetRenderRenderer {
                 color = palette[0];
             } else {
                 float local = scaled - index;
-                color = mix(palette[index], palette[index + 1], local);
+                color = PaletteColor.mix(palette[index], palette[index + 1], local);
             }
         } else {
             color = theme.primaryClientColor();
@@ -391,7 +392,7 @@ final class TargetRenderRenderer {
     }
 
     private static int tint(int color, float red, float animation) {
-        return multiplyAlpha(WorldGeometry.lerpToRed(color, red), animation);
+        return PaletteColor.multiplyAlpha(WorldGeometry.lerpToRed(color, red), animation);
     }
 
     private int updatePalette() {
@@ -442,25 +443,4 @@ final class TargetRenderRenderer {
             .setLineWidth(width);
     }
 
-    static int multiplyAlpha(int color, float factor) {
-        int alpha = Math.round(
-            ((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, factor))
-        );
-        return (alpha << 24) | (color & 0x00FFFFFF);
-    }
-
-    static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return (int) Math.floor(start + (end - start) * progress);
-    }
 }

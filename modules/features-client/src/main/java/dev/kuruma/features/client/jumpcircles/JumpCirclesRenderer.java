@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldBillboard;
 import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -115,49 +116,12 @@ final class JumpCirclesRenderer {
         int syncColor
     ) {
         if (settings.colorMode() == JumpCircleColorMode.SYNC) {
-            return multiplyAlpha(syncColor, alpha);
+            return PaletteColor.multiplyAlpha(syncColor, alpha);
         }
         if (!vertexColors) {
-            return waveColor(palette, paletteSize, nowMs, alpha, 0);
+            return PaletteColor.wave(palette, paletteSize, nowMs, alpha, 0);
         }
-        return vertexColor(palette, paletteSize, nowMs, alpha, vertexIndex * 90);
-    }
-
-    static int waveColor(int[] colors, int count, long nowMs, float alpha, int offset) {
-        if (count <= 1) {
-            return multiplyAlpha(colors[0], alpha);
-        }
-        if (count == 2) {
-            int angle = (int) ((nowMs / 8L + offset) % 360L);
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return multiplyAlpha(mix(colors[0], colors[1], angle / 180.0f), alpha);
-        }
-        float timeProgress = (float) ((nowMs / 10L + offset) % (count * 360L)) / 360.0f;
-        int index1 = (int) Math.floor(timeProgress) % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = timeProgress - (float) Math.floor(timeProgress);
-        return multiplyAlpha(mix(colors[index1], colors[index2], lerp), alpha);
-    }
-
-    static int vertexColor(int[] colors, int count, long nowMs, float alpha, int angleOffset) {
-        if (count <= 1) {
-            return multiplyAlpha(colors[0], alpha);
-        }
-        int angle = (int) ((nowMs / 8L + angleOffset) % 360L);
-        if (count == 2) {
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return multiplyAlpha(mix(colors[0], colors[1], angle / 180.0f), alpha);
-        }
-        float progress = angle / 360.0f;
-        float colorIndex = progress * count;
-        int index1 = (int) colorIndex % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = colorIndex - (int) colorIndex;
-        return multiplyAlpha(mix(colors[index1], colors[index2], lerp), alpha);
+        return PaletteColor.vertex(palette, paletteSize, vertexIndex * 90, nowMs, alpha);
     }
 
     static float animationAlpha(JumpCircleAnimationType type, double value) {
@@ -172,29 +136,7 @@ final class JumpCirclesRenderer {
         return type.scale() ? base * clamp(value) : base;
     }
 
-    static int multiplyAlpha(int color, float alpha) {
-        int outAlpha = Math.round(
-            ((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, alpha))
-        );
-        return (outAlpha << 24) | (color & 0x00FFFFFF);
-    }
-
     private static float clamp(double value) {
         return (float) Math.max(0.0, Math.min(1.0, value));
-    }
-
-    private static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return (int) Math.floor(start + (end - start) * progress);
     }
 }

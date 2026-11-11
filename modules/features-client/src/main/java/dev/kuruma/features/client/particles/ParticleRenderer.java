@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -425,31 +426,20 @@ public final class ParticleRenderer {
         int offset
     ) {
         if (style.colorMode() == ParticleColorMode.SYNC) {
-            return multiplyAlpha(theme.primaryClientColor(), alpha);
+            return PaletteColor.multiplyAlpha(theme.primaryClientColor(), alpha);
         }
         if (style.colorMode() == ParticleColorMode.VANILLA) {
-            return multiplyAlpha(particle.color(), alpha);
+            return PaletteColor.multiplyAlpha(particle.color(), alpha);
         }
         int count = paletteCount;
         if (count <= 1) {
-            return multiplyAlpha(palette[0], alpha);
+            return PaletteColor.multiplyAlpha(palette[0], alpha);
         }
+        int colorOffset = particle.colorOffset() + offset;
         if (style.colorAnimation() == ParticleColorAnimation.WAVE) {
-            return waveColor(
-                palette,
-                count,
-                frameTime,
-                alpha,
-                particle.colorOffset() + offset
-            );
+            return PaletteColor.wave(palette, count, frameTime, alpha, colorOffset);
         }
-        return vertexColor(
-            palette,
-            count,
-            frameTime,
-            alpha,
-            particle.colorOffset() + offset
-        );
+        return PaletteColor.vertex(palette, count, colorOffset, frameTime, alpha);
     }
 
     private int paletteCount;
@@ -463,83 +453,12 @@ public final class ParticleRenderer {
         paletteCount = style.colorCount().count();
     }
 
-    private static int waveColor(
-        int[] colors,
-        int count,
-        long nowMs,
-        float alpha,
-        int offset
-    ) {
-        if (count <= 1) {
-            return multiplyAlpha(colors[0], alpha);
-        }
-        int angle = (int) ((nowMs / 8L + offset) % 360L);
-        if (count == 2) {
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return multiplyAlpha(mix(colors[0], colors[1], angle / 180.0f), alpha);
-        }
-        float timeProgress = (float) ((nowMs / 10L + offset) % (count * 360L)) / 360.0f;
-        int index1 = (int) Math.floor(timeProgress) % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = timeProgress - (float) Math.floor(timeProgress);
-        return multiplyAlpha(mix(colors[index1], colors[index2], lerp), alpha);
-    }
-
-    private static int vertexColor(
-        int[] colors,
-        int count,
-        long nowMs,
-        float alpha,
-        int offset
-    ) {
-        if (count <= 1) {
-            return multiplyAlpha(colors[0], alpha);
-        }
-        int angle = (int) ((nowMs / 8L + offset) % 360L);
-        if (count == 2) {
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return multiplyAlpha(mix(colors[0], colors[1], angle / 180.0f), alpha);
-        }
-        float progress = angle / 360.0f;
-        float colorIndex = progress * count;
-        int index1 = (int) colorIndex % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = colorIndex - (int) colorIndex;
-        return multiplyAlpha(mix(colors[index1], colors[index2], lerp), alpha);
-    }
-
     private static int averageColor(int first, int second) {
         int a = (((first >>> 24) & 0xFF) + ((second >>> 24) & 0xFF)) / 2;
         int r = (((first >>> 16) & 0xFF) + ((second >>> 16) & 0xFF)) / 2;
         int g = (((first >>> 8) & 0xFF) + ((second >>> 8) & 0xFF)) / 2;
         int b = ((first & 0xFF) + (second & 0xFF)) / 2;
         return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    public static int multiplyAlpha(int color, float alpha) {
-        int outAlpha = Math.round(
-            ((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, alpha))
-        );
-        return (outAlpha << 24) | (color & 0x00FFFFFF);
-    }
-
-    public static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return (int) Math.floor(start + (end - start) * progress);
     }
 
     /**

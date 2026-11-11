@@ -1,5 +1,6 @@
 package dev.kuruma.features.client.jumpcircles;
 
+import dev.kuruma.features.client.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,14 +10,14 @@ class JumpCirclesRendererTest {
 
     @Test
     void waveAndVertexColorsMirrorSoup() {
-        assertEquals(0xFFFF0000, JumpCirclesRenderer.waveColor(new int[]{0xFFFF0000}, 1, 123L, 1.0f, 0));
+        assertEquals(0xFFFF0000, PaletteColor.wave(new int[]{0xFFFF0000}, 1, 123L, 1.0f, 0));
         assertEquals(
             0xFF7F007F,
-            JumpCirclesRenderer.waveColor(TWO, 2, 8L * 90L, 1.0f, 0)
+            PaletteColor.wave(TWO, 2, 8L * 90L, 1.0f, 0)
         );
         assertEquals(
-            JumpCirclesRenderer.vertexColor(TWO, 2, 0L, 1.0f, 90),
-            JumpCirclesRenderer.vertexColor(TWO, 2, 8L * 90L, 1.0f, 0)
+            PaletteColor.vertex(TWO, 2, 90, 0L, 1.0f),
+            PaletteColor.vertex(TWO, 2, 0, 8L * 90L, 1.0f)
         );
     }
 
@@ -38,7 +39,7 @@ class JumpCirclesRendererTest {
 
     @Test
     void alphaMultiplicationMirrorsSoup() {
-        assertEquals(0x1AFF0000, JumpCirclesRenderer.multiplyAlpha(0xFFFF0000, 0.1f));
-        assertEquals(0x40FF0000, JumpCirclesRenderer.multiplyAlpha(0x80FF0000, 0.5f));
+        assertEquals(0x1AFF0000, PaletteColor.multiplyAlpha(0xFFFF0000, 0.1f));
+        assertEquals(0x40FF0000, PaletteColor.multiplyAlpha(0x80FF0000, 0.5f));
     }
 }
