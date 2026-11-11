@@ -47,6 +47,9 @@ final class TrailsRenderer {
     private final RenderType trailType = KurumaRenderTypes.trailRibbon();
     private final RenderType tailType = KurumaRenderTypes.additiveTextured(TAIL_TEXTURE);
     private final int[] palette = new int[4];
+    private final int[] currentAlphas = new int[3];
+    private final int[] nextAlphas = new int[3];
+    private final int[] tailColorBuffer = new int[4];
     private final Quaternionf billboardRotation = new Quaternionf();
 
     TrailsRenderer(TrailsSettings settings, ThemeService theme, FriendService friends) {
@@ -190,8 +193,8 @@ final class TrailsRenderer {
             float x2 = (float) nextPos.x;
             float y2 = (float) nextPos.y + nextOffset - nextHeight / 2.0f + settings.down();
             float z2 = (float) nextPos.z;
-            int[] currentAlphas = segmentAlphas(currentHeight, currentAlpha);
-            int[] nextAlphas = segmentAlphas(nextHeight, nextAlpha);
+            int[] currentAlphas = segmentAlphas(this.currentAlphas, currentHeight, currentAlpha);
+            int[] nextAlphas = segmentAlphas(this.nextAlphas, nextHeight, nextAlpha);
 
             quad(
                 entry,
@@ -223,28 +226,30 @@ final class TrailsRenderer {
         return true;
     }
 
-    private int[] segmentAlphas(float height, float alphaFactor) {
-        return switch (settings.style()) {
-            case FADED -> new int[]{
-                (int) (fadedAlpha(0.0f, height) * alphaFactor),
-                (int) (fadedAlpha(height / 2.0f, height) * alphaFactor),
-                settings.renderHalf()
+    private int[] segmentAlphas(int[] out, float height, float alphaFactor) {
+        switch (settings.style()) {
+            case FADED -> {
+                out[0] = (int) (fadedAlpha(0.0f, height) * alphaFactor);
+                out[1] = (int) (fadedAlpha(height / 2.0f, height) * alphaFactor);
+                out[2] = settings.renderHalf()
                     ? 0
-                    : (int) (fadedAlpha(height, height) * alphaFactor)
-            };
-            case INVERT -> new int[]{
-                (int) (invertedAlpha(0.0f, height) * alphaFactor),
-                (int) (invertedAlpha(height / 2.0f, height) * alphaFactor),
-                settings.renderHalf()
+                    : (int) (fadedAlpha(height, height) * alphaFactor);
+            }
+            case INVERT -> {
+                out[0] = (int) (invertedAlpha(0.0f, height) * alphaFactor);
+                out[1] = (int) (invertedAlpha(height / 2.0f, height) * alphaFactor);
+                out[2] = settings.renderHalf()
                     ? 0
-                    : (int) (invertedAlpha(height, height) * alphaFactor)
-            };
-            case SOLID -> new int[]{
-                (int) (255.0f * alphaFactor),
-                (int) (255.0f * alphaFactor),
-                settings.renderHalf() ? 0 : (int) (255.0f * alphaFactor)
-            };
-        };
+                    : (int) (invertedAlpha(height, height) * alphaFactor);
+            }
+            case SOLID -> {
+                int alpha = (int) (255.0f * alphaFactor);
+                out[0] = alpha;
+                out[1] = alpha;
+                out[2] = settings.renderHalf() ? 0 : alpha;
+            }
+        }
+        return out;
     }
 
     private float fadedAlpha(float yOffset, float height) {
@@ -355,19 +360,26 @@ final class TrailsRenderer {
         if (settings.colorMode() == TrailColorMode.CUSTOM) {
             if (settings.colorAnimation() == TrailColorAnimation.WAVE) {
                 int color = PaletteColor.wave(palette, paletteSize, nowMs, alpha, 0);
-                return new int[]{color, color, color, color};
+                tailColorBuffer[0] = color;
+                tailColorBuffer[1] = color;
+                tailColorBuffer[2] = color;
+                tailColorBuffer[3] = color;
+                return tailColorBuffer;
             }
-            return new int[]{
-                PaletteColor.vertex(palette, paletteSize, 0, nowMs, alpha),
-                PaletteColor.vertex(palette, paletteSize, 90, nowMs, alpha),
-                PaletteColor.vertex(palette, paletteSize, 180, nowMs, alpha),
-                PaletteColor.vertex(palette, paletteSize, 270, nowMs, alpha)
-            };
+            tailColorBuffer[0] = PaletteColor.vertex(palette, paletteSize, 0, nowMs, alpha);
+            tailColorBuffer[1] = PaletteColor.vertex(palette, paletteSize, 90, nowMs, alpha);
+            tailColorBuffer[2] = PaletteColor.vertex(palette, paletteSize, 180, nowMs, alpha);
+            tailColorBuffer[3] = PaletteColor.vertex(palette, paletteSize, 270, nowMs, alpha);
+            return tailColorBuffer;
         }
         int base = trail.color();
         float factor = (float) Math.pow(1.0f - trail.progress(), 2.0);
         int color = PaletteColor.multiplyAlpha(lerpToWhite(base, factor), alpha);
-        return new int[]{color, color, color, color};
+        tailColorBuffer[0] = color;
+        tailColorBuffer[1] = color;
+        tailColorBuffer[2] = color;
+        tailColorBuffer[3] = color;
+        return tailColorBuffer;
     }
 
     private static void tailVertex(
