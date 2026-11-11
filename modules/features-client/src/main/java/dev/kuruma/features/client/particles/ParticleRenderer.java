@@ -16,16 +16,11 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * Shared textured/line particle renderer.
@@ -37,8 +32,10 @@ public final class ParticleRenderer {
     private static final float WORLD_SCALE = 0.07f;
 
     private final ThemeService theme;
-    private final Map<Identifier, RenderType> renderTypes = new HashMap<>();
-    private final Set<RenderType> usedTextured = new LinkedHashSet<>();
+    private final List<RenderType> usedTextured = new ArrayList<>();
+    private final RenderType bloomRenderType = KurumaRenderTypes.additiveTextured(
+        ParticleTextures.texture(ParticleMode.BLOOM, null)
+    );
     private final List<WorldParticle> networkScratch = new ArrayList<>();
     private final int[] palette = new int[4];
     private int[] linkStamp = new int[32];
@@ -109,12 +106,10 @@ public final class ParticleRenderer {
             float z = worldZ - (float) cameraPos.z;
             float alpha = particle.alpha();
             if (mode.textured()) {
-                Identifier texture = particle.texture();
-                RenderType renderType = renderTypes.computeIfAbsent(
-                    texture,
-                    KurumaRenderTypes::additiveTextured
-                );
-                usedTextured.add(renderType);
+                RenderType renderType = particle.renderType();
+                if (!usedTextured.contains(renderType)) {
+                    usedTextured.add(renderType);
+                }
                 VertexConsumer consumer = consumers.getBuffer(renderType);
                 emitTextured(
                     pose,
@@ -129,15 +124,12 @@ public final class ParticleRenderer {
                     partialTick
                 );
             } else if (mode == ParticleMode.CUBE || mode == ParticleMode.PYRAMID) {
-                Identifier bloomTexture = ParticleTextures.texture(ParticleMode.BLOOM, null);
-                RenderType bloomType = renderTypes.computeIfAbsent(
-                    bloomTexture,
-                    KurumaRenderTypes::additiveTextured
-                );
-                usedTextured.add(bloomType);
+                if (!usedTextured.contains(bloomRenderType)) {
+                    usedTextured.add(bloomRenderType);
+                }
                 emitBloom(
                     pose,
-                    consumers.getBuffer(bloomType),
+                    consumers.getBuffer(bloomRenderType),
                     camera,
                     particle,
                     style,
@@ -170,8 +162,8 @@ public final class ParticleRenderer {
         }
 
         if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
-            for (RenderType renderType : usedTextured) {
-                bufferSource.endBatch(renderType);
+            for (int index = 0; index < usedTextured.size(); index++) {
+                bufferSource.endBatch(usedTextured.get(index));
             }
             if (usedLines) {
                 bufferSource.endBatch(RenderTypes.lines());
