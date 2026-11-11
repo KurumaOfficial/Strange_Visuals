@@ -25,4 +25,5 @@ uses the `gui_textured_screen` pipeline, matching Soup's `SRC_ALPHA/ONE` and
 `ONE/ONE_MINUS_SRC_COLOR` blends. Particle ordering now follows Soup: textured particles in spawn
 order, then all Cube wireframes, then all Pyramid wireframes. Trail, particle and link alpha now use
 Soup's truncating `(int) (alpha × 255)` replacement; this capture predates that one-step refinement,
-so a recapture is pending.
+so a recapture is pending. The additive particle masks were also re-normalized to white RGB with
+their alpha preserved, avoiding the previous squared glow; this capture predates that fix too.

@@ -59,6 +59,11 @@ the same shape works through the vanilla `GUI_TEXTURED` alpha-blend path. Legacy
 containing `holo` are renamed to `logo.png`/`legacy_logo.png`. Cube, Pyramid and Network2D are
 geometry/line modes rendered through the `gui_solid` line primitive; they have no texture asset.
 
+`bloom.png`, `star.png`, `logo.png`, `legacy_logo.png`, `sword.png` and the `glyph_alt/logo*.png`
+variants were re-normalized to white RGB while preserving their alpha channel. They previously kept
+the source grayscale RGB on top of the luminance alpha, which squared the glow under additive
+blending. `TargetHudParticleAssetsTest` now pins the white-RGB convention for every textured mode.
+
 ### 1.3. Potions header icon
 
 | Файл Kuruma | Источник Soup | Назначение | Статус |

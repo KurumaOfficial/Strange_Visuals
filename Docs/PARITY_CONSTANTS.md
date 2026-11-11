@@ -383,10 +383,11 @@ and client-color mix; `Cube`, `Pyramid` and `Network2D` are also reference-captu
 wireframe/link geometry. The remaining textured variants share the Stars sprite path. The item-use
 progress arc is implemented on `sdf_arc`. Particle and Network2D link alpha use Soup's raw
 `(int) (alpha × 255)` replacement through `PaletteColor.withAlpha`, while panel fills keep
-`ColorUtil.multAlpha`'s rounding. Cube/Pyramid vertices, edge tables and projections are shared with
-Trinket through `HudParticleGeometry`, which reuses caller-provided buffers instead of allocating per
-frame. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the exact geometry
-and animation curves.
+`ColorUtil.multAlpha`'s rounding. Textured additive masks use white RGB plus luminance alpha, pinned
+by `TargetHudParticleAssetsTest`, so the tint is not attenuated twice. Cube/Pyramid vertices, edge
+tables and projections are shared with Trinket through `HudParticleGeometry`, which reuses
+caller-provided buffers instead of allocating per frame. `TARGET-001..037` stay `CANDIDATE` until a
+Soup 1.21.4 pixel diff confirms the exact geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 
@@ -1437,7 +1438,8 @@ Kuruma renders trinket particles independently of TargetHud's `particles` settin
 the visible default behaviour matches, and the port avoids a cross-feature dependency. Trail,
 particle and Network2D link alpha use Soup's truncating `(int) (alpha × 255)` replacement through
 `PaletteColor.withAlpha`. Cube/Pyramid vertices, edge tables and projections come from the shared
-`HudParticleGeometry` helper with reusable per-renderer buffers.
+`HudParticleGeometry` helper with reusable per-renderer buffers. Textured additive masks use white RGB
+plus luminance alpha, so the tint is not attenuated twice.
 
 ### 3.44. TabList (Soup `TabList` module)
 

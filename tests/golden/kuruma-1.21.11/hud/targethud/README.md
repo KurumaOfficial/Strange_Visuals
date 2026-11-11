@@ -40,7 +40,10 @@ client-color mix match, while the exact positions are random. Textured particles
 additive `gui_textured_additive` pipeline, matching Soup's `SRC_ALPHA/ONE` blend; they are grouped
 by atlas, and the Cube/Pyramid wireframes flush after the textured batch like Soup's particle
 batcher. Particle and Network2D link alpha now follow Soup's truncating `(int) (alpha × 255)`
-replacement; these captures predate that one-step refinement, so a recapture is pending.
+replacement; these captures predate that one-step refinement, so a recapture is pending. The
+additive particle masks were also re-normalized to white RGB with their alpha preserved, so Bloom,
+Stars, Logo, Legacy Logo and Sword now reach the intended brightness instead of squared falloff;
+these captures predate that fix as well.
 
 `particles_cube.png`, `particles_pyramid.png` and `particles_network.png` repeat the same hit with
 `particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the
