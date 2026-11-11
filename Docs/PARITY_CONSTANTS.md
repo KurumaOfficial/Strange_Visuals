@@ -1341,8 +1341,9 @@ approximates Soup's tiny AABB with seven point tests instead of allocating a box
 Textured world particles resolve their atlas identifier once at spawn through `ParticleTextures`;
 the render loop reuses the cached `Identifier` and render type instead of building a path string every
 frame. `WorldParticle` also stores its additive `RenderType`, and the renderer batches textures through
-a reusable list rather than a cleared `LinkedHashSet`, removing per-frame map/lambda/node work. The
-settings, population maintenance and exact trail fade still need the same-version diff.
+a reusable list rather than a cleared `LinkedHashSet`, removing per-frame map/lambda/node work.
+Allocation probes cover the cached atlas lookup, TargetGhostOrbit dispatch and Trail interpolation.
+The settings, population maintenance and exact trail fade still need the same-version diff.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 
