@@ -20,7 +20,7 @@ class FireflyParticleTest {
 
         assertEquals(0xFF0000FF, firefly.trailColor(0, 2, 1.0f));
         assertEquals(0xFF7F007F, firefly.trailColor(1, 2, 1.0f));
-        assertEquals(0x807F007F, firefly.trailColor(1, 2, 0.5f));
+        assertEquals(0x7F7F007F, firefly.trailColor(1, 2, 0.5f));
         assertEquals(1.0f, firefly.alpha());
         assertTrue(firefly.trails().isEmpty());
     }
@@ -37,6 +37,6 @@ class FireflyParticleTest {
             20
         );
 
-        assertEquals(0x80112233, firefly.trailColor(0, 1, 0.5f));
+        assertEquals(0x7F112233, firefly.trailColor(0, 1, 0.5f));
     }
 }

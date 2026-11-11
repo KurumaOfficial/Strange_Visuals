@@ -140,7 +140,7 @@ public final class FireflyParticle {
     }
 
     private static int withAlpha(int color, float alpha) {
-        int alphaByte = Math.round(
+        int alphaByte = (int) (
             Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f
         );
         return (alphaByte << 24) | (color & 0x00FFFFFF);
