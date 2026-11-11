@@ -78,6 +78,8 @@ final class TargetHudRenderer {
         EquipmentSlot.CHEST,
         EquipmentSlot.HEAD
     };
+    private static final float EQUIPMENT_ROW_Y = -13.0f;
+    private static final float EQUIPMENT_ITEM_Y = EQUIPMENT_ROW_Y + 0.5f;
     private static final float FACE_SIZE = 25.0f;
     private static final float ROUND_FACE_SIZE = 40.0f;
     private static final int FONT_SIZE = 18;
@@ -219,7 +221,7 @@ final class TargetHudRenderer {
         drawPanel(graphics, 0.0f, 0.0f, width, height, 3, alpha);
         float health = displayHealth(visibility);
         String name = displayName(target, visibility);
-        drawText(graphics, name, 34.0f, 8.0f, palette.textColor(), FONT_SIZE, KurumaFontFamily.INTER_BOLD, alpha);
+        drawName(graphics, name, 34.0f, 8.0f, width, height, palette.textColor(), FONT_SIZE, alpha);
 
         drawHealthTrack(graphics, 34.0f, 27.0f, HEALTH_BAR_WIDTH, 2.0f, 1.0f, alpha);
         drawHealthBar(graphics, 34.0f, 27.0f, health, 2.0f, 1.0f, alpha);
@@ -246,14 +248,15 @@ final class TargetHudRenderer {
         float health = displayHealth(visibility);
         float healthBarWidth = health * 68.0f / HEALTH_BAR_WIDTH;
         String name = displayName(target, visibility);
-        drawText(
+        drawName(
             graphics,
             name,
             48.0f,
             7.0f,
+            width,
+            height,
             palette.textColor(),
             FONT_SIZE,
-            KurumaFontFamily.INTER_BOLD,
             alpha
         );
 
@@ -443,11 +446,11 @@ final class TargetHudRenderer {
         int glow = HudPaint.withAlpha(primary, 0.2f * alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
-            x - 1.0f,
-            y - 1.0f,
-            width + 2.0f,
-            height + 2.0f,
-            Math.max(1, Math.round(radius + 0.5f)),
+            x,
+            y,
+            width,
+            height,
+            Math.max(1, Math.round(radius)),
             2.0f,
             glow,
             glow,
@@ -595,7 +598,7 @@ final class TargetHudRenderer {
             return;
         }
         float startX = width / 2.0f - count * 5.5f;
-        drawPanel(graphics, startX, -13.0f, count * 11.0f, 11.0f, 3, alpha);
+        drawPanel(graphics, startX, EQUIPMENT_ROW_Y, count * 11.0f, 11.0f, 3, alpha);
         float itemX = startX + 0.5f;
         Minecraft minecraft = Minecraft.getInstance();
         for (int i = 0; i < ITEM_SLOTS.length; i++) {
@@ -604,13 +607,45 @@ final class TargetHudRenderer {
                 continue;
             }
             graphics.pose().pushMatrix();
-            graphics.pose().translate(itemX, 0.5f);
+            graphics.pose().translate(itemX, EQUIPMENT_ITEM_Y);
             graphics.pose().scale(0.5f, 0.5f);
             graphics.renderItem(stack, 0, 0);
             graphics.renderItemDecorations(minecraft.font, stack, 0, 0);
             graphics.pose().popMatrix();
             itemX += 11.0f;
         }
+    }
+
+    /**
+     * Draws the target name and clips it to the panel when Soup would do so.
+     *
+     * <p>Soup only scissor-clips names wider than 60 px; shorter names render unclipped even if
+     * they reach the panel edge. {@code GuiGraphics.enableScissor} applies the current pose itself,
+     * so the local panel bounds are passed directly.</p>
+     */
+    private void drawName(
+        GuiGraphics graphics,
+        String name,
+        float x,
+        float y,
+        float panelWidth,
+        float panelHeight,
+        int color,
+        int size,
+        float alpha
+    ) {
+        if (KurumaFonts.width(name, size, KurumaFontFamily.INTER_BOLD) <= 60.0f) {
+            drawText(graphics, name, x, y, color, size, KurumaFontFamily.INTER_BOLD, alpha);
+            return;
+        }
+        graphics.enableScissor(
+            0,
+            0,
+            (int) Math.ceil(panelWidth - 1.0f),
+            (int) Math.ceil(panelHeight)
+        );
+        drawText(graphics, name, x, y, color, size, KurumaFontFamily.INTER_BOLD, alpha);
+        graphics.disableScissor();
     }
 
     private void drawText(

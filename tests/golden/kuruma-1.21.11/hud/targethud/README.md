@@ -4,16 +4,31 @@
 (`style=Default`, `displaymode=2D`, `livetime=1`, `scale=1`, `backalpha=0.5`,
 `animationtype=Decelerate`, `animationmode=Both`, `animationspeed=200`, `particles=true`,
 `particlecolormode=Sync`), in survival in the clean `WatermarkWorld` scene (`time=6000`, clear
-weather, no chat input visible). The local player is retained as the Soup chat-target path for the
-frame; the screenshot is taken immediately after closing chat, before the 1 s live-time expires.
-HotBar, Watermark, Armor, CrossHair and ModulesList are disabled for this baseline.
+weather, no chat). `HotBar`, `Watermark`, `Armor`, `CrossHair` and `ModulesList` are disabled for
+this baseline.
 
-The panel is at Soup's default `10,40` GUI position with the local player's skin face, name,
-61 px health track and animated HP bar, the `20` HP string and the equipment row (the held sword).
-The local player name is dynamic and will differ between captures.
+The target is the `F001 FakePlayer` dummy: it spawns at `-36.87 80 -71.49`, then the camera moves to
+`-36.87 80 -74.49` and looks south, so the dummy is the live crosshair target. The panel sits at Soup's
+default `10,40` GUI position and shows the dummy's synthetic skin, `[Fake]`, the `61` px health track
+with the animated HP bar, the `20` HP string, and no equipment row because the dummy has no items.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. `Round`, scale/fade, target retention and the textured/geometry particle
-paths were smoke-tested. The 3D anchor projection is implemented but not golden-verified. The
-item-use progress arc reuses the verified `sdf_arc` pipeline; its in-game trigger was not captured
-in this baseline.
+`equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
+open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,
+before the `1 s` live time expires. The equipment strip is drawn at `y - 13`, `count × 11` wide and
+`11` high, with items at `0.5` scale at `y - 12.5`; this golden verifies that the icons stay inside
+the strip instead of overlapping the panel. Soup's chat path leaves its HP bar empty because
+`animatedHealth` is only updated while a real target is tracked; Kuruma keeps the bar filled, so this
+difference is expected and is not being copied.
+
+Both panels were compared side by side with `tests/golden/soup-1.21.4/targethud.png` and
+`targethud-equipment.png`: panel/face/name/HP-bar positions and the equipment strip geometry match at
+GUI scale 2. Colors come from the Kuruma theme and are intentionally different from Soup's client
+palette, and the synthetic `[Fake]` UUID selects a different default skin from Soup's local-player
+profile copy.
+
+This is a Kuruma baseline, **not** a strict Soup pixel diff yet: the Soup captures are qualitative
+`1.21.4` references and the automated same-version diff is still pending. `Round`, scale/fade, target
+retention and the textured/geometry particle paths were smoke-tested. The 3D anchor projection is
+implemented but not golden-verified. The item-use progress arc reuses the verified `sdf_arc` pipeline;
+its in-game trigger is not captured in these baselines. The long-name scissor path is ported but the
+`[Fake]` name is shorter than Soup's `60 px` clip threshold.

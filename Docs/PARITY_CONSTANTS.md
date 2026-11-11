@@ -362,12 +362,18 @@ nearly disappear at full charge; Kuruma uses the intended 0..360° sweep.
 | TARGET-030 | `TARGET_3D_HEAD_ANCHOR` | 0.85 | Soup `ProjectionUtil.getAnchorPos` | 3D HEAD | Доля высоты сущности | `CANDIDATE` |
 | TARGET-031 | `TARGET_3D_BODY_ANCHOR` | 0.5 | Soup `ProjectionUtil.getAnchorPos` | 3D BODY | Доля высоты сущности | `CANDIDATE` |
 | TARGET-032 | `TARGET_3D_FEET_ANCHOR` | 0.1 | Soup `ProjectionUtil.getAnchorPos` | 3D FEET | Смещение от ног | `CANDIDATE` |
+| TARGET-033 | `TARGET_EQUIPMENT_ITEM_Y` | `-12.5` | Soup `renderArmorStyleZenith` | Equipment | Y предметов = ряд `-13` + `0.5` | `CANDIDATE` |
+| TARGET-034 | `TARGET_NAME_CLIP_WIDTH` | `60` | Soup `renderStyleZenith`/`renderStyleAres` | Name | Scissor только для имени шире 60 px | `CANDIDATE` |
 
 The default `Default`/`2D` path is implemented with the Soup panel, face, health and equipment
-geometry. The 3D anchor projection is implemented but not golden-verified. All 18 particle modes are
-implemented: textured atlases, random Glyph/Things variants, Cube/Pyramid wireframes and Network2D
-links. The item-use progress arc is implemented on `sdf_arc`. `TARGET-001..032` stay `CANDIDATE`
-until a Soup 1.21.4 golden confirms the exact geometry and animation curves.
+geometry. The live `[Fake]` target and the equipment-row references in `tests/golden/soup-1.21.4/`
+confirm the panel/face/name/HP/equipment geometry at GUI scale 2; the equipment item row must use
+`-12.5` (panel `-13` plus the `0.5` item offset), which was corrected after the first comparison. The
+name scissor path (`TARGET-034`) is ported but not exercised by the short `[Fake]` name. The 3D anchor
+projection is implemented but not golden-verified. All 18 particle modes are implemented: textured
+atlases, random Glyph/Things variants, Cube/Pyramid wireframes and Network2D links. The item-use
+progress arc is implemented on `sdf_arc`. `TARGET-001..034` stay `CANDIDATE` until a Soup 1.21.4
+pixel diff confirms the exact geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 

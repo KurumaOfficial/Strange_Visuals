@@ -38,6 +38,8 @@ constants can differ even when the Soup geometry matches.
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
 | `consumable.png` | Consumable default Line layout (clipped at the right edge). |
 | `notifications.png` | Three module-state notifications at `0,50`. |
+| `targethud.png` | TargetHud default style with the live `[Fake]` dummy at 20 HP. |
+| `targethud-equipment.png` | TargetHud equipment row through Soup's chat-target path (local player). |
 
 ## What the audit changed in Kuruma
 
@@ -60,3 +62,7 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
 - Crosshair `Ring` now uses Soup's `roundness × GUI scale` inner radius, `ringthickness` unchanged,
   and Soup's one-sided SDF edge ramps. The previous version rendered an over-thick, glowing ring; the
   current Ring matches Soup's outer box and band width pixel-for-pixel at GUI scale 2.
+- TargetHud equipment icons now render at `y - 12.5` inside the `y - 13` strip; they previously
+  overlapped the panel header/name. Long target names are scissored at Soup's `60 px` threshold.
+  Soup's chat-target path leaves its HP bar empty because `animatedHealth` is not updated, which is a
+  Soup quirk rather than the live-target appearance.
