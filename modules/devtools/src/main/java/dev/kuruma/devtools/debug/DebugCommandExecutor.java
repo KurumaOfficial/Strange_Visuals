@@ -11,6 +11,7 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiSelect;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
+import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.theme.ThemeService;
@@ -20,6 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -85,6 +87,29 @@ public final class DebugCommandExecutor {
         root.addProperty("frameLog", frameLogger.logFile().toAbsolutePath().toString());
         root.addProperty("logSequence", logs.sequence());
 
+        LocalPlayer player = minecraft.player;
+        if (player != null) {
+            JsonObject playerJson = new JsonObject();
+            playerJson.addProperty("name", player.getScoreboardName());
+            playerJson.addProperty(
+                "gamemode",
+                minecraft.gameMode == null ? "none" : minecraft.gameMode.getPlayerMode().name()
+            );
+            playerJson.addProperty("onFire", player.isOnFire());
+            playerJson.addProperty("fireTicks", player.getRemainingFireTicks());
+            playerJson.addProperty("fireImmune", player.fireImmune());
+            playerJson.addProperty("health", player.getHealth());
+            root.add("player", playerJson);
+        }
+        FireOverlayService fire = KurumaCore.fireOverlayService();
+        if (fire != null) {
+            JsonObject fireJson = new JsonObject();
+            fireJson.addProperty("active", fire.active());
+            fireJson.addProperty("hidden", fire.hidden());
+            fireJson.addProperty("yOffset", fire.yOffset());
+            fireJson.addProperty("alpha", fire.alpha());
+            root.add("fireOverlay", fireJson);
+        }
         JsonArray features = new JsonArray();
         List<Feature> featureList = catalog.features();
         for (int i = 0; i < featureList.size(); i++) {

@@ -18,6 +18,9 @@ constants can differ even when the Soup geometry matches.
   HUD visible, no chat lines or tutorial toast in the final frames.
 - Soup defaults unless noted. Inventory was moved to `290,10` for the capture because Soup's
   default `390,10` puts the 123 px panel partly off-screen at this GUI width.
+- `nofire.png`: survival with fire resistance; a temporary fire block was placed at the player's
+  feet, removed after ignition, and the screenshot was taken during the remaining burn. The overlay
+  sprite animates, so a frame with a clear tint and no close flame particles was selected.
 
 ## Files
 
@@ -40,6 +43,7 @@ constants can differ even when the Soup geometry matches.
 | `bright.png` | Bright `1.0` at night, terrain fully lit. |
 | `fog.png` | Fog default `fogdistance=100`, pink theme fog. |
 | `tablist.png` | TabList with the local player as friend/client user, green row and badge. |
+| `nofire.png` | NoFire defaults (`hidefire=false`, `yoffset=-0.2`, `firealpha=0.5`) with the player burning; orange tint below the stone target. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |

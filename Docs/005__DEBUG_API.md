@@ -54,7 +54,9 @@ Kuruma frame log: .../config/kuruma/debug/frames.log
 ### `GET /state`
 Возвращает `bindable` и `bind` для каждой фичи (module-level байнд, `-1` = не задан).
 
-Снимок состояния: frame, fps, frame time, screen, GUI scale, тема, список фич и значений настроек.
+Снимок состояния: frame, fps, frame time, screen, GUI scale, тема, локальный игрок (`player`:
+gamemode, onFire, fireTicks, fireImmune, health), состояние `FireOverlayService` (`fireOverlay`:
+active, hidden, yOffset, alpha), список фич и значений настроек.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/state `
