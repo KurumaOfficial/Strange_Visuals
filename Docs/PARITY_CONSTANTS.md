@@ -1224,7 +1224,8 @@ scratch instead of allocating a rotation object per ghost or an orbit per frame,
 Legacy/Circle/Ghosts interpolate target positions from primitives instead of per-frame
 `Vec3`/color arrays. The Soup `1.21.4` references confirm the Capture/Circle/Ghosts families and the
 dummy framing. `TG-001..025` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff
-confirms the capture-dependent rotation/wave/ghost phases.
+confirms the capture-dependent rotation/wave/ghost phases. The fixed 90-segment Circle ring uses a
+precomputed sine/cosine table, removing per-frame trigonometry without changing its coordinates.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 

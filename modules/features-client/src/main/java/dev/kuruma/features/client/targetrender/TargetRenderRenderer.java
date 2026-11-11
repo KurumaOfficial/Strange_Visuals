@@ -31,6 +31,16 @@ import java.util.Objects;
  */
 final class TargetRenderRenderer {
     private static final int CIRCLE_SEGMENTS = 90;
+    private static final double[] CIRCLE_COS = new double[CIRCLE_SEGMENTS + 1];
+    private static final double[] CIRCLE_SIN = new double[CIRCLE_SEGMENTS + 1];
+
+    static {
+        for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
+            double angle = Math.PI * 2.0 * index / CIRCLE_SEGMENTS;
+            CIRCLE_COS[index] = Math.cos(angle);
+            CIRCLE_SIN[index] = Math.sin(angle);
+        }
+    }
 
     private final ThemeService theme;
     private TargetRenderStyle style;
@@ -197,12 +207,10 @@ final class TargetRenderRenderer {
             pose.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
             PoseStack.Pose entry = pose.last();
             for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
-                double angle = Math.PI * 2.0 * index / CIRCLE_SEGMENTS;
-                double nextAngle = Math.PI * 2.0 * (index + 1) / CIRCLE_SEGMENTS;
-                double x = Math.cos(angle) * width;
-                double z = Math.sin(angle) * width;
-                double nextX = Math.cos(nextAngle) * width;
-                double nextZ = Math.sin(nextAngle) * width;
+                double x = CIRCLE_COS[index] * width;
+                double z = CIRCLE_SIN[index] * width;
+                double nextX = CIRCLE_COS[index + 1] * width;
+                double nextZ = CIRCLE_SIN[index + 1] * width;
                 int color = circleColor(index, paletteSize, red);
                 int ringColor = PaletteColor.multiplyAlpha(color, animation);
                 line(
