@@ -384,10 +384,12 @@ wireframe/link geometry. The remaining textured variants share the Stars sprite 
 progress arc is implemented on `sdf_arc`. Particle and Network2D link alpha use Soup's raw
 `(int) (alpha × 255)` replacement through `PaletteColor.withAlpha`, while panel fills keep
 `ColorUtil.multAlpha`'s rounding. Textured additive masks use white RGB plus luminance alpha, pinned
-by `TargetHudParticleAssetsTest`, so the tint is not attenuated twice. Cube/Pyramid vertices, edge
-tables and projections are shared with Trinket through `HudParticleGeometry`, which reuses
-caller-provided buffers instead of allocating per frame. `TARGET-001..037` stay `CANDIDATE` until a
-Soup 1.21.4 pixel diff confirms the exact geometry and animation curves.
+by `TargetHudParticleAssetsTest`, so the tint is not attenuated twice. Particles and links render
+after the panel with only the user scale, matching Soup's `renderParticlesAlways`; the panel's
+appear/disappear scale and fade do not transform them. Cube/Pyramid vertices, edge tables and
+projections are shared with Trinket through `HudParticleGeometry`, which reuses caller-provided
+buffers instead of allocating per frame. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel
+diff confirms the exact geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 

@@ -173,47 +173,72 @@ final class TargetHudRenderer {
         long now = System.currentTimeMillis();
         float animation = state.value(now);
         Player target = state.lastTarget();
-        if (target == null || animation < 0.01f) {
-            return;
-        }
-
         TargetHudStyle style = settings.style();
         float width = style == TargetHudStyle.ROUND ? ROUND_WIDTH : DEFAULT_WIDTH;
         float height = style == TargetHudStyle.ROUND ? ROUND_HEIGHT : DEFAULT_HEIGHT;
-        float scaleMultiplier = settings.animationMode() == TargetHudAnimationMode.FADE
-            ? 1.0f
-            : animation;
-        float alpha = settings.animationMode() == TargetHudAnimationMode.SCALE
-            ? 1.0f
-            : animation;
         float userScale = settings.scale();
 
+        float originX;
+        float originY;
         float particleDepth = 1.0f;
-        graphics.pose().pushMatrix();
-        if (settings.displayMode() == TargetHudDisplayMode.THREE_D) {
+        boolean renderParticleOverlay = true;
+        if (settings.displayMode() == TargetHudDisplayMode.THREE_D && target != null) {
             ScreenPoint point = project(graphics, target, partialTick, height);
             if (point == null) {
-                graphics.pose().popMatrix();
-                return;
+                renderParticleOverlay = false;
+                originX = x + width / 2.0f;
+                originY = y + height / 2.0f;
+            } else {
+                particleDepth = point.depthFactor();
+                originX = point.x + settings.xOffset();
+                originY = point.y;
             }
-            particleDepth = point.depthFactor();
-            graphics.pose().translate(point.x + settings.xOffset(), point.y);
         } else {
-            graphics.pose().translate(x + width / 2.0f, y + height / 2.0f);
+            originX = x + width / 2.0f;
+            originY = y + height / 2.0f;
         }
-        graphics.pose().scale(userScale * scaleMultiplier, userScale * scaleMultiplier);
-        graphics.pose().translate(-width / 2.0f, -height / 2.0f);
 
-        Visibility visibility = visibility(target);
-        if (style == TargetHudStyle.ROUND) {
-            renderRound(graphics, target, width, height, alpha, visibility);
-        } else {
-            renderDefault(graphics, target, width, height, alpha, visibility);
+        if (target != null && animation >= 0.01f) {
+            float scaleMultiplier = settings.animationMode() == TargetHudAnimationMode.FADE
+                ? 1.0f
+                : animation;
+            float alpha = settings.animationMode() == TargetHudAnimationMode.SCALE
+                ? 1.0f
+                : animation;
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().translate(originX, originY);
+                graphics.pose().scale(
+                    userScale * scaleMultiplier,
+                    userScale * scaleMultiplier
+                );
+                graphics.pose().translate(-width / 2.0f, -height / 2.0f);
+                Visibility visibility = visibility(target);
+                if (style == TargetHudStyle.ROUND) {
+                    renderRound(graphics, target, width, height, alpha, visibility);
+                } else {
+                    renderDefault(graphics, target, width, height, alpha, visibility);
+                }
+                renderItemUse(graphics, target, partialTick, alpha, now);
+            } finally {
+                graphics.pose().popMatrix();
+            }
         }
-        renderItemUse(graphics, target, partialTick, alpha, now);
-        renderParticles(graphics, partialTick, alpha, particleDepth);
-        renderNetworkLinks(graphics, partialTick, alpha);
-        graphics.pose().popMatrix();
+
+        // Soup renders particles and links from InGameHudMixin after the panel, without the
+        // panel's scale/fade animation. Keep the user scale but do not inherit animation alpha.
+        if (renderParticleOverlay && !state.particles().isEmpty()) {
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().translate(originX, originY);
+                graphics.pose().scale(userScale, userScale);
+                graphics.pose().translate(-width / 2.0f, -height / 2.0f);
+                renderParticles(graphics, partialTick, 1.0f, particleDepth);
+                renderNetworkLinks(graphics, partialTick, 1.0f);
+            } finally {
+                graphics.pose().popMatrix();
+            }
+        }
     }
 
     private void renderDefault(
