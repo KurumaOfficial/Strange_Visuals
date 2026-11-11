@@ -16,6 +16,14 @@ so the list shows `KeyBind`, `Theme` and `HUD` in that order. The row heights, p
 gradient and 12 px step match the Soup `1.21.4` reference
 (`tests/golden/soup-1.21.4/moduleslist-categories.png`).
 
+`categories_full.png` covers every feature category: `China Hat` (VISUALS), `Hit Bubbles`
+(PARTICLES), `KeyBind`/`Theme` (CLIENT), `Hit Sounds` (OTHER), `Balancer` (MCTIERS), `Time` at
+`6.0` (the WORLD category row) and `ModulesList` itself (the HUD category row). Rows are sorted by
+text length and all eight fit at the default top-right anchor. `Time=6.0` matches the noon scene;
+the other enabled modules have no first-person visual without a trigger. A fully populated
+every-module list is not captured because the 12 px row step would overflow the 240 px GUI height;
+the individual rows use this same renderer.
+
 The list's right edge is `3` GUI px further right than Soup in this capture. The width comes from
 the longest *non-HUD* module name (`Friends Target Render`), which Soup measures with AWT
 `FontMetrics` at half-pixel precision while Kuruma uses its baked Inter atlas advances; the
