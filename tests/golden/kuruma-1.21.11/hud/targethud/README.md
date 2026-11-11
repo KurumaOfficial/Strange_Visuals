@@ -25,6 +25,13 @@ projected bounding-box centre and anchor X agree to sub-pixel precision. `FEET` 
 anchor offset but is not captured because the panel is mostly below the frame at this camera
 distance.
 
+`particles.png` uses the live `[Fake]` target at 19 HP after a hit, with `particlemode=Stars`,
+`particlespawnloc=Face`, count `7`, size `6`, speed `3`, lifetime `2` and Sync color. Captured
+~80 ms after the hit so the stars are still around the face. Soup's equivalent reference is
+`tests/golden/soup-1.21.4/targethud-particles.png`; the star sprite shape, size, count and pink
+client-color mix match, while the exact positions are random. Cube/Pyramid/Network2D remain
+smoke-tested but are not reference-captured.
+
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
 open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,
 before the `1 s` live time expires. The equipment strip is drawn at `y - 13`, `count × 11` wide and
