@@ -1019,7 +1019,7 @@
   "setting.particles.mode.snowflake.name": "Снежинка",
   "setting.particles.mode.logo.name": "Логотип",
   "setting.particles.mode.virus.name": "Вирус",
-  "setting.particles.mode.holo_old.name": "Холо Старое",
+  "setting.particles.mode.legacy_logo.name": "Старое лого",
   "setting.particles.mode.sword.name": "Меч",
   "setting.particles.mode.network.name": "Сеть",
   "setting.particles.mode.cube.name": "Куб",

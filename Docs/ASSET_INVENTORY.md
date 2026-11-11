@@ -252,9 +252,9 @@ through the shared style renderer; it adds no assets of its own.
 | `flame.png` | `textures/particles/flame.png` | Flame | `PORTED` |
 | `geometric.png` | `textures/particles/geometric.png` | Geometric | `PORTED` |
 | `snowflake.png` | `textures/particles/snowflake.png` | Snowflake | `PORTED` |
-| `holo_3.png` | `textures/particles/holo_3.png` | Logo | `PORTED` |
+| `logo.png` | `textures/particles/holo_3.png` | Logo | `PORTED` |
 | `virus.png` | `textures/particles/virus.png` | Virus | `PORTED` |
-| `holo_old.png` | `textures/vanilla/holo_old.png` | Holo Old | `PORTED` |
+| `legacy_logo.png` | `textures/vanilla/holo_old.png` | Legacy Logo | `PORTED` |
 | `sword.png` | `textures/vanilla/sword.png` | Sword | `PORTED` |
 | `glyph/*.png` | `textures/particles/glyph/*.png` | Glyph (11) | `PORTED` |
 | `glyph_alt/*.png` | `textures/particles/glyph_alt/*.png` | Things (14) | `PORTED` |
@@ -265,7 +265,7 @@ The masks are stored as white RGB + alpha, except `firefly.png`, which keeps Sou
 with opaque alpha. The shared `ParticleRenderer` consumes them through the additive
 `kuruma:pipeline/particle_additive`; Cube/Pyramid/Network are geometry and have no textures.
 `F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles` and `F047 KillEffect` use this
-texture set and the shared Glyph/Things pools. `star.png`, `bloom_small.png`, `holo_3.png`,
+texture set and the shared Glyph/Things pools. `star.png`, `bloom_small.png`, `logo.png`,
 `sword.png`, `glyph_alt/logo.png` and `glyph_alt/logo_2.png` were normalized to white RGB so the
 additive blend matches Soup's grayscale-opaque originals. Soup's `glyph_alt/holo.png` and
 `glyph_alt/holo_2.png` are packaged as `logo.png` and `logo_2.png` to keep Kuruma naming; the

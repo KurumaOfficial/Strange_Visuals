@@ -20,7 +20,7 @@ public enum AmbientParticleMode implements Translatable {
     SNOWFLAKE("snowflake", ParticleMode.SNOWFLAKE),
     LOGO("logo", ParticleMode.LOGO),
     VIRUS("virus", ParticleMode.VIRUS),
-    HOLO_OLD("holo_old", ParticleMode.HOLO_OLD),
+    LEGACY_LOGO("legacy_logo", ParticleMode.LEGACY_LOGO),
     SWORD("sword", ParticleMode.SWORD),
     FIREFLY("firefly", null),
     NETWORK("network", ParticleMode.NETWORK),
