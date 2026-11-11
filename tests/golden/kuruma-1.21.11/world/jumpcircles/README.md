@@ -19,7 +19,10 @@ BOLD palette, `Wave`/`Vertex` colors, the three animation channels and the full
 appear/hold/disappear lifecycle. No texture, pipeline or batch errors were logged. `Aura` is the
 Kuruma name for Soup's `Holo` style.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup hooks `LivingEntity.jump`; Kuruma approximates it in the client tick
-with an `onGround` transition plus `deltaY > 0.1`. The flat quad is visually equivalent to Soup's
-camera-relative tilt; additive glow and stage timing remain parity items.
+The Soup `1.21.4` reference `tests/golden/soup-1.21.4/jumpcircles.png` uses the same camera and
+position and shows the ring at the player's feet with the Sync pink. Kuruma matches the ground
+position and color, but Soup's ring is wider with a soft additive glow; Kuruma's flat ground quad is
+crisper and smaller. Soup hooks `LivingEntity.jump`; Kuruma approximates it in the client tick with
+an `onGround` transition plus `deltaY > 0.1`. Additive glow, radius and stage timing remain parity
+items. Soup's player wears diamond armor and holds a shield/torch; Kuruma's golden uses the save's
+skin/items, so those differences are not part of the circle comparison.
