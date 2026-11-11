@@ -40,6 +40,8 @@ public final class KurumaRender {
         Pipelines.SDF_OUTLINE,
         Pipelines.GUI_INVERT,
         Pipelines.SDF_ARC,
+        Pipelines.GUI_TEXTURED_ADDITIVE,
+        Pipelines.GUI_TEXTURED_SCREEN,
         Pipelines.PARTICLE_ADDITIVE,
         Pipelines.PARTICLE_ADDITIVE_OVERLAY,
         Pipelines.PARTICLE_SMOKE,

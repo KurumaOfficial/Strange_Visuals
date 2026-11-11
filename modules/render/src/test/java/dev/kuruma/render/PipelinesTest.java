@@ -45,6 +45,32 @@ class PipelinesTest {
     }
 
     @Test
+    void guiTexturedBlendsMatchSoup() {
+        var additive = Pipelines.GUI_TEXTURED_ADDITIVE;
+        var screen = Pipelines.GUI_TEXTURED_SCREEN;
+
+        assertEquals("kuruma:core/gui_textured", additive.getVertexShader().toString());
+        assertEquals("kuruma:core/gui_textured", additive.getFragmentShader().toString());
+        assertEquals(DefaultVertexFormat.POSITION_TEX_COLOR, additive.getVertexFormat());
+        assertEquals(DepthTestFunction.NO_DEPTH_TEST, additive.getDepthTestFunction());
+        assertFalse(additive.isCull());
+        assertFalse(additive.isWriteDepth());
+        assertEquals(
+            java.util.Optional.of(Pipelines.ADDITIVE_SRC_ALPHA),
+            additive.getBlendFunction()
+        );
+        assertEquals(java.util.List.of("Sampler0"), additive.getSamplers());
+
+        assertEquals("kuruma:pipeline/gui_textured_screen", screen.getLocation().toString());
+        assertEquals(
+            java.util.Optional.of(Pipelines.SMOKE_SCREEN),
+            screen.getBlendFunction()
+        );
+        assertEquals(DefaultVertexFormat.POSITION_TEX_COLOR, screen.getVertexFormat());
+        assertEquals(java.util.List.of("Sampler0"), screen.getSamplers());
+    }
+
+    @Test
     void sdfRectCarriesSdfVertexData() {
         var pipeline = Pipelines.SDF_RECT;
         var format = Pipelines.SDF_RECT_FORMAT;

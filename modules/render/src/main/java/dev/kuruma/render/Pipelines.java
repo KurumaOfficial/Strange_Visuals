@@ -177,6 +177,45 @@ public final class Pipelines {
         .build();
 
     /**
+     * GUI additive textured pipeline.
+     *
+     * <p>Soup's Trinket and TargetHud particles use {@code SRC_ALPHA, ONE}, so the texture is
+     * sampled as RGBA and accumulated instead of alpha-blended. Reuses the texture-free GUI
+     * uniforms and the vanilla {@code POSITION_TEX_COLOR} quad layout.</p>
+     */
+    public static final RenderPipeline GUI_TEXTURED_ADDITIVE = guiTexturedPipeline(
+        "gui_textured_additive",
+        ADDITIVE_SRC_ALPHA
+    );
+
+    /**
+     * GUI screen textured pipeline.
+     *
+     * <p>Soup's Trinket trail uses {@code ONE, ONE_MINUS_SRC_COLOR}; the same pipeline shape as the
+     * additive variant with the screen blend substituted.</p>
+     */
+    public static final RenderPipeline GUI_TEXTURED_SCREEN = guiTexturedPipeline(
+        "gui_textured_screen",
+        SMOKE_SCREEN
+    );
+
+    private static RenderPipeline guiTexturedPipeline(String name, BlendFunction blend) {
+        return RenderPipeline.builder()
+            .withLocation(Kuruma.id("pipeline/" + name))
+            .withVertexShader(Kuruma.id("core/gui_textured"))
+            .withFragmentShader(Kuruma.id("core/gui_textured"))
+            .withSampler("Sampler0")
+            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+            .withBlend(blend)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withDepthWrite(false)
+            .withCull(false)
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .build();
+    }
+
+    /**
      * World-space textured quad pipelines used by the Soup particle, circle and Ghost ports.
      *
      * <p>Both pipelines share the {@code particle_textured} shader and Soup's depth test on,

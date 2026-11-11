@@ -66,6 +66,7 @@ the Soup shader port starts.
 | K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
 | K5 | `kuruma:core/sdf_arc` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_arc` | `PORTED` (new) |
 | K6 | `kuruma:core/particle_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive`, `kuruma:pipeline/particle_additive_overlay`, `kuruma:pipeline/particle_smoke` | `PORTED` (new) |
+| K7 | `kuruma:core/gui_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_textured_additive`, `kuruma:pipeline/gui_textured_screen` | `PORTED` (new) |
 
 K6 is the first world-space Kuruma shader: Soup's textured quad batch (`POSITION_TEX_COLOR`, depth
 test on, depth write off, no cull). Three pipelines share it: additive `SRC_ALPHA, ONE` for
@@ -244,11 +245,12 @@ the vanilla font for the tab-list overlay. It introduces no custom shader, rende
 
 `F049 Trinket` draws the inventory icon, trail points and textured particles through vanilla
 `RenderPipelines.GUI_TEXTURED`; Cube/Pyramid wireframes and Network2D links reuse `gui_solid` through
-`KurumaRender.line`. No new shader or pipeline is introduced. Cube/Pyramid particles now draw the
-`5 × size` `bloom.png` glow through `GUI_TEXTURED` before their wireframes. Soup's additive particle
-blend and `ONE, ONE_MINUS_SRC_COLOR` trail blend are still approximated by the vanilla GUI alpha
-blend, so a dedicated additive/screen pipeline and the exact particle draw order remain Trinket
-parity items.
+`KurumaRender.line`. Cube/Pyramid particles draw the `5 × size` `bloom.png` glow before their
+wireframes. K7 reuses the vanilla `POSITION_TEX_COLOR` textured-quad contract with two Soup blends:
+`gui_textured_additive` (`SRC_ALPHA, ONE`) for particles/bloom and `gui_textured_screen`
+(`ONE, ONE_MINUS_SRC_COLOR`) for the trail. The icon still uses the vanilla `GUI_TEXTURED` path; no
+per-frame pipeline allocation is introduced and both pipelines are precompiled in `KurumaRender`
+warm-up.
 
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is

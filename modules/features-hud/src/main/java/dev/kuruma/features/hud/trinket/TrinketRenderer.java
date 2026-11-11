@@ -3,6 +3,7 @@ package dev.kuruma.features.hud.trinket;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.Pipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -290,7 +291,7 @@ final class TrinketRenderer {
         float drawY = pointY + iconSize / 2.0f - size / 2.0f;
         int sizePixels = Math.max(1, Math.round(size));
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            Pipelines.GUI_TEXTURED_SCREEN,
             TRAIL_TEXTURE,
             Math.round(drawX),
             Math.round(drawY),
@@ -562,7 +563,7 @@ final class TrinketRenderer {
         graphics.pose().translate(x, y);
         graphics.pose().rotate((float) Math.toRadians(rotation));
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            Pipelines.GUI_TEXTURED_ADDITIVE,
             particle.texture(),
             -size / 2,
             -size / 2,
@@ -590,7 +591,7 @@ final class TrinketRenderer {
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            Pipelines.GUI_TEXTURED_ADDITIVE,
             BLOOM_TEXTURE,
             Math.round(x - size / 2.0f),
             Math.round(y - size / 2.0f),
