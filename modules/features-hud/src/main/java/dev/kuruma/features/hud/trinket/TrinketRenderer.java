@@ -3,6 +3,7 @@ package dev.kuruma.features.hud.trinket;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.HudParticleGeometry;
+import dev.kuruma.features.hud.HudParticleTextures;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.Pipelines;
@@ -34,30 +35,9 @@ import static dev.kuruma.features.hud.HudParticleGeometry.projectPyramid;
  * receives the collision rectangles from the screen hook instead of querying the screen itself.</p>
  */
 final class TrinketRenderer {
-    private static final String PARTICLE_PATH = "textures/hud/targethud/particles/";
-    private static final Identifier BLOOM_TEXTURE = Identifier.fromNamespaceAndPath(
-        "kuruma_features_hud",
-        PARTICLE_PATH + "bloom.png"
-    );
-    private static final Identifier TRAIL_TEXTURE = Identifier.fromNamespaceAndPath(
-        "kuruma_features_hud",
-        PARTICLE_PATH + "trail.png"
-    );
+    private static final Identifier BLOOM_TEXTURE = HudParticleTextures.BLOOM;
+    private static final Identifier TRAIL_TEXTURE = HudParticleTextures.TRAIL;
     private static final Identifier[] MODE_TEXTURES = buildModeTextures();
-    private static final Identifier[] GLYPH_TEXTURES = buildTextures(
-        "glyph",
-        new String[]{
-            "abs", "arrow", "arrow_line", "circle", "cross", "inf", "line", "quad", "star",
-            "triangle", "zigzag"
-        }
-    );
-    private static final Identifier[] GLYPH_ALT_TEXTURES = buildTextures(
-        "glyph_alt",
-        new String[]{
-            "abs", "arrow", "arrow_line", "blink_outline", "circle", "cross", "flower", "inf",
-            "line", "quad", "logo", "logo_2", "triangle", "zigzag"
-        }
-    );
     private static final float TARGET_FRAME_MS = 16.67f;
     private static final long BOUNCE_SOUND_COOLDOWN_MS = 100L;
     private static final long TRAIL_SAVE_INTERVAL_MS = 16L;
@@ -519,10 +499,14 @@ final class TrinketRenderer {
         ThreadLocalRandom random
     ) {
         if (mode == TrinketParticleMode.GLYPH) {
-            return GLYPH_TEXTURES[random.nextInt(GLYPH_TEXTURES.length)];
+            return HudParticleTextures.GLYPHS[
+                random.nextInt(HudParticleTextures.GLYPHS.length)
+            ];
         }
         if (mode == TrinketParticleMode.THINGS) {
-            return GLYPH_ALT_TEXTURES[random.nextInt(GLYPH_ALT_TEXTURES.length)];
+            return HudParticleTextures.GLYPH_ALTS[
+                random.nextInt(HudParticleTextures.GLYPH_ALTS.length)
+            ];
         }
         return mode.hasTexture() ? MODE_TEXTURES[mode.ordinal()] : null;
     }
@@ -817,23 +801,7 @@ final class TrinketRenderer {
         Identifier[] textures = new Identifier[modes.length];
         for (int index = 0; index < modes.length; index++) {
             String path = modes[index].texturePath();
-            textures[index] = path == null
-                ? null
-                : Identifier.fromNamespaceAndPath(
-                    "kuruma_features_hud",
-                    PARTICLE_PATH + path
-                );
-        }
-        return textures;
-    }
-
-    private static Identifier[] buildTextures(String folder, String[] names) {
-        Identifier[] textures = new Identifier[names.length];
-        for (int index = 0; index < names.length; index++) {
-            textures[index] = Identifier.fromNamespaceAndPath(
-                "kuruma_features_hud",
-                PARTICLE_PATH + folder + "/" + names[index] + ".png"
-            );
+            textures[index] = path == null ? null : HudParticleTextures.texture(path);
         }
         return textures;
     }

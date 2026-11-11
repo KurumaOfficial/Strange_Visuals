@@ -4,6 +4,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.features.hud.HudParticleGeometry;
+import dev.kuruma.features.hud.HudParticleTextures;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.Pipelines;
@@ -55,24 +56,8 @@ final class TargetHudRenderer {
     static final int ROUND_WIDTH = 120;
     static final int ROUND_HEIGHT = 46;
     static final float HEALTH_BAR_WIDTH = 61.0f;
-    static final String TEXTURE_NAMESPACE = "kuruma_features_hud";
 
-    private static final String PARTICLE_PATH = "textures/hud/targethud/particles/";
     private static final Identifier[] MODE_TEXTURES = buildModeTextures();
-    private static final Identifier[] GLYPH_TEXTURES = buildTextures(
-        "glyph",
-        new String[]{
-            "abs", "arrow", "arrow_line", "circle", "cross", "inf", "line", "quad", "star",
-            "triangle", "zigzag"
-        }
-    );
-    private static final Identifier[] GLYPH_ALT_TEXTURES = buildTextures(
-        "glyph_alt",
-        new String[]{
-            "abs", "arrow", "arrow_line", "blink_outline", "circle", "cross", "flower", "inf",
-            "line", "quad", "logo", "logo_2", "triangle", "zigzag"
-        }
-    );
     private static final EquipmentSlot[] ITEM_SLOTS = {
         EquipmentSlot.MAINHAND,
         EquipmentSlot.OFFHAND,
@@ -945,11 +930,13 @@ final class TargetHudRenderer {
 
     private static Identifier textureFor(TargetHudParticleMode mode) {
         if (mode == TargetHudParticleMode.GLYPH) {
-            return GLYPH_TEXTURES[ThreadLocalRandom.current().nextInt(GLYPH_TEXTURES.length)];
+            return HudParticleTextures.GLYPHS[
+                ThreadLocalRandom.current().nextInt(HudParticleTextures.GLYPHS.length)
+            ];
         }
         if (mode == TargetHudParticleMode.THINGS) {
-            return GLYPH_ALT_TEXTURES[
-                ThreadLocalRandom.current().nextInt(GLYPH_ALT_TEXTURES.length)
+            return HudParticleTextures.GLYPH_ALTS[
+                ThreadLocalRandom.current().nextInt(HudParticleTextures.GLYPH_ALTS.length)
             ];
         }
         return mode.hasTexture() ? MODE_TEXTURES[mode.ordinal()] : null;
@@ -960,20 +947,7 @@ final class TargetHudRenderer {
         Identifier[] textures = new Identifier[modes.length];
         for (int i = 0; i < modes.length; i++) {
             String path = modes[i].texturePath();
-            textures[i] = path == null
-                ? null
-                : Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, PARTICLE_PATH + path);
-        }
-        return textures;
-    }
-
-    private static Identifier[] buildTextures(String folder, String[] names) {
-        Identifier[] textures = new Identifier[names.length];
-        for (int i = 0; i < names.length; i++) {
-            textures[i] = Identifier.fromNamespaceAndPath(
-                TEXTURE_NAMESPACE,
-                PARTICLE_PATH + folder + "/" + names[i] + ".png"
-            );
+            textures[i] = path == null ? null : HudParticleTextures.texture(path);
         }
         return textures;
     }
