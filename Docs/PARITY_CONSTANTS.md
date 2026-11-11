@@ -1119,9 +1119,9 @@ golden confirms the six presets and crossbow behavior.
 1.21.11 does not expose Soup's per-entity trail list; Kuruma keeps a client-side
 `UUID → List<Trail>` map in the feature. Soup uses a custom `POSITION_COLOR` layer with culling
 disabled and no depth write; Kuruma reuses `debugQuads` for the ribbon and `lines` for debug edges
-(one batch flush each), and `entityTranslucentEmissive` with the ported firefly texture for Tail
-billboards. `TR-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff
-confirms the ribbon shading and tail blend; the qualitative reference already shows that Soup's
+(one batch flush each), and `KurumaRenderTypes.additiveTextured` with the ported firefly texture for
+Tail billboards. `TR-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel
+diff confirms the ribbon shading and tail blend; the qualitative reference already shows that Soup's
 ribbon is longer and more translucent with a stronger gradient.
 
 ### 3.34. KeyBind (Soup `KeyBind` module)
@@ -1184,13 +1184,13 @@ TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 | TG-021 | `CIRCLE` | 90 segments, `width × 0.9`, `|sin|` height wave | Soup `drawCircle` | Circle | Кольцо | `CANDIDATE` |
 | TG-022 | `TEXTURES` | 10 legacy + Bloom/Soft | Soup distribution | Render | Ассеты | `CANDIDATE` |
 
-1.21.11 exposes no per-target immediate renderer, so Legacy/Ghosts use
-`entityTranslucentEmissive` billboards and Circle uses `lines` with per-vertex colors and widths.
-The ten legacy masks and two bloom masks are converted to white RGB + luminance alpha; colored
-legacy art keeps its RGB. The Soup `1.21.4` references confirm the Capture/Circle/Ghosts families and
-the FakePlayer framing. `TG-001..022` stay `CANDIDATE` until the automated same-version Soup 1.21.4
-pixel diff confirms the exact quad size, rotation/scale phase and ghost trajectories, because Kuruma
-still uses alpha billboards/lines while Soup uses additive textured batches.
+1.21.11 exposes no per-target immediate renderer, so Legacy and Ghosts Plasma use
+`KurumaRenderTypes.additiveTextured`, Ghosts Smoke uses `KurumaRenderTypes.smokeTextured`, and both
+use the shared `WorldBillboard.cameraFacing` helper; Circle uses `lines`. The ten legacy masks and
+two bloom masks are stored as grayscale opaque Soup masks. The Soup `1.21.4` references confirm the
+Capture/Circle/Ghosts families and the dummy framing. `TG-001..022` stay `CANDIDATE` until the
+automated same-version Soup 1.21.4 pixel diff confirms the exact quad size, rotation/scale phase and
+ghost trajectories.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 

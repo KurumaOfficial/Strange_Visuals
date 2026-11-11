@@ -231,11 +231,11 @@ separate Kuruma tail copy is shipped.
 
 Location: `modules/features-client/src/main/resources/assets/kuruma_features_client/textures/targetrender/`.
 
-The decoded Soup sources are opaque black-background masks. Kuruma sets alpha to the maximum RGB
-channel and keeps the original RGB, so the vanilla alpha pipeline reproduces the luminance mask;
-colored textures keep their color. No Soup `legacy` filename contains the forbidden legacy name.
-`F028 FriendsTargetRender` reuses the same Legacy and Ghost texture set through the shared style
-renderer; it adds no assets of its own.
+The decoded Soup sources are opaque black-background masks. Kuruma keeps the original grayscale RGB
+and restores opaque alpha, so the masks match Soup's luminance under the additive
+`particle_additive` and screen `particle_smoke` pipelines. No Soup `legacy` filename contains the
+forbidden legacy name. `F028 FriendsTargetRender` reuses the same Legacy and Ghost texture set
+through the shared style renderer; it adds no assets of its own.
 
 ### 1.13. World particle masks
 

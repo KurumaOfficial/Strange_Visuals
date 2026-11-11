@@ -4,14 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.WorldBillboard;
 import dev.kuruma.features.client.render.WorldGeometry;
+import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -105,14 +105,13 @@ final class TargetRenderRenderer {
             ? closestPoint(target.getBoundingBox(), cameraPos)
             : target.getPosition(partialTick).add(0.0, target.getBbHeight() / 2.0, 0.0);
         float size = (2.2f - animation) * style.legacySize();
-        float half = size / 2.0f;
         int[] colors = {
             tint(gradientColor(0, paletteSize), red, animation),
             tint(gradientColor(1, paletteSize), red, animation),
             tint(gradientColor(2, paletteSize), red, animation),
             tint(gradientColor(3, paletteSize), red, animation)
         };
-        RenderType renderType = RenderTypes.entityTranslucentEmissive(
+        RenderType renderType = KurumaRenderTypes.additiveTextured(
             style.legacyTexture().texture()
         );
         VertexConsumer consumer = consumers.getBuffer(renderType);
@@ -128,7 +127,15 @@ final class TargetRenderRenderer {
                 style.staticMode() ? -90.0 : espAngle
             ));
             pose.mulPose(spin);
-            billboardQuad(consumer, pose.last(), -half, -half, half, half, colors);
+            WorldBillboard.cameraFacing(
+                pose,
+                consumer,
+                size,
+                colors[0],
+                colors[1],
+                colors[2],
+                colors[3]
+            );
         } finally {
             pose.popPose();
         }
@@ -216,10 +223,9 @@ final class TargetRenderRenderer {
         double phaseStep = Math.toRadians(360.0 / ghosts);
         double time = target.tickCount + partialTick;
         TargetGhostTrajectory trajectory = style.ghostTrajectory();
-        float blendAlpha = style.ghostBlend() == TargetGhostBlend.PLASMA ? 1.0f : 0.75f;
-        RenderType renderType = RenderTypes.entityTranslucentEmissive(
-            style.ghostTexture().texture()
-        );
+        RenderType renderType = style.ghostBlend() == TargetGhostBlend.PLASMA
+            ? KurumaRenderTypes.additiveTextured(style.ghostTexture().texture())
+            : KurumaRenderTypes.smokeTextured(style.ghostTexture().texture());
         VertexConsumer consumer = consumers.getBuffer(renderType);
 
         for (int ghost = 0; ghost < ghosts; ghost++) {
@@ -271,7 +277,7 @@ final class TargetRenderRenderer {
                             paletteSize,
                             red
                         ),
-                        trail * animation * blendAlpha
+                        trail * animation
                     );
                     float baseScale = style.ghostEndSize()
                         + (style.ghostStartSize() - style.ghostEndSize())
@@ -286,14 +292,14 @@ final class TargetRenderRenderer {
                         );
                         pose.mulPose(camera.rotation());
                         pose.scale(scale, scale, scale);
-                        billboardQuad(
+                        WorldBillboard.cameraFacing(
+                            pose,
                             consumer,
-                            pose.last(),
-                            -1.0f,
-                            -1.0f,
-                            1.0f,
-                            1.0f,
-                            new int[]{color, color, color, color}
+                            2.0f,
+                            color,
+                            color,
+                            color,
+                            color
                         );
                     } finally {
                         pose.popPose();
@@ -430,38 +436,6 @@ final class TargetRenderRenderer {
         palette[2] = colors.color3();
         palette[3] = colors.color4();
         return count;
-    }
-
-    private static void billboardQuad(
-        VertexConsumer consumer,
-        PoseStack.Pose entry,
-        float x1,
-        float y1,
-        float x2,
-        float y2,
-        int[] colors
-    ) {
-        vertex(consumer, entry, x1, y2, 0.0f, 0.0f, colors[0]);
-        vertex(consumer, entry, x2, y2, 1.0f, 0.0f, colors[1]);
-        vertex(consumer, entry, x2, y1, 1.0f, 1.0f, colors[2]);
-        vertex(consumer, entry, x1, y1, 0.0f, 1.0f, colors[3]);
-    }
-
-    private static void vertex(
-        VertexConsumer consumer,
-        PoseStack.Pose entry,
-        float x,
-        float y,
-        float u,
-        float v,
-        int color
-    ) {
-        consumer.addVertex(entry, x, y, 0.0f)
-            .setColor(color)
-            .setUv(u, v)
-            .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(LightTexture.FULL_BRIGHT)
-            .setNormal(entry, 0.0f, 0.0f, 1.0f);
     }
 
     private static void line(

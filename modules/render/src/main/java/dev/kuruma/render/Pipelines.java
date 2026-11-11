@@ -30,6 +30,14 @@ public final class Pipelines {
     );
 
     /**
+     * Soup's Ghost Smoke screen blend: {@code ONE, ONE_MINUS_SRC_COLOR}.
+     */
+    public static final BlendFunction SMOKE_SCREEN = new BlendFunction(
+        SourceFactor.ONE,
+        DestFactor.ONE_MINUS_SRC_COLOR
+    );
+
+    /**
      * GUI solid-color pipeline.
      *
      * <p>Uses the vanilla-compatible {@code POSITION_COLOR} quad layout, translucent blending and
@@ -169,25 +177,38 @@ public final class Pipelines {
         .build();
 
     /**
-     * World-space additive textured quads used by the Soup particle trail ports.
+     * World-space textured quad pipelines used by the Soup particle, circle and Ghost ports.
      *
-     * <p>Matches Soup's {@code POSITION_TEX_COLOR} batch: depth test on, depth write off, no cull,
-     * and additive {@code SRC_ALPHA, ONE} blending. The texture is bound through {@code Sampler0}.
-     * </p>
+     * <p>Both pipelines share the {@code particle_textured} shader and Soup's depth test on,
+     * depth write off, no-cull state. The additive pipeline uses {@code SRC_ALPHA, ONE} for
+     * particles, Plasma and Legacy; the smoke pipeline uses {@code ONE, ONE_MINUS_SRC_COLOR} for
+     * Ghost Smoke.</p>
      */
-    public static final RenderPipeline PARTICLE_ADDITIVE = RenderPipeline.builder()
-        .withLocation(Kuruma.id("pipeline/particle_additive"))
-        .withVertexShader(Kuruma.id("core/particle_additive"))
-        .withFragmentShader(Kuruma.id("core/particle_additive"))
-        .withSampler("Sampler0")
-        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-        .withBlend(ADDITIVE_SRC_ALPHA)
-        .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-        .withDepthWrite(false)
-        .withCull(false)
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-        .build();
+    public static final RenderPipeline PARTICLE_ADDITIVE = particlePipeline(
+        "particle_additive",
+        ADDITIVE_SRC_ALPHA
+    );
+
+    public static final RenderPipeline PARTICLE_SMOKE = particlePipeline(
+        "particle_smoke",
+        SMOKE_SCREEN
+    );
+
+    private static RenderPipeline particlePipeline(String name, BlendFunction blend) {
+        return RenderPipeline.builder()
+            .withLocation(Kuruma.id("pipeline/" + name))
+            .withVertexShader(Kuruma.id("core/particle_textured"))
+            .withFragmentShader(Kuruma.id("core/particle_textured"))
+            .withSampler("Sampler0")
+            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+            .withBlend(blend)
+            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+            .withDepthWrite(false)
+            .withCull(false)
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .build();
+    }
 
     private Pipelines() {
     }

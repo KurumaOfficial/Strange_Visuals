@@ -129,8 +129,8 @@ class PipelinesTest {
         var pipeline = Pipelines.PARTICLE_ADDITIVE;
 
         assertEquals("kuruma:pipeline/particle_additive", pipeline.getLocation().toString());
-        assertEquals("kuruma:core/particle_additive", pipeline.getVertexShader().toString());
-        assertEquals("kuruma:core/particle_additive", pipeline.getFragmentShader().toString());
+        assertEquals("kuruma:core/particle_textured", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/particle_textured", pipeline.getFragmentShader().toString());
         assertEquals(DefaultVertexFormat.POSITION_TEX_COLOR, pipeline.getVertexFormat());
         assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
         assertEquals(DepthTestFunction.LEQUAL_DEPTH_TEST, pipeline.getDepthTestFunction());
@@ -138,6 +138,25 @@ class PipelinesTest {
         assertFalse(pipeline.isWriteDepth());
         assertEquals(
             java.util.Optional.of(Pipelines.ADDITIVE_SRC_ALPHA),
+            pipeline.getBlendFunction()
+        );
+        assertEquals(java.util.List.of("Sampler0"), pipeline.getSamplers());
+    }
+
+    @Test
+    void particleSmokeUsesSoupScreenBlend() {
+        var pipeline = Pipelines.PARTICLE_SMOKE;
+
+        assertEquals("kuruma:pipeline/particle_smoke", pipeline.getLocation().toString());
+        assertEquals("kuruma:core/particle_textured", pipeline.getVertexShader().toString());
+        assertEquals("kuruma:core/particle_textured", pipeline.getFragmentShader().toString());
+        assertEquals(DefaultVertexFormat.POSITION_TEX_COLOR, pipeline.getVertexFormat());
+        assertEquals(VertexFormat.Mode.QUADS, pipeline.getVertexFormatMode());
+        assertEquals(DepthTestFunction.LEQUAL_DEPTH_TEST, pipeline.getDepthTestFunction());
+        assertFalse(pipeline.isCull());
+        assertFalse(pipeline.isWriteDepth());
+        assertEquals(
+            java.util.Optional.of(Pipelines.SMOKE_SCREEN),
             pipeline.getBlendFunction()
         );
         assertEquals(java.util.List.of("Sampler0"), pipeline.getSamplers());

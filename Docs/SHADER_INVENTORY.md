@@ -65,12 +65,13 @@ the Soup shader port starts.
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
 | K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
 | K5 | `kuruma:core/sdf_arc` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_arc` | `PORTED` (new) |
-| K6 | `kuruma:core/particle_additive` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive` | `PORTED` (new) |
+| K6 | `kuruma:core/particle_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive`, `kuruma:pipeline/particle_smoke` | `PORTED` (new) |
 
-K6 is the first world-space Kuruma pipeline: Soup's textured particle batch (`POSITION_TEX_COLOR`,
-depth test on, depth write off, no cull) with additive `SRC_ALPHA, ONE` blending. The AmbientParticles
-Firefly trail and Trails Tail consume it through cached `KurumaRenderTypes.additiveTextured` render
-types; `KurumaRender.warmUp` precompiles it together with the GUI pipelines.
+K6 is the first world-space Kuruma shader: Soup's textured quad batch (`POSITION_TEX_COLOR`, depth
+test on, depth write off, no cull). Two pipelines share it: additive `SRC_ALPHA, ONE` for particles,
+circles, Legacy and Ghosts Plasma, and the screen blend `ONE, ONE_MINUS_SRC_COLOR` for Ghosts Smoke.
+The features consume them through cached `KurumaRenderTypes.additiveTextured`/`smokeTextured` render
+types; `KurumaRender.warmUp` precompiles both pipelines together with the GUI pipelines.
 
 K2 now also carries per-vertex four-corner colors through
 `SdfGradientRectangleRenderState`; this is the same shader and pipeline, not a separate Soup
@@ -209,16 +210,16 @@ The `F045 HandTweaks` feature only transforms the existing first-person item pos
 render type or pipeline.
 
 The `F033 Trails` feature reuses `debugQuads` for the ribbon and `lines` for debug edges. Tail
-billboards use `kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` with the
+billboards use `kuruma:core/particle_textured` through `KurumaRenderTypes.additiveTextured` with the
 Soup firefly texture, matching Soup's additive `SRC_ALPHA, ONE` Tail batch.
 
-The `F032 TargetRender` feature reuses `entityTranslucentEmissive` for Legacy and Ghosts billboards
-and `lines` for the Circle ring. It introduces no custom shader, render type or pipeline.
-`F028 FriendsTargetRender` shares the same `TargetRenderRenderer` and style snapshot, so it adds no
-new shader, render type or pipeline either.
+The `F032 TargetRender` feature uses `KurumaRenderTypes.additiveTextured` for Legacy and Ghosts
+Plasma, `KurumaRenderTypes.smokeTextured` for Ghosts Smoke and the shared
+`WorldBillboard.cameraFacing` helper; Circle uses `lines`. `F028 FriendsTargetRender` shares the same
+renderer and style snapshot, so it adds no new shader or pipeline either.
 
 The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
-and `F047 KillEffect`) uses `kuruma:core/particle_additive` for textured modes and `lines` for
+and `F047 KillEffect`) uses `kuruma:core/particle_textured` for textured modes and `lines` for
 Cube/Pyramid/Network. The Ambient firefly trail and Trails Tail also use the same additive pipeline
 through `KurumaRenderTypes.additiveTextured`, matching Soup's textured-particle blend.
 
