@@ -39,6 +39,7 @@ constants can differ even when the Soup geometry matches.
 | `time.png` | Time module at `time=12.0`, sunset phase. |
 | `bright.png` | Bright `1.0` at night, terrain fully lit. |
 | `fog.png` | Fog default `fogdistance=100`, pink theme fog. |
+| `tablist.png` | TabList with the local player as friend/client user, green row and badge. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |

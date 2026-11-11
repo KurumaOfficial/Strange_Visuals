@@ -20,7 +20,11 @@ draws the 10×10 `badge.png` at `(x, y−1)` and shifts the name by 12 px. The b
 theme accent at `0.9` alpha; Soup animates a per-role corner gradient (`BadgeRenderer`) that needs
 a role source, so only the geometry and alpha match for now.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. The friend and client-user storage plus the `/kuruma friend` and
-`/kuruma clientuser` commands are Kuruma infrastructure adaptations, while Soup uses its presence
-backend and menu.
+The Soup `1.21.4` reference is `tests/golden/soup-1.21.4/tablist.png`: the local player row with
+the green Sync friend background and the client-user badge before the name. Soup's
+`ClientUserRepository` is an in-memory/presence-backed set, so the test harness injected the local
+name. Kuruma's `default.png` matches the friend background and `client_user.png` matches the 10×10
+badge geometry and 12 px name shift; the two are separate goldens because the harness cannot run
+Kuruma's client-side `/kuruma friend`/`clientuser` commands through the server-command bridge. The
+combined code path is the same. The friend/client-user storage and commands are Kuruma
+infrastructure adaptations while Soup uses its presence backend and menu.
