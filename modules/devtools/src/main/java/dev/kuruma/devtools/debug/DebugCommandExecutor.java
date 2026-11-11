@@ -26,7 +26,12 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -38,6 +43,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -158,6 +165,7 @@ public final class DebugCommandExecutor {
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
             case "target" -> target(arguments);
+            case "target_use" -> targetUse(arguments);
             case "client_players" -> clientPlayers();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
@@ -326,6 +334,43 @@ public final class DebugCommandExecutor {
 
     private String localPlayerName() {
         return minecraft.player == null ? null : minecraft.player.getScoreboardName();
+    }
+
+    private JsonObject targetUse(JsonObject arguments) {
+        if (debugTarget == null) {
+            return error("No debug target");
+        }
+        float progress = arguments.has("progress")
+            ? arguments.get("progress").getAsFloat()
+            : 0.5f;
+        progress = Math.max(0.0f, Math.min(1.0f, progress));
+        debugTarget.setItemSlot(
+            EquipmentSlot.MAINHAND,
+            new ItemStack(Items.GOLDEN_APPLE)
+        );
+        debugTarget.startUsingItem(InteractionHand.MAIN_HAND);
+        int duration = Math.max(1, debugTarget.getUseItem().getUseDuration(debugTarget));
+        int remaining = duration - Math.round(progress * duration);
+        try {
+            Method flag = LivingEntity.class.getDeclaredMethod(
+                "setLivingEntityFlag",
+                int.class,
+                boolean.class
+            );
+            flag.setAccessible(true);
+            flag.invoke(debugTarget, 1, true);
+            flag.invoke(debugTarget, 2, false);
+            Field field = LivingEntity.class.getDeclaredField("useItemRemaining");
+            field.setAccessible(true);
+            field.setInt(debugTarget, remaining);
+        } catch (ReflectiveOperationException exception) {
+            return error("Unable to set use ticks: " + exception.getMessage());
+        }
+        JsonObject response = result("target_use", true);
+        response.addProperty("duration", duration);
+        response.addProperty("remaining", remaining);
+        response.addProperty("ticks", debugTarget.getTicksUsingItem(1.0f));
+        return response;
     }
 
     private JsonObject target(JsonObject arguments) {

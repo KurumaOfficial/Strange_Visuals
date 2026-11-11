@@ -58,6 +58,13 @@ the name at the panel edge (`LongTargetNa` is visible), exercising Soup's `60 px
 vanilla nametag above the target still shows the full name. The debug target is test-only and does
 not change the production `[Fake]` dummy name.
 
+`use_item.png` captures the item-use panel: the devtools `target` dummy is given a golden apple and
+`target_use` sets the use progress to 50% (duration 32, 16 ticks remaining). The 24x24 panel slides in
+next to the main panel and shows the apple while the dummy is in the eating pose. The arc is
+submitted from the same progress through `sdf_arc`; at this 24 px size its band is largely overlapped
+by the 16x16 item icon and the panel outline, so the golden documents the panel and use-trigger path
+rather than a separable arc ring.
+
 Both panels were compared side by side with `tests/golden/soup-1.21.4/targethud.png` and
 `targethud-equipment.png`: panel/face/name/HP-bar positions and the equipment strip geometry match at
 GUI scale 2. Colors come from the Kuruma theme and are intentionally different from Soup's client
@@ -67,6 +74,7 @@ profile copy.
 This is a Kuruma baseline, **not** a strict Soup pixel diff yet: the Soup captures are qualitative
 `1.21.4` references and the automated same-version diff is still pending. `Round`, scale/fade, target
 retention and the textured/geometry particle paths were smoke-tested. 3D HEAD/BODY/FEET are
-golden-verified. The item-use progress arc reuses the verified `sdf_arc` pipeline; its in-game
-trigger is not captured in these baselines.
-The long-name scissor path is exercised by `long_name.png` through the devtools `target` action.
+golden-verified. The item-use panel and use-trigger path are captured by `use_item.png` through the
+devtools `target_use` action; the 24 px arc band itself is not separable from the item icon/outline
+in that golden. The long-name scissor path is exercised by `long_name.png` through the devtools
+`target` action.
