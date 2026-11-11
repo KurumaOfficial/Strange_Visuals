@@ -33,6 +33,7 @@ constants can differ even when the Soup geometry matches.
 | `crosshair-ring.png` | Crosshair `Ring` at default 18 px size, 0.3 thickness, 0.15 roundness. |
 | `hotkeys.png` | HotKeys `All` mode with module binds. |
 | `moduleslist.png` | ModulesList with the default right-edge anchor. |
+| `moduleslist-categories.png` | ModulesList with `KeyBind`, `Theme` and the `HUD` category row. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |
