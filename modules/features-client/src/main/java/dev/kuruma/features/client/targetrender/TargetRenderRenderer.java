@@ -38,6 +38,7 @@ final class TargetRenderRenderer {
     private final int[] legacyColors = new int[4];
     private final Quaternionf spin = new Quaternionf();
     private final Vector3f ghostOffset = new Vector3f();
+    private final TargetGhostOrbit ghostOrbit = new TargetGhostOrbit();
     private final TargetGhostOrbit.AtomicTrig ghostTrig = new TargetGhostOrbit.AtomicTrig();
 
     TargetRenderRenderer(ThemeService theme) {
@@ -252,7 +253,7 @@ final class TargetRenderRenderer {
         int ghosts = Math.max(1, Math.round(style.ghostCount()));
         int baseLength = Math.max(1, Math.round(10.0f * style.ghostLength()));
         int subdivisions = Math.max(1, Math.round(style.ghostSubdivision()));
-        TargetGhostOrbit orbit = new TargetGhostOrbit(
+        ghostOrbit.reset(
             style.ghostTrajectory(),
             ghosts,
             baseLength,
@@ -268,14 +269,14 @@ final class TargetRenderRenderer {
         VertexConsumer consumer = consumers.getBuffer(renderType);
 
         for (int ghost = 0; ghost < ghosts; ghost++) {
-            double phaseShift = orbit.phaseShift(ghost);
-            TargetGhostOrbit.AtomicTrig trig = orbit.atomicTrig(ghost, ghostTrig);
+            double phaseShift = ghostOrbit.phaseShift(ghost);
+            TargetGhostOrbit.AtomicTrig trig = ghostOrbit.atomicTrig(ghost, ghostTrig);
             for (int step = 0; step < baseLength; step++) {
                 for (int sub = 0; sub < subdivisions; sub++) {
                     float t = (float) sub / subdivisions;
                     float currentStep = step + t;
                     float ghostPosition = 1.0f - currentStep / baseLength;
-                    orbit.offset(ghost, currentStep, phaseShift, trig, ghostOffset);
+                    ghostOrbit.offset(ghost, currentStep, phaseShift, trig, ghostOffset);
                     float trail = 1.0f - currentStep / baseLength;
                     int color = PaletteColor.multiplyAlpha(
                         ghostColor(

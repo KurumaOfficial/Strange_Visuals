@@ -392,9 +392,9 @@ vertices, edge tables and projections are shared with Trinket through `HudPartic
 reuses caller-provided buffers instead of allocating per frame. `HudParticleTextures` owns the shared
 Bloom/trail identifiers and Glyph/Things name pools so the two HUDs cannot drift, and `HudParticle`
 owns the shared Soup particle motion for TargetHud and Trinket. The 3D anchor projection also reuses
-its view/rotation/clip vectors and lerps the entity position without a per-frame `Vec3`.
-`TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the exact geometry and
-animation curves.
+its view/rotation/clip vectors and `ScreenPoint` scratch, and lerps the entity position without a
+per-frame `Vec3`. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the exact
+geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 
@@ -1219,12 +1219,12 @@ TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 type, Ghosts Smoke uses `KurumaRenderTypes.smokeTextured`, and both share
 `WorldBillboard.cameraFacing`; Circle uses `lines`. The ten legacy masks and two bloom masks are
 stored as grayscale opaque Soup masks. The ghost orbit math lives in `TargetGhostOrbit` with
-unit tests for the Standard/Spiral/Atomic formulas; the renderer reuses its `AtomicTrig` scratch
-instead of allocating one rotation record per ghost per frame, and Legacy/Circle/Ghosts interpolate
-target positions from primitives instead of per-frame `Vec3`/color arrays. The Soup `1.21.4`
-references confirm the Capture/Circle/Ghosts families and the dummy framing. `TG-001..025` stay
-`CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the capture-dependent
-rotation/wave/ghost phases.
+unit tests for the Standard/Spiral/Atomic formulas; the renderer reuses its orbit and `AtomicTrig`
+scratch instead of allocating a rotation object per ghost or an orbit per frame, and
+Legacy/Circle/Ghosts interpolate target positions from primitives instead of per-frame
+`Vec3`/color arrays. The Soup `1.21.4` references confirm the Capture/Circle/Ghosts families and the
+dummy framing. `TG-001..025` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff
+confirms the capture-dependent rotation/wave/ghost phases.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 

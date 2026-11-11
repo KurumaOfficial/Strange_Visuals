@@ -84,6 +84,7 @@ final class TargetHudRenderer {
     private final Vector3f projectView = new Vector3f();
     private final Quaternionf projectRotation = new Quaternionf();
     private final Vector4f projectClip = new Vector4f();
+    private final ScreenPoint screenPoint = new ScreenPoint();
     private int[] linkCounts = new int[32];
     private int[] linkStamp = new int[32];
     private ItemStack usingItem;
@@ -181,7 +182,7 @@ final class TargetHudRenderer {
                 originX = x + width / 2.0f;
                 originY = y + height / 2.0f;
             } else {
-                particleDepth = point.depthFactor();
+                particleDepth = point.depthFactor;
                 originX = point.x + settings.xOffset();
                 originY = point.y;
             }
@@ -852,7 +853,7 @@ final class TargetHudRenderer {
             }
         }
         float depth = Math.max(0.0f, Math.min(1.0f, ndcZ * 0.5f + 0.5f));
-        return new ScreenPoint(screenX, centerY, particleDepthFactor(depth));
+        return screenPoint.set(screenX, centerY, particleDepthFactor(depth));
     }
 
     private void updateParticlesOnHurt(Player target) {
@@ -1306,6 +1307,16 @@ final class TargetHudRenderer {
         return Math.max(0.1f, Math.min(1.0f, 1.0f - depth / 10.0f));
     }
 
-    private record ScreenPoint(float x, float y, float depthFactor) {
+    private static final class ScreenPoint {
+        private float x;
+        private float y;
+        private float depthFactor;
+
+        private ScreenPoint set(float x, float y, float depthFactor) {
+            this.x = x;
+            this.y = y;
+            this.depthFactor = depthFactor;
+            return this;
+        }
     }
 }

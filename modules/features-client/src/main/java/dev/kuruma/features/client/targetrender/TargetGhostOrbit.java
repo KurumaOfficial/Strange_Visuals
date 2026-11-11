@@ -11,17 +11,42 @@ import org.joml.Vector3f;
  * ({@code 0}) to the tail ({@code baseLength}).</p>
  */
 final class TargetGhostOrbit {
-    private final TargetGhostTrajectory trajectory;
-    private final int ghosts;
-    private final int baseLength;
-    private final float width;
-    private final float radiusModifier;
-    private final float halfHeight;
-    private final float speed;
-    private final double time;
-    private final double phaseStep;
+    private TargetGhostTrajectory trajectory;
+    private int ghosts;
+    private int baseLength;
+    private float width;
+    private float radiusModifier;
+    private float halfHeight;
+    private float speed;
+    private double time;
+    private double phaseStep;
+
+    TargetGhostOrbit() {
+    }
 
     TargetGhostOrbit(
+        TargetGhostTrajectory trajectory,
+        int ghosts,
+        int baseLength,
+        float width,
+        float radiusModifier,
+        float halfHeight,
+        float speed,
+        double time
+    ) {
+        reset(
+            trajectory,
+            ghosts,
+            baseLength,
+            width,
+            radiusModifier,
+            halfHeight,
+            speed,
+            time
+        );
+    }
+
+    void reset(
         TargetGhostTrajectory trajectory,
         int ghosts,
         int baseLength,
