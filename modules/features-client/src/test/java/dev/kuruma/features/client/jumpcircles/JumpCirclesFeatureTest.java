@@ -1,6 +1,7 @@
 package dev.kuruma.features.client.jumpcircles;
 
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.render.JumpService;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
@@ -13,7 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class JumpCirclesFeatureTest {
     @Test
     void featureMirrorsSoupMetadata() {
-        JumpCirclesFeature feature = new JumpCirclesFeature(new TestTheme());
+        JumpCirclesFeature feature = new JumpCirclesFeature(
+            new TestTheme(),
+            new TestJumps()
+        );
 
         assertEquals("jumpcircles", feature.id());
         assertEquals(FeatureCategory.VISUALS, feature.category());
@@ -22,6 +26,49 @@ class JumpCirclesFeatureTest {
         assertEquals(13, feature.settings().size());
         assertFalse(feature.isEnabledByDefault());
         assertTrue(feature.showEnable());
+    }
+
+    @Test
+    void jumpHookFollowsEnableLifecycle() {
+        TestJumps jumps = new TestJumps();
+        JumpCirclesFeature feature = new JumpCirclesFeature(new TestTheme(), jumps);
+
+        feature.onEnable();
+        assertTrue(jumps.listening);
+        jumps.emit(1.0, 2.0, 3.0);
+        assertEquals(1, feature.activeCircleCount());
+
+        feature.onDisable();
+        assertFalse(jumps.listening);
+        assertEquals(0, feature.activeCircleCount());
+    }
+
+    private static final class TestJumps implements JumpService {
+        private JumpListener listener;
+        private boolean listening;
+
+        @Override
+        public void listen(JumpListener listener) {
+            this.listener = listener;
+            this.listening = true;
+        }
+
+        @Override
+        public void clear() {
+            listener = null;
+            listening = false;
+        }
+
+        @Override
+        public void onJump(double x, double y, double z) {
+            if (listener != null) {
+                listener.onJump(x, y, z);
+            }
+        }
+
+        void emit(double x, double y, double z) {
+            onJump(x, y, z);
+        }
     }
 
     private static final class TestTheme implements ThemeService {

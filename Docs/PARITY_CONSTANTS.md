@@ -1027,7 +1027,7 @@ golden confirms the exact cone proportions and gradient direction.
 | JC-011 | `QUAD_SIZE` | `2 × scale` | Soup renderer | Render | Сторона квада | `CANDIDATE` |
 | JC-012 | `ORIENTATION` | world XZ ground decal (Soup: camera rotation → translate → `X90`) | Soup `JumpCircleRenderer` | Render | Круг лежит на земле | `CANDIDATE` |
 | JC-013 | `SPAWN_POINT` | `playerX/Y+0.01/Z` at take-off | Soup `jump` event | Spawn | Позиция круга | `CANDIDATE` |
-| JC-014 | `JUMP_DETECTION` | `onGround` transition ∧ `deltaY > 0.1` ∧ !passenger | Soup `LivingEntity.jump` (adapted) | Spawn | Триггер | `CANDIDATE` |
+| JC-014 | `JUMP_DETECTION` | local player `LivingEntity.jumpFromGround` hook via `JumpService` | Soup `LivingEntity.jump` | Spawn | Триггер | `CANDIDATE` |
 | JC-015 | `ANGULAR_VELOCITY` | `random(1..3)` | Soup circle | Animation | Направление/скорость | `CANDIDATE` |
 | JC-016 | `WAVE_TIMING` | 8 ms (2 colors), 10 ms (3–4) | Soup renderer | Colors | Волна | `CANDIDATE` |
 | JC-017 | `VERTEX_OFFSETS` | `0/90/180/270` | Soup renderer | Colors | Vertex-градиент | `CANDIDATE` |
@@ -1036,13 +1036,13 @@ golden confirms the exact cone proportions and gradient direction.
 | JC-020 | `DISAPPEAR_ROTATION` | roll × `(1 − disappearProgress)` | Soup renderer | Animation | Замедление | `CANDIDATE` |
 | JC-021 | `FRAME_DELTA` | clamp `0.1` s, normalize `1/60` s | Soup frame-time rotation | Animation | Скорость от времени | `CANDIDATE` |
 
-1.21.11 has no exposed `LivingEntity.jump` hook usable here, so jump detection is approximated in
-the client tick from the take-off transition plus upward velocity; a normal jump and the devtools
-`jump` command both trigger it. The circle renders with `kuruma:core/particle_additive` through
-`KurumaRenderTypes.additiveTextured` and the shared `WorldBillboard.groundPlane` helper with the Soup
-circle masks; the Soup `Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until the
-automated same-version Soup 1.21.4 pixel diff confirms the ground-plane orientation, quad size and
-stage timing; the qualitative reference already shows the same additive white-hot ring.
+The `LivingEntityMixin` publishes the local player's `jumpFromGround` position through `JumpService`;
+the feature listens only while enabled, so no per-tick on-ground polling is needed. The circle
+renders with `kuruma:core/particle_additive` through `KurumaRenderTypes.additiveTextured` and the
+shared `WorldBillboard.groundPlane` helper with the Soup circle masks; the Soup `Holo` style is
+renamed `Aura`. `JC-001..021` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel
+diff confirms the ground-plane orientation, quad size and capture phase; the qualitative reference
+already shows the same additive white-hot ring.
 
 ### 3.31. NameProtect (Soup `NameProtect` module)
 

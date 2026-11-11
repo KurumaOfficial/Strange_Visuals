@@ -23,7 +23,8 @@ The Soup `1.21.4` reference `tests/golden/soup-1.21.4/jumpcircles.png` uses the 
 position and shows the ring at the player's feet with the Sync pink. Kuruma now uses the additive
 `kuruma:pipeline/particle_additive` batch and the shared `WorldBillboard.groundPlane` helper, so the
 ring shares Soup's white-hot accumulation and depth-write-off behavior. Soup's ring is still wider
-and softer; exact radius and stage timing remain parity items. Soup hooks `LivingEntity.jump`;
-Kuruma approximates it in the client tick with an `onGround` transition plus `deltaY > 0.1`. Soup's
-player wears diamond armor and holds a shield/torch; Kuruma's golden uses the save's skin/items, so
-those differences are not part of the circle comparison.
+and softer in this capture; exact radius and capture phase remain parity items. Both clients hook
+the local player's jump (`LivingEntity.jump` in Soup, `LivingEntity.jumpFromGround` through
+`JumpService` in Kuruma), so the spawn timing now comes from the same event. Soup's player wears
+diamond armor and holds a shield/torch; Kuruma's golden uses the save's skin/items, so those
+differences are not part of the circle comparison.

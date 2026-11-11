@@ -12,6 +12,7 @@ import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.HandShaderService;
 import dev.kuruma.api.render.HandTweakService;
+import dev.kuruma.api.render.JumpService;
 import dev.kuruma.api.render.LightService;
 import dev.kuruma.api.render.TimeService;
 import dev.kuruma.api.render.TotemParticleService;
@@ -63,6 +64,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         LightService light = context.service(LightService.class);
         TimeService time = context.service(TimeService.class);
         FriendService friends = context.service(FriendService.class);
+        JumpService jumps = context.service(JumpService.class);
         KeyInputService keyInput = context.service(KeyInputService.class);
         MenuService menus = context.service(MenuService.class);
         context.features().register(new KeyBindFeature(keyInput, menus));
@@ -85,7 +87,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new KillEffectFeature(theme, friends));
         context.features().register(new FakePlayerFeature(catalog));
         context.features().register(new HitBubblesFeature(theme));
-        context.features().register(new JumpCirclesFeature(theme));
+        context.features().register(new JumpCirclesFeature(theme, jumps));
         context.features().register(new ChinaHatFeature(theme, friends));
         context.features().register(new TrailsFeature(theme, friends));
         TargetRenderFeature targetRender = new TargetRenderFeature(theme);

@@ -18,6 +18,7 @@ import dev.kuruma.api.render.AspectRatioService;
 import dev.kuruma.api.render.BrightService;
 import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FireOverlayService;
+import dev.kuruma.api.render.JumpService;
 import dev.kuruma.api.render.FogService;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.render.HandShaderService;
@@ -47,6 +48,7 @@ import dev.kuruma.core.localization.JsonLocalizationService;
 import dev.kuruma.core.render.AspectRatioServiceImpl;
 import dev.kuruma.core.render.BrightServiceImpl;
 import dev.kuruma.core.render.FireOverlayServiceImpl;
+import dev.kuruma.core.render.JumpServiceImpl;
 import dev.kuruma.core.render.FogServiceImpl;
 import dev.kuruma.core.render.LightServiceImpl;
 import dev.kuruma.core.render.TimeServiceImpl;
@@ -98,6 +100,7 @@ public final class KurumaCore implements ClientModInitializer {
     private final VanillaHudServiceImpl vanillaHudService = new VanillaHudServiceImpl();
     private final ServerTpsServiceImpl serverTpsService = new ServerTpsServiceImpl();
     private final FireOverlayServiceImpl fireOverlayService = new FireOverlayServiceImpl();
+    private final JumpServiceImpl jumpService = new JumpServiceImpl();
     private final FogServiceImpl fogService = new FogServiceImpl();
     private final AspectRatioServiceImpl aspectRatioService = new AspectRatioServiceImpl();
     private final BrightServiceImpl brightService = new BrightServiceImpl();
@@ -131,6 +134,7 @@ public final class KurumaCore implements ClientModInitializer {
         services.register(VanillaHudService.class, vanillaHudService);
         services.register(ServerTpsService.class, serverTpsService);
         services.register(FireOverlayService.class, fireOverlayService);
+        services.register(JumpService.class, jumpService);
         services.register(FogService.class, fogService);
         services.register(AspectRatioService.class, aspectRatioService);
         services.register(BrightService.class, brightService);
@@ -276,6 +280,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static FireOverlayService fireOverlayService() {
         KurumaCore core = instance;
         return core == null ? null : core.fireOverlayService;
+    }
+
+    /**
+     * Returns the jump bridge, or {@code null} before core initialization.
+     *
+     * @return jump service
+     */
+    public static JumpService jumpService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.jumpService;
     }
 
     /**
