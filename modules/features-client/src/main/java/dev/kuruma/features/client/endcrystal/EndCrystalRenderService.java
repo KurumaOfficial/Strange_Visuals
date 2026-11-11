@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
-import dev.kuruma.features.client.render.PaletteColor;
+import dev.kuruma.render.PaletteColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.object.crystal.EndCrystalModel;

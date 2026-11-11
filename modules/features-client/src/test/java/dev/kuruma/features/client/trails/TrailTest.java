@@ -53,13 +53,13 @@ class TrailTest {
 
     @Test
     void colorAnimationMatchesSoup() {
-        assertEquals(0xFFFF0000, dev.kuruma.features.client.render.PaletteColor.wave(
+        assertEquals(0xFFFF0000, dev.kuruma.render.PaletteColor.wave(
             new int[]{0xFFFF0000}, 1, 0L, 1.0f, 0
         ));
-        assertEquals(0xFF7F007F, dev.kuruma.features.client.render.PaletteColor.mix(
+        assertEquals(0xFF7F007F, dev.kuruma.render.PaletteColor.mix(
             0xFFFF0000, 0xFF0000FF, 0.5f
         ));
-        assertEquals(0x80FF0000, dev.kuruma.features.client.render.PaletteColor.multiplyAlpha(
+        assertEquals(0x80FF0000, dev.kuruma.render.PaletteColor.multiplyAlpha(
             0xFFFF0000, 0.5f
         ));
     }

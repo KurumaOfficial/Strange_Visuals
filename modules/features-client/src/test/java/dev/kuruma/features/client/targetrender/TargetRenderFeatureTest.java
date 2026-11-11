@@ -4,7 +4,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
-import dev.kuruma.features.client.render.PaletteColor;
+import dev.kuruma.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
-import dev.kuruma.features.client.render.PaletteColor;
+import dev.kuruma.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldBillboard;
 import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;

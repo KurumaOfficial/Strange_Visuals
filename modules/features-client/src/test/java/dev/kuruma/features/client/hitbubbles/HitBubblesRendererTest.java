@@ -1,6 +1,6 @@
 package dev.kuruma.features.client.hitbubbles;
 
-import dev.kuruma.features.client.render.PaletteColor;
+import dev.kuruma.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

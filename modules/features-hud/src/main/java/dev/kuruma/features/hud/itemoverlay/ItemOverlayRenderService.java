@@ -5,6 +5,7 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.Font;
@@ -242,7 +243,13 @@ final class ItemOverlayRenderService implements ItemOverlayService {
         if (settings.barColorAnimation() == BarColorAnimation.STATIC) {
             return colors[0];
         }
-        return waveColor(colors, System.currentTimeMillis());
+        return PaletteColor.wave(
+            colors,
+            colors.length,
+            System.currentTimeMillis(),
+            1.0f,
+            0
+        );
     }
 
     private int cooldownColor() {
@@ -259,24 +266,6 @@ final class ItemOverlayRenderService implements ItemOverlayService {
             case TRIPLE -> new int[]{colors.color1(), colors.color2(), colors.color3()};
             case QUARTET -> colors.toArray();
         };
-    }
-
-    static int waveColor(int[] colors, long nowMs) {
-        if (colors.length == 1) {
-            return colors[0];
-        }
-        if (colors.length == 2) {
-            int angle = (int) (nowMs / 8L % 360L);
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return HudPaint.mix(colors[0], colors[1], angle / 180.0f);
-        }
-        float timeProgress = (float) (nowMs / 10L % (colors.length * 360L)) / 360.0f;
-        int index1 = (int) Math.floor(timeProgress) % colors.length;
-        int index2 = (index1 + 1) % colors.length;
-        float lerp = timeProgress - (float) Math.floor(timeProgress);
-        return HudPaint.mix(colors[index1], colors[index2], lerp);
     }
 
     static int withCooldownAlpha(int color, float alpha) {

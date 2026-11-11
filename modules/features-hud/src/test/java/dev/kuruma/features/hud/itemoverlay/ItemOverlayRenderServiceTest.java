@@ -4,6 +4,7 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemePalettes;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -68,7 +69,7 @@ class ItemOverlayRenderServiceTest {
     void singleColorWaveIsStatic() {
         assertEquals(
             0xFFFF0000,
-            ItemOverlayRenderService.waveColor(new int[]{0xFFFF0000}, 12_345L)
+            PaletteColor.wave(new int[]{0xFFFF0000}, 1, 12_345L, 1.0f, 0)
         );
     }
 
@@ -76,20 +77,20 @@ class ItemOverlayRenderServiceTest {
     void twoColorWaveFoldsAtHalfCycle() {
         int[] colors = new int[]{0xFFFF0000, 0xFF0000FF};
 
-        assertEquals(0xFFFF0000, ItemOverlayRenderService.waveColor(colors, 0L));
-        assertEquals(0xFF800080, ItemOverlayRenderService.waveColor(colors, 8L * 90L));
-        assertEquals(0xFF0000FF, ItemOverlayRenderService.waveColor(colors, 8L * 180L));
-        assertEquals(0xFF800080, ItemOverlayRenderService.waveColor(colors, 8L * 270L));
-        assertEquals(0xFFFF0000, ItemOverlayRenderService.waveColor(colors, 8L * 360L));
+        assertEquals(0xFFFF0000, PaletteColor.wave(colors, 2, 0L, 1.0f, 0));
+        assertEquals(0xFF7F007F, PaletteColor.wave(colors, 2, 8L * 90L, 1.0f, 0));
+        assertEquals(0xFF0000FF, PaletteColor.wave(colors, 2, 8L * 180L, 1.0f, 0));
+        assertEquals(0xFF7F007F, PaletteColor.wave(colors, 2, 8L * 270L, 1.0f, 0));
+        assertEquals(0xFFFF0000, PaletteColor.wave(colors, 2, 8L * 360L, 1.0f, 0));
     }
 
     @Test
     void multiColorWaveCyclesThroughPalette() {
         int[] colors = new int[]{0xFFFF0000, 0xFF00FF00, 0xFF0000FF};
 
-        assertEquals(0xFFFF0000, ItemOverlayRenderService.waveColor(colors, 0L));
-        assertEquals(0xFF00FF00, ItemOverlayRenderService.waveColor(colors, 10L * 360L));
-        assertEquals(0xFF008080, ItemOverlayRenderService.waveColor(colors, 10L * 540L));
+        assertEquals(0xFFFF0000, PaletteColor.wave(colors, 3, 0L, 1.0f, 0));
+        assertEquals(0xFF00FF00, PaletteColor.wave(colors, 3, 10L * 360L, 1.0f, 0));
+        assertEquals(0xFF007F7F, PaletteColor.wave(colors, 3, 10L * 540L, 1.0f, 0));
     }
 
     @Test

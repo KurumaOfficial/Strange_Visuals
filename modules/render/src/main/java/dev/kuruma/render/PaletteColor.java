@@ -1,7 +1,7 @@
-package dev.kuruma.features.client.render;
+package dev.kuruma.render;
 
 /**
- * Soup-compatible palette animation helpers shared by the particle and circle features.
+ * Soup-compatible palette animation helpers shared by the HUD and world feature renderers.
  *
  * <p>Soup repeats the same wave and vertex-gradient math in several modules. Keeping it here makes
  * the time bases, alpha multiplication and channel rounding identical everywhere.</p>

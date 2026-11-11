@@ -5,7 +5,7 @@ import dev.kuruma.features.client.particles.ParticleMode;
 import dev.kuruma.features.client.particles.ParticlePhysics;
 import dev.kuruma.features.client.particles.ParticleRenderer;
 import dev.kuruma.features.client.particles.WorldParticle;
-import dev.kuruma.features.client.render.PaletteColor;
+import dev.kuruma.render.PaletteColor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

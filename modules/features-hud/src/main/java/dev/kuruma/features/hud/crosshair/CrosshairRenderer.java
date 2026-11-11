@@ -4,6 +4,7 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.PaletteColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +28,7 @@ final class CrosshairRenderer {
     private final CrosshairSettings settings;
     private final CrosshairState state;
     private final ThemeService theme;
+    private final int[] palette = new int[4];
 
     CrosshairRenderer(CrosshairSettings settings, CrosshairState state, ThemeService theme) {
         this.settings = Objects.requireNonNull(settings, "settings");
@@ -59,7 +61,7 @@ final class CrosshairRenderer {
         float step = Math.min(MAX_SMOOTHING_STEP, speed * 0.05f);
         state.colorAnimation(state.colorAnimation() + (target - state.colorAnimation()) * step);
 
-        int mainColor = mainColor();
+        int mainColor = mainColor(System.currentTimeMillis());
         int targetColor = HudPaint.replaceAlpha(settings.targetColor(), 255);
         int color = HudPaint.mix(mainColor, targetColor, state.colorAnimation());
         switch (style) {
@@ -298,7 +300,7 @@ final class CrosshairRenderer {
         );
     }
 
-    private int mainColor() {
+    private int mainColor(long nowMs) {
         if (settings.colorMode() == CrosshairColorMode.CUSTOM) {
             MultiColor colors = settings.gradientColors();
             int count = switch (settings.colorCount()) {
@@ -311,35 +313,15 @@ final class CrosshairRenderer {
                 return colors.color1();
             }
             if (settings.colorAnimation() == CrosshairColorAnimation.WAVE) {
-                return waveColor(colors, count);
+                palette[0] = colors.color1();
+                palette[1] = colors.color2();
+                palette[2] = colors.color3();
+                palette[3] = colors.color4();
+                return PaletteColor.wave(palette, count, nowMs, 1.0f, 0);
             }
             return colors.color1();
         }
         return theme.primaryClientColor();
-    }
-
-    private static int waveColor(MultiColor colors, int count) {
-        if (count == 2) {
-            int angle = (int) (System.currentTimeMillis() / 8L % 360L);
-            if (angle >= 180) {
-                angle = 360 - angle;
-            }
-            return HudPaint.mix(colors.color1(), colors.color2(), angle / 180.0f);
-        }
-        float timeProgress = (float) (System.currentTimeMillis() / 10L % (count * 360L)) / 360.0f;
-        int index1 = (int) Math.floor(timeProgress) % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = timeProgress - (float) Math.floor(timeProgress);
-        return HudPaint.mix(colorAt(colors, index1), colorAt(colors, index2), lerp);
-    }
-
-    private static int colorAt(MultiColor colors, int index) {
-        return switch (index) {
-            case 0 -> colors.color1();
-            case 1 -> colors.color2();
-            case 2 -> colors.color3();
-            default -> colors.color4();
-        };
     }
 
     private static float ease(CrosshairAnimation animation, float progress) {
