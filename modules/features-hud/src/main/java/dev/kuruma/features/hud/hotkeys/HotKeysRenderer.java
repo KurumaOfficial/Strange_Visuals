@@ -85,8 +85,8 @@ final class HotKeysRenderer {
                 palette,
                 SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT,
                 settings.darkenHeader()
-                    ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
-                    : HudPaint.withAlpha(palette.rectColor(), 0.7f)
+                    ? HudPaint.multiplyAlpha(palette.rectDarkerColor(), 0.9f)
+                    : HudPaint.multiplyAlpha(palette.rectColor(), 0.7f)
             );
             drawPanel(
                 graphics,
@@ -96,7 +96,7 @@ final class HotKeysRenderer {
                 height - HEADER_HEIGHT,
                 palette,
                 SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT,
-                HudPaint.withAlpha(palette.rectColor(), 0.7f)
+                HudPaint.multiplyAlpha(palette.rectColor(), 0.7f)
             );
         } else {
             drawPanel(
@@ -107,7 +107,7 @@ final class HotKeysRenderer {
                 height,
                 palette,
                 SdfCorners.ALL,
-                HudPaint.withAlpha(palette.rectColor(), 0.7f)
+                HudPaint.multiplyAlpha(palette.rectColor(), 0.7f)
             );
         }
         if (showHeader) {

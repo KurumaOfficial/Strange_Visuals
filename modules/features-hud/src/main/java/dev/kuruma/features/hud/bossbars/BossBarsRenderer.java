@@ -88,7 +88,7 @@ final class BossBarsRenderer {
                 barX,
                 trackY,
                 BAR_WIDTH,
-                HudPaint.withAlpha(palette.rectColor(), TRACK_ALPHA)
+                HudPaint.multiplyAlpha(palette.rectColor(), TRACK_ALPHA)
             );
             int color = barColor(bar.getColor());
             drawRounded(
@@ -96,13 +96,13 @@ final class BossBarsRenderer {
                 barX,
                 trackY,
                 BAR_WIDTH,
-                HudPaint.withAlpha(color, COLOR_ALPHA)
+                HudPaint.multiplyAlpha(color, COLOR_ALPHA)
             );
 
             float progress = Math.max(0.0f, Math.min(1.0f, bar.getProgress()));
             if (progress > 0.0f) {
                 float progressWidth = BAR_WIDTH * progress;
-                int fill = HudPaint.withAlpha(color, PROGRESS_ALPHA);
+                int fill = HudPaint.multiplyAlpha(color, PROGRESS_ALPHA);
                 drawRounded(graphics, barX, trackY, progressWidth, fill);
                 if (progress < 1.0f) {
                     float cap = Math.min(BAR_RADIUS, progressWidth);

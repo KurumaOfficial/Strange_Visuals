@@ -230,7 +230,7 @@ final class ModulesListRenderer {
                     animatedY,
                     SIDE_LINE_WIDTH,
                     LINE_HEIGHT + SIDE_LINE_EXTRA_HEIGHT,
-                    HudPaint.withAlpha(lineColor, animation)
+                    HudPaint.multiplyAlpha(lineColor, animation)
                 );
             } else {
                 lineColor = primary;
@@ -246,7 +246,7 @@ final class ModulesListRenderer {
                 row.name(),
                 Math.round(textX + slideOffset),
                 Math.round(animatedY + TEXT_Y_OFFSET),
-                HudPaint.withAlpha(textColor, animation),
+                HudPaint.multiplyAlpha(textColor, animation),
                 FONT_SIZE,
                 KurumaFontFamily.INTER_BOLD
             );

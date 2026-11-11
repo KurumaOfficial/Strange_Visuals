@@ -136,7 +136,7 @@ public abstract class PlayerTabOverlayMixin {
                 256,
                 256,
                 256,
-                HudPaint.withAlpha(TabListColors.badgeColor(), 0.9f)
+                HudPaint.multiplyAlpha(TabListColors.badgeColor(), 0.9f)
             );
             nameX += 12;
         }

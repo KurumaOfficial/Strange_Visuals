@@ -173,7 +173,7 @@ final class HotBarRenderer {
         float boxX = centerX - textWidth / 2.0f - INFO_PADDING_X;
         float boxY = baselineY - INFO_PADDING_Y;
         float boxWidth = textWidth + INFO_PADDING_X * 2.0f;
-        int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f * alpha);
+        int fill = HudPaint.multiplyAlpha(palette.rectColor(), 0.7f * alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             boxX,
@@ -192,7 +192,7 @@ final class HotBarRenderer {
             value,
             Math.round(centerX - textWidth / 2.0f),
             Math.round(baselineY + INFO_TEXT_OFFSET_Y),
-            HudPaint.withAlpha(palette.textColor(), alpha),
+            HudPaint.multiplyAlpha(palette.textColor(), alpha),
             INFO_FONT,
             KurumaFontFamily.INTER
         );

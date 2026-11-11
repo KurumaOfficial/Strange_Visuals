@@ -134,7 +134,7 @@ final class PotionsRenderer {
                 centerY - 1.0f,
                 0.5f,
                 7.0f,
-                HudPaint.withAlpha(HudPaint.multBright(palette.outlineColor(), 0.5f), 0.75f)
+                HudPaint.multiplyAlpha(HudPaint.multBright(palette.outlineColor(), 0.5f), 0.75f)
             );
 
             int nameColor = settings.coloredEffects()
@@ -187,7 +187,7 @@ final class PotionsRenderer {
         int cornerMask
     ) {
         ThemePalette palette = theme.palette();
-        int fill = HudPaint.withAlpha(palette.rectColor(), fillAlpha);
+        int fill = HudPaint.multiplyAlpha(palette.rectColor(), fillAlpha);
         KurumaRender.gradientRoundedRectCorners(
             graphics,
             x,
@@ -211,14 +211,14 @@ final class PotionsRenderer {
             4,
             1.0f,
             cornerMask,
-            HudPaint.withAlpha(palette.outlineColor(), outlineAlpha)
+            HudPaint.multiplyAlpha(palette.outlineColor(), outlineAlpha)
         );
     }
 
     private void drawHeader(GuiGraphics graphics, float x, float y, float width, ThemePalette palette) {
         int fill = settings.darkenHeader()
-            ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
-            : HudPaint.withAlpha(palette.rectColor(), 0.7f);
+            ? HudPaint.multiplyAlpha(palette.rectDarkerColor(), 0.9f)
+            : HudPaint.multiplyAlpha(palette.rectColor(), 0.7f);
         int corners = SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT;
         KurumaRender.gradientRoundedRectCorners(
             graphics,

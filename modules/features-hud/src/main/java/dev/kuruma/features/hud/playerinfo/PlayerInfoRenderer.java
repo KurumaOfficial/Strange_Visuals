@@ -340,7 +340,7 @@ final class PlayerInfoRenderer {
     private void drawSeparator(GuiGraphics graphics, float x, float y, float alpha) {
         int color;
         if (!settings.coloredSeparators()) {
-            color = HudPaint.withAlpha(
+            color = HudPaint.multiplyAlpha(
                 HudPaint.multBright(theme.palette().outlineColor(), 0.5f),
                 0.75f
             );
@@ -361,8 +361,8 @@ final class PlayerInfoRenderer {
         float alpha,
         ThemePalette palette
     ) {
-        int fill = HudPaint.withAlpha(
-            HudPaint.withAlpha(palette.rectColor(), 0.7f),
+        int fill = HudPaint.multiplyAlpha(
+            HudPaint.multiplyAlpha(palette.rectColor(), 0.7f),
             alpha
         );
         KurumaRender.gradientRoundedRect(
@@ -415,6 +415,6 @@ final class PlayerInfoRenderer {
     }
 
     private static int tint(int argb, float alpha) {
-        return alpha >= 0.999f ? argb : HudPaint.withAlpha(argb, alpha);
+        return alpha >= 0.999f ? argb : HudPaint.multiplyAlpha(argb, alpha);
     }
 }

@@ -93,10 +93,10 @@ final class ScoreBoardRenderer {
             int bodyCorners = SdfCorners.BOTTOM_LEFT | SdfCorners.BOTTOM_RIGHT;
             drawPanel(graphics, renderX, y, width, HEADER_HEIGHT, palette, headerCorners,
                 settings.darkenHeader()
-                    ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
-                    : HudPaint.withAlpha(palette.rectColor(), 0.7f));
+                    ? HudPaint.multiplyAlpha(palette.rectDarkerColor(), 0.9f)
+                    : HudPaint.multiplyAlpha(palette.rectColor(), 0.7f));
             drawPanel(graphics, renderX, y + HEADER_HEIGHT, width, height - HEADER_HEIGHT, palette, bodyCorners,
-                HudPaint.withAlpha(palette.rectColor(), 0.7f));
+                HudPaint.multiplyAlpha(palette.rectColor(), 0.7f));
             drawSpans(
                 graphics,
                 state.titleSpans(),
@@ -106,7 +106,7 @@ final class ScoreBoardRenderer {
             );
         } else {
             drawPanel(graphics, renderX, y, width, height, palette, SdfCorners.ALL,
-                HudPaint.withAlpha(palette.rectColor(), 0.7f));
+                HudPaint.multiplyAlpha(palette.rectColor(), 0.7f));
         }
 
         int defaultTextColor = palette.textColor();

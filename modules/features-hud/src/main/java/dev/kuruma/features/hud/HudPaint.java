@@ -116,7 +116,7 @@ public final class HudPaint {
         float alpha
     ) {
         float opacity = Math.max(0.0f, Math.min(1.0f, alpha));
-        int fill = withAlpha(palette.rectColor(), PANEL_FILL_ALPHA * opacity);
+        int fill = multiplyAlpha(palette.rectColor(), PANEL_FILL_ALPHA * opacity);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,
@@ -138,7 +138,7 @@ public final class HudPaint {
             height,
             radius,
             PANEL_THICKNESS,
-            withAlpha(palette.outlineColor(), opacity)
+            multiplyAlpha(palette.outlineColor(), opacity)
         );
     }
 
@@ -167,9 +167,18 @@ public final class HudPaint {
         );
     }
 
-    public static int withAlpha(int argb, float alpha) {
-        int value = Math.max(0, Math.min(255, Math.round(((argb >>> 24) & 0xFF) * alpha)));
-        return (value << 24) | (argb & 0x00FFFFFF);
+    /**
+     * Multiplies the existing alpha channel with Soup's {@code ColorUtil.multAlpha} rounding.
+     *
+     * <p>HUD panels, text and bars keep the original alpha byte and scale it; particle-style drawing
+     * that needs Soup's truncating cast uses {@link PaletteColor#withAlpha} instead.</p>
+     *
+     * @param argb  ARGB color
+     * @param alpha multiplier in {@code [0, 1]}
+     * @return color with the scaled alpha
+     */
+    public static int multiplyAlpha(int argb, float alpha) {
+        return PaletteColor.multiplyAlpha(argb, alpha);
     }
 
     /**

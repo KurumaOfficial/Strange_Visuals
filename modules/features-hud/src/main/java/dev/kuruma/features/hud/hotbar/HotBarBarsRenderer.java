@@ -232,10 +232,10 @@ final class HotBarBarsRenderer {
                 HotBarGeometry.EXP_BAR_HEIGHT,
                 HotBarGeometry.BARS_RADIUS,
                 1.5f,
-                HudPaint.withAlpha(EXPERIENCE_END, 0.2f),
-                HudPaint.withAlpha(EXPERIENCE_END, 0.2f),
-                HudPaint.withAlpha(EXPERIENCE_END, 0.2f),
-                HudPaint.withAlpha(EXPERIENCE_END, 0.2f)
+                HudPaint.multiplyAlpha(EXPERIENCE_END, 0.2f),
+                HudPaint.multiplyAlpha(EXPERIENCE_END, 0.2f),
+                HudPaint.multiplyAlpha(EXPERIENCE_END, 0.2f),
+                HudPaint.multiplyAlpha(EXPERIENCE_END, 0.2f)
             );
         }
         drawGradient(
@@ -309,7 +309,7 @@ final class HotBarBarsRenderer {
         if (!settings.barsGlow() || filled <= 0) {
             return;
         }
-        int glow = HudPaint.withAlpha(color, 0.2f);
+        int glow = HudPaint.multiplyAlpha(color, 0.2f);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,

@@ -81,7 +81,7 @@ final class ConsumableRenderer {
 
         if (settings.showBackground()) {
             ThemePalette palette = theme.palette();
-            int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f);
+            int fill = HudPaint.multiplyAlpha(palette.rectColor(), 0.7f);
             KurumaRender.gradientRoundedRect(
                 graphics,
                 x,

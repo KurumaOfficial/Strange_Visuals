@@ -71,7 +71,7 @@ final class NotificationsRenderer {
             float panelWidth = ICON_SIZE + ICON_GAP + textWidth + PADDING * 2.0f;
             float panelX = (graphics.guiWidth() - panelWidth) / 2.0f;
             float panelY = y + offset;
-            int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f * alpha);
+            int fill = HudPaint.multiplyAlpha(palette.rectColor(), 0.7f * alpha);
             KurumaRender.gradientRoundedRect(
                 graphics,
                 panelX,
@@ -96,10 +96,10 @@ final class NotificationsRenderer {
                 (int) ICON_SIZE,
                 ICON_SOURCE,
                 ICON_SOURCE,
-                HudPaint.withAlpha(iconStyle.color(theme), alpha)
+                HudPaint.multiplyAlpha(iconStyle.color(theme), alpha)
             );
             float textX = panelX + PADDING + ICON_SIZE + ICON_GAP;
-            int textColor = HudPaint.withAlpha(palette.textColor(), alpha);
+            int textColor = HudPaint.multiplyAlpha(palette.textColor(), alpha);
             draw(graphics, item.prefix(), textX, panelY, textColor);
             textX += prefixWidth;
             if (!item.name().isEmpty()) {
@@ -108,7 +108,7 @@ final class NotificationsRenderer {
                     item.name(),
                     textX,
                     panelY,
-                    HudPaint.withAlpha(item.highlightColor(), alpha)
+                    HudPaint.multiplyAlpha(item.highlightColor(), alpha)
                 );
                 textX += nameWidth;
             }

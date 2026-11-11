@@ -242,7 +242,7 @@ final class CrosshairRenderer {
         float fillAlpha = settings.enableFill() ? eased * settings.fillMaxAlpha() : 0.0f;
         int radius = Math.max(0, Math.round(rounded));
         if (fillAlpha > 0.001f) {
-            int fill = HudPaint.withAlpha(color, fillAlpha);
+            int fill = HudPaint.multiplyAlpha(color, fillAlpha);
             KurumaRender.gradientRoundedRect(
                 graphics,
                 left,

@@ -411,7 +411,7 @@ final class TargetHudRenderer {
         float alpha
     ) {
         ThemePalette palette = theme.palette();
-        int fill = HudPaint.withAlpha(palette.rectColor(), fillAlpha * alpha);
+        int fill = HudPaint.multiplyAlpha(palette.rectColor(), fillAlpha * alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,
@@ -433,7 +433,7 @@ final class TargetHudRenderer {
             height,
             radius,
             1.0f,
-            HudPaint.withAlpha(palette.outlineColor(), alpha)
+            HudPaint.multiplyAlpha(palette.outlineColor(), alpha)
         );
     }
 
@@ -446,7 +446,7 @@ final class TargetHudRenderer {
         float radius,
         float alpha
     ) {
-        int color = HudPaint.withAlpha(TRACK_COLOR, alpha);
+        int color = HudPaint.multiplyAlpha(TRACK_COLOR, alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,
@@ -477,7 +477,7 @@ final class TargetHudRenderer {
             return;
         }
         int primary = theme.primaryClientColor();
-        int glow = HudPaint.withAlpha(primary, 0.2f * alpha);
+        int glow = HudPaint.multiplyAlpha(primary, 0.2f * alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             x - glowExpand,
@@ -491,7 +491,7 @@ final class TargetHudRenderer {
             glow,
             glow
         );
-        int color = HudPaint.withAlpha(primary, alpha);
+        int color = HudPaint.multiplyAlpha(primary, alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,
@@ -519,7 +519,7 @@ final class TargetHudRenderer {
     ) {
         if (visibility != Visibility.FULL) {
             if (visibility == Visibility.PARTIAL) {
-                int color = HudPaint.withAlpha(theme.palette().rectColor(), 0.2f * alpha);
+                int color = HudPaint.multiplyAlpha(theme.palette().rectColor(), 0.2f * alpha);
                 KurumaRender.gradientRoundedRect(
                     graphics,
                     x,
@@ -541,7 +541,7 @@ final class TargetHudRenderer {
                     size,
                     Math.max(1, Math.round(radius)),
                     2.0f,
-                    HudPaint.withAlpha(theme.palette().outlineColor(), alpha)
+                    HudPaint.multiplyAlpha(theme.palette().outlineColor(), alpha)
                 );
             }
             return;
@@ -551,7 +551,7 @@ final class TargetHudRenderer {
         }
         Identifier texture = clientPlayer.getSkin().body().texturePath();
 
-        int background = HudPaint.withAlpha(theme.palette().rectColor(), alpha);
+        int background = HudPaint.multiplyAlpha(theme.palette().rectColor(), alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
             x,
@@ -606,7 +606,7 @@ final class TargetHudRenderer {
             8,
             64,
             64,
-            HudPaint.withAlpha(tint, alpha)
+            HudPaint.multiplyAlpha(tint, alpha)
         );
     }
 
@@ -697,7 +697,7 @@ final class TargetHudRenderer {
             text,
             Math.round(x),
             Math.round(y),
-            HudPaint.withAlpha(color, alpha),
+            HudPaint.multiplyAlpha(color, alpha),
             size,
             family
         );

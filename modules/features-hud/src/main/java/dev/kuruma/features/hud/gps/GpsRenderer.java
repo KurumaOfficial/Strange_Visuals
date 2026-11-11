@@ -212,7 +212,7 @@ final class GpsRenderer {
         if (texture.getTextureView() == null || texture.getSampler() == null) {
             return;
         }
-        int bottomColor = HudPaint.withAlpha(HudPaint.multDark(topColor, 0.4f), 0.5f);
+        int bottomColor = HudPaint.multiplyAlpha(HudPaint.multDark(topColor, 0.4f), 0.5f);
         GpsTextureQuad quad = new GpsTextureQuad(
             RenderPipelines.GUI_TEXTURED,
             TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),

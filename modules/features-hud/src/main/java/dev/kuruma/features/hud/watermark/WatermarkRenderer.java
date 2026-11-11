@@ -346,7 +346,7 @@ final class WatermarkRenderer {
     private int separatorColor(ThemePalette palette) {
         if (!settings.coloredSeparators()) {
             return HudPaint.multBright(
-                HudPaint.withAlpha(palette.outlineColor(), 0.75f),
+                HudPaint.multiplyAlpha(palette.outlineColor(), 0.75f),
                 0.5f
             );
         }

@@ -143,7 +143,7 @@ final class InventoryRenderer {
         ThemePalette palette,
         int cornerMask
     ) {
-        int fill = HudPaint.withAlpha(palette.rectColor(), 0.7f);
+        int fill = HudPaint.multiplyAlpha(palette.rectColor(), 0.7f);
         KurumaRender.gradientRoundedRectCorners(
             graphics,
             x,
@@ -173,8 +173,8 @@ final class InventoryRenderer {
 
     private void drawHeader(GuiGraphics graphics, float x, float y, ThemePalette palette) {
         int fill = settings.darkenHeader()
-            ? HudPaint.withAlpha(palette.rectDarkerColor(), 0.9f)
-            : HudPaint.withAlpha(palette.rectColor(), 0.7f);
+            ? HudPaint.multiplyAlpha(palette.rectDarkerColor(), 0.9f)
+            : HudPaint.multiplyAlpha(palette.rectColor(), 0.7f);
         int corners = SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT;
         KurumaRender.gradientRoundedRectCorners(
             graphics,
