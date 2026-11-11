@@ -2,6 +2,7 @@ package dev.kuruma.devtools.debug;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.mojang.authlib.GameProfile;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.kuruma.api.feature.Feature;
@@ -24,6 +25,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -36,11 +38,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Executes debug API commands on the Minecraft client thread.
@@ -56,6 +60,7 @@ public final class DebugCommandExecutor {
     private final ThemeService theme;
     private final DebugLogBuffer logs;
     private final DebugFrameLogger frameLogger;
+    private RemotePlayer debugTarget;
 
     public DebugCommandExecutor(
         Minecraft minecraft,
@@ -152,6 +157,7 @@ public final class DebugCommandExecutor {
             case "tablist" -> tablist(arguments);
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
+            case "target" -> target(arguments);
             case "client_players" -> clientPlayers();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
@@ -320,6 +326,50 @@ public final class DebugCommandExecutor {
 
     private String localPlayerName() {
         return minecraft.player == null ? null : minecraft.player.getScoreboardName();
+    }
+
+    private JsonObject target(JsonObject arguments) {
+        if (minecraft.level == null || minecraft.player == null) {
+            return error("No level or player");
+        }
+        if (debugTarget != null) {
+            debugTarget.discard();
+            debugTarget = null;
+        }
+        if (arguments.has("remove") && arguments.get("remove").getAsBoolean()) {
+            return result("target", true);
+        }
+        String name = arguments.has("name")
+            ? arguments.get("name").getAsString()
+            : "LongTargetNameForScissorTest";
+        float distance = arguments.has("distance") ? arguments.get("distance").getAsFloat() : 3.0f;
+        double x = minecraft.player.getX() + minecraft.player.getLookAngle().x * distance;
+        double y = minecraft.player.getY();
+        double z = minecraft.player.getZ() + minecraft.player.getLookAngle().z * distance;
+        GameProfile profile = new GameProfile(
+            UUID.nameUUIDFromBytes(
+                ("kuruma:debug-target:" + name).getBytes(StandardCharsets.UTF_8)
+            ),
+            name
+        );
+        RemotePlayer target = new RemotePlayer(minecraft.level, profile);
+        target.setPos(x, y, z);
+        target.setYRot(minecraft.player.getYRot() + 180.0f);
+        target.setXRot(0.0f);
+        target.setYHeadRot(target.getYRot());
+        target.setYBodyRot(target.getYRot());
+        target.setOldPosAndRot();
+        target.setNoGravity(true);
+        target.noPhysics = true;
+        target.setHealth(20.0f);
+        minecraft.level.addEntity(target);
+        debugTarget = target;
+        JsonObject response = result("target", true);
+        response.addProperty("name", name);
+        response.addProperty("x", x);
+        response.addProperty("y", y);
+        response.addProperty("z", z);
+        return response;
     }
 
     private JsonObject setSetting(JsonObject arguments) {

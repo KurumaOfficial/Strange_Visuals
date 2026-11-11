@@ -46,6 +46,12 @@ the strip instead of overlapping the panel. Soup's chat path leaves its HP bar e
 `animatedHealth` is only updated while a real target is tracked; Kuruma keeps the bar filled, so this
 difference is expected and is not being copied.
 
+`long_name.png` uses the devtools `target` action to spawn a client-side `RemotePlayer` named
+`LongTargetNameForScissorTest` at the dummy position (`-36.87 80 -71.49`). The TargetHud panel clips
+the name at the panel edge (`LongTargetNa` is visible), exercising Soup's `60 px` scissor path; the
+vanilla nametag above the target still shows the full name. The debug target is test-only and does
+not change the production `[Fake]` dummy name.
+
 Both panels were compared side by side with `tests/golden/soup-1.21.4/targethud.png` and
 `targethud-equipment.png`: panel/face/name/HP-bar positions and the equipment strip geometry match at
 GUI scale 2. Colors come from the Kuruma theme and are intentionally different from Soup's client
@@ -54,7 +60,7 @@ profile copy.
 
 This is a Kuruma baseline, **not** a strict Soup pixel diff yet: the Soup captures are qualitative
 `1.21.4` references and the automated same-version diff is still pending. `Round`, scale/fade, target
-retention and the textured/geometry particle paths were smoke-tested. The 3D anchor projection is
-implemented but not golden-verified. The item-use progress arc reuses the verified `sdf_arc` pipeline;
-its in-game trigger is not captured in these baselines. The long-name scissor path is ported but the
-`[Fake]` name is shorter than Soup's `60 px` clip threshold.
+retention and the textured/geometry particle paths were smoke-tested. 3D HEAD/BODY are
+golden-verified; FEET is not captured because the panel falls below the frame. The item-use progress
+arc reuses the verified `sdf_arc` pipeline; its in-game trigger is not captured in these baselines.
+The long-name scissor path is exercised by `long_name.png` through the devtools `target` action.
