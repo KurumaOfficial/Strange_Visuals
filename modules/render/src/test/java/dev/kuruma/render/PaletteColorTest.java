@@ -37,4 +37,20 @@ class PaletteColorTest {
         assertEquals(0xFFFFFFFF, PaletteColor.wave(null, 0, 0L, 1.0f, 0));
         assertEquals(0x80FFFFFF, PaletteColor.vertex(new int[0], 0, 0, 0L, 0.5f));
     }
+
+    @Test
+    void brighterAndDarkerMatchAwt() {
+        assertEquals(0xFFFF2A8D, PaletteColor.brighten(0xFFE91E63));
+        assertEquals(0xFFA31545, PaletteColor.darken(0xFFE91E63));
+        assertEquals(0xFF030303, PaletteColor.brighten(0xFF000000));
+        assertEquals(0xFF040000, PaletteColor.brighten(0xFF010000));
+    }
+
+    @Test
+    void fadeFoldsAtOneEightyDegrees() {
+        int accent = 0xFFE91E63;
+
+        assertEquals(0xFFFF2A8D, PaletteColor.fade(accent, 0, 0L));
+        assertEquals(0xFFA31545, PaletteColor.fade(accent, 180, 0L));
+    }
 }

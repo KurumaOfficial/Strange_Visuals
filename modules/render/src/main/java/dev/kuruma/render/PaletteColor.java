@@ -94,6 +94,68 @@ public final class PaletteColor {
     }
 
     /**
+     * Returns Soup's animated brighter/darker accent shade.
+     *
+     * <p>Matches {@code ColorUtil.fade(8, index, brighter, darker)}: an 8 ms-per-step cycle folded
+     * at 180 degrees, where {@code index} is the phase offset.</p>
+     *
+     * @param color primary color
+     * @param index phase offset
+     * @param nowMs current time
+     * @return animated color
+     */
+    public static int fade(int color, int index, long nowMs) {
+        int angle = (int) ((nowMs / 8L + index) % 360L);
+        if (angle < 0) {
+            angle += 360;
+        }
+        if (angle >= 180) {
+            angle = 360 - angle;
+        }
+        return mix(brighten(color), darken(color), angle / 180.0f);
+    }
+
+    /**
+     * Matches {@code java.awt.Color#brighter()}.
+     *
+     * @param color ARGB color
+     * @return brighter color
+     */
+    public static int brighten(int color) {
+        int r = (color >>> 16) & 0xFF;
+        int g = (color >>> 8) & 0xFF;
+        int b = color & 0xFF;
+        if (r == 0 && g == 0 && b == 0) {
+            return (color & 0xFF000000) | 0x00030303;
+        }
+        r = brightenChannel(r);
+        g = brightenChannel(g);
+        b = brightenChannel(b);
+        return (color & 0xFF000000) | (r << 16) | (g << 8) | b;
+    }
+
+    private static int brightenChannel(int channel) {
+        int value = channel;
+        if (value > 0 && value < 3) {
+            value = 3;
+        }
+        return Math.min(255, (int) (value / 0.7f));
+    }
+
+    /**
+     * Matches {@code java.awt.Color#darker()}.
+     *
+     * @param color ARGB color
+     * @return darker color
+     */
+    public static int darken(int color) {
+        int r = (int) (((color >>> 16) & 0xFF) * 0.7f);
+        int g = (int) (((color >>> 8) & 0xFF) * 0.7f);
+        int b = (int) ((color & 0xFF) * 0.7f);
+        return (color & 0xFF000000) | (r << 16) | (g << 8) | b;
+    }
+
+    /**
      * Interpolates two ARGB colors channel by channel.
      *
      * @param first    start color

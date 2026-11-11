@@ -16,8 +16,6 @@ public final class HudPaint {
     private static final float PANEL_THICKNESS = 1.0f;
     private static final int PANEL_RADIUS = 3;
     private static final float PANEL_FILL_ALPHA = 0.7f;
-    private static final double BRIGHTER_FACTOR = 1.0 / 0.7;
-    private static final double DARKER_FACTOR = 0.7;
 
     private HudPaint() {
     }
@@ -218,55 +216,27 @@ public final class HudPaint {
      * @return animated color
      */
     public static int fadeClientColor(int argb, int index) {
-        int angle = (int) (((System.currentTimeMillis() / 8L) + index) % 360L);
-        if (angle < 0) {
-            angle += 360;
-        }
-        if (angle >= 180) {
-            angle = 360 - angle;
-        }
-        return mix(brighter(argb), darker(argb), angle / 180.0f);
+        return PaletteColor.fade(argb, index, System.currentTimeMillis());
     }
 
     /**
-     * Matches {@code java.awt.Color#brighter()}: each component is divided by 0.7, with a minimum
-     * of 3 for non-black colors.
+     * Matches {@code java.awt.Color#brighter()}.
      *
      * @param argb ARGB color
      * @return brighter color
      */
     public static int brighter(int argb) {
-        int r = (argb >>> 16) & 0xFF;
-        int g = (argb >>> 8) & 0xFF;
-        int b = argb & 0xFF;
-        if (r == 0 && g == 0 && b == 0) {
-            return (argb & 0xFF000000) | 0x00030303;
-        }
-        r = brighterChannel(r);
-        g = brighterChannel(g);
-        b = brighterChannel(b);
-        return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int brighterChannel(int channel) {
-        int value = channel;
-        if (value > 0 && value < 3) {
-            value = 3;
-        }
-        return Math.min(255, (int) (value * BRIGHTER_FACTOR));
+        return PaletteColor.brighten(argb);
     }
 
     /**
-     * Matches {@code java.awt.Color#darker()}: each component is multiplied by 0.7.
+     * Matches {@code java.awt.Color#darker()}.
      *
      * @param argb ARGB color
      * @return darker color
      */
     public static int darker(int argb) {
-        int r = (int) (((argb >>> 16) & 0xFF) * DARKER_FACTOR);
-        int g = (int) (((argb >>> 8) & 0xFF) * DARKER_FACTOR);
-        int b = (int) ((argb & 0xFF) * DARKER_FACTOR);
-        return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+        return PaletteColor.darken(argb);
     }
 
     /**

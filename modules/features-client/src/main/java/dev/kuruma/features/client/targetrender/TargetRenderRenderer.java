@@ -331,27 +331,7 @@ final class TargetRenderRenderer {
      * @return interpolated corner color
      */
     static int legacyGradient(int color, int index, long nowMs) {
-        int angle = (int) ((nowMs / 8L + index * 4L) % 360L);
-        if (angle >= 180) {
-            angle = 360 - angle;
-        }
-        return PaletteColor.mix(brighten(color), darken(color), angle / 180.0f);
-    }
-
-    static int brighten(int color) {
-        return scaleRgb(color, 1.0f / 0.7f, 255);
-    }
-
-    static int darken(int color) {
-        return scaleRgb(color, 0.7f, 255);
-    }
-
-    private static int scaleRgb(int color, float factor, int limit) {
-        int alpha = color >>> 24;
-        int red = Math.min(limit, (int) (((color >> 16) & 0xFF) * factor));
-        int green = Math.min(limit, (int) (((color >> 8) & 0xFF) * factor));
-        int blue = Math.min(limit, (int) ((color & 0xFF) * factor));
-        return (alpha << 24) | (red << 16) | (green << 8) | blue;
+        return PaletteColor.fade(color, index * 4, nowMs);
     }
 
     static float absSinAnimation(double input) {
