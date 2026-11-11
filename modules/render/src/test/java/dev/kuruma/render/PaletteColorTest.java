@@ -1,0 +1,40 @@
+package dev.kuruma.render;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class PaletteColorTest {
+    private static final int[] TWO = {0xFFFF0000, 0xFF0000FF};
+    private static final int[] THREE = {0xFFFF0000, 0xFF00FF00, 0xFF0000FF};
+
+    @Test
+    void waveFoldsAtHalfCycleWithSoupFlooring() {
+        assertEquals(0xFFFF0000, PaletteColor.wave(TWO, 2, 0L, 1.0f, 0));
+        assertEquals(0xFF7F007F, PaletteColor.wave(TWO, 2, 8L * 90L, 1.0f, 0));
+        assertEquals(0xFF0000FF, PaletteColor.wave(TWO, 2, 8L * 180L, 1.0f, 0));
+    }
+
+    @Test
+    void vertexGradientUsesAngleOffsets() {
+        assertEquals(0xFFFF0000, PaletteColor.vertex(THREE, 3, 0, 0L, 1.0f));
+        assertEquals(
+            PaletteColor.vertex(THREE, 3, 0, 8L * 90L, 1.0f),
+            PaletteColor.vertex(THREE, 3, 90, 0L, 1.0f)
+        );
+        assertEquals(0xFF007F7F, PaletteColor.vertex(THREE, 3, 0, 8L * 180L, 1.0f));
+    }
+
+    @Test
+    void alphaMultiplicationClampsAndRounds() {
+        assertEquals(0x80FF0000, PaletteColor.multiplyAlpha(0xFFFF0000, 0.5f));
+        assertEquals(0x00FF0000, PaletteColor.multiplyAlpha(0xFFFF0000, 0.0f));
+        assertEquals(0xFFFF0000, PaletteColor.multiplyAlpha(0xFFFF0000, 2.0f));
+    }
+
+    @Test
+    void emptyPaletteFallsBackToWhite() {
+        assertEquals(0xFFFFFFFF, PaletteColor.wave(null, 0, 0L, 1.0f, 0));
+        assertEquals(0x80FFFFFF, PaletteColor.vertex(new int[0], 0, 0, 0L, 0.5f));
+    }
+}

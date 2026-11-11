@@ -1,6 +1,7 @@
 package dev.kuruma.features.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.render.PaletteColor;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -148,8 +149,7 @@ public final class WorldGeometry {
      * @return color with the scaled alpha
      */
     public static int multiplyAlpha(int color, float factor) {
-        int alpha = Math.round(((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, factor)));
-        return (alpha << 24) | (color & 0x00FFFFFF);
+        return PaletteColor.multiplyAlpha(color, factor);
     }
 
     /**

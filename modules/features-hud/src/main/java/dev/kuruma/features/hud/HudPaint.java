@@ -2,6 +2,7 @@ package dev.kuruma.features.hud;
 
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.PaletteColor;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -190,18 +191,7 @@ public final class HudPaint {
     }
 
     public static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return Math.round(start + (end - start) * progress);
+        return PaletteColor.mix(first, second, progress);
     }
 
     /**

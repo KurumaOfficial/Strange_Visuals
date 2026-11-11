@@ -1,5 +1,6 @@
 package dev.kuruma.features.client.ambientparticles;
 
+import dev.kuruma.render.PaletteColor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -131,25 +132,11 @@ public final class FireflyParticle {
             );
             float local = scaled - segment;
             return withAlpha(
-                interpolate(customColors[segment], customColors[segment + 1], local),
+                PaletteColor.mix(customColors[segment], customColors[segment + 1], local),
                 alpha
             );
         }
         return withAlpha(color, alpha);
-    }
-
-    private static int interpolate(int first, int second, float factor) {
-        int a = channel(first, second, factor, 24);
-        int r = channel(first, second, factor, 16);
-        int g = channel(first, second, factor, 8);
-        int b = channel(first, second, factor, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float factor, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return (int) (start + (end - start) * factor);
     }
 
     private static int withAlpha(int color, float alpha) {
