@@ -392,7 +392,7 @@ final class EndCrystalRenderService implements EndCrystalService {
     }
 
     static int applyAlpha(int color, float fade) {
-        return PaletteColor.multiplyAlpha(color, fade);
+        return PaletteColor.multiplyAlphaTruncated(color, fade);
     }
 
     private static int baseOffset(double x, double y, double z) {

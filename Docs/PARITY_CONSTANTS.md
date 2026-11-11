@@ -851,6 +851,8 @@ confirms the exact mapping.
 1.21.11 renders entities through `SubmitNodeCollector.submitCustomGeometry`; the service snapshots
 the four `ModelPart` poses per crystal and submits one custom geometry pass. Break phantoms are
 tracked from `ClientLevel.removeEntity` and submitted in `WorldRenderEvents.AFTER_ENTITIES`.
+Phantom fades multiply the existing alpha with Soup's raw `(int)` cast through
+`PaletteColor.multiplyAlphaTruncated`, while live crystal colors keep the rounded palette path.
 `EC-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the texture appearance, model
 part offsets and break timing.
 

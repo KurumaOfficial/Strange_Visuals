@@ -109,6 +109,24 @@ public final class PaletteColor {
     }
 
     /**
+     * Multiplies the existing alpha channel with Soup's raw {@code (int)} truncation.
+     *
+     * <p>Used where Soup keeps the original alpha and casts the scaled byte directly, such as the
+     * end-crystal break fade. {@link #multiplyAlpha(int, float)} keeps the rounded {@code
+     * ColorUtil.multAlpha} behaviour.</p>
+     *
+     * @param color ARGB color
+     * @param alpha multiplier in {@code [0, 1]}
+     * @return color with the scaled alpha
+     */
+    public static int multiplyAlphaTruncated(int color, float alpha) {
+        int value = (int) (
+            ((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, alpha))
+        );
+        return (value << 24) | (color & 0x00FFFFFF);
+    }
+
+    /**
      * Returns Soup's animated brighter/darker accent shade.
      *
      * <p>Matches {@code ColorUtil.fade(8, index, brighter, darker)}: an 8 ms-per-step cycle folded

@@ -54,10 +54,11 @@ class EndCrystalRenderServiceTest {
 
     @Test
     void alphaFadeScalesExistingAlpha() {
-        assertEquals(0x80FF0000, EndCrystalRenderService.applyAlpha(0xFFFF0000, 0.5f));
+        assertEquals(0x7FFF0000, EndCrystalRenderService.applyAlpha(0xFFFF0000, 0.5f));
         assertEquals(0x00FF0000, EndCrystalRenderService.applyAlpha(0xFFFF0000, 0.0f));
         assertEquals(0xFFFF0000, EndCrystalRenderService.applyAlpha(0xFFFF0000, 2.0f));
         assertEquals(0x40FF0000, EndCrystalRenderService.applyAlpha(0x80FF0000, 0.5f));
+        assertEquals(0x00FF0000, EndCrystalRenderService.applyAlpha(0x01FF0000, 0.5f));
     }
 
     private static EndCrystalRenderService service() {
