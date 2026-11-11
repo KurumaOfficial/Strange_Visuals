@@ -12,6 +12,10 @@ The target is the `F001 FakePlayer` dummy: it spawns at `-36.87 80 -71.49`, then
 default `10,40` GUI position and shows the dummy's synthetic skin, `[Fake]`, the `61` px health track
 with the animated HP bar, the `20` HP string, and no equipment row because the dummy has no items.
 
+`round.png` is the same live `[Fake]` target with `style=Round`: the `120×46` panel, `40 px` face at
+`3,3`, `HP: 20` at `48,20.5`, and the `68×9` HP bar at `48,32` with Soup's `1 px` expanded glow and
+`5 GUI` softness. Soup's Round geometry is captured in `tests/golden/soup-1.21.4/targethud-round.png`.
+
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
 open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,
 before the `1 s` live time expires. The equipment strip is drawn at `y - 13`, `count × 11` wide and

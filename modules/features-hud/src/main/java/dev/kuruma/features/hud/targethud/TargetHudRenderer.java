@@ -224,7 +224,7 @@ final class TargetHudRenderer {
         drawName(graphics, name, 34.0f, 8.0f, width, height, palette.textColor(), FONT_SIZE, alpha);
 
         drawHealthTrack(graphics, 34.0f, 27.0f, HEALTH_BAR_WIDTH, 2.0f, 1.0f, alpha);
-        drawHealthBar(graphics, 34.0f, 27.0f, health, 2.0f, 1.0f, alpha);
+        drawHealthBar(graphics, 34.0f, 27.0f, health, 2.0f, 1.0f, alpha, 0.0f, 2.0f);
 
         String hp = healthString(target, visibility);
         float textWidth = KurumaFonts.width(hp, HP_FONT_SIZE, KurumaFontFamily.INTER_BOLD);
@@ -261,7 +261,7 @@ final class TargetHudRenderer {
         );
 
         drawHealthTrack(graphics, 48.0f, 32.0f, 68.0f, 9.0f, 2.0f, alpha);
-        drawHealthBar(graphics, 48.0f, 32.0f, healthBarWidth, 9.0f, 2.0f, alpha);
+        drawHealthBar(graphics, 48.0f, 32.0f, healthBarWidth, 9.0f, 2.0f, alpha, 1.0f, 5.0f);
 
         String hp = "HP: " + healthString(target, visibility);
         drawText(
@@ -437,7 +437,9 @@ final class TargetHudRenderer {
         float width,
         float height,
         float radius,
-        float alpha
+        float alpha,
+        float glowExpand,
+        float glowSoftness
     ) {
         if (width <= 0.0f) {
             return;
@@ -446,12 +448,12 @@ final class TargetHudRenderer {
         int glow = HudPaint.withAlpha(primary, 0.2f * alpha);
         KurumaRender.gradientRoundedRect(
             graphics,
-            x,
-            y,
-            width,
-            height,
+            x - glowExpand,
+            y - glowExpand,
+            width + glowExpand * 2.0f,
+            height + glowExpand * 2.0f,
             Math.max(1, Math.round(radius)),
-            2.0f,
+            glowSoftness,
             glow,
             glow,
             glow,

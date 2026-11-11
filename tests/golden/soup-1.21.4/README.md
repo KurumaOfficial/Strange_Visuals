@@ -39,6 +39,7 @@ constants can differ even when the Soup geometry matches.
 | `consumable.png` | Consumable default Line layout (clipped at the right edge). |
 | `notifications.png` | Three module-state notifications at `0,50`. |
 | `targethud.png` | TargetHud default style with the live `[Fake]` dummy at 20 HP. |
+| `targethud-round.png` | TargetHud Round style with the live `[Fake]` dummy at 20 HP. |
 | `targethud-equipment.png` | TargetHud equipment row through Soup's chat-target path (local player). |
 
 ## What the audit changed in Kuruma
