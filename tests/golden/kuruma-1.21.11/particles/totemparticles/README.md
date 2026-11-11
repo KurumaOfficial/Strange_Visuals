@@ -17,7 +17,10 @@ the Cube wireframe mode, the Network mode with links, and the Vanilla/Sync/Custo
 No material, batch or mixin errors were logged. Unit tests cover the 12 settings, visibility,
 ranges, the shared particle update/expiry and the color helpers.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup draws textured particles with additive blending; Kuruma uses the
-vanilla `entityTranslucentEmissive` alpha path and `lines` for Cube/Pyramid/Network. Exact particle
-scale, blend and the 18-mode glyph selection remain parity items.
+The Soup `1.21.4` reference `tests/golden/soup-1.21.4/totemparticles.png` uses the same four totem
+bursts, night scene and pitch. Soup's Vanilla Bloom glows are much larger, softer and brighter than
+Kuruma's small, dense dots; the green/yellow color matches. Soup draws textured particles with
+additive blending; Kuruma uses the vanilla `entityTranslucentEmissive` alpha path and `lines` for
+Cube/Pyramid/Network. The reference confirms that exact particle scale, Bloom texture size, blend and
+the 18-mode glyph selection remain parity items. The Soup scene is the platform while the Kuruma
+golden uses the forest clearing; the particle cloud is the comparison focus.
