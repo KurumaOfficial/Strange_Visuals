@@ -29,6 +29,7 @@ import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.social.ClientUserManagementService;
 import dev.kuruma.api.social.ClientUserService;
 import dev.kuruma.api.social.FriendManagementService;
+import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.sound.HitSoundService;
 import dev.kuruma.api.text.NameProtectionService;
@@ -335,6 +336,26 @@ public final class KurumaCore implements ClientModInitializer {
     public static TimeService timeService() {
         KurumaCore core = instance;
         return core == null ? null : core.timeService;
+    }
+
+    /**
+     * Returns the mutable friend list, or {@code null} before core initialization.
+     *
+     * @return friend-management service
+     */
+    public static FriendManagementService friendManagementService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.friendService;
+    }
+
+    /**
+     * Returns the mutable client-user list, or {@code null} before core initialization.
+     *
+     * @return client-user management service
+     */
+    public static ClientUserManagementService clientUserManagementService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.clientUserService;
     }
 
     /**

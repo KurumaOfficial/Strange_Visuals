@@ -14,6 +14,8 @@ import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.render.FireOverlayService;
 import dev.kuruma.api.render.TotemParticleService;
 import dev.kuruma.api.setting.SettingType;
+import dev.kuruma.api.social.ClientUserManagementService;
+import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
 import net.fabricmc.loader.api.FabricLoader;
@@ -148,6 +150,8 @@ public final class DebugCommandExecutor {
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
             case "tablist" -> tablist(arguments);
+            case "friend" -> friend(arguments);
+            case "client_user" -> clientUser(arguments);
             case "client_players" -> clientPlayers();
             case "set_setting" -> setSetting(arguments);
             case "set_feature" -> setFeature(arguments);
@@ -224,6 +228,98 @@ public final class DebugCommandExecutor {
         minecraft.options.keyPlayerList.setDown(visible);
         minecraft.gui.getTabList().setVisible(visible);
         return result("tablist", true);
+    }
+
+    private JsonObject friend(JsonObject arguments) {
+        FriendManagementService service = KurumaCore.friendManagementService();
+        if (service == null) {
+            return error("Friend service unavailable");
+        }
+        String action = requireString(arguments, "action");
+        String name = arguments.has("name")
+            ? arguments.get("name").getAsString()
+            : localPlayerName();
+        boolean changed = false;
+        switch (action) {
+            case "add" -> changed = mutate(service, name, true);
+            case "remove" -> changed = mutate(service, name, false);
+            case "clear" -> {
+                service.clearFriends();
+                changed = true;
+            }
+            case "list" -> {
+            }
+            default -> {
+                return error("Unknown action: " + action);
+            }
+        }
+        JsonObject response = result("friend", true);
+        response.addProperty("action", action);
+        response.addProperty("changed", changed);
+        if (name != null) {
+            response.addProperty("name", name);
+        }
+        JsonArray names = new JsonArray();
+        for (String friend : service.friendNames()) {
+            names.add(friend);
+        }
+        response.add("friends", names);
+        return response;
+    }
+
+    private JsonObject clientUser(JsonObject arguments) {
+        ClientUserManagementService service = KurumaCore.clientUserManagementService();
+        if (service == null) {
+            return error("Client-user service unavailable");
+        }
+        String action = requireString(arguments, "action");
+        String name = arguments.has("name")
+            ? arguments.get("name").getAsString()
+            : localPlayerName();
+        boolean changed = false;
+        switch (action) {
+            case "add" -> changed = mutate(service, name, true);
+            case "remove" -> changed = mutate(service, name, false);
+            case "clear" -> {
+                service.clearClientUsers();
+                changed = true;
+            }
+            case "list" -> {
+            }
+            default -> {
+                return error("Unknown action: " + action);
+            }
+        }
+        JsonObject response = result("client_user", true);
+        response.addProperty("action", action);
+        response.addProperty("changed", changed);
+        if (name != null) {
+            response.addProperty("name", name);
+        }
+        JsonArray names = new JsonArray();
+        for (String user : service.clientUsers()) {
+            names.add(user);
+        }
+        response.add("clientUsers", names);
+        return response;
+    }
+
+    private boolean mutate(FriendManagementService service, String name, boolean add) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Missing 'name' and no local player");
+        }
+        return add ? service.addFriend(name) : service.removeFriend(name);
+    }
+
+    private boolean mutate(ClientUserManagementService service, String name, boolean add) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Missing 'name' and no local player");
+        }
+        return add ? service.addClientUser(name) : service.removeClientUser(name);
+    }
+
+    private String localPlayerName() {
+        return minecraft.player == null ? null : minecraft.player.getScoreboardName();
     }
 
     private JsonObject setSetting(JsonObject arguments) {

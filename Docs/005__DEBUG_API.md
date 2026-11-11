@@ -76,6 +76,10 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `set_bind` | `feature`, `key` | задать module-level байнд (`key=-1` очищает); ключ или mouse button, сохраняется в конфиг |
 | `select_slot` | `slot` | выбрать слот хотбара 0..8 без использования предмета |
 | `server_command` | `value` | выполнить команду от локального игрока (vanilla или Fabric client command) |
+| `tablist` | `visible` | принудительно показать/скрыть ванильный tab list (для capture) |
+| `friend` | `action` (`add`/`remove`/`clear`/`list`), `name` (optional) | изменить persistent friend list; без `name` берётся имя локального игрока |
+| `client_user` | `action` (`add`/`remove`/`clear`/`list`), `name` (optional) | изменить persistent client-user list; без `name` берётся имя локального игрока |
+| `client_players` | — | список клиентских игроков (для harness) |
 | `click` | `x`, `y`, `button` | клик в GUI-координатах |
 | `key` | `key`, `action`, `modifiers` (optional) | GLFW key press; событие также проходит через `KeyInputService`; `modifiers` передаются в screen `KeyEvent` (Ctrl = 2, Shift = 1) |
 | `use_item` | `slot` (optional) | использовать предмет в основной руке; при `slot` 0..8 сначала выбрать слот |
