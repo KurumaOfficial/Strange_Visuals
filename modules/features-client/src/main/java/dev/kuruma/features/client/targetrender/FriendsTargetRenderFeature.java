@@ -19,9 +19,11 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -42,6 +44,7 @@ public final class FriendsTargetRenderFeature implements Feature {
     private final FriendsTargetRenderSettings settings;
     private final TargetRenderRenderer renderer;
     private final Map<UUID, FriendTargetData> friendTargets = new HashMap<>();
+    private final Set<UUID> seenFriends = new HashSet<>();
     private boolean active;
     private long lastFrameNs;
     private long lastTick = -1L;
@@ -122,6 +125,7 @@ public final class FriendsTargetRenderFeature implements Feature {
             return;
         }
         long now = System.currentTimeMillis();
+        seenFriends.clear();
         for (Entity entity : minecraft.level.entitiesForRendering()) {
             if (!(entity instanceof AbstractClientPlayer friend) || friend == player) {
                 continue;
@@ -133,6 +137,7 @@ public final class FriendsTargetRenderFeature implements Feature {
                 friendTargets.remove(friend.getUUID());
                 continue;
             }
+            seenFriends.add(friend.getUUID());
             FriendTargetData data = friendTargets.computeIfAbsent(
                 friend.getUUID(),
                 ignored -> new FriendTargetData(friend)
@@ -150,14 +155,7 @@ public final class FriendsTargetRenderFeature implements Feature {
                 data.lastTargetTime = now;
             }
         }
-        friendTargets.keySet().removeIf(uuid -> {
-            for (Entity entity : minecraft.level.entitiesForRendering()) {
-                if (entity.getUUID().equals(uuid)) {
-                    return false;
-                }
-            }
-            return true;
-        });
+        friendTargets.keySet().removeIf(uuid -> !seenFriends.contains(uuid));
         updateRotations(minecraft);
     }
 
