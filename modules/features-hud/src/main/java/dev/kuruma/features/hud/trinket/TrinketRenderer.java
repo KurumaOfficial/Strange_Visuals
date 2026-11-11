@@ -26,10 +26,11 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 final class TrinketRenderer {
     private static final String PARTICLE_PATH = "textures/hud/targethud/particles/";
-    private static final Identifier TRAIL_TEXTURE = Identifier.fromNamespaceAndPath(
+    private static final Identifier BLOOM_TEXTURE = Identifier.fromNamespaceAndPath(
         "kuruma_features_hud",
         PARTICLE_PATH + "bloom.png"
     );
+    private static final Identifier TRAIL_TEXTURE = BLOOM_TEXTURE;
     private static final Identifier[] MODE_TEXTURES = buildModeTextures();
     private static final Identifier[] GLYPH_TEXTURES = buildTextures(
         "glyph",
@@ -532,8 +533,10 @@ final class TrinketRenderer {
             if (particle.texture() != null) {
                 renderTexturedParticle(graphics, particle, alpha, partialTick);
             } else if (particle.type() == TrinketParticleMode.CUBE) {
+                renderGeometricBloom(graphics, particle, alpha, partialTick);
                 renderCube(graphics, particle, alpha, partialTick);
             } else if (particle.type() == TrinketParticleMode.PYRAMID) {
+                renderGeometricBloom(graphics, particle, alpha, partialTick);
                 renderPyramid(graphics, particle, alpha, partialTick);
             }
         }
@@ -574,6 +577,43 @@ final class TrinketRenderer {
             color
         );
         graphics.pose().popMatrix();
+    }
+
+    private static void renderGeometricBloom(
+        GuiGraphics graphics,
+        TrinketParticle particle,
+        float alpha,
+        float partialTick
+    ) {
+        int size = geometricBloomSize(particle.size());
+        int color = HudPaint.withAlpha(particle.color(), alpha);
+        float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
+        float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            BLOOM_TEXTURE,
+            Math.round(x - size / 2.0f),
+            Math.round(y - size / 2.0f),
+            0.0f,
+            0.0f,
+            size,
+            size,
+            256,
+            256,
+            256,
+            256,
+            color
+        );
+    }
+
+    /**
+     * Returns Soup's geometric bloom size in GUI pixels.
+     *
+     * @param particleSize cube/pyramid edge in GUI pixels
+     * @return five times the particle size
+     */
+    static int geometricBloomSize(float particleSize) {
+        return Math.max(1, Math.round(particleSize * 5.0f));
     }
 
     private static void renderCube(

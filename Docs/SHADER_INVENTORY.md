@@ -244,9 +244,11 @@ the vanilla font for the tab-list overlay. It introduces no custom shader, rende
 
 `F049 Trinket` draws the inventory icon, trail points and textured particles through vanilla
 `RenderPipelines.GUI_TEXTURED`; Cube/Pyramid wireframes and Network2D links reuse `gui_solid` through
-`KurumaRender.line`. No new shader or pipeline is introduced. Soup's additive particle blend and
-`ONE, ONE_MINUS_SRC_COLOR` trail blend are approximated by the vanilla GUI alpha blend for now; a
-dedicated additive/screen pipeline and the 3D `bloom_small` glow remain Trinket parity items.
+`KurumaRender.line`. No new shader or pipeline is introduced. Cube/Pyramid particles now draw the
+`5 × size` `bloom.png` glow through `GUI_TEXTURED` before their wireframes. Soup's additive particle
+blend and `ONE, ONE_MINUS_SRC_COLOR` trail blend are still approximated by the vanilla GUI alpha
+blend, so a dedicated additive/screen pipeline and the exact particle draw order remain Trinket
+parity items.
 
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is

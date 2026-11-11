@@ -52,6 +52,12 @@ class TrinketFeatureTest {
     }
 
     @Test
+    void geometricBloomUsesSoupFiveTimesSize() {
+        assertEquals(30, TrinketRenderer.geometricBloomSize(6.0f));
+        assertEquals(1, TrinketRenderer.geometricBloomSize(0.0f));
+    }
+
+    @Test
     void particleTexturesArePackaged() {
         for (TrinketParticleMode mode : TrinketParticleMode.values()) {
             if (!mode.hasTexture()) {

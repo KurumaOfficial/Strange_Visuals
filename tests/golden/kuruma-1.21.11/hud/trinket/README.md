@@ -19,6 +19,6 @@ sound types without missing-resource errors. Drag/throw is wired through the sam
 was not automatable in this smoke run, so it remains a manual check.
 
 This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Pending parity items are Soup's additive particle blend,
-`ONE / ONE_MINUS_SRC_COLOR` trail blend, the `bloom_small` glow behind Cube/Pyramid particles, and
-the exact particle draw order.
+scene is still missing. Cube/Pyramid particles now draw the `5 × size` `bloom.png` glow before their
+wireframes. Pending parity items are Soup's additive particle blend, the
+`ONE / ONE_MINUS_SRC_COLOR` trail blend and the exact particle draw order.

@@ -314,9 +314,9 @@ The nine regular icons are 64×64 RGBA; the MCTiers icon is 32×32 `LA`. `F049 T
 through `RenderPipelines.GUI_TEXTURED` at the configured 8–32 px icon size and tints them with the
 active client color or the custom icon color. The bounce trail and particle modes reuse the TargetHud
 atlases in section 1.2; no additional Trinket particle assets are shipped. Soup's 3D Bloom glow uses
-`textures/particles/bloom/bloom_small.png`, which is packaged for the shared world particle renderer
-and is now drawn behind world Cube/Pyramid particles at Soup's `5 × scale` size; the Trinket
-inventory-icon Cube/Pyramid still does not draw it.
+`textures/particles/bloom/bloom_small.png`; the Kuruma Trinket atlas reuses `bloom.png` and now draws
+it behind Cube/Pyramid particles at Soup's `5 × size` scale. The same file is the trail texture, so
+no duplicate asset is shipped; the additive blend and exact draw order remain parity items.
 
 ### 1.17. TabList client-user badge
 
