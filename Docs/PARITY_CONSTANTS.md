@@ -374,11 +374,12 @@ and equipment geometry. The live `[Fake]` target and equipment-row references in
 equipment item row must use `-12.5` (panel `-13` plus the `0.5` item offset), which was corrected
 after the first comparison. Round uses a wider `1 px` HP glow with `5 GUI` softness, while Default
 uses no extra glow border and `2 GUI` softness. The name scissor path (`TARGET-034`) is ported but not
-exercised by the short `[Fake]` name. The 3D anchor projection is implemented but not
-golden-verified. All 18 particle modes are implemented: textured atlases, random Glyph/Things
-variants, Cube/Pyramid wireframes and Network2D links. The item-use progress arc is implemented on
-`sdf_arc`. `TARGET-001..037` stay `CANDIDATE` until a Soup 1.21.4 pixel diff confirms the exact
-geometry and animation curves.
+exercised by the short `[Fake]` name. The 3D HEAD/BODY projections are golden-verified against Soup:
+the HP bar lands on the same screen pixels (`y 223..225` for HEAD, `341..343` for BODY). FEET uses
+Soup's `0.1` offset but is not captured at this camera distance. All 18 particle modes are
+implemented: textured atlases, random Glyph/Things variants, Cube/Pyramid wireframes and Network2D
+links. The item-use progress arc is implemented on `sdf_arc`. `TARGET-001..037` stay `CANDIDATE`
+until a Soup 1.21.4 pixel diff confirms the exact geometry and animation curves.
 
 ### 3.7. Potions (Soup `Potions` draggable)
 

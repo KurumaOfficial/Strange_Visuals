@@ -16,6 +16,15 @@ with the animated HP bar, the `20` HP string, and no equipment row because the d
 `3,3`, `HP: 20` at `48,20.5`, and the `68×9` HP bar at `48,32` with Soup's `1 px` expanded glow and
 `5 GUI` softness. Soup's Round geometry is captured in `tests/golden/soup-1.21.4/targethud-round.png`.
 
+`3d_head.png` and `3d_body.png` use `displaymode=3D` with `anchor=HEAD`/`BODY` and `xoffset=0`. The
+panel centre follows the projected 0.85/0.5-height anchor; the HP bar lands on the exact same screen
+pixels as Soup (`x 395..516`, `y 223..225` for HEAD and `y 341..343` for BODY). Soup references:
+`tests/golden/soup-1.21.4/targethud-3d-head.png` and `targethud-3d-body.png`. A `3°` off-centre
+target kept the panel anchored and matched Soup's bar bounds within `1 px` (`377..497/498`), so the
+projected bounding-box centre and anchor X agree to sub-pixel precision. `FEET` uses Soup's `0.1`
+anchor offset but is not captured because the panel is mostly below the frame at this camera
+distance.
+
 `equipment.png` uses the same scene but with the local player as the target through Soup's chat path:
 open chat (which sets the local player as `lastTarget`) and capture immediately after closing it,
 before the `1 s` live time expires. The equipment strip is drawn at `y - 13`, `count × 11` wide and

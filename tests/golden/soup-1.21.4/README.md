@@ -40,6 +40,8 @@ constants can differ even when the Soup geometry matches.
 | `notifications.png` | Three module-state notifications at `0,50`. |
 | `targethud.png` | TargetHud default style with the live `[Fake]` dummy at 20 HP. |
 | `targethud-round.png` | TargetHud Round style with the live `[Fake]` dummy at 20 HP. |
+| `targethud-3d-head.png` | TargetHud 3D mode, HEAD anchor, live `[Fake]` dummy. |
+| `targethud-3d-body.png` | TargetHud 3D mode, BODY anchor, live `[Fake]` dummy. |
 | `targethud-equipment.png` | TargetHud equipment row through Soup's chat-target path (local player). |
 
 ## What the audit changed in Kuruma
