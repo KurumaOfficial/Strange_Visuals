@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.features.client.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.render.KurumaRenderTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -59,7 +60,8 @@ final class TrailsRenderer {
         ClientLevel level,
         LocalPlayer self,
         Map<UUID, List<Trail>> trails,
-        float partialTick
+        float partialTick,
+        long nowMs
     ) {
         Camera camera = context.gameRenderer().getMainCamera();
         Vec3 cameraPos = camera.position();
@@ -87,10 +89,24 @@ final class TrailsRenderer {
             }
             if (trailsMode) {
                 VertexConsumer quads = consumers.getBuffer(trailType);
-                drewTrails |= renderTrailQuads(pose, quads, playerTrails, paletteSize, partialTick);
+                drewTrails |= renderTrailQuads(
+                    pose,
+                    quads,
+                    playerTrails,
+                    paletteSize,
+                    partialTick,
+                    nowMs
+                );
                 if (settings.debugLines() && playerTrails.size() >= 2) {
                     VertexConsumer lines = consumers.getBuffer(RenderTypes.lines());
-                    drewLines |= renderDebugLines(pose, lines, playerTrails, paletteSize, partialTick);
+                    drewLines |= renderDebugLines(
+                        pose,
+                        lines,
+                        playerTrails,
+                        paletteSize,
+                        partialTick,
+                        nowMs
+                    );
                 }
             } else if (tailMode) {
                 VertexConsumer quads = consumers.getBuffer(tailType);
@@ -101,7 +117,8 @@ final class TrailsRenderer {
                     camera,
                     cameraPos,
                     paletteSize,
-                    partialTick
+                    partialTick,
+                    nowMs
                 );
             }
         }
@@ -144,7 +161,8 @@ final class TrailsRenderer {
         VertexConsumer consumer,
         List<Trail> trails,
         int paletteSize,
-        float partialTick
+        float partialTick,
+        long nowMs
     ) {
         if (trails.size() < 2) {
             return false;
@@ -159,8 +177,8 @@ final class TrailsRenderer {
             Vec3 nextPos = next.interpolate(partialTick);
             float currentAlpha = current.alpha() * baseAlpha / 255.0f;
             float nextAlpha = next.alpha() * baseAlpha / 255.0f;
-            int currentColor = animatedColor(current, current.progress(), paletteSize);
-            int nextColor = animatedColor(next, next.progress(), paletteSize);
+            int currentColor = animatedColor(current, current.progress(), paletteSize, nowMs);
+            int nextColor = animatedColor(next, next.progress(), paletteSize, nowMs);
             float currentHeight = current.entityHeight() * heightPercent;
             float nextHeight = next.entityHeight() * heightPercent;
             float currentOffset = current.entityHeight() / 2.0f;
@@ -249,7 +267,8 @@ final class TrailsRenderer {
         VertexConsumer consumer,
         List<Trail> trails,
         int paletteSize,
-        float partialTick
+        float partialTick,
+        long nowMs
     ) {
         float heightPercent = settings.height() / 100.0f;
         PoseStack.Pose entry = pose.last();
@@ -262,10 +281,13 @@ final class TrailsRenderer {
             float nextHeight = next.entityHeight() * heightPercent;
             float currentOffset = current.entityHeight() / 2.0f;
             float nextOffset = next.entityHeight() / 2.0f;
-            int currentColor = animatedColor(current, current.progress(), paletteSize);
-            int nextColor = animatedColor(next, next.progress(), paletteSize);
+            int currentColor = animatedColor(current, current.progress(), paletteSize, nowMs);
+            int nextColor = animatedColor(next, next.progress(), paletteSize, nowMs);
             float averageAlpha = (current.alpha() + next.alpha()) / 2.0f;
-            int color = multiplyAlpha(averageColor(currentColor, nextColor), averageAlpha);
+            int color = PaletteColor.multiplyAlpha(
+                averageColor(currentColor, nextColor),
+                averageAlpha
+            );
             double currentBottom = currentPos.y + currentOffset - currentHeight / 2.0f
                 + settings.down();
             double nextBottom = nextPos.y + nextOffset - nextHeight / 2.0f + settings.down();
@@ -301,12 +323,13 @@ final class TrailsRenderer {
         Camera camera,
         Vec3 cameraPos,
         int paletteSize,
-        float partialTick
+        float partialTick,
+        long nowMs
     ) {
         for (Trail trail : trails) {
             Vec3 pos = trail.interpolate(partialTick);
             float alpha = trail.alpha();
-            int[] colors = tailColors(trail, alpha, paletteSize);
+            int[] colors = tailColors(trail, alpha, paletteSize, nowMs);
             pose.pushPose();
             try {
                 pose.translate(
@@ -328,22 +351,22 @@ final class TrailsRenderer {
         return !trails.isEmpty();
     }
 
-    private int[] tailColors(Trail trail, float alpha, int paletteSize) {
+    private int[] tailColors(Trail trail, float alpha, int paletteSize, long nowMs) {
         if (settings.colorMode() == TrailColorMode.CUSTOM) {
             if (settings.colorAnimation() == TrailColorAnimation.WAVE) {
-                int color = waveColor(palette, paletteSize, alpha);
+                int color = PaletteColor.wave(palette, paletteSize, nowMs, alpha, 0);
                 return new int[]{color, color, color, color};
             }
             return new int[]{
-                vertexColor(palette, paletteSize, 0, alpha),
-                vertexColor(palette, paletteSize, 90, alpha),
-                vertexColor(palette, paletteSize, 180, alpha),
-                vertexColor(palette, paletteSize, 270, alpha)
+                PaletteColor.vertex(palette, paletteSize, 0, nowMs, alpha),
+                PaletteColor.vertex(palette, paletteSize, 90, nowMs, alpha),
+                PaletteColor.vertex(palette, paletteSize, 180, nowMs, alpha),
+                PaletteColor.vertex(palette, paletteSize, 270, nowMs, alpha)
             };
         }
         int base = trail.color();
         float factor = (float) Math.pow(1.0f - trail.progress(), 2.0);
-        int color = multiplyAlpha(lerpToWhite(base, factor), alpha);
+        int color = PaletteColor.multiplyAlpha(lerpToWhite(base, factor), alpha);
         return new int[]{color, color, color, color};
     }
 
@@ -364,50 +387,17 @@ final class TrailsRenderer {
             .setNormal(entry, 0.0f, 0.0f, 1.0f);
     }
 
-    private int animatedColor(Trail trail, float progress, int paletteSize) {
+    private int animatedColor(Trail trail, float progress, int paletteSize, long nowMs) {
         if (settings.colorMode() == TrailColorMode.SYNC) {
             return theme.primaryClientColor();
         }
         if (settings.colorAnimation() == TrailColorAnimation.WAVE) {
-            return waveColor(palette, paletteSize, 1.0f);
+            return PaletteColor.wave(palette, paletteSize, nowMs, 1.0f, 0);
         }
         int index = Math.min((int) (progress * paletteSize), paletteSize - 1);
         int next = Math.min(index + 1, paletteSize - 1);
         float lerp = progress * paletteSize - (int) (progress * paletteSize);
-        return mix(palette[index], palette[next], lerp);
-    }
-
-    static int waveColor(int[] colors, int count, float alpha) {
-        if (count <= 1) {
-            return multiplyAlpha(colors[0], alpha);
-        }
-        if (count == 2) {
-            int angle = (int) (System.currentTimeMillis() / 8L % 360L);
-            angle = angle >= 180 ? 360 - angle : angle;
-            return multiplyAlpha(mix(colors[0], colors[1], angle / 180.0f), alpha);
-        }
-        float timeProgress = (float) (System.currentTimeMillis() / 10L % (count * 360L)) / 360.0f;
-        int index1 = (int) Math.floor(timeProgress) % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = timeProgress - (float) Math.floor(timeProgress);
-        return multiplyAlpha(mix(colors[index1], colors[index2], lerp), alpha);
-    }
-
-    static int vertexColor(int[] colors, int count, int angleOffset, float alpha) {
-        if (count <= 1) {
-            return multiplyAlpha(colors[0], alpha);
-        }
-        int angle = (int) ((System.currentTimeMillis() / 8L + angleOffset) % 360L);
-        if (count == 2) {
-            angle = angle >= 180 ? 360 - angle : angle;
-            return multiplyAlpha(mix(colors[0], colors[1], angle / 180.0f), alpha);
-        }
-        float progress = angle / 360.0f;
-        float colorIndex = progress * count;
-        int index1 = (int) colorIndex % count;
-        int index2 = (index1 + 1) % count;
-        float lerp = colorIndex - (int) colorIndex;
-        return multiplyAlpha(mix(colors[index1], colors[index2], lerp), alpha);
+        return PaletteColor.mix(palette[index], palette[next], lerp);
     }
 
     private int updatePalette() {
@@ -423,13 +413,6 @@ final class TrailsRenderer {
         palette[2] = colors.color3();
         palette[3] = colors.color4();
         return count;
-    }
-
-    static int multiplyAlpha(int color, float alpha) {
-        int outAlpha = Math.round(
-            ((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, alpha))
-        );
-        return (outAlpha << 24) | (color & 0x00FFFFFF);
     }
 
     private static int averageColor(int first, int second) {
@@ -450,21 +433,6 @@ final class TrailsRenderer {
         int newGreen = Math.round(green + (255 - green) * clamped);
         int newBlue = Math.round(blue + (255 - blue) * clamped);
         return (alpha << 24) | (newRed << 16) | (newGreen << 8) | newBlue;
-    }
-
-    static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    private static int channel(int first, int second, float progress, int shift) {
-        int start = (first >>> shift) & 0xFF;
-        int end = (second >>> shift) & 0xFF;
-        return (int) Math.floor(start + (end - start) * progress);
     }
 
     private static void quad(

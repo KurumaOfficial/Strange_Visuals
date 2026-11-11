@@ -189,6 +189,6 @@ public final class TrailsFeature implements Feature {
             return;
         }
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        renderer.render(context, level, self, trails, partialTick);
+        renderer.render(context, level, self, trails, partialTick, System.currentTimeMillis());
     }
 }
