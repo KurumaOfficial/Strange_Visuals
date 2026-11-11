@@ -511,7 +511,11 @@ final class TrinketRenderer {
     }
 
     private void updateAndRenderParticles(GuiGraphics graphics, float partialTick) {
-        particles.removeIf(TrinketParticle::update);
+        for (int index = particles.size() - 1; index >= 0; index--) {
+            if (particles.get(index).update()) {
+                particles.remove(index);
+            }
+        }
         for (int index = 0; index < particles.size(); index++) {
             TrinketParticle particle = particles.get(index);
             float alpha = particle.alpha();

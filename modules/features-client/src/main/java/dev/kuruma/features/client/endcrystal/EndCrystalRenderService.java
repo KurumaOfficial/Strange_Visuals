@@ -132,7 +132,11 @@ final class EndCrystalRenderService implements EndCrystalService {
         }
         long now = System.currentTimeMillis();
         int paletteSize = updatePalette();
-        phantoms.removeIf(phantom -> phantom.finished(now));
+        for (int index = phantoms.size() - 1; index >= 0; index--) {
+            if (phantoms.get(index).finished(now)) {
+                phantoms.remove(index);
+            }
+        }
         for (BreakPhantom phantom : phantoms) {
             float progress = phantom.progress(now);
             if (progress >= 1.0f) {

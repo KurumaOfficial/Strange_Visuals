@@ -136,7 +136,11 @@ public final class KillEffectFeature implements Feature {
             lastLevel = level;
         }
         long now = System.currentTimeMillis();
-        particles.removeIf(WorldParticle::update);
+        for (int index = particles.size() - 1; index >= 0; index--) {
+            if (particles.get(index).update()) {
+                particles.remove(index);
+            }
+        }
         recentAttacks.entrySet().removeIf(entry -> now - entry.getValue() > ATTACK_TIMEOUT_MS);
         recentFriendAttacks
             .entrySet()

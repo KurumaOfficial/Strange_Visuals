@@ -114,9 +114,9 @@ public final class AmbientParticlesFeature implements Feature {
             clearParticles();
             lastLevel = level;
         }
-        particles.removeIf(WorldParticle::update);
-        geometrics.removeIf(WorldParticle::update);
-        fireflies.removeIf(firefly -> firefly.tick(level, player));
+        removeExpired(particles);
+        removeExpired(geometrics);
+        removeExpiredFireflies(fireflies, level, player);
 
         List<AmbientParticleMode> selected = settings.mode().selected();
         regularModes.clear();
@@ -152,6 +152,26 @@ public final class AmbientParticlesFeature implements Feature {
         } else {
             while (fireflies.size() < settings.fireflyCount()) {
                 spawnFirefly(player);
+            }
+        }
+    }
+
+    private static void removeExpired(List<WorldParticle> particles) {
+        for (int index = particles.size() - 1; index >= 0; index--) {
+            if (particles.get(index).update()) {
+                particles.remove(index);
+            }
+        }
+    }
+
+    private static void removeExpiredFireflies(
+        List<FireflyParticle> fireflies,
+        ClientLevel level,
+        Player player
+    ) {
+        for (int index = fireflies.size() - 1; index >= 0; index--) {
+            if (fireflies.get(index).tick(level, player)) {
+                fireflies.remove(index);
             }
         }
     }

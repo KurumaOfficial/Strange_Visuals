@@ -168,7 +168,11 @@ public final class NotificationsFeature implements Feature, NotificationService 
                 item.beginRemove(now);
             }
         }
-        notifications.removeIf(item -> item.finished(now));
+        for (int index = notifications.size() - 1; index >= 0; index--) {
+            if (notifications.get(index).finished(now)) {
+                notifications.remove(index);
+            }
+        }
     }
 
     @Override
