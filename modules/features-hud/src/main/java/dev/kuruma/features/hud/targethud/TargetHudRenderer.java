@@ -3,6 +3,7 @@ package dev.kuruma.features.hud.targethud;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.features.hud.HudParticleGeometry;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.Pipelines;
@@ -32,6 +33,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static dev.kuruma.features.hud.HudParticleGeometry.CUBE_EDGES;
+import static dev.kuruma.features.hud.HudParticleGeometry.LINE_THICKNESS;
+import static dev.kuruma.features.hud.HudParticleGeometry.PYRAMID_EDGES;
+import static dev.kuruma.features.hud.HudParticleGeometry.projectCube;
+import static dev.kuruma.features.hud.HudParticleGeometry.projectPyramid;
 
 /**
  * Soup-compatible TargetHud renderer.
@@ -65,15 +72,6 @@ final class TargetHudRenderer {
             "line", "quad", "logo", "logo_2", "triangle", "zigzag"
         }
     );
-    private static final int[][] CUBE_EDGES = {
-        {0, 1}, {1, 2}, {2, 3}, {3, 0},
-        {4, 5}, {5, 6}, {6, 7}, {7, 4},
-        {0, 4}, {1, 5}, {2, 6}, {3, 7}
-    };
-    private static final int[][] PYRAMID_EDGES = {
-        {0, 1}, {1, 2}, {2, 0}, {3, 0}, {3, 1}, {3, 2}
-    };
-    private static final float LINE_THICKNESS = 0.5f;
     private static final EquipmentSlot[] ITEM_SLOTS = {
         EquipmentSlot.MAINHAND,
         EquipmentSlot.OFFHAND,
@@ -95,6 +93,8 @@ final class TargetHudRenderer {
     private final TargetHudState state;
     private final ThemeService theme;
     private final List<Identifier> particleTextures = new ArrayList<>();
+    private final float[] cubeProjection = new float[HudParticleGeometry.CUBE_PROJECTION_LENGTH];
+    private final float[] pyramidProjection = new float[HudParticleGeometry.PYRAMID_PROJECTION_LENGTH];
     private int[] linkCounts = new int[32];
     private ItemStack usingItem;
     private boolean useAnimationInitialized;
@@ -1158,7 +1158,7 @@ final class TargetHudRenderer {
         float alpha,
         float depthScale
     ) {
-        float[] projected = projectCube(particle.size() * depthScale, rotation);
+        float[] projected = projectCube(particle.size() * depthScale, rotation, cubeProjection);
         int color = PaletteColor.withAlpha(particle.color(), alpha);
         for (int i = 0; i < CUBE_EDGES.length; i++) {
             int a = CUBE_EDGES[i][0];
@@ -1175,37 +1175,6 @@ final class TargetHudRenderer {
         }
     }
 
-    private static float[] projectCube(float size, float rotationDegrees) {
-        float yaw = (float) Math.toRadians(rotationDegrees);
-        float pitch = (float) Math.toRadians(rotationDegrees * 0.7f);
-        float cosYaw = (float) Math.cos(yaw);
-        float sinYaw = (float) Math.sin(yaw);
-        float cosPitch = (float) Math.cos(pitch);
-        float sinPitch = (float) Math.sin(pitch);
-        float[] projected = new float[16];
-        float[] corners = {
-            -0.5f, -0.5f, -0.5f,
-            0.5f, -0.5f, -0.5f,
-            0.5f, 0.5f, -0.5f,
-            -0.5f, 0.5f, -0.5f,
-            -0.5f, -0.5f, 0.5f,
-            0.5f, -0.5f, 0.5f,
-            0.5f, 0.5f, 0.5f,
-            -0.5f, 0.5f, 0.5f
-        };
-        for (int i = 0; i < 8; i++) {
-            float x = corners[i * 3];
-            float y = corners[i * 3 + 1];
-            float z = corners[i * 3 + 2];
-            float rotatedX = x * cosYaw + z * sinYaw;
-            float rotatedZ = -x * sinYaw + z * cosYaw;
-            float rotatedY = y * cosPitch - rotatedZ * sinPitch;
-            projected[i * 2] = rotatedX * size;
-            projected[i * 2 + 1] = rotatedY * size;
-        }
-        return projected;
-    }
-
     private void renderPyramid(
         GuiGraphics graphics,
         float centerX,
@@ -1215,7 +1184,7 @@ final class TargetHudRenderer {
         float alpha,
         float depthScale
     ) {
-        float[] projected = projectPyramid(particle.size() * depthScale, rotation);
+        float[] projected = projectPyramid(particle.size() * depthScale, rotation, pyramidProjection);
         int color = PaletteColor.withAlpha(particle.color(), alpha);
         for (int i = 0; i < PYRAMID_EDGES.length; i++) {
             int a = PYRAMID_EDGES[i][0];
@@ -1230,35 +1199,6 @@ final class TargetHudRenderer {
                 color
             );
         }
-    }
-
-    private static float[] projectPyramid(float size, float rotationDegrees) {
-        float yaw = (float) Math.toRadians(rotationDegrees);
-        float pitch = (float) Math.toRadians(rotationDegrees * 0.7f);
-        float cosYaw = (float) Math.cos(yaw);
-        float sinYaw = (float) Math.sin(yaw);
-        float cosPitch = (float) Math.cos(pitch);
-        float sinPitch = (float) Math.sin(pitch);
-        float sqrt3 = (float) Math.sqrt(3.0);
-        float sqrt6 = (float) Math.sqrt(6.0);
-        float[] base = {
-            0.0f, 0.0f, sqrt6 / 4.0f,
-            -0.5f, -sqrt3 / 6.0f, -sqrt6 / 12.0f,
-            0.5f, -sqrt3 / 6.0f, -sqrt6 / 12.0f,
-            0.0f, sqrt3 / 3.0f, -sqrt6 / 12.0f
-        };
-        float[] projected = new float[8];
-        for (int i = 0; i < 4; i++) {
-            float x = base[i * 3] * size;
-            float y = base[i * 3 + 1] * size;
-            float z = base[i * 3 + 2] * size;
-            float rotatedX = x * cosYaw + z * sinYaw;
-            float rotatedZ = -x * sinYaw + z * cosYaw;
-            float rotatedY = y * cosPitch - rotatedZ * sinPitch;
-            projected[i * 2] = rotatedX;
-            projected[i * 2 + 1] = rotatedY;
-        }
-        return projected;
     }
 
     private void renderNetworkLinks(GuiGraphics graphics, float partialTick, float alpha) {

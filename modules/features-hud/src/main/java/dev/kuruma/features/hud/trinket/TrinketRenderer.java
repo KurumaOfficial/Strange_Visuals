@@ -2,6 +2,7 @@ package dev.kuruma.features.hud.trinket;
 
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.features.hud.HudParticleGeometry;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.PaletteColor;
 import dev.kuruma.render.Pipelines;
@@ -18,6 +19,12 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static dev.kuruma.features.hud.HudParticleGeometry.CUBE_EDGES;
+import static dev.kuruma.features.hud.HudParticleGeometry.LINE_THICKNESS;
+import static dev.kuruma.features.hud.HudParticleGeometry.PYRAMID_EDGES;
+import static dev.kuruma.features.hud.HudParticleGeometry.projectCube;
+import static dev.kuruma.features.hud.HudParticleGeometry.projectPyramid;
 
 /**
  * Screen-space Soup trinket physics, trail, icon and particle renderer.
@@ -48,15 +55,6 @@ final class TrinketRenderer {
             "line", "quad", "logo", "logo_2", "triangle", "zigzag"
         }
     );
-    private static final int[][] CUBE_EDGES = {
-        {0, 1}, {1, 2}, {2, 3}, {3, 0},
-        {4, 5}, {5, 6}, {6, 7}, {7, 4},
-        {0, 4}, {1, 5}, {2, 6}, {3, 7}
-    };
-    private static final int[][] PYRAMID_EDGES = {
-        {0, 1}, {1, 2}, {2, 0}, {3, 0}, {3, 1}, {3, 2}
-    };
-    private static final float LINE_THICKNESS = 0.5f;
     private static final float TARGET_FRAME_MS = 16.67f;
     private static final long BOUNCE_SOUND_COOLDOWN_MS = 100L;
     private static final long TRAIL_SAVE_INTERVAL_MS = 16L;
@@ -70,6 +68,8 @@ final class TrinketRenderer {
     private final Deque<PositionRecord> dragHistory = new ArrayDeque<>();
     private final Deque<TrailFrame> trailFrames = new ArrayDeque<>();
     private final List<TrinketParticle> particles = new ArrayList<>();
+    private final float[] cubeProjection = new float[HudParticleGeometry.CUBE_PROJECTION_LENGTH];
+    private final float[] pyramidProjection = new float[HudParticleGeometry.PYRAMID_PROJECTION_LENGTH];
     private TrailFrame[] trailSnapshot = new TrailFrame[32];
     private int[] linkCounts = new int[32];
     private float posX;
@@ -618,7 +618,7 @@ final class TrinketRenderer {
         );
     }
 
-    private static void renderCube(
+    private void renderCube(
         GuiGraphics graphics,
         TrinketParticle particle,
         float alpha,
@@ -629,7 +629,7 @@ final class TrinketRenderer {
             particle.previousRotation(),
             particle.rotation()
         );
-        float[] projected = projectCube(particle.size(), rotation);
+        float[] projected = projectCube(particle.size(), rotation, cubeProjection);
         int color = PaletteColor.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
@@ -648,7 +648,7 @@ final class TrinketRenderer {
         }
     }
 
-    private static void renderPyramid(
+    private void renderPyramid(
         GuiGraphics graphics,
         TrinketParticle particle,
         float alpha,
@@ -659,7 +659,7 @@ final class TrinketRenderer {
             particle.previousRotation(),
             particle.rotation()
         );
-        float[] projected = projectPyramid(particle.size(), rotation);
+        float[] projected = projectPyramid(particle.size(), rotation, pyramidProjection);
         int color = PaletteColor.withAlpha(particle.color(), alpha);
         float x = Mth.lerp(partialTick, particle.previousX(), particle.x());
         float y = Mth.lerp(partialTick, particle.previousY(), particle.y());
@@ -807,66 +807,6 @@ final class TrinketRenderer {
             velocityX = velocityX / speed * MAX_THROW_SPEED;
             velocityY = velocityY / speed * MAX_THROW_SPEED;
         }
-    }
-
-    private static float[] projectCube(float size, float rotationDegrees) {
-        float yaw = (float) Math.toRadians(rotationDegrees);
-        float pitch = (float) Math.toRadians(rotationDegrees * 0.7f);
-        float cosYaw = (float) Math.cos(yaw);
-        float sinYaw = (float) Math.sin(yaw);
-        float cosPitch = (float) Math.cos(pitch);
-        float sinPitch = (float) Math.sin(pitch);
-        float[] projected = new float[16];
-        float[] corners = {
-            -0.5f, -0.5f, -0.5f,
-            0.5f, -0.5f, -0.5f,
-            0.5f, 0.5f, -0.5f,
-            -0.5f, 0.5f, -0.5f,
-            -0.5f, -0.5f, 0.5f,
-            0.5f, -0.5f, 0.5f,
-            0.5f, 0.5f, 0.5f,
-            -0.5f, 0.5f, 0.5f
-        };
-        for (int index = 0; index < 8; index++) {
-            float x = corners[index * 3];
-            float y = corners[index * 3 + 1];
-            float z = corners[index * 3 + 2];
-            float rotatedX = x * cosYaw + z * sinYaw;
-            float rotatedZ = -x * sinYaw + z * cosYaw;
-            float rotatedY = y * cosPitch - rotatedZ * sinPitch;
-            projected[index * 2] = rotatedX * size;
-            projected[index * 2 + 1] = rotatedY * size;
-        }
-        return projected;
-    }
-
-    private static float[] projectPyramid(float size, float rotationDegrees) {
-        float yaw = (float) Math.toRadians(rotationDegrees);
-        float pitch = (float) Math.toRadians(rotationDegrees * 0.7f);
-        float cosYaw = (float) Math.cos(yaw);
-        float sinYaw = (float) Math.sin(yaw);
-        float cosPitch = (float) Math.cos(pitch);
-        float sinPitch = (float) Math.sin(pitch);
-        float sqrt3 = (float) Math.sqrt(3.0);
-        float sqrt6 = (float) Math.sqrt(6.0);
-        float[] base = {
-            0.0f, 0.0f, sqrt6 / 4.0f,
-            -0.5f, -sqrt3 / 6.0f, -sqrt6 / 12.0f,
-            0.5f, -sqrt3 / 6.0f, -sqrt6 / 12.0f,
-            0.0f, sqrt3 / 3.0f, -sqrt6 / 12.0f
-        };
-        float[] projected = new float[8];
-        for (int index = 0; index < 4; index++) {
-            float x = base[index * 3] * size;
-            float y = base[index * 3 + 1] * size;
-            float z = base[index * 3 + 2] * size;
-            float rotatedX = x * cosYaw + z * sinYaw;
-            float rotatedZ = -x * sinYaw + z * cosYaw;
-            float rotatedY = y * cosPitch - rotatedZ * sinPitch;
-            projected[index * 2] = rotatedX;
-            projected[index * 2 + 1] = rotatedY;
-        }
-        return projected;
     }
 
     private static Identifier[] buildModeTextures() {
