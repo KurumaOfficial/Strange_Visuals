@@ -43,15 +43,14 @@ final class FireflyRenderer {
             int total = trails.size();
             for (int trailIndex = 0; trailIndex < total; trailIndex++) {
                 FireflyParticle.Trail trail = trails.get(trailIndex);
-                Vec3 position = trail.interpolate(partialTick);
                 float alpha = firefly.alpha() * trail.animation(partialTick);
                 int color = firefly.trailColor(trailIndex, total, alpha);
                 emit(
                     pose,
                     consumer,
-                    position.x - cameraPos.x,
-                    position.y - cameraPos.y,
-                    position.z - cameraPos.z,
+                    trail.interpolateX(partialTick) - cameraPos.x,
+                    trail.interpolateY(partialTick) - cameraPos.y,
+                    trail.interpolateZ(partialTick) - cameraPos.z,
                     firefly.size(),
                     color,
                     camera

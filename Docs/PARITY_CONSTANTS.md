@@ -1306,7 +1306,7 @@ qualitative reference still shows a larger and denser burst.
 | AP-019 | `AMBIENT_LIFETIME` | `lifeTime=0` → age/maxAge `100..200` ticks | Soup `AbstractParticle` | Lifetime | Затухание | `CANDIDATE` |
 | AP-020 | `FIREFLY_LIFETIME` | `100..300` ticks; `-4` when >10 blocks, `-8` inside a block | Soup `FireFlyParticle` | Lifetime | Жизнь | `CANDIDATE` |
 | AP-021 | `FIREFLY_MOTION` | `±0.2` x/z, `±0.1` y, friction `0.99` | Soup `FireFlyParticle` | Physics | Движение | `CANDIDATE` |
-| AP-022 | `FIREFLY_TRAIL` | one segment per tick, `1 - index/total` color position, size in world units, truncated `alpha × 255` | Soup `FireFlyParticle` | Render | След | `CANDIDATE` |
+| AP-022 | `FIREFLY_TRAIL` | one segment per tick, `1 - index/total` color position, size in world units, truncated `alpha × 255`, pooled float segments | Soup `FireFlyParticle` | Render | След | `CANDIDATE` |
 | AP-023 | `SPAWN_POSITION` | x/z ±radius; y `player+2..height`; Emerge `player-1..-3` | Soup `spawnParticle` | Spawn | Позиция | `CANDIDATE` |
 | AP-024 | `FIREFLY_RENDER` | `POSITION_TEX_COLOR`, depth test on, depth write off, `SRC_ALPHA/ONE`, grayscale opaque-alpha texture | Soup `ParticleBatchRenderer.renderFireflyBatch` | Render | Аддитивный след | `CANDIDATE` |
 
@@ -1321,8 +1321,9 @@ regular modes) uses the same additive pipeline. Cube/Pyramid also draw Soup's `5
 `bloom_small` glow through the same additive type; the remaining firefly gap is trail
 thickness/bloom and the random visible distribution. Network links use Soup's nearest-first
 distance cap, camera-distance fade and per-endpoint colors; the generic non-Ambient network modes
-keep their unlimited pair set. The settings, population maintenance and exact trail fade still need
-the same-version diff.
+keep their unlimited pair set. Firefly Trail objects are pooled and store float coordinates, so the
+per-tick trail growth and per-frame interpolation do not allocate vectors. The settings, population
+maintenance and exact trail fade still need the same-version diff.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 

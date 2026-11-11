@@ -4,9 +4,10 @@ import dev.kuruma.render.PaletteColor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -15,6 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class FireflyParticle {
     private final List<Trail> trails = new ArrayList<>();
+    private final Deque<Trail> trailPool = new ArrayDeque<>();
     private float previousX;
     private float previousY;
     private float previousZ;
@@ -80,17 +82,29 @@ public final class FireflyParticle {
         if (age < 0) {
             return true;
         }
-        trails.removeIf(Trail::update);
+        for (int index = trails.size() - 1; index >= 0; index--) {
+            Trail trail = trails.get(index);
+            if (trail.update()) {
+                trails.remove(index);
+                trailPool.addLast(trail);
+            }
+        }
         previousX = x;
         previousY = y;
         previousZ = z;
         x += motionX;
         y += motionY;
         z += motionZ;
-        Vec3 from = trails.isEmpty()
-            ? new Vec3(previousX, previousY, previousZ)
-            : trails.get(trails.size() - 1).currentPos();
-        trails.add(new Trail(from, new Vec3(x, y, z), trailLength));
+        Trail last = trails.isEmpty() ? null : trails.get(trails.size() - 1);
+        float fromX = last == null ? previousX : last.toX();
+        float fromY = last == null ? previousY : last.toY();
+        float fromZ = last == null ? previousZ : last.toZ();
+        Trail trail = trailPool.pollLast();
+        if (trail == null) {
+            trail = new Trail();
+        }
+        trail.reset(fromX, fromY, fromZ, x, y, z, trailLength);
+        trails.add(trail);
         motionX *= 0.99f;
         motionY *= 0.99f;
         motionZ *= 0.99f;
@@ -141,42 +155,80 @@ public final class FireflyParticle {
 
     /**
      * One fading trail segment.
+     *
+     * <p>Segments are pooled and reset instead of allocating a new object and two vectors every
+     * tick. All coordinates stay as floats so rendering does not allocate either.</p>
      */
     public static final class Trail {
-        private Vec3 previous;
-        private Vec3 current;
+        private float fromX;
+        private float fromY;
+        private float fromZ;
+        private float toX;
+        private float toY;
+        private float toZ;
         private int ticks;
         private int previousTicks;
-        private final int maxTicks;
+        private int maxTicks;
 
-        private Trail(Vec3 previous, Vec3 current, int maxTicks) {
-            this.previous = previous;
-            this.current = current;
+        Trail() {
+        }
+
+        void reset(
+            float fromX,
+            float fromY,
+            float fromZ,
+            float toX,
+            float toY,
+            float toZ,
+            int maxTicks
+        ) {
+            this.fromX = fromX;
+            this.fromY = fromY;
+            this.fromZ = fromZ;
+            this.toX = toX;
+            this.toY = toY;
+            this.toZ = toZ;
             this.ticks = maxTicks;
+            this.previousTicks = 0;
             this.maxTicks = maxTicks;
         }
 
-        private boolean update() {
+        boolean update() {
             previousTicks = ticks;
-            previous = current;
+            fromX = toX;
+            fromY = toY;
+            fromZ = toZ;
             return ticks-- <= 0;
         }
 
-        public Vec3 interpolate(float partialTick) {
-            double x = previous.x + (current.x - previous.x) * partialTick;
-            double y = previous.y + (current.y - previous.y) * partialTick;
-            double z = previous.z + (current.z - previous.z) * partialTick;
-            return new Vec3(x, y, z);
+        public float interpolateX(float partialTick) {
+            return fromX + (toX - fromX) * partialTick;
+        }
+
+        public float interpolateY(float partialTick) {
+            return fromY + (toY - fromY) * partialTick;
+        }
+
+        public float interpolateZ(float partialTick) {
+            return fromZ + (toZ - fromZ) * partialTick;
+        }
+
+        float toX() {
+            return toX;
+        }
+
+        float toY() {
+            return toY;
+        }
+
+        float toZ() {
+            return toZ;
         }
 
         public float animation(float partialTick) {
             float currentTicks = previousTicks
                 + (ticks - previousTicks) * partialTick;
             return Math.max(0.0f, currentTicks / maxTicks);
-        }
-
-        private Vec3 currentPos() {
-            return current;
         }
     }
 }
