@@ -49,6 +49,7 @@ constants can differ even when the Soup geometry matches.
 | `jumpcircles.png` | JumpCircles default, third-person back, 550 ms after a jump; pink Sync ring. |
 | `endcrystal.png` | EndCrystal default on a summoned crystal at `-36 82 -60`, pink Sync cube. |
 | `hitparticles.png` | HitParticles default on an armor stand after three attacks, pink Stars/Hearts/Bloom burst. |
+| `hitbubbles.png` | HitBubbles default on a cow after one attack, pink Portal ring. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |

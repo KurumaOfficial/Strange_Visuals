@@ -16,8 +16,10 @@ Smoke checks covered the four textures (`Default`, `Bold`, `Portal`, `Aura`), th
 the three animation channels and the full appear/hold/disappear lifecycle. No texture, pipeline or
 entity-render errors were logged. `Aura` is the Kuruma name for Soup's `Holo` style.
 
-This is a Kuruma baseline, **not** a Soup parity diff yet: a Soup `1.21.4` golden under the same
-scene is still missing. Soup draws the circle textures with an additive blend; Kuruma converts the
-white-on-black masks to white RGB + luminance alpha and uses the vanilla
+The Soup `1.21.4` reference `tests/golden/soup-1.21.4/hitbubbles.png` uses the same cow position and
+attack timing. Soup's Portal ring is brighter and whiter with a stronger additive glow, while
+Kuruma's ring is softer and pinker. Soup draws the circle textures with an additive blend; Kuruma
+converts the white-on-black masks to white RGB + luminance alpha and uses the vanilla
 `entityTranslucentEmissive` alpha blend. Additive glow, exact billboard tilt and stage timing remain
-parity items.
+parity items. The Soup scene also shows the platform's stone target block behind the cow; the Kuruma
+golden does not, but the cow and ring are the comparison focus.
