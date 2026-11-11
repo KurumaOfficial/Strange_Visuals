@@ -52,6 +52,34 @@ class TrailTest {
     }
 
     @Test
+    void resetClearsCachedLifetime() {
+        Trail trail = new Trail();
+        trail.reset(
+            0.0f, 0.0f, 0.0f,
+            1.0f, 2.0f, 3.0f,
+            0xFFFFFFFF,
+            1.8f,
+            1000L,
+            System.currentTimeMillis()
+        );
+        assertTrue(trail.progress() >= 0.0f);
+        trail.reset(
+            4.0f, 5.0f, 6.0f,
+            7.0f, 8.0f, 9.0f,
+            0xFF112233,
+            0.5f,
+            10_000L,
+            System.currentTimeMillis()
+        );
+
+        assertEquals(4.0f, trail.interpolateX(0.0f), 1.0e-6f);
+        assertEquals(7.0f, trail.toX(), 1.0e-6f);
+        assertEquals(0xFF112233, trail.color());
+        assertEquals(0.5f, trail.entityHeight(), 1.0e-6f);
+        assertTrue(trail.alpha() > 0.99f);
+    }
+
+    @Test
     void colorAnimationMatchesSoup() {
         assertEquals(0xFFFF0000, dev.kuruma.render.PaletteColor.wave(
             new int[]{0xFFFF0000}, 1, 0L, 1.0f, 0

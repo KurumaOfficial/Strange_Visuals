@@ -4,24 +4,54 @@ package dev.kuruma.features.client.trails;
  * One trail segment between two interpolated player positions.
  *
  * <p>Endpoints are stored as floats so the history and per-frame interpolation do not allocate
- * vectors. The lifetime cache is unchanged from the Soup-compatible renderer.</p>
+ * vectors. Instances are pooled by the feature and reset for reuse; the lifetime cache is unchanged
+ * from the Soup-compatible renderer.</p>
  */
 final class Trail {
-    private final float fromX;
-    private final float fromY;
-    private final float fromZ;
-    private final float toX;
-    private final float toY;
-    private final float toZ;
-    private final int color;
-    private final float entityHeight;
-    private final long creationMs;
-    private final long lifetimeMs;
+    private float fromX;
+    private float fromY;
+    private float fromZ;
+    private float toX;
+    private float toY;
+    private float toZ;
+    private int color;
+    private float entityHeight;
+    private long creationMs;
+    private long lifetimeMs;
     private long cacheMs = -1L;
     private float progress;
     private float alpha;
 
+    Trail() {
+    }
+
     Trail(
+        float fromX,
+        float fromY,
+        float fromZ,
+        float toX,
+        float toY,
+        float toZ,
+        int color,
+        float entityHeight,
+        long lifetimeMs,
+        long creationMs
+    ) {
+        reset(
+            fromX,
+            fromY,
+            fromZ,
+            toX,
+            toY,
+            toZ,
+            color,
+            entityHeight,
+            lifetimeMs,
+            creationMs
+        );
+    }
+
+    void reset(
         float fromX,
         float fromY,
         float fromZ,
@@ -43,6 +73,9 @@ final class Trail {
         this.entityHeight = entityHeight;
         this.lifetimeMs = lifetimeMs;
         this.creationMs = creationMs;
+        this.cacheMs = -1L;
+        this.progress = 0.0f;
+        this.alpha = 1.0f;
     }
 
     float interpolateX(float partialTick) {

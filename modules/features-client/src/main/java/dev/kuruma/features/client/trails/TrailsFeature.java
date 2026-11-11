@@ -13,7 +13,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +36,7 @@ public final class TrailsFeature implements Feature {
     private final FriendService friends;
     private final ThemeService theme;
     private final Map<UUID, List<Trail>> trails = new HashMap<>();
+    private final Deque<Trail> trailPool = new ArrayDeque<>();
     private final TrailsRenderer renderer;
     private boolean active;
     private ClientLevel lastLevel;
@@ -75,14 +78,14 @@ public final class TrailsFeature implements Feature {
     public void onEnable() {
         active = true;
         lastLevel = null;
-        trails.clear();
+        clearTrails();
     }
 
     @Override
     public void onDisable() {
         active = false;
         lastLevel = null;
-        trails.clear();
+        clearTrails();
     }
 
     @Override
@@ -97,7 +100,7 @@ public final class TrailsFeature implements Feature {
             return;
         }
         if (level != lastLevel) {
-            trails.clear();
+            clearTrails();
             lastLevel = level;
         }
         if (settings.players() == TrailPlayers.NONE) {
@@ -117,7 +120,7 @@ public final class TrailsFeature implements Feature {
             );
             if (player != self
                 && (!settings.friends() || !friends.isFriend(player.getUUID()))) {
-                playerTrails.clear();
+                recycle(playerTrails);
                 continue;
             }
             if (!shouldRecord(player, self, firstPerson)) {
@@ -146,7 +149,11 @@ public final class TrailsFeature implements Feature {
             for (int index = 0; index < subdivisions; index++) {
                 float from = (float) index / subdivisions;
                 float to = (float) (index + 1) / subdivisions;
-                playerTrails.add(new Trail(
+                Trail trail = trailPool.pollLast();
+                if (trail == null) {
+                    trail = new Trail();
+                }
+                trail.reset(
                     (float) (previousX + (currentX - previousX) * from),
                     (float) (previousY + (currentY - previousY) * from),
                     (float) (previousZ + (currentZ - previousZ) * from),
@@ -157,12 +164,33 @@ public final class TrailsFeature implements Feature {
                     player.getBbHeight(),
                     lifetime,
                     now
-                ));
+                );
+                playerTrails.add(trail);
             }
         }
         for (List<Trail> playerTrails : trails.values()) {
-            playerTrails.removeIf(trail -> trail.expired(now));
+            for (int index = playerTrails.size() - 1; index >= 0; index--) {
+                Trail trail = playerTrails.get(index);
+                if (trail.expired(now)) {
+                    playerTrails.remove(index);
+                    trailPool.addLast(trail);
+                }
+            }
         }
+    }
+
+    private void clearTrails() {
+        for (List<Trail> playerTrails : trails.values()) {
+            recycle(playerTrails);
+        }
+        trails.clear();
+    }
+
+    private void recycle(List<Trail> playerTrails) {
+        for (int index = 0; index < playerTrails.size(); index++) {
+            trailPool.addLast(playerTrails.get(index));
+        }
+        playerTrails.clear();
     }
 
     private boolean shouldRecord(
@@ -189,7 +217,7 @@ public final class TrailsFeature implements Feature {
             return;
         }
         if (level != lastLevel) {
-            trails.clear();
+            clearTrails();
             lastLevel = level;
         }
         if (trails.isEmpty()) {
