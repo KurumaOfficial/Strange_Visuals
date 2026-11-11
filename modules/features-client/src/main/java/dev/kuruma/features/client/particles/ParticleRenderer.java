@@ -103,6 +103,23 @@ public final class ParticleRenderer {
                     partialTick
                 );
             } else if (mode == ParticleMode.CUBE || mode == ParticleMode.PYRAMID) {
+                Identifier bloomTexture = texture(ParticleMode.BLOOM, null);
+                RenderType bloomType = renderTypes.computeIfAbsent(
+                    bloomTexture,
+                    KurumaRenderTypes::additiveTextured
+                );
+                usedTextured.add(bloomType);
+                emitBloom(
+                    pose,
+                    consumers.getBuffer(bloomType),
+                    camera,
+                    particle,
+                    style,
+                    x,
+                    y,
+                    z,
+                    alpha
+                );
                 VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
                 usedLines = true;
                 float half = WORLD_SCALE * particle.scale() / 2.0f;
@@ -148,7 +165,74 @@ public final class ParticleRenderer {
         float alpha,
         float partialTick
     ) {
-        float half = particle.scale() / 2.0f;
+        emitQuad(
+            pose,
+            consumer,
+            camera,
+            particle,
+            style,
+            x,
+            y,
+            z,
+            particle.scale(),
+            particle.rotation(partialTick),
+            alpha,
+            true
+        );
+    }
+
+    private void emitBloom(
+        PoseStack pose,
+        VertexConsumer consumer,
+        Camera camera,
+        WorldParticle particle,
+        ParticleStyle style,
+        float x,
+        float y,
+        float z,
+        float alpha
+    ) {
+        emitQuad(
+            pose,
+            consumer,
+            camera,
+            particle,
+            style,
+            x,
+            y,
+            z,
+            bloomQuadSize(particle.scale()),
+            0.0f,
+            alpha,
+            false
+        );
+    }
+
+    /**
+     * Returns Soup's bloom quad edge in particle-local units.
+     *
+     * @param scale particle scale
+     * @return five times the particle scale
+     */
+    static float bloomQuadSize(float scale) {
+        return scale * 5.0f;
+    }
+
+    private void emitQuad(
+        PoseStack pose,
+        VertexConsumer consumer,
+        Camera camera,
+        WorldParticle particle,
+        ParticleStyle style,
+        float x,
+        float y,
+        float z,
+        float size,
+        float rotation,
+        float alpha,
+        boolean cornerPivot
+    ) {
+        float half = size / 2.0f;
         int color0;
         int color1;
         int color2;
@@ -170,9 +254,13 @@ public final class ParticleRenderer {
         try {
             pose.translate(x, y, z);
             pose.mulPose(camera.rotation());
-            spinRotation.rotationZ((float) Math.toRadians(particle.rotation(partialTick)));
+            spinRotation.rotationZ((float) Math.toRadians(rotation));
             pose.mulPose(spinRotation);
             pose.scale(WORLD_SCALE, WORLD_SCALE, WORLD_SCALE);
+            if (cornerPivot) {
+                // Soup's textured batch rotates around the lower-left corner, then offsets.
+                pose.translate(half, half, 0.0f);
+            }
             PoseStack.Pose entry = pose.last();
             vertex(consumer, entry, -half, -half, 0.0f, 1.0f, color0);
             vertex(consumer, entry, half, -half, 1.0f, 1.0f, color1);

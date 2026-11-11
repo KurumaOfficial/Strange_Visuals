@@ -228,8 +228,10 @@ the same renderer and style snapshot, so it adds no new shader or pipeline eithe
 
 The shared particle engine (`F042 TotemParticles`, `F041 HitParticles`, `F039 AmbientParticles`
 and `F047 KillEffect`) uses `kuruma:core/particle_textured` for textured modes and `lines` for
-Cube/Pyramid/Network. The Ambient firefly trail and Trails Tail also use the same additive pipeline
-through `KurumaRenderTypes.additiveTextured`, matching Soup's textured-particle blend.
+Cube/Pyramid/Network. Cube/Pyramid also emit Soup's `5 × scale` `bloom_small` glow through the same
+additive render type before their line geometry. The Ambient firefly trail and Trails Tail also use
+the same additive pipeline through `KurumaRenderTypes.additiveTextured`, matching Soup's
+textured-particle blend.
 
 `F014 Notifications` reuses the existing HUD SDF panels, `GUI_TEXTURED` for the bell icon and the
 Inter font. It introduces no custom shader, render type or pipeline.
@@ -244,7 +246,7 @@ the vanilla font for the tab-list overlay. It introduces no custom shader, rende
 `RenderPipelines.GUI_TEXTURED`; Cube/Pyramid wireframes and Network2D links reuse `gui_solid` through
 `KurumaRender.line`. No new shader or pipeline is introduced. Soup's additive particle blend and
 `ONE, ONE_MINUS_SRC_COLOR` trail blend are approximated by the vanilla GUI alpha blend for now; a
-dedicated additive/screen pipeline and the 3D `bloom_small` glow remain parity items.
+dedicated additive/screen pipeline and the 3D `bloom_small` glow remain Trinket parity items.
 
 K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
 panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
