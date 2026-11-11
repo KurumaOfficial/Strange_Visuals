@@ -27,6 +27,7 @@ public final class WorldParticle {
     private final String glyphTexture;
     private final int maxAge;
     private int age;
+    private boolean visible = true;
 
     public WorldParticle(
         float x,
@@ -172,6 +173,14 @@ public final class WorldParticle {
 
     public float alpha() {
         return Math.max(0.0f, Math.min(1.0f, (float) age / maxAge));
+    }
+
+    public boolean visible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 
     public int color() {

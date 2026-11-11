@@ -32,6 +32,7 @@ public final class FireflyParticle {
     private final int[] customColors;
     private final float size;
     private final int trailLength;
+    private boolean visible = true;
 
     public FireflyParticle(
         float x,
@@ -72,7 +73,9 @@ public final class FireflyParticle {
             return true;
         }
         double distanceSq = player.distanceToSqr(x, y, z);
-        if (distanceSq > 100.0) {
+        if (!visible) {
+            age -= 2;
+        } else if (distanceSq > 100.0) {
             age -= 4;
         } else if (!level.getBlockState(BlockPos.containing(x, y, z)).isAir()) {
             age -= 8;
@@ -129,6 +132,14 @@ public final class FireflyParticle {
 
     public float size() {
         return size;
+    }
+
+    public boolean visible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 
     public List<Trail> trails() {

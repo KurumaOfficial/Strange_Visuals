@@ -66,6 +66,7 @@ public final class TotemParticlesFeature implements Feature, TotemParticleServic
 
     @Override
     public void onRegister() {
+        WorldRenderEvents.END_EXTRACTION.register(renderer::captureFrustum);
         WorldRenderEvents.AFTER_ENTITIES.register(this::render);
     }
 

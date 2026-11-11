@@ -14,6 +14,7 @@ import dev.kuruma.features.client.particles.ParticleRenderer;
 import dev.kuruma.features.client.particles.SyncCustomColorMode;
 import dev.kuruma.features.client.particles.WorldParticle;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -76,7 +77,13 @@ public final class AmbientParticlesFeature implements Feature {
 
     @Override
     public void onRegister() {
+        WorldRenderEvents.END_EXTRACTION.register(this::captureFrustum);
         WorldRenderEvents.AFTER_ENTITIES.register(this::render);
+    }
+
+    private void captureFrustum(WorldExtractionContext context) {
+        renderer.captureFrustum(context);
+        fireflyRenderer.captureFrustum(context);
     }
 
     @Override

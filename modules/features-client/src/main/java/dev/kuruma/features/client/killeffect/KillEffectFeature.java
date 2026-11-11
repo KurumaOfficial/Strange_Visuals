@@ -104,6 +104,7 @@ public final class KillEffectFeature implements Feature {
             recentAttacks.put(living, System.currentTimeMillis());
             return InteractionResult.PASS;
         });
+        WorldRenderEvents.END_EXTRACTION.register(renderer::captureFrustum);
         WorldRenderEvents.AFTER_ENTITIES.register(this::render);
     }
 

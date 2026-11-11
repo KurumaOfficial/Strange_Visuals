@@ -2,11 +2,14 @@ package dev.kuruma.features.client.ambientparticles;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.features.client.particles.ParticleVisibility;
 import dev.kuruma.render.KurumaRenderTypes;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -23,6 +26,11 @@ final class FireflyRenderer {
         "textures/particles/firefly.png"
     );
     private final RenderType renderType = KurumaRenderTypes.additiveTextured(TEXTURE);
+    private Frustum frustum;
+
+    void captureFrustum(WorldExtractionContext context) {
+        this.frustum = context.frustum();
+    }
 
     void render(
         WorldRenderContext context,
@@ -39,6 +47,20 @@ final class FireflyRenderer {
         VertexConsumer consumer = consumers.getBuffer(renderType);
         for (int particleIndex = 0; particleIndex < fireflies.size(); particleIndex++) {
             FireflyParticle firefly = fireflies.get(particleIndex);
+            float centerX = firefly.x(partialTick);
+            float centerY = firefly.y(partialTick);
+            float centerZ = firefly.z(partialTick);
+            boolean visible = ParticleVisibility.isVisible(
+                frustum,
+                centerX,
+                centerY,
+                centerZ,
+                firefly.size() * 0.5f
+            );
+            firefly.setVisible(visible);
+            if (!visible) {
+                continue;
+            }
             List<FireflyParticle.Trail> trails = firefly.trails();
             int total = trails.size();
             for (int trailIndex = 0; trailIndex < total; trailIndex++) {

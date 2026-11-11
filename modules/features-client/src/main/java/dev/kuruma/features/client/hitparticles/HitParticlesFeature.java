@@ -102,6 +102,7 @@ public final class HitParticlesFeature implements Feature {
             );
             return InteractionResult.PASS;
         });
+        WorldRenderEvents.END_EXTRACTION.register(renderer::captureFrustum);
         WorldRenderEvents.AFTER_ENTITIES.register(this::render);
     }
 

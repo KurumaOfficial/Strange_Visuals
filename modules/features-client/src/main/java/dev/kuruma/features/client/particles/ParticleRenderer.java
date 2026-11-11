@@ -7,10 +7,12 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.render.PaletteColor;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.render.KurumaRenderTypes;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -41,12 +43,22 @@ public final class ParticleRenderer {
     private final int[] palette = new int[4];
     private int[] linkStamp = new int[32];
     private int linkStampCounter;
+    private Frustum frustum;
     private final org.joml.Quaternionf spinRotation = new org.joml.Quaternionf();
     private long frameTime;
     private boolean usedLines;
 
     public ParticleRenderer(ThemeService theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
+    }
+
+    /**
+     * Caches the extraction frustum used for Soup-style visibility culling.
+     *
+     * @param context extraction context
+     */
+    public void captureFrustum(WorldExtractionContext context) {
+        this.frustum = context.frustum();
     }
 
     /**
@@ -78,12 +90,23 @@ public final class ParticleRenderer {
         for (int index = 0; index < particles.size(); index++) {
             WorldParticle particle = particles.get(index);
             ParticleMode mode = particle.mode();
-            if (mode == ParticleMode.NETWORK) {
+            float worldX = particle.x(partialTick);
+            float worldY = particle.y(partialTick);
+            float worldZ = particle.z(partialTick);
+            boolean visible = ParticleVisibility.isVisible(
+                frustum,
+                worldX,
+                worldY,
+                worldZ,
+                particle.scale() * WORLD_SCALE
+            );
+            particle.setVisible(visible);
+            if (!visible || mode == ParticleMode.NETWORK) {
                 continue;
             }
-            float x = particle.x(partialTick) - (float) cameraPos.x;
-            float y = particle.y(partialTick) - (float) cameraPos.y;
-            float z = particle.z(partialTick) - (float) cameraPos.z;
+            float x = worldX - (float) cameraPos.x;
+            float y = worldY - (float) cameraPos.y;
+            float z = worldZ - (float) cameraPos.z;
             float alpha = particle.alpha();
             if (mode.textured()) {
                 Identifier texture = texture(mode, particle.glyphTexture());
@@ -285,7 +308,7 @@ public final class ParticleRenderer {
         networkScratch.clear();
         for (int index = 0; index < particles.size(); index++) {
             WorldParticle particle = particles.get(index);
-            if (particle.mode() == ParticleMode.NETWORK) {
+            if (particle.mode() == ParticleMode.NETWORK && particle.visible()) {
                 networkScratch.add(particle);
             }
         }
