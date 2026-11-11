@@ -57,6 +57,9 @@ constants can differ even when the Soup geometry matches.
 | `ambientparticles.png` | AmbientParticles Stars default at `-36.87 80 -74.49`, first person, pitch `-10`. |
 | `ambientparticles-firefly.png` | AmbientParticles Firefly-only mode after six seconds of 20-tick trail buildup. |
 | `ambientparticles-network.png` | AmbientParticles Network-only mode at five-block links and five-link cap. |
+| `targetrender.png` | TargetRender Legacy/Capture bracket on the FakePlayer dummy three blocks ahead. |
+| `targetrender-circle.png` | TargetRender Circle band around the FakePlayer dummy. |
+| `targetrender-ghosts.png` | TargetRender Ghosts Soft/Plasma trail around the FakePlayer dummy. |
 | `bossbars.png` | Red 65%, green 30% and yellow 100% boss bars. |
 | `armor.png` | Armor without HotBar, four diamond pieces, vanilla hotbar slices. |
 | `playerinfo.png` | PlayerInfo Horizontal/Split, BPS + TPS + XYZ. |

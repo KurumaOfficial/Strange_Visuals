@@ -765,8 +765,9 @@ stay `CANDIDATE` until a Soup 1.21.4 golden confirms the preset framing and the 
 
 1.21.11 has no `DrawEvent`; the arrow/marker render through the HUD bridge. `GpsTextureQuad`
 implements `GuiElementRenderState` with four independent vertex colors, so the Soup bottom fade is
-preserved without a new pipeline. `GPS-001..021` stay `CANDIDATE` until a Soup 1.21.4 golden
-confirms the anchor offsets and projection margins.
+preserved without a new pipeline. `GPS-001..021` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
+sub-pixel anchor offsets and projection margins; the qualitative reference already matches the
+arrow/pin screen coordinates.
 
 ### 3.20. Bright (Soup `Bright` module)
 
@@ -950,8 +951,9 @@ confirms the exact sound set and volume behavior.
 1.21.11 has no per-frame immediate world renderer for this feature; the bubble uses
 `RenderTypes.entityTranslucentEmissive` with alpha-converted Soup circle masks and flushes one
 batch after all bubbles. The Soup `Holo` style is renamed `Aura` under the Kuruma naming rule.
-`BB-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive glow, exact
-billboard orientation and alpha/scale timing.
+`BB-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
+additive glow, exact billboard orientation and alpha/scale timing; the qualitative reference already
+shows a brighter/whiter Portal ring with a stronger additive glow than Kuruma's softer/pinker ring.
 
 ### 3.28. FakePlayer (Soup `FakePlayer` module)
 
@@ -1037,8 +1039,9 @@ golden confirms the exact cone proportions and gradient direction.
 the client tick from the take-off transition plus upward velocity; a normal jump and the devtools
 `jump` command both trigger it. The circle renders with
 `RenderTypes.entityTranslucentEmissive` and the shared alpha-converted Soup circle masks; the Soup
-`Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until a Soup 1.21.4 golden confirms
-the ground-plane orientation, quad size and stage timing.
+`Holo` style is renamed `Aura`. `JC-001..021` stay `CANDIDATE` until the automated same-version Soup
+1.21.4 pixel diff confirms the ground-plane orientation, quad size and stage timing; the qualitative
+reference already shows Soup's wider, soft additive ring against Kuruma's crisper, smaller quad.
 
 ### 3.31. NameProtect (Soup `NameProtect` module)
 
@@ -1116,8 +1119,9 @@ golden confirms the six presets and crossbow behavior.
 `UUID → List<Trail>` map in the feature. Soup uses a custom `POSITION_COLOR` layer with culling
 disabled and no depth write; Kuruma reuses `debugQuads` for the ribbon and `lines` for debug edges
 (one batch flush each), and `entityTranslucentEmissive` with the ported firefly texture for Tail
-billboards. `TR-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the ribbon shading
-and tail blend.
+billboards. `TR-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff
+confirms the ribbon shading and tail blend; the qualitative reference already shows that Soup's
+ribbon is longer and more translucent with a stronger gradient.
 
 ### 3.34. KeyBind (Soup `KeyBind` module)
 
@@ -1182,8 +1186,10 @@ TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 1.21.11 exposes no per-target immediate renderer, so Legacy/Ghosts use
 `entityTranslucentEmissive` billboards and Circle uses `lines` with per-vertex colors and widths.
 The ten legacy masks and two bloom masks are converted to white RGB + luminance alpha; colored
-legacy art keeps its RGB. `TG-001..022` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the
-exact quad size, billboard order and ghost trajectories.
+legacy art keeps its RGB. The Soup `1.21.4` references confirm the Capture/Circle/Ghosts families and
+the FakePlayer framing. `TG-001..022` stay `CANDIDATE` until the automated same-version Soup 1.21.4
+pixel diff confirms the exact quad size, rotation/scale phase and ghost trajectories, because Kuruma
+still uses alpha billboards/lines while Soup uses additive textured batches.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 
@@ -1212,8 +1218,10 @@ exact quad size, billboard order and ghost trajectories.
 
 1.21.11 exposes `ClientboundEntityEventPacket` status 35 through
 `ClientPacketListener.handleEntityEvent`; the hook cancels vanilla handling, replays `TOTEM_USE` and
-the floating item, and forwards the entity to the feature. `TPP-001..020` stay `CANDIDATE` until a
-Soup 1.21.4 golden confirms the texture set, additive blend and emitter timing.
+the floating item, and forwards the entity to the feature. The Soup `1.21.4` reference shows much
+larger, softer and brighter additive Bloom glows than Kuruma's small dense dots.
+`TPP-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
+texture set, additive blend and emitter timing.
 
 ### 3.38. HitParticles (Soup `HitParticles` module)
 
@@ -1242,8 +1250,9 @@ Soup 1.21.4 golden confirms the texture set, additive blend and emitter timing.
 
 The `AttackEntityCallback` listener must be registered before `FakePlayer`, otherwise Fabric stops
 the callback chain at FakePlayer's `FAIL` result and no hit particles spawn on the training dummy.
-`HP-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the additive blend, particle
-scale and hit-position offset.
+`HP-001..020` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
+additive blend, particle scale and hit-position offset; the qualitative reference already shows a
+larger, brighter and denser burst than Kuruma's small, sparse particles.
 
 ### 3.39. AmbientParticles (Soup `AmbientParticles` module)
 
