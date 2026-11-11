@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -337,11 +338,16 @@ final class TargetHudRenderer {
 
         float progress = 0.0f;
         if (target.isUsingItem()) {
-            int duration = Math.max(1, usingItem.getUseDuration(target));
-            progress = Math.max(
-                0.0f,
-                Math.min(1.0f, target.getTicksUsingItem(partialTick) / (float) duration)
-            );
+            int duration = baseUseDuration(usingItem.getUseAnimation());
+            if (duration < 0) {
+                duration = Math.max(1, usingItem.getUseDuration(target));
+            }
+            if (duration > 0) {
+                progress = Math.max(
+                    0.0f,
+                    Math.min(1.0f, target.getTicksUsingItem(partialTick) / (float) duration)
+                );
+            }
         }
         if (progress > 0.0f) {
             int primary = theme.primaryClientColor();
@@ -359,6 +365,26 @@ final class TargetHudRenderer {
             );
         }
         graphics.renderItem(usingItem, Math.round(panelX + 3.0f), Math.round(panelY + 3.0f));
+    }
+
+    /**
+     * Returns Soup's special use duration for the item-use arc.
+     *
+     * <p>Soup's {@code ItemUtil.maxUseTick} overrides food, crossbow/spear and bow durations instead
+     * of using the stack's own use duration. A negative value means the stack duration should be
+     * used; zero suppresses the arc.</p>
+     *
+     * @param animation item use animation
+     * @return fixed duration, {@code 0} to suppress, or {@code -1} for the stack value
+     */
+    static int baseUseDuration(ItemUseAnimation animation) {
+        return switch (animation) {
+            case EAT, DRINK -> 32;
+            case CROSSBOW, SPEAR -> 10;
+            case BOW -> 20;
+            case BLOCK -> 0;
+            default -> -1;
+        };
     }
 
     private void drawPanel(

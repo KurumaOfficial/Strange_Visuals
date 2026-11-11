@@ -68,7 +68,9 @@ not change the production `[Fake]` dummy name.
 next to the main panel and shows the apple while the dummy is in the eating pose. The arc is
 submitted from the same progress through `sdf_arc`; at this 24 px size its band is largely overlapped
 by the 16x16 item icon and the panel outline, so the golden documents the panel and use-trigger path
-rather than a separable arc ring.
+rather than a separable arc ring. The arc duration now follows Soup's `maxUseTick` table
+(food/drink 32, crossbow/spear 10, bow 20, block suppressed) instead of always using the stack
+duration.
 
 Both panels were compared side by side with `tests/golden/soup-1.21.4/targethud.png` and
 `targethud-equipment.png`: panel/face/name/HP-bar positions and the equipment strip geometry match at
