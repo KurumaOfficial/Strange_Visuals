@@ -46,6 +46,26 @@ class SdfPanelBatchRenderStateTest {
     }
 
     @Test
+    void presizedBuilderStillGrowsForExtraQuads() {
+        SdfPanelBatchRenderState.Builder builder = new SdfPanelBatchRenderState.Builder(
+            Pipelines.SDF_PANEL,
+            TextureSetup.noTexture(),
+            new Matrix3x2f(),
+            null,
+            1
+        );
+        builder.addFill(0.0f, 0.0f, 10.0f, 10.0f, 0xFF112233, 1, SdfCorners.ALL, 0.5f);
+        builder.addFill(10.0f, 0.0f, 20.0f, 10.0f, 0xFF445566, 1, SdfCorners.ALL, 0.5f);
+
+        SdfPanelBatchRenderState state = builder.build();
+
+        assertNotNull(state);
+        RecordingConsumer consumer = new RecordingConsumer();
+        state.buildVertices(consumer);
+        assertEquals(8, consumer.vertices);
+    }
+
+    @Test
     void emptyBatchBuildsNothing() {
         SdfPanelBatchRenderState.Builder builder = new SdfPanelBatchRenderState.Builder(
             Pipelines.SDF_PANEL,
