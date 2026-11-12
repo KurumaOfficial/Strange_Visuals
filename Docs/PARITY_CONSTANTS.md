@@ -1343,6 +1343,8 @@ firefly particles cache the extraction frustum and use Soup's visible-state agin
 particles freeze for 19 invisible ticks and then age by the accumulated count, matching
 `AbstractParticle.update`, while invisible fireflies lose two ticks per tick. The hot path
 approximates Soup's tiny AABB with seven point tests instead of allocating a box per particle.
+When the world pose is identity, firefly quads use a pre-rotated camera basis and raw vertex
+positions, skipping the per-trail pose composition and per-vertex matrix multiply.
 Textured world particles resolve their atlas identifier once at spawn through `ParticleTextures`;
 the render loop reuses the cached `Identifier` and render type instead of building a path string every
 frame. `WorldParticle` also stores its additive `RenderType`, and the renderer batches textures through

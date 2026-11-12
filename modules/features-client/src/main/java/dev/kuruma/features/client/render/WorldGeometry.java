@@ -173,6 +173,23 @@ public final class WorldGeometry {
     }
 
     /**
+     * Returns whether a pose entry is the identity transform.
+     *
+     * <p>World render events usually provide an identity base pose; callers can then emit raw
+     * vertex positions and skip the per-vertex matrix multiply.</p>
+     *
+     * @param pose pose entry
+     * @return {@code true} when the position matrix is exactly identity
+     */
+    public static boolean isIdentity(PoseStack.Pose pose) {
+        org.joml.Matrix4f matrix = pose.pose();
+        return matrix.m00() == 1.0f && matrix.m01() == 0.0f && matrix.m02() == 0.0f && matrix.m03() == 0.0f
+            && matrix.m10() == 0.0f && matrix.m11() == 1.0f && matrix.m12() == 0.0f && matrix.m13() == 0.0f
+            && matrix.m20() == 0.0f && matrix.m21() == 0.0f && matrix.m22() == 1.0f && matrix.m23() == 0.0f
+            && matrix.m30() == 0.0f && matrix.m31() == 0.0f && matrix.m32() == 0.0f && matrix.m33() == 1.0f;
+    }
+
+    /**
      * Multiplies the existing alpha channel by a factor.
      *
      * @param color  ARGB color
