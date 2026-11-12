@@ -884,6 +884,9 @@ part offsets and break timing.
 suppresses vanilla and the feature draws in the same pass with the vanilla `debug_quads` and `lines`
 render types. The crosshair check matches Soup's `BlockHitResult` type filter. `BH-001..009` stay
 `CANDIDATE` until a Soup 1.21.4 golden confirms the exact fill shade and line thickness.
+`WorldGeometry.drawBox` emits raw fill/line vertices when the world pose is identity and keeps the
+pose path as a fallback; the `raw_pose` debug switch A/B-tested the block outline with a mean
+channel delta below `0.1/255`, inside the animated-background noise.
 
 ### 3.25. Hitboxes (Soup `Hitboxes` module)
 

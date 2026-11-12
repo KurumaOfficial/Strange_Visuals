@@ -22,7 +22,30 @@ public final class WorldGeometry {
     /** Soup {@code drawBox} box expansion. */
     public static final double INFLATE = 0.001;
 
+    private static volatile boolean rawPoseEnabled = true;
+
     private WorldGeometry() {
+    }
+
+    /**
+     * Enables or disables the identity-pose raw vertex fast paths.
+     *
+     * <p>This is a development switch for A/B visual and frame-time checks; production code always
+     * leaves it enabled.</p>
+     *
+     * @param enabled {@code true} to use raw paths when the pose is identity
+     */
+    public static void setRawPoseEnabled(boolean enabled) {
+        rawPoseEnabled = enabled;
+    }
+
+    /**
+     * Returns whether the identity-pose raw vertex fast paths are enabled.
+     *
+     * @return {@code true} when raw paths are enabled
+     */
+    public static boolean isRawPoseEnabled() {
+        return rawPoseEnabled;
     }
 
     /**
@@ -51,6 +74,20 @@ public final class WorldGeometry {
         boolean drawFill,
         boolean drawOutline
     ) {
+        if (isIdentity(pose.last())) {
+            drawBoxRaw(
+                fill,
+                outline,
+                box,
+                x,
+                y,
+                z,
+                color,
+                drawFill,
+                drawOutline
+            );
+            return;
+        }
         double x1 = x + box.minX - INFLATE;
         double y1 = y + box.minY - INFLATE;
         double z1 = z + box.minZ - INFLATE;
@@ -79,6 +116,54 @@ public final class WorldGeometry {
             drawLine(pose, outline, x2, y2, z1, x2, y2, z2, color, LINE_WIDTH);
             drawLine(pose, outline, x2, y2, z2, x1, y2, z2, color, LINE_WIDTH);
             drawLine(pose, outline, x1, y2, z2, x1, y2, z1, color, LINE_WIDTH);
+        }
+    }
+
+    /**
+     * Emits a filled and/or outlined box with raw camera-relative positions.
+     *
+     * <p>Only used when the base pose is identity; the geometry, inflation, color and line width
+     * match {@link #drawBox}.</p>
+     */
+    private static void drawBoxRaw(
+        VertexConsumer fill,
+        VertexConsumer outline,
+        AABB box,
+        double x,
+        double y,
+        double z,
+        int color,
+        boolean drawFill,
+        boolean drawOutline
+    ) {
+        double x1 = x + box.minX - INFLATE;
+        double y1 = y + box.minY - INFLATE;
+        double z1 = z + box.minZ - INFLATE;
+        double x2 = x + box.maxX + INFLATE;
+        double y2 = y + box.maxY + INFLATE;
+        double z2 = z + box.maxZ + INFLATE;
+        if (drawFill && fill != null) {
+            int fillColor = multiplyAlpha(color, FILL_ALPHA);
+            quadRaw(fill, fillColor, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2);
+            quadRaw(fill, fillColor, x1, y1, z1, x1, y2, z1, x2, y2, z1, x2, y1, z1);
+            quadRaw(fill, fillColor, x2, y1, z1, x2, y2, z1, x2, y2, z2, x2, y1, z2);
+            quadRaw(fill, fillColor, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2);
+            quadRaw(fill, fillColor, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1);
+            quadRaw(fill, fillColor, x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1);
+        }
+        if (drawOutline && outline != null) {
+            drawLineRaw(outline, x1, y1, z1, x2, y1, z1, color, LINE_WIDTH);
+            drawLineRaw(outline, x2, y1, z1, x2, y1, z2, color, LINE_WIDTH);
+            drawLineRaw(outline, x2, y1, z2, x1, y1, z2, color, LINE_WIDTH);
+            drawLineRaw(outline, x1, y1, z2, x1, y1, z1, color, LINE_WIDTH);
+            drawLineRaw(outline, x1, y1, z2, x1, y2, z2, color, LINE_WIDTH);
+            drawLineRaw(outline, x1, y1, z1, x1, y2, z1, color, LINE_WIDTH);
+            drawLineRaw(outline, x2, y1, z2, x2, y2, z2, color, LINE_WIDTH);
+            drawLineRaw(outline, x2, y1, z1, x2, y2, z1, color, LINE_WIDTH);
+            drawLineRaw(outline, x1, y2, z1, x2, y2, z1, color, LINE_WIDTH);
+            drawLineRaw(outline, x2, y2, z1, x2, y2, z2, color, LINE_WIDTH);
+            drawLineRaw(outline, x2, y2, z2, x1, y2, z2, color, LINE_WIDTH);
+            drawLineRaw(outline, x1, y2, z2, x1, y2, z1, color, LINE_WIDTH);
         }
     }
 
@@ -259,6 +344,9 @@ public final class WorldGeometry {
      * @return {@code true} when the position matrix is exactly identity
      */
     public static boolean isIdentity(PoseStack.Pose pose) {
+        if (!rawPoseEnabled) {
+            return false;
+        }
         org.joml.Matrix4f matrix = pose.pose();
         return matrix.m00() == 1.0f && matrix.m01() == 0.0f && matrix.m02() == 0.0f && matrix.m03() == 0.0f
             && matrix.m10() == 0.0f && matrix.m11() == 1.0f && matrix.m12() == 0.0f && matrix.m13() == 0.0f
@@ -318,5 +406,27 @@ public final class WorldGeometry {
         consumer.addVertex(entry, (float) x2, (float) y2, (float) z2).setColor(color);
         consumer.addVertex(entry, (float) x3, (float) y3, (float) z3).setColor(color);
         consumer.addVertex(entry, (float) x4, (float) y4, (float) z4).setColor(color);
+    }
+
+    private static void quadRaw(
+        VertexConsumer consumer,
+        int color,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        double x3,
+        double y3,
+        double z3,
+        double x4,
+        double y4,
+        double z4
+    ) {
+        consumer.addVertex((float) x1, (float) y1, (float) z1).setColor(color);
+        consumer.addVertex((float) x2, (float) y2, (float) z2).setColor(color);
+        consumer.addVertex((float) x3, (float) y3, (float) z3).setColor(color);
+        consumer.addVertex((float) x4, (float) y4, (float) z4).setColor(color);
     }
 }

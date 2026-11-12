@@ -19,6 +19,7 @@ import dev.kuruma.api.social.ClientUserManagementService;
 import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
+import dev.kuruma.features.client.render.WorldGeometry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
@@ -37,7 +38,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.EntityHitResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -164,6 +164,7 @@ public final class DebugCommandExecutor {
             case "open_chat" -> openChat();
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
+            case "raw_pose" -> rawPose(arguments);
             case "tablist" -> tablist(arguments);
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
@@ -287,6 +288,14 @@ public final class DebugCommandExecutor {
         boolean hidden = arguments.has("hidden") && arguments.get("hidden").getAsBoolean();
         minecraft.options.hideGui = hidden;
         return result("hide_gui", true);
+    }
+
+    private JsonObject rawPose(JsonObject arguments) {
+        boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
+        WorldGeometry.setRawPoseEnabled(enabled);
+        JsonObject response = result("raw_pose", true);
+        response.addProperty("enabled", enabled);
+        return response;
     }
 
     private JsonObject tablist(JsonObject arguments) {

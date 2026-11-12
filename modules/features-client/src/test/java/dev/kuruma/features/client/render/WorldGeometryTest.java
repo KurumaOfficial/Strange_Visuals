@@ -52,4 +52,16 @@ class WorldGeometryTest {
 
         assertTrue(WorldGeometry.isIdentity(pose.last()));
     }
+
+    @Test
+    void rawPoseToggleDisablesIdentityFastPath() {
+        PoseStack pose = new PoseStack();
+        WorldGeometry.setRawPoseEnabled(false);
+        try {
+            assertFalse(WorldGeometry.isIdentity(pose.last()));
+        } finally {
+            WorldGeometry.setRawPoseEnabled(true);
+        }
+        assertTrue(WorldGeometry.isIdentity(pose.last()));
+    }
 }

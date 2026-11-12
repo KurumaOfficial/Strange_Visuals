@@ -71,6 +71,8 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 |---|---|---|
 | `open_menu` | — | открыть меню Kuruma |
 | `close_menu` | — | закрыть текущий screen |
+| `hide_gui` | `hidden` | скрыть/показать HUD через `options.hideGui` |
+| `raw_pose` | `enabled` (optional, default `true`) | включить/выключить identity-pose raw vertex paths для A/B проверок визуала и frame time |
 | `clear_chat` | — | очистить историю чата (для чистых capture) |
 | `hit_result` | — | текущий `Minecraft.hitResult`: тип, позиция, блок или сущность |
 | `vanilla_particles` | `mode` | `ALL`, `DECREASED` или `MINIMAL`; скрыть ванильные частицы для чистых capture |
