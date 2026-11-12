@@ -1964,3 +1964,24 @@ JFR stack reaches `ByteBufferBuilder.reserve` from `BufferBuilder.beginVertex` p
 only from buffer growth, so a larger/persistent buffer cannot remove the sampled cost. The
 prototype was reverted; no code or visual baseline change was kept. Future TargetRender work must
 target per-vertex emission or the native/vanilla path, not buffer capacity.
+## 9. Direct POSITION_TEX_COLOR ghost writer rejected (2026-11-12)
+
+A second prototype replaced `BufferBuilder` for the ghost quads with `GhostMeshWriter`: one
+reserved block per frame, native position/ABGR/UV writes and a hand-built `MeshData`/`DrawState`.
+The vertex bytes and draw state matched `BufferBuilder` in `GhostMeshWriterTest`, and JFR proved
+the path executed (4 native ghost-writer samples, `ByteBufferBuilder.reserve` 0 in the ON
+recording). However, the fallback `GhostBillboard.emit(VertexConsumer)` still appeared (37
+samples) on frames whose caller is not a `BufferSource`, and the direct path adds its own draw and
+buffer upload.
+
+A/B on the actually compiled classes, two opposite-order 15 s runs:
+
+- ON, run A: mean 2.0976 ms, median 1.860 ms; OFF: mean 2.0131 ms, median 1.789 ms
+- ON, run B: mean 2.0511 ms, median 1.838 ms; OFF: mean 2.0005 ms, median 1.784 ms
+- combined ON 2.0737 ms (~482 FPS) vs OFF 2.0067 ms (~498 FPS): about 3.3% slower on the direct path
+
+An earlier apparent 3.5% win was invalid: that client had been launched before `GhostMeshWriter`
+was compiled, so `ghost_mesh` was a no-op and the runs measured the same renderer. The class
+timestamps and the JFR stacks caught the mistake. The prototype was reverted in `d8886af`; no
+code or visual baseline change is kept. Future profiling must verify the actual runtime path first,
+then use opposite-order A/B plus JFR stack evidence.
