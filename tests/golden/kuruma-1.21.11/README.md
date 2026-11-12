@@ -9,3 +9,8 @@ measured Watermark width are recorded in `Docs/PARITY_CONSTANTS.md`.
 
 Runtime captures for the new font are in `font-migration-2026-11-12/` together with the scene and
 settings used for each image.
+
+A reproducible per-feature baseline captured with `tools/golden/capture-hud.ps1` lives in
+`current-hud/`. Its scene, base features and TargetHud backdrop are documented in
+`tools/golden/README.md`. The Watermark frame contains the live FPS counter, so that image is
+layout-stable but not byte-stable; re-run the harness instead of diffing it byte-for-byte.
