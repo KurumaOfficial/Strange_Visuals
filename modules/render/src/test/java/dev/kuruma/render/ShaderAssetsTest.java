@@ -10,6 +10,7 @@ class ShaderAssetsTest {
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_solid.vsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_solid.fsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_rect.vsh"));
+        assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_panel.fsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_rect.fsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/sdf_outline.fsh"));
         assertNotNull(getClass().getResource("/assets/kuruma/shaders/core/gui_text.vsh"));

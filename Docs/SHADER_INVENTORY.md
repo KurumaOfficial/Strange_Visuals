@@ -61,9 +61,8 @@ the Soup shader port starts.
 | # | Шейдер | Пара | Целевой пайплайн | Статус |
 |---|---|---|---|---|
 | K1 | `kuruma:core/gui_solid` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_solid`, `kuruma:pipeline/trail_ribbon` | `PORTED` (new) |
-| K2 | `kuruma:core/sdf_rect` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_rect` | `PORTED` (new) |
+| K2 | `kuruma:core/sdf_panel` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_panel` | `PORTED` (merged fill/outline) |
 | K3 | `kuruma:core/gui_text` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_text` | `PORTED` (new) |
-| K4 | `kuruma:core/sdf_outline` | `.vsh` (`sdf_rect.vsh`) / `.fsh` | `kuruma:pipeline/sdf_outline` | `PORTED` (new) |
 | K5 | `kuruma:core/sdf_arc` | `.vsh` / `.fsh` | `kuruma:pipeline/sdf_arc` | `PORTED` (new) |
 | K6 | `kuruma:core/particle_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/particle_additive`, `kuruma:pipeline/particle_additive_overlay`, `kuruma:pipeline/particle_smoke` | `PORTED` (new) |
 | K7 | `kuruma:core/gui_textured` | `.vsh` / `.fsh` | `kuruma:pipeline/gui_textured_additive`, `kuruma:pipeline/gui_textured_screen` | `PORTED` (new) |
@@ -87,41 +86,41 @@ shader or pipeline is introduced. A linear-filter check against Soup's image ren
 of the Watermark golden task.
 
 The `F010 HotBar` items, status-bar icons and experience icon use the vanilla item/`GUI_TEXTURED`
-paths; the HotBar panel/selection/bars reuse `sdf_rect`, `sdf_outline` and `gui_text`. No new shader
+paths; the HotBar panel/selection/bars reuse `sdf_panel` and `gui_text`. No new shader
 is introduced.
 
 The `F020 CrossHair` default Cross uses `GuiSolidRenderState` on the existing `gui_solid` shader;
 invert mode uses the same shader with Blaze3D `BlendFunction.INVERT` (`kuruma:pipeline/gui_invert`).
-Blob reuses `sdf_rect`; Ring attack progress uses the new `core/sdf_arc` shader. The new
+Blob reuses `sdf_panel`; Ring attack progress uses the new `core/sdf_arc` shader. The new
 `sdf_arc.vsh`/`sdf_arc.fsh` pair and `kuruma:pipeline/sdf_arc` are introduced for this primitive.
 
-The `F013 ModulesList` rows reuse `sdf_rect`+`sdf_outline` for the 3 px rounded panel, `gui_solid`
+The `F013 ModulesList` rows reuse `sdf_panel` for the 3 px rounded panel, `gui_solid`
 for the 2.5 px side line and `gui_text` for the Inter 15 names. No new shader file is introduced.
 
-The `F018 TargetHud` panel/health bar reuse `sdf_rect`/`sdf_outline`, names and HP strings use
+The `F018 TargetHud` panel/health bar reuse `sdf_panel`, names and HP strings use
 `gui_text`, the skin face uses vanilla `GUI_TEXTURED`, and the textured particle atlases now use K7's
 `gui_textured_additive` pipeline with alpha-normalized RGBA textures. Cube/Pyramid particles draw
 the `5 × size` bloom before their wireframes, and Network2D links use `KurumaRender.line` on the
 existing `gui_solid` pipeline. The item-use progress ring reuses the new `core/sdf_arc` shader.
 
-The `F016 Potions` panel/header reuse `sdf_rect`/`sdf_outline`, the header and effect rows use
+The `F016 Potions` panel/header reuse `sdf_panel`, the header and effect rows use
 `gui_text`, and the header icon plus vanilla `Gui.getMobEffectSprite` effect sprites use
 `RenderPipelines.GUI_TEXTURED`. No new shader or pipeline is introduced.
 
-The `F012 Inventory` panel/header reuse `sdf_rect`/`sdf_outline` and the header uses `gui_text` plus
+The `F012 Inventory` panel/header reuse `sdf_panel` and the header uses `gui_text` plus
 the `GUI_TEXTURED` icon. Live inventory stacks are drawn through vanilla `GuiGraphics.renderItem`
 and `renderItemDecorations` under a 0.5 pose scale; no Kuruma shader is introduced.
 
-The `F017 ScoreBoard` panel/header reuse `sdf_rect`/`sdf_outline` and all title/entry text uses
+The `F017 ScoreBoard` panel/header reuse `sdf_panel` and all title/entry text uses
 `gui_text`. The replacement panel is accompanied by a new `VanillaHudElement.SCOREBOARD` bit and a
 `GuiMixin` cancellation of the vanilla sidebar; no shader or pipeline is introduced.
 
-The `F015 PlayerInfo` panels reuse `sdf_rect`/`sdf_outline`, values use `gui_text`, separators use
+The `F015 PlayerInfo` panels reuse `sdf_panel`, values use `gui_text`, separators use
 the `gui_solid` quad and the LA icon masks use `GUI_TEXTURED` after alpha normalization. TPS is fed
 by a read-only `ClientPacketListenerMixin` hook on `handleSetTime`; no shader or pipeline is
 introduced.
 
-The `F007 BossBars` tracks/washes/progress fills reuse `sdf_rect`, the squared growing edge and
+The `F007 BossBars` tracks/washes/progress fills reuse `sdf_panel`, the squared growing edge and
 names use `gui_solid`/`gui_text`. The vanilla overlay is suppressed by `BossBarHudMixin`, which also
 exposes the live `events` map through the `BossBarSource` interface; no shader or pipeline is
 introduced.
@@ -134,11 +133,11 @@ The `F021 Icons` feature has no draws of its own. Its shared `IconStyle` only se
 to existing `GUI_TEXTURED` icon blits and toggles Watermark/PlayerInfo component icons; no shader or
 pipeline is introduced.
 
-The `F008 Consumable` panel reuses `sdf_rect`/`sdf_outline`; item cells use vanilla
+The `F008 Consumable` panel reuses `sdf_panel`; item cells use vanilla
 `GuiGraphics.renderItem` and `renderItemDecorations` under the configured pose scale. No shader or
 pipeline is introduced.
 
-The `F009 CoolDowns` panel/header reuse `sdf_rect`/`sdf_outline`, names/timers use `gui_text`, the
+The `F009 CoolDowns` panel/header reuse `sdf_panel`, names/timers use `gui_text`, the
 clock icon uses `GUI_TEXTURED` and row item icons use `GuiGraphics.renderItem` at half scale.
 Cooldown data arrives through a read-only `ClientPacketListenerMixin` hook on `handleItemCooldown`
 and the `CooldownFeedService` queue; no shader or pipeline is introduced.
@@ -252,9 +251,12 @@ wireframes. K7 reuses the vanilla `POSITION_TEX_COLOR` textured-quad contract wi
 per-frame pipeline allocation is introduced and both pipelines are precompiled in `KurumaRender`
 warm-up.
 
-K4 is a real border ring: the fragment stage subtracts the inner SDF from the outer SDF, so a
-panel's 70% fill stays translucent instead of being covered by an opaque outline rectangle. It is
-used by `HudPaint.panel` for Watermark and Armor.
+K2 also draws the real border ring: a negative packed thickness selects the outline branch, which
+subtracts the inner SDF from the outer SDF, so a panel's 70% fill stays translucent instead of being
+covered by an opaque outline rectangle. Fills and outlines therefore share one pipeline, and a
+fill submitted immediately before its outline merges into a single draw. `HudPaint.panel` uses it
+for every HUD panel. The vertex order and fragment math of both branches are unchanged; pixel
+parity was verified on the static module-list capture.
 
 Evidence: `:modules:render:test`, clean-client bundle smoke and
 `tests/golden/kuruma-1.21.11/infra/gui_pipelines.png`. These are infrastructure smokes, not Soup

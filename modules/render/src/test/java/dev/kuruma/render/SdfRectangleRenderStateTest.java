@@ -14,7 +14,7 @@ class SdfRectangleRenderStateTest {
     @Test
     void buildsFourVerticesWithSdfAttributes() {
         SdfRectangleRenderState state = new SdfRectangleRenderState(
-            Pipelines.SDF_RECT,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             new Matrix3x2f(),
             10,
@@ -37,14 +37,14 @@ class SdfRectangleRenderStateTest {
         assertEquals(40, consumer.height);
         assertEquals(128, consumer.radiusFixed);
         assertEquals(16, consumer.softnessFixed);
-        assertSame(Pipelines.SDF_RECT, state.pipeline());
+        assertSame(Pipelines.SDF_PANEL, state.pipeline());
         assertNull(state.scissorArea());
     }
 
     @Test
     void boundsFollowIdentityPose() {
         SdfRectangleRenderState state = new SdfRectangleRenderState(
-            Pipelines.SDF_RECT,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             new Matrix3x2f(),
             10,

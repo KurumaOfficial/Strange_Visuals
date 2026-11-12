@@ -16,7 +16,7 @@ class SdfGradientRectangleRenderStateTest {
     @Test
     void buildsFourVerticesInBilinearOrder() {
         SdfGradientRectangleRenderState state = new SdfGradientRectangleRenderState(
-            Pipelines.SDF_RECT,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             new Matrix3x2f(),
             10.5f,
@@ -45,13 +45,13 @@ class SdfGradientRectangleRenderStateTest {
         assertEquals(40, consumer.height);
         assertEquals(128, consumer.radiusFixed);
         assertEquals(16, consumer.softnessFixed);
-        assertSame(Pipelines.SDF_RECT, state.pipeline());
+        assertSame(Pipelines.SDF_PANEL, state.pipeline());
     }
 
     @Test
     void boundsRoundOutwardToWholePixels() {
         SdfGradientRectangleRenderState state = new SdfGradientRectangleRenderState(
-            Pipelines.SDF_RECT,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             new Matrix3x2f(),
             10.5f,

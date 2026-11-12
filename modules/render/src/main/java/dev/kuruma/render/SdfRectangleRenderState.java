@@ -8,7 +8,7 @@ import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import org.joml.Matrix3x2fc;
 
 /**
- * GUI render state for a rounded rectangle evaluated by {@code kuruma:core/sdf_rect}.
+ * GUI render state for a rounded rectangle evaluated by {@code kuruma:core/sdf_panel}.
  *
  * <p>Vertex data:</p>
  * <ul>

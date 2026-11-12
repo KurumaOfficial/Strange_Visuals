@@ -36,7 +36,7 @@ class GuiBoundsTest {
             .rotate((float) Math.toRadians(23.0))
             .scale(0.75f, 1.25f);
         SdfRectangleRenderState state = new SdfRectangleRenderState(
-            Pipelines.SDF_RECT,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             pose,
             10,

@@ -13,7 +13,7 @@ class SdfOutlineRectangleRenderStateTest {
     @Test
     void buildsBorderRingVertices() {
         SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
-            Pipelines.SDF_OUTLINE,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             new Matrix3x2f(),
             10.0f,
@@ -35,14 +35,37 @@ class SdfOutlineRectangleRenderStateTest {
         assertEquals(100, consumer.width);
         assertEquals(16, consumer.height);
         assertEquals(48, consumer.radiusFixed);
+        assertEquals(-32, consumer.thicknessFixed);
+        assertSame(Pipelines.SDF_PANEL, state.pipeline());
+    }
+
+    @Test
+    void legacyOutlineKeepsPositivePacking() {
+        SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
+            Pipelines.SDF_OUTLINE,
+            TextureSetup.noTexture(),
+            new Matrix3x2f(),
+            10.0f,
+            20.0f,
+            110.0f,
+            36.0f,
+            0xFF3A3A42,
+            3,
+            SdfCorners.ALL,
+            2.0f,
+            null
+        );
+        RecordingVertexConsumer consumer = new RecordingVertexConsumer();
+
+        state.buildVertices(consumer);
+
         assertEquals(32, consumer.thicknessFixed);
-        assertSame(Pipelines.SDF_OUTLINE, state.pipeline());
     }
 
     @Test
     void boundsRoundOutwardToWholePixels() {
         SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
-            Pipelines.SDF_OUTLINE,
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             new Matrix3x2f(),
             10.5f,

@@ -10,16 +10,18 @@ import org.joml.Matrix3x2fc;
 import java.util.Objects;
 
 /**
- * GUI render state for a rounded outline evaluated by {@code kuruma:core/sdf_outline}.
+ * GUI render state for a rounded outline evaluated by {@code kuruma:core/sdf_panel}.
  *
  * <p>Unlike drawing a filled outer rectangle and a filled inner rectangle, this state emits only
- * the border ring. The panel interior therefore keeps its own alpha and does not become opaque.</p>
+ * the border ring. The panel interior therefore keeps its own alpha and does not become opaque.
+ * The border thickness is packed as a negative value so the unified panel shader selects the ring
+ * mode while sharing the fill pipeline and draw.</p>
  *
  * <p>Vertex data:</p>
  * <ul>
  *   <li>{@code UV0} — local 0..1 coordinates;</li>
  *   <li>{@code UV1} — rectangle width and height in GUI pixels;</li>
- *   <li>{@code UV2} — corner radius and border thickness in 1/16 pixel units.</li>
+ *   <li>{@code UV2} — corner radius and negated border thickness in 1/16 pixel units.</li>
  * </ul>
  *
  * @param pipeline     outline pipeline
@@ -101,11 +103,12 @@ public record SdfOutlineRectangleRenderState(
         int height = Math.round(y1 - y0);
         int radiusFixed = SdfCorners.pack(radius, cornerMask);
         int thicknessFixed = Math.round(thickness * FIXED_POINT);
+        int packedThickness = pipeline == Pipelines.SDF_PANEL ? -thicknessFixed : thicknessFixed;
 
-        vertex(consumer, x0, y0, 0.0f, 0.0f, width, height, radiusFixed, thicknessFixed);
-        vertex(consumer, x0, y1, 0.0f, 1.0f, width, height, radiusFixed, thicknessFixed);
-        vertex(consumer, x1, y1, 1.0f, 1.0f, width, height, radiusFixed, thicknessFixed);
-        vertex(consumer, x1, y0, 1.0f, 0.0f, width, height, radiusFixed, thicknessFixed);
+        vertex(consumer, x0, y0, 0.0f, 0.0f, width, height, radiusFixed, packedThickness);
+        vertex(consumer, x0, y1, 0.0f, 1.0f, width, height, radiusFixed, packedThickness);
+        vertex(consumer, x1, y1, 1.0f, 1.0f, width, height, radiusFixed, packedThickness);
+        vertex(consumer, x1, y0, 1.0f, 0.0f, width, height, radiusFixed, packedThickness);
     }
 
     @Override
@@ -122,12 +125,12 @@ public record SdfOutlineRectangleRenderState(
         int width,
         int height,
         int radiusFixed,
-        int thicknessFixed
+        int packedThickness
     ) {
         consumer.addVertexWith2DPose(pose, x, y)
             .setColor(color)
             .setUv(u, v)
             .setUv1(width, height)
-            .setUv2(radiusFixed, thicknessFixed);
+            .setUv2(radiusFixed, packedThickness);
     }
 }

@@ -51,7 +51,9 @@
 
 ## 5. Follow-up (2026-11-06): SDF rounded rectangle
 
-- Добавлен `kuruma:pipeline/sdf_rect` с vertex layout `POSITION_COLOR + UV0 + UV1 + UV2`.
+- Добавлен `kuruma:pipeline/sdf_rect` с vertex layout `POSITION_COLOR + UV0 + UV1 + UV2`
+  (2026-11-12 объединён с обводкой в `kuruma:pipeline/sdf_panel`: знак упакованной толщины в
+  `UV2.y` выбирает заливку или кольцо, поэтому пара fill+outline сливается в один draw).
 - `SdfRectangleRenderState` передаёт размеры, радиус и softness в вершинных атрибутах.
 - `kuruma-hooks` реализует `GuiRenderBridge` и регистрируется через entrypoint
   `kuruma:gui_render_bridge`.

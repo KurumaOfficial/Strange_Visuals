@@ -162,6 +162,22 @@ list crop. The uncapped A/B still rejected it: eight 30 s phases measured `2.632
 so C2 already inlines and scalar-replaces the vanilla call; the branch only adds work. The change was
 reverted.
 
+Merged fill/outline panel pipeline (`2026-11-12`). Every HUD panel submitted a fill state with
+`SDF_RECT` and immediately an outline state with `SDF_OUTLINE`. The two pipelines were identical
+except for the fragment shader, so each panel forced a pipeline switch and two draw passes. The
+unified `SDF_PANEL` pipeline encodes the mode in the sign of the packed thickness in `UV2.y`
+(positive = fill softness, negative = ring thickness); the shader branches to the exact original
+fill or ring math. Fill and outline states now share a pipeline, keep their original vertex order,
+and merge into one GUI draw. Pixel parity was captured in one session with the `sdf_panel` switch:
+after the scene settled, merged and legacy captures of the 1262×673 static module-list scene were
+pixel-identical (0 differing pixels); the first merged capture differed by ±1 in 26.5k pixels while
+the theme fade was still settling, and the repeat capture was exact. The uncapped ABBA A/B
+(8 × 30 s, all 49 features) measured `3.6410 ms` / `274.7 FPS` merged versus `3.7683 ms` /
+`265.4 FPS` legacy; all four pairs favored merged, aggregate `3.4%` less frame time. A 20 s
+allocation recording per mode attributes `29.7 MB` to `GlRenderPass.<init>` merged versus `36.4 MB`
+legacy (-18.4%), with the per-pass `HashMap` node and key-iterator allocations dropping
+proportionally.
+
 #### Performance ceiling (2026-11-12)
 
 Two measurements show where the remaining headroom is. First, the all-features scene was timed at
@@ -513,7 +529,7 @@ geometry and animation curves.
 | POTION-029 | `POTION_MAX_MINUTES` | 60 | Soup `mins <= 60` | Duration | Порог `**:**` | `CANDIDATE` |
 | POTION-030 | `POTION_ICON_FADE_INDEX` | 8 | Soup `ColorUtil.fade(8)` | Header | Индекс анимации иконки | `CANDIDATE` |
 
-The panel and rows reuse the verified `sdf_rect`/`sdf_outline`/`gui_text`/`GUI_TEXTURED` paths; the
+The panel and rows reuse the verified `sdf_panel`/`gui_text`/`GUI_TEXTURED` paths; the
 effect icons use `Gui.getMobEffectSprite` with vanilla's `mob_effect` atlas. Soup draws the header
 with top-only rounding and the body with bottom-only rounding; Kuruma carries the corner mask in
 `UV2.x` and draws the body after the header, so the seam has square corners and a single outline.

@@ -89,7 +89,28 @@ public final class Pipelines {
         .build();
 
     /**
-     * GUI rounded-rectangle pipeline evaluated by {@code kuruma:core/sdf_rect}.
+     * GUI rounded-panel pipeline evaluated by {@code kuruma:core/sdf_panel}.
+     *
+     * <p>The sign of the packed thickness in {@code UV2.y} selects the fragment mode: positive is a
+     * filled rounded rectangle carrying softness, negative is the border ring carrying thickness.
+     * Fills and outlines share one pipeline so a fill and its outline merge into one draw while
+     * keeping the original vertex order.</p>
+     */
+    public static final RenderPipeline SDF_PANEL = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/sdf_panel"))
+        .withVertexShader(Kuruma.id("core/sdf_rect"))
+        .withFragmentShader(Kuruma.id("core/sdf_panel"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(SDF_RECT_FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * Legacy fill-only SDF pipeline kept for the {@code sdf_panel} A/B switch.
      */
     public static final RenderPipeline SDF_RECT = RenderPipeline.builder()
         .withLocation(Kuruma.id("pipeline/sdf_rect"))
@@ -105,9 +126,7 @@ public final class Pipelines {
         .build();
 
     /**
-     * GUI rounded-outline pipeline evaluated by {@code kuruma:core/sdf_outline}.
-     *
-     * <p>Emits only the border ring so the panel interior keeps its alpha.</p>
+     * Legacy ring-only SDF pipeline kept for the {@code sdf_panel} A/B switch.
      */
     public static final RenderPipeline SDF_OUTLINE = RenderPipeline.builder()
         .withLocation(Kuruma.id("pipeline/sdf_outline"))

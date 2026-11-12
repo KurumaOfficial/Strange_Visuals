@@ -9,7 +9,7 @@ import org.joml.Matrix3x2fc;
 
 /**
  * GUI render state for a four-corner gradient rounded rectangle evaluated by
- * {@code kuruma:core/sdf_rect}.
+ * {@code kuruma:core/sdf_panel}.
  *
  * <p>Colors are interpolated by the vertex stage exactly like a bilinear gradient:
  * {@code topLeft} → {@code topRight} across X and {@code topLeft} → {@code bottomLeft} across Y.
