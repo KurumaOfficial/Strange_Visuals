@@ -6,3 +6,6 @@ fully transparent space quads, so text layout differs from these images.
 
 Re-capture a scene before using its golden for a formal diff. The migration evidence and the
 measured Watermark width are recorded in `Docs/PARITY_CONSTANTS.md`.
+
+Runtime captures for the new font are in `font-migration-2026-11-12/` together with the scene and
+settings used for each image.
