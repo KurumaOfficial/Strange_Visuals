@@ -1351,7 +1351,9 @@ basis while Cube/Pyramid/Network2D lines emit raw positions, skipping the per-ob
 and per-vertex matrix multiplies; non-identity poses retain the matrix fallback. On the all-modes
 stress scene, JFR showed `renderNetwork` fall from 4.46% to 1.26% of execution samples and
 `FireflyRenderer` from 2.23% to 1.32%; `Matrix4f.rotate` and `Vector3f.mulPosition` dropped out of
-the top sample list after the raw-pose paths.
+the top sample list after the raw-pose paths. A same-session `raw_pose` A/B on the frozen all-modes
+scene measured `8.4166 ms` mean with raw paths versus `8.4239 ms` with the matrix fallback
+(`118.82` versus `118.71 FPS` at the 120 FPS cap), so the fast paths do not regress frame time.
 Textured world particles resolve their atlas identifier once at spawn through `ParticleTextures`;
 the render loop reuses the cached `Identifier` and render type instead of building a path string every
 frame. `WorldParticle` also stores its additive `RenderType`, and the renderer batches textures through
