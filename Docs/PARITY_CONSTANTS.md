@@ -247,6 +247,16 @@ because the last direct phase was a 2.62 ms outlier. The vanilla GUI renderer al
 consecutive states, and the per-state bounds checks plus group bookkeeping cost more than the
 remaining draw reduction. The collector and `hud_merge` switch were reverted.
 
+A lighter variant deferred only `GUI_TEXT` states (`hud_text_merge`): a queued string was flushed
+before any later non-text state whose bounds it intersected, so intersecting pairs kept their order
+while disjoint strings could merge at the end. Unit tests covered the disjoint move, the
+intersecting flush and multi-string order; the settled static frame was pixel-identical (0
+differing pixels). The dedicated ABBA was still negative in all four pairs: `2.0385` versus
+`1.9652`, `1.9657` versus `1.9349`, `1.9224` versus `1.8746` and `2.0378` versus `1.9815 ms`
+(aggregate `1.9898` versus `1.9382 ms`, -2.7%). Deferring the strings broke the existing local
+panel/text adjacency, and strings from different font atlases still could not merge, so the switch
+was reverted.
+
 The end-to-end HUD cost was measured again with the `hide_gui` switch on the same all-features
 scene after all three accepted changes: GUI visible `4.2629 ms` / 234.6 FPS versus hidden
 `3.3987 ms` / 294.2 FPS, so the HUD now costs `0.864 ms` per frame. Before the panel work the same
