@@ -45,7 +45,8 @@ public final class KurumaRender {
         Pipelines.PARTICLE_ADDITIVE,
         Pipelines.PARTICLE_ADDITIVE_OVERLAY,
         Pipelines.PARTICLE_SMOKE,
-        Pipelines.TRAIL_RIBBON
+        Pipelines.TRAIL_RIBBON,
+        Pipelines.TARGET_CIRCLE_BAND
     );
 
     private KurumaRender() {
