@@ -1944,3 +1944,23 @@ exposes the selected fix type but intentionally has no Discord RPC subsystem;
 5. Поставить `VERIFIED`.
 
 Кандидаты из аудита RECODE **не являются** подтверждёнными значениями Soup. Их нельзя считать финальными до проверки в 1.21.4-эталоне.
+
+## 7. Performance audit: TargetRender persistent ghost buffer (2026-11-12)
+
+The current 1.21.11 build was profiled on the dedicated server with all 49 features, GUI scale 2,
+vsync off and maxFps 260. JFR showed `ByteBufferBuilder.reserve` as the largest Java
+execution-sample bucket in the TargetRender ghost path. A prototype moved ghosts to a dedicated
+128 KiB persistent `ByteBufferBuilder`/`BufferSource` while keeping the same vertices and draw
+order.
+
+A/B with the `ghost_buffer` toggle, six 15 s phases (off/on/on/off/on/off), `frames.log`:
+
+- persistent ON: n=20760, mean 2.4403 ms, median 2.140 ms, p95 3.543 ms
+- persistent OFF: n=23400, mean 2.1817 ms, median 1.941 ms, p95 3.110 ms
+
+Earlier 8 s ABBA runs were contradictory (ON 2.0565 vs OFF 1.9981; then ON 2.1188 vs OFF 2.3146),
+so the difference is dominated by scene/thermal variance. The longer run does not show a win. The
+JFR stack reaches `ByteBufferBuilder.reserve` from `BufferBuilder.beginVertex` per vertex, not
+only from buffer growth, so a larger/persistent buffer cannot remove the sampled cost. The
+prototype was reverted; no code or visual baseline change was kept. Future TargetRender work must
+target per-vertex emission or the native/vanilla path, not buffer capacity.
