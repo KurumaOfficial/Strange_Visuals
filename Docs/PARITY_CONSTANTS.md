@@ -1457,7 +1457,12 @@ fallback. In the all-features JFR, `Matrix4f.rotate` had 297 samples with 94% of
 took 3.59%. Three uncapped interleaved `ghost_raw` sessions on the default Ghosts scene measured
 `2.5851` versus `2.6877 ms` (3 pairs), `2.5251` versus `2.5220 ms` (3 pairs, clock drift cancelled the
 effect), and an ABBA-ordered `2.4389` versus `2.6035 ms` (4 pairs); 8 of 10 pairs and all four ABBA
-pairs favored the raw path, aggregate about `3.5%` less frame time (`397` versus `384 FPS`).
+pairs favored the raw path, aggregate about `3.5%` less frame time (`397` versus `384 FPS`). A final
+post-refactor ABBA session stayed positive but was dominated by clock noise (`2.6171` versus
+`2.6766 ms`). Both particle pipelines use `POSITION_TEX_COLOR`, which stores only position, color and
+UV0; `BufferBuilder` drops normal/overlay/light writes for that format, so the raw emitter skips those
+three no-op calls per vertex. `GhostBillboardTest` pins both pipeline formats and asserts the raw path
+writes no auxiliary element, so the parity comparison covers exactly the bytes that reach the GPU.
 
 ### 3.40. KillEffect (Soup `KillEffect` module)
 

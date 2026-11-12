@@ -1,13 +1,19 @@
 package dev.kuruma.features.client.targetrender;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import dev.kuruma.features.client.perf.AllocationProbe;
 import dev.kuruma.features.client.render.WorldBillboard;
+import dev.kuruma.render.Pipelines;
 import org.joml.Quaternionf;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GhostBillboardTest {
     private static final int COLOR = 0xC08040FF;
@@ -43,12 +49,6 @@ class GhostBillboardTest {
                     1.0e-5f,
                     "position vertex=" + vertex + " axis=" + axis
                 );
-                assertEquals(
-                    reference.normals[vertex * 3 + axis],
-                    raw.normals[vertex * 3 + axis],
-                    1.0e-5f,
-                    "normal vertex=" + vertex + " axis=" + axis
-                );
             }
             for (int axis = 0; axis < 2; axis++) {
                 assertEquals(
@@ -58,9 +58,27 @@ class GhostBillboardTest {
                 );
             }
             assertEquals(reference.colors[vertex], raw.colors[vertex], "color vertex=" + vertex);
-            assertEquals(reference.overlays[vertex], raw.overlays[vertex], "overlay vertex=" + vertex);
-            assertEquals(reference.lights[vertex], raw.lights[vertex], "light vertex=" + vertex);
         }
+        assertEquals(0, raw.auxiliaryWrites, "raw emitter must not write absent attributes");
+        assertTrue(reference.auxiliaryWrites > 0, "reference writes the full WorldBillboard contract");
+    }
+
+    @Test
+    void particleFormatStoresOnlyPositionColorAndUv0() {
+        assertSame(
+            DefaultVertexFormat.POSITION_TEX_COLOR,
+            Pipelines.PARTICLE_ADDITIVE.getVertexFormat()
+        );
+        assertSame(
+            DefaultVertexFormat.POSITION_TEX_COLOR,
+            Pipelines.PARTICLE_SMOKE.getVertexFormat()
+        );
+        assertTrue(DefaultVertexFormat.POSITION_TEX_COLOR.contains(VertexFormatElement.POSITION));
+        assertTrue(DefaultVertexFormat.POSITION_TEX_COLOR.contains(VertexFormatElement.COLOR));
+        assertTrue(DefaultVertexFormat.POSITION_TEX_COLOR.contains(VertexFormatElement.UV0));
+        assertFalse(DefaultVertexFormat.POSITION_TEX_COLOR.contains(VertexFormatElement.NORMAL));
+        assertFalse(DefaultVertexFormat.POSITION_TEX_COLOR.contains(VertexFormatElement.UV1));
+        assertFalse(DefaultVertexFormat.POSITION_TEX_COLOR.contains(VertexFormatElement.UV2));
     }
 
     @Test
@@ -80,11 +98,9 @@ class GhostBillboardTest {
 
     private static final class RecordingConsumer implements VertexConsumer {
         private final float[] positions = new float[12];
-        private final float[] normals = new float[12];
         private final float[] uvs = new float[8];
         private final int[] colors = new int[4];
-        private final int[] overlays = new int[4];
-        private final int[] lights = new int[4];
+        private int auxiliaryWrites;
         private int count;
         private int current;
 
@@ -122,21 +138,19 @@ class GhostBillboardTest {
 
         @Override
         public VertexConsumer setUv1(int u, int v) {
-            overlays[current] = (v & 0xFFFF) << 16 | (u & 0xFFFF);
+            auxiliaryWrites++;
             return this;
         }
 
         @Override
         public VertexConsumer setUv2(int u, int v) {
-            lights[current] = (v & 0xFFFF) << 16 | (u & 0xFFFF);
+            auxiliaryWrites++;
             return this;
         }
 
         @Override
         public VertexConsumer setNormal(float x, float y, float z) {
-            normals[current * 3] = x;
-            normals[current * 3 + 1] = y;
-            normals[current * 3 + 2] = z;
+            auxiliaryWrites++;
             return this;
         }
 

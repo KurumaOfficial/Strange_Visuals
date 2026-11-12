@@ -1,8 +1,6 @@
 package dev.kuruma.features.client.targetrender;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -10,10 +8,17 @@ import org.joml.Vector3f;
  * Camera-facing ghost billboard that skips the PoseStack matrix composition.
  *
  * <p>The world pose is identity while world features render, so a ghost quad is only a camera
- * rotation, a uniform scale and a translation. The four rotated corner offsets and the rotated
- * normal are computed once per frame; each ghost then emits the same four vertices, UVs and colors
- * as {@link dev.kuruma.features.client.render.WorldBillboard#cameraFacing} without multiplying a
+ * rotation, a uniform scale and a translation. The four rotated corner offsets are computed once
+ * per frame; each ghost then emits the same four vertices, UVs and colors as
+ * {@link dev.kuruma.features.client.render.WorldBillboard#cameraFacing} without multiplying a
  * matrix per vertex. Non-identity world poses keep using the matrix path.</p>
+ *
+ * <p>Ghosts render through {@link dev.kuruma.render.Pipelines#PARTICLE_ADDITIVE} and
+ * {@link dev.kuruma.render.Pipelines#PARTICLE_SMOKE}, whose vertex format is
+ * {@code POSITION_TEX_COLOR}: position, color and UV0 only. Normal, overlay and light elements are
+ * absent from that format, so {@code WorldBillboard} writes for them are dropped by
+ * {@code BufferBuilder}; this emitter writes only the three stored elements instead of paying for
+ * those no-op lookups per vertex.</p>
  */
 final class GhostBillboard {
     /** Local corner offsets in quad order: bottom-left, bottom-right, top-right, top-left. */
@@ -34,10 +39,9 @@ final class GhostBillboard {
 
     private final float[] corners = new float[12];
     private final Vector3f scratch = new Vector3f();
-    private final Vector3f normal = new Vector3f();
 
     /**
-     * Pre-rotates the quad corners and normal for the current camera rotation.
+     * Pre-rotates the quad corners for the current camera rotation.
      *
      * @param rotation camera rotation applied to every ghost
      */
@@ -53,8 +57,6 @@ final class GhostBillboard {
             corners[corner * 3 + 1] = scratch.y;
             corners[corner * 3 + 2] = scratch.z;
         }
-        normal.set(0.0f, 0.0f, 1.0f);
-        rotation.transform(normal);
     }
 
     /**
@@ -82,10 +84,7 @@ final class GhostBillboard {
                     z + corners[corner * 3 + 2] * scale
                 )
                 .setColor(color)
-                .setUv(UV[corner * 2], UV[corner * 2 + 1])
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(normal.x, normal.y, normal.z);
+                .setUv(UV[corner * 2], UV[corner * 2 + 1]);
         }
     }
 }
