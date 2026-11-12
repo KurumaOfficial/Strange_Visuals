@@ -355,8 +355,10 @@ samples. `GuiTextBatchRenderState.Builder.add(..., width)` now accepts the width
 identical. This is a CPU-only cleanup: it is below frame-time noise and is not presented as an FPS
 gain. A runtime capture after `bd93d6f` reproduced the same static ModulesList frame; the list
 region differed only by the existing ≤8 LSB theme/fade drift and had no difference above 8/255,
-so the cached width is visually neutral. The audit therefore confirms the ceiling: after the
-panel/text batches and the merged SDF pipeline, the remaining time is native submission, not
+so the cached width is visually neutral. The pre-sized batches added in `826d48a` were likewise
+checked against the previous capture: the complete `1262×673` static frame had zero differing
+pixels, so the capacity change is visually neutral. The audit therefore confirms the ceiling: after
+the panel/text batches and the merged SDF pipeline, the remaining time is native submission, not
 Kuruma Java or allocation pressure.
 
 ---
