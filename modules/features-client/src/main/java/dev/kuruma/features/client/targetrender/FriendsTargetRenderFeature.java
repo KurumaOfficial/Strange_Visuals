@@ -251,6 +251,7 @@ public final class FriendsTargetRenderFeature implements Feature {
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float circle = Mth.lerp(partialTick, previousCircleStep, circleStep);
         double esp = Mth.lerp(partialTick, previousEspValue, espValue);
+        TargetRenderStyle style = settings.style();
         for (RenderCandidate candidate : uniqueTargets.values()) {
             float red = Mth.clamp(
                 (candidate.target.hurtTime - partialTick) / 10.0f,
@@ -267,7 +268,7 @@ public final class FriendsTargetRenderFeature implements Feature {
                 circle,
                 esp,
                 now,
-                settings.style()
+                style
             );
         }
     }

@@ -36,6 +36,7 @@ final class FriendsTargetRenderSettings {
     private final Setting<Float> speedMod;
     private final Setting<Float> maxDistance;
     private final List<Setting<?>> all;
+    private TargetRenderStyle cachedStyle;
 
     FriendsTargetRenderSettings() {
         this.colorMode = Settings.enumValue(
@@ -141,6 +142,9 @@ final class FriendsTargetRenderSettings {
             speedMod,
             maxDistance
         );
+        for (Setting<?> setting : all) {
+            setting.addChangeListener(() -> cachedStyle = null);
+        }
     }
 
     private boolean customColors() {
@@ -160,7 +164,11 @@ final class FriendsTargetRenderSettings {
     }
 
     TargetRenderStyle style() {
-        return new TargetRenderStyle(
+        TargetRenderStyle style = cachedStyle;
+        if (style != null) {
+            return style;
+        }
+        style = new TargetRenderStyle(
             colorMode(),
             colorCount(),
             colors(),
@@ -180,6 +188,8 @@ final class FriendsTargetRenderSettings {
             ghostSubdivision(),
             speedMod()
         );
+        cachedStyle = style;
+        return style;
     }
 
     TargetColorMode colorMode() {

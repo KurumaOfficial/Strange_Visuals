@@ -34,6 +34,7 @@ final class TargetRenderSettings {
     private final Setting<Float> speedMod;
     private final Setting<Float> maxDistance;
     private final List<Setting<?>> all;
+    private TargetRenderStyle cachedStyle;
 
     TargetRenderSettings() {
         this.colorMode = Settings.enumValue(
@@ -128,6 +129,9 @@ final class TargetRenderSettings {
             speedMod,
             maxDistance
         );
+        for (Setting<?> setting : all) {
+            setting.addChangeListener(() -> cachedStyle = null);
+        }
     }
 
     List<Setting<?>> all() {
@@ -215,7 +219,11 @@ final class TargetRenderSettings {
     }
 
     TargetRenderStyle style() {
-        return new TargetRenderStyle(
+        TargetRenderStyle style = cachedStyle;
+        if (style != null) {
+            return style;
+        }
+        style = new TargetRenderStyle(
             colorMode(),
             colorCount(),
             colors(),
@@ -235,5 +243,7 @@ final class TargetRenderSettings {
             ghostSubdivision(),
             speedMod()
         );
+        cachedStyle = style;
+        return style;
     }
 }
