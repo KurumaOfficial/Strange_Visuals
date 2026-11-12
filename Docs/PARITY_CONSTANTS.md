@@ -212,6 +212,17 @@ dedicated client at ~930 FPS with the focus loop held for the whole run: `1.0926
 much smaller: the GUI renderer already merges the 39 consecutive states into one mesh and draw, so
 the union-bounds state adds work without removing a draw.
 
+A later side-line variant (`solid_batch`) kept the one-state idea but tracked the source rectangles'
+union in GUI space and transformed that union once at build time, removing the per-quad bounds work
+that made the first solid batch redundant. Pixel parity was exact: populated ModulesList, two
+on/off pairs plus on/on and off/off repeat captures all matched with 0 differing pixels. Two dedicated ABBA runs
+(8×30 s, ~620 FPS, focus loop held) nevertheless rejected it. Run 1: median `1.4960` vs
+`1.5140 ms`, mean neutral (`1.6184` vs `1.6173`) and p95 worse (`2.6650` vs `2.5800`). Run 2:
+mean `1.5547` vs `1.5131 ms`, median `1.4620` vs `1.4230` and p95 `2.4480` vs `2.3750 ms`, i.e.
+2.7% slower in the aggregate. The O(1) union did not overcome the extra union state; the vanilla
+GUI renderer already merges the 39 consecutive `GUI_SOLID` states into one mesh and draw. The
+variant was reverted; the separate per-line states remain the faster path.
+
 A second variant folded the lines into the existing panel batch instead of adding a state: a packed
 mode `0` in `UV2.y` selected a hard-edged solid branch in `sdf_panel.fsh`, whose output matches
 `gui_solid` exactly, so no new pipeline or draw was needed. The settled frozen-time frame was
