@@ -252,8 +252,40 @@ buffer growth), `BlockCollisions.computeNext` 1.72%, `ClientChunkCache.isValidCh
 `GuiRenderState.hasIntersection` 0.43%. Every other Kuruma method was below the 0.4% cutoff. In
 singleplayer, two thirds of the process CPU is vanilla integrated-server ticking, and Kuruma's own
 render methods are a few percent of the render thread; a client-only benchmark against a remote
-server would remove the 63% share. Further gains now require either a remote-server benchmark or
-rewriting vanilla chunk/GUI paths, not another feature-side loop.
+server removes the 63% share. That follow-up was run next.
+
+A vanilla 1.21.11 server ran in a separate JVM (offline mode, superflat world, view-distance 16)
+and the same dev client connected to `127.0.0.1` with the same options and the same 49-feature
+scene. The client frame dropped to `1.5857 ms` / 630.6 FPS with the HUD visible and `1.2942 ms` /
+772.7 FPS with `hide_gui`, so the HUD costs `0.2915 ms` (18% of the visible frame) when the server
+is remote. The resolution sweep stayed flat on the dedicated client too: `1.5548 ms` at 1280×720,
+`1.6986` at 640×360, `1.6631` at 320×180 and `1.6968` at 1280×720 again. Resolution does not move
+the frame time, so the client is not GPU-fill-bound.
+
+A 30 s JFR on the dedicated client collected only `96` render-thread execution samples, about 3%
+duty over 30 s at 630 FPS. The top Java frames were `BufferBuilder.endLastVertex` 17 (12 of them
+from `KurumaFont` glyph quads), `ByteBufferBuilder.reserve` 8 (all from `ModelPart.compile`),
+`KurumaFont.width` 3, GUI tree navigation and `ScreenRectangle` 4, and
+`GuiRenderer.addElementToMesh` 2. Render-thread snapshots during the same run were inside native
+`glDeleteSync` from `MappableRingBuffer.rotate`, `glBindVertexBuffer` from
+`ChunkSectionsToRender.renderGroup`, and `glBindBufferRange` from the chunk-section uniform upload.
+The remaining 1.3–1.6 ms is native GL submission, GUI ring rotation and vanilla terrain draws, not
+Kuruma Java.
+
+A feature ablation on the dedicated client put ambient particles, target render, hitboxes, end
+crystals, trails and the other world features inside ±0.06 ms of the baseline in the early focused
+phases; the later `fakeplayer` phases were discarded because the focus keepalive expired and the
+client fell to the 30 FPS AFK cap. The HUD is the only remaining block large enough to see, and its
+accepted reductions are already in: batching the panel and text states took the singleplayer HUD
+from `1.300` to `0.864 ms`; on the dedicated client it is `0.2915 ms`. Reducing it further would
+require replacing the GUI mesh with an offscreen texture (native draw reduction) or changing
+vanilla terrain submission, both of which carry a real pixel-parity risk and are outside the safe
+scope of this pass.
+
+Conclusion: with a remote server the client runs at ~630 FPS and the remaining time is native, not
+Java. No additional feature-side loop or vertex micro-optimization can move it; the next meaningful
+optimization would have to reduce native draw calls in vanilla's GUI/terrain path, and should be
+prototyped behind a pixel-parity harness before touching production.
 
 ---
 
