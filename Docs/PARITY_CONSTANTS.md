@@ -1427,6 +1427,22 @@ or palette math. Allocation probes cover the cached atlas lookup, TargetGhostOrb
 interpolation and the cached TargetRender style snapshot. The settings, population maintenance and
 exact trail fade still need the same-version diff.
 
+Line-geometry batching (`2026-11-12`): the shared renderer used to request
+`RenderTypes.lines()` separately for every Cube/Pyramid particle. Vanilla
+`MultiBufferSource.BufferSource` treats connected primitives as non-consolidating, so each request
+flushed the previous line batch and produced one draw plus one
+`DynamicUniforms.writeTransform` allocation per geometric particle. The renderer now stores
+Cube/Pyramid line records in reusable flat arrays, flushes the textured/bloom batches, then acquires
+the lines consumer once, emits every line record in particle order, appends Network2D links and ends
+the batch. Line vertex order and the network order are unchanged; the draw sequence now mirrors
+Soup's grouped batches (Bloom, textured, Cube/Pyramid/Network lines). A 63 s all-features JFR shows
+`DynamicUniforms.writeTransform` allocation under feature stacks falling from `5.53 GB` to
+`113.8 MB` (48x); the previous top AmbientParticles site (`5.47 GB`) is gone. The JFR-window frame
+time stayed at `5.05 ms` / `197.8 FPS` against the cached-bounds baseline `5.09 ms` / `196.4 FPS`,
+inside scene noise. A first attempt that cached the line `VertexConsumer` across other `getBuffer`
+calls was rejected after it threw `IllegalStateException: Not building!`; only the two-phase design
+keeps the builder valid.
+
 ### 3.40. KillEffect (Soup `KillEffect` module)
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |

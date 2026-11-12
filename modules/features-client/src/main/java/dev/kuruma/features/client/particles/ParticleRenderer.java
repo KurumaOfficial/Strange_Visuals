@@ -44,6 +44,13 @@ public final class ParticleRenderer {
     private float[] networkAlpha = new float[0];
     private int[] networkColor = new int[0];
     private int networkCount;
+    private float[] lineX = new float[0];
+    private float[] lineY = new float[0];
+    private float[] lineZ = new float[0];
+    private float[] lineHalf = new float[0];
+    private int[] lineColor = new int[0];
+    private boolean[] linePyramid = new boolean[0];
+    private int lineCount;
     private int[] linkStamp = new int[32];
     private int linkStampCounter;
     private Frustum frustum;
@@ -53,7 +60,6 @@ public final class ParticleRenderer {
     private final org.joml.Vector3f cornerScratch = new org.joml.Vector3f();
     private final org.joml.Vector3f normalScratch = new org.joml.Vector3f();
     private long frameTime;
-    private boolean usedLines;
 
     public ParticleRenderer(ThemeService theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
@@ -96,8 +102,8 @@ public final class ParticleRenderer {
         updatePalette(style);
         frameTime = System.currentTimeMillis();
         usedTextured.clear();
-        usedLines = false;
         networkCount = 0;
+        lineCount = 0;
         boolean networkLinksEnabled = style.linkDistance() > 0.0f;
 
         for (int index = 0; index < particles.size(); index++) {
@@ -168,33 +174,64 @@ public final class ParticleRenderer {
                     alpha,
                     rawPose
                 );
-                VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
-                usedLines = true;
                 float half = WORLD_SCALE * particle.scale() / 2.0f;
-                int color = color(style, particle, alpha, 0);
-                if (mode == ParticleMode.CUBE) {
-                    emitCube(pose, consumer, rawPose, x, y, z, half, color);
-                } else {
-                    emitPyramid(pose, consumer, rawPose, x, y, z, half, color);
-                }
+                addLine(
+                    x,
+                    y,
+                    z,
+                    half,
+                    color(style, particle, alpha, 0),
+                    mode == ParticleMode.PYRAMID
+                );
             }
-        }
-
-        if (networkLinksEnabled && networkCount > 1) {
-            renderNetwork(
-                pose,
-                consumers,
-                style,
-                cameraPos,
-                rawPose
-            );
         }
 
         if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
             for (int index = 0; index < usedTextured.size(); index++) {
                 bufferSource.endBatch(usedTextured.get(index));
             }
-            if (usedLines) {
+        }
+
+        // Connected-primitive types flush on every getBuffer request, so cube/pyramid and network
+        // lines are collected first and written through one lines consumer after the textured and
+        // bloom batches. Acquiring that consumer earlier is invalidated by those getBuffer calls.
+        if (lineCount > 0 || (networkLinksEnabled && networkCount > 1)) {
+            VertexConsumer lineConsumer = consumers.getBuffer(RenderTypes.lines());
+            for (int index = 0; index < lineCount; index++) {
+                if (linePyramid[index]) {
+                    emitPyramid(
+                        pose,
+                        lineConsumer,
+                        rawPose,
+                        lineX[index],
+                        lineY[index],
+                        lineZ[index],
+                        lineHalf[index],
+                        lineColor[index]
+                    );
+                } else {
+                    emitCube(
+                        pose,
+                        lineConsumer,
+                        rawPose,
+                        lineX[index],
+                        lineY[index],
+                        lineZ[index],
+                        lineHalf[index],
+                        lineColor[index]
+                    );
+                }
+            }
+            if (networkLinksEnabled && networkCount > 1) {
+                renderNetwork(
+                    pose,
+                    lineConsumer,
+                    style,
+                    cameraPos,
+                    rawPose
+                );
+            }
+            if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
                 bufferSource.endBatch(RenderTypes.lines());
             }
         }
@@ -370,6 +407,32 @@ public final class ParticleRenderer {
         rotation.transform(out);
     }
 
+    private void addLine(
+        float x,
+        float y,
+        float z,
+        float half,
+        int color,
+        boolean pyramid
+    ) {
+        if (lineCount == lineX.length) {
+            int capacity = Math.max(64, lineCount * 2);
+            lineX = Arrays.copyOf(lineX, capacity);
+            lineY = Arrays.copyOf(lineY, capacity);
+            lineZ = Arrays.copyOf(lineZ, capacity);
+            lineHalf = Arrays.copyOf(lineHalf, capacity);
+            lineColor = Arrays.copyOf(lineColor, capacity);
+            linePyramid = Arrays.copyOf(linePyramid, capacity);
+        }
+        lineX[lineCount] = x;
+        lineY[lineCount] = y;
+        lineZ[lineCount] = z;
+        lineHalf[lineCount] = half;
+        lineColor[lineCount] = color;
+        linePyramid[lineCount] = pyramid;
+        lineCount++;
+    }
+
     private void addNetworkParticle(
         float x,
         float y,
@@ -395,13 +458,11 @@ public final class ParticleRenderer {
 
     private void renderNetwork(
         PoseStack pose,
-        MultiBufferSource consumers,
+        VertexConsumer consumer,
         ParticleStyle style,
         Vec3 cameraPos,
         boolean raw
     ) {
-        VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
-        usedLines = true;
         float maxDistance = style.linkDistance();
         double maxDistanceSq = maxDistance * maxDistance;
         int maxLinks = style.maxLinks();
