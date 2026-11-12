@@ -30,7 +30,7 @@ import java.util.Objects;
  * All particles are grouped by render type and each batch is flushed once per frame.</p>
  */
 public final class ParticleRenderer {
-    private static final float WORLD_SCALE = 0.07f;
+    static final float WORLD_SCALE = 0.07f;
 
     private final ThemeService theme;
     private final List<RenderType> usedTextured = new ArrayList<>();
@@ -346,9 +346,7 @@ public final class ParticleRenderer {
         float v,
         int color
     ) {
-        cornerScratch.set(localX, localY, 0.0f);
-        cornerScratch.mul(WORLD_SCALE);
-        quadRotation.transform(cornerScratch);
+        rawQuadOffset(quadRotation, localX, localY, cornerScratch);
         consumer.addVertex(
                 x + cornerScratch.x,
                 y + cornerScratch.y,
@@ -359,6 +357,17 @@ public final class ParticleRenderer {
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(LightTexture.FULL_BRIGHT)
             .setNormal(normalScratch.x, normalScratch.y, normalScratch.z);
+    }
+
+    static void rawQuadOffset(
+        org.joml.Quaternionf rotation,
+        float localX,
+        float localY,
+        org.joml.Vector3f out
+    ) {
+        out.set(localX, localY, 0.0f);
+        out.mul(WORLD_SCALE);
+        rotation.transform(out);
     }
 
     private void addNetworkParticle(
