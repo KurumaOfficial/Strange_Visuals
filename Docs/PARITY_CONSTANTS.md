@@ -857,14 +857,36 @@ confirms the exact mapping.
 | EC-018 | `PHANTOM_ALPHA` | `1 − eased progress` | Soup renderer | Phantom | Затухание | `CANDIDATE` |
 | EC-019 | `PHANTOM_SCALE` | `size × (1 + breakScale × progress)` | Soup renderer | Phantom | Расширение | `CANDIDATE` |
 | EC-020 | `REMOVAL_MATCH` | `0.1` block | Soup `checkRemovedCrystal` | Phantom | Поиск позиции | `CANDIDATE` |
+| EC-021 | `LAYER_SCALES` | inner glass `0.875`, cube `0.765625` | Vanilla `EndCrystalModel` | Model | Масштаб вложенных слоёв | `CANDIDATE` |
+| EC-022 | `ANIMATION_MATH` | spin `age×3°`, tilt `60°` вокруг `(sin45, 0, sin45)`, bob `((sin(age×0.2)/2+0.5)² + …)×0.4 − 1.4` | Vanilla `EndCrystalModel.setupAnim` | Animation | Точная анимация без аллокаций | `CANDIDATE` |
 
-1.21.11 renders entities through `SubmitNodeCollector.submitCustomGeometry`; the service snapshots
-the four `ModelPart` poses per crystal and submits one custom geometry pass. Break phantoms are
-tracked from `ClientLevel.removeEntity` and submitted in `WorldRenderEvents.AFTER_ENTITIES`.
-Phantom fades multiply the existing alpha with Soup's raw `(int)` cast through
+1.21.11 renders entities through `SubmitNodeCollector.submitCustomGeometry`; the service captures the
+four `ModelPart` poses per crystal as raw position, rotation and scale channels and submits one
+custom geometry pass. The raw capture preserves the baked layer scales (`0.875` on the inner glass
+and `0.765625` on the cube); `PartPose.storePose()` drops them because it rebuilds through
+`offsetAndRotation`, which made the inner layers look denser than Soup. Break phantoms are tracked
+from `ClientLevel.removeEntity` and submitted in `WorldRenderEvents.AFTER_ENTITIES`. Phantom fades
+multiply the existing alpha with Soup's raw `(int)` cast through
 `PaletteColor.multiplyAlphaTruncated`, while live crystal colors keep the rounded palette path.
-`EC-001..020` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the texture appearance, model
-part offsets and break timing.
+Crystal slots, pose buffers, color buffers and the deferred geometry callbacks are reused per
+crystal, so the steady-state tracker allocates nothing (`EndCrystalRenderServiceTest` uses the
+HotSpot allocation probe). `EC-001..022` stay `CANDIDATE` until an automated Soup 1.21.4 diff
+confirms the texture appearance and break timing; the updated golden already matches the layered
+model scale of the Soup reference.
+
+Performance evidence (`2026-11-12`, `WatermarkWorld`, `854x480`, `hideGui`, `pauseOnLostFocus=false`,
+clientside 120 FPS cap, fixed camera, 96 visible crystals, 7200 frame samples per phase): the custom
+renderer measured `8.4194`/`8.4176 ms` mean and `8.4260`/`8.4250 ms` median in the two ON phases,
+against `8.4156 ms` mean and `8.4130 ms` median with the same 96 crystals rendered by vanilla. The
+`0.012-0.013 ms` median difference is inside the phase-to-phase spread, so the custom path does not
+measurably change frame time. JFR (`jdk.ExecutionSample`, 30 s) contained the service in 345/2401
+stacks (14.4%, the vanilla model/vertex work under the deferred callback) and only 1/2401 as the top
+frame (0.04%). Allocation sampling (`jdk.ObjectAllocationSample`, 30 s) attributed `144.8 MB` to
+service stacks, down from `249.9 MB` before the animation rewrite (`-42%`); the remaining sites are
+vanilla `PoseStack.Pose` copies, `ModelPart` child iteration, `translateAndRotate` quaternions and
+`CustomGeometrySubmit` nodes. `EndCrystalRenderServiceTest` asserts bit-identical model channels
+against vanilla `setupAnim` for seven animation ages and zero allocation for steady-state
+`trackPose`/`animateModel`.
 
 ### 3.24. BlockHighLight (Soup `BlockHighLight` module)
 
