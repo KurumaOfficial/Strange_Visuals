@@ -3,6 +3,8 @@ package dev.kuruma.features.hud;
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.PaletteColor;
+import dev.kuruma.render.SdfCorners;
+import dev.kuruma.render.SdfPanelBatchRenderState;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -139,6 +141,79 @@ public final class HudPaint {
             radius,
             PANEL_THICKNESS,
             multiplyAlpha(palette.outlineColor(), opacity)
+        );
+    }
+
+    /**
+     * Adds a Soup-style panel with the default corner radius to a batched SDF panel state.
+     *
+     * @param batch   panel batch builder
+     * @param x       left edge
+     * @param y       top edge
+     * @param width   panel width
+     * @param height  panel height
+     * @param palette active theme palette
+     * @param alpha   opacity multiplier in {@code [0, 1]}
+     */
+    public static void panel(
+        SdfPanelBatchRenderState.Builder batch,
+        float x,
+        float y,
+        float width,
+        float height,
+        ThemePalette palette,
+        float alpha
+    ) {
+        panel(batch, x, y, width, height, PANEL_RADIUS, palette, alpha);
+    }
+
+    /**
+     * Adds a Soup-style panel to a batched SDF panel state.
+     *
+     * <p>The fill and ring quads keep the same colors, radius, softness and order as
+     * {@link #panel(GuiGraphics, float, float, float, float, int, ThemePalette, float)}, so a
+     * multi-row batch merges into one draw without changing a pixel.</p>
+     *
+     * @param batch   panel batch builder
+     * @param x       left edge
+     * @param y       top edge
+     * @param width   panel width
+     * @param height  panel height
+     * @param radius  corner radius in GUI pixels
+     * @param palette active theme palette
+     * @param alpha   opacity multiplier in {@code [0, 1]}
+     */
+    public static void panel(
+        SdfPanelBatchRenderState.Builder batch,
+        float x,
+        float y,
+        float width,
+        float height,
+        int radius,
+        ThemePalette palette,
+        float alpha
+    ) {
+        float opacity = Math.max(0.0f, Math.min(1.0f, alpha));
+        int fill = multiplyAlpha(palette.rectColor(), PANEL_FILL_ALPHA * opacity);
+        batch.addFill(
+            x,
+            y,
+            x + width,
+            y + height,
+            fill,
+            radius,
+            SdfCorners.ALL,
+            PANEL_SOFTNESS
+        );
+        batch.addRing(
+            x,
+            y,
+            x + width,
+            y + height,
+            multiplyAlpha(palette.outlineColor(), opacity),
+            radius,
+            SdfCorners.ALL,
+            PANEL_THICKNESS
         );
     }
 

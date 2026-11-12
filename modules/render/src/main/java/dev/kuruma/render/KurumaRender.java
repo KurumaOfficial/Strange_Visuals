@@ -32,6 +32,7 @@ public final class KurumaRender {
     private static volatile boolean bridgeMissingLogged;
     private static volatile boolean textFailureLogged;
     private static volatile boolean panelPipelineEnabled = true;
+    private static volatile boolean panelBatchEnabled = true;
     private static boolean warmedUp;
     private static boolean warmUpFailed;
     private static final List<RenderPipeline> WARM_UP_PIPELINES = List.of(
@@ -74,12 +75,77 @@ public final class KurumaRender {
     }
 
     /**
+     * Starts a batch for many panel fills and rings sharing the current GUI pose.
+     *
+     * @param graphics current GUI graphics
+     * @return batch builder, or {@code null} when the render bridge is unavailable
+     */
+    public static SdfPanelBatchRenderState.Builder panelBatch(GuiGraphics graphics) {
+        if (!warmUp()) {
+            return null;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; panel batches are disabled");
+            }
+            return null;
+        }
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        return new SdfPanelBatchRenderState.Builder(
+            Pipelines.SDF_PANEL,
+            TextureSetup.noTexture(),
+            pose,
+            scissor
+        );
+    }
+
+    /**
+     * Submits a panel batch when it contains at least one quad.
+     *
+     * @param graphics current GUI graphics
+     * @param batch    batch builder, or {@code null}
+     */
+    public static void submitPanelBatch(
+        GuiGraphics graphics,
+        SdfPanelBatchRenderState.Builder batch
+    ) {
+        if (batch == null || batch.isEmpty()) {
+            return;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge != null) {
+            currentBridge.submit(graphics, batch.build());
+        }
+    }
+
+    /**
      * Returns whether the merged fill/outline panel pipeline is enabled.
      *
      * @return {@code true} when fills and rings share {@link Pipelines#SDF_PANEL}
      */
     public static boolean panelPipelineEnabled() {
         return panelPipelineEnabled;
+    }
+
+    /**
+     * Enables or disables multi-quad panel batching for A/B profiling.
+     *
+     * @param enabled {@code true} to merge panel quads into one state
+     */
+    public static void setPanelBatchEnabled(boolean enabled) {
+        panelBatchEnabled = enabled;
+    }
+
+    /**
+     * Returns whether multi-quad panel batching is enabled.
+     *
+     * @return {@code true} when panels are submitted as one merged state
+     */
+    public static boolean panelBatchEnabled() {
+        return panelBatchEnabled;
     }
 
     /**

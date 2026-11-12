@@ -178,6 +178,18 @@ allocation recording per mode attributes `29.7 MB` to `GlRenderPass.<init>` merg
 legacy (-18.4%), with the per-pass `HashMap` node and key-iterator allocations dropping
 proportionally.
 
+ModulesList panel batching (`2026-11-12`) builds on the merged pipeline. Each row panel used to be
+its own render state; the 49-row list therefore submitted 49 extra panel states and 49 extra draw
+groups. `SdfPanelBatchRenderState` appends every row's fill and ring quads in row order into one
+multi-quad state, computes their union bounds once, and submits it before the row lines and text.
+The vertex sequence inside the batch is exactly the original fill/ring order, and lines are
+x-disjoint from panels, so the whole 1262×673 frame is pixel-identical with the `panel_batch`
+switch on and off (0 differing pixels on frozen time; the earlier ±1 drift was the daylight cycle,
+not the batch). The uncapped ABBA A/B (8 × 30 s, all 49 features) measured `4.1009 ms` / `243.9 FPS`
+batched versus `4.7909 ms` / `208.7 FPS` individual; all four pairs favored the batch, and the three
+clean pairs were 6.4–9.5% faster. The final individual phase was a thermal outlier, so the aggregate
+`14.4%` is an upper bound; the conservative clean-pair gain is about `8%`.
+
 #### Performance ceiling (2026-11-12)
 
 Two measurements show where the remaining headroom is. First, the all-features scene was timed at

@@ -9,6 +9,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.SdfPanelBatchRenderState;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
@@ -61,6 +62,13 @@ final class ModulesListRenderer {
     private List<Feature> features;
     private ModulesListRowState[] rows = EMPTY_ROWS;
     private ModulesListRowState[] sorted = EMPTY_ROWS;
+    private ModulesListRowState[] rowStates = EMPTY_ROWS;
+    private float[] rowY = new float[0];
+    private float[] rowAnimation = new float[0];
+    private float[] rowTextX = new float[0];
+    private float[] rowLineX = new float[0];
+    private int[] rowLineColor = new int[0];
+    private int[] rowTextColor = new int[0];
     private int visibleCount;
     private float cachedMaxWidth;
     private KurumaLocale nameLocale;
@@ -179,6 +187,10 @@ final class ModulesListRenderer {
         boolean rightSide = x > graphics.guiWidth() / 2.0f;
         float totalWidth = cachedMaxWidth + PADDING * 2.0f + (sideLine ? SIDE_LINE_WIDTH : 0.0f);
         int lineIndex = 0;
+        int visible = 0;
+        ensureRowBuffers(sorted.length);
+        boolean batchPanels = KurumaRender.panelBatchEnabled();
+        SdfPanelBatchRenderState.Builder panelBatch = null;
 
         for (int i = 0; i < visibleCount; i++) {
             ModulesListRowState row = sorted[i];
@@ -206,52 +218,97 @@ final class ModulesListRenderer {
 
             float animatedY = y + row.currentY();
             float slideOffset = (1.0f - animation) * SLIDE_DISTANCE * (rightSide ? 1.0f : -1.0f);
-
-            if (settings.showBackground()) {
-                HudPaint.panel(
-                    graphics,
-                    backgroundX + slideOffset,
-                    animatedY,
-                    backgroundWidth,
-                    LINE_HEIGHT,
-                    palette,
-                    animation
-                );
-            }
+            float slidBackgroundX = backgroundX + slideOffset;
 
             int lineColor;
             if (sideLine) {
                 lineColor = gradientSideLine
                     ? HudPaint.fadeClientColor(primary, lineIndex * SIDE_LINE_GRADIENT_STEP)
                     : primary;
-                KurumaRender.solidQuad(
-                    graphics,
-                    lineX + slideOffset,
-                    animatedY,
-                    SIDE_LINE_WIDTH,
-                    LINE_HEIGHT + SIDE_LINE_EXTRA_HEIGHT,
-                    HudPaint.multiplyAlpha(lineColor, animation)
-                );
             } else {
                 lineColor = primary;
             }
-
             int textColor = gradientText
                 ? (gradientSideLine
                     ? lineColor
                     : HudPaint.fadeClientColor(primary, lineIndex * TEXT_GRADIENT_STEP))
                 : palette.textColor();
+
+            rowStates[visible] = row;
+            rowY[visible] = animatedY;
+            rowAnimation[visible] = animation;
+            rowTextX[visible] = textX + slideOffset;
+            rowLineX[visible] = lineX + slideOffset;
+            rowLineColor[visible] = lineColor;
+            rowTextColor[visible] = textColor;
+            visible++;
+
+            if (settings.showBackground()) {
+                if (batchPanels) {
+                    if (panelBatch == null) {
+                        panelBatch = KurumaRender.panelBatch(graphics);
+                    }
+                    if (panelBatch != null) {
+                        HudPaint.panel(
+                            panelBatch,
+                            slidBackgroundX,
+                            animatedY,
+                            backgroundWidth,
+                            LINE_HEIGHT,
+                            palette,
+                            animation
+                        );
+                    }
+                } else {
+                    HudPaint.panel(
+                        graphics,
+                        slidBackgroundX,
+                        animatedY,
+                        backgroundWidth,
+                        LINE_HEIGHT,
+                        palette,
+                        animation
+                    );
+                }
+            }
+            lineIndex++;
+        }
+
+        KurumaRender.submitPanelBatch(graphics, panelBatch);
+        for (int i = 0; i < visible; i++) {
+            if (sideLine) {
+                KurumaRender.solidQuad(
+                    graphics,
+                    rowLineX[i],
+                    rowY[i],
+                    SIDE_LINE_WIDTH,
+                    LINE_HEIGHT + SIDE_LINE_EXTRA_HEIGHT,
+                    HudPaint.multiplyAlpha(rowLineColor[i], rowAnimation[i])
+                );
+            }
             KurumaRender.text(
                 graphics,
-                row.name(),
-                Math.round(textX + slideOffset),
-                Math.round(animatedY + TEXT_Y_OFFSET),
-                HudPaint.multiplyAlpha(textColor, animation),
+                rowStates[i].name(),
+                Math.round(rowTextX[i]),
+                Math.round(rowY[i] + TEXT_Y_OFFSET),
+                HudPaint.multiplyAlpha(rowTextColor[i], rowAnimation[i]),
                 FONT_SIZE,
                 KurumaFontFamily.INTER_BOLD
             );
-            lineIndex++;
         }
+    }
+
+    private void ensureRowBuffers(int size) {
+        if (rowStates.length >= size) {
+            return;
+        }
+        rowStates = new ModulesListRowState[size];
+        rowY = new float[size];
+        rowAnimation = new float[size];
+        rowTextX = new float[size];
+        rowLineX = new float[size];
+        rowLineColor = new int[size];
+        rowTextColor = new int[size];
     }
 
     private void renderPlaceholder(GuiGraphics graphics, int x, int y) {
