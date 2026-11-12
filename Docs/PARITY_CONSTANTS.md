@@ -198,6 +198,15 @@ the second measured `4.7882` versus `4.6669 ms` with one of four pairs positive 
 The 39 tiny line draws are too cheap relative to scene noise, so the extra state was reverted
 instead of keeping an unmeasured branch.
 
+Batching the ModulesList row text (`text_batch`) fared better. `GuiTextBatchRenderState` appends
+every row string of one font into one state and keeps the per-string glyph order; the whole
+1262×673 frozen-time frame is pixel-identical with `text_batch` on and off (0 differing pixels).
+Two uncapped ABBA runs: the first measured `4.4623` versus `4.5078 ms` (two of four pairs, +1.0%
+aggregate), the second measured `4.0085` versus `4.0978 ms` with all four pairs positive (+2.2%
+aggregate). Combined, six of eight pairs favor the batch and the aggregate gain is about `1.6%`.
+The batch is kept; the smaller gain than the panel batch reflects that text states were already
+cheap per draw, so only the state bookkeeping disappears.
+
 #### Performance ceiling (2026-11-12)
 
 Two measurements show where the remaining headroom is. First, the all-features scene was timed at

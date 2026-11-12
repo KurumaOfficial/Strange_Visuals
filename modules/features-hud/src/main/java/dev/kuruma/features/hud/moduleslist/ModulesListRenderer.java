@@ -10,6 +10,7 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.SdfPanelBatchRenderState;
+import dev.kuruma.render.text.GuiTextBatchRenderState;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
@@ -190,7 +191,9 @@ final class ModulesListRenderer {
         int visible = 0;
         ensureRowBuffers(sorted.length);
         boolean batchPanels = KurumaRender.panelBatchEnabled();
+        boolean batchText = KurumaRender.textBatchEnabled();
         SdfPanelBatchRenderState.Builder panelBatch = null;
+        GuiTextBatchRenderState.Builder textBatch = null;
 
         for (int i = 0; i < visibleCount; i++) {
             ModulesListRowState row = sorted[i];
@@ -286,16 +289,36 @@ final class ModulesListRenderer {
                     HudPaint.multiplyAlpha(rowLineColor[i], rowAnimation[i])
                 );
             }
-            KurumaRender.text(
-                graphics,
-                rowStates[i].name(),
-                Math.round(rowTextX[i]),
-                Math.round(rowY[i] + TEXT_Y_OFFSET),
-                HudPaint.multiplyAlpha(rowTextColor[i], rowAnimation[i]),
-                FONT_SIZE,
-                KurumaFontFamily.INTER_BOLD
-            );
+            int textColor = HudPaint.multiplyAlpha(rowTextColor[i], rowAnimation[i]);
+            if (batchText) {
+                if (textBatch == null) {
+                    textBatch = KurumaRender.textBatch(
+                        graphics,
+                        FONT_SIZE,
+                        KurumaFontFamily.INTER_BOLD
+                    );
+                }
+                if (textBatch != null) {
+                    textBatch.add(
+                        rowStates[i].name(),
+                        Math.round(rowTextX[i]),
+                        Math.round(rowY[i] + TEXT_Y_OFFSET),
+                        textColor
+                    );
+                }
+            } else {
+                KurumaRender.text(
+                    graphics,
+                    rowStates[i].name(),
+                    Math.round(rowTextX[i]),
+                    Math.round(rowY[i] + TEXT_Y_OFFSET),
+                    textColor,
+                    FONT_SIZE,
+                    KurumaFontFamily.INTER_BOLD
+                );
+            }
         }
+        KurumaRender.submitTextBatch(graphics, textBatch);
     }
 
     private void ensureRowBuffers(int size) {

@@ -172,6 +172,7 @@ public final class DebugCommandExecutor {
             case "ghost_raw" -> ghostRaw(arguments);
             case "sdf_panel" -> sdfPanel(arguments);
             case "panel_batch" -> panelBatch(arguments);
+            case "text_batch" -> textBatch(arguments);
             case "tablist" -> tablist(arguments);
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
@@ -333,6 +334,14 @@ public final class DebugCommandExecutor {
         boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
         KurumaRender.setPanelBatchEnabled(enabled);
         JsonObject response = result("panel_batch", true);
+        response.addProperty("enabled", enabled);
+        return response;
+    }
+
+    private JsonObject textBatch(JsonObject arguments) {
+        boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
+        KurumaRender.setTextBatchEnabled(enabled);
+        JsonObject response = result("text_batch", true);
         response.addProperty("enabled", enabled);
         return response;
     }

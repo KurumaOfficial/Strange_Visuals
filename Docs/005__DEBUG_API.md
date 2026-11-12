@@ -77,6 +77,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `ghost_raw` | `enabled` (optional, default `true`) | включить/выключить raw-вершины TargetRender Ghosts при identity pose; при `false` используется старый PoseStack/Matrix4f путь |
 | `sdf_panel` | `enabled` (optional, default `true`) | включить/выключить объединённый pipeline заливки и обводки панелей; при `false` используются старые отдельные `SDF_RECT`/`SDF_OUTLINE` |
 | `panel_batch` | `enabled` (optional, default `true`) | включить/выключить объединение панелей ModulesList в один multi-quad state; при `false` каждая строка отправляется отдельным состоянием |
+| `text_batch` | `enabled` (optional, default `true`) | включить/выключить объединение строк ModulesList одного шрифта в один text state; при `false` каждая строка отправляется отдельно |
 | `clear_chat` | — | очистить историю чата (для чистых capture) |
 | `hit_result` | — | текущий `Minecraft.hitResult`: тип, позиция, блок или сущность |
 | `vanilla_particles` | `mode` | `ALL`, `DECREASED` или `MINIMAL`; скрыть ванильные частицы для чистых capture |

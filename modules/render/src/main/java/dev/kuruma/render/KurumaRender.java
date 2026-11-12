@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.kuruma.api.render.GuiRenderBridge;
+import dev.kuruma.render.text.GuiTextBatchRenderState;
 import dev.kuruma.render.text.GuiTextRenderState;
 import dev.kuruma.render.text.KurumaFont;
 import dev.kuruma.render.text.KurumaFontFamily;
@@ -33,6 +34,7 @@ public final class KurumaRender {
     private static volatile boolean textFailureLogged;
     private static volatile boolean panelPipelineEnabled = true;
     private static volatile boolean panelBatchEnabled = true;
+    private static volatile boolean textBatchEnabled = true;
     private static boolean warmedUp;
     private static boolean warmUpFailed;
     private static final List<RenderPipeline> WARM_UP_PIPELINES = List.of(
@@ -146,6 +148,79 @@ public final class KurumaRender {
      */
     public static boolean panelBatchEnabled() {
         return panelBatchEnabled;
+    }
+
+    /**
+     * Enables or disables multi-string text batching for A/B profiling.
+     *
+     * @param enabled {@code true} to merge strings of one font into one state
+     */
+    public static void setTextBatchEnabled(boolean enabled) {
+        textBatchEnabled = enabled;
+    }
+
+    /**
+     * Returns whether multi-string text batching is enabled.
+     *
+     * @return {@code true} when strings are submitted as one merged state
+     */
+    public static boolean textBatchEnabled() {
+        return textBatchEnabled;
+    }
+
+    /**
+     * Starts a batch for several strings of one font.
+     *
+     * @param graphics current GUI graphics
+     * @param size     Soup-compatible font size
+     * @param family   font family
+     * @return batch builder, or {@code null} when the render bridge is unavailable
+     */
+    public static GuiTextBatchRenderState.Builder textBatch(
+        GuiGraphics graphics,
+        int size,
+        KurumaFontFamily family
+    ) {
+        if (!warmUp()) {
+            return null;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; text batches are disabled");
+            }
+            return null;
+        }
+        KurumaFont font = KurumaFonts.get(size, family);
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        return new GuiTextBatchRenderState.Builder(
+            Pipelines.GUI_TEXT,
+            TextureSetup.singleTexture(font.textureView(), font.sampler()),
+            pose,
+            scissor,
+            font
+        );
+    }
+
+    /**
+     * Submits a text batch when it contains at least one string.
+     *
+     * @param graphics current GUI graphics
+     * @param batch    batch builder, or {@code null}
+     */
+    public static void submitTextBatch(
+        GuiGraphics graphics,
+        GuiTextBatchRenderState.Builder batch
+    ) {
+        if (batch == null || batch.isEmpty()) {
+            return;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge != null) {
+            currentBridge.submit(graphics, batch.build());
+        }
     }
 
     /**

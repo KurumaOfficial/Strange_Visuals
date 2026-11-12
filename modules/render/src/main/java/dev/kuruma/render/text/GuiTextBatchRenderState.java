@@ -1,0 +1,216 @@
+package dev.kuruma.render.text;
+
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.util.Mth;
+import org.joml.Matrix3x2fc;
+
+import java.util.Arrays;
+import java.util.Objects;
+
+/**
+ * GUI render state that batches several text strings of one font into one draw.
+ *
+ * <p>Strings keep their submission order and each string emits the same glyph quads as
+ * {@link GuiTextRenderState}. The union of the per-string screen bounds is computed once.</p>
+ */
+public final class GuiTextBatchRenderState implements GuiElementRenderState {
+    private final RenderPipeline pipeline;
+    private final TextureSetup textureSetup;
+    private final Matrix3x2fc pose;
+    private final ScreenRectangle scissorArea;
+    private final ScreenRectangle bounds;
+    private final KurumaFont font;
+    private final String[] texts;
+    private final int[] xs;
+    private final int[] ys;
+    private final int[] colors;
+    private final int count;
+
+    private GuiTextBatchRenderState(
+        RenderPipeline pipeline,
+        TextureSetup textureSetup,
+        Matrix3x2fc pose,
+        ScreenRectangle scissorArea,
+        ScreenRectangle bounds,
+        KurumaFont font,
+        String[] texts,
+        int[] xs,
+        int[] ys,
+        int[] colors,
+        int count
+    ) {
+        this.pipeline = pipeline;
+        this.textureSetup = textureSetup;
+        this.pose = pose;
+        this.scissorArea = scissorArea;
+        this.bounds = bounds;
+        this.font = font;
+        this.texts = texts;
+        this.xs = xs;
+        this.ys = ys;
+        this.colors = colors;
+        this.count = count;
+    }
+
+    @Override
+    public void buildVertices(VertexConsumer consumer) {
+        for (int index = 0; index < count; index++) {
+            font.buildVertices(consumer, pose, xs[index], ys[index], colors[index], texts[index]);
+        }
+    }
+
+    @Override
+    public ScreenRectangle bounds() {
+        return bounds;
+    }
+
+    @Override
+    public RenderPipeline pipeline() {
+        return pipeline;
+    }
+
+    @Override
+    public TextureSetup textureSetup() {
+        return textureSetup;
+    }
+
+    @Override
+    public ScreenRectangle scissorArea() {
+        return scissorArea;
+    }
+
+    /**
+     * Accumulates strings and computes their union bounds.
+     */
+    public static final class Builder {
+        private final RenderPipeline pipeline;
+        private final TextureSetup textureSetup;
+        private final Matrix3x2fc pose;
+        private final ScreenRectangle scissorArea;
+        private final KurumaFont font;
+
+        private String[] texts = new String[4];
+        private int[] xs = new int[4];
+        private int[] ys = new int[4];
+        private int[] colors = new int[4];
+        private int count;
+        private int minX = Integer.MAX_VALUE;
+        private int minY = Integer.MAX_VALUE;
+        private int maxX = Integer.MIN_VALUE;
+        private int maxY = Integer.MIN_VALUE;
+
+        /**
+         * Creates a batch for one font, pose and scissor.
+         *
+         * @param pipeline     text pipeline
+         * @param textureSetup font atlas texture
+         * @param pose         GUI pose shared by every string
+         * @param scissorArea  active scissor rectangle, or {@code null}
+         * @param font         font atlas
+         */
+        public Builder(
+            RenderPipeline pipeline,
+            TextureSetup textureSetup,
+            Matrix3x2fc pose,
+            ScreenRectangle scissorArea,
+            KurumaFont font
+        ) {
+            this.pipeline = Objects.requireNonNull(pipeline, "pipeline");
+            this.textureSetup = Objects.requireNonNull(textureSetup, "textureSetup");
+            this.pose = Objects.requireNonNull(pose, "pose");
+            this.font = Objects.requireNonNull(font, "font");
+            this.scissorArea = scissorArea;
+        }
+
+        /**
+         * Appends one string.
+         *
+         * @param text  text to draw
+         * @param x     left edge
+         * @param y     top edge
+         * @param color ARGB color
+         */
+        public void add(String text, int x, int y, int color) {
+            if (text == null || text.isEmpty()) {
+                return;
+            }
+            int index = count;
+            if (index >= texts.length) {
+                int next = Math.max(8, index * 2);
+                texts = Arrays.copyOf(texts, next);
+                xs = Arrays.copyOf(xs, next);
+                ys = Arrays.copyOf(ys, next);
+                colors = Arrays.copyOf(colors, next);
+            }
+            texts[index] = text;
+            xs[index] = x;
+            ys[index] = y;
+            colors[index] = color;
+            count++;
+
+            float x1 = x + Math.max(1, (int) Math.ceil(font.width(text)));
+            float y1 = y + Math.max(1, (int) Math.ceil(font.height(text)));
+            int left = Mth.floor(x);
+            int top = Mth.floor(y);
+            int right = Mth.ceil(x1);
+            int bottom = Mth.ceil(y1);
+            float x00 = pose.m00() * left + pose.m10() * top + pose.m20();
+            float y00 = pose.m01() * left + pose.m11() * top + pose.m21();
+            float x10 = pose.m00() * right + pose.m10() * top + pose.m20();
+            float y10 = pose.m01() * right + pose.m11() * top + pose.m21();
+            float x01 = pose.m00() * left + pose.m10() * bottom + pose.m20();
+            float y01 = pose.m01() * left + pose.m11() * bottom + pose.m21();
+            float x11 = pose.m00() * right + pose.m10() * bottom + pose.m20();
+            float y11 = pose.m01() * right + pose.m11() * bottom + pose.m21();
+            float minXf = Math.min(Math.min(x00, x10), Math.min(x01, x11));
+            float maxXf = Math.max(Math.max(x00, x10), Math.max(x01, x11));
+            float minYf = Math.min(Math.min(y00, y10), Math.min(y01, y11));
+            float maxYf = Math.max(Math.max(y00, y10), Math.max(y01, y11));
+            int quadLeft = Mth.floor(minXf);
+            int quadTop = Mth.floor(minYf);
+            int quadRight = quadLeft + Mth.ceil(maxXf - minXf);
+            int quadBottom = quadTop + Mth.ceil(maxYf - minYf);
+            minX = Math.min(minX, quadLeft);
+            minY = Math.min(minY, quadTop);
+            maxX = Math.max(maxX, quadRight);
+            maxY = Math.max(maxY, quadBottom);
+        }
+
+        /**
+         * Returns whether any string was added.
+         *
+         * @return {@code true} when the batch is non-empty
+         */
+        public boolean isEmpty() {
+            return count == 0;
+        }
+
+        /**
+         * Creates the immutable render state.
+         *
+         * @return batch state, or {@code null} when no string was added
+         */
+        public GuiTextBatchRenderState build() {
+            if (count == 0) {
+                return null;
+            }
+            return new GuiTextBatchRenderState(
+                pipeline,
+                textureSetup,
+                pose,
+                scissorArea,
+                new ScreenRectangle(minX, minY, maxX - minX, maxY - minY),
+                font,
+                texts,
+                xs,
+                ys,
+                colors,
+                count
+            );
+        }
+    }
+}
