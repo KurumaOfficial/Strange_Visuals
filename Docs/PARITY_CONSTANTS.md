@@ -425,6 +425,18 @@ assets, allowed by constitution §4.1; provenance is recorded in `Docs/ASSET_INV
 `F019` currently renders icons through vanilla `GUI_TEXTURED`; a linear-filter parity check is part
 of the Soup golden task.
 
+A `2026-11-12` measurement against `tests/golden/soup-1.21.4/watermark.png` found the default
+Watermark panel at `89×32` physical px in Soup and `93×32` in the Kuruma golden at the same `(20,20)`
+origin (GUI scale 2). The 4 physical px (2 GUI px) right-edge difference is entirely the font
+metric. Both projects ship the byte-identical `inter.otf`, but Soup's `GlyphMap` uses
+`FontRenderContext(transform, true, false)` and advances by
+`ceil(getStringBounds(char).getWidth())`, while `tools/FontAtlasGenerator.java` uses fractional
+metrics and exact glyph-vector advances. At size 15 the width of `88 FPS` is `25.5` GUI px in Soup
+and `27.5` in the current atlas; with the `10` px icon offset, `-1` FPS suffix and `5` px padding
+this predicts exactly `44.5` versus `46.5` GUI px, i.e. the measured `89` versus `93` physical px.
+Regenerating every atlas with Soup's metric mode would re-baseline all text layouts and goldens, so
+it remains a dedicated parity task rather than being mixed into the performance pass.
+
 `Armor` — non-draggable элемент: позиция вычисляется от центра экрана, main arm и состояния
 `HotBar`; запись в `hudPositions` для него не используется.
 
