@@ -22,6 +22,8 @@ function Give([string]$slot, [string]$item, [int]$count = 1) {
 }
 
 function Shot([string]$name) {
+    Server 'time set 6000'
+    Server 'weather clear'
     Cmd @{ command = 'clear_chat' } | Out-Null
     Cmd @{ command = 'clear_toasts' } | Out-Null
     Start-Sleep -Milliseconds 300
@@ -36,6 +38,7 @@ function ResetScene {
     Cmd @{ command = 'target'; remove = $true } | Out-Null
     Cmd @{ command = 'hide_gui'; hidden = $false } | Out-Null
     Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
+    Cmd @{ command = 'select_slot'; slot = 0 } | Out-Null
     Server 'gamemode spectator'
     Server 'clear @s'
     Server 'effect clear @s'
@@ -74,6 +77,8 @@ function ItemScene([string]$feature, [string[]]$also = @('hotbar')) {
 }
 
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
+ResetScene
+Start-Sleep -Seconds 8
 Show 'watermark'
 Shot 'watermark'
 Show 'moduleslist'

@@ -17,6 +17,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/golden/capture-hud.ps1
 
 The standard scene is spectator mode at `-36.87 115 -74.49`, fixed noon, clear weather, a stone
 slab below the camera, all features disabled, then HotBar + CrossHair plus one feature under test.
+The script performs an 8 s world warm-up before the first capture, resets the selected hotbar slot
+to 0 in every scene, and re-applies `time set 6000`/`weather clear` immediately before every
+screenshot. Without those steps the first frames and the bossbar/scoreboard frames drift globally
+when the world is still settling or the sun moves between reset and capture.
 HotBar and CrossHair are captured in isolation; `moduleslist-populated` also enables inert modules
 (Name Protect, End Crystals, Hit Sounds, KillEffect, Balancer) so the list renders real rows.
 
@@ -43,8 +47,15 @@ Chat and toasts are cleared immediately before every capture. Toasts are removed
 devtools `clear_toasts` command so recipe/advancement popups cannot leak into a shot.
 
 Each PNG is a full `1262×673` capture. The captures are a regression baseline for the current
-visuals, not a Soup parity proof. `watermark.png` contains the live FPS counter, so it is not
-byte-stable across runs; use layout and glyph positions for comparisons.
+visuals, not a Soup parity proof.
+
+Two consecutive warm-up runs were compared pixel-by-pixel. `armor`, `bossbars`, `crosshair`,
+`hotbar`, `itemoverlay`, `moduleslist`, `moduleslist-populated`, `scoreboard`, `tablist` and
+`targethud` matched with 0 differing pixels. `consumable`, `cooldowns`, `gps`, `hotkeys`,
+`inventory`, `playerinfo`, `potions` and `watermark` differed only by sub-0.1% animation/FPS glyph
+pixels. `watermark` contains the live FPS counter, and `notifications`/`trinket` are transient or
+physics-animated (notification timing, trinket position/player name), so those three are not
+byte-stable; compare layout and glyph positions for them.
 
 ## Not covered yet
 
