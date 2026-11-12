@@ -35,6 +35,15 @@ class FakePlayerFeatureTest {
         assertTrue(catalog.disabled);
     }
 
+    @Test
+    void clientEntityIdsStayNegativeAndDescending() {
+        int first = FakePlayerFeature.allocateClientEntityId();
+        int second = FakePlayerFeature.allocateClientEntityId();
+
+        assertTrue(first < 0);
+        assertTrue(second < first);
+    }
+
     private static final class TestCatalog implements FeatureCatalog {
         private boolean disabled;
 

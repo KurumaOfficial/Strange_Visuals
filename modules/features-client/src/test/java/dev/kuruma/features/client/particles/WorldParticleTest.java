@@ -70,7 +70,10 @@ class WorldParticleTest {
 
     @Test
     void invisibleParticleFreezesThenAgesInTwentyTickChunks() {
-        WorldParticle particle = particle(ParticlePhysics.FLY, 2.0f, 1.0f);
+        // The timed lifetime path adds a random 0-20 tick grace period, so its initial alpha can
+        // stay clamped at 1 after the first invisible age step. The ambient path starts at
+        // exactly maxAge and makes the chunked aging assertion deterministic.
+        WorldParticle particle = particle(ParticlePhysics.FLY, 0.0f, 1.0f);
         particle.setVisible(false);
         float initialAlpha = particle.alpha();
 

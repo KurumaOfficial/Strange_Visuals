@@ -41,6 +41,7 @@ public final class FakePlayerFeature implements Feature {
 
     private final FakePlayerSettings settings;
     private final FeatureCatalog catalog;
+    private static int nextClientEntityId = -1;
     private FakePlayerEntity fakePlayer;
     private ItemStack helmet;
     private ItemStack chestplate;
@@ -153,6 +154,10 @@ public final class FakePlayerFeature implements Feature {
         );
     }
 
+    static int allocateClientEntityId() {
+        return nextClientEntityId--;
+    }
+
     private void spawn() {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
@@ -164,6 +169,11 @@ public final class FakePlayerFeature implements Feature {
             level,
             new GameProfile(fakeUuid(player.getUUID()), "[Fake]")
         );
+        // Client-only entities must not share the server's positive entity-ID space. Otherwise a
+        // later ClientboundSetEntityDataPacket for a server entity with the same numeric ID is
+        // applied to this entity and can fail with an incompatible data-item type. Vanilla never
+        // sends negative IDs, so a descending client-side counter is collision-free.
+        fake.setId(allocateClientEntityId());
         fake.setPos(player.getX(), player.getY(), player.getZ());
         fake.setYRot(player.getYRot());
         fake.setXRot(player.getXRot());
