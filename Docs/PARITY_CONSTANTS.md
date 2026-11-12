@@ -235,6 +235,18 @@ path is already C2-optimized and writes the color as one RGBA word, while the fi
 four byte stores; the direct writer was reverted rather than micro-tuned against a consistently
 negative result.
 
+A HUD-wide state collector (`hud_merge`) was tested last. It grouped all Kuruma HUD states by
+pipeline, texture and scissor and moved a state before a compatible group only when its bounds were
+disjoint from every state it passed, so intersecting states kept their submission order. Unit tests
+covered the disjoint move, the intersecting no-move and the different-scissor case; the settled
+static frame was pixel-identical with the switch on and off (0 differing pixels, including the
+module-list crop). On the dedicated client at ~500 FPS the ABBA result was still negative in the
+clean pairs: `2.0129` versus `1.9167`, `1.9319` versus `1.8893` and `1.9253` versus `1.8927 ms`
+(three of four pairs, -1.7 to -5.0%); the aggregate `1.9649` versus `2.0462 ms` was only positive
+because the last direct phase was a 2.62 ms outlier. The vanilla GUI renderer already merges
+consecutive states, and the per-state bounds checks plus group bookkeeping cost more than the
+remaining draw reduction. The collector and `hud_merge` switch were reverted.
+
 The end-to-end HUD cost was measured again with the `hide_gui` switch on the same all-features
 scene after all three accepted changes: GUI visible `4.2629 ms` / 234.6 FPS versus hidden
 `3.3987 ms` / 294.2 FPS, so the HUD now costs `0.864 ms` per frame. Before the panel work the same
