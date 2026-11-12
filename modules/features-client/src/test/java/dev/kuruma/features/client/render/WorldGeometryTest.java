@@ -1,8 +1,12 @@
 package dev.kuruma.features.client.render;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Quaternionf;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WorldGeometryTest {
     @Test
@@ -29,5 +33,23 @@ class WorldGeometryTest {
     void damageTintClampsProgress() {
         assertEquals(0xFFFF0000, WorldGeometry.lerpToRed(0xFF00FF00, 2.0f));
         assertEquals(0xFF00FF00, WorldGeometry.lerpToRed(0xFF00FF00, -1.0f));
+    }
+
+    @Test
+    void identityPoseDetectionOnlyAcceptsExactIdentity() {
+        PoseStack pose = new PoseStack();
+        assertTrue(WorldGeometry.isIdentity(pose.last()));
+
+        pose.pushPose();
+        pose.translate(0.0f, 1.0f, 0.0f);
+        assertFalse(WorldGeometry.isIdentity(pose.last()));
+        pose.popPose();
+
+        pose.pushPose();
+        pose.mulPose(new Quaternionf().rotationZ(0.1f));
+        assertFalse(WorldGeometry.isIdentity(pose.last()));
+        pose.popPose();
+
+        assertTrue(WorldGeometry.isIdentity(pose.last()));
     }
 }

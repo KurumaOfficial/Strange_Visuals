@@ -48,6 +48,10 @@ public final class ParticleRenderer {
     private int linkStampCounter;
     private Frustum frustum;
     private final org.joml.Quaternionf spinRotation = new org.joml.Quaternionf();
+    private final org.joml.Quaternionf cameraRotation = new org.joml.Quaternionf();
+    private final org.joml.Quaternionf quadRotation = new org.joml.Quaternionf();
+    private final org.joml.Vector3f cornerScratch = new org.joml.Vector3f();
+    private final org.joml.Vector3f normalScratch = new org.joml.Vector3f();
     private long frameTime;
     private boolean usedLines;
 
@@ -85,6 +89,10 @@ public final class ParticleRenderer {
         Vec3 cameraPos = camera.position();
         PoseStack pose = context.matrices();
         MultiBufferSource consumers = context.consumers();
+        boolean rawPose = WorldGeometry.isIdentity(pose.last());
+        if (rawPose) {
+            cameraRotation.set(camera.rotation());
+        }
         updatePalette(style);
         frameTime = System.currentTimeMillis();
         usedTextured.clear();
@@ -141,7 +149,8 @@ public final class ParticleRenderer {
                     y,
                     z,
                     alpha,
-                    partialTick
+                    partialTick,
+                    rawPose
                 );
             } else if (mode == ParticleMode.CUBE || mode == ParticleMode.PYRAMID) {
                 if (!usedTextured.contains(bloomRenderType)) {
@@ -156,16 +165,17 @@ public final class ParticleRenderer {
                     x,
                     y,
                     z,
-                    alpha
+                    alpha,
+                    rawPose
                 );
                 VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
                 usedLines = true;
                 float half = WORLD_SCALE * particle.scale() / 2.0f;
                 int color = color(style, particle, alpha, 0);
                 if (mode == ParticleMode.CUBE) {
-                    emitCube(pose, consumer, x, y, z, half, color);
+                    emitCube(pose, consumer, rawPose, x, y, z, half, color);
                 } else {
-                    emitPyramid(pose, consumer, x, y, z, half, color);
+                    emitPyramid(pose, consumer, rawPose, x, y, z, half, color);
                 }
             }
         }
@@ -175,7 +185,8 @@ public final class ParticleRenderer {
                 pose,
                 consumers,
                 style,
-                cameraPos
+                cameraPos,
+                rawPose
             );
         }
 
@@ -199,7 +210,8 @@ public final class ParticleRenderer {
         float y,
         float z,
         float alpha,
-        float partialTick
+        float partialTick,
+        boolean rawPose
     ) {
         emitQuad(
             pose,
@@ -213,7 +225,8 @@ public final class ParticleRenderer {
             particle.scale(),
             particle.rotation(partialTick),
             alpha,
-            true
+            true,
+            rawPose
         );
     }
 
@@ -226,7 +239,8 @@ public final class ParticleRenderer {
         float x,
         float y,
         float z,
-        float alpha
+        float alpha,
+        boolean rawPose
     ) {
         emitQuad(
             pose,
@@ -240,7 +254,8 @@ public final class ParticleRenderer {
             bloomQuadSize(particle.scale()),
             0.0f,
             alpha,
-            false
+            false,
+            rawPose
         );
     }
 
@@ -266,7 +281,8 @@ public final class ParticleRenderer {
         float size,
         float rotation,
         float alpha,
-        boolean cornerPivot
+        boolean cornerPivot,
+        boolean rawPose
     ) {
         float half = size / 2.0f;
         int color0;
@@ -285,6 +301,18 @@ public final class ParticleRenderer {
             color1 = color;
             color2 = color;
             color3 = color;
+        }
+        if (rawPose) {
+            spinRotation.rotationZ((float) Math.toRadians(rotation));
+            quadRotation.set(cameraRotation).mul(spinRotation);
+            normalScratch.set(0.0f, 0.0f, 1.0f);
+            quadRotation.transform(normalScratch);
+            float pivot = cornerPivot ? half : 0.0f;
+            emitRawCorner(consumer, x, y, z, -half + pivot, -half + pivot, 0.0f, 1.0f, color0);
+            emitRawCorner(consumer, x, y, z, half + pivot, -half + pivot, 1.0f, 1.0f, color1);
+            emitRawCorner(consumer, x, y, z, half + pivot, half + pivot, 1.0f, 0.0f, color2);
+            emitRawCorner(consumer, x, y, z, -half + pivot, half + pivot, 0.0f, 0.0f, color3);
+            return;
         }
         pose.pushPose();
         try {
@@ -305,6 +333,32 @@ public final class ParticleRenderer {
         } finally {
             pose.popPose();
         }
+    }
+
+    private void emitRawCorner(
+        VertexConsumer consumer,
+        float x,
+        float y,
+        float z,
+        float localX,
+        float localY,
+        float u,
+        float v,
+        int color
+    ) {
+        cornerScratch.set(localX, localY, 0.0f);
+        cornerScratch.mul(WORLD_SCALE);
+        quadRotation.transform(cornerScratch);
+        consumer.addVertex(
+                x + cornerScratch.x,
+                y + cornerScratch.y,
+                z + cornerScratch.z
+            )
+            .setColor(color)
+            .setUv(u, v)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(LightTexture.FULL_BRIGHT)
+            .setNormal(normalScratch.x, normalScratch.y, normalScratch.z);
     }
 
     private void addNetworkParticle(
@@ -334,7 +388,8 @@ public final class ParticleRenderer {
         PoseStack pose,
         MultiBufferSource consumers,
         ParticleStyle style,
-        Vec3 cameraPos
+        Vec3 cameraPos,
+        boolean raw
     ) {
         VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
         usedLines = true;
@@ -409,25 +464,58 @@ public final class ParticleRenderer {
                 }
                 int color1 = PaletteColor.multiplyAlpha(networkColor[first], alpha);
                 int color2 = PaletteColor.multiplyAlpha(networkColor[nearest], alpha);
-                WorldGeometry.drawLine(
-                    pose,
-                    consumer,
-                    ax - cameraX, ay - cameraY, az - cameraZ,
-                    networkX[nearest] - cameraX,
-                    networkY[nearest] - cameraY,
-                    networkZ[nearest] - cameraZ,
-                    color1,
-                    color2,
-                    1.0f
-                );
+                if (raw) {
+                    WorldGeometry.drawLineRaw(
+                        consumer,
+                        ax - cameraX, ay - cameraY, az - cameraZ,
+                        networkX[nearest] - cameraX,
+                        networkY[nearest] - cameraY,
+                        networkZ[nearest] - cameraZ,
+                        color1,
+                        color2,
+                        1.0f
+                    );
+                } else {
+                    WorldGeometry.drawLine(
+                        pose,
+                        consumer,
+                        ax - cameraX, ay - cameraY, az - cameraZ,
+                        networkX[nearest] - cameraX,
+                        networkY[nearest] - cameraY,
+                        networkZ[nearest] - cameraZ,
+                        color1,
+                        color2,
+                        1.0f
+                    );
+                }
                 links++;
             }
+        }
+    }
+
+    private static void line(
+        PoseStack pose,
+        VertexConsumer consumer,
+        boolean raw,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        int color
+    ) {
+        if (raw) {
+            WorldGeometry.drawLineRaw(consumer, x1, y1, z1, x2, y2, z2, color, 1.0f);
+        } else {
+            WorldGeometry.drawLine(pose, consumer, x1, y1, z1, x2, y2, z2, color, 1.0f);
         }
     }
 
     private static void emitCube(
         PoseStack pose,
         VertexConsumer consumer,
+        boolean raw,
         float x,
         float y,
         float z,
@@ -440,23 +528,24 @@ public final class ParticleRenderer {
         float x2 = x + half;
         float y2 = y + half;
         float z2 = z + half;
-        WorldGeometry.drawLine(pose, consumer, x1, y1, z1, x2, y1, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, y1, z1, x2, y1, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, y1, z2, x1, y1, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, y1, z2, x1, y1, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, y2, z1, x2, y2, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, y2, z1, x2, y2, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, y2, z2, x1, y2, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, y2, z2, x1, y2, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, y1, z1, x1, y2, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, y1, z1, x2, y2, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, y1, z2, x2, y2, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, y1, z2, x1, y2, z2, color, 1.0f);
+        line(pose, consumer, raw, x1, y1, z1, x2, y1, z1, color);
+        line(pose, consumer, raw, x2, y1, z1, x2, y1, z2, color);
+        line(pose, consumer, raw, x2, y1, z2, x1, y1, z2, color);
+        line(pose, consumer, raw, x1, y1, z2, x1, y1, z1, color);
+        line(pose, consumer, raw, x1, y2, z1, x2, y2, z1, color);
+        line(pose, consumer, raw, x2, y2, z1, x2, y2, z2, color);
+        line(pose, consumer, raw, x2, y2, z2, x1, y2, z2, color);
+        line(pose, consumer, raw, x1, y2, z2, x1, y2, z1, color);
+        line(pose, consumer, raw, x1, y1, z1, x1, y2, z1, color);
+        line(pose, consumer, raw, x2, y1, z1, x2, y2, z1, color);
+        line(pose, consumer, raw, x2, y1, z2, x2, y2, z2, color);
+        line(pose, consumer, raw, x1, y1, z2, x1, y2, z2, color);
     }
 
     private static void emitPyramid(
         PoseStack pose,
         VertexConsumer consumer,
+        boolean raw,
         float x,
         float y,
         float z,
@@ -469,14 +558,14 @@ public final class ParticleRenderer {
         float z2 = z + half;
         float baseY = y - half;
         float apexY = y + half;
-        WorldGeometry.drawLine(pose, consumer, x1, baseY, z1, x2, baseY, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, baseY, z1, x2, baseY, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, baseY, z2, x1, baseY, z2, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, baseY, z2, x1, baseY, z1, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, baseY, z1, x, apexY, z, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, baseY, z1, x, apexY, z, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x2, baseY, z2, x, apexY, z, color, 1.0f);
-        WorldGeometry.drawLine(pose, consumer, x1, baseY, z2, x, apexY, z, color, 1.0f);
+        line(pose, consumer, raw, x1, baseY, z1, x2, baseY, z1, color);
+        line(pose, consumer, raw, x2, baseY, z1, x2, baseY, z2, color);
+        line(pose, consumer, raw, x2, baseY, z2, x1, baseY, z2, color);
+        line(pose, consumer, raw, x1, baseY, z2, x1, baseY, z1, color);
+        line(pose, consumer, raw, x1, baseY, z1, x, apexY, z, color);
+        line(pose, consumer, raw, x2, baseY, z1, x, apexY, z, color);
+        line(pose, consumer, raw, x2, baseY, z2, x, apexY, z, color);
+        line(pose, consumer, raw, x1, baseY, z2, x, apexY, z, color);
     }
 
     private static void vertex(

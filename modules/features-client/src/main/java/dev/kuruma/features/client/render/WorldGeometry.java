@@ -161,6 +161,83 @@ public final class WorldGeometry {
     }
 
     /**
+     * Emits one line with raw camera-relative positions.
+     *
+     * <p>Use this only when the base pose is identity; it skips the per-vertex matrix transform
+     * while producing the same vertices as {@link #drawLine(PoseStack, VertexConsumer, double,
+     * double, double, double, double, double, int, int, float)}.</p>
+     *
+     * @param outline line buffer
+     * @param x1      start x
+     * @param y1      start y
+     * @param z1      start z
+     * @param x2      end x
+     * @param y2      end y
+     * @param z2      end z
+     * @param color1  start ARGB color
+     * @param color2  end ARGB color
+     * @param width   line width
+     */
+    public static void drawLineRaw(
+        VertexConsumer outline,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        int color1,
+        int color2,
+        float width
+    ) {
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+        double dz = z2 - z1;
+        double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length < 1.0e-6) {
+            return;
+        }
+        float nx = (float) (dx / length);
+        float ny = (float) (dy / length);
+        float nz = (float) (dz / length);
+        outline.addVertex((float) x1, (float) y1, (float) z1)
+            .setColor(color1)
+            .setNormal(nx, ny, nz)
+            .setLineWidth(width);
+        outline.addVertex((float) x2, (float) y2, (float) z2)
+            .setColor(color2)
+            .setNormal(nx, ny, nz)
+            .setLineWidth(width);
+    }
+
+    /**
+     * Emits one raw line with a single color.
+     *
+     * @param outline line buffer
+     * @param x1      start x
+     * @param y1      start y
+     * @param z1      start z
+     * @param x2      end x
+     * @param y2      end y
+     * @param z2      end z
+     * @param color   ARGB color
+     * @param width   line width
+     */
+    public static void drawLineRaw(
+        VertexConsumer outline,
+        double x1,
+        double y1,
+        double z1,
+        double x2,
+        double y2,
+        double z2,
+        int color,
+        float width
+    ) {
+        drawLineRaw(outline, x1, y1, z1, x2, y2, z2, color, color, width);
+    }
+
+    /**
      * Flushes the shared world batches.
      *
      * @param consumers world buffer source
