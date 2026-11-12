@@ -49,7 +49,7 @@ class TargetRenderFeatureTest {
     }
 
     @Test
-    void circleTableCoversClosingSegment() throws ReflectiveOperationException {
+    void circleTableCoversClosingVertex() throws ReflectiveOperationException {
         Field cosField = TargetRenderRenderer.class.getDeclaredField("CIRCLE_COS");
         Field sinField = TargetRenderRenderer.class.getDeclaredField("CIRCLE_SIN");
         cosField.setAccessible(true);
@@ -58,17 +58,18 @@ class TargetRenderFeatureTest {
         double[] sin = (double[]) sinField.get(null);
 
         int segments = 90;
-        assertEquals(segments + 2, cos.length);
-        assertEquals(segments + 2, sin.length);
+        assertEquals(segments + 1, cos.length);
+        assertEquals(segments + 1, sin.length);
         for (int index = 0; index <= segments; index++) {
             double angle = Math.PI * 2.0 * index / segments;
             assertEquals(Math.cos(angle), cos[index], 1.0e-12);
             assertEquals(Math.sin(angle), sin[index], 1.0e-12);
-            assertTrue(index + 1 < cos.length);
+            assertTrue(TargetRenderRenderer.nextCircleIndex(index) <= segments);
+            if (index < segments) {
+                assertEquals(index + 1, TargetRenderRenderer.nextCircleIndex(index));
+            }
         }
-        double closingAngle = Math.PI * 2.0 * (segments + 1) / segments;
-        assertEquals(Math.cos(closingAngle), cos[segments + 1], 1.0e-12);
-        assertEquals(Math.sin(closingAngle), sin[segments + 1], 1.0e-12);
+        assertEquals(segments, TargetRenderRenderer.nextCircleIndex(segments));
     }
 
     private static final class TestTheme implements ThemeService {

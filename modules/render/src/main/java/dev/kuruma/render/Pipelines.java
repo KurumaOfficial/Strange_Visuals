@@ -266,6 +266,27 @@ public final class Pipelines {
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
         .build();
 
+    /**
+     * TargetRender Circle band.
+     *
+     * <p>Soup draws the vertical wave as a {@code TRIANGLE_STRIP} with
+     * {@code SRC_ALPHA, ONE_MINUS_CONSTANT_ALPHA}; the blend constant is never set, so the constant
+     * alpha is zero and the destination is preserved. That resolves to the same
+     * {@code SRC_ALPHA, ONE} additive blend as {@link #ADDITIVE_SRC_ALPHA}.</p>
+     */
+    public static final RenderPipeline TARGET_CIRCLE_BAND = RenderPipeline.builder()
+        .withLocation(Kuruma.id("pipeline/target_circle_band"))
+        .withVertexShader(Kuruma.id("core/gui_solid"))
+        .withFragmentShader(Kuruma.id("core/gui_solid"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(ADDITIVE_SRC_ALPHA)
+        .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withCull(false)
+        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
     private static RenderPipeline particlePipeline(String name, BlendFunction blend) {
         return particlePipeline(name, blend, DepthTestFunction.LEQUAL_DEPTH_TEST);
     }

@@ -1207,11 +1207,11 @@ TotemParticles` lands. `TP-001..007` stay `CANDIDATE` until a Soup 1.21.4 golden
 | TG-018 | `MAX_DISTANCE_DEFAULT` | `64` in `[16, 128]` | Soup `maxdistance` | Tracking | Дистанция | `CANDIDATE` |
 | TG-019 | `ANIMATION` | 500 ms fade, ESP/circle tick speeds | Soup animation | Render | Появление/вращение | `CANDIDATE` |
 | TG-020 | `LEGACY_QUAD` | `(2.2 − animation) × size` | Soup `drawLegacy` | Legacy | Размер квада | `CANDIDATE` |
-| TG-021 | `CIRCLE` | 90 segments, `width × 0.9`, `abs(1 + sin(x)) / 2` height wave | Soup `drawCircle` | Circle | Кольцо | `CANDIDATE` |
+| TG-021 | `CIRCLE` | 90 segments, `width × 0.9`, `abs(1 + sin(x)) / 2` height wave, additive triangle-strip band, closing segment clamped to vertex 90, Sync `fade(index × 4)` | Soup `drawCircle` | Circle | Кольцо/лента/фейд | `CANDIDATE` |
 | TG-022 | `TEXTURES` | 10 legacy + Bloom/Soft | Soup distribution | Render | Ассеты | `CANDIDATE` |
 | TG-023 | `LEGACY_OVERLAY` | visible target → no depth test; invisible → depth test | Soup `drawLegacy` `!canSee` | Legacy | Перекрытие цели | `CANDIDATE` |
 | TG-024 | `LEGACY_FADE` | brighter/darker accent, `(now / 8 + index × 4) mod 360`, folded at 180 | Soup `ColorUtil.fade` | Legacy | Угловой градиент | `CANDIDATE` |
-| TG-025 | `GHOST_QUAD` | `baseScale × animation` world units; time `player.tickCount − 1 + partialTick`; spiral `baseLength`; radius from `ghostsradiusmodifier` | Soup `drawGhosts` | Ghosts | Размер/фаза/радиус | `CANDIDATE` |
+| TG-025 | `GHOST_QUAD` | `baseScale × animation` world units; time `player.tickCount − 1 + partialTick`; spiral `baseLength`; radius from `ghostsradiusmodifier`; Sync `fade(ghostPosition × 180)` | Soup `drawGhosts` | Ghosts | Размер/фаза/радиус/фейд | `CANDIDATE` |
 
 1.21.11 exposes no per-target immediate renderer, so Legacy uses
 `KurumaRenderTypes.additiveOverlayTextured` for visible targets and
@@ -1226,7 +1226,11 @@ Legacy/Circle/Ghosts interpolate target positions from primitives instead of per
 The Soup `1.21.4` references confirm the Capture/Circle/Ghosts families and the dummy framing.
 `TG-001..025` stay `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the
 capture-dependent rotation/wave/ghost phases. The fixed 90-segment Circle ring uses a
-precomputed sine/cosine table, removing per-frame trigonometry without changing its coordinates.
+precomputed sine/cosine table, removing per-frame trigonometry without changing its coordinates;
+the closing segment reuses vertex 90 exactly like Soup's clamped `cosSin(i + 1, size)`, the vertical
+wave is an additive `POSITION_COLOR` quad band instead of per-segment lines, and Sync mode restores
+Soup's animated `fade(index × 4)` for Circle and `fade(ghostPosition × 180)` for Ghosts instead of a
+flat primary color.
 
 ### 3.37. TotemParticles (Soup `TotemParticles` module)
 

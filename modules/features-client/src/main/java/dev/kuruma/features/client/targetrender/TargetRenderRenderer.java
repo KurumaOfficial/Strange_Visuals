@@ -31,12 +31,11 @@ import java.util.Objects;
  */
 final class TargetRenderRenderer {
     private static final int CIRCLE_SEGMENTS = 90;
-    // One extra entry past the closing vertex so index + 1 is always addressable.
-    private static final double[] CIRCLE_COS = new double[CIRCLE_SEGMENTS + 2];
-    private static final double[] CIRCLE_SIN = new double[CIRCLE_SEGMENTS + 2];
+    private static final double[] CIRCLE_COS = new double[CIRCLE_SEGMENTS + 1];
+    private static final double[] CIRCLE_SIN = new double[CIRCLE_SEGMENTS + 1];
 
     static {
-        for (int index = 0; index <= CIRCLE_SEGMENTS + 1; index++) {
+        for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
             double angle = Math.PI * 2.0 * index / CIRCLE_SEGMENTS;
             CIRCLE_COS[index] = Math.cos(angle);
             CIRCLE_SIN[index] = Math.sin(angle);
@@ -47,6 +46,7 @@ final class TargetRenderRenderer {
     private TargetRenderStyle style;
     private final int[] palette = new int[4];
     private final int[] legacyColors = new int[4];
+    private final int[] circleColors = new int[CIRCLE_SEGMENTS + 1];
     private final Quaternionf spin = new Quaternionf();
     private final Vector3f ghostOffset = new Vector3f();
     private final TargetGhostOrbit ghostOrbit = new TargetGhostOrbit();
@@ -99,7 +99,8 @@ final class TargetRenderRenderer {
                 red,
                 partialTick,
                 circleStep,
-                paletteSize
+                paletteSize,
+                nowMs
             );
             case GHOSTS -> renderGhosts(
                 pose,
@@ -110,7 +111,8 @@ final class TargetRenderRenderer {
                 red,
                 partialTick,
                 paletteSize,
-                ghostTime
+                ghostTime,
+                nowMs
             );
         }
     }
@@ -192,7 +194,8 @@ final class TargetRenderRenderer {
         float red,
         float partialTick,
         float circleStep,
-        int paletteSize
+        int paletteSize,
+        long nowMs
     ) {
         Vec3 cameraPos = camera.position();
         double targetX = Mth.lerp(partialTick, target.xo, target.getX());
@@ -202,30 +205,53 @@ final class TargetRenderRenderer {
         float height = target.getBbHeight();
         float yAnim = absSinAnimation(circleStep) * height;
         float yAnim2 = absSinAnimation(circleStep - 0.45f) * height;
-        VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
+        for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
+            circleColors[index] = circleColor(index, paletteSize, red, nowMs);
+        }
+        RenderType bandType = KurumaRenderTypes.targetCircleBand();
         pose.pushPose();
         try {
             pose.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
             PoseStack.Pose entry = pose.last();
+            VertexConsumer band = consumers.getBuffer(bandType);
             for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
+                int nextIndex = nextCircleIndex(index);
+                if (nextIndex == index) {
+                    continue;
+                }
                 double x = CIRCLE_COS[index] * width;
                 double z = CIRCLE_SIN[index] * width;
-                double nextX = CIRCLE_COS[index + 1] * width;
-                double nextZ = CIRCLE_SIN[index + 1] * width;
-                int color = circleColor(index, paletteSize, red);
-                int ringColor = PaletteColor.multiplyAlpha(color, animation);
+                double nextX = CIRCLE_COS[nextIndex] * width;
+                double nextZ = CIRCLE_SIN[nextIndex] * width;
+                int color = circleColors[index];
+                int bandTop = PaletteColor.multiplyAlpha(color, 0.6f * animation);
+                int bandBottom = color & 0x00FFFFFF;
+                band.addVertex(entry, (float) (targetX + x), (float) (targetY + yAnim), (float) (targetZ + z))
+                    .setColor(bandTop);
+                band.addVertex(entry, (float) (targetX + x), (float) (targetY + yAnim2), (float) (targetZ + z))
+                    .setColor(bandBottom);
+                band.addVertex(entry, (float) (targetX + nextX), (float) (targetY + yAnim2), (float) (targetZ + nextZ))
+                    .setColor(bandBottom);
+                band.addVertex(entry, (float) (targetX + nextX), (float) (targetY + yAnim), (float) (targetZ + nextZ))
+                    .setColor(bandTop);
+            }
+            if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
+                bufferSource.endBatch(bandType);
+            }
+            VertexConsumer lineConsumer = consumers.getBuffer(RenderTypes.lines());
+            for (int index = 0; index <= CIRCLE_SEGMENTS; index++) {
+                int nextIndex = nextCircleIndex(index);
+                if (nextIndex == index) {
+                    continue;
+                }
+                double x = CIRCLE_COS[index] * width;
+                double z = CIRCLE_SIN[index] * width;
+                double nextX = CIRCLE_COS[nextIndex] * width;
+                double nextZ = CIRCLE_SIN[nextIndex] * width;
+                int ringColor = PaletteColor.multiplyAlpha(circleColors[index], animation);
                 line(
                     entry,
-                    consumer,
-                    targetX + x, targetY + yAnim, targetZ + z,
-                    targetX + x, targetY + yAnim2, targetZ + z,
-                    PaletteColor.multiplyAlpha(color, 0.6f * animation),
-                    PaletteColor.multiplyAlpha(color, 0.0f),
-                    3.0f
-                );
-                line(
-                    entry,
-                    consumer,
+                    lineConsumer,
                     targetX + x, targetY + yAnim, targetZ + z,
                     targetX + nextX, targetY + yAnim, targetZ + nextZ,
                     ringColor,
@@ -250,7 +276,8 @@ final class TargetRenderRenderer {
         float red,
         float partialTick,
         int paletteSize,
-        double time
+        double time,
+        long nowMs
     ) {
         Vec3 cameraPos = camera.position();
         double targetX = Mth.lerp(partialTick, target.xo, target.getX()) - cameraPos.x;
@@ -291,7 +318,8 @@ final class TargetRenderRenderer {
                         ghostColor(
                             ghostPosition,
                             paletteSize,
-                            red
+                            red,
+                            nowMs
                         ),
                         trail * animation
                     );
@@ -355,7 +383,20 @@ final class TargetRenderRenderer {
         return (float) (Math.abs(1.0 + Math.sin(input)) / 2.0);
     }
 
-    private int circleColor(int index, int paletteSize, float red) {
+    /**
+     * Returns the ring vertex that closes the segment starting at {@code index}.
+     *
+     * <p>Soup clamps {@code cosSin(i + 1, size)} to {@code size}; the last ring segment is therefore
+     * zero-length and only the vertical wave line is emitted at the closing vertex.</p>
+     *
+     * @param index ring vertex index in {@code [0, CIRCLE_SEGMENTS]}
+     * @return next vertex index, clamped at the closing vertex
+     */
+    static int nextCircleIndex(int index) {
+        return index >= CIRCLE_SEGMENTS ? CIRCLE_SEGMENTS : index + 1;
+    }
+
+    private int circleColor(int index, int paletteSize, float red, long nowMs) {
         int color;
         if (style.colorMode() == TargetColorMode.CUSTOM) {
             float degreesPerColor = 360.0f / paletteSize;
@@ -365,12 +406,12 @@ final class TargetRenderRenderer {
             float factor = currentDegree % degreesPerColor / degreesPerColor;
             color = PaletteColor.mix(palette[colorIndex], palette[nextIndex], factor);
         } else {
-            color = theme.primaryClientColor();
+            color = legacyGradient(theme.primaryClientColor(), index, nowMs);
         }
         return WorldGeometry.lerpToRed(color, red);
     }
 
-    private int ghostColor(float position, int paletteSize, float red) {
+    private int ghostColor(float position, int paletteSize, float red, long nowMs) {
         int color;
         if (style.colorMode() == TargetColorMode.CUSTOM) {
             float clamped = Math.max(0.0f, Math.min(1.0f, position));
@@ -383,7 +424,11 @@ final class TargetRenderRenderer {
                 color = PaletteColor.mix(palette[index], palette[index + 1], local);
             }
         } else {
-            color = theme.primaryClientColor();
+            color = PaletteColor.fade(
+                theme.primaryClientColor(),
+                (int) (position * 180.0f),
+                nowMs
+            );
         }
         return WorldGeometry.lerpToRed(color, red);
     }

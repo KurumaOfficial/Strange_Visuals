@@ -23,6 +23,10 @@ public final class KurumaRenderTypes {
         "kuruma_trail_ribbon",
         RenderSetup.builder(Pipelines.TRAIL_RIBBON).createRenderSetup()
     );
+    private static final RenderType TARGET_CIRCLE_BAND = RenderType.create(
+        "kuruma_target_circle_band",
+        RenderSetup.builder(Pipelines.TARGET_CIRCLE_BAND).createRenderSetup()
+    );
 
     /**
      * Returns the cached translucent trail-ribbon render type.
@@ -31,6 +35,15 @@ public final class KurumaRenderTypes {
      */
     public static RenderType trailRibbon() {
         return TRAIL_RIBBON;
+    }
+
+    /**
+     * Returns the cached TargetRender Circle band render type.
+     *
+     * @return circle band render type
+     */
+    public static RenderType targetCircleBand() {
+        return TARGET_CIRCLE_BAND;
     }
 
     /**
