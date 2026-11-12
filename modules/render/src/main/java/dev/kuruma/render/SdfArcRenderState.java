@@ -117,7 +117,7 @@ public record SdfArcRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        return bounds;
+        return GuiBounds.resolve(bounds, pose, x0, y0, x1, y1);
     }
 
     private static int fixedFraction(float value) {

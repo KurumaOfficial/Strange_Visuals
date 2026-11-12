@@ -114,11 +114,17 @@ activity) before the change attributed 549/4248 render-thread samples (12.9%) to
 76 (1.8%) to `KurumaFont.height` - 973 samples, 22.9% of the render thread. After caching all four
 methods are absent from the top 30, and `GuiRenderState.hasIntersection` fell from 374 to 274
 samples. Allocation sampling dropped `ScreenRectangle` from 7.57% and `ScreenPosition` from 7.37%
-of allocated objects to below the top-25 cutoff. The frame-log means over the two identical JFR
-windows were `8.9421` and `8.9413 ms`; the scene's particle population differed between runs
-(`ParticleRenderer` 55 vs 108 samples), so the removed bounds work is the direct evidence rather
-than the noisy whole-scene frame time. The all-features screenshot renders every HUD layer
-unchanged, and the cached rectangle is identical to the previously recomputed one.
+of allocated objects to below the top-25 cutoff.
+
+Whole-scene verification uses the `gui_bounds` debug switch on an uncapped 260 FPS client (same
+49-feature scene, six interleaved 40 s phases, 24k samples per mode). Cached bounds measured
+`5.0910 ms` mean / `4.654 ms` median / `196.4 FPS`; forced recomputation measured `5.2031 ms` /
+`4.760 ms` / `192.2 FPS`. All three cached phases beat the following recompute phase (`-0.039`,
+`-0.213`, `-0.083 ms`), so the ~2.2% gain is consistent and not a warm-up artifact. The earlier
+120 FPS-capped run could not show CPU headroom because the frame limiter pinned frame time; uncapped
+measurement is now the standard for HUD optimizations. The all-features screenshot renders every
+HUD layer unchanged, and `GuiBoundsTest` proves the cached rectangle is identical to the previously
+recomputed one.
 
 ---
 

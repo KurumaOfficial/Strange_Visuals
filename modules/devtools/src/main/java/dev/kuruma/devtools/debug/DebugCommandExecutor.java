@@ -20,6 +20,7 @@ import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
 import dev.kuruma.features.client.render.WorldGeometry;
+import dev.kuruma.render.GuiBounds;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
@@ -165,6 +166,7 @@ public final class DebugCommandExecutor {
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
             case "raw_pose" -> rawPose(arguments);
+            case "gui_bounds" -> guiBounds(arguments);
             case "tablist" -> tablist(arguments);
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
@@ -294,6 +296,14 @@ public final class DebugCommandExecutor {
         boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
         WorldGeometry.setRawPoseEnabled(enabled);
         JsonObject response = result("raw_pose", true);
+        response.addProperty("enabled", enabled);
+        return response;
+    }
+
+    private JsonObject guiBounds(JsonObject arguments) {
+        boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
+        GuiBounds.setCachingEnabled(enabled);
+        JsonObject response = result("gui_bounds", true);
         response.addProperty("enabled", enabled);
         return response;
     }

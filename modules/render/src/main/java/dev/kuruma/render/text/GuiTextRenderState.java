@@ -102,6 +102,11 @@ public record GuiTextRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        return bounds;
+        if (GuiBounds.cachingEnabled()) {
+            return bounds;
+        }
+        int width = Math.max(1, (int) Math.ceil(font.width(text)));
+        int height = Math.max(1, (int) Math.ceil(font.height(text)));
+        return GuiBounds.compute(pose, x, y, x + width, y + height);
     }
 }

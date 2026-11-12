@@ -14,7 +14,52 @@ import org.joml.Matrix3x2fc;
  * then floor/ceil the transformed maximum bounds - without the temporary objects.</p>
  */
 public final class GuiBounds {
+    private static boolean cachingEnabled = true;
+
     private GuiBounds() {
+    }
+
+    /**
+     * Enables or disables the per-state bounds cache for A/B profiling.
+     *
+     * <p>When disabled, {@code bounds()} recomputes the vanilla rectangle on every call, exactly
+     * like the pre-cache implementation. Client-thread confined.</p>
+     *
+     * @param enabled {@code true} to return the cached rectangle
+     */
+    public static void setCachingEnabled(boolean enabled) {
+        cachingEnabled = enabled;
+    }
+
+    /**
+     * Returns whether the per-state bounds cache is active.
+     *
+     * @return {@code true} when cached bounds are used
+     */
+    public static boolean cachingEnabled() {
+        return cachingEnabled;
+    }
+
+    /**
+     * Resolves a render state's bounds through the cache or recomputes them for A/B profiling.
+     *
+     * @param cached precomputed bounds
+     * @param pose   GUI pose
+     * @param x0     left edge
+     * @param y0     top edge
+     * @param x1     right edge
+     * @param y1     bottom edge
+     * @return cached or recomputed bounds
+     */
+    static ScreenRectangle resolve(
+        ScreenRectangle cached,
+        Matrix3x2fc pose,
+        float x0,
+        float y0,
+        float x1,
+        float y1
+    ) {
+        return cachingEnabled ? cached : compute(pose, x0, y0, x1, y1);
     }
 
     /**
