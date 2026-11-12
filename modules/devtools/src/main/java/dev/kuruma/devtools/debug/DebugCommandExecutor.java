@@ -170,7 +170,6 @@ public final class DebugCommandExecutor {
             case "raw_pose" -> rawPose(arguments);
             case "gui_bounds" -> guiBounds(arguments);
             case "ghost_raw" -> ghostRaw(arguments);
-            case "sdf_panel" -> sdfPanel(arguments);
             case "panel_batch" -> panelBatch(arguments);
             case "text_batch" -> textBatch(arguments);
             case "tablist" -> tablist(arguments);
@@ -318,14 +317,6 @@ public final class DebugCommandExecutor {
         boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
         TargetRenderFeature.setRawGhostsEnabled(enabled);
         JsonObject response = result("ghost_raw", true);
-        response.addProperty("enabled", enabled);
-        return response;
-    }
-
-    private JsonObject sdfPanel(JsonObject arguments) {
-        boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
-        KurumaRender.setPanelPipelineEnabled(enabled);
-        JsonObject response = result("sdf_panel", true);
         response.addProperty("enabled", enabled);
         return response;
     }

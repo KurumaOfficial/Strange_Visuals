@@ -110,38 +110,6 @@ public final class Pipelines {
         .build();
 
     /**
-     * Legacy fill-only SDF pipeline kept for the {@code sdf_panel} A/B switch.
-     */
-    public static final RenderPipeline SDF_RECT = RenderPipeline.builder()
-        .withLocation(Kuruma.id("pipeline/sdf_rect"))
-        .withVertexShader(Kuruma.id("core/sdf_rect"))
-        .withFragmentShader(Kuruma.id("core/sdf_rect"))
-        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-        .withDepthWrite(false)
-        .withCull(false)
-        .withVertexFormat(SDF_RECT_FORMAT, VertexFormat.Mode.QUADS)
-        .build();
-
-    /**
-     * Legacy ring-only SDF pipeline kept for the {@code sdf_panel} A/B switch.
-     */
-    public static final RenderPipeline SDF_OUTLINE = RenderPipeline.builder()
-        .withLocation(Kuruma.id("pipeline/sdf_outline"))
-        .withVertexShader(Kuruma.id("core/sdf_rect"))
-        .withFragmentShader(Kuruma.id("core/sdf_outline"))
-        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-        .withDepthWrite(false)
-        .withCull(false)
-        .withVertexFormat(SDF_RECT_FORMAT, VertexFormat.Mode.QUADS)
-        .build();
-
-    /**
      * SDF arc vertex layout.
      *
      * <p>Extends the rectangle layout with a normal-coded second color. Start/radius/thickness and

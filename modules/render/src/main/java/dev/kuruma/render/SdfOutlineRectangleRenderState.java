@@ -103,7 +103,7 @@ public record SdfOutlineRectangleRenderState(
         int height = Math.round(y1 - y0);
         int radiusFixed = SdfCorners.pack(radius, cornerMask);
         int thicknessFixed = Math.round(thickness * FIXED_POINT);
-        int packedThickness = pipeline == Pipelines.SDF_PANEL ? -thicknessFixed : thicknessFixed;
+        int packedThickness = -thicknessFixed;
 
         vertex(consumer, x0, y0, 0.0f, 0.0f, width, height, radiusFixed, packedThickness);
         vertex(consumer, x0, y1, 0.0f, 1.0f, width, height, radiusFixed, packedThickness);

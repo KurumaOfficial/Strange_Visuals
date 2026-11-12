@@ -40,29 +40,6 @@ class SdfOutlineRectangleRenderStateTest {
     }
 
     @Test
-    void legacyOutlineKeepsPositivePacking() {
-        SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
-            Pipelines.SDF_OUTLINE,
-            TextureSetup.noTexture(),
-            new Matrix3x2f(),
-            10.0f,
-            20.0f,
-            110.0f,
-            36.0f,
-            0xFF3A3A42,
-            3,
-            SdfCorners.ALL,
-            2.0f,
-            null
-        );
-        RecordingVertexConsumer consumer = new RecordingVertexConsumer();
-
-        state.buildVertices(consumer);
-
-        assertEquals(32, consumer.thicknessFixed);
-    }
-
-    @Test
     void boundsRoundOutwardToWholePixels() {
         SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
             Pipelines.SDF_PANEL,

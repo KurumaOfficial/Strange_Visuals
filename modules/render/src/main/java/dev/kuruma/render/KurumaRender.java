@@ -32,7 +32,6 @@ public final class KurumaRender {
     private static volatile GuiRenderBridge bridge;
     private static volatile boolean bridgeMissingLogged;
     private static volatile boolean textFailureLogged;
-    private static volatile boolean panelPipelineEnabled = true;
     private static volatile boolean panelBatchEnabled = true;
     private static volatile boolean textBatchEnabled = true;
     private static boolean warmedUp;
@@ -40,8 +39,6 @@ public final class KurumaRender {
     private static final List<RenderPipeline> WARM_UP_PIPELINES = List.of(
         Pipelines.GUI_SOLID,
         Pipelines.SDF_PANEL,
-        Pipelines.SDF_RECT,
-        Pipelines.SDF_OUTLINE,
         Pipelines.GUI_TEXT,
         Pipelines.GUI_INVERT,
         Pipelines.SDF_ARC,
@@ -65,15 +62,6 @@ public final class KurumaRender {
     public static void installBridge(GuiRenderBridge bridge) {
         KurumaRender.bridge = Objects.requireNonNull(bridge, "bridge");
         LOGGER.info("Kuruma GUI render bridge installed");
-    }
-
-    /**
-     * Enables or disables the merged fill/outline panel pipeline for A/B profiling.
-     *
-     * @param enabled {@code true} to use one pipeline for fills and rings
-     */
-    public static void setPanelPipelineEnabled(boolean enabled) {
-        panelPipelineEnabled = enabled;
     }
 
     /**
@@ -121,15 +109,6 @@ public final class KurumaRender {
         if (currentBridge != null) {
             currentBridge.submit(graphics, batch.build());
         }
-    }
-
-    /**
-     * Returns whether the merged fill/outline panel pipeline is enabled.
-     *
-     * @return {@code true} when fills and rings share {@link Pipelines#SDF_PANEL}
-     */
-    public static boolean panelPipelineEnabled() {
-        return panelPipelineEnabled;
     }
 
     /**
@@ -300,7 +279,7 @@ public final class KurumaRender {
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfRectangleRenderState state = new SdfRectangleRenderState(
-            (panelPipelineEnabled ? Pipelines.SDF_PANEL : Pipelines.SDF_RECT),
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             pose,
             x,
@@ -425,7 +404,7 @@ public final class KurumaRender {
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfGradientRectangleRenderState state = new SdfGradientRectangleRenderState(
-            (panelPipelineEnabled ? Pipelines.SDF_PANEL : Pipelines.SDF_RECT),
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             pose,
             x,
@@ -534,7 +513,7 @@ public final class KurumaRender {
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
-            (panelPipelineEnabled ? Pipelines.SDF_PANEL : Pipelines.SDF_OUTLINE),
+            Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             pose,
             x,
