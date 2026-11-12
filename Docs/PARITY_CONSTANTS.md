@@ -208,6 +208,29 @@ the second measured `4.7882` versus `4.6669 ms` with one of four pairs positive 
 The 39 tiny line draws are too cheap relative to scene noise, so the extra state was reverted
 instead of keeping an unmeasured branch.
 
+A second variant folded the lines into the existing panel batch instead of adding a state: a packed
+mode `0` in `UV2.y` selected a hard-edged solid branch in `sdf_panel.fsh`, whose output matches
+`gui_solid` exactly, so no new pipeline or draw was needed. The settled frozen-time frame was
+pixel-identical (0 differing pixels; the first capture still had the 1-LSB theme-fade drift). The
+uncapped ABBA result was again mixed: `3.6055` versus `3.4985 ms` in the first run (2/4 pairs, -3.1%
+aggregate) and `3.4234` versus `3.4546 ms` in the second (2/4 pairs, +0.9% aggregate). The likely
+cause is visible in the vertex path: the SDF format is 32 bytes per vertex with UV0/UV1/UV2 writes,
+while `gui_solid` is 16 bytes with color only, so 39 lines pay more per vertex than they save in
+state bookkeeping. The solid branch and `line_batch` switch were reverted; the existing separate
+`GUI_SOLID` states remain the faster path.
+
+A direct ghost mesh writer (`ghost_mesh`) was tested against the generic
+`VertexConsumer` path. `RawQuadMesh` reserved one contiguous `ByteBufferBuilder` block, stored
+`POSITION_TEX_COLOR` vertices at the known offsets and called `RenderType.draw(MeshData)` directly,
+bypassing `BufferBuilder`'s per-element dispatch while keeping the same pipeline, texture, draw
+state and vertex order. A unit test proved byte-identical vertices (four 24-byte records, including
+the Position/UV0/Color order) against `BufferBuilder` for both identity and rotated billboards. The
+uncapped ABBA runs nevertheless rejected it: `3.4021` versus `3.3062 ms` (2/4 pairs, -3.1%
+aggregate) and `3.7838` versus `3.4251 ms` (3/4 clean pairs slower, -10.5% aggregate). The generic
+path is already C2-optimized and writes the color as one RGBA word, while the first raw writer used
+four byte stores; the direct writer was reverted rather than micro-tuned against a consistently
+negative result.
+
 The end-to-end HUD cost was measured again with the `hide_gui` switch on the same all-features
 scene after all three accepted changes: GUI visible `4.2629 ms` / 234.6 FPS versus hidden
 `3.3987 ms` / 294.2 FPS, so the HUD now costs `0.864 ms` per frame. Before the panel work the same
