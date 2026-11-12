@@ -87,34 +87,4 @@ final class GhostBillboard {
                 .setUv(UV[corner * 2], UV[corner * 2 + 1]);
         }
     }
-
-    /**
-     * Emits one camera-facing quad through the direct ghost writer.
-     *
-     * @param writer direct POSITION_TEX_COLOR writer
-     * @param x      camera-relative quad center X
-     * @param y      camera-relative quad center Y
-     * @param z      camera-relative quad center Z
-     * @param scale  uniform quad scale
-     * @param color  ARGB color of all four corners
-     */
-    void emit(
-        GhostMeshWriter writer,
-        float x,
-        float y,
-        float z,
-        float scale,
-        int color
-    ) {
-        for (int corner = 0; corner < 4; corner++) {
-            writer.vertex(
-                x + corners[corner * 3] * scale,
-                y + corners[corner * 3 + 1] * scale,
-                z + corners[corner * 3 + 2] * scale,
-                color,
-                UV[corner * 2],
-                UV[corner * 2 + 1]
-            );
-        }
-    }
 }

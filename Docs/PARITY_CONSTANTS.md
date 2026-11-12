@@ -1964,31 +1964,3 @@ JFR stack reaches `ByteBufferBuilder.reserve` from `BufferBuilder.beginVertex` p
 only from buffer growth, so a larger/persistent buffer cannot remove the sampled cost. The
 prototype was reverted; no code or visual baseline change was kept. Future TargetRender work must
 target per-vertex emission or the native/vanilla path, not buffer capacity.
-## 8. Direct POSITION_TEX_COLOR ghost writer (2026-11-12)
-
-The JFR follow-up showed `ByteBufferBuilder.reserve` reached from `BufferBuilder.beginVertex`
-per ghost vertex. The ghost pipeline always uses `DefaultVertexFormat.POSITION_TEX_COLOR` with
-`QUADS`, so `GhostMeshWriter` now reserves one exact frame block, writes position/ABGR/UV with
-native puts and builds the same `MeshData`/`DrawState` for `RenderType.draw`. The direct path
-is used only for the raw identity-pose path, with a `BufferSource` caller, an unsorted render type
-and the expected format; every other case falls back to the vanilla `BufferBuilder` unchanged.
-The same draw point is kept, so batching order is unchanged.
-
-`GhostMeshWriterTest` compares the direct writer's vertex bytes against `BufferBuilder` for eight
-vertices and checks the unsupported-format fallback. Both paths produced identical bytes.
-
-A/B, all 49 features, TargetRender active, `frames.log`, two 15 s four-phase runs in opposite
-orders:
-
-- ON, run A: n=16440, mean 1.8995 ms, median 1.687 ms, p95 2.745 ms
-- OFF, run A: n=15840, mean 1.9723 ms, median 1.745 ms, p95 2.784 ms
-- ON, run B: n=18180, mean 1.7925 ms, median 1.603 ms
-- OFF, run B: n=17700, mean 1.8603 ms, median 1.660 ms
-- combined ON mean 1.8434 ms (~542.5 FPS), OFF mean 1.9132 ms (~522.7 FPS), ~3.65% lower frame
-  time on the direct path
-
-JFR A/B: the OFF 20 s recording contained 17 `ByteBufferBuilder.reserve` execution samples; the ON
-recording contained 0. `BufferBuilder.endLastVertex` remains in both recordings because particles,
-trails and other world batches still use `BufferBuilder`; the ghost-specific reserve path is gone.
-Manual on/off screenshots showed the same ghost trails and no missing geometry; animation phase
-differs because the A/B captures are not time-frozen.

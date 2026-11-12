@@ -75,7 +75,6 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `raw_pose` | `enabled` (optional, default `true`) | включить/выключить identity-pose raw vertex paths для A/B проверок визуала и frame time |
 | `gui_bounds` | `enabled` (optional, default `true`) | включить/выключить кэш `ScreenRectangle` в GUI render states; при `false` границы и ширина текста пересчитываются на каждый `bounds()`, как до оптимизации |
 | `ghost_raw` | `enabled` (optional, default `true`) | включить/выключить raw-вершины TargetRender Ghosts при identity pose; при `false` используется старый PoseStack/Matrix4f путь |
-| `ghost_mesh` | `enabled` (optional, default `true`) | включить/выключить прямой POSITION_TEX_COLOR writer для TargetRender Ghosts; при `false` используется vanilla `BufferBuilder` |
 | `panel_batch` | `enabled` (optional, default `true`) | включить/выключить объединение панелей ModulesList в один multi-quad state; при `false` каждая строка отправляется отдельным состоянием |
 | `text_batch` | `enabled` (optional, default `true`) | включить/выключить объединение строк ModulesList одного шрифта в один text state; при `false` каждая строка отправляется отдельно |
 | `clear_chat` | — | очистить историю чата (для чистых capture) |

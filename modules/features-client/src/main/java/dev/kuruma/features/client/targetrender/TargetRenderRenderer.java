@@ -52,7 +52,6 @@ final class TargetRenderRenderer {
     private final GhostBillboard ghostBillboard = new GhostBillboard();
     private final TargetGhostOrbit ghostOrbit = new TargetGhostOrbit();
     private final TargetGhostOrbit.AtomicTrig ghostTrig = new TargetGhostOrbit.AtomicTrig();
-    private final GhostMeshWriter ghostMeshWriter = new GhostMeshWriter();
 
     TargetRenderRenderer(ThemeService theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
@@ -309,18 +308,7 @@ final class TargetRenderRenderer {
         RenderType renderType = style.ghostBlend() == TargetGhostBlend.PLASMA
             ? KurumaRenderTypes.additiveTextured(style.ghostTexture().texture())
             : KurumaRenderTypes.smokeTextured(style.ghostTexture().texture());
-        int ghostVertices = Math.multiplyExact(
-            Math.multiplyExact(ghosts, baseLength),
-            Math.multiplyExact(subdivisions, 4)
-        );
-        // Keep the vanilla BufferBuilder for any path that needs sorting, a non-identity pose or
-        // a different vertex format; the direct writer is byte-identical for this exact case.
-        boolean direct = raw
-            && TargetRenderFeature.directGhostMeshEnabled()
-            && consumers instanceof MultiBufferSource.BufferSource
-            && !renderType.sortOnUpload()
-            && ghostMeshWriter.begin(renderType.format(), renderType.mode(), ghostVertices);
-        VertexConsumer consumer = direct ? null : consumers.getBuffer(renderType);
+        VertexConsumer consumer = consumers.getBuffer(renderType);
 
         for (int ghost = 0; ghost < ghosts; ghost++) {
             double phaseShift = ghostOrbit.phaseShift(ghost);
@@ -349,18 +337,7 @@ final class TargetRenderRenderer {
                     float ghostY = (float) (targetY + ghostOffset.y);
                     float ghostZ = (float) (targetZ + ghostOffset.z);
                     if (raw) {
-                        if (direct) {
-                            ghostBillboard.emit(
-                                ghostMeshWriter,
-                                ghostX,
-                                ghostY,
-                                ghostZ,
-                                scale,
-                                color
-                            );
-                        } else {
-                            ghostBillboard.emit(consumer, ghostX, ghostY, ghostZ, scale, color);
-                        }
+                        ghostBillboard.emit(consumer, ghostX, ghostY, ghostZ, scale, color);
                     } else {
                         pose.pushPose();
                         try {
@@ -383,18 +360,9 @@ final class TargetRenderRenderer {
                 }
             }
         }
-        if (direct) {
-            ghostMeshWriter.draw(renderType);
-        } else if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
+        if (consumers instanceof MultiBufferSource.BufferSource bufferSource) {
             bufferSource.endBatch(renderType);
         }
-    }
-
-    /**
-     * Releases the direct ghost writer after a disable/reload cycle.
-     */
-    void close() {
-        ghostMeshWriter.close();
     }
 
     private int legacyColor(int index, int paletteSize, long nowMs) {
