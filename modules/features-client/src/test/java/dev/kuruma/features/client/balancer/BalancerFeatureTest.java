@@ -4,11 +4,26 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.setting.Setting;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BalancerFeatureTest {
+    @Test
+    void fixTypeOptionsMatchSoupOrder() {
+        assertEquals(
+            List.of("Vanilla", "UHC", "Pot", "NethOP", "SMP", "Sword", "Axe", "Mace"),
+            Arrays.stream(BalancerFixType.values()).map(BalancerFixType::displayName).toList()
+        );
+        assertEquals(
+            List.of("vanilla", "uhc", "pot", "nethop", "smp", "sword", "axe", "mace"),
+            Arrays.stream(BalancerFixType.values()).map(BalancerFixType::id).toList()
+        );
+    }
+
     @Test
     void featureExposesSoupMetadata() {
         BalancerFeature feature = new BalancerFeature();

@@ -303,7 +303,8 @@ final class ModulesListRenderer {
                         rowStates[i].name(),
                         Math.round(rowTextX[i]),
                         Math.round(rowY[i] + TEXT_Y_OFFSET),
-                        textColor
+                        textColor,
+                        rowStates[i].nameWidth()
                     );
                 }
             } else {

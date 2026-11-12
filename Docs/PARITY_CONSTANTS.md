@@ -331,6 +331,31 @@ not Java. No additional feature-side loop or vertex micro-optimization can move 
 meaningful optimization would have to reduce native draw calls in vanilla's GUI/terrain path, and
 should be prototyped behind a pixel-parity harness before touching production.
 
+#### Post-refactor hot-path audit (2026-11-12)
+
+`all-profile.ps1` recorded 30 s of `jdk.ExecutionSample#period=1ms` and
+`jdk.ObjectAllocationSample#throttle=1000/s` on the dedicated client after `a4767f9`, with all 49
+features enabled and the stress loop (target hits, jumps, totem, item-use) running. The render
+thread produced 1,676 execution samples, about 5.6% duty over the window; the setup snapshot was
+`1.3036 ms` / 767 FPS, while the interaction + JFR window averaged `2.3677 ms` / 422 FPS, so the
+window is a stress profile, not a new ceiling. Top self methods were
+`Unsafe.copyMemory` 23.1%, `GuiRenderState.hasIntersection` 12.5%, `BufferBuilder.setColor` 3.0%,
+`TargetRenderRenderer.renderGhosts` 2.9% and `KurumaFont.width` 1.9%; `ParticleRenderer.renderNetwork`
+was 0.66%. Every other Kuruma method was below 1%.
+
+Allocation sampling estimated `9.77 GB` in the window. The largest sites are vanilla:
+`Vec3.atCenterOf` from `ClientLevel.doAnimateTick` / `EnvironmentAttributeReader` is 70.6%, and
+`HashMap` nodes from `GlRenderPass.setPipeline`/`setUniform` are 6.4%. The largest Kuruma site is
+`GuiSolidRenderState` at 1.0% (plus its `ScreenRectangle`/`ScreenPosition` bounds at 0.7%); no other
+Kuruma allocation exceeds 1%. A steady `jstat -gc` run measured about `7 MB/s` of Eden growth with
+zero full GCs, so the `Vec3` weight is a sampling burst in vanilla tick code, not a leak. The only
+repeated Kuruma CPU site, the ModulesList row-width re-measurement, was 28 of the 32 `KurumaFont.width`
+samples. `GuiTextBatchRenderState.Builder.add(..., width)` now accepts the width already cached in
+`ModulesListRowState`, so those 28 scans per frame disappear while the bounds arithmetic stays
+identical. This is a CPU-only cleanup: it is below frame-time noise and is not presented as an FPS
+gain. The audit therefore confirms the ceiling: after the panel/text batches and the merged SDF
+pipeline, the remaining time is native submission, not Kuruma Java or allocation pressure.
+
 ---
 
 ## 3. HUD
@@ -1860,11 +1885,14 @@ glass blur sampling and the dual blend result.
 |---|---|---|---|---|---|---|
 | BA-001 | `FIX_TYPE_DEFAULT` | `Vanilla`; варианты `Vanilla`, `UHC`, `Pot`, `NethOP`, `SMP`, `Sword`, `Axe`, `Mace` | Soup `Balancer.fixType` | Settings | Тип балансировки | `CANDIDATE` |
 | BA-002 | `FIX_TYPE_IDS` | `vanilla`, `uhc`, `pot`, `nethop`, `smp`, `sword`, `axe`, `mace` | Soup `rpcIcon` | Metadata | RPC-идентификатор | `CANDIDATE` |
-| BA-003 | `MODULE_SHELL` | категория `MCTIERS`, одна настройка, по умолчанию выключен; backend MCTiers отсутствует | Kuruma infrastructure | Runtime | Оболочка модуля | `CANDIDATE` |
+| BA-003 | `MODULE_SHELL` | категория `MCTIERS`, одна настройка, по умолчанию выключен; у Soup-модуля нет network/hotbar backend | Kuruma infrastructure | Runtime | Оболочка модуля | `CANDIDATE` |
 
-`BA-001..003` stay `CANDIDATE` until the Soup MCTiers RPC/hotbar-balance backend is available for
-a behavioural comparison. Kuruma persists and exposes the selected fix type but performs no network
-action.
+`BA-001..003` stay `CANDIDATE` because the visual-golden rule does not apply to a settings-only
+module. The Soup source audit (2026-11-12) shows its `Balancer` only exposes `fixType` and
+`rpcIcon()`/`is*()` helpers; the sole consumer is `DiscordManager`, which sets the Discord small
+image. There is no MCTiers request and no hotbar-balance action to compare. Kuruma persists and
+exposes the selected fix type but intentionally has no Discord RPC subsystem;
+`BalancerFeatureTest` pins the default, option order and lowercase IDs.
 
 ---
 

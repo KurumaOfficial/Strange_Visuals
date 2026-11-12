@@ -9,9 +9,11 @@ import java.util.List;
 /**
  * Soup-compatible MC Tiers Balancer feature.
  *
- * <p>Soup exposes the module through its MC Tiers RPC layer and keeps only a fix-type setting in
- * the client module. Kuruma ports the module shell and the persisted setting; the MCTiers backend
- * that consumes the selected fix type is not available in this repository.</p>
+ * <p>Soup exposes the module through its MC Tiers category with a single fix-type setting. A source
+ * audit shows Soup's own module has no network or hotbar-balance backend: it only returns the
+ * selected fix type to its Discord RPC presence icon through {@code rpcIcon()}. Kuruma ports the
+ * module shell, setting and lowercase IDs; it has no Discord RPC subsystem, so there is no runtime
+ * action to port alongside the setting.</p>
  */
 public final class BalancerFeature implements Feature {
     /** Stable feature identifier. */

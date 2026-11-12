@@ -127,7 +127,7 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
         }
 
         /**
-         * Appends one string.
+         * Appends one string, measuring its width for the bounds.
          *
          * @param text  text to draw
          * @param x     left edge
@@ -135,6 +135,23 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
          * @param color ARGB color
          */
         public void add(String text, int x, int y, int color) {
+            add(text, x, y, color, font.width(text));
+        }
+
+        /**
+         * Appends one string with a caller-cached width.
+         *
+         * <p>The width must be the same value {@link KurumaFont#width(String)} would return for this
+         * font. Callers that already measured the string during layout avoid re-scanning it every
+         * frame while producing identical bounds.</p>
+         *
+         * @param text  text to draw
+         * @param x     left edge
+         * @param y     top edge
+         * @param color ARGB color
+         * @param width cached GUI-space advance width
+         */
+        public void add(String text, int x, int y, int color, float width) {
             if (text == null || text.isEmpty()) {
                 return;
             }
@@ -152,7 +169,7 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
             colors[index] = color;
             count++;
 
-            float x1 = x + Math.max(1, (int) Math.ceil(font.width(text)));
+            float x1 = x + Math.max(1, (int) Math.ceil(width));
             float y1 = y + Math.max(1, (int) Math.ceil(font.height(text)));
             int left = Mth.floor(x);
             int top = Mth.floor(y);
