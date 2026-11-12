@@ -190,6 +190,14 @@ batched versus `4.7909 ms` / `208.7 FPS` individual; all four pairs favored the 
 clean pairs were 6.4–9.5% faster. The final individual phase was a thermal outlier, so the aggregate
 `14.4%` is an upper bound; the conservative clean-pair gain is about `8%`.
 
+Batching the ModulesList side lines the same way (`line_batch`, one multi-quad solid state instead
+of 39 individual `GUI_SOLID` states) was also tested and rejected. The frozen-time capture was
+pixel-identical, but two uncapped ABBA runs disagreed: the first measured `4.3222` versus
+`4.3047 ms` aggregate with only the three post-warm-up pairs slightly positive (`+0.3–1.8%`), and
+the second measured `4.7882` versus `4.6669 ms` with one of four pairs positive (-2.6% aggregate).
+The 39 tiny line draws are too cheap relative to scene noise, so the extra state was reverted
+instead of keeping an unmeasured branch.
+
 #### Performance ceiling (2026-11-12)
 
 Two measurements show where the remaining headroom is. First, the all-features scene was timed at
