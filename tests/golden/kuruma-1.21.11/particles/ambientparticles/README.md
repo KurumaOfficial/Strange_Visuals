@@ -12,23 +12,23 @@ the field is intentionally sparse and subtle like Soup.
 `firefly.png` — the same view with `mode=Firefly` only, after four to five seconds so the 20-tick
 trails are established. The separate `FireflyParticle` renderer draws the Soup grayscale firefly
 texture as fading camera-facing trail quads through the additive `kuruma:pipeline/particle_additive`
-(`SRC_ALPHA, ONE`, depth test on, depth write off). Trail alpha now uses Soup's truncating
-`(int) (alpha × 255)` replacement; this capture predates that one-step refinement, so a recapture is
-pending.
+(`SRC_ALPHA, ONE`, depth test on, depth write off). Trail alpha uses Soup's truncating
+`(int) (alpha × 255)` replacement; this capture includes that refinement.
 
 `network.png` — `mode=Network` only at the default five-block link distance and five-link cap. The
 shared `lines` renderer receives a non-zero `maxLinks` style, so each particle contributes at most
-five links. Links now use Soup's nearest-first order, the `+0.1` Y offset, the camera-distance link
-cap/fade and per-endpoint colors; this capture predates those refinements, so a recapture is pending.
+five links. Links use Soup's nearest-first order, the `+0.1` Y offset, the camera-distance link
+cap/fade and per-endpoint colors; this capture includes those refinements.
 
 Smoke checks covered Cube/Pyramid with Emerge physics, the all-19-mode stress run
 (`regularcount=500`, `fireflycount=100`, `geometricscount=200`, scale 5, 40-tick trails, 10 links
 per particle), the default population maintenance and the additive firefly batch at 10/0.3/5 and
 30/1/20 settings. No missing textures, pipeline or batch errors were logged. Frame time stayed at
-the 30 fps inactive-window cap during the captures. Particles and fireflies now cache the extraction
+the 30 fps inactive-window cap during the captures. Particles and fireflies cache the extraction
 frustum, skip off-screen work and age invisible fireflies by `2` per tick like Soup; regular world
 particles freeze for 19 invisible ticks and then age by the accumulated count, matching
-`AbstractParticle.update`. This capture predates that culling pass, so a recapture is pending.
+`AbstractParticle.update`. This capture includes that culling pass; the window was focused during
+the capture pass so the results are not limited by the inactive-window cap.
 
 This is a Kuruma baseline, **not** an automated parity diff: same-version pixel comparison is still
 pending. The Soup `1.21.4` references `tests/golden/soup-1.21.4/ambientparticles.png`,

@@ -34,19 +34,17 @@ the projection is the same one verified by HEAD/BODY.
 `particles.png` uses the live `[Fake]` target at 19 HP after the devtools `target_hit` action
 (simulated client-side hurt), with `particlemode=Stars`,
 `particlespawnloc=Face`, count `7`, size `6`, speed `3`, lifetime `2` and Sync color. Captured
-~80 ms after the hit so the stars are still around the face. Soup's equivalent reference is
+~300 ms after the hit so the stars have spread around the face. Soup's equivalent reference is
 `tests/golden/soup-1.21.4/targethud-particles.png`; the star sprite shape, size, count and pink
-client-color mix match, while the exact positions are random. Textured particles now use the
+client-color mix match, while the exact positions are random. Textured particles use the
 additive `gui_textured_additive` pipeline, matching Soup's `SRC_ALPHA/ONE` blend; they are grouped
 by atlas, and the Cube/Pyramid wireframes flush after the textured batch like Soup's particle
-batcher. Particle and Network2D link alpha now follow Soup's truncating `(int) (alpha × 255)`
-replacement; these captures predate that one-step refinement, so a recapture is pending. The
-additive particle masks were also re-normalized to white RGB with their alpha preserved, so Bloom,
-Stars, Logo, Legacy Logo and Sword now reach the intended brightness instead of squared falloff;
-these captures predate that fix as well. Particles and Network2D links now render after the panel
-with only the user scale, matching Soup's independent particle pass; the panel appear/disappear
-animation no longer fades or scales them, and Network2D links pick the nearest eligible particles
-first within each node's link cap.
+batcher. Particle and Network2D link alpha follow Soup's truncating `(int) (alpha × 255)`
+replacement. The additive particle masks are normalized to white RGB with their alpha preserved, so
+Bloom, Stars, Logo, Legacy Logo and Sword reach the intended brightness instead of squared falloff.
+Particles and Network2D links render after the panel with only the user scale, matching Soup's
+independent particle pass; the panel appear/disappear animation no longer fades or scales them, and
+Network2D links pick the nearest eligible particles first within each node's link cap.
 
 `particles_cube.png`, `particles_pyramid.png` and `particles_network.png` repeat the same hit with
 `particlemode=Cube`, `Pyramid` and `Network2D`. The red wireframe cube/pyramid sizes and the

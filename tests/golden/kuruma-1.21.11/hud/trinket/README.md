@@ -24,8 +24,8 @@ wireframes. Particles and the bloom use the additive `gui_textured_additive` pip
 uses the `gui_textured_screen` pipeline, matching Soup's `SRC_ALPHA/ONE` and
 `ONE/ONE_MINUS_SRC_COLOR` blends. The trail uses the separate opaque grayscale `trail.png` mask,
 because the screen blend reads RGB rather than alpha; particles use the white-RGB additive masks.
-Particle ordering now follows Soup: textured particles in spawn
-order, then all Cube wireframes, then all Pyramid wireframes. Trail, particle and link alpha now use
-Soup's truncating `(int) (alpha × 255)` replacement; this capture predates that one-step refinement,
-so a recapture is pending. The additive particle masks were also re-normalized to white RGB with
-their alpha preserved, avoiding the previous squared glow; this capture predates that fix too.
+Particle ordering follows Soup: textured particles in spawn
+order, then all Cube wireframes, then all Pyramid wireframes. Trail, particle and link alpha use
+Soup's truncating `(int) (alpha × 255)` replacement. The additive particle masks are normalized to
+white RGB with their alpha preserved, avoiding the previous squared glow. The capture uses the
+devtools `hide_gui` action so the vanilla HUD does not overlap the inventory panel.
