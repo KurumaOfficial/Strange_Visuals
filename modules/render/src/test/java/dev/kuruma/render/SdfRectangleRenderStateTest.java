@@ -64,6 +64,7 @@ class SdfRectangleRenderStateTest {
         assertEquals(20, bounds.top());
         assertEquals(100, bounds.width());
         assertEquals(40, bounds.height());
+        assertSame(bounds, state.bounds());
     }
 
     private static final class RecordingVertexConsumer implements VertexConsumer {

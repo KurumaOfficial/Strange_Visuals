@@ -25,6 +25,7 @@ import java.util.Objects;
  * @param y1           bottom edge
  * @param color        ARGB color
  * @param scissorArea  active scissor rectangle, or {@code null}
+ * @param bounds       precomputed transformed screen bounds
  */
 public record GuiSolidRenderState(
     RenderPipeline pipeline,
@@ -35,8 +36,47 @@ public record GuiSolidRenderState(
     float x1,
     float y1,
     int color,
-    ScreenRectangle scissorArea
+    ScreenRectangle scissorArea,
+    ScreenRectangle bounds
 ) implements GuiElementRenderState {
+    /**
+     * Creates a state and computes its bounds once.
+     *
+     * @param pipeline     solid pipeline
+     * @param textureSetup texture setup
+     * @param pose         GUI pose
+     * @param x0           left edge
+     * @param y0           top edge
+     * @param x1           right edge
+     * @param y1           bottom edge
+     * @param color        ARGB color
+     * @param scissorArea  active scissor rectangle, or {@code null}
+     */
+    public GuiSolidRenderState(
+        RenderPipeline pipeline,
+        TextureSetup textureSetup,
+        Matrix3x2fc pose,
+        float x0,
+        float y0,
+        float x1,
+        float y1,
+        int color,
+        ScreenRectangle scissorArea
+    ) {
+        this(
+            pipeline,
+            textureSetup,
+            pose,
+            x0,
+            y0,
+            x1,
+            y1,
+            color,
+            scissorArea,
+            GuiBounds.compute(pose, x0, y0, x1, y1)
+        );
+    }
+
     /**
      * Validates required fields.
      */
@@ -44,6 +84,7 @@ public record GuiSolidRenderState(
         Objects.requireNonNull(pipeline, "pipeline");
         Objects.requireNonNull(textureSetup, "textureSetup");
         Objects.requireNonNull(pose, "pose");
+        Objects.requireNonNull(bounds, "bounds");
     }
 
     @Override
@@ -56,10 +97,6 @@ public record GuiSolidRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        int left = (int) Math.floor(x0);
-        int top = (int) Math.floor(y0);
-        int right = (int) Math.ceil(x1);
-        int bottom = (int) Math.ceil(y1);
-        return new ScreenRectangle(left, top, right - left, bottom - top).transformMaxBounds(pose);
+        return bounds;
     }
 }

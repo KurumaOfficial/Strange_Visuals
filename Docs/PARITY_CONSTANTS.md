@@ -98,6 +98,28 @@ The 33 default swatch colors are the Soup `ColorSetting.DEFAULT_PRESETS` set and
 hue/alpha strips are Kuruma-generated 2x textures (`tools/ColorStripGenerator.java`), not Soup
 asset copies; a pixel diff against Soup's baked `hue.png` is still pending.
 
+### 2.2. GUI render-state bounds
+
+Every Kuruma GUI render state caches its `ScreenRectangle` at construction. Vanilla
+`ScreenRectangle.transformMaxBounds(Matrix3x2fc)` allocates a temporary rectangle and four
+`Vector2f` objects per call, and `GuiRenderState` calls `bounds()` repeatedly while it inserts each
+element. With all 49 features enabled, the repeated HUD bound computation dominated the render
+thread. `GuiBounds` reproduces the exact vanilla sequence (snap the source edges to whole pixels,
+transform the four corners, then floor/ceil the transformed maximum) without the temporary objects,
+and `GuiBoundsTest` compares it against vanilla for identity, rotated+scaled and integer poses.
+
+A 63 s all-features JFR profile (`WatermarkWorld`, GUI scale 2, target/particles/jump/totem
+activity) before the change attributed 549/4248 render-thread samples (12.9%) to
+`ScreenRectangle.<init>`, 225 (5.3%) to `transformMaxBounds`, 123 (2.9%) to `KurumaFont.width` and
+76 (1.8%) to `KurumaFont.height` - 973 samples, 22.9% of the render thread. After caching all four
+methods are absent from the top 30, and `GuiRenderState.hasIntersection` fell from 374 to 274
+samples. Allocation sampling dropped `ScreenRectangle` from 7.57% and `ScreenPosition` from 7.37%
+of allocated objects to below the top-25 cutoff. The frame-log means over the two identical JFR
+windows were `8.9421` and `8.9413 ms`; the scene's particle population differed between runs
+(`ParticleRenderer` 55 vs 108 samples), so the removed bounds work is the direct evidence rather
+than the noisy whole-scene frame time. The all-features screenshot renders every HUD layer
+unchanged, and the cached rectangle is identical to the previously recomputed one.
+
 ---
 
 ## 3. HUD

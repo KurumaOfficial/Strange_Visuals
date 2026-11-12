@@ -38,9 +38,50 @@ public record SdfGradientRectangleRenderState(
     int radius,
     int cornerMask,
     float softness,
-    ScreenRectangle scissorArea
+    ScreenRectangle scissorArea,
+    ScreenRectangle bounds
 ) implements GuiElementRenderState {
     private static final float FIXED_POINT = 16.0f;
+
+    /**
+     * Creates a state and computes its bounds once.
+     */
+    public SdfGradientRectangleRenderState(
+        RenderPipeline pipeline,
+        TextureSetup textureSetup,
+        Matrix3x2fc pose,
+        float x0,
+        float y0,
+        float x1,
+        float y1,
+        int topLeft,
+        int topRight,
+        int bottomLeft,
+        int bottomRight,
+        int radius,
+        int cornerMask,
+        float softness,
+        ScreenRectangle scissorArea
+    ) {
+        this(
+            pipeline,
+            textureSetup,
+            pose,
+            x0,
+            y0,
+            x1,
+            y1,
+            topLeft,
+            topRight,
+            bottomLeft,
+            bottomRight,
+            radius,
+            cornerMask,
+            softness,
+            scissorArea,
+            GuiBounds.compute(pose, x0, y0, x1, y1)
+        );
+    }
 
     @Override
     public void buildVertices(VertexConsumer consumer) {
@@ -59,11 +100,7 @@ public record SdfGradientRectangleRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        int left = (int) Math.floor(x0);
-        int top = (int) Math.floor(y0);
-        int right = (int) Math.ceil(x1);
-        int bottom = (int) Math.ceil(y1);
-        return new ScreenRectangle(left, top, right - left, bottom - top).transformMaxBounds(pose);
+        return bounds;
     }
 
     private void vertex(

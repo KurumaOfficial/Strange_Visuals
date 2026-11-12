@@ -2,6 +2,7 @@ package dev.kuruma.render.text;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.render.GuiBounds;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
@@ -24,6 +25,7 @@ import java.util.Objects;
  * @param text         text to draw
  * @param font         font atlas
  * @param scissorArea  active scissor rectangle, or {@code null}
+ * @param bounds       precomputed transformed screen bounds
  */
 public record GuiTextRenderState(
     RenderPipeline pipeline,
@@ -34,8 +36,53 @@ public record GuiTextRenderState(
     int color,
     String text,
     KurumaFont font,
-    ScreenRectangle scissorArea
+    ScreenRectangle scissorArea,
+    ScreenRectangle bounds
 ) implements GuiElementRenderState {
+    /**
+     * Creates a state and measures the text/bounds once.
+     *
+     * @param pipeline     text pipeline
+     * @param textureSetup font atlas texture
+     * @param pose         GUI pose
+     * @param x            left edge
+     * @param y            top edge
+     * @param color        ARGB color
+     * @param text         text to draw
+     * @param font         font atlas
+     * @param scissorArea  active scissor rectangle, or {@code null}
+     */
+    public GuiTextRenderState(
+        RenderPipeline pipeline,
+        TextureSetup textureSetup,
+        Matrix3x2fc pose,
+        int x,
+        int y,
+        int color,
+        String text,
+        KurumaFont font,
+        ScreenRectangle scissorArea
+    ) {
+        this(
+            pipeline,
+            textureSetup,
+            pose,
+            x,
+            y,
+            color,
+            text,
+            font,
+            scissorArea,
+            GuiBounds.compute(
+                pose,
+                x,
+                y,
+                x + Math.max(1, (int) Math.ceil(font.width(text))),
+                y + Math.max(1, (int) Math.ceil(font.height(text)))
+            )
+        );
+    }
+
     /**
      * Validates and normalizes the state.
      */
@@ -45,6 +92,7 @@ public record GuiTextRenderState(
         Objects.requireNonNull(pose, "pose");
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(font, "font");
+        Objects.requireNonNull(bounds, "bounds");
     }
 
     @Override
@@ -54,8 +102,6 @@ public record GuiTextRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        int width = Math.max(1, (int) Math.ceil(font.width(text)));
-        int height = Math.max(1, (int) Math.ceil(font.height(text)));
-        return new ScreenRectangle(x, y, width, height).transformMaxBounds(pose);
+        return bounds;
     }
 }

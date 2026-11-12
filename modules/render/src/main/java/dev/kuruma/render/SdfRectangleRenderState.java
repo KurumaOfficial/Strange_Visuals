@@ -16,6 +16,8 @@ import org.joml.Matrix3x2fc;
  *   <li>{@code UV1} — rectangle width and height in GUI pixels;</li>
  *   <li>{@code UV2} — corner radius and softness in 1/16 pixel units.</li>
  * </ul>
+ *
+ * @param bounds precomputed transformed screen bounds
  */
 public record SdfRectangleRenderState(
     RenderPipeline pipeline,
@@ -29,9 +31,57 @@ public record SdfRectangleRenderState(
     int radius,
     int cornerMask,
     float softness,
-    ScreenRectangle scissorArea
+    ScreenRectangle scissorArea,
+    ScreenRectangle bounds
 ) implements GuiElementRenderState {
     private static final float FIXED_POINT = 16.0f;
+
+    /**
+     * Creates a state and computes its bounds once.
+     *
+     * @param pipeline     solid pipeline
+     * @param textureSetup texture setup
+     * @param pose         GUI pose
+     * @param x0           left edge
+     * @param y0           top edge
+     * @param x1           right edge
+     * @param y1           bottom edge
+     * @param color        ARGB color
+     * @param radius       corner radius
+     * @param cornerMask   enabled corner mask
+     * @param softness     edge softness
+     * @param scissorArea  active scissor rectangle, or {@code null}
+     */
+    public SdfRectangleRenderState(
+        RenderPipeline pipeline,
+        TextureSetup textureSetup,
+        Matrix3x2fc pose,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        int color,
+        int radius,
+        int cornerMask,
+        float softness,
+        ScreenRectangle scissorArea
+    ) {
+        this(
+            pipeline,
+            textureSetup,
+            pose,
+            x0,
+            y0,
+            x1,
+            y1,
+            color,
+            radius,
+            cornerMask,
+            softness,
+            scissorArea,
+            GuiBounds.compute(pose, x0, y0, x1, y1)
+        );
+    }
 
     @Override
     public void buildVertices(VertexConsumer consumer) {
@@ -48,7 +98,7 @@ public record SdfRectangleRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        return new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
+        return bounds;
     }
 
     private void vertex(

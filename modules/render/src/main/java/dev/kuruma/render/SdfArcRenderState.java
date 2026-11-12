@@ -44,8 +44,45 @@ public record SdfArcRenderState(
     float radiusFraction,
     float thicknessFraction,
     float endDegrees,
-    ScreenRectangle scissorArea
+    ScreenRectangle scissorArea,
+    ScreenRectangle bounds
 ) implements GuiElementRenderState {
+    /**
+     * Creates a state and computes its bounds once.
+     */
+    public SdfArcRenderState(
+        RenderPipeline pipeline,
+        TextureSetup textureSetup,
+        Matrix3x2fc pose,
+        float x0,
+        float y0,
+        float x1,
+        float y1,
+        int color,
+        int color2,
+        float radiusFraction,
+        float thicknessFraction,
+        float endDegrees,
+        ScreenRectangle scissorArea
+    ) {
+        this(
+            pipeline,
+            textureSetup,
+            pose,
+            x0,
+            y0,
+            x1,
+            y1,
+            color,
+            color2,
+            radiusFraction,
+            thicknessFraction,
+            endDegrees,
+            scissorArea,
+            GuiBounds.compute(pose, x0, y0, x1, y1)
+        );
+    }
+
     /**
      * Validates required render state fields.
      */
@@ -53,6 +90,7 @@ public record SdfArcRenderState(
         Objects.requireNonNull(pipeline, "pipeline");
         Objects.requireNonNull(textureSetup, "textureSetup");
         Objects.requireNonNull(pose, "pose");
+        Objects.requireNonNull(bounds, "bounds");
     }
 
     @Override
@@ -79,11 +117,7 @@ public record SdfArcRenderState(
 
     @Override
     public ScreenRectangle bounds() {
-        int left = (int) Math.floor(x0);
-        int top = (int) Math.floor(y0);
-        int right = (int) Math.ceil(x1);
-        int bottom = (int) Math.ceil(y1);
-        return new ScreenRectangle(left, top, right - left, bottom - top).transformMaxBounds(pose);
+        return bounds;
     }
 
     private static int fixedFraction(float value) {
