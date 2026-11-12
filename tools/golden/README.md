@@ -42,6 +42,12 @@ Scene variants:
   `-36 100 -54`.
 - **Trinket** opens the survival `InventoryScreen` and uses third-person view, because the first
   person hand otherwise renders through the translucent screen background.
+- **NoFire** stands in a `minecraft:fire` block on a netherrack support at `-35.5 101 -73.5`; the
+  overlay is server-authoritative, so the player must remain inside the fire block. Creative mode
+  keeps the player at full health without the hurt-camera shake, and `vanilla_particles MINIMAL`
+  removes the black fire block particles that otherwise cover the frame. A stone wall at `z=-60`
+  replaces the moving cloud background. The three captures are vanilla fire (`nofire-off`), Soup
+  defaults (`yoffset=-0.2`, `firealpha=0.5`) and full hide.
 
 Chat and toasts are cleared immediately before every capture. Toasts are removed through the
 devtools `clear_toasts` command so recipe/advancement popups cannot leak into a shot.
@@ -49,18 +55,16 @@ devtools `clear_toasts` command so recipe/advancement popups cannot leak into a 
 Each PNG is a full `1262×673` capture. The captures are a regression baseline for the current
 visuals, not a Soup parity proof.
 
-Two consecutive warm-up runs were compared pixel-by-pixel. `armor`, `bossbars`, `crosshair`,
-`hotbar`, `itemoverlay`, `moduleslist`, `moduleslist-populated`, `scoreboard`, `tablist` and
-`targethud` matched with 0 differing pixels. `consumable`, `cooldowns`, `gps`, `hotkeys`,
-`inventory`, `playerinfo`, `potions` and `watermark` differed only by sub-0.1% animation/FPS glyph
-pixels. `watermark` contains the live FPS counter, and `notifications`/`trinket` are transient or
-physics-animated (notification timing, trinket position/player name), so those three are not
-byte-stable; compare layout and glyph positions for them.
+Two consecutive full runs with the final scene were compared pixel-by-pixel. `armor`, `bossbars`,
+`crosshair`, `hotbar`, `itemoverlay`, `moduleslist`, `moduleslist-populated`, `nofire-hidden`,
+`nofire-off`, `scoreboard` and `tablist` matched with 0 differing pixels. `consumable`, `cooldowns`,
+`gps`, `hotkeys`, `inventory`, `notifications`, `playerinfo`, `potions`, `targethud` and `watermark`
+differed only by sub-0.1% animation/FPS/particle pixels. `watermark` contains the live FPS counter,
+and `notifications`/`trinket` are transient or physics-animated (notification timing, trinket
+position/player name), so those three are not byte-stable; compare layout and glyph positions for
+them.
 
-## Not covered yet
-
-`NoFire` is not captured by this harness. On a dedicated server the player's fire ticks are
-server-authoritative: a client-side fire override is overwritten, removing the igniting block clears
-the state, and lava only produces a short-lived lava-fog frame. A faithful fire/no-fire pair needs a
-single-player capture path or a server-side test hook; adding a doctored image here would not be a
-valid regression baseline.
+`nofire-default` uses the 0.5-alpha overlay, which exposes the animated fire block underneath it;
+it differed by 23.8% between the two runs, so compare its overlay geometry/alpha rather than bytes.
+`nofire-off` (opaque vanilla overlay) and `nofire-hidden` (no overlay) are byte-stable in the
+verified runs.

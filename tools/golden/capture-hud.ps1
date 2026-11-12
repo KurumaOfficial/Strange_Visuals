@@ -39,6 +39,7 @@ function ResetScene {
     Cmd @{ command = 'hide_gui'; hidden = $false } | Out-Null
     Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
     Cmd @{ command = 'select_slot'; slot = 0 } | Out-Null
+    Cmd @{ command = 'vanilla_particles'; mode = 'ALL' } | Out-Null
     Server 'gamemode spectator'
     Server 'clear @s'
     Server 'effect clear @s'
@@ -74,6 +75,22 @@ function ItemScene([string]$feature, [string[]]$also = @('hotbar')) {
     Server 'tp @s -36.87 101 -74.49 0 0'
     Server 'fill -80 100 -60 10 140 -60 minecraft:stone'
     Start-Sleep -Seconds 1
+}
+
+function FireScene([string]$name, [bool]$enabled, [bool]$hidden) {
+    Show 'nofire' -also @('hotbar', 'crosshair')
+    Cmd @{ command = 'set_feature'; feature = 'nofire'; enabled = $enabled } | Out-Null
+    if ($enabled) {
+        Cmd @{ command = 'set_setting'; feature = 'nofire'; setting = 'hidefire'; value = $hidden } | Out-Null
+    }
+    Server 'gamemode creative'
+    Server 'fill -80 100 -60 10 140 -60 minecraft:stone'
+    Server 'setblock -36 100 -74 minecraft:netherrack'
+    Server 'setblock -36 101 -74 minecraft:fire'
+    Server 'tp @s -35.5 101 -73.5 0 0'
+    Cmd @{ command = 'vanilla_particles'; mode = 'MINIMAL' } | Out-Null
+    Start-Sleep -Seconds 2
+    Shot $name
 }
 
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
@@ -231,6 +248,16 @@ Shot 'trinket'
 Cmd @{ command = 'close_menu' } | Out-Null
 Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
 Server 'gamemode spectator'
+
+FireScene 'nofire-off' $false $false
+FireScene 'nofire-default' $true $false
+FireScene 'nofire-hidden' $true $true
+Cmd @{ command = 'set_feature'; feature = 'nofire'; enabled = $false } | Out-Null
+Cmd @{ command = 'set_setting'; feature = 'nofire'; setting = 'hidefire'; value = $false } | Out-Null
+Cmd @{ command = 'vanilla_particles'; mode = 'ALL' } | Out-Null
+Server 'effect clear @s'
+Server 'setblock -36 100 -74 minecraft:stone'
+Server 'setblock -36 101 -74 minecraft:air'
 ResetScene
 
 Cmd @{ command = 'close_menu' } | Out-Null

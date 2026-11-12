@@ -880,10 +880,14 @@ golden confirms the row geometry.
 The feature publishes `active/hidden/yOffset/alpha` to `FireOverlayService` every client tick;
 `ScreenEffectRendererMixin` cancels `renderFire` for the hidden path, injects the extra translate
 after the first `PoseStack.translate`, and redirects the quad `setColor` alpha. On disable the
-service resets so the vanilla 0.9 alpha and zero offset return. `FIRE-001..008` stay `CANDIDATE`
-until an automated same-version golden diff confirms the visual delta; the Soup `1.21.4` reference
-`tests/golden/soup-1.21.4/nofire.png` now confirms the default `-0.2` placement and `0.5` alpha
-qualitatively.
+service resets so the vanilla 0.9 alpha and zero offset return. The dedicated-server overlay is
+server-authoritative, so the golden harness keeps the player inside a fire block in creative mode
+(no hurt-camera shake) with `vanilla_particles MINIMAL` and a static stone backdrop. Two runs
+matched with 0 differing pixels for `current-hud/nofire-off.png` and `current-hud/nofire-hidden.png`;
+`nofire-default.png` is animation-dependent because the half-alpha overlay exposes the animated fire
+block underneath it. `FIRE-001..008` stay `CANDIDATE` until a Soup 1.21.4 pixel diff; the Soup
+`1.21.4` reference `tests/golden/soup-1.21.4/nofire.png` confirms the default `-0.2` placement and
+`0.5` alpha qualitatively.
 
 ### 3.13. Icons (Soup `Icons` module)
 
