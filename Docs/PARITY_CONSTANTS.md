@@ -126,6 +126,13 @@ measurement is now the standard for HUD optimizations. The all-features screensh
 HUD layer unchanged, and `GuiBoundsTest` proves the cached rectangle is identical to the previously
 recomputed one.
 
+Text-only batching of the ModulesList runs was also A/B tested on the same scene with an
+experimental `gui_batch` switch (six interleaved uncapped 40 s phases). The aggregate medians were
+`5.269 ms` for the batch and `4.951 ms` for individual states, but one batch phase was an outlier
+and the remaining pairs stayed within `0.1 ms`; there was no consistent gain. The experiment was
+reverted instead of keeping unmeasured complexity. The remaining `hasIntersection` cost is driven
+by the panel/outline/side-line states, not by text state count.
+
 ---
 
 ## 3. HUD
