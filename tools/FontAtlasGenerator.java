@@ -4,7 +4,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.font.FontRenderContext;
-import java.awt.font.GlyphVector;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -30,7 +30,8 @@ public final class FontAtlasGenerator {
     private static final int ATLAS_SIZE = 512;
     private static final int PADDING = 1;
     private static final int RASTER_SCALE = 2;
-    private static final FontRenderContext RENDER_CONTEXT = new FontRenderContext(null, true, true);
+    private static final FontRenderContext RENDER_CONTEXT =
+        new FontRenderContext(new AffineTransform(), true, false);
 
     private FontAtlasGenerator() {
     }
@@ -63,7 +64,11 @@ public final class FontAtlasGenerator {
         float ascent;
         float lineHeight;
         try {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            graphics.setRenderingHint(
+                RenderingHints.KEY_FRACTIONALMETRICS,
+                RenderingHints.VALUE_FRACTIONALMETRICS_OFF
+            );
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
             graphics.setRenderingHint(
                 RenderingHints.KEY_TEXT_ANTIALIASING,
                 RenderingHints.VALUE_TEXT_ANTIALIAS_ON
@@ -155,11 +160,11 @@ public final class FontAtlasGenerator {
         }
 
         private Glyph write(char character) {
-            GlyphVector vector = graphics.getFont().createGlyphVector(RENDER_CONTEXT, String.valueOf(character));
-            Rectangle2D bounds = vector.getVisualBounds();
-            float advance = (float) vector.getGlyphPosition(1).getX();
+            String text = String.valueOf(character);
+            Rectangle2D bounds = graphics.getFont().getStringBounds(text, RENDER_CONTEXT);
             int glyphWidth = (int) Math.ceil(bounds.getWidth());
             int glyphHeight = (int) Math.ceil(bounds.getHeight());
+            float advance = glyphWidth / (float) RASTER_SCALE;
             if (glyphWidth <= 0 || glyphHeight <= 0) {
                 return new Glyph(0.0f, 0.0f, 0.0f, 0.0f, advance, 0.0f, 0.0f, 0.0f, 0.0f);
             }
@@ -178,22 +183,21 @@ public final class FontAtlasGenerator {
                 throw new IllegalStateException("Atlas overflow at glyph " + character);
             }
 
-            graphics.drawGlyphVector(
-                vector,
-                cursorX + PADDING - (float) bounds.getX(),
-                cursorY + PADDING - (float) bounds.getY()
-            );
+            // Soup's FontRenderer draws every glyph with its baseline at the cell top plus the
+            // font ascent, and uses the whole string-bounds cell as the quad. There is no
+            // visual-bounds crop or per-glyph offset; the cell width is also the advance.
+            graphics.drawString(text, cursorX + PADDING, cursorY + PADDING + ascent);
 
             Glyph glyph = new Glyph(
-                (cursorX + 0.5f) / (float) ATLAS_SIZE,
-                (cursorY + 0.5f) / (float) ATLAS_SIZE,
-                (cursorX + glyphWidth - 0.5f) / (float) ATLAS_SIZE,
-                (cursorY + glyphHeight - 0.5f) / (float) ATLAS_SIZE,
-                advance / RASTER_SCALE,
+                (cursorX + PADDING) / (float) ATLAS_SIZE,
+                (cursorY + PADDING) / (float) ATLAS_SIZE,
+                (cursorX + PADDING + glyphWidth) / (float) ATLAS_SIZE,
+                (cursorY + PADDING + glyphHeight) / (float) ATLAS_SIZE,
+                advance,
                 glyphWidth / (float) RASTER_SCALE,
                 glyphHeight / (float) RASTER_SCALE,
-                (float) bounds.getX() / RASTER_SCALE,
-                (float) (ascent + bounds.getY()) / RASTER_SCALE
+                0.0f,
+                0.0f
             );
             cursorX += cellWidth + PADDING;
             rowHeight = Math.max(rowHeight, cellHeight);

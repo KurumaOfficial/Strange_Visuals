@@ -109,7 +109,7 @@ public final class KurumaFont {
             );
             device.createCommandEncoder().writeToTexture(texture, image);
             this.textureView = device.createTextureView(texture);
-            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         } finally {
             image.close();
         }
@@ -242,6 +242,12 @@ public final class KurumaFont {
                 continue;
             }
             Glyph glyph = glyph(character);
+            if (character == ' ') {
+                // Soup's space cell is fully transparent; advancing the pen without emitting an
+                // invisible quad keeps the vertex stream identical while saving four vertices.
+                penX += glyph.advance;
+                continue;
+            }
             if (glyph.width > 0.0f && glyph.height > 0.0f) {
                 float x0 = Math.round(penX + glyph.offsetX);
                 float y0 = Math.round(penY + glyph.offsetY);

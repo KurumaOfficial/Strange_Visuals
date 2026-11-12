@@ -424,20 +424,31 @@ The Soup `Watermark` icons (`frame`, `user`, `server`, `ping`, `ram`, `cpu`, `ro
 `particles/holo_3`) are ported as `assets/kuruma_features_hud/textures/hud/watermark/*.png` with
 Kuruma-owned names (`client_icon.png` replaces the legacy `holo_3.png` filename). They are visual
 assets, allowed by constitution §4.1; provenance is recorded in `Docs/ASSET_INVENTORY.md`.
-`F019` currently renders icons through vanilla `GUI_TEXTURED`; a linear-filter parity check is part
-of the Soup golden task.
+`F019` renders icons through vanilla `GUI_TEXTURED`. The bundled 256×256 textures have no
+`.mcmeta`, so both Kuruma and Soup use the texture's default nearest sampler; the earlier
+linear-filter note is resolved.
 
 A `2026-11-12` measurement against `tests/golden/soup-1.21.4/watermark.png` found the default
 Watermark panel at `89×32` physical px in Soup and `93×32` in the Kuruma golden at the same `(20,20)`
-origin (GUI scale 2). The 4 physical px (2 GUI px) right-edge difference is entirely the font
+origin (GUI scale 2). The 4 physical px (2 GUI px) right-edge difference was entirely the font
 metric. Both projects ship the byte-identical `inter.otf`, but Soup's `GlyphMap` uses
 `FontRenderContext(transform, true, false)` and advances by
-`ceil(getStringBounds(char).getWidth())`, while `tools/FontAtlasGenerator.java` uses fractional
-metrics and exact glyph-vector advances. At size 15 the width of `88 FPS` is `25.5` GUI px in Soup
-and `27.5` in the current atlas; with the `10` px icon offset, `-1` FPS suffix and `5` px padding
-this predicts exactly `44.5` versus `46.5` GUI px, i.e. the measured `89` versus `93` physical px.
-Regenerating every atlas with Soup's metric mode would re-baseline all text layouts and goldens, so
-it remains a dedicated parity task rather than being mixed into the performance pass.
+`ceil(getStringBounds(char).getWidth())`, while the old `tools/FontAtlasGenerator.java` used
+fractional metrics and exact glyph-vector advances. At size 15 the width of `88 FPS` was `25.5` GUI
+px in Soup and `27.5` in the old atlas; with the `10` px icon offset, `-1` FPS suffix and `5` px
+padding this predicted exactly `44.5` versus `46.5` GUI px, i.e. the measured `89` versus `93`
+physical px.
+
+The atlases were regenerated on `2026-11-12` with Soup's metric mode. The generator now uses
+fractional metrics off, draws the string-bounds cell at the baseline ascent, and stores the cell
+width as the advance; `KurumaFont` samples the atlas with nearest filtering and skips the fully
+transparent space cell without advancing the pen incorrectly. `88 FPS` now measures `25.5` GUI px,
+so the two-digit panel is `89×32` physical, matching Soup. The same-day runtime captures showed no
+clipping or overlap in the HUD, ModulesList, TargetHud, PlayerInfo or Theme1 GUI. The steady-state
+all-features window after warm-up was `1.8139 ms` / `551 FPS`; the pre-change session measured
+`2.2332 ms` / `448 FPS`, while the first post-change window (`2.4728 ms`) still contained warm-up,
+so no frame-time claim is made. The 86 PNGs under `tests/golden/kuruma-1.21.11` predate this
+migration and must be re-captured before they are used for a formal diff.
 
 `Armor` — non-draggable элемент: позиция вычисляется от центра экрана, main arm и состояния
 `HotBar`; запись в `hudPositions` для него не используется.
