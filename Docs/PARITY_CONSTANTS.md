@@ -139,6 +139,18 @@ were `-0.074 ms` and `+0.143 ms`, so there was no consistent direction; the cull
 reverted as well. The GUI render tree already discards offscreen work cheaply enough to keep the
 visible panel/outline states as the only measured cost.
 
+A per-row GUI stratum experiment (`hud_strata`) targeted the `hasIntersection` scan directly. The
+bridge received a `nextStratum` call before each ModulesList row, which resets the vanilla scan
+list while keeping strict submission order (a valid paint order). Pixel parity was verified on a
+spectator view over a static stone platform with the module gradients disabled: the 1262×673
+capture showed a zero-pixel difference in the module-list crop between strata and no strata. Two
+uncapped ABBA A/Bs nevertheless rejected the change: the 29-row HUD scene measured `1.6340` versus
+`1.5690 ms` mean (strata ~4% slower, three of four pairs), and the 49-feature scene measured
+`4.3660` versus `4.3890 ms` (two of four pairs, +0.5% aggregate, inside noise). A 20 s JFR per mode
+found `hasIntersection` at only `7` and `15` samples of about `1660`, because vanilla's `up()`
+nesting already keeps each node's scan list short in these scenes; the extra stratum nodes and draw
+groups cost more than the scan they remove. The experiment was reverted.
+
 ---
 
 ## 3. HUD
