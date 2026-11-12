@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -131,10 +132,15 @@ final class HitboxesRenderer {
             if (entity.isRemoved() || entity == minecraft.player && firstPerson) {
                 continue;
             }
-            Vec3 offset = entity.getPosition(partialTick).subtract(entity.position());
-            AABB box = entity.getBoundingBox().move(offset);
+            double offsetX = Mth.lerp(partialTick, entity.xo, entity.getX()) - entity.getX();
+            double offsetY = Mth.lerp(partialTick, entity.yo, entity.getY()) - entity.getY();
+            double offsetZ = Mth.lerp(partialTick, entity.zo, entity.getZ()) - entity.getZ();
+            AABB box = entity.getBoundingBox();
             if (frustum != null && !frustum.isVisible(box)) {
-                continue;
+                if (offsetX == 0.0 && offsetY == 0.0 && offsetZ == 0.0
+                    || !frustum.isVisible(box.move(offsetX, offsetY, offsetZ))) {
+                    continue;
+                }
             }
             boolean friend = entity instanceof Player player
                 && friends.isFriend(player.getUUID());
@@ -157,15 +163,15 @@ final class HitboxesRenderer {
                 fill,
                 lines,
                 box,
-                -camera.x,
-                -camera.y,
-                -camera.z,
+                offsetX - camera.x,
+                offsetY - camera.y,
+                offsetZ - camera.z,
                 color,
                 drawFill,
                 drawOutline
             );
             if (lines != null && settings.eyesLine() && entity instanceof LivingEntity living) {
-                drawEyes(pose, lines, living, offset, camera);
+                drawEyes(pose, lines, living, offsetX, offsetY, offsetZ, camera);
             }
         }
     }
@@ -199,31 +205,31 @@ final class HitboxesRenderer {
         PoseStack pose,
         VertexConsumer lines,
         LivingEntity entity,
-        Vec3 offset,
+        double offsetX,
+        double offsetY,
+        double offsetZ,
         Vec3 camera
     ) {
         float width = entity.getBbWidth();
-        Vec3 eyeMin = entity.getEyePosition()
-            .add(offset)
-            .add(-width / 2.0, 0.0, -width / 2.0)
-            .subtract(camera);
-        Vec3 right = eyeMin.add(width, 0.0, 0.0);
-        Vec3 back = eyeMin.add(0.0, 0.0, width);
-        Vec3 corner = eyeMin.add(width, 0.0, width);
+        double x = entity.getX() + offsetX - width / 2.0 - camera.x;
+        double y = entity.getEyeY() + offsetY - camera.y;
+        double z = entity.getZ() + offsetZ - width / 2.0 - camera.z;
+        double rightX = x + width;
+        double backZ = z + width;
         WorldGeometry.drawLine(
-            pose, lines, eyeMin.x, eyeMin.y, eyeMin.z, right.x, right.y, right.z,
+            pose, lines, x, y, z, rightX, y, z,
             EYES_COLOR, WorldGeometry.LINE_WIDTH
         );
         WorldGeometry.drawLine(
-            pose, lines, right.x, right.y, right.z, corner.x, corner.y, corner.z,
+            pose, lines, rightX, y, z, rightX, y, backZ,
             EYES_COLOR, WorldGeometry.LINE_WIDTH
         );
         WorldGeometry.drawLine(
-            pose, lines, eyeMin.x, eyeMin.y, eyeMin.z, back.x, back.y, back.z,
+            pose, lines, x, y, z, x, y, backZ,
             EYES_COLOR, WorldGeometry.LINE_WIDTH
         );
         WorldGeometry.drawLine(
-            pose, lines, back.x, back.y, back.z, corner.x, corner.y, corner.z,
+            pose, lines, x, y, backZ, rightX, y, backZ,
             EYES_COLOR, WorldGeometry.LINE_WIDTH
         );
     }

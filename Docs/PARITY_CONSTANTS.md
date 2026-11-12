@@ -977,6 +977,18 @@ outline are emitted in separate passes because the world buffer source ends the 
 batch when a different render type is requested. `HT-001..015` stay `CANDIDATE` until a Soup 1.21.4
 golden confirms the exact box shade, eyes line and debug-flag behavior.
 
+Per-frame interpolation no longer allocates (`2026-11-12`). The renderer used to call
+`entity.getPosition(partialTick)`, subtract `position()` and `AABB.move(offset)` in both passes, which
+created two `Vec3` and one `AABB` per entity per pass; JFR attributed `204 MB` per 60 s to
+`AABB.move` under `HitboxesRenderer.emitPass`. The offsets are now the three `Mth.lerp` components
+computed directly from `xo/yo/zo`, the box is passed to `WorldGeometry.drawBox` with
+`offset - camera` so no moved box is built, and the eyes square uses raw `getX/getEyeY/getZ` values.
+The frustum first tests the current box and only builds a moved box when that test fails, so an entity
+can never be culled while its interpolated box is visible. After the change the `AABB.move` stacks
+from the hitbox scene contain only vanilla particle and entity-collision callers; the hitbox frame is
+gone. Visible geometry is unchanged: the same box edges are combined with the same camera offset,
+only the addition order differs in double precision.
+
 ### 3.26. HitSounds (Soup `HitSounds` module)
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
