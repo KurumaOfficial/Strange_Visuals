@@ -257,6 +257,15 @@ differing pixels). The dedicated ABBA was still negative in all four pairs: `2.0
 panel/text adjacency, and strings from different font atlases still could not merge, so the switch
 was reverted.
 
+The last line variant collapsed a fully settled, opaque, identically colored side line into one
+union quad in the SDF panel batch (`line_union`, packed mode `0`). It removed 39 solid states, 152
+vertices and the separate line draw, and the settled static frame was pixel-identical (0 differing
+pixels), with a unit test for the solid packing. Two dedicated ABBA runs nevertheless disagreed:
+the first measured `1.6330` versus `1.7109 ms` (2/4 pairs; medians `1.375` versus `1.426`), the
+second `1.7543` versus `1.6950 ms` (union faster in two pairs with one 2.17 ms outlier; medians
+`1.437` versus `1.417`). No consistent direction, so the union fast path was reverted; the side
+line is simply too small relative to scene drift to measure reliably.
+
 The end-to-end HUD cost was measured again with the `hide_gui` switch on the same all-features
 scene after all three accepted changes: GUI visible `4.2629 ms` / 234.6 FPS versus hidden
 `3.3987 ms` / 294.2 FPS, so the HUD now costs `0.864 ms` per frame. Before the panel work the same
