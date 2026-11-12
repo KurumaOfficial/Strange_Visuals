@@ -858,7 +858,7 @@ confirms the exact mapping.
 | EC-019 | `PHANTOM_SCALE` | `size × (1 + breakScale × progress)` | Soup renderer | Phantom | Расширение | `CANDIDATE` |
 | EC-020 | `REMOVAL_MATCH` | `0.1` block | Soup `checkRemovedCrystal` | Phantom | Поиск позиции | `CANDIDATE` |
 | EC-021 | `LAYER_SCALES` | inner glass `0.875`, cube `0.765625` | Vanilla `EndCrystalModel` | Model | Масштаб вложенных слоёв | `CANDIDATE` |
-| EC-022 | `ANIMATION_MATH` | spin `age×3°`, tilt `60°` вокруг `(sin45, 0, sin45)`, bob `((sin(age×0.2)/2+0.5)² + …)×0.4 − 1.4` | Vanilla `EndCrystalModel.setupAnim` | Animation | Точная анимация без аллокаций | `CANDIDATE` |
+| EC-022 | `ANIMATION_MATH` | spin `age×3°`, tilt `60°` вокруг `(sin45, 0, sin45)`, bob `((v² + v)×0.4 − 1.4)×16`, где `v = sin(age×0.2)/2 + 0.5` | Vanilla `EndCrystalModel.setupAnim` | Animation | Точная анимация без аллокаций | `CANDIDATE` |
 
 1.21.11 renders entities through `SubmitNodeCollector.submitCustomGeometry`; the service captures the
 four `ModelPart` poses per crystal as raw position, rotation and scale channels and submits one
