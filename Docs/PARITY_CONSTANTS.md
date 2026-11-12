@@ -455,8 +455,11 @@ so the two-digit panel is `89×32` physical, matching Soup. The same-day runtime
 clipping or overlap in the HUD, ModulesList, TargetHud, PlayerInfo or Theme1 GUI. The steady-state
 all-features window after warm-up was `1.8139 ms` / `551 FPS`; the pre-change session measured
 `2.2332 ms` / `448 FPS`, while the first post-change window (`2.4728 ms`) still contained warm-up,
-so no frame-time claim is made. The 86 PNGs under `tests/golden/kuruma-1.21.11` predate this
-migration and must be re-captured before they are used for a formal diff.
+so no frame-time claim is made. An adjacent dedicated-client A/B on the same server and scene
+measured the pre-font `0ad9c36` at `2.1242 ms` / `470.8 FPS` and the current font at `1.8411 ms` /
+`543.2 FPS`, each after a 30 s warm-up; the current run started second (hotter), so this is recorded
+as no regression rather than as a speed-up. The 86 PNGs under `tests/golden/kuruma-1.21.11` predate
+this migration and must be re-captured before they are used for a formal diff.
 
 `Armor` — non-draggable элемент: позиция вычисляется от центра экрана, main arm и состояния
 `HotBar`; запись в `hudPositions` для него не используется.
