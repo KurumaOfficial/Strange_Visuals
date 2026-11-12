@@ -361,6 +361,14 @@ pixels, so the capacity change is visually neutral. The audit therefore confirms
 the panel/text batches and the merged SDF pipeline, the remaining time is native submission, not
 Kuruma Java or allocation pressure.
 
+Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
+text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
+stack and one solid/line group, and the vanilla GUI renderer already merges consecutive
+same-pipeline/same-texture states. Merging across module boundaries would reorder translucent HUD
+layers, while an offscreen HUD or a unified text/particle atlas changes per-layer 8-bit rounding or
+filtering and cannot be guaranteed bit-exact. No production change was made; a further native
+reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
+
 ---
 
 ## 3. HUD
