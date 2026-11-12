@@ -206,7 +206,11 @@ pixel-identical, but two uncapped ABBA runs disagreed: the first measured `4.322
 `4.3047 ms` aggregate with only the three post-warm-up pairs slightly positive (`+0.3–1.8%`), and
 the second measured `4.7882` versus `4.6669 ms` with one of four pairs positive (-2.6% aggregate).
 The 39 tiny line draws are too cheap relative to scene noise, so the extra state was reverted
-instead of keeping an unmeasured branch.
+instead of keeping an unmeasured branch. The same separate solid-state batch was retested on the
+dedicated client at ~930 FPS with the focus loop held for the whole run: `1.0926` versus
+`1.0744 ms` (2/4 pairs, -1.7% aggregate). The rejection holds even when native per-frame cost is
+much smaller: the GUI renderer already merges the 39 consecutive states into one mesh and draw, so
+the union-bounds state adds work without removing a draw.
 
 A second variant folded the lines into the existing panel batch instead of adding a state: a packed
 mode `0` in `UV2.y` selected a hard-edged solid branch in `sdf_panel.fsh`, whose output matches
