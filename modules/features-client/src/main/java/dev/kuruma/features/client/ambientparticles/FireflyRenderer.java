@@ -64,28 +64,30 @@ final class FireflyRenderer {
             float centerX = firefly.x(partialTick);
             float centerY = firefly.y(partialTick);
             float centerZ = firefly.z(partialTick);
+            float size = firefly.size();
             boolean visible = ParticleVisibility.isVisible(
                 frustum,
                 centerX,
                 centerY,
                 centerZ,
-                firefly.size() * 0.5f
+                size * 0.5f
             );
             firefly.setVisible(visible);
             if (!visible) {
                 continue;
             }
+            float baseAlpha = firefly.alpha();
             List<FireflyParticle.Trail> trails = firefly.trails();
             int total = trails.size();
             for (int trailIndex = 0; trailIndex < total; trailIndex++) {
                 FireflyParticle.Trail trail = trails.get(trailIndex);
-                float alpha = firefly.alpha() * trail.animation(partialTick);
+                float alpha = baseAlpha * trail.animation(partialTick);
                 int color = firefly.trailColor(trailIndex, total, alpha);
                 float x = (float) trail.interpolateX(partialTick) - (float) cameraPos.x;
                 float y = (float) trail.interpolateY(partialTick) - (float) cameraPos.y;
                 float z = (float) trail.interpolateZ(partialTick) - (float) cameraPos.z;
                 if (raw) {
-                    emitRaw(consumer, x, y, z, firefly.size(), color);
+                    emitRaw(consumer, x, y, z, size, color);
                 } else {
                     emit(
                         pose,
@@ -93,7 +95,7 @@ final class FireflyRenderer {
                         x,
                         y,
                         z,
-                        firefly.size(),
+                        size,
                         color,
                         camera
                     );
