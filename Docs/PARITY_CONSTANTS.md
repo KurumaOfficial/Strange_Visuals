@@ -1345,7 +1345,10 @@ particles freeze for 19 invisible ticks and then age by the accumulated count, m
 approximates Soup's tiny AABB with seven point tests instead of allocating a box per particle.
 When the world pose is identity, Firefly and textured/bloom particle quads use a pre-rotated camera
 basis while Cube/Pyramid/Network2D lines emit raw positions, skipping the per-object pose composition
-and per-vertex matrix multiplies; non-identity poses retain the matrix fallback.
+and per-vertex matrix multiplies; non-identity poses retain the matrix fallback. On the all-modes
+stress scene, JFR showed `renderNetwork` fall from 4.46% to 1.26% of execution samples and
+`FireflyRenderer` from 2.23% to 1.32%; `Matrix4f.rotate` and `Vector3f.mulPosition` dropped out of
+the top sample list after the raw-pose paths.
 Textured world particles resolve their atlas identifier once at spawn through `ParticleTextures`;
 the render loop reuses the cached `Identifier` and render type instead of building a path string every
 frame. `WorldParticle` also stores its additive `RenderType`, and the renderer batches textures through
