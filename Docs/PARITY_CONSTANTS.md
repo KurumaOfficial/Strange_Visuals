@@ -151,6 +151,17 @@ found `hasIntersection` at only `7` and `15` samples of about `1660`, because va
 nesting already keeps each node's scan list short in these scenes; the extra stratum nodes and draw
 groups cost more than the scan they remove. The experiment was reverted.
 
+A GUI pose fast path (`gui_raw_pose`) tried to bypass `VertexConsumer.addVertexWith2DPose` for
+scale+translation poses by computing `m00 * x + m20, m11 * y + m21` directly for solid, SDF,
+outline, arc and font vertices. The arithmetic is bit-identical to JOML for axis-aligned poses, and
+the unit test plus a static stone-platform capture confirmed a zero-pixel difference in the module
+list crop. The uncapped A/B still rejected it: eight 30 s phases measured `2.6322` versus `2.6747 ms`
+(raw 1.6% ahead but only two of four pairs), and a longer run's valid phases had equal medians
+(`2.2510` versus `2.2480 ms`, three of four pairs slightly worse). JFR never showed
+`Matrix3x2f.transformPosition` or the temporary `Vector2f` among the hot methods or allocation sites,
+so C2 already inlines and scalar-replaces the vanilla call; the branch only adds work. The change was
+reverted.
+
 ---
 
 ## 3. HUD
