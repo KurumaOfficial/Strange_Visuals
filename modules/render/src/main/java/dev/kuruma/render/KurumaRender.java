@@ -71,6 +71,20 @@ public final class KurumaRender {
      * @return batch builder, or {@code null} when the render bridge is unavailable
      */
     public static SdfPanelBatchRenderState.Builder panelBatch(GuiGraphics graphics) {
+        return panelBatch(graphics, 4);
+    }
+
+    /**
+     * Starts a batch with room for an expected number of panel quads.
+     *
+     * @param graphics      current GUI graphics
+     * @param expectedQuads expected upper bound
+     * @return batch builder, or {@code null} when the render bridge is unavailable
+     */
+    public static SdfPanelBatchRenderState.Builder panelBatch(
+        GuiGraphics graphics,
+        int expectedQuads
+    ) {
         if (!warmUp()) {
             return null;
         }
@@ -88,7 +102,8 @@ public final class KurumaRender {
             Pipelines.SDF_PANEL,
             TextureSetup.noTexture(),
             pose,
-            scissor
+            scissor,
+            expectedQuads
         );
     }
 
@@ -160,6 +175,24 @@ public final class KurumaRender {
         int size,
         KurumaFontFamily family
     ) {
+        return textBatch(graphics, size, family, 4);
+    }
+
+    /**
+     * Starts a text batch with room for an expected number of strings.
+     *
+     * @param graphics        current GUI graphics
+     * @param size            Soup-compatible font size
+     * @param family          font family
+     * @param expectedStrings expected upper bound
+     * @return batch builder, or {@code null} when the render bridge is unavailable
+     */
+    public static GuiTextBatchRenderState.Builder textBatch(
+        GuiGraphics graphics,
+        int size,
+        KurumaFontFamily family,
+        int expectedStrings
+    ) {
         if (!warmUp()) {
             return null;
         }
@@ -179,7 +212,8 @@ public final class KurumaRender {
             TextureSetup.singleTexture(font.textureView(), font.sampler()),
             pose,
             scissor,
-            font
+            font,
+            expectedStrings
         );
     }
 

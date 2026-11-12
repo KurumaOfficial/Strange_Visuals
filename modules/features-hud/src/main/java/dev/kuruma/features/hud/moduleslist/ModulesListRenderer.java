@@ -249,7 +249,7 @@ final class ModulesListRenderer {
             if (settings.showBackground()) {
                 if (batchPanels) {
                     if (panelBatch == null) {
-                        panelBatch = KurumaRender.panelBatch(graphics);
+                        panelBatch = KurumaRender.panelBatch(graphics, visibleCount * 2);
                     }
                     if (panelBatch != null) {
                         HudPaint.panel(
@@ -295,7 +295,8 @@ final class ModulesListRenderer {
                     textBatch = KurumaRender.textBatch(
                         graphics,
                         FONT_SIZE,
-                        KurumaFontFamily.INTER_BOLD
+                        KurumaFontFamily.INTER_BOLD,
+                        visibleCount
                     );
                 }
                 if (textBatch != null) {

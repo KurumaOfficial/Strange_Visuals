@@ -93,10 +93,10 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
         private final ScreenRectangle scissorArea;
         private final KurumaFont font;
 
-        private String[] texts = new String[4];
-        private int[] xs = new int[4];
-        private int[] ys = new int[4];
-        private int[] colors = new int[4];
+        private String[] texts;
+        private int[] xs;
+        private int[] ys;
+        private int[] colors;
         private int count;
         private int minX = Integer.MAX_VALUE;
         private int minY = Integer.MAX_VALUE;
@@ -119,11 +119,40 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
             ScreenRectangle scissorArea,
             KurumaFont font
         ) {
+            this(pipeline, textureSetup, pose, scissorArea, font, 4);
+        }
+
+        /**
+         * Creates a batch with room for an expected number of strings.
+         *
+         * <p>Callers that already know the upper bound avoid repeated array growth and the
+         * associated garbage on every frame.</p>
+         *
+         * @param pipeline        text pipeline
+         * @param textureSetup    font atlas texture
+         * @param pose            GUI pose shared by every string
+         * @param scissorArea     active scissor rectangle, or {@code null}
+         * @param font            font atlas
+         * @param expectedStrings expected upper bound, clamped to at least one
+         */
+        public Builder(
+            RenderPipeline pipeline,
+            TextureSetup textureSetup,
+            Matrix3x2fc pose,
+            ScreenRectangle scissorArea,
+            KurumaFont font,
+            int expectedStrings
+        ) {
             this.pipeline = Objects.requireNonNull(pipeline, "pipeline");
             this.textureSetup = Objects.requireNonNull(textureSetup, "textureSetup");
             this.pose = Objects.requireNonNull(pose, "pose");
             this.font = Objects.requireNonNull(font, "font");
             this.scissorArea = scissorArea;
+            int capacity = Math.max(1, expectedStrings);
+            this.texts = new String[capacity];
+            this.xs = new int[capacity];
+            this.ys = new int[capacity];
+            this.colors = new int[capacity];
         }
 
         /**

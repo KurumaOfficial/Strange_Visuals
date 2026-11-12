@@ -126,10 +126,10 @@ public final class SdfPanelBatchRenderState implements GuiElementRenderState {
         private final ScreenRectangle scissorArea;
         private final int[] quadBounds = new int[4];
 
-        private float[] geometry = new float[16];
-        private int[] colors = new int[4];
-        private int[] radii = new int[4];
-        private int[] modes = new int[4];
+        private float[] geometry;
+        private int[] colors;
+        private int[] radii;
+        private int[] modes;
         private int count;
         private int minX = Integer.MAX_VALUE;
         private int minY = Integer.MAX_VALUE;
@@ -150,10 +150,37 @@ public final class SdfPanelBatchRenderState implements GuiElementRenderState {
             Matrix3x2fc pose,
             ScreenRectangle scissorArea
         ) {
+            this(pipeline, textureSetup, pose, scissorArea, 4);
+        }
+
+        /**
+         * Creates a batch with room for an expected number of quads.
+         *
+         * <p>Callers that already know the upper bound avoid repeated array growth and the
+         * associated garbage on every frame.</p>
+         *
+         * @param pipeline      unified SDF panel pipeline
+         * @param textureSetup  texture setup, normally {@link TextureSetup#noTexture()}
+         * @param pose          GUI pose shared by every quad
+         * @param scissorArea   active scissor rectangle, or {@code null}
+         * @param expectedQuads expected upper bound, clamped to at least one
+         */
+        public Builder(
+            RenderPipeline pipeline,
+            TextureSetup textureSetup,
+            Matrix3x2fc pose,
+            ScreenRectangle scissorArea,
+            int expectedQuads
+        ) {
             this.pipeline = Objects.requireNonNull(pipeline, "pipeline");
             this.textureSetup = Objects.requireNonNull(textureSetup, "textureSetup");
             this.pose = Objects.requireNonNull(pose, "pose");
             this.scissorArea = scissorArea;
+            int capacity = Math.max(1, expectedQuads);
+            this.geometry = new float[capacity * 4];
+            this.colors = new int[capacity];
+            this.radii = new int[capacity];
+            this.modes = new int[capacity];
         }
 
         /**
