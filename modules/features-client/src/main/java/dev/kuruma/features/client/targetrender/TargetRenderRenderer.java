@@ -49,6 +49,7 @@ final class TargetRenderRenderer {
     private final int[] circleColors = new int[CIRCLE_SEGMENTS + 1];
     private final Quaternionf spin = new Quaternionf();
     private final Vector3f ghostOffset = new Vector3f();
+    private final GhostBillboard ghostBillboard = new GhostBillboard();
     private final TargetGhostOrbit ghostOrbit = new TargetGhostOrbit();
     private final TargetGhostOrbit.AtomicTrig ghostTrig = new TargetGhostOrbit.AtomicTrig();
 
@@ -280,6 +281,11 @@ final class TargetRenderRenderer {
         long nowMs
     ) {
         Vec3 cameraPos = camera.position();
+        boolean raw = TargetRenderFeature.rawGhostsEnabled()
+            && WorldGeometry.isIdentity(pose.last());
+        if (raw) {
+            ghostBillboard.prepare(camera.rotation());
+        }
         double targetX = Mth.lerp(partialTick, target.xo, target.getX()) - cameraPos.x;
         double targetY = Mth.lerp(partialTick, target.yo, target.getY()) - cameraPos.y;
         double targetZ = Mth.lerp(partialTick, target.zo, target.getZ()) - cameraPos.z;
@@ -327,26 +333,29 @@ final class TargetRenderRenderer {
                         + (style.ghostStartSize() - style.ghostEndSize())
                         * ghostPosition;
                     float scale = baseScale * animation;
-                    pose.pushPose();
-                    try {
-                        pose.translate(
-                            targetX + ghostOffset.x,
-                            targetY + ghostOffset.y,
-                            targetZ + ghostOffset.z
-                        );
-                        pose.mulPose(camera.rotation());
-                        pose.scale(scale, scale, scale);
-                        WorldBillboard.cameraFacing(
-                            pose,
-                            consumer,
-                            1.0f,
-                            color,
-                            color,
-                            color,
-                            color
-                        );
-                    } finally {
-                        pose.popPose();
+                    float ghostX = (float) (targetX + ghostOffset.x);
+                    float ghostY = (float) (targetY + ghostOffset.y);
+                    float ghostZ = (float) (targetZ + ghostOffset.z);
+                    if (raw) {
+                        ghostBillboard.emit(consumer, ghostX, ghostY, ghostZ, scale, color);
+                    } else {
+                        pose.pushPose();
+                        try {
+                            pose.translate(ghostX, ghostY, ghostZ);
+                            pose.mulPose(camera.rotation());
+                            pose.scale(scale, scale, scale);
+                            WorldBillboard.cameraFacing(
+                                pose,
+                                consumer,
+                                1.0f,
+                                color,
+                                color,
+                                color,
+                                color
+                            );
+                        } finally {
+                            pose.popPose();
+                        }
                     }
                 }
             }

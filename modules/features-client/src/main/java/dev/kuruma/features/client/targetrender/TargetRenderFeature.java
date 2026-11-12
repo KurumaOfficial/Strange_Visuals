@@ -25,7 +25,26 @@ import java.util.Objects;
 public final class TargetRenderFeature implements Feature {
     /** Stable feature identifier. */
     public static final String ID = "targetrender";
+    private static boolean rawGhosts = true;
     private static final float ANIMATION_MS = 500.0f;
+
+    /**
+     * Enables or disables the raw ghost billboard path for A/B profiling.
+     *
+     * @param enabled {@code true} to emit ghost quads directly when the world pose is identity
+     */
+    public static void setRawGhostsEnabled(boolean enabled) {
+        rawGhosts = enabled;
+    }
+
+    /**
+     * Returns whether the raw ghost billboard path is enabled.
+     *
+     * @return {@code true} when raw ghost quads are used
+     */
+    public static boolean rawGhostsEnabled() {
+        return rawGhosts;
+    }
 
     private final TargetRenderSettings settings;
     private final TargetRenderRenderer renderer;

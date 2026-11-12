@@ -1443,6 +1443,22 @@ inside scene noise. A first attempt that cached the line `VertexConsumer` across
 calls was rejected after it threw `IllegalStateException: Not building!`; only the two-phase design
 keeps the builder valid.
 
+TargetRender ghost billboards (`2026-11-12`): with the default Ghosts style the renderer composes
+`4 ghosts × 13 steps × 5 subdivisions = 260` `pushPose/translate/mulPose/scale` billboard matrices per
+frame. Each one rotated a full quad through the composed matrix even though the world pose is
+identity. The `GhostBillboard` helper now pre-rotates the four corner offsets and the quad normal
+once per frame from the camera rotation; each ghost only scales and translates them and writes the
+same vertex order, UVs, ARGB colors, `FULL_BRIGHT` light, `NO_OVERLAY` and rotated normal as
+`WorldBillboard.cameraFacing`. `GhostBillboardTest` compares the raw output against the PoseStack
+path for a rotated/scaled pose (positions and normals within `1e-5`, UV/color/overlay/light equal)
+and asserts zero allocation per quad after warm-up; non-identity world poses still take the matrix
+fallback. In the all-features JFR, `Matrix4f.rotate` had 297 samples with 94% of them from
+`TargetRenderRenderer.renderGhosts`; after the change it left the hot-method list and the raw emitter
+took 3.59%. Three uncapped interleaved `ghost_raw` sessions on the default Ghosts scene measured
+`2.5851` versus `2.6877 ms` (3 pairs), `2.5251` versus `2.5220 ms` (3 pairs, clock drift cancelled the
+effect), and an ABBA-ordered `2.4389` versus `2.6035 ms` (4 pairs); 8 of 10 pairs and all four ABBA
+pairs favored the raw path, aggregate about `3.5%` less frame time (`397` versus `384 FPS`).
+
 ### 3.40. KillEffect (Soup `KillEffect` module)
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |

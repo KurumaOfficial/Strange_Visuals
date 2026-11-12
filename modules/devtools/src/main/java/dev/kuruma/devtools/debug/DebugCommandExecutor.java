@@ -20,6 +20,7 @@ import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.core.KurumaCore;
 import dev.kuruma.features.client.render.WorldGeometry;
+import dev.kuruma.features.client.targetrender.TargetRenderFeature;
 import dev.kuruma.render.GuiBounds;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -167,6 +168,7 @@ public final class DebugCommandExecutor {
             case "hide_gui" -> hideGui(arguments);
             case "raw_pose" -> rawPose(arguments);
             case "gui_bounds" -> guiBounds(arguments);
+            case "ghost_raw" -> ghostRaw(arguments);
             case "tablist" -> tablist(arguments);
             case "friend" -> friend(arguments);
             case "client_user" -> clientUser(arguments);
@@ -304,6 +306,14 @@ public final class DebugCommandExecutor {
         boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
         GuiBounds.setCachingEnabled(enabled);
         JsonObject response = result("gui_bounds", true);
+        response.addProperty("enabled", enabled);
+        return response;
+    }
+
+    private JsonObject ghostRaw(JsonObject arguments) {
+        boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
+        TargetRenderFeature.setRawGhostsEnabled(enabled);
+        JsonObject response = result("ghost_raw", true);
         response.addProperty("enabled", enabled);
         return response;
     }
