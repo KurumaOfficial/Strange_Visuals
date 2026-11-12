@@ -1985,3 +1985,35 @@ was compiled, so `ghost_mesh` was a no-op and the runs measured the same rendere
 timestamps and the JFR stacks caught the mistake. The prototype was reverted in `d8886af`; no
 code or visual baseline change is kept. Future profiling must verify the actual runtime path first,
 then use opposite-order A/B plus JFR stack evidence.
+## 10. Current all-features baseline and category ablation (2026-11-12)
+
+After rejecting both TargetRender buffer prototypes, the current 1.21.11 build was re-measured on
+the dedicated server (WatermarkWorld-style scene, GUI scale 2, vsync off, maxFps 260,
+`frames.log`). The first all-on phase contains JIT/GC warm-up; the stable phases are the useful
+baseline:
+
+- all 49 features on, stable phases: mean 2.0459 / 2.0280 ms, median 1.824 / 1.804 ms
+- all features off: mean 1.2218 / 1.1949 / 1.1437 ms, median 1.149 / 1.117 / 1.071 ms
+- stable all-on approx. 2.037 ms (~491 FPS) vs all-off approx. 1.187 ms (~843 FPS); the full
+  feature set costs roughly 0.85 ms in this stress scene
+
+A category ablation (12 s phases, order HUD/WORLD/PARTICLES/VISUALS/OTHER/CLIENT) was affected by
+thermal drift (baseline start 2.0352 ms, end 2.2577 ms), so it is directional only:
+
+- without HUD (20): 1.6273 ms
+- without VISUALS (8): 1.7136 ms
+- without WORLD (5): 2.0217 ms
+- without PARTICLES (4): 2.0633 ms
+- without OTHER (7): 2.2625 ms
+- without CLIENT (4): 2.1089 ms
+
+HUD and VISUALS are the two largest contributors; the other categories are within drift. A targeted
+ModulesList A/B (on/off/off/on, 15 s) gave ON 1.9554 ms / OFF 1.8346 ms mean, i.e. about 0.12 ms in
+this 49-row stress case. Its panel/text batches are already merged; a glyph-mesh cache would need a
+safe render-state lifetime design and was not attempted speculatively.
+
+The allocation audit of the same scene found per-frame arrays in `SdfPanelBatchRenderState.Builder`,
+GUI bounds/submission wrappers, HandShader frame graph work and particle matrices. GC pauses were
+12 events over 20 s, total 31.8 ms with an 11.9 ms maximum; the cost is real but not dominated by a
+single safe-to-pool allocation. No allocation refactor was kept. This section records the current
+ceiling and the reasons no further code change was committed in this pass.
