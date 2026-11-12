@@ -26,6 +26,7 @@ public final class TargetRenderFeature implements Feature {
     /** Stable feature identifier. */
     public static final String ID = "targetrender";
     private static boolean rawGhosts = true;
+    private static boolean directGhostMesh = true;
     private static final float ANIMATION_MS = 500.0f;
 
     /**
@@ -44,6 +45,24 @@ public final class TargetRenderFeature implements Feature {
      */
     public static boolean rawGhostsEnabled() {
         return rawGhosts;
+    }
+
+    /**
+     * Enables or disables the direct ghost vertex writer for A/B profiling.
+     *
+     * @param enabled {@code true} to write POSITION_TEX_COLOR vertices without BufferBuilder
+     */
+    public static void setDirectGhostMeshEnabled(boolean enabled) {
+        directGhostMesh = enabled;
+    }
+
+    /**
+     * Returns whether ghosts use the direct POSITION_TEX_COLOR writer.
+     *
+     * @return {@code true} when the direct writer is enabled
+     */
+    public static boolean directGhostMeshEnabled() {
+        return directGhostMesh;
     }
 
     private final TargetRenderSettings settings;
@@ -113,6 +132,7 @@ public final class TargetRenderFeature implements Feature {
         target = null;
         lastTarget = null;
         animation = 0.0f;
+        renderer.close();
     }
 
     @Override
