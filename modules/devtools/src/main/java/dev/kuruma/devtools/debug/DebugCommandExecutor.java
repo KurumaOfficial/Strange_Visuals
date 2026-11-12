@@ -163,6 +163,7 @@ public final class DebugCommandExecutor {
             case "open_menu" -> openMenu();
             case "close_menu" -> closeMenu();
             case "clear_chat" -> clearChat();
+            case "clear_toasts" -> clearToasts();
             case "hit_result" -> hitResult();
             case "vanilla_particles" -> vanillaParticles(arguments);
             case "open_chat" -> openChat();
@@ -212,6 +213,11 @@ public final class DebugCommandExecutor {
     private JsonObject clearChat() {
         minecraft.gui.getChat().clearMessages(true);
         return result("clear_chat", true);
+    }
+
+    private JsonObject clearToasts() {
+        minecraft.getToastManager().clear();
+        return result("clear_toasts", true);
     }
 
     private JsonObject hitResult() {

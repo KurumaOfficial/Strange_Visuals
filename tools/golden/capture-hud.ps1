@@ -13,8 +13,17 @@ function Cmd([hashtable]$body) {
     return Invoke-RestMethod "$baseUrl/command" -Method Post -Headers $headers -Body $json
 }
 
+function Server([string]$value) {
+    Cmd @{ command = 'server_command'; value = $value } | Out-Null
+}
+
+function Give([string]$slot, [string]$item, [int]$count = 1) {
+    Server "item replace entity @s $slot with $item $count"
+}
+
 function Shot([string]$name) {
     Cmd @{ command = 'clear_chat' } | Out-Null
+    Cmd @{ command = 'clear_toasts' } | Out-Null
     Start-Sleep -Milliseconds 300
     $shot = Cmd @{ command = 'screenshot' }
     Start-Sleep -Milliseconds 900
@@ -27,13 +36,15 @@ function ResetScene {
     Cmd @{ command = 'target'; remove = $true } | Out-Null
     Cmd @{ command = 'hide_gui'; hidden = $false } | Out-Null
     Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'gamemode spectator' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'time set 6000' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'weather clear' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'kill @e[type=!player]' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'fill -80 100 -120 0 100 -40 minecraft:air' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'fill -80 100 -120 0 100 -40 minecraft:stone' } | Out-Null
-    Cmd @{ command = 'server_command'; value = 'tp @s -36.87 115 -74.49 0 90' } | Out-Null
+    Server 'gamemode spectator'
+    Server 'clear @s'
+    Server 'effect clear @s'
+    Server 'time set 6000'
+    Server 'weather clear'
+    Server 'kill @e[type=!player]'
+    Server 'fill -80 100 -120 0 100 -40 minecraft:air'
+    Server 'fill -80 100 -120 0 100 -40 minecraft:stone'
+    Server 'tp @s -36.87 115 -74.49 0 90'
     Cmd @{ command = 'clear_chat' } | Out-Null
 
     $state = Invoke-RestMethod "$baseUrl/state" -Headers $headers
@@ -52,6 +63,14 @@ function Show([string]$feature, [string[]]$also = @('hotbar', 'crosshair')) {
         Cmd @{ command = 'set_feature'; feature = $feature; enabled = $true } | Out-Null
     }
     Start-Sleep -Seconds 2
+}
+
+function ItemScene([string]$feature, [string[]]$also = @('hotbar')) {
+    Show $feature -also $also
+    Server 'gamemode creative'
+    Server 'tp @s -36.87 101 -74.49 0 0'
+    Server 'fill -80 100 -60 10 140 -60 minecraft:stone'
+    Start-Sleep -Seconds 1
 }
 
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
@@ -103,6 +122,111 @@ Cmd @{ command = 'server_command'; value = 'scoreboard players set @s kuruma_tes
 Start-Sleep -Seconds 1
 Shot 'scoreboard'
 Cmd @{ command = 'server_command'; value = 'scoreboard objectives remove kuruma_test' } | Out-Null
+
+Show 'tablist'
+$playerName = (Invoke-RestMethod "$baseUrl/state" -Headers $headers).player.name
+Cmd @{ command = 'friend'; action = 'add'; name = $playerName } | Out-Null
+Cmd @{ command = 'client_user'; action = 'add'; name = $playerName } | Out-Null
+Cmd @{ command = 'tablist'; visible = $true } | Out-Null
+Start-Sleep -Seconds 2
+Shot 'tablist'
+Cmd @{ command = 'tablist'; visible = $false } | Out-Null
+Cmd @{ command = 'friend'; action = 'remove'; name = $playerName } | Out-Null
+Cmd @{ command = 'client_user'; action = 'remove'; name = $playerName } | Out-Null
+
+Show 'notifications'
+Cmd @{ command = 'set_feature'; feature = 'playerinfo'; enabled = $true } | Out-Null
+Start-Sleep -Milliseconds 250
+Shot 'notifications'
+
+Show 'hotkeys'
+Cmd @{ command = 'set_bind'; feature = 'watermark'; key = 82 } | Out-Null
+Cmd @{ command = 'set_bind'; feature = 'playerinfo'; key = 71 } | Out-Null
+Cmd @{ command = 'set_bind'; feature = 'potions'; key = 86 } | Out-Null
+Start-Sleep -Seconds 2
+Shot 'hotkeys'
+
+ItemScene 'inventory'
+Give 'inventory.9' 'minecraft:stone' 64
+Give 'inventory.10' 'minecraft:oak_log' 32
+Give 'inventory.11' 'minecraft:diamond' 5
+Give 'inventory.12' 'minecraft:golden_apple' 3
+Give 'inventory.13' 'minecraft:ender_pearl' 16
+Give 'inventory.14' 'minecraft:cooked_beef' 12
+Give 'inventory.15' 'minecraft:torch' 64
+Give 'inventory.16' 'minecraft:arrow' 32
+Give 'inventory.17' 'minecraft:emerald_block' 2
+Start-Sleep -Milliseconds 400
+Server 'gamemode spectator'
+Start-Sleep -Seconds 2
+Shot 'inventory'
+
+ItemScene 'armor'
+Give 'armor.head' 'minecraft:diamond_helmet[minecraft:damage=100]'
+Give 'armor.chest' 'minecraft:netherite_chestplate[minecraft:damage=200]'
+Give 'armor.legs' 'minecraft:iron_leggings[minecraft:damage=50]'
+Give 'armor.feet' 'minecraft:golden_boots[minecraft:damage=10]'
+Start-Sleep -Milliseconds 400
+Server 'gamemode spectator'
+Start-Sleep -Seconds 2
+Shot 'armor'
+
+ItemScene 'consumable'
+Give 'hotbar.0' 'minecraft:golden_apple' 16
+Give 'hotbar.1' 'minecraft:enchanted_golden_apple' 3
+Give 'hotbar.2' 'minecraft:totem_of_undying' 1
+Give 'hotbar.3' 'minecraft:ender_pearl' 16
+Start-Sleep -Milliseconds 400
+Server 'gamemode spectator'
+Start-Sleep -Seconds 2
+Shot 'consumable'
+
+ItemScene 'itemoverlay'
+Give 'hotbar.0' 'minecraft:diamond_pickaxe[minecraft:damage=1400]'
+Give 'hotbar.1' 'minecraft:golden_apple' 16
+Give 'hotbar.2' 'minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]'
+Cmd @{ command = 'select_slot'; slot = 2 } | Out-Null
+Start-Sleep -Seconds 3
+Cmd @{ command = 'use_item' } | Out-Null
+Start-Sleep -Milliseconds 300
+Server 'gamemode spectator'
+Start-Sleep -Milliseconds 300
+Shot 'itemoverlay'
+
+ItemScene 'cooldowns'
+Give 'hotbar.2' 'minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]'
+Cmd @{ command = 'select_slot'; slot = 2 } | Out-Null
+Start-Sleep -Seconds 3
+Cmd @{ command = 'use_item' } | Out-Null
+Start-Sleep -Milliseconds 300
+Server 'gamemode spectator'
+Start-Sleep -Milliseconds 300
+Shot 'cooldowns'
+Server 'fill -80 100 -60 10 140 -60 minecraft:air'
+
+Show 'gps'
+Server 'fill -120 90 -40 40 160 -40 minecraft:stone'
+Server 'tp @s -36.87 115 -74.49 0 45'
+Server 'gps -36 100 -54'
+Start-Sleep -Seconds 2
+Shot 'gps'
+Server 'gps clear'
+Server 'fill -120 90 -40 40 160 -40 minecraft:air'
+
+Show 'trinket' -also @()
+Server 'gamemode survival'
+Server 'tp @s -36.87 101 -74.49 0 0'
+Cmd @{ command = 'perspective'; mode = 'THIRD_PERSON_BACK' } | Out-Null
+Give 'inventory.9' 'minecraft:stone' 64
+Give 'inventory.10' 'minecraft:diamond' 5
+Give 'inventory.11' 'minecraft:golden_apple' 3
+Cmd @{ command = 'open_inventory' } | Out-Null
+Start-Sleep -Seconds 2
+Shot 'trinket'
+Cmd @{ command = 'close_menu' } | Out-Null
+Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
+Server 'gamemode spectator'
+ResetScene
 
 Cmd @{ command = 'close_menu' } | Out-Null
 Write-Output "captured to $Output"
