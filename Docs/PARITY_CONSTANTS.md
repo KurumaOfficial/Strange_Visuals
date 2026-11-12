@@ -190,14 +190,6 @@ batched versus `4.7909 ms` / `208.7 FPS` individual; all four pairs favored the 
 clean pairs were 6.4–9.5% faster. The final individual phase was a thermal outlier, so the aggregate
 `14.4%` is an upper bound; the conservative clean-pair gain is about `8%`.
 
-Batching the ModulesList side lines the same way (`line_batch`, one multi-quad solid state instead
-of 39 individual `GUI_SOLID` states) was also tested and rejected. The frozen-time capture was
-pixel-identical, but two uncapped ABBA runs disagreed: the first measured `4.3222` versus
-`4.3047 ms` aggregate with only the three post-warm-up pairs slightly positive (`+0.3–1.8%`), and
-the second measured `4.7882` versus `4.6669 ms` with one of four pairs positive (-2.6% aggregate).
-The 39 tiny line draws are too cheap relative to scene noise, so the extra state was reverted
-instead of keeping an unmeasured branch.
-
 Batching the ModulesList row text (`text_batch`) fared better. `GuiTextBatchRenderState` appends
 every row string of one font into one state and keeps the per-string glyph order; the whole
 1262×673 frozen-time frame is pixel-identical with `text_batch` on and off (0 differing pixels).
@@ -205,7 +197,22 @@ Two uncapped ABBA runs: the first measured `4.4623` versus `4.5078 ms` (two of f
 aggregate), the second measured `4.0085` versus `4.0978 ms` with all four pairs positive (+2.2%
 aggregate). Combined, six of eight pairs favor the batch and the aggregate gain is about `1.6%`.
 The batch is kept; the smaller gain than the panel batch reflects that text states were already
-cheap per draw, so only the state bookkeeping disappears.
+cheap per draw, so only the state bookkeeping disappears. It also makes the row lines consecutive
+in submission order, so the GUI renderer merges them into one draw without a dedicated solid batch.
+
+Batching those side lines explicitly (`line_batch`, one multi-quad solid state instead of 39
+individual `GUI_SOLID` states) was tested and rejected as redundant. The frozen-time capture was
+pixel-identical, but two uncapped ABBA runs disagreed: the first measured `4.3222` versus
+`4.3047 ms` aggregate with only the three post-warm-up pairs slightly positive (`+0.3–1.8%`), and
+the second measured `4.7882` versus `4.6669 ms` with one of four pairs positive (-2.6% aggregate).
+The 39 tiny line draws are too cheap relative to scene noise, so the extra state was reverted
+instead of keeping an unmeasured branch.
+
+The end-to-end HUD cost was measured again with the `hide_gui` switch on the same all-features
+scene after all three accepted changes: GUI visible `4.2629 ms` / 234.6 FPS versus hidden
+`3.3987 ms` / 294.2 FPS, so the HUD now costs `0.864 ms` per frame. Before the panel work the same
+comparison measured `4.3194` versus `3.0190 ms`, a `1.300 ms` HUD cost; the draw reduction removed
+about `0.436 ms` (34%) of the HUD while every captured frame stayed pixel-identical.
 
 #### Performance ceiling (2026-11-12)
 
