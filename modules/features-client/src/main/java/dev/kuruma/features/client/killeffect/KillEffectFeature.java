@@ -5,6 +5,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.api.world.ClientEntityIds;
 import dev.kuruma.features.client.particles.ParticleColorMode;
 import dev.kuruma.features.client.particles.ParticleGlyphs;
 import dev.kuruma.features.client.particles.ParticleMode;
@@ -266,6 +267,7 @@ public final class KillEffectFeature implements Feature {
             return;
         }
         LightningBolt lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+        lightning.setId(ClientEntityIds.allocate());
         lightning.setPos(position.x, position.y, position.z);
         lightning.setVisualOnly(true);
         level.addEntity(lightning);

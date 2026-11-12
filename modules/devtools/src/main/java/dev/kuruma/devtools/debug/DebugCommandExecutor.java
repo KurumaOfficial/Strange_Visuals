@@ -18,6 +18,7 @@ import dev.kuruma.api.setting.SettingType;
 import dev.kuruma.api.social.ClientUserManagementService;
 import dev.kuruma.api.social.FriendManagementService;
 import dev.kuruma.api.theme.ThemeService;
+import dev.kuruma.api.world.ClientEntityIds;
 import dev.kuruma.core.KurumaCore;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.features.client.targetrender.TargetRenderFeature;
@@ -499,6 +500,7 @@ public final class DebugCommandExecutor {
             name
         );
         RemotePlayer target = new RemotePlayer(minecraft.level, profile);
+        target.setId(ClientEntityIds.allocate());
         target.setPos(x, y, z);
         target.setYRot(minecraft.player.getYRot() + 180.0f);
         target.setXRot(0.0f);
