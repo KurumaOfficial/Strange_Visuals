@@ -1,0 +1,112 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$Token,
+    [string]$Output = "tests/golden/kuruma-1.21.11/current-world"
+)
+
+$ErrorActionPreference = 'Stop'
+$headers = @{ 'X-Kuruma-Token' = $Token; 'Content-Type' = 'application/json' }
+$baseUrl = 'http://127.0.0.1:8765'
+
+function Cmd([hashtable]$body) {
+    $json = $body | ConvertTo-Json -Compress -Depth 8
+    return Invoke-RestMethod "$baseUrl/command" -Method Post -Headers $headers -Body $json
+}
+
+function Server([string]$value) {
+    Cmd @{ command = 'server_command'; value = $value } | Out-Null
+}
+
+function Shot([string]$name) {
+    Cmd @{ command = 'clear_chat' } | Out-Null
+    Cmd @{ command = 'clear_toasts' } | Out-Null
+    Start-Sleep -Milliseconds 300
+    $shot = Cmd @{ command = 'screenshot' }
+    Start-Sleep -Milliseconds 900
+    Copy-Item $shot.path (Join-Path $Output "$name.png") -Force
+    Write-Output $name
+}
+
+function ResetScene {
+    Server 'tick unfreeze'
+    Cmd @{ command = 'close_menu' } | Out-Null
+    Cmd @{ command = 'target'; remove = $true } | Out-Null
+    Cmd @{ command = 'hide_gui'; hidden = $true } | Out-Null
+    Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
+    Cmd @{ command = 'select_slot'; slot = 0 } | Out-Null
+    Cmd @{ command = 'vanilla_particles'; mode = 'MINIMAL' } | Out-Null
+    Cmd @{ command = 'clouds'; mode = 'OFF' } | Out-Null
+    Server 'gamemode spectator'
+    Server 'clear @s'
+    Server 'effect clear @s'
+    Server 'time set 6000'
+    Server 'weather clear'
+    Server 'kill @e[type=!player]'
+    Server 'fill -80 100 -60 10 140 -60 minecraft:air'
+    Server 'fill -120 90 -40 40 160 -40 minecraft:air'
+    Server 'setblock -37 101 -71 minecraft:air'
+    Server 'fill -80 100 -120 0 100 -40 minecraft:air'
+    Server 'fill -80 100 -120 0 100 -40 minecraft:stone'
+    Server 'fill -80 100 -40 0 100 20 minecraft:air'
+    Server 'fill -80 100 -40 0 100 20 minecraft:stone'
+    Server 'tp @s -36.87 101 -74.49 0 0'
+    Cmd @{ command = 'clear_chat' } | Out-Null
+
+    $state = Invoke-RestMethod "$baseUrl/state" -Headers $headers
+    foreach ($feature in $state.features) {
+        Cmd @{ command = 'set_feature'; feature = $feature.id; enabled = $false } | Out-Null
+    }
+    Start-Sleep -Seconds 1
+}
+
+function Show([string]$feature, [string]$time = '6000', [scriptblock]$setup = $null) {
+    Server 'tick unfreeze'
+    ResetScene
+    Server "time set $time"
+    Server 'weather clear'
+    Cmd @{ command = 'set_feature'; feature = $feature; enabled = $true } | Out-Null
+    if ($null -ne $setup) {
+        & $setup
+    }
+    Start-Sleep -Seconds 2
+    Server 'tick freeze'
+    Start-Sleep -Seconds 1
+}
+
+New-Item -ItemType Directory -Force -Path $Output | Out-Null
+ResetScene
+Start-Sleep -Seconds 8
+
+Show 'bright' '18000'
+Shot 'bright'
+
+Show 'fog'
+Shot 'fog'
+
+Show 'light'
+Shot 'light'
+
+Show 'time'
+Shot 'time'
+
+Show 'aspectratio' '6000' {
+    Cmd @{ command = 'set_setting'; feature = 'aspectratio'; setting = 'factor'; value = 1.5 } | Out-Null
+}
+Shot 'aspectratio'
+
+Show 'aspectratio' '6000' {
+    Cmd @{ command = 'set_setting'; feature = 'aspectratio'; setting = 'factor'; value = 0.5 } | Out-Null
+}
+Shot 'aspectratio-squeeze'
+
+Server 'tick unfreeze'
+Cmd @{ command = 'set_setting'; feature = 'aspectratio'; setting = 'factor'; value = 1.0 } | Out-Null
+Cmd @{ command = 'clouds'; mode = 'FANCY' } | Out-Null
+Cmd @{ command = 'vanilla_particles'; mode = 'ALL' } | Out-Null
+Cmd @{ command = 'hide_gui'; hidden = $false } | Out-Null
+Server 'setblock -37 101 -71 minecraft:air'
+Server 'gamemode spectator'
+Server 'tp @s -36.87 115 -74.49 0 90'
+ResetScene
+
+Write-Output "captured to $Output"

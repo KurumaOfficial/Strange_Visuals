@@ -18,3 +18,8 @@ layout-stable but not byte-stable; re-run the harness instead of diffing it byte
 `nofire-default` uses the half-alpha overlay, which exposes the animated fire block underneath, so
 compare its overlay geometry/alpha rather than bytes. Static frames in this directory were verified
 against a second warm-up run; see the harness README for the exact list.
+
+Static world-effect captures from `tools/golden/capture-world.ps1` live in `current-world/`.
+`bright`, `fog`, `light`, `time`, `aspectratio` and `aspectratio-squeeze` matched with 0 differing
+pixels across two full runs. `world/blockhighlight/` remains historical: the current 1.21.11
+BlockHighlight render path is not visible, so it is excluded from `current-world/` until fixed.

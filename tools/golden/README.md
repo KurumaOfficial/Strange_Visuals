@@ -68,3 +68,26 @@ them.
 it differed by 23.8% between the two runs, so compare its overlay geometry/alpha rather than bytes.
 `nofire-off` (opaque vanilla overlay) and `nofire-hidden` (no overlay) are byte-stable in the
 verified runs.
+
+## World captures
+
+`capture-world.ps1` captures the static world-effect baseline:
+
+```text
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/golden/capture-world.ps1 -Token <token> -Output tests/golden/kuruma-1.21.11/current-world
+```
+
+The scene is a spectator on a stone platform at `-36.87 101 -74.49`, facing south over an extended
+platform. The HUD is hidden, vanilla particles are minimal, clouds are off through the devtools
+`clouds` switch, and the server is frozen with `/tick freeze` immediately before each shot.
+`bright` uses server time `18000`; the other scenes use `6000`. `time` uses the feature's default
+`12.0`, while `aspectratio` exercises factor `1.5` and `0.5`.
+
+Two full runs produced **0 differing pixels** for all six images: `bright`, `fog`, `light`, `time`,
+`aspectratio` and `aspectratio-squeeze`.
+
+`BlockHighlight` is intentionally not captured. In the current 1.21.11 runtime the feature's
+`BEFORE_BLOCK_OUTLINE` listener fires but its fill/outline is not visible: a feature-on/off capture
+of the same stone block is pixel-identical. The old `world/blockhighlight/*.png` images are
+historical and must not be used as the current baseline until the extraction-pipeline render path is
+fixed.

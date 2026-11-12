@@ -27,6 +27,7 @@ import dev.kuruma.render.KurumaRender;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -55,6 +56,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -166,6 +168,7 @@ public final class DebugCommandExecutor {
             case "clear_toasts" -> clearToasts();
             case "hit_result" -> hitResult();
             case "vanilla_particles" -> vanillaParticles(arguments);
+            case "clouds" -> clouds(arguments);
             case "open_chat" -> openChat();
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
@@ -261,6 +264,21 @@ public final class DebugCommandExecutor {
         minecraft.options.particles().set(status);
         JsonObject response = result("vanilla_particles", true);
         response.addProperty("mode", status.name());
+        return response;
+    }
+
+    private JsonObject clouds(JsonObject arguments) {
+        String requested = (arguments.has("mode") ? arguments.get("mode").getAsString() : "OFF")
+            .toUpperCase(Locale.ROOT);
+        CloudStatus mode;
+        try {
+            mode = CloudStatus.valueOf(requested);
+        } catch (IllegalArgumentException exception) {
+            return error("Unknown cloud mode: " + requested);
+        }
+        minecraft.options.cloudStatus().set(mode);
+        JsonObject response = result("clouds", true);
+        response.addProperty("mode", mode.name());
         return response;
     }
 
