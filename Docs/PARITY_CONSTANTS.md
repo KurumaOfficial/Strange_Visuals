@@ -162,6 +162,24 @@ list crop. The uncapped A/B still rejected it: eight 30 s phases measured `2.632
 so C2 already inlines and scalar-replaces the vanilla call; the branch only adds work. The change was
 reverted.
 
+#### Performance ceiling (2026-11-12)
+
+Two measurements show where the remaining headroom is. First, the all-features scene was timed at
+four window sizes on the same machine: `3.6484 ms` at 1280×720, `3.5940` at 800×450, `3.6141` at
+480×270 and `3.6145` at 320×180 (two 20 s blocks each). Frame time is flat from 0.92 to 0.06
+megapixels, so the scene is CPU-bound and GPU-side format or shader work cannot raise it.
+
+Second, a 30 s `jdk.ExecutionSample` recording was split by sampled thread. The integrated server
+thread took `1024` of `1626` samples (63%) and the render thread `570` (35%). On the render thread
+the top self methods were `ByteBufferBuilder.ensureCapacity` 2.77% (the per-vertex reserve call, not
+buffer growth), `BlockCollisions.computeNext` 1.72%, `ClientChunkCache.isValidChunk` 1.23%,
+`TargetRenderRenderer.renderGhosts` 1.11%, `ParticleRenderer.render` 0.55% and
+`GuiRenderState.hasIntersection` 0.43%. Every other Kuruma method was below the 0.4% cutoff. In
+singleplayer, two thirds of the process CPU is vanilla integrated-server ticking, and Kuruma's own
+render methods are a few percent of the render thread; a client-only benchmark against a remote
+server would remove the 63% share. Further gains now require either a remote-server benchmark or
+rewriting vanilla chunk/GUI paths, not another feature-side loop.
+
 ---
 
 ## 3. HUD
