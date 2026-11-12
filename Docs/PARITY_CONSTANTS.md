@@ -133,6 +133,12 @@ and the remaining pairs stayed within `0.1 ms`; there was no consistent gain. Th
 reverted instead of keeping unmeasured complexity. The remaining `hasIntersection` cost is driven
 by the panel/outline/side-line states, not by text state count.
 
+Offscreen ModulesList row culling was A/B tested on the same list with a `moduleslist_cull` switch.
+Visible rows were unchanged, but the cull-minus-nocull deltas in the two comparable phase pairs
+were `-0.074 ms` and `+0.143 ms`, so there was no consistent direction; the culling branch was
+reverted as well. The GUI render tree already discards offscreen work cheaply enough to keep the
+visible panel/outline states as the only measured cost.
+
 ---
 
 ## 3. HUD
