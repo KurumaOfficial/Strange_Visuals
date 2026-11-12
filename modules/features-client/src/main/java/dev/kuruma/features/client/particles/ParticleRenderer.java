@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,8 +37,13 @@ public final class ParticleRenderer {
     private final RenderType bloomRenderType = KurumaRenderTypes.additiveTextured(
         ParticleTextures.texture(ParticleMode.BLOOM, null)
     );
-    private final List<WorldParticle> networkScratch = new ArrayList<>();
     private final int[] palette = new int[4];
+    private float[] networkX = new float[0];
+    private float[] networkY = new float[0];
+    private float[] networkZ = new float[0];
+    private float[] networkAlpha = new float[0];
+    private int[] networkColor = new int[0];
+    private int networkCount;
     private int[] linkStamp = new int[32];
     private int linkStampCounter;
     private Frustum frustum;
@@ -83,6 +89,8 @@ public final class ParticleRenderer {
         frameTime = System.currentTimeMillis();
         usedTextured.clear();
         usedLines = false;
+        networkCount = 0;
+        boolean networkLinksEnabled = style.linkDistance() > 0.0f;
 
         for (int index = 0; index < particles.size(); index++) {
             WorldParticle particle = particles.get(index);
@@ -98,13 +106,25 @@ public final class ParticleRenderer {
                 particle.scale() * WORLD_SCALE
             );
             particle.setVisible(visible);
-            if (!visible || mode == ParticleMode.NETWORK) {
+            if (!visible) {
+                continue;
+            }
+            float alpha = particle.alpha();
+            if (mode == ParticleMode.NETWORK) {
+                if (networkLinksEnabled) {
+                    addNetworkParticle(
+                        worldX,
+                        worldY + 0.1f,
+                        worldZ,
+                        alpha,
+                        color(style, particle, 1.0f, 0)
+                    );
+                }
                 continue;
             }
             float x = worldX - (float) cameraPos.x;
             float y = worldY - (float) cameraPos.y;
             float z = worldZ - (float) cameraPos.z;
-            float alpha = particle.alpha();
             if (mode.textured()) {
                 RenderType renderType = particle.renderType();
                 if (!usedTextured.contains(renderType)) {
@@ -150,14 +170,12 @@ public final class ParticleRenderer {
             }
         }
 
-        if (style.linkDistance() > 0.0f) {
+        if (networkLinksEnabled && networkCount > 1) {
             renderNetwork(
                 pose,
                 consumers,
-                particles,
                 style,
-                cameraPos,
-                partialTick
+                cameraPos
             );
         }
 
@@ -289,40 +307,50 @@ public final class ParticleRenderer {
         }
     }
 
+    private void addNetworkParticle(
+        float x,
+        float y,
+        float z,
+        float alpha,
+        int color
+    ) {
+        if (networkCount == networkX.length) {
+            int capacity = Math.max(16, networkCount * 2);
+            networkX = Arrays.copyOf(networkX, capacity);
+            networkY = Arrays.copyOf(networkY, capacity);
+            networkZ = Arrays.copyOf(networkZ, capacity);
+            networkAlpha = Arrays.copyOf(networkAlpha, capacity);
+            networkColor = Arrays.copyOf(networkColor, capacity);
+        }
+        networkX[networkCount] = x;
+        networkY[networkCount] = y;
+        networkZ[networkCount] = z;
+        networkAlpha[networkCount] = alpha;
+        networkColor[networkCount] = color;
+        networkCount++;
+    }
+
     private void renderNetwork(
         PoseStack pose,
         MultiBufferSource consumers,
-        List<WorldParticle> particles,
         ParticleStyle style,
-        Vec3 cameraPos,
-        float partialTick
+        Vec3 cameraPos
     ) {
-        networkScratch.clear();
-        for (int index = 0; index < particles.size(); index++) {
-            WorldParticle particle = particles.get(index);
-            if (particle.mode() == ParticleMode.NETWORK && particle.visible()) {
-                networkScratch.add(particle);
-            }
-        }
-        if (networkScratch.size() < 2) {
-            return;
-        }
         VertexConsumer consumer = consumers.getBuffer(RenderTypes.lines());
         usedLines = true;
         float maxDistance = style.linkDistance();
         double maxDistanceSq = maxDistance * maxDistance;
         int maxLinks = style.maxLinks();
-        if (linkStamp.length < networkScratch.size()) {
-            linkStamp = new int[networkScratch.size()];
+        if (linkStamp.length < networkCount) {
+            linkStamp = new int[networkCount];
         }
         float cameraX = (float) cameraPos.x;
         float cameraY = (float) cameraPos.y;
         float cameraZ = (float) cameraPos.z;
-        for (int first = 0; first < networkScratch.size(); first++) {
-            WorldParticle a = networkScratch.get(first);
-            float ax = a.x(partialTick);
-            float ay = a.y(partialTick) + 0.1f;
-            float az = a.z(partialTick);
+        for (int first = 0; first < networkCount; first++) {
+            float ax = networkX[first];
+            float ay = networkY[first];
+            float az = networkZ[first];
             double cameraDistanceSq = (ax - cameraX) * (ax - cameraX)
                 + (ay - cameraY) * (ay - cameraY)
                 + (az - cameraZ) * (az - cameraZ);
@@ -346,17 +374,13 @@ public final class ParticleRenderer {
             while (links < effectiveMaxLinks) {
                 int nearest = -1;
                 double nearestDistanceSq = maxDistanceSq;
-                float nearestX = 0.0f;
-                float nearestY = 0.0f;
-                float nearestZ = 0.0f;
-                for (int second = first + 1; second < networkScratch.size(); second++) {
+                for (int second = first + 1; second < networkCount; second++) {
                     if (linkStamp[second] == currentStamp) {
                         continue;
                     }
-                    WorldParticle b = networkScratch.get(second);
-                    float bx = b.x(partialTick);
-                    float by = b.y(partialTick) + 0.1f;
-                    float bz = b.z(partialTick);
+                    float bx = networkX[second];
+                    float by = networkY[second];
+                    float bz = networkZ[second];
                     double dx = ax - bx;
                     double dy = ay - by;
                     double dz = az - bz;
@@ -366,9 +390,6 @@ public final class ParticleRenderer {
                     }
                     nearest = second;
                     nearestDistanceSq = distanceSq;
-                    nearestX = bx;
-                    nearestY = by;
-                    nearestZ = bz;
                 }
                 if (nearest < 0) {
                     break;
@@ -378,22 +399,23 @@ public final class ParticleRenderer {
                 if (distance <= 0.01) {
                     continue;
                 }
-                WorldParticle b = networkScratch.get(nearest);
                 float lineAlpha = (float) (1.0 - distance / maxDistance);
                 float alpha = Math.min(
                     lineAlpha,
-                    Math.min(a.alpha(), b.alpha())
+                    Math.min(networkAlpha[first], networkAlpha[nearest])
                 ) * distanceFade;
                 if (alpha <= 0.01f) {
                     continue;
                 }
-                int color1 = color(style, a, alpha, 0);
-                int color2 = color(style, b, alpha, 0);
+                int color1 = PaletteColor.multiplyAlpha(networkColor[first], alpha);
+                int color2 = PaletteColor.multiplyAlpha(networkColor[nearest], alpha);
                 WorldGeometry.drawLine(
                     pose,
                     consumer,
                     ax - cameraX, ay - cameraY, az - cameraZ,
-                    nearestX - cameraX, nearestY - cameraY, nearestZ - cameraZ,
+                    networkX[nearest] - cameraX,
+                    networkY[nearest] - cameraY,
+                    networkZ[nearest] - cameraZ,
                     color1,
                     color2,
                     1.0f
