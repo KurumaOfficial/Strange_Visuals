@@ -19,11 +19,13 @@ import javax.imageio.ImageIO;
  * Offline generator for the Kuruma font atlases.
  *
  * <p>This tool is not part of the runtime. It rasterizes Inter with AWT and writes PNG + JSON
- * assets consumed by {@code KurumaFont}. Run it from the repository root:</p>
+ * assets consumed by {@code KurumaFont}. The generator mirrors Soup's {@code GlyphMap}: fractional
+ * metrics are disabled, each glyph uses its string-bounds cell, the baseline is the cell top plus
+ * the font ascent, and the cell width is the advance. Run it from the repository root:</p>
  *
  * <pre>
- * javac -d build/font-tool tools/FontAtlasGenerator.java
- * java -cp build/font-tool FontAtlasGenerator tools/fonts modules/render/src/main/resources/assets/kuruma/fonts 8 12 14 16
+ * java tools/FontAtlasGenerator.java tools/fonts \
+ *     modules/render/src/main/resources/assets/kuruma/fonts 8 10 11 12 13 14 15 16 18 20 24
  * </pre>
  */
 public final class FontAtlasGenerator {
