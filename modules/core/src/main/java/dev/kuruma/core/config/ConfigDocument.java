@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -20,6 +21,9 @@ import java.util.Set;
  */
 final class ConfigDocument {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/config");
+    private static final Map<String, Map<String, String>> LEGACY_SETTING_IDS = Map.of(
+        "playerinfo", Map.of("components", "playerinfocomponents")
+    );
 
     private final ConfigIndex index;
     private final Set<String> invalidHudPositions = new HashSet<>();
@@ -281,14 +285,20 @@ final class ConfigDocument {
             knownSettings.add(ConfigKeys.BIND);
             for (Setting<?> setting : feature.settings()) {
                 knownSettings.add(setting.id());
+                String legacyId = LEGACY_SETTING_IDS
+                    .getOrDefault(feature.id(), Map.of())
+                    .get(setting.id());
                 JsonElement raw = featureObject.get(setting.id());
+                boolean migrated = false;
+                if (raw == null && legacyId != null) {
+                    raw = featureObject.get(legacyId);
+                    migrated = raw != null;
+                }
                 if (raw == null) {
                     setting.reset();
                     featureObject.add(setting.id(), ConfigJson.toJson(setting));
                     dirty = true;
-                    continue;
-                }
-                if (!ConfigJson.applyValue(setting, raw)) {
+                } else if (!ConfigJson.applyValue(setting, raw)) {
                     LOGGER.warn(
                         "Invalid value for setting '{}' in feature '{}'; using default {}",
                         setting.id(),
@@ -298,6 +308,19 @@ final class ConfigDocument {
                     setting.reset();
                     featureObject.add(setting.id(), ConfigJson.toJson(setting));
                     dirty = true;
+                } else if (migrated) {
+                    featureObject.add(setting.id(), ConfigJson.toJson(setting));
+                    dirty = true;
+                }
+                if (legacyId != null && featureObject.has(legacyId)) {
+                    featureObject.remove(legacyId);
+                    dirty = true;
+                    LOGGER.info(
+                        "Migrated legacy setting '{}' in feature '{}' to '{}'",
+                        legacyId,
+                        feature.id(),
+                        setting.id()
+                    );
                 }
             }
             for (String key : featureObject.keySet()) {

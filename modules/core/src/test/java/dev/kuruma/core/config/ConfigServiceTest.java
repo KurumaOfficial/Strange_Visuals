@@ -265,6 +265,80 @@ class ConfigServiceTest {
     }
 
     @Test
+    void migratesLegacyPlayerInfoComponents(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Files.writeString(file, """
+            {
+              "schemaVersion": 1,
+              "features": {
+                "playerinfo": {
+                  "playerinfocomponents": ["FPS", "NAME"]
+                }
+              },
+              "hudPositions": {}
+            }
+            """);
+        Setting<MultiSelect<Variant>> components = playerInfoComponents();
+
+        try (ConfigService service = newService(file, new TestFeature("playerinfo", components))) {
+            service.load();
+            assertTrue(components.value().contains(Variant.FPS));
+            assertTrue(components.value().contains(Variant.NAME));
+            assertFalse(components.value().contains(Variant.PING));
+            service.saveNowBlocking();
+        }
+
+        JsonObject playerInfo = read(file)
+            .getAsJsonObject("features")
+            .getAsJsonObject("playerinfo");
+        assertFalse(playerInfo.has("playerinfocomponents"));
+        JsonArray migrated = playerInfo.getAsJsonArray("components");
+        assertEquals(2, migrated.size());
+    }
+
+    @Test
+    void removesDuplicateLegacySettingWhenPrimaryExists(@TempDir Path tempDir) throws IOException {
+        Path file = tempDir.resolve("client.json");
+        Files.writeString(file, """
+            {
+              "schemaVersion": 1,
+              "features": {
+                "playerinfo": {
+                  "components": ["PING"],
+                  "playerinfocomponents": ["FPS"]
+                }
+              },
+              "hudPositions": {}
+            }
+            """);
+        Setting<MultiSelect<Variant>> components = playerInfoComponents();
+
+        try (ConfigService service = newService(file, new TestFeature("playerinfo", components))) {
+            service.load();
+            assertTrue(components.value().contains(Variant.PING));
+            assertFalse(components.value().contains(Variant.FPS));
+            service.saveNowBlocking();
+        }
+
+        JsonObject playerInfo = read(file)
+            .getAsJsonObject("features")
+            .getAsJsonObject("playerinfo");
+        assertFalse(playerInfo.has("playerinfocomponents"));
+        JsonArray saved = playerInfo.getAsJsonArray("components");
+        assertEquals(1, saved.size());
+        assertEquals("PING", saved.get(0).getAsString());
+    }
+
+    private static Setting<MultiSelect<Variant>> playerInfoComponents() {
+        return Settings.multiSelect(
+            "components",
+            Variant.class,
+            List.of(Variant.NAME, Variant.PING, Variant.FPS),
+            List.of(Variant.NAME, Variant.PING, Variant.FPS)
+        );
+    }
+
+    @Test
     void invalidMultiSelectFallsBackToDefault(@TempDir Path tempDir) throws IOException {
         Path file = tempDir.resolve("client.json");
         Files.writeString(file, """
