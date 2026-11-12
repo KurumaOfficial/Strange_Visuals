@@ -298,10 +298,19 @@ require replacing the GUI mesh with an offscreen texture (native draw reduction)
 vanilla terrain submission, both of which carry a real pixel-parity risk and are outside the safe
 scope of this pass.
 
-Conclusion: with a remote server the client runs at ~630 FPS and the remaining time is native, not
-Java. No additional feature-side loop or vertex micro-optimization can move it; the next meaningful
-optimization would have to reduce native draw calls in vanilla's GUI/terrain path, and should be
-prototyped behind a pixel-parity harness before touching production.
+A final all-features ablation measured the complete Kuruma cost on the dedicated client: all 49
+features on `1.4705 ms` / 680 FPS versus all off `0.9604 ms` / 1041 FPS, a `0.510 ms` difference
+(35% of the all-on frame). The HUD is `0.2915 ms` of that; the remaining ~`0.22 ms` is spread over
+the world features, which is why the one-by-one ablation could not resolve any single one above
+noise. The `0.510 ms` is native draw/state work and HUD mesh submission, not Java: at 630 FPS the
+render thread spent about 3% of wall time in Java. The concentrated target is therefore the HUD
+mesh, and the only safe next step is a native draw reduction (offscreen HUD texture or a vanilla
+renderer change) behind a pixel-parity harness.
+
+Conclusion: with a remote server the client runs at ~630–680 FPS and the remaining time is native,
+not Java. No additional feature-side loop or vertex micro-optimization can move it; the next
+meaningful optimization would have to reduce native draw calls in vanilla's GUI/terrain path, and
+should be prototyped behind a pixel-parity harness before touching production.
 
 ---
 
