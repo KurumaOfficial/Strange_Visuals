@@ -3,6 +3,7 @@ package dev.kuruma.features.hud.crosshair;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.features.hud.HudPaint;
+import dev.kuruma.render.GuiSolidBatchRenderState;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.PaletteColor;
 import net.minecraft.client.Minecraft;
@@ -15,9 +16,9 @@ import java.util.Objects;
 /**
  * Soup-compatible crosshair renderer.
  *
- * <p>Default Cross path emits eight quads: a black outline pass and a colored inner pass with
- * Soup's 4×1 arm geometry, attack indent and half-pixel offsets. Blob uses the SDF fill/outline
- * primitives; Ring uses a full SDF ring until the dedicated arc primitive is ported.</p>
+ * <p>Default Cross path emits eight quads in one solid batch: a black outline pass and a colored
+ * inner pass with Soup's 4×1 arm geometry, attack indent and half-pixel offsets. Blob uses the SDF
+ * fill/outline primitives; Ring uses the dedicated arc primitive.</p>
  */
 final class CrosshairRenderer {
     private static final int OUTLINE_COLOR = 0xFF000000;
@@ -103,21 +104,40 @@ final class CrosshairRenderer {
     ) {
         float width = settings.width();
         float height = settings.height();
-        float offset = height / 2.0f;
         float attackStrength = Math.max(0.0f, Math.min(1.0f, player.getAttackStrengthScale(partialTick)));
         float cooldown = settings.attackIndent() - settings.attackIndent() * attackStrength;
         float indent = settings.indent() + cooldown;
 
         if (settings.invertColor()) {
-            renderCrossPassInverted(graphics, centerX, centerY, width, height, indent);
+            GuiSolidBatchRenderState.Builder batch = KurumaRender.invertedBatch(graphics, 4);
+            if (batch == null) {
+                return;
+            }
+            appendCrossPassInverted(batch, centerX, centerY, width, height, indent);
+            KurumaRender.submitSolidBatch(graphics, batch);
             return;
         }
-        renderCrossPass(graphics, centerX, centerY, width, height, indent, CROSS_OUTLINE_PADDING, OUTLINE_COLOR);
-        renderCrossPass(graphics, centerX, centerY, width, height, indent, 0.0f, color);
+
+        GuiSolidBatchRenderState.Builder batch = KurumaRender.solidBatch(graphics, 8);
+        if (batch == null) {
+            return;
+        }
+        appendCrossPass(
+            batch,
+            centerX,
+            centerY,
+            width,
+            height,
+            indent,
+            CROSS_OUTLINE_PADDING,
+            OUTLINE_COLOR
+        );
+        appendCrossPass(batch, centerX, centerY, width, height, indent, 0.0f, color);
+        KurumaRender.submitSolidBatch(graphics, batch);
     }
 
-    private static void renderCrossPass(
-        GuiGraphics graphics,
+    private static void appendCrossPass(
+        GuiSolidBatchRenderState.Builder batch,
         float x,
         float y,
         float width,
@@ -127,32 +147,28 @@ final class CrosshairRenderer {
         int color
     ) {
         float offset = height / 2.0f;
-        KurumaRender.solidQuad(
-            graphics,
+        batch.addRect(
             x - offset - padding / 2.0f,
             y - width - indent - padding / 2.0f,
             height + padding,
             width + padding,
             color
         );
-        KurumaRender.solidQuad(
-            graphics,
+        batch.addRect(
             x - offset - padding / 2.0f,
             y + indent - padding / 2.0f,
             height + padding,
             width + padding,
             color
         );
-        KurumaRender.solidQuad(
-            graphics,
+        batch.addRect(
             x - width - indent - padding / 2.0f,
             y - offset - padding / 2.0f,
             width + padding,
             height + padding,
             color
         );
-        KurumaRender.solidQuad(
-            graphics,
+        batch.addRect(
             x + indent - padding / 2.0f,
             y - offset - padding / 2.0f,
             width + padding,
@@ -161,8 +177,8 @@ final class CrosshairRenderer {
         );
     }
 
-    private static void renderCrossPassInverted(
-        GuiGraphics graphics,
+    private static void appendCrossPassInverted(
+        GuiSolidBatchRenderState.Builder batch,
         float x,
         float y,
         float width,
@@ -170,38 +186,10 @@ final class CrosshairRenderer {
         float indent
     ) {
         float offset = height / 2.0f;
-        KurumaRender.invertedQuad(
-            graphics,
-            x - offset,
-            y - width - indent,
-            height,
-            width,
-            0xFFFFFFFF
-        );
-        KurumaRender.invertedQuad(
-            graphics,
-            x - offset,
-            y + indent,
-            height,
-            width,
-            0xFFFFFFFF
-        );
-        KurumaRender.invertedQuad(
-            graphics,
-            x - width - indent,
-            y - offset,
-            width,
-            height,
-            0xFFFFFFFF
-        );
-        KurumaRender.invertedQuad(
-            graphics,
-            x + indent,
-            y - offset,
-            width,
-            height,
-            0xFFFFFFFF
-        );
+        batch.addRect(x - offset, y - width - indent, height, width, 0xFFFFFFFF);
+        batch.addRect(x - offset, y + indent, height, width, 0xFFFFFFFF);
+        batch.addRect(x - width - indent, y - offset, width, height, 0xFFFFFFFF);
+        batch.addRect(x + indent, y - offset, width, height, 0xFFFFFFFF);
     }
 
     private void renderBlob(

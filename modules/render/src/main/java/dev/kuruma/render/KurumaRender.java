@@ -745,6 +745,86 @@ public final class KurumaRender {
         return submitSolidQuad(graphics, Pipelines.GUI_INVERT, x, y, width, height, argb);
     }
 
+    /**
+     * Starts a batch of solid quads sharing the current GUI pose and scissor.
+     *
+     * <p>The crosshair outline and inner passes used to submit eight separate
+     * {@link GuiSolidRenderState}s per frame. One batch keeps the exact quad order, colors and
+     * vertex winding while inserting a single element into the GUI render tree.</p>
+     *
+     * @param graphics      current GUI graphics
+     * @param expectedQuads expected upper bound
+     * @return batch builder, or {@code null} when the render bridge is unavailable
+     */
+    public static GuiSolidBatchRenderState.Builder solidBatch(
+        GuiGraphics graphics,
+        int expectedQuads
+    ) {
+        return solidBatch(graphics, Pipelines.GUI_SOLID, expectedQuads);
+    }
+
+    /**
+     * Starts a batch of solid quads using the invert blend.
+     *
+     * @param graphics      current GUI graphics
+     * @param expectedQuads expected upper bound
+     * @return batch builder, or {@code null} when the render bridge is unavailable
+     */
+    public static GuiSolidBatchRenderState.Builder invertedBatch(
+        GuiGraphics graphics,
+        int expectedQuads
+    ) {
+        return solidBatch(graphics, Pipelines.GUI_INVERT, expectedQuads);
+    }
+
+    private static GuiSolidBatchRenderState.Builder solidBatch(
+        GuiGraphics graphics,
+        RenderPipeline pipeline,
+        int expectedQuads
+    ) {
+        if (!warmUp()) {
+            return null;
+        }
+
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; solid batches are disabled");
+            }
+            return null;
+        }
+
+        Matrix3x2f pose = copyPose(graphics.pose());
+        ScreenRectangle scissor = currentBridge.currentScissor(graphics);
+        return new GuiSolidBatchRenderState.Builder(
+            pipeline,
+            TextureSetup.noTexture(),
+            pose,
+            scissor,
+            expectedQuads
+        );
+    }
+
+    /**
+     * Submits a solid batch when it contains at least one quad.
+     *
+     * @param graphics current GUI graphics
+     * @param batch    batch builder, or {@code null}
+     */
+    public static void submitSolidBatch(
+        GuiGraphics graphics,
+        GuiSolidBatchRenderState.Builder batch
+    ) {
+        if (batch == null || batch.isEmpty()) {
+            return;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge != null) {
+            currentBridge.submit(graphics, batch.build());
+        }
+    }
+
     private static boolean submitSolidQuad(
         GuiGraphics graphics,
         com.mojang.blaze3d.pipeline.RenderPipeline pipeline,

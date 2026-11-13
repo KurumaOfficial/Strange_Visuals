@@ -399,6 +399,24 @@ sampled in 30 s) even when the font was cached. The cache is now an `EnumMap` fr
 map, so cached lookups in the sizes used by the HUD allocate nothing. A 10 s targethud JFR recorded
 0 `FontKey` samples, and the TargetHud panel crop stayed at 0 differing pixels. No FPS claim.
 
+Crosshair solid batch (`2026-11-13`): the default `CROSS` style submitted four outline and four
+inner `GUI_SOLID` states per frame; invert mode submitted four `GUI_INVERT` states. Both passes now
+append to one `GuiSolidBatchRenderState` (`8 → 1` and `4 → 1`), preserving the per-quad vertex order
+`(x0,y0), (x0,y1), (x1,y1), (x1,y0)`, colors, pose and scissor. The batch bounds are the raw union
+rectangle; because `floor`/`ceil` are monotonic, that equals the union of the per-state bounds, so
+culling behaves identically. Pixel parity used the static stone scene with the fixed `KurumaDev`
+user and a fixed custom crosshair color: the full `1262×673` CROSS frame was byte-identical across
+two batch-on, two batch-off and repeat captures (0 differing pixels), and the crosshair crop was
+0 px in invert mode as well; full-frame invert diffs came only from unrelated entities/chat.
+Two 30 s JFR pairs at `jdk.ObjectAllocationSample#throttle=4000/s` measured `90/82 MB` sampled
+Kuruma allocation batched versus `118/146 MB` individual. In the individual runs
+`GuiSolidRenderState` (`24 MB` each), `ScreenRectangle` (`6–10 MB`) and
+`GuiRenderState$Node` (`10–16 MB`) were present; all three disappeared from the batched samples.
+The 10×20 s alternating frame-time A/B at ~1250 FPS had one batched phase polluted by an external
+`0.99 ms` outlier; excluding it, batched `0.7966 ms` versus individual `0.8011 ms` (0.6%, below
+noise). The batch is kept for the allocation/state-count reduction, not as an FPS claim; vanilla
+already merges consecutive same-pipeline states into one draw, so no native draw call is removed.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive
