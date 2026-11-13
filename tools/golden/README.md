@@ -86,9 +86,23 @@ immediately before each shot. `bright` uses server time `18000`; the other scene
 Two full runs produced **0 differing pixels** for all eight images: `bright`, `fog`, `light`, `time`,
 `aspectratio`, `aspectratio-squeeze`, `blockhighlight` and `blockhighlight-partial`.
 
+Launch the dev client with a fixed offline username so the UUID-derived skin and the first-person hand
+are identical across launches:
+
+```text
+.\gradlew.bat :modules:devtools:runClient --args="--quickPlayMultiplayer 127.0.0.1:25565 --username KurumaDev"
+```
+
+With that username, two full runs in one session and a third run after a full client relaunch produced
+**0 differing pixels** for all eight images. Without the fixed username, the offline profile picks a
+random skin per launch and the BlockHighlight frames cannot be compared byte-for-byte.
+
 The BlockHighlight scenes use `hide_gui=false` because the vanilla block-outline pass is suppressed
 when the GUI is hidden; the visible HUD matches the historical golden style. The 1.21.11 hook receives
-the exact local `MultiBufferSource.BufferSource` from `LevelRenderer.renderBlockOutline`, appends the
-themed fill/outline, and cancels the vanilla outline only after a successful draw. The extraction
-state is used when present, with a current-crosshair fallback for the frames where it is null. The old
-`world/blockhighlight/*.png` images remain historical pre-font references.
+the exact local `MultiBufferSource.BufferSource` from `LevelRenderer.renderBlockOutline` and cancels the
+vanilla outline only after a successful draw. It injects at the `CameraRenderState.pos` read, after the
+null and `isTranslucent == renderOutline` guards. Vanilla calls `renderBlockOutline` twice per frame
+(opaque and translucent); injecting at `HEAD` drew the fill on both calls and double-blended it. The
+current hook draws exactly once, matching Soup's single `drawBox`. The extraction state is non-null in
+these scenes; no hit-result fallback is needed because vanilla skips the outline when the state is
+null. The old `world/blockhighlight/*.png` images remain historical pre-font references.

@@ -1218,15 +1218,24 @@ against vanilla `setupAnim` for seven animation ages and zero allocation for ste
 `MultiBufferSource.BufferSource`; the Fabric `BEFORE_BLOCK_OUTLINE` context exposes a different
 consumer. The feature therefore publishes a `BlockHighlightService`, and a narrow hooks mixin calls
 it with the exact local outline buffer, appends the themed `debug_quads` fill and `lines` outline,
-and cancels the vanilla outline only after a successful draw. The extracted
-`BlockOutlineRenderState` is used when present, with the current `minecraft.hitResult` fallback for
-frames where it is null. The HUD must stay visible for the outline pass; `hide_gui` suppresses it,
-so the two BlockHighlight captures use `hide_gui=false`. `current-world/blockhighlight.png` and
-`blockhighlight-partial.png` matched with 0 differing pixels across two tick-frozen runs.
-`BH-001..009` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact fill shade and line
-thickness. `WorldGeometry.drawBox` emits raw fill/line vertices when the world pose is identity and
-keeps the pose path as a fallback; the `raw_pose` debug switch A/B-tested the block outline with a
-mean channel delta below `0.1/255`, inside the animated-background noise.
+and cancels the vanilla outline only after a successful draw. The mixin injects at the
+`CameraRenderState.pos` read, after the `BlockOutlineRenderState == null` and
+`isTranslucent() == renderOutline` guards. Vanilla calls the method twice per frame (opaque and
+translucent); a `HEAD` injection drew the fill on both calls and double-blended the alpha, while the
+current point draws exactly once and matches Soup's single `drawBox`. The extracted
+`BlockOutlineRenderState` is used directly; vanilla skips the outline when it is null, so no hit-result
+fallback is needed. The HUD must stay visible for the outline pass; `hide_gui` suppresses it, so the
+two BlockHighlight captures use `hide_gui=false`. `current-world/blockhighlight.png` and
+`blockhighlight-partial.png` matched with 0 differing pixels in same-session and cross-launch
+tick-frozen runs with the fixed `KurumaDev` username. An on/off ablation on the uncapped dev client
+(1600–1900 FPS, paired 15 s phases, block targeted, frozen tick) stayed below run-to-run drift:
+paired deltas were `+9`, `-32`, `+67` and `+65` FPS with mixed signs. The single-draw change is
+therefore justified by the removed duplicate fill batch and the byte-identical capture, not by an
+FPS claim. `BH-001..009` stay `CANDIDATE` until a Soup
+1.21.4 golden confirms the exact fill shade and line thickness. `WorldGeometry.drawBox` emits raw
+fill/line vertices when the world pose is identity and keeps the pose path as a fallback; the
+`raw_pose` debug switch A/B-tested the block outline with a mean channel delta below `0.1/255`,
+inside the animated-background noise.
 
 ### 3.25. Hitboxes (Soup `Hitboxes` module)
 

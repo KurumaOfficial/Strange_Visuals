@@ -12,8 +12,6 @@ import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -26,9 +24,10 @@ import java.util.Objects;
  * Soup-compatible block highlight renderer.
  *
  * <p>Called by the 1.21.11 block-outline hook with the exact local {@code BufferSource} used by
- * {@code LevelRenderer.renderBlockOutline}. The themed fill and outline are appended before the
- * vanilla outline is cancelled, so they participate in the same depth/order pass as the vanilla
- * shape.</p>
+ * {@code LevelRenderer.renderBlockOutline}. The themed fill and outline are appended once per
+ * frame, after the vanilla translucent-pass guard, before the vanilla outline is cancelled, so
+ * they participate in the same depth/order pass as the vanilla shape without double-blending the
+ * fill.</p>
  */
 final class BlockHighLightRenderer {
     private final ThemeService theme;
@@ -68,22 +67,12 @@ final class BlockHighLightRenderer {
             return false;
         }
 
-        // The extraction pipeline can pass a null outline state for a frame even while the crosshair
-        // is on a block. Fall back to the current hit result so the feature remains independent of
-        // the vanilla extraction cache.
-        BlockPos pos;
-        VoxelShape shape;
         BlockOutlineRenderState outline = state.blockOutlineRenderState;
-        if (outline != null) {
-            pos = outline.pos();
-            shape = outline.shape();
-        } else if (minecraft.hitResult instanceof BlockHitResult hit
-            && hit.getType() == HitResult.Type.BLOCK) {
-            pos = hit.getBlockPos();
-            shape = minecraft.level.getBlockState(pos).getShape(minecraft.level, pos);
-        } else {
+        if (outline == null) {
             return false;
         }
+        BlockPos pos = outline.pos();
+        VoxelShape shape = outline.shape();
         if (shape.isEmpty()) {
             return false;
         }

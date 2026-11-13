@@ -73,6 +73,13 @@ function Show([string]$feature, [string]$time = '6000', [scriptblock]$setup = $n
     Start-Sleep -Seconds 1
 }
 
+$state = Invoke-RestMethod "$baseUrl/state" -Headers $headers
+$playerName = $state.player.name
+if ($playerName -ne 'KurumaDev') {
+    throw "World captures require the fixed dev username 'KurumaDev' so the BlockHighlight hand/skin is byte-stable; current player is '$playerName'. Launch the client with --username KurumaDev."
+}
+Write-Output "player=$playerName"
+
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 ResetScene
 Start-Sleep -Seconds 8

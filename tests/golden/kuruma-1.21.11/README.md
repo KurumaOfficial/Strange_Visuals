@@ -21,6 +21,9 @@ against a second warm-up run; see the harness README for the exact list.
 
 Static world-effect captures from `tools/golden/capture-world.ps1` live in `current-world/`.
 `bright`, `fog`, `light`, `time`, `aspectratio`, `aspectratio-squeeze`, `blockhighlight` and
-`blockhighlight-partial` matched with 0 differing pixels across two full runs. The BlockHighlight
-scenes keep the HUD visible because the vanilla block-outline pass is suppressed when the GUI is
-hidden; `world/blockhighlight/` remains a historical pre-font reference.
+`blockhighlight-partial` matched with 0 differing pixels across two full runs in one session and a
+third run after a full client relaunch. The runs use the fixed offline username `KurumaDev`, which
+keeps the UUID-derived skin and first-person hand byte-stable. The BlockHighlight scenes keep the HUD
+visible because the vanilla block-outline pass is suppressed when the GUI is hidden; the hook draws
+the themed fill once per frame (vanilla calls the outline method twice), matching Soup's single
+`drawBox`. `world/blockhighlight/` remains a historical pre-font reference.
