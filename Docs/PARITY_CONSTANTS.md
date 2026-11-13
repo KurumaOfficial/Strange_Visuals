@@ -1214,13 +1214,19 @@ against vanilla `setupAnim` for seven animation ages and zero allocation for ste
 | BH-008 | `COLOR` | theme primary | Soup `ColorUtil.getClientColor()` | Fill + outline | Цвет темы | `CANDIDATE` |
 | BH-009 | `SHAPE_BOX_CACHE` | per `VoxelShape` | Soup `SHAPE_OUTLINES` | Fill | Кэш боксов | `CANDIDATE` |
 
-1.21.11 exposes the outline pass as `WorldRenderEvents.BEFORE_BLOCK_OUTLINE`; returning `false`
-suppresses vanilla and the feature draws in the same pass with the vanilla `debug_quads` and `lines`
-render types. The crosshair check matches Soup's `BlockHitResult` type filter. `BH-001..009` stay
-`CANDIDATE` until a Soup 1.21.4 golden confirms the exact fill shade and line thickness.
-`WorldGeometry.drawBox` emits raw fill/line vertices when the world pose is identity and keeps the
-pose path as a fallback; the `raw_pose` debug switch A/B-tested the block outline with a mean
-channel delta below `0.1/255`, inside the animated-background noise.
+1.21.11 builds the vanilla outline in `LevelRenderer.renderBlockOutline` with a local
+`MultiBufferSource.BufferSource`; the Fabric `BEFORE_BLOCK_OUTLINE` context exposes a different
+consumer. The feature therefore publishes a `BlockHighlightService`, and a narrow hooks mixin calls
+it with the exact local outline buffer, appends the themed `debug_quads` fill and `lines` outline,
+and cancels the vanilla outline only after a successful draw. The extracted
+`BlockOutlineRenderState` is used when present, with the current `minecraft.hitResult` fallback for
+frames where it is null. The HUD must stay visible for the outline pass; `hide_gui` suppresses it,
+so the two BlockHighlight captures use `hide_gui=false`. `current-world/blockhighlight.png` and
+`blockhighlight-partial.png` matched with 0 differing pixels across two tick-frozen runs.
+`BH-001..009` stay `CANDIDATE` until a Soup 1.21.4 golden confirms the exact fill shade and line
+thickness. `WorldGeometry.drawBox` emits raw fill/line vertices when the world pose is identity and
+keeps the pose path as a fallback; the `raw_pose` debug switch A/B-tested the block outline with a
+mean channel delta below `0.1/255`, inside the animated-background noise.
 
 ### 3.25. Hitboxes (Soup `Hitboxes` module)
 

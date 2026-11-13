@@ -17,6 +17,7 @@
     "GuiMixin",
     "ItemInHandRendererMixin",
     "KeyboardHandlerMixin",
+    "LevelRendererBlockHighlightMixin",
     "LightTextureMixin",
     "LivingEntityMixin",
     "MinecraftMixin",

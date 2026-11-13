@@ -78,16 +78,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/golden/capture-world.p
 ```
 
 The scene is a spectator on a stone platform at `-36.87 101 -74.49`, facing south over an extended
-platform. The HUD is hidden, vanilla particles are minimal, clouds are off through the devtools
-`clouds` switch, and the server is frozen with `/tick freeze` immediately before each shot.
-`bright` uses server time `18000`; the other scenes use `6000`. `time` uses the feature's default
-`12.0`, while `aspectratio` exercises factor `1.5` and `0.5`.
+platform. The HUD is hidden except for the two BlockHighlight scenes, vanilla particles are minimal,
+clouds are off through the devtools `clouds` switch, and the server is frozen with `/tick freeze`
+immediately before each shot. `bright` uses server time `18000`; the other scenes use `6000`.
+`time` uses the feature's default `12.0`, while `aspectratio` exercises factor `1.5` and `0.5`.
 
-Two full runs produced **0 differing pixels** for all six images: `bright`, `fog`, `light`, `time`,
-`aspectratio` and `aspectratio-squeeze`.
+Two full runs produced **0 differing pixels** for all eight images: `bright`, `fog`, `light`, `time`,
+`aspectratio`, `aspectratio-squeeze`, `blockhighlight` and `blockhighlight-partial`.
 
-`BlockHighlight` is intentionally not captured. In the current 1.21.11 runtime the feature's
-`BEFORE_BLOCK_OUTLINE` listener fires but its fill/outline is not visible: a feature-on/off capture
-of the same stone block is pixel-identical. The old `world/blockhighlight/*.png` images are
-historical and must not be used as the current baseline until the extraction-pipeline render path is
-fixed.
+The BlockHighlight scenes use `hide_gui=false` because the vanilla block-outline pass is suppressed
+when the GUI is hidden; the visible HUD matches the historical golden style. The 1.21.11 hook receives
+the exact local `MultiBufferSource.BufferSource` from `LevelRenderer.renderBlockOutline`, appends the
+themed fill/outline, and cancels the vanilla outline only after a successful draw. The extraction
+state is used when present, with a current-crosshair fallback for the frames where it is null. The old
+`world/blockhighlight/*.png` images remain historical pre-font references.

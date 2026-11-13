@@ -7,6 +7,7 @@ import dev.kuruma.api.gui.MenuService;
 import dev.kuruma.api.input.KeyInputService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.AspectRatioService;
+import dev.kuruma.api.render.BlockHighlightService;
 import dev.kuruma.api.render.BrightService;
 import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FogService;
@@ -80,7 +81,9 @@ public final class ClientFeatureProvider implements FeatureProvider {
         context.features().register(new BrightFeature(bright));
         context.features().register(new LightFeature(light, theme));
         context.features().register(new TimeFeature(time));
-        context.features().register(new BlockHighLightFeature(theme));
+        BlockHighLightFeature blockHighlight = new BlockHighLightFeature(theme);
+        context.features().register(blockHighlight);
+        context.services().register(BlockHighlightService.class, blockHighlight);
         context.features().register(new HitboxesFeature(theme, friends));
         context.features().register(new AmbientParticlesFeature(theme));
         context.features().register(new HitParticlesFeature(theme));

@@ -99,6 +99,28 @@ Show 'aspectratio' '6000' {
 }
 Shot 'aspectratio-squeeze'
 
+Show 'blockhighlight' '6000' {
+    Cmd @{ command = 'hide_gui'; hidden = $false } | Out-Null
+    Server 'gamemode survival'
+    Server 'effect clear @s'
+    Server 'tp @s -36.87 101 -74.49 0 12'
+    Server 'setblock -37 101 -71 minecraft:stone'
+}
+$hit = Cmd @{ command = 'hit_result' }
+Write-Output "blockhighlight hit=$($hit.type) block=$($hit.block)"
+Shot 'blockhighlight'
+
+Show 'blockhighlight' '6000' {
+    Cmd @{ command = 'hide_gui'; hidden = $false } | Out-Null
+    Server 'gamemode survival'
+    Server 'effect clear @s'
+    Server 'tp @s -36.87 101 -74.49 0 12'
+    Server 'setblock -37 101 -71 minecraft:stone_stairs[facing=south,half=bottom]'
+}
+$hit = Cmd @{ command = 'hit_result' }
+Write-Output "blockhighlight-partial hit=$($hit.type) block=$($hit.block)"
+Shot 'blockhighlight-partial'
+
 Server 'tick unfreeze'
 Cmd @{ command = 'set_setting'; feature = 'aspectratio'; setting = 'factor'; value = 1.0 } | Out-Null
 Cmd @{ command = 'clouds'; mode = 'FANCY' } | Out-Null

@@ -15,6 +15,7 @@ import dev.kuruma.api.hud.VanillaHudService;
 import dev.kuruma.api.input.KeyInputService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.render.AspectRatioService;
+import dev.kuruma.api.render.BlockHighlightService;
 import dev.kuruma.api.render.BrightService;
 import dev.kuruma.api.render.EndCrystalService;
 import dev.kuruma.api.render.FireOverlayService;
@@ -280,6 +281,16 @@ public final class KurumaCore implements ClientModInitializer {
     public static FireOverlayService fireOverlayService() {
         KurumaCore core = instance;
         return core == null ? null : core.fireOverlayService;
+    }
+
+    /**
+     * Returns the block-highlight bridge, or {@code null} before registration.
+     *
+     * @return block-highlight service
+     */
+    public static BlockHighlightService blockHighlightService() {
+        KurumaCore core = instance;
+        return core == null ? null : core.services.find(BlockHighlightService.class);
     }
 
     /**

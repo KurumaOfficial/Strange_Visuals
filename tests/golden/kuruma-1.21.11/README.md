@@ -20,6 +20,7 @@ compare its overlay geometry/alpha rather than bytes. Static frames in this dire
 against a second warm-up run; see the harness README for the exact list.
 
 Static world-effect captures from `tools/golden/capture-world.ps1` live in `current-world/`.
-`bright`, `fog`, `light`, `time`, `aspectratio` and `aspectratio-squeeze` matched with 0 differing
-pixels across two full runs. `world/blockhighlight/` remains historical: the current 1.21.11
-BlockHighlight render path is not visible, so it is excluded from `current-world/` until fixed.
+`bright`, `fog`, `light`, `time`, `aspectratio`, `aspectratio-squeeze`, `blockhighlight` and
+`blockhighlight-partial` matched with 0 differing pixels across two full runs. The BlockHighlight
+scenes keep the HUD visible because the vanilla block-outline pass is suppressed when the GUI is
+hidden; `world/blockhighlight/` remains a historical pre-font reference.
