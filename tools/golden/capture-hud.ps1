@@ -93,6 +93,13 @@ function FireScene([string]$name, [bool]$enabled, [bool]$hidden) {
     Shot $name
 }
 
+$state = Invoke-RestMethod "$baseUrl/state" -Headers $headers
+$playerName = $state.player.name
+if ($playerName -ne 'KurumaDev') {
+    throw "HUD captures require the fixed dev username 'KurumaDev' because scoreboard and tablist embed the player name; current player is '$playerName'. Launch the client with --username KurumaDev."
+}
+Write-Output "player=$playerName"
+
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 ResetScene
 Start-Sleep -Seconds 8

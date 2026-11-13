@@ -7,7 +7,15 @@ Requirements:
 - the dev client is running with the Kuruma debug API on `127.0.0.1:8765`;
 - the player is a server operator (the script issues `gamemode`, `clear`, `effect`, `fill`, `tp`,
   `bossbar`, `scoreboard` and `gps` commands);
-- GUI scale 2, sound off, vsync off; run the window on the secondary monitor.
+- GUI scale 2, sound off, vsync off; run the window on the secondary monitor;
+- the fixed dev username `KurumaDev` (the harness rejects other names). Scoreboard and TabList
+  embed the local player name, so a random offline name makes those frames incomparable.
+
+Launch the dev client with the fixed offline username:
+
+```text
+.\gradlew.bat :modules:devtools:runClient --args="--quickPlayMultiplayer 127.0.0.1:25565 --username KurumaDev"
+```
 
 Usage from the repository root:
 
@@ -57,11 +65,14 @@ visuals, not a Soup parity proof.
 
 Two consecutive full runs with the final scene were compared pixel-by-pixel. `armor`, `bossbars`,
 `crosshair`, `hotbar`, `itemoverlay`, `moduleslist`, `moduleslist-populated`, `nofire-hidden`,
-`nofire-off`, `scoreboard` and `tablist` matched with 0 differing pixels. `consumable`, `cooldowns`,
-`gps`, `hotkeys`, `inventory`, `notifications`, `playerinfo`, `potions`, `targethud` and `watermark`
-differed only by sub-0.1% animation/FPS/particle pixels. `watermark` contains the live FPS counter,
-and `notifications`/`trinket` are transient or physics-animated (notification timing, trinket
-position/player name), so those three are not byte-stable; compare layout and glyph positions for
+`nofire-off`, `scoreboard` and `tablist` matched with 0 differing pixels. After a full client
+relaunch, the same set matched 0 px except `nofire-off`: the vanilla fire overlay animation phase can
+differ across launches, so compare it within a session or freeze ticks before the shot; `nofire-hidden`
+remains cross-launch stable. `consumable`, `cooldowns`, `gps`, `hotkeys`, `inventory`, `notifications`,
+`playerinfo`, `potions`, `targethud` and `watermark` differed only by sub-0.1% animation/FPS/particle
+pixels. `watermark` contains the live FPS counter, and `notifications`/`trinket` are transient or
+physics-animated (notification timing, trinket position/player name), so those three are not
+byte-stable; compare layout and glyph positions for
 them.
 
 `nofire-default` uses the 0.5-alpha overlay, which exposes the animated fire block underneath it;

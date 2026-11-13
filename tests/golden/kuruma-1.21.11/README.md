@@ -12,12 +12,15 @@ settings used for each image.
 
 A reproducible per-feature baseline captured with `tools/golden/capture-hud.ps1` lives in
 `current-hud/`. Its scene, base features, warm-up and TargetHud backdrop are documented in
-`tools/golden/README.md`. The Watermark frame contains the live FPS counter, so that image is
-layout-stable but not byte-stable; re-run the harness instead of diffing it byte-for-byte. The
-`nofire-off` and `nofire-hidden` frames matched with 0 differing pixels across two full runs;
-`nofire-default` uses the half-alpha overlay, which exposes the animated fire block underneath, so
-compare its overlay geometry/alpha rather than bytes. Static frames in this directory were verified
-against a second warm-up run; see the harness README for the exact list.
+`tools/golden/README.md`. The harness requires the fixed `KurumaDev` username because Scoreboard and
+TabList embed the local player name. The Watermark frame contains the live FPS counter, so that image
+is layout-stable but not byte-stable; re-run the harness instead of diffing it byte-for-byte. The
+`nofire-hidden` matched with 0 differing pixels across same-session and cross-launch runs.
+`nofire-off` is session-stable but its vanilla fire-overlay animation phase can differ after a
+relaunch, so compare it within a session or freeze ticks; `nofire-default` uses the half-alpha
+overlay, which exposes the animated fire block underneath, so compare its overlay geometry/alpha
+rather than bytes. Static frames in this directory were verified against a second warm-up run and a
+relaunch; see the harness README for the exact list.
 
 Static world-effect captures from `tools/golden/capture-world.ps1` live in `current-world/`.
 `bright`, `fog`, `light`, `time`, `aspectratio`, `aspectratio-squeeze`, `blockhighlight`,
