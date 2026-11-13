@@ -161,7 +161,7 @@
 | INFRA-13 | `VanillaHudService` + narrow `GuiMixin`: per-layer suppression of vanilla hotbar, experience level and status rows | `DONE` | `VanillaHudServiceImplTest`; dev-client `GuiMixin` apply; HotBar enable/disable smoke (vanilla hotbar restored) |
 | INFRA-14 | Float `GuiSolidRenderState`/`solidQuad` + `gui_invert` pipeline (Blaze3D `INVERT` blend) for half-pixel crosshair lines | `DONE` | `GuiSolidRenderStateTest`, `PipelinesTest`; dev-client crosshair enable/disable smoke |
 | INFRA-15 | SDF arc primitive (`SdfArcRenderState`, `KurumaRender.arc`, `kuruma:pipeline/sdf_arc`) with fixed-point UV params, normal-coded second color and 0..360° sweep | `DONE` | `PipelinesTest`, `KurumaRenderTest`; dev-client `crosshair/ring.png` and devtools arc smoke |
-| INFRA-16 | Extraction-frustum probe (`FrustumProbe`, `/state.frustum`, `frustum_reset`) and allocation-free `WorldCullFrustum` | `DONE` | 11,340 live `END_EXTRACTION` frames: 0 null frustums, front box 11,340/11,340 visible, back box 0/11,340, recreated-vs-vanilla mismatch 0/11,340; `WorldCullFrustumTest` grid equality against `Frustum`; Trails culling A/B in `PARITY_CONSTANTS` |
+| INFRA-16 | Extraction-frustum probe (`FrustumProbe`, `/state.frustum`, `frustum_reset`) and allocation-free `WorldCullFrustum` | `DONE` | 11,340 live `END_EXTRACTION` frames: 0 null frustums, front box 11,340/11,340 visible, back box 0/11,340; a separate 6,682-frame rebuilt-frustum run: 0 disagreements with vanilla `Frustum`; `WorldCullFrustumTest` grid equality; Trails culling A/B in `PARITY_CONSTANTS` |
 
 Статусы F001–F050 остаются без `PARITY`: `F003`/`F005`/`F006`/`F010`/`F013`/`F018`/`F019`/`F020` — `IN_PROGRESS`, `F004` — `BLOCKED`, `F050` — `IN_PROGRESS`; INFRA-01..16 не доказывают визуальный паритет Soup.
 

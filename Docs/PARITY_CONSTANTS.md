@@ -469,10 +469,10 @@ Extraction frustum verification and trail culling (`2026-11-13/14`): the previou
 that `WorldExtractionContext.frustum()` was null in normal frames, which would disable particle and
 hitbox culling. A debug-only probe (`kuruma-devtools`) recorded 11,340 `END_EXTRACTION` frames with
 `0` null frustums; a 0.5-block box 4 blocks in front of the camera was visible in
-`11,340/11,340` frames, the same box behind the camera was visible in `0/11,340`, and a
-`WorldCullFrustum` rebuilt from `viewMatrix` + `cullProjectionMatrix` disagreed with the vanilla
-`Frustum` in `0/11,340` frames. The suspicion is rejected; particle and hitbox culling already
-operate on a live frustum. Trails had no culling. Each ribbon segment, debug line and tail billboard
+`11,340/11,340` frames and the same box behind the camera was visible in `0/11,340`. A separate
+6,682-frame run added a `WorldCullFrustum` rebuilt from `viewMatrix` + `cullProjectionMatrix`; it
+disagreed with the vanilla `Frustum` in `0/6,682` frames. The suspicion is rejected; particle and
+hitbox culling already operate on a live frustum. Trails had no culling. Each ribbon segment, debug line and tail billboard
 now tests an exact AABB against the same `cullProjection × view` intersection in
 `WorldCullFrustum` (no `AABB` allocation, no matrix allocation per frame). A 2000-segment synthetic
 off-screen trail (camera at `-36.87/200/-74.49`, yaw `0`, segments behind the camera, GUI hidden,
@@ -1649,9 +1649,9 @@ segment. Kuruma captures `viewMatrix` + `cullProjectionMatrix` in `END_EXTRACTIO
 exact segment AABB (endpoint min/max X/Z, bottom/top Y, current/next entity height) with
 `FrustumIntersection`; debug lines reuse the same box, and Tail billboards use a conservative
 `0.6 × √2` radius. `WorldCullFrustumTest` compares the result with the vanilla `Frustum` for a grid
-of boxes, and the debug probe saw `0/11,340` live-frame disagreements. The culling A/B is recorded
-in section 2; it is invisible in the golden (0 differing trail pixels), so the `VERIFIED` status
-covers the exactness and zero-visual-change claims, not Soup parity.
+of boxes, and the debug probe saw `0/6,682` live-frame disagreements in the rebuilt-frustum run. The
+culling A/B is recorded in section 2; it is invisible in the golden (0 differing trail pixels), so
+the `VERIFIED` status covers the exactness and zero-visual-change claims, not Soup parity.
 
 ### 3.34. KeyBind (Soup `KeyBind` module)
 
