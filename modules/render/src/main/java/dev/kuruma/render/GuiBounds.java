@@ -51,7 +51,7 @@ public final class GuiBounds {
      * @param y1     bottom edge
      * @return cached or recomputed bounds
      */
-    static ScreenRectangle resolve(
+    public static ScreenRectangle resolve(
         ScreenRectangle cached,
         Matrix3x2fc pose,
         float x0,
