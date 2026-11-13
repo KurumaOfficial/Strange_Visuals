@@ -6,8 +6,10 @@ import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.social.FriendService;
 import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.render.PaletteColor;
+import dev.kuruma.features.client.render.WorldCullFrustum;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.render.KurumaRenderTypes;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -40,10 +42,13 @@ final class TrailsRenderer {
         "textures/particles/firefly.png"
     );
     private static final float TAIL_SIZE = 0.6f;
+    private static final double TAIL_CULL_RADIUS = TAIL_SIZE * Math.sqrt(2.0);
+    private static boolean cullingEnabled = true;
 
     private final TrailsSettings settings;
     private final ThemeService theme;
     private final FriendService friends;
+    private final WorldCullFrustum cullFrustum = new WorldCullFrustum();
     private final RenderType trailType = KurumaRenderTypes.trailRibbon();
     private final RenderType tailType = KurumaRenderTypes.additiveTextured(TAIL_TEXTURE);
     private final int[] palette = new int[4];
@@ -56,6 +61,23 @@ final class TrailsRenderer {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.theme = Objects.requireNonNull(theme, "theme");
         this.friends = Objects.requireNonNull(friends, "friends");
+    }
+
+    /**
+     * Enables or disables trail frustum culling for the debug A/B switch.
+     *
+     * @param enabled culling state
+     */
+    public static void setCullingEnabled(boolean enabled) {
+        cullingEnabled = enabled;
+    }
+
+    void captureFrustum(WorldExtractionContext context) {
+        cullFrustum.capture(context);
+    }
+
+    void clearFrustum() {
+        cullFrustum.clear();
     }
 
     void render(
@@ -191,6 +213,12 @@ final class TrailsRenderer {
             float x2 = next.interpolateX(partialTick);
             float y2 = next.interpolateY(partialTick) + nextOffset - nextHeight / 2.0f + settings.down();
             float z2 = next.interpolateZ(partialTick);
+            if (cullingEnabled && !isVisible(
+                x1, y1, z1, currentHeight,
+                x2, y2, z2, nextHeight
+            )) {
+                continue;
+            }
             int[] currentAlphas = segmentAlphas(this.currentAlphas, currentHeight, currentAlpha);
             int[] nextAlphas = segmentAlphas(this.nextAlphas, nextHeight, nextAlpha);
 
@@ -222,6 +250,25 @@ final class TrailsRenderer {
             }
         }
         return true;
+    }
+
+    private boolean isVisible(
+        float x1,
+        float y1,
+        float z1,
+        float height1,
+        float x2,
+        float y2,
+        float z2,
+        float height2
+    ) {
+        double minX = Math.min(x1, x2);
+        double minY = Math.min(y1, y2);
+        double minZ = Math.min(z1, z2);
+        double maxX = Math.max(x1, x2);
+        double maxY = Math.max(y1 + height1, y2 + height2);
+        double maxZ = Math.max(z1, z2);
+        return cullFrustum.isVisible(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     private int[] segmentAlphas(int[] out, float height, float alphaFactor) {
@@ -301,6 +348,12 @@ final class TrailsRenderer {
             double currentTop = currentY + currentOffset + currentHeight / 2.0f
                 + settings.down();
             double nextTop = nextY + nextOffset + nextHeight / 2.0f + settings.down();
+            if (cullingEnabled && !isVisible(
+                currentX, (float) currentBottom, currentZ, currentHeight,
+                nextX, (float) nextBottom, nextZ, nextHeight
+            )) {
+                continue;
+            }
             WorldGeometry.drawLine(
                 pose,
                 consumer,
@@ -336,13 +389,25 @@ final class TrailsRenderer {
         for (Trail trail : trails) {
             float alpha = trail.alpha(nowMs);
             int[] colors = tailColors(trail, alpha, paletteSize, nowMs);
+            double worldX = trail.interpolateX(partialTick);
+            double worldY = trail.interpolateY(partialTick) + 0.9;
+            double worldZ = trail.interpolateZ(partialTick);
+            if (cullingEnabled && !cullFrustum.isVisible(
+                worldX - TAIL_CULL_RADIUS,
+                worldY - TAIL_CULL_RADIUS,
+                worldZ - TAIL_CULL_RADIUS,
+                worldX + TAIL_CULL_RADIUS,
+                worldY + TAIL_CULL_RADIUS,
+                worldZ + TAIL_CULL_RADIUS
+            )) {
+                continue;
+            }
+            double tailX = worldX - cameraPos.x;
+            double tailY = worldY - cameraPos.y;
+            double tailZ = worldZ - cameraPos.z;
             pose.pushPose();
             try {
-                pose.translate(
-                    trail.interpolateX(partialTick) - cameraPos.x,
-                    trail.interpolateY(partialTick) - cameraPos.y + 0.9,
-                    trail.interpolateZ(partialTick) - cameraPos.z
-                );
+                pose.translate(tailX, tailY, tailZ);
                 billboardRotation.set(camera.rotation());
                 pose.mulPose(billboardRotation);
                 PoseStack.Pose entry = pose.last();

@@ -11,10 +11,12 @@ import dev.kuruma.devtools.debug.DebugCommandExecutor;
 import dev.kuruma.devtools.debug.DebugFrameLogger;
 import dev.kuruma.devtools.debug.DebugLogBuffer;
 import dev.kuruma.devtools.debug.DebugServer;
+import dev.kuruma.devtools.debug.FrustumProbe;
 import dev.kuruma.devtools.hud.HudSmokeElement;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -49,6 +51,7 @@ public final class KurumaDevTools implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        WorldRenderEvents.END_EXTRACTION.register(FrustumProbe::onExtraction);
         boolean debugApiEnabled = Boolean.parseBoolean(System.getProperty("kuruma.debug.api", "true"));
         if (debugApiEnabled) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> startDebugApi());

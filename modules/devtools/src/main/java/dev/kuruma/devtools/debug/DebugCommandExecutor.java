@@ -22,6 +22,7 @@ import dev.kuruma.api.world.ClientEntityIds;
 import dev.kuruma.core.KurumaCore;
 import dev.kuruma.features.client.render.WorldGeometry;
 import dev.kuruma.features.client.targetrender.TargetRenderFeature;
+import dev.kuruma.features.client.trails.TrailsFeature;
 import dev.kuruma.render.GuiBounds;
 import dev.kuruma.render.KurumaRender;
 import net.fabricmc.loader.api.FabricLoader;
@@ -106,6 +107,7 @@ public final class DebugCommandExecutor {
         root.addProperty("primaryClientColor", theme.primaryClientColor());
         root.addProperty("frameLog", frameLogger.logFile().toAbsolutePath().toString());
         root.addProperty("logSequence", logs.sequence());
+        root.add("frustum", FrustumProbe.snapshot());
 
         LocalPlayer player = minecraft.player;
         if (player != null) {
@@ -119,6 +121,11 @@ public final class DebugCommandExecutor {
             playerJson.addProperty("fireTicks", player.getRemainingFireTicks());
             playerJson.addProperty("fireImmune", player.fireImmune());
             playerJson.addProperty("health", player.getHealth());
+            playerJson.addProperty("x", player.getX());
+            playerJson.addProperty("y", player.getY());
+            playerJson.addProperty("z", player.getZ());
+            playerJson.addProperty("yaw", player.getYRot());
+            playerJson.addProperty("pitch", player.getXRot());
             root.add("player", playerJson);
         }
         FireOverlayService fire = KurumaCore.fireOverlayService();
@@ -172,6 +179,8 @@ public final class DebugCommandExecutor {
             case "open_chat" -> openChat();
             case "open_inventory" -> openInventory();
             case "hide_gui" -> hideGui(arguments);
+            case "frustum_reset" -> frustumReset();
+            case "trail_cull" -> trailCull(arguments);
             case "raw_pose" -> rawPose(arguments);
             case "gui_bounds" -> guiBounds(arguments);
             case "ghost_raw" -> ghostRaw(arguments);
@@ -320,6 +329,19 @@ public final class DebugCommandExecutor {
         boolean hidden = arguments.has("hidden") && arguments.get("hidden").getAsBoolean();
         minecraft.options.hideGui = hidden;
         return result("hide_gui", true);
+    }
+
+    private JsonObject frustumReset() {
+        FrustumProbe.reset();
+        return result("frustum_reset", true);
+    }
+
+    private JsonObject trailCull(JsonObject arguments) {
+        boolean enabled = !arguments.has("enabled") || arguments.get("enabled").getAsBoolean();
+        TrailsFeature.setCullingEnabled(enabled);
+        JsonObject response = result("trail_cull", true);
+        response.addProperty("enabled", enabled);
+        return response;
     }
 
     private JsonObject rawPose(JsonObject arguments) {

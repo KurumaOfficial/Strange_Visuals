@@ -107,6 +107,15 @@ ChinaHat pair uses third-person survival with invisibility, so the player model'
 drift, and sets `rotationspeed=0` to freeze the `System.currentTimeMillis()` spin; the off frame is
 the empty platform and the on frame is the pink cone.
 
+The `trails-cull-off.png` / `trails-cull-on.png` pair is a separate frozen on-screen A/B for
+`F033 Trails`: 2000 synthetic segments ahead of a spectator at `-36.87 200 -74.49`, yaw `0`, GUI
+hidden, clouds off, vanilla particles minimal and `/tick freeze` active. The culling arm has the same
+363-pixel trail mask and bounding box as the no-cull arm; 0 trail pixels differ. Only 12 non-trail
+pixels differ by `≤2/255` (an off/off repeat differed by 6 pixels at `≤1/255`). The pair is a
+regression baseline for the culling path, not a Soup parity proof. The synthetic fill and clock
+freeze were a temporary devtools harness (`trail_fill` / `trail_freeze`) used only for this capture
+and removed from production; `trail_cull` remains as the documented A/B switch.
+
 Launch the dev client with a fixed offline username so the UUID-derived skin and the first-person hand
 are identical across launches:
 

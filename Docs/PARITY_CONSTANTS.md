@@ -465,6 +465,28 @@ also measured separately: collapsing its 49 consecutive `GUI_SOLID` states into 
 the 49-row list scene, because vanilla already merges those consecutive states while the per-frame
 arrays and union bounds remain. Reverted.
 
+Extraction frustum verification and trail culling (`2026-11-13/14`): the previous session suspected
+that `WorldExtractionContext.frustum()` was null in normal frames, which would disable particle and
+hitbox culling. A debug-only probe (`kuruma-devtools`) recorded 11,340 `END_EXTRACTION` frames with
+`0` null frustums; a 0.5-block box 4 blocks in front of the camera was visible in
+`11,340/11,340` frames, the same box behind the camera was visible in `0/11,340`, and a
+`WorldCullFrustum` rebuilt from `viewMatrix` + `cullProjectionMatrix` disagreed with the vanilla
+`Frustum` in `0/11,340` frames. The suspicion is rejected; particle and hitbox culling already
+operate on a live frustum. Trails had no culling. Each ribbon segment, debug line and tail billboard
+now tests an exact AABB against the same `cullProjection × view` intersection in
+`WorldCullFrustum` (no `AABB` allocation, no matrix allocation per frame). A 2000-segment synthetic
+off-screen trail (camera at `-36.87/200/-74.49`, yaw `0`, segments behind the camera, GUI hidden,
+particles minimal, clouds off, ticks frozen, `854×480`) measured `1.0181 ms` mean over four no-cull
+15 s phases versus `0.8489 ms` with culling, a `0.1692 ms` (`16.6%`) reduction; all four ABBA pairs
+favored culling. The first no-cull phase included a warm-up outlier; the sustained no-cull phases
+were `0.971–0.982 ms`, so the conservative sustained gain is about `0.13 ms` (`~13%`). The
+on-screen frozen golden (2000 segments ahead,
+`tests/golden/kuruma-1.21.11/current-world/trails-cull-{off,on}.png`) had `0` differing trail
+pixels: the 363-pixel trail mask and its bounding box were identical, and the only 12 differing
+pixels were non-trail pixels at `≤2/255` (capture noise; an off/off repeat differed by 6 pixels at
+`≤1/255`). Soup renders trails with culling disabled; this is a Kuruma-only performance deviation
+with zero trail-pixel change.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive
@@ -1605,6 +1627,7 @@ golden confirms the six presets and crossbow behavior.
 | TR-018 | `TAIL` | `0.6` half-size, `y + 0.9`, firefly texture | Soup `renderTailBatch` | Render | Хвост | `CANDIDATE` |
 | TR-019 | `RIBBON` | height × entityHeight, center offset, `down` | Soup `renderTrailBatch` | Render | Лента | `CANDIDATE` |
 | TR-020 | `SYNC_TAIL_TINT` | lerp toward white by `(1 − progress)²` | Soup `renderTailBatch` | Tail color | Затухание хвоста | `CANDIDATE` |
+| TR-021 | `FRUSTUM_CULL` | exact segment AABB vs `cullProjection × view` | Kuruma `WorldCullFrustum` | Render | Пропуск невидимых сегментов | `VERIFIED` |
 
 1.21.11 does not expose Soup's per-entity trail list; Kuruma keeps a client-side
 `UUID → List<Trail>` map in the feature. Soup uses a custom `POSITION_COLOR` layer with culling
@@ -1620,6 +1643,15 @@ timestamp, so a frame cannot mix lifetime values from different milliseconds. `T
 `CANDIDATE` until the automated same-version Soup 1.21.4 pixel diff confirms the ribbon shading and
 tail blend; the qualitative reference now shows a comparable broad translucent ribbon, with exact
 alpha falloff and Tail bloom still open.
+
+`TR-021` is a Kuruma-only performance deviation: Soup's `TrailRenderer` renders every queued
+segment. Kuruma captures `viewMatrix` + `cullProjectionMatrix` in `END_EXTRACTION` and tests the
+exact segment AABB (endpoint min/max X/Z, bottom/top Y, current/next entity height) with
+`FrustumIntersection`; debug lines reuse the same box, and Tail billboards use a conservative
+`0.6 × √2` radius. `WorldCullFrustumTest` compares the result with the vanilla `Frustum` for a grid
+of boxes, and the debug probe saw `0/11,340` live-frame disagreements. The culling A/B is recorded
+in section 2; it is invisible in the golden (0 differing trail pixels), so the `VERIFIED` status
+covers the exactness and zero-visual-change claims, not Soup parity.
 
 ### 3.34. KeyBind (Soup `KeyBind` module)
 

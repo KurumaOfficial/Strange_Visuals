@@ -59,6 +59,15 @@ public final class TrailsFeature implements Feature {
         return ID;
     }
 
+    /**
+     * Toggles trail frustum culling for the debug A/B switch.
+     *
+     * @param enabled culling state
+     */
+    public static void setCullingEnabled(boolean enabled) {
+        TrailsRenderer.setCullingEnabled(enabled);
+    }
+
     @Override
     public FeatureCategory category() {
         return FeatureCategory.VISUALS;
@@ -71,6 +80,13 @@ public final class TrailsFeature implements Feature {
 
     @Override
     public void onRegister() {
+        WorldRenderEvents.END_EXTRACTION.register(context -> {
+            if (active) {
+                renderer.captureFrustum(context);
+            } else {
+                renderer.clearFrustum();
+            }
+        });
         WorldRenderEvents.AFTER_ENTITIES.register(this::render);
     }
 
@@ -78,6 +94,7 @@ public final class TrailsFeature implements Feature {
     public void onEnable() {
         active = true;
         lastLevel = null;
+        renderer.clearFrustum();
         clearTrails();
     }
 
@@ -85,6 +102,7 @@ public final class TrailsFeature implements Feature {
     public void onDisable() {
         active = false;
         lastLevel = null;
+        renderer.clearFrustum();
         clearTrails();
     }
 

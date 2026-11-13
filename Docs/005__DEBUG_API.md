@@ -55,13 +55,27 @@ Kuruma frame log: .../config/kuruma/debug/frames.log
 Возвращает `bindable` и `bind` для каждой фичи (module-level байнд, `-1` = не задан).
 
 Снимок состояния: frame, fps, frame time, screen, GUI scale, тема, локальный игрок (`player`:
-gamemode, onFire, fireTicks, fireImmune, health), состояние `FireOverlayService` (`fireOverlay`:
-active, hidden, yOffset, alpha), список фич и значений настроек.
+gamemode, onFire, fireTicks, fireImmune, health, x/y/z/yaw/pitch), состояние `FireOverlayService`
+(`fireOverlay`: active, hidden, yOffset, alpha), `frustum` probe, список фич и значений настроек.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/state `
   -Headers @{ 'X-Kuruma-Token' = '<token>' }
 ```
+
+Поле `frustum` содержит счётчики `FrustumProbe`:
+
+| Поле | Значение |
+|---|---|
+| `frames` | число `END_EXTRACTION` кадров |
+| `null` | кадры с `frustum() == null` |
+| `present` | кадры с непустым frustum |
+| `frontBoxVisible` / `backBoxVisible` | 0.5-блоковые AABB в 4 блоках перед/за камерой признаны видимыми |
+| `frontPointVisible` / `backPointVisible` | те же точки через `pointInFrustum` |
+| `recreatedMismatch` | расхождения `WorldCullFrustum` (view + cullProjection) с vanilla `Frustum` |
+
+В здоровом кадре `null=0`, `frontBoxVisible=frames`, `backBoxVisible=0`, `recreatedMismatch=0`.
+`frustum_reset` обнуляет счётчики; probe живёт только в `kuruma-devtools` и отсутствует в release bundle.
 
 ### `POST /command`
 
@@ -77,6 +91,8 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 | `ghost_raw` | `enabled` (optional, default `true`) | включить/выключить raw-вершины TargetRender Ghosts при identity pose; при `false` используется старый PoseStack/Matrix4f путь |
 | `panel_batch` | `enabled` (optional, default `true`) | включить/выключить объединение панелей ModulesList в один multi-quad state; при `false` каждая строка отправляется отдельным состоянием |
 | `text_batch` | `enabled` (optional, default `true`) | включить/выключить объединение строк ModulesList одного шрифта в один text state; при `false` каждая строка отправляется отдельно |
+| `frustum_reset` | — | сбросить счётчики `FrustumProbe` (кадры, null, front/back, recreated mismatch) |
+| `trail_cull` | `enabled` (optional, default `true`) | включить/выключить frustum culling сегментов Trails для A/B; `false` — старый путь без отсечения |
 | `clear_chat` | — | очистить историю чата (для чистых capture) |
 | `clear_toasts` | — | очистить стек toast-уведомлений (recipe/advancement) для чистых capture |
 | `hit_result` | — | текущий `Minecraft.hitResult`: тип, позиция, блок или сущность |
