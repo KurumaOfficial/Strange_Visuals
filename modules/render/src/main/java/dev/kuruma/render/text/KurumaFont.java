@@ -14,6 +14,7 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.render.GuiVertex;
+import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2fc;
 
 import java.io.IOException;
@@ -48,6 +49,7 @@ public final class KurumaFont {
     private final GpuTexture texture;
     private final GpuTextureView textureView;
     private final GpuSampler sampler;
+    private final TextureSetup textureSetup;
     private final Glyph[] ascii = new Glyph[128];
     private final Glyph[] cyrillic = new Glyph[256];
     private final Glyph fallback;
@@ -111,6 +113,7 @@ public final class KurumaFont {
             device.createCommandEncoder().writeToTexture(texture, image);
             this.textureView = device.createTextureView(texture);
             this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            this.textureSetup = TextureSetup.singleTexture(textureView, sampler);
         } finally {
             image.close();
         }
@@ -187,10 +190,10 @@ public final class KurumaFont {
     public float height(String text) {
         Objects.requireNonNull(text, "text");
         int lines = 1;
-        for (int i = 0; i < text.length(); i++) {
-            if (text.charAt(i) == '\n') {
-                lines++;
-            }
+        int newline = text.indexOf('\n');
+        while (newline >= 0) {
+            lines++;
+            newline = text.indexOf('\n', newline + 1);
         }
         return lineHeight * lines;
     }
@@ -303,6 +306,15 @@ public final class KurumaFont {
      */
     public GpuSampler sampler() {
         return sampler;
+    }
+
+    /**
+     * Returns the cached GUI texture setup for this atlas.
+     *
+     * @return texture setup bound to the atlas view and sampler
+     */
+    public TextureSetup textureSetup() {
+        return textureSetup;
     }
 
     /**

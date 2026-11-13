@@ -432,6 +432,17 @@ moduleslist, moduleslist-populated, scoreboard, tablist) stayed at 0 differing p
 suite scenes are time-dependent (fire, notifications, 3D trinket, item/potion animations) and
 direct-versus-vanilla captures had an identical alpha channel. No visual change.
 
+Text atlas setup and height (`2026-11-13`): `KurumaRender.text`/`textBatch` created a new
+`TextureSetup.singleTexture(...)` for every text state, although the atlas view and sampler are
+immutable per `KurumaFont`. The setup is now created once at atlas upload and reused; the remaining
+`TextureSetup` samples come from vanilla `graphics.blit` icons such as the player head.
+`KurumaFont.height` also counted newlines with a per-character loop; it now uses the intrinsified
+`String.indexOf('\n')` scan, with the same line count. A 25 s all-on no-target JFR measured
+`TextureSetup` at `4 MB` / 2 samples, both vanilla blits, versus `16 MB` / 8 samples in the earlier
+30 s profile that still included text states; `KurumaFont.height` disappeared from the self-time
+list. The moduleslist frame stayed byte-identical (0 differing pixels, 0 alpha differences). This is
+an allocation/CPU cleanup, not an FPS claim.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive

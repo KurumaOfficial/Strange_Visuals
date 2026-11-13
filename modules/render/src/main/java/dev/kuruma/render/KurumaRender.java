@@ -217,7 +217,7 @@ public final class KurumaRender {
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         return new GuiTextBatchRenderState.Builder(
             Pipelines.GUI_TEXT,
-            TextureSetup.singleTexture(font.textureView(), font.sampler()),
+            font.textureSetup(),
             pose,
             scissor,
             font,
@@ -934,7 +934,7 @@ public final class KurumaRender {
             ScreenRectangle scissor = currentBridge.currentScissor(graphics);
             GuiTextRenderState state = new GuiTextRenderState(
                 Pipelines.GUI_TEXT,
-                TextureSetup.singleTexture(font.textureView(), font.sampler()),
+                font.textureSetup(),
                 pose,
                 x,
                 y,
