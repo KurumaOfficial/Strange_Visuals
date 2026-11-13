@@ -372,6 +372,14 @@ pixels, so the capacity change is visually neutral. The audit therefore confirms
 the panel/text batches and the merged SDF pipeline, the remaining time is native submission, not
 Kuruma Java or allocation pressure.
 
+JFR follow-up (`2026-11-13`): the all-on HUD still showed `java.util.Formatter` allocations under
+`TargetHudRenderer.healthString` (`26 MB` sampled in 30 s), from `String.format("%.1f", health)` on
+every frame. The formatted string is now cached by the exact float health and recomputed only when
+the value changes; a 10 s targethud JFR recorded 0 `healthString` samples, and the TargetHud panel
+crop stayed pixel-identical to `current-hud/targethud.png` (0 differing pixels). The remaining
+`Formatter` samples were devtools-only `DebugFrameLogger`, not production HUD. This is an allocation
+reduction, not an FPS claim; the panel is unchanged.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive

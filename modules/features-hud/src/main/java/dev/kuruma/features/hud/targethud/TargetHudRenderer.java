@@ -92,6 +92,8 @@ final class TargetHudRenderer {
     private long useAnimationStartMs;
     private float useAnimationFrom;
     private float useAnimationTo;
+    private float cachedHealthValue = Float.NaN;
+    private String cachedHealthText = "??";
 
     TargetHudRenderer(TargetHudSettings settings, TargetHudState state, ThemeService theme) {
         this.settings = Objects.requireNonNull(settings, "settings");
@@ -738,7 +740,14 @@ final class TargetHudRenderer {
             target.getHealth() + target.getAbsorptionAmount(),
             target.getMaxHealth()
         );
-        return String.format(Locale.ROOT, "%.1f", health).replace(".0", "");
+        // String.format allocates a Formatter every call; target health changes only on
+        // damage/heal, so the exact same formatted value can be reused between those events.
+        if (health == cachedHealthValue) {
+            return cachedHealthText;
+        }
+        cachedHealthValue = health;
+        cachedHealthText = String.format(Locale.ROOT, "%.1f", health).replace(".0", "");
+        return cachedHealthText;
     }
 
     private Player currentTarget(Minecraft minecraft) {
