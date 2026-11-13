@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,6 +37,13 @@ public final class KurumaRender {
     private static volatile boolean textBatchEnabled = true;
     private static boolean warmedUp;
     private static boolean warmUpFailed;
+    private static Matrix3x2f cachedPose;
+    private static float cachedPoseM00;
+    private static float cachedPoseM01;
+    private static float cachedPoseM10;
+    private static float cachedPoseM11;
+    private static float cachedPoseM20;
+    private static float cachedPoseM21;
     private static final List<RenderPipeline> WARM_UP_PIPELINES = List.of(
         Pipelines.GUI_SOLID,
         Pipelines.SDF_PANEL,
@@ -96,7 +104,7 @@ public final class KurumaRender {
             }
             return null;
         }
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         return new SdfPanelBatchRenderState.Builder(
             Pipelines.SDF_PANEL,
@@ -205,7 +213,7 @@ public final class KurumaRender {
             return null;
         }
         KurumaFont font = KurumaFonts.get(size, family);
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         return new GuiTextBatchRenderState.Builder(
             Pipelines.GUI_TEXT,
@@ -310,7 +318,7 @@ public final class KurumaRender {
 
         int clampedRadius = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
         float clampedSoftness = Math.max(0.5f, Math.min(softness, 8.0f));
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfRectangleRenderState state = new SdfRectangleRenderState(
             Pipelines.SDF_PANEL,
@@ -435,7 +443,7 @@ public final class KurumaRender {
 
         int clampedRadius = Math.max(0, Math.min(radius, (int) (Math.min(width, height) / 2.0f)));
         float clampedSoftness = Math.max(0.5f, Math.min(softness, 8.0f));
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfGradientRectangleRenderState state = new SdfGradientRectangleRenderState(
             Pipelines.SDF_PANEL,
@@ -544,7 +552,7 @@ public final class KurumaRender {
 
         int clampedRadius = Math.max(0, Math.min(radius, (int) (Math.min(width, height) / 2.0f)));
         float clampedThickness = Math.max(0.5f, Math.min(thickness, 16.0f));
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfOutlineRectangleRenderState state = new SdfOutlineRectangleRenderState(
             Pipelines.SDF_PANEL,
@@ -619,7 +627,7 @@ public final class KurumaRender {
         }
 
         float size = Math.min(width, height);
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         SdfArcRenderState state = new SdfArcRenderState(
             Pipelines.SDF_ARC,
@@ -762,7 +770,7 @@ public final class KurumaRender {
             return false;
         }
 
-        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        Matrix3x2f pose = copyPose(graphics.pose());
         ScreenRectangle scissor = currentBridge.currentScissor(graphics);
         GuiSolidRenderState state = new GuiSolidRenderState(
             pipeline,
@@ -842,7 +850,7 @@ public final class KurumaRender {
 
         try {
             KurumaFont font = KurumaFonts.get(size, family);
-            Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+            Matrix3x2f pose = copyPose(graphics.pose());
             ScreenRectangle scissor = currentBridge.currentScissor(graphics);
             GuiTextRenderState state = new GuiTextRenderState(
                 Pipelines.GUI_TEXT,
@@ -887,6 +895,38 @@ public final class KurumaRender {
         }
         currentBridge.submit(graphics, state);
         return true;
+    }
+
+    /**
+     * Returns a copy of the current GUI pose, reusing the previous copy while every component is
+     * unchanged.
+     *
+     * <p>Submitted render states retain the returned matrix until the frame is drawn. A changed
+     * pose allocates a fresh matrix instead of mutating the cached one, so already-submitted states
+     * keep their original transform.</p>
+     *
+     * @param source current GUI pose
+     * @return pose copy safe to retain in a render state
+     */
+    private static Matrix3x2f copyPose(Matrix3x2fc source) {
+        if (cachedPose != null
+            && cachedPoseM00 == source.m00()
+            && cachedPoseM01 == source.m01()
+            && cachedPoseM10 == source.m10()
+            && cachedPoseM11 == source.m11()
+            && cachedPoseM20 == source.m20()
+            && cachedPoseM21 == source.m21()) {
+            return cachedPose;
+        }
+        Matrix3x2f copy = new Matrix3x2f(source);
+        cachedPose = copy;
+        cachedPoseM00 = source.m00();
+        cachedPoseM01 = source.m01();
+        cachedPoseM10 = source.m10();
+        cachedPoseM11 = source.m11();
+        cachedPoseM20 = source.m20();
+        cachedPoseM21 = source.m21();
+        return copy;
     }
 
     /**

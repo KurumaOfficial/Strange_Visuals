@@ -380,6 +380,14 @@ crop stayed pixel-identical to `current-hud/targethud.png` (0 differing pixels).
 `Formatter` samples were devtools-only `DebugFrameLogger`, not production HUD. This is an allocation
 reduction, not an FPS claim; the panel is unchanged.
 
+GUI pose copy (`2026-11-13`): JFR also showed 34 `Matrix3x2f` samples / `68 MB` in 30 s, all from
+`KurumaRender.text` copying `graphics.pose()` per state. `copyPose` now reuses the previous matrix
+while all six components are unchanged; a changed pose allocates a fresh matrix instead of mutating
+the cache, so already-submitted states keep their transform. The all-on JFR dropped to 4 samples /
+`8 MB` in 10 s with 0 samples in the text path. ModulesList, hotbar, armor, bossbars and crosshair
+frames and the TargetHud panel crop stayed at 0 differing pixels; the scoreboard/tablist differences
+are the fixed `KurumaDev` username versus the old random-name baseline. No FPS claim.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive
