@@ -455,8 +455,11 @@ debug target in the retained `followtime` window reliably enough to produce a cl
 gain was obtained, so the code and switch were reverted. The 11-argument bulk `VertexConsumer`
 call for ghosts was also rejected: `POSITION_TEX_COLOR` takes BufferBuilder's generic path, and the
 existing `GhostBillboardTest` correctly forbids writing the absent normal/overlay/light elements.
-The remaining Java samples are dominated by unavoidable `BufferBuilder` vertex writes; no production
-branch was added for any rejected item.
+A UV-free ghost pipeline (`POSITION_COLOR` plus `particle_ghost.vsh` reconstructing the four atlas
+corners from `gl_VertexID`) removed one UV write and eight bytes per vertex but measured `0.4737`
+versus `0.4716 ms` (`0.44%` slower, two of four pairs) on the frozen Ghosts scene, so it was reverted
+before production. The remaining Java samples are dominated by unavoidable `BufferBuilder` vertex
+writes; no production branch was added for any rejected item.
 
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
