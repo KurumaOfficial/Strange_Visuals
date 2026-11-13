@@ -1,5 +1,6 @@
 package dev.kuruma.render.text;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -14,7 +15,8 @@ public final class KurumaFonts {
     /** Soup-compatible default GUI text size. */
     public static final int DEFAULT_SIZE = 14;
 
-    private static final Map<FontKey, KurumaFont> FONTS = new HashMap<>();
+    private static final Map<KurumaFontFamily, Map<Integer, KurumaFont>> FONTS =
+        new EnumMap<>(KurumaFontFamily.class);
 
     private KurumaFonts() {
     }
@@ -38,13 +40,19 @@ public final class KurumaFonts {
      */
     public static KurumaFont get(int guiSize, KurumaFontFamily family) {
         Objects.requireNonNull(family, "family");
-        FontKey key = new FontKey(guiSize, family);
-        KurumaFont cached = FONTS.get(key);
+        // A nested EnumMap keeps the hot path allocation-free; FontKey was allocated for every
+        // lookup even when the font was already cached.
+        Map<Integer, KurumaFont> bySize = FONTS.get(family);
+        if (bySize == null) {
+            bySize = new HashMap<>();
+            FONTS.put(family, bySize);
+        }
+        KurumaFont cached = bySize.get(guiSize);
         if (cached != null) {
             return cached;
         }
         KurumaFont created = new KurumaFont(family, guiSize);
-        FONTS.put(key, created);
+        bySize.put(guiSize, created);
         return created;
     }
 
@@ -71,6 +79,4 @@ public final class KurumaFonts {
         return get(guiSize, family).width(text);
     }
 
-    private record FontKey(int guiSize, KurumaFontFamily family) {
-    }
 }

@@ -388,6 +388,11 @@ the cache, so already-submitted states keep their transform. The all-on JFR drop
 frames and the TargetHud panel crop stayed at 0 differing pixels; the scoreboard/tablist differences
 are the fixed `KurumaDev` username versus the old random-name baseline. No FPS claim.
 
+Font cache (`2026-11-13`): `KurumaFonts.get` allocated a `FontKey` record on every lookup (`14 MB`
+sampled in 30 s) even when the font was cached. The cache is now an `EnumMap` from family to a size
+map, so cached lookups in the sizes used by the HUD allocate nothing. A 10 s targethud JFR recorded
+0 `FontKey` samples, and the TargetHud panel crop stayed at 0 differing pixels. No FPS claim.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive
