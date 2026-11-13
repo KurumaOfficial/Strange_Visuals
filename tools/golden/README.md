@@ -55,7 +55,10 @@ Scene variants:
   keeps the player at full health without the hurt-camera shake, and `vanilla_particles MINIMAL`
   removes the black fire block particles that otherwise cover the frame. A stone wall at `z=-60`
   replaces the moving cloud background. The three captures are vanilla fire (`nofire-off`), Soup
-  defaults (`yoffset=-0.2`, `firealpha=0.5`) and full hide.
+  defaults (`yoffset=-0.2`, `firealpha=0.5`) and full hide. A `tick freeze` experiment reduced the
+  one-second frame-to-frame difference from 345,494 to 107,576 pixels but did not stop the
+  client-side fire-overlay animation, so it is not used; `nofire-hidden` remains the cross-launch
+  byte check, and `nofire-off` is compared within a session.
 
 Chat and toasts are cleared immediately before every capture. Toasts are removed through the
 devtools `clear_toasts` command so recipe/advancement popups cannot leak into a shot.
