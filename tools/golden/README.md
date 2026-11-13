@@ -85,13 +85,13 @@ immediately before each shot. `bright` uses server time `18000`; the other scene
 
 Two full runs produced **0 differing pixels** for all twelve images: `bright`, `fog`, `light`, `time`,
 `aspectratio`, `aspectratio-squeeze`, `blockhighlight`, `blockhighlight-partial`, `hitboxes-off`,
-`hitboxes-on`, `chinahat-off` and `chinahat-on`. The Hitboxes pair spawns a frozen, silent, invulnerable
-husk with `DeathLootTable:"minecraft:empty"` at a fixed position; the off frame proves the scene is
-otherwise identical and the on frame proves the feature draws. `ResetScene` also kills item entities,
-so a husk drop can never leak into a later scene. The ChinaHat pair uses third-person survival with
-invisibility, so the player model's idle pose cannot drift, and sets `rotationspeed=0` to freeze the
-`System.currentTimeMillis()` spin; the off frame is the empty platform and the on frame is the pink
-cone.
+`hitboxes-on`, `chinahat-off` and `chinahat-on`. The Hitboxes pair spawns a static, gravity-free,
+invulnerable armor stand at a fixed position; the off frame shows the bare stand, the on frame adds
+the themed box, and the stand's model has no head-tracking or idle animation to drift at frozen-tick
+boundaries. `ResetScene` also kills item entities so drops cannot leak into a later scene. The
+ChinaHat pair uses third-person survival with invisibility, so the player model's idle pose cannot
+drift, and sets `rotationspeed=0` to freeze the `System.currentTimeMillis()` spin; the off frame is
+the empty platform and the on frame is the pink cone.
 
 Launch the dev client with a fixed offline username so the UUID-derived skin and the first-person hand
 are identical across launches:

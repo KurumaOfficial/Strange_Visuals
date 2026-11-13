@@ -26,7 +26,8 @@ Static world-effect captures from `tools/golden/capture-world.ps1` live in `curr
 The runs use the fixed offline username `KurumaDev`, which keeps the UUID-derived skin and first-person
 hand byte-stable. The BlockHighlight scenes keep the HUD visible because the vanilla block-outline pass
 is suppressed when the GUI is hidden; the hook draws the themed fill once per frame (vanilla calls the
-outline method twice), matching Soup's single `drawBox`. The Hitboxes pair uses a frozen husk with an
-empty loot table; the off frame is the entity without boxes, the on frame adds the themed hitbox. The
+outline method twice), matching Soup's single `drawBox`. The Hitboxes pair uses a static armor stand;
+the off frame is the bare entity, the on frame adds the themed hitbox. The armor stand has no
+head-tracking or idle animation, so the pair isolates the box instead of the entity pose. The
 ChinaHat pair hides the player body with invisibility and sets `rotationspeed=0`, leaving only the
 static pink cone in the on frame. `world/blockhighlight/` remains a historical pre-font reference.

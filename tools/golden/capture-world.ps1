@@ -132,14 +132,12 @@ Shot 'blockhighlight-partial'
 Show 'hitboxes' '6000' {
     Cmd @{ command = 'hide_gui'; hidden = $true } | Out-Null
     Cmd @{ command = 'set_feature'; feature = 'hitboxes'; enabled = $false } | Out-Null
-    Server 'difficulty normal'
-    Server 'summon minecraft:husk -36.5 101 -70.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",Rotation:[180f,0f]}'
+    Server 'summon minecraft:armor_stand -36.5 101 -70.5 {NoGravity:1b,Invulnerable:1b}'
 }
 Shot 'hitboxes-off'
 Cmd @{ command = 'set_feature'; feature = 'hitboxes'; enabled = $true } | Out-Null
 Start-Sleep -Seconds 1
 Shot 'hitboxes-on'
-Server 'difficulty peaceful'
 
 Show 'chinahat' '6000' {
     Cmd @{ command = 'hide_gui'; hidden = $true } | Out-Null
