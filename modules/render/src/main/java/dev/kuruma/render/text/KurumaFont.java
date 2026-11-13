@@ -13,6 +13,7 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.render.GuiVertex;
 import org.joml.Matrix3x2fc;
 
 import java.io.IOException;
@@ -271,7 +272,7 @@ public final class KurumaFont {
         float v,
         int color
     ) {
-        consumer.addVertexWith2DPose(pose, x, y).setColor(color).setUv(u, v);
+        GuiVertex.add(consumer, pose, x, y).setColor(color).setUv(u, v);
     }
 
     private Glyph glyph(char character) {

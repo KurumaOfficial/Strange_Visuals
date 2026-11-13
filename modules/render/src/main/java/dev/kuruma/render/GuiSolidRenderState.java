@@ -89,10 +89,10 @@ public record GuiSolidRenderState(
 
     @Override
     public void buildVertices(VertexConsumer consumer) {
-        consumer.addVertexWith2DPose(pose, x0, y0).setColor(color);
-        consumer.addVertexWith2DPose(pose, x0, y1).setColor(color);
-        consumer.addVertexWith2DPose(pose, x1, y1).setColor(color);
-        consumer.addVertexWith2DPose(pose, x1, y0).setColor(color);
+        GuiVertex.add(consumer, pose, x0, y0).setColor(color);
+        GuiVertex.add(consumer, pose, x0, y1).setColor(color);
+        GuiVertex.add(consumer, pose, x1, y1).setColor(color);
+        GuiVertex.add(consumer, pose, x1, y0).setColor(color);
     }
 
     @Override

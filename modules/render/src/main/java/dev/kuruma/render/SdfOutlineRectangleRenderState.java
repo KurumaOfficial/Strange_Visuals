@@ -127,7 +127,7 @@ public record SdfOutlineRectangleRenderState(
         int radiusFixed,
         int packedThickness
     ) {
-        consumer.addVertexWith2DPose(pose, x, y)
+        GuiVertex.add(consumer, pose, x, y)
             .setColor(color)
             .setUv(u, v)
             .setUv1(width, height)

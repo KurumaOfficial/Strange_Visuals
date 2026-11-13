@@ -417,6 +417,21 @@ The 10×20 s alternating frame-time A/B at ~1250 FPS had one batched phase pollu
 noise). The batch is kept for the allocation/state-count reduction, not as an FPS claim; vanilla
 already merges consecutive same-pipeline states into one draw, so no native draw call is removed.
 
+GUI vertex transform (`2026-11-13`): every GUI state used `VertexConsumer.addVertexWith2DPose`,
+whose default method creates a temporary `Vector2f`, transforms it and reads it back before calling
+`addVertex`. `GuiVertex.add` performs the same JOML arithmetic - `m00*x + m10*y + m20` and
+`m01*x + m11*y + m21` in the same evaluation order - and submits directly. All solid, SDF, text and
+GPS vertex paths now use it. `GuiVertexTest` compares the resulting float bits against
+`Matrix3x2f.transformPosition` for identity, translation, scale and rotation poses, so the transform
+is exact. A single-session toggle A/B on the all-on, no-target scene (8×20 s alternating, focus held)
+measured `0.6139 ms` / `1629 FPS` direct versus `0.6222 ms` / `1607 FPS` vanilla; all four pairs
+favored the direct path, a `1.33%` frame-time reduction. JFR showed no `Vector2f` samples in either
+steady-state arm, so the gain is the removed temporary-vector path and call overhead, not an
+allocation reduction claim. Static HUD goldens (armor, bossbars, crosshair, hotbar, itemoverlay,
+moduleslist, moduleslist-populated, scoreboard, tablist) stayed at 0 differing pixels; the remaining
+suite scenes are time-dependent (fire, notifications, 3D trinket, item/potion animations) and
+direct-versus-vanilla captures had an identical alpha channel. No visual change.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive

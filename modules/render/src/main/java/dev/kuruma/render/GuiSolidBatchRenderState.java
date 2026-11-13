@@ -64,10 +64,10 @@ public record GuiSolidBatchRenderState(
         for (int index = 0; index < count; index++) {
             int offset = index * 4;
             int color = colors[index];
-            consumer.addVertexWith2DPose(pose, geometry[offset], geometry[offset + 1]).setColor(color);
-            consumer.addVertexWith2DPose(pose, geometry[offset], geometry[offset + 3]).setColor(color);
-            consumer.addVertexWith2DPose(pose, geometry[offset + 2], geometry[offset + 3]).setColor(color);
-            consumer.addVertexWith2DPose(pose, geometry[offset + 2], geometry[offset + 1]).setColor(color);
+            GuiVertex.add(consumer, pose, geometry[offset], geometry[offset + 1]).setColor(color);
+            GuiVertex.add(consumer, pose, geometry[offset], geometry[offset + 3]).setColor(color);
+            GuiVertex.add(consumer, pose, geometry[offset + 2], geometry[offset + 3]).setColor(color);
+            GuiVertex.add(consumer, pose, geometry[offset + 2], geometry[offset + 1]).setColor(color);
         }
     }
 

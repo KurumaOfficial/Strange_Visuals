@@ -2,6 +2,7 @@ package dev.kuruma.features.hud.gps;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.render.GuiVertex;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
@@ -33,16 +34,16 @@ record GpsTextureQuad(
 ) implements GuiElementRenderState {
     @Override
     public void buildVertices(VertexConsumer consumer) {
-        consumer.addVertexWith2DPose(pose, x0, y1)
+        GuiVertex.add(consumer, pose, x0, y1)
             .setColor(bottomColor)
             .setUv(u0, v1);
-        consumer.addVertexWith2DPose(pose, x1, y1)
+        GuiVertex.add(consumer, pose, x1, y1)
             .setColor(bottomColor)
             .setUv(u1, v1);
-        consumer.addVertexWith2DPose(pose, x1, y0)
+        GuiVertex.add(consumer, pose, x1, y0)
             .setColor(topColor)
             .setUv(u1, v0);
-        consumer.addVertexWith2DPose(pose, x0, y0)
+        GuiVertex.add(consumer, pose, x0, y0)
             .setColor(topColor)
             .setUv(u0, v0);
     }

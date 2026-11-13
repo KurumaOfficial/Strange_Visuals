@@ -112,7 +112,7 @@ public record SdfRectangleRenderState(
         int radiusFixed,
         int softnessFixed
     ) {
-        consumer.addVertexWith2DPose(pose, x, y)
+        GuiVertex.add(consumer, pose, x, y)
             .setColor(color)
             .setUv(u, v)
             .setUv1(width, height)

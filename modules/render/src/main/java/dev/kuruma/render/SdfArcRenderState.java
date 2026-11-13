@@ -144,7 +144,7 @@ public record SdfArcRenderState(
         float normalY,
         float normalZ
     ) {
-        consumer.addVertexWith2DPose(pose, x, y)
+        GuiVertex.add(consumer, pose, x, y)
             .setColor(color)
             .setUv(u, v)
             .setUv1(size, radiusFixed)
