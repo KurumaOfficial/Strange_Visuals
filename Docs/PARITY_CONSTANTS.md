@@ -443,6 +443,21 @@ immutable per `KurumaFont`. The setup is now created once at atlas upload and re
 list. The moduleslist frame stayed byte-identical (0 differing pixels, 0 alpha differences). This is
 an allocation/CPU cleanup, not an FPS claim.
 
+Rejected micro-optimizations (`2026-11-13`): after the accepted GUI changes, three further ideas were
+implemented far enough to measure and then reverted. A direct-mapped geometry-bounds cache (reuse
+`ScreenRectangle`/`ScreenPosition` for identical pose and edges) added a ten-int key hash per state;
+the paired all-on A/B measured `1.1437` versus `1.1418 ms`, i.e. `0.17%` slower, so the hash cost was
+not paid back. Scoreboard text batching was not implemented because the whole Scoreboard module with
+15 rows measured `1720.7` versus `1727.0 FPS` on/off (inside the `±0.4%` scene noise), leaving no
+budget to recover. A conservative TargetRender frustum cull using the same `END_EXTRACTION` context
+as Hitboxes was prototyped behind a debug switch, but the off-screen benchmark could not keep the
+debug target in the retained `followtime` window reliably enough to produce a clean A/B; no measured
+gain was obtained, so the code and switch were reverted. The 11-argument bulk `VertexConsumer`
+call for ghosts was also rejected: `POSITION_TEX_COLOR` takes BufferBuilder's generic path, and the
+existing `GhostBillboardTest` correctly forbids writing the absent normal/overlay/light elements.
+The remaining Java samples are dominated by unavoidable `BufferBuilder` vertex writes; no production
+branch was added for any rejected item.
+
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
 stack and one solid/line group, and the vanilla GUI renderer already merges consecutive
