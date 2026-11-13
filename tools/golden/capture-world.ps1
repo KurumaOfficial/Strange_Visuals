@@ -128,6 +128,18 @@ $hit = Cmd @{ command = 'hit_result' }
 Write-Output "blockhighlight-partial hit=$($hit.type) block=$($hit.block)"
 Shot 'blockhighlight-partial'
 
+Show 'hitboxes' '6000' {
+    Cmd @{ command = 'hide_gui'; hidden = $true } | Out-Null
+    Cmd @{ command = 'set_feature'; feature = 'hitboxes'; enabled = $false } | Out-Null
+    Server 'difficulty normal'
+    Server 'summon minecraft:husk -36.5 101 -70.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f]}'
+}
+Shot 'hitboxes-off'
+Cmd @{ command = 'set_feature'; feature = 'hitboxes'; enabled = $true } | Out-Null
+Start-Sleep -Seconds 1
+Shot 'hitboxes-on'
+Server 'difficulty peaceful'
+
 Server 'tick unfreeze'
 Cmd @{ command = 'set_setting'; feature = 'aspectratio'; setting = 'factor'; value = 1.0 } | Out-Null
 Cmd @{ command = 'clouds'; mode = 'FANCY' } | Out-Null

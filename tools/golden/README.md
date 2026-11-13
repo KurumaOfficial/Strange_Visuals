@@ -83,8 +83,10 @@ clouds are off through the devtools `clouds` switch, and the server is frozen wi
 immediately before each shot. `bright` uses server time `18000`; the other scenes use `6000`.
 `time` uses the feature's default `12.0`, while `aspectratio` exercises factor `1.5` and `0.5`.
 
-Two full runs produced **0 differing pixels** for all eight images: `bright`, `fog`, `light`, `time`,
-`aspectratio`, `aspectratio-squeeze`, `blockhighlight` and `blockhighlight-partial`.
+Two full runs produced **0 differing pixels** for all ten images: `bright`, `fog`, `light`, `time`,
+`aspectratio`, `aspectratio-squeeze`, `blockhighlight`, `blockhighlight-partial`, `hitboxes-off` and
+`hitboxes-on`. The Hitboxes pair spawns a frozen, silent, invulnerable husk at a fixed position; the
+off frame proves the scene is otherwise identical and the on frame proves the feature draws.
 
 Launch the dev client with a fixed offline username so the UUID-derived skin and the first-person hand
 are identical across launches:

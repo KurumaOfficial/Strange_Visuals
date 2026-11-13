@@ -1261,7 +1261,11 @@ inside the animated-background noise.
 `WorldRenderEvents.AFTER_ENTITIES` and culls with the frustum captured in `END_EXTRACTION`. Fill and
 outline are emitted in separate passes because the world buffer source ends the previous shared
 batch when a different render type is requested. `HT-001..015` stay `CANDIDATE` until a Soup 1.21.4
-golden confirms the exact box shade, eyes line and debug-flag behavior.
+golden confirms the exact box shade, eyes line and debug-flag behavior. `current-world/hitboxes-off.png`
+and `hitboxes-on.png` now pin the Kuruma render path: the pair uses a frozen, silent, invulnerable husk
+on the stone platform, the off frame isolates the entity and the on frame adds the themed box; both
+matched with 0 differing pixels in same-session and cross-launch runs with the fixed `KurumaDev`
+username.
 
 Per-frame interpolation no longer allocates (`2026-11-12`). The renderer used to call
 `entity.getPosition(partialTick)`, subtract `position()` and `AABB.move(offset)` in both passes, which
