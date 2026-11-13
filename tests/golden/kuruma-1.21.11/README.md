@@ -21,11 +21,12 @@ against a second warm-up run; see the harness README for the exact list.
 
 Static world-effect captures from `tools/golden/capture-world.ps1` live in `current-world/`.
 `bright`, `fog`, `light`, `time`, `aspectratio`, `aspectratio-squeeze`, `blockhighlight`,
-`blockhighlight-partial`, `hitboxes-off` and `hitboxes-on` matched with 0 differing pixels across two
-full runs in one session and a third run after a full client relaunch. The runs use the fixed offline
-username `KurumaDev`, which keeps the UUID-derived skin and first-person hand byte-stable. The
-BlockHighlight scenes keep the HUD visible because the vanilla block-outline pass is suppressed when
-the GUI is hidden; the hook draws the themed fill once per frame (vanilla calls the outline method
-twice), matching Soup's single `drawBox`. The Hitboxes pair uses a frozen husk; the off frame is the
-entity without boxes, the on frame adds the themed hitbox. `world/blockhighlight/` remains a
-historical pre-font reference.
+`blockhighlight-partial`, `hitboxes-off`, `hitboxes-on`, `chinahat-off` and `chinahat-on` matched with
+0 differing pixels across two full runs in one session and a third run after a full client relaunch.
+The runs use the fixed offline username `KurumaDev`, which keeps the UUID-derived skin and first-person
+hand byte-stable. The BlockHighlight scenes keep the HUD visible because the vanilla block-outline pass
+is suppressed when the GUI is hidden; the hook draws the themed fill once per frame (vanilla calls the
+outline method twice), matching Soup's single `drawBox`. The Hitboxes pair uses a frozen husk with an
+empty loot table; the off frame is the entity without boxes, the on frame adds the themed hitbox. The
+ChinaHat pair hides the player body with invisibility and sets `rotationspeed=0`, leaving only the
+static pink cone in the on frame. `world/blockhighlight/` remains a historical pre-font reference.

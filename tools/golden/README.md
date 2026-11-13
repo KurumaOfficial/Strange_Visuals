@@ -83,10 +83,15 @@ clouds are off through the devtools `clouds` switch, and the server is frozen wi
 immediately before each shot. `bright` uses server time `18000`; the other scenes use `6000`.
 `time` uses the feature's default `12.0`, while `aspectratio` exercises factor `1.5` and `0.5`.
 
-Two full runs produced **0 differing pixels** for all ten images: `bright`, `fog`, `light`, `time`,
-`aspectratio`, `aspectratio-squeeze`, `blockhighlight`, `blockhighlight-partial`, `hitboxes-off` and
-`hitboxes-on`. The Hitboxes pair spawns a frozen, silent, invulnerable husk at a fixed position; the
-off frame proves the scene is otherwise identical and the on frame proves the feature draws.
+Two full runs produced **0 differing pixels** for all twelve images: `bright`, `fog`, `light`, `time`,
+`aspectratio`, `aspectratio-squeeze`, `blockhighlight`, `blockhighlight-partial`, `hitboxes-off`,
+`hitboxes-on`, `chinahat-off` and `chinahat-on`. The Hitboxes pair spawns a frozen, silent, invulnerable
+husk with `DeathLootTable:"minecraft:empty"` at a fixed position; the off frame proves the scene is
+otherwise identical and the on frame proves the feature draws. `ResetScene` also kills item entities,
+so a husk drop can never leak into a later scene. The ChinaHat pair uses third-person survival with
+invisibility, so the player model's idle pose cannot drift, and sets `rotationspeed=0` to freeze the
+`System.currentTimeMillis()` spin; the off frame is the empty platform and the on frame is the pink
+cone.
 
 Launch the dev client with a fixed offline username so the UUID-derived skin and the first-person hand
 are identical across launches:
@@ -96,7 +101,7 @@ are identical across launches:
 ```
 
 With that username, two full runs in one session and a third run after a full client relaunch produced
-**0 differing pixels** for all eight images. Without the fixed username, the offline profile picks a
+**0 differing pixels** for all twelve images. Without the fixed username, the offline profile picks a
 random skin per launch and the BlockHighlight frames cannot be compared byte-for-byte.
 
 The BlockHighlight scenes use `hide_gui=false` because the vanilla block-outline pass is suppressed

@@ -1393,6 +1393,11 @@ exact death/disable flow.
 (brim outline), both flushed once per frame. Non-self players render only when they are in the
 friend list and `renderonfriends` is on, matching Soup's friends-only cache. `CH-001..016` stay
 `CANDIDATE` until a Soup 1.21.4 golden confirms the exact cone proportions and gradient direction.
+`current-world/chinahat-off.png` and `chinahat-on.png` now pin the custom draw path: the scene uses
+third-person survival with invisibility so the drifting body pose cannot contaminate the frame, and
+`rotationspeed=0` freezes the `System.currentTimeMillis()` spin. The off frame is the empty stone
+platform; the on frame shows the pink cone at the fixed head anchor. Both matched with 0 differing
+pixels in same-session and cross-launch runs with the fixed `KurumaDev` username.
 
 ### 3.30. JumpCircles (Soup `JumpCircles` module)
 

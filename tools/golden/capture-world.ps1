@@ -42,6 +42,7 @@ function ResetScene {
     Server 'time set 6000'
     Server 'weather clear'
     Server 'kill @e[type=!player]'
+    Server 'kill @e[type=item]'
     Server 'fill -80 100 -60 10 140 -60 minecraft:air'
     Server 'fill -120 90 -40 40 160 -40 minecraft:air'
     Server 'setblock -37 101 -71 minecraft:air'
@@ -132,13 +133,31 @@ Show 'hitboxes' '6000' {
     Cmd @{ command = 'hide_gui'; hidden = $true } | Out-Null
     Cmd @{ command = 'set_feature'; feature = 'hitboxes'; enabled = $false } | Out-Null
     Server 'difficulty normal'
-    Server 'summon minecraft:husk -36.5 101 -70.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f]}'
+    Server 'summon minecraft:husk -36.5 101 -70.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",Rotation:[180f,0f]}'
 }
 Shot 'hitboxes-off'
 Cmd @{ command = 'set_feature'; feature = 'hitboxes'; enabled = $true } | Out-Null
 Start-Sleep -Seconds 1
 Shot 'hitboxes-on'
 Server 'difficulty peaceful'
+
+Show 'chinahat' '6000' {
+    Cmd @{ command = 'hide_gui'; hidden = $true } | Out-Null
+    Cmd @{ command = 'perspective'; mode = 'THIRD_PERSON_BACK' } | Out-Null
+    Server 'gamemode survival'
+    Server 'effect give @s minecraft:invisibility 999999 0 true'
+    Cmd @{ command = 'set_setting'; feature = 'chinahat'; setting = 'rotationspeed'; value = 0.0 } | Out-Null
+    Cmd @{ command = 'set_feature'; feature = 'chinahat'; enabled = $false } | Out-Null
+}
+Shot 'chinahat-off'
+Cmd @{ command = 'set_feature'; feature = 'chinahat'; enabled = $true } | Out-Null
+Start-Sleep -Seconds 1
+Shot 'chinahat-on'
+Cmd @{ command = 'set_setting'; feature = 'chinahat'; setting = 'rotationspeed'; value = -0.2 } | Out-Null
+Cmd @{ command = 'set_feature'; feature = 'chinahat'; enabled = $false } | Out-Null
+Cmd @{ command = 'perspective'; mode = 'FIRST_PERSON' } | Out-Null
+Server 'effect clear @s'
+Server 'gamemode spectator'
 
 Server 'tick unfreeze'
 Cmd @{ command = 'set_setting'; feature = 'aspectratio'; setting = 'factor'; value = 1.0 } | Out-Null
