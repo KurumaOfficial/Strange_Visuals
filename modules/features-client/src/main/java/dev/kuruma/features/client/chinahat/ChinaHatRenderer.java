@@ -126,12 +126,14 @@ final class ChinaHatRenderer {
         float partialTick,
         float spin
     ) {
-        Vec3 pos = player.getPosition(partialTick);
+        double x = Mth.lerp(partialTick, player.xo, player.getX());
+        double y = Mth.lerp(partialTick, player.yo, player.getY());
+        double z = Mth.lerp(partialTick, player.zo, player.getZ());
         float lift = player.getItemBySlot(EquipmentSlot.HEAD).isEmpty() ? 0.0f : HELMET_LIFT;
         pose.translate(
-            pos.x - cameraPos.x,
-            pos.y + player.getBbHeight() + lift - cameraPos.y,
-            pos.z - cameraPos.z
+            x - cameraPos.x,
+            y + player.getBbHeight() + lift - cameraPos.y,
+            z - cameraPos.z
         );
         float headYaw = Mth.lerp(partialTick, player.yHeadRotO, player.getYHeadRot());
         float headPitch = Mth.lerp(partialTick, player.xRotO, player.getXRot());

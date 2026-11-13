@@ -1397,7 +1397,11 @@ friend list and `renderonfriends` is on, matching Soup's friends-only cache. `CH
 third-person survival with invisibility so the drifting body pose cannot contaminate the frame, and
 `rotationspeed=0` freezes the `System.currentTimeMillis()` spin. The off frame is the empty stone
 platform; the on frame shows the pink cone at the fixed head anchor. Both matched with 0 differing
-pixels in same-session and cross-launch runs with the fixed `KurumaDev` username.
+pixels in same-session and cross-launch runs with the fixed `KurumaDev` username. The two draw passes
+used to call `Entity.getPosition(partialTick)` for every player, allocating one `Vec3` per player per
+pass. The anchor now uses the three `Mth.lerp` components of the same `xo/yo/zo → getX/getY/getZ`
+interpolation, so the result is bit-identical and the per-frame allocation is gone; the 12-frame
+capture stayed at 0 differing pixels. The feature is off by default, so no FPS claim is made.
 
 ### 3.30. JumpCircles (Soup `JumpCircles` module)
 
