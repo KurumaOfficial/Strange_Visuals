@@ -459,7 +459,11 @@ A UV-free ghost pipeline (`POSITION_COLOR` plus `particle_ghost.vsh` reconstruct
 corners from `gl_VertexID`) removed one UV write and eight bytes per vertex but measured `0.4737`
 versus `0.4716 ms` (`0.44%` slower, two of four pairs) on the frozen Ghosts scene, so it was reverted
 before production. The remaining Java samples are dominated by unavoidable `BufferBuilder` vertex
-writes; no production branch was added for any rejected item.
+writes; no production branch was added for any rejected item. The ModulesList side-line batch was
+also measured separately: collapsing its 49 consecutive `GUI_SOLID` states into one
+`GuiSolidBatchRenderState` cost `0.8485` versus `0.8411 ms` (`0.89%` slower, two of four pairs) in
+the 49-row list scene, because vanilla already merges those consecutive states while the per-frame
+arrays and union bounds remain. Reverted.
 
 Native draw-reduction check (`2026-11-12`): after the merged SDF panel, the ModulesList panel and
 text batches and the pre-sized builders, each HUD module submits at most one panel batch, one text
