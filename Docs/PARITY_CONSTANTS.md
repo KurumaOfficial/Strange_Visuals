@@ -323,7 +323,13 @@ crystals, trails and the other world features inside ±0.06 ms of the baseline i
 phases; the later `fakeplayer` phases were discarded because the focus keepalive expired and the
 client fell to the 30 FPS AFK cap. The HUD is the only remaining block large enough to see, and its
 accepted reductions are already in: batching the panel and text states took the singleplayer HUD
-from `1.300` to `0.864 ms`; on the dedicated client it is `0.2915 ms`. Reducing it further would
+from `1.300` to `0.864 ms`; on the dedicated client it is `0.2915 ms`.
+
+Focused HUD ablation after the allocation pass (`2026-11-13`): all 49 features on, no target and no
+world entities, `1262x673`, eight balanced 15 s phases. HUD visible `0.6069 ms` / `1648 FPS`, hidden
+`0.5345 ms` / `1871 FPS`, so the HUD costs `0.0723 ms` in that lighter scene. This is a scene-specific
+measurement, not a replacement for the `0.2915 ms` dedicated baseline; the allocation-only changes
+are visually neutral and no FPS improvement is claimed. Reducing it further would
 require replacing the GUI mesh with an offscreen texture (native draw reduction) or changing
 vanilla terrain submission, both of which carry a real pixel-parity risk and are outside the safe
 scope of this pass.
