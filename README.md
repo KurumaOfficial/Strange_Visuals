@@ -8,6 +8,7 @@ Pre-alpha. Phase 0 infrastructure is in place:
 
 - Gradle `9.8.1`, Loom `1.15.5` (ADR-0001 fallback), Java `21`, Mojang mappings.
 - Modules: `kuruma-api`, `kuruma-core`, `kuruma-hooks`, `kuruma-render`, `kuruma-features-client`, `kuruma-features-hud`, `kuruma-themes-gui`; debug-only `kuruma-devtools`.
+- **Known gap:** the legacy-style switchable GUI/HUD theme stack and the custom main menu are not ported yet. The tree currently registers **1 GUI theme**, **0 HUD themes**, has **17 HUD renderers wired directly inside `features-hud`**, and **no `mainmenu` module**. See `Docs/004__STYLE_AND_MENU_GAP_AUDIT.md` for the exact legacy↔current inventory and the phased plan (`INFRA-29..32`).
 - Two bundles: release (`kuruma-<version>.jar`) without devtools, and debug (`kuruma-<version>-debug.jar`) with per-frame logs, HTTP API and MCP.
 - Single release bundle with nested module JARs (`META-INF/jars/*`).
 - Settings DSL and atomic JSON config (`config/kuruma/client.json`, `schemaVersion` 1).
