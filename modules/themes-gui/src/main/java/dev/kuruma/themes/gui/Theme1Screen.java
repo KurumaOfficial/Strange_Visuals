@@ -222,9 +222,9 @@ public final class Theme1Screen extends Screen {
         } else if (homeOpen) {
             int contentY = menuY + 32;
             friendsPanel.position(menuX + 41, contentY, 120);
-            friendsPanel.render(graphics, mouseX, mouseY, palette, accent);
+            friendsPanel.render(graphics, mouseX, mouseY, palette, accent, frameSeconds);
             configPanel.position(menuX + 171, contentY, 140);
-            configPanel.render(graphics, mouseX, mouseY, palette, accent);
+            configPanel.render(graphics, mouseX, mouseY, palette, accent, frameSeconds);
         } else if (personalInfoOpen) {
             activityPanel.position(menuX + 33, menuY + 35);
             activityPanel.render(graphics, mouseX, mouseY, palette, accent);
@@ -233,7 +233,6 @@ public final class Theme1Screen extends Screen {
             List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
             drawCards(graphics, cards, mouseX, mouseY, palette, accent, frameSeconds, scale);
         }
-
         descriptionTooltip.update(hoveredDescription(mouseX, mouseY));
         descriptionTooltip.render(graphics, palette, width, height, menuX, menuY, MENU_WIDTH);
 

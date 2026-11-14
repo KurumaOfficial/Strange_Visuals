@@ -12,11 +12,14 @@ The header carries the `54x16` user card: local skin face, online dot, username 
 
 `theme1/home.png` — Home tab on the same build, captured through the debug `menu_tab home`
 command instead of pixel clicks. It shows Soup's `120` px Friends panel at `menuX + 41` and
-`140` px Configs panel at `menuX + 171`, both with the `18` px header, `15` px input, `14` px rows,
-`2` px gap, `9` px padding and `130` px minimum height. The Friends field uses Soup's
-`Search or add...` placeholder and `Search or Enter to add` instruction. The active `default`
-profile has a circular accent dot; the row itself keeps the accent border/text and the ` (Active)`
-suffix. The label is width-clipped so the suffix never runs into the dot or icons.
+`140` px Config Manager panel at `menuX + 171`, both with the `18` px header, `15` px input,
+`14` px rows, `2` px gap, `9` px padding and `130` px minimum height. Panels rest at Soup's `0.95`
+hover scale with `0.56` outline alpha and grow to `1.0` on hover; input fields use the `0.5`→`0.8`
+`guiRectColor` fill with a full outline. Titles and empty states match Soup (`Friends List`,
+`Config Manager`, `No friends :(`, `Add friends here!`). The active `default` profile has a circular
+accent dot; the row keeps the accent border/text and the ` (Active)` suffix, and its label is
+width-clipped so the suffix never runs into the dot or icons. The built-in profile name stays
+lowercase because it is the real profile id, unlike Soup's `Default`.
 
 `theme1/friends-filter.png` — Friends filter with Steve/Alex/Notch present and `st` typed. Only
 `Steve` remains; the instruction changes to `Enter to add friend`. Deleting the visible row removes

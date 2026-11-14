@@ -24,8 +24,10 @@ constants can differ even when the Soup geometry matches.
   sprite animates, so a frame with a clear tint and no close flame particles was selected.
 - `menu-*.png`: the Theme 1 menu opened through the harness `open_menu` command. Cursor parked at
   `5,5` for idle captures; `menu-hover.png` parks it over the first `Visuals` card. Cards rest at
-  Soup's `0.95` hover scale, `menu-hover.png` shows the hovered `1.0` state. `menu-stats.png` was
-  opened by clicking the user card, which is Soup's Personal Info entry point.
+  Soup's `0.95` hover scale, `menu-hover.png` shows the hovered `1.0` state. `menu-home.png` uses
+  the harness `menu_category home` command after `open_menu` (the singleton is required because
+  Home resolves `MenuScreen.INSTANCE`). `menu-stats.png` was opened by clicking the user card,
+  which is Soup's Personal Info entry point.
 
 ## Files
 
@@ -81,6 +83,7 @@ constants can differ even when the Soup geometry matches.
 | `menu-visuals.png` | Theme 1 menu, `Visuals`, idle card scale `0.95`. |
 | `menu-hover.png` | Theme 1 menu, `Visuals`, first card hovered at scale `1.0`. |
 | `menu-client.png` | Theme 1 menu, `Client`, enabled `Theme`/`KeyBind`/`Language` outlines. |
+| `menu-home.png` | Theme 1 Home, idle Friends/Config panels with Soup copy. |
 | `menu-stats.png` | Personal Info (`Stats`) opened from the user card; activity calendar, 3 h 42 m total. |
 
 ## What the audit changed in Kuruma
@@ -116,3 +119,7 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
   `4x4` cells on `#181820`, `lighter(2)` hover, month labels without overlap filtering, legend,
   total-playtime and tooltip coordinates, plus the `Stats` title. Grid and legend are two batched
   SDF draws; measured text/cell boxes match Soup within 1–2 px from font rasterisation.
+- Home now matches `menu-home.png`: Friends/Config panels at Soup's `0.95` idle hover scale,
+  `0.56` outline alpha, no header divider, `0.5`→`0.8` input fill with a full outline, and Soup's
+  `Friends List` / `Config Manager` copy. Config panel `455..719` vs Soup `454..719`; the built-in
+  profile name remains Kuruma's lowercase `default`.

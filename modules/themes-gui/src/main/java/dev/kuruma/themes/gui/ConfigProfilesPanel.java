@@ -49,6 +49,7 @@ final class ConfigProfilesPanel {
     private final String activeIndicator;
     private final TextInputModel input = new TextInputModel();
     private final TextInputModel renameInput = new TextInputModel();
+    private final CardHover hover = new CardHover();
     private final List<ConfigProfile> cached = new ArrayList<>();
     private final List<ConfigProfile> visible = new ArrayList<>();
     private final Map<ConfigProfile, String> labels = new HashMap<>();
@@ -98,13 +99,37 @@ final class ConfigProfilesPanel {
         cancelRename();
     }
 
-    void render(GuiGraphics graphics, int mouseX, int mouseY, ThemePalette palette, int accent) {
+    void render(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent,
+        float frameSeconds
+    ) {
         refresh();
         List<ConfigProfile> visible = visibleProfiles();
         height = computeHeight(visible);
+        float scale = hover.update(hovered(mouseX, mouseY), frameSeconds);
+        boolean scaled = scale != 1.0f;
+        if (scaled) {
+            float centerX = x + width / 2.0f;
+            float centerY = y + height / 2.0f;
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(centerX, centerY);
+            graphics.pose().scale(scale, scale);
+            graphics.pose().translate(-centerX, -centerY);
+        }
         drawFrame(graphics, palette, accent);
-        drawInput(graphics, palette, accent);
+        drawInput(graphics, mouseX, mouseY, palette, accent);
         drawList(graphics, visible, mouseX, mouseY, palette, accent);
+        if (scaled) {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    private boolean hovered(int mouseX, int mouseY) {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 
     boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -297,7 +322,7 @@ final class ConfigProfilesPanel {
             5,
             GuiPaint.SOFTNESS,
             palette.mainGuiColor(),
-            palette.outlineColor()
+            GuiPaint.withAlpha(palette.outlineColor(), 0.56f)
         );
         KurumaRender.gradientRoundedRectCorners(
             graphics,
@@ -321,20 +346,20 @@ final class ConfigProfilesPanel {
             palette.textColor(),
             14
         );
-        GuiPaint.fill(
-            graphics,
-            x + 1,
-            y + HEADER_HEIGHT,
-            width - 2,
-            1,
-            GuiPaint.withAlpha(palette.outlineColor(), 0.6f)
-        );
     }
 
-    private void drawInput(GuiGraphics graphics, ThemePalette palette, int accent) {
+    private void drawInput(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent
+    ) {
         int inputY = y + HEADER_HEIGHT + PADDING;
         int fieldX = x + PADDING;
         int fieldWidth = width - PADDING * 2;
+        boolean active = input.typing()
+            || GuiPaint.hovered(mouseX, mouseY, fieldX, inputY, fieldWidth, INPUT_HEIGHT);
         GuiPaint.outlinedRoundedRect(
             graphics,
             fieldX,
@@ -343,8 +368,8 @@ final class ConfigProfilesPanel {
             INPUT_HEIGHT,
             2,
             GuiPaint.SOFTNESS,
-            GuiPaint.opaqueMix(palette.mainGuiColor(), palette.guiRectColor(), 0.6f),
-            input.typing() ? accent : palette.outlineColor()
+            GuiPaint.opaqueMix(palette.mainGuiColor(), palette.guiRectColor(), active ? 0.8f : 0.5f),
+            palette.outlineColor()
         );
         String visible = input.value();
         int textColor = visible.isEmpty() ? palette.descriptionColor() : palette.textColor();

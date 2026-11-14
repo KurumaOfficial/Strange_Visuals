@@ -30,9 +30,6 @@ final class FeatureCard {
         "kuruma_themes_gui",
         "textures/gui/check.png"
     );
-    private static final float IDLE_SCALE = 0.95f;
-    private static final float HOVER_SCALE = 1.0f;
-    private static final float HOVER_RATE = 14.0f;
     private static final float OUTLINE_ALPHA = 0.56f;
 
     private final Feature feature;
@@ -52,7 +49,7 @@ final class FeatureCard {
     private int height;
     private boolean collapsed;
     private boolean binding;
-    private float hoverProgress;
+    private final CardHover hover = new CardHover();
     private int bindKeyCache = Integer.MIN_VALUE;
     private boolean bindBindingCache;
     private String bindLabelCache = "";
@@ -138,8 +135,7 @@ final class FeatureCard {
         float frameSeconds
     ) {
         boolean enabled = catalog.isEnabled(feature.id());
-        updateHover(mouseX, mouseY, frameSeconds);
-        float scale = IDLE_SCALE + (HOVER_SCALE - IDLE_SCALE) * hoverProgress;
+        float scale = hover.update(isHover(mouseX, mouseY), frameSeconds);
         boolean scaled = scale != 1.0f;
         if (scaled) {
             float centerX = x + width / 2.0f;
@@ -244,21 +240,6 @@ final class FeatureCard {
         }
         if (scaled) {
             graphics.pose().popMatrix();
-        }
-    }
-
-    /**
-     * Eases the card towards Soup's idle {@code 0.95} or hovered {@code 1.0} scale.
-     */
-    private void updateHover(int mouseX, int mouseY, float frameSeconds) {
-        float target = isHover(mouseX, mouseY) ? 1.0f : 0.0f;
-        if (hoverProgress == target) {
-            return;
-        }
-        float step = Math.min(1.0f, Math.max(0.0f, frameSeconds) * HOVER_RATE);
-        hoverProgress += (target - hoverProgress) * step;
-        if (Math.abs(target - hoverProgress) <= 0.002f) {
-            hoverProgress = target;
         }
     }
 

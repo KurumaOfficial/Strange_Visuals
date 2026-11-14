@@ -552,6 +552,11 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | STATS-005 | `STATS_TOTAL` | `(x+4, y+55)`, font 12, `Xh Ym` | Soup `ActivityCalendarComponent` | Stats | Total line | `CANDIDATE` |
 | STATS-006 | `STATS_LEGEND` | `(gridX+103.5, gridY+7×step+5)`, font 8 | Soup `ActivityCalendarComponent` | Stats | Legend | `CANDIDATE` |
 | STATS-007 | `STATS_TOOLTIP` | `guiRectColor` alpha `0.9`, 26 px, date `+6` / time `+18` | Soup `ActivityCalendarComponent` | Stats | Tooltip | `CANDIDATE` |
+| HOME-001 | `HOME_PANEL_SCALE` | `0.95` idle → `1.0` hover, 200 ms | Soup `FriendsListComponent` / `ConfigManagerComponent` | Home | Panel scale | `CANDIDATE` |
+| HOME-002 | `HOME_PANEL_OUTLINE` | alpha `0.56` | Soup Home components | Home | Outline | `CANDIDATE` |
+| HOME-003 | `HOME_HEADER` | 18 px, `guiRectColor2`, top radius 5 | Soup Home components | Home | Header | `CANDIDATE` |
+| HOME-004 | `HOME_INPUT_FILL` | `guiRectColor` alpha `0.5` idle / `0.8` active | Soup Home components | Home | Input field | `CANDIDATE` |
+| HOME-005 | `HOME_PANEL_POS` | Friends `menuX+41` 120 px; Configs `+130` 140 px; `menuY+32` | Soup `CategoryComponent` | Home | Layout | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |
