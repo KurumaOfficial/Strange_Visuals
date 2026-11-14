@@ -1367,6 +1367,7 @@
   "category.search": "Search",
   "ui.config_manager": "Configs",
   "ui.config.placeholder": "Config name",
+  "ui.config.active_indicator": " (Active)",
   "ui.config.instruction_empty": "Enter a name to save a new config",
   "ui.config.instruction_exists": "Enter to load this config",
   "ui.config.instruction_new": "Enter to save this config",

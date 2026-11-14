@@ -255,13 +255,10 @@ public final class Theme1Screen extends Screen {
     }
 
     private void drawTitle(GuiGraphics graphics, ThemePalette palette) {
-        if (searchField.width() > 26.0f) {
-            return;
-        }
         String title = context.localization().get(titleKey());
         int titleWidth = Math.round(KurumaFonts.width(title, 14));
         int pillWidth = titleWidth + 8;
-        int pillX = menuX + 60;
+        int pillX = menuX + 60 + Math.round(searchField.animationProgress() * 61.0f);
         int pillY = menuY + 5;
         GuiPaint.outlinedRoundedRect(
             graphics,

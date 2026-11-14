@@ -526,6 +526,7 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | PROFILE-005 | `PROFILE_INLINE_X` | rowX + 5 | Soup `renderInlineEditField` | Inline rename | Левый отступ поля | `CANDIDATE` |
 | PROFILE-006 | `PROFILE_INLINE_WIDTH` | rowWidth − 2 × 9 − 50 | Soup `renderInlineEditField` | Inline rename | Ширина scissor-окна | `CANDIDATE` |
 | PROFILE-007 | `PROFILE_INLINE_FONT` | 12 | Soup inline edit font | Inline rename | Размер текста/caret | `CANDIDATE` |
+| PROFILE-008 | `PROFILE_ACTIVE_INDICATOR` | ` (Active)` / ` (Активен)` | Soup `ui.config.active_indicator` | Active row | Пометка активного профиля | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |
@@ -551,8 +552,9 @@ Soup-компоненте календаря. `PROFILE-*`/`ACTIVITY-*` — ко�
 | SEARCH-009 | `SEARCH_SHORTCUT` | `Ctrl+F` | Soup `MenuScreen.keyPressed` | Header | Фокус из любой вкладки | `CANDIDATE` |
 | SEARCH-010 | `SEARCH_AUTOCOMPLETE_KEY` | `Tab` | Soup `SearchComponent` | Header | Принятие первого совпадения | `CANDIDATE` |
 | SEARCH-011 | `SEARCH_MATCH_SCOPE` | module name, setting name/description, enum/multi-select labels | Soup `SearchComponent` + Kuruma index | Results | Полнота поиска | `CANDIDATE` |
+| SEARCH-012 | `SEARCH_TITLE_SHIFT` | 61 px | Soup `BackgroundComponent.categoryOffsetX` | Header title | Сдвиг title при раскрытии поиска | `CANDIDATE` |
 
-`SEARCH-001..006` and `SEARCH-009..011` follow Soup's header geometry and search scope.
+`SEARCH-001..006` and `SEARCH-009..012` follow Soup's header geometry and search scope.
 `SEARCH-007` is a Kuruma timing: exponential expansion at 22/s instead of Soup's frame-rate
 dependent lerp. `SEARCH-008` is defensive; the visible width still enforces the 59 px text budget.
 

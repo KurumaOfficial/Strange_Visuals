@@ -12,8 +12,10 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -44,10 +46,12 @@ final class ConfigProfilesPanel {
 
     private final ConfigProfileService profiles;
     private final LocalizationService localization;
+    private final String activeIndicator;
     private final TextInputModel input = new TextInputModel();
     private final TextInputModel renameInput = new TextInputModel();
     private final List<ConfigProfile> cached = new ArrayList<>();
     private final List<ConfigProfile> visible = new ArrayList<>();
+    private final Map<ConfigProfile, String> labels = new HashMap<>();
     private int visibleVersion = -1;
     private int x;
     private int y;
@@ -61,6 +65,7 @@ final class ConfigProfilesPanel {
     ConfigProfilesPanel(ConfigProfileService profiles, LocalizationService localization) {
         this.profiles = profiles;
         this.localization = localization;
+        this.activeIndicator = localization.get("ui.config.active_indicator");
     }
 
     /**
@@ -435,9 +440,7 @@ final class ConfigProfilesPanel {
                 fill,
                 outline
             );
-            String label = profile.name().length() > 13
-                ? profile.name().substring(0, 13) + "..."
-                : profile.name();
+            String label = rowLabel(profile);
             int textColor = profile.active() ? accent : palette.textColor();
             if (profile.name().equals(renaming)) {
                 drawInlineEdit(graphics, entryY, palette);
@@ -524,6 +527,25 @@ final class ConfigProfilesPanel {
         renameInput.blur();
     }
 
+    private String rowLabel(ConfigProfile profile) {
+        String cachedLabel = labels.get(profile);
+        if (cachedLabel != null) {
+            return cachedLabel;
+        }
+        String suffix = profile.active() ? activeIndicator : "";
+        String label = profile.name();
+        int maxWidth = width - PADDING * 2 - 50;
+        if (KurumaFonts.width(label + suffix, 12) > maxWidth) {
+            while (!label.isEmpty() && KurumaFonts.width(label + "..." + suffix, 12) > maxWidth) {
+                label = label.substring(0, label.length() - 1);
+            }
+            label += "...";
+        }
+        label += suffix;
+        labels.put(profile, label);
+        return label;
+    }
+
     private void drawInlineEdit(GuiGraphics graphics, int entryY, ThemePalette palette) {
         int fieldX = x + PADDING + 5;
         int fieldWidth = width - PADDING * 2 - 50;
@@ -586,6 +608,7 @@ final class ConfigProfilesPanel {
         lastRefresh = now;
         cached.clear();
         cached.addAll(profiles.profiles());
+        labels.clear();
         if (renaming == null) {
             rebuildVisible(input.value().trim().toLowerCase(Locale.ROOT));
         }

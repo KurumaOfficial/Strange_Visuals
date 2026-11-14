@@ -52,6 +52,11 @@ final class SearchField {
         return width;
     }
 
+    float animationProgress() {
+        return Math.max(0.0f, Math.min(1.0f,
+            (width - COLLAPSED_WIDTH) / (float) (EXPANDED_WIDTH - COLLAPSED_WIDTH)));
+    }
+
     void focus() {
         input.focus();
     }

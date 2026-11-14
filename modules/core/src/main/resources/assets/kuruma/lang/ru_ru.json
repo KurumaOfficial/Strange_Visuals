@@ -1367,6 +1367,7 @@
   "category.search": "Поиск",
   "ui.config_manager": "Конфиги",
   "ui.config.placeholder": "Название конфига",
+  "ui.config.active_indicator": " (Активен)",
   "ui.config.instruction_empty": "Введите имя, чтобы сохранить конфиг",
   "ui.config.instruction_exists": "Enter — загрузить конфиг",
   "ui.config.instruction_new": "Enter — сохранить конфиг",

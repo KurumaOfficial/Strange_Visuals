@@ -12,7 +12,8 @@ the Soup-style module bind box: `N/A` when unbound, or the current key/mouse nam
 command instead of pixel clicks. It shows Soup's `120` px Friends panel at `menuX + 41` and
 `140` px Configs panel at `menuX + 171`, both with the `18` px header, `15` px input, `14` px rows,
 `2` px gap, `9` px padding and `130` px minimum height. The active `default` profile has a circular
-accent dot; the row itself keeps the accent border/text.
+accent dot; the row itself keeps the accent border/text and the ` (Active)` suffix. The label is
+width-clipped so the suffix never runs into the dot or icons.
 
 `theme1/config-edit.png` — inline profile rename started from the edit icon. The row replaces its
 label with a caret-and-scroll text field clipped by a scissor window; Enter commits, Escape cancels,
@@ -28,9 +29,10 @@ fill rather than the darker rectangle color so the grid stays visible on the dar
 `theme1/search.png` — Search tab captured through `menu_tab search` with `query=watermark`. It
 shows the focused-state accent field, the `Search` title pill and the filtered `Watermark` card.
 `theme1/search-typing.png` shows the expanded field while typing `water`: the dim `mark` suffix is
-the autocomplete suggestion accepted by `Tab`. `Ctrl+F` focuses and clears the field; the same index
-also matches setting names/descriptions and enum/multi-select option labels, and an empty result
-renders the centered `Nothing found` state.
+the autocomplete suggestion accepted by `Tab`, and the title pill shifts right by Soup's `61` px
+instead of disappearing. `Ctrl+F` focuses and clears the field; the same index also matches setting
+names/descriptions and enum/multi-select option labels, and an empty result renders the centered
+`Nothing found` state.
 
 `theme1/tooltip.png` — module description tooltip while hovering the `Fake Player` card. The box
 uses the Soup-style rounded panel, 300 px word wrap, a 10 px screen clamp and the below-menu fallback
