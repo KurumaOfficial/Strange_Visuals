@@ -42,11 +42,14 @@ playtime data differs.
 
 `theme1/search.png` — Search tab captured through `menu_tab search` with `query=watermark`. It
 shows the focused-state accent field, the `Search` title pill and the filtered `Watermark` card.
-`theme1/search-typing.png` shows the expanded field while typing `water`: the dim `mark` suffix is
-the autocomplete suggestion accepted by `Tab`, and the title pill shifts right by Soup's `61` px
-instead of disappearing. `Ctrl+F` focuses and clears the field; the same index also matches setting
-names/descriptions and enum/multi-select option labels, and an empty result renders the centered
-`Nothing found` state.
+`theme1/search-typing.png` shows the expanded field while typing `water`: typed text is Soup's
+description color, the dim `mark` suffix is the regular-Inter autocomplete suggestion accepted by
+`Tab` (`0x77777777`), and the title pill shifts right by Soup's `61` px instead of disappearing.
+Field bounds (`174..329 / 18..51`), typed-text and suffix brightness match `menu-search-typing.png`.
+`Ctrl+F` focuses and clears the field; the same index also matches setting names/descriptions and
+enum/multi-select option labels. `theme1/search-empty.png` shows the local `Nothing found` /
+`Try another query` state; Soup's `menu-search-empty.png` leaves the content area blank, which is a
+deliberate Kuruma adaptation rather than a layout difference.
 
 `theme1/tooltip.png` — module description tooltip while hovering the `Fake Player` card. The box
 uses the Soup-style rounded panel, 300 px word wrap, a 10 px screen clamp and the below-menu fallback

@@ -557,6 +557,12 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | HOME-003 | `HOME_HEADER` | 18 px, `guiRectColor2`, top radius 5 | Soup Home components | Home | Header | `CANDIDATE` |
 | HOME-004 | `HOME_INPUT_FILL` | `guiRectColor` alpha `0.5` idle / `0.8` active | Soup Home components | Home | Input field | `CANDIDATE` |
 | HOME-005 | `HOME_PANEL_POS` | Friends `menuX+41` 120 px; Configs `+130` 140 px; `menuY+32` | Soup `CategoryComponent` | Home | Layout | `CANDIDATE` |
+| SEARCH-001 | `SEARCH_FIELD_SIZE` | `17` collapsed / `78` expanded, height 17 | Soup `SearchComponent` | Search | Field | `CANDIDATE` |
+| SEARCH-002 | `SEARCH_TEXT_COLOR` | description color, caret white | Soup `SearchComponent` | Search | Input text | `CANDIDATE` |
+| SEARCH-003 | `SEARCH_AUTOCOMPLETE` | Inter regular 12, `0x77777777` | Soup `SearchComponent` | Search | Completion suffix | `CANDIDATE` |
+| SEARCH-004 | `SEARCH_TEXT_ORIGIN` | `x+4`, `y+7`; caret `y+5`, 1×7 | Soup `SearchComponent` | Search | Text placement | `CANDIDATE` |
+| SEARCH-005 | `SEARCH_TITLE_SHIFT` | `61` px × progress | Soup `BackgroundComponent` | Search | Title pill | `CANDIDATE` |
+| SEARCH-006 | `SEARCH_EMPTY_STATE` | локальный `Nothing found` / `Try another query` | Kuruma adaptation | Search | No results | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |

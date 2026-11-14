@@ -2,6 +2,7 @@ package dev.kuruma.themes.gui;
 
 import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
@@ -147,27 +148,28 @@ final class SearchField {
             graphics,
             value,
             textX,
-            y + 5,
-            value.isEmpty() ? palette.descriptionColor() : palette.textColor(),
+            y + 7,
+            palette.descriptionColor(),
             12
         );
         if (input.typing() && !suggestion.isEmpty() && suggestion.length() > value.length()) {
             String suffix = suggestion.substring(value.length());
             float used = KurumaFonts.width(value, 12);
             if (used + KurumaFonts.width(suffix, 12) <= textWidth) {
-                GuiPaint.text(
+                KurumaRender.text(
                     graphics,
                     suffix,
                     textX + Math.round(used),
-                    y + 5,
-                    GuiPaint.withAlpha(palette.descriptionColor(), 0.45f),
-                    12
+                    y + 7,
+                    0x77777777,
+                    12,
+                    KurumaFontFamily.INTER
                 );
             }
         }
         if (input.typing() && System.currentTimeMillis() % 1000 < 500) {
             int caretX = x + 4 + Math.round(input.caretX(12, textWidth));
-            GuiPaint.fill(graphics, caretX, y + 3, 1, HEIGHT - 6, 0xFFFFFFFF);
+            GuiPaint.fill(graphics, caretX, y + 5, 1, 7, 0xFFFFFFFF);
         }
     }
 

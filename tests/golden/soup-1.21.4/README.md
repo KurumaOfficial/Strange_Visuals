@@ -26,8 +26,9 @@ constants can differ even when the Soup geometry matches.
   `5,5` for idle captures; `menu-hover.png` parks it over the first `Visuals` card. Cards rest at
   Soup's `0.95` hover scale, `menu-hover.png` shows the hovered `1.0` state. `menu-home.png` uses
   the harness `menu_category home` command after `open_menu` (the singleton is required because
-  Home resolves `MenuScreen.INSTANCE`). `menu-stats.png` was opened by clicking the user card,
-  which is Soup's Personal Info entry point.
+  Home resolves `MenuScreen.INSTANCE`). `menu-search*.png` use the harness `search` command with
+  `query` and `typing`; the typing frame waited five seconds for Soup's delta-based width animation.
+  `menu-stats.png` was opened by clicking the user card, which is Soup's Personal Info entry point.
 
 ## Files
 
@@ -84,6 +85,9 @@ constants can differ even when the Soup geometry matches.
 | `menu-hover.png` | Theme 1 menu, `Visuals`, first card hovered at scale `1.0`. |
 | `menu-client.png` | Theme 1 menu, `Client`, enabled `Theme`/`KeyBind`/`Language` outlines. |
 | `menu-home.png` | Theme 1 Home, idle Friends/Config panels with Soup copy. |
+| `menu-search.png` | Search for `watermark`, committed query; collapsed field and filtered card. |
+| `menu-search-typing.png` | Search field typing `wate`; regular-Inter `rmark` autocomplete suffix. |
+| `menu-search-empty.png` | Query `zzzz`; Soup leaves the content area blank. |
 | `menu-stats.png` | Personal Info (`Stats`) opened from the user card; activity calendar, 3 h 42 m total. |
 
 ## What the audit changed in Kuruma
@@ -123,3 +127,7 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
   `0.56` outline alpha, no header divider, `0.5`→`0.8` input fill with a full outline, and Soup's
   `Friends List` / `Config Manager` copy. Config panel `455..719` vs Soup `454..719`; the built-in
   profile name remains Kuruma's lowercase `default`.
+- Search now matches `menu-search*.png`: field `174..329 / 18..51`, typed text in the description
+  color, regular-Inter autocomplete at `0x77777777`, centered text and a `7 px` caret. Soup's
+  search width animation is frame-delta dependent; Kuruma uses `frameSeconds` with the same
+  endpoints. `Nothing found` remains a Kuruma-only empty state.
