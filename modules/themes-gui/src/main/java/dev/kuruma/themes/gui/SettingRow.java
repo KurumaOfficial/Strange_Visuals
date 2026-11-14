@@ -13,6 +13,7 @@ import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFonts;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -29,6 +30,10 @@ import java.util.Objects;
 final class SettingRow {
     private static final int FONT_SIZE = 14;
     private static final int SMALL_FONT_SIZE = 12;
+    private static final int TEXT_BOX_WIDTH = 53;
+    private static final int TEXT_BOX_HEIGHT = 12;
+    private static final int TEXT_INSET = 3;
+    private static final int TEXT_VISIBLE_WIDTH = TEXT_BOX_WIDTH - TEXT_INSET * 2;
     private static final Identifier RESET_ICON = Identifier.fromNamespaceAndPath(
         "kuruma_themes_gui",
         "textures/gui/reset.png"
@@ -43,6 +48,7 @@ final class SettingRow {
     private final String descriptionKey;
     private final LocalizationService localization;
     private final ColorClickHandler colorClickHandler;
+    private final RowTextEditor textEditor = new RowTextEditor();
     private final int baseHeight;
     private final Enum<?>[] options;
     private final String[] optionNames;
@@ -199,6 +205,7 @@ final class SettingRow {
             case COLOR -> renderColor(graphics, palette, accent, textX, textColor);
             case MULTI_COLOR -> renderMultiColor(graphics, palette, accent, textX, textColor);
             case MULTI_SELECT -> renderMultiSelect(graphics, palette, accent, textX, textColor);
+            case STRING -> renderString(graphics, palette, textX, textColor);
             default -> GuiPaint.text(graphics, label, textX, y + textTop(baseHeight), textColor, FONT_SIZE);
         }
     }
@@ -436,15 +443,149 @@ final class SettingRow {
     }
 
     private static String truncateToWidth(String text, int maxWidth) {
-        if (KurumaFonts.width(text, SMALL_FONT_SIZE) <= maxWidth) {
+        return truncateToWidth(text, maxWidth, SMALL_FONT_SIZE);
+    }
+
+    private static String truncateToWidth(String text, int maxWidth, int size) {
+        if (KurumaFonts.width(text, size) <= maxWidth) {
             return text;
         }
         String suffix = "...";
         int end = text.length();
-        while (end > 0 && KurumaFonts.width(text.substring(0, end) + suffix, SMALL_FONT_SIZE) > maxWidth) {
+        while (end > 0 && KurumaFonts.width(text.substring(0, end) + suffix, size) > maxWidth) {
             end--;
         }
         return text.substring(0, end) + suffix;
+    }
+
+    /**
+     * Draws the Soup-style text box: a {@code 53x12} outlined field with clipped, scrollable text,
+     * selection highlight and a blinking caret while focused.
+     */
+    private void renderString(
+        GuiGraphics graphics,
+        ThemePalette palette,
+        int textX,
+        int textColor
+    ) {
+        int boxX = textBoxX();
+        int boxY = textBoxY();
+        int labelLimit = boxX - textX - 4;
+        GuiPaint.text(
+            graphics,
+            truncateToWidth(label, labelLimit, FONT_SIZE),
+            textX,
+            y + textTop(baseHeight),
+            textColor,
+            FONT_SIZE
+        );
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            boxX,
+            boxY,
+            TEXT_BOX_WIDTH,
+            TEXT_BOX_HEIGHT,
+            2,
+            0.5f,
+            palette.guiRectColor(),
+            palette.outlineColor()
+        );
+
+        int originX = boxX + TEXT_INSET;
+        int originY = boxY + 2;
+        boolean focused = textEditor.focused();
+        if (!focused) {
+            GuiPaint.text(
+                graphics,
+                truncateToWidth(stringValue(), TEXT_VISIBLE_WIDTH, SMALL_FONT_SIZE),
+                originX,
+                originY,
+                palette.descriptionColor(),
+                SMALL_FONT_SIZE
+            );
+            return;
+        }
+
+        float offset = textEditor.scrollOffset(SMALL_FONT_SIZE, TEXT_VISIBLE_WIDTH);
+        if (textEditor.hasSelection()) {
+            float selectionStart = clamp(
+                textEditor.widthTo(textEditor.selectionStart(), SMALL_FONT_SIZE) - offset,
+                0.0f,
+                TEXT_VISIBLE_WIDTH
+            );
+            float selectionEnd = clamp(
+                textEditor.widthTo(textEditor.selectionEnd(), SMALL_FONT_SIZE) - offset,
+                0.0f,
+                TEXT_VISIBLE_WIDTH
+            );
+            int selectionWidth = Math.round(selectionEnd - selectionStart);
+            if (selectionWidth > 0) {
+                KurumaRender.fill(
+                    graphics,
+                    originX + Math.round(selectionStart),
+                    originY,
+                    selectionWidth,
+                    8,
+                    0xFF5585E8
+                );
+            }
+        }
+
+        String value = textEditor.text();
+        int first = firstVisible(value, offset);
+        int last = firstVisible(value, offset + TEXT_VISIBLE_WIDTH);
+        if (first < last) {
+            float drawX = originX - offset
+                + KurumaFonts.width(value.substring(0, first), SMALL_FONT_SIZE);
+            GuiPaint.text(
+                graphics,
+                value.substring(first, last),
+                Math.round(drawX),
+                originY,
+                0xFFFFFFFF,
+                SMALL_FONT_SIZE
+            );
+        }
+
+        if (!textEditor.hasSelection() && System.currentTimeMillis() % 1000L < 500L) {
+            float caret = textEditor.caretX(SMALL_FONT_SIZE, TEXT_VISIBLE_WIDTH);
+            if (caret >= 0.0f && caret <= TEXT_VISIBLE_WIDTH) {
+                KurumaRender.fill(
+                    graphics,
+                    originX + Math.round(caret),
+                    originY,
+                    1,
+                    8,
+                    0xFFFFFFFF
+                );
+            }
+        }
+    }
+
+    private int textBoxX() {
+        return Math.round(x + width - 61.5f);
+    }
+
+    private int textBoxY() {
+        return y + (baseHeight - TEXT_BOX_HEIGHT) / 2;
+    }
+
+    private String stringValue() {
+        Object value = setting.value();
+        return value instanceof String text ? text : "";
+    }
+
+    private static int firstVisible(String value, float offset) {
+        int index = 0;
+        while (index < value.length()
+            && KurumaFonts.width(value.substring(0, index + 1), SMALL_FONT_SIZE) <= offset) {
+            index++;
+        }
+        return index;
+    }
+
+    private static float clamp(float value, float minimum, float maximum) {
+        return Math.max(minimum, Math.min(maximum, value));
     }
 
     private void renderNumber(
@@ -546,15 +687,61 @@ final class SettingRow {
         return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
     }
 
-    boolean keyPressed(int key) {
+    boolean keyPressed(KeyEvent event) {
+        if (textEditor.focused()) {
+            int key = event.key();
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                textEditor.cancel();
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                commitText();
+                return true;
+            }
+            textEditor.keyPressed(event, setting.maxLength());
+            return true;
+        }
         if (!capturingKey) {
             return false;
         }
         capturingKey = false;
+        int key = event.key();
         if (key != GLFW.GLFW_KEY_ESCAPE) {
             setValue(key);
         }
         return true;
+    }
+
+    boolean charTyped(int codepoint) {
+        return textEditor.charTyped(codepoint, setting.maxLength());
+    }
+
+    boolean isEditing() {
+        return textEditor.focused();
+    }
+
+    boolean isTextFieldHovered(double mouseX, double mouseY) {
+        return textEditor.focused()
+            && GuiPaint.hovered(
+                mouseX,
+                mouseY,
+                textBoxX(),
+                textBoxY(),
+                TEXT_BOX_WIDTH,
+                TEXT_BOX_HEIGHT
+            );
+    }
+
+    /**
+     * Writes the edited buffer to the setting and leaves editing.
+     */
+    void commitText() {
+        if (!textEditor.focused()) {
+            return;
+        }
+        String value = textEditor.text();
+        textEditor.cancel();
+        setValue(value);
     }
 
     private void renderColor(
@@ -607,6 +794,9 @@ final class SettingRow {
         }
         if (!setting.isDefault() && GuiPaint.hovered(mouseX, mouseY, x + 8, y + (baseHeight - 8) / 2, 8, 8)) {
             setting.reset();
+            if (textEditor.focused()) {
+                textEditor.setText(stringValue());
+            }
             return true;
         }
 
@@ -618,8 +808,22 @@ final class SettingRow {
             case COLOR -> clickColor(mouseX, mouseY);
             case MULTI_COLOR -> clickMultiColor(mouseX, mouseY);
             case MULTI_SELECT -> clickMultiSelect(mouseX, mouseY);
+            case STRING -> clickString(mouseX, mouseY);
             default -> false;
         };
+    }
+
+    private boolean clickString(double mouseX, double mouseY) {
+        int boxX = textBoxX();
+        int boxY = textBoxY();
+        if (!GuiPaint.hovered(mouseX, mouseY, boxX, boxY, TEXT_BOX_WIDTH, TEXT_BOX_HEIGHT)) {
+            return false;
+        }
+        if (!textEditor.focused()) {
+            textEditor.begin(stringValue(), stringValue().length());
+        }
+        textEditor.click(mouseX, boxX + TEXT_INSET, TEXT_VISIBLE_WIDTH, SMALL_FONT_SIZE);
+        return true;
     }
 
     private boolean clickBoolean(double mouseX, double mouseY) {
@@ -748,6 +952,15 @@ final class SettingRow {
     }
 
     boolean mouseDragged(double mouseX, double mouseY) {
+        if (textEditor.focused()
+            && textEditor.drag(
+                mouseX,
+                textBoxX() + TEXT_INSET,
+                TEXT_VISIBLE_WIDTH,
+                SMALL_FONT_SIZE
+            )) {
+            return true;
+        }
         if (!dragging) {
             return false;
         }
@@ -756,6 +969,7 @@ final class SettingRow {
     }
 
     void mouseReleased() {
+        textEditor.release();
         dragging = false;
     }
 

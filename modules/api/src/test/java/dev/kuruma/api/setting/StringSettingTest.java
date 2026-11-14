@@ -29,4 +29,10 @@ class StringSettingTest {
         assertThrows(IllegalArgumentException.class, () -> Settings.string("name", "abc", 0));
         assertThrows(IllegalArgumentException.class, () -> Settings.string("name", "abc", -1));
     }
+
+    @Test
+    void maximumLengthIsExposedToSettingsEditors() {
+        assertEquals(Integer.MAX_VALUE, Settings.string("name", "abc").maxLength());
+        assertEquals(16, Settings.string("name", "abc", 16).maxLength());
+    }
 }

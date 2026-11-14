@@ -535,6 +535,11 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | USER-003 | `USER_CARD_SIZE` | 54×16 | Soup `UserComponent` | Header | Размер карты | `CANDIDATE` |
 | USER-004 | `USER_FACE_SIZE` | 8×8, skin `u/v = 8/8` | Kuruma adaptation | Header | Локальный skin face | `CANDIDATE` |
 | USER-005 | `USER_STATUS_DOT` | 3×3 green `0xFF26C68C` на 5×5 dark plate | Soup `UserComponent` dot | Header | Online-индикатор | `CANDIDATE` |
+| STRING-001 | `STRING_BOX_SIZE` | 53×12, правый край `x + width - 8.5`, radius 2 | Soup `TextComponent` | Setting row | Поле строки | `CANDIDATE` |
+| STRING-002 | `STRING_TEXT_INSET` | 3 px, font 12, вертикальный центр | Soup `TextComponent` | Setting row | Text origin | `CANDIDATE` |
+| STRING-003 | `STRING_SELECTION` | `0xFF5585E8`, высота 8 px | Soup `TextComponent` | Setting row | Selection highlight | `CANDIDATE` |
+| STRING-004 | `STRING_CARET` | 1×8 px white, blink 500 ms | Soup `TextComponent` | Setting row | Caret | `CANDIDATE` |
+| STRING-005 | `STRING_MAX_LENGTH` | `Setting.maxLength()`; NameProtect = 16 | Kuruma adaptation | Setting row | Input limit | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |

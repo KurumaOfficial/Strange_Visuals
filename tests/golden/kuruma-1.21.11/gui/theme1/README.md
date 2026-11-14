@@ -47,6 +47,13 @@ uses the Soup-style rounded panel, 300 px word wrap, a 10 px screen clamp and th
 used when the window leaves no room above the menu. Hovering a setting row shows its own
 `setting.<feature>.<setting>.desc` instead; the layout is cached per hover target.
 
+`theme1/string-setting.png` — expanded `Name Protect` card in the search view. The `Name` row uses
+Soup's `53x12` field with the default `Protect` value, and the reset icon is absent because the
+setting is still at its default. `theme1/string-edit.png` shows the same field focused after Ctrl+A:
+white text on the Soup `0xFF5585E8` selection, with the caret hidden while a selection is active.
+Enter or an outside click commits, Escape cancels, and input stops at `Setting.maxLength()`
+(16 for this row).
+
 `theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
 swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
 square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+6/+83.5`, HEX row

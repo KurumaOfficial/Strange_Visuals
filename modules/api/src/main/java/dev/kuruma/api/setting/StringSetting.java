@@ -19,6 +19,11 @@ final class StringSetting extends AbstractSetting<String> {
     }
 
     @Override
+    public int maxLength() {
+        return maxLength;
+    }
+
+    @Override
     protected String validate(String candidate) {
         if (candidate.length() <= maxLength) {
             return candidate;

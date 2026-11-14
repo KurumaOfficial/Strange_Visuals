@@ -10,6 +10,7 @@ import dev.kuruma.api.theme.ThemePalette;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -285,23 +286,63 @@ final class FeatureCard {
         binding = false;
     }
 
-    boolean keyPressed(int key) {
+    boolean keyPressed(KeyEvent event) {
         if (binding) {
-            if (key == GLFW.GLFW_KEY_ESCAPE) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
                 bindings.clearBind(feature.id());
             } else {
-                bindings.setBind(feature.id(), key);
+                bindings.setBind(feature.id(), event.key());
             }
             binding = false;
             return true;
         }
         for (int i = 0; i < rows.size(); i++) {
             SettingRow row = rows.get(i);
-            if (row.setting().isVisible() && row.keyPressed(key)) {
+            if (row.setting().isVisible() && row.keyPressed(event)) {
                 return true;
             }
         }
         return false;
+    }
+
+    boolean charTyped(int codepoint) {
+        if (collapsed) {
+            return false;
+        }
+        for (int i = 0; i < rows.size(); i++) {
+            SettingRow row = rows.get(i);
+            if (row.setting().isVisible() && row.charTyped(codepoint)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    boolean hasFocusedText() {
+        for (int i = 0; i < rows.size(); i++) {
+            if (rows.get(i).isEditing()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    boolean textFieldHovered(double mouseX, double mouseY) {
+        for (int i = 0; i < rows.size(); i++) {
+            if (rows.get(i).isTextFieldHovered(mouseX, mouseY)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Commits every focused string row in this card.
+     */
+    void commitTextEdits() {
+        for (int i = 0; i < rows.size(); i++) {
+            rows.get(i).commitText();
+        }
     }
 
     private void refreshBindLabel() {

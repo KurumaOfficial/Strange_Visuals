@@ -629,6 +629,10 @@ public final class Theme1Screen extends Screen {
             }
         }
 
+        if (hasFocusedTextEditor() && !textFieldHovered(mouseX, mouseY)) {
+            commitTextEdits();
+        }
+
         boolean searchWasTyping = searchField.typing();
         if (searchField.mouseClicked(mouseX, mouseY, button, searchActive)) {
             friendsPanel.blur();
@@ -800,6 +804,14 @@ public final class Theme1Screen extends Screen {
             || configPanel.charTyped(event.codepoint()))) {
             return true;
         }
+        if (!homeOpen && !personalInfoOpen) {
+            List<FeatureCard> cards = visibleCards();
+            for (int i = 0; i < cards.size(); i++) {
+                if (cards.get(i).charTyped(event.codepoint())) {
+                    return true;
+                }
+            }
+        }
         return super.charTyped(event);
     }
 
@@ -810,6 +822,7 @@ public final class Theme1Screen extends Screen {
         }
         if (colorPicker == null
             && !searchField.typing()
+            && !hasFocusedTextEditor()
             && event.key() == GLFW.GLFW_KEY_F
             && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) {
             focusSearch();
@@ -819,6 +832,14 @@ public final class Theme1Screen extends Screen {
             searchField.keyPressed(event.key(), menuSearch.suggestion());
             updateSearchState();
             return true;
+        }
+        if (!homeOpen && !personalInfoOpen) {
+            List<FeatureCard> cards = visibleCards();
+            for (int i = 0; i < cards.size(); i++) {
+                if (cards.get(i).keyPressed(event)) {
+                    return true;
+                }
+            }
         }
         if (searchActive) {
             if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
@@ -842,12 +863,6 @@ public final class Theme1Screen extends Screen {
             }
             return super.keyPressed(event);
         }
-        List<FeatureCard> cards = visibleCards();
-        for (int i = 0; i < cards.size(); i++) {
-            if (cards.get(i).keyPressed(event.key())) {
-                return true;
-            }
-        }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             if (colorPicker != null) {
                 colorPicker = null;
@@ -861,6 +876,7 @@ public final class Theme1Screen extends Screen {
 
     @Override
     public void onClose() {
+        commitTextEdits();
         friendsPanel.blur();
         configPanel.blur();
         searchField.blur();
@@ -879,6 +895,36 @@ public final class Theme1Screen extends Screen {
         for (List<FeatureCard> cards : cardsByCategory.values()) {
             for (int i = 0; i < cards.size(); i++) {
                 cards.get(i).closeDropdowns();
+                cards.get(i).commitTextEdits();
+            }
+        }
+    }
+
+    private boolean hasFocusedTextEditor() {
+        for (List<FeatureCard> cards : cardsByCategory.values()) {
+            for (int i = 0; i < cards.size(); i++) {
+                if (cards.get(i).hasFocusedText()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean textFieldHovered(double mouseX, double mouseY) {
+        List<FeatureCard> cards = visibleCards();
+        for (int i = 0; i < cards.size(); i++) {
+            if (cards.get(i).textFieldHovered(mouseX, mouseY)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void commitTextEdits() {
+        for (List<FeatureCard> cards : cardsByCategory.values()) {
+            for (int i = 0; i < cards.size(); i++) {
+                cards.get(i).commitTextEdits();
             }
         }
     }

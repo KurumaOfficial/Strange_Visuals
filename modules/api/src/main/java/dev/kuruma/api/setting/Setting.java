@@ -120,4 +120,16 @@ public interface Setting<T> {
     default double maximum() {
         return Double.MAX_VALUE;
     }
+
+    /**
+     * Returns the maximum stored length for string settings.
+     *
+     * <p>Used by settings editors to stop input at the same boundary the setting enforces, so a
+     * full buffer never looks editable when it is already at the limit.</p>
+     *
+     * @return maximum length, or {@link Integer#MAX_VALUE} when not a string setting
+     */
+    default int maxLength() {
+        return Integer.MAX_VALUE;
+    }
 }
