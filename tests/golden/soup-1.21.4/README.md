@@ -131,3 +131,6 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
   color, regular-Inter autocomplete at `0x77777777`, centered text and a `7 px` caret. Soup's
   search width animation is frame-delta dependent; Kuruma uses `frameSeconds` with the same
   endpoints. `Nothing found` remains a Kuruma-only empty state.
+- Home and Search header buttons now use Soup's `1.0`→`1.15` hover pop through the shared
+  `HoverScale`; measured Home button `34→40` physical px. Static goldens are unchanged because the
+  idle endpoint stays exactly `1.0`.

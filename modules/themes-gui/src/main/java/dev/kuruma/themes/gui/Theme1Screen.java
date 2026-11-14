@@ -83,6 +83,7 @@ public final class Theme1Screen extends Screen {
     private final List<FeatureCard> allCards = new ArrayList<>();
     private final DescriptionTooltip descriptionTooltip = new DescriptionTooltip();
     private final UserCard userCard;
+    private final HoverScale homeHover = new HoverScale(1.0f, 1.15f);
 
     private FeatureCategory category = FeatureCategory.CLIENT;
     private int menuX;
@@ -189,7 +190,7 @@ public final class Theme1Screen extends Screen {
         drawBackground(graphics, palette);
         drawRail(graphics, mouseX, mouseY, palette, accent, frameSeconds);
         drawTitle(graphics, palette);
-        drawHomeButton(graphics, palette, accent);
+        drawHomeButton(graphics, mouseX, mouseY, palette, accent, frameSeconds);
         userCard.render(
             graphics,
             menuX + MENU_WIDTH - 60,
@@ -289,9 +290,28 @@ public final class Theme1Screen extends Screen {
         );
     }
 
-    private void drawHomeButton(GuiGraphics graphics, ThemePalette palette, int accent) {
+    private void drawHomeButton(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int accent,
+        float frameSeconds
+    ) {
         int buttonX = menuX + 8;
         int buttonY = menuY + 5;
+        float scale = homeHover.update(
+            GuiPaint.hovered(mouseX, mouseY, buttonX, buttonY, 17, 17),
+            frameSeconds
+        );
+        if (scale != 1.0f) {
+            float centerX = buttonX + 8.5f;
+            float centerY = buttonY + 8.5f;
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(centerX, centerY);
+            graphics.pose().scale(scale, scale);
+            graphics.pose().translate(-centerX, -centerY);
+        }
         GuiPaint.outlinedRoundedRect(
             graphics,
             buttonX,
@@ -311,6 +331,9 @@ public final class Theme1Screen extends Screen {
             7,
             homeOpen ? accent : palette.descriptionColor()
         );
+        if (scale != 1.0f) {
+            graphics.pose().popMatrix();
+        }
     }
 
     /**

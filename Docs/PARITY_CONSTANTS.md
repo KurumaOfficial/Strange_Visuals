@@ -563,6 +563,8 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | SEARCH-004 | `SEARCH_TEXT_ORIGIN` | `x+4`, `y+7`; caret `y+5`, 1×7 | Soup `SearchComponent` | Search | Text placement | `CANDIDATE` |
 | SEARCH-005 | `SEARCH_TITLE_SHIFT` | `61` px × progress | Soup `BackgroundComponent` | Search | Title pill | `CANDIDATE` |
 | SEARCH-006 | `SEARCH_EMPTY_STATE` | локальный `Nothing found` / `Try another query` | Kuruma adaptation | Search | No results | `CANDIDATE` |
+| BUTTON-001 | `HEADER_BUTTON_HOVER_SCALE` | `1.0` → `1.15`, ~200 ms | Soup `HomeComponent` / `SearchComponent` | Header | Hover pop | `CANDIDATE` |
+| BUTTON-002 | `HOVER_SCALE_RATE` | exponential `14/s`, snap `0.002` | Kuruma adaptation | GUI | Shared animation | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |

@@ -49,7 +49,7 @@ final class FeatureCard {
     private int height;
     private boolean collapsed;
     private boolean binding;
-    private final CardHover hover = new CardHover();
+    private final HoverScale hover = new HoverScale(0.95f, 1.0f);
     private int bindKeyCache = Integer.MIN_VALUE;
     private boolean bindBindingCache;
     private String bindLabelCache = "";

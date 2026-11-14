@@ -49,7 +49,7 @@ final class ConfigProfilesPanel {
     private final String activeIndicator;
     private final TextInputModel input = new TextInputModel();
     private final TextInputModel renameInput = new TextInputModel();
-    private final CardHover hover = new CardHover();
+    private final HoverScale hover = new HoverScale(0.95f, 1.0f);
     private final List<ConfigProfile> cached = new ArrayList<>();
     private final List<ConfigProfile> visible = new ArrayList<>();
     private final Map<ConfigProfile, String> labels = new HashMap<>();

@@ -28,6 +28,7 @@ final class SearchField {
     );
 
     private final TextInputModel input = new TextInputModel();
+    private final HoverScale hoverScale = new HoverScale(1.0f, 1.15f);
     private int x;
     private int y;
     private float width = COLLAPSED_WIDTH;
@@ -111,6 +112,16 @@ final class SearchField {
 
         int fieldWidth = Math.max(COLLAPSED_WIDTH, Math.round(width));
         boolean hovered = GuiPaint.hovered(mouseX, mouseY, x, y, fieldWidth, HEIGHT);
+        float scale = hoverScale.update(hovered, frameSeconds);
+        boolean scaled = scale != 1.0f;
+        if (scaled) {
+            float centerX = x + fieldWidth / 2.0f;
+            float centerY = y + HEIGHT / 2.0f;
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(centerX, centerY);
+            graphics.pose().scale(scale, scale);
+            graphics.pose().translate(-centerX, -centerY);
+        }
         int outline = active || input.typing()
             ? accent
             : hovered ? GuiPaint.mix(palette.outlineColor(), accent, 0.35f) : palette.outlineColor();
@@ -138,6 +149,9 @@ final class SearchField {
         GuiPaint.icon(graphics, SEARCH_ICON, iconX, y + 5, ICON_SIZE, iconColor);
 
         if (progress <= 0.2f) {
+            if (scaled) {
+                graphics.pose().popMatrix();
+            }
             return;
         }
         int textWidth = Math.max(1, fieldWidth - ICON_SIZE - 12);
@@ -170,6 +184,9 @@ final class SearchField {
         if (input.typing() && System.currentTimeMillis() % 1000 < 500) {
             int caretX = x + 4 + Math.round(input.caretX(12, textWidth));
             GuiPaint.fill(graphics, caretX, y + 5, 1, 7, 0xFFFFFFFF);
+        }
+        if (scaled) {
+            graphics.pose().popMatrix();
         }
     }
 

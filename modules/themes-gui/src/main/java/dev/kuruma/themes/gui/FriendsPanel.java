@@ -37,7 +37,7 @@ final class FriendsPanel {
     private final FriendManagementService friends;
     private final LocalizationService localization;
     private final TextInputModel input = new TextInputModel();
-    private final CardHover hover = new CardHover();
+    private final HoverScale hover = new HoverScale(0.95f, 1.0f);
     private final List<String> cached = new ArrayList<>();
     private final List<String> visible = new ArrayList<>();
     private int visibleVersion = -1;
