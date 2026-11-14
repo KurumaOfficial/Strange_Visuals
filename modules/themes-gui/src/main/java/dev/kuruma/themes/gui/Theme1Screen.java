@@ -165,8 +165,10 @@ public final class Theme1Screen extends Screen {
             progress = clamp01((now - openedAt) / (OPEN_ANIMATION_MS * 1_000_000.0f));
         }
 
-        menuX = customX >= 0 ? customX : (width - MENU_WIDTH) / 2;
-        menuY = customY >= 0 ? customY : (height - MENU_HEIGHT) / 2;
+        // Soup centres with integer halves rather than flooring the difference, which offsets an
+        // odd-height menu by one GUI pixel on even-height windows.
+        menuX = customX >= 0 ? customX : width / 2 - MENU_WIDTH / 2;
+        menuY = customY >= 0 ? customY : height / 2 - MENU_HEIGHT / 2;
         menuX = Math.max(0, Math.min(menuX, width - MENU_WIDTH));
         menuY = Math.max(0, Math.min(menuY, height - MENU_HEIGHT));
 
@@ -561,7 +563,7 @@ public final class Theme1Screen extends Screen {
             int cardX = menuX + 42 + column * (COLUMN_WIDTH + COLUMN_GAP_X);
             int cardY = startY + columnOffsets[column];
             card.layout(cardX, cardY, COLUMN_WIDTH);
-            card.render(graphics, mouseX, mouseY, palette, accent);
+            card.render(graphics, mouseX, mouseY, palette, accent, frameSeconds);
             columnOffsets[column] += card.height() + COLUMN_GAP_Y;
         }
 

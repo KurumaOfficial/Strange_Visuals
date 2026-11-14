@@ -22,6 +22,10 @@ constants can differ even when the Soup geometry matches.
 - `nofire.png`: survival with fire resistance; a temporary fire block was placed at the player's
   feet, removed after ignition, and the screenshot was taken during the remaining burn. The overlay
   sprite animates, so a frame with a clear tint and no close flame particles was selected.
+- `menu-*.png`: the Theme 1 menu opened through the harness `open_menu` command. Cursor parked at
+  `5,5` for idle captures; `menu-hover.png` parks it over the first `Visuals` card. Cards rest at
+  Soup's `0.95` hover scale, `menu-hover.png` shows the hovered `1.0` state. `menu-stats.png` was
+  opened by clicking the user card, which is Soup's Personal Info entry point.
 
 ## Files
 
@@ -74,6 +78,10 @@ constants can differ even when the Soup geometry matches.
 | `targethud-particles-pyramid.png` | TargetHud `Pyramid` wireframe particles after a hit. |
 | `targethud-particles-network.png` | TargetHud `Network2D` link web after a hit. |
 | `targethud-equipment.png` | TargetHud equipment row through Soup's chat-target path (local player). |
+| `menu-visuals.png` | Theme 1 menu, `Visuals`, idle card scale `0.95`. |
+| `menu-hover.png` | Theme 1 menu, `Visuals`, first card hovered at scale `1.0`. |
+| `menu-client.png` | Theme 1 menu, `Client`, enabled `Theme`/`KeyBind`/`Language` outlines. |
+| `menu-stats.png` | Personal Info (`Stats`) opened from the user card; activity calendar, 3 h 42 m total. |
 
 ## What the audit changed in Kuruma
 
@@ -100,3 +108,7 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
   overlapped the panel header/name. Long target names are scissored at Soup's `60 px` threshold.
   Soup's chat-target path leaves its HP bar empty because `animatedHealth` is not updated, which is a
   Soup quirk rather than the live-target appearance.
+- Theme 1 menu cards now match `menu-*.png`: idle scale `0.95`, hover scale `1.0` over `200 ms`,
+  `0.56` idle outline alpha and Soup's integer menu centering. Remaining menu deltas are accepted:
+  Soup sorts cards by setting count and uses a special CLIENT column rule, and group settings open
+  as `GroupWindow` popups while Kuruma keeps registration order and inline setting rows.

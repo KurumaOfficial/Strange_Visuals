@@ -30,6 +30,10 @@ final class FeatureCard {
         "kuruma_themes_gui",
         "textures/gui/check.png"
     );
+    private static final float IDLE_SCALE = 0.95f;
+    private static final float HOVER_SCALE = 1.0f;
+    private static final float HOVER_RATE = 14.0f;
+    private static final float OUTLINE_ALPHA = 0.56f;
 
     private final Feature feature;
     private final FeatureCatalog catalog;
@@ -48,6 +52,7 @@ final class FeatureCard {
     private int height;
     private boolean collapsed;
     private boolean binding;
+    private float hoverProgress;
     private int bindKeyCache = Integer.MIN_VALUE;
     private boolean bindBindingCache;
     private String bindLabelCache = "";
@@ -129,10 +134,22 @@ final class FeatureCard {
         int mouseX,
         int mouseY,
         ThemePalette palette,
-        int accent
+        int accent,
+        float frameSeconds
     ) {
         boolean enabled = catalog.isEnabled(feature.id());
-        int outline = enabled ? accent : palette.outlineColor();
+        updateHover(mouseX, mouseY, frameSeconds);
+        float scale = IDLE_SCALE + (HOVER_SCALE - IDLE_SCALE) * hoverProgress;
+        boolean scaled = scale != 1.0f;
+        if (scaled) {
+            float centerX = x + width / 2.0f;
+            float centerY = y + height / 2.0f;
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(centerX, centerY);
+            graphics.pose().scale(scale, scale);
+            graphics.pose().translate(-centerX, -centerY);
+        }
+        int outline = enabled ? accent : GuiPaint.withAlpha(palette.outlineColor(), OUTLINE_ALPHA);
         GuiPaint.outlinedRoundedRect(
             graphics,
             x,
@@ -214,6 +231,9 @@ final class FeatureCard {
         }
 
         if (collapsed) {
+            if (scaled) {
+                graphics.pose().popMatrix();
+            }
             return;
         }
         for (int i = 0; i < rows.size(); i++) {
@@ -221,6 +241,24 @@ final class FeatureCard {
             if (row.setting().isVisible()) {
                 row.render(graphics, mouseX, mouseY, palette, accent);
             }
+        }
+        if (scaled) {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    /**
+     * Eases the card towards Soup's idle {@code 0.95} or hovered {@code 1.0} scale.
+     */
+    private void updateHover(int mouseX, int mouseY, float frameSeconds) {
+        float target = isHover(mouseX, mouseY) ? 1.0f : 0.0f;
+        if (hoverProgress == target) {
+            return;
+        }
+        float step = Math.min(1.0f, Math.max(0.0f, frameSeconds) * HOVER_RATE);
+        hoverProgress += (target - hoverProgress) * step;
+        if (Math.abs(target - hoverProgress) <= 0.002f) {
+            hoverProgress = target;
         }
     }
 

@@ -54,6 +54,11 @@ white text on the Soup `0xFF5585E8` selection, with the caret hidden while a sel
 Enter or an outside click commits, Escape cancels, and input stops at `Setting.maxLength()`
 (16 for this row).
 
+All card goldens are captured with the cursor parked at GUI `5,5`, so cards sit at Soup's idle
+`0.95` scale and `0.56` outline alpha. `theme1/tooltip.png` hovers the `Fake Player` card and
+therefore shows Soup's `1.0` hover scale. The menu uses Soup's integer centering, which places the
+`322x233` panel at `52,4` in a `427x240` viewport.
+
 `theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
 swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
 square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+6/+83.5`, HEX row
