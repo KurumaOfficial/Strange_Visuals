@@ -3325,7 +3325,7 @@ If any item is unchecked, the build is not done. Do not describe a partial build
 
 Normative for feature ids, setting ids, types, defaults, ranges and options. Feature behaviour follows the named `origin/limbo` implementation and this prompt. Where a legacy registry entry differed from the 1.21.11 source, this appendix follows the 1.21.11 source and records the source-compatible default.
 
-F004 is overridden by this prompt: the legacy registry row used display-name defaults and is not the new contract. All other rows are extracted from the 1.21.11 source and the legacy registry; if a row conflicts with the actual `origin/limbo` source, the source wins and the conflict must be reported.
+F004 is overridden by this prompt: the legacy registry row used display-name defaults and is not the new contract. All other rows are extracted from the 1.21.11 source and the legacy registry. If a row is found to be a transcription error relative to the actual source, **stop and report the exact row**; correct this appendix before implementation proceeds. Do not silently change a default in code.
 
 ## A.0 Counts
 
@@ -4280,5 +4280,6 @@ Where the legacy registry and the current 1.21.11 source disagreed, the new buil
 | F036 GPS | WORLD | `features-hud`, category WORLD | Follow source module |
 | F049 Trinket | OTHER | `features-hud`, category OTHER | Follow source module |
 
-If a table row in Appendix A conflicts with the actual `origin/limbo` source, the source wins and the
-conflict must be reported in the phase report. Do not silently “fix” a default by guessing.
+Appendix A is the contract. This table is historical context. If a row in Appendix A is found to be a
+transcription error, stop and report the exact row; correct Appendix A before implementation. Do not
+silently change a default in code.
