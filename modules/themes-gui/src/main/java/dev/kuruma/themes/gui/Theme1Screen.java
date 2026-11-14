@@ -59,10 +59,6 @@ public final class Theme1Screen extends Screen {
         "kuruma_themes_gui",
         "textures/gui/home.png"
     );
-    private static final Identifier USER_ICON = Identifier.fromNamespaceAndPath(
-        "kuruma_themes_gui",
-        "textures/gui/user.png"
-    );
     private static final List<FeatureCard> EMPTY_CARDS = List.of();
     private static final float RAIL_X = 11.0f;
     private static final float RAIL_Y = 49.0f;
@@ -86,6 +82,7 @@ public final class Theme1Screen extends Screen {
     private final MenuSearch menuSearch;
     private final List<FeatureCard> allCards = new ArrayList<>();
     private final DescriptionTooltip descriptionTooltip = new DescriptionTooltip();
+    private final UserCard userCard;
 
     private FeatureCategory category = FeatureCategory.CLIENT;
     private int menuX;
@@ -123,6 +120,7 @@ public final class Theme1Screen extends Screen {
         this.friendsPanel = new FriendsPanel(context.friends(), context.localization());
         this.activityPanel = new ActivityCalendarPanel(context.activity(), context.localization());
         this.menuSearch = new MenuSearch(context.localization());
+        this.userCard = new UserCard(context.localization());
 
         List<Feature> features = context.features().features();
         for (int i = 0; i < features.size(); i++) {
@@ -190,7 +188,16 @@ public final class Theme1Screen extends Screen {
         drawRail(graphics, mouseX, mouseY, palette, accent, frameSeconds);
         drawTitle(graphics, palette);
         drawHomeButton(graphics, palette, accent);
-        drawPersonalInfoButton(graphics, palette, accent);
+        userCard.render(
+            graphics,
+            menuX + MENU_WIDTH - 60,
+            menuY + 6,
+            mouseX,
+            mouseY,
+            palette,
+            accent,
+            personalInfoOpen
+        );
         searchField.position(menuX + 35, menuY + 5);
         searchField.render(
             graphics,
@@ -302,30 +309,6 @@ public final class Theme1Screen extends Screen {
             buttonY + 5,
             7,
             homeOpen ? accent : palette.descriptionColor()
-        );
-    }
-
-    private void drawPersonalInfoButton(GuiGraphics graphics, ThemePalette palette, int accent) {
-        int buttonX = menuX + MENU_WIDTH - 25;
-        int buttonY = menuY + 5;
-        GuiPaint.outlinedRoundedRect(
-            graphics,
-            buttonX,
-            buttonY,
-            17,
-            17,
-            3,
-            GuiPaint.SOFTNESS,
-            GuiPaint.opaqueMix(palette.mainGuiColor(), palette.guiRectColor(), 0.45f),
-            personalInfoOpen ? accent : palette.outlineColor()
-        );
-        GuiPaint.icon(
-            graphics,
-            USER_ICON,
-            buttonX + 5,
-            buttonY + 5,
-            7,
-            personalInfoOpen ? accent : palette.descriptionColor()
         );
     }
 
@@ -661,7 +644,13 @@ public final class Theme1Screen extends Screen {
             openHome();
             return true;
         }
-        if (button == 0 && GuiPaint.hovered(mouseX, mouseY, menuX + MENU_WIDTH - 25, menuY + 5, 17, 17)) {
+        if (button == 0 && userCard.mouseClicked(
+            mouseX,
+            mouseY,
+            button,
+            menuX + MENU_WIDTH - 60,
+            menuY + 6
+        )) {
             openPersonalInfo();
             return true;
         }

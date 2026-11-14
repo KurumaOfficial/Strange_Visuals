@@ -530,6 +530,11 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | FRIEND-001 | `FRIENDS_FILTER` | case-insensitive substring | Soup `FriendsListComponent` | Friends list | Фильтр по имени | `CANDIDATE` |
 | FRIEND-002 | `FRIENDS_SCROLL_RESET` | on filter change | Kuruma adaptation | Friends list | Сброс скролла при новом запросе | `CANDIDATE` |
 | FRIEND-003 | `FRIENDS_NO_MATCH` | `No matches` / `Нет совпадений` | Kuruma adaptation | Friends list | Пустой отфильтрованный список | `CANDIDATE` |
+| USER-001 | `USER_CARD_X` | menuX + 262 | Soup `UserComponent` placement | Header | Левый край карты | `CANDIDATE` |
+| USER-002 | `USER_CARD_Y` | menuY + 6 | Soup `UserComponent` placement | Header | Верхний край карты | `CANDIDATE` |
+| USER-003 | `USER_CARD_SIZE` | 54×16 | Soup `UserComponent` | Header | Размер карты | `CANDIDATE` |
+| USER-004 | `USER_FACE_SIZE` | 8×8, skin `u/v = 8/8` | Kuruma adaptation | Header | Локальный skin face | `CANDIDATE` |
+| USER-005 | `USER_STATUS_DOT` | 3×3 green `0xFF26C68C` на 5×5 dark plate | Soup `UserComponent` dot | Header | Online-индикатор | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |

@@ -7,6 +7,8 @@ cards rendered through `kuruma:pipeline/gui_solid`, `kuruma:pipeline/sdf_rect` a
 `kuruma:pipeline/gui_text` path. The screenshot uses the 2x pre-baked Inter atlas, snapped glyph
 positions and the opt-in devtools render-smoke overlay. Each toggleable feature header now shows
 the Soup-style module bind box: `N/A` when unbound, or the current key/mouse name after a bind.
+The header carries the `54x16` user card: local skin face, online dot, username and
+`Singleplayer`/server subtitle; clicking it opens Personal Info and the active tab accents the card.
 
 `theme1/home.png` — Home tab on the same build, captured through the debug `menu_tab home`
 command instead of pixel clicks. It shows Soup's `120` px Friends panel at `menuX + 41` and
