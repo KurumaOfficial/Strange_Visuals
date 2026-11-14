@@ -1,0 +1,30 @@
+{
+  "legacy": {
+    "files": 695,
+    "bytes": 17891327,
+    "java_files": 346,
+    "java_lines": 62942,
+    "modules": 16,
+    "docs": 15
+  },
+  "main": {
+    "files": 1215,
+    "bytes": 92095799,
+    "java_files": 671,
+    "java_lines": 70768,
+    "modules": 8,
+    "docs": 18
+  },
+  "exact_byte_matches": 117,
+  "same_path_files": 10,
+  "same_path_identical": 0,
+  "common_fqn": 0,
+  "common_fqn_identical": 0,
+  "only_legacy_fqn": 346,
+  "only_main_fqn": 669,
+  "legacy_feature_classes": 55,
+  "main_feature_classes": 54,
+  "legacy_docs": 15,
+  "main_docs": 18,
+  "doc_same_bytes": 0
+}

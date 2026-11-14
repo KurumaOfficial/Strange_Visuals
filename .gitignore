@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+**/build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Minecraft run directories
+run/
+runs/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Logs and local debug output
+*.log
+logs/
+config/kuruma/debug/
