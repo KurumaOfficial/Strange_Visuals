@@ -45,6 +45,7 @@ final class ConfigProfilesPanel {
     private final ConfigProfileService profiles;
     private final LocalizationService localization;
     private final TextInputModel input = new TextInputModel();
+    private final TextInputModel renameInput = new TextInputModel();
     private final List<ConfigProfile> cached = new ArrayList<>();
     private final List<ConfigProfile> visible = new ArrayList<>();
     private int visibleVersion = -1;
@@ -81,7 +82,7 @@ final class ConfigProfilesPanel {
      * @return typing state
      */
     boolean typing() {
-        return input.typing();
+        return input.typing() || renameInput.typing();
     }
 
     /**
@@ -89,6 +90,7 @@ final class ConfigProfilesPanel {
      */
     void blur() {
         input.blur();
+        cancelRename();
     }
 
     void render(GuiGraphics graphics, int mouseX, int mouseY, ThemePalette palette, int accent) {
@@ -106,6 +108,7 @@ final class ConfigProfilesPanel {
         }
         int inputY = y + HEADER_HEIGHT + PADDING;
         if (GuiPaint.hovered(mouseX, mouseY, x + PADDING, inputY, width - PADDING * 2, INPUT_HEIGHT)) {
+            cancelRename();
             input.click(mouseX, x + PADDING + 4, width - PADDING * 2 - 8, 13);
             return true;
         }
@@ -113,6 +116,7 @@ final class ConfigProfilesPanel {
         int listY = listY();
         int listHeight = listHeight();
         if (!GuiPaint.hovered(mouseX, mouseY, x + PADDING, listY, width - PADDING * 2, listHeight)) {
+            cancelRename();
             input.blur();
             return false;
         }
@@ -125,18 +129,26 @@ final class ConfigProfilesPanel {
             int entryY = entryY(index, listY);
             ConfigProfile profile = visible.get(index);
             if (GuiPaint.hovered(mouseX, mouseY, editX - 2, entryY + 3, iconSize + 4, iconSize + 4)) {
-                renaming = profile.name();
-                input.setValue(profile.name());
-                input.focus();
+                startRename(profile);
                 return true;
             }
             if (GuiPaint.hovered(mouseX, mouseY, trashX - 2, entryY + 3, iconSize + 4, iconSize + 4)) {
+                cancelRename();
                 if (profiles.delete(profile.name())) {
                     invalidate();
                 }
                 return true;
             }
             if (GuiPaint.hovered(mouseX, mouseY, x + PADDING, entryY, width - PADDING * 2, ENTRY_HEIGHT)) {
+                if (profile.name().equals(renaming)) {
+                    int fieldX = x + PADDING + 5;
+                    int fieldWidth = width - PADDING * 2 - 50;
+                    if (mouseX >= fieldX && mouseX <= fieldX + fieldWidth) {
+                        renameInput.click(mouseX, fieldX, fieldWidth, 12);
+                    }
+                    return true;
+                }
+                cancelRename();
                 if (!profile.active()) {
                     profiles.load(profile.name());
                 }
@@ -164,12 +176,52 @@ final class ConfigProfilesPanel {
     }
 
     boolean keyPressed(int key) {
+        if (renameInput.typing()) {
+            switch (key) {
+                case GLFW.GLFW_KEY_ESCAPE -> {
+                    cancelRename();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_ENTER -> {
+                    commitRename();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_BACKSPACE -> {
+                    renameInput.backspace();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_DELETE -> {
+                    renameInput.delete();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_LEFT -> {
+                    renameInput.left();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_RIGHT -> {
+                    renameInput.right();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_HOME -> {
+                    renameInput.home();
+                    return true;
+                }
+                case GLFW.GLFW_KEY_END -> {
+                    renameInput.end();
+                    return true;
+                }
+                default -> {
+                    return true;
+                }
+            }
+        }
         if (!input.typing()) {
             return false;
         }
         switch (key) {
             case GLFW.GLFW_KEY_ESCAPE -> {
-                cancelEditing();
+                input.clear();
+                input.blur();
                 return true;
             }
             case GLFW.GLFW_KEY_ENTER -> {
@@ -207,16 +259,27 @@ final class ConfigProfilesPanel {
     }
 
     boolean charTyped(int codepoint) {
-        if (!input.typing() || input.value().length() >= ConfigProfileService.MAX_NAME_LENGTH) {
-            return false;
+        if (renameInput.typing()) {
+            if (renameInput.value().length() < ConfigProfileService.MAX_NAME_LENGTH && isNameChar(codepoint)) {
+                renameInput.insert(codepoint);
+            }
+            return true;
         }
-        char character = (char) codepoint;
-        if (!(Character.isLetterOrDigit(character) || character == ' ' || character == '_'
-            || character == '-')) {
+        if (!input.typing() || input.value().length() >= ConfigProfileService.MAX_NAME_LENGTH
+            || !isNameChar(codepoint)) {
             return false;
         }
         input.insert(codepoint);
         return true;
+    }
+
+    private static boolean isNameChar(int codepoint) {
+        return codepoint >= 32
+            && codepoint <= Character.MAX_VALUE
+            && (codepoint >= 'A' && codepoint <= 'Z'
+                || codepoint >= 'a' && codepoint <= 'z'
+                || codepoint >= '0' && codepoint <= '9'
+                || codepoint == ' ' || codepoint == '_' || codepoint == '-');
     }
 
     private void drawFrame(GuiGraphics graphics, ThemePalette palette, int accent) {
@@ -291,9 +354,7 @@ final class ConfigProfilesPanel {
         }
         String name = input.value().trim();
         String instruction;
-        if (renaming != null) {
-            instruction = localization.get("ui.config.instruction_new");
-        } else if (name.isEmpty()) {
+        if (name.isEmpty()) {
             instruction = localization.get("ui.config.instruction_empty");
         } else if (!isNameValid(name)) {
             instruction = localization.get("ui.config.invalid_name");
@@ -378,7 +439,11 @@ final class ConfigProfilesPanel {
                 ? profile.name().substring(0, 13) + "..."
                 : profile.name();
             int textColor = profile.active() ? accent : palette.textColor();
-            GuiPaint.text(graphics, label, x + PADDING + 5, entryY + 5, textColor, 12);
+            if (profile.name().equals(renaming)) {
+                drawInlineEdit(graphics, entryY, palette);
+            } else {
+                GuiPaint.text(graphics, label, x + PADDING + 5, entryY + 5, textColor, 12);
+            }
             if (profile.active()) {
                 KurumaRender.roundedRect(
                     graphics,
@@ -419,26 +484,66 @@ final class ConfigProfilesPanel {
         if (!isNameValid(name)) {
             return;
         }
-        if (renaming != null) {
-            profiles.rename(renaming, name);
-            renaming = null;
-        } else {
-            ConfigProfile existing = find(name);
-            if (existing == null) {
-                profiles.save(name);
-            } else if (!existing.active()) {
-                profiles.load(existing.name());
-            }
+        ConfigProfile existing = find(name);
+        if (existing == null) {
+            profiles.save(name);
+        } else if (!existing.active()) {
+            profiles.load(existing.name());
         }
         input.clear();
         input.blur();
         invalidate();
     }
 
-    private void cancelEditing() {
-        renaming = null;
-        input.clear();
+    private void startRename(ConfigProfile profile) {
         input.blur();
+        renaming = profile.name();
+        renameInput.setValue(profile.name());
+        renameInput.focus();
+        invalidate();
+    }
+
+    private void commitRename() {
+        String name = renameInput.value().trim();
+        if (name.isEmpty() || !isNameValid(name)) {
+            return;
+        }
+        if (name.equals(renaming)) {
+            cancelRename();
+            return;
+        }
+        if (profiles.rename(renaming, name)) {
+            cancelRename();
+            invalidate();
+        }
+    }
+
+    private void cancelRename() {
+        renaming = null;
+        renameInput.clear();
+        renameInput.blur();
+    }
+
+    private void drawInlineEdit(GuiGraphics graphics, int entryY, ThemePalette palette) {
+        int fieldX = x + PADDING + 5;
+        int fieldWidth = width - PADDING * 2 - 50;
+        float offset = renameInput.scrollOffset(12, fieldWidth);
+        graphics.enableScissor(fieldX, entryY + 1, fieldX + fieldWidth, entryY + 13);
+        GuiPaint.text(
+            graphics,
+            renameInput.value(),
+            fieldX - Math.round(offset),
+            entryY + 5,
+            palette.textColor(),
+            12
+        );
+        if (System.currentTimeMillis() % 1000 < 500) {
+            int caretX = fieldX + Math.round(renameInput.caretX(12, fieldWidth));
+            if (caretX >= fieldX && caretX <= fieldX + fieldWidth) {
+                GuiPaint.fill(graphics, caretX, entryY + 3, 1, ENTRY_HEIGHT - 6, 0xFFFFFFFF);
+            }
+        }
+        graphics.disableScissor();
     }
 
     private void invalidate() {
@@ -457,7 +562,7 @@ final class ConfigProfilesPanel {
 
     private List<ConfigProfile> visibleProfiles() {
         refresh();
-        if (input.version() != visibleVersion) {
+        if (renaming == null && input.version() != visibleVersion) {
             rebuildVisible(input.value().trim().toLowerCase(Locale.ROOT));
         }
         return visible;
@@ -481,7 +586,9 @@ final class ConfigProfilesPanel {
         lastRefresh = now;
         cached.clear();
         cached.addAll(profiles.profiles());
-        rebuildVisible(input.value().trim().toLowerCase(Locale.ROOT));
+        if (renaming == null) {
+            rebuildVisible(input.value().trim().toLowerCase(Locale.ROOT));
+        }
     }
 
     private int computeHeight(List<ConfigProfile> visible) {

@@ -385,6 +385,8 @@ public final class Theme1Screen extends Screen {
         personalInfoOpen = false;
         cancelBindings(null);
         closeDropdowns();
+        friendsPanel.blur();
+        configPanel.blur();
     }
 
     private void openPersonalInfo() {
@@ -649,6 +651,8 @@ public final class Theme1Screen extends Screen {
 
         boolean searchWasTyping = searchField.typing();
         if (searchField.mouseClicked(mouseX, mouseY, button, searchActive)) {
+            friendsPanel.blur();
+            configPanel.blur();
             updateSearchState();
             return true;
         }
@@ -678,6 +682,8 @@ public final class Theme1Screen extends Screen {
         }
 
         if (button == 0 && GuiPaint.hovered(mouseX, mouseY, menuX, menuY, MENU_WIDTH, HEADER_HEIGHT)) {
+            friendsPanel.blur();
+            configPanel.blur();
             dragging = true;
             dragOffsetX = (int) (menuX - mouseX);
             dragOffsetY = (int) (menuY - mouseY);

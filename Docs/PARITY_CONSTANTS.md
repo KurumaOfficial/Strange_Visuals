@@ -523,6 +523,9 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | PROFILE-002 | `PROFILE_NAME_PATTERN` | `[A-Za-z0-9 _-]+` | Kuruma contract | Config profiles | Безопасное имя файла | `CANDIDATE` |
 | PROFILE-003 | `PROFILE_ACTIVE_FILE` | `active.json` | Kuruma contract | Config profiles | Метаданные активного профиля | `CANDIDATE` |
 | PROFILE-004 | `PROFILE_SAVE_REFRESH` | after successful `client.json` write | Kuruma contract | Config profiles | Активный снимок не устаревает | `CANDIDATE` |
+| PROFILE-005 | `PROFILE_INLINE_X` | rowX + 5 | Soup `renderInlineEditField` | Inline rename | Левый отступ поля | `CANDIDATE` |
+| PROFILE-006 | `PROFILE_INLINE_WIDTH` | rowWidth − 2 × 9 − 50 | Soup `renderInlineEditField` | Inline rename | Ширина scissor-окна | `CANDIDATE` |
+| PROFILE-007 | `PROFILE_INLINE_FONT` | 12 | Soup inline edit font | Inline rename | Размер текста/caret | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |
@@ -530,7 +533,8 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 `GUI-014..030` перенесены из Soup-геометрии Home/Personal Info. `GUI-031` — осознанная
 Kuruma-адаптация: панель добавляет header `Activity` и строку total playtime, которых нет в
 Soup-компоненте календаря. `PROFILE-*`/`ACTIVITY-*` — контракты Kuruma, не Soup-константы; они
-остаются `CANDIDATE` до same-version golden diff.
+остаются `CANDIDATE` до same-version golden diff. `PROFILE-005..007` повторяют Soup inline-edit
+геометрию; имя по-прежнему ограничено ASCII-набором `[A-Za-z0-9 _-]` и 32 символами.
 
 ### 2.4. Search field
 

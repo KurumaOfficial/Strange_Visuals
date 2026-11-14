@@ -14,6 +14,11 @@ command instead of pixel clicks. It shows Soup's `120` px Friends panel at `menu
 `2` px gap, `9` px padding and `130` px minimum height. The active `default` profile has a circular
 accent dot; the row itself keeps the accent border/text.
 
+`theme1/config-edit.png` — inline profile rename started from the edit icon. The row replaces its
+label with a caret-and-scroll text field clipped by a scissor window; Enter commits, Escape cancels,
+and clicking the top filter, search field or header leaves the mode. The top input keeps its
+filter/create role instead of being overwritten by the profile name.
+
 `theme1/activity.png` — Personal Info tab, captured through `menu_tab personal`. The calendar uses
 52 weeks of `4x4` cells with a `1.15` px step, five intensity levels, `Mon`/`Wed`/`Fri` labels,
 month labels (the leading partial month is skipped when the next label would overlap), a hover
