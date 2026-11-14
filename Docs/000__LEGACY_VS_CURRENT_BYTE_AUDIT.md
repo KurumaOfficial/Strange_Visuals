@@ -189,7 +189,7 @@ The full comparison is in `Docs/audit/class_simple_names.csv`.
 | Feature classes (`*Feature.java`, `src/main`) | 34 (33 features + `Feature` interface) | 50 | 50 (49 features + `Feature` interface) |
 | Client features | — | 5 + visual/world/particle/other/mctiers | 28 |
 | HUD features | — | — | 21 |
-| Settings declarations | — | 450 | 434 (`Settings.*` calls in 45 files) |
+| Settings declarations | — | 450 | 434 `Settings.*` call sites (448 runtime instances) |
 | GUI themes | 1 real + 2 empty stubs | — | **1 real** |
 | HUD themes | 1 real + 2 empty stubs | — | **0** |
 
@@ -198,7 +198,8 @@ contains only 33 concrete feature classes (34 `*Feature.java` files including th
 interface), and only one real GUI theme plus one real HUD theme. The registry is a port plan, not
 proof that the legacy runtime implemented all of it.
 
-The current `limbo` tree implements **49 features and 434 settings** — more real feature code than
+The current `limbo` tree implements **49 features and 434 `Settings.*` declarations (448 runtime
+settings)** - more real feature code than
 the legacy source. Its gap is concentrated in the style/menu subsystem, not in the feature catalogue.
 
 ## 7. Documentation comparison
@@ -244,9 +245,9 @@ These are confirmed by file and symbol search, not by estimate:
    required themes before features so a persisted style could be applied during feature
    registration. The new architecture must fix this.
 
-The current tree does **not** need a feature rewrite: 49 features and 434 settings are real and
-reusable. It needs a new style/menu layer, a HUD theme extraction, a main-menu module, and a
-lifecycle order that supports all three.
+The current tree does **not** need a feature rewrite: 49 features, 434 `Settings.*` declarations and
+448 runtime settings are real and reusable. It needs a new style/menu layer, a HUD theme extraction,
+a main-menu module, and a lifecycle order that supports all three.
 
 ## 9. What can be reused safely
 
@@ -272,8 +273,8 @@ current feature behavior and the 71 carried assets as inputs.
 The correct reset is therefore:
 
 1. preserve `main` at `90244af` in `origin/limbo`;
-2. keep the 49 features, 434 settings, Theme 1 behavior, 17 HUD renderers, tests and goldens as
-   reference;
+2. keep the 49 features, 434 `Settings.*` declarations (448 runtime settings), Theme 1 behavior,
+   17 HUD renderers, tests and goldens as reference;
 3. clear `main` to a bootstrap containing the master prompt and this audit;
 4. build the new architecture from that prompt, reusing assets and behavior — never pretending that
    an empty theme or a stub module is finished work.
