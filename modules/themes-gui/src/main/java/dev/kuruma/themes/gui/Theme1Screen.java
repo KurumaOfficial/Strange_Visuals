@@ -82,6 +82,9 @@ public final class Theme1Screen extends Screen {
     private final ConfigProfilesPanel configPanel;
     private final FriendsPanel friendsPanel;
     private final ActivityCalendarPanel activityPanel;
+    private final SearchField searchField = new SearchField();
+    private final MenuSearch menuSearch;
+    private final List<FeatureCard> allCards = new ArrayList<>();
 
     private FeatureCategory category = FeatureCategory.CLIENT;
     private int menuX;
@@ -103,6 +106,8 @@ public final class Theme1Screen extends Screen {
     private ColorPickerWindow colorPicker;
     private boolean homeOpen;
     private boolean personalInfoOpen;
+    private boolean searchActive;
+    private int searchInputVersion = Integer.MIN_VALUE;
 
     /**
      * Creates the menu screen.
@@ -116,6 +121,7 @@ public final class Theme1Screen extends Screen {
         this.configPanel = new ConfigProfilesPanel(context.profiles(), context.localization());
         this.friendsPanel = new FriendsPanel(context.friends(), context.localization());
         this.activityPanel = new ActivityCalendarPanel(context.activity(), context.localization());
+        this.menuSearch = new MenuSearch(context.localization());
 
         List<Feature> features = context.features().features();
         for (int i = 0; i < features.size(); i++) {
@@ -131,6 +137,11 @@ public final class Theme1Screen extends Screen {
         }
         for (List<FeatureCard> cards : cardsByCategory.values()) {
             cards.sort(Comparator.comparingInt((FeatureCard card) -> card.feature().settings().size()).reversed());
+            for (int i = 0; i < cards.size(); i++) {
+                FeatureCard card = cards.get(i);
+                allCards.add(card);
+                menuSearch.add(card);
+            }
         }
     }
 
@@ -160,6 +171,8 @@ public final class Theme1Screen extends Screen {
         menuX = Math.max(0, Math.min(menuX, width - MENU_WIDTH));
         menuY = Math.max(0, Math.min(menuY, height - MENU_HEIGHT));
 
+        updateSearchState();
+
         float scale = progress >= 0.999f ? 1.0f : 0.85f + 0.15f * easeOut(progress);
         ThemePalette palette = context.theme().palette();
         int accent = context.theme().primaryClientColor();
@@ -177,8 +190,26 @@ public final class Theme1Screen extends Screen {
         drawTitle(graphics, palette);
         drawHomeButton(graphics, palette, accent);
         drawPersonalInfoButton(graphics, palette, accent);
+        searchField.position(menuX + 35, menuY + 5);
+        searchField.render(
+            graphics,
+            mouseX,
+            mouseY,
+            palette,
+            accent,
+            searchActive,
+            menuSearch.suggestion(),
+            frameSeconds
+        );
 
-        if (homeOpen) {
+        if (searchActive) {
+            List<FeatureCard> results = menuSearch.results();
+            if (results.isEmpty()) {
+                drawSearchEmpty(graphics, palette);
+            } else {
+                drawCards(graphics, results, mouseX, mouseY, palette, accent, frameSeconds, scale);
+            }
+        } else if (homeOpen) {
             int contentY = menuY + 32;
             friendsPanel.position(menuX + 41, contentY, 120);
             friendsPanel.render(graphics, mouseX, mouseY, palette, accent);
@@ -220,6 +251,9 @@ public final class Theme1Screen extends Screen {
     }
 
     private void drawTitle(GuiGraphics graphics, ThemePalette palette) {
+        if (searchField.width() > 26.0f) {
+            return;
+        }
         String title = context.localization().get(titleKey());
         int titleWidth = Math.round(KurumaFonts.width(title, 14));
         int pillWidth = titleWidth + 8;
@@ -314,13 +348,35 @@ public final class Theme1Screen extends Screen {
     public void openFeaturesTab() {
         homeOpen = false;
         personalInfoOpen = false;
+        exitSearch();
         cancelBindings(null);
         closeDropdowns();
         friendsPanel.blur();
         configPanel.blur();
     }
 
+    /**
+     * Opens search with a deterministic query for the golden harness.
+     *
+     * @param query search query; an empty value returns to the previous category
+     */
+    public void openSearchTab(String query) {
+        homeOpen = false;
+        personalInfoOpen = false;
+        searchActive = false;
+        searchField.setValue(query == null ? "" : query);
+        searchField.blur();
+        scroll = 0;
+        smoothScroll = 0;
+        cancelBindings(null);
+        closeDropdowns();
+        friendsPanel.blur();
+        configPanel.blur();
+        updateSearchState();
+    }
+
     private void openHome() {
+        exitSearch();
         homeOpen = true;
         personalInfoOpen = false;
         cancelBindings(null);
@@ -328,6 +384,7 @@ public final class Theme1Screen extends Screen {
     }
 
     private void openPersonalInfo() {
+        exitSearch();
         personalInfoOpen = true;
         homeOpen = false;
         cancelBindings(null);
@@ -336,7 +393,64 @@ public final class Theme1Screen extends Screen {
         configPanel.blur();
     }
 
+    private void updateSearchState() {
+        int version = searchField.version();
+        if (version != searchInputVersion) {
+            searchInputVersion = version;
+            scroll = 0;
+            smoothScroll = 0;
+        }
+        menuSearch.update(searchField.text(), version);
+        if (!menuSearch.query().isEmpty()) {
+            if (!searchActive) {
+                enterSearch();
+            }
+        } else if (searchActive) {
+            searchActive = false;
+            scroll = 0;
+            smoothScroll = 0;
+        }
+    }
+
+    private void enterSearch() {
+        searchActive = true;
+        homeOpen = false;
+        personalInfoOpen = false;
+        scroll = 0;
+        smoothScroll = 0;
+        cancelBindings(null);
+        closeDropdowns();
+        friendsPanel.blur();
+        configPanel.blur();
+    }
+
+    private void exitSearch() {
+        searchActive = false;
+        searchField.blur();
+        searchField.clear();
+        scroll = 0;
+        smoothScroll = 0;
+    }
+
+    private void focusSearch() {
+        exitSearch();
+        homeOpen = false;
+        personalInfoOpen = false;
+        cancelBindings(null);
+        closeDropdowns();
+        friendsPanel.blur();
+        configPanel.blur();
+        searchField.focus();
+    }
+
+    private List<FeatureCard> visibleCards() {
+        return searchActive ? menuSearch.results() : cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+    }
+
     private String titleKey() {
+        if (searchActive) {
+            return "category.search";
+        }
         if (homeOpen) {
             return "category.home";
         }
@@ -354,7 +468,7 @@ public final class Theme1Screen extends Screen {
         int accent,
         float frameSeconds
     ) {
-        if (homeOpen || personalInfoOpen) {
+        if (homeOpen || personalInfoOpen || searchActive) {
             for (int i = 0; i < RAIL.length; i++) {
                 int iconX = menuX + (int) RAIL_X;
                 int iconY = menuY + (int) (RAIL_Y + i * RAIL_STEP);
@@ -453,6 +567,27 @@ public final class Theme1Screen extends Screen {
         graphics.disableScissor();
     }
 
+    private void drawSearchEmpty(GuiGraphics graphics, ThemePalette palette) {
+        int centerX = menuX + 33 + (MENU_WIDTH - 33) / 2;
+        int centerY = menuY + 104;
+        GuiPaint.centeredText(
+            graphics,
+            context.localization().get("ui.search.empty"),
+            centerX,
+            centerY,
+            palette.descriptionColor(),
+            12
+        );
+        GuiPaint.centeredText(
+            graphics,
+            context.localization().get("ui.search.subtitle"),
+            centerX,
+            centerY + 13,
+            GuiPaint.withAlpha(palette.descriptionColor(), 0.55f),
+            10
+        );
+    }
+
     private static int columnFor(int index, int size) {
         return (size - 1 - index) % 2;
     }
@@ -493,6 +628,15 @@ public final class Theme1Screen extends Screen {
             }
         }
 
+        boolean searchWasTyping = searchField.typing();
+        if (searchField.mouseClicked(mouseX, mouseY, button, searchActive)) {
+            updateSearchState();
+            return true;
+        }
+        if (searchWasTyping) {
+            updateSearchState();
+        }
+
         if (button == 0 && GuiPaint.hovered(mouseX, mouseY, menuX + 8, menuY + 5, 17, 17)) {
             openHome();
             return true;
@@ -525,10 +669,11 @@ public final class Theme1Screen extends Screen {
             int iconX = menuX + (int) RAIL_X;
             int iconY = menuY + (int) (RAIL_Y + i * RAIL_STEP);
             if (GuiPaint.hovered(mouseX, mouseY, iconX - 3, iconY - 3, 17, 17)) {
-                if (category != RAIL[i] || homeOpen || personalInfoOpen) {
+                if (category != RAIL[i] || homeOpen || personalInfoOpen || searchActive) {
                     category = RAIL[i];
                     homeOpen = false;
                     personalInfoOpen = false;
+                    exitSearch();
                     scroll = 0;
                     smoothScroll = 0;
                     cancelBindings(null);
@@ -542,7 +687,7 @@ public final class Theme1Screen extends Screen {
 
         if (!homeOpen && !personalInfoOpen
             && GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
-            List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+            List<FeatureCard> cards = visibleCards();
             for (int i = 0; i < cards.size(); i++) {
                 FeatureCard card = cards.get(i);
                 if (card.isHover(mouseX, mouseY)) {
@@ -570,7 +715,7 @@ public final class Theme1Screen extends Screen {
         if (homeOpen || personalInfoOpen) {
             return super.mouseReleased(event);
         }
-        List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+        List<FeatureCard> cards = visibleCards();
         for (int i = 0; i < cards.size(); i++) {
             cards.get(i).mouseReleased();
         }
@@ -635,6 +780,11 @@ public final class Theme1Screen extends Screen {
         if (colorPicker != null && colorPicker.charTyped(event.codepoint())) {
             return true;
         }
+        if (searchField.typing()) {
+            searchField.charTyped(event.codepoint());
+            updateSearchState();
+            return true;
+        }
         if (homeOpen && (friendsPanel.charTyped(event.codepoint())
             || configPanel.charTyped(event.codepoint()))) {
             return true;
@@ -645,6 +795,29 @@ public final class Theme1Screen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (colorPicker != null && colorPicker.keyPressed(event)) {
+            return true;
+        }
+        if (colorPicker == null
+            && !searchField.typing()
+            && event.key() == GLFW.GLFW_KEY_F
+            && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) {
+            focusSearch();
+            return true;
+        }
+        if (searchField.typing()) {
+            searchField.keyPressed(event.key(), menuSearch.suggestion());
+            updateSearchState();
+            return true;
+        }
+        if (searchActive) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                exitSearch();
+                return true;
+            }
+            if (event.key() == GLFW.GLFW_KEY_ENTER) {
+                searchField.focus();
+                return true;
+            }
             return true;
         }
         if (homeOpen && (friendsPanel.keyPressed(event.key())
@@ -658,7 +831,7 @@ public final class Theme1Screen extends Screen {
             }
             return super.keyPressed(event);
         }
-        List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+        List<FeatureCard> cards = visibleCards();
         for (int i = 0; i < cards.size(); i++) {
             if (cards.get(i).keyPressed(event.key())) {
                 return true;
@@ -679,6 +852,7 @@ public final class Theme1Screen extends Screen {
     public void onClose() {
         friendsPanel.blur();
         configPanel.blur();
+        searchField.blur();
         if (!closing) {
             closing = true;
             closingAt = System.nanoTime();

@@ -20,6 +20,13 @@ month labels (the leading partial month is skipped when the next label would ove
 tooltip, the `Less`/`More` legend and the total-playtime line. The empty cells use a mixed opaque
 fill rather than the darker rectangle color so the grid stays visible on the dark palette.
 
+`theme1/search.png` — Search tab captured through `menu_tab search` with `query=watermark`. It
+shows the focused-state accent field, the `Search` title pill and the filtered `Watermark` card.
+`theme1/search-typing.png` shows the expanded field while typing `water`: the dim `mark` suffix is
+the autocomplete suggestion accepted by `Tab`. `Ctrl+F` focuses and clears the field; the same index
+also matches setting names/descriptions and enum/multi-select option labels, and an empty result
+renders the centered `Nothing found` state.
+
 `theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
 swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
 square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+6/+83.5`, HEX row

@@ -85,7 +85,8 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 |---|---|---|
 | `open_menu` | — | открыть меню Kuruma |
 | `close_menu` | — | закрыть текущий screen |
-| `menu_tab` | `tab` (`home`/`personal`/`features`, default `home`) | переключить вкладку Theme 1 без координатных кликов; `features` возвращает к карточкам |
+| `menu_tab` | `tab` (`home`/`personal`/`features`/`search`, default `home`), `query` (optional for `search`) | переключить вкладку Theme 1 без координатных кликов; `search` открывает результаты с заданным запросом |
+| `text` | `value` | отправить строку в `Screen.charTyped`; используется для детерминированного ввода в поиск/профили |
 | `hide_gui` | `hidden` | скрыть/показать HUD через `options.hideGui` |
 | `raw_pose` | `enabled` (optional, default `true`) | включить/выключить identity-pose raw vertex paths для A/B проверок визуала и frame time |
 | `gui_bounds` | `enabled` (optional, default `true`) | включить/выключить кэш `ScreenRectangle` в GUI render states; при `false` границы и ширина текста пересчитываются на каждый `bounds()`, как до оптимизации |

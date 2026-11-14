@@ -532,6 +532,26 @@ Kuruma-адаптация: панель добавляет header `Activity` и 
 Soup-компоненте календаря. `PROFILE-*`/`ACTIVITY-*` — контракты Kuruma, не Soup-константы; они
 остаются `CANDIDATE` до same-version golden diff.
 
+### 2.4. Search field
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| SEARCH-001 | `SEARCH_X` | menuX + 35 | Soup `SearchComponent.position` | Header | Soup-позиция | `CANDIDATE` |
+| SEARCH-002 | `SEARCH_Y` | menuY + 5 | Soup `SearchComponent.position` | Header | Soup-позиция | `CANDIDATE` |
+| SEARCH-003 | `SEARCH_COLLAPSED_WIDTH` | 17 | Soup `COLLAPSED_WIDTH` | Header | Свёрнутое поле | `CANDIDATE` |
+| SEARCH-004 | `SEARCH_EXPANDED_WIDTH` | 78 | Soup `EXPANDED_WIDTH` | Header | Раскрытое поле | `CANDIDATE` |
+| SEARCH-005 | `SEARCH_HEIGHT` | 17 | Soup `SearchComponent` | Header | Высота поля | `CANDIDATE` |
+| SEARCH-006 | `SEARCH_ICON_SIZE` | 7 | Soup `ICON_SIZE` | Header | Размер иконки | `CANDIDATE` |
+| SEARCH-007 | `SEARCH_EXPAND_SPEED` | 22 / s | Kuruma adaptation | Header | Скорость раскрытия | `CANDIDATE` |
+| SEARCH-008 | `SEARCH_MAX_TEXT_LENGTH` | 48 | Kuruma contract | Header | Верхняя граница ввода | `CANDIDATE` |
+| SEARCH-009 | `SEARCH_SHORTCUT` | `Ctrl+F` | Soup `MenuScreen.keyPressed` | Header | Фокус из любой вкладки | `CANDIDATE` |
+| SEARCH-010 | `SEARCH_AUTOCOMPLETE_KEY` | `Tab` | Soup `SearchComponent` | Header | Принятие первого совпадения | `CANDIDATE` |
+| SEARCH-011 | `SEARCH_MATCH_SCOPE` | module name, setting name/description, enum/multi-select labels | Soup `SearchComponent` + Kuruma index | Results | Полнота поиска | `CANDIDATE` |
+
+`SEARCH-001..006` and `SEARCH-009..011` follow Soup's header geometry and search scope.
+`SEARCH-007` is a Kuruma timing: exponential expansion at 22/s instead of Soup's frame-rate
+dependent lerp. `SEARCH-008` is defensive; the visible width still enforces the 59 px text budget.
+
 ## 3. HUD
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |

@@ -42,6 +42,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -201,6 +202,7 @@ public final class DebugCommandExecutor {
             case "select_slot" -> selectSlot(arguments);
             case "server_command" -> serverCommand(arguments);
             case "click" -> click(arguments);
+            case "text" -> text(arguments);
             case "key" -> key(arguments);
             case "screenshot" -> screenshot(arguments);
             case "use_item" -> useItem(arguments);
@@ -233,12 +235,18 @@ public final class DebugCommandExecutor {
             case "home" -> screen.openHomeTab();
             case "personal" -> screen.openPersonalInfoTab();
             case "features" -> screen.openFeaturesTab();
+            case "search" -> screen.openSearchTab(
+                arguments.has("query") ? arguments.get("query").getAsString() : ""
+            );
             default -> {
                 return error("Unknown tab: " + tab);
             }
         }
         JsonObject response = result("menu_tab", true);
         response.addProperty("tab", tab);
+        if (arguments.has("query")) {
+            response.addProperty("query", arguments.get("query").getAsString());
+        }
         return response;
     }
 
@@ -707,6 +715,21 @@ public final class DebugCommandExecutor {
         boolean clicked = minecraft.screen.mouseClicked(event, false);
         minecraft.screen.mouseReleased(event);
         return result("click", clicked);
+    }
+
+    private JsonObject text(JsonObject arguments) {
+        if (minecraft.screen == null) {
+            return error("No screen is open");
+        }
+        String value = requireString(arguments, "value");
+        for (int index = 0; index < value.length(); ) {
+            int codepoint = value.codePointAt(index);
+            minecraft.screen.charTyped(new CharacterEvent(codepoint, 0));
+            index += Character.charCount(codepoint);
+        }
+        JsonObject response = result("text", true);
+        response.addProperty("value", value);
+        return response;
     }
 
     private JsonObject key(JsonObject arguments) {
