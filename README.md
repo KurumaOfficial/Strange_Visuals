@@ -25,6 +25,16 @@ acceptance criteria.
 architectural reference for the style registry, HUD fallback and main menu. Do not copy
 Yarn/1.21.4 code.
 
+## Reference hierarchy
+
+- **SOUP** — reference for the first GUI/main-menu style, the first HUD style, the assets and the
+  initial base feature set. It is the visual/functional source of the default experience; it is not
+  the architecture to copy.
+- **Holo RECODE** — an unfinished recode of the same 1.21.4 generation. It is an architectural and
+  behavioural reference, not a finished product and not the target version.
+- **Kuruma** — the new `1.21.11` build with a clean modular architecture, real theme switching, a real
+  main menu, ideal code quality and measured optimisation.
+
 ## Byte audit
 
 [`Docs/000__LEGACY_VS_CURRENT_BYTE_AUDIT.md`](Docs/000__LEGACY_VS_CURRENT_BYTE_AUDIT.md) records the

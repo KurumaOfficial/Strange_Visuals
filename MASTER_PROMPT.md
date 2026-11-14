@@ -7,6 +7,40 @@
 
 ---
 
+## Handoff statement — read before anything else
+
+> **Дословно, как сказал владелец проекта:**
+>
+> «SOUP это референс из которого берется первый стиль главного меню, худа, ассеты, и первая база функций, а holo recode это незаконченый рекод на той же 1.21.4 а мы уже на 1.21.11 + нужно идеальное качество кода и оптимизация»
+
+**English normative interpretation — this is the law:**
+
+- **SOUP is the reference source** for the **first GUI/main-menu style**, the **first HUD style**,
+  the **assets**, and the **initial base feature set**. It is the visual/functional source of truth
+  for the default experience, not the architecture to copy.
+- **Holo RECODE is an unfinished recode of the same 1.21.4 generation.** It is an architectural and
+  behavioural reference, **not** a finished product, **not** a codebase to port line-by-line, and
+  **not** the target version.
+- **Kuruma targets Minecraft `1.21.11`** with a new, clean, modular architecture.
+- **Code quality and optimisation must be ideal:** no crutches, no stubs, no dead code, no per-frame
+  allocations, no visual simplification, no invented parity claims.
+
+**По-русски, без двусмысленности:**
+
+- SOUP — референс первого стиля GUI-меню, первого HUD-стиля, ассетов и базового набора функций.
+- Holo RECODE — незаконченный рекод той же генерации 1.21.4; он не является готовым продуктом и не
+  является целевой версией.
+- Kuruma строится на **1.21.11** с новой чистой модульной архитектурой, идеальным качеством кода и
+  оптимизацией.
+
+**Reference hierarchy:** SOUP wins for the default first style/assets/base features; Holo RECODE wins
+for the unfinished style/HUD/main-menu architecture lessons; this document wins for the new
+architecture, module law, contracts, phases and acceptance. When SOUP and Holo conflict, SOUP wins
+for default visuals and defaults; Holo wins for architecture history only. Kuruma `1.21.11` is the
+target in all cases.
+
+---
+
 ## 0. How to use this document
 
 You are the implementer. The repository `main` is intentionally empty except for this prompt, the
@@ -36,8 +70,10 @@ sufficient.
 
 Build **Kuruma Visuals**, a modular Fabric client for Minecraft `1.21.11`, that:
 
-1. Reproduces the **default Soup Visuals 3.0.0-beta visual identity** at pixel level: GUI, HUD,
-   fonts, colours, spacing, animations, tooltips, particles and overlays.
+1. Reproduces the **first/default Soup Visuals 3.0.0-beta experience** at pixel level: the first
+   GUI/main-menu style, the first HUD style, fonts, colours, spacing, animations, tooltips, particles
+   and overlays. SOUP is the visual/functional reference and the source of the base feature set; it
+   is not a codebase to copy.
 2. Restores the **switchable style subsystem** that the legacy Holo recode had and the current
    1.21.11 tree lost:
    - a GUI theme registry and a HUD theme registry;
@@ -75,9 +111,19 @@ The repository contains three historical references. They are not equal.
 
 | Reference | Location | What it is | How to use it |
 |---|---|---|---|
-| **Current 1.21.11 implementation** | `origin/limbo` @ `90244af` | 477 `src/main` Java files / 53,852 lines; 49 features; 448 runtime settings; Theme 1; 17 HUD renderers; config; debug API; tests and goldens | Behavioural reference for features, Theme 1, HUD renderers, config and debug harness. Reuse logic and assets, not the module boundaries. |
-| **Legacy Holo RECODE 1.21.4** | `origin/legacy` @ `aa3217d` | 16 modules; 346 Java files / 62,942 lines; theme/HUD/main-menu APIs; 15 docs | Architectural reference for style registry, HUD theme fallback, main menu and sterility rules. Do not copy Yarn/1.21.4 code. |
-| **Genuine Soup 3.0.0-beta** | `C:\Users\gameg\Desktop\WeTTeA_Projects\_soup_ref\soup-visuals-beta-3.0.0-master` | Original Soup source and assets | Authoritative for default visuals, `MenuScreen`, HUD modules, setting defaults, textures and sounds. |
+| **Current 1.21.11 implementation** | `origin/limbo` @ `90244af` | 477 `src/main` Java files / 53,852 lines; 49 features; 448 runtime settings; Theme 1; 17 HUD renderers; config; debug API; tests and goldens | Behavioural reference for the feature layer, Theme 1, HUD renderers, config and debug harness. Reuse logic and assets, not the module boundaries or the old style/menu gaps. |
+| **Legacy Holo RECODE 1.21.4** | `origin/legacy` @ `aa3217d` | 16 modules; 346 Java files / 62,942 lines; theme/HUD/main-menu APIs; 15 docs | **Unfinished recode of the same 1.21.4 generation.** Architectural/behavioural reference for style registry, HUD theme fallback and main-menu lessons; not a finished product and not the target version. Do not copy Yarn/1.21.4 code. |
+| **Genuine Soup 3.0.0-beta** | `C:\Users\gameg\Desktop\WeTTeA_Projects\_soup_ref\soup-visuals-beta-3.0.0-master` | Original Soup source and assets | **Reference for the first GUI/main-menu style, the first HUD style, the assets and the initial base feature set.** Authoritative for default visuals, `MenuScreen`, HUD modules, setting defaults, textures and sounds. |
+
+**Do not confuse the three roles:**
+
+- **SOUP** = the first/default style, HUD, assets and base feature set. It is the source of the
+  default experience and the visual authority. It is not the architecture and not the target version.
+- **Holo RECODE** = an unfinished recode on the same 1.21.4 generation. It is useful for architecture
+  history — style registry, HUD fallback, main menu, sterility lessons — but its empty themes, stubs
+  and missing pieces are not a finished target.
+- **Kuruma** = the new `1.21.11` build. It must have ideal code quality and optimisation, a clean
+  module law, real theme switching, a real main menu, and evidence for every claim.
 
 Additional references:
 
