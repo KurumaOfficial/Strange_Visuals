@@ -309,6 +309,13 @@ final class TargetRenderRenderer {
             ? KurumaRenderTypes.additiveTextured(style.ghostTexture().texture())
             : KurumaRenderTypes.smokeTextured(style.ghostTexture().texture());
         VertexConsumer consumer = consumers.getBuffer(renderType);
+        int syncBright = 0;
+        int syncDark = 0;
+        if (style.colorMode() != TargetColorMode.CUSTOM) {
+            int syncColor = theme.primaryClientColor();
+            syncBright = PaletteColor.brighten(syncColor);
+            syncDark = PaletteColor.darken(syncColor);
+        }
 
         for (int ghost = 0; ghost < ghosts; ghost++) {
             double phaseShift = ghostOrbit.phaseShift(ghost);
@@ -325,7 +332,9 @@ final class TargetRenderRenderer {
                             ghostPosition,
                             paletteSize,
                             red,
-                            nowMs
+                            nowMs,
+                            syncBright,
+                            syncDark
                         ),
                         trail * animation
                     );
@@ -420,7 +429,14 @@ final class TargetRenderRenderer {
         return WorldGeometry.lerpToRed(color, red);
     }
 
-    private int ghostColor(float position, int paletteSize, float red, long nowMs) {
+    private int ghostColor(
+        float position,
+        int paletteSize,
+        float red,
+        long nowMs,
+        int syncBright,
+        int syncDark
+    ) {
         int color;
         if (style.colorMode() == TargetColorMode.CUSTOM) {
             float clamped = Math.max(0.0f, Math.min(1.0f, position));
@@ -434,7 +450,8 @@ final class TargetRenderRenderer {
             }
         } else {
             color = PaletteColor.fade(
-                theme.primaryClientColor(),
+                syncBright,
+                syncDark,
                 (int) (position * 180.0f),
                 nowMs
             );

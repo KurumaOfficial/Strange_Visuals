@@ -36,6 +36,12 @@ class WorldGeometryTest {
     }
 
     @Test
+    void damageTintEndpointsAreExact() {
+        assertEquals(0x80123456, WorldGeometry.lerpToRed(0x80123456, 0.0f));
+        assertEquals(0x80FF0000, WorldGeometry.lerpToRed(0x80123456, 1.0f));
+    }
+
+    @Test
     void identityPoseDetectionOnlyAcceptsExactIdentity() {
         PoseStack pose = new PoseStack();
         assertTrue(WorldGeometry.isIdentity(pose.last()));

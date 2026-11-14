@@ -2,10 +2,10 @@ package dev.kuruma.render.text;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.render.GuiBounds;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fc;
 
 import java.util.Arrays;
@@ -92,6 +92,8 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
         private final Matrix3x2fc pose;
         private final ScreenRectangle scissorArea;
         private final KurumaFont font;
+
+        private final int[] quadBounds = new int[4];
 
         private String[] texts;
         private int[] xs;
@@ -200,30 +202,11 @@ public final class GuiTextBatchRenderState implements GuiElementRenderState {
 
             float x1 = x + Math.max(1, (int) Math.ceil(width));
             float y1 = y + Math.max(1, (int) Math.ceil(font.height(text)));
-            int left = Mth.floor(x);
-            int top = Mth.floor(y);
-            int right = Mth.ceil(x1);
-            int bottom = Mth.ceil(y1);
-            float x00 = pose.m00() * left + pose.m10() * top + pose.m20();
-            float y00 = pose.m01() * left + pose.m11() * top + pose.m21();
-            float x10 = pose.m00() * right + pose.m10() * top + pose.m20();
-            float y10 = pose.m01() * right + pose.m11() * top + pose.m21();
-            float x01 = pose.m00() * left + pose.m10() * bottom + pose.m20();
-            float y01 = pose.m01() * left + pose.m11() * bottom + pose.m21();
-            float x11 = pose.m00() * right + pose.m10() * bottom + pose.m20();
-            float y11 = pose.m01() * right + pose.m11() * bottom + pose.m21();
-            float minXf = Math.min(Math.min(x00, x10), Math.min(x01, x11));
-            float maxXf = Math.max(Math.max(x00, x10), Math.max(x01, x11));
-            float minYf = Math.min(Math.min(y00, y10), Math.min(y01, y11));
-            float maxYf = Math.max(Math.max(y00, y10), Math.max(y01, y11));
-            int quadLeft = Mth.floor(minXf);
-            int quadTop = Mth.floor(minYf);
-            int quadRight = quadLeft + Mth.ceil(maxXf - minXf);
-            int quadBottom = quadTop + Mth.ceil(maxYf - minYf);
-            minX = Math.min(minX, quadLeft);
-            minY = Math.min(minY, quadTop);
-            maxX = Math.max(maxX, quadRight);
-            maxY = Math.max(maxY, quadBottom);
+            GuiBounds.computeInto(pose, x, y, x1, y1, quadBounds);
+            minX = Math.min(minX, quadBounds[0]);
+            minY = Math.min(minY, quadBounds[1]);
+            maxX = Math.max(maxX, quadBounds[2]);
+            maxY = Math.max(maxY, quadBounds[3]);
         }
 
         /**

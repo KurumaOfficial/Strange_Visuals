@@ -87,9 +87,13 @@ public final class PaletteColor {
      * @return color with the scaled alpha
      */
     public static int multiplyAlpha(int color, float alpha) {
-        int outAlpha = Math.round(
-            ((color >>> 24) & 0xFF) * Math.max(0.0f, Math.min(1.0f, alpha))
-        );
+        if (alpha >= 1.0f) {
+            return color;
+        }
+        if (alpha <= 0.0f) {
+            return color & 0x00FFFFFF;
+        }
+        int outAlpha = Math.round(((color >>> 24) & 0xFF) * alpha);
         return (outAlpha << 24) | (color & 0x00FFFFFF);
     }
 
@@ -138,6 +142,23 @@ public final class PaletteColor {
      * @return animated color
      */
     public static int fade(int color, int index, long nowMs) {
+        return fade(brighten(color), darken(color), index, nowMs);
+    }
+
+    /**
+     * Returns the animated shade for precomputed brighter/darker endpoints.
+     *
+     * <p>Callers that reuse one accent color for many vertices can compute
+     * {@link #brighten(int)}/{@link #darken(int)} once per frame; this overload keeps the exact
+     * same angle and channel interpolation as {@link #fade(int, int, long)}.</p>
+     *
+     * @param brighter brighter endpoint color
+     * @param darker   darker endpoint color
+     * @param index    phase offset
+     * @param nowMs    current time
+     * @return animated color
+     */
+    public static int fade(int brighter, int darker, int index, long nowMs) {
         int angle = (int) ((nowMs / 8L + index) % 360L);
         if (angle < 0) {
             angle += 360;
@@ -145,7 +166,7 @@ public final class PaletteColor {
         if (angle >= 180) {
             angle = 360 - angle;
         }
-        return mix(brighten(color), darken(color), angle / 180.0f);
+        return mix(brighter, darker, angle / 180.0f);
     }
 
     /**
@@ -197,11 +218,16 @@ public final class PaletteColor {
      * @return interpolated color
      */
     public static int mix(int first, int second, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
-        int a = channel(first, second, clamped, 24);
-        int r = channel(first, second, clamped, 16);
-        int g = channel(first, second, clamped, 8);
-        int b = channel(first, second, clamped, 0);
+        if (progress <= 0.0f) {
+            return first;
+        }
+        if (progress >= 1.0f) {
+            return second;
+        }
+        int a = channel(first, second, progress, 24);
+        int r = channel(first, second, progress, 16);
+        int g = channel(first, second, progress, 8);
+        int b = channel(first, second, progress, 0);
         return (a << 24) | (r << 16) | (g << 8) | b;
     }
 

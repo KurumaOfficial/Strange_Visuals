@@ -2186,3 +2186,46 @@ GUI bounds/submission wrappers, HandShader frame graph work and particle matrice
 12 events over 20 s, total 31.8 ms with an 11.9 ms maximum; the cost is real but not dominated by a
 single safe-to-pool allocation. No allocation refactor was kept. This section records the current
 ceiling and the reasons no further code change was committed in this pass.
+
+## 11. Exact GUI bounds and endpoint-color shortcuts (2026-11-14)
+
+The 1 ms JFR profile of the all-features, tick-frozen scene still put `GuiVertex.add` at the top of
+the Kuruma render-thread frames. Its callers were text glyphs (75 of 102 samples), SDF panels (19)
+and solid states (4); the remaining render-thread vertex time was vanilla entity model compilation,
+not Kuruma. The following changes remove duplicated work without touching any vertex value:
+
+- `GuiBounds` now has exact fast paths for translation-only and axis-aligned poses and a
+  `computeInto` variant used by `GuiTextBatchRenderState.Builder` and
+  `SdfPanelBatchRenderState.Builder`. Identity bounds are returned directly; translation-only bounds
+  use four adds; rotated poses keep the original four-corner transform. `GuiBoundsTest` compares
+  every path against vanilla `ScreenRectangle.transformMaxBounds` for identity, fractional
+  translation, positive/negative axis-aligned scale and rotated poses, and verifies
+  `computeInto` equals `compute`.
+- `PaletteColor.mix`, `multiplyAlpha`, `fade(brighter, darker, index, time)` and
+  `WorldGeometry.lerpToRed` return the exact endpoint for `progress <= 0` / `>= 1`. The previous
+  formulas already produce those endpoints, so the shortcuts are bit-identical;
+  `PaletteColorTest` pins the endpoint values and the precomputed-fade equality for five accents
+  and six phase offsets. `TargetRenderRenderer` uses the precomputed brighter/darker accent for
+  every ghost quad instead of recomputing both endpoints per vertex; this is the same
+  frame-local color snapshot Soup uses.
+
+JFR method shares (render thread, 1 ms sampling, all 49 features, tick-frozen):
+
+| Frame | Before (GUI 500x263) | After (GUI 620x335) |
+|---|---:|---:|
+| `GuiVertex.add` | 102 / 759 = 13.44% | 90 / 797 = 11.29% |
+| `GuiTextBatchRenderState$Builder.add` | 18 / 759 = 2.37% | 8 / 797 = 1.00% |
+| `SdfPanelBatchRenderState$Builder.add` | 5 / 759 = 0.66% | 2 / 797 = 0.25% |
+| `GuiBounds.compute` | 3 / 759 = 0.40% | 1 / 797 = 0.13% |
+| `GuiBounds.computeInto` | - | 2 / 797 = 0.25% |
+
+The two recordings were taken at different window sizes because the secondary monitor switched to
+125% DPI scaling during the session, so their FPS means are not comparable and no FPS gain is
+claimed. At the matching 1262x672 framebuffer, the old and new all-features frames had 0 differing
+pixels in the hotbar crop and 0 differing pixels in the crosshair ink; the rest of the frame could not
+be byte-compared because the after capture was not at the same tick-frozen world state. The
+committed `current-hud` goldens are 1262x673, while the 125% DPI window can only produce 1262x672 or
+1262x674, and the dev client was terminated by a concurrent run before a complete matched HUD
+harness could finish. The bounds equivalence is therefore pinned by the vanilla comparison tests,
+not by a full-frame 0 px claim. No draw call, vertex order, texture or color formula changed; the
+compile, unit tests and bundle verification are green.

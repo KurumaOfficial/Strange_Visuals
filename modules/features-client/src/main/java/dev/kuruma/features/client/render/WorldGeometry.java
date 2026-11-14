@@ -373,14 +373,19 @@ public final class WorldGeometry {
      * @return tinted color
      */
     public static int lerpToRed(int color, float progress) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, progress));
+        if (progress <= 0.0f) {
+            return color;
+        }
         int alpha = (color >>> 24) & 0xFF;
+        if (progress >= 1.0f) {
+            return (alpha << 24) | 0x00FF0000;
+        }
         int red = (color >>> 16) & 0xFF;
         int green = (color >>> 8) & 0xFF;
         int blue = color & 0xFF;
-        int newRed = Math.round(red + (255 - red) * clamped);
-        int newGreen = Math.round(green + (0 - green) * clamped);
-        int newBlue = Math.round(blue + (0 - blue) * clamped);
+        int newRed = Math.round(red + (255 - red) * progress);
+        int newGreen = Math.round(green + (0 - green) * progress);
+        int newBlue = Math.round(blue + (0 - blue) * progress);
         return (alpha << 24) | (newRed << 16) | (newGreen << 8) | newBlue;
     }
 

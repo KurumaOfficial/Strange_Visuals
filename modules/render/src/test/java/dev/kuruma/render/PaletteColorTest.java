@@ -69,4 +69,39 @@ class PaletteColorTest {
         assertEquals(0xFFFF2A8D, PaletteColor.fade(accent, 0, 0L));
         assertEquals(0xFFA31545, PaletteColor.fade(accent, 180, 0L));
     }
+
+    @Test
+    void precomputedFadeMatchesDirectFade() {
+        int[] accents = {0xFFE91E63, 0xFF3574F0, 0x8012AB34, 0xFF000000, 0xFFFFFFFF};
+        long[] times = {0L, 8L, 37L, 1_600_000_000_000L, 1_600_000_000_123L};
+        int[] offsets = {0, 22, 45, 67, 180, 359};
+        for (int accent : accents) {
+            int brighter = PaletteColor.brighten(accent);
+            int darker = PaletteColor.darken(accent);
+            for (long time : times) {
+                for (int offset : offsets) {
+                    assertEquals(
+                        PaletteColor.fade(accent, offset, time),
+                        PaletteColor.fade(brighter, darker, offset, time)
+                    );
+                }
+            }
+        }
+    }
+
+    @Test
+    void interpolationEndpointsReturnExactColors() {
+        assertEquals(0x80112233, PaletteColor.mix(0x80112233, 0xFF445566, 0.0f));
+        assertEquals(0xFF445566, PaletteColor.mix(0x80112233, 0xFF445566, 1.0f));
+        assertEquals(0x80112233, PaletteColor.mix(0x80112233, 0xFF445566, -2.0f));
+        assertEquals(0xFF445566, PaletteColor.mix(0x80112233, 0xFF445566, 2.0f));
+    }
+
+    @Test
+    void alphaMultiplicationEndpointsAreExact() {
+        assertEquals(0x80112233, PaletteColor.multiplyAlpha(0x80112233, 1.0f));
+        assertEquals(0x00112233, PaletteColor.multiplyAlpha(0x80112233, 0.0f));
+        assertEquals(0x00112233, PaletteColor.multiplyAlpha(0x80112233, -1.0f));
+        assertEquals(0x80112233, PaletteColor.multiplyAlpha(0x80112233, 2.0f));
+    }
 }
