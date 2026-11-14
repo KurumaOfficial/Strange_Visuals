@@ -3074,6 +3074,10 @@ No TODO in a registered theme, feature, screen or renderer that is presented as 
 
 Build in this order. Do not start a later phase before the previous gate passes.
 
+At every gate: commit the phase with a descriptive message and push it to `origin/main`. Do not
+rewrite `main` history; `origin/limbo` and `origin/legacy` are read-only references. A phase that is
+not committed and pushed is not complete.
+
 ### Phase 0 — repository and toolchain
 
 Deliverables:
