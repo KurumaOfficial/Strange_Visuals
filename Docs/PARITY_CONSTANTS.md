@@ -545,6 +545,13 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | CARD-003 | `CARD_OUTLINE_ALPHA` | 0.56 | Soup `ModuleComponent` | Feature card | Idle outline | `CANDIDATE` |
 | CARD-004 | `CARD_BODY_FILL` | main GUI (`1A1A20`), Soup body is transparent | Soup `ModuleComponent` | Feature card | Body fill | `CANDIDATE` |
 | CARD-005 | `MENU_INITIAL_POS` | `W/2 - 161`, `H/2 - 116` | Soup `MenuScreen` | Menu | Centering | `CANDIDATE` |
+| STATS-001 | `STATS_ORIGIN` | `menuX+33`, `menuY+35`; grid `+15/+15` | Soup `ActivityCalendarComponent` | Stats | View origin | `CANDIDATE` |
+| STATS-002 | `STATS_CELL` | `4×4`, step `5.15`, radius 1, softness 0 | Soup `ActivityCalendarComponent` | Stats | Calendar cell | `CANDIDATE` |
+| STATS-003 | `STATS_BASE_COLOR` | `rectDarkerColor` `#181820` | Soup `ActivityCalendarComponent` | Stats | Empty cell | `CANDIDATE` |
+| STATS-004 | `STATS_LEVELS` | `0 / .25 / .40 / .60 / .85`; hover `lighter(2)` | Soup `ActivityCalendarComponent` | Stats | Intensity | `CANDIDATE` |
+| STATS-005 | `STATS_TOTAL` | `(x+4, y+55)`, font 12, `Xh Ym` | Soup `ActivityCalendarComponent` | Stats | Total line | `CANDIDATE` |
+| STATS-006 | `STATS_LEGEND` | `(gridX+103.5, gridY+7×step+5)`, font 8 | Soup `ActivityCalendarComponent` | Stats | Legend | `CANDIDATE` |
+| STATS-007 | `STATS_TOOLTIP` | `guiRectColor` alpha `0.9`, 26 px, date `+6` / time `+18` | Soup `ActivityCalendarComponent` | Stats | Tooltip | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |

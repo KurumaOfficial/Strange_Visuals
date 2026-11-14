@@ -112,3 +112,7 @@ The side-by-side pass found several real mismatches that were corrected in `a8ca
   `0.56` idle outline alpha and Soup's integer menu centering. Remaining menu deltas are accepted:
   Soup sorts cards by setting count and uses a special CLIENT column rule, and group settings open
   as `GroupWindow` popups while Kuruma keeps registration order and inline setting rows.
+- Personal Info now matches `menu-stats.png`: frameless calendar at Soup's `menuX+33 / menuY+35`,
+  `4x4` cells on `#181820`, `lighter(2)` hover, month labels without overlap filtering, legend,
+  total-playtime and tooltip coordinates, plus the `Stats` title. Grid and legend are two batched
+  SDF draws; measured text/cell boxes match Soup within 1–2 px from font rasterisation.

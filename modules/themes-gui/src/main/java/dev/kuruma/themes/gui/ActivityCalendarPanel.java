@@ -4,9 +4,9 @@ import dev.kuruma.api.activity.ActivityDay;
 import dev.kuruma.api.activity.ActivityService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.theme.ThemePalette;
-import dev.kuruma.render.GuiSolidBatchRenderState;
 import dev.kuruma.render.KurumaRender;
 import dev.kuruma.render.SdfCorners;
+import dev.kuruma.render.SdfPanelBatchRenderState;
 import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -14,20 +14,20 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
  * Soup-compatible yearly activity calendar.
  *
- * <p>52 weeks of 4×4 cells with Soup's five intensity levels, month/day labels, legend and total
- * playtime. All cells are submitted as one solid batch; the calendar data is rebuilt at most once
- * per second, never per cell or per frame.</p>
+ * <p>Matches Soup's frameless Personal Info layout: a 52×7 grid of 4×4 rounded cells on the menu
+ * background, month/day labels, legend and the total-playtime line. Cell data is rebuilt at most
+ * once per second; grid cells and legend swatches are each submitted as one batched SDF draw, so
+ * the view stays at two render states regardless of how many days are visible.</p>
  */
 final class ActivityCalendarPanel {
     private static final int WEEKS = 52;
-    private static final int DAYS = WEEKS * 7 + 7;
+    private static final int DAYS = WEEKS * 7;
     private static final float CELL = 4.0f;
     private static final float STEP = CELL + 1.15f;
     private static final float[] LEVELS = {0.0f, 0.25f, 0.40f, 0.60f, 0.85f};
@@ -39,8 +39,6 @@ final class ActivityCalendarPanel {
     private final ActivityDay[] days = new ActivityDay[DAYS];
     private int x;
     private int y;
-    private int width;
-    private int height;
     private LocalDate today;
     private LocalDate start;
     private long maxScore;
@@ -53,32 +51,28 @@ final class ActivityCalendarPanel {
         this.localization = localization;
     }
 
-    void position(int x, int y, int width) {
+    void position(int x, int y) {
         this.x = x;
         this.y = y;
-        this.width = width;
-        this.height = 112;
     }
 
     void render(GuiGraphics graphics, int mouseX, int mouseY, ThemePalette palette, int accent) {
         refresh();
-        drawFrame(graphics, palette);
-        int gridX = x + 17;
-        int gridY = y + 32;
+        int gridX = x + 15;
+        int gridY = y + 15;
         drawLabels(graphics, gridX, gridY, palette);
         drawCells(graphics, gridX, gridY, mouseX, mouseY, palette, accent);
-        drawLegend(graphics, gridX, gridY + 7 * STEP + 5, palette, accent);
-        GuiPaint.centeredText(
-            graphics,
-            totalText,
-            x + width / 2,
-            y + 88,
-            palette.descriptionColor(),
-            11
-        );
+        drawLegend(graphics, gridX + 103.5f, gridY + 7.0f * STEP + 5.0f, palette, accent);
+        GuiPaint.text(graphics, totalText, x + 4, y + 55, palette.descriptionColor(), 12);
     }
 
-    void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY, ThemePalette palette) {
+    void renderTooltip(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        ThemePalette palette,
+        int screenWidth
+    ) {
         if (hovered == null) {
             return;
         }
@@ -93,11 +87,11 @@ final class ActivityCalendarPanel {
         int tooltipHeight = 26;
         int tooltipX = mouseX + 10;
         int tooltipY = mouseY - tooltipHeight - 10;
-        if (tooltipX + tooltipWidth > x + width) {
+        if (tooltipX + tooltipWidth > screenWidth) {
             tooltipX = mouseX - tooltipWidth - 10;
         }
-        if (tooltipY < y) {
-            tooltipY = mouseY + 16;
+        if (tooltipY < 0) {
+            tooltipY = mouseY + 20;
         }
         GuiPaint.outlinedRoundedRect(
             graphics,
@@ -106,52 +100,14 @@ final class ActivityCalendarPanel {
             tooltipWidth,
             tooltipHeight,
             4,
-            GuiPaint.SOFTNESS,
-            GuiPaint.withAlpha(palette.mainGuiColor(), 0.95f),
+            0.0f,
+            GuiPaint.withAlpha(palette.guiRectColor(), 0.9f),
             palette.outlineColor()
         );
-        GuiPaint.centeredText(graphics, dateText, tooltipX + tooltipWidth / 2, tooltipY + 5,
+        GuiPaint.centeredText(graphics, dateText, tooltipX + tooltipWidth / 2, tooltipY + 6,
             palette.descriptionColor(), 12);
-        GuiPaint.centeredText(graphics, timeText, tooltipX + tooltipWidth / 2, tooltipY + 16,
+        GuiPaint.centeredText(graphics, timeText, tooltipX + tooltipWidth / 2, tooltipY + 18,
             palette.textColor(), 11);
-    }
-
-    private void drawFrame(GuiGraphics graphics, ThemePalette palette) {
-        GuiPaint.outlinedRoundedRect(
-            graphics,
-            x,
-            y,
-            width,
-            height,
-            5,
-            GuiPaint.SOFTNESS,
-            palette.mainGuiColor(),
-            palette.outlineColor()
-        );
-        KurumaRender.gradientRoundedRectCorners(
-            graphics,
-            x + 1.0f,
-            y + 1.0f,
-            width - 2.0f,
-            18.0f,
-            4,
-            GuiPaint.SOFTNESS,
-            SdfCorners.TOP_LEFT | SdfCorners.TOP_RIGHT,
-            palette.guiRectColor2(),
-            palette.guiRectColor2(),
-            palette.guiRectColor2(),
-            palette.guiRectColor2()
-        );
-        GuiPaint.centeredText(
-            graphics,
-            localization.get("ui.activity"),
-            x + width / 2,
-            y + 5,
-            palette.textColor(),
-            14
-        );
-        GuiPaint.fill(graphics, x + 1, y + 18, width - 2, 1,
-            GuiPaint.withAlpha(palette.outlineColor(), 0.6f));
     }
 
     private void drawLabels(GuiGraphics graphics, int gridX, int gridY, ThemePalette palette) {
@@ -165,50 +121,27 @@ final class ActivityCalendarPanel {
                     graphics,
                     labels[day],
                     gridX - 12,
-                    gridY + Math.round(day * STEP) + 1,
+                    gridY + Math.round(day * STEP) + 2,
                     palette.descriptionColor(),
                     8
                 );
             }
         }
-        int lastLabelX = Integer.MIN_VALUE;
-        int firstMonthWeek = -1;
-        int secondMonthWeek = -1;
         LocalDate month = null;
         for (int week = 0; week < WEEKS; week++) {
             LocalDate weekStart = start.plusWeeks(week);
-            if (month == null || weekStart.getMonth() != month.getMonth()) {
-                if (firstMonthWeek < 0) {
-                    firstMonthWeek = week;
-                } else {
-                    secondMonthWeek = week;
-                    break;
-                }
+            if (month == null
+                || weekStart.getMonth() != month.getMonth()
+                || weekStart.getYear() != month.getYear()) {
                 month = weekStart;
-            }
-        }
-        boolean skipFirstMonth = firstMonthWeek >= 0 && secondMonthWeek > firstMonthWeek
-            && (secondMonthWeek - firstMonthWeek) * STEP < 18.0f;
-        month = null;
-        for (int week = 0; week < WEEKS; week++) {
-            LocalDate weekStart = start.plusWeeks(week);
-            if (month == null || weekStart.getMonth() != month.getMonth()) {
-                month = weekStart;
-                if (week == firstMonthWeek && skipFirstMonth) {
-                    continue;
-                }
-                int labelX = gridX + Math.round(week * STEP);
-                if (lastLabelX == Integer.MIN_VALUE || labelX - lastLabelX >= 18) {
-                    GuiPaint.text(
-                        graphics,
-                        localization.get(monthKey(weekStart)),
-                        labelX,
-                        gridY - 11,
-                        palette.descriptionColor(),
-                        8
-                    );
-                    lastLabelX = labelX;
-                }
+                GuiPaint.text(
+                    graphics,
+                    localization.get(monthKey(weekStart)),
+                    gridX + Math.round(week * STEP),
+                    gridY - 5,
+                    palette.descriptionColor(),
+                    8
+                );
             }
         }
     }
@@ -222,21 +155,19 @@ final class ActivityCalendarPanel {
         ThemePalette palette,
         int accent
     ) {
-        GuiSolidBatchRenderState.Builder batch = KurumaRender.solidBatch(graphics, DAYS);
+        SdfPanelBatchRenderState.Builder batch = KurumaRender.panelBatch(graphics, DAYS);
         if (batch == null) {
             return;
         }
         hovered = null;
-        int base = GuiPaint.mix(palette.mainGuiColor(), palette.descriptionColor(), 0.28f);
+        int base = palette.rectDarkerColor();
         for (int index = 0; index < days.length; index++) {
             ActivityDay day = days[index];
             if (day == null) {
                 continue;
             }
-            int week = index / 7;
-            int row = index % 7;
-            float cellX = gridX + week * STEP;
-            float cellY = gridY + row * STEP;
+            float cellX = gridX + (index / 7) * STEP;
+            float cellY = gridY + (index % 7) * STEP;
             boolean isHovered = mouseX >= cellX && mouseX < cellX + CELL
                 && mouseY >= cellY && mouseY < cellY + CELL;
             if (isHovered) {
@@ -244,11 +175,11 @@ final class ActivityCalendarPanel {
             }
             int color = colorFor(day, base, accent);
             if (isHovered) {
-                color = GuiPaint.mix(color, 0xFFFFFFFF, 0.25f);
+                color = lighter(color);
             }
-            batch.addRect(cellX, cellY, CELL, CELL, color);
+            batch.addFill(cellX, cellY, cellX + CELL, cellY + CELL, color, 1, SdfCorners.ALL, 0.0f);
         }
-        KurumaRender.submitSolidBatch(graphics, batch);
+        KurumaRender.submitPanelBatch(graphics, batch);
     }
 
     private void drawLegend(
@@ -265,30 +196,30 @@ final class ActivityCalendarPanel {
         float squaresWidth = 5 * CELL + 4.0f;
         float totalWidth = lessWidth + 5 + squaresWidth + 5 + moreWidth;
         float startX = legendX + (WEEKS * STEP - totalWidth) / 2.0f;
-        GuiPaint.text(graphics, less, Math.round(startX), Math.round(legendY), palette.descriptionColor(), 8);
         float squareX = startX + lessWidth + 5;
-        int base = GuiPaint.mix(palette.mainGuiColor(), palette.descriptionColor(), 0.28f);
-        for (int level = 0; level <= 4; level++) {
-            int color = level == 0
-                ? base
-                : GuiPaint.mix(base, accent, LEVELS[level]);
-            GuiPaint.fill(
-                graphics,
-                Math.round(squareX + level * (CELL + 1.0f)),
-                Math.round(legendY - 2),
-                (int) CELL,
-                (int) CELL,
-                color
-            );
+        int base = palette.rectDarkerColor();
+        SdfPanelBatchRenderState.Builder batch = KurumaRender.panelBatch(graphics, 5);
+        if (batch != null) {
+            for (int level = 0; level <= 4; level++) {
+                int color = level == 0 ? base : GuiPaint.mix(base, accent, LEVELS[level]);
+                float cellX = squareX + level * (CELL + 1.0f);
+                batch.addFill(
+                    cellX,
+                    legendY - 2,
+                    cellX + CELL,
+                    legendY - 2 + CELL,
+                    color,
+                    1,
+                    SdfCorners.ALL,
+                    0.0f
+                );
+            }
+            KurumaRender.submitPanelBatch(graphics, batch);
         }
-        GuiPaint.text(
-            graphics,
-            more,
-            Math.round(squareX + squaresWidth + 5),
-            Math.round(legendY),
-            palette.descriptionColor(),
-            8
-        );
+        GuiPaint.text(graphics, less, Math.round(startX), Math.round(legendY),
+            palette.descriptionColor(), 8);
+        GuiPaint.text(graphics, more, Math.round(squareX + squaresWidth + 5), Math.round(legendY),
+            palette.descriptionColor(), 8);
     }
 
     private int colorFor(ActivityDay day, int base, int accent) {
@@ -299,6 +230,22 @@ final class ActivityCalendarPanel {
         double ratio = (double) score / maxScore;
         int level = ratio <= 0.25 ? 1 : ratio <= 0.5 ? 2 : ratio <= 0.75 ? 3 : 4;
         return GuiPaint.mix(base, accent, LEVELS[level]);
+    }
+
+    /**
+     * Soup's two-step hover lightening: each channel moves one tenth of the distance to white.
+     */
+    private static int lighter(int color) {
+        int alpha = (color >>> 24) & 0xFF;
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        for (int step = 0; step < 2; step++) {
+            red += (255 - red) / 10;
+            green += (255 - green) / 10;
+            blue += (255 - blue) / 10;
+        }
+        return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
     private void refresh() {
@@ -342,13 +289,10 @@ final class ActivityCalendarPanel {
         return "calendar.month." + date.getMonth().name().substring(0, 3).toLowerCase(Locale.ROOT);
     }
 
-    private String formatDuration(long millis) {
+    private static String formatDuration(long millis) {
         long hours = millis / 3_600_000L;
         long minutes = (millis % 3_600_000L) / 60_000L;
-        if (hours > 0L) {
-            return hours + "h " + minutes + "m";
-        }
-        return minutes + "m";
+        return hours + "h " + minutes + "m";
     }
 
     private String playedText(long millis) {

@@ -226,9 +226,9 @@ public final class Theme1Screen extends Screen {
             configPanel.position(menuX + 171, contentY, 140);
             configPanel.render(graphics, mouseX, mouseY, palette, accent);
         } else if (personalInfoOpen) {
-            activityPanel.position(menuX + 33, menuY + 28, 289);
+            activityPanel.position(menuX + 33, menuY + 35);
             activityPanel.render(graphics, mouseX, mouseY, palette, accent);
-            activityPanel.renderTooltip(graphics, mouseX, mouseY, palette);
+            activityPanel.renderTooltip(graphics, mouseX, mouseY, palette, width);
         } else {
             List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
             drawCards(graphics, cards, mouseX, mouseY, palette, accent, frameSeconds, scale);

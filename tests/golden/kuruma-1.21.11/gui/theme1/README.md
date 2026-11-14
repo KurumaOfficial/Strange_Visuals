@@ -28,11 +28,14 @@ label with a caret-and-scroll text field clipped by a scissor window; Enter comm
 and clicking the top filter, search field or header leaves the mode. The top input keeps its
 filter/create role instead of being overwritten by the profile name.
 
-`theme1/activity.png` — Personal Info tab, captured through `menu_tab personal`. The calendar uses
-52 weeks of `4x4` cells with a `1.15` px step, five intensity levels, `Mon`/`Wed`/`Fri` labels,
-month labels (the leading partial month is skipped when the next label would overlap), a hover
-tooltip, the `Less`/`More` legend and the total-playtime line. The empty cells use a mixed opaque
-fill rather than the darker rectangle color so the grid stays visible on the dark palette.
+`theme1/activity.png` — Personal Info (`Stats`) tab, captured through `menu_tab personal`. The view
+is frameless, like Soup: the calendar sits directly on the menu background, starting at
+`menuX+33 / menuY+35` with the grid at `+15/+15`. It uses 52 weeks of `4x4` cells with a `1.15` px
+step, Soup's five intensity levels on the `#181820` base, `Mon`/`Wed`/`Fri` labels, every month
+label, Soup `lighter(2)` hover, the `Less`/`More` legend and the total-playtime line. Cells and
+legend are submitted as two batched SDF draws; measured label/total/legend boxes match
+`tests/golden/soup-1.21.4/menu-stats.png` within 1–2 px from font rasterisation, and only the
+playtime data differs.
 
 `theme1/search.png` — Search tab captured through `menu_tab search` with `query=watermark`. It
 shows the focused-state accent field, the `Search` title pill and the filtered `Watermark` card.
