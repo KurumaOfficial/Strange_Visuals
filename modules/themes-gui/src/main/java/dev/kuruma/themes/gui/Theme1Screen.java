@@ -85,6 +85,7 @@ public final class Theme1Screen extends Screen {
     private final SearchField searchField = new SearchField();
     private final MenuSearch menuSearch;
     private final List<FeatureCard> allCards = new ArrayList<>();
+    private final DescriptionTooltip descriptionTooltip = new DescriptionTooltip();
 
     private FeatureCategory category = FeatureCategory.CLIENT;
     private int menuX;
@@ -223,6 +224,9 @@ public final class Theme1Screen extends Screen {
             List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
             drawCards(graphics, cards, mouseX, mouseY, palette, accent, frameSeconds, scale);
         }
+
+        descriptionTooltip.update(hoveredDescription(mouseX, mouseY));
+        descriptionTooltip.render(graphics, palette, width, height, menuX, menuY, MENU_WIDTH);
 
         if (scaled) {
             graphics.pose().popMatrix();
@@ -445,6 +449,21 @@ public final class Theme1Screen extends Screen {
 
     private List<FeatureCard> visibleCards() {
         return searchActive ? menuSearch.results() : cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+    }
+
+    private String hoveredDescription(int mouseX, int mouseY) {
+        if (homeOpen || personalInfoOpen || colorPicker != null
+            || !GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
+            return "";
+        }
+        List<FeatureCard> cards = visibleCards();
+        for (int index = 0; index < cards.size(); index++) {
+            FeatureCard card = cards.get(index);
+            if (card.isHover(mouseX, mouseY)) {
+                return card.descriptionAt(mouseX, mouseY);
+            }
+        }
+        return "";
     }
 
     private String titleKey() {

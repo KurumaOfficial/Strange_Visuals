@@ -552,6 +552,22 @@ Soup-компоненте календаря. `PROFILE-*`/`ACTIVITY-*` — ко�
 `SEARCH-007` is a Kuruma timing: exponential expansion at 22/s instead of Soup's frame-rate
 dependent lerp. `SEARCH-008` is defensive; the visible width still enforces the 59 px text budget.
 
+### 2.5. Description tooltip
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| TIP-001 | `DESCRIPTION_MAX_TEXT_WIDTH` | 300 px | Soup `ModuleDescriptionComponent` | Tooltip | Максимальная ширина строки | `CANDIDATE` |
+| TIP-002 | `DESCRIPTION_FONT_SIZE` | 14 | Kuruma text scale (Soup `16` = 8 GUI px) | Tooltip | Размер текста | `CANDIDATE` |
+| TIP-003 | `DESCRIPTION_LINE_HEIGHT` | 11 px | Kuruma adaptation | Tooltip | Вертикальный шаг строк | `CANDIDATE` |
+| TIP-004 | `DESCRIPTION_PADDING` | 5 px | Soup `padding` | Tooltip | Внутренние отступы | `CANDIDATE` |
+| TIP-005 | `DESCRIPTION_SCREEN_MARGIN` | 10 px | Soup screen clamp | Tooltip | Отступ от краёв экрана | `CANDIDATE` |
+| TIP-006 | `DESCRIPTION_PLACEMENT` | above menu, else below, clamped | Soup `ModuleDescriptionComponent` | Tooltip | Позиционирование | `CANDIDATE` |
+| TIP-007 | `DESCRIPTION_CACHE` | per hover target | Kuruma adaptation | Tooltip | Wrap/размер только при смене цели | `CANDIDATE` |
+
+`TIP-001/004/005/006` are Soup geometry; `TIP-002` maps Soup's `16` font unit to Kuruma's GUI
+scale, and `TIP-003` replaces Soup's suspicious 4 px line step with a readable 11 px baseline for
+the same 7 px glyph height. `TIP-007` is a Kuruma performance contract, not a visual constant.
+
 ## 3. HUD
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |

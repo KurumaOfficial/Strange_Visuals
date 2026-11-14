@@ -40,6 +40,7 @@ final class SettingRow {
 
     private final Setting<?> setting;
     private final String label;
+    private final String descriptionKey;
     private final LocalizationService localization;
     private final ColorClickHandler colorClickHandler;
     private final int baseHeight;
@@ -70,11 +71,13 @@ final class SettingRow {
     SettingRow(
         Setting<?> setting,
         String label,
+        String descriptionKey,
         LocalizationService localization,
         ColorClickHandler colorClickHandler
     ) {
         this.setting = Objects.requireNonNull(setting, "setting");
         this.label = Objects.requireNonNull(label, "label");
+        this.descriptionKey = Objects.requireNonNull(descriptionKey, "descriptionKey");
         this.localization = Objects.requireNonNull(localization, "localization");
         this.colorClickHandler = Objects.requireNonNull(colorClickHandler, "colorClickHandler");
         this.baseHeight = switch (setting.type()) {
@@ -129,8 +132,16 @@ final class SettingRow {
         return label;
     }
 
+    String descriptionKey() {
+        return descriptionKey;
+    }
+
     int height() {
         return height;
+    }
+
+    boolean isHover(double mouseX, double mouseY) {
+        return GuiPaint.hovered(mouseX, mouseY, x, y, width, baseHeight);
     }
 
     int baseHeight() {

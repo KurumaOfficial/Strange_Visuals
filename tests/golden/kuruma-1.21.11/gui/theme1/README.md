@@ -27,6 +27,11 @@ the autocomplete suggestion accepted by `Tab`. `Ctrl+F` focuses and clears the f
 also matches setting names/descriptions and enum/multi-select option labels, and an empty result
 renders the centered `Nothing found` state.
 
+`theme1/tooltip.png` — module description tooltip while hovering the `Fake Player` card. The box
+uses the Soup-style rounded panel, 300 px word wrap, a 10 px screen clamp and the below-menu fallback
+used when the window leaves no room above the menu. Hovering a setting row shows its own
+`setting.<feature>.<setting>.desc` instead; the layout is cached per hover target.
+
 `theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
 swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
 square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+6/+83.5`, HEX row

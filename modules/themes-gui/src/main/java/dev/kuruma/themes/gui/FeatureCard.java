@@ -33,11 +33,13 @@ final class FeatureCard {
     private final Feature feature;
     private final FeatureCatalog catalog;
     private final FeatureBindings bindings;
+    private final LocalizationService localization;
     private final List<SettingRow> rows = new ArrayList<>();
     private final boolean showEnable;
     private final int baseHeight;
     private final String name;
     private final String enableLabel;
+    private final String descriptionKey;
 
     private int x;
     private int y;
@@ -60,17 +62,25 @@ final class FeatureCard {
         this.feature = Objects.requireNonNull(feature, "feature");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.bindings = Objects.requireNonNull(bindings, "bindings");
+        this.localization = Objects.requireNonNull(localization, "localization");
         this.showEnable = feature.showEnable();
         this.baseHeight = showEnable ? 46 : 28;
         this.collapsed = showEnable && !feature.settings().isEmpty();
         this.name = localization.get(feature.nameKey());
         this.enableLabel = localization.get("module.setting.enable");
+        this.descriptionKey = feature.descriptionKey();
 
         List<Setting<?>> settings = feature.settings();
         for (int i = 0; i < settings.size(); i++) {
             Setting<?> setting = settings.get(i);
-            String key = "setting." + feature.id() + "." + setting.id() + ".name";
-            rows.add(new SettingRow(setting, localization.get(key), localization, colorClickHandler));
+            String base = "setting." + feature.id() + "." + setting.id();
+            rows.add(new SettingRow(
+                setting,
+                localization.get(base + ".name"),
+                base + ".desc",
+                localization,
+                colorClickHandler
+            ));
         }
     }
 
@@ -316,6 +326,29 @@ final class FeatureCard {
 
     boolean isHover(double mouseX, double mouseY) {
         return GuiPaint.hovered(mouseX, mouseY, x, y, width, height);
+    }
+
+    String descriptionAt(double mouseX, double mouseY) {
+        if (!isHover(mouseX, mouseY)) {
+            return "";
+        }
+        if (!collapsed) {
+            for (int i = 0; i < rows.size(); i++) {
+                SettingRow row = rows.get(i);
+                if (row.setting().isVisible() && row.isHover(mouseX, mouseY)) {
+                    String description = translated(row.descriptionKey());
+                    if (!description.isEmpty()) {
+                        return description;
+                    }
+                }
+            }
+        }
+        return translated(descriptionKey);
+    }
+
+    private String translated(String key) {
+        String value = localization.get(key);
+        return value == null || value.equals(key) ? "" : value;
     }
 
     boolean hasOpenDropdown() {
