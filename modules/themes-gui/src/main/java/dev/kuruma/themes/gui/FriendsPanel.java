@@ -11,6 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Soup-compatible friend list for the Home tab.
@@ -37,6 +38,11 @@ final class FriendsPanel {
     private final LocalizationService localization;
     private final TextInputModel input = new TextInputModel();
     private final List<String> cached = new ArrayList<>();
+    private final List<String> visible = new ArrayList<>();
+    private int visibleVersion = -1;
+    private int cacheVersion;
+    private int visibleCacheVersion = -1;
+    private String visibleFilter = "";
     private int x;
     private int y;
     private int width;
@@ -66,10 +72,11 @@ final class FriendsPanel {
 
     void render(GuiGraphics graphics, int mouseX, int mouseY, ThemePalette palette, int accent) {
         refresh();
+        List<String> visibleFriends = visibleFriends();
         height = computeHeight();
         drawFrame(graphics, palette);
         drawInput(graphics, palette, accent);
-        drawList(graphics, mouseX, mouseY, palette, accent);
+        drawList(graphics, visibleFriends, mouseX, mouseY, palette, accent);
     }
 
     boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -87,8 +94,9 @@ final class FriendsPanel {
             input.blur();
             return false;
         }
-        int start = firstVisibleRow();
-        int end = lastVisibleRow(start);
+        List<String> visibleFriends = visibleFriends();
+        int start = firstVisibleRow(visibleFriends.size());
+        int end = lastVisibleRow(start, visibleFriends.size());
         int iconSize = 8;
         int trashX = x + width - PADDING - iconSize - 4;
         for (int index = start; index < end; index++) {
@@ -97,7 +105,7 @@ final class FriendsPanel {
                 continue;
             }
             if (GuiPaint.hovered(mouseX, mouseY, trashX - 2, entryY + 3, iconSize + 4, iconSize + 4)) {
-                if (friends.removeFriend(cached.get(index))) {
+                if (friends.removeFriend(visibleFriends.get(index))) {
                     invalidate();
                 }
                 return true;
@@ -112,7 +120,7 @@ final class FriendsPanel {
         if (!GuiPaint.hovered(mouseX, mouseY, x + PADDING, listY, width - PADDING * 2, listHeight)) {
             return false;
         }
-        int max = maxScroll();
+        int max = maxScroll(visibleFriends().size());
         if (max <= 0) {
             return false;
         }
@@ -132,9 +140,12 @@ final class FriendsPanel {
             }
             case GLFW.GLFW_KEY_ENTER -> {
                 String name = input.value().trim();
-                if (!name.isEmpty() && friends.addFriend(name)) {
-                    input.clear();
-                    invalidate();
+                if (!name.isEmpty()) {
+                    boolean exists = containsIgnoreCase(name);
+                    if (exists || friends.addFriend(name)) {
+                        input.clear();
+                        invalidate();
+                    }
                 }
                 return true;
             }
@@ -246,7 +257,9 @@ final class FriendsPanel {
         }
         GuiPaint.centeredText(
             graphics,
-            localization.get("ui.friends.instruction"),
+            localization.get(input.value().isEmpty()
+                ? "ui.friends.instruction_empty"
+                : "ui.friends.instruction_add"),
             x + width / 2,
             inputY + INPUT_HEIGHT + 4,
             palette.descriptionColor(),
@@ -256,6 +269,7 @@ final class FriendsPanel {
 
     private void drawList(
         GuiGraphics graphics,
+        List<String> visibleFriends,
         int mouseX,
         int mouseY,
         ThemePalette palette,
@@ -264,29 +278,22 @@ final class FriendsPanel {
         int listY = listY();
         int listHeight = listHeight();
         if (cached.isEmpty()) {
-            int emptyY = listY + listHeight / 2 - 10;
-            GuiPaint.centeredText(
-                graphics,
+            drawEmpty(graphics, palette, listY, listHeight,
                 localization.get("ui.friends.empty_title"),
-                x + width / 2,
-                emptyY,
-                palette.descriptionColor(),
-                12
-            );
-            GuiPaint.centeredText(
-                graphics,
-                localization.get("ui.friends.empty_subtitle"),
-                x + width / 2,
-                emptyY + 12,
-                GuiPaint.withAlpha(palette.descriptionColor(), 0.45f),
-                10
-            );
+                localization.get("ui.friends.empty_subtitle"));
             return;
         }
-        scroll = Math.max(0.0, Math.min(maxScroll(), scroll));
+        if (visibleFriends.isEmpty()) {
+            drawEmpty(graphics, palette, listY, listHeight,
+                localization.get("ui.friends.no_match_title"),
+                localization.get("ui.friends.no_match_subtitle"));
+            return;
+        }
+        int max = maxScroll(visibleFriends.size());
+        scroll = Math.max(0.0, Math.min(max, scroll));
         smoothScroll += (scroll - smoothScroll) * 0.35;
-        int start = firstVisibleRow();
-        int end = lastVisibleRow(start);
+        int start = firstVisibleRow(visibleFriends.size());
+        int end = lastVisibleRow(start, visibleFriends.size());
         int iconSize = 8;
         int trashX = x + width - PADDING - iconSize - 4;
         for (int index = start; index < end; index++) {
@@ -310,7 +317,7 @@ final class FriendsPanel {
                 ),
                 hovered ? accent : palette.outlineColor()
             );
-            String name = cached.get(index);
+            String name = visibleFriends.get(index);
             if (name.length() > 11) {
                 name = name.substring(0, 11) + "...";
             }
@@ -326,6 +333,26 @@ final class FriendsPanel {
         }
     }
 
+    private void drawEmpty(
+        GuiGraphics graphics,
+        ThemePalette palette,
+        int listY,
+        int listHeight,
+        String title,
+        String subtitle
+    ) {
+        int emptyY = listY + listHeight / 2 - 10;
+        GuiPaint.centeredText(graphics, title, x + width / 2, emptyY, palette.descriptionColor(), 12);
+        GuiPaint.centeredText(
+            graphics,
+            subtitle,
+            x + width / 2,
+            emptyY + 12,
+            GuiPaint.withAlpha(palette.descriptionColor(), 0.45f),
+            10
+        );
+    }
+
     private void refresh() {
         long now = System.currentTimeMillis();
         if (now - lastRefresh < REFRESH_INTERVAL_MILLIS) {
@@ -334,11 +361,46 @@ final class FriendsPanel {
         lastRefresh = now;
         cached.clear();
         cached.addAll(friends.friendNames());
+        cacheVersion++;
     }
 
     private void invalidate() {
         lastRefresh = 0L;
         refresh();
+    }
+
+    private List<String> visibleFriends() {
+        refresh();
+        if (input.version() != visibleVersion || cacheVersion != visibleCacheVersion) {
+            rebuildVisible(input.value().trim().toLowerCase(Locale.ROOT));
+        }
+        return visible;
+    }
+
+    private void rebuildVisible(String filter) {
+        if (!filter.equals(visibleFilter)) {
+            visibleFilter = filter;
+            scroll = 0.0;
+            smoothScroll = 0.0;
+        }
+        visibleVersion = input.version();
+        visibleCacheVersion = cacheVersion;
+        visible.clear();
+        for (int index = 0; index < cached.size(); index++) {
+            String name = cached.get(index);
+            if (filter.isEmpty() || name.toLowerCase(Locale.ROOT).contains(filter)) {
+                visible.add(name);
+            }
+        }
+    }
+
+    private boolean containsIgnoreCase(String name) {
+        for (int index = 0; index < cached.size(); index++) {
+            if (cached.get(index).equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private int computeHeight() {
@@ -358,20 +420,20 @@ final class FriendsPanel {
         return listY + Math.round((float) (index * (ENTRY_HEIGHT + ENTRY_SPACING) - smoothScroll));
     }
 
-    private int firstVisibleRow() {
-        int maxScroll = maxScroll();
+    private int firstVisibleRow(int count) {
+        int maxScroll = maxScroll(count);
         if (maxScroll <= 0) {
             return 0;
         }
         return Math.max(0, (int) Math.floor(smoothScroll / (ENTRY_HEIGHT + ENTRY_SPACING)));
     }
 
-    private int lastVisibleRow(int start) {
+    private int lastVisibleRow(int start, int count) {
         int rows = Math.max(1, listHeight() / (ENTRY_HEIGHT + ENTRY_SPACING));
-        return Math.min(cached.size(), start + rows + 1);
+        return Math.min(count, start + rows + 1);
     }
 
-    private int maxScroll() {
-        return Math.max(0, cached.size() * (ENTRY_HEIGHT + ENTRY_SPACING) - listHeight());
+    private int maxScroll(int count) {
+        return Math.max(0, count * (ENTRY_HEIGHT + ENTRY_SPACING) - listHeight());
     }
 }

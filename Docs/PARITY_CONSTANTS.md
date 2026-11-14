@@ -527,6 +527,9 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 | PROFILE-006 | `PROFILE_INLINE_WIDTH` | rowWidth − 2 × 9 − 50 | Soup `renderInlineEditField` | Inline rename | Ширина scissor-окна | `CANDIDATE` |
 | PROFILE-007 | `PROFILE_INLINE_FONT` | 12 | Soup inline edit font | Inline rename | Размер текста/caret | `CANDIDATE` |
 | PROFILE-008 | `PROFILE_ACTIVE_INDICATOR` | ` (Active)` / ` (Активен)` | Soup `ui.config.active_indicator` | Active row | Пометка активного профиля | `CANDIDATE` |
+| FRIEND-001 | `FRIENDS_FILTER` | case-insensitive substring | Soup `FriendsListComponent` | Friends list | Фильтр по имени | `CANDIDATE` |
+| FRIEND-002 | `FRIENDS_SCROLL_RESET` | on filter change | Kuruma adaptation | Friends list | Сброс скролла при новом запросе | `CANDIDATE` |
+| FRIEND-003 | `FRIENDS_NO_MATCH` | `No matches` / `Нет совпадений` | Kuruma adaptation | Friends list | Пустой отфильтрованный список | `CANDIDATE` |
 | ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
 | ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
 | ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |

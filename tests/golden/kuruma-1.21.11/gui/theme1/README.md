@@ -11,9 +11,15 @@ the Soup-style module bind box: `N/A` when unbound, or the current key/mouse nam
 `theme1/home.png` — Home tab on the same build, captured through the debug `menu_tab home`
 command instead of pixel clicks. It shows Soup's `120` px Friends panel at `menuX + 41` and
 `140` px Configs panel at `menuX + 171`, both with the `18` px header, `15` px input, `14` px rows,
-`2` px gap, `9` px padding and `130` px minimum height. The active `default` profile has a circular
-accent dot; the row itself keeps the accent border/text and the ` (Active)` suffix. The label is
-width-clipped so the suffix never runs into the dot or icons.
+`2` px gap, `9` px padding and `130` px minimum height. The Friends field uses Soup's
+`Search or add...` placeholder and `Search or Enter to add` instruction. The active `default`
+profile has a circular accent dot; the row itself keeps the accent border/text and the ` (Active)`
+suffix. The label is width-clipped so the suffix never runs into the dot or icons.
+
+`theme1/friends-filter.png` — Friends filter with Steve/Alex/Notch present and `st` typed. Only
+`Steve` remains; the instruction changes to `Enter to add friend`. Deleting the visible row removes
+Steve (not the hidden Alex/Notch), and a query with no matches renders the centered `No matches`
+state.
 
 `theme1/config-edit.png` — inline profile rename started from the edit icon. The row replaces its
 label with a caret-and-scroll text field clipped by a scissor window; Enter commits, Escape cancels,
