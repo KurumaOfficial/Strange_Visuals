@@ -497,6 +497,41 @@ reduction requires explicitly relaxing the `<1e-8%` pixel-loss constraint.
 
 ---
 
+### 2.3. Home, config profiles and activity
+
+| ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |
+|---|---|---|---|---|---|---|
+| GUI-014 | `HOME_FRIENDS_X` | menuX + 41 | Soup `CategoryComponent.renderHomeContent` | Friends panel | Soup-позиция | `CANDIDATE` |
+| GUI-015 | `HOME_FRIENDS_WIDTH` | 120 | Soup `FriendsListComponent` | Friends panel | Soup-ширина | `CANDIDATE` |
+| GUI-016 | `HOME_CONFIG_X` | menuX + 171 | Soup `contentX + 130` | Configs panel | Soup-позиция | `CANDIDATE` |
+| GUI-017 | `HOME_CONFIG_WIDTH` | 140 | Soup `150 - 10` | Configs panel | Soup-ширина | `CANDIDATE` |
+| GUI-018 | `PANEL_HEADER_HEIGHT` | 18 | Soup `ConfigManagerComponent` | Home panels | Header/divider | `CANDIDATE` |
+| GUI-019 | `PANEL_INPUT_HEIGHT` | 15 | Soup `ConfigManagerComponent` | Home panels | Text field | `CANDIDATE` |
+| GUI-020 | `PANEL_ENTRY_HEIGHT` | 14 | Soup `ConfigManagerComponent` | Home panels | Row height | `CANDIDATE` |
+| GUI-021 | `PANEL_ENTRY_SPACING` | 2 | Soup `ConfigManagerComponent` | Home panels | Row gap | `CANDIDATE` |
+| GUI-022 | `PANEL_PADDING` | 9 | Soup `ConfigManagerComponent` | Home panels | Inner inset | `CANDIDATE` |
+| GUI-023 | `PANEL_MIN_HEIGHT` | 130 | Soup `MIN_CARD_HEIGHT` | Home panels | Минимальная карточка | `CANDIDATE` |
+| GUI-024 | `PANEL_REFRESH_MS` | 3000 | Soup `CONFIG_REFRESH_INTERVAL` | Home panels | Фоновое обновление | `CANDIDATE` |
+| GUI-025 | `ACTIVITY_WEEKS` | 52 | Soup `ActivityCalendarComponent` | Calendar | Год | `CANDIDATE` |
+| GUI-026 | `ACTIVITY_CELL` | 4 px | Soup `CELL_SIZE` | Calendar | Размер клетки | `CANDIDATE` |
+| GUI-027 | `ACTIVITY_STEP` | 1.15 px | Soup `CELL_SPACING` | Calendar | Шаг сетки | `CANDIDATE` |
+| GUI-028 | `ACTIVITY_LEVELS` | `0.0 / 0.25 / 0.40 / 0.60 / 0.85` | Soup `INTENSITY_LEVELS` | Calendar/legend | 5 уровней | `CANDIDATE` |
+| GUI-029 | `ACTIVITY_CALENDAR_X` | menuX + 33 | Soup `contentX - 3` | Personal Info | Soup-позиция | `CANDIDATE` |
+| GUI-030 | `ACTIVITY_PANEL_WIDTH` | 289 | menu width − 33 | Personal Info | Ширина панели | `CANDIDATE` |
+| GUI-031 | `ACTIVITY_PANEL_HEIGHT` | 112 | Kuruma adaptation | Personal Info | Header + grid + legend + total | `CANDIDATE` |
+| PROFILE-001 | `PROFILE_MAX_NAME_LENGTH` | 32 | Kuruma contract | Config profiles | Ограничение имени файла | `CANDIDATE` |
+| PROFILE-002 | `PROFILE_NAME_PATTERN` | `[A-Za-z0-9 _-]+` | Kuruma contract | Config profiles | Безопасное имя файла | `CANDIDATE` |
+| PROFILE-003 | `PROFILE_ACTIVE_FILE` | `active.json` | Kuruma contract | Config profiles | Метаданные активного профиля | `CANDIDATE` |
+| PROFILE-004 | `PROFILE_SAVE_REFRESH` | after successful `client.json` write | Kuruma contract | Config profiles | Активный снимок не устаревает | `CANDIDATE` |
+| ACTIVITY-001 | `ACTIVITY_FLUSH_MS` | 15000 | Kuruma contract | Playtime | Максимальная задержка записи | `CANDIDATE` |
+| ACTIVITY-002 | `ACTIVITY_MAX_TICK_GAP_MS` | 1000 | Kuruma contract | Playtime | Защита от скачков часов | `CANDIDATE` |
+| ACTIVITY-003 | `ACTIVITY_FILE` | `config/kuruma/activity.json` | Kuruma contract | Playtime | Persistence | `CANDIDATE` |
+
+`GUI-014..030` перенесены из Soup-геометрии Home/Personal Info. `GUI-031` — осознанная
+Kuruma-адаптация: панель добавляет header `Activity` и строку total playtime, которых нет в
+Soup-компоненте календаря. `PROFILE-*`/`ACTIVITY-*` — контракты Kuruma, не Soup-константы; они
+остаются `CANDIDATE` до same-version golden diff.
+
 ## 3. HUD
 
 | ID | Константа | Значение | Источник | Использование | Почему нужна | Статус |

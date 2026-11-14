@@ -4,6 +4,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.hud.HudPosition;
 import dev.kuruma.api.setting.Setting;
+import com.google.gson.JsonObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +43,8 @@ public final class ConfigService implements AutoCloseable {
     private boolean dirty;
     private long lastChangeNanos;
     private long lastSaveNanos;
+    private Runnable afterSave = () -> {
+    };
 
     /**
      * Creates a service with the production timings (1 s debounce, 4 s minimum save interval).
@@ -244,6 +247,74 @@ public final class ConfigService implements AutoCloseable {
     }
 
     /**
+     * Returns a detached snapshot of the live document, including every known setting and the
+     * preserved unknown keys.
+     *
+     * @return deep-copied config document
+     */
+    public JsonObject snapshot() {
+        lock.lock();
+        try {
+            document.refresh();
+            return document.snapshot();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Replaces the live document with a saved profile and applies its settings immediately.
+     *
+     * <p>Feature enable states and bindings are applied by the profile service after this call.
+     * Unknown keys are preserved. The write is performed by the normal debounced IO path.</p>
+     *
+     * @param snapshot saved profile document
+     * @return {@code true} when the profile was accepted
+     */
+    public boolean applySnapshot(JsonObject snapshot) {
+        lock.lock();
+        try {
+            if (document.isReadOnly() || closed.get()) {
+                return false;
+            }
+            if (!document.applySnapshot(snapshot)) {
+                return false;
+            }
+            dirty = true;
+            lastChangeNanos = System.nanoTime();
+            return true;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Returns whether the live document is read-only because it came from a newer schema.
+     *
+     * @return {@code true} when writes are refused
+     */
+    public boolean isReadOnly() {
+        lock.lock();
+        try {
+            return document.isReadOnly();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Installs a listener invoked on the config IO thread after a successful client.json write.
+     *
+     * <p>The listener must not touch client-thread-confined state. It is used to keep the active
+     * profile snapshot in sync without adding a second save path to the render thread.</p>
+     *
+     * @param listener after-save listener
+     */
+    public void setAfterSave(Runnable listener) {
+        this.afterSave = Objects.requireNonNull(listener, "listener");
+    }
+
+    /**
      * Writes the document synchronously if it is dirty.
      *
      * <p>Intended for shutdown and tests; normal operation uses the debounced IO thread.</p>
@@ -309,6 +380,11 @@ public final class ConfigService implements AutoCloseable {
             ConfigFile.write(file, document.root());
             dirty = false;
             lastSaveNanos = now;
+            try {
+                afterSave.run();
+            } catch (RuntimeException exception) {
+                LOGGER.error("Config after-save listener failed for {}", file, exception);
+            }
         } catch (IOException | RuntimeException exception) {
             LOGGER.error("Failed to write config {}", file, exception);
             lastSaveNanos = now;

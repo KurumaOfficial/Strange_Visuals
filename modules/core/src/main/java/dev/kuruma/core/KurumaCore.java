@@ -1,5 +1,7 @@
 package dev.kuruma.core;
 
+import dev.kuruma.api.activity.ActivityService;
+import dev.kuruma.api.config.ConfigProfileService;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureBindings;
 import dev.kuruma.api.feature.FeatureCatalog;
@@ -39,6 +41,8 @@ import dev.kuruma.api.theme.ThemeService;
 import dev.kuruma.api.world.CooldownFeedService;
 import dev.kuruma.api.world.ServerTpsService;
 import dev.kuruma.core.config.ConfigService;
+import dev.kuruma.core.activity.ActivityServiceImpl;
+import dev.kuruma.core.config.ConfigProfileServiceImpl;
 import dev.kuruma.core.gui.GuiThemeContextImpl;
 import dev.kuruma.core.gui.GuiThemeRegistryImpl;
 import dev.kuruma.core.hud.HudPositionServiceImpl;
@@ -113,6 +117,8 @@ public final class KurumaCore implements ClientModInitializer {
     private MutableClientUserService clientUserService;
     private GuiThemeContextImpl guiThemeContext;
     private ConfigService configService;
+    private ConfigProfileServiceImpl profileService;
+    private ActivityServiceImpl activityService;
     private ItemOverlayService itemOverlayService;
     private EndCrystalService endCrystalService;
     private HitSoundService hitSoundService;
@@ -188,6 +194,17 @@ public final class KurumaCore implements ClientModInitializer {
         featureManager.freeze();
         featureManager.setStateListener(configService::setFeatureEnabled);
         featureBindings.setChangeListener(configService::setFeatureBind);
+        profileService = new ConfigProfileServiceImpl(
+            configDirectory.resolve("profiles"),
+            configService,
+            featureManager,
+            featureBindings
+        );
+        profileService.initialize();
+        configService.setAfterSave(profileService::saveActiveSnapshot);
+        services.register(ConfigProfileService.class, profileService);
+        activityService = new ActivityServiceImpl(configDirectory.resolve("activity.json"));
+        services.register(ActivityService.class, activityService);
         featureBindDispatcher = new FeatureBindDispatcher(
             featureCatalog,
             featureBindings,
@@ -201,7 +218,10 @@ public final class KurumaCore implements ClientModInitializer {
         });
         loadGuiThemes();
         loadGuiRenderBridge();
-        Runtime.getRuntime().addShutdownHook(new Thread(configService::close, "kuruma-config-save"));
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            activityService.close();
+            configService.close();
+        }, "kuruma-save"));
 
         LOGGER.info(
             "Kuruma core initialized with {} feature(s), config {}",
@@ -225,6 +245,7 @@ public final class KurumaCore implements ClientModInitializer {
             core.firstTickLogged = true;
             LOGGER.info("Kuruma client tick hook active");
         }
+        core.activityService.tick();
         core.featureManager.tick();
     }
 
@@ -568,7 +589,10 @@ public final class KurumaCore implements ClientModInitializer {
             featureBindings,
             localizationService,
             themeService,
-            guiThemeRegistry
+            guiThemeRegistry,
+            profileService,
+            activityService,
+            friendService
         );
         List<EntrypointContainer<GuiThemeProvider>> containers = FabricLoader.getInstance()
             .getEntrypointContainers(THEME_GUI_ENTRYPOINT, GuiThemeProvider.class);

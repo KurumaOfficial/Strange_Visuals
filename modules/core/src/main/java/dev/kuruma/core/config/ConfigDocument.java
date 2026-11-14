@@ -92,6 +92,54 @@ final class ConfigDocument {
     }
 
     /**
+     * Returns a deep copy of the current document for a saved profile.
+     *
+     * @return detached document
+     */
+    JsonObject snapshot() {
+        return root.deepCopy();
+    }
+
+    /**
+     * Replaces the document with a saved profile and applies every known setting.
+     *
+     * <p>Unknown keys are preserved. A newer schema or a non-object root is rejected so a profile
+     * written by a future client can never silently downgrade the live config.</p>
+     *
+     * @param snapshot saved profile document
+     * @return {@code true} when the snapshot was applied
+     */
+    boolean applySnapshot(JsonObject snapshot) {
+        if (snapshot == null) {
+            return false;
+        }
+        JsonObject copy = snapshot.deepCopy();
+        JsonElement versionElement = copy.get(ConfigKeys.SCHEMA_VERSION);
+        int version = ConfigService.SCHEMA_VERSION;
+        if (versionElement != null && versionElement.isJsonPrimitive()
+            && versionElement.getAsJsonPrimitive().isNumber()) {
+            version = versionElement.getAsInt();
+        }
+        if (version > ConfigService.SCHEMA_VERSION) {
+            LOGGER.error(
+                "Profile uses schemaVersion {}, newer than supported {}; refusing to apply",
+                version,
+                ConfigService.SCHEMA_VERSION
+            );
+            return false;
+        }
+        copy.addProperty(ConfigKeys.SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
+        root = copy;
+        readOnly = false;
+        dirty = true;
+        invalidHudPositions.clear();
+        ensureObject(ConfigKeys.FEATURES);
+        ensureObject(ConfigKeys.HUD_POSITIONS);
+        applySettings();
+        return true;
+    }
+
+    /**
      * Returns a stored feature enable state, or {@code null} when the user has not chosen one.
      *
      * @param featureId stable feature identifier

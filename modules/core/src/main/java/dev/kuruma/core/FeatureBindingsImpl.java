@@ -63,6 +63,32 @@ public final class FeatureBindingsImpl implements FeatureBindings {
     }
 
     /**
+     * Applies a profile's binds without notifying the persistence listener.
+     *
+     * <p>Unknown, non-bindable and out-of-range entries are skipped so a profile written by
+     * another client version cannot break startup.</p>
+     *
+     * @param values feature id to GLFW code
+     */
+    public void applyBindsSilently(Map<String, Integer> values) {
+        Objects.requireNonNull(values, "values");
+        for (Map.Entry<String, Integer> entry : values.entrySet()) {
+            Feature feature = features.findFeature(entry.getKey());
+            if (feature == null) {
+                continue;
+            }
+            if (!feature.showEnable() || !feature.bindable()) {
+                continue;
+            }
+            int key = entry.getValue();
+            if (key < UNBOUND || key > GLFW.GLFW_KEY_LAST) {
+                continue;
+            }
+            binds.put(entry.getKey(), key);
+        }
+    }
+
+    /**
      * Installs the listener used to persist accepted bind changes.
      *
      * <p>The listener is installed after the initial config load so startup values are not written

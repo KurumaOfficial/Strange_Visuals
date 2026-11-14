@@ -122,15 +122,34 @@ public final class FeatureManager implements FeatureRegistry {
         if (managed.status == FeatureStatus.FAILED) {
             return;
         }
-        if (enabled) {
-            enable(id);
+        if (!enabled && managed.status == FeatureStatus.REGISTERED) {
+            managed.status = FeatureStatus.DISABLED;
             return;
         }
-        if (managed.status == FeatureStatus.ENABLED) {
-            disable(id);
-            return;
+        changeState(managed, enabled, false);
+    }
+
+    /**
+     * Applies a profile's feature states without notifying persistence or notification listeners.
+     *
+     * <p>Used by profile loading after the config document has been replaced. Unknown ids are
+     * logged and skipped; failed features stay failed.</p>
+     *
+     * @param states feature id to enabled state
+     */
+    public void applyStatesSilently(Map<String, Boolean> states) {
+        Objects.requireNonNull(states, "states");
+        for (Map.Entry<String, Boolean> entry : states.entrySet()) {
+            ManagedFeature managed = features.get(entry.getKey());
+            if (managed == null) {
+                LOGGER.warn("Profile references unknown feature '{}'", entry.getKey());
+                continue;
+            }
+            if (managed.status == FeatureStatus.FAILED) {
+                continue;
+            }
+            changeState(managed, entry.getValue(), false);
         }
-        managed.status = FeatureStatus.DISABLED;
     }
 
     /**
@@ -172,19 +191,7 @@ public final class FeatureManager implements FeatureRegistry {
             LOGGER.warn("Feature '{}' is failed and cannot be enabled", id);
             return false;
         }
-
-        try {
-            managed.feature.onEnable();
-            managed.status = FeatureStatus.ENABLED;
-            managed.consecutiveFailures = 0;
-            notifyStateChange(id, true);
-            return true;
-        } catch (RuntimeException exception) {
-            managed.status = FeatureStatus.FAILED;
-            LOGGER.error("Feature '{}' failed to enable", id, exception);
-            safeDisable(managed);
-            return false;
-        }
+        return changeState(managed, true, true);
     }
 
     /**
@@ -201,17 +208,7 @@ public final class FeatureManager implements FeatureRegistry {
         if (managed.status != FeatureStatus.ENABLED) {
             return false;
         }
-
-        try {
-            managed.feature.onDisable();
-            managed.status = FeatureStatus.DISABLED;
-            notifyStateChange(id, false);
-            return true;
-        } catch (RuntimeException exception) {
-            managed.status = FeatureStatus.FAILED;
-            LOGGER.error("Feature '{}' failed to disable", id, exception);
-            return false;
-        }
+        return changeState(managed, false, true);
     }
 
     /**
@@ -308,6 +305,38 @@ public final class FeatureManager implements FeatureRegistry {
                     safeDisable(managed);
                 }
             }
+        }
+    }
+
+    private boolean changeState(ManagedFeature managed, boolean enabled, boolean notify) {
+        boolean current = managed.status == FeatureStatus.ENABLED;
+        if (current == enabled) {
+            return true;
+        }
+        try {
+            if (enabled) {
+                managed.feature.onEnable();
+            } else {
+                managed.feature.onDisable();
+            }
+            managed.status = enabled ? FeatureStatus.ENABLED : FeatureStatus.DISABLED;
+            managed.consecutiveFailures = 0;
+            if (notify) {
+                notifyStateChange(managed.feature.id(), enabled);
+            }
+            return true;
+        } catch (RuntimeException exception) {
+            managed.status = FeatureStatus.FAILED;
+            LOGGER.error(
+                "Feature '{}' failed to {}",
+                managed.feature.id(),
+                enabled ? "enable" : "disable",
+                exception
+            );
+            if (enabled) {
+                safeDisable(managed);
+            }
+            return false;
         }
     }
 

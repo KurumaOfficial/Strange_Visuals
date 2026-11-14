@@ -85,6 +85,7 @@ Invoke-RestMethod http://127.0.0.1:8765/state `
 |---|---|---|
 | `open_menu` | — | открыть меню Kuruma |
 | `close_menu` | — | закрыть текущий screen |
+| `menu_tab` | `tab` (`home`/`personal`/`features`, default `home`) | переключить вкладку Theme 1 без координатных кликов; `features` возвращает к карточкам |
 | `hide_gui` | `hidden` | скрыть/показать HUD через `options.hideGui` |
 | `raw_pose` | `enabled` (optional, default `true`) | включить/выключить identity-pose raw vertex paths для A/B проверок визуала и frame time |
 | `gui_bounds` | `enabled` (optional, default `true`) | включить/выключить кэш `ScreenRectangle` в GUI render states; при `false` границы и ширина текста пересчитываются на каждый `bounds()`, как до оптимизации |
@@ -204,10 +205,11 @@ frame=2747 fps=60.4 dt_ms=16.561 screen=net.minecraft.client.gui.screens.TitleSc
 3. `GET /state` — убедиться, что core инициализирован.
 4. `open_menu`.
 5. `GET /state` — проверить `screen=Theme1Screen`.
-6. `set_setting` / `click` — изменить состояние.
-7. `screenshot` — получить PNG.
-8. `GET /logs` — проверить ошибки и последние кадры.
-9. Повторить.
+6. `menu_tab` (`home`/`personal`/`features`) — детерминированно открыть нужную вкладку Theme 1; координатные `click` нужны только для строк, полей и кнопок внутри вкладки.
+7. `set_setting` / `click` — изменить состояние.
+8. `screenshot` — получить PNG.
+9. `GET /logs` — проверить ошибки и последние кадры.
+10. Повторить.
 
 ---
 

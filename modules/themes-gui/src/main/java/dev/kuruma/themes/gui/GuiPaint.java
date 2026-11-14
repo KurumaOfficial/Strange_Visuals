@@ -88,6 +88,17 @@ final class GuiPaint {
         KurumaRender.text(graphics, text, x, y, color, size);
     }
 
+    static boolean fill(
+        GuiGraphics graphics,
+        int x,
+        int y,
+        int width,
+        int height,
+        int color
+    ) {
+        return KurumaRender.fill(graphics, x, y, width, height, color);
+    }
+
     static void centeredText(
         GuiGraphics graphics,
         String text,
@@ -184,6 +195,10 @@ final class GuiPaint {
         int g = Math.round(((first >> 8) & 0xFF) + (((second >> 8) & 0xFF) - ((first >> 8) & 0xFF)) * clamped);
         int b = Math.round((first & 0xFF) + ((second & 0xFF) - (first & 0xFF)) * clamped);
         return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    static int opaqueMix(int background, int foreground, float progress) {
+        return 0xFF000000 | (mix(background, foreground, progress) & 0x00FFFFFF);
     }
 
     static boolean hovered(double mouseX, double mouseY, int x, int y, int width, int height) {

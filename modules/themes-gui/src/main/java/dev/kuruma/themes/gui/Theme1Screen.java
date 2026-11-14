@@ -55,6 +55,14 @@ public final class Theme1Screen extends Screen {
         FeatureCategory.MCTIERS
     };
     private static final Identifier[] RAIL_ICONS = new Identifier[RAIL.length];
+    private static final Identifier HOME_ICON = Identifier.fromNamespaceAndPath(
+        "kuruma_themes_gui",
+        "textures/gui/home.png"
+    );
+    private static final Identifier USER_ICON = Identifier.fromNamespaceAndPath(
+        "kuruma_themes_gui",
+        "textures/gui/user.png"
+    );
     private static final List<FeatureCard> EMPTY_CARDS = List.of();
     private static final float RAIL_X = 11.0f;
     private static final float RAIL_Y = 49.0f;
@@ -71,6 +79,9 @@ public final class Theme1Screen extends Screen {
 
     private final GuiThemeContext context;
     private final Map<FeatureCategory, List<FeatureCard>> cardsByCategory = new EnumMap<>(FeatureCategory.class);
+    private final ConfigProfilesPanel configPanel;
+    private final FriendsPanel friendsPanel;
+    private final ActivityCalendarPanel activityPanel;
 
     private FeatureCategory category = FeatureCategory.CLIENT;
     private int menuX;
@@ -90,6 +101,8 @@ public final class Theme1Screen extends Screen {
     private float selectionY;
     private boolean selectionInitialized;
     private ColorPickerWindow colorPicker;
+    private boolean homeOpen;
+    private boolean personalInfoOpen;
 
     /**
      * Creates the menu screen.
@@ -100,6 +113,9 @@ public final class Theme1Screen extends Screen {
         super(Component.literal("Kuruma"));
         this.context = context;
         this.openedAt = System.nanoTime();
+        this.configPanel = new ConfigProfilesPanel(context.profiles(), context.localization());
+        this.friendsPanel = new FriendsPanel(context.friends(), context.localization());
+        this.activityPanel = new ActivityCalendarPanel(context.activity(), context.localization());
 
         List<Feature> features = context.features().features();
         for (int i = 0; i < features.size(); i++) {
@@ -159,9 +175,23 @@ public final class Theme1Screen extends Screen {
         drawBackground(graphics, palette);
         drawRail(graphics, mouseX, mouseY, palette, accent, frameSeconds);
         drawTitle(graphics, palette);
+        drawHomeButton(graphics, palette, accent);
+        drawPersonalInfoButton(graphics, palette, accent);
 
-        List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
-        drawCards(graphics, cards, mouseX, mouseY, palette, accent, frameSeconds, scale);
+        if (homeOpen) {
+            int contentY = menuY + 32;
+            friendsPanel.position(menuX + 41, contentY, 120);
+            friendsPanel.render(graphics, mouseX, mouseY, palette, accent);
+            configPanel.position(menuX + 171, contentY, 140);
+            configPanel.render(graphics, mouseX, mouseY, palette, accent);
+        } else if (personalInfoOpen) {
+            activityPanel.position(menuX + 33, menuY + 28, 289);
+            activityPanel.render(graphics, mouseX, mouseY, palette, accent);
+            activityPanel.renderTooltip(graphics, mouseX, mouseY, palette);
+        } else {
+            List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
+            drawCards(graphics, cards, mouseX, mouseY, palette, accent, frameSeconds, scale);
+        }
 
         if (scaled) {
             graphics.pose().popMatrix();
@@ -190,7 +220,7 @@ public final class Theme1Screen extends Screen {
     }
 
     private void drawTitle(GuiGraphics graphics, ThemePalette palette) {
-        String title = context.localization().get(category.translationKey());
+        String title = context.localization().get(titleKey());
         int titleWidth = Math.round(KurumaFonts.width(title, 14));
         int pillWidth = titleWidth + 8;
         int pillX = menuX + 60;
@@ -216,6 +246,106 @@ public final class Theme1Screen extends Screen {
         );
     }
 
+    private void drawHomeButton(GuiGraphics graphics, ThemePalette palette, int accent) {
+        int buttonX = menuX + 8;
+        int buttonY = menuY + 5;
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            buttonX,
+            buttonY,
+            17,
+            17,
+            3,
+            GuiPaint.SOFTNESS,
+            GuiPaint.opaqueMix(palette.mainGuiColor(), palette.guiRectColor(), 0.45f),
+            homeOpen ? accent : palette.outlineColor()
+        );
+        GuiPaint.icon(
+            graphics,
+            HOME_ICON,
+            buttonX + 5,
+            buttonY + 5,
+            7,
+            homeOpen ? accent : palette.descriptionColor()
+        );
+    }
+
+    private void drawPersonalInfoButton(GuiGraphics graphics, ThemePalette palette, int accent) {
+        int buttonX = menuX + MENU_WIDTH - 25;
+        int buttonY = menuY + 5;
+        GuiPaint.outlinedRoundedRect(
+            graphics,
+            buttonX,
+            buttonY,
+            17,
+            17,
+            3,
+            GuiPaint.SOFTNESS,
+            GuiPaint.opaqueMix(palette.mainGuiColor(), palette.guiRectColor(), 0.45f),
+            personalInfoOpen ? accent : palette.outlineColor()
+        );
+        GuiPaint.icon(
+            graphics,
+            USER_ICON,
+            buttonX + 5,
+            buttonY + 5,
+            7,
+            personalInfoOpen ? accent : palette.descriptionColor()
+        );
+    }
+
+    /**
+     * Opens the Home tab for the deterministic golden harness.
+     */
+    public void openHomeTab() {
+        openHome();
+    }
+
+    /**
+     * Opens the Personal Info tab for the deterministic golden harness.
+     */
+    public void openPersonalInfoTab() {
+        openPersonalInfo();
+    }
+
+    /**
+     * Returns from a secondary tab to the feature cards.
+     */
+    public void openFeaturesTab() {
+        homeOpen = false;
+        personalInfoOpen = false;
+        cancelBindings(null);
+        closeDropdowns();
+        friendsPanel.blur();
+        configPanel.blur();
+    }
+
+    private void openHome() {
+        homeOpen = true;
+        personalInfoOpen = false;
+        cancelBindings(null);
+        closeDropdowns();
+    }
+
+    private void openPersonalInfo() {
+        personalInfoOpen = true;
+        homeOpen = false;
+        cancelBindings(null);
+        closeDropdowns();
+        friendsPanel.blur();
+        configPanel.blur();
+    }
+
+    private String titleKey() {
+        if (homeOpen) {
+            return "category.home";
+        }
+        if (personalInfoOpen) {
+            return "category.personal_info";
+        }
+        return category.translationKey();
+    }
+
     private void drawRail(
         GuiGraphics graphics,
         int mouseX,
@@ -224,6 +354,18 @@ public final class Theme1Screen extends Screen {
         int accent,
         float frameSeconds
     ) {
+        if (homeOpen || personalInfoOpen) {
+            for (int i = 0; i < RAIL.length; i++) {
+                int iconX = menuX + (int) RAIL_X;
+                int iconY = menuY + (int) (RAIL_Y + i * RAIL_STEP);
+                boolean hovered = GuiPaint.hovered(mouseX, mouseY, iconX - 3, iconY - 3, 17, 17);
+                int color = hovered
+                    ? GuiPaint.mix(palette.descriptionColor(), palette.textColor(), 0.5f)
+                    : palette.descriptionColor();
+                GuiPaint.icon(graphics, RAIL_ICONS[i], iconX, iconY, 11, color);
+            }
+            return;
+        }
         int selectedIndex = railIndex(category);
         float targetX = menuX + RAIL_X - 3.0f;
         float targetY = menuY + RAIL_Y + selectedIndex * RAIL_STEP - 3.0f;
@@ -351,6 +493,27 @@ public final class Theme1Screen extends Screen {
             }
         }
 
+        if (button == 0 && GuiPaint.hovered(mouseX, mouseY, menuX + 8, menuY + 5, 17, 17)) {
+            openHome();
+            return true;
+        }
+        if (button == 0 && GuiPaint.hovered(mouseX, mouseY, menuX + MENU_WIDTH - 25, menuY + 5, 17, 17)) {
+            openPersonalInfo();
+            return true;
+        }
+        if (homeOpen && GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
+            if (friendsPanel.mouseClicked(mouseX, mouseY, button)
+                || configPanel.mouseClicked(mouseX, mouseY, button)) {
+                return true;
+            }
+            friendsPanel.blur();
+            configPanel.blur();
+            return true;
+        }
+        if (personalInfoOpen && GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
+            return true;
+        }
+
         if (button == 0 && GuiPaint.hovered(mouseX, mouseY, menuX, menuY, MENU_WIDTH, HEADER_HEIGHT)) {
             dragging = true;
             dragOffsetX = (int) (menuX - mouseX);
@@ -362,18 +525,23 @@ public final class Theme1Screen extends Screen {
             int iconX = menuX + (int) RAIL_X;
             int iconY = menuY + (int) (RAIL_Y + i * RAIL_STEP);
             if (GuiPaint.hovered(mouseX, mouseY, iconX - 3, iconY - 3, 17, 17)) {
-                if (category != RAIL[i]) {
+                if (category != RAIL[i] || homeOpen || personalInfoOpen) {
                     category = RAIL[i];
+                    homeOpen = false;
+                    personalInfoOpen = false;
                     scroll = 0;
                     smoothScroll = 0;
                     cancelBindings(null);
                     closeDropdowns();
+                    friendsPanel.blur();
+                    configPanel.blur();
                 }
                 return true;
             }
         }
 
-        if (GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
+        if (!homeOpen && !personalInfoOpen
+            && GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
             List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
             for (int i = 0; i < cards.size(); i++) {
                 FeatureCard card = cards.get(i);
@@ -398,6 +566,9 @@ public final class Theme1Screen extends Screen {
         if (dragging && event.button() == 0) {
             dragging = false;
             return true;
+        }
+        if (homeOpen || personalInfoOpen) {
+            return super.mouseReleased(event);
         }
         List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
         for (int i = 0; i < cards.size(); i++) {
@@ -442,6 +613,16 @@ public final class Theme1Screen extends Screen {
         if (colorPicker != null && colorPicker.mouseScrolled(mouseX, mouseY, vertical)) {
             return true;
         }
+        if (homeOpen) {
+            if (friendsPanel.mouseScrolled(mouseX, mouseY, vertical)
+                || configPanel.mouseScrolled(mouseX, mouseY, vertical)) {
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+        }
+        if (personalInfoOpen) {
+            return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+        }
         if (GuiPaint.hovered(mouseX, mouseY, menuX + 33, menuY + 28, MENU_WIDTH - 33, MENU_HEIGHT - 28)) {
             scroll += vertical * 20.0;
             return true;
@@ -454,6 +635,10 @@ public final class Theme1Screen extends Screen {
         if (colorPicker != null && colorPicker.charTyped(event.codepoint())) {
             return true;
         }
+        if (homeOpen && (friendsPanel.charTyped(event.codepoint())
+            || configPanel.charTyped(event.codepoint()))) {
+            return true;
+        }
         return super.charTyped(event);
     }
 
@@ -461,6 +646,17 @@ public final class Theme1Screen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (colorPicker != null && colorPicker.keyPressed(event)) {
             return true;
+        }
+        if (homeOpen && (friendsPanel.keyPressed(event.key())
+            || configPanel.keyPressed(event.key()))) {
+            return true;
+        }
+        if (homeOpen || personalInfoOpen) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                onClose();
+                return true;
+            }
+            return super.keyPressed(event);
         }
         List<FeatureCard> cards = cardsByCategory.getOrDefault(category, EMPTY_CARDS);
         for (int i = 0; i < cards.size(); i++) {
@@ -481,6 +677,8 @@ public final class Theme1Screen extends Screen {
 
     @Override
     public void onClose() {
+        friendsPanel.blur();
+        configPanel.blur();
         if (!closing) {
             closing = true;
             closingAt = System.nanoTime();

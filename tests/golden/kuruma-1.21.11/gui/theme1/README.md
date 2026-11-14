@@ -8,6 +8,18 @@ cards rendered through `kuruma:pipeline/gui_solid`, `kuruma:pipeline/sdf_rect` a
 positions and the opt-in devtools render-smoke overlay. Each toggleable feature header now shows
 the Soup-style module bind box: `N/A` when unbound, or the current key/mouse name after a bind.
 
+`theme1/home.png` — Home tab on the same build, captured through the debug `menu_tab home`
+command instead of pixel clicks. It shows Soup's `120` px Friends panel at `menuX + 41` and
+`140` px Configs panel at `menuX + 171`, both with the `18` px header, `15` px input, `14` px rows,
+`2` px gap, `9` px padding and `130` px minimum height. The active `default` profile has a circular
+accent dot; the row itself keeps the accent border/text.
+
+`theme1/activity.png` — Personal Info tab, captured through `menu_tab personal`. The calendar uses
+52 weeks of `4x4` cells with a `1.15` px step, five intensity levels, `Mon`/`Wed`/`Fri` labels,
+month labels (the leading partial month is skipped when the next label would overlap), a hover
+tooltip, the `Less`/`More` legend and the total-playtime line. The empty cells use a mixed opaque
+fill rather than the darker rectangle color so the grid stays visible on the dark palette.
+
 `theme1/color-picker.png` — the floating Theme 1 color window opened from the first `Client Color`
 swatch. It follows the Soup `ColorWindow` geometry: `150x154` panel (33 presets), `138x50` SV
 square at `+6/+18.5`, `138x3` hue ruler at `+6/+73.5`, `138x4` alpha ruler at `+6/+83.5`, HEX row

@@ -25,6 +25,7 @@ import dev.kuruma.features.client.targetrender.TargetRenderFeature;
 import dev.kuruma.features.client.trails.TrailsFeature;
 import dev.kuruma.render.GuiBounds;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.themes.gui.Theme1Screen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
@@ -171,6 +172,7 @@ public final class DebugCommandExecutor {
             case "state" -> state();
             case "open_menu" -> openMenu();
             case "close_menu" -> closeMenu();
+            case "menu_tab" -> menuTab(arguments);
             case "clear_chat" -> clearChat();
             case "clear_toasts" -> clearToasts();
             case "hit_result" -> hitResult();
@@ -220,6 +222,24 @@ public final class DebugCommandExecutor {
     private JsonObject closeMenu() {
         minecraft.setScreen(null);
         return result("close_menu", true);
+    }
+
+    private JsonObject menuTab(JsonObject arguments) {
+        if (!(minecraft.screen instanceof Theme1Screen screen)) {
+            return error("Theme 1 menu is not open");
+        }
+        String tab = arguments.has("tab") ? arguments.get("tab").getAsString() : "home";
+        switch (tab) {
+            case "home" -> screen.openHomeTab();
+            case "personal" -> screen.openPersonalInfoTab();
+            case "features" -> screen.openFeaturesTab();
+            default -> {
+                return error("Unknown tab: " + tab);
+            }
+        }
+        JsonObject response = result("menu_tab", true);
+        response.addProperty("tab", tab);
+        return response;
     }
 
     private JsonObject clearChat() {
