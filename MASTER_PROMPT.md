@@ -39,9 +39,217 @@ architecture, module law, contracts, phases and acceptance. When SOUP and Holo c
 for default visuals and defaults; Holo wins for architecture history only. Kuruma `1.21.11` is the
 target in all cases.
 
+**Repository, branches, full document list and reading order:** see **§0.0** below. Do not start
+coding until the §0.0.9 access checklist is complete.
+
 ---
 
-## 0. How to use this document
+## 0.0 Repository, branches and required reading
+
+This section is the reading contract. Do not start writing project code until every item in §0.0.9
+is checked. Phase 0 scaffolding begins only after the references are confirmed.
+
+### 0.0.1 Repository
+
+| Item | Value |
+|---|---|
+| Remote | `https://github.com/KurumaOfficial/Kuruma-Visuals.git` |
+| Local path on the owner’s machine | `C:\Users\gameg\Desktop\WeTTeA_Projects\Kuruma_Visuals` |
+| Root mod id | `kuruma` |
+| Target | Minecraft `1.21.11`, Fabric, Java 21, Mojang mappings |
+
+Branches:
+
+| Ref | Commit | Role |
+|---|---|---|
+| `main` | this document’s commit; run `git log -1` | Clean bootstrap: this prompt, README, byte audit, audit CSVs. **The only branch you modify and push.** |
+| `origin/limbo` | `90244af` | Previous 1.21.11 implementation. Behavioural reference: 49 features, 448 runtime settings, Theme 1, 17 HUD renderers, config, debug API, tests, goldens. Read-only. |
+| `origin/legacy` | `aa3217d` | Holo RECODE 1.21.4. Unfinished recode: architecture/style/HUD/main-menu lessons. Read-only. |
+
+Clone or refresh:
+
+```bash
+git clone https://github.com/KurumaOfficial/Kuruma-Visuals.git
+cd Kuruma-Visuals
+git fetch --all --tags
+git switch main
+```
+
+The clean `main` intentionally has no Gradle wrapper yet; Phase 0 creates it with Gradle 9.8.1.
+
+Never checkout, modify, rebase or force-push `origin/limbo` or `origin/legacy`. Read them with
+`git show <ref>:<path>`, `git archive`, or a separate worktree.
+
+### 0.0.2 Required reading — this repository (`main`)
+
+Read in this order:
+
+1. `MASTER_PROMPT.md` — this file, **all sections and appendices A–D**. It is the law.
+2. `README.md` — project status, branch map, reference hierarchy.
+3. `Docs/000__LEGACY_VS_CURRENT_BYTE_AUDIT.md` — what is actually shared, what is missing.
+4. `Docs/audit/summary.json` — machine-readable totals.
+5. `Docs/audit/exact_byte_matches.csv` — 117 byte-identical pairs; all binary assets.
+6. `Docs/audit/module_summary.csv` — legacy 16 modules vs current 8 modules.
+7. `Docs/audit/class_simple_names.csv` — 68 shared simple names, 267 legacy-only, 599 main-only.
+8. `Docs/audit/docs_comparison.csv` — 15 legacy docs vs 18 current docs, 0 byte-identical.
+9. `Docs/audit/inventory_legacy.csv` and `inventory_main.csv` — full file inventories/hashes.
+10. `Docs/audit/classes_only_legacy.csv` and `classes_only_main.csv` — class-level gaps.
+11. `Docs/audit/extension_summary.csv`, `same_path_comparison.csv`, `feature_classes_legacy.csv`,
+    `feature_classes_main.csv`, `top_level.csv`, `classes_common.csv` — supporting evidence.
+
+### 0.0.3 Required reading — previous 1.21.11 implementation (`origin/limbo` @ `90244af`)
+
+Read these before Phase 1 and again before the phase that touches the subsystem:
+
+| Document | Read before | Why |
+|---|---|---|
+| `Docs/README.md` | Phase 0 | Repository entry point. |
+| `Docs/000__PROJECT_CONSTITUTION.md` | Phase 0 | Project rules, quality constraints, non-negotiables. |
+| `Docs/001__ARCHITECTURE.md` | Phase 0/3 | Current module graph, lifecycle, service layout, known gaps. |
+| `Docs/002__VISUAL_PARITY.md` | Phase 4/5 | Golden protocol, diff rules, resolution/scale/language matrix. |
+| `Docs/003__RENDER_STACK.md` | Phase 2 | Pipelines, shaders, batching, font stack, performance intent. |
+| `Docs/004__STYLE_AND_MENU_GAP_AUDIT.md` | Phase 0/6 | Exact missing style/HUD/main-menu layer; phased plan. |
+| `Docs/005__DEBUG_API.md` | Phase 8 | HTTP API, token, commands, MCP, screenshots, frame log. |
+| `Docs/AGENT_PROMPT.md` | Phase 0 | How the previous agent was instructed; useful context. |
+| `Docs/ASSET_INVENTORY.md` | Phase 2/5 | Fonts, textures, sounds, shaders, provenance, normalisation. |
+| `Docs/PARITY_CONSTANTS.md` | Phase 5/6 | 2,346-line constant ledger; Theme 1/HUD exact numbers. Read the relevant sections fully before Theme 1/HUD Theme 1. |
+| `Docs/PARITY_MATRIX.md` | Phase 4/9 | 50-feature status matrix and INFRA items. |
+| `Docs/SHADER_INVENTORY.md` | Phase 2 | Soup shader inventory and Kuruma consolidation (K1/K2/K3/K5/K6/K7). |
+| `Docs/SESSION_BOOTSTRAP_PROMPT.md` | Phase 0 | Previous bootstrap prompt; context only. |
+| `Docs/ADR/0001-platform-and-toolchain.md` | Phase 0 | MC 1.21.11, Loader, Loom, Gradle, Java 21, Mojang mappings. |
+| `Docs/ADR/0002-render-pipeline-registration.md` | Phase 2 | Pipeline registration, GUI bridge, SDF pipeline. |
+| `Docs/ADR/0003-build-variants-and-performance-budget.md` | Phase 0/8 | Release vs debug, performance budget, debug exclusion. |
+| `Docs/ADR/0004-multiselect-setting.md` | Phase 1 | Multi-select setting type and JSON shape. |
+| `Docs/ADR/0005-vanilla-hud-suppression.md` | Phase 3/4 | Vanilla HUD bitmask and mixins. |
+
+Source to read as behavioural reference:
+
+```text
+origin/limbo:modules/api
+origin/limbo:modules/render
+origin/limbo:modules/core
+origin/limbo:modules/hooks
+origin/limbo:modules/features-client
+origin/limbo:modules/features-hud
+origin/limbo:modules/themes-gui
+origin/limbo:modules/devtools
+origin/limbo:tools/
+origin/limbo:tests/golden/
+```
+
+Do not copy its module boundaries or its style/menu gaps. Reuse feature behaviour, Theme 1
+behaviour, HUD renderer behaviour, assets and goldens.
+
+### 0.0.4 Required reading — legacy Holo RECODE (`origin/legacy` @ `aa3217d`)
+
+Read all 15 documents. They are the architecture/sterility history and the original style analysis.
+
+| Group | Documents | Read before |
+|---|---|---|
+| Entry/rules | `Docs/README.md`, `Docs/PROMPT_GUIDE.md`, `Docs/FILE_CHECKLIST.md` | Phase 0 |
+| Style/HUD analysis | `Docs/ORIGINAL_GUI_HUD_STYLE_ANALYSIS.md` | Phase 5/6 |
+| Architecture fixes | `Docs/Fix/000__ARCH_AUDIT_PROGRESS.md`, `Fix/001__RESOURCE_LOADING_FIX.md`, `Fix/002__MODULAR_ARCHITECTURE_FIX.md`, `Fix/003__DEV_GUI_OPTIONAL_MODULE_FIX.md`, `Fix/004__GUI_INPUT_COORDS_FIX.md` | Phase 0/2/3 |
+| Recode plans | `Docs/Recode_Progres/001__GUI_THEME_1_RECODE_PLAN.md`, `002__FEATURE_TRANSFER_REGISTRY.md`, `002__SHADER_REGISTRATION_PLAN.md` | Phase 4/5/6 |
+| Sterility | `Docs/000__STERILITY_AUDIT_BRIEF.md`, `002__CODE_STERILITY_AUDIT.md`, `003__SESSION_CODE_STERILITY_AUDIT_2026-03-08.md` | Phase 0 and continuously |
+
+Source to read as architecture reference:
+
+```text
+origin/legacy:src/modules/holo_api
+origin/legacy:src/modules/holo_core
+origin/legacy:src/modules/holo_rendering
+origin/legacy:src/modules/holo_hooks
+origin/legacy:src/modules/holo_features_part_1..4
+origin/legacy:src/modules/holo_gui_theme_1
+origin/legacy:src/modules/holo_hud_theme_1
+origin/legacy:src/modules/holo_mainmenu
+```
+
+`holo_gui_theme_2/3` and `holo_hud_theme_2/3` are empty stubs; read them only to confirm what not to
+copy. Do not recreate empty themes.
+
+### 0.0.5 Required reading — genuine Soup (`_soup_ref`)
+
+Path:
+
+```text
+C:\Users\gameg\Desktop\WeTTeA_Projects\_soup_ref\soup-visuals-beta-3.0.0-master
+```
+
+Read:
+
+- `src/main/java/padej/soup/implement/menu/MenuScreen.java` and its components — the first GUI style.
+- `src/main/java/padej/soup/implement/features/modules/hud/*` — the first HUD style and feature base.
+- `src/main/java/padej/soup/api/feature/module/setting/*` — setting types/defaults.
+- `src/main/resources/assets/**` — textures, sounds, shaders, language.
+- `build.gradle`, `gradle.properties` — Soup’s original toolchain for comparison only.
+
+SOUP is the visual/functional source for the first style, HUD, assets and base feature set. It is
+not the new architecture and not the target Minecraft version.
+
+### 0.0.6 Goldens and constant ledger
+
+| Artifact | Path | Use |
+|---|---|---|
+| Soup goldens | `origin/limbo:tests/golden/soup-1.21.4/` | Reference captures for Theme 1/HUD Theme 1. |
+| Kuruma goldens | `origin/limbo:tests/golden/kuruma-1.21.11/` | Previous candidate captures; re-capture on the new build. |
+| Diff evidence | `origin/limbo:tests/diff/` (if present) | Previous diffs; not authoritative for the new build. |
+| Constant ledger | `origin/limbo:Docs/PARITY_CONSTANTS.md` | Full Theme 1/HUD constants; read the relevant sections fully. |
+| Asset inventory | `origin/limbo:Docs/ASSET_INVENTORY.md` | Provenance and normalisation rules. |
+
+If `tests/golden/` is not checked out, create a read-only worktree or use
+`git archive origin/limbo tests/golden | tar -x`. Do not run the old build to regenerate goldens.
+
+### 0.0.7 Reading order by phase
+
+| Phase | Must read before coding |
+|---|---|
+| Phase 0 | This section; `README`; byte audit; `limbo:Docs/000`, `001`, `004`, `AGENT_PROMPT`; `legacy:Docs/README`, `PROMPT_GUIDE`, `FILE_CHECKLIST`, `Fix/000`, `Fix/002`, sterility audits; ADR-0001/0003. |
+| Phase 1 | This document §6–7; `limbo:Docs/000`, `001`; ADR-0004; `legacy:PROMPT_GUIDE`; settings/config sections. |
+| Phase 2 | This document §8; `limbo:Docs/003`, `ASSET_INVENTORY`, `SHADER_INVENTORY`; ADR-0002; Soup shaders/assets. |
+| Phase 3 | This document §5; `limbo:Docs/001`, `004`; `legacy:Fix/000`, `Fix/003`; ADR-0005. |
+| Phase 4 | Appendix A; `limbo:Docs/PARITY_MATRIX`, feature source; `legacy:002__FEATURE_TRANSFER_REGISTRY`; `legacy:FILE_CHECKLIST`. |
+| Phase 5 | This document §10 and Appendix B; `limbo:Docs/PARITY_CONSTANTS`, `002__VISUAL_PARITY`; `legacy:001__GUI_THEME_1_RECODE_PLAN`, `ORIGINAL_GUI_HUD_STYLE_ANALYSIS`; Soup `MenuScreen`; Soup goldens. |
+| Phase 6 | This document §11–13; `limbo:Docs/004`; `legacy:ORIGINAL_GUI_HUD_STYLE_ANALYSIS`; `limbo` Theme 1/HUD source; Soup HUD modules. |
+| Phase 7 | This document §14; `legacy:holo_mainmenu` source; `legacy:Fix/001`, `Fix/004`; `limbo:Docs/005`. |
+| Phase 8 | This document §17, §19–20; `limbo:Docs/005`; ADR-0003; full golden/perf protocol. |
+| Phase 9 | This document §24; every evidence index; `PARITY_MATRIX`; `ASSET_INVENTORY`. |
+
+### 0.0.8 How to read the references
+
+- Read the document, not just the headings. The legacy docs contain the exact failure modes the new
+  architecture must avoid.
+- Use `git show origin/limbo:<path>` or a separate worktree. Never modify the reference branches.
+- The master prompt is the law. If a reference document contradicts it, report the contradiction and
+  follow the master prompt unless the contradiction is a factual error in the prompt; in that case,
+  stop and report it.
+- `PARITY_CONSTANTS.md` and `FEATURE_TRANSFER_REGISTRY.md` are large. Read the sections relevant to the
+  phase in full before implementing that phase. Do not skim the numbers.
+- `FEATURE_TRANSFER_REGISTRY.md` is a legacy port plan. Where it conflicts with Appendix A or the
+  `limbo` source, Appendix A/source wins (see Appendix D).
+- Never infer a texture path, shader key, default value or enum option from a class name. Read the
+  actual resource/source.
+
+### 0.0.9 Access checklist — confirm before Phase 0
+
+- [ ] `git remote -v` shows `https://github.com/KurumaOfficial/Kuruma-Visuals.git`.
+- [ ] `origin/main`, `origin/limbo`, `origin/legacy` are fetchable.
+- [ ] `origin/limbo` resolves to `90244af`.
+- [ ] `origin/legacy` resolves to `aa3217d`.
+- [ ] `origin/limbo:Docs/` and `origin/legacy:Docs/` are readable.
+- [ ] `origin/limbo:tests/golden/` is available.
+- [ ] `C:\Users\gameg\Desktop\WeTTeA_Projects\_soup_ref\soup-visuals-beta-3.0.0-master` is available.
+- [ ] Java 21 installed; Gradle 9.8.1 distribution available to generate the wrapper; Fabric/Maven
+      network access.
+- [ ] Secondary monitor and sound-off test setup are available.
+- [ ] The debug token can be read from `latest.log`.
+
+If any item is missing, stop and report exactly which one. Do not start coding with a partial
+reference set.
+
+---
+
+## 0.1 How to use this document
 
 You are the implementer. The repository `main` is intentionally empty except for this prompt, the
 audit, and a short README. Build the project from scratch, in the phase order defined in §23, and

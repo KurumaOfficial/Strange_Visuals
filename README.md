@@ -13,6 +13,9 @@ architecture, API contracts, settings/config, render stack, GUI Theme 1/2, HUD T
 `StyleSwitcher`, main menu, 50-feature catalogue, performance budgets, test protocol, phase gates and
 acceptance criteria.
 
+The repository URL, branch map, full required-reading list and reading order are in
+**`MASTER_PROMPT.md` §0.0**. The access checklist is §0.0.9; do not start Phase 0 without it.
+
 ## Branch map
 
 | Branch | Commit | Contents |
