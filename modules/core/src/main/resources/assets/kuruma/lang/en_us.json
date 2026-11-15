@@ -2,7 +2,7 @@
   "feature.keybind.name": "KeyBind",
   "feature.aspectratio.name": "Aspect Ratio",
   "feature.watermark.name": "Watermark",
-  "feature.moduleslist.name": "Modules List",`n  "feature.potions.name": "Potions",`n  "feature.armor.name": "Armor",
+  "feature.moduleslist.name": "Modules List",`n  "feature.potions.name": "Potions",`n  "feature.armor.name": "Armor",`n  "feature.cooldowns.name": "Cooldowns",
   "feature.fog.name": "Fog",
   "feature.time.name": "Time",
   "feature.light.name": "Light"

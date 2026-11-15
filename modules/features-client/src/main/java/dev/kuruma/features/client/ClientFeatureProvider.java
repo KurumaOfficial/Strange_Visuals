@@ -14,5 +14,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new ModulesListFeature());
         registry.register(new PotionsFeature());
         registry.register(new ArmorFeature());
+        registry.register(new CooldownsFeature());
     }
 }
