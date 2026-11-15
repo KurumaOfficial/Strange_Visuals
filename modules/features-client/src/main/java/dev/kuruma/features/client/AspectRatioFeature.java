@@ -48,6 +48,11 @@ public final class AspectRatioFeature extends Feature {
         aspect = null;
     }
 
+    /** The scale the world is projected with; 1.0 is vanilla. */
+    public FloatSetting ratio() {
+        return ratio;
+    }
+
     private void apply() {
         if (aspect != null) {
             aspect.set(true, ratio.get());
