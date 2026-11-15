@@ -1,0 +1,7 @@
+accessWidener v2 named
+
+# GuiRenderBridgeImpl reads the active scissor rectangle. The GUI render state itself is exposed
+# through the GuiGraphicsAccessor mixin, so no other vanilla field is widened.
+accessible class net/minecraft/client/gui/GuiGraphics$ScissorStack
+accessible field net/minecraft/client/gui/GuiGraphics scissorStack Lnet/minecraft/client/gui/GuiGraphics$ScissorStack;
+accessible method net/minecraft/client/gui/GuiGraphics$ScissorStack peek ()Lnet/minecraft/client/gui/navigation/ScreenRectangle;

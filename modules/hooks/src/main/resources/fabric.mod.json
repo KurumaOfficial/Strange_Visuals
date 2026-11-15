@@ -6,6 +6,12 @@
   "description": "${module_description}",
   "environment": "client",
   "license": "All-Rights-Reserved",
+  "accessWidener": "kuruma_hooks.accesswidener",
+  "entrypoints": {
+    "kuruma:gui_render_bridge": [
+      "dev.kuruma.hooks.GuiRenderBridgeImpl"
+    ]
+  },
   "mixins": [
     {
       "config": "kuruma_hooks.mixins.json",

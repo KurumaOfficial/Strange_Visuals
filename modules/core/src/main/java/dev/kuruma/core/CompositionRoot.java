@@ -4,6 +4,7 @@ import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.api.style.Style;
 import dev.kuruma.api.style.StyleSelection;
@@ -14,8 +15,10 @@ import dev.kuruma.core.feature.FeatureManager;
 import dev.kuruma.core.module.ModuleSource;
 import dev.kuruma.core.service.DefaultServiceRegistry;
 import dev.kuruma.core.style.StyleSlot;
+import dev.kuruma.render.KurumaRender;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -70,7 +73,7 @@ public final class CompositionRoot {
      * Starts the client runtime.
      *
      * @param configDirectory directory of {@value #CONFIG_FILE}; created on the first write
-     * @param modules where the feature modules are found
+     * @param modules where the optional modules are found
      * @param clock milliseconds, used to pace the config writes
      * @throws IllegalStateException if a runtime is already published
      */
@@ -95,6 +98,7 @@ public final class CompositionRoot {
             services.register(FeatureCatalog.class, features);
             services.register(ClientTick.class, new ClientTicker(features, config));
             services.register(ClientInput.class, new InputDispatcher(services));
+            registerGuiBridge(services, modules);
 
             int providers = registerFeatures(features, modules);
             config.load();
@@ -138,6 +142,32 @@ public final class CompositionRoot {
         }
         KurumaRuntime.clear();
         LOGGER.info("Kuruma runtime stopped");
+    }
+
+    /**
+     * Registers the bridge {@code hooks} supplies, and hands the same instance to the render module.
+     *
+     * <p>Without it no custom GUI can draw. It is reported as one ERROR and the client keeps
+     * running with vanilla rendering; a screen that needs the bridge shows its own diagnostic
+     * instead of a blank window.
+     *
+     * @return whether a bridge was installed
+     */
+    private static boolean registerGuiBridge(DefaultServiceRegistry services, ModuleSource modules) {
+        List<ModuleSource.Entry<GuiRenderBridge>> bridges =
+            modules.find(GuiRenderBridge.class, GuiRenderBridge.ENTRYPOINT);
+        if (bridges.isEmpty()) {
+            LOGGER.error("No GUI render bridge is installed; the Kuruma GUI cannot draw");
+            return false;
+        }
+        if (bridges.size() > 1) {
+            LOGGER.warn("Modules '{}' and others provide a GUI render bridge; keeping the first",
+                bridges.get(0).modId());
+        }
+        GuiRenderBridge bridge = bridges.get(0).provider();
+        services.register(GuiRenderBridge.class, bridge);
+        KurumaRender.installBridge(bridge);
+        return true;
     }
 
     /** @return how many modules contributed features */

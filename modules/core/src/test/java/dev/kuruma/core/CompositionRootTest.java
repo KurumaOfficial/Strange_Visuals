@@ -2,6 +2,7 @@ package dev.kuruma.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +14,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.core.config.ConfigService;
@@ -26,6 +28,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import org.joml.Matrix3x2f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -62,6 +68,23 @@ class CompositionRootTest {
         @Override
         public void onDisable(ServiceRegistry services) {
             on = false;
+        }
+    }
+
+    /** A bridge that does nothing; the root only has to install it. */
+    private static final class StubBridge implements GuiRenderBridge {
+
+        @Override
+        public void submit(GuiGraphics graphics, GuiElementRenderState element) {
+        }
+
+        @Override
+        public ScreenRectangle scissor(GuiGraphics graphics) {
+            return null;
+        }
+
+        @Override
+        public void pose(GuiGraphics graphics, Matrix3x2f destination) {
         }
     }
 
@@ -113,7 +136,17 @@ class CompositionRootTest {
         assertTrue(services.isRegistered(FeatureCatalog.class));
         assertTrue(services.isRegistered(ClientTick.class));
         assertTrue(services.isRegistered(ClientInput.class));
-        assertEquals(List.of(FeatureProvider.ENTRYPOINT), modules.requestedKeys);
+        assertEquals(List.of(GuiRenderBridge.ENTRYPOINT, FeatureProvider.ENTRYPOINT), modules.requestedKeys);
+    }
+
+    @Test
+    void theGuiRenderBridgeIsInstalledAndRegistered() {
+        StubBridge bridge = new StubBridge();
+        modules.add(GuiRenderBridge.class, "kuruma_hooks", bridge);
+
+        start();
+
+        assertSame(bridge, KurumaRuntime.services().require(GuiRenderBridge.class));
     }
 
     @Test
