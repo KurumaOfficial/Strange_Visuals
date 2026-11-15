@@ -1,0 +1,137 @@
+package dev.kuruma.gradle
+
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
+
+/** What a bundle is expected to contain. */
+data class BundleExpectation(
+    val rootId: String,
+    val moduleIds: Set<String>,
+    val allowedExternalIds: Set<String>,
+)
+
+/** Structural verification of a jar-in-jar bundle. Pure: no Gradle types, no side effects. */
+object BundleVerifier {
+
+    const val ROOT_ENVIRONMENT = "client"
+    const val ROOT_LICENSE = "All-Rights-Reserved"
+    private const val METADATA = "fabric.mod.json"
+    private const val NESTED_PREFIX = "META-INF/jars/"
+
+    private class NestedMod(val entryName: String, val metadata: FabricModMetadata?, val files: Set<String>)
+
+    /** @return human readable problems; empty when the bundle is sound */
+    fun verify(bundle: File, expectation: BundleExpectation): List<String> {
+        val problems = mutableListOf<String>()
+        ZipFile(bundle).use { zip ->
+            val rootEntry = zip.getEntry(METADATA)
+            if (rootEntry == null) {
+                return listOf("bundle has no root $METADATA")
+            }
+            val root = parse(zip.getInputStream(rootEntry).use { it.readBytes() }, "root", problems)
+                ?: return problems
+            checkRoot(root, expectation, problems)
+
+            val actualJars = zip.entries().asSequence()
+                .filter { !it.isDirectory && it.name.startsWith(NESTED_PREFIX) }
+                .map { it.name }
+                .toList()
+            checkJarList(root.nestedJars, actualJars, problems)
+
+            val nested = actualJars.map { name ->
+                readNested(name, zip.getInputStream(zip.getEntry(name)).use { it.readBytes() }, problems)
+            }
+            checkModuleSet(nested, expectation, problems)
+            checkDependencies(nested, expectation, problems)
+            checkDuplicates(nested, problems)
+        }
+        return problems
+    }
+
+    private fun checkRoot(root: FabricModMetadata, expectation: BundleExpectation, problems: MutableList<String>) {
+        if (root.id != expectation.rootId) problems += "root id is '${root.id}', expected '${expectation.rootId}'"
+        if (root.environment != ROOT_ENVIRONMENT) problems += "root environment is '${root.environment}', expected '$ROOT_ENVIRONMENT'"
+        if (root.license != ROOT_LICENSE) problems += "root license is '${root.license}', expected '$ROOT_LICENSE'"
+        for (moduleId in expectation.moduleIds - root.depends) {
+            problems += "root depends does not list nested module '$moduleId'"
+        }
+    }
+
+    private fun checkJarList(declared: List<String>, actual: List<String>, problems: MutableList<String>) {
+        declared.groupBy { it }.filterValues { it.size > 1 }.keys.forEach { problems += "root jars lists '$it' more than once" }
+        (declared.toSet() - actual.toSet()).forEach { problems += "root jars lists '$it', which is not in the bundle" }
+        (actual.toSet() - declared.toSet()).forEach { problems += "bundle contains '$it', which root jars does not list" }
+    }
+
+    private fun readNested(entryName: String, bytes: ByteArray, problems: MutableList<String>): NestedMod {
+        val files = linkedSetOf<String>()
+        var metadataBytes: ByteArray? = null
+        ZipInputStream(ByteArrayInputStream(bytes)).use { stream ->
+            while (true) {
+                val entry = stream.nextEntry ?: break
+                if (entry.isDirectory) continue
+                files += entry.name
+                if (entry.name == METADATA) metadataBytes = stream.readBytes()
+            }
+        }
+        val raw = metadataBytes
+        if (raw == null) {
+            problems += "$entryName has no $METADATA"
+            return NestedMod(entryName, null, files)
+        }
+        val metadata = parse(raw, entryName, problems)
+        metadata?.mixinConfigs?.filterNot { it in files }?.forEach {
+            problems += "$entryName references mixin config '$it', which it does not contain"
+        }
+        return NestedMod(entryName, metadata, files)
+    }
+
+    private fun checkModuleSet(nested: List<NestedMod>, expectation: BundleExpectation, problems: MutableList<String>) {
+        val ids = nested.mapNotNull { it.metadata?.id }
+        ids.groupBy { it }.filterValues { it.size > 1 }.keys.forEach { problems += "mod id '$it' is provided by more than one nested jar" }
+        (expectation.moduleIds - ids.toSet()).forEach { problems += "expected module '$it' is missing from the bundle" }
+        (ids.toSet() - expectation.moduleIds).forEach { problems += "bundle contains unexpected module '$it'" }
+    }
+
+    private fun checkDependencies(nested: List<NestedMod>, expectation: BundleExpectation, problems: MutableList<String>) {
+        val provided = nested.mapNotNull { it.metadata?.id }.toSet()
+        for (mod in nested) {
+            val metadata = mod.metadata ?: continue
+            for (dependency in metadata.depends) {
+                val internal = dependency == expectation.rootId || dependency.startsWith(expectation.rootId + "_")
+                when {
+                    internal && dependency !in provided ->
+                        problems += "${metadata.id} depends on '$dependency', which the bundle does not provide"
+                    !internal && dependency !in expectation.allowedExternalIds ->
+                        problems += "${metadata.id} has unexpected external dependency '$dependency'"
+                }
+            }
+        }
+    }
+
+    private fun checkDuplicates(nested: List<NestedMod>, problems: MutableList<String>) {
+        val owners = mutableMapOf<String, MutableList<String>>()
+        for (mod in nested) {
+            for (file in mod.files) {
+                if (file == METADATA || file.startsWith("META-INF/")) continue
+                owners.getOrPut(file) { mutableListOf() } += mod.entryName
+            }
+        }
+        for ((file, jars) in owners) {
+            if (jars.size > 1) {
+                val what = if (file.endsWith(".class")) "class" else "resource"
+                problems += "duplicate $what '$file' in ${jars.joinToString()}"
+            }
+        }
+    }
+
+    private fun parse(bytes: ByteArray, where: String, problems: MutableList<String>): FabricModMetadata? =
+        try {
+            FabricModMetadata.parse(String(bytes, Charsets.UTF_8))
+        } catch (e: IllegalArgumentException) {
+            problems += "$where: ${e.message}"
+            null
+        }
+}

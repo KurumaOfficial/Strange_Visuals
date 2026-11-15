@@ -1,74 +1,56 @@
 # Kuruma Visuals
 
-Minecraft `1.21.11` Fabric client. Clean-room Soup Visuals 3.0.0-beta visual identity, rebuilt on a
-modular architecture with real GUI/HUD theme switching and a custom main menu.
+Fabric-клиент для Minecraft `1.21.11` (Java 21, Mojang mappings). Модульная архитектура: каждый
+модуль — отдельный Fabric-мод, все вместе упаковываются в один `kuruma-<version>.jar`.
 
-## Status
+Реализация пишется с нуля. Код из SOUP, Holo RECODE и предыдущей попытки на 1.21.11 сюда не
+переносится: они служат только референсом поведения и визуала.
 
-**Architecture reset.** This branch intentionally contains no implementation. It is the bootstrap for
-a from-scratch rebuild.
+## Состояние
 
-Read **[`MASTER_PROMPT.md`](MASTER_PROMPT.md)** first. It is the normative build contract: module
-architecture, API contracts, settings/config, render stack, GUI Theme 1/2, HUD Theme 1/2,
-`StyleSwitcher`, main menu, 50-feature catalogue, performance budgets, test protocol, phase gates and
-acceptance criteria.
+Готов фундамент: сборка, закон зависимостей модулей с автоматическими гейтами, модель настроек и
+реестр сервисов. Игровых функций, GUI и HUD ещё нет. Точный статус по фазам и то, что проверено, —
+в [`Docs/Progress/000__PHASE_LOG.md`](Docs/Progress/000__PHASE_LOG.md).
 
-The repository URL, branch map, full required-reading list and reading order are in
-**`MASTER_PROMPT.md` §0.0**. The access checklist is §0.0.9; do not start Phase 0 without it.
+## Модули
 
-## Branch map
-
-| Branch | Commit | Contents |
+| Модуль | Вид | Что внутри |
 |---|---|---|
-| `main` | this bootstrap | master prompt + audit + README only |
-| `limbo` | `90244af` | previous 1.21.11 implementation: 49 features, 448 runtime settings, Theme 1, 17 HUD renderers, config, debug API, tests, goldens |
-| `legacy` | `aa3217d` | legacy Holo RECODE 1.21.4: 16 modules, theme/HUD/main-menu APIs, docs |
+| `modules/api` | `api` | Контракты: модель настроек (`Settings`, `Setting`), `ServiceRegistry` |
+| `modules/core` | `core` | `DefaultServiceRegistry`; `SettingCodec` — JSON-форма настроек для конфига |
 
-`limbo` is the behavioural reference for features, Theme 1 and HUD renderers. `legacy` is the
-architectural reference for the style registry, HUD fallback and main menu. Do not copy
-Yarn/1.21.4 code.
+Состав модулей задаёт один файл — [`modules.json`](modules.json). Какие модули появятся дальше и
+как добавить свой пакет функций или стиль — в [`Docs/001__ARCHITECTURE.md`](Docs/001__ARCHITECTURE.md).
 
-## Reference hierarchy
+## Команды
 
-- **SOUP** — reference for the first GUI/main-menu style, the first HUD style, the assets and the
-  initial base feature set. It is the visual/functional source of the default experience; it is not
-  the architecture to copy.
-- **Holo RECODE** — an unfinished recode of the same 1.21.4 generation. It is an architectural and
-  behavioural reference, not a finished product and not the target version.
-- **Kuruma** — the new `1.21.11` build with a clean modular architecture, real theme switching, a real
-  main menu, ideal code quality and measured optimisation.
+```powershell
+.\gradlew.bat build      # компиляция, все тесты, гейты модулей, сборка и проверка бандла
+.\gradlew.bat check      # то же без повторной упаковки
+.\gradlew.bat bundleJar -Pmodules=api,core   # бандл из выбранных модулей
+```
 
-## Byte audit
+Результат — `build/libs/kuruma-0.1.0.jar`. Предупреждения компилятора считаются ошибками.
 
-[`Docs/000__LEGACY_VS_CURRENT_BYTE_AUDIT.md`](Docs/000__LEGACY_VS_CURRENT_BYTE_AUDIT.md) records the
-SHA-256/file comparison between `legacy` and the previous `main`:
+## Документация
 
-- 117 byte-identical file pairs, **all binary assets** (90 PNG, 25 OGG, 2 OTF);
-- **zero** shared Java, Markdown, JSON or shader files;
-- 71 distinct current files carried byte-for-byte;
-- 0 common fully-qualified class names;
-- the previous tree had 49 features / 448 runtime settings but only 1 GUI theme, 0 HUD themes and no
-  main menu.
+Вход — [`Docs/README.md`](Docs/README.md): общие документы, решения (ADR), журнал фаз и папка
+`Docs/Fix/`, где на каждый найденный баг заводится отдельный файл с причиной и исправлением.
 
-Raw inventories and match lists are in [`Docs/audit/`](Docs/audit/).
+[`MASTER_PROMPT.md`](MASTER_PROMPT.md) — подробное ТЗ. Где реализация от него отступает и почему,
+записано в [`Docs/ADR/`](Docs/ADR/).
 
-## Target
+## Ветки
 
-- Minecraft `1.21.11`, Fabric Loader `0.20.1`, Fabric API `0.141.6+1.21.11`, Loom `1.15.5`,
-  Gradle `9.8.1`, Java 21, Mojang mappings.
-- 12 Gradle modules: `api`, `render`, `core`, `hooks`, `features-client`, `features-hud`,
-  `themes-gui-1`, `themes-gui-2`, `themes-hud-1`, `themes-hud-2`, `mainmenu`, `devtools`.
-- 50 features / 450 runtime settings (49 Soup features + `StyleSwitcher`).
-- 2 complete GUI themes, 2 complete HUD themes, custom main menu and loading screens.
-- Default Soup visuals at pixel parity; alternative themes are complete, not stubs.
-- Release bundle without devtools; debug bundle with the local HTTP/MCP harness.
+| Ветка | Содержимое |
+|---|---|
+| `main` | Эта реализация. Единственная ветка, в которую идут коммиты |
+| `limbo` (`90244af`) | Предыдущая попытка на 1.21.11. Только для чтения |
+| `legacy` (`aa3217d`) | Holo RECODE 1.21.4. Только для чтения |
 
-## Build
+## Референсы
 
-The implementation is built in the phase order in `MASTER_PROMPT.md` §23. Do not start with features
-or themes before the API, settings, config, render stack and core lifecycle gates pass.
-
-## Rule
-
-No fake stubs, no empty themes, no invented parity claims. Every visual or performance claim must
-have a screenshot, diff, frame sample or profile committed under `tests/evidence/`.
+- **SOUP 3.0.0-beta** — источник первого стиля клик-GUI, первого стиля HUD, ассетов и базового
+  набора функций. Берём поведение, визуал и дефолты, не код.
+- **Holo RECODE** — незаконченный рекод на 1.21.4. Берём уроки архитектуры и структуру документации.
+- **`limbo`** — неудачная попытка на 1.21.11. Берём проверенный тулчейн и замеры.
