@@ -298,6 +298,37 @@ Maven Central во время сессии отвечал `429 Too Many Requests
   стека — задача B-15. Попытка сделать проект `devrun` упёрлась в резолв Loom-плагина из
   `plugins {}` и откатана, чтобы не тащить в репозиторий нерабочую сборку.
 
+## 2026-11-15 — сессия 6
+
+### Полный стек в живом клиенте
+
+Задача B-15 закрыта: `devrun` — отдельный проект (`kuruma.devrun` в `buildSrc`), который ставит
+Loom, кладёт на класс-путь все четыре модуля и запускает `:devrun:runClient`. Не модуль, в
+`modules.json` и бандл не входит.
+
+Первый же запуск нашёл два настоящих бага (`Fix/003`): без явного `ShaderSource` движок не находит
+шейдеры собственных пайплайнов, а ресурс-менеджер в dev-окружении их вообще не видит. После
+исправления:
+
+```text
+Kuruma GUI render bridge installed
+Kuruma runtime ready: 0 features from 0 modules
+Kuruma render pipelines warmed up: gui_solid, sdf_panel, gui_text, gui_invert, sdf_arc,
+gui_textured_additive, gui_textured_screen, particle_additive, particle_additive_overlay,
+particle_smoke, trail_ribbon, target_circle_band
+```
+
+| Проверка | Результат |
+|---|---|
+| Четыре мода в дев-клиенте | `kuruma_api`, `kuruma_core`, `kuruma_hooks`, `kuruma_render` |
+| Миксины `hooks` | применились, ошибок Mixin в логе нет |
+| Мост | `Kuruma GUI render bridge installed` |
+| Все 12 пайплайнов | скомпилированы GPU, ни одного `degraded` |
+| Завершение | `kuruma-shutdown: Kuruma runtime stopping` |
+
+Не проверено: видимая геометрия (первый экран — фаза 5) и замеры кадра (нет поверхности для
+рисования; профилировать пока нечего).
+
 ### Коммит
 
 `fix: separate compile and runtime dependency planes in the module gate`.

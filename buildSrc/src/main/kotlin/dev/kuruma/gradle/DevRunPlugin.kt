@@ -1,0 +1,59 @@
+package dev.kuruma.gradle
+
+import net.fabricmc.loom.api.LoomGradleExtensionAPI
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.artifacts.ProjectDependency
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+
+/**
+ * `kuruma.devrun`: a development-only launcher for the whole client.
+ *
+ * <p>Every module is put on the runtime classpath, so a single `runClient` starts the client with
+ * the complete stack: the composition root, the hooks with their mixins, the render module and the
+ * bridge between them. The project ships nothing: it is not a module, not in `modules.json` and not
+ * in the bundle.
+ */
+class DevRunPlugin : Plugin<Project> {
+
+    override fun apply(project: Project) {
+        val catalog = ModuleCatalog.load(project.rootProject.file(FabricModulePlugin.CATALOG_FILE))
+        project.pluginManager.apply("net.fabricmc.fabric-loom-remap")
+        project.pluginManager.apply("java-library")
+
+        val minecraftVersion = project.requiredProperty("minecraft_version")
+        val loaderVersion = project.requiredProperty("loader_version")
+        project.version = project.requiredProperty("mod_version")
+        project.group = project.requiredProperty("maven_group") + ".devrun"
+        project.repositories.apply {
+            maven {
+                name = "Fabric"
+                url = project.uri("https://maven.fabricmc.net/")
+            }
+            mavenCentral()
+        }
+        project.extensions.getByType(JavaPluginExtension::class.java).toolchain.languageVersion
+            .set(JavaLanguageVersion.of(FabricModulePlugin.JAVA_VERSION))
+
+        val loom = project.extensions.getByType(LoomGradleExtensionAPI::class.java)
+        project.dependencies.apply {
+            add("minecraft", "com.mojang:minecraft:$minecraftVersion")
+            add("mappings", loom.officialMojangMappings())
+            add("modImplementation", "net.fabricmc:fabric-loader:$loaderVersion")
+            for (module in catalog.modules) {
+                // The modules are already mapped; Fabric finds them on the classpath by their
+                // fabric.mod.json. Remapping them through modImplementation would fail.
+                add(
+                    "implementation",
+                    project.dependencies.project(mapOf("path" to module.projectPath, "configuration" to "namedElements"))
+                )
+            }
+        }
+    }
+
+    private fun Project.requiredProperty(name: String): String =
+        providers.gradleProperty(name).orNull
+            ?: throw GradleException("gradle.properties must define '$name'")
+}

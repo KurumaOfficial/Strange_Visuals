@@ -16,3 +16,6 @@ val catalog = JsonSlurper().parse(file("modules.json")) as Map<*, *>
 (catalog["modules"] as List<*>).forEach { entry ->
     include(":modules:${(entry as Map<*, *>)["name"]}")
 }
+
+// Development-only launcher for the whole client: not a module, not in the bundle (B-15).
+include(":devrun")

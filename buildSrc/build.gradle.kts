@@ -28,6 +28,10 @@ gradlePlugin {
             id = "kuruma.bundle"
             implementationClass = "dev.kuruma.gradle.BundlePlugin"
         }
+        register("kurumaDevRun") {
+            id = "kuruma.devrun"
+            implementationClass = "dev.kuruma.gradle.DevRunPlugin"
+        }
     }
 }
 

@@ -2,6 +2,7 @@ package dev.kuruma.render;
 
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.kuruma.api.render.GuiRenderBridge;
@@ -10,6 +11,7 @@ import dev.kuruma.render.text.GuiTextRenderState;
 import dev.kuruma.render.text.KurumaFont;
 import dev.kuruma.render.text.KurumaFontFamily;
 import dev.kuruma.render.text.KurumaFonts;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -1032,8 +1034,11 @@ public final class KurumaRender {
         }
 
         try {
+            // A custom pipeline is not part of the static registry, so the device has no shader
+            // source for it unless one is supplied; without this every Kuruma pipeline fails.
+            ShaderSource shaders = new KurumaShaderSource();
             for (RenderPipeline pipeline : WARM_UP_PIPELINES) {
-                CompiledRenderPipeline compiled = device.precompilePipeline(pipeline);
+                CompiledRenderPipeline compiled = device.precompilePipeline(pipeline, shaders);
                 if (!compiled.isValid()) {
                     warmUpFailed = true;
                     LOGGER.error(
