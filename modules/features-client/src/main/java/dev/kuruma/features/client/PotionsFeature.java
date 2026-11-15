@@ -6,8 +6,6 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
-import dev.kuruma.render.KurumaRender;
-import dev.kuruma.render.text.KurumaFonts;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -23,9 +21,8 @@ import net.minecraft.world.effect.MobEffectInstance;
  */
 public final class PotionsFeature extends Feature {
 
-    private static final int ROW_HEIGHT = 11;
-    private static final int PADDING = 4;
     private static final int REBUILD_TICKS = 20;
+    private static final int TOP = 90;
 
     private final BooleanSetting background = settings().bool("showbackground", true);
     private final HudElement element = new Element();
@@ -102,23 +99,7 @@ public final class PotionsFeature extends Feature {
 
         @Override
         public void render(GuiGraphics graphics) {
-            if (rows.isEmpty()) {
-                return;
-            }
-            int size = KurumaFonts.DEFAULT_SIZE;
-            int width = 0;
-            for (int index = 0; index < rows.size(); index++) {
-                width = Math.max(width, Math.round(KurumaFonts.width(rows.get(index), size)));
-            }
-            int x = 4;
-            int y = 24 + 6 * ROW_HEIGHT;
-            int height = rows.size() * ROW_HEIGHT + PADDING;
-            if (background.get()) {
-                KurumaRender.roundedRect(graphics, x - PADDING, y - PADDING, width + PADDING * 2, height, 3, 0.5f, 0xB4000000);
-            }
-            for (int index = 0; index < rows.size(); index++) {
-                KurumaRender.text(graphics, rows.get(index), x, y + index * ROW_HEIGHT, 0xFFFFFFFF, size);
-            }
+            LabelPanel.draw(graphics, rows, 4, TOP, background.get());
         }
     }
 }

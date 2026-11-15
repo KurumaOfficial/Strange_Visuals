@@ -9,8 +9,6 @@ import dev.kuruma.api.feature.FeatureListener;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
-import dev.kuruma.render.KurumaRender;
-import dev.kuruma.render.text.KurumaFonts;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,8 +25,6 @@ import org.slf4j.LoggerFactory;
 public final class ModulesListFeature extends Feature {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/moduleslist");
-    private static final int ROW_HEIGHT = 11;
-    private static final int PADDING = 4;
 
     private final BooleanSetting background = settings().bool("showbackground", true);
     private final HudElement element = new Element();
@@ -107,23 +103,7 @@ public final class ModulesListFeature extends Feature {
             if (dirty) {
                 rebuild();
             }
-            if (rows.isEmpty()) {
-                return;
-            }
-            int size = KurumaFonts.DEFAULT_SIZE;
-            int width = 0;
-            for (int index = 0; index < rows.size(); index++) {
-                width = Math.max(width, Math.round(KurumaFonts.width(rows.get(index), size)));
-            }
-            int height = rows.size() * ROW_HEIGHT + PADDING;
-            int x = 4;
-            int y = 24;
-            if (background.get()) {
-                KurumaRender.roundedRect(graphics, x - PADDING, y - PADDING, width + PADDING * 2, height, 3, 0.5f, 0xB4000000);
-            }
-            for (int index = 0; index < rows.size(); index++) {
-                KurumaRender.text(graphics, rows.get(index), x, y + index * ROW_HEIGHT, 0xFFFFFFFF, size);
-            }
+            LabelPanel.draw(graphics, rows, 4, 24, background.get());
             if (!reported) {
                 reported = true;
                 LOGGER.info("Modules list drawn: {} rows", rows.size());
