@@ -72,8 +72,8 @@ public final class PotionsFeature extends Feature {
         }
     }
 
-    /** mm:ss, or h:mm:ss when the effect outlives an hour. */
-    private static String format(int ticks) {
+    /** mm:ss, or h:mm:ss when the effect outlives an hour. Package-private for the test. */
+    static String format(int ticks) {
         int totalSeconds = Math.max(0, ticks) / 20;
         int hours = totalSeconds / 3600;
         int minutes = totalSeconds % 3600 / 60;
