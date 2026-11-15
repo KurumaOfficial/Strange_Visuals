@@ -6,6 +6,7 @@ import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.KurumaTexture;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -29,8 +30,18 @@ public final class Theme1Screen extends Screen implements MenuStateCarrier {
     private static final int OUTLINE_COLOR = 0xFF3A3A42;
     private static final int TEXT_COLOR = 0xFFD4D4D8;
     private static final int DESCRIPTION_COLOR = 0xFF878894;
+    private static final int HOVER_TEXT_COLOR = 0xFFAEAEB8;
     private static final int ACCENT_COLOR = 0xFF3574F0;
     private static final FeatureCategory[] CATEGORIES = FeatureCategory.values();
+    private static final KurumaTexture[] RAIL_ICONS = {
+        loadIcon("visuals"),
+        loadIcon("world"),
+        loadIcon("particles"),
+        loadIcon("client"),
+        loadIcon("other"),
+        loadIcon("hud"),
+        loadIcon("mctiers")
+    };
 
     private final GuiThemeContext context;
     private FeatureCategory category = FeatureCategory.CLIENT;
@@ -77,10 +88,19 @@ public final class Theme1Screen extends Screen implements MenuStateCarrier {
                 KurumaRender.outlineRoundedRect(graphics, x + Theme1Layout.RAIL_X, railY,
                     Theme1Layout.RAIL_WIDTH, Theme1Layout.RAIL_HEIGHT, 4, 1.0f, OUTLINE_COLOR);
             }
-            int color = selected ? TEXT_COLOR : DESCRIPTION_COLOR;
-            KurumaRender.text(graphics, context.localization().get(railKey(CATEGORIES[index])),
-                x + Theme1Layout.RAIL_X + 4, railY + 7, color, 12);
+            int color = selected ? ACCENT_COLOR : (index == hovered ? HOVER_TEXT_COLOR : DESCRIPTION_COLOR);
+            KurumaTexture icon = RAIL_ICONS[index];
+            if (icon != null) {
+                KurumaRender.sprite(graphics, icon, x + Theme1Layout.RAIL_X + 6, railY + 4, 11, 11, color);
+            } else {
+                KurumaRender.text(graphics, context.localization().get(railKey(CATEGORIES[index])),
+                    x + Theme1Layout.RAIL_X + 4, railY + 7, color, 12);
+            }
         }
+    }
+
+    private static KurumaTexture loadIcon(String name) {
+        return KurumaTexture.load("/assets/kuruma/textures/gui/icons/" + name + ".png");
     }
 
     private static String railKey(FeatureCategory category) {

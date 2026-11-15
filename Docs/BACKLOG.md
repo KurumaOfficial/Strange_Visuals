@@ -17,7 +17,7 @@
 | B-07 | Сверить Приложение A `MASTER_PROMPT.md` с исходниками SOUP: id, типы, дефолты, диапазоны, списки опций. **`keybind` уже сверен**: одна настройка `openmenu`, дефолт `0` = `GLFW_KEY_0` | перед остальными функциями фазы 4, по каждой функции |
 | B-09 | CI: `gradlew build` на Linux. Windows проверен в сессиях 3 и 4 | после пуша гейта фазы 3 |
 | B-13 | Генератор атласов `tools/FontAtlasGenerator.java` и происхождение исходных TTF: без него 22 атласа в `render` невоспроизводимы | до приёмки фазы 5 |
-| B-16 | Довести GUI Theme 1 до pixel parity: иконки и header-виджеты, страницы Home/Stats/Search, style picker, tooltips, drag; затем HUD Theme 1 (17 поверхностей) | фазы 5–6 |
+| B-16 | Довести GUI Theme 1 до pixel parity: header-виджеты, страницы Home/Stats/Search, style picker, tooltips, drag; затем HUD Theme 1 (17 поверхностей) | фазы 5–6 |
 
 ## Отложенный код
 

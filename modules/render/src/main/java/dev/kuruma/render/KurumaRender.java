@@ -34,6 +34,7 @@ public final class KurumaRender {
     private static volatile GuiRenderBridge bridge;
     private static volatile boolean bridgeMissingLogged;
     private static volatile boolean textFailureLogged;
+    private static volatile boolean spriteFailureLogged;
     private static volatile boolean panelBatchEnabled = true;
     private static volatile boolean textBatchEnabled = true;
     private static boolean warmedUp;
@@ -951,6 +952,64 @@ public final class KurumaRender {
             if (!textFailureLogged) {
                 textFailureLogged = true;
                 LOGGER.error("Kuruma text rendering failed; text is disabled", exception);
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Draws one textured quad through the GUI text pipeline.
+     *
+     * @param graphics target GUI graphics
+     * @param texture  texture loaded from the class path
+     * @param x        left edge in GUI coordinates
+     * @param y        top edge in GUI coordinates
+     * @param width    width in GUI pixels
+     * @param height   height in GUI pixels
+     * @param argb     ARGB tint
+     * @return {@code true} when the quad was submitted
+     */
+    public static boolean sprite(
+        GuiGraphics graphics,
+        KurumaTexture texture,
+        int x,
+        int y,
+        int width,
+        int height,
+        int argb
+    ) {
+        if (graphics == null || texture == null || width <= 0 || height <= 0) {
+            return false;
+        }
+        if (!warmUp()) {
+            return false;
+        }
+        GuiRenderBridge currentBridge = bridge;
+        if (currentBridge == null) {
+            if (!bridgeMissingLogged) {
+                bridgeMissingLogged = true;
+                LOGGER.error("Kuruma GUI render bridge is not installed; sprite rendering is disabled");
+            }
+            return false;
+        }
+        try {
+            GuiSpriteRenderState state = new GuiSpriteRenderState(
+                Pipelines.GUI_TEXT,
+                texture.textureSetup(),
+                copyPose(graphics),
+                x,
+                y,
+                width,
+                height,
+                argb,
+                currentBridge.scissor(graphics)
+            );
+            currentBridge.submit(graphics, state);
+            return true;
+        } catch (RuntimeException exception) {
+            if (!spriteFailureLogged) {
+                spriteFailureLogged = true;
+                LOGGER.error("Kuruma sprite rendering failed; sprites are disabled", exception);
             }
             return false;
         }

@@ -22,8 +22,8 @@ to add the remaining pages and the second theme without rewriting the contract.
 - `GuiThemeContext` exposes only services that exist today: `Minecraft`, `FeatureCatalog`,
   `LocalizationService`, `StyleService`, `GuiThemeRegistry`, and window metrics.
 - The first theme module is `gui-soup` (`gui-style`). Its first screen draws the 322×233 panel, a
-  category rail (short labels until the Soup icons are added), two-column feature cards, scrolling,
-  click-to-toggle and `MenuState`.
+  category rail with the Soup icons (short labels remain as a fallback when a PNG is missing),
+  two-column feature cards, scrolling, click-to-toggle and `MenuState`.
 
 ## Consequences
 
