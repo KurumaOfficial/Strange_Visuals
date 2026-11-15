@@ -389,6 +389,37 @@ GPS ×4), а в нашей модели типа `GROUP` нет. Решение:
 не имея бюджета на проверку в игре, значит оставить непроверенный код в стволе: это нарушает
 правило «только проверенные утверждения».
 
+## 2026-11-15 — сессия 9
+
+### `bright` без миксина
+
+Разведка `javap` показала: в 1.21.11 `Options.gamma()` — публичный `OptionInstance<Double>`, и
+ваниль читает его сама. Поэтому `BrightFeature` пишет опцию и не стоит в кадре ничего: ни хука,
+ни теневого состояния. Предыдущая гамма пользователя запоминается и возвращается на `onDisable`;
+в конфиг Kuruma попадает только настройка.
+
+### Проверено в живом клиенте
+
+```text
+Loading … kuruma_features_client 0.1.0, kuruma_features_world 0.1.0 …
+Kuruma GUI render bridge installed
+Kuruma runtime ready: 2 features from 2 modules
+Kuruma render pipelines warmed up: (12 pipelines)
+```
+
+Конфиг после выхода содержит обе функции по схеме: `keybind` без `enabled`/`bind` (всегда
+включена, непривязываемая) и `bright` с `"enabled": false`, `"bind": -1`,
+`"settings": { "bright": 1.0 }`.
+
+### Не проверено
+
+- Включение `bright` и замер кадра: нужен ввод в окно и F3-статистика. Функция меняет только
+  ванильную опцию, но утверждение «светлеет и не роняет FPS» без прогона не пишется.
+
+### Коммит
+
+`feat: features-world module with the bright feature, applied through the client option`
+
 
 ### Коммит
 
