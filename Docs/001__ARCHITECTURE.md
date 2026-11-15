@@ -105,7 +105,7 @@
 | Что | Где | Что делает |
 |---|---|---|
 | `kuruma.fabric-module` | `FabricModulePlugin.kt` | Единая настройка модуля: Loom, Java 21, Mojang mappings, JUnit, подстановка в `fabric.mod.json`, `-Xlint:all -Werror` |
-| `verifyModule` | `ModuleGate.kt` | Три плоскости зависимостей согласованы: Gradle, `fabric.mod.json`, импорты. Плюс запрещённые конструкции в исходниках |
+| `verifyModule` | `ModuleGate.kt` | Три плоскости зависимостей согласованы: Gradle, `fabric.mod.json`, импорты — отдельно плоскость компиляции (`api`, `implementation`, `compileOnly`) и отдельно рантайма (`runtimeOnly`). Плюс запрещённые конструкции в исходниках |
 | `kuruma.bundle` | `BundlePlugin.kt` | Собирает бандл из модулей `modules.json`, генерирует корневой `fabric.mod.json` |
 | `verifyBundle` | `BundleVerifier.kt` | Корневые метаданные; список `jars` совпадает с содержимым; нет дублей классов и ресурсов между модулями; у каждого вложенного JAR есть `fabric.mod.json` и его mixin-конфиги; зависимости `kuruma_*` закрываются внутри бандла; посторонние зависимости запрещены |
 | `buildLogicTest` | `buildSrc/src/test` | Тесты самих гейтов |

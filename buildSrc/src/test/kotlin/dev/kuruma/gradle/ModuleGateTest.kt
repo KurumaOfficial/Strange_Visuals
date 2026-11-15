@@ -32,10 +32,18 @@ class ModuleGateTest {
 
     private fun check(
         module: String,
-        gradle: Set<String>,
+        compile: Set<String>,
         metadata: FabricModMetadata,
         vararg sources: Pair<String, File>,
-    ) = ModuleGate.check(catalog.byName(module)!!, catalog, gradle, metadata, sources.toList())
+    ) = check(module, compile, emptySet(), metadata, *sources)
+
+    private fun check(
+        module: String,
+        compile: Set<String>,
+        runtime: Set<String>,
+        metadata: FabricModMetadata,
+        vararg sources: Pair<String, File>,
+    ) = ModuleGate.check(catalog.byName(module)!!, catalog, compile, runtime, metadata, sources.toList())
 
     @Test
     fun `a module that follows the law is clean`() {
@@ -71,7 +79,29 @@ class ModuleGateTest {
     }
 
     @Test
-    fun `runtime-only dependencies are limited to the kinds that may have them`() {
+    fun `a runtime dependency is legal where the kind allows it and must be declared`() {
+        assertEquals(
+            emptyList<String>(),
+            check("hooks", setOf("api"), setOf("core"), metadata("kuruma_hooks", "kuruma_api", "kuruma_core")),
+        )
+        assertEquals(
+            listOf("Gradle dependency 'core' is missing from fabric.mod.json depends"),
+            check("hooks", setOf("api"), setOf("core"), metadata("kuruma_hooks", "kuruma_api")),
+        )
+    }
+
+    @Test
+    fun `runtime dependencies outside the kind law are reported`() {
+        val problems = check("core", setOf("api"), setOf("hooks"), metadata("kuruma_core", "kuruma_api", "kuruma_hooks"))
+
+        assertEquals(
+            listOf("kind 'core' must not depend on 'hooks' (kind 'hooks') at runtime only"),
+            problems,
+        )
+    }
+
+    @Test
+    fun `metadata may not invent a runtime dependency`() {
         assertEquals(
             emptyList<String>(),
             check("hooks", setOf("api"), metadata("kuruma_hooks", "kuruma_api", "kuruma_core")),
@@ -95,6 +125,23 @@ class ModuleGateTest {
             listOf(
                 "Leaking.java:2: imports dev.kuruma.core.service.DefaultServiceRegistry from module 'core', which is not a declared dependency",
                 "Misplaced.java:1: package dev.kuruma.api.setting is outside dev.kuruma.gui.soup",
+            ),
+            problems,
+        )
+    }
+
+    @Test
+    fun `a runtime dependency never makes a module importable`() {
+        val leaking = source(
+            "Leaking.java",
+            "package dev.kuruma.hooks;\nimport dev.kuruma.core.service.DefaultServiceRegistry;\nclass Leaking {}\n",
+        )
+
+        val problems = check("hooks", setOf("api"), setOf("core"), metadata("kuruma_hooks", "kuruma_api", "kuruma_core"), leaking)
+
+        assertEquals(
+            listOf(
+                "Leaking.java:2: imports dev.kuruma.core.service.DefaultServiceRegistry from module 'core', which is not a declared dependency",
             ),
             problems,
         )

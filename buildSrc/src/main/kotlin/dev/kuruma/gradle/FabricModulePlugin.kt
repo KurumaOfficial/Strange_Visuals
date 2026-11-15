@@ -89,7 +89,8 @@ class FabricModulePlugin : Plugin<Project> {
             sources.from(project.extensions.getByType(SourceSetContainer::class.java).getByName("main").allJava)
             sourceRoot.set(project.layout.projectDirectory)
             metadataFile.fileProvider(processResources.map { it.destinationDir.resolve(METADATA_FILE) })
-            gradleDependencies.set(project.provider { project.declaredModuleDependencies(catalog) })
+            compileDependencies.set(project.provider { project.declaredModuleDependencies(catalog, COMPILE_CONFIGURATIONS) })
+            runtimeDependencies.set(project.provider { project.declaredModuleDependencies(catalog, RUNTIME_CONFIGURATIONS) })
         }
         project.tasks.named("check") { dependsOn(verifyModule) }
     }
@@ -97,9 +98,9 @@ class FabricModulePlugin : Plugin<Project> {
     private fun Project.requiredProperty(name: String): String =
         providers.gradleProperty(name).orNull ?: throw GradleException("gradle.properties must define '$name'")
 
-    private fun Project.declaredModuleDependencies(catalog: ModuleCatalog): Set<String> =
-        DEPENDENCY_CONFIGURATIONS
-            .flatMap { configurations.getByName(it).dependencies.withType(ProjectDependency::class.java) }
+    private fun Project.declaredModuleDependencies(catalog: ModuleCatalog, configurationNames: List<String>): Set<String> =
+        configurationNames
+            .flatMap { name -> configurations.getByName(name).dependencies.withType(ProjectDependency::class.java) }
             .map { dependency ->
                 catalog.byProjectPath(dependency.path)?.name
                     ?: throw GradleException("$path depends on ${dependency.path}, which is not in $CATALOG_FILE")
@@ -112,6 +113,7 @@ class FabricModulePlugin : Plugin<Project> {
         const val JAVA_VERSION = 21
         const val JUNIT_JUPITER_VERSION = "5.11.4"
         const val JUNIT_LAUNCHER_VERSION = "1.11.4"
-        private val DEPENDENCY_CONFIGURATIONS = listOf("api", "implementation", "compileOnly", "runtimeOnly")
+        private val COMPILE_CONFIGURATIONS = listOf("api", "implementation", "compileOnly")
+        private val RUNTIME_CONFIGURATIONS = listOf("runtimeOnly")
     }
 }

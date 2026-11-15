@@ -6,6 +6,10 @@ import java.io.File
  * Static gate for one module. It keeps the three dependency planes in agreement: the Gradle project
  * dependencies, the `depends` block of `fabric.mod.json`, and the `import` statements. It also
  * rejects the source patterns the project forbids outright.
+ *
+ * <p>Compile and runtime dependencies are separate planes with separate laws. A module may compile
+ * against one kind and require another kind only at runtime; that runtime plane is what lets a
+ * single module be launched for development without weakening the compile law.
  */
 object ModuleGate {
 
@@ -23,31 +27,46 @@ object ModuleGate {
     )
 
     /**
+     * @param compileDependencies names of the modules this module compiles against and may import
+     * @param runtimeDependencies names of the modules this module only needs when it runs
      * @param sources Java sources of the module's main source set, as (display path, file) pairs
-     * @param gradleDependencies names of the modules this module declares as Gradle project dependencies
      * @return human readable violations; empty when the module is clean
      */
     fun check(
         module: ModuleSpec,
         catalog: ModuleCatalog,
-        gradleDependencies: Set<String>,
+        compileDependencies: Set<String>,
+        runtimeDependencies: Set<String>,
         metadata: FabricModMetadata,
         sources: Iterable<Pair<String, File>>,
     ): List<String> {
         val problems = mutableListOf<String>()
-        val dependencies = gradleDependencies.map { name ->
-            catalog.byName(name) ?: return listOf("Gradle dependency on unknown module '$name'")
-        }
-        checkDependencyLaw(module, dependencies, problems)
-        checkMetadata(module, catalog, dependencies, metadata, problems)
-        val importable = dependencies.mapTo(mutableSetOf(module)) { it }
+        val compileSpecs = resolve(catalog, compileDependencies, problems)
+        val runtimeSpecs = resolve(catalog, runtimeDependencies - compileDependencies, problems)
+        checkCompileLaw(module, compileSpecs, problems)
+        checkRuntimeLaw(module, runtimeSpecs, problems)
+        checkMetadata(module, catalog, metadata, compileSpecs + runtimeSpecs, problems)
+        val importable = compileSpecs.mapTo(mutableSetOf(module)) { it }
         for ((path, file) in sources) {
             checkSource(path, file, module, catalog, importable, problems)
         }
         return problems
     }
 
-    private fun checkDependencyLaw(module: ModuleSpec, dependencies: List<ModuleSpec>, problems: MutableList<String>) {
+    private fun resolve(catalog: ModuleCatalog, names: Set<String>, problems: MutableList<String>): List<ModuleSpec> {
+        val specs = mutableListOf<ModuleSpec>()
+        for (name in names) {
+            val spec = catalog.byName(name)
+            if (spec == null) {
+                problems += "Gradle dependency on unknown module '$name'"
+            } else {
+                specs += spec
+            }
+        }
+        return specs
+    }
+
+    private fun checkCompileLaw(module: ModuleSpec, dependencies: List<ModuleSpec>, problems: MutableList<String>) {
         for (dependency in dependencies) {
             if (dependency.kind !in module.kind.compileTargets) {
                 problems += "kind '${module.kind.jsonName}' must not compile against " +
@@ -56,11 +75,20 @@ object ModuleGate {
         }
     }
 
+    private fun checkRuntimeLaw(module: ModuleSpec, dependencies: List<ModuleSpec>, problems: MutableList<String>) {
+        for (dependency in dependencies) {
+            if (dependency.kind !in module.kind.runtimeOnlyTargets) {
+                problems += "kind '${module.kind.jsonName}' must not depend on " +
+                    "'${dependency.name}' (kind '${dependency.kind.jsonName}') at runtime only"
+            }
+        }
+    }
+
     private fun checkMetadata(
         module: ModuleSpec,
         catalog: ModuleCatalog,
-        dependencies: List<ModuleSpec>,
         metadata: FabricModMetadata,
+        dependencies: List<ModuleSpec>,
         problems: MutableList<String>,
     ) {
         if (metadata.id != module.modId) {

@@ -265,3 +265,40 @@ Maven Central во время сессии отвечал `429 Too Many Requests
   Гарнитура и лицензия зафиксированы в `THIRD_PARTY_NOTICES.md`.
 - Пайплайны, у которых пока нет потребителя (частицы, ленты, текстуры мира), не объявлялись: они
   появятся вместе с функциями, которым нужны (`ADR/0007`).
+
+## 2026-11-15 — сессия 5
+
+### Первый запуск в живом клиенте
+
+`gradlew :modules:core:runClient` на настоящем Minecraft 1.21.11 (Fabric Loader 0.20.1, JDK 21),
+окно вынесено на второй монитор, звук выключен (`run/options.txt`).
+
+Подтверждено логом и файлами, а не рассуждением:
+
+| Что | Доказательство |
+|---|---|
+| Моды загружаются | `Loading 7 mods: … kuruma_api 0.1.0, kuruma_core 0.1.0, kuruma_render 0.1.0` |
+| Runtime готов | `Kuruma runtime ready: 0 features from 0 modules`, `Active styles: gui 'none', hud 'none'` |
+| Отсутствие моста обрабатывается видимо и без падения | `ERROR kuruma/core: No GUI render bridge is installed; the Kuruma GUI cannot draw` — и клиент продолжил работу |
+| Конфиг пишется на выходе | `run/config/kuruma/client.json`: `{"schemaVersion": 2, "features": {}}` |
+| Завершение вызывается | `kuruma-shutdown: Kuruma runtime stopping` |
+
+### Гейт сборки: две плоскости зависимостей
+
+`verifyModule` больше не смешивает компиляцию и рантайм: `api`/`implementation`/`compileOnly`
+проверяются законом компиляции, `runtimeOnly` — законом рантайма (`ModuleKind.runtimeOnlyTargets`),
+а `fabric.mod.json` обязан объявить обе плоскости. Импортировать рантайм-зависимость по-прежнему
+нельзя. Покрыто тестами `ModuleGateTest` (+3 сценария: законный `runtimeOnly`, нарушение закона,
+отсутствие записи в метаданных, запрет импорта).
+
+### Не проверено и почему
+
+- **Миксины `hooks` и прогрев пайплайнов.** `runClient` одного модуля не поднимает рантайм-соседей:
+  `core` не видит `hooks`, поэтому тика нет и прогрев не вызывается. Нужен отдельный запуск всего
+  стека — задача B-15. Попытка сделать проект `devrun` упёрлась в резолв Loom-плагина из
+  `plugins {}` и откатана, чтобы не тащить в репозиторий нерабочую сборку.
+
+### Коммит
+
+`fix: separate compile and runtime dependency planes in the module gate`.
+

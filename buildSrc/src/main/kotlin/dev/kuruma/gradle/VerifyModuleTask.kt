@@ -37,7 +37,10 @@ abstract class VerifyModuleTask : DefaultTask() {
     abstract val metadataFile: RegularFileProperty
 
     @get:Input
-    abstract val gradleDependencies: SetProperty<String>
+    abstract val compileDependencies: SetProperty<String>
+
+    @get:Input
+    abstract val runtimeDependencies: SetProperty<String>
 
     @TaskAction
     fun verify() {
@@ -48,7 +51,8 @@ abstract class VerifyModuleTask : DefaultTask() {
         val problems = ModuleGate.check(
             module = module,
             catalog = catalog,
-            gradleDependencies = gradleDependencies.get(),
+            compileDependencies = compileDependencies.get(),
+            runtimeDependencies = runtimeDependencies.get(),
             metadata = FabricModMetadata.parse(metadataFile.get().asFile.readText(Charsets.UTF_8)),
             sources = sources.files.sortedBy { it.path }.map { it.relativeTo(root).invariantSeparatorsPath to it },
         )
