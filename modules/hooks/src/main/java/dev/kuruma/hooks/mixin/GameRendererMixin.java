@@ -21,10 +21,11 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "getProjectionMatrix", at = @At("RETURN"))
     private void kuruma$applyAspect(float partialTick, CallbackInfoReturnable<Matrix4f> callbackInfo) {
-        AspectOverride aspect = KurumaRuntime.isReady()
-            ? KurumaRuntime.services().get(AspectOverride.class).orElse(null)
-            : null;
-        if (aspect == null || !aspect.isActive()) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
+        AspectOverride aspect = KurumaRuntime.services().require(AspectOverride.class);
+        if (!aspect.isActive()) {
             return;
         }
         float scale = aspect.scale();

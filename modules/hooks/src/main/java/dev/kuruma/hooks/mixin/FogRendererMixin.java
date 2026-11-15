@@ -28,8 +28,11 @@ public abstract class FogRendererMixin {
         )
     )
     private static void kuruma$applyFogTint(Args args) {
-        FogTint tint = KurumaRuntime.isReady() ? KurumaRuntime.services().get(FogTint.class).orElse(null) : null;
-        if (tint == null || !tint.isActive()) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
+        FogTint tint = KurumaRuntime.services().require(FogTint.class);
+        if (!tint.isActive()) {
             return;
         }
         int argb = tint.color();

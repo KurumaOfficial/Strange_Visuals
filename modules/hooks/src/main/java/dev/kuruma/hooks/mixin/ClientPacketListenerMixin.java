@@ -26,10 +26,11 @@ public abstract class ClientPacketListenerMixin {
 
     @Inject(method = "handleSetTime", at = @At("HEAD"), cancellable = true)
     private void kuruma$pinTime(ClientboundSetTimePacket packet, CallbackInfo callbackInfo) {
-        TimeOverride override = KurumaRuntime.isReady()
-            ? KurumaRuntime.services().get(TimeOverride.class).orElse(null)
-            : null;
-        if (override == null || !override.isActive()) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
+        TimeOverride override = KurumaRuntime.services().require(TimeOverride.class);
+        if (!override.isActive()) {
             return;
         }
         ClientLevel level = Minecraft.getInstance().level;

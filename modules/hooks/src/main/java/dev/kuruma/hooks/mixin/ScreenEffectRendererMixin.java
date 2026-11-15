@@ -24,8 +24,7 @@ public abstract class ScreenEffectRendererMixin {
         if (!KurumaRuntime.isReady()) {
             return;
         }
-        VanillaHud hud = KurumaRuntime.services().get(VanillaHud.class).orElse(null);
-        if (hud != null && hud.isHidden(VanillaHudElement.FIRE_OVERLAY)) {
+        if (KurumaRuntime.services().require(VanillaHud.class).isHidden(VanillaHudElement.FIRE_OVERLAY)) {
             callbackInfo.cancel();
         }
     }

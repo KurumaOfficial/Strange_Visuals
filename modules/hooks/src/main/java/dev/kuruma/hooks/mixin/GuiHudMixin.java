@@ -74,7 +74,6 @@ public abstract class GuiHudMixin {
         if (!KurumaRuntime.isReady()) {
             return false;
         }
-        VanillaHud hud = KurumaRuntime.services().get(VanillaHud.class).orElse(null);
-        return hud != null && hud.isHidden(element);
+        return KurumaRuntime.services().require(VanillaHud.class).isHidden(element);
     }
 }
