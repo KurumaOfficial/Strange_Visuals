@@ -5,6 +5,7 @@ import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.Settings;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Base class of every feature.
@@ -69,6 +70,20 @@ public abstract class Feature {
     /** Every declared setting, in declaration order. Read-only. */
     public final List<Setting<?>> settingList() {
         return settings.list();
+    }
+
+    /**
+     * The setting with this id, or empty when the feature declares none with it. Used by the parts
+     * of the client that read a single well-known setting, such as the menu key.
+     */
+    public final Optional<Setting<?>> setting(String id) {
+        Objects.requireNonNull(id, "id");
+        for (Setting<?> setting : settings.list()) {
+            if (setting.id().equals(id)) {
+                return Optional.of(setting);
+            }
+        }
+        return Optional.empty();
     }
 
     /** Whether the feature is on in a fresh config. Ignored when {@link #alwaysEnabled()}. */

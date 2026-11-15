@@ -4,6 +4,7 @@
     { "name": "api", "kind": "api" },
     { "name": "render", "kind": "render" },
     { "name": "core", "kind": "core" },
-    { "name": "hooks", "kind": "hooks" }
+    { "name": "hooks", "kind": "hooks" },
+    { "name": "features-client", "kind": "features" }
   ]
 }

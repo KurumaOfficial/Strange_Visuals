@@ -87,3 +87,16 @@ public final class FogFeature extends Feature {
 Ядро находит провайдеров через `ModuleSource`, вызывает их до чтения конфига и изолирует сбой:
 модуль, бросивший исключение, попадает в лог как ERROR, остальные продолжают работу
 (`006__RUNTIME.md` §6).
+
+## 6. Первая функция: `keybind`
+
+`dev.kuruma.features.client.KeyBindFeature` — образец для остальных: одна настройка `openmenu`
+(по умолчанию `GLFW_KEY_0`), `alwaysEnabled()` и `bindable() == false`, собственного `onTick` нет.
+Клавишу читает ядро: `InputDispatcher` берёт её из функции один раз при первом нажатии, а если
+функции или настройки нет либо клавиша не назначена — работает `GLFW_KEY_0`. Функция не содержит
+обработки ввода: это данные и жизненный цикл.
+
+Проверено в живом клиенте: `Kuruma runtime ready: 1 features from 1 modules`, а в
+`config/kuruma/client.json` появляется ровно `"keybind": { "settings": { "openmenu": 48 } }` —
+без `enabled` (функция всегда включена) и без `bind` (она не привязывается), как требует
+`004__CONFIG.md`.
