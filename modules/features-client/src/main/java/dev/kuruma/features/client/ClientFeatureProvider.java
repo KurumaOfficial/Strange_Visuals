@@ -20,5 +20,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new HotkeysFeature());
         registry.register(new PlayerInfoFeature());
         registry.register(new CrosshairFeature());
+        registry.register(new NoFireFeature());
     }
 }
