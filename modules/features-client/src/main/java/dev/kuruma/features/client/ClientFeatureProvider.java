@@ -14,5 +14,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
     @Override
     public void registerFeatures(FeatureRegistry registry) {
         registry.register(new KeyBindFeature());
+        registry.register(new AspectRatioFeature());
     }
 }

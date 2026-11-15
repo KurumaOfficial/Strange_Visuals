@@ -6,6 +6,7 @@
   "client": [
     "ClientPacketListenerMixin",
     "FogRendererMixin",
+    "GameRendererMixin",
     "GuiGraphicsAccessor",
     "KeyboardHandlerMixin",
     "MinecraftMixin"
