@@ -17,8 +17,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -89,6 +91,7 @@ public final class ConfigService {
     };
 
     /** The document as loaded; it carries the keys this build does not know. */
+    private final List<ConfigSection> ownedBlocks = new ArrayList<>();
     private JsonObject document = new JsonObject();
     private boolean readOnly;
     private boolean dirty;
@@ -123,13 +126,34 @@ public final class ConfigService {
         document = read();
         boolean repaired = applyFeatures(document);
         repaired |= applyStyles(document);
+        for (ConfigSection section : ownedBlocks) {
+            section.read(document.get(section.key()) instanceof JsonObject block ? block : new JsonObject());
+        }
         if (repaired) {
             markDirty();
         }
     }
 
+    /**
+     * Adds a block owned by a core service. Call it before {@link #load()}.
+     *
+     * @throws IllegalArgumentException if the key is taken
+     */
+    public void addSection(ConfigSection section) {
+        Objects.requireNonNull(section, "section");
+        String key = section.key();
+        if (KEY_FEATURES.equals(key) || KEY_STYLES.equals(key) || KEY_SCHEMA_VERSION.equals(key)
+            || ownedBlocks.stream().anyMatch(existing -> existing.key().equals(key))) {
+            throw new IllegalArgumentException("Config block '" + key + "' is already owned");
+        }
+        ownedBlocks.add(section);
+    }
+
     /** Starts tracking changes. Call it once the features and styles are frozen. */
     public void start() {
+        for (ConfigSection section : ownedBlocks) {
+            section.listen(this::markDirty);
+        }
         features.addListener(featureListener);
         for (StyleSelection<?> selection : styles.values()) {
             selection.addListener(changeListener);
@@ -368,6 +392,9 @@ public final class ConfigService {
         for (Map.Entry<String, StyleSelection<?>> entry : styles.entrySet()) {
             entry.getValue().active()
                 .ifPresent(style -> child(root, KEY_STYLES).addProperty(entry.getKey(), style.id()));
+        }
+        for (ConfigSection section : ownedBlocks) {
+            section.write(child(root, section.key()));
         }
         return root;
     }

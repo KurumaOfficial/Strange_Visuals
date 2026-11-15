@@ -8,15 +8,21 @@
 
 | Что | Источник | Лицензия | Основание |
 |---|---|---|---|
-| Атласы `assets/kuruma/fonts/inter_*.{png,json}`, `inter_bold_*.{png,json}` (22 файла) | Растеризация гарнитуры **Inter** (Rasmus Andersson) в атласы проекта | SIL Open Font License 1.1 | Атласы получены в сессии 2026-11-14 из гарнитуры Inter. Файлы SOUP (`inter.ttf`, `inter_bold.ttf`) не копировались; совпадает только гарнитура, которая у SOUP и у нас одна и та же по имени. Происхождение исходного TTF подтверждается в B-13 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/inter.ttf`, `inter_bold.ttf` | SOUP `assets/minecraft/fonts/inter.ttf`, `inter_bold.ttf`; гарнитура **Inter** (Rasmus Andersson) | SIL Open Font License 1.1 | Перенесены 2026-11-16 вместе с переписанным `render` (ADR-0009). Атласы глифов строятся из них при запуске; файлов атласов в репозитории больше нет |
+| `modules/hud-soup/src/main/resources/assets/kuruma/textures/hud/{frame,ping,ram,cpu,server,user}.png` | SOUP `assets/minecraft/textures/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Иконки частей водяного знака, перенесены 2026-11-16 |
 | Иконки категорий `assets/kuruma/textures/gui/icons/{visuals,world,particles,client,other,hud,mctiers}.png` (7 файлов) | `_soup_ref/.../assets/minecraft/textures/modules/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Иконки первого стиля GUI (Theme 1, `ADR/0008`), перенесены в сессии 2026-11-15 |
 | Иконка поиска `assets/kuruma/textures/gui/icons/search.png` | `_soup_ref/.../assets/minecraft/textures/search.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Поиск первого стиля GUI (Theme 1), перенесена в сессии 2026-11-15 |
 
-Требование OFL: при распространении производных (атласов) сохраняется уведомление об авторстве
-гарнитуры. Полный текст лицензии — <https://openfontlicense.org>.
+Требование OFL: при распространении шрифта сохраняется уведомление об авторстве гарнитуры. Полный текст лицензии — <https://openfontlicense.org>.
 
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие
   файлы получат строку в первой таблице с путём в SOUP и ссылкой на решение владельца.
 - Кода SOUP, Holo RECODE и `limbo`: он не переносится по правилам проекта.
+
+## Исправление записи 2026-11-16
+
+Прежняя строка этого файла называла атласы `inter*_*.{png,json}` растеризацией, полученной в
+проекте 2026-11-14. Это неверно: 44 файла атласов побайтно совпадали с атласами ветки `limbo`
+(`Fix/007`). Они удалены вместе со старым модулем `render`.

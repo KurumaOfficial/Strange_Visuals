@@ -4,13 +4,9 @@ plugins {
 
 kurumaModule {
     displayName.set("Kuruma Render")
-    description.set("Modern Blaze3D pipelines and render primitives for Kuruma.")
+    description.set("GUI drawing for Kuruma: SDF shapes, TrueType text and classpath textures.")
 }
 
 loom {
     accessWidenerPath.set(file("src/main/resources/kuruma_render.accesswidener"))
-}
-
-dependencies {
-    implementation(project(mapOf("path" to ":modules:api", "configuration" to "namedElements")))
 }

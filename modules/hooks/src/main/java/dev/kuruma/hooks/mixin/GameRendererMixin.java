@@ -1,7 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
-import dev.kuruma.api.client.AspectOverride;
-import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,29 +10,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Widens or narrows the world projection, leaving everything else vanilla.
+ * Projects the world with the overriding aspect ratio.
  *
- * <p>The matrix vanilla returns is edited in place: only the horizontal term changes, so the effect
- * is exactly a field-of-view change and not a stretch. With the override inactive the matrix is
- * returned untouched.
+ * <p>In a perspective matrix the horizontal scale is the vertical one divided by the aspect ratio,
+ * so replacing that one element is the whole change; field of view, clip planes and the vertical
+ * axis stay vanilla's.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 
     @Inject(method = "getProjectionMatrix", at = @At("RETURN"))
-    private void kuruma$applyAspect(float partialTick, CallbackInfoReturnable<Matrix4f> callbackInfo) {
-        if (!KurumaRuntime.isReady()) {
-            return;
-        }
-        AspectOverride aspect = KurumaRuntime.services().require(AspectOverride.class);
-        if (!aspect.isActive()) {
-            return;
-        }
-        float scale = aspect.scale();
-        if (scale <= 0.0f) {
+    private void kuruma$aspectRatio(float partialTick, CallbackInfoReturnable<Matrix4f> callbackInfo) {
+        Float ratio = RuntimeBridge.override(OverrideSlots.ASPECT_RATIO);
+        if (ratio == null || ratio <= 0.0f) {
             return;
         }
         Matrix4f matrix = callbackInfo.getReturnValue();
-        matrix.m00(matrix.m00() / scale);
+        matrix.m00(matrix.m11() / ratio);
     }
 }

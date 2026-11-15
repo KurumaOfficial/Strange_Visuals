@@ -4,11 +4,7 @@ plugins {
 
 kurumaModule {
     displayName.set("Kuruma Hooks")
-    description.set("Vanilla hooks that forward the client tick, raw input, HUD and GUI render state.")
-}
-
-loom {
-    accessWidenerPath.set(file("src/main/resources/kuruma_hooks.accesswidener"))
+    description.set("Vanilla hooks that forward the client tick, raw input, the HUD and the GUI frame.")
 }
 
 dependencies {

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "${module_id}",
+  "version": "${version}",
+  "name": "${module_name}",
+  "description": "${module_description}",
+  "environment": "client",
+  "license": "All-Rights-Reserved",
+  "entrypoints": {
+    "kuruma:features": [
+      "dev.kuruma.features.hud.HudFeatureProvider"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "kuruma_api": "${version}"
+  }
+}
