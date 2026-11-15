@@ -1,6 +1,6 @@
 package dev.kuruma.hooks.mixin;
 
-import dev.kuruma.api.client.LightColor;
+import dev.kuruma.api.client.LightOverride;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
@@ -12,31 +12,34 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Mixes the client's own sky-light colour into the environment attributes of the level.
+ * Appends the client's own light layer to the environment attributes of the level.
  *
- * <p>1.21.11 no longer tints the lightmap with an option: light is an environment attribute, and
- * layers are assembled once per level in this method. Appending one constant layer is enough and
- * costs nothing per frame.
+ * <p>1.21.11 treats light as an environment attribute; layers are assembled once per level in this
+ * method, so one constant layer is enough and nothing is evaluated per frame.
  *
- * <p>With no colour set the method returns the builder untouched, so vanilla attributes stay exactly
- * as they are.
+ * <p>When colour and factor are vanilla the builder is returned untouched.
  */
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelLightMixin {
 
     @Inject(method = "addEnvironmentAttributeLayers", at = @At("RETURN"), cancellable = true)
-    private void kuruma$lightColor(EnvironmentAttributeSystem.Builder builder,
+    private void kuruma$light(EnvironmentAttributeSystem.Builder builder,
         CallbackInfoReturnable<EnvironmentAttributeSystem.Builder> callbackInfo) {
-        LightColor light = KurumaRuntime.isReady()
-            ? KurumaRuntime.services().get(LightColor.class).orElse(null)
-            : null;
-        if (light == null || !light.isActive()) {
+        if (!KurumaRuntime.isReady()) {
             return;
         }
-        EnvironmentAttributeMap map = EnvironmentAttributeMap.builder()
-            .set(EnvironmentAttributes.SKY_LIGHT_COLOR, light.color())
-            .build();
-        builder.addConstantLayer(map);
+        LightOverride light = KurumaRuntime.services().get(LightOverride.class).orElse(null);
+        if (light == null || !light.customColor() && light.factor() == 1.0f) {
+            return;
+        }
+        EnvironmentAttributeMap.Builder layer = EnvironmentAttributeMap.builder();
+        if (light.customColor()) {
+            layer.set(EnvironmentAttributes.SKY_LIGHT_COLOR, light.color());
+        }
+        if (light.factor() != 1.0f) {
+            layer.set(EnvironmentAttributes.SKY_LIGHT_FACTOR, light.factor());
+        }
+        builder.addConstantLayer(layer.build());
         callbackInfo.setReturnValue(builder);
     }
 }
