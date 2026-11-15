@@ -60,6 +60,15 @@ class DevRunPlugin : Plugin<Project> {
                 programArgs("--quickPlaySingleplayer", quickPlay)
             }
         }
+
+        // `-PquickPlayServer=host:port` does the same for a server, so a flat creative world can be
+        // joined without touching the menus.
+        val quickPlayServer = project.providers.gradleProperty("quickPlayServer").orNull
+        if (quickPlayServer != null) {
+            loom.runs.named("client") {
+                programArgs("--quickPlayMultiplayer", quickPlayServer)
+            }
+        }
     }
 
     private fun Project.requiredProperty(name: String): String =
