@@ -1,0 +1,5 @@
+{
+  "test.simple": "Simple",
+  "test.withArgs": "Value %s",
+  "test.changed": "Changed"
+}
