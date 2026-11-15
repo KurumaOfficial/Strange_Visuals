@@ -17,7 +17,7 @@
 
 Контракты поведения — что именно стиль клик-GUI, HUD и главного меню обязан уметь рисовать —
 расширяют `Style`; для GUI это `GuiTheme` и `GuiThemeContext` (`ADR/0008`), первый экран —
-`Theme1Screen` в модуле `gui-soup`.
+`SoupMenuScreen` в модуле `gui-soup`.
 
 ## 2. Правила выбора
 
@@ -43,5 +43,5 @@
 
 Новый модуль вида `gui-style`, `hud-style` или `menu-style` (`001__ARCHITECTURE.md` §4) с классом,
 реализующим контракт своей поверхности, и провайдером под нужным entrypoint. Остальные модули не
-меняются: стиль появится в списке выбора сам. Пример — `gui-soup` с `Theme1Provider`
+меняются: стиль появится в списке выбора сам. Пример — `gui-soup` с `SoupGuiProvider`; для HUD — `hud-soup` с `SoupHudProvider` (`HudStyleProvider`, ADR-0010)
 (`kuruma:theme_gui`).

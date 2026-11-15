@@ -1,0 +1,65 @@
+#version 330
+
+// Kuruma frosted shape: a box that shows the scene behind it blurred, tinted by its colour.
+// The blur reproduces SOUP's panel look: a disc of 16 directions times 5 rings around the pixel,
+// BLUR_RADIUS screen pixels wide, averaged with the pixel itself. The tint is laid over the blur the
+// way SOUP composes it - blur weighted by the tint's transparency plus the full tint colour - with
+// the tint's alpha doubled. Geometry and coverage are the shape shader's.
+
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
+
+uniform sampler2D Sampler0;
+
+in vec4 shapeColor;
+in vec2 shapeLocal;
+flat in vec2 shapeHalfSize;
+flat in vec4 shapeRadii;
+flat in float shapeSoftness;
+flat in float shapeStroke;
+
+out vec4 fragColor;
+
+const float TAU = 6.28318530718;
+const float BLUR_RADIUS = 20.0;
+// SOUP divides the 81 samples by 80; kept so the panels match its brightness.
+const float BLUR_DIVISOR = 80.0;
+
+float boxDistance(vec2 point, vec2 halfSize, vec4 radii) {
+    float radius = point.x < 0.0
+        ? (point.y < 0.0 ? radii.x : radii.w)
+        : (point.y < 0.0 ? radii.y : radii.z);
+    radius = min(radius, min(halfSize.x, halfSize.y));
+    vec2 corner = abs(point) - halfSize + radius;
+    return min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - radius;
+}
+
+vec3 blurredScene() {
+    vec2 resolution = vec2(textureSize(Sampler0, 0));
+    vec2 uv = gl_FragCoord.xy / resolution;
+    vec2 reach = BLUR_RADIUS / resolution;
+    vec3 sum = texture(Sampler0, uv).rgb;
+    for (int direction = 0; direction < 16; direction++) {
+        float angle = TAU * float(direction) / 16.0;
+        vec2 ray = vec2(cos(angle), sin(angle)) * reach;
+        for (int ring = 1; ring <= 5; ring++) {
+            sum += texture(Sampler0, uv + ray * (float(ring) * 0.2)).rgb;
+        }
+    }
+    return sum / BLUR_DIVISOR;
+}
+
+void main() {
+    float distance = boxDistance(shapeLocal, shapeHalfSize, shapeRadii);
+    float pixel = max(length(dFdx(shapeLocal)), length(dFdy(shapeLocal)));
+    float coverage = 1.0 - smoothstep(-pixel, shapeSoftness + pixel, distance);
+    if (coverage <= 0.0) {
+        discard;
+    }
+    vec3 color = blurredScene() * (1.0 - shapeColor.a) + shapeColor.rgb;
+    fragColor = vec4(color, min(shapeColor.a * 2.0, 1.0) * coverage) * ColorModulator;
+}

@@ -1,68 +1,66 @@
 package dev.kuruma.features.world;
 
-import dev.kuruma.api.client.FogTint;
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.FogValue;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
-import dev.kuruma.api.setting.Setting;
-import java.util.function.Consumer;
+import dev.kuruma.api.setting.FloatSetting;
 
 /**
- * Fog: tints the distance fog with a colour of the user's choice.
+ * Fog: atmospheric fog at a chosen distance, in the theme's accent or a colour of its own.
  *
- * <p>Only the colour is replaced. Distance, shape and density stay vanilla's, so with
- * {@code customfogcolor} off the hook calls vanilla with vanilla values and the frame is identical
- * to one without the mod. The colour itself lives in the setting, not in the hook.
+ * <p>Settings and behaviour are the reference's {@code Fog} module: distance 20-200 blocks
+ * (default 100); the colour is the accent unless {@code customfogcolor} is on. The value is kept in
+ * the {@link OverrideSlots#FOG} slot and refreshed on the tick, so a theme change reaches the fog
+ * too; a new value object is made only when something changed.
  */
 public final class FogFeature extends Feature {
 
+    private final FloatSetting distance = settings().floating("fogdistance", 100.0f, 20.0f, 200.0f);
     private final BooleanSetting customColor = settings().bool("customfogcolor", false);
-    private final ColorSetting color = settings().when(customColor::get).color("fogcolor", 0xFF8AA6C8);
-    private final Consumer<Object> applyListener = value -> apply();
-    private FogTint tint;
+    private final ColorSetting color = settings().when(customColor::get).color("fogcolor", 0xFFD97757);
+    private Overrides overrides;
+    private ClientTheme theme;
+    private FogValue applied;
 
     public FogFeature() {
         super("fog", FeatureCategory.WORLD);
     }
 
     @Override
-    public boolean enabledByDefault() {
-        return false;
+    public void onEnable(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
+        theme = services.require(ClientTheme.class);
+        applied = null;
+        refresh();
     }
 
     @Override
-    public void onEnable(ServiceRegistry services) {
-        tint = services.require(FogTint.class);
-        customColor.addListener(applyListener);
-        color.addListener(applyListener);
-        apply();
+    public void onTick(ServiceRegistry services) {
+        refresh();
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        customColor.removeListener(applyListener);
-        color.removeListener(applyListener);
-        if (tint != null) {
-            tint.set(false, 0);
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.FOG);
         }
+        overrides = null;
+        theme = null;
+        applied = null;
     }
 
-    /** Whether the user asked for a custom colour. */
-    public BooleanSetting customColor() {
-        return customColor;
-    }
-
-    /** The colour the fog is tinted with. */
-    public ColorSetting color() {
-        return color;
-    }
-
-    private void apply() {
-
-        if (tint != null) {
-            tint.set(customColor.get(), color.get());
+    private void refresh() {
+        float wantedDistance = distance.get();
+        int wantedColor = customColor.get() ? color.get() : theme.accent();
+        if (applied == null || applied.distance() != wantedDistance || applied.color() != wantedColor) {
+            applied = new FogValue(wantedDistance, wantedColor);
+            overrides.set(OverrideSlots.FOG, applied);
         }
     }
 }

@@ -1,6 +1,7 @@
 package dev.kuruma.core.style;
 
 import dev.kuruma.api.gui.GuiTheme;
+import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.style.Style;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.api.style.StyleService;
@@ -23,14 +24,14 @@ public final class StyleServiceImpl implements StyleService {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/styles");
 
     private final StyleSelection<GuiTheme> gui;
-    private final StyleSelection<Style> hud;
+    private final StyleSelection<HudStyle> hud;
     private final String defaultGui;
     private final String defaultHud;
     private final CopyOnWriteArrayList<Consumer<String>> guiListeners = new CopyOnWriteArrayList<>();
     private final CopyOnWriteArrayList<Consumer<String>> hudListeners = new CopyOnWriteArrayList<>();
 
     public StyleServiceImpl(
-        StyleSelection<GuiTheme> gui, StyleSelection<Style> hud, String defaultGui, String defaultHud
+        StyleSelection<GuiTheme> gui, StyleSelection<HudStyle> hud, String defaultGui, String defaultHud
     ) {
         this.gui = Objects.requireNonNull(gui, "gui");
         this.hud = Objects.requireNonNull(hud, "hud");

@@ -1,40 +1,35 @@
 package dev.kuruma.core;
 
-import dev.kuruma.api.client.BrightOverride;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
-import dev.kuruma.api.client.FogTint;
-import dev.kuruma.api.client.HudRenderer;
-import dev.kuruma.api.client.LightOverride;
 import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.client.Notifications;
 import dev.kuruma.api.localization.LocalizationService;
-import dev.kuruma.api.client.TimeOverride;
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.VanillaHud;
-import dev.kuruma.api.client.AspectOverride;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureListener;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.gui.GuiTheme;
+import dev.kuruma.api.hud.Hud;
+import dev.kuruma.api.hud.HudStyle;
+import dev.kuruma.api.hud.HudStyleProvider;
+import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.api.gui.GuiThemeRegistry;
-import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.runtime.KurumaRuntime;
-import dev.kuruma.api.style.Style;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.api.style.StyleService;
 import dev.kuruma.core.client.ClientTicker;
-import dev.kuruma.core.client.AspectOverrideService;
-import dev.kuruma.core.client.BrightOverrideService;
-import dev.kuruma.core.client.FogTintService;
-import dev.kuruma.core.client.HudRendererService;
-import dev.kuruma.core.client.LightOverrideService;
+import dev.kuruma.core.hud.HudHost;
 import dev.kuruma.core.client.MenuServiceImpl;
 import dev.kuruma.core.client.NotificationService;
 import dev.kuruma.core.localization.ClasspathLocalization;
-import dev.kuruma.core.client.TimeOverrideService;
+import dev.kuruma.core.client.DefaultTheme;
+import dev.kuruma.core.client.OverrideRegistry;
 import dev.kuruma.core.client.VanillaHudService;
 import dev.kuruma.core.client.InputDispatcher;
 import dev.kuruma.core.config.ConfigService;
@@ -45,10 +40,8 @@ import dev.kuruma.core.service.DefaultServiceRegistry;
 import dev.kuruma.core.style.GuiThemeRegistryImpl;
 import dev.kuruma.core.style.StyleServiceImpl;
 import dev.kuruma.core.style.StyleSlot;
-import dev.kuruma.render.KurumaRender;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -83,8 +76,8 @@ public final class CompositionRoot {
     static final String CONFIG_FILE = "client.json";
     static final String GUI_SURFACE = "gui";
     static final String HUD_SURFACE = "hud";
-    static final String PREFERRED_GUI_STYLE = "kuruma_gui_theme_1";
-    static final String PREFERRED_HUD_STYLE = "kuruma_hud_theme_1";
+    static final String PREFERRED_GUI_STYLE = "soup";
+    static final String PREFERRED_HUD_STYLE = "soup";
 
     private static final long IO_TERMINATION_SECONDS = 5;
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/core");
@@ -122,7 +115,7 @@ public final class CompositionRoot {
             FeatureManager features = new FeatureManager(services);
             GuiThemeRegistryImpl guiThemes = new GuiThemeRegistryImpl();
             StyleSlot<GuiTheme> guiStyles = new StyleSlot<>(GUI_SURFACE, PREFERRED_GUI_STYLE);
-            StyleSlot<Style> hudStyles = new StyleSlot<>(HUD_SURFACE, PREFERRED_HUD_STYLE);
+            StyleSlot<HudStyle> hudStyles = new StyleSlot<>(HUD_SURFACE, PREFERRED_HUD_STYLE);
             Map<String, StyleSelection<?>> styles = new LinkedHashMap<>();
             styles.put(GUI_SURFACE, guiStyles);
             styles.put(HUD_SURFACE, hudStyles);
@@ -134,18 +127,18 @@ public final class CompositionRoot {
             services.register(FeatureCatalog.class, features);
             services.register(ClientTick.class, new ClientTicker(features, config, notifications));
             services.register(ClientInput.class, new InputDispatcher(services));
-            services.register(FogTint.class, new FogTintService());
-            services.register(TimeOverride.class, new TimeOverrideService());
-            services.register(AspectOverride.class, new AspectOverrideService());
-            services.register(LightOverride.class, new LightOverrideService());
-            services.register(BrightOverride.class, new BrightOverrideService());
-            services.register(HudRenderer.class, new HudRendererService());
+            HudHost hud = new HudHost(hudStyles, clock);
+            services.register(Hud.class, hud);
+            services.register(HudSurface.class, hud);
+            config.addSection(hud);
             services.register(VanillaHud.class, new VanillaHudService());
+            services.register(Overrides.class, new OverrideRegistry());
+            services.register(ClientTheme.class, new DefaultTheme());
             LocalizationService lang = new ClasspathLocalization("/assets/kuruma/lang", "en_us");
             services.register(LocalizationService.class, lang);
-            registerGuiBridge(services, modules);
 
             registerGuiThemes(guiThemes, modules);
+            registerHudStyles(hudStyles, modules, services);
             for (GuiTheme theme : guiThemes.themes()) {
                 guiStyles.register(theme);
             }
@@ -155,7 +148,9 @@ public final class CompositionRoot {
             services.register(GuiThemeRegistry.class, guiThemes);
 
             int providers = registerFeatures(features, modules);
-            if (!guiStyles.available().isEmpty()) {
+            if (guiStyles.available().isEmpty()) {
+                LOGGER.warn("No GUI style is installed; the menu key does nothing");
+            } else {
                 GuiThemeContext context = new GuiThemeContextImpl(features, lang, styleService, guiThemes);
                 services.register(MenuService.class, new MenuServiceImpl(guiStyles, context));
             }
@@ -163,6 +158,7 @@ public final class CompositionRoot {
             features.freeze();
             guiStyles.freeze();
             hudStyles.freeze();
+            hud.start();
             guiThemes.freeze();
             services.freeze();
             config.start();
@@ -209,32 +205,6 @@ public final class CompositionRoot {
         LOGGER.info("Kuruma runtime stopped");
     }
 
-    /**
-     * Registers the bridge {@code hooks} supplies, and hands the same instance to the render module.
-     *
-     * <p>Without it no custom GUI can draw. It is reported as one ERROR and the client keeps
-     * running with vanilla rendering; a screen that needs the bridge shows its own diagnostic
-     * instead of a blank window.
-     *
-     * @return whether a bridge was installed
-     */
-    private static boolean registerGuiBridge(DefaultServiceRegistry services, ModuleSource modules) {
-        List<ModuleSource.Entry<GuiRenderBridge>> bridges =
-            modules.find(GuiRenderBridge.class, GuiRenderBridge.ENTRYPOINT);
-        if (bridges.isEmpty()) {
-            LOGGER.error("No GUI render bridge is installed; the Kuruma GUI cannot draw");
-            return false;
-        }
-        if (bridges.size() > 1) {
-            LOGGER.warn("Modules '{}' and others provide a GUI render bridge; keeping the first",
-                bridges.get(0).modId());
-        }
-        GuiRenderBridge bridge = bridges.get(0).provider();
-        services.register(GuiRenderBridge.class, bridge);
-        KurumaRender.installBridge(bridge);
-        return true;
-    }
-
     /** Registers every GUI theme the modules contribute; a broken provider does not stop the others. */
     private static void registerGuiThemes(GuiThemeRegistryImpl registry, ModuleSource modules) {
         for (ModuleSource.Entry<GuiThemeProvider> entry : modules.find(GuiThemeProvider.class, GuiThemeProvider.ENTRYPOINT)) {
@@ -247,6 +217,19 @@ public final class CompositionRoot {
             }
         }
         LOGGER.info("GUI themes installed: {}", registry.size());
+    }
+
+    /** Registers every HUD style the modules contribute; a broken provider does not stop the others. */
+    private static void registerHudStyles(StyleSlot<HudStyle> slot, ModuleSource modules, DefaultServiceRegistry services) {
+        for (ModuleSource.Entry<HudStyleProvider> entry : modules.find(HudStyleProvider.class, HudStyleProvider.ENTRYPOINT)) {
+            try {
+                for (HudStyle style : entry.provider().provideStyles(services)) {
+                    slot.register(style);
+                }
+            } catch (RuntimeException e) {
+                LOGGER.error("Module '{}' failed to register its HUD styles", entry.modId(), e);
+            }
+        }
     }
 
     /** @return how many modules contributed features */

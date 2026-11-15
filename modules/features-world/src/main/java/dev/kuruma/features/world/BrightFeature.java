@@ -1,6 +1,7 @@
 package dev.kuruma.features.world;
 
-import dev.kuruma.api.client.BrightOverride;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
@@ -8,55 +9,43 @@ import dev.kuruma.api.setting.FloatSetting;
 import java.util.function.Consumer;
 
 /**
- * Bright: the lightmap gamma is multiplied, so the world stays visible at night.
+ * Bright: raises the gamma of the light texture.
  *
- * <p>Vanilla's gamma option clamps at 1.0 and is not the effect this feature needs; the value is
- * published to {@link BrightOverride} and applied by the lightmap hook, where vanilla builds the
- * brightness factor. The default is the maximum, exactly like the original module: switching the
- * feature on gives the full boost, and the slider is there to dial it down.
+ * <p>The reference's {@code Bright} module: setting 0-1 (default 1); the gamma becomes at least ten
+ * times the setting, so the default is full bright and 0 leaves vanilla's gamma.
  */
 public final class BrightFeature extends Feature {
 
-    /** The value the feature starts with: full boost. */
-    public static final float DEFAULT_BRIGHTNESS = 1.0f;
+    /** The reference multiplies the setting by this to get the gamma floor. */
+    static final float GAMMA_PER_STEP = 10.0f;
 
-    private final FloatSetting brightness = settings().floating("bright", DEFAULT_BRIGHTNESS, 0.0f, 1.0f);
+    private final FloatSetting bright = settings().floating("bright", 1.0f, 0.0f, 1.0f);
     private final Consumer<Float> applyListener = value -> apply();
-    private BrightOverride override;
+    private Overrides overrides;
 
     public BrightFeature() {
         super("bright", FeatureCategory.WORLD);
     }
 
     @Override
-    public boolean enabledByDefault() {
-        return false;
-    }
-
-    @Override
     public void onEnable(ServiceRegistry services) {
-        override = services.require(BrightOverride.class);
-        brightness.addListener(applyListener);
+        overrides = services.require(Overrides.class);
+        bright.addListener(applyListener);
         apply();
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        brightness.removeListener(applyListener);
-        if (override != null) {
-            override.set(0.0f);
+        bright.removeListener(applyListener);
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.MIN_GAMMA);
         }
-        override = null;
+        overrides = null;
     }
 
     private void apply() {
-        if (override != null) {
-            override.set(brightness.get());
+        if (overrides != null) {
+            overrides.set(OverrideSlots.MIN_GAMMA, bright.get() * GAMMA_PER_STEP);
         }
-    }
-
-    /** 0 = vanilla gamma, 1 = the maximum boost. */
-    public FloatSetting brightness() {
-        return brightness;
     }
 }

@@ -1,0 +1,106 @@
+package dev.kuruma.features.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.FogValue;
+import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.setting.Setting;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** The world features against the reference's settings and their override values. */
+class WorldFeaturesTest {
+
+    private static final int ACCENT = 0xFFE91E63;
+
+    private final FakeOverrides overrides = new FakeOverrides();
+    private final TestServices services = new TestServices();
+    private int accent = ACCENT;
+
+    @BeforeEach
+    void services() {
+        services.put(Overrides.class, overrides);
+        services.put(ClientTheme.class, () -> accent);
+    }
+
+    @Test
+    void fogFollowsTheAccentUntilACustomColourIsChosen() {
+        FogFeature fog = new FogFeature();
+        fog.onEnable(services);
+        assertEquals(new FogValue(100.0f, ACCENT), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "customfogcolor").set(true);
+        fog.onTick(services);
+        assertEquals(new FogValue(100.0f, 0xFFD97757), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "fogdistance").set(20.0f);
+        fog.onTick(services);
+        assertEquals(20.0f, overrides.get(OverrideSlots.FOG).distance());
+
+        fog.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.FOG));
+    }
+
+    @Test
+    void fogIsNotReplacedWhileNothingChanges() {
+        FogFeature fog = new FogFeature();
+        fog.onEnable(services);
+        int writes = overrides.writes;
+        fog.onTick(services);
+        fog.onTick(services);
+        assertEquals(writes, overrides.writes);
+
+        accent = 0xFF3574F0;
+        fog.onTick(services);
+        assertEquals(0xFF3574F0, overrides.get(OverrideSlots.FOG).color());
+    }
+
+    @Test
+    void lightUsesTheAccentWithoutAlpha() {
+        LightFeature light = new LightFeature();
+        light.onEnable(services);
+        assertEquals(ACCENT & 0xFFFFFF, overrides.get(OverrideSlots.LIGHT_COLOR));
+        light.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.LIGHT_COLOR));
+    }
+
+    @Test
+    void brightSetsTenTimesTheSettingAsGammaFloor() {
+        BrightFeature bright = new BrightFeature();
+        bright.onEnable(services);
+        assertEquals(10.0f, overrides.get(OverrideSlots.MIN_GAMMA));
+        setting(bright, "bright").set(0.5f);
+        assertEquals(5.0f, overrides.get(OverrideSlots.MIN_GAMMA));
+    }
+
+    @Test
+    void timeCountsWholeHoursOfTheDayClock() {
+        assertEquals(12_000L, TimeFeature.dayTime(12.0f));
+        assertEquals(6_000L, TimeFeature.dayTime(6.9f));
+        TimeFeature time = new TimeFeature();
+        time.onEnable(services);
+        assertEquals(12_000L, overrides.get(OverrideSlots.DAY_TIME));
+    }
+
+    @Test
+    void everyWorldFeatureIsOffByDefault() {
+        List<Feature> features = new ArrayList<>();
+        new WorldFeatureProvider().registerFeatures(features::add);
+        assertEquals(4, features.size());
+        for (Feature feature : features) {
+            assertFalse(feature.enabledByDefault(), feature.id());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> Setting<T> setting(Feature feature, String id) {
+        return (Setting<T>) feature.setting(id).orElseThrow();
+    }
+}

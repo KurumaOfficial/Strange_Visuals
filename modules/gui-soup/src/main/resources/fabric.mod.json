@@ -8,7 +8,7 @@
   "license": "All-Rights-Reserved",
   "entrypoints": {
     "kuruma:theme_gui": [
-      "dev.kuruma.gui.soup.Theme1Provider"
+      "dev.kuruma.gui.soup.SoupGuiProvider"
     ]
   },
   "depends": {
@@ -16,6 +16,7 @@
     "minecraft": "${minecraft_version}",
     "java": ">=21",
     "kuruma_api": "${version}",
+    "kuruma_core": "${version}",
     "kuruma_render": "${version}"
   }
 }

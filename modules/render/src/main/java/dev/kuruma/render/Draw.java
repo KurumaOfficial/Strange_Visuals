@@ -1,0 +1,208 @@
+package dev.kuruma.render;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+
+/**
+ * Everything a GUI or HUD style draws: boxes, rings, shadows, text and sprites.
+ *
+ * <p>Coordinates and sizes are GUI units, transformed by the current pose of {@code graphics} and
+ * clipped by its scissor exactly like vanilla's own drawing; elements interleave with vanilla's in
+ * submission order. Colours are ARGB.
+ *
+ * <p>Every call submits one element borrowed from the frame's pool and allocates nothing in steady
+ * state. Consecutive shapes - and consecutive text and sprites sharing a texture - reach the GPU
+ * as one draw call, because vanilla batches elements with equal pipeline and texture.
+ *
+ * <p>Corners are always named explicitly: top-left, top-right, bottom-right, bottom-left. SOUP's
+ * {@code round} vector is (top-right, bottom-right, top-left, bottom-left) and its gradient vector
+ * (bottom-left, top-left, bottom-right, top-right); styles that reproduce SOUP map them when calling.
+ */
+public final class Draw {
+
+    /** Colour of the box that replaces a texture that failed to load. */
+    static final int MISSING = 0xFFFF00FF;
+
+    private Draw() {
+    }
+
+    /** A filled rectangle. */
+    public static void rect(GuiGraphics graphics, float x, float y, float width, float height, int color) {
+        shape(graphics, x, y, width, height, 0, 0, 0, 0, 0, 0, color, color, color, color);
+    }
+
+    /** A filled box with one radius for every corner. */
+    public static void roundRect(
+        GuiGraphics graphics, float x, float y, float width, float height, float radius, int color
+    ) {
+        shape(graphics, x, y, width, height, radius, radius, radius, radius, 0, 0, color, color, color, color);
+    }
+
+    /** A filled box with a radius per corner. */
+    public static void roundRect(
+        GuiGraphics graphics, float x, float y, float width, float height,
+        float topLeft, float topRight, float bottomRight, float bottomLeft, int color
+    ) {
+        shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, 0, 0,
+            color, color, color, color);
+    }
+
+    /** A filled box whose colour blends between the four corner colours. */
+    public static void gradientRect(
+        GuiGraphics graphics, float x, float y, float width, float height, float radius,
+        int topLeft, int topRight, int bottomRight, int bottomLeft
+    ) {
+        shape(graphics, x, y, width, height, radius, radius, radius, radius, 0, 0,
+            topLeft, topRight, bottomRight, bottomLeft);
+    }
+
+    /** The outline of a box: a ring of {@code thickness} lying inside its edge. */
+    public static void outline(
+        GuiGraphics graphics, float x, float y, float width, float height, float radius, float thickness, int color
+    ) {
+        if (thickness <= 0) {
+            return;
+        }
+        shape(graphics, x, y, width, height, radius, radius, radius, radius, 0, thickness,
+            color, color, color, color);
+    }
+
+    /** A box whose edge fades out over {@code softness} GUI units: shadows and glows. */
+    public static void shadow(
+        GuiGraphics graphics, float x, float y, float width, float height, float radius, float softness, int color
+    ) {
+        shape(graphics, x, y, width, height, radius, radius, radius, radius, softness, 0,
+            color, color, color, color);
+    }
+
+    /**
+     * The general box every other shape call reduces to.
+     *
+     * @param softness how far the edge fades outwards, in GUI units, at most 8
+     * @param stroke ring width in GUI units; {@code 0} fills the box
+     */
+    public static void shape(
+        GuiGraphics graphics, float x, float y, float width, float height,
+        float radiusTopLeft, float radiusTopRight, float radiusBottomRight, float radiusBottomLeft,
+        float softness, float stroke,
+        int topLeft, int topRight, int bottomRight, int bottomLeft
+    ) {
+        if (width <= 0 || height <= 0 || (topLeft | topRight | bottomRight | bottomLeft) >>> 24 == 0) {
+            return;
+        }
+        // One extra unit leaves room for the anti-aliased pixel at any GUI scale.
+        float margin = Math.min(Math.max(softness, 0), ShapeFormat.MAX_SOFTNESS) + 1.0f;
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height,
+            radiusTopLeft, radiusTopRight, radiusBottomRight, radiusBottomLeft,
+            softness, stroke, margin, topLeft, topRight, bottomRight, bottomLeft)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
+     * A box showing the blurred scene behind it, tinted with {@code tint}: SOUP's panel background.
+     * The tint's alpha sets how much of the scene shows through.
+     */
+    public static void frosted(
+        GuiGraphics graphics, float x, float y, float width, float height,
+        float radiusTopLeft, float radiusTopRight, float radiusBottomRight, float radiusBottomLeft, int tint
+    ) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.FROSTED, Backdrop.request(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radiusTopLeft, radiusTopRight, radiusBottomRight, radiusBottomLeft,
+            0, 0, 1.0f, tint, tint, tint, tint)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /** A frosted box with one radius for every corner. */
+    public static void frosted(
+        GuiGraphics graphics, float x, float y, float width, float height, float radius, int tint
+    ) {
+        frosted(graphics, x, y, width, height, radius, radius, radius, radius, tint);
+    }
+
+    /** {@code text} with the top of its line at {@code y}. */
+    public static void text(
+        GuiGraphics graphics, FontFamily family, float size, CharSequence text, float x, float y, int color
+    ) {
+        if (text.isEmpty() || color >>> 24 == 0) {
+            return;
+        }
+        GlyphAtlas atlas = Fonts.atlas(family, size);
+        FontFace face = Fonts.face(family);
+        float[] glyphs = atlas.glyphs();
+        float toGui = size / atlas.pixelSize();
+        float baseline = snapToPixel(y + face.ascent(size));
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        ScreenRectangle scissor = GuiFrame.scissor(graphics);
+        element.begin(graphics.pose(), scissor, atlas.texture(), color);
+        float pen = x;
+        for (int index = 0, length = text.length(); index < length; ) {
+            int codePoint = Character.codePointAt(text, index);
+            index += Character.charCount(codePoint);
+            int slot = CharacterSet.slot(codePoint);
+            int offset = GlyphAtlas.offset(slot);
+            float x0 = glyphs[offset];
+            float x1 = glyphs[offset + 2];
+            if (x1 > x0) {
+                element.add(
+                    pen + x0 * toGui, baseline + glyphs[offset + 1] * toGui,
+                    pen + x1 * toGui, baseline + glyphs[offset + 3] * toGui,
+                    glyphs[offset + 4], glyphs[offset + 5], glyphs[offset + 6], glyphs[offset + 7]);
+            }
+            pen += face.advance(slot, size);
+        }
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /** {@code text} horizontally centred on {@code centerX}. */
+    public static void centeredText(
+        GuiGraphics graphics, FontFamily family, float size, CharSequence text, float centerX, float y, int color
+    ) {
+        text(graphics, family, size, text, centerX - Fonts.width(family, size, text) * 0.5f, y, color);
+    }
+
+    /** A whole texture stretched over the box, tinted with {@code color}. */
+    public static void sprite(
+        GuiGraphics graphics, GuiTexture texture, float x, float y, float width, float height, int color
+    ) {
+        sprite(graphics, texture, x, y, width, height, 0, 0, 1, 1, color);
+    }
+
+    /** Part of a texture, given in normalised coordinates, stretched over the box. */
+    public static void sprite(
+        GuiGraphics graphics, GuiTexture texture, float x, float y, float width, float height,
+        float u0, float v0, float u1, float v1, int color
+    ) {
+        if (width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        TextureSetup setup = texture.setup();
+        if (setup == null) {
+            rect(graphics, x, y, width, height, MISSING);
+            return;
+        }
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        element.begin(graphics.pose(), GuiFrame.scissor(graphics), setup, color);
+        element.add(x, y, x + width, y + height, u0, v0, u1, v1);
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /** Rounds a vertical GUI coordinate to the nearest screen pixel row, so glyphs stay crisp. */
+    private static float snapToPixel(float value) {
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        return (float) (Math.round(value * scale) / scale);
+    }
+}

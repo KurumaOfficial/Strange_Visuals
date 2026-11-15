@@ -1,0 +1,61 @@
+package dev.kuruma.render;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
+/**
+ * The vertex layout of a shape and its encoding.
+ *
+ * <p>Every parameter of a rounded box travels with its vertices, so any number of boxes with any
+ * mix of sizes, radii, strokes and colours share one pipeline and one draw call. Only elements the
+ * vanilla {@link VertexConsumer} can write are used; the meaning of each one is documented in
+ * {@code shape.vsh}, which decodes them.
+ */
+final class ShapeFormat {
+
+    /** Position, colour, local position, half extents, radii, softness and stroke. */
+    static final VertexFormat FORMAT = VertexFormat.builder()
+        .add("Position", VertexFormatElement.POSITION)
+        .add("Color", VertexFormatElement.COLOR)
+        .add("UV0", VertexFormatElement.UV0)
+        .add("UV1", VertexFormatElement.UV1)
+        .add("UV2", VertexFormatElement.UV2)
+        .add("Normal", VertexFormatElement.NORMAL)
+        .padding(1)
+        .add("LineWidth", VertexFormatElement.LINE_WIDTH)
+        .build();
+
+    /** Half extents are stored in eighths of a GUI unit. */
+    static final float EXTENT_STEPS = 8.0f;
+    /** The largest half extent a signed short can hold at that precision. */
+    static final float MAX_HALF_EXTENT = Short.MAX_VALUE / EXTENT_STEPS;
+    /** Radii are stored in halves of a GUI unit, seven bits each. */
+    static final float RADIUS_STEPS = 2.0f;
+    /** The largest radius seven bits hold at that precision. */
+    static final float MAX_RADIUS = 127 / RADIUS_STEPS;
+    /** Softness is a normalised byte scaled by this many GUI units. */
+    static final float MAX_SOFTNESS = 8.0f;
+
+    private ShapeFormat() {
+    }
+
+    /** Packs two corner radii into one short of the {@code UV2} element. */
+    static int packRadii(float first, float second) {
+        return radiusSteps(first) | radiusSteps(second) << 7;
+    }
+
+    /** Converts a half extent into its stored value. */
+    static int extentSteps(float halfExtent) {
+        return Math.round(Math.min(Math.max(halfExtent, 0.0f), MAX_HALF_EXTENT) * EXTENT_STEPS);
+    }
+
+    /** Converts a softness into the normal component that stores it. */
+    static float softnessComponent(float softness) {
+        return Math.min(Math.max(softness, 0.0f), MAX_SOFTNESS) / MAX_SOFTNESS;
+    }
+
+    private static int radiusSteps(float radius) {
+        return Math.round(Math.min(Math.max(radius, 0.0f), MAX_RADIUS) * RADIUS_STEPS);
+    }
+}

@@ -43,10 +43,15 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `api` | `api` | `dev.kuruma.api.setting` — модель настроек; `dev.kuruma.api.feature` — модель функций и `FeatureProvider`; `dev.kuruma.api.style` — стили; `dev.kuruma.api.service` — `ServiceRegistry`; `dev.kuruma.api.runtime` — `KurumaRuntime`; `dev.kuruma.api.client` — тик, ввод, меню; `dev.kuruma.api.render` — мост отрисовки GUI |
-| `render` | `render` | `dev.kuruma.render` — пайплайны, SDF-панели и дуги, сплошные квады, батчи, `GuiCanvas`; `dev.kuruma.render.text` — атласы, метрики и глифы |
-| `core` | `core` | `dev.kuruma.core` — `KurumaCore`, `CompositionRoot`; `dev.kuruma.core.service` — `DefaultServiceRegistry`; `dev.kuruma.core.feature` — `FeatureManager`; `dev.kuruma.core.style` — `StyleSlot`; `dev.kuruma.core.config` — `ConfigService`, `SettingCodec`, `AtomicFiles`; `dev.kuruma.core.client` — тик и разбор ввода; `dev.kuruma.core.module` — обнаружение модулей |
-| `hooks` | `hooks` | `dev.kuruma.hooks` — `RuntimeBridge`, `GuiRenderBridgeImpl`; `dev.kuruma.hooks.mixin` — тик клиента, нажатие клавиши, аксессор `GuiGraphics` |
+| `api` | `api` | `setting` — настройки; `feature` — функции и `FeatureProvider`; `style` — стили; `service` — `ServiceRegistry`; `runtime` — `KurumaRuntime`; `client` — тик, ввод, меню, `Overrides`/`OverrideSlots`, `ClientTheme`, `VanillaHud`; `hud` — модель HUD (ADR-0010); `gui` — контракты стиля GUI |
+| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`) |
+| `core` | `core` | `CompositionRoot`; `feature` — `FeatureManager`; `style` — `StyleSlot`; `config` — `ConfigService`, `ConfigSection`; `hud` — `HudHost`; `client` — тик, ввод, `OverrideRegistry`, `DefaultTheme`; `module` — обнаружение модулей |
+| `hooks` | `hooks` | `RuntimeBridge`; миксины: тик, клавиши, `Gui` (HUD и скрытие ванильных частей), чат (правка раскладки HUD), сброс кадра GUI, копия сцены, исходники шейдеров, туман, свет, время, проекция, огонь |
+| `features-client` | `features` | keybind, language, aspectratio, nofire |
+| `features-world` | `features` | fog, time, light, bright |
+| `features-hud` | `features` | watermark — только данные элементов HUD; не зависит от `render` |
+| `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
+| `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
 
 Точки обнаружения и порядок запуска — `006__RUNTIME.md`.
 

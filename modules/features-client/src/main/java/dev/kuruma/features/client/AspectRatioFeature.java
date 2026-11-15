@@ -1,61 +1,64 @@
 package dev.kuruma.features.client;
 
-import dev.kuruma.api.client.AspectOverride;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import java.util.function.Consumer;
 
 /**
- * Horizontal field of view scale.
+ * Aspect ratio: projects the world with a ratio of the player's choice, stretching or squeezing it
+ * horizontally.
  *
- * <p>1.0 is vanilla and changes nothing; the setting is published to {@code AspectOverride} and the
- * projection hook applies it to the world matrix. The value is a scale, not a screen ratio: 1.5 makes
- * the world one and a half times wider without touching the vertical axis.
+ * <p>The reference's {@code AspectRatio} module: either a preset (16:9 by default) or a free factor
+ * from 0.5 to 1.5 (default 1.0), which is used as the ratio itself. The ratio goes into the
+ * {@link OverrideSlots#ASPECT_RATIO} slot.
  */
 public final class AspectRatioFeature extends Feature {
 
-    /** Vanilla. */
-    public static final float DEFAULT_SCALE = 1.0f;
-
-    private final FloatSetting ratio = settings().floating("ratio", DEFAULT_SCALE, 0.5f, 2.0f);
-    private final Consumer<Float> applyListener = value -> apply();
-    private AspectOverride aspect;
+    private final BooleanSetting usePreset = settings().bool("usepreset", false);
+    private final EnumSetting<AspectPreset> preset =
+        settings().when(usePreset::get).enumValue("preset", AspectPreset.class, AspectPreset.WIDE_16_9);
+    private final FloatSetting factor = settings().when(() -> !usePreset.get()).floating("factor", 1.0f, 0.5f, 1.5f);
+    private final Consumer<Object> applyListener = value -> apply();
+    private Overrides overrides;
 
     public AspectRatioFeature() {
         super("aspectratio", FeatureCategory.OTHER);
     }
 
     @Override
-    public boolean enabledByDefault() {
-        return false;
-    }
-
-    @Override
     public void onEnable(ServiceRegistry services) {
-        aspect = services.require(AspectOverride.class);
-        ratio.addListener(applyListener);
+        overrides = services.require(Overrides.class);
+        usePreset.addListener(applyListener);
+        preset.addListener(applyListener);
+        factor.addListener(applyListener);
         apply();
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        ratio.removeListener(applyListener);
-        if (aspect != null) {
-            aspect.set(false, DEFAULT_SCALE);
+        usePreset.removeListener(applyListener);
+        preset.removeListener(applyListener);
+        factor.removeListener(applyListener);
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.ASPECT_RATIO);
         }
-        aspect = null;
+        overrides = null;
     }
 
-    /** The scale the world is projected with; 1.0 is vanilla. */
-    public FloatSetting ratio() {
-        return ratio;
+    /** The ratio the world is projected with. */
+    float ratio() {
+        return usePreset.get() ? preset.value().ratio() : factor.get();
     }
 
     private void apply() {
-        if (aspect != null) {
-            aspect.set(true, ratio.get());
+        if (overrides != null) {
+            overrides.set(OverrideSlots.ASPECT_RATIO, ratio());
         }
     }
 }

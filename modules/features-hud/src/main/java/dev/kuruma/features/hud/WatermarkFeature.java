@@ -1,0 +1,98 @@
+package dev.kuruma.features.hud;
+
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Hud;
+import dev.kuruma.api.hud.HudElements;
+import dev.kuruma.api.hud.WatermarkView;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.MultiSelectSetting;
+import java.util.List;
+
+/**
+ * Watermark: client and system information in the corner of the screen.
+ *
+ * <p>The reference's {@code Watermark} module, setting for setting: layout Mono or Split (Mono);
+ * background (on); coloured separators (off, Mono only) and their gradient (off, coloured only);
+ * client parts - icon, client name, role, user - none by default; system parts - FPS, server
+ * address, ping, memory, CPU - FPS by default. The feature samples the values on the tick into
+ * {@link WatermarkData}; the HUD style draws them.
+ */
+public final class WatermarkFeature extends Feature {
+
+    /** Client information the user can add, in the reference's order. */
+    public enum ClientPart {
+        ICON, CLIENT_NAME, ROLE, USER
+    }
+
+    /** System information the user can add, in the reference's order. */
+    public enum SystemPart {
+        FPS, SERVER_IP, PING, MEMORY, CPU
+    }
+
+    private final EnumSetting<WatermarkView.Layout> layout =
+        settings().enumValue("style", WatermarkView.Layout.class, WatermarkView.Layout.MONO);
+    private final BooleanSetting background = settings().bool("showbackground", true);
+    private final BooleanSetting coloredSeparators =
+        settings().when(() -> layout.value() == WatermarkView.Layout.MONO).bool("coloredseparators", false);
+    private final BooleanSetting separatorGradient =
+        settings().when(() -> layout.value() == WatermarkView.Layout.MONO && coloredSeparators.get())
+            .bool("separatorgradient", false);
+    private final MultiSelectSetting<ClientPart> clientParts = settings().multiSelect(
+        "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of());
+    private final MultiSelectSetting<SystemPart> systemParts = settings().multiSelect(
+        "systeminfo", SystemPart.class, List.of(SystemPart.values()), List.of(SystemPart.FPS));
+    private final WatermarkData data = new WatermarkData(this);
+
+    public WatermarkFeature() {
+        super("watermark", FeatureCategory.HUD);
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        data.sample();
+        services.require(Hud.class).show(HudElements.WATERMARK, data);
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        data.sample();
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        services.require(Hud.class).hide(HudElements.WATERMARK);
+    }
+
+    WatermarkView.Layout layout() {
+        return layout.value();
+    }
+
+    boolean background() {
+        return background.get();
+    }
+
+    boolean coloredSeparators() {
+        return coloredSeparators.get();
+    }
+
+    boolean separatorGradient() {
+        return separatorGradient.get();
+    }
+
+    boolean shows(WatermarkView.Part part) {
+        return switch (part) {
+            case ICON -> clientParts.contains(ClientPart.ICON);
+            case CLIENT_NAME -> clientParts.contains(ClientPart.CLIENT_NAME);
+            case ROLE -> clientParts.contains(ClientPart.ROLE);
+            case USER -> clientParts.contains(ClientPart.USER);
+            case FPS -> systemParts.contains(SystemPart.FPS);
+            case SERVER_IP -> systemParts.contains(SystemPart.SERVER_IP);
+            case PING -> systemParts.contains(SystemPart.PING);
+            case MEMORY -> systemParts.contains(SystemPart.MEMORY);
+            case CPU -> systemParts.contains(SystemPart.CPU);
+        };
+    }
+}

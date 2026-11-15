@@ -10,6 +10,11 @@
 | 002 | [`002__CONFIG_WRITE_AFTER_IO_SHUTDOWN_FIX.md`](002__CONFIG_WRITE_AFTER_IO_SHUTDOWN_FIX.md) | На выходе из игры тик мог отдать запись уже закрытому исполнителю | исправлено |
 | 003 | [`003__CUSTOM_PIPELINES_NOT_WARMED_UP_FIX.md`](003__CUSTOM_PIPELINES_NOT_WARMED_UP_FIX.md) | Собственные пайплайны не находили шейдеры и не компилировались | исправлено |
 | 004 | [`004__FOG_MIXIN_SIGNATURE_FIX.md`](004__FOG_MIXIN_SIGNATURE_FIX.md) | Миксин тумана не применялся: неверная сигнатура `@Redirect` | исправлено |
+| 005 | [`005__BRIGHT_GAMMA_NOT_ATTRIBUTE_FIX.md`](005__BRIGHT_GAMMA_NOT_ATTRIBUTE_FIX.md) | Яркость искалась не в том месте световой текстуры | исправлено |
+| 006 | [`006__HUD_PANEL_ANCHORS_FIX.md`](006__HUD_PANEL_ANCHORS_FIX.md) | HUD-панели уходили за нижний край экрана; старая модель HUD удалена (ADR-0010) | исправлено |
+| 007 | [`007__RENDER_COPIED_FROM_LIMBO_FIX.md`](007__RENDER_COPIED_FROM_LIMBO_FIX.md) | Модуль `render` был скопирован из `limbo` | исправлено |
+| 008 | [`008__HUD_DRAG_LEFT_BUTTON_FLAG_FIX.md`](008__HUD_DRAG_LEFT_BUTTON_FLAG_FIX.md) | Перетаскивание HUD в чате обрывалось сразу | исправлено |
+| 009 | [`009__MIXIN_LISTED_WITHOUT_CLASS_FIX.md`](009__MIXIN_LISTED_WITHOUT_CLASS_FIX.md) | Миксин в конфигурации без класса ронял клиент при зелёной сборке | исправлено |
 
 ## Шаблон
 

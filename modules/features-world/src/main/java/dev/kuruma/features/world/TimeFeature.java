@@ -1,68 +1,57 @@
 package dev.kuruma.features.world;
 
-import dev.kuruma.api.client.TimeOverride;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
-import dev.kuruma.api.setting.IntSetting;
+import dev.kuruma.api.setting.FloatSetting;
 import java.util.function.Consumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 
 /**
- * Time of day, pinned to the value of the setting.
+ * Time: pins the time of day.
  *
- * <p>The value is published to {@code TimeOverride}; the packet hook replaces every incoming server
- * time with it. Writing the level time directly does not survive the next packet - measured in a
- * live client, not assumed.
- *
- * <p>Ranges are vanilla's: 0 sunrise, 6000 noon, 12000 sunset, 18000 midnight.
+ * <p>The reference's {@code Time} module: the setting is in hours of the day clock, 0-24 (default
+ * 12), and its whole part times 1000 is the day time in ticks - 0 sunrise, 6 noon, 12 sunset,
+ * 18 midnight.
  */
 public final class TimeFeature extends Feature {
 
-    /** Noon. */
-    public static final int DEFAULT_TIME = 6000;
+    /** Day-time ticks per hour of the setting. */
+    static final long TICKS_PER_HOUR = 1000L;
 
-    private final IntSetting time = settings().integer("time", DEFAULT_TIME, 0, 24000);
-    private final Consumer<Integer> applyListener = value -> apply();
-    private TimeOverride override;
+    private final FloatSetting time = settings().floating("time", 12.0f, 0.0f, 24.0f);
+    private final Consumer<Float> applyListener = value -> apply();
+    private Overrides overrides;
 
     public TimeFeature() {
         super("time", FeatureCategory.WORLD);
     }
 
     @Override
-    public boolean enabledByDefault() {
-        return false;
-    }
-
-    @Override
     public void onEnable(ServiceRegistry services) {
-        override = services.require(TimeOverride.class);
+        overrides = services.require(Overrides.class);
         time.addListener(applyListener);
         apply();
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level != null) {
-            level.setTimeFromServer(level.getGameTime(), time.get(), false);
-        }
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
         time.removeListener(applyListener);
-        if (override != null) {
-            override.set(false, 0);
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.DAY_TIME);
         }
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level != null) {
-            level.setTimeFromServer(level.getGameTime(), level.getDayTime(), true);
-        }
-        override = null;
+        overrides = null;
+    }
+
+    /** The day time the setting stands for, in ticks. */
+    static long dayTime(float hours) {
+        return (long) hours * TICKS_PER_HOUR;
     }
 
     private void apply() {
-        if (override != null) {
-            override.set(true, time.get());
+        if (overrides != null) {
+            overrides.set(OverrideSlots.DAY_TIME, dayTime(time.get()));
         }
     }
 }

@@ -1,0 +1,276 @@
+package dev.kuruma.core.hud;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.hud.Hud;
+import dev.kuruma.api.hud.HudBox;
+import dev.kuruma.api.hud.HudElementType;
+import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.api.hud.HudStyle;
+import dev.kuruma.api.hud.HudSurface;
+import dev.kuruma.api.hud.HudView;
+import dev.kuruma.api.style.StyleSelection;
+import dev.kuruma.core.config.ConfigSection;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.LongSupplier;
+import net.minecraft.client.gui.GuiGraphics;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Places, animates, persists and drags HUD elements, and has the active HUD style draw them.
+ *
+ * <p>The behaviour is SOUP's: elements sit at whole GUI coordinates; they appear and disappear over
+ * 200 ms; in the chat screen the left button drags one, clamped to the screen, snapping within
+ * {@value #SNAP} units to the edges of the other elements and to the screen centre, with the line
+ * it snapped to drawn as a guide; the layout is saved when the drag ends.
+ *
+ * <p>The core draws nothing itself. An element whose type the active style does not support is
+ * skipped and reported once per style; with no HUD style installed nothing is shown, which is
+ * reported once at start. The frame path allocates nothing. Client thread only.
+ */
+public final class HudHost implements Hud, HudSurface, ConfigSection {
+
+    /** Snapping distance of a dragged element, in GUI units. */
+    static final int SNAP = 3;
+    /** Below this appear progress an element is not drawn. */
+    private static final float VISIBLE = 0.01f;
+    private static final String KEY = "hud";
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/hud");
+
+    private final StyleSelection<HudStyle> styles;
+    private final LongSupplier clock;
+    private final List<HudEntry<?>> entries = new ArrayList<>();
+    private final Map<String, Position> positions = new HashMap<>();
+    private HudStyle style;
+    private Runnable changed = () -> { };
+    private HudEntry<?> dragged;
+    private int dragOffsetX;
+    private int dragOffsetY;
+
+    /**
+     * @param clock milliseconds, for the appear animation
+     */
+    public HudHost(StyleSelection<HudStyle> styles, LongSupplier clock) {
+        this.styles = Objects.requireNonNull(styles, "styles");
+        this.clock = Objects.requireNonNull(clock, "clock");
+    }
+
+    /** Starts following the style selection; call once the styles are frozen and the config is read. */
+    public void start() {
+        style = styles.active().orElse(null);
+        styles.addListener(selected -> style = selected);
+        if (style == null) {
+            LOGGER.warn("No HUD style is installed; HUD elements are not shown");
+        }
+    }
+
+    @Override
+    public <V extends HudView> void show(HudElementType<V> type, V view) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(view, "view");
+        long now = clock.getAsLong();
+        int index = indexOf(type);
+        HudAppear appear = index >= 0 ? entries.get(index).appear : new HudAppear();
+        appear.direct(true, now);
+        HudEntry<V> entry = new HudEntry<>(type, view, appear);
+        if (index >= 0) {
+            if (dragged == entries.get(index)) {
+                dragged = entry;
+            }
+            entries.set(index, entry);
+        } else {
+            entries.add(entry);
+        }
+        positions.computeIfAbsent(type.id(), id -> new Position(type.defaultX(), type.defaultY()));
+    }
+
+    @Override
+    public void hide(HudElementType<?> type) {
+        int index = indexOf(type);
+        if (index >= 0) {
+            entries.get(index).appear.direct(false, clock.getAsLong());
+            if (dragged == entries.get(index)) {
+                dragged = null;
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics) {
+        long now = clock.getAsLong();
+        for (int index = 0; index < entries.size(); index++) {
+            HudEntry<?> entry = entries.get(index);
+            if (entry.appear.hidden(now)) {
+                entries.remove(index--);
+                continue;
+            }
+            if (style != null) {
+                draw(graphics, entry, entry.appear.value(now));
+            }
+        }
+    }
+
+    private <V extends HudView> void draw(GuiGraphics graphics, HudEntry<V> entry, float opacity) {
+        HudRenderer<V> renderer = entry.renderer(style);
+        if (renderer == null) {
+            entry.reportMissing(style, LOGGER);
+            return;
+        }
+        Position position = positions.get(entry.type.id());
+        entry.measure(renderer);
+        entry.box.position(position.x, position.y);
+        entry.box.opacity(opacity);
+        if (opacity > VISIBLE) {
+            entry.draw(graphics, renderer);
+        }
+    }
+
+    @Override
+    public void renderLayoutEditor(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (dragged == null) {
+            return;
+        }
+        int screenWidth = graphics.guiWidth();
+        int screenHeight = graphics.guiHeight();
+        HudBox box = dragged.box;
+        int width = Math.round(box.width());
+        int height = Math.round(box.height());
+        int wantedX = mouseX + dragOffsetX;
+        int wantedY = mouseY + dragOffsetY;
+        int x = Math.max(0, Math.min(wantedX, screenWidth - width));
+        int y = Math.max(0, Math.min(wantedY, screenHeight - height));
+        for (HudEntry<?> other : entries) {
+            if (other == dragged || !other.appear.forwards() || style == null || other.renderer(style) == null) {
+                continue;
+            }
+            Position at = positions.get(other.type.id());
+            int afterX = at.x + Math.round(other.box.width()) + SNAP;
+            int beforeX = at.x - width - SNAP;
+            int belowY = at.y + Math.round(other.box.height()) + SNAP;
+            int aboveY = at.y - height - SNAP;
+            if (Math.abs(afterX - wantedX) <= SNAP) {
+                guide(graphics, afterX - 1.5f, 0, 1, screenHeight);
+                x = afterX;
+            }
+            if (Math.abs(beforeX - wantedX) <= SNAP) {
+                guide(graphics, beforeX + width + 1, 0, 1, screenHeight);
+                x = beforeX;
+            }
+            if (Math.abs(belowY - wantedY) <= SNAP) {
+                guide(graphics, 0, belowY - 1.5f, screenWidth, 1);
+                y = belowY;
+            }
+            if (Math.abs(aboveY - wantedY) <= SNAP) {
+                guide(graphics, 0, aboveY + height + 1, screenWidth, 1);
+                y = aboveY;
+            }
+            if (Math.abs(at.y - wantedY) <= SNAP) {
+                guide(graphics, 0, at.y - 1.5f, screenWidth, 1);
+                y = at.y;
+            }
+        }
+        if (Math.abs(wantedX - (screenWidth - width) / 2.0f) <= SNAP) {
+            guide(graphics, screenWidth / 2.0f - 0.5f, 0, 1, screenHeight);
+            x = (screenWidth - width) / 2;
+        }
+        if (Math.abs(wantedY - (screenHeight - height) / 2.0f) <= SNAP) {
+            guide(graphics, 0, screenHeight / 2.0f - 0.5f, screenWidth, 1);
+            y = (screenHeight - height) / 2;
+        }
+        Position position = positions.get(dragged.type.id());
+        position.x = x;
+        position.y = y;
+    }
+
+    private void guide(GuiGraphics graphics, float x, float y, float width, float height) {
+        if (style != null) {
+            style.drawGuide(graphics, x, y, width, height);
+        }
+    }
+
+    @Override
+    public boolean grab(double mouseX, double mouseY, int button) {
+        if (button != 0 || style == null) {
+            return false;
+        }
+        for (int index = entries.size() - 1; index >= 0; index--) {
+            HudEntry<?> entry = entries.get(index);
+            HudBox box = entry.box;
+            if (entry.appear.forwards() && entry.renderer(style) != null
+                && mouseX >= box.x() && mouseX < box.x() + box.width()
+                && mouseY >= box.y() && mouseY < box.y() + box.height()) {
+                Position position = positions.get(entry.type.id());
+                dragged = entry;
+                dragOffsetX = position.x - (int) mouseX;
+                dragOffsetY = position.y - (int) mouseY;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void release() {
+        if (dragged != null) {
+            dragged = null;
+            changed.run();
+        }
+    }
+
+    @Override
+    public String key() {
+        return KEY;
+    }
+
+    @Override
+    public void read(JsonObject stored) {
+        for (Map.Entry<String, JsonElement> element : stored.entrySet()) {
+            if (element.getValue() instanceof JsonObject saved
+                && saved.get("x") instanceof JsonPrimitive x && x.isNumber()
+                && saved.get("y") instanceof JsonPrimitive y && y.isNumber()) {
+                positions.put(element.getKey(), new Position(x.getAsInt(), y.getAsInt()));
+            }
+        }
+    }
+
+    @Override
+    public void write(JsonObject block) {
+        for (Map.Entry<String, Position> entry : positions.entrySet()) {
+            JsonObject saved = new JsonObject();
+            saved.addProperty("x", entry.getValue().x);
+            saved.addProperty("y", entry.getValue().y);
+            block.add(entry.getKey(), saved);
+        }
+    }
+
+    @Override
+    public void listen(Runnable listener) {
+        this.changed = Objects.requireNonNull(listener, "listener");
+    }
+
+    private int indexOf(HudElementType<?> type) {
+        for (int index = 0; index < entries.size(); index++) {
+            if (entries.get(index).type.equals(type)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    /** Top-left corner of an element in GUI units. */
+    private static final class Position {
+        int x;
+        int y;
+
+        Position(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+}
