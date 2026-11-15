@@ -24,6 +24,7 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
@@ -154,7 +155,11 @@ public final class ConfigService {
         JsonObject snapshot = snapshot();
         dirty = false;
         lastWrite = now;
-        io.execute(() -> write(snapshot));
+        try {
+            io.execute(() -> write(snapshot));
+        } catch (RejectedExecutionException closed) {
+            LOGGER.debug("The config IO executor is closed; {} was not written again", file);
+        }
     }
 
     /**

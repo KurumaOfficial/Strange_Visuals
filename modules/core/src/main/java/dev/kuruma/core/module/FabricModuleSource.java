@@ -1,0 +1,40 @@
+package dev.kuruma.core.module;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Reads the modules of a surface from Fabric entrypoints.
+ *
+ * <p>A module that cannot be instantiated is reported and skipped: an optional module must never
+ * stop the client from starting, and the rest of the modules stay available.
+ */
+public final class FabricModuleSource implements ModuleSource {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/modules");
+
+    @Override
+    public <T> List<Entry<T>> find(Class<T> type, String entrypointKey) {
+        List<EntrypointContainer<T>> containers;
+        try {
+            containers = FabricLoader.getInstance().getEntrypointContainers(entrypointKey, type);
+        } catch (RuntimeException e) {
+            LOGGER.error("Could not read the entrypoints '{}'; no module contributes to it", entrypointKey, e);
+            return List.of();
+        }
+        List<Entry<T>> entries = new ArrayList<>(containers.size());
+        for (EntrypointContainer<T> container : containers) {
+            String modId = container.getProvider().getMetadata().getId();
+            try {
+                entries.add(new Entry<>(modId, container.getEntrypoint()));
+            } catch (RuntimeException e) {
+                LOGGER.error("Module '{}' failed to provide '{}' and was skipped", modId, entrypointKey, e);
+            }
+        }
+        return entries;
+    }
+}

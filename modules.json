@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "modules": [
     { "name": "api", "kind": "api" },
-    { "name": "core", "kind": "core" }
+    { "name": "core", "kind": "core" },
+    { "name": "hooks", "kind": "hooks" }
   ]
 }

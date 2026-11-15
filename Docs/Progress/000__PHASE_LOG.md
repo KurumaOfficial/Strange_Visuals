@@ -8,9 +8,9 @@
 | Фаза | Содержание | Статус |
 |---|---|---|
 | 0 | Репозиторий и тулчейн | гейт пройден, кроме запуска в игре |
-| 1 | API, настройки, конфиг | начата: настройки и реестр сервисов готовы |
+| 1 | API, настройки, конфиг | гейт пройден |
 | 2 | Рендер | не начата |
-| 3 | Жизненный цикл `core`, `hooks` | не начата |
+| 3 | Жизненный цикл `core`, `hooks` | гейт пройден, кроме запуска в игре |
 | 4 | Функции | не начата |
 | 5 | Стиль GUI и стиль HUD по SOUP | не начата |
 | 6+ | Переключение стилей, главное меню, devtools, приёмка | не начаты |
@@ -146,3 +146,79 @@ Maven Central во время сессии отвечал `429 Too Many Requests
 ### Коммиты
 
 - `2f62ef3` — фундамент, перенос в корень, кодек. Запушен владельцем через OpenCode.
+
+## 2026-11-15 — сессия 3
+
+### Прочитано
+
+- `Docs/README.md`, `000__PROJECT_RULES.md`, `001__ARCHITECTURE.md`, `002__SETTINGS.md`,
+  `003__FEATURES.md`, `004__CONFIG.md`, `005__STYLES.md`, `BACKLOG.md`, `Progress/000__PHASE_LOG.md`,
+  все пять ADR — целиком.
+- `MASTER_PROMPT.md`: §4 (архитектура и entrypoints), §5 (жизненный цикл), §16 (hooks и миксины),
+  §23 (фазы), Приложение A для F002 (`keybind.openmenu` = 0).
+- `legacy:Fix/000__ARCH_AUDIT_PROGRESS.md` — граф зависимостей и раздел о «тупых fallback»;
+  `legacy:Fix/003__DEV_GUI_OPTIONAL_MODULE_FIX.md` — почему клавиша меню принадлежит `hooks`, а
+  экран открывается сервисом ядра; `legacy:Docs/002__CODE_STERILITY_AUDIT.md` — разделы findings,
+  dead code и разрешённых placeholder'ов.
+- SOUP: `mixins/KeyboardMixin`, `features/modules/client/KeyBind` — поведение клавиши меню;
+  `padej/soup/core/Main` — порядок запуска.
+- Сигнатуры 1.21.11 сверены по intermediary-JAR: `KeyboardHandler.method_1466`, `class_11908`,
+  `Minecraft.method_1574`, `class_310.field_1755`, `Window.method_4490`.
+
+Не прочитаны и перенесены: `limbo:Docs/ADR/0005` (подавление ванильного HUD) — фаза 5,
+`limbo:Docs/005__DEBUG_API.md` — фаза 8, `limbo:Docs/000__PROJECT_CONSTITUTION.md`,
+`001__ARCHITECTURE.md`, `AGENT_PROMPT.md`, `SESSION_BOOTSTRAP_PROMPT.md` и
+`legacy:Docs/003__SESSION_CODE_STERILITY_AUDIT_2026-03-08.md` — фаза 9; список обновлён в
+`BACKLOG.md`. Их выводы уже перенесены в гейты сборки и в `ADR/0002`.
+
+### Фаза 3 — сделано
+
+Запуск и завершение клиента, обнаружение модулей, граница с ваниллой. Порядок шагов и причины —
+`006__RUNTIME.md`, отступления от ТЗ — `ADR/0006`.
+
+- `api`: `KurumaRuntime` (`publish` / `markReady` / `isReady` / `services` / `clear`),
+  `ClientTick`, `ClientInput`, `MenuService`, `FeatureProvider` с ключом entrypoint.
+- `core`: `KurumaCore` (точка входа Fabric) и `CompositionRoot` — весь порядок запуска и
+  завершения; `ModuleSource` / `FabricModuleSource` — обнаружение модулей; `ClientTicker` и
+  `InputDispatcher` — тик и разбор нажатия.
+- `hooks`: новый обязательный модуль. Два миксина (`Minecraft.tick`, `KeyboardHandler.keyPress`) и
+  `RuntimeBridge` — единственный переход из ванили в runtime. Точки входа `client` у модуля пока
+  нет: миксинам она не нужна, а пустой инициализатор был бы заглушкой.
+- `modules.json` и корневой бандл: три модуля вместо двух.
+
+### Что теперь работает в игре
+
+- `config/kuruma/client.json` создаётся при первом сохранении и переживает перезапуск.
+- Клиентский тик доходит до функций и до отложенной записи конфига.
+- Нажатие клавиши `0` распознаётся как клавиша меню и доходит до ядра. Экрана ещё нет (фаза 5),
+  поэтому нажатие не потребляется: в лог уходит одна строка DEBUG, ванильное действие клавиши
+  сохраняется.
+
+### Чем проверено
+
+| Проверка | Результат |
+|---|---|
+| `gradlew build` на Windows, JDK 21 | `BUILD SUCCESSFUL` |
+| Тесты | 99, все зелёные: 20 логики сборки, 22 настроек, 3 `KurumaRuntime`, 6 реестра сервисов, 6 кодека, 3 атомарной записи, 13 сервиса конфига, 7 выбора стиля, 10 менеджера функций, 3 разбора ввода, 6 корня композиции |
+| `verifyModule` для `api`, `core`, `hooks` | пройдено |
+| `verifyBundle` | «kuruma-0.1.0.jar: 3 nested modules verified» |
+| Маппинги миксинов | `MinecraftMixin` → `class_310.method_1574`, `KeyboardHandlerMixin` → `class_309.method_1466(JILnet/minecraft/class_11908;)V`; обе сигнатуры сверены с intermediary-JAR 1.21.11 |
+
+### Не проверено
+
+- **Запуск в игре.** Ни клиента, ни Fabric в среде сборки нет. Нужно проверить: загрузку трёх
+  модов, применение обоих миксинов, строку `Kuruma runtime ready` в логе, создание
+  `config/kuruma/client.json` после выхода и отсутствие ошибок при выходе. Пункт B-02.
+- **Поведение клавиши меню** при открытом экране и в меню паузы — только чтением кода.
+
+### Замечания
+
+- Ветки `limbo` и `legacy` уже полные в локальном репозитории: 1215 и 695 файлов, из них 241
+  эталонный снимок в `tests/golden`. Бандл `kuruma-all.bundle` не понадобился, пункт B-10 закрыт.
+- Сборка на Windows прошла; CI на Linux остаётся открытым (B-09).
+- Найден и исправлен баг завершения: запись конфига после остановки потока ввода-вывода —
+  `Fix/002`.
+
+### Коммит
+
+Файлы записаны в рабочую папку. Коммит и пуш не выполнены: см. `BACKLOG.md`, пункт B-03.

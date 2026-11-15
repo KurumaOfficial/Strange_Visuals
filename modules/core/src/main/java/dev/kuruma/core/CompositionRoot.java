@@ -1,0 +1,172 @@
+package dev.kuruma.core;
+
+import dev.kuruma.api.client.ClientInput;
+import dev.kuruma.api.client.ClientTick;
+import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.style.Style;
+import dev.kuruma.api.style.StyleSelection;
+import dev.kuruma.core.client.ClientTicker;
+import dev.kuruma.core.client.InputDispatcher;
+import dev.kuruma.core.config.ConfigService;
+import dev.kuruma.core.feature.FeatureManager;
+import dev.kuruma.core.module.ModuleSource;
+import dev.kuruma.core.service.DefaultServiceRegistry;
+import dev.kuruma.core.style.StyleSlot;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * The composition root: it builds the client out of the modules it finds, in one fixed order, and
+ * tears it down in the reverse one.
+ *
+ * <p>The start sequence is the contract the rest of the client relies on:
+ *
+ * <ol>
+ *   <li>the service registry is created and published, so a module can reach it at any point after
+ *       this;
+ *   <li>the runtime services are registered, the feature modules are asked for their features;
+ *   <li>the config file is read and applied - it decides what turns on;
+ *   <li>features and styles are frozen, which turns on exactly the features that should be on;
+ *   <li>the registry is frozen, listeners start tracking user changes, the runtime becomes ready;
+ *   <li>the shutdown hook is installed by the caller.
+ * </ol>
+ *
+ * <p>Shutdown saves first and disables afterwards, so the all-off state of a stopping client is
+ * never what reaches the file. The root is client-thread confined except for {@link #shutdown()},
+ * which may also run on the JVM shutdown thread.
+ */
+public final class CompositionRoot {
+
+    static final String CONFIG_FILE = "client.json";
+    static final String GUI_SURFACE = "gui";
+    static final String HUD_SURFACE = "hud";
+    static final String PREFERRED_STYLE = "soup";
+
+    private static final long IO_TERMINATION_SECONDS = 5;
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/core");
+
+    private final FeatureManager features;
+    private final ConfigService config;
+    private final ExecutorService io;
+    private boolean stopped;
+
+    private CompositionRoot(FeatureManager features, ConfigService config, ExecutorService io) {
+        this.features = features;
+        this.config = config;
+        this.io = io;
+    }
+
+    /**
+     * Starts the client runtime.
+     *
+     * @param configDirectory directory of {@value #CONFIG_FILE}; created on the first write
+     * @param modules where the feature modules are found
+     * @param clock milliseconds, used to pace the config writes
+     * @throws IllegalStateException if a runtime is already published
+     */
+    public static CompositionRoot start(Path configDirectory, ModuleSource modules, LongSupplier clock) {
+        Objects.requireNonNull(configDirectory, "configDirectory");
+        Objects.requireNonNull(modules, "modules");
+        Objects.requireNonNull(clock, "clock");
+
+        DefaultServiceRegistry services = new DefaultServiceRegistry();
+        KurumaRuntime.publish(services);
+        ExecutorService io = Executors.newSingleThreadExecutor(CompositionRoot::configThread);
+        try {
+            FeatureManager features = new FeatureManager(services);
+            StyleSlot<Style> guiStyles = new StyleSlot<>(GUI_SURFACE, PREFERRED_STYLE);
+            StyleSlot<Style> hudStyles = new StyleSlot<>(HUD_SURFACE, PREFERRED_STYLE);
+            Map<String, StyleSelection<?>> styles = new LinkedHashMap<>();
+            styles.put(GUI_SURFACE, guiStyles);
+            styles.put(HUD_SURFACE, hudStyles);
+            ConfigService config = new ConfigService(
+                configDirectory.resolve(CONFIG_FILE), features, styles, io, clock);
+
+            services.register(FeatureCatalog.class, features);
+            services.register(ClientTick.class, new ClientTicker(features, config));
+            services.register(ClientInput.class, new InputDispatcher(services));
+
+            int providers = registerFeatures(features, modules);
+            config.load();
+            features.freeze();
+            guiStyles.freeze();
+            hudStyles.freeze();
+            services.freeze();
+            config.start();
+            KurumaRuntime.markReady();
+
+            reportReady(features, guiStyles, hudStyles, providers);
+            return new CompositionRoot(features, config, io);
+        } catch (RuntimeException | Error failure) {
+            io.shutdownNow();
+            KurumaRuntime.clear();
+            throw failure;
+        }
+    }
+
+    /**
+     * Stops the runtime: saves the config, turns the features off, ends the IO thread and clears the
+     * runtime accessor. Calling it twice, or from two threads, is harmless.
+     */
+    public synchronized void shutdown() {
+        if (stopped) {
+            return;
+        }
+        stopped = true;
+        LOGGER.info("Kuruma runtime stopping");
+        config.saveNowBlocking();
+        features.disableAll();
+        io.shutdown();
+        try {
+            if (!io.awaitTermination(IO_TERMINATION_SECONDS, TimeUnit.SECONDS)) {
+                io.shutdownNow();
+                LOGGER.warn("The config IO thread did not finish within {} s", IO_TERMINATION_SECONDS);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            io.shutdownNow();
+        }
+        KurumaRuntime.clear();
+        LOGGER.info("Kuruma runtime stopped");
+    }
+
+    /** @return how many modules contributed features */
+    private static int registerFeatures(FeatureManager features, ModuleSource modules) {
+        int count = 0;
+        for (ModuleSource.Entry<FeatureProvider> entry : modules.find(FeatureProvider.class, FeatureProvider.ENTRYPOINT)) {
+            count++;
+            try {
+                entry.provider().registerFeatures(features);
+            } catch (RuntimeException e) {
+                LOGGER.error("Module '{}' failed to register its features", entry.modId(), e);
+            }
+        }
+        return count;
+    }
+
+    private static void reportReady(
+        FeatureManager features, StyleSelection<Style> guiStyles, StyleSelection<Style> hudStyles, int providers) {
+        LOGGER.info("Kuruma runtime ready: {} features from {} modules", features.all().size(), providers);
+        LOGGER.info("Active styles: gui '{}', hud '{}'", styleId(guiStyles), styleId(hudStyles));
+    }
+
+    private static String styleId(StyleSelection<Style> selection) {
+        return selection.active().map(Style::id).orElse("none");
+    }
+
+    private static Thread configThread(Runnable job) {
+        Thread thread = new Thread(job, "kuruma-config-io");
+        thread.setDaemon(true);
+        return thread;
+    }
+}

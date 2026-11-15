@@ -71,3 +71,19 @@ public final class FogFeature extends Feature {
   `bindable() == false` — `IllegalArgumentException`.
 - Неизвестный id в любом методе, кроме `find`, — `IllegalArgumentException`.
 - Всё это — клиентский поток.
+
+## 5. Как функции попадают в клиент
+
+Функцию создаёт модуль вида `features`, а не ядро: ядро не импортирует классы функций. Модуль
+объявляет провайдера в своём `fabric.mod.json` под ключом `kuruma:features`:
+
+```json
+"entrypoints": {
+  "kuruma:features": ["dev.kuruma.features.world.WorldFeatureProvider"]
+}
+```
+
+Провайдер реализует `FeatureProvider` и в `registerFeatures` передаёт функции в `FeatureRegistry`.
+Ядро находит провайдеров через `ModuleSource`, вызывает их до чтения конфига и изолирует сбой:
+модуль, бросивший исключение, попадает в лог как ERROR, остальные продолжают работу
+(`006__RUNTIME.md` §6).

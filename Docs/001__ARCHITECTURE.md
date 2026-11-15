@@ -43,8 +43,11 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `api` | `api` | `dev.kuruma.api.setting` — модель настроек; `dev.kuruma.api.feature` — модель функций; `dev.kuruma.api.style` — стили; `dev.kuruma.api.service` — `ServiceRegistry` |
-| `core` | `core` | `dev.kuruma.core.service` — `DefaultServiceRegistry`; `dev.kuruma.core.feature` — `FeatureManager`; `dev.kuruma.core.style` — `StyleSlot`; `dev.kuruma.core.config` — `ConfigService`, `SettingCodec`, `AtomicFiles` |
+| `api` | `api` | `dev.kuruma.api.setting` — модель настроек; `dev.kuruma.api.feature` — модель функций и `FeatureProvider`; `dev.kuruma.api.style` — стили; `dev.kuruma.api.service` — `ServiceRegistry`; `dev.kuruma.api.runtime` — `KurumaRuntime`; `dev.kuruma.api.client` — тик, ввод, меню |
+| `core` | `core` | `dev.kuruma.core` — `KurumaCore`, `CompositionRoot`; `dev.kuruma.core.service` — `DefaultServiceRegistry`; `dev.kuruma.core.feature` — `FeatureManager`; `dev.kuruma.core.style` — `StyleSlot`; `dev.kuruma.core.config` — `ConfigService`, `SettingCodec`, `AtomicFiles`; `dev.kuruma.core.client` — тик и разбор ввода; `dev.kuruma.core.module` — обнаружение модулей |
+| `hooks` | `hooks` | `dev.kuruma.hooks` — `RuntimeBridge`; `dev.kuruma.hooks.mixin` — два миксина: тик клиента и нажатие клавиши |
+
+Точки обнаружения и порядок запуска — `006__RUNTIME.md`.
 
 ### План
 
@@ -54,7 +57,6 @@
 | Модуль | Вид | Содержимое |
 |---|---|---|
 | `render` | `render` | Пайплайны, SDF-примитивы, текст, батчинг |
-| `hooks` | `hooks` | Все миксины и привязка клавиши меню |
 | `features-visuals` | `features` | 8 функций SOUP из категории Visuals |
 | `features-world` | `features` | 9 функций: World (5) и Particles (4) |
 | `features-client` | `features` | 12 функций: Client (4), Other (7), MCTiers (1) |

@@ -7,6 +7,7 @@
 | № | Файл | Что было | Статус |
 |---|---|---|---|
 | 001 | [`001__BUILD_LOGIC_TESTS_NOT_RUN_FIX.md`](001__BUILD_LOGIC_TESTS_NOT_RUN_FIX.md) | `gradlew build` проходил, не запуская тесты логики сборки | исправлено |
+| 002 | [`002__CONFIG_WRITE_AFTER_IO_SHUTDOWN_FIX.md`](002__CONFIG_WRITE_AFTER_IO_SHUTDOWN_FIX.md) | На выходе из игры тик мог отдать запись уже закрытому исполнителю | исправлено |
 
 ## Шаблон
 
