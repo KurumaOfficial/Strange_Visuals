@@ -8,6 +8,7 @@ import dev.kuruma.api.client.LightOverride;
 import dev.kuruma.api.client.Notifications;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.client.TimeOverride;
+import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.AspectOverride;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
@@ -25,6 +26,7 @@ import dev.kuruma.core.client.LightOverrideService;
 import dev.kuruma.core.client.NotificationService;
 import dev.kuruma.core.localization.ClasspathLocalization;
 import dev.kuruma.core.client.TimeOverrideService;
+import dev.kuruma.core.client.VanillaHudService;
 import dev.kuruma.core.client.InputDispatcher;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.feature.FeatureManager;
@@ -123,6 +125,7 @@ public final class CompositionRoot {
             services.register(AspectOverride.class, new AspectOverrideService());
             services.register(LightOverride.class, new LightOverrideService());
             services.register(HudRenderer.class, new HudRendererService());
+            services.register(VanillaHud.class, new VanillaHudService());
             services.register(LocalizationService.class, new ClasspathLocalization("/assets/kuruma/lang/en_us.json"));
             registerGuiBridge(services, modules);
 
