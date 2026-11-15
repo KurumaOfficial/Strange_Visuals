@@ -17,11 +17,13 @@
 | семь категорий с иконками Soup | снимок `menu-icons.png`; в логе нет `Missing GUI texture` |
 | две колонки карточек | снимок: Fog, Light / Time, Bright |
 | клик по рельсу и карточке | лог: WORLD выбран, `fog enabled=true` |
+| поиск по функциям | `menu-search.png`; зонд ввёл `fog`, карточка Fog осталась одна, клик включил `fog` |
 | MenuState и геометрия | `Theme1LayoutTest` (центрирование, карточки, скролл, hit-test) |
 
-Пока нет: header-виджетов (home/search/user), страниц Home/Stats/Search, style picker, tooltips,
-перетаскивания и pixel parity. Если PNG не загрузится, рельс откатывается на короткие подписи
-(`VIS`, `WRD`, …); это зафиксировано в `ADR/0008` и `B-16`.
+Пока нет: header-виджетов (home/user card), страниц Home/Stats, полного редактирования поиска
+(курсор, выделение, автодополнение), style picker, tooltips, перетаскивания и pixel parity. Если PNG
+не загрузится, рельс откатывается на короткие подписи (`VIS`, `WRD`, …); это зафиксировано в
+`ADR/0008` и `B-16`.
 
 ## Consumable (F008)
 

@@ -27,6 +27,8 @@
   "gui.rail.other": "OTH",
   "gui.rail.hud": "HUD",
   "gui.rail.mctiers": "MCT",
+  "gui.search.empty": "Nothing found",
+  "gui.search.empty.hint": "Try another query",
   "notification.on": "on",
   "notification.off": "off",
   "setting.language.language.name": "Language",

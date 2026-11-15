@@ -10,6 +10,7 @@
 |---|---|---|---|
 | Атласы `assets/kuruma/fonts/inter_*.{png,json}`, `inter_bold_*.{png,json}` (22 файла) | Растеризация гарнитуры **Inter** (Rasmus Andersson) в атласы проекта | SIL Open Font License 1.1 | Атласы получены в сессии 2026-11-14 из гарнитуры Inter. Файлы SOUP (`inter.ttf`, `inter_bold.ttf`) не копировались; совпадает только гарнитура, которая у SOUP и у нас одна и та же по имени. Происхождение исходного TTF подтверждается в B-13 |
 | Иконки категорий `assets/kuruma/textures/gui/icons/{visuals,world,particles,client,other,hud,mctiers}.png` (7 файлов) | `_soup_ref/.../assets/minecraft/textures/modules/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Иконки первого стиля GUI (Theme 1, `ADR/0008`), перенесены в сессии 2026-11-15 |
+| Иконка поиска `assets/kuruma/textures/gui/icons/search.png` | `_soup_ref/.../assets/minecraft/textures/search.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Поиск первого стиля GUI (Theme 1), перенесена в сессии 2026-11-15 |
 
 Требование OFL: при распространении производных (атласов) сохраняется уведомление об авторстве
 гарнитуры. Полный текст лицензии — <https://openfontlicense.org>.

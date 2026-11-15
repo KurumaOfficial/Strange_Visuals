@@ -27,6 +27,8 @@
   "gui.rail.other": "ДРГ",
   "gui.rail.hud": "HUD",
   "gui.rail.mctiers": "MCT",
+  "gui.search.empty": "Ничего не найдено",
+  "gui.search.empty.hint": "Попробуйте другой запрос",
   "notification.on": "вкл",
   "notification.off": "выкл",
   "setting.language.language.name": "Язык",
