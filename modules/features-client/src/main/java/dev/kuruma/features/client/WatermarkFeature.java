@@ -22,8 +22,8 @@ public final class WatermarkFeature extends Feature {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/watermark");
     private static final String LABEL = "Kuruma";
-    private static final int PANEL_COLOR = 0xB4000000;
-    private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int PANEL_COLOR = HudStyle.BACKGROUND;
+    private static final int TEXT_COLOR = HudStyle.TEXT;
     private static final int PANEL_X = 10;
     private static final int PANEL_Y = 10;
     private static final int PADDING = 4;

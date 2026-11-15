@@ -17,6 +17,7 @@
 | `language` (F003) | `language` — enum/select, дефолт `EN_US`, варианты `en_us` / `ru_ru` | `EnumSetting` | да |
 | `fog` (F035) | `fogdistance` (value), `customfogcolor` (bool), `fogcolor` (color) + `GroupSetting` | `FloatSetting`, `BooleanSetting`, `ColorSetting` | состав да; группа — см. ниже |
 | `bright` (F034) | `bright` (value 0.0..1.0, дефолт 1.0) — множитель `BrightnessFactor` световой текстуры (в SOUP: ×10) | `FloatSetting` | да |
+| `consumable` (F008) | `itemtypes` (multiselect, 13 вариантов, дефолт яблоко/зачарованное яблоко/тотем/жемчуг), `layout` (LINE/COLUMN/TABLE, дефолт LINE), `showcount` (true), `scale` (1.0, 0.5..2.0), `showbackground` (true) | `MultiSelectSetting`, `EnumSetting`, `BooleanSetting`, `FloatSetting` | да |
 | `time` (F038) | `time` (value) | `IntSetting` | да |
 | `light` (F037) | `customlightcolor` (bool), `lightcolor` (color) + `GroupSetting` | `BooleanSetting`, `ColorSetting` | состав да; яркость — отдельная `bright` |
 | `gps` (F036) | 12 настроек: `anchor`, `arrowtype`, `arrowsize`, `arrowradius`, `markersize`, `showdistance`, `distanceposition`, `distancetextposition`, `distancecolor`, `showbeam`, `autodelete`, `autodeletedistance` + 4 группы | enum/float/bool/color по смыслу | состав совпадает |

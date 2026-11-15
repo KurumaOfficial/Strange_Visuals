@@ -20,11 +20,6 @@ final class LabelPanel {
     static final int ROW_HEIGHT = 11;
     static final int PADDING = 4;
 
-    private static final int BACKGROUND = 0xB4000000;
-    private static final int TEXT = 0xFFFFFFFF;
-    private static final float SOFTNESS = 0.5f;
-    private static final int RADIUS = 3;
-
     private LabelPanel() {
     }
 
@@ -69,10 +64,10 @@ final class LabelPanel {
         int size = KurumaFonts.DEFAULT_SIZE;
         if (background) {
             KurumaRender.roundedRect(graphics, x - PADDING, y - PADDING, textWidth + PADDING * 2,
-                rows.size() * ROW_HEIGHT + PADDING, RADIUS, SOFTNESS, BACKGROUND);
+                rows.size() * ROW_HEIGHT + PADDING, HudStyle.RADIUS, HudStyle.SOFTNESS, HudStyle.BACKGROUND);
         }
         for (int index = 0; index < rows.size(); index++) {
-            KurumaRender.text(graphics, rows.get(index), x, y + index * ROW_HEIGHT, TEXT, size);
+            KurumaRender.text(graphics, rows.get(index), x, y + index * ROW_HEIGHT, HudStyle.TEXT, size);
         }
     }
 
