@@ -129,7 +129,7 @@ public final class CompositionRoot {
             services.register(BrightOverride.class, new BrightOverrideService());
             services.register(HudRenderer.class, new HudRendererService());
             services.register(VanillaHud.class, new VanillaHudService());
-            services.register(LocalizationService.class, new ClasspathLocalization("/assets/kuruma/lang/en_us.json"));
+            services.register(LocalizationService.class, new ClasspathLocalization("/assets/kuruma/lang", "en_us"));
             registerGuiBridge(services, modules);
 
             int providers = registerFeatures(features, modules);

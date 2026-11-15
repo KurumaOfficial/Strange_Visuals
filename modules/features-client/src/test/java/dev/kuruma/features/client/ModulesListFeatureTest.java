@@ -10,7 +10,6 @@ import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.feature.FeatureListener;
 import dev.kuruma.api.localization.LocalizationService;
-import dev.kuruma.api.service.ServiceRegistry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -117,69 +116,55 @@ class ModulesListFeatureTest {
         }
     }
 
-    private static final class Registry implements ServiceRegistry {
-        private final Map<Class<?>, Object> services = new HashMap<>();
+    private static final class StubLocalization implements LocalizationService {
+        private final List<Runnable> listeners = new ArrayList<>();
+        private String language = "en_us";
 
-        private <T> void put(Class<T> type, T value) {
-            services.put(type, value);
+        @Override
+        public String get(String key) {
+            return ("ru_ru".equals(language) ? "ru:" : "en:") + key;
         }
 
         @Override
-        @SuppressWarnings("unchecked")
-        public <T> void register(Class<T> serviceType, T implementation) {
-            services.put(serviceType, implementation);
+        public boolean has(String key) {
+            return true;
         }
 
         @Override
-        @SuppressWarnings("unchecked")
-        public <T> Optional<T> get(Class<T> serviceType) {
-            return Optional.ofNullable((T) services.get(serviceType));
+        public String language() {
+            return language;
         }
 
         @Override
-        @SuppressWarnings("unchecked")
-        public <T> T require(Class<T> serviceType) {
-            T service = (T) services.get(serviceType);
-            if (service == null) {
-                throw new IllegalStateException("Service not registered: " + serviceType.getName());
+        public boolean setLanguage(String language) {
+            this.language = language;
+            for (Runnable listener : listeners) {
+                listener.run();
             }
-            return service;
+            return true;
         }
 
         @Override
-        public boolean isRegistered(Class<?> serviceType) {
-            return services.containsKey(serviceType);
+        public void addListener(Runnable listener) {
+            listeners.add(listener);
         }
 
         @Override
-        public boolean isFrozen() {
-            return false;
-        }
-
-        @Override
-        public void freeze() {
+        public void removeListener(Runnable listener) {
+            listeners.remove(listener);
         }
     }
 
     private final StubCatalog catalog = new StubCatalog();
     private final StubHud hud = new StubHud();
-    private final Registry registry = new Registry();
+    private final StubLocalization localization = new StubLocalization();
+    private final TestServices registry = new TestServices();
     private final ModulesListFeature feature = new ModulesListFeature();
 
     private ModulesListFeature enabled(Feature... features) {
         registry.put(FeatureCatalog.class, catalog);
         registry.put(HudRenderer.class, hud);
-        registry.put(LocalizationService.class, new LocalizationService() {
-            @Override
-            public String get(String key) {
-                return "t:" + key;
-            }
-
-            @Override
-            public boolean has(String key) {
-                return true;
-            }
-        });
+        registry.put(LocalizationService.class, localization);
         feature.onEnable(registry);
         for (Feature probe : features) {
             catalog.add(probe, true);
@@ -194,7 +179,7 @@ class ModulesListFeatureTest {
 
         feature.onTick(registry);
 
-        assertEquals(List.of("t:feature.fog.name"), feature.rowsView());
+        assertEquals(List.of("en:feature.fog.name"), feature.rowsView());
     }
 
     @Test
@@ -206,7 +191,19 @@ class ModulesListFeatureTest {
         catalog.setEnabled("time", false);
         feature.onTick(registry);
 
-        assertEquals(List.of("t:feature.fog.name"), feature.rowsView());
+        assertEquals(List.of("en:feature.fog.name"), feature.rowsView());
+    }
+
+    @Test
+    void theListRebuildsWhenTheLanguageChanges() {
+        enabled(new Probe("fog", false));
+        feature.onTick(registry);
+        assertEquals(List.of("en:feature.fog.name"), feature.rowsView());
+
+        localization.setLanguage("ru_ru");
+        feature.onTick(registry);
+
+        assertEquals(List.of("ru:feature.fog.name"), feature.rowsView());
     }
 
     @Test

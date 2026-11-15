@@ -18,9 +18,9 @@ import org.slf4j.LoggerFactory;
 /**
  * The list of enabled features in the corner of the screen.
  *
- * <p>The names are resolved once and rebuilt only when a feature is switched on or off: drawing a
- * frame walks a pre-built array and allocates nothing. Translation comes from the localization
- * service, so an untranslated feature shows its key instead of an empty line.
+ * <p>The names are resolved once and rebuilt only when a feature is switched on or off or the
+ * language changes: drawing a frame walks a pre-built array and allocates nothing. Translation comes
+ * from the localization service, so an untranslated feature shows its key instead of an empty line.
  */
 public final class ModulesListFeature extends Feature {
 
@@ -35,6 +35,7 @@ public final class ModulesListFeature extends Feature {
             dirty = true;
         }
     };
+    private final Runnable translationListener = () -> dirty = true;
     private FeatureCatalog catalog;
     private LocalizationService localization;
     private boolean dirty = true;
@@ -54,6 +55,7 @@ public final class ModulesListFeature extends Feature {
         catalog = services.require(FeatureCatalog.class);
         localization = services.require(LocalizationService.class);
         catalog.addListener(listener);
+        localization.addListener(translationListener);
         dirty = true;
         services.require(HudRenderer.class).add(element);
     }
@@ -62,6 +64,9 @@ public final class ModulesListFeature extends Feature {
     public void onDisable(ServiceRegistry services) {
         if (catalog != null) {
             catalog.removeListener(listener);
+        }
+        if (localization != null) {
+            localization.removeListener(translationListener);
         }
         services.require(HudRenderer.class).remove(element);
         rows.clear();

@@ -14,6 +14,7 @@
 | Функция | Настройки в SOUP | Тип у нас | Совпадение с Приложением A |
 |---|---|---|---|
 | `keybind` (F002) | `openmenu` — bind, дефолт `0` (`GLFW_KEY_0`) | `KeyBindSetting` | да |
+| `language` (F003) | `language` — enum/select, дефолт `EN_US`, варианты `en_us` / `ru_ru` | `EnumSetting` | да |
 | `fog` (F035) | `fogdistance` (value), `customfogcolor` (bool), `fogcolor` (color) + `GroupSetting` | `FloatSetting`, `BooleanSetting`, `ColorSetting` | состав да; группа — см. ниже |
 | `bright` (F034) | `bright` (value 0.0..1.0, дефолт 1.0) — множитель `BrightnessFactor` световой текстуры (в SOUP: ×10) | `FloatSetting` | да |
 | `time` (F038) | `time` (value) | `IntSetting` | да |
