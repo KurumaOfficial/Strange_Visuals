@@ -4,7 +4,7 @@ plugins {
 
 kurumaModule {
     displayName.set("Kuruma Hooks")
-    description.set("Vanilla hooks that forward the client tick, raw input and GUI render state.")
+    description.set("Vanilla hooks that forward the client tick, raw input, HUD and GUI render state.")
 }
 
 loom {
@@ -13,4 +13,5 @@ loom {
 
 dependencies {
     implementation(project(path = ":modules:api", configuration = "namedElements"))
+    implementation(project(path = ":modules:render", configuration = "namedElements"))
 }

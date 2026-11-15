@@ -13,7 +13,8 @@
     "GuiMixin",
     "KeyboardHandlerMixin",
     "MinecraftMixin",
-    "ScreenEffectRendererMixin"
+    "ScreenEffectRendererMixin",
+    "ShaderManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

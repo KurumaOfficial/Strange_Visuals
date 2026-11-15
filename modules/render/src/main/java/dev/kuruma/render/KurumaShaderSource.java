@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * includes, so the raw text is a complete shader. Sources are cached for the lifetime of the client;
  * a resource reload does not happen without a restart in a normal session.
  */
-final class KurumaShaderSource implements ShaderSource {
+public final class KurumaShaderSource implements ShaderSource {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/render");
     private static final String SHADER_DIRECTORY = "shaders/";

@@ -23,6 +23,7 @@
     "minecraft": "${minecraft_version}",
     "java": ">=21",
     "kuruma_api": "${version}",
-    "kuruma_core": "${version}"
+    "kuruma_core": "${version}",
+    "kuruma_render": "${version}"
   }
 }
