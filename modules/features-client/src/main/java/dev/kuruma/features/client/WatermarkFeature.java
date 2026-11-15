@@ -6,16 +6,28 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.render.KurumaRender;
+import dev.kuruma.render.text.KurumaFonts;
 import net.minecraft.client.gui.GuiGraphics;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-/** The client name in the corner: a panel now, the text once the same path is proven for fonts. */
+/**
+ * The client name in the corner of the screen.
+ *
+ * <p>Panel and text go through the render module only; the text uses the shipped Inter atlas at the
+ * default GUI size. The first frame reports both draw results once, so a broken path is visible in
+ * the log instead of being guessed from a screenshot.
+ */
 public final class WatermarkFeature extends Feature {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/watermark");
+    private static final String LABEL = "Kuruma";
     private static final int PANEL_COLOR = 0xB4000000;
-    private static final int PANEL_WIDTH = 200;
-    private static final int PANEL_HEIGHT = 24;
+    private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int PADDING = 4;
 
     private final HudElement element = new Element();
+    private boolean reported;
 
     public WatermarkFeature() {
         super("watermark", FeatureCategory.HUD);
@@ -45,7 +57,17 @@ public final class WatermarkFeature extends Feature {
 
         @Override
         public void render(GuiGraphics graphics) {
-            KurumaRender.fill(graphics, 4, 4, PANEL_WIDTH, PANEL_HEIGHT, PANEL_COLOR);
+            int size = KurumaFonts.DEFAULT_SIZE;
+            int textWidth = Math.round(KurumaFonts.width(LABEL, size));
+            int width = textWidth + PADDING * 2;
+            int height = 14;
+            boolean panel = KurumaRender.fill(graphics, 4, 4, width, height, PANEL_COLOR);
+            boolean text = KurumaRender.text(graphics, LABEL, 4 + PADDING, 4 + PADDING - 1, TEXT_COLOR, size);
+            if (!reported) {
+                reported = true;
+                LOGGER.info("Watermark drawn: panel={}, text={}, width={}, textWidth={}",
+                    panel, text, width, textWidth);
+            }
         }
     }
 }
