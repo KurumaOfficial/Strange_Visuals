@@ -108,7 +108,7 @@ public final class ModulesListFeature extends Feature {
             if (dirty) {
                 rebuild();
             }
-            LabelPanel.draw(graphics, rows, 4, 24, background.get());
+            LabelPanel.drawRight(graphics, rows, graphics.guiWidth() - 3, 3, background.get());
             if (!reported) {
                 reported = true;
                 LOGGER.info("Modules list drawn: {} rows", rows.size());

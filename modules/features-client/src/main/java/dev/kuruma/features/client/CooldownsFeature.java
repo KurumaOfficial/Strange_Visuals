@@ -26,7 +26,8 @@ import net.minecraft.world.item.ItemStack;
 public final class CooldownsFeature extends Feature {
 
     private static final int REBUILD_TICKS = 5;
-    private static final int TOP = 211;
+    private static final int PANEL_X = 120;
+    private static final int PANEL_Y = 10;
 
     private final BooleanSetting background = settings().bool("showbackground", true);
     private final HudElement element = new Element();
@@ -88,7 +89,7 @@ public final class CooldownsFeature extends Feature {
 
         @Override
         public void render(GuiGraphics graphics) {
-            LabelPanel.draw(graphics, rows, 4, TOP, background.get());
+            LabelPanel.draw(graphics, rows, PANEL_X, PANEL_Y, background.get());
         }
     }
 }

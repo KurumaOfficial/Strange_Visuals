@@ -22,7 +22,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 public final class PotionsFeature extends Feature {
 
     private static final int REBUILD_TICKS = 20;
-    private static final int TOP = 90;
+    private static final int PANEL_X = 210;
+    private static final int PANEL_Y = 10;
 
     private final BooleanSetting background = settings().bool("showbackground", true);
     private final HudElement element = new Element();
@@ -99,7 +100,7 @@ public final class PotionsFeature extends Feature {
 
         @Override
         public void render(GuiGraphics graphics) {
-            LabelPanel.draw(graphics, rows, 4, TOP, background.get());
+            LabelPanel.draw(graphics, rows, PANEL_X, PANEL_Y, background.get());
         }
     }
 }

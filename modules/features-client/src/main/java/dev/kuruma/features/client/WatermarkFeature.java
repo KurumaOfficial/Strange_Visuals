@@ -24,6 +24,8 @@ public final class WatermarkFeature extends Feature {
     private static final String LABEL = "Kuruma";
     private static final int PANEL_COLOR = 0xB4000000;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int PANEL_X = 10;
+    private static final int PANEL_Y = 10;
     private static final int PADDING = 4;
 
     private final HudElement element = new Element();
@@ -61,8 +63,9 @@ public final class WatermarkFeature extends Feature {
             int textWidth = Math.round(KurumaFonts.width(LABEL, size));
             int width = textWidth + PADDING * 2;
             int height = 14;
-            boolean panel = KurumaRender.fill(graphics, 4, 4, width, height, PANEL_COLOR);
-            boolean text = KurumaRender.text(graphics, LABEL, 4 + PADDING, 4 + PADDING - 1, TEXT_COLOR, size);
+            boolean panel = KurumaRender.fill(graphics, PANEL_X, PANEL_Y, width, height, PANEL_COLOR);
+            boolean text = KurumaRender.text(graphics, LABEL, PANEL_X + PADDING, PANEL_Y + PADDING - 1,
+                TEXT_COLOR, size);
             if (!reported) {
                 reported = true;
                 LOGGER.info("Watermark drawn: panel={}, text={}, width={}, textWidth={}",

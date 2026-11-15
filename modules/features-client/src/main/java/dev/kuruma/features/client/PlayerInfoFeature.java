@@ -24,7 +24,6 @@ import net.minecraft.client.player.LocalPlayer;
 public final class PlayerInfoFeature extends Feature {
 
     private static final int REBUILD_TICKS = 10;
-    private static final int TOP = 330;
 
     private final BooleanSetting showCoordinates = settings().bool("showcoordinates", true);
     private final BooleanSetting showPing = settings().bool("showping", true);
@@ -94,7 +93,7 @@ public final class PlayerInfoFeature extends Feature {
 
         @Override
         public void render(GuiGraphics graphics) {
-            LabelPanel.draw(graphics, rows, 4, TOP, true);
+            LabelPanel.drawBottomLeft(graphics, rows, 3, graphics.guiHeight() - 3, true);
         }
     }
 }

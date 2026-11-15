@@ -24,7 +24,8 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class HotkeysFeature extends Feature {
 
-    private static final int TOP = 300;
+    private static final int PANEL_X = 300;
+    private static final int PANEL_Y = 10;
 
     private final BooleanSetting background = settings().bool("showbackground", true);
     private final HudElement element = new Element();
@@ -111,7 +112,7 @@ public final class HotkeysFeature extends Feature {
             if (dirty) {
                 rebuild();
             }
-            LabelPanel.draw(graphics, rows, 4, TOP, background.get());
+            LabelPanel.draw(graphics, rows, PANEL_X, PANEL_Y, background.get());
         }
     }
 }

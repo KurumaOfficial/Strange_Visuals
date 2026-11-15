@@ -69,6 +69,21 @@ class DevRunPlugin : Plugin<Project> {
                 programArgs("--quickPlayMultiplayer", quickPlayServer)
             }
         }
+
+        // `-Pwindow=1280x720` pins the client window, so HUD layout and screenshots are compared
+        // at one size instead of whatever the window remembered from the last run.
+        val window = project.providers.gradleProperty("window").orNull
+        if (window != null) {
+            val parts = window.split('x')
+            val width = parts.getOrNull(0)?.toIntOrNull()
+            val height = parts.getOrNull(1)?.toIntOrNull()
+            if (parts.size != 2 || width == null || height == null || width <= 0 || height <= 0) {
+                throw GradleException("window must be <width>x<height>, got '$window'")
+            }
+            loom.runs.named("client") {
+                programArgs("--width", width.toString(), "--height", height.toString())
+            }
+        }
     }
 
     private fun Project.requiredProperty(name: String): String =

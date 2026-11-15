@@ -709,3 +709,37 @@ Expected ':' at line 10` — файл `en_us.json` был битым JSON. По�
 
 `perf: drop optional allocations from frame hooks, measure the hud pass`
 
+## 2026-11-15 — сессия 18
+
+### HUD-панели: привязка к краям вместо абсолютных Y
+
+Смоук-тест со всеми HUD-функциями на 854×480 (427×240 логических) показал, что `playerinfo`
+(y=330), `hotkeys` (y=300) и `targethud` (y=260) вообще не попадают в кадр, а `notifications`
+делит y=24 с `moduleslist`.
+
+Исправлено:
+
+- `LabelPanel` получил `drawRight`, `drawBottomLeft`, `drawCentered`; координаты — края панели.
+- Позиции приведены к ТЗ §12.2: watermark `(10,10)`, modules list справа сверху, notifications по
+  центру `y=50`, potions `(210,10)`, hotkeys `(300,10)`, cooldowns `(120,10)`, target HUD `(10,40)`,
+  player info `(3, guiH-3)`. Armor оставлен на `(4,145)` до HUD-темы.
+- В devrun добавлен `-Pwindow=WxH`.
+
+### Проверка
+
+Стенд с датапаком (алмазная броня, `regeneration`/`speed`, villager в четырёх блоках) и всеми
+HUD-функциями: `Docs/evidence/hud-layout.png` (1262×673, второй монитор). Видны десять элементов,
+пересечений нет.
+
+Отдельно выяснено, что `PrintWindow` на мониторе с масштабом 125% отдаёт обрезанный кадр
+(1024×576 из 1280×720) — это свойство снимка, а не рендера. Окно перенесено на DISPLAY3 (96 dpi),
+где кадр полный; этот же приём используется для следующих визуальных проверок.
+
+### Состояние
+
+18 функций, тесты зелёные, бандл `6 nested modules verified`.
+
+### Коммит
+
+`fix: anchor hud panels so none fall off a short screen`
+

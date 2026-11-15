@@ -18,8 +18,6 @@ import net.minecraft.client.gui.GuiGraphics;
  */
 public final class NotificationsFeature extends Feature {
 
-    private static final int TOP = 24;
-
     private final BooleanSetting background = settings().bool("showbackground", true);
     private final HudElement element = new Element();
     private Notifications notifications;
@@ -55,7 +53,7 @@ public final class NotificationsFeature extends Feature {
         @Override
         public void render(GuiGraphics graphics) {
             List<String> rows = notifications.visible();
-            LabelPanel.draw(graphics, rows, 4, TOP, background.get());
+            LabelPanel.drawCentered(graphics, rows, 50, background.get());
         }
     }
 }
