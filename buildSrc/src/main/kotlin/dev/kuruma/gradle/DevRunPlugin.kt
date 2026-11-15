@@ -51,6 +51,15 @@ class DevRunPlugin : Plugin<Project> {
                 )
             }
         }
+
+        // `-PquickPlay=<world>` boots straight into a single-player world, for repeatable
+        // measurement runs: no clicks, the same spot every time.
+        val quickPlay = project.providers.gradleProperty("quickPlay").orNull
+        if (quickPlay != null) {
+            loom.runs.named("client") {
+                programArgs("--quickPlaySingleplayer", quickPlay)
+            }
+        }
     }
 
     private fun Project.requiredProperty(name: String): String =
