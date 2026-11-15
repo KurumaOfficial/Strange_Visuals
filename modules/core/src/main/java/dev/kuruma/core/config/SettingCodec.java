@@ -237,7 +237,7 @@ public final class SettingCodec {
     }
 
     /** Whether {@code json} is a number without a fractional part inside {@code min..max}. */
-    private static boolean isWhole(JsonElement json, long min, long max) {
+    static boolean isWhole(JsonElement json, long min, long max) {
         if (!(json instanceof JsonPrimitive primitive) || !primitive.isNumber()) {
             return false;
         }
