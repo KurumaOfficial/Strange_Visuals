@@ -79,6 +79,11 @@ public final class ModulesListFeature extends Feature {
         }
     }
 
+    /** The rows of the current frame, for tests and diagnostics. Read-only. */
+    List<String> rowsView() {
+        return List.copyOf(rows);
+    }
+
     private void rebuild() {
         dirty = false;
         rows.clear();
