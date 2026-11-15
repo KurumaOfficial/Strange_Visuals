@@ -43,8 +43,8 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `api` | `api` | `dev.kuruma.api.setting` — модель настроек; `dev.kuruma.api.service` — `ServiceRegistry` |
-| `core` | `core` | `dev.kuruma.core.service` — `DefaultServiceRegistry`; `dev.kuruma.core.config` — `SettingCodec` |
+| `api` | `api` | `dev.kuruma.api.setting` — модель настроек; `dev.kuruma.api.feature` — модель функций; `dev.kuruma.api.service` — `ServiceRegistry` |
+| `core` | `core` | `dev.kuruma.core.service` — `DefaultServiceRegistry`; `dev.kuruma.core.feature` — `FeatureManager`; `dev.kuruma.core.config` — `SettingCodec` |
 
 ### План
 

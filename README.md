@@ -8,16 +8,16 @@ Fabric-клиент для Minecraft `1.21.11` (Java 21, Mojang mappings). Мо�
 
 ## Состояние
 
-Готов фундамент: сборка, закон зависимостей модулей с автоматическими гейтами, модель настроек и
-реестр сервисов. Игровых функций, GUI и HUD ещё нет. Точный статус по фазам и то, что проверено, —
+Готов фундамент: сборка, закон зависимостей модулей с автоматическими гейтами, модель настроек,
+модель функций с менеджером жизненного цикла и реестр сервисов. Игровых функций, GUI и HUD ещё нет. Точный статус по фазам и то, что проверено, —
 в [`Docs/Progress/000__PHASE_LOG.md`](Docs/Progress/000__PHASE_LOG.md).
 
 ## Модули
 
 | Модуль | Вид | Что внутри |
 |---|---|---|
-| `modules/api` | `api` | Контракты: модель настроек (`Settings`, `Setting`), `ServiceRegistry` |
-| `modules/core` | `core` | `DefaultServiceRegistry`; `SettingCodec` — JSON-форма настроек для конфига |
+| `modules/api` | `api` | Контракты: настройки (`Settings`, `Setting`), функции (`Feature`, `FeatureCatalog`), `ServiceRegistry` |
+| `modules/core` | `core` | `DefaultServiceRegistry`; `FeatureManager`; `SettingCodec` — JSON-форма настроек для конфига |
 
 Состав модулей задаёт один файл — [`modules.json`](modules.json). Какие модули появятся дальше и
 как добавить свой пакет функций или стиль — в [`Docs/001__ARCHITECTURE.md`](Docs/001__ARCHITECTURE.md).
