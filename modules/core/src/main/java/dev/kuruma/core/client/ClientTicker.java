@@ -21,15 +21,18 @@ public final class ClientTicker implements ClientTick {
 
     private final FeatureManager features;
     private final ConfigService config;
+    private final NotificationService notifications;
 
-    public ClientTicker(FeatureManager features, ConfigService config) {
+    public ClientTicker(FeatureManager features, ConfigService config, NotificationService notifications) {
         this.features = Objects.requireNonNull(features, "features");
         this.config = Objects.requireNonNull(config, "config");
+        this.notifications = Objects.requireNonNull(notifications, "notifications");
     }
 
     @Override
     public void tick() {
         features.tick();
+        notifications.tick();
         config.tick();
         KurumaRender.warmUp();
     }

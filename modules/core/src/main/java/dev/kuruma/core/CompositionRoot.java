@@ -5,10 +5,13 @@ import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.FogTint;
 import dev.kuruma.api.client.HudRenderer;
 import dev.kuruma.api.client.LightOverride;
+import dev.kuruma.api.client.Notifications;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.client.TimeOverride;
 import dev.kuruma.api.client.AspectOverride;
+import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.feature.FeatureListener;
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.runtime.KurumaRuntime;
@@ -19,6 +22,7 @@ import dev.kuruma.core.client.AspectOverrideService;
 import dev.kuruma.core.client.FogTintService;
 import dev.kuruma.core.client.HudRendererService;
 import dev.kuruma.core.client.LightOverrideService;
+import dev.kuruma.core.client.NotificationService;
 import dev.kuruma.core.localization.ClasspathLocalization;
 import dev.kuruma.core.client.TimeOverrideService;
 import dev.kuruma.core.client.InputDispatcher;
@@ -73,12 +77,14 @@ public final class CompositionRoot {
     private final FeatureManager features;
     private final ConfigService config;
     private final ExecutorService io;
+    private final NotificationService notifications;
     private boolean stopped;
 
-    private CompositionRoot(FeatureManager features, ConfigService config, ExecutorService io) {
+    private CompositionRoot(FeatureManager features, ConfigService config, ExecutorService io, NotificationService notifications) {
         this.features = features;
         this.config = config;
         this.io = io;
+        this.notifications = notifications;
     }
 
     /**
@@ -107,8 +113,10 @@ public final class CompositionRoot {
             ConfigService config = new ConfigService(
                 configDirectory.resolve(CONFIG_FILE), features, styles, io, clock);
 
+            NotificationService notifications = new NotificationService();
+            services.register(Notifications.class, notifications);
             services.register(FeatureCatalog.class, features);
-            services.register(ClientTick.class, new ClientTicker(features, config));
+            services.register(ClientTick.class, new ClientTicker(features, config, notifications));
             services.register(ClientInput.class, new InputDispatcher(services));
             services.register(FogTint.class, new FogTintService());
             services.register(TimeOverride.class, new TimeOverrideService());
@@ -125,10 +133,17 @@ public final class CompositionRoot {
             hudStyles.freeze();
             services.freeze();
             config.start();
+            LocalizationService lang = services.require(LocalizationService.class);
+            features.addListener(new FeatureListener() {
+                @Override
+                public void onEnabledChanged(Feature feature, boolean enabled) {
+                    notifications.push(lang.get(feature.nameKey()) + ' ' + lang.get(enabled ? "notification.on" : "notification.off"));
+                }
+            });
             KurumaRuntime.markReady();
 
             reportReady(features, guiStyles, hudStyles, providers);
-            return new CompositionRoot(features, config, io);
+            return new CompositionRoot(features, config, io, notifications);
         } catch (RuntimeException | Error failure) {
             io.shutdownNow();
             KurumaRuntime.clear();

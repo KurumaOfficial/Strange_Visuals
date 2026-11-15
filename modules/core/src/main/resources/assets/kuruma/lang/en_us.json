@@ -2,8 +2,15 @@
   "feature.keybind.name": "KeyBind",
   "feature.aspectratio.name": "Aspect Ratio",
   "feature.watermark.name": "Watermark",
-  "feature.moduleslist.name": "Modules List",`n  "feature.potions.name": "Potions",`n  "feature.armor.name": "Armor",`n  "feature.cooldowns.name": "Cooldowns",`n  "feature.targethud.name": "Target HUD",
+  "feature.moduleslist.name": "Modules List",
+  "feature.potions.name": "Potions",
+  "feature.armor.name": "Armor",
+  "feature.cooldowns.name": "Cooldowns",
+  "feature.targethud.name": "Target HUD",
+  "feature.notifications.name": "Notifications",
   "feature.fog.name": "Fog",
   "feature.time.name": "Time",
-  "feature.light.name": "Light"
+  "feature.light.name": "Light",
+  "notification.on": "on",
+  "notification.off": "off"
 }
