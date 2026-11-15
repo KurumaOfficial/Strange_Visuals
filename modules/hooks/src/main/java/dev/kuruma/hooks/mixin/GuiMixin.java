@@ -10,18 +10,31 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws the client's HUD after the vanilla one. Inert until the runtime is ready. */
+/**
+ * Draws the client HUD on top of the vanilla one.
+ *
+ * <p>The injection sits at the tail of {@code Gui.render}: vanilla submits its own elements first,
+ * so the client's panels land above them in the same GUI pass. The renderer is resolved once and
+ * cached, because a lookup allocates an {@code Optional} and this runs every frame.
+ */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void kuruma$hud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+    private static HudRenderer kuruma$hudRenderer;
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void kuruma$renderHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
         if (!KurumaRuntime.isReady()) {
             return;
         }
-        HudRenderer hud = KurumaRuntime.services().get(HudRenderer.class).orElse(null);
-        if (hud != null) {
-            hud.render(graphics);
+        HudRenderer hud = kuruma$hudRenderer;
+        if (hud == null) {
+            hud = KurumaRuntime.services().get(HudRenderer.class).orElse(null);
+            if (hud == null) {
+                return;
+            }
+            kuruma$hudRenderer = hud;
         }
+        hud.render(graphics);
     }
 }
