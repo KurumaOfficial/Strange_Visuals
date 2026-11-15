@@ -1,5 +1,6 @@
 package dev.kuruma.core;
 
+import dev.kuruma.api.client.BrightOverride;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.FogTint;
@@ -20,6 +21,7 @@ import dev.kuruma.api.style.Style;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.core.client.ClientTicker;
 import dev.kuruma.core.client.AspectOverrideService;
+import dev.kuruma.core.client.BrightOverrideService;
 import dev.kuruma.core.client.FogTintService;
 import dev.kuruma.core.client.HudRendererService;
 import dev.kuruma.core.client.LightOverrideService;
@@ -124,6 +126,7 @@ public final class CompositionRoot {
             services.register(TimeOverride.class, new TimeOverrideService());
             services.register(AspectOverride.class, new AspectOverrideService());
             services.register(LightOverride.class, new LightOverrideService());
+            services.register(BrightOverride.class, new BrightOverrideService());
             services.register(HudRenderer.class, new HudRendererService());
             services.register(VanillaHud.class, new VanillaHudService());
             services.register(LocalizationService.class, new ClasspathLocalization("/assets/kuruma/lang/en_us.json"));

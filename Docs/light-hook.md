@@ -1,6 +1,7 @@
 # `light` и `bright`: модель освещения 1.21.11
 
-В 1.21.11 свет — это **атрибуты окружения**, а не опция гаммы и не шейдер. Ниже — что проверено.
+В 1.21.11 свет — это **атрибуты окружения**, а гамма-яркость — **uniform световой текстуры**. Это
+две разные поверхности, поэтому и функций две. Ниже — что проверено.
 
 ## Что найдено (javap + игра)
 
@@ -11,26 +12,36 @@
 | Слои собираются в приватном `ClientLevel.addEnvironmentAttributeLayers(Builder)` | `javap` по `ClientLevel` |
 | В билдере есть `addConstantLayer(EnvironmentAttributeMap)` | `EnvironmentAttributeSystem$Builder` |
 | Атрибуты света: `SKY_LIGHT_COLOR` (Integer), `SKY_LIGHT_FACTOR` (Float), `SKY_LIGHT_LEVEL` (Float) | `EnvironmentAttributes` |
+| `BrightnessFactor` — седьмой float uniform-блока `LightmapInfo`; шейдер смешивает цвет с `notGamma(color)` | `lightmap.fsh` |
+| `updateLightTexture` выполняется только когда поднят флаг из `tick()` | `javap -c` по `LightTexture` |
 
-## Что сделано: `light` (цвет)
+## `light` (цвет)
 
-`@Inject` в `addEnvironmentAttributeLayers` на `RETURN`: при включённой функции добавляется один
+`@Inject` в `addEnvironmentAttributeLayers` на `RETURN`: при включённом цвете добавляется один
 константный слой `EnvironmentAttributeMap.builder().set(SKY_LIGHT_COLOR, argb).build()`. При
-выключенной — билдер возвращается нетронутым, ванильные атрибуты не меняются.
+выключенном — билдер возвращается нетронутым, ванильные атрибуты не меняются.
 
 Стоимость в кадре — ноль: слои собираются один раз на уровень, не на кадр.
 
-**Проверено в игре:** `Docs/evidence/light-red.png` — трава, земля и рука окрашены в красный,
+**Проверено в игре:** `Docs/evidence/light-red-night.png` — трава, земля и рука окрашены в красный,
 небо осталось ночным (это и есть разница между «цветом небесного света» и «цветом неба»).
-Лог: `Kuruma runtime ready: 5 features from 2 modules`, ошибок миксинов нет.
 
-## Что осталось: `bright` (яркость)
+## `bright` (яркость)
 
-`bright` — это не цвет, а сила света; кандидаты в том же слое: `SKY_LIGHT_FACTOR` и
-`SKY_LIGHT_LEVEL`. Планка приёмки измерена заранее:
+`SKY_LIGHT_FACTOR` для этого не подходит: он умножает только небесный свет, а ночью тот тёмный и
+упирается в кламп. Замер через него дал 1.81× (`Docs/evidence/light-brightness-5x.png`), это меньше
+оригинального эффекта.
 
-- эталон: ночь (`time = 18000`), средняя яркость кадра **18.46** (`Docs/evidence/time-18000-night.png`);
-- ванильная гамма на максимуме дала **19.22** (+4.1%) — это не fullbright, функция была снята;
-- настоящий `bright` должен поднять яркость в разы.
+Правильная точка — `BrightnessFactor`. `LightTextureMixin` подменяет седьмой аргумент
+`Std140Builder.putFloat` в `updateLightTexture`:
 
-Проверять — тем же способом: тот же мир, то же время, средняя яркость по одной и той же области.
+```text
+возвращаемое = max(ванильное, значение_настройки * 10)
+```
+
+Это ровно формула оригинала. Настройка `bright` — float 0..1 с дефолтом 1.0, поэтому включение
+функции сразу даёт полный эффект, а слайдер его ослабляет. Хук срабатывает при пересборке lightmap
+(флаг ставится в `tick`, ~20 Гц), не в кадре, и ничего не аллоцирует.
+
+**Проверено в игре:** та же ночь, та же область — 26.16 → 91.16, **3.48×**
+(`Docs/evidence/bright-night-off.png`, `Docs/evidence/bright-night-on.png`). Разбор — `Fix/005`.

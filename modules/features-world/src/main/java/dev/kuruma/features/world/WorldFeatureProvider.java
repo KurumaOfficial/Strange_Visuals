@@ -11,5 +11,6 @@ public final class WorldFeatureProvider implements FeatureProvider {
         registry.register(new FogFeature());
         registry.register(new TimeFeature());
         registry.register(new LightFeature());
+        registry.register(new BrightFeature());
     }
 }

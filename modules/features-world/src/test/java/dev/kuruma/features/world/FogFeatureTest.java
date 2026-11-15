@@ -5,10 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.client.FogTint;
-import dev.kuruma.api.service.ServiceRegistry;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class FogFeatureTest {
@@ -35,52 +31,8 @@ class FogFeatureTest {
         }
     }
 
-    private static final class Registry implements ServiceRegistry {
-        private final Map<Class<?>, Object> services = new HashMap<>();
-
-        private <T> void put(Class<T> type, T value) {
-            services.put(type, value);
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public <T> void register(Class<T> serviceType, T implementation) {
-            services.put(serviceType, implementation);
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public <T> Optional<T> get(Class<T> serviceType) {
-            return Optional.ofNullable((T) services.get(serviceType));
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public <T> T require(Class<T> serviceType) {
-            T service = (T) services.get(serviceType);
-            if (service == null) {
-                throw new IllegalStateException("Service not registered: " + serviceType.getName());
-            }
-            return service;
-        }
-
-        @Override
-        public boolean isRegistered(Class<?> serviceType) {
-            return services.containsKey(serviceType);
-        }
-
-        @Override
-        public boolean isFrozen() {
-            return false;
-        }
-
-        @Override
-        public void freeze() {
-        }
-    }
-
     private final StubTint tint = new StubTint();
-    private final Registry registry = new Registry();
+    private final TestServices registry = new TestServices();
     private final FogFeature feature = new FogFeature();
 
     private FogFeature enabled() {

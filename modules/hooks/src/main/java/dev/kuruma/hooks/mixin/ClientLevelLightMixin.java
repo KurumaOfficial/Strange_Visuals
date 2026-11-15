@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Appends the client's own light layer to the environment attributes of the level.
+ * Appends the client's own light colour layer to the environment attributes of the level.
  *
  * <p>1.21.11 treats light as an environment attribute; layers are assembled once per level in this
  * method, so one constant layer is enough and nothing is evaluated per frame.
  *
- * <p>When colour and factor are vanilla the builder is returned untouched.
+ * <p>With the colour off the builder is returned untouched.
  */
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelLightMixin {
@@ -28,17 +28,12 @@ public abstract class ClientLevelLightMixin {
         if (!KurumaRuntime.isReady()) {
             return;
         }
-        LightOverride light = KurumaRuntime.services().get(LightOverride.class).orElse(null);
-        if (light == null || !light.customColor() && light.factor() == 1.0f) {
+        LightOverride light = KurumaRuntime.services().require(LightOverride.class);
+        if (!light.customColor()) {
             return;
         }
         EnvironmentAttributeMap.Builder layer = EnvironmentAttributeMap.builder();
-        if (light.customColor()) {
-            layer.set(EnvironmentAttributes.SKY_LIGHT_COLOR, light.color());
-        }
-        if (light.factor() != 1.0f) {
-            layer.set(EnvironmentAttributes.SKY_LIGHT_FACTOR, light.factor());
-        }
+        layer.set(EnvironmentAttributes.SKY_LIGHT_COLOR, light.color());
         builder.addConstantLayer(layer.build());
         callbackInfo.setReturnValue(builder);
     }
