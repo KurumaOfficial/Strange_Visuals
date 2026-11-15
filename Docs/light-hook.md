@@ -1,32 +1,36 @@
-# `light` и `bright`: почему они не сделаны за один шаг
+# `light` и `bright`: модель освещения 1.21.11
 
-В 1.21.11 цвет освещения переехал из шейдеров в **систему атрибутов окружения**. Это меняет
-точку хука и объясняет, почему `bright` через гамму дал всего +4% (см. `bright-attempts.md`).
+В 1.21.11 свет — это **атрибуты окружения**, а не опция гаммы и не шейдер. Ниже — что проверено.
 
-## Что найдено
+## Что найдено (javap + игра)
 
 | Факт | Где |
 |---|---|
-| `LightTexture.updateLightTexture(float)` берёт значения из `Camera.attributeProbe().getValue(EnvironmentAttribute, float)` и `DimensionType.ambientLight()`, а не из `Options.gamma()` | `javap -c` по `LightTexture` |
-| `ClientLevel.environmentAttributes()` — **публичный, но только на чтение**: `EnvironmentAttributeSystem implements EnvironmentAttributeReader` | `javap` по `ClientLevel` |
-| Слои атрибутов собираются в приватном `ClientLevel.addEnvironmentAttributeLayers(Builder)` | `javap` по `ClientLevel` |
-| Сеттера в `EnvironmentAttributeSystem` нет — только `builder()` при создании уровня | `javap` по `EnvironmentAttributeSystem` |
+| `LightTexture.updateLightTexture` берёт значения из `Camera.attributeProbe().getValue(EnvironmentAttribute, …)` и `DimensionType.ambientLight()` | `javap -c` по `LightTexture` |
+| `ClientLevel.environmentAttributes()` публичный, но только на чтение | `javap` по `ClientLevel` |
+| Слои собираются в приватном `ClientLevel.addEnvironmentAttributeLayers(Builder)` | `javap` по `ClientLevel` |
+| В билдере есть `addConstantLayer(EnvironmentAttributeMap)` | `EnvironmentAttributeSystem$Builder` |
+| Атрибуты света: `SKY_LIGHT_COLOR` (Integer), `SKY_LIGHT_FACTOR` (Float), `SKY_LIGHT_LEVEL` (Float) | `EnvironmentAttributes` |
 
-## Вывод
+## Что сделано: `light` (цвет)
 
-Ни `light`, ни настоящий `bright` нельзя сделать записью в публичный API: нужен слой атрибутов,
-вставляемый в `addEnvironmentAttributeLayers`. Это один хук на два атрибута:
+`@Inject` в `addEnvironmentAttributeLayers` на `RETURN`: при включённой функции добавляется один
+константный слой `EnvironmentAttributeMap.builder().set(SKY_LIGHT_COLOR, argb).build()`. При
+выключенной — билдер возвращается нетронутым, ванильные атрибуты не меняются.
 
-- `AMBIENT_LIGHT_COLOR` — цвет и сила общего освещения (это и есть «Bright»);
-- `SKY_LIGHT_COLOR` — цвет небесного света (это «custom light color»).
+Стоимость в кадре — ноль: слои собираются один раз на уровень, не на кадр.
 
-Приёмка уже измерена и записана: ночной кадр при `time = 18000` имеет среднюю яркость **18.46**;
-после настоящего fullbright она должна вырасти в разы, а не на 4%.
+**Проверено в игре:** `Docs/evidence/light-red.png` — трава, земля и рука окрашены в красный,
+небо осталось ночным (это и есть разница между «цветом небесного света» и «цветом неба»).
+Лог: `Kuruma runtime ready: 5 features from 2 modules`, ошибок миксинов нет.
 
-## Что делать в следующий раз (без повторной разведки)
+## Что осталось: `bright` (яркость)
 
-1. `javap` по `EnvironmentAttributeSystem$Builder` и `EnvironmentAttributeLayer` — какие методы
-   добавляют слой с фиксированными значениями.
-2. `@Inject` в `addEnvironmentAttributeLayers` на `RETURN`, добавить слой из настроек.
-3. Один контракт `LightColor` (`isActive`, `color`, `scale`) на обе функции.
-4. Проверка: та же сцена, ночь, средняя яркость и снимок в `Docs/evidence/`.
+`bright` — это не цвет, а сила света; кандидаты в том же слое: `SKY_LIGHT_FACTOR` и
+`SKY_LIGHT_LEVEL`. Планка приёмки измерена заранее:
+
+- эталон: ночь (`time = 18000`), средняя яркость кадра **18.46** (`Docs/evidence/time-18000-night.png`);
+- ванильная гамма на максимуме дала **19.22** (+4.1%) — это не fullbright, функция была снята;
+- настоящий `bright` должен поднять яркость в разы.
+
+Проверять — тем же способом: тот же мир, то же время, средняя яркость по одной и той же области.
