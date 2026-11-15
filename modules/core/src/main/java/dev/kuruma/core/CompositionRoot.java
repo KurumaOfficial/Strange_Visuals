@@ -3,6 +3,7 @@ package dev.kuruma.core;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.FogTint;
+import dev.kuruma.api.client.HudRenderer;
 import dev.kuruma.api.client.LightOverride;
 import dev.kuruma.api.client.TimeOverride;
 import dev.kuruma.api.client.AspectOverride;
@@ -15,6 +16,7 @@ import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.core.client.ClientTicker;
 import dev.kuruma.core.client.AspectOverrideService;
 import dev.kuruma.core.client.FogTintService;
+import dev.kuruma.core.client.HudRendererService;
 import dev.kuruma.core.client.LightOverrideService;
 import dev.kuruma.core.client.TimeOverrideService;
 import dev.kuruma.core.client.InputDispatcher;
@@ -110,6 +112,7 @@ public final class CompositionRoot {
             services.register(TimeOverride.class, new TimeOverrideService());
             services.register(AspectOverride.class, new AspectOverrideService());
             services.register(LightOverride.class, new LightOverrideService());
+            services.register(HudRenderer.class, new HudRendererService());
             registerGuiBridge(services, modules);
 
             int providers = registerFeatures(features, modules);

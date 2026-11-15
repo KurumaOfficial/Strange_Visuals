@@ -9,6 +9,7 @@
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiGraphicsAccessor",
+    "GuiMixin",
     "KeyboardHandlerMixin",
     "MinecraftMixin"
   ],

@@ -9,4 +9,5 @@ kurumaModule {
 
 dependencies {
     implementation(project(path = ":modules:api", configuration = "namedElements"))
+    implementation(project(path = ":modules:render", configuration = "namedElements"))
 }
