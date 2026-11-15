@@ -420,6 +420,26 @@ Kuruma render pipelines warmed up: (12 pipelines)
 
 `feat: features-world module with the bright feature, applied through the client option`
 
+## 2026-11-15 — сессия 10
+
+### Закрыт пробел в покрытии `Feature.setting`
+
+Метод появился в фазе 4 вместе с первым потребителем (клавиша меню), но проверялся только косвенно
+через `InputDispatcherTest`. Добавлен `FeatureSettingTest` (api, 4 теста): находит объявленную
+настройку по id, возвращает пусто на неизвестный id, требует непустой id, и — главное — сверяет
+`setting(id)` со всеми элементами `settingList()`, чтобы поиск не разошёлся со списком.
+
+Тестов стало 150, все зелёные (`:modules:api:test --rerun-tasks`, 4/4 в наборе).
+
+### Не проверено
+
+То же, что и в сессии 9: включение `bright` и замер кадра в игре, реализация `fog`. Логика хука
+`fog` разобрана в `008__FEATURE_CATALOG.md`, но не написана.
+
+### Коммит
+
+`test: cover the setting lookup of a feature`
+
 
 ### Коммит
 
