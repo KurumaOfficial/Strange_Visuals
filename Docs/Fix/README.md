@@ -9,6 +9,7 @@
 | 001 | [`001__BUILD_LOGIC_TESTS_NOT_RUN_FIX.md`](001__BUILD_LOGIC_TESTS_NOT_RUN_FIX.md) | `gradlew build` проходил, не запуская тесты логики сборки | исправлено |
 | 002 | [`002__CONFIG_WRITE_AFTER_IO_SHUTDOWN_FIX.md`](002__CONFIG_WRITE_AFTER_IO_SHUTDOWN_FIX.md) | На выходе из игры тик мог отдать запись уже закрытому исполнителю | исправлено |
 | 003 | [`003__CUSTOM_PIPELINES_NOT_WARMED_UP_FIX.md`](003__CUSTOM_PIPELINES_NOT_WARMED_UP_FIX.md) | Собственные пайплайны не находили шейдеры и не компилировались | исправлено |
+| 004 | [`004__FOG_MIXIN_SIGNATURE_FIX.md`](004__FOG_MIXIN_SIGNATURE_FIX.md) | Миксин тумана не применялся: неверная сигнатура `@Redirect` | исправлено |
 
 ## Шаблон
 
