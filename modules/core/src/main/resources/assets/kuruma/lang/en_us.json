@@ -7,7 +7,7 @@
   "feature.armor.name": "Armor",
   "feature.cooldowns.name": "Cooldowns",
   "feature.targethud.name": "Target HUD",
-  "feature.notifications.name": "Notifications",
+  "feature.notifications.name": "Notifications",`n  "feature.hotkeys.name": "Hotkeys",
   "feature.fog.name": "Fog",
   "feature.time.name": "Time",
   "feature.light.name": "Light",
