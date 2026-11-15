@@ -30,8 +30,8 @@ Holo-документы (`ORIGINAL_GUI_HUD_STYLE_ANALYSIS.md`, `001__GUI_THEME_1
 
 | Формула | Результат | Источник |
 |---|---|---|
-| `getRect(0.7F)` = `multAlpha(RECT_COLOR, 0.7f)` | `0xB21C1C22` | `ColorUtil.java:143–145, 465–467` |
-| `getRectDarker(0.9F)` | `0xE5181820` | `ColorUtil.java:469–471` |
+| `getRect(0.7F)` = `multAlpha(RECT_COLOR, 0.7f)` | `0xB31C1C22` | `ColorUtil.java:143–145, 465–467` |
+| `getRectDarker(0.9F)` | `0xE6181820` | `ColorUtil.java:469–471` |
 | `getGuiRectColor(0.5F)` | `0x801E1E24` | `:458–460` |
 | `getOutline(0.5F, 1F)` | `0x803A3A42` | `:525–527` |
 | `getOutline(0.75F, 0.5F)` | **`0xBF747484`** | `:525–527`, `:166–173` |
@@ -39,7 +39,7 @@ Holo-документы (`ORIGINAL_GUI_HUD_STYLE_ANALYSIS.md`, `001__GUI_THEME_1
 Важно: `multBright` **делит** каналы на `percent01` (`ColorUtil.java:166–173`). Поэтому
 `getOutline(0.75F, 0.5F)` — это более светлый серый `0xBF747484`, а не тёмный `0x803B3B42`.
 В `MASTER_PROMPT.md:2151–2155, 4482–4498` записаны `0xB21B1B22`, `0xFF3B3B42`, `0x803B3B42` —
-это ошибки, унаследованные из hex-колонки Holo. Их нужно заменить на `0xB21C1C22`, `0xFF3A3A42`,
+это ошибки, унаследованные из hex-колонки Holo. Их нужно заменить на `0xB31C1C22`, `0xFF3A3A42`,
 `0xBF747484` (эти значения уже исправлены в `MASTER_PROMPT.md`).
 
 ## 2. Каркас меню
@@ -203,7 +203,7 @@ HEADER_HEIGHT=17` — размеров окна там нет. Размер `150
 - Палитра и формулы — §1; HUD Theme 1 обязан использовать те же токены, а не собственные hex.
 - Armor: `82×22`, 4 слота, item `16`, spacing `20`, padding `3`; при включённом HotBar —
   `screenW/2 + (RIGHT ? 100 : -187)`, `screenH-27`, панель `round 3, thickness 2, softness 1`,
-  fill `0xB21C1C22`, outline `0xFF3A3A42` (`Armor.java:24–56`).
+  fill `0xB31C1C22`, outline `0xFF3A3A42` (`Armor.java:24–56`).
 - При выключенном HotBar SOUP переключается на ванильный hotbar-спрайт: `screenH-19`,
   два scissor-окна по `41 px`, `drawArmorStacks(0,0)` (`Armor.java:43–55`). Holo-реестр эту
   ветку потерял; при переносе Armor её нельзя игнорировать.

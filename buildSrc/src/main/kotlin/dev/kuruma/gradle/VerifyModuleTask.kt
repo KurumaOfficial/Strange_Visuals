@@ -56,9 +56,15 @@ abstract class VerifyModuleTask : DefaultTask() {
             metadata = FabricModMetadata.parse(metadataFile.get().asFile.readText(Charsets.UTF_8)),
             sources = sources.files.sortedBy { it.path }.map { it.relativeTo(root).invariantSeparatorsPath to it },
         )
-        if (problems.isNotEmpty()) {
+        val sourcePaths = sources.files.map { it.relativeTo(root).invariantSeparatorsPath }.toSet()
+        val mixinConfigs = metadataFile.get().asFile.parentFile
+            .listFiles { file -> file.name.endsWith(".mixins.json") }.orEmpty()
+            .sortedBy { it.name }
+            .map { it.name to it.readText(Charsets.UTF_8) }
+        val allProblems = problems + MixinConfigCheck.check(mixinConfigs, sourcePaths)
+        if (allProblems.isNotEmpty()) {
             throw GradleException(
-                "module '${module.name}' violates the module law:\n" + problems.joinToString("\n") { " - $it" }
+                "module '${module.name}' violates the module law:\n" + allProblems.joinToString("\n") { " - $it" }
             )
         }
     }

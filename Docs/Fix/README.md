@@ -15,6 +15,7 @@
 | 007 | [`007__RENDER_COPIED_FROM_LIMBO_FIX.md`](007__RENDER_COPIED_FROM_LIMBO_FIX.md) | Модуль `render` был скопирован из `limbo` | исправлено |
 | 008 | [`008__HUD_DRAG_LEFT_BUTTON_FLAG_FIX.md`](008__HUD_DRAG_LEFT_BUTTON_FLAG_FIX.md) | Перетаскивание HUD в чате обрывалось сразу | исправлено |
 | 009 | [`009__MIXIN_LISTED_WITHOUT_CLASS_FIX.md`](009__MIXIN_LISTED_WITHOUT_CLASS_FIX.md) | Миксин в конфигурации без класса ронял клиент при зелёной сборке | исправлено |
+| 010 | [`010__SOUP_ALPHA_ROUNDING_FIX.md`](010__SOUP_ALPHA_ROUNDING_FIX.md) | Альфа производных цветов SOUP в документах округлена не так, как в SOUP | исправлено |
 
 ## Шаблон
 

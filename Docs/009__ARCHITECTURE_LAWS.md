@@ -83,7 +83,9 @@ git ls-tree -r origin/limbo origin/legacy | awk '{print $3}' | sort -u > refs.tx
 comm -12 main.txt refs.txt   # должно быть пусто
 ```
 
-Эта проверка оформляется гейтом `verifyProvenance` в `buildSrc`. Если ссылок `origin/limbo` или
+Эта проверка — гейт `verifyProvenance` в `buildSrc`, часть `check`. Он сравнивает и
+незакоммиченные файлы; бинарные ассеты SOUP (`png`, `ttf`) из сравнения исключены — их учёт в
+`THIRD_PARTY_NOTICES.md`. Список миксинов в `*.mixins.json` сверяется с исходниками в `verifyModule`. Если ссылок `origin/limbo` или
 `origin/legacy` нет в клоне, гейт пишет один WARN и не притворяется пройденным.
 
 ### 2.4 Найденный код

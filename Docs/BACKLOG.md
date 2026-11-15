@@ -20,9 +20,7 @@
 | B-HUD-1 | Водяной знак: части «иконка клиента» и «роль», макет Split, перенос строк после 300 единиц, анимированный градиент имени клиента. Роль у SOUP приходит с его сервера ролей — у нас такого сервиса нет; решение владельца | следующий этап |
 | B-HUD-2 | Остальные 13 элементов HUD SOUP по схеме ADR-0010: ModulesList, TargetHud, Potions, HotKeys, BossBars, Armor, Inventory, Consumable, CoolDowns, Notifications, ScoreBoard, HotBar, PlayerInfo; плюс CrossHair (не перетаскиваемый) | по одному, каждый со снимком рядом с SOUP |
 | B-THEME | Функция Theme SOUP (палитры, режимы цвета, 4 цвета клиента, скорость перелива) — она должна регистрировать `ClientTheme` вместо `DefaultTheme` | вместе с B-16 |
-| B-R1 | Тесты `render`: упаковка `ShapeFormat`, `ElementBounds`, `CharacterSet`, метрики `FontFace` | ближайший гейт рендера |
-| B-G1 | Гейт `verifyProvenance` (`009` §2.3): пересечение blob-хешей `modules/**` с `limbo`/`legacy` пусто, иначе сборка падает; без веток — один WARN | ближайший гейт сборки |
-| B-G2 | `verifyModule` сверяет список миксинов в `*.mixins.json` с классами модуля (`Fix/009`) | ближайший гейт сборки |
+| B-R1 | Тест метрик `FontFace` против ширин SOUP (нужен stb в тестах; `ShapeFormat`, `ElementBounds`, `CharacterSet`, `Argb` уже покрыты) | ближайший гейт рендера |
 | B-L10N | Ключи локализации настроек (`setting.<feature>.<id>.name`), подписи вариантов перечислений | вместе с B-16 |
 
 ## Отложенный код

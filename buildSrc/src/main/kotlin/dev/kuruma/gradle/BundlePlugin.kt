@@ -40,6 +40,13 @@ class BundlePlugin : Plugin<Project> {
             tasks = listOf("test")
         }
         project.tasks.named("check") { dependsOn(buildLogicTest) }
+        val verifyProvenance = project.tasks.register("verifyProvenance", VerifyProvenanceTask::class.java) {
+            group = "verification"
+            description = "Fails when a module file is a copy of a file of the limbo or legacy branch."
+            repositoryRoot.set(project.layout.projectDirectory)
+            forbiddenBranches.set(listOf("limbo", "legacy"))
+        }
+        project.tasks.named("check") { dependsOn(verifyProvenance) }
 
         registerBundle(project, "bundle", classifier = null, modules = selected.filterNot { it.kind.debugOnly })
         if (selected.any { it.kind.debugOnly }) {

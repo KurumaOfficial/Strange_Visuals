@@ -2157,8 +2157,8 @@ Shared visual language:
 
 | Token | Value |
 |---|---|
-| Panel fill | `0xB21C1C22` |
-| Header darker | `0xE5181820` |
+| Panel fill | `0xB31C1C22` |
+| Header darker | `0xE6181820` |
 | Outline | `0xFF3A3A42` |
 | Text | `0xFFD4D4D8` |
 | Muted | `0xFF878894` |
@@ -4494,23 +4494,23 @@ the Soup-default skin; HUD Theme 2 is a separate minimal design.
 
 | Surface | Renderer | Key constants |
 |---|---|---|
-| `armor` | `ArmorHudRenderer` | Any non-empty armour slot. Ignores stored x/y; auto `screenW/2 + (mainArm == RIGHT ? 100 : -187)`, `screenH - 27`. Background `82×22`; 4 slots, item `16`, spacing `4`, padding `3`, radius `3`, outline thickness `2`, softness `1`. Fill `0xB21C1C22`, outline `0xFF3A3A42`. `canDrag=false`. |
+| `armor` | `ArmorHudRenderer` | Any non-empty armour slot. Ignores stored x/y; auto `screenW/2 + (mainArm == RIGHT ? 100 : -187)`, `screenH - 27`. Background `82×22`; 4 slots, item `16`, spacing `4`, padding `3`, radius `3`, outline thickness `2`, softness `1`. Fill `0xB31C1C22`, outline `0xFF3A3A42`. `canDrag=false`. |
 | `bossbars` | `BossBarsHudRenderer` | Always centre-top. Font `18`, y start `10`, bar `156×3.5`, radius `1.75`, y step `22`, label-to-bar offset `10`. Background `0xCC000000`; tint `0.2` alpha; fill `0.8` alpha; full progress all corners rounded, partial left-rounded. Resolves `BossBarHudSettings`; sync before cancelling vanilla. |
-| `consumable` | `ConsumableHudRenderer` | Layouts `Line`, `Column`, `Table`; item size `16 * scale + 2`; padding `3`; radius `4`; fill `0xB21C1C22`, outline `0xFF3A3A42`; optional count overlay and background. |
-| `cooldowns` | `CoolDownsHudRenderer` | Header `16`, body start `7`, row `11`, min width `80`, extra width `30`, header text `5/6.5`, icon `8` at `4`, item offset `4/-3`, item scale `0.5`, separator `0.5×6` at `15/-1`, text `18/1`, duration pad `5`, radius `4`. Colours `0xB21C1C22`, `0xE5181820`, `0xFF3A3A42`, `0xFFD4D4D8`; blink `0xFFFF5555` every `500 ms` near expiry. |
+| `consumable` | `ConsumableHudRenderer` | Layouts `Line`, `Column`, `Table`; item size `16 * scale + 2`; padding `3`; radius `4`; fill `0xB31C1C22`, outline `0xFF3A3A42`; optional count overlay and background. |
+| `cooldowns` | `CoolDownsHudRenderer` | Header `16`, body start `7`, row `11`, min width `80`, extra width `30`, header text `5/6.5`, icon `8` at `4`, item offset `4/-3`, item scale `0.5`, separator `0.5×6` at `15/-1`, text `18/1`, duration pad `5`, radius `4`. Colours `0xB31C1C22`, `0xE6181820`, `0xFF3A3A42`, `0xFFD4D4D8`; blink `0xFFFF5555` every `500 ms` near expiry. |
 | `crosshair` | `CrosshairRenderer` | Cross 4×1 plus outline; Blob and Ring per settings; dynamic spread, attack indent, invert blend, Sync/Custom colours, Wave/Static animation. Ring roundness multiplies by GUI scale. |
 | `gps` | `GpsRenderer` | Arrow `8..32` px, radius `30..100`, marker `8..32`, beam optional, distance label per settings; fill/outline; per-vertex dark-bottom gradient. |
 | `hotbar` | `HotBarHudRenderer` / `HotBarBarsRenderer` | Fixed `182×22`, slot step `20`, padding `1`, offhand offset `28`; auto `(screenW-182)/2`, `screenH-27`; 9 slots + offhand; selected fill `0x40FFFFFF`, 1 px accent outline; background `0xCC000000`; bind text `0xFFAAAAAA`, font `12`; selected-slot X lerps `0.2` per frame; bars per `statusbarsmode`. `canDrag=false`. |
-| `hotkeys` | `HotKeysHudRenderer` | Header `16`, icon `8`, right pad `4`, row `11`, body padding `7`, entry x `6`, header x `5`, radius `4`, min width `80`, extra `15`. Colours `0xB21C1C22`, `0xE5181820`, `0xFF3A3A42`, `0xFFD4D4D8`. Modes All/Active; active rows bold/scale. |
+| `hotkeys` | `HotKeysHudRenderer` | Header `16`, icon `8`, right pad `4`, row `11`, body padding `7`, entry x `6`, header x `5`, radius `4`, min width `80`, extra `15`. Colours `0xB31C1C22`, `0xE6181820`, `0xFF3A3A42`, `0xFFD4D4D8`. Modes All/Active; active rows bold/scale. |
 | `inventory` | `InventoryHudRenderer` | Width `123`; header `16`, header pad `5`, header text y `6.5`, icon `8` at pad `4`; item pad `4`, step `13`, 9 per row, 27 items, 3 rows; content height `47`, total `63` with header; item scale `0.5`. |
-| `moduleslist` | `ModulesListHudRenderer` | Font `15`, line `12`, padding `4`, side line `2.5`, background radius `3`, side-line radius `1.5`, min width `30`, slide `20`. Right-aligns when `x > screenWidth/2`. Colours `0xB21C1C22`, `0xFF3A3A42`, `0xFFD4D4D8`; slide `(1-progress)*20`, alpha `progress*255`. |
-| `notifications` | `NotificationsHudRenderer` | Font `12`, icon `8`, icon gap `3`, padding `5`, row `15`, gap `3`, icon y `3.5`, text y `6.5`, radius `3`. Colours `0xB21C1C22`, `0xFF3A3A42`, `0xFFD4D4D8`; centred; fade by animation; max 12. |
+| `moduleslist` | `ModulesListHudRenderer` | Font `15`, line `12`, padding `4`, side line `2.5`, background radius `3`, side-line radius `1.5`, min width `30`, slide `20`. Right-aligns when `x > screenWidth/2`. Colours `0xB31C1C22`, `0xFF3A3A42`, `0xFFD4D4D8`; slide `(1-progress)*20`, alpha `progress*255`. |
+| `notifications` | `NotificationsHudRenderer` | Font `12`, icon `8`, icon gap `3`, padding `5`, row `15`, gap `3`, icon y `3.5`, text y `6.5`, radius `3`. Colours `0xB31C1C22`, `0xFF3A3A42`, `0xFFD4D4D8`; centred; fade by animation; max 12. |
 | `playerinfo` | `PlayerInfoHudRenderer` | Line `16`, padding `5`, box gap `2`, bottom H `8`, bottom V `5`, icon `8`, icon y `4`, icon/text gap `3`, text y `3.5`, separator span `10`, separator `0.5×8`, radius `4`. Colours `0xB2000000`, `0x30FFFFFF`, `0xFFCCCCCC`, separator `0x80FFFFFF`; accents `0xFFCC55FF`/`0xFF55AAFF`. Bottom-pinned: `screenH-totalHeight-5` or `screenH-24`. |
-| `potions` | `PotionsHudRenderer` | Header `16`, body start `7`, row `11`, min width `80`, header text `5/6.5`, icon `8` at `4`, sprite `5/-2`, separator `0.5×7` at `14/-1`, text `18/1`, duration right pad `5`, radius `4`. Colours `0xB21C1C22`, `0xE5181820`, `0xFF3A3A42`, `0xFFD4D4D8`; beneficial `0xFF55FF55`, harmful `0xFFFF5555`; blink at `<=120` ticks; Roman numerals optional. |
+| `potions` | `PotionsHudRenderer` | Header `16`, body start `7`, row `11`, min width `80`, header text `5/6.5`, icon `8` at `4`, sprite `5/-2`, separator `0.5×7` at `14/-1`, text `18/1`, duration right pad `5`, radius `4`. Colours `0xB31C1C22`, `0xE6181820`, `0xFF3A3A42`, `0xFFD4D4D8`; beneficial `0xFF55FF55`, harmful `0xFFFF5555`; blink at `<=120` ticks; Roman numerals optional. |
 | `scoreboard` | `ScoreBoardHudRenderer` | Font `16`, header `14`, padding `3`, min width `100`, height divisor `2.16`, radius `4`. Header darker `0xE6111111`, body/header `0xB2000000`, outline `0x30FFFFFF`, text `0xFFCCCCCC`; right-aligned; no score numbers; rows `9` px. |
 | `targethud` | `TargetHudHudRenderer` | Default/Zenith `100×36`, radius `3`, face `25` radius `3` at `5/5.5`, name `34/8` font `18`, HP font `14`, bar `61×2` at `34/27`, HP text y `21`. Round/Ares `120×46`, radius `7`, face `40` radius `6` at `3/3`, name `48/8` font `18` bold, HP font `16`, bar `68×9` at `48/32`, HP text y `20.5`. Background alpha black, HP bg `0xFF111122`, fill accent, glow `0x33CC55FF`, text `0xFFCCCCCC`, HP text `0xFFFFFFFF`; scale/fade by animation mode; 2D/3D anchors HEAD/BODY/FEET; 18 particle modes. |
 | `trinket` | `TrinketRenderer` | Inventory overlay; physics state; icon `8..32` px; 10 icons; 8 sounds; trail/particles per settings; screen/additive pipelines for tails. |
-| `watermark` | `WatermarkHudRenderer` | Line height `16`, icon `10`, padding `5`, separator width `10`, radius `3`, max width `300`. Colours `0xB21C1C22`, `0xFF3A3A42`, `0xFFD4D4D8`, separator `0xBF747484`, accent fallback `0xFFCC55FF`. Mono = one horizontal box with separators; Split = one box per component. Components: icon, client name, role, user, FPS, server IP, ping, memory %, CPU %. |
+| `watermark` | `WatermarkHudRenderer` | Line height `16`, icon `10`, padding `5`, separator width `10`, radius `3`, max width `300`. Colours `0xB31C1C22`, `0xFF3A3A42`, `0xFFD4D4D8`, separator `0xBF747484`, accent fallback `0xFFCC55FF`. Mono = one horizontal box with separators; Split = one box per component. Components: icon, client name, role, user, FPS, server IP, ping, memory %, CPU %. |
 
 ## C.1 Surface coverage
 
