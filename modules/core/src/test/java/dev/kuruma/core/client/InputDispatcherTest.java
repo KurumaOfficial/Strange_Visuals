@@ -66,12 +66,22 @@ class InputDispatcherTest {
         }
     }
 
+    /** A switchable feature for binding tests. */
+    private static final class ToggleProbe extends Feature {
+        private ToggleProbe(String id) {
+            super(id, FeatureCategory.VISUALS);
+        }
+    }
+
     private final DefaultServiceRegistry services = new DefaultServiceRegistry();
     private final InputDispatcher dispatcher = new InputDispatcher(services);
 
-    private FeatureManager catalogWith(KeyBindProbe keyBind) {
+    private FeatureManager catalogWith(KeyBindProbe keyBind, Feature... extra) {
         FeatureManager manager = new FeatureManager(services);
         manager.register(keyBind);
+        for (Feature feature : extra) {
+            manager.register(feature);
+        }
         manager.freeze();
         services.register(FeatureCatalog.class, manager);
         return manager;
@@ -139,6 +149,70 @@ class InputDispatcherTest {
         assertFalse(dispatcher.pressed(GLFW.GLFW_KEY_1));
         assertFalse(dispatcher.pressed(KeyBindSetting.UNBOUND));
         assertEquals(0, menu.opens + menu.closes);
+    }
+
+    @Test
+    void aBoundFeatureTogglesOnItsKey() {
+        FeatureManager manager = catalogWith(
+            new KeyBindProbe(GLFW.GLFW_KEY_RIGHT_SHIFT), new ToggleProbe("fog"));
+        manager.setBind("fog", GLFW.GLFW_KEY_R);
+
+        assertTrue(dispatcher.pressed(GLFW.GLFW_KEY_R));
+        assertTrue(manager.isEnabled("fog"));
+
+        assertTrue(dispatcher.pressed(GLFW.GLFW_KEY_R));
+        assertFalse(manager.isEnabled("fog"));
+    }
+
+    @Test
+    void aBindChangeIsPickedUpWithoutRestart() {
+        FeatureManager manager = catalogWith(
+            new KeyBindProbe(GLFW.GLFW_KEY_RIGHT_SHIFT), new ToggleProbe("fog"));
+        manager.setBind("fog", GLFW.GLFW_KEY_R);
+        assertTrue(dispatcher.pressed(GLFW.GLFW_KEY_R));
+        assertTrue(manager.isEnabled("fog"));
+
+        manager.setBind("fog", GLFW.GLFW_KEY_T);
+
+        assertFalse(dispatcher.pressed(GLFW.GLFW_KEY_R), "the old key must be free at once");
+        assertTrue(dispatcher.pressed(GLFW.GLFW_KEY_T));
+        assertFalse(manager.isEnabled("fog"));
+    }
+
+    @Test
+    void theMenuKeyWinsOverAFeatureBinding() {
+        ProbeMenu menu = new ProbeMenu();
+        services.register(MenuService.class, menu);
+        FeatureManager manager = catalogWith(new KeyBindProbe(FALLBACK), new ToggleProbe("fog"));
+        manager.setBind("fog", FALLBACK);
+
+        assertTrue(dispatcher.pressed(FALLBACK));
+
+        assertEquals(1, menu.opens);
+        assertFalse(manager.isEnabled("fog"), "the menu owns its key");
+    }
+
+    @Test
+    void duplicateBindingsKeepTheFirstFeature() {
+        FeatureManager manager = catalogWith(
+            new KeyBindProbe(GLFW.GLFW_KEY_RIGHT_SHIFT), new ToggleProbe("fog"), new ToggleProbe("time"));
+        manager.setBind("fog", GLFW.GLFW_KEY_R);
+        manager.setBind("time", GLFW.GLFW_KEY_R);
+
+        assertTrue(dispatcher.pressed(GLFW.GLFW_KEY_R));
+
+        assertTrue(manager.isEnabled("fog"));
+        assertFalse(manager.isEnabled("time"));
+    }
+
+    @Test
+    void aKeyWithoutABindingIsLeftToVanillaEvenWhenOthersAreBound() {
+        FeatureManager manager = catalogWith(
+            new KeyBindProbe(GLFW.GLFW_KEY_RIGHT_SHIFT), new ToggleProbe("fog"));
+        manager.setBind("fog", GLFW.GLFW_KEY_R);
+
+        assertFalse(dispatcher.pressed(GLFW.GLFW_KEY_1));
+        assertFalse(manager.isEnabled("fog"));
     }
 
     @Test
