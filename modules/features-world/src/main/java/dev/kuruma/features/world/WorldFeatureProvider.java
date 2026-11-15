@@ -8,7 +8,6 @@ public final class WorldFeatureProvider implements FeatureProvider {
 
     @Override
     public void registerFeatures(FeatureRegistry registry) {
-        registry.register(new BrightFeature());
         registry.register(new FogFeature());
         registry.register(new TimeFeature());
     }
