@@ -11,5 +11,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new KeyBindFeature());
         registry.register(new AspectRatioFeature());
         registry.register(new WatermarkFeature());
+        registry.register(new ModulesListFeature());
     }
 }
