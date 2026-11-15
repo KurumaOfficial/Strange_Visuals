@@ -937,3 +937,36 @@ Fog, акцент включения. Отдельный прогон с `zzz` �
 
 `feat: theme search filters features across categories`
 
+## 2026-11-15 — сессия 25
+
+### Holo RECODE: проверенная документация
+
+- прочитаны все 15 документов Holo RECODE 1.21.4 (~8 700 строк), README — лично, целиком;
+- создан `Docs/HOLO_RECODE/`: архитектурные законы, метод аудита, уроки Fix/001–004,
+  проверенные GUI/HUD-константы, карта 19 текущих и 31 будущей функции, инвентаризация 413 файлов
+  и `REVIEW.md` с конкретными ошибками оригинала;
+- сверено с SOUP: палитра (6 из 8 hex в Holo-анализе неверны), Theme 1 (`322×233`, rail
+  `11/49/25`, selection `17×17`, card `28/46`, content top `42`), checkbox round `1.5`,
+  ColorWindow `150×165`, ветка Armor с выключенным HotBar;
+- проверено, что `CoreShaderRegistrationCallback` в Fabric API 1.21.4 действительно отсутствует:
+  утверждение Holo верно, ошибкой не является;
+- в `MASTER_PROMPT.md` исправлены унаследованные HUD-токены `0xB21B1B22 → 0xB21C1C22`,
+  `0xFF3B3B42 → 0xFF3A3A42`, `0x803B3B42 → 0xBF747484`; добавлен обязательный раздел
+  `Docs/HOLO_RECODE/` в reading contract.
+
+Код не менялся: это документационный гейт. Ошибки Holo не перенесены; статусы и счётчики чужого
+проекта не используются.
+
+### Проверка
+
+`./gradlew build` → `BUILD SUCCESSFUL`, `kuruma-0.1.0.jar: 7 nested modules verified`.
+Все относительные ссылки внутри `Docs/HOLO_RECODE/` разрешаются.
+
+### Состояние
+
+7 модулей, 213 тестов, бандл `7 nested modules verified`.
+
+### Коммит
+
+`docs: add verified Holo RECODE architecture reference`
+
