@@ -10,13 +10,17 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
+import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.gui.GuiTheme;
+import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.api.render.GuiRenderBridge;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.style.StyleService;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.module.ModuleSource;
 import java.io.IOException;
@@ -136,7 +140,41 @@ class CompositionRootTest {
         assertTrue(services.isRegistered(FeatureCatalog.class));
         assertTrue(services.isRegistered(ClientTick.class));
         assertTrue(services.isRegistered(ClientInput.class));
-        assertEquals(List.of(GuiRenderBridge.ENTRYPOINT, FeatureProvider.ENTRYPOINT), modules.requestedKeys);
+        assertTrue(services.isRegistered(StyleService.class));
+        assertEquals(List.of(GuiRenderBridge.ENTRYPOINT, GuiThemeProvider.ENTRYPOINT, FeatureProvider.ENTRYPOINT),
+            modules.requestedKeys);
+    }
+
+    @Test
+    void aThemeProviderInstallsTheMenuServiceAndActivatesItsTheme() {
+        GuiTheme theme = new GuiTheme() {
+            @Override
+            public String id() {
+                return "test_theme";
+            }
+
+            @Override
+            public String nameKey() {
+                return "gui.theme.test.name";
+            }
+
+            @Override
+            public String descriptionKey() {
+                return "gui.theme.test.desc";
+            }
+
+            @Override
+            public net.minecraft.client.gui.screens.Screen createScreen(dev.kuruma.api.gui.GuiThemeContext context) {
+                return null;
+            }
+        };
+        modules.add(GuiThemeProvider.class, "kuruma_gui_test", () -> List.of(theme));
+
+        start();
+
+        ServiceRegistry services = KurumaRuntime.services();
+        assertTrue(services.isRegistered(MenuService.class));
+        assertEquals("test_theme", services.require(StyleService.class).activeGuiTheme());
     }
 
     @Test

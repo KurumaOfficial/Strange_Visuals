@@ -15,7 +15,7 @@
       "settings": { "style": "MONO", "showbackground": true }
     }
   },
-  "styles": { "gui": "soup", "hud": "soup" }
+  "styles": { "gui": "kuruma_gui_theme_1", "hud": "kuruma_hud_theme_1" }
 }
 ```
 

@@ -12,7 +12,7 @@
 | 2 | Рендер | проверен в игре: HUD рисует своими пайплайнами |
 | 3 | Жизненный цикл `core`, `hooks` | пройден, проверен в живом мире |
 | 4 | Функции | 19 функций; HUD и свет подтверждены снимками |
-| 5 | Стиль GUI и стиль HUD по SOUP | не начата |
+| 5 | Стиль GUI и стиль HUD по SOUP | начата: контракты, `MenuService`, первый экран Theme 1 (Features) |
 | 6+ | Переключение стилей, главное меню, devtools, приёмка | не начаты |
 
 ## 2026-11-15 — сессия 1
@@ -833,4 +833,42 @@ HUD-функция со счётчиками предметов. Настрой�
 ### Коммит
 
 `feat: consumable hud with item counts and three layouts`
+
+## 2026-11-15 — сессия 22
+
+### GUI Theme 1: контракты, `MenuService` и первый экран
+
+Заложен слой GUI-стилей и меню:
+
+- `GuiTheme`, `GuiThemeProvider`, `GuiThemeRegistry`, `GuiThemeContext`, `MenuState`/`MenuStateCarrier`
+  в `api`; `StyleService` — единственный источник активного/дефолтного стиля;
+- `GuiThemeRegistryImpl`, `StyleServiceImpl`, `MenuServiceImpl`, `GuiThemeContextImpl` в `core`;
+- `MenuService` регистрируется только при установленной теме; экран создаётся на каждое открытие,
+  ошибка темы логируется и оставляет меню закрытым;
+- новый модуль `gui-soup` (`gui-style`) с темой `kuruma_gui_theme_1` и `Theme1Screen`:
+  панель 322×233, рельс категорий, две колонки карточек, скролл, клик-переключение, `MenuState`.
+
+Геометрия вынесена в `Theme1Layout` и проверена `Theme1LayoutTest` (центрирование по ТЗ, карточки,
+скролл, hit-test рельса и карточек). Тесты реестра, `StyleService` и отказных путей `MenuService`
+добавлены; успешное открытие требует настоящего `Screen`, поэтому проверяется в игре.
+
+### Живая проверка
+
+Временный зонд открыл меню, нажал рельс WORLD и первую карточку: `fog` стал `true`, меню осталось
+открытым. Снимок — `Docs/evidence/menu-theme1.png`; лог: `GUI themes installed: 1`,
+`Active styles: gui 'kuruma_gui_theme_1'`.
+
+### Что осталось (B-16)
+
+Иконки Soup и header-виджеты, страницы Home/Stats/Search, style picker, tooltips, drag, hover-
+анимации и pixel parity; затем HUD Theme 1. Рельс пока использует короткие подписи — это
+зафиксировано в `ADR/0008`.
+
+### Состояние
+
+7 модулей, 19 функций, тесты зелёные, бандл `7 nested modules verified`.
+
+### Коммит
+
+`feat: gui theme contracts and the first menu screen`
 

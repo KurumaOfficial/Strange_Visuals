@@ -16,4 +16,9 @@ public interface MenuService {
 
     /** Closes the menu if it is open. Does nothing otherwise. */
     void close();
+
+    /** Id of the GUI theme that would build the screen; empty when no theme is installed. */
+    default String activeThemeId() {
+        return "";
+    }
 }

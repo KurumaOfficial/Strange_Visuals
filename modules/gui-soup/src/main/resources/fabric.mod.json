@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "${module_id}",
+  "version": "${version}",
+  "name": "${module_name}",
+  "description": "${module_description}",
+  "environment": "client",
+  "license": "All-Rights-Reserved",
+  "entrypoints": {
+    "kuruma:theme_gui": [
+      "dev.kuruma.gui.soup.Theme1Provider"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "kuruma_api": "${version}",
+    "kuruma_render": "${version}"
+  }
+}

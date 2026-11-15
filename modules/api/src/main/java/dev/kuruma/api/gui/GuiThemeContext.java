@@ -1,0 +1,28 @@
+package dev.kuruma.api.gui;
+
+import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.style.StyleService;
+import net.minecraft.client.Minecraft;
+
+/** Everything a theme may use while building and drawing its screen. */
+public interface GuiThemeContext {
+
+    Minecraft client();
+
+    FeatureCatalog features();
+
+    LocalizationService localization();
+
+    StyleService styles();
+
+    GuiThemeRegistry themes();
+
+    /** Logical width of the game window in GUI pixels. */
+    int screenWidth();
+
+    /** Logical height of the game window in GUI pixels. */
+    int screenHeight();
+
+    double guiScale();
+}
