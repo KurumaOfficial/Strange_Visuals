@@ -18,6 +18,7 @@
 | две колонки карточек | снимок: Fog, Light / Time, Bright |
 | клик по рельсу и карточке | лог: WORLD выбран, `fog enabled=true` |
 | поиск по функциям | `menu-search.png`; зонд ввёл `fog`, карточка Fog осталась одна, клик включил `fog` |
+| пустой результат поиска | `menu-search-empty.png`; запрос `zzz`: «Nothing found» и подсказка |
 | MenuState и геометрия | `Theme1LayoutTest` (центрирование, карточки, скролл, hit-test) |
 
 Пока нет: header-виджетов (home/user card), страниц Home/Stats, полного редактирования поиска
