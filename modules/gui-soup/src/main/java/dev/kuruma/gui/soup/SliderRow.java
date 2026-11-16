@@ -78,7 +78,7 @@ final class SliderRow extends SettingRow {
         ui.fill(trackX, trackY, TRACK, 1, 0, SoupColors.alpha(SoupColors.TRACK, alpha));
         dev.kuruma.render.Draw.gradientRect(ui.graphics, trackX, trackY, shown, 1, 0, accent, darker, darker, accent);
         float knob = Math.clamp(x + width - TRACK + shown, 0, x + width - 4);
-        ui.fill(knob - 10, trackY - 2.5f, 6, 6, 3, SoupColors.alpha(SoupColors.MAIN_GUI, alpha));
+        ui.fill(knob - 10, trackY - 2.5f, 6, 6, 3, SoupColors.alpha(SoupColors.mainGui(), alpha));
         ui.fill(knob - 8.8f, trackY - 1.5f, 4, 4, 2, accent);
 
         drawName(ui);

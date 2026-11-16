@@ -23,7 +23,7 @@ final class CheckBox {
         tick.direction(state);
         int opacity = (int) fill.value();
         int fillColor = state ? ui.accent : SoupColors.guiRect(1);
-        int outline = state ? ui.accent : SoupColors.OUTLINE;
+        int outline = state ? ui.accent : SoupColors.outline();
         ui.box(x, y, SIZE, SIZE, 1.5f, 2, 0.5f, SoupColors.alpha(SoupColors.opacity(fillColor, opacity), alpha),
             SoupColors.alpha(outline, alpha));
         float scale = tick.value() / 8.0f;

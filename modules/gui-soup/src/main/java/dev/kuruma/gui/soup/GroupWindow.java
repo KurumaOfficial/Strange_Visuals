@@ -63,8 +63,8 @@ final class GroupWindow implements MenuWindow {
         shownScroll += (scroll - shownScroll) * 0.1f;
 
         ui.pushScale(x + WIDTH / 2, y + height / 2, scale.value());
-        ui.box(x, y, WIDTH, height, 4, 2, 1, SoupColors.guiRect(1), SoupColors.OUTLINE);
-        ui.text(TITLE_SIZE, ui.lang.get(group.nameKey()), x + 9, y + 10, SoupColors.TEXT);
+        ui.box(x, y, WIDTH, height, 4, 2, 1, SoupColors.guiRect(1), SoupColors.outline());
+        ui.text(TITLE_SIZE, ui.lang.get(group.nameKey()), x + 9, y + 10, SoupColors.text());
         if (limited) {
             ui.clip(x, y + 23, WIDTH, height - 28);
         }

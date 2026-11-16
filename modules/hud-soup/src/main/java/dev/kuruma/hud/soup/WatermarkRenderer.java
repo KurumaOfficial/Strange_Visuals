@@ -73,6 +73,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (box.width() <= 0) {
             return;
         }
+        SoupPalette.use(theme.palette());
         if (view.layout() == WatermarkView.Layout.SPLIT && !splitReported) {
             splitReported = true;
             LOGGER.warn("The Split watermark layout is not drawn by the Soup style yet; Mono is used");
@@ -84,9 +85,9 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             float pixel = (float) (1.0 / Minecraft.getInstance().getWindow().getGuiScale());
             Draw.frosted(graphics, x, y, box.width(), LINE_HEIGHT, 3, Argb.fade(SoupPalette.rect(0.7f), opacity));
             Draw.outline(graphics, x, y, box.width(), LINE_HEIGHT, 3, 2 * pixel,
-                Argb.fade(SoupPalette.OUTLINE, opacity));
+                Argb.fade(SoupPalette.outline(1, 1), opacity));
         }
-        int textColor = Argb.fade(SoupPalette.TEXT, opacity);
+        int textColor = Argb.fade(SoupPalette.text(1), opacity);
         int accent = Argb.fade(theme.accent(), opacity);
         int separator = Argb.fade(separatorColor(view), opacity);
         float cursor = x + PADDING;

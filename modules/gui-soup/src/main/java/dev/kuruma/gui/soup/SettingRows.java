@@ -39,11 +39,7 @@ final class SettingRows {
                 LOGGER.warn("Setting '{}' is text, which the soup menu cannot edit yet; it is not shown", text.id());
                 yield null;
             }
-            case MultiColorSetting colors -> {
-                LOGGER.warn("Setting '{}' is a colour list, which the soup menu cannot edit yet; it is not shown",
-                    colors.id());
-                yield null;
-            }
+            case MultiColorSetting colors -> new MultiColorRow(colors, host);
         };
     }
 

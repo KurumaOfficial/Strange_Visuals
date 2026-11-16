@@ -1,5 +1,7 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.Palette;
+
 /**
  * The reference's dark palette and the colour arithmetic its menu is drawn with.
  *
@@ -9,19 +11,41 @@ package dev.kuruma.gui.soup;
  */
 final class SoupColors {
 
-    static final int MAIN_GUI = 0xFF1A1A20;
-    static final int GUI_RECT = 0xFF1E1E24;
-    static final int GUI_RECT_2 = 0xFF22222A;
-    static final int RECT_DARKER = 0xFF181820;
-    static final int TEXT = 0xFFD4D4D8;
-    static final int DESCRIPTION = 0xFF878894;
-    static final int OUTLINE = 0xFF3A3A42;
+    /** The reference's dark palette; in effect until the screen hands over the client's palette. */
+    private static final Palette DARK = new Palette(0xFF1A1A20, 0xFF1E1E24, 0xFF22222A, 0xFF1C1C22, 0xFF181820,
+        0xFFD4D4D8, 0xFF878894, 0xFF3A3A42, 0xFF4ADE80, true);
+    private static Palette palette = DARK;
     /** Colour of a key name on a bind tag. */
     static final int BIND_TEXT = 0xFF878894;
     /** The empty part of a slider track. */
     static final int TRACK = 0x2D2E414D;
 
     private SoupColors() {
+    }
+
+    /** The palette of this frame; the menu sets it before it draws. */
+    static void use(Palette current) {
+        palette = current;
+    }
+
+    static int mainGui() {
+        return palette.mainGui();
+    }
+
+    static int text() {
+        return palette.text();
+    }
+
+    static int description() {
+        return palette.description();
+    }
+
+    static int outline() {
+        return palette.outline();
+    }
+
+    static int rect(float alpha) {
+        return alpha(palette.rect(), alpha);
     }
 
     /** {@code color} with its alpha multiplied by {@code factor}. */
@@ -36,24 +60,24 @@ final class SoupColors {
     }
 
     static int guiRect(float alpha) {
-        return alpha(GUI_RECT, alpha);
+        return alpha(palette.guiRect(), alpha);
     }
 
     static int guiRect2(float alpha) {
-        return alpha(GUI_RECT_2, alpha);
+        return alpha(palette.guiRect2(), alpha);
     }
 
     static int text(float alpha) {
-        return alpha(TEXT, alpha);
+        return alpha(palette.text(), alpha);
     }
 
     static int outline(float alpha) {
-        return alpha(OUTLINE, alpha);
+        return alpha(palette.outline(), alpha);
     }
 
     /** The outline with its alpha scaled and every channel divided by {@code brightness}. */
     static int outline(float alpha, float brightness) {
-        int color = alpha(OUTLINE, alpha);
+        int color = alpha(palette.outline(), alpha);
         int r = Math.min(255, Math.round((color >> 16 & 0xFF) / brightness));
         int g = Math.min(255, Math.round((color >> 8 & 0xFF) / brightness));
         int b = Math.min(255, Math.round((color & 0xFF) / brightness));

@@ -80,10 +80,10 @@ final class ChoiceRow extends SettingRow implements Dropdown {
     void render(Ui ui) {
         list.open(open);
         float buttonY = buttonY();
-        ui.box(x + width - 75 + 2 + 5, buttonY, 66 - 5, 14, 2, 2, 0, SoupColors.guiRect(1), SoupColors.OUTLINE);
+        ui.box(x + width - 75 + 2 + 5, buttonY, 66 - 5, 14, 2, 2, 0, SoupColors.guiRect(1), SoupColors.outline());
         int index = chosen.getAsInt();
         if (index >= 0) {
-            ui.text(BUTTON_TEXT, labels[index], x + width - 75 + 3 + 2 + 5, buttonY + 6, SoupColors.TEXT);
+            ui.text(BUTTON_TEXT, labels[index], x + width - 75 + 3 + 2 + 5, buttonY + 6, SoupColors.text());
         }
         int clear = SoupColors.guiRect(0);
         int solid = SoupColors.guiRect(1);

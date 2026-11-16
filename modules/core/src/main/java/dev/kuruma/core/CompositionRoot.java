@@ -6,6 +6,7 @@ import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.client.Notifications;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.Themes;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.feature.Feature;
@@ -28,7 +29,7 @@ import dev.kuruma.core.hud.HudHost;
 import dev.kuruma.core.client.MenuServiceImpl;
 import dev.kuruma.core.client.NotificationService;
 import dev.kuruma.core.localization.ClasspathLocalization;
-import dev.kuruma.core.client.DefaultTheme;
+import dev.kuruma.core.client.ThemeHost;
 import dev.kuruma.core.client.OverrideRegistry;
 import dev.kuruma.core.client.VanillaHudService;
 import dev.kuruma.core.client.InputDispatcher;
@@ -133,7 +134,9 @@ public final class CompositionRoot {
             config.addSection(hud);
             services.register(VanillaHud.class, new VanillaHudService());
             services.register(Overrides.class, new OverrideRegistry());
-            services.register(ClientTheme.class, new DefaultTheme());
+            ThemeHost themeHost = new ThemeHost();
+            services.register(ClientTheme.class, themeHost);
+            services.register(Themes.class, themeHost);
             LocalizationService lang = new ClasspathLocalization("/assets/kuruma/lang", "en_us", modules.moduleIds());
             services.register(LocalizationService.class, lang);
 

@@ -16,8 +16,10 @@ final class SoupHudStyle implements HudStyle {
     static final String ID = "soup";
 
     private final Map<HudElementType<?>, HudRenderer<?>> renderers;
+    private final ClientTheme theme;
 
     SoupHudStyle(ClientTheme theme) {
+        this.theme = theme;
         this.renderers = Map.of(HudElements.WATERMARK, new WatermarkRenderer(theme));
     }
 
@@ -41,6 +43,7 @@ final class SoupHudStyle implements HudStyle {
     /** The reference draws guides as half-transparent text colour. */
     @Override
     public void drawGuide(GuiGraphics graphics, float x, float y, float width, float height) {
+        SoupPalette.use(theme.palette());
         Draw.rect(graphics, x, y, width, height, SoupPalette.text(0.5f));
     }
 }

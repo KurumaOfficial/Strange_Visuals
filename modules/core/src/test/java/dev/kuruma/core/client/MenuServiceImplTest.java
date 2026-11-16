@@ -91,7 +91,7 @@ class MenuServiceImplTest {
 
             @Override
             public dev.kuruma.api.client.ClientTheme theme() {
-                return () -> 0xFFE91E63;
+                return new DefaultTheme();
             }
 
             @Override

@@ -52,12 +52,12 @@ final class SearchBox {
         selected.direction(searching);
         ui.pushScale(x + width / 2, y + HEIGHT / 2, 1 + hover.value());
         float select = selected.value();
-        ui.box(x, y, width, HEIGHT, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.mix(SoupColors.OUTLINE, ui.accent, select));
+        ui.box(x, y, width, HEIGHT, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.mix(SoupColors.outline(), ui.accent, select));
         float progress = progress();
         float iconX = width < EXPANDED - 1
             ? lerp(progress, x + (COLLAPSED - ICON) / 2, x + width - ICON - 5)
             : x + width - ICON - 5;
-        ui.sprite(ICON_TEXTURE, iconX, y + (HEIGHT - ICON) / 2, ICON, ICON, SoupColors.mix(SoupColors.TEXT, ui.accent, select));
+        ui.sprite(ICON_TEXTURE, iconX, y + (HEIGHT - ICON) / 2, ICON, ICON, SoupColors.mix(SoupColors.text(), ui.accent, select));
         float textAlpha = Math.clamp((progress - 0.2f) / 0.6f, 0, 1);
         if (textAlpha > 0.01f) {
             ui.clip(x + 1, y, width - ICON - 8, HEIGHT);
@@ -66,7 +66,7 @@ final class SearchBox {
                 ui.regularText(TEXT_SIZE, completion.substring(text.length()), x + 4 + Ui.width(TEXT_SIZE, text),
                     y + HEIGHT / 2 - 1, hint);
             }
-            ui.text(TEXT_SIZE, text, x + 4, y + HEIGHT / 2 - 1, SoupColors.DESCRIPTION);
+            ui.text(TEXT_SIZE, text, x + 4, y + HEIGHT / 2 - 1, SoupColors.description());
             ui.unclip();
             if (typing && textAlpha > 0.5f && System.currentTimeMillis() % 1000 < 500) {
                 float caret = Ui.width(TEXT_SIZE, text.substring(0, cursor));

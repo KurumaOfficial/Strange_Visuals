@@ -27,7 +27,17 @@ class WorldFeaturesTest {
     @BeforeEach
     void services() {
         services.put(Overrides.class, overrides);
-        services.put(ClientTheme.class, () -> accent);
+        services.put(ClientTheme.class, new ClientTheme() {
+            @Override
+            public int accent(int offset) {
+                return accent;
+            }
+
+            @Override
+            public dev.kuruma.api.client.Palette palette() {
+                throw new UnsupportedOperationException();
+            }
+        });
     }
 
     @Test

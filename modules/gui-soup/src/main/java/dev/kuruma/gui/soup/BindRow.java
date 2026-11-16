@@ -35,7 +35,7 @@ final class BindRow extends SettingRow {
     @Override
     void render(Ui ui) {
         ui.box(x + width - tagWidth - 17, y + height / 2 - 5.75f, tagWidth + 10, 11.5f, 2, 2, 0,
-            SoupColors.guiRect(1), SoupColors.OUTLINE);
+            SoupColors.guiRect(1), SoupColors.outline());
         ui.text(TAG_TEXT, tag, x + width - 12 - tagWidth - 1, y + height / 2 - 1 + 0.25f, SoupColors.BIND_TEXT);
         drawName(ui);
     }

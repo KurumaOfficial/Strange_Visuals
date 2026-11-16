@@ -1,0 +1,35 @@
+package dev.kuruma.core.client;
+
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.Palette;
+import dev.kuruma.api.client.Themes;
+import java.util.Objects;
+
+/** The client's theme: whatever a theme feature put into effect, otherwise {@link DefaultTheme}. */
+public final class ThemeHost implements ClientTheme, Themes {
+
+    private final ClientTheme fallback = new DefaultTheme();
+    private volatile ClientTheme current = fallback;
+
+    @Override
+    public void use(ClientTheme theme) {
+        current = Objects.requireNonNull(theme, "theme");
+    }
+
+    @Override
+    public void release(ClientTheme theme) {
+        if (current == theme) {
+            current = fallback;
+        }
+    }
+
+    @Override
+    public int accent(int offset) {
+        return current.accent(offset);
+    }
+
+    @Override
+    public Palette palette() {
+        return current.palette();
+    }
+}

@@ -31,7 +31,8 @@
 | `SettingRow` и `ToggleRow`, `SliderRow`, `ChoiceRow`, `MultiChoiceRow`, `BindRow`, `ColorRow`, `GroupRow` | строки настроек; `SettingRows` выбирает строку по типу настройки |
 | `GroupWindow`, `ColorPicker` (`MenuWindow`) | окна групп и палитра поверх меню |
 | `SearchBox`, `OptionList`, `CheckBox` | поиск в шапке, раскрытый список, чекбокс |
-| `SoupColors`, `Motion`, `Smooth`, `Ui` | палитра и арифметика цветов SOUP, анимации, сглаживание, соглашения рисования |
+| `SoupColors`, `Motion`, `Smooth`, `Ui` | палитра темы клиента на этот кадр и арифметика цветов SOUP, анимации, сглаживание, соглашения рисования |
+| `MultiColorRow`, `ColorTarget` | строка списка цветов; палитра правит цвет настройки или ячейку списка |
 
 Сверка — пары снимков `Docs/evidence/2026-11-16/{soup,kuruma}_gui_*.png` при окне 1280×720 и
 масштабе 3. Чего ещё нет — `BACKLOG.md`, B-16b.

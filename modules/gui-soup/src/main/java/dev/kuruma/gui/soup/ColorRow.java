@@ -6,10 +6,12 @@ import dev.kuruma.api.setting.ColorSetting;
 final class ColorRow extends SettingRow {
 
     private final ColorSetting color;
+    private final ColorTarget target;
 
     ColorRow(ColorSetting color, MenuHost host) {
         super(color, host);
         this.color = color;
+        this.target = ColorTarget.of(color);
     }
 
     @Override
@@ -29,7 +31,7 @@ final class ColorRow extends SettingRow {
     void render(Ui ui) {
         drawName(ui);
         ui.fill(swatchX(), swatchY(), 7, 7, 3.5f, color.get());
-        ui.box(swatchX(), swatchY(), 7, 7, 3.5f, 2, 1, 0, SoupColors.OUTLINE);
+        ui.box(swatchX(), swatchY(), 7, 7, 3.5f, 2, 1, 0, SoupColors.outline());
     }
 
     @Override
@@ -38,7 +40,7 @@ final class ColorRow extends SettingRow {
             return true;
         }
         if (button == 0 && Ui.inside(mouseX, mouseY, swatchX(), swatchY(), 7, 7)) {
-            host.toggleColorPicker(color, mouseX, mouseY);
+            host.toggleColorPicker(target, mouseX, mouseY);
             return true;
         }
         return false;

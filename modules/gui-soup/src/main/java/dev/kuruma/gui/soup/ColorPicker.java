@@ -1,6 +1,5 @@
 package dev.kuruma.gui.soup;
 
-import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import java.awt.Color;
@@ -38,7 +37,7 @@ final class ColorPicker implements MenuWindow {
     private static final float FIELD_TEXT = 13;
     private static final int SELECTION = 0xFF5585E8;
 
-    final ColorSetting setting;
+    final ColorTarget setting;
     private final Motion scale = Motion.decelerate(200, 1);
     float x;
     float y;
@@ -58,7 +57,7 @@ final class ColorPicker implements MenuWindow {
 
     private enum Part { NONE, FIELD, HUE, ALPHA }
 
-    ColorPicker(ColorSetting setting, float x, float y) {
+    ColorPicker(ColorTarget setting, float x, float y) {
         this.setting = setting;
         this.x = x;
         this.y = y;
@@ -112,7 +111,7 @@ final class ColorPicker implements MenuWindow {
         }
         drag(ui.mouseX, ui.mouseY);
         ui.pushScale(x + WIDTH / 2, y + HEIGHT / 2, scale.value());
-        ui.box(x, y, WIDTH, HEIGHT, 6, 2, 1, SoupColors.MAIN_GUI, SoupColors.OUTLINE);
+        ui.box(x, y, WIDTH, HEIGHT, 6, 2, 1, SoupColors.mainGui(), SoupColors.outline());
 
         float fx = x + 6;
         float fy = y + 18.5f;
@@ -137,7 +136,7 @@ final class ColorPicker implements MenuWindow {
         float alphaX = Math.clamp(fx + 138 * alpha, fx, fx + 138 - 4);
         ui.box(alphaX, alphaY, 4, 4, 2, 3, 0, 0, 0xFFFFFFFF);
 
-        int fieldFill = SoupColors.alpha(0xFF1C1C22, 1);
+        int fieldFill = SoupColors.rect(1);
         int fieldEdge = SoupColors.outline(0.8f);
         ui.box(x + 6, y + 90.5f, 31, 14, 1.5f, 2, 0, fieldFill, fieldEdge);
         ui.text(FIELD_TEXT, ui.lang.get("gui.soup.hex"), x + 10, y + 96, 0xFFFFFFFF);
@@ -150,7 +149,7 @@ final class ColorPicker implements MenuWindow {
             float start = textX + Ui.width(FIELD_TEXT, "#");
             ui.fill(start, y + 93.5f, Ui.width(FIELD_TEXT, "#" + hex) - Ui.width(FIELD_TEXT, "#"), 8, 0, SELECTION);
         }
-        ui.text(FIELD_TEXT, "#" + hex, textX, y + 95, typing ? 0xFFFFFFFF : SoupColors.DESCRIPTION);
+        ui.text(FIELD_TEXT, "#" + hex, textX, y + 95, typing ? 0xFFFFFFFF : SoupColors.description());
         if (typing && !selectedAll && System.currentTimeMillis() % 1000 < 500) {
             float caret = Ui.width(FIELD_TEXT, "#" + hex.substring(0, cursor));
             ui.fill(textX + caret, y + 94, 0.5f, 7, 0, 0xFFFFFFFF);

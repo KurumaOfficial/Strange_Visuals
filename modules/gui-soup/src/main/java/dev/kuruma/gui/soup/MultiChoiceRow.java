@@ -82,13 +82,13 @@ final class MultiChoiceRow<E extends Enum<E>> extends SettingRow implements Drop
         list.open(open);
         int textX = (int) (x + width - 72 + 2);
         float buttonY = buttonY();
-        ui.box(textX - 3, buttonY, 66, 14, 2, 2, 0.5f, SoupColors.guiRect(0.5f), SoupColors.OUTLINE);
+        ui.box(textX - 3, buttonY, 66, 14, 2, 2, 0.5f, SoupColors.guiRect(0.5f), SoupColors.outline());
         ui.clip(textX - 1, buttonY, 62, 14);
         float cycle = cycleWidth;
         if (cycle - VISIBLE < 10) {
-            ui.text(BUTTON_TEXT, joinedText, textX, buttonY + 6, SoupColors.TEXT);
+            ui.text(BUTTON_TEXT, joinedText, textX, buttonY + 6, SoupColors.text());
         } else {
-            ui.text(BUTTON_TEXT, scrollingText, textX - scroll(cycle), buttonY + 6, SoupColors.TEXT);
+            ui.text(BUTTON_TEXT, scrollingText, textX - scroll(cycle), buttonY + 6, SoupColors.text());
         }
         ui.unclip();
         if (joinedWidth - VISIBLE > 0) {

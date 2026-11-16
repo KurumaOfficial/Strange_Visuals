@@ -145,17 +145,17 @@ final class FeatureCard {
             arrow.direction(collapsed);
             // The texture points up; folded it points up, open it points down.
             ui.pushRotation(x + 4 + 5, y + 4 + 5, -180 + arrow.value() * 180);
-            ui.sprite(ARROW, x + 4, y + 4, 10, 10, SoupColors.DESCRIPTION);
+            ui.sprite(ARROW, x + 4, y + 4, 10, 10, SoupColors.description());
             ui.pop();
         }
         float nameOffset = canCollapse() ? 18 : 9;
-        ui.text(NAME_SIZE, ui.lang.get(feature.nameKey()), x + nameOffset, y + 8, SoupColors.TEXT);
+        ui.text(NAME_SIZE, ui.lang.get(feature.nameKey()), x + nameOffset, y + 8, SoupColors.text());
         if (showEnable()) {
-            ui.text(NAME_SIZE, ui.lang.get("gui.soup.enable"), x + 9, y + 29, SoupColors.TEXT);
+            ui.text(NAME_SIZE, ui.lang.get("gui.soup.enable"), x + 9, y + 29, SoupColors.text());
             enable.render(ui, x + WIDTH - 16, y + 27, on, 1);
             if (feature.bindable()) {
                 ui.box(x + WIDTH - bindWidth - 15, y + 4.5f, bindWidth + 6, 9, 2, 2, 0, SoupColors.guiRect(1),
-                    SoupColors.OUTLINE);
+                    SoupColors.outline());
                 ui.text(BIND_SIZE, bindTag, x + WIDTH - 12 - bindWidth, y + 8, SoupColors.BIND_TEXT);
             }
         }

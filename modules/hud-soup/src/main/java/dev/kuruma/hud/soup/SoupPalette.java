@@ -1,5 +1,7 @@
 package dev.kuruma.hud.soup;
 
+import dev.kuruma.api.client.Palette;
+
 import dev.kuruma.render.Argb;
 
 /**
@@ -12,28 +14,33 @@ import dev.kuruma.render.Argb;
  */
 final class SoupPalette {
 
-    static final int RECT = 0xFF1C1C22;
-    static final int TEXT = 0xFFD4D4D8;
-    static final int OUTLINE = 0xFF3A3A42;
+    private static final Palette DARK = new Palette(0xFF1A1A20, 0xFF1E1E24, 0xFF22222A, 0xFF1C1C22, 0xFF181820,
+        0xFFD4D4D8, 0xFF878894, 0xFF3A3A42, 0xFF4ADE80, true);
+    private static Palette palette = DARK;
 
     private SoupPalette() {
     }
 
+    /** The client's palette for what is drawn next; renderers set it before they draw. */
+    static void use(Palette current) {
+        palette = current;
+    }
+
     /** The reference's {@code getRect(alpha)}. */
     static int rect(float alpha) {
-        return Argb.fade(RECT, alpha);
+        return Argb.fade(palette.rect(), alpha);
     }
 
     /** The reference's {@code getText(alpha)}. */
     static int text(float alpha) {
-        return Argb.fade(TEXT, alpha);
+        return Argb.fade(palette.text(), alpha);
     }
 
     /** The reference's {@code getOutline(alpha, brightness)}. */
     static int outline(float alpha, float brightness) {
-        int r = Math.min(255, Math.round((OUTLINE >> 16 & 0xFF) / brightness));
-        int g = Math.min(255, Math.round((OUTLINE >> 8 & 0xFF) / brightness));
-        int b = Math.min(255, Math.round((OUTLINE & 0xFF) / brightness));
+        int r = Math.min(255, Math.round((palette.outline() >> 16 & 0xFF) / brightness));
+        int g = Math.min(255, Math.round((palette.outline() >> 8 & 0xFF) / brightness));
+        int b = Math.min(255, Math.round((palette.outline() & 0xFF) / brightness));
         return Argb.fade(0xFF000000 | r << 16 | g << 8 | b, alpha);
     }
 }

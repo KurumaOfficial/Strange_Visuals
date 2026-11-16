@@ -5,7 +5,6 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
-import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.GuiTexture;
@@ -159,6 +158,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         ui.mouseY = mouseY;
         ui.pixel = (float) (1.0 / minecraft.getWindow().getGuiScale());
         ui.accent = context.theme().accent();
+        SoupColors.use(context.theme().palette());
         ui.screenWidth = width;
         ui.screenHeight = height;
 
@@ -197,14 +197,14 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     }
 
     private void drawBackground() {
-        ui.box(menuX, menuY, WIDTH, HEIGHT, 4, 2, 1, SoupColors.MAIN_GUI, SoupColors.OUTLINE);
+        ui.box(menuX, menuY, WIDTH, HEIGHT, 4, 2, 1, SoupColors.mainGui(), SoupColors.outline());
         ui.fill(menuX + 32, menuY + 28, 1, 207 - 2, 0, SoupColors.outline(0.5f, 1));
         ui.fill(menuX + 1, menuY + 27, 321, 1, 0, SoupColors.outline(0.5f, 1));
         String title = searching ? ui.lang.get("gui.soup.search") : ui.lang.get(category.nameKey());
         float titleX = menuX + 60 + search.progress() * 61;
         float titleWidth = Ui.width(TITLE_SIZE, title);
-        ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.OUTLINE);
-        ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.DESCRIPTION);
+        ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.outline());
+        ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.description());
     }
 
     private float railX() {
@@ -241,7 +241,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
                 selectionX = Smooth.approach(selectionX, railX(), ui.frameTicks, 4);
                 selectionY = Smooth.approach(selectionY, targetY, ui.frameTicks, 4);
             }
-            int outline = SoupColors.mix(SoupColors.OUTLINE, ui.accent, selectionColor.value());
+            int outline = SoupColors.mix(SoupColors.outline(), ui.accent, selectionColor.value());
             ui.box(selectionX - 3, selectionY - 3, 17, 17, 3, 2, 1, SoupColors.guiRect(0.5f), outline);
         }
         for (int i = 0; i < CATEGORIES.length; i++) {
@@ -250,7 +250,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             railSelected[i].direction(CATEGORIES[i] == current);
             railHover[i].direction(ui.hovered(x - 6, y - 6, 23, 23));
             ui.pushScale(x + 5.5f, y + 5.5f, 1 + railHover[i].value());
-            ui.sprite(ICONS[i], x, y, 11, 11, SoupColors.mix(SoupColors.DESCRIPTION, ui.accent, railSelected[i].value()));
+            ui.sprite(ICONS[i], x, y, 11, 11, SoupColors.mix(SoupColors.description(), ui.accent, railSelected[i].value()));
             ui.pop();
         }
     }
@@ -284,8 +284,10 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         heights = new float[count];
         ys = new float[count];
         for (int i = 0; i < count; i++) {
-            fixedColumns[i] = !searching && category == FeatureCategory.CLIENT
-                && "keybind".equals(shown.get(i).feature.id()) ? 1 : CardLayout.AUTO;
+            // The reference keeps Theme on the left and KeyBind on the right of the client page.
+            String id = shown.get(i).feature.id();
+            fixedColumns[i] = searching || category != FeatureCategory.CLIENT ? CardLayout.AUTO
+                : "theme".equals(id) ? 0 : "keybind".equals(id) ? 1 : CardLayout.AUTO;
         }
         CardLayout.assignColumns(count, fixedColumns, columns);
     }
@@ -362,10 +364,10 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         float boxY = above >= 10 ? above : menuY + 238;
         boxX = Math.max(10, Math.min(boxX, width - boxWidth - 10));
         boxY = Math.max(10, Math.min(boxY, height - boxHeight - 10));
-        ui.box(boxX, boxY, boxWidth, boxHeight, 4, 2, 1, SoupColors.guiRect(0.5f), SoupColors.OUTLINE);
+        ui.box(boxX, boxY, boxWidth, boxHeight, 4, 2, 1, SoupColors.guiRect(0.5f), SoupColors.outline());
         float lineY = boxY + 4 - 0.5f;
         for (String line : tooltipLines) {
-            ui.text(TOOLTIP_SIZE, line, boxX + 4, lineY, SoupColors.TEXT);
+            ui.text(TOOLTIP_SIZE, line, boxX + 4, lineY, SoupColors.text());
             lineY += step;
         }
     }
@@ -582,7 +584,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
 
     /** One colour picker at a time: the swatch of any colour closes an open picker. */
     @Override
-    public void toggleColorPicker(ColorSetting setting, double mouseX, double mouseY) {
+    public void toggleColorPicker(ColorTarget setting, double mouseX, double mouseY) {
         for (MenuWindow window : windows) {
             if (window instanceof ColorPicker open && !open.closing()) {
                 open.close();
