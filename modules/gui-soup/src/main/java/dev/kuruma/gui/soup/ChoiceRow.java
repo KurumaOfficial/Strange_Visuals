@@ -107,6 +107,7 @@ final class ChoiceRow extends SettingRow implements Dropdown {
             return true;
         }
         if (onButton(mouseX, mouseY)) {
+            host.sound("click");
             if (open) {
                 host.closeDropdown(this);
             } else {
@@ -118,6 +119,7 @@ final class ChoiceRow extends SettingRow implements Dropdown {
         if (open) {
             int line = list.lineAt(mouseX, mouseY, listX(), listY(), 66 - 5, keys.length);
             if (line >= 0) {
+                host.sound("click");
                 choose.accept(line);
                 return true;
             }

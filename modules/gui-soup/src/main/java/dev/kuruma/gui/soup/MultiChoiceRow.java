@@ -131,6 +131,7 @@ final class MultiChoiceRow<E extends Enum<E>> extends SettingRow implements Drop
             return true;
         }
         if (onButton(mouseX, mouseY)) {
+            host.sound("click");
             if (open) {
                 host.closeDropdown(this);
             } else {
@@ -156,6 +157,7 @@ final class MultiChoiceRow<E extends Enum<E>> extends SettingRow implements Drop
     /** Toggles one option and keeps the chosen ones in list order, as the reference does. */
     private void toggle(E option) {
         List<E> selected = new ArrayList<>(multi.value().selected());
+        host.sound(selected.contains(option) ? "turn_off_click" : "turn_on_click", 1.0f, 1.5f);
         if (!selected.remove(option)) {
             selected.add(option);
         }

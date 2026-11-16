@@ -18,6 +18,13 @@ interface MenuHost {
     /** Whether the window of {@code group} is open. */
     boolean groupOpen(dev.kuruma.api.setting.GroupSetting group);
 
+    /** Plays one of the client's sounds, as the reference's menu does on clicks. */
+    void sound(String name, float volume, float pitch);
+
+    default void sound(String name) {
+        sound(name, 1, 1);
+    }
+
     /** Whether the menu is being dragged; moving parts then follow without easing. */
     boolean dragging();
 }

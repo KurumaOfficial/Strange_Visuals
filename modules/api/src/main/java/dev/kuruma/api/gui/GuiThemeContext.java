@@ -19,6 +19,9 @@ public interface GuiThemeContext {
 
     GuiThemeRegistry themes();
 
+    /** The client's sounds, for the menu's clicks. */
+    dev.kuruma.api.client.Sounds sounds();
+
     /** The client's colours; the accent a style highlights with. */
     ClientTheme theme();
 

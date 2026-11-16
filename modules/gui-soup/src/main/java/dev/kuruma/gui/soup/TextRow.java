@@ -102,6 +102,7 @@ final class TextRow extends SettingRow {
             return true;
         }
         if (button == 0 && Ui.inside(mouseX, mouseY, fieldX, fieldY, FIELD_WIDTH, FIELD_HEIGHT)) {
+            host.sound("click");
             long now = System.currentTimeMillis();
             if (typing && now - lastClick < 250) {
                 selectionStart = 0;

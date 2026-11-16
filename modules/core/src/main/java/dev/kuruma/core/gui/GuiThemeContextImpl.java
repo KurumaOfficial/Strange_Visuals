@@ -17,19 +17,27 @@ public final class GuiThemeContextImpl implements GuiThemeContext {
     private final StyleService styles;
     private final GuiThemeRegistry themes;
     private final ClientTheme theme;
+    private final dev.kuruma.api.client.Sounds sounds;
 
     public GuiThemeContextImpl(
         FeatureCatalog features,
         LocalizationService localization,
         StyleService styles,
         GuiThemeRegistry themes,
-        ClientTheme theme
+        ClientTheme theme,
+        dev.kuruma.api.client.Sounds sounds
     ) {
+        this.sounds = Objects.requireNonNull(sounds, "sounds");
         this.theme = Objects.requireNonNull(theme, "theme");
         this.features = Objects.requireNonNull(features, "features");
         this.localization = Objects.requireNonNull(localization, "localization");
         this.styles = Objects.requireNonNull(styles, "styles");
         this.themes = Objects.requireNonNull(themes, "themes");
+    }
+
+    @Override
+    public dev.kuruma.api.client.Sounds sounds() {
+        return sounds;
     }
 
     @Override

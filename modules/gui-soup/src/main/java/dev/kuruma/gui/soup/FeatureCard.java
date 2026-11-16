@@ -48,7 +48,10 @@ final class FeatureCard {
     private float height;
     final int settingCount;
 
+    private final MenuHost host;
+
     FeatureCard(Feature feature, FeatureCatalog catalog, MenuHost host) {
+        this.host = host;
         this.feature = feature;
         this.catalog = catalog;
         for (Setting<?> setting : feature.settingList()) {
@@ -228,6 +231,7 @@ final class FeatureCard {
         if (canCollapse() && button == 0 && Ui.inside(mouseX, mouseY, x + 4, y + 4, 10, 10)) {
             collapsed = !collapsed;
             fold.direction(!collapsed);
+            host.sound(collapsed ? "turn_off_click" : "turn_on_click", 1.0f, 1.3f);
             return true;
         }
         if (rowsActive()) {
@@ -245,6 +249,7 @@ final class FeatureCard {
         }
         if (showEnable() && feature.bindable()) {
             if (button == 0 && Ui.inside(mouseX, mouseY, x + WIDTH - 15 - bindWidth, y + 8, bindWidth + 6, 9)) {
+                host.sound("click", 1.0f, binding ? 0.8f : 1.8f);
                 binding = !binding;
                 return true;
             }
@@ -254,11 +259,13 @@ final class FeatureCard {
                 if (button > 1) {
                     catalog.setBind(feature.id(), button);
                 }
+                host.sound(button > 1 ? "turn_on_click" : "turn_off_click", 1.0f, 1.3f);
                 binding = false;
                 return true;
             }
         }
         if (showEnable() && button == 0 && CheckBox.hit(mouseX, mouseY, x + WIDTH - 16, y + 27)) {
+            host.sound(catalog.isEnabled(feature.id()) ? "turn_off_click" : "turn_on_click");
             catalog.toggle(feature.id());
             return true;
         }
@@ -275,6 +282,7 @@ final class FeatureCard {
 
     boolean key(int key) {
         if (binding && feature.bindable()) {
+            host.sound(key == GLFW.GLFW_KEY_DELETE ? "turn_off_click" : "turn_on_click", 1.0f, 1.3f);
             catalog.setBind(feature.id(), key == GLFW.GLFW_KEY_DELETE ? -1 : key);
             binding = false;
             return true;

@@ -31,6 +31,7 @@ final class ToggleRow extends SettingRow {
             return true;
         }
         if (button == 0 && CheckBox.hit(mouseX, mouseY, x + width - 16, y + height / 2 - 3.5f)) {
+            host.sound(toggle.get() ? "turn_off_click" : "turn_on_click");
             toggle.set(!toggle.get());
             return true;
         }

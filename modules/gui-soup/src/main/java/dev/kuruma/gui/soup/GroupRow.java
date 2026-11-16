@@ -56,6 +56,7 @@ final class GroupRow extends SettingRow {
             return false;
         }
         if (group.hasToggle() && CheckBox.hit(mouseX, mouseY, x + width - 15, y + height / 2 - 3.5f)) {
+            host.sound(group.get() ? "turn_off_click" : "turn_on_click");
             group.set(!group.get());
             return true;
         }

@@ -70,6 +70,11 @@ class MenuServiceImplTest {
     private static GuiThemeContext context() {
         return new GuiThemeContext() {
             @Override
+            public dev.kuruma.api.client.Sounds sounds() {
+                return (name, volume, pitch) -> { };
+            }
+
+            @Override
             public Minecraft client() {
                 return null;
             }

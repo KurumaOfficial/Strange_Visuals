@@ -92,10 +92,15 @@ final class SliderRow extends SettingRow {
         float offset = (float) Math.clamp(mouseX - (x + width - TRACK - 9), 0, TRACK);
         float value = offset == 0 ? min()
             : BigDecimal.valueOf(offset / TRACK * (max() - min()) + min()).setScale(2, RoundingMode.HALF_UP).floatValue();
+        float before = integer != null ? integer.get() : floating.get();
         if (integer != null) {
             integer.set((int) value);
         } else {
             floating.set(value);
+        }
+        float after = integer != null ? integer.get() : floating.get();
+        if (after != before) {
+            host.sound("slider_step");
         }
     }
 
@@ -105,6 +110,7 @@ final class SliderRow extends SettingRow {
             return true;
         }
         if (button == 0 && onTrack(mouseX, mouseY)) {
+            host.sound("click");
             dragging = true;
             return true;
         }

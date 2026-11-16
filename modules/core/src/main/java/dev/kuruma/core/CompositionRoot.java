@@ -165,7 +165,8 @@ public final class CompositionRoot {
             if (guiStyles.available().isEmpty()) {
                 LOGGER.warn("No GUI style is installed; the menu key does nothing");
             } else {
-                GuiThemeContext context = new GuiThemeContextImpl(features, lang, styleService, guiThemes, services.require(ClientTheme.class));
+                GuiThemeContext context = new GuiThemeContextImpl(features, lang, styleService, guiThemes, services.require(ClientTheme.class),
+                    services.require(dev.kuruma.api.client.Sounds.class));
                 services.register(MenuService.class, new MenuServiceImpl(guiStyles, context));
             }
             config.load();
@@ -180,6 +181,7 @@ public final class CompositionRoot {
                 @Override
                 public void onEnabledChanged(Feature feature, boolean enabled) {
                     notifications.push(toggleMessage(lang, feature, enabled), TOGGLE_NOTICE_MILLIS);
+                    services.require(dev.kuruma.api.client.Sounds.class).play(enabled ? "module_enable" : "module_disable");
                 }
             });
             KurumaRuntime.markReady();

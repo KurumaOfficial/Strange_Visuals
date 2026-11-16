@@ -115,6 +115,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         super.added();
         open.direction(true);
         open.restart();
+        sound("gui_open");
         dragging = false;
         search.typing = false;
         lastFrame = System.nanoTime();
@@ -125,6 +126,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     public void onClose() {
         if (open.forwards()) {
             open.direction(false);
+            sound("gui_close");
         }
     }
 
@@ -426,6 +428,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         if (button == 0) {
             for (int i = 0; i < CATEGORIES.length; i++) {
                 if (Ui.inside(mouseX, mouseY, railX() - 6, railY(i) - 6, 23, 23)) {
+                    if (category != CATEGORIES[i] || searching) {
+                        sound("change_category", 2.0f, 1.3f);
+                    }
                     category = CATEGORIES[i];
                     searching = false;
                     return true;
@@ -592,10 +597,12 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     public void toggleColorPicker(ColorTarget setting, double mouseX, double mouseY) {
         for (MenuWindow window : windows) {
             if (window instanceof ColorPicker open && !open.closing()) {
+                sound("gui_close", 1.0f, 1.5f);
                 open.close();
                 return;
             }
         }
+        sound("gui_open", 1.0f, 1.5f);
         float x = (float) Math.max(0, Math.min(mouseX + 10, width - ColorPicker.WIDTH));
         float y = (float) Math.max(0, Math.min(mouseY + 10, height - ColorPicker.PLACEMENT_HEIGHT));
         windows.add(new ColorPicker(setting, (int) x, (int) y));
@@ -638,6 +645,11 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     @Override
     public boolean groupOpen(GroupSetting group) {
         return groupWindow(group) != null;
+    }
+
+    @Override
+    public void sound(String name, float volume, float pitch) {
+        context.sounds().play(name, volume, pitch);
     }
 
     @Override
