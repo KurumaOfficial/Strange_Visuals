@@ -43,6 +43,12 @@ public final class RuntimeBridge {
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
+    /** Tells the client of a totem pop; {@code true} when vanilla's totem particles are to be left out. */
+    public static boolean totemPopped(net.minecraft.world.entity.Entity entity) {
+        return KurumaRuntime.isReady()
+            && KurumaRuntime.services().require(dev.kuruma.api.client.TotemPops.class).pop(entity);
+    }
+
     /** Tells the client the local player jumped. */
     public static void jumped() {
         if (KurumaRuntime.isReady()) {

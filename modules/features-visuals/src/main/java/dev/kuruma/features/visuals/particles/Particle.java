@@ -15,6 +15,8 @@ public final class Particle {
     final float scale;
     final int colorOffset;
     final int maxAge;
+    /** The particle's own colour, for the vanilla colouring. */
+    int base = 0xFFFFFFFF;
     float x;
     float y;
     float z;
@@ -111,6 +113,12 @@ public final class Particle {
     /** Opacity between ticks: the age left over the lifetime, smoothly, at most 1. */
     float alpha(float partial) {
         return Math.clamp((age + 1 - partial) / maxAge, 0, 1);
+    }
+
+    /** Gives the particle its own colour, used when particles are coloured as vanilla's. */
+    public Particle base(int argb) {
+        base = argb;
+        return this;
     }
 
     public ParticleLook look() {

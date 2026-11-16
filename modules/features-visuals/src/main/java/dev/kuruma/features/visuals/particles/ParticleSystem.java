@@ -196,7 +196,7 @@ public final class ParticleSystem {
             c3 = colors.corner(particle.colorOffset + 180, alpha);
             c4 = colors.corner(particle.colorOffset + 270, alpha);
         } else {
-            c1 = c2 = c3 = c4 = colors.palette() == null ? colors.solid(particle, alpha)
+            c1 = c2 = c3 = c4 = colors.palette() == null || colors.own() ? colors.solid(particle, alpha)
                 : dev.kuruma.api.anim.ColorCycles.fade(
                     dev.kuruma.api.anim.ColorCycles.wave(colors.palette(), particle.colorOffset, colors.now()), alpha);
         }

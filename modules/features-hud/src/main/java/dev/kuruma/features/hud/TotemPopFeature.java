@@ -30,6 +30,7 @@ public final class TotemPopFeature extends Feature {
     private final IntPredicate keyListener = this::keyPressed;
     private Overrides overrides;
     private KeyPresses keys;
+    private dev.kuruma.api.client.TotemPops pops;
 
     public TotemPopFeature() {
         super("totempop", FeatureCategory.HUD);
@@ -39,6 +40,7 @@ public final class TotemPopFeature extends Feature {
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
         keys = services.require(KeyPresses.class);
+        pops = services.require(dev.kuruma.api.client.TotemPops.class);
         keys.addListener(keyListener);
     }
 
@@ -46,7 +48,7 @@ public final class TotemPopFeature extends Feature {
         if (code != fakeKey.get() || code == GLFW.GLFW_KEY_UNKNOWN) {
             return false;
         }
-        fakePop(Minecraft.getInstance());
+        fakePop(Minecraft.getInstance(), pops);
         return true;
     }
 
@@ -69,12 +71,15 @@ public final class TotemPopFeature extends Feature {
         overrides.set(OverrideSlots.TOTEM_VOLUME, volume.get());
     }
 
-    private static void fakePop(Minecraft minecraft) {
+    /** A pop on the player as the game shows one; a particles feature may draw in vanilla's place. */
+    private static void fakePop(Minecraft minecraft, dev.kuruma.api.client.TotemPops pops) {
         var player = minecraft.player;
         if (player == null || minecraft.level == null) {
             return;
         }
-        minecraft.particleEngine.createTrackingEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
+        if (!pops.pop(player)) {
+            minecraft.particleEngine.createTrackingEmitter(player, ParticleTypes.TOTEM_OF_UNDYING, 30);
+        }
         minecraft.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE,
             player.getSoundSource(), 1.0f, 1.0f, false);
         minecraft.gameRenderer.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
