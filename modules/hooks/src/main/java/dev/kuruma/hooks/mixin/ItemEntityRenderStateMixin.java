@@ -12,6 +12,19 @@ abstract class ItemEntityRenderStateMixin implements ItemGroundState {
     @Unique
     private boolean kuruma$onGround;
 
+    @Unique
+    private net.minecraft.world.item.ItemStack kuruma$stack = net.minecraft.world.item.ItemStack.EMPTY;
+
+    @Override
+    public net.minecraft.world.item.ItemStack kuruma$stack() {
+        return kuruma$stack;
+    }
+
+    @Override
+    public void kuruma$stack(net.minecraft.world.item.ItemStack stack) {
+        kuruma$stack = stack;
+    }
+
     @Override
     public boolean kuruma$onGround() {
         return kuruma$onGround;

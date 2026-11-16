@@ -19,7 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Item physics ({@link OverrideSlots#ITEM_PHYSICS}): no bobbing and no turning; the item scaled and
- * laid flat, spinning flat while in the air.
+ * laid flat, spinning flat while in the air. Also the item preview's look of dropped items
+ * ({@link OverrideSlots#ITEM_PREVIEW}): their scale and the tint of their block-entity model.
  */
 @Mixin(ItemEntityRenderer.class)
 abstract class ItemEntityRendererMixin {
@@ -28,6 +29,7 @@ abstract class ItemEntityRendererMixin {
         at = @At("TAIL"))
     private void kuruma$ground(ItemEntity item, ItemEntityRenderState state, float partialTick, CallbackInfo callbackInfo) {
         ((ItemGroundState) state).kuruma$onGround(item.onGround());
+        ((ItemGroundState) state).kuruma$stack(item.getItem());
     }
 
     @ModifyVariable(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
@@ -47,5 +49,14 @@ abstract class ItemEntityRendererMixin {
     private void kuruma$layFlat(ItemEntityRenderState state, PoseStack pose, SubmitNodeCollector collector,
                                 CameraRenderState camera, CallbackInfo callbackInfo) {
         RuntimeBridge.layItemFlat(pose, state.ageInTicks, ((ItemGroundState) state).kuruma$onGround());
+        RuntimeBridge.beginDroppedItem(pose, ((ItemGroundState) state).kuruma$stack(), ((ItemGroundState) state).kuruma$onGround());
+    }
+
+    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemEntityRenderer;submitMultipleFromCount(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ItemClusterRenderState;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V",
+            shift = At.Shift.AFTER))
+    private void kuruma$dropped(ItemEntityRenderState state, PoseStack pose, SubmitNodeCollector collector,
+                                CameraRenderState camera, CallbackInfo callbackInfo) {
+        RuntimeBridge.endDroppedItem();
     }
 }

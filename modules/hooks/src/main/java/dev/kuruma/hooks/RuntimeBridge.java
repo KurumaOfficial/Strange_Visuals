@@ -216,6 +216,50 @@ public final class RuntimeBridge {
         return swayed;
     }
 
+    /** Draws the item preview over a container screen, if one is set. */
+    public static void renderItemPreview(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.world.inventory.Slot hovered,
+                                         int mouseX, int mouseY) {
+        dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
+        if (preview != null) {
+            preview.render(graphics, hovered != null && hovered.hasItem() ? hovered.getItem()
+                : net.minecraft.world.item.ItemStack.EMPTY, mouseX, mouseY);
+        }
+    }
+
+    /** Whether the item preview replaces the tooltip of the hovered slot's stack. */
+    public static boolean previewReplacesTooltip(net.minecraft.world.inventory.Slot hovered) {
+        dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
+        return preview != null && hovered != null && hovered.hasItem() && preview.replacesTooltip(hovered.getItem());
+    }
+
+    /** The tint for a dropped item's block-entity model, set while that item is submitted; -1 for none. */
+    private static int droppedTint = -1;
+
+    /** Scales a dropped stack and remembers its tint for its model, as the item preview asks. */
+    public static void beginDroppedItem(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.world.item.ItemStack stack,
+                                        boolean onGround) {
+        dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
+        if (preview == null || stack == null || stack.isEmpty()) {
+            droppedTint = -1;
+            return;
+        }
+        float scale = preview.droppedScale(stack, onGround);
+        if (scale != 1) {
+            pose.scale(scale, scale, scale);
+        }
+        droppedTint = preview.droppedTint(stack, onGround);
+    }
+
+    /** Forgets the dropped item's tint once it is submitted. */
+    public static void endDroppedItem() {
+        droppedTint = -1;
+    }
+
+    /** The colour a shulker box model is submitted with: the dropped item's tint, or {@code color}. */
+    public static int shulkerColor(int color) {
+        return droppedTint == -1 ? color : droppedTint;
+    }
+
     /**
      * A camera environment value as features change it: the sky colour moved towards the
      * overriding one. Every other value passes unchanged.

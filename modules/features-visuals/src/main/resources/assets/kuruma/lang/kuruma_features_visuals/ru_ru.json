@@ -1066,5 +1066,7 @@
   "setting.screenfilters.tintcolor.name": "Цвет оттенка",
   "setting.screenfilters.tintcolor.desc": "Цвет оттенка",
   "setting.screenfilters.tintstrength.name": "Сила оттенка",
-  "setting.screenfilters.tintstrength.desc": "Насколько сильный оттенок"
+  "setting.screenfilters.tintstrength.desc": "Насколько сильный оттенок",
+  "feature.shulkerpreview.name": "Просмотр шалкеров",
+  "feature.shulkerpreview.desc": "Содержимое шалкеров в инвентаре и подсветка на земле"
 }

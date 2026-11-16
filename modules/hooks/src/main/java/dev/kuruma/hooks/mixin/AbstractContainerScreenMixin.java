@@ -8,9 +8,29 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Fast item moving in container screens (ItemScroller): scroll, shift-click and shift-drag. */
+/**
+ * Container screen hooks: the hovered item's preview (ShulkerPreview) and fast item moving
+ * (ItemScroller): scroll, shift-click and shift-drag.
+ */
 @Mixin(AbstractContainerScreen.class)
 abstract class AbstractContainerScreenMixin {
+
+    @org.spongepowered.asm.mixin.Shadow
+    protected net.minecraft.world.inventory.Slot hoveredSlot;
+
+    /**
+     * Every container screen asks for its tooltip once a frame, the recipe-book screens too (they
+     * draw themselves without the base screen's {@code render}): the preview is drawn there, and
+     * replaces the tooltip of the stacks it previews.
+     */
+    @Inject(method = "renderTooltip", at = @At("HEAD"), cancellable = true)
+    private void kuruma$preview(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY,
+                                org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        dev.kuruma.hooks.RuntimeBridge.renderItemPreview(graphics, hoveredSlot, mouseX, mouseY);
+        if (dev.kuruma.hooks.RuntimeBridge.previewReplacesTooltip(hoveredSlot)) {
+            callback.cancel();
+        }
+    }
 
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void kuruma$scroll(double x, double y, double horizontal, double vertical, CallbackInfoReturnable<Boolean> callback) {

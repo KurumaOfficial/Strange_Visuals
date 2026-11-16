@@ -41,6 +41,7 @@
     "RecipeBookComponentAccessor",
     "ScreenEffectRendererMixin",
     "ShaderManagerMixin",
+    "ShulkerBoxRendererMixin",
     "StringDecomposerMixin"
   ],
   "injectors": {

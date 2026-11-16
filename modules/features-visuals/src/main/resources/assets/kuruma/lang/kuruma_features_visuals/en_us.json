@@ -1066,5 +1066,7 @@
   "setting.screenfilters.tintcolor.name": "Tint Color",
   "setting.screenfilters.tintcolor.desc": "Colour of the tint",
   "setting.screenfilters.tintstrength.name": "Tint Strength",
-  "setting.screenfilters.tintstrength.desc": "How strong the tint is"
+  "setting.screenfilters.tintstrength.desc": "How strong the tint is",
+  "feature.shulkerpreview.name": "Shulker Preview",
+  "feature.shulkerpreview.desc": "See what shulker boxes hold and spot full ones on the ground"
 }
