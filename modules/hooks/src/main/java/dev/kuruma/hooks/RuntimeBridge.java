@@ -30,6 +30,24 @@ public final class RuntimeBridge {
     private RuntimeBridge() {
     }
 
+    /** Lets features draw into the world; once per frame from the main pass. */
+    public static void renderWorld(com.mojang.blaze3d.vertex.PoseStack pose,
+                                   net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        KurumaRuntime.services().require(dev.kuruma.api.client.WorldRender.class).render(pose, buffers,
+            minecraft.gameRenderer.getMainCamera().position(),
+            minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+    }
+
+    /** Whether a feature draws the block outline in vanilla's place. */
+    public static boolean blockOutlineHidden() {
+        return KurumaRuntime.isReady() && Boolean.TRUE.equals(KurumaRuntime.services().require(Overrides.class)
+            .get(dev.kuruma.api.client.OverrideSlots.BLOCK_OUTLINE_HIDDEN));
+    }
+
     /** Reports an attack of the player, {@code before} it is sent or after. */
     public static void attack(net.minecraft.world.entity.Entity target, boolean before) {
         if (!KurumaRuntime.isReady()) {

@@ -1,0 +1,40 @@
+package dev.kuruma.api.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Drawing into the world each frame, after entities and before the block outline.
+ *
+ * <p>Geometry is given relative to the camera: subtract {@link Context#camera()} from world
+ * positions. What a listener draws through {@link Context#buffers()} is flushed right after it, so
+ * it is depth-tested against the solid world and the entities.
+ */
+public interface WorldRender {
+
+    /** One frame's drawing state. */
+    interface Context {
+
+        PoseStack pose();
+
+        MultiBufferSource buffers();
+
+        /** The camera's position in the world. */
+        Vec3 camera();
+
+        float partialTick();
+    }
+
+    interface Listener {
+
+        void render(Context context);
+    }
+
+    void addListener(Listener listener);
+
+    void removeListener(Listener listener);
+
+    /** Called by the hooks module once per frame. */
+    void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float partialTick);
+}

@@ -24,6 +24,10 @@ public final class OverrideSlots {
     /** Volume multipliers of the player's attack sounds. */
     public static final OverrideSlot<AttackVolumes> ATTACK_VOLUMES = new OverrideSlot<>("attack_volumes", AttackVolumes.class);
 
+    /** {@code true} when a feature draws the outline of the looked-at block instead of vanilla. */
+    public static final OverrideSlot<Boolean> BLOCK_OUTLINE_HIDDEN =
+        new OverrideSlot<>("block_outline_hidden", Boolean.class);
+
     /** Names shown as something else in every text: the player's and, optionally, others. */
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);

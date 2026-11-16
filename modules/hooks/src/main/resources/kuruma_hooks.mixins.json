@@ -15,6 +15,7 @@
     "GuiRendererMixin",
     "GuiRenderStateMixin",
     "KeyboardHandlerMixin",
+    "LevelRendererMixin",
     "LightTextureMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",

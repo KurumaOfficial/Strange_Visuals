@@ -1,0 +1,13 @@
+package dev.kuruma.features.visuals;
+
+import dev.kuruma.api.feature.FeatureProvider;
+import dev.kuruma.api.feature.FeatureRegistry;
+
+/** The visuals feature pack: a provider only lists features. */
+public final class VisualsFeatureProvider implements FeatureProvider {
+
+    @Override
+    public void registerFeatures(FeatureRegistry registry) {
+        registry.register(new BlockHighlightFeature());
+    }
+}

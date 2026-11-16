@@ -8,6 +8,7 @@
     { "name": "features-client", "kind": "features" },
     { "name": "features-world", "kind": "features" },
     { "name": "features-hud", "kind": "features" },
+    { "name": "features-visuals", "kind": "features" },
     { "name": "gui-soup", "kind": "gui-style" },
     { "name": "hud-soup", "kind": "hud-style" }
   ]
