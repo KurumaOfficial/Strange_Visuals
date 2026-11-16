@@ -24,6 +24,10 @@ public final class HudElements {
         new HudElementType<>("notifications", NotificationsView.class, 0, 50);
     public static final HudElementType<HotKeysView> HOT_KEYS =
         new HudElementType<>("hotkeys", HotKeysView.class, 300, 10);
+    public static final HudElementType<CooldownsView> COOLDOWNS =
+        new HudElementType<>("cooldowns", CooldownsView.class, 120, 10);
+    public static final HudElementType<InventoryView> INVENTORY =
+        new HudElementType<>("inventory", InventoryView.class, 390, 10);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

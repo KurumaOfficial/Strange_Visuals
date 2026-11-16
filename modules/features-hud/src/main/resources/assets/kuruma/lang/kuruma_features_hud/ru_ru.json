@@ -76,5 +76,21 @@
   "setting.hotkeys.darkenheader.name": "Затемнение шапки",
   "setting.hotkeys.darkenheader.desc": "Сделать шапку темнее области контента",
   "setting.hotkeys.header.name": "Шапка",
-  "setting.hotkeys.header.desc": "Настройки отображения шапки"
+  "setting.hotkeys.header.desc": "Настройки отображения шапки",
+  "feature.cooldowns.name": "Перезарядка",
+  "feature.cooldowns.desc": "Отображать перезарядку предметов",
+  "setting.cooldowns.showheader.name": "Показывать шапку",
+  "setting.cooldowns.showheader.desc": "Отображать шапку с названием и иконкой",
+  "setting.cooldowns.darkenheader.name": "Затемнение шапки",
+  "setting.cooldowns.darkenheader.desc": "Сделать шапку темнее области контента",
+  "setting.cooldowns.header.name": "Шапка",
+  "setting.cooldowns.header.desc": "Настройки отображения шапки",
+  "feature.inventory.name": "Инвентарь",
+  "feature.inventory.desc": "Отображать предпросмотр инвентаря",
+  "setting.inventory.showheader.name": "Показывать шапку",
+  "setting.inventory.showheader.desc": "Отображать шапку с названием и иконкой",
+  "setting.inventory.darkenheader.name": "Затемнение шапки",
+  "setting.inventory.darkenheader.desc": "Сделать шапку темнее области контента",
+  "setting.inventory.header.name": "Шапка",
+  "setting.inventory.header.desc": "Настройки отображения шапки"
 }

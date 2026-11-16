@@ -76,5 +76,21 @@
   "setting.hotkeys.darkenheader.name": "Darken Header",
   "setting.hotkeys.darkenheader.desc": "Darker header",
   "setting.hotkeys.header.name": "Header",
-  "setting.hotkeys.header.desc": "Header display settings"
+  "setting.hotkeys.header.desc": "Header display settings",
+  "feature.cooldowns.name": "Cooldowns",
+  "feature.cooldowns.desc": "Item cooldowns",
+  "setting.cooldowns.showheader.name": "Show Header",
+  "setting.cooldowns.showheader.desc": "Header with title and icon",
+  "setting.cooldowns.darkenheader.name": "Darken Header",
+  "setting.cooldowns.darkenheader.desc": "Darker header",
+  "setting.cooldowns.header.name": "Header",
+  "setting.cooldowns.header.desc": "Header display settings",
+  "feature.inventory.name": "Inventory",
+  "feature.inventory.desc": "Inventory preview",
+  "setting.inventory.showheader.name": "Show Header",
+  "setting.inventory.showheader.desc": "Header with title and icon",
+  "setting.inventory.darkenheader.name": "Darken Header",
+  "setting.inventory.darkenheader.desc": "Darker header",
+  "setting.inventory.header.name": "Header",
+  "setting.inventory.header.desc": "Header display settings"
 }

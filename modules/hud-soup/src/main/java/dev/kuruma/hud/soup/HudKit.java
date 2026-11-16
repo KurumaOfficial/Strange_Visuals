@@ -118,4 +118,39 @@ final class HudKit {
         float value = (float) (nowMillis % period / (period / peak));
         return value > peak / 2 ? peak - value : value;
     }
+
+    /**
+     * The reference's titled list panel: a header with the title and an icon over a body, or one
+     * panel when the header is off. Returns the y of the first line.
+     */
+    static float headerPanel(GuiGraphics graphics, float x, float y, float width, float height,
+                             boolean showHeader, boolean darken, String title, dev.kuruma.render.GuiTexture icon,
+                             HudIconStyle icons, ClientTheme theme, float opacity, long nowMillis) {
+        if (!showHeader) {
+            panel(graphics, x, y, width, height, 4, 4, 4, 4, SoupPalette.rect(0.7f), opacity);
+            return y + 7;
+        }
+        float header = 16;
+        int tint = darken ? SoupPalette.rectDarker(0.9f) : SoupPalette.rect(0.7f);
+        panel(graphics, x, y, width, header, 4, 4, 0, 0, tint, opacity);
+        panel(graphics, x, y + header, width, height - header, 0, 0, 4, 4, SoupPalette.rect(0.7f), opacity);
+        text(graphics, 15, title, (int) (x + 5), (int) (y + 6.5f), Argb.fade(SoupPalette.text(1), opacity));
+        if (icons.visible()) {
+            Draw.sprite(graphics, icon, x + width - 12, y + 4, 8, 8, Argb.fade(iconColor(icons, theme, nowMillis), opacity));
+        }
+        return y + header + 7;
+    }
+
+    /** An item scaled down, its top left at ({@code x + 1}, {@code y + 1}) as the reference offsets it. */
+    static void item(GuiGraphics graphics, net.minecraft.world.item.ItemStack stack, float x, float y, float scale,
+                     boolean decorations) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x + 1, y + 1);
+        graphics.pose().scale(scale, scale);
+        graphics.renderItem(stack, 0, 0);
+        if (decorations) {
+            graphics.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, 0, 0);
+        }
+        graphics.pose().popMatrix();
+    }
 }

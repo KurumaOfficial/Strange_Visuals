@@ -2,3 +2,8 @@ accessWidener v2 named
 
 # BossBars reads the client's boss bars; the map is package-private and has no getter.
 accessible field net/minecraft/client/gui/components/BossHealthOverlay events Ljava/util/Map;
+
+# CoolDowns reads each cooldown's end against the cooldown clock; neither has a getter.
+accessible field net/minecraft/world/item/ItemCooldowns cooldowns Ljava/util/Map;
+accessible field net/minecraft/world/item/ItemCooldowns tickCount I
+accessible class net/minecraft/world/item/ItemCooldowns$CooldownInstance
