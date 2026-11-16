@@ -61,5 +61,20 @@
   "setting.scoreboard.darkenheader.name": "Darken Header",
   "setting.scoreboard.darkenheader.desc": "Darker header",
   "setting.scoreboard.header.name": "Header",
-  "setting.scoreboard.header.desc": "Header display settings"
+  "setting.scoreboard.header.desc": "Header display settings",
+  "hud.notifications.example": "Example notification",
+  "feature.notifications.name": "Notifications",
+  "feature.notifications.desc": "Module toggle notifications",
+  "setting.hotkeys.mode.option.active": "Active",
+  "setting.hotkeys.mode.option.all": "All",
+  "feature.hotkeys.name": "Hotkeys",
+  "feature.hotkeys.desc": "Active keybinds",
+  "setting.hotkeys.mode.name": "Mode",
+  "setting.hotkeys.mode.desc": "Choose how to display Hot Keys",
+  "setting.hotkeys.showheader.name": "Show Header",
+  "setting.hotkeys.showheader.desc": "Header with title and icon",
+  "setting.hotkeys.darkenheader.name": "Darken Header",
+  "setting.hotkeys.darkenheader.desc": "Darker header",
+  "setting.hotkeys.header.name": "Header",
+  "setting.hotkeys.header.desc": "Header display settings"
 }

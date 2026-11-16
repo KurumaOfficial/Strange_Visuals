@@ -19,6 +19,11 @@ public final class HudElements {
     /** Placed by its renderer at the top centre. */
     public static final HudElementType<BossBarsView> BOSS_BARS =
         new HudElementType<>("bossbars", BossBarsView.class, 0, 0);
+    /** Centred horizontally by its renderer; moved up and down by the user. */
+    public static final HudElementType<NotificationsView> NOTIFICATIONS =
+        new HudElementType<>("notifications", NotificationsView.class, 0, 50);
+    public static final HudElementType<HotKeysView> HOT_KEYS =
+        new HudElementType<>("hotkeys", HotKeysView.class, 300, 10);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

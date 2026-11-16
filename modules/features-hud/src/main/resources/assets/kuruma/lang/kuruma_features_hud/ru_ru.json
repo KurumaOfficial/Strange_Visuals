@@ -61,5 +61,20 @@
   "setting.scoreboard.darkenheader.name": "Затемнение шапки",
   "setting.scoreboard.darkenheader.desc": "Сделать шапку темнее области контента",
   "setting.scoreboard.header.name": "Шапка",
-  "setting.scoreboard.header.desc": "Настройки отображения шапки"
+  "setting.scoreboard.header.desc": "Настройки отображения шапки",
+  "hud.notifications.example": "Пример уведомления",
+  "feature.notifications.name": "Уведомления",
+  "feature.notifications.desc": "Отображать уведомления о переключении модулей",
+  "setting.hotkeys.mode.option.active": "Active",
+  "setting.hotkeys.mode.option.all": "All",
+  "feature.hotkeys.name": "Горячие клавиши",
+  "feature.hotkeys.desc": "Отображать активные горячие клавиши",
+  "setting.hotkeys.mode.name": "Режим",
+  "setting.hotkeys.mode.desc": "Выбрать способ отображения горячих клавиш",
+  "setting.hotkeys.showheader.name": "Показывать шапку",
+  "setting.hotkeys.showheader.desc": "Отображать шапку с названием и иконкой",
+  "setting.hotkeys.darkenheader.name": "Затемнение шапки",
+  "setting.hotkeys.darkenheader.desc": "Сделать шапку темнее области контента",
+  "setting.hotkeys.header.name": "Шапка",
+  "setting.hotkeys.header.desc": "Настройки отображения шапки"
 }

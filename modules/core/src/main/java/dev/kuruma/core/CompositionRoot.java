@@ -123,10 +123,10 @@ public final class CompositionRoot {
             ConfigService config = new ConfigService(
                 configDirectory.resolve(CONFIG_FILE), features, styles, io, clock);
 
-            NotificationService notifications = new NotificationService();
+            NotificationService notifications = new NotificationService(clock);
             services.register(Notifications.class, notifications);
             services.register(FeatureCatalog.class, features);
-            services.register(ClientTick.class, new ClientTicker(features, config, notifications));
+            services.register(ClientTick.class, new ClientTicker(features, config));
             services.register(ClientInput.class, new InputDispatcher(services));
             HudHost hud = new HudHost(hudStyles, clock);
             services.register(Hud.class, hud);
@@ -168,7 +168,7 @@ public final class CompositionRoot {
             features.addListener(new FeatureListener() {
                 @Override
                 public void onEnabledChanged(Feature feature, boolean enabled) {
-                    notifications.push(lang.get(feature.nameKey()) + ' ' + lang.get(enabled ? "notification.on" : "notification.off"));
+                    notifications.push(toggleMessage(lang, feature, enabled), TOGGLE_NOTICE_MILLIS);
                 }
             });
             KurumaRuntime.markReady();
@@ -206,6 +206,22 @@ public final class CompositionRoot {
         }
         KurumaRuntime.clear();
         LOGGER.info("Kuruma runtime stopped");
+    }
+
+    /** How long the reference shows a feature switching on or off. */
+    private static final long TOGGLE_NOTICE_MILLIS = 2000;
+
+    /** The reference's toggle message: "Module <name> - enabled!", the name green or red. */
+    static net.minecraft.network.chat.Component toggleMessage(LocalizationService lang, Feature feature, boolean enabled) {
+        String pattern = lang.get(enabled ? "notification.module.enabled" : "notification.module.disabled");
+        net.minecraft.network.chat.Component name = net.minecraft.network.chat.Component.literal(lang.get(feature.nameKey()))
+            .withStyle(enabled ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED);
+        int at = pattern.indexOf("%s");
+        if (at < 0) {
+            return net.minecraft.network.chat.Component.literal(pattern + ' ').append(name);
+        }
+        return net.minecraft.network.chat.Component.literal(pattern.substring(0, at)).append(name)
+            .append(pattern.substring(at + 2));
     }
 
     /** Registers every GUI theme the modules contribute; a broken provider does not stop the others. */

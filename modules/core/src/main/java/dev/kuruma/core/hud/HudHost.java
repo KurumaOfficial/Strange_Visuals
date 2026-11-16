@@ -131,7 +131,9 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             position.x += Math.round(oldWidth - entry.box.width());
         }
         if (entry.box.pinned()) {
-            entry.box.position(entry.box.pinnedX(), entry.box.pinnedY());
+            entry.box.position(entry.box.pinnedLeft(), entry.box.pinnedY());
+        } else if (entry.box.pinnedX()) {
+            entry.box.position(entry.box.pinnedLeft(), position.y);
         } else {
             entry.box.position(position.x, position.y);
         }

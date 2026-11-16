@@ -6,6 +6,6 @@
   "category.other": "Other",
   "category.hud": "HUD",
   "category.mctiers": "MC Tiers",
-  "notification.on": "on",
-  "notification.off": "off"
+  "notification.module.enabled": "Module %s - enabled!",
+  "notification.module.disabled": "Module %s - disabled!"
 }

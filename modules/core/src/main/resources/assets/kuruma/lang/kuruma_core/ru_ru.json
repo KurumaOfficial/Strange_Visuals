@@ -6,6 +6,6 @@
   "category.other": "Прочее",
   "category.hud": "Интерфейс",
   "category.mctiers": "MC Tiers",
-  "notification.on": "вкл",
-  "notification.off": "выкл"
+  "notification.module.enabled": "Модуль %s - включен!",
+  "notification.module.disabled": "Модуль %s - выключен!"
 }

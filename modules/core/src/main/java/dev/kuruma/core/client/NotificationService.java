@@ -2,69 +2,48 @@ package dev.kuruma.core.client;
 
 import dev.kuruma.api.client.Notifications;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.network.chat.Component;
 
 /**
- * The notification queue.
- *
- * <p>Bounded: at most {@value #CAPACITY} messages are kept, the oldest is dropped first. A message
- * lives {@value #LIFETIME_TICKS} client ticks. The visible list is rebuilt only when the queue
- * changes, so the HUD walks a prepared list every frame and allocates nothing.
+ * The reference's notification list: at most twelve messages, the one expiring last first. A
+ * message stays {@link #FADE_MILLIS} past its lifetime so the HUD can fade it out.
  */
 public final class NotificationService implements Notifications {
 
-    public static final int CAPACITY = 8;
-    public static final int LIFETIME_TICKS = 100;
+    public static final int CAPACITY = 12;
 
-    private static final class Entry {
-        private final String text;
-        private int life;
+    private final List<Notice> notices = new ArrayList<>(CAPACITY + 1);
+    private final List<Notice> view = Collections.unmodifiableList(notices);
+    private final java.util.function.LongSupplier clock;
 
-        private Entry(String text, int life) {
-            this.text = text;
-            this.life = life;
-        }
+    public NotificationService(java.util.function.LongSupplier clock) {
+        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    private final List<Entry> entries = new ArrayList<>(CAPACITY);
-    private final List<String> visible = new ArrayList<>(CAPACITY);
-    private boolean dirty = true;
-
     @Override
-    public void push(String message) {
+    public void push(Component message, long lifetimeMillis) {
         Objects.requireNonNull(message, "message");
-        if (entries.size() == CAPACITY) {
-            entries.remove(0);
-        }
-        entries.add(new Entry(message, LIFETIME_TICKS));
-        dirty = true;
-    }
-
-    /** Ages the queue by one client tick. */
-    public void tick() {
-        boolean changed = false;
-        for (int index = entries.size() - 1; index >= 0; index--) {
-            Entry entry = entries.get(index);
-            if (--entry.life <= 0) {
-                entries.remove(index);
-                changed = true;
+        long now = clock.getAsLong();
+        notices.add(new Notice(message, now, now + lifetimeMillis));
+        if (notices.size() > CAPACITY) {
+            // The oldest posted goes, as in the reference, which drops the first one added.
+            Notice oldest = notices.getFirst();
+            for (Notice notice : notices) {
+                if (notice.postedAt() < oldest.postedAt()) {
+                    oldest = notice;
+                }
             }
+            notices.remove(oldest);
         }
-        if (changed) {
-            dirty = true;
-        }
+        notices.sort((a, b) -> Long.compare(b.expiresAt(), a.expiresAt()));
     }
 
     @Override
-    public List<String> visible() {
-        if (dirty) {
-            dirty = false;
-            visible.clear();
-            for (int index = 0; index < entries.size(); index++) {
-                visible.add(entries.get(index).text);
-            }
-        }
-        return visible;
+    public List<Notice> visible(long nowMillis) {
+        notices.removeIf(notice -> nowMillis > notice.expiresAt() + FADE_MILLIS);
+        return view;
     }
 }

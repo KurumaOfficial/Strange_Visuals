@@ -17,6 +17,7 @@ public final class HudBox {
     private float pinnedX;
     private float pinnedY;
     private boolean growsLeft;
+    private boolean pinnedXOnly;
 
     public float x() {
         return x;
@@ -62,11 +63,24 @@ public final class HudBox {
         pinnedY = y;
     }
 
+    /**
+     * Places the element horizontally where the renderer decides; the user still moves it up and
+     * down. Call it from {@code measure}.
+     */
+    public void pinX(float x) {
+        pinnedXOnly = true;
+        pinnedX = x;
+    }
+
+    public boolean pinnedX() {
+        return pinnedXOnly;
+    }
+
     public boolean pinned() {
         return pinned;
     }
 
-    public float pinnedX() {
+    public float pinnedLeft() {
         return pinnedX;
     }
 
@@ -89,6 +103,7 @@ public final class HudBox {
     /** Clears the per-frame requests; the host calls it before every {@code measure}. */
     public void resetRequests() {
         pinned = false;
+        pinnedXOnly = false;
         growsLeft = false;
     }
 
