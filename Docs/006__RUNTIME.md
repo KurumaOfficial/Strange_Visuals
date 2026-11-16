@@ -38,13 +38,29 @@
 
 ## 3. Сервисы
 
+Контракты в `api`, реализации в `core`, регистрирует `CompositionRoot`. Вызовы `RuntimeBridge`
+из `hooks` идут только через контракты.
+
 | Контракт | Реализация | Назначение |
 |---|---|---|
-| `FeatureCatalog` | `FeatureManager` | Состояние функций, привязки, подписки |
+| `FeatureCatalog` | `FeatureManager` | Состояние функций, привязки, подписки; единственный способ включить или выключить функцию |
 | `ClientTick` | `ClientTicker` | Один клиентский тик: сначала функции, потом запись конфига |
-| `ClientInput` | `InputDispatcher` | Разбор нажатия: клавиша меню и привязки функций |
+| `ClientInput` | `InputDispatcher` | Разбор нажатия: клавиша меню, привязки функций, слушатели `KeyPresses` |
+| `KeyPresses` | `InputDispatcher` | Нажатия клавиш для функций (после меню и привязок) |
 | `StyleService` | `StyleServiceImpl` | Активный и дефолтный стиль GUI/HUD |
 | `MenuService` | `MenuServiceImpl` | Экран активной GUI-темы; открывается клавишей меню |
+| `GuiThemeRegistry`, `Themes`, `ClientTheme` | ядро | Темы меню, палитры, акцентный цвет (ADR-0008, ADR-0013) |
+| `LocalizationService` | ядро | Строки модулей на языке клиента (ADR-0012); ванильный `Language` их не знает |
+| `Hud`, `HudSurface`, `VanillaHud` | `HudHost` и др. | Элементы HUD, их размещение, скрытие ванильных (ADR-0010, ADR-0014) |
+| `Notifications` | ядро | Всплывающие уведомления |
+| `Overrides` | ядро | Слоты подмены ванильных значений (ADR-0011) |
+| `ServerTicks`, `ServerTimeUpdates` | `ServerTickMeter` | TPS сервера по обновлениям времени |
+| `Sounds`, `Attacks` | `ClientSounds`, `AttackDispatcher` | Свои звуки, атаки игрока (ADR-0015) |
+| `WorldRender` | `WorldRenderDispatcher` | Рисование в мире раз в кадр (ADR-0016) |
+| `PlayerDecorations` | `PlayerDecorationDispatcher` | Слой рендера игроков (ADR-0016) |
+| `Jumps`, `TotemPops` | диспетчеры | Прыжки игрока; поп тотема с возможностью заменить ванильные частицы (ADR-0016) |
+| `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017) |
+| `ClientCommands` | `ClientCommandDispatcher` | Свои команды клиента `/имя …` (ADR-0017) |
 
 `MenuService` регистрируется, только когда установлена хотя бы одна GUI-тема. Без темы клавиша меню
 не потребляется и работает как обычная. Экран создаётся на каждое открытие; ошибка темы
@@ -67,8 +83,22 @@
 
 | Миксин | Точка | Что делает |
 |---|---|---|
-| `MinecraftMixin` | `Minecraft.tick()` → `TAIL` | `RuntimeBridge.tick()` |
+| `MinecraftMixin` | `Minecraft.tick()` → `TAIL`; конструктор `PackRepository` | `RuntimeBridge.tick()`; встроенный пакет звуков (ADR-0015) |
 | `KeyboardHandlerMixin` | `KeyboardHandler.keyPress` → `HEAD` | `RuntimeBridge.press(key)`, при `true` отменяет ванильную обработку |
+| `GuiMixin`, `GuiGraphicsMixin`, `GuiRendererMixin`, `GuiRenderStateMixin` | HUD и GUI ванили | HUD Kuruma, скрытие ванильных элементов, оформление предметов (ADR-0010, ADR-0014) |
+| `ChatScreenMixin` | экран чата | редактирование HUD |
+| `ClientPacketListenerMixin` | `handleSetTime` `TAIL`; `sendCommand` `HEAD`; эмиттер тотема в `handleEntityEvent` | TPS; свои команды (ADR-0017); `TotemPops` (ADR-0016) |
+| `ClientLevelMixin` | `playSound`; `removeEntity` `HEAD` | громкость (ADR-0015); удаление кристалла для `CrystalLook` |
+| `ClientLevelDataMixin`, `FogRendererMixin`, `LightTextureMixin`, `GameRendererMixin`, `ScreenEffectRendererMixin` | время, туман, свет, пропорции, оверлеи | слоты `Overrides` (ADR-0011) |
+| `MultiPlayerGameModeMixin` | `attack` `HEAD`/`TAIL` | `Attacks` (ADR-0015) |
+| `LevelRendererMixin` | `renderLevel` `HEAD`; `addMainPass` `HEAD`; основной проход после слоя tripwire; `renderBlockOutline` `HEAD` | матрицы для `WorldProjection`; пирамида видимости; `WorldRender`; скрытие контура блока (ADR-0016) |
+| `EntityHitboxDebugRendererMixin` | `showHitboxes` | замена вида хитбоксов |
+| `AvatarRendererMixin` | конструктор `AvatarRenderer` | слой `PlayerDecorations` (ADR-0016) |
+| `LivingEntityMixin` | `jumpFromGround` `HEAD`; `getCurrentSwingDuration` | `Jumps`; длина взмаха (ADR-0017) |
+| `ItemInHandRendererMixin` | `renderArmWithItem` | `HandTransform` (ADR-0017) |
+| `EndCrystalRendererMixin` | `submit` | `CrystalLook` (ADR-0017) |
+| `StringDecomposerMixin` | разбор строк | фильтр имён (NameProtect) |
+| `ShaderManagerMixin` | шейдеры | шейдеры модуля render (ADR-0009) |
 
 Правила:
 

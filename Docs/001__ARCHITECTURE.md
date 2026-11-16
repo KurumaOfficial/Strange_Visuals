@@ -43,13 +43,14 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `api` | `api` | `setting` — настройки; `feature` — функции и `FeatureProvider`; `style` — стили; `service` — `ServiceRegistry`; `runtime` — `KurumaRuntime`; `client` — тик, ввод, меню, `Overrides`/`OverrideSlots`, `ClientTheme`, `VanillaHud`; `hud` — модель HUD (ADR-0010); `gui` — контракты стиля GUI |
-| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`) |
-| `core` | `core` | `CompositionRoot`; `feature` — `FeatureManager`; `style` — `StyleSlot`; `config` — `ConfigService`, `ConfigSection`; `hud` — `HudHost`; `client` — тик, ввод, `OverrideRegistry`, `DefaultTheme`; `module` — обнаружение модулей |
-| `hooks` | `hooks` | `RuntimeBridge`; миксины: тик, клавиши, `Gui` (HUD и скрытие ванильных частей), чат (правка раскладки HUD), сброс кадра GUI, копия сцены, исходники шейдеров, туман, свет, время, проекция, огонь |
-| `features-client` | `features` | keybind, language, aspectratio, nofire |
-| `features-world` | `features` | fog, time, light, bright |
-| `features-hud` | `features` | watermark — только данные элементов HUD; не зависит от `render` |
+| `api` | `api` | `setting` — настройки; `feature` — функции и `FeatureProvider`; `style` — стили; `service` — `ServiceRegistry`; `runtime` — `KurumaRuntime`; `client` — тик, ввод, меню, `Overrides`/`OverrideSlots`, `ClientTheme`, `VanillaHud`; `hud` — модель HUD (ADR-0010); `gui` — контракты стиля GUI; `anim` — `Easing`, `ColorCycles`; `client` также `WorldRender`, `PlayerDecorations`, `Jumps`, `TotemPops`, `Sounds`, `Attacks`, `WorldProjection`, `ClientCommands`, `HandTransform`, `CrystalLook` (ADR-0015…0017) |
+| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`); мир — `WorldPipelines`, `WorldTexture` (ADR-0016); общие текстуры частиц |
+| `core` | `core` | `CompositionRoot`; `feature` — `FeatureManager`; `style` — `StyleSlot`; `config` — `ConfigService`, `ConfigSection`; `hud` — `HudHost`; `client` — тик, ввод, `OverrideRegistry`, `DefaultTheme`, диспетчеры событий и мира; `perf` — `Timings`; `module` — обнаружение модулей |
+| `hooks` | `hooks` | `RuntimeBridge`; миксины (полный список — `006__RUNTIME.md`, §5); встроенный пакет звуков |
+| `features-client` | `features` | Client и Other без рендера: keybind, language, theme, aspectratio, nofire, nameprotect, hitsounds, handtweaks, fakeplayer |
+| `features-world` | `features` | fog, time, light, bright, gps |
+| `features-hud` | `features` | функции категории HUD — только данные элементов; не зависит от `render` |
+| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal; движок частиц `particles/` (ADR-0016) |
 | `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
 | `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
 
@@ -62,15 +63,11 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `features-visuals` | `features` | 8 функций SOUP из категории Visuals |
-| `features-world` | `features` | 9 функций: World (5) и Particles (4) |
-| `features-client` | `features` | 12 функций: Client (4), Other (7), MCTiers (1) |
-| `features-hud` | `features` | 20 функций категории HUD: данные и логика, без отрисовки стиля |
-| `gui-soup` | `gui-style` | Первый стиль клик-GUI — по SOUP |
-| `hud-soup` | `hud-style` | Первый стиль HUD — по SOUP |
+| `gui-*`, `hud-*` для Strange Legacy, Strange, Linken, Pulse | `gui-style`, `hud-style` | заготовки описаны в `modules/_planned/` и `STYLE_PORTS.md` |
 | `devtools` | `devtools` | Отладочный API, только в debug-бандле |
 
-Разбиение 49 функций SOUP по четырём пакетам предварительное и уточняется в фазе функций.
+Функции, которым нужен `render` (рисование в мире), живут в `features-visuals`; остальные — по
+категориям, без зависимости от рендера.
 Модулей главного меню пока нет: у SOUP его нет. Вид `menu-style` заведён, чтобы первый стиль
 главного меню добавился так же, как любой другой модуль.
 
