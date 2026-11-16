@@ -6,17 +6,20 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`, 148 тестов | зелёная | `gradlew build --offline`, 2026-11-16 |
-| `api`, `core`, `hooks` | рабочие; переопределения через слоты (ADR-0011), HUD-хост (ADR-0010) | запуск клиента 1.21.11 |
-| `render` | переписан с нуля (ADR-0009, `Fix/007`); тестов нет (B-R1) | меню и HUD в живом клиенте |
-| `features-world` | fog, time, light, bright — настройки 1:1 с SOUP | тесты `WorldFeaturesTest`; в игре не проверены |
-| `features-client` | keybind, language, aspectratio, nofire — 1:1 с SOUP | тесты; aspectratio/nofire в игре не проверены |
-| `features-hud` + `hud-soup` | watermark (Mono, системные части) | снимок рядом с SOUP, перетаскивание, сохранение позиции |
-| `gui-soup` | работает на новом рендере; **не паритет SOUP** (B-16) | снимок меню |
-| Остальные 13 HUD-элементов SOUP, Theme, клик-GUI SOUP | не начаты | BACKLOG |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`, 209 тестов | зелёная | `gradlew build --offline`, 2026-11-16 |
+| `api`, `core`, `hooks` | рабочие; переопределения через слоты (ADR-0011), HUD-хост (ADR-0010), друзья (ADR-0018) | запуск клиента 1.21.11 |
+| `render` | переписан с нуля (ADR-0009, `Fix/007`); тесты `ShapeFormat`, `ElementBounds`, `CharacterSet`, `Argb`; метрики `FontFace` — B-R1 | меню, HUD и мировые визуалы в живом клиенте |
+| `features-world` | fog, time, light, bright — 1:1 с SOUP | тесты; все четыре проверены в игре на Windows, 2026-11-16 |
+| `features-client` | keybind, language, aspectratio, nofire, nameprotect, theme, hands, sounds, fakeplayer | тесты; aspectratio и nofire проверены в игре |
+| `features-hud` + `hud-soup` | все элементы SOUP (ADR-0010, ADR-0014); 3D TargetHud и TabList — B-HUD-2/B-HUD-TAB | снимки рядом с SOUP; HUD на Windows |
+| `features-visuals` | BlockHighlight, Hitboxes, ChinaHat, JumpCircles, TargetRender, Trails, particles, KillEffect, HandTweaks, EndCrystal, FakePlayer, Gps, Trinket, друзья | снимки и замеры в `Docs/evidence`, `Docs/perf` |
+| `gui-soup` | паритет SOUP (B-16); остаток — B-16b: Домой, статистика, Ctrl+C/V, сохранение раскрытых карточек | снимки рядом с SOUP; меню на Windows |
+| Theme SOUP (ADR-0013) | режимы System/Dark/Light/Custom, до четырёх цветов клиента, перелив | снимок `kuruma_theme_light_duo.png` |
+| Стили Strange/Linken/Pulse | заглушки `modules/_planned`, план `Docs/STYLE_PORTS.md` | BACKLOG |
 
-Проверка в игре на этом этапе — Xvfb + Mesa (программный OpenGL) в облаке, 1280×720, масштаб GUI 3;
-SOUP 1.21.4 запускался там же для эталонных снимков.
+Проверка в игре: облако — Xvfb + Mesa (программный OpenGL), 1280×720, масштаб GUI 3, SOUP 1.21.4
+рядом для эталонов; ПК владельца — Windows, реальный GPU, окно 1280×720 на втором мониторе, звук
+выключен, 2026-11-16.
 
 
 Фазы — по `MASTER_PROMPT.md` §23 с поправками из `ADR/0002`. В журнал попадает только то, что
@@ -1035,3 +1038,49 @@ time работал в тиках 0–24000 вместо часов 0–24, у n
   `ItemDecorator` стиля). Каждый сверен в клиенте 1.21.11 (`evidence/2026-11-16/kuruma_hud_*.png`).
   Не перенесено и записано в BACKLOG: 3D-режим TargetHud, TabList (ждёт друзей), прозрачность
   тотема. Шрифт SF Pro SOUP не распространяется (лицензия Apple) — вместо него Inter Bold.
+
+## 2026-11-16 — сессия 28: слияние session27 и проверка на ПК владельца
+
+### Слияние
+
+`main` перемотан без конфликтов с `a2ed219` на `ad763ac`: ветка из `kuruma-session27.bundle`
+целиком — клик-GUI SOUP, Theme, все HUD-элементы, visuals, particles, звуки, гейты
+`verifyProvenance` и сверка миксинов. `gradlew build --offline` — `BUILD SUCCESSFUL`, 209 тестов,
+`kuruma-0.1.0.jar: 10 nested modules verified`. Пуш: `a2ed219..ad763ac`.
+
+### Шесть функций, не проверенных после переписывания
+
+Живой клиент 1.21.11, Windows, реальный GPU, окно 1280×720 на `DISPLAY3`, звук выключен, мир
+`probe` (копия `run/world`), `-Pprofile`.
+
+| Функция | Настройки прогона | Результат |
+|---|---|---|
+| `time` | `time = 18` | полночь: ночное небо, мир освещён только источниками |
+| `bright` | `bright = 1.0` при `time = 18` | средняя яркость области 600×300 px: 24.44 → 81.75 (**×3.34**) |
+| `light` | `customlightcolor`, `lightcolor = 0xFFFF0000` | мир и небо красные, как SOUP |
+| `fog` | `customfogcolor`, `fogcolor = 0xFF0000FF`, `fogdistance = 20` | синяя дымка на 20 блоках |
+| `aspectratio` | `factor = 0.5`, полдень | мир растянут по горизонтали, HUD не меняется |
+| `nofire` | `hidefire = true`; затем `yoffset/firealpha` | оверлей огня скрыт; при `hidefire=false` снова виден |
+
+Снимки: `Docs/evidence/2026-11-16/windows_*.png`. Чёрные и серые квадраты у горящего игрока —
+ванильные частицы дыма (`large_smoke`), не дефект рендера: они остаются и без функций Kuruma.
+
+### HUD и меню на Windows
+
+Включены 18 HUD-функций; на снимке видны watermark, Potions, Consumable, HotBar со статус-полосами,
+ModulesList, CrossHair, Armor и PlayerInfo, остальные без данных пусты по замыслу. Меню
+открывается клавишей `0`: SOUP-палитра, рейка категорий, карточки в две колонки, тултип.
+Снимки: `windows_hud_world.png`, `windows_menu_soup.png`.
+
+### Замер на реальном железе
+
+`Timings`, 1280×720, ночь без осадков, неподвижная камера: 722–768 FPS, медиана кадра
+1.27–1.43 мс, render thread 522–565 КБ/кадр. HUD: `hud/*` 3–11 мкс/кадр на элемент, восемь
+элементов — около 50 мкс, меньше 4% кадра. Числа — в `Docs/perf/2026-11-16.md`.
+
+### Не проверено
+
+- `TabList`: нужен сервер с двумя игроками (B-HUD-TAB).
+- 3D-режим TargetHud и прозрачность тотема — B-HUD-2/B-HUD-TOTEM.
+- Сравнение FPS с HUD и без на одной неподвижной сцене и попиксельное «до/после» — B-PERF.
+- Остаток клик-GUI (Домой, статистика, Ctrl+C/V, сохранение раскрытых карточек) — B-16b.
