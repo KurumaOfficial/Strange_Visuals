@@ -11,7 +11,8 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 
 /**
- * Textured quads that share one texture, one colour and one pose: a run of glyphs or a sprite.
+ * Textured quads that share one texture, one colour (or one top and one bottom colour) and one
+ * pose: a run of glyphs or a sprite.
  *
  * <p>Drawn with vanilla's textured GUI pipeline. The quad array grows to the longest run the
  * element has carried and is reused afterwards, so a pooled element stops allocating once it has
@@ -26,6 +27,7 @@ final class TexturedElement implements GuiElementRenderState {
     private float[] quads = new float[STRIDE * 16];
     private int count;
     private int color;
+    private int bottomColor;
     private TextureSetup texture;
     private RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
     private ScreenRectangle scissor;
@@ -47,11 +49,17 @@ final class TexturedElement implements GuiElementRenderState {
         this.scissor = scissor;
         this.texture = texture;
         this.color = color;
+        this.bottomColor = color;
         this.count = 0;
         this.left = Float.POSITIVE_INFINITY;
         this.top = Float.POSITIVE_INFINITY;
         this.right = Float.NEGATIVE_INFINITY;
         this.bottom = Float.NEGATIVE_INFINITY;
+    }
+
+    /** Gives the bottom edge of every quad of this run its own colour, for a vertical gradient. */
+    void bottomColor(int color) {
+        this.bottomColor = color;
     }
 
     /** Adds a quad in GUI units with its texture coordinates. */
@@ -100,8 +108,8 @@ final class TexturedElement implements GuiElementRenderState {
             float u1 = quads[offset + 6];
             float v1 = quads[offset + 7];
             consumer.addVertexWith2DPose(pose, x0, y0).setUv(u0, v0).setColor(color);
-            consumer.addVertexWith2DPose(pose, x0, y1).setUv(u0, v1).setColor(color);
-            consumer.addVertexWith2DPose(pose, x1, y1).setUv(u1, v1).setColor(color);
+            consumer.addVertexWith2DPose(pose, x0, y1).setUv(u0, v1).setColor(bottomColor);
+            consumer.addVertexWith2DPose(pose, x1, y1).setUv(u1, v1).setColor(bottomColor);
             consumer.addVertexWith2DPose(pose, x1, y0).setUv(u1, v0).setColor(color);
         }
     }

@@ -24,6 +24,9 @@ public interface WatermarkView extends HudView {
 
     Layout layout();
 
+    /** How the parts' icons are shown. */
+    HudIconStyle icons();
+
     /** Whether the parts sit on a panel. */
     boolean background();
 

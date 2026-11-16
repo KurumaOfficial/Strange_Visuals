@@ -4,6 +4,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
+import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.hud.WatermarkView;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
@@ -48,9 +49,15 @@ public final class WatermarkFeature extends Feature {
     private final MultiSelectSetting<SystemPart> systemParts = settings().multiSelect(
         "systeminfo", SystemPart.class, List.of(SystemPart.values()), List.of(SystemPart.FPS));
     private final WatermarkData data = new WatermarkData(this);
+    private final HudIconStyle icons;
 
-    public WatermarkFeature() {
+    public WatermarkFeature(HudIconStyle icons) {
         super("watermark", FeatureCategory.HUD);
+        this.icons = icons;
+    }
+
+    HudIconStyle icons() {
+        return icons;
     }
 
     @Override

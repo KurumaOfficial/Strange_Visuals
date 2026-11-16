@@ -359,6 +359,31 @@ public final class Draw {
         }
     }
 
+    /**
+     * A whole texture stretched over the box, its colour going from {@code top} to {@code bottom};
+     * when {@code glow}, added onto what is behind it instead of blended over it.
+     */
+    public static void gradientSprite(
+        GuiGraphics graphics, GuiTexture texture, float x, float y, float width, float height, int top, int bottom,
+        boolean glow
+    ) {
+        if (width <= 0 || height <= 0 || (top | bottom) >>> 24 == 0) {
+            return;
+        }
+        TextureSetup setup = texture.setup();
+        if (setup == null) {
+            return;
+        }
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        element.begin(glow ? GuiPipelines.GLOW_SPRITE : net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+            graphics.pose(), GuiFrame.scissor(graphics), setup, top);
+        element.bottomColor(bottom);
+        element.add(x, y, x + width, y + height, 0, 0, 1, 1);
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** Rounds a vertical GUI coordinate to the nearest screen pixel row, so glyphs stay crisp. */
     private static float snapToPixel(float value) {
         double scale = Minecraft.getInstance().getWindow().getGuiScale();

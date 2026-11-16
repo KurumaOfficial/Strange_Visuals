@@ -19,6 +19,8 @@ final class WatermarkData implements WatermarkView {
 
     /** The client's name, shown by the client-name part. */
     static final String CLIENT_NAME = "Kuruma";
+    /** The role part's text: the reference's role for anyone not on its lists. */
+    static final String ROLE = "USER";
     private static final String SINGLEPLAYER = "Singleplayer";
     private static final int CPU_PERIOD_TICKS = 20;
     private static final int PARTS = Part.values().length;
@@ -40,6 +42,9 @@ final class WatermarkData implements WatermarkView {
         }
         texts[Part.CLIENT_NAME.ordinal()].append(CLIENT_NAME);
         widest[Part.CLIENT_NAME.ordinal()].append(CLIENT_NAME);
+        // The reference fetched roles from its own server; without one everyone is a user.
+        texts[Part.ROLE.ordinal()].append(ROLE);
+        widest[Part.ROLE.ordinal()].append(ROLE);
     }
 
     /** Refreshes every value; client thread. */
@@ -130,6 +135,11 @@ final class WatermarkData implements WatermarkView {
             }
         }
         return true;
+    }
+
+    @Override
+    public dev.kuruma.api.hud.HudIconStyle icons() {
+        return feature.icons();
     }
 
     @Override
