@@ -73,6 +73,7 @@ final class WatermarkData implements WatermarkView {
             cpuPercent = Math.max(0.0, system.getProcessCpuLoad() * 100.0);
         }
         cpu();
+        time();
 
         ServerData server = minecraft.getCurrentServer();
         replace(texts[Part.SERVER_IP.ordinal()], server != null ? server.ip : SINGLEPLAYER);
@@ -108,6 +109,18 @@ final class WatermarkData implements WatermarkView {
             sized.append('8');
         }
         sized.append(".8%");
+    }
+
+    /** The local time as hours and minutes, as Strange's watermark shows it. */
+    private void time() {
+        java.time.LocalTime now = java.time.LocalTime.now();
+        StringBuilder text = texts[Part.TIME.ordinal()];
+        text.setLength(0);
+        text.append(now.getHour() / 10).append(now.getHour() % 10).append(':')
+            .append(now.getMinute() / 10).append(now.getMinute() % 10);
+        StringBuilder sized = widest[Part.TIME.ordinal()];
+        sized.setLength(0);
+        sized.append("88:88");
     }
 
     private static int digits(int value) {

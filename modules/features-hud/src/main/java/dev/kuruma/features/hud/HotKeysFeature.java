@@ -35,7 +35,7 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     private FeatureCatalog catalog;
     private LocalizationService lang;
 
-    private record Line(String name, String key, String id) {
+    private record Line(String name, String key, String id, FeatureCategory category) {
     }
 
     /** When a feature last switched, to grow its line in or out over 150 ms. */
@@ -85,7 +85,7 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
             if (mode.value() == Mode.ACTIVE && !on && now - state.at >= 150) {
                 continue;
             }
-            lines.add(new Line(lang.get(feature.nameKey()), keyName(code), feature.id()));
+            lines.add(new Line(lang.get(feature.nameKey()), keyName(code), feature.id(), feature.category()));
         }
     }
 
@@ -128,6 +128,11 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     @Override
     public String key(int index) {
         return lines.get(index).key();
+    }
+
+    @Override
+    public FeatureCategory category(int index) {
+        return lines.get(index).category();
     }
 
     @Override

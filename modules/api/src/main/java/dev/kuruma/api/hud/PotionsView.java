@@ -9,6 +9,19 @@ import net.minecraft.world.effect.MobEffect;
  */
 public interface PotionsView extends HudView {
 
+    /**
+     * How the effects are laid out: each style's own way ({@code STYLE}: columns in Strange Legacy, the
+     * list in SOUP, as their references), or columns or the list in every style (ADR-0026).
+     */
+    enum Arrangement { STYLE, COLUMNS, LIST }
+
+    /** The chosen arrangement. */
+    Arrangement arrangement();
+
+    /** Ticks left of effect {@code index}; {@code -1} for an endless effect. */
+    int ticksLeft(int index);
+
+
     boolean showHeader();
 
     boolean darkenHeader();

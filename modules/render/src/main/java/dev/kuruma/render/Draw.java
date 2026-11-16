@@ -195,9 +195,12 @@ public final class Draw {
         ScreenRectangle scissor = GuiFrame.scissor(graphics);
         element.begin(graphics.pose(), scissor, atlas.texture(), color);
         float pen = x;
+        int previous = -1;
         for (int index = 0, length = text.length(); index < length; ) {
             int codePoint = Character.codePointAt(text, index);
             index += Character.charCount(codePoint);
+            pen += face.kerning(previous, codePoint, size);
+            previous = codePoint;
             int slot = CharacterSet.slot(codePoint);
             int offset = GlyphAtlas.offset(slot);
             float x0 = glyphs[offset];
@@ -362,6 +365,79 @@ public final class Draw {
         }
     }
 
+    // --- Strange Legacy edges -----------------------------------------------------------------
+
+    /**
+     * A box as the Strange Legacy style fills one: everything is measured from the box shrunk by
+     * one GUI unit, and the last {@code smoothness} units before that edge fade out (that style
+     * uses 1). The radius is not limited to the box.
+     */
+    public static void insetRect(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                 float smoothness, int color) {
+        strange(graphics, x, y, width, height, radius, smoothness, 0, 0, ShapeFormat.MODE_INSET_FILL, color);
+    }
+
+    /**
+     * A box outline as the Strange Legacy style draws one: a line {@code thickness} wide on the
+     * box shrunk by one GUI unit, fading one unit to either side.
+     */
+    public static void insetBorder(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                   float thickness, int color) {
+        strange(graphics, x, y, width, height, radius, 0, thickness, 0, ShapeFormat.MODE_INSET_BORDER, color);
+    }
+
+    /**
+     * A shadow as the Strange Legacy style draws one: only outside the box shrunk by one GUI unit,
+     * fading out over {@code blur} units.
+     */
+    public static void outerShadow(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                   float blur, int color) {
+        strange(graphics, x, y, width, height, radius, 1, blur, blur, ShapeFormat.MODE_OUTER_SHADOW, color);
+    }
+
+    /** The scene behind the box, blurred and untinted, with the frosted panels' blur. */
+    public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius) {
+        blurred(graphics, x, y, width, height, radius, 1.0f);
+    }
+
+    /** {@link #blurred(GuiGraphics, float, float, float, float, float)} shown at {@code opacity}. */
+    public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                               float opacity) {
+        int alpha = Math.round(Math.max(0, Math.min(1, opacity)) * 255);
+        if (width <= 0 || height <= 0 || alpha == 0) {
+            return;
+        }
+        int white = alpha << 24 | 0xFFFFFF;
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.FROSTED, Backdrop.request(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, white, white, white, white)) {
+            element.mode(ShapeFormat.MODE_PLAIN_BLUR);
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    private static void strange(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                float softness, float stroke, float margin, int mode, int color) {
+        if (width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, softness, stroke, margin, color, color, color, color)) {
+            element.mode(mode);
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
+     * Text placed by its baseline, as the Strange Legacy style places it: {@code y} is where the
+     * letters stand.
+     */
+    public static void baselineText(GuiGraphics graphics, FontFamily family, float size, CharSequence text,
+                                    float x, float y, int color) {
+        text(graphics, family, size, text, x, y - Fonts.ascent(family, size), color);
+    }
+
     /**
      * The front of the head from the skin {@code skin} (a 64x64 player skin) in a rounded box,
      * tinted with {@code tint}: the hat layer over the face, pixels kept sharp.
@@ -411,5 +487,25 @@ public final class Draw {
     private static float snapToPixel(float value) {
         double scale = Minecraft.getInstance().getWindow().getGuiScale();
         return (float) (Math.round(value * scale) / scale);
+    }
+
+    /**
+     * A progress arc: a band from {@code inner} to {@code outer} round the centre, filled from the left
+     * edge down through the bottom for {@code progress} of a turn, its colour going from {@code from} to
+     * {@code to} and back over the turn (the SOUP reference's).
+     */
+    public static void progressArc(GuiGraphics graphics, float cx, float cy, float inner, float outer, float progress, int from, int to) {
+        int segments = 64;
+        int filled = Math.round(segments * Math.clamp(progress, 0, 1));
+        float radius = (inner + outer) / 2;
+        float thickness = outer - inner;
+        for (int i = 0; i < filled; i++) {
+            double a0 = Math.PI + 2 * Math.PI * i / segments;
+            double a1 = Math.PI + 2 * Math.PI * (i + 1) / segments;
+            float degrees = (float) (360.0 * (i + 0.5) / segments);
+            float swing = degrees >= 180 ? (360 - degrees) * 2 : degrees * 2;
+            line(graphics, cx + (float) Math.cos(a0) * radius, cy - (float) Math.sin(a0) * radius,
+                cx + (float) Math.cos(a1) * radius, cy - (float) Math.sin(a1) * radius, thickness, Argb.mixFloor(from, to, swing / 360));
+        }
     }
 }

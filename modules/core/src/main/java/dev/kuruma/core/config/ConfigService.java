@@ -39,7 +39,7 @@ import org.slf4j.LoggerFactory;
  *
  * <pre>{@code
  * {
- *   "schemaVersion": 2,
+ *   "schemaVersion": 3,
  *   "features": {
  *     "watermark": { "enabled": true, "bind": -1, "settings": { "style": "MONO" } }
  *   },
@@ -57,7 +57,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ConfigService {
 
-    public static final int SCHEMA_VERSION = 2;
+    public static final int SCHEMA_VERSION = 3;
 
     static final long DEBOUNCE_MILLIS = 1_000;
     static final long MIN_WRITE_INTERVAL_MILLIS = 4_000;
@@ -92,6 +92,7 @@ public final class ConfigService {
 
     /** The document as loaded; it carries the keys this build does not know. */
     private final List<ConfigSection> ownedBlocks = new ArrayList<>();
+    private final List<java.util.function.Consumer<JsonObject>> writeListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private JsonObject document = new JsonObject();
     private boolean readOnly;
     private boolean dirty;
@@ -298,7 +299,14 @@ public final class ConfigService {
         return repaired;
     }
 
-    private boolean applySection(Feature feature, JsonObject section) {
+    /**
+     * Applies one feature's block (enabled, bind, settings), as the file is applied: unknown or
+     * invalid values are skipped and reported. Used by the config file and by pasting a copied
+     * feature.
+     *
+     * @return whether a value had to be repaired or rejected
+     */
+    public boolean applySection(Feature feature, JsonObject section) {
         String id = feature.id();
         boolean repaired = false;
 
@@ -362,32 +370,42 @@ public final class ConfigService {
         return repaired;
     }
 
+    /** One feature's current block, as the file stores it. */
+    public JsonObject sectionOf(Feature feature) {
+        JsonObject section = new JsonObject();
+        fillSection(feature, section);
+        return section;
+    }
+
+    private void fillSection(Feature feature, JsonObject section) {
+        String id = feature.id();
+        if (feature.alwaysEnabled()) {
+            section.remove(KEY_ENABLED);
+        } else {
+            section.addProperty(KEY_ENABLED, features.isEnabled(id));
+        }
+        if (feature.bindable()) {
+            section.addProperty(KEY_BIND, features.bind(id));
+        } else {
+            section.remove(KEY_BIND);
+        }
+        JsonObject values = child(section, KEY_SETTINGS);
+        for (Setting<?> setting : feature.settingList()) {
+            if (setting.isPersistent()) {
+                values.add(setting.id(), SettingCodec.encode(setting));
+            } else {
+                values.remove(setting.id());
+            }
+        }
+    }
+
     /** The loaded document with everything this build knows replaced by the current state. */
     private JsonObject snapshot() {
         JsonObject root = document.deepCopy();
         root.addProperty(KEY_SCHEMA_VERSION, SCHEMA_VERSION);
         JsonObject sections = child(root, KEY_FEATURES);
         for (Feature feature : features.all()) {
-            String id = feature.id();
-            JsonObject section = child(sections, id);
-            if (feature.alwaysEnabled()) {
-                section.remove(KEY_ENABLED);
-            } else {
-                section.addProperty(KEY_ENABLED, features.isEnabled(id));
-            }
-            if (feature.bindable()) {
-                section.addProperty(KEY_BIND, features.bind(id));
-            } else {
-                section.remove(KEY_BIND);
-            }
-            JsonObject values = child(section, KEY_SETTINGS);
-            for (Setting<?> setting : feature.settingList()) {
-                if (setting.isPersistent()) {
-                    values.add(setting.id(), SettingCodec.encode(setting));
-                } else {
-                    values.remove(setting.id());
-                }
-            }
+            fillSection(feature, child(sections, feature.id()));
         }
         for (Map.Entry<String, StyleSelection<?>> entry : styles.entrySet()) {
             entry.getValue().active()
@@ -399,12 +417,42 @@ public final class ConfigService {
         return root;
     }
 
+    /**
+     * Calls {@code listener} on the IO thread with every document written, after the file: the
+     * active config profile saves itself from the same snapshot.
+     */
+    public void addWriteListener(java.util.function.Consumer<JsonObject> listener) {
+        writeListeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    /** The {@code features} block as it would be written now. Client thread. */
+    public JsonObject featuresSnapshot() {
+        return snapshot().getAsJsonObject(KEY_FEATURES);
+    }
+
+    /** The directory the config file is in. */
+    public java.nio.file.Path directory() {
+        return file.toAbsolutePath().getParent();
+    }
+
+    /** Asks for a write soon, as if a value had changed. */
+    public void requestSave() {
+        markDirty();
+    }
+
     /** Runs on the IO executor. A failure leaves the previous file intact. */
     private void write(JsonObject snapshot) {
         try {
             AtomicFiles.write(file, GSON.toJson(snapshot) + "\n");
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Could not save {}", file, e);
+        }
+        for (java.util.function.Consumer<JsonObject> listener : writeListeners) {
+            try {
+                listener.accept(snapshot);
+            } catch (RuntimeException e) {
+                LOGGER.error("A config write listener failed", e);
+            }
         }
     }
 

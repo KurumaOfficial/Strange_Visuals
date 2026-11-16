@@ -2,11 +2,45 @@ package dev.kuruma.api.hud;
 
 /**
  * The crosshair drawn in place of vanilla's: a cross, a blob that stretches over entities and
- * squashes on a hit, or a ring filling with the attack strength. It shows where vanilla's would.
+ * squashes on a hit, or a ring filling with the attack strength; or one of Strange Visuals' custom
+ * crosshair shapes - lines, a dot, a circle, brackets - that light up over a target, before a
+ * critical hit and on a hit. It shows where vanilla's would.
  */
 public interface CrossHairView extends HudView {
 
-    enum Style { CROSS, BLOB, RING }
+    /** The first three are SOUP's, the rest Strange Visuals'. */
+    enum Style {
+        CROSS, BLOB, RING, LINES, DOT, CIRCLE, BRACKETS;
+
+        /** Whether this is one of Strange Visuals' shapes, drawn by {@link #shape()}. */
+        public boolean strange() {
+            return ordinal() >= LINES.ordinal();
+        }
+    }
+
+    /**
+     * A Strange Visuals shape as set: its size (line or bracket length, dot size, circle radius),
+     * line thickness, gap from the centre, centre dot, and whether it spreads while the attack
+     * recharges; then the opacity (0-255), black rim, the target and hit highlights and the colours.
+     */
+    record Shape(float size, float thickness, float gap, boolean dot, boolean dynamic, int opacity, boolean outline,
+                 boolean targetHighlight, boolean hitMarker, int color, int targetColor, int critColor, int hitColor) {
+    }
+
+    /** The Strange Visuals shape's values; read only when {@link Style#strange()}. */
+    Shape shape();
+
+    /** Whether the crosshair is over a living entity other than the player. */
+    boolean onLivingTarget();
+
+    /** Whether an attack now would be a critical hit on the entity under the crosshair. */
+    boolean critReady();
+
+    /** The attack strength as the Strange shapes read it, at half a tick, 0..1. */
+    float attackCharge();
+
+    /** When the player's attack last landed, by {@link System#currentTimeMillis()}; 0 before any. */
+    long lastHit();
 
     /** The blob's growth curve as the attack recharges, in the reference's order. */
     enum Curve { EASE_OUT, SPRING, DECELERATE, FAST, SMOOTH, BALANCED, ELASTIC, BOUNCE }

@@ -16,6 +16,9 @@ public interface ScoreboardView extends HudView {
     /** Name of line {@code index}, decorated with its team's prefix and colour. */
     Component line(int index);
 
+    /** The score of line {@code index} in the objective's number format; empty when it shows none. */
+    Component score(int index);
+
     @Override
     default boolean hasContent() {
         return size() > 0;

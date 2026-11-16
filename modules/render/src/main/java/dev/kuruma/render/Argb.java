@@ -22,4 +22,19 @@ public final class Argb {
         int b = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * clamped);
         return a << 24 | r << 16 | g << 8 | b;
     }
+
+    /**
+     * Blend with every channel truncated towards {@code from}; {@code t} clamped to 0..1. The SOUP
+     * reference's blend: it floors where {@link #mix} rounds.
+     */
+    public static int mixFloor(int from, int to, float t) {
+        float clamped = Math.clamp(t, 0.0f, 1.0f);
+        int result = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+            int a = from >>> shift & 0xFF;
+            int b = to >>> shift & 0xFF;
+            result |= (a + (int) Math.floor(clamped * (b - a))) << shift;
+        }
+        return result;
+    }
 }

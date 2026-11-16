@@ -3,19 +3,39 @@ package dev.kuruma.render;
 /**
  * The typefaces the client ships, by TrueType file.
  *
- * <p>The files are SOUP's own (see {@code Docs/THIRD_PARTY_NOTICES.md}); the GUI and HUD styles pick
- * the face SOUP uses for the same text.
+ * <p>All are under the SIL Open Font License (see {@code Docs/THIRD_PARTY_NOTICES.md}), as the
+ * reference clients ship them; each style picks the face its reference uses for the same text.
+ *
+ * <p>SOUP's faces keep SOUP's text model: advances and the ascent rounded to half a unit, no
+ * kerning. The Strange faces keep Strange's: exact advances plus the font's pair kerning, as its
+ * HarfBuzz shaper places them.
  */
 public enum FontFamily {
     /** Inter Regular. */
-    INTER("inter.ttf"),
+    INTER("inter.ttf", true),
     /** Inter Bold: SOUP's default face. */
-    INTER_BOLD("inter_bold.ttf");
+    INTER_BOLD("inter_bold.ttf", true),
+    /** Inter Medium: the face of the Strange Legacy menu. */
+    INTER_MEDIUM("inter_medium.ttf", false),
+    /** Rubik Medium: the face of the Strange Legacy HUD. */
+    RUBIK_MEDIUM("rubik_medium.ttf", false);
 
     private final String file;
+    private final boolean soupMetrics;
 
-    FontFamily(String file) {
+    FontFamily(String file, boolean soupMetrics) {
         this.file = file;
+        this.soupMetrics = soupMetrics;
+    }
+
+    /** Whether text in this face follows SOUP's rounded, unkerned metrics. */
+    boolean soupMetrics() {
+        return soupMetrics;
+    }
+
+    /** Class-path location of the pair-kerning table of a Strange face. */
+    String kerningResource() {
+        return "/assets/kuruma/fonts/" + file.replace(".ttf", ".kern");
     }
 
     /** Class-path location of the TrueType file. */

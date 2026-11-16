@@ -19,7 +19,7 @@ public interface WatermarkView extends HudView {
 
     /** The parts, in the order they are shown. */
     enum Part {
-        ICON, CLIENT_NAME, ROLE, USER, FPS, SERVER_IP, PING, MEMORY, CPU
+        ICON, CLIENT_NAME, ROLE, USER, FPS, SERVER_IP, PING, MEMORY, CPU, TIME
     }
 
     Layout layout();

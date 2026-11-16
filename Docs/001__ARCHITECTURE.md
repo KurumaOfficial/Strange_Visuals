@@ -44,15 +44,17 @@
 | Модуль | Вид | Содержимое |
 |---|---|---|
 | `api` | `api` | `setting` — настройки; `feature` — функции и `FeatureProvider`; `style` — стили; `service` — `ServiceRegistry`; `runtime` — `KurumaRuntime`; `client` — тик, ввод, меню, `Overrides`/`OverrideSlots`, `ClientTheme`, `VanillaHud`; `hud` — модель HUD (ADR-0010); `gui` — контракты стиля GUI; `anim` — `Easing`, `ColorCycles`; `client` также `WorldRender`, `PlayerDecorations`, `Jumps`, `TotemPops`, `Sounds`, `Attacks`, `WorldProjection`, `ClientCommands`, `HandTransform`, `CrystalLook` (ADR-0015…0017) |
-| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`); мир — `WorldPipelines`, `WorldTexture` (ADR-0016); общие текстуры частиц и плоские частицы GUI `GuiParticles` (ADR-0019) |
+| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`); мир — `WorldPipelines`, `WorldTexture` (ADR-0016); общие текстуры частиц и плоские частицы GUI `GuiParticles` (ADR-0019); эффекты на руке `HandEffects` (ADR-0020) |
 | `core` | `core` | `CompositionRoot`; `feature` — `FeatureManager`; `style` — `StyleSlot`; `config` — `ConfigService`, `ConfigSection`; `hud` — `HudHost`; `client` — тик, ввод, `OverrideRegistry`, `DefaultTheme`, диспетчеры событий и мира; `perf` — `Timings`; `module` — обнаружение модулей |
 | `hooks` | `hooks` | `RuntimeBridge`; миксины (полный список — `006__RUNTIME.md`, §5); встроенный пакет звуков |
 | `features-client` | `features` | Client и Other без рендера: keybind, language, theme, aspectratio, nofire, nameprotect, hitsounds, handtweaks, fakeplayer |
 | `features-world` | `features` | fog, time, light, bright, gps |
 | `features-hud` | `features` | функции категории HUD — только данные элементов; не зависит от `render` |
-| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019); движок частиц `particles/` (ADR-0016) |
+| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020); движок частиц `particles/` (ADR-0016) |
 | `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
+| `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
 | `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
+| `hud-strange-legacy` | `hud-style` | стиль HUD `strange_legacy` (Strange Visuals 1.6.0, ADR-0023) |
 
 Точки обнаружения и порядок запуска — `006__RUNTIME.md`.
 

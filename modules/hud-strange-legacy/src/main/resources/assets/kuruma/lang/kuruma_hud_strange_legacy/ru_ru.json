@@ -1,0 +1,10 @@
+{
+  "style.hud.strange_legacy.name": "Strange Legacy",
+  "hud.strange_legacy.binds": "Бинды",
+  "hud.strange_legacy.potions": "Потионы",
+  "hud.strange_legacy.inventory": "Инвентарь",
+  "hud.strange_legacy.empty": "Пусто",
+  "hud.strange_legacy.seconds": "%s сек",
+  "hud.strange_legacy.target_preview": "Странный тип",
+  "hud.strange_legacy.cooldowns": "Кулдауны"
+}

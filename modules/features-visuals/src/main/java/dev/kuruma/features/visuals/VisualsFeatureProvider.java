@@ -22,5 +22,14 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new KillEffectFeature());
         registry.register(new EndCrystalFeature());
         registry.register(new TrinketFeature());
+        registry.register(new HandsShaderFeature());
+        registry.register(new ScreenFiltersFeature());
+        registry.register(new ShulkerPreviewFeature());
+        registry.register(new CursorParticlesFeature());
+        registry.register(new FlyingCubesFeature());
+        registry.register(new DashCubesFeature());
+        registry.register(new JumpHitFeature());
+        registry.register(new GhostFeature());
+        registry.register(new PlayerAnimationsFeature());
     }
 }

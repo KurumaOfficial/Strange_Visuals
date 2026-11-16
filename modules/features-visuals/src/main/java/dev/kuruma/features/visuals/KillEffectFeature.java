@@ -3,11 +3,13 @@ package dev.kuruma.features.visuals;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Sounds;
+import dev.kuruma.api.client.TotemPops;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
@@ -38,7 +40,8 @@ import net.minecraft.world.phys.Vec3;
  * burst of particles from its middle or a harmless lightning bolt, with an optional kill sound.
  * Death is read as the reference reads it from health, so a kill the server reports late (health
  * left at a sliver, then the entity gone) still counts. A friend's kill can show its own effect;
- * the client knows the attacker only when the game tells it (as in the reference).
+ * the client knows the attacker only when the game tells it (as in the reference). Or Strange
+ * Visuals' Kill Effect ({@link StrangeKillEffect}), on a kill seen to land and on totem pops.
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -67,13 +70,53 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     /** Client-only lightning takes ids no server hands out, so it never stands in for a real entity. */
     private static int nextBoltId = Integer.MIN_VALUE / 2;
 
-    private final GroupSetting effect = settings().group("effect");
+    /** SOUP's effects, or Strange Visuals' Kill Effect. */
+    public enum Variant { SOUP, STRANGE }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final GroupSetting strangeGroup = settings().when(this::strange).group("strange");
+    private final EnumSetting<StrangeKillEffect.Mode> killMode = settings().in(strangeGroup)
+        .enumValue("killmode", StrangeKillEffect.Mode.class, StrangeKillEffect.Mode.COMBO);
+    private final EnumSetting<StrangeKillEffect.Mode> totemMode = settings().in(strangeGroup)
+        .enumValue("totemmode", StrangeKillEffect.Mode.class, StrangeKillEffect.Mode.PARTICLES);
+    private final EnumSetting<StrangeKillEffect.Lightning> lightningStyle = settings().in(strangeGroup)
+        .when(() -> uses(StrangeKillEffect.Mode.LIGHTNING, StrangeKillEffect.Mode.COMBO))
+        .enumValue("lightningstyle", StrangeKillEffect.Lightning.class, StrangeKillEffect.Lightning.CUSTOM);
+    private final EnumSetting<StrangeKillEffect.ParticleStyle> particleStyle = settings().in(strangeGroup).when(this::customParticles)
+        .enumValue("particlestyle", StrangeKillEffect.ParticleStyle.class, StrangeKillEffect.ParticleStyle.CUSTOM);
+    private final EnumSetting<StrangeParticles.Type> particleType = settings().in(strangeGroup)
+        .when(() -> customParticles() && particleStyle.value() == StrangeKillEffect.ParticleStyle.CUSTOM)
+        .enumValue("particletype", StrangeParticles.Type.class, StrangeParticles.Type.STAR);
+    private final EnumSetting<StrangeKillEffect.VanillaParticle> vanillaParticle = settings().in(strangeGroup)
+        .when(() -> uses(StrangeKillEffect.Mode.VANILLA))
+        .enumValue("vanillaparticle", StrangeKillEffect.VanillaParticle.class, StrangeKillEffect.VanillaParticle.TOTEM);
+    private final BooleanSetting shaderColors = settings().in(strangeGroup).when(this::coloured).bool("shadercolors", false);
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup)
+        .when(() -> shaderColors.get() && coloured()
+            || customParticles() && particleStyle.value() == StrangeKillEffect.ParticleStyle.THEME)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final ColorSetting strangeColor = settings().in(strangeGroup).when(this::coloured).color("strangecolor", 0xFFFFD76E);
+    private final IntSetting strangeAmount = settings().in(strangeGroup)
+        .when(() -> customParticles() || uses(StrangeKillEffect.Mode.VANILLA)).integer("strangeamount", 28, 8, 64);
+    private final FloatSetting strangeSize = settings().in(strangeGroup).when(this::customParticles)
+        .floating("strangesize", 0.55f, 0.15f, 1.2f);
+    private final FloatSetting boltWidth = settings().in(strangeGroup)
+        .when(() -> uses(StrangeKillEffect.Mode.LIGHTNING, StrangeKillEffect.Mode.COMBO)).floating("boltwidth", 2.0f, 1.0f, 4.0f);
+    private final FloatSetting shockwaveRadius = settings().in(strangeGroup)
+        .when(() -> uses(StrangeKillEffect.Mode.SHOCKWAVE, StrangeKillEffect.Mode.COMBO)).floating("shockwaveradius", 3.4f, 1.5f, 8.0f);
+    private final FloatSetting shockwaveWidth = settings().in(strangeGroup)
+        .when(() -> uses(StrangeKillEffect.Mode.SHOCKWAVE, StrangeKillEffect.Mode.COMBO)).floating("shockwavewidth", 0.28f, 0.08f, 0.7f);
+    private final StrangeKillEffect strangeEffect = new StrangeKillEffect();
+    private final TotemPops.Listener popListener = this::popped;
+    private TotemPops pops;
+
+    private final GroupSetting effect = settings().when(this::soup).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
     private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
         .enumValue("friendeffecttype", EffectType.class, EffectType.THUNDER);
     private final BooleanSetting showForFriends = settings().in(effect).bool("showforfriends", true);
     private final EnumSetting<TargetType> targetType = settings().in(effect).enumValue("targettype", TargetType.class, TargetType.BOTH);
-    private final GroupSetting colors = settings().when(this::particles).group("colors");
+    private final GroupSetting colors = settings().when(() -> soup() && particles()).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -81,19 +124,19 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting appearance = settings().when(this::particles).group("appearance");
+    private final GroupSetting appearance = settings().when(() -> soup() && particles()).group("appearance");
     private final MultiSelectSetting<ParticleLook> looks = settings().in(appearance).multiSelect("mode", ParticleLook.class,
         List.of(ParticleLook.values()), List.of(ParticleLook.STARS, ParticleLook.HEARTS, ParticleLook.BLOOM));
     private final MultiSelectSetting<Physics> motions = settings().in(appearance).multiSelect("physics", Physics.class,
         List.of(Physics.FALL, Physics.FLY, Physics.EMERGE), List.of(Physics.EMERGE));
     private final FloatSetting scale = settings().in(appearance).floating("scale", 1.5f, 0.5f, 5);
-    private final GroupSetting behavior = settings().when(this::particles).group("behavior");
+    private final GroupSetting behavior = settings().when(() -> soup() && particles()).group("behavior");
     private final FloatSetting lifetime = settings().in(behavior).floating("lifetime", 3, 1, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speed", 1, 0.1f, 3);
     private final IntSetting amount = settings().in(behavior).integer("amount", 30, 10, 70);
-    private final FloatSetting linkDistance = settings().when(() -> particles() && looks.contains(ParticleLook.NETWORK))
+    private final FloatSetting linkDistance = settings().when(() -> soup() && particles() && looks.contains(ParticleLook.NETWORK))
         .floating("linkdistance", 1, 0.5f, 2);
-    private final GroupSetting sound = settings().group("sound");
+    private final GroupSetting sound = settings().when(this::soup).group("sound");
     private final BooleanSetting enableSound = settings().in(sound).bool("enablesound", false);
     private final EnumSetting<KillSound> soundType = settings().in(sound).when(enableSound::get)
         .enumValue("soundtype", KillSound.class, KillSound.NEPTUNE);
@@ -114,6 +157,56 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         super("killeffect", FeatureCategory.OTHER);
     }
 
+    private boolean soup() {
+        return variant.value() == Variant.SOUP;
+    }
+
+    private boolean strange() {
+        return variant.value() == Variant.STRANGE;
+    }
+
+    /** Whether the kill or the totem mode is one of {@code modes}. */
+    private boolean uses(StrangeKillEffect.Mode... modes) {
+        for (StrangeKillEffect.Mode mode : modes) {
+            if (killMode.value() == mode || totemMode.value() == mode) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean customParticles() {
+        return uses(StrangeKillEffect.Mode.PARTICLES, StrangeKillEffect.Mode.FLASH, StrangeKillEffect.Mode.SHOCKWAVE,
+            StrangeKillEffect.Mode.COMBO);
+    }
+
+    private boolean coloured() {
+        return uses(StrangeKillEffect.Mode.LIGHTNING, StrangeKillEffect.Mode.COMBO, StrangeKillEffect.Mode.SHOCKWAVE)
+            || customParticles();
+    }
+
+    private StrangeKillEffect.Look look() {
+        return new StrangeKillEffect.Look(lightningStyle.value(), particleStyle.value(), particleType.value(),
+            vanillaParticle.value(), shaderColors.get() ? shaderTheme.value() : null, shaderTheme.value(), strangeColor.get(),
+            strangeAmount.get(), strangeSize.get(), boltWidth.get(), shockwaveRadius.get(), shockwaveWidth.get());
+    }
+
+    /** Strange's kill effect comes when the killing hit is seen to land. */
+    @Override
+    public void landed(Attacks.Hit hit) {
+        if (strange() && hit.killed()) {
+            strangeEffect.play(killMode.value(), hit.target(), look());
+        }
+    }
+
+    /** As the reference, not on the client's fake player's pops. */
+    private boolean popped(Entity entity) {
+        if (strange() && !dev.kuruma.api.client.ClientEntities.fakePlayer(entity)) {
+            strangeEffect.play(totemMode.value(), entity, look());
+        }
+        return false;
+    }
+
     private boolean particles() {
         return effectType.value() == EffectType.PARTICLES
             || showForFriends.get() && friendEffectType.value() == EffectType.PARTICLES;
@@ -130,8 +223,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         friends = services.require(dev.kuruma.api.client.Friends.class);
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
+        pops = services.require(TotemPops.class);
         world.addListener(this);
         attacks.addListener(this);
+        pops.addListener(popListener);
     }
 
     @Override
@@ -142,9 +237,14 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (attacks != null) {
             attacks.removeListener(this);
         }
+        if (pops != null) {
+            pops.removeListener(popListener);
+        }
         world = null;
         attacks = null;
+        pops = null;
         system.clear();
+        strangeEffect.clear();
         attacked.clear();
         attackedByFriends.clear();
         tracked.clear();
@@ -162,8 +262,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (minecraft.player == null || level == null) {
+            strangeEffect.clear();
             return;
         }
+        strangeEffect.tick();
         system.tick();
         long now = System.currentTimeMillis();
         attacked.values().removeIf(time -> now - time > ATTACK_TIMEOUT_MILLIS);
@@ -211,6 +313,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     /** Plays the effect when the player (or a friend) hit {@code entity} lately; each kill once. */
     private void killedIfOurs(Entity entity) {
+        if (strange()) {
+            return;
+        }
         boolean ours = attacked.remove(entity) != null;
         boolean friend = attackedByFriends.remove(entity) != null && !ours;
         if (!ours && (!friend || !showForFriends.get())) {
@@ -243,7 +348,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
     }
 
-    private static void thunder(Vec3 at) {
+    static void thunder(Vec3 at) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -269,6 +374,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     @Override
     public void render(WorldRender.Context context) {
+        if (!strangeEffect.isEmpty()) {
+            strangeEffect.render(context, look());
+        }
         if (system.isEmpty()) {
             return;
         }

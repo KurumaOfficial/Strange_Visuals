@@ -11,6 +11,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
+import org.joml.Matrix4f;
 
 /**
  * The single crossing from vanilla into the runtime.
@@ -182,6 +183,173 @@ public final class RuntimeBridge {
         return KurumaRuntime.services().require(Overrides.class).get(slot);
     }
 
+    /**
+     * Lays a dropped item flat at the physics scale, spinning flat by 24 degrees a tick while in
+     * the air, when item physics is on.
+     */
+    public static void layItemFlat(com.mojang.blaze3d.vertex.PoseStack pose, float ageInTicks, boolean onGround) {
+        Float scale = override(dev.kuruma.api.client.OverrideSlots.ITEM_PHYSICS);
+        if (scale == null) {
+            return;
+        }
+        pose.scale(scale, scale, scale);
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90.0f));
+        if (!onGround) {
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(ageInTicks * 24.0f));
+        }
+    }
+
+    /**
+     * The world's view matrix with the view sway applied, or {@code view} itself when there is none.
+     * Feeds the sway this frame's camera direction.
+     */
+    public static Matrix4f swayView(net.minecraft.client.Camera camera, net.minecraft.client.DeltaTracker delta, Matrix4f view) {
+        dev.kuruma.api.client.ViewSway sway = override(dev.kuruma.api.client.OverrideSlots.VIEW_SWAY);
+        if (sway == null) {
+            return view;
+        }
+        net.minecraft.client.CameraType type = net.minecraft.client.Minecraft.getInstance().options.getCameraType();
+        sway.update(camera.yRot(), camera.xRot(), delta.getGameTimeDeltaPartialTick(true), !type.isFirstPerson(),
+            type.isMirrored(), override(dev.kuruma.api.client.OverrideSlots.FREE_LOOK) != null);
+        Matrix4f swayed = new Matrix4f(view);
+        sway.applyToWorld(swayed);
+        return swayed;
+    }
+
+    /** Draws the item preview over a container screen, if one is set. */
+    public static void renderItemPreview(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.world.inventory.Slot hovered,
+                                         int mouseX, int mouseY) {
+        dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
+        if (preview != null) {
+            preview.render(graphics, hovered != null && hovered.hasItem() ? hovered.getItem()
+                : net.minecraft.world.item.ItemStack.EMPTY, mouseX, mouseY);
+        }
+    }
+
+    /** Lets the arm pose override pose a humanoid model's arms after vanilla. */
+    public static void poseArms(net.minecraft.client.renderer.entity.state.HumanoidRenderState state,
+                                net.minecraft.client.model.geom.ModelPart rightArm,
+                                net.minecraft.client.model.geom.ModelPart leftArm) {
+        dev.kuruma.api.client.ArmPose pose = override(dev.kuruma.api.client.OverrideSlots.ARM_POSE);
+        if (pose != null) {
+            pose.pose(state, rightArm, leftArm);
+        }
+    }
+
+    /** Whether the item preview replaces the tooltip of the hovered slot's stack. */
+    public static boolean previewReplacesTooltip(net.minecraft.world.inventory.Slot hovered) {
+        dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
+        return preview != null && hovered != null && hovered.hasItem() && preview.replacesTooltip(hovered.getItem());
+    }
+
+    /** The tint for a dropped item's block-entity model, set while that item is submitted; -1 for none. */
+    private static int droppedTint = -1;
+
+    /** Scales a dropped stack and remembers its tint for its model, as the item preview asks. */
+    public static void beginDroppedItem(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.world.item.ItemStack stack,
+                                        boolean onGround) {
+        dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
+        if (preview == null || stack == null || stack.isEmpty()) {
+            droppedTint = -1;
+            return;
+        }
+        float scale = preview.droppedScale(stack, onGround);
+        if (scale != 1) {
+            pose.scale(scale, scale, scale);
+        }
+        droppedTint = preview.droppedTint(stack, onGround);
+    }
+
+    /** Forgets the dropped item's tint once it is submitted. */
+    public static void endDroppedItem() {
+        droppedTint = -1;
+    }
+
+    /** The colour a shulker box model is submitted with: the dropped item's tint, or {@code color}. */
+    public static int shulkerColor(int color) {
+        return droppedTint == -1 ? color : droppedTint;
+    }
+
+    /** Applies the player list's motion, if any (BetterMinecraft). */
+    public static void transformTab(org.joml.Matrix3x2f pose, int screenWidth) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.transformTab(pose, screenWidth);
+        }
+    }
+
+    /** Applies the chat screen's motion, if any (BetterMinecraft). */
+    public static void transformChat(org.joml.Matrix3x2f pose, int screenHeight) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.transformChat(pose, screenHeight);
+        }
+    }
+
+    /**
+     * Draws the player list while it folds away after its key was let go - when vanilla would show
+     * it at all: on a server, with company, or with a list objective.
+     */
+    public static void renderClosingTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, net.minecraft.client.gui.GuiGraphics graphics) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (motion == null || !motion.tabClosing() || minecraft.level == null || minecraft.player == null
+            || minecraft.options.keyPlayerList.isDown() || minecraft.getConnection() == null) {
+            return;
+        }
+        net.minecraft.world.scores.Scoreboard scoreboard = minecraft.level.getScoreboard();
+        net.minecraft.world.scores.Objective objective = scoreboard.getDisplayObjective(net.minecraft.world.scores.DisplaySlot.LIST);
+        if (minecraft.isLocalServer() && minecraft.getConnection().getListedOnlinePlayers().size() <= 1 && objective == null) {
+            return;
+        }
+        graphics.nextStratum();
+        tab.render(graphics, graphics.guiWidth(), scoreboard, objective);
+    }
+
+    /** How far a chat line sits left while sliding in (BetterMinecraft), 0 without the motion. */
+    public static int chatLineOffset(net.minecraft.client.GuiMessage.Line line) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion == null) {
+            return 0;
+        }
+        int age = Math.max(0, net.minecraft.client.Minecraft.getInstance().gui.getGuiTicks() - line.addedTime());
+        return motion.chatLineOffset(age, line.endOfEntry());
+    }
+
+    /**
+     * A camera environment value as features change it: the sky colour moved towards the
+     * overriding one. Every other value passes unchanged.
+     */
+    public static Object environmentValue(net.minecraft.world.attribute.EnvironmentAttribute<?> attribute, Object value,
+                                          net.minecraft.world.level.Level level, float partialTick) {
+        if (attribute != net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR || !(value instanceof Integer vanilla)) {
+            return value;
+        }
+        dev.kuruma.api.client.OverrideSlots.SkyColorValue sky = override(dev.kuruma.api.client.OverrideSlots.SKY_COLOR);
+        if (sky == null || sky.blend() <= 0) {
+            return value;
+        }
+        double red = (sky.rgb() >> 16 & 0xFF) / 255.0;
+        double green = (sky.rgb() >> 8 & 0xFF) / 255.0;
+        double blue = (sky.rgb() & 0xFF) / 255.0;
+        if (sky.weather() && level != null) {
+            double darken = 1.0 - Math.min(0.45, level.getRainLevel(partialTick) * 0.24 + level.getThunderLevel(partialTick) * 0.20);
+            red *= darken;
+            green *= darken;
+            blue *= darken;
+        }
+        float blend = Math.min(1, sky.blend());
+        int r = channel((vanilla >> 16 & 0xFF) / 255.0, red, blend);
+        int g = channel((vanilla >> 8 & 0xFF) / 255.0, green, blend);
+        int b = channel((vanilla & 0xFF) / 255.0, blue, blend);
+        return vanilla & 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static int channel(double from, double to, float blend) {
+        double value = from + (to - from) * blend;
+        return (int) Math.round(Math.max(0, Math.min(1, value)) * 255);
+    }
+
     /** Reports a time update from the server. Called after vanilla handles one. */
     public static void serverTime() {
         if (KurumaRuntime.isReady()) {
@@ -317,6 +485,20 @@ public final class RuntimeBridge {
     public static void inventoryDrag(Object screen, double mouseX, double mouseY, int button) {
         if (screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen && KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class).drag(mouseX, mouseY, button);
+        }
+    }
+
+    /** Vanilla is about to draw the first-person hand (ADR-0020). */
+    public static void beforeHand() {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).beforeHand();
+        }
+    }
+
+    /** Vanilla has drawn the first-person hand (ADR-0020). */
+    public static void afterHand() {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).afterHand();
         }
     }
 }

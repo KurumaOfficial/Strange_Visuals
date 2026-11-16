@@ -100,10 +100,33 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void skyColorTakesThePresetOrTheChosenColour() {
+        SkyColorFeature sky = new SkyColorFeature();
+        sky.onEnable(services);
+        assertEquals(new OverrideSlots.SkyColorValue(0x87CEEB, 1.0f, false), overrides.get(OverrideSlots.SKY_COLOR));
+        setting(sky, "preset").set(SkyColorFeature.Preset.RED);
+        sky.onTick(services);
+        assertEquals(0xDC5050, overrides.get(OverrideSlots.SKY_COLOR).rgb());
+        sky.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.SKY_COLOR));
+    }
+
+    @Test
+    void itemPhysicsSetsTheItemScale() {
+        ItemPhysicsFeature physics = new ItemPhysicsFeature();
+        physics.onEnable(services);
+        assertEquals(0.75f, overrides.get(OverrideSlots.ITEM_PHYSICS));
+        setting(physics, "itemscale").set(0.5f);
+        assertEquals(0.5f, overrides.get(OverrideSlots.ITEM_PHYSICS));
+        physics.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.ITEM_PHYSICS));
+    }
+
+    @Test
     void everyWorldFeatureIsOffByDefault() {
         List<Feature> features = new ArrayList<>();
         new WorldFeatureProvider().registerFeatures(features::add);
-        assertEquals(5, features.size());
+        assertEquals(7, features.size());
         for (Feature feature : features) {
             assertFalse(feature.enabledByDefault(), feature.id());
         }

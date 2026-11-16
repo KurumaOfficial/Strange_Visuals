@@ -34,6 +34,9 @@ import org.joml.Vector3f;
  * <p>Two departures, both for steadier pictures: the lifetime is the setting itself (the reference
  * dropped the fraction, so 1.5 s lasted 1 s), and each point is where the player was, not slid
  * along its piece by the frame's partial tick, which made the whole ribbon shimmer.
+ *
+ * <p>Or Strange Visuals' Trails for the player ({@link StrangeTrails}): cube pictures with blooms, or a
+ * glowing strip along the path (ADR-0025).
  */
 public final class TrailsFeature extends Feature implements WorldRender.Listener {
 
@@ -47,11 +50,17 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Style { SOLID, FADED, INVERT }
 
+    /** SOUP's ribbon and sparks, or Strange Visuals' Trails. */
+    public enum Variant { SOUP, STRANGE }
+
     private static final WorldTexture SPARK = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final float SPARK_HALF = 0.6f;
     private static final double MAX_DISTANCE_SQR = 64 * 64;
 
-    private final GroupSetting colors = settings().group("colors");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -59,23 +68,47 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting render = settings().group("render");
+    private final GroupSetting render = settings().when(soup).group("render");
     private final EnumSetting<Players> players = settings().in(render).enumValue("players", Players.class, Players.TRAIL);
     private final BooleanSetting friendTrails = settings().in(render).when(() -> players.value() != Players.NONE)
         .bool("friends", false);
     private final BooleanSetting onlyF5 = settings().in(render).when(this::ribbon).bool("onlyf5", false);
-    private final GroupSetting styleGroup = settings().when(this::ribbon).group("stylegroup");
+    private final GroupSetting styleGroup = settings().when(() -> soup.getAsBoolean() && ribbon()).group("stylegroup");
     private final EnumSetting<Style> style = settings().in(styleGroup).enumValue("style", Style.class, Style.SOLID);
     private final BooleanSetting renderHalf = settings().in(styleGroup).bool("renderhalf", false);
     private final FloatSetting alphaFactor = settings().in(styleGroup).when(() -> style.value() == Style.INVERT)
         .floating("alphafactor", 50, 0, 100);
     private final FloatSetting trailAlpha = settings().in(styleGroup).floating("alpha", 100, 0, 100);
-    private final GroupSetting dimensions = settings().when(this::ribbon).group("dimensions");
+    private final GroupSetting dimensions = settings().when(() -> soup.getAsBoolean() && ribbon()).group("dimensions");
     private final FloatSetting down = settings().in(dimensions).floating("down", 0, -1, 1);
     private final FloatSetting height = settings().in(dimensions).floating("height", 100, 10, 100);
     private final FloatSetting duration = settings().in(dimensions).floating("duration", 1.5f, 1, 4);
     private final BooleanSetting debugLines = settings().in(dimensions).bool("debuglines", false);
     private final FloatSetting lineWidth = settings().in(dimensions).when(debugLines::get).floating("linewidth", 3, 1.5f, 5);
+    // Strange Visuals' Trails, with its defaults.
+    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final EnumSetting<StrangeTrails.Mode> strangeMode = settings().in(strangeGroup)
+        .enumValue("strangemode", StrangeTrails.Mode.class, StrangeTrails.Mode.PARTICLES);
+    private final java.util.function.BooleanSupplier strangeParticles = () -> strangeMode.value() == StrangeTrails.Mode.PARTICLES;
+    private final java.util.function.BooleanSupplier strangeStrip = () -> strangeMode.value() == StrangeTrails.Mode.STRIP;
+    private final dev.kuruma.api.setting.ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
+    private final EnumSetting<StrangeTrails.Colors> strangeColors = settings().in(strangeGroup)
+        .enumValue("strangecolors", StrangeTrails.Colors.class, StrangeTrails.Colors.CLIENT);
+    private final BooleanSetting shaderColors = settings().in(strangeGroup).bool("shadercolors", false);
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaderColors::get)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final FloatSetting dashLength = settings().in(strangeGroup).when(strangeParticles).floating("dashlength", 0.75f, 0.5f, 1.5f);
+    private final FloatSetting dashSize = settings().in(strangeGroup).when(strangeParticles).floating("dashsize", 8.0f, 5.0f, 10.0f);
+    private final FloatSetting smoothing = settings().in(strangeGroup).floating("smoothing", 0.2f, 0.1f, 0.5f);
+    private final BooleanSetting lighting = settings().in(strangeGroup).when(strangeParticles).bool("lighting", true);
+    private final BooleanSetting firstPerson = settings().in(strangeGroup).bool("firstperson", true);
+    private final FloatSetting stripHeight = settings().in(strangeGroup).when(strangeStrip).floating("stripheight", 1.0f, 0.6f, 1.3f);
+    private final FloatSetting stripLength = settings().in(strangeGroup).when(strangeStrip).floating("striplength", 12.0f, 3.0f, 40.0f);
+    private final FloatSetting stripAlpha = settings().in(strangeGroup).when(strangeStrip).floating("stripalpha", 80, 10, 100);
+    private final FloatSetting stripLifetime = settings().in(strangeGroup).when(strangeStrip).floating("striplifetime", 3.5f, 1.0f, 10.0f);
+    private final BooleanSetting stripOutline = settings().in(strangeGroup).when(strangeStrip).bool("stripoutline", true);
+    private final StrangeTrails strangeTrails = new StrangeTrails();
+    private dev.kuruma.api.client.Overrides overrides;
 
     /** Each player's points; {@link #points} is the one being worked on. */
     private final java.util.Map<net.minecraft.world.entity.player.Player, ArrayDeque<Point>> trails = new java.util.IdentityHashMap<>();
@@ -105,6 +138,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
         friends = services.require(dev.kuruma.api.client.Friends.class);
+        overrides = services.require(dev.kuruma.api.client.Overrides.class);
         world.addListener(this);
     }
 
@@ -115,6 +149,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         }
         world = null;
         trails.clear();
+        strangeTrails.reset();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -143,6 +178,12 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         if (minecraft.player == null || minecraft.level == null) {
             return;
         }
+        if (strange.getAsBoolean()) {
+            trails.clear();
+            strangeTrails.tick(strangeLook());
+            return;
+        }
+        strangeTrails.reset();
         long now = System.currentTimeMillis();
         java.util.List<net.minecraft.world.entity.player.Player> trailed = trailed(minecraft);
         if (players.value() == Players.TAIL) {
@@ -193,6 +234,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (strange.getAsBoolean()) {
+            strangeTrails.render(context, strangeLook());
+            return;
+        }
         if (minecraft.player == null || minecraft.level == null || players.value() == Players.NONE) {
             return;
         }
@@ -215,6 +260,14 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
                 sparks(context, now);
             }
         }
+    }
+
+    private StrangeTrails.Look strangeLook() {
+        var limits = dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides);
+        return new StrangeTrails.Look(strangeMode.value(), strangeColor.get(), strangeColors.value(),
+            shaderColors.get() ? shaderTheme.value() : null, dashLength.get(), dashSize.get(), smoothing.get(), lighting.get(),
+            firstPerson.get(), stripHeight.get(), stripLength.get(), stripAlpha.get(), stripLifetime.get(), stripOutline.get(),
+            limits.limitWorldEffects(), limits.skipTrailBloom());
     }
 
     private Point[] snapshot() {

@@ -4,5 +4,22 @@
   "style.gui.soup.name": "Soup",
   "style.gui.soup.desc": "The dark client menu",
   "gui.soup.hex": "HEX",
-  "gui.soup.swatches": "Prepared swatches"
+  "gui.soup.swatches": "Prepared swatches",
+  "gui.soup.friends.title": "Friends List",
+  "gui.soup.friends.placeholder": "Search or add...",
+  "gui.soup.friends.hint_empty": "Search or Enter to add",
+  "gui.soup.friends.hint_add": "Enter to add friend",
+  "gui.soup.friends.empty_title": "No friends :(",
+  "gui.soup.friends.empty_subtitle": "Add friends here!",
+  "gui.soup.configs.title": "Config Manager",
+  "gui.soup.configs.placeholder": "Search or type name...",
+  "gui.soup.configs.hint_empty": "Search or Enter to save",
+  "gui.soup.configs.hint_exists": "Enter to load, Del to remove",
+  "gui.soup.configs.hint_new": "Enter to save as new",
+  "gui.soup.configs.empty_title": "No configs :(",
+  "gui.soup.configs.empty_subtitle": "Type name and press Enter!",
+  "gui.soup.configs.no_match_title": "No matches",
+  "gui.soup.configs.no_match_subtitle": "Try another search",
+  "gui.soup.configs.active": " (Active)",
+  "gui.soup.home": "Home"
 }

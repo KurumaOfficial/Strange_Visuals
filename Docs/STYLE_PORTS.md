@@ -12,8 +12,8 @@
 
 | Стиль | Вид | Источник | Состояние |
 |---|---|---|---|
-| Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | заглушка; исходник склонирован для справки |
-| Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, `main` fda9a91, тег `1.5.0-BETA`) | заглушка; исходник склонирован для справки |
+| Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | сделан: модуль `gui-strange-legacy` (ADR-0022) |
+| Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-strange-legacy` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
 | Strange GUI | `gui-style` | владелец пришлёт | заглушка |
 | Strange HUD | `hud-style` | владелец пришлёт | заглушка |
 | Linken GUI | `gui-style` | владелец пришлёт | заглушка |
@@ -31,6 +31,9 @@
 ассеты (текстуры, шрифты, звуки) — с записью в `THIRD_PARTY_NOTICES.md`. Лицензии обоих
 репозиториев Strange — «All rights reserved»; перенос ассетов из них — решение владельца, как было
 с SOUP. Шрифты под чужой лицензией (как SF Pro у SOUP) не распространяем.
+
+**Полнота стилей (ADR-0026).** Каждая настройка и возможность работает в каждом стиле, даже если
+эталон стиля её не имел: недостающий вид придумывается в языке стиля. Таблица пробелов — в ADR-0026.
 
 Стиль HUD — это `HudRenderer` для каждого типа элемента и, по желанию, `ItemDecorator`
 (ADR-0010, ADR-0014); функции не меняются. Стиль GUI — `GuiTheme` (ADR-0008).

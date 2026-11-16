@@ -16,7 +16,25 @@ final class ConfigMigration {
         if (fromVersion < 2) {
             nestSettings(root);
         }
+        if (fromVersion < 3) {
+            styleArrangement(root);
+        }
         root.addProperty(ConfigService.KEY_SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
+    }
+
+    /**
+     * Version 3 adds the potions arrangement "each style's own" and makes it the default. Until then
+     * the default was columns, which only Strange Legacy read; a stored "COLUMNS" therefore becomes
+     * "STYLE" - columns there still, and SOUP keeps its list instead of taking columns it never showed.
+     */
+    private static void styleArrangement(JsonObject root) {
+        if (root.get(ConfigService.KEY_FEATURES) instanceof JsonObject sections
+            && sections.get("potions") instanceof JsonObject potions
+            && potions.get(ConfigService.KEY_SETTINGS) instanceof JsonObject settings
+            && settings.get("arrangement") instanceof com.google.gson.JsonPrimitive value
+            && value.isString() && value.getAsString().equals("COLUMNS")) {
+            settings.addProperty("arrangement", "STYLE");
+        }
     }
 
     /**

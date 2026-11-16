@@ -13,11 +13,13 @@ import org.lwjgl.system.MemoryUtil;
 /**
  * A loaded TrueType file and the metrics every size of it shares.
  *
- * <p>Metrics are kept per em, so they scale to any size with one multiplication. They follow the
- * text model of SOUP, whose layout the styles reproduce: SOUP rasterises a face at twice the size it
- * shows and rounds every advance and the ascent to whole pixels at that resolution. {@link
- * #advance} and {@link #ascent} apply the same rounding, so strings measure exactly as wide as in
- * SOUP whatever the GUI scale - only the glyph images are rasterised at the real screen resolution.
+ * <p>Metrics are kept per em, so they scale to any size with one multiplication. A SOUP face
+ * follows SOUP's text model: SOUP rasterises a face at twice the size it shows and rounds every
+ * advance and the ascent to whole pixels at that resolution, so {@link #advance} and {@link #ascent}
+ * apply the same rounding and strings measure exactly as wide as in SOUP whatever the GUI scale. A
+ * Strange face follows Strange's HarfBuzz shaping instead: exact advances and the font's pair
+ * kerning ({@link #kerning}). Either way only the glyph images are rasterised at the real screen
+ * resolution.
  *
  * <p>The font data lives in native memory for the whole session: the glyph packer reads it each
  * time an atlas for a new size is built.
@@ -29,11 +31,25 @@ final class FontFace {
     private final float ascentEm;
     private final float lineHeightEm;
     private final float[] advanceEm;
+    private final boolean rounded;
+    /** Kerning pairs as {@code first << 16 | second}, sorted; empty for SOUP faces. */
+    private final int[] kerningPairs;
+    /** Kerning of each pair, per em. */
+    private final float[] kerningEm;
 
     private FontFace(FontFamily family, ByteBuffer data, STBTTFontinfo info) {
         this.family = family;
         this.data = data;
+        this.rounded = family.soupMetrics();
         float unitsToEm = STBTruetype.stbtt_ScaleForMappingEmToPixels(info, 1.0f);
+        if (rounded) {
+            this.kerningPairs = new int[0];
+            this.kerningEm = new float[0];
+        } else {
+            KerningTable table = KerningTable.load(family.kerningResource(), unitsToEm);
+            this.kerningPairs = table.pairs();
+            this.kerningEm = table.values();
+        }
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer ascent = stack.mallocInt(1);
             IntBuffer descent = stack.mallocInt(1);
@@ -87,14 +103,30 @@ final class FontFace {
         return data;
     }
 
-    /** Horizontal advance of a character at {@code size}, in GUI units, rounded the way SOUP does. */
+    /**
+     * Horizontal advance of a character at {@code size}, in GUI units: rounded the way SOUP does for
+     * a SOUP face, exact for a Strange face.
+     */
     float advance(int slot, float size) {
-        return Math.round(advanceEm[slot] * size * 2.0f) * 0.5f;
+        return rounded ? Math.round(advanceEm[slot] * size * 2.0f) * 0.5f : advanceEm[slot] * size;
+    }
+
+    /**
+     * The pair kerning between two characters at {@code size}, in GUI units, to add to the pen
+     * after {@code previous}: zero for a SOUP face. The pairs ship next to the font, taken from
+     * HarfBuzz by {@code tools/fonts/make_kerning.py}.
+     */
+    float kerning(int previous, int codePoint, float size) {
+        if (kerningPairs.length == 0 || previous < 0 || previous > 0xFFFF || codePoint > 0xFFFF) {
+            return 0.0f;
+        }
+        int index = java.util.Arrays.binarySearch(kerningPairs, previous << 16 | codePoint);
+        return index < 0 ? 0.0f : kerningEm[index] * size;
     }
 
     /** Distance from the top of the line to the baseline at {@code size}, in GUI units. */
     float ascent(float size) {
-        return Math.round(ascentEm * size * 2.0f) * 0.5f;
+        return rounded ? Math.round(ascentEm * size * 2.0f) * 0.5f : ascentEm * size;
     }
 
     /** Height of one line at {@code size}, in GUI units. */

@@ -29,6 +29,9 @@ public interface ModulesListView extends HudView {
     /** The displayed name, already lower-cased when that is chosen. */
     String name(int index);
 
+    /** The category of the line: its feature's, or the group's for a grouped line. */
+    dev.kuruma.api.feature.FeatureCategory category(int index);
+
     /** How many settings the feature has, nested ones included; 0 for a group line. */
     int settingCount(int index);
 

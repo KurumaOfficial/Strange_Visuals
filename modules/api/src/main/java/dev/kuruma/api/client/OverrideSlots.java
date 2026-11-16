@@ -7,12 +7,45 @@ public final class OverrideSlots {
     public static final OverrideSlot<FogValue> FOG = new OverrideSlot<>("fog", FogValue.class);
     /** Time of day in ticks, pinned regardless of the server. */
     public static final OverrideSlot<Long> DAY_TIME = new OverrideSlot<>("day_time", Long.class);
+    /** The sky's colour blended towards a chosen one (SkyColor). */
+    public static final OverrideSlot<SkyColorValue> SKY_COLOR = new OverrideSlot<>("sky_color", SkyColorValue.class);
+    /**
+     * Dropped items lie flat instead of floating and turning, at this scale (ItemPhysics); in the
+     * air they spin flat.
+     */
+    public static final OverrideSlot<Float> ITEM_PHYSICS = new OverrideSlot<>("item_physics", Float.class);
+    /** How the chat treats repeats and its history (ChatHelper). */
+    public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
+    /** A camera looking around on its own; mouse turns go to it (FreeLook). */
+    public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
+    /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
+    public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
+    /**
+     * Fast item moving in container screens, the least milliseconds between two moves
+     * (ItemScroller): scrolling over a stack, or dragging over stacks with shift held, moves them
+     * as a shift-click does.
+     */
+    public static final OverrideSlot<Long> ITEM_SCROLLER = new OverrideSlot<>("item_scroller", Long.class);
+    /** A preview of hovered items in container screens instead of their tooltip (ShulkerPreview). */
+    public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
+    /** Drawn over every open screen (CursorParticles). */
+    public static final OverrideSlot<ScreenOverlay> SCREEN_OVERLAY = new OverrideSlot<>("screen_overlay", ScreenOverlay.class);
+    /** Opening and closing motion of vanilla's interface (BetterMinecraft). */
+    public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
+    /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
+    public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
+    /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
+    public static final OverrideSlot<EffectLimits> EFFECT_LIMITS = new OverrideSlot<>("effect_limits", EffectLimits.class);
+    /** The sound played when a feature is turned on or off (ModuleSounds); vanilla-free default when absent. */
+    public static final OverrideSlot<ToggleSound> TOGGLE_SOUND = new OverrideSlot<>("toggle_sound", ToggleSound.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */
     public static final OverrideSlot<Integer> LIGHT_COLOR = new OverrideSlot<>("light_color", Integer.class);
     /** Lowest gamma the light texture uses. */
     public static final OverrideSlot<Float> MIN_GAMMA = new OverrideSlot<>("min_gamma", Float.class);
+    /** Vanilla overlays and effects hidden besides the fire (NoRender). */
+    public static final OverrideSlot<HiddenOverlays> HIDDEN_OVERLAYS = new OverrideSlot<>("hidden_overlays", HiddenOverlays.class);
     /** The fire overlay of a burning player. */
     public static final OverrideSlot<FireValue> FIRE_OVERLAY = new OverrideSlot<>("fire_overlay", FireValue.class);
 
@@ -57,6 +90,26 @@ public final class OverrideSlots {
     }
 
     /**
+     * The sky colour as the sky hook applies it: vanilla's colour moved {@code blend} of the way to
+     * {@code rgb}, which rain and thunder darken when {@code weather} is set.
+     *
+     * @param rgb the target colour, RGB
+     * @param blend 0 keeps vanilla's colour, 1 takes the target
+     * @param weather whether rain and thunder darken the target
+     */
+    public record SkyColorValue(int rgb, float blend, boolean weather) {
+    }
+
+    /**
+     * The chat as the chat hook handles it.
+     *
+     * @param stackRepeats a message equal to the one before replaces it with a count, " [x2]"
+     * @param keepHistory the sent-message history survives leaving a world or server
+     */
+    public record ChatValue(boolean stackRepeats, boolean keepHistory) {
+    }
+
+    /**
      * The fire overlay as the overlay hook draws it.
      *
      * @param hidden whether the overlay is not drawn at all
@@ -80,7 +133,62 @@ public final class OverrideSlots {
         }
     }
 
+    /**
+     * Vanilla overlays and effects a feature hides.
+     *
+     * @param blockOverlay the block texture seen with the head inside a block
+     * @param hurtTilt the camera's tilt when the player is hurt
+     * @param pumpkin the carved pumpkin's view
+     * @param portal the nether portal's swirl
+     * @param scoreboard the scoreboard at the side
+     */
+    public record HiddenOverlays(boolean blockOverlay, boolean hurtTilt, boolean pumpkin, boolean portal, boolean scoreboard) {
+    }
+
+    /**
+     * The sounds of turning a feature on and off.
+     *
+     * @param on the sound on turning on, {@code null} for none
+     * @param off the sound on turning off, {@code null} for none
+     * @param wav whether they are WAV sounds ({@link Sounds#playWav}) rather than game sounds
+     * @param volume 0..1
+     */
+    public record ToggleSound(String on, String off, boolean wav, float volume) {
+    }
+
     /** Volume multipliers of the sweep, critical and knockback attack sounds. */
     public record AttackVolumes(float sweep, float critical, float knockback) {
+    }
+
+    /**
+     * Limits on the client's own effects, as the effects read them each frame.
+     *
+     * @param skipHudBlur the Strange Legacy HUD draws its elements without their backing boxes
+     * @param skipScreenFilters screen filters are not applied
+     * @param skipHandShaders hand shaders are not applied
+     * @param skipModuleParticles hit bubbles, hit particles and ambient particles are not made
+     * @param particleMultiplier how many of those particles are made, 1 as set
+     * @param limitWorldEffects world effects make fewer shapes: dash cubes
+     */
+    public record EffectLimits(boolean skipHudBlur, boolean skipScreenFilters, boolean skipHandShaders,
+                               boolean skipModuleParticles, float particleMultiplier, boolean limitWorldEffects,
+                               boolean skipTrailBloom) {
+
+        /** No limits. */
+        public static final EffectLimits NONE = new EffectLimits(false, false, false, false, 1, false, false);
+
+        /** The limits set now, {@link #NONE} when nothing sets them. */
+        public static EffectLimits of(Overrides overrides) {
+            EffectLimits limits = overrides == null ? null : overrides.get(EFFECT_LIMITS);
+            return limits == null ? NONE : limits;
+        }
+
+        /** {@code count} as the multiplier makes it: none when particles are off, else at least one. */
+        public int particles(int count) {
+            if (skipModuleParticles || particleMultiplier <= 0) {
+                return 0;
+            }
+            return Math.max(1, Math.round(count * particleMultiplier));
+        }
     }
 }

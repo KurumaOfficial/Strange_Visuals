@@ -2,11 +2,14 @@ package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
@@ -21,6 +24,7 @@ import dev.kuruma.features.visuals.particles.ParticleSystem;
 import dev.kuruma.features.visuals.particles.Physics;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -54,7 +58,30 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    private final GroupSetting colors = settings().group("colors");
+    /** SOUP's particles, or Strange Visuals' Player Particles. */
+    public enum Variant { SOUP, STRANGE }
+
+    /** Strange's particles coloured by the colour, or by a shader theme. */
+    public enum StrangeStyle { CUSTOM, THEME }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final GroupSetting strangeGroup = settings().when(() -> variant.value() == Variant.STRANGE).group("strange");
+    private final BooleanSetting strangeAttack = settings().in(strangeGroup).bool("strangeattack", true);
+    private final BooleanSetting strangeThrow = settings().in(strangeGroup).bool("strangethrow", true);
+    private final EnumSetting<StrangeStyle> strangeStyle = settings().in(strangeGroup)
+        .enumValue("strangestyle", StrangeStyle.class, StrangeStyle.CUSTOM);
+    private final ColorSetting strangeColor = settings().in(strangeGroup)
+        .when(() -> strangeStyle.value() == StrangeStyle.CUSTOM).color("strangecolor", 0xFF83A6E8);
+    private final EnumSetting<StrangeParticles.Type> strangeType = settings().in(strangeGroup)
+        .when(() -> strangeStyle.value() == StrangeStyle.CUSTOM)
+        .enumValue("strangetype", StrangeParticles.Type.class, StrangeParticles.Type.BLOOM);
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup)
+        .when(() -> strangeStyle.value() == StrangeStyle.THEME)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final FloatSetting strangeSize = settings().in(strangeGroup).floating("strangesize", 0.5f, 0.0f, 1.0f);
+    private final StrangePlayerParticles strangeParticles = new StrangePlayerParticles();
+    private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -62,22 +89,22 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting appearance = settings().group("appearance");
+    private final GroupSetting appearance = settings().when(soup).group("appearance");
     private final MultiSelectSetting<ParticleLook> looks = settings().in(appearance).multiSelect("mode", ParticleLook.class,
         List.of(ParticleLook.values()), List.of(ParticleLook.STARS, ParticleLook.HEARTS, ParticleLook.BLOOM));
     private final MultiSelectSetting<Motion> motions = settings().in(appearance).multiSelect("physics", Motion.class,
         List.of(Motion.FALL, Motion.FLY), List.of(Motion.FLY));
     private final FloatSetting scale = settings().in(appearance).floating("scale", 3, 1, 10);
-    private final GroupSetting behavior = settings().group("behavior");
+    private final GroupSetting behavior = settings().when(soup).group("behavior");
     private final FloatSetting lifetime = settings().in(behavior).floating("lifetime", 2, 1, 15);
     private final FloatSetting speed = settings().in(behavior).floating("speed", 2, 1, 20);
-    private final GroupSetting spawn = settings().group("spawn");
+    private final GroupSetting spawn = settings().when(soup).group("spawn");
     private final EnumSetting<SpawnAt> spawnAt = settings().in(spawn).enumValue("spawnloc", SpawnAt.class, SpawnAt.HIT_LOC);
     private final BooleanSetting showSelf = settings().in(spawn).bool("showself", true);
     private final BooleanSetting onlyCrits = settings().in(spawn).bool("onlycrits", false);
     private final IntSetting amount = settings().in(spawn).integer("amount", 2, 1, 5);
     private final IntSetting frequency = settings().in(spawn).integer("spawnfrequency", 1, 1, 10);
-    private final FloatSetting linkDistance = settings().when(() -> looks.contains(ParticleLook.NETWORK))
+    private final FloatSetting linkDistance = settings().when(() -> soup.getAsBoolean() && looks.contains(ParticleLook.NETWORK))
         .floating("linkdistance", 3, 1, 10);
 
     private final ParticleSystem system = new ParticleSystem();
@@ -85,10 +112,25 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private boolean lastAttackCrit;
     private WorldRender world;
     private Attacks attacks;
+    private Overrides overrides;
     private ClientTheme theme;
 
     public HitParticlesFeature() {
         super("hitparticles", FeatureCategory.PARTICLES);
+    }
+
+    private StrangePlayerParticles.Look strangeLook() {
+        return new StrangePlayerParticles.Look(strangeAttack.get(), strangeThrow.get(),
+            strangeStyle.value() == StrangeStyle.THEME ? shaderTheme.value() : null, strangeColor.get(), strangeType.value(),
+            strangeSize.get(), EffectLimits.of(overrides).particles(1) == 0 ? 0 : EffectLimits.of(overrides).particleMultiplier());
+    }
+
+    /** Strange's burst comes when the hit is seen to land. */
+    @Override
+    public void landed(Attacks.Hit hit) {
+        if (variant.value() == Variant.STRANGE) {
+            strangeParticles.landed(hit.target(), strangeLook());
+        }
     }
 
     private boolean custom() {
@@ -100,6 +142,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
+        overrides = services.require(Overrides.class);
         world.addListener(this);
         attacks.addListener(this);
     }
@@ -116,6 +159,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         attacks = null;
         system.clear();
         emitters.clear();
+        strangeParticles.clear();
     }
 
     /** The vanilla critical-hit conditions, read before the attack is sent. */
@@ -139,7 +183,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         if (target == null || minecraft.player == null) {
             return;
         }
-        if (!showSelf.get() && target == minecraft.player || onlyCrits.get() && !lastAttackCrit) {
+        if (variant.value() == Variant.STRANGE || !showSelf.get() && target == minecraft.player
+            || onlyCrits.get() && !lastAttackCrit) {
             return;
         }
         Vec3 at = target.position().add(0, target.getBbHeight() / 2.0, 0);
@@ -153,6 +198,11 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     public void onTick(ServiceRegistry services) {
         LocalPlayer player = Minecraft.getInstance().player;
         system.tick();
+        if (variant.value() == Variant.STRANGE && EffectLimits.of(overrides).particles(1) > 0) {
+            strangeParticles.tick(strangeLook());
+        } else {
+            strangeParticles.clear();
+        }
         if (player != null && player.getAttackStrengthScale(0.5f) > 0.9f) {
             lastAttackCrit = critical(player);
         }
@@ -168,7 +218,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         List<Motion> moving = motions.value().selected();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         float spread = speed.get() * 0.05f;
-        for (int i = 0; i < amount.get(); i++) {
+        int count = EffectLimits.of(overrides).particles(amount.get());
+        for (int i = 0; i < count; i++) {
             ParticleLook look = chosen.isEmpty() ? ParticleLook.STARS : chosen.get(random.nextInt(chosen.size()));
             Physics physics = look == ParticleLook.NETWORK ? Physics.FLY
                 : moving.isEmpty() ? Physics.FALL : moving.get(random.nextInt(moving.size())).physics;
@@ -190,6 +241,15 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (EffectLimits.of(overrides).particles(1) == 0) {
+            // As the reference, particles already made go when particles are turned off.
+            system.clear();
+            emitters.clear();
+            strangeParticles.clear();
+        }
+        if (!strangeParticles.isEmpty()) {
+            strangeParticles.render(context);
+        }
         if (system.isEmpty()) {
             return;
         }

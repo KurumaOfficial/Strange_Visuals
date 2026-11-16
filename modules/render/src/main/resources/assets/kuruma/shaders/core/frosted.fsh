@@ -21,6 +21,7 @@ flat in vec2 shapeHalfSize;
 flat in vec4 shapeRadii;
 flat in float shapeSoftness;
 flat in float shapeStroke;
+flat in int shapeMode;
 
 out vec4 fragColor;
 
@@ -59,6 +60,12 @@ void main() {
     float coverage = 1.0 - smoothstep(-pixel, shapeSoftness + pixel, distance);
     if (coverage <= 0.0) {
         discard;
+    }
+    if (shapeMode == 4) {
+        // The blurred scene alone, untinted: the Strange Legacy window's see-through backing. The
+        // colour's alpha fades it in and out; its colour is not used.
+        fragColor = vec4(blurredScene(), coverage * shapeColor.a) * ColorModulator;
+        return;
     }
     vec3 color = blurredScene() * (1.0 - shapeColor.a) + shapeColor.rgb;
     fragColor = vec4(color, min(shapeColor.a * 2.0, 1.0) * coverage) * ColorModulator;

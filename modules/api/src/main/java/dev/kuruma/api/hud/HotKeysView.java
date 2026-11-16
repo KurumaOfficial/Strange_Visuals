@@ -19,6 +19,9 @@ public interface HotKeysView extends HudView {
     /** The key, as the menu prints it: {@code R}, {@code LEFT SHIFT}. */
     String key(int index);
 
+    /** The category of the line's feature. */
+    dev.kuruma.api.feature.FeatureCategory category(int index);
+
     boolean active(int index);
 
     /** How far the feature's switch-on has run, 0..1, at {@code nowMillis}. */

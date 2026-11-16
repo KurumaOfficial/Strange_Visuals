@@ -6,9 +6,19 @@ import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -20,14 +30,19 @@ import org.lwjgl.glfw.GLFW;
  * The reference's TotemPop: a smaller pop-up totem, a quieter totem sound, and a key that plays a
  * pretend totem pop on the player to preview them (the press is not passed on to vanilla). The reference also faded the pop-up totem;
  * 1.21.11 submits it through the item renderer, which has no opacity, so that setting is not
- * ported.
+ * ported. With it, Strange Visuals' Totem Pop Counter: a chat line for each pop with the count.
  */
 public final class TotemPopFeature extends Feature {
 
     private final FloatSetting size = settings().floating("size", 0.4f, 0.1f, 1);
     private final FloatSetting volume = settings().floating("volume", 1, 0, 1);
     private final KeyBindSetting fakeKey = settings().keyBind("fakekey", GLFW.GLFW_KEY_P);
+    private final BooleanSetting showMessage = settings().bool("showmessage", true);
+    private final BooleanSetting inChat = settings().when(showMessage::get).bool("inchat", true);
     private final IntPredicate keyListener = this::keyPressed;
+    private final dev.kuruma.api.client.TotemPops.Listener popListener = this::popped;
+    private final Map<UUID, Integer> counts = new HashMap<>();
+    private LocalizationService lang;
     private Overrides overrides;
     private KeyPresses keys;
     private dev.kuruma.api.client.TotemPops pops;
@@ -41,7 +56,9 @@ public final class TotemPopFeature extends Feature {
         overrides = services.require(Overrides.class);
         keys = services.require(KeyPresses.class);
         pops = services.require(dev.kuruma.api.client.TotemPops.class);
+        lang = services.require(LocalizationService.class);
         keys.addListener(keyListener);
+        pops.addListener(popListener);
     }
 
     private boolean keyPressed(int code) {
@@ -62,13 +79,35 @@ public final class TotemPopFeature extends Feature {
         if (keys != null) {
             keys.removeListener(keyListener);
         }
+        if (pops != null) {
+            pops.removeListener(popListener);
+        }
         keys = null;
+        counts.clear();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
         overrides.set(OverrideSlots.TOTEM_SIZE, size.get());
         overrides.set(OverrideSlots.TOTEM_VOLUME, volume.get());
+    }
+
+    /**
+     * Strange Visuals' Totem Pop Counter: counts each living thing's pops while the feature is on and
+     * says so in the chat, "Name lost a totem (N)" in red, yellow and gold. Vanilla's particles stay.
+     */
+    private boolean popped(Entity entity) {
+        if (!(entity instanceof LivingEntity)) {
+            return false;
+        }
+        int count = counts.merge(entity.getUUID(), 1, Integer::sum);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (showMessage.get() && inChat.get() && player != null) {
+            player.displayClientMessage(Component.literal(entity.getName().getString()).withStyle(ChatFormatting.RED)
+                .append(Component.literal(" " + lang.get("feature.totempop.lost") + " ").withStyle(ChatFormatting.YELLOW))
+                .append(Component.literal("(" + count + ")").withStyle(ChatFormatting.GOLD)), false);
+        }
+        return false;
     }
 
     /** A pop on the player as the game shows one; a particles feature may draw in vanilla's place. */

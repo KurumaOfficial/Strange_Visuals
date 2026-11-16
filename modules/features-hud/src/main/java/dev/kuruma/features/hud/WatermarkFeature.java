@@ -31,7 +31,7 @@ public final class WatermarkFeature extends Feature {
 
     /** System information the user can add, in the reference's order. */
     public enum SystemPart {
-        FPS, SERVER_IP, PING, MEMORY, CPU
+        FPS, SERVER_IP, PING, MEMORY, CPU, TIME
     }
 
     private final GroupSetting appearance = settings().group("appearance");
@@ -103,6 +103,7 @@ public final class WatermarkFeature extends Feature {
             case PING -> systemParts.contains(SystemPart.PING);
             case MEMORY -> systemParts.contains(SystemPart.MEMORY);
             case CPU -> systemParts.contains(SystemPart.CPU);
+            case TIME -> systemParts.contains(SystemPart.TIME);
         };
     }
 }

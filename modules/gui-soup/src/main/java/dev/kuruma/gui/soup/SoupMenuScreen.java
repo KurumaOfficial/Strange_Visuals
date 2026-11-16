@@ -50,6 +50,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
 
     private final GuiThemeContext context;
     private final Ui ui = new Ui();
+    private static final long TRANSFER_COOLDOWN_MILLIS = 150;
     private final List<FeatureCard> cards = new ArrayList<>();
     private final List<FeatureCard> shown = new ArrayList<>();
     private int[] fixedColumns = new int[0];
@@ -83,6 +84,18 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     private Dropdown dropdown;
     /** Floating windows, the topmost last; closing ones stay until their animation ends. */
     private final List<MenuWindow> windows = new ArrayList<>();
+    private final dev.kuruma.api.gui.MenuMemory memory;
+    private static final dev.kuruma.render.GuiTexture HOME_ICON =
+        dev.kuruma.render.GuiTexture.classpath("/assets/kuruma/textures/gui/home.png");
+    private final FriendsCard friendsCard;
+    private final ProfilesCard profilesCard;
+    private final Motion homeHover = Motion.decelerate(200, 0.15f);
+    private final Motion homeSelect = Motion.decelerate(200, 1);
+    /** Whether the home page (friends and configs) is shown instead of a category. */
+    private boolean home;
+    private final dev.kuruma.api.client.FeatureTransfer transfer;
+    private long lastCopy;
+    private long lastPaste;
     private long lastFrame;
     private String tooltipFor;
     private List<String> tooltipLines = List.of();
@@ -91,6 +104,12 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     SoupMenuScreen(GuiThemeContext context) {
         super(Component.literal("Kuruma"));
         this.context = context;
+        this.memory = context.services().require(dev.kuruma.api.gui.MenuMemory.class);
+        this.transfer = context.services().require(dev.kuruma.api.client.FeatureTransfer.class);
+        this.friendsCard = new FriendsCard(context.services().require(dev.kuruma.api.client.Friends.class), this);
+        this.profilesCard = new ProfilesCard(context.services().require(dev.kuruma.api.client.ConfigProfiles.class));
+        homeHover.direction(false);
+        homeSelect.direction(false);
         List<Feature> features = new ArrayList<>(context.features().all());
         features.sort(Comparator.comparingInt((Feature f) -> f.settingList().size()).reversed());
         for (Feature feature : features) {
@@ -178,7 +197,12 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         ui.pushScale(menuX + WIDTH / 2, menuY + HEIGHT / 2, open.value());
         drawBackground();
         drawRail();
-        drawCards();
+        drawHomeButton();
+        if (onHome()) {
+            drawHome();
+        } else {
+            drawCards();
+        }
         search.render(ui, searching, searching || search.typing ? completion(search.text) : null);
         drawTooltip();
         windows.removeIf(MenuWindow::closed);
@@ -202,11 +226,60 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         ui.box(menuX, menuY, WIDTH, HEIGHT, 4, 2, 1, SoupColors.mainGui(), SoupColors.outline());
         ui.fill(menuX + 32, menuY + 28, 1, 207 - 2, 0, SoupColors.outline(0.5f, 1));
         ui.fill(menuX + 1, menuY + 27, 321, 1, 0, SoupColors.outline(0.5f, 1));
-        String title = searching ? ui.lang.get("gui.soup.search") : ui.lang.get(category.nameKey());
+        String title = searching ? ui.lang.get("gui.soup.search")
+            : home ? ui.lang.get("gui.soup.home") : ui.lang.get(category.nameKey());
         float titleX = menuX + 60 + search.progress() * 61;
         float titleWidth = Ui.width(TITLE_SIZE, title);
         ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.outline());
         ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.description());
+    }
+
+    /** The home page shows while no search is running. */
+    private boolean onHome() {
+        return home && !searching;
+    }
+
+    /** The house button left of the search field, as the reference: grows on hover, takes the accent when open. */
+    private void drawHomeButton() {
+        float x = menuX + 8;
+        float y = menuY + 5;
+        homeHover.direction(ui.hovered(x, y, 17, 17));
+        homeSelect.direction(onHome());
+        float select = homeSelect.value();
+        ui.pushScale(x + 17 / 2.0f, y + 17 / 2.0f, 1.0f + homeHover.value());
+        ui.box(x, y, 17, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.mix(SoupColors.outline(), ui.accent, select));
+        ui.sprite(HOME_ICON, x + 5, y + 5, 7, 7, SoupColors.mix(SoupColors.description(), ui.accent | 0xFF000000, select));
+        ui.pop();
+    }
+
+    /** The home page: the friends list and the config manager side by side, as the reference. */
+    private void drawHome() {
+        ui.clip(menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y - 1);
+        friendsCard.x = menuX + 41;
+        friendsCard.y = menuY + 32;
+        friendsCard.width = 120;
+        friendsCard.render(ui);
+        profilesCard.x = menuX + 41 + 130;
+        profilesCard.y = menuY + 32;
+        profilesCard.width = 140;
+        profilesCard.render(ui);
+        ui.unclip();
+    }
+
+    /** Only one field takes typing at a time: the search, the friends field or the configs field. */
+    private void stopHomeTyping() {
+        friendsCard.field.typing = false;
+        profilesCard.stopTyping();
+    }
+
+    private HomeCard typingHomeCard() {
+        if (!onHome()) {
+            return null;
+        }
+        if (friendsCard.field.typing) {
+            return friendsCard;
+        }
+        return profilesCard.typing() ? profilesCard : null;
     }
 
     private float railX() {
@@ -218,7 +291,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     }
 
     private void drawRail() {
-        FeatureCategory current = searching ? null : category;
+        FeatureCategory current = searching || home ? null : category;
         if (current != railCategory) {
             if (current != null) {
                 int index = current.ordinal();
@@ -404,8 +477,15 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         if (!open.forwards()) {
             return true;
         }
+        if (button == 0 && Ui.inside(mouseX, mouseY, menuX + 8, menuY + 5, 17, 17)) {
+            home = true;
+            searching = false;
+            search.typing = false;
+            return true;
+        }
         if (button == 0 && Ui.inside(mouseX, mouseY, menuX, menuY, WIDTH, HEADER)) {
             if (search.click(mouseX, mouseY)) {
+                stopHomeTyping();
                 afterSearchClick();
                 return true;
             }
@@ -421,10 +501,29 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             }
         }
         if (search.click(mouseX, mouseY)) {
+            stopHomeTyping();
             afterSearchClick();
             return true;
         }
         leaveEmptySearch();
+        if (onHome() && Ui.inside(mouseX, mouseY, menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y)) {
+            ui.mouseX = (int) mouseX;
+            ui.mouseY = (int) mouseY;
+            boolean friendsTook = friendsCard.click(mouseX, mouseY, button);
+            boolean profilesTook = profilesCard.click(mouseX, mouseY, button);
+            if (friendsCard.field.typing || profilesCard.typing()) {
+                search.typing = false;
+            }
+            if (friendsTook || profilesTook) {
+                if (friendsCard.field.typing && profilesTook) {
+                    friendsCard.field.typing = false;
+                }
+                if (profilesCard.typing() && friendsTook) {
+                    profilesCard.stopTyping();
+                }
+                return true;
+            }
+        }
         if (button == 0) {
             for (int i = 0; i < CATEGORIES.length; i++) {
                 if (Ui.inside(mouseX, mouseY, railX() - 6, railY(i) - 6, 23, 23)) {
@@ -433,6 +532,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
                     }
                     category = CATEGORIES[i];
                     searching = false;
+                    home = false;
                     return true;
                 }
             }
@@ -458,6 +558,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         }
         if (!search.text.isEmpty()) {
             searching = true;
+            home = false;
         }
     }
 
@@ -509,6 +610,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
                 return true;
             }
         }
+        if (onHome()) {
+            return friendsCard.scroll(mouseX, mouseY, scrollY) || profilesCard.scroll(mouseX, mouseY, scrollY);
+        }
         if (Ui.inside(mouseX, mouseY, menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y)) {
             scroll[scrollSlot()] += (float) scrollY * 20;
             return true;
@@ -519,12 +623,17 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
+        HomeCard typingCard = typingHomeCard();
+        if (typingCard != null && typingCard.key(key)) {
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
             return true;
         }
         if (key == GLFW.GLFW_KEY_F && event.hasControlDown() && !search.typing) {
             beforeSearch = searching ? FeatureCategory.VISUALS : category;
+            stopHomeTyping();
             search.focus();
             return true;
         }
@@ -532,6 +641,13 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             if (windows.get(i).key(key, event.hasControlDown())) {
                 return true;
             }
+        }
+        if (event.hasControlDown() && key == GLFW.GLFW_KEY_C && copyHoveredCard()) {
+            return true;
+        }
+        if (event.hasControlDown() && key == GLFW.GLFW_KEY_V) {
+            pasteCard();
+            return true;
         }
         for (FeatureCard card : shown) {
             if (card.key(key)) {
@@ -551,8 +667,51 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         return super.keyPressed(event);
     }
 
+    /**
+     * Copies the hovered card's feature to the clipboard, as the reference's Ctrl+C. Presses closer
+     * than 150 ms apart count once, as there.
+     */
+    private boolean copyHoveredCard() {
+        FeatureCard hovered = null;
+        for (FeatureCard card : shown) {
+            if (card.hovered(ui.mouseX, ui.mouseY, menuX, menuY, WIDTH, HEIGHT)) {
+                hovered = card;
+            }
+        }
+        if (hovered == null) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastCopy >= TRANSFER_COOLDOWN_MILLIS) {
+            lastCopy = now;
+            context.client().keyboardHandler.setClipboard(transfer.copy(hovered.feature.id()));
+            sound("click", 1.0f, 1.5f);
+        }
+        return true;
+    }
+
+    /**
+     * Pastes a copied feature from the clipboard onto that feature, whichever card it is and
+     * whether or not it is shown, as the reference's Ctrl+V.
+     */
+    private void pasteCard() {
+        long now = System.currentTimeMillis();
+        if (now - lastPaste < TRANSFER_COOLDOWN_MILLIS) {
+            return;
+        }
+        lastPaste = now;
+        if (transfer.paste(context.client().keyboardHandler.getClipboard()).isPresent()) {
+            sound("click", 1.0f, 2.0f);
+        }
+    }
+
     @Override
     public boolean charTyped(CharacterEvent event) {
+        HomeCard typingCard = typingHomeCard();
+        if (typingCard != null) {
+            typingCard.type(event.codepoint());
+            return true;
+        }
         for (int i = windows.size() - 1; i >= 0; i--) {
             if (windows.get(i).type(event.codepoint())) {
                 return true;
@@ -568,6 +727,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             if (wasEmpty && !search.text.isEmpty() && !searching) {
                 beforeSearch = category;
                 searching = true;
+                home = false;
             }
             return true;
         }
@@ -648,6 +808,11 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     }
 
     @Override
+    public dev.kuruma.api.gui.MenuMemory memory() {
+        return memory;
+    }
+
+    @Override
     public void sound(String name, float volume, float pitch) {
         context.sounds().play(name, volume, pitch);
     }
@@ -661,7 +826,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
 
     @Override
     public MenuState captureState() {
-        return new MenuState(category, "", search.text, scroll[scrollSlot()]);
+        return new MenuState(category, home ? "home" : "", search.text, scroll[scrollSlot()]);
     }
 
     @Override
@@ -669,6 +834,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         category = state.category();
         search.text = state.searchQuery() == null ? "" : state.searchQuery();
         searching = !search.text.isEmpty();
+        home = "home".equals(state.tab());
         scroll[scrollSlot()] = (float) state.scroll();
     }
 }

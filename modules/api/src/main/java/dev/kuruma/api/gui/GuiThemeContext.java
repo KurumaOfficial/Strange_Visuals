@@ -32,4 +32,10 @@ public interface GuiThemeContext {
     int screenHeight();
 
     double guiScale();
+
+    /**
+     * The client's services, for what a menu shows beyond features: friends, configs, the
+     * clipboard transfer of a feature, the menu's memory.
+     */
+    dev.kuruma.api.service.ServiceRegistry services();
 }

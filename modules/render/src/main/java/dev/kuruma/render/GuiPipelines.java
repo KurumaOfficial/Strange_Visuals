@@ -110,7 +110,7 @@ public final class GuiPipelines {
     private GuiPipelines() {
     }
 
-    private static Identifier id(String path) {
+    static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(NAMESPACE, path);
     }
 }

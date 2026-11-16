@@ -9,6 +9,8 @@
 //              y = bottom-right | bottom-left << 7
 //   Normal.x   edge softness in units of 8 (normalised byte)
 //   Normal.y   edge profile in halves: 0 plain, 1 border band, 2 fill under a border band
+//   Normal.z   Strange Legacy edge mode in quarters: 0 none, 1 inset fill, 2 inset border,
+//              3 outer shadow (see ShapeFormat)
 //   LineWidth  stroke width; 0 fills the box
 // Softness and stroke are GUI units in the plain profile and screen pixels in the border ones.
 
@@ -37,6 +39,7 @@ flat out vec4 shapeRadii;
 flat out float shapeSoftness;
 flat out float shapeStroke;
 flat out int shapeProfile;
+flat out int shapeMode;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -47,4 +50,5 @@ void main() {
     shapeSoftness = max(Normal.x, 0.0) * 8.0;
     shapeStroke = LineWidth;
     shapeProfile = int(round(Normal.y * 2.0));
+    shapeMode = int(round(Normal.z * 4.0));
 }

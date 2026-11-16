@@ -60,6 +60,26 @@ final class ShapeFormat {
     /** The fill of a bordered box: the inside, fading out where the border band covers it. */
     static final int PROFILE_BORDER_FILL = 2;
 
+    /**
+     * Edge modes of the Strange Legacy style, stored in the normal's third component in quarters.
+     * Each measures from the box shrunk by one GUI unit on every side, as that style does.
+     */
+    static final int MODE_NONE = 0;
+    /** A fill whose last {@code softness} units before that shrunk edge fade out. */
+    static final int MODE_INSET_FILL = 1;
+    /** A soft line on that shrunk edge, {@code stroke} wide, fading one unit to either side. */
+    static final int MODE_INSET_BORDER = 2;
+    /** Only outside the shrunk edge: fades out over {@code stroke} units. */
+    static final int MODE_OUTER_SHADOW = 3;
+
+    /** Frosted pipeline only: the blurred scene without a tint. */
+    static final int MODE_PLAIN_BLUR = 4;
+
+    /** Stores a mode in the normal's third component. */
+    static float modeComponent(int mode) {
+        return mode * 0.25f;
+    }
+
     /** Stores a profile in the normal's second component, in halves. */
     static float profileComponent(int profile) {
         return profile * 0.5f;

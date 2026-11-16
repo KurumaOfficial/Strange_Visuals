@@ -31,6 +31,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
     private final List<Component> lines = new ArrayList<>();
+    private final List<Component> scores = new ArrayList<>();
     private Component title = Component.empty();
 
     public ScoreboardFeature() {
@@ -48,11 +49,13 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
         services.require(Hud.class).hide(HudElements.SCOREBOARD);
         services.require(VanillaHud.class).show(VanillaHudElement.SCOREBOARD);
         lines.clear();
+        scores.clear();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
         lines.clear();
+        scores.clear();
         title = Component.empty();
         var level = Minecraft.getInstance().level;
         if (level == null) {
@@ -69,6 +72,8 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
         entries.sort(ORDER);
         for (PlayerScoreEntry entry : entries) {
             lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()));
+            scores.add(entry.formatValue(objective.numberFormatOrDefault(
+                net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT)));
         }
     }
 
@@ -95,5 +100,10 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
     @Override
     public Component line(int index) {
         return lines.get(index);
+    }
+
+    @Override
+    public Component score(int index) {
+        return scores.get(index);
     }
 }

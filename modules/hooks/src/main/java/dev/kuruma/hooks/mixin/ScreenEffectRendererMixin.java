@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hides, lowers or fades the fire overlay of a burning player, and sizes the totem that pops up over
- * the screen, as the overriding values say.
+ * Hides, lowers or fades the fire overlay of a burning player, hides the block overlay seen with the
+ * head inside a block, and sizes the totem that pops up over the screen, as the overriding values say.
  */
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
@@ -26,6 +26,15 @@ public abstract class ScreenEffectRendererMixin {
         CallbackInfo callbackInfo) {
         FireValue fire = RuntimeBridge.override(OverrideSlots.FIRE_OVERLAY);
         if (fire != null && fire.hidden()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "renderTex", at = @At("HEAD"), cancellable = true)
+    private static void kuruma$hideBlockOverlay(TextureAtlasSprite sprite, PoseStack pose, MultiBufferSource buffers,
+        CallbackInfo callbackInfo) {
+        OverrideSlots.HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
+        if (hidden != null && hidden.blockOverlay()) {
             callbackInfo.cancel();
         }
     }

@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
 /**
- * Render types for shapes drawn into the world that vanilla has no type for. None writes depth:
- * what lies behind them still draws.
+ * Render types for shapes drawn into the world that vanilla has no type for. Only
+ * {@link #GLOW_QUADS_DEPTH} writes depth; behind the others, what lies there still draws.
  */
 public final class WorldPipelines {
 
@@ -28,6 +28,8 @@ public final class WorldPipelines {
         TRANSLUCENT(BlendFunction.TRANSLUCENT),
         /** Added onto the scene (source alpha, one): light; black adds nothing. */
         ADD(BlendFunction.LIGHTNING),
+        /** Added in full (one, one): alpha does not dim it, only a fully clear pixel is left out. */
+        ADDITIVE(BlendFunction.ADDITIVE),
         /** Screen (one, one minus source colour): brightens like smoke in light, never past white. */
         SCREEN(new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR));
 
@@ -55,6 +57,35 @@ public final class WorldPipelines {
     public static final RenderType GLOW_QUADS = RenderType.create("kuruma_world_glow_quads",
         RenderSetup.builder(colored("glow_quads", Blend.ADD, VertexFormat.Mode.QUADS, false)).createRenderSetup());
 
+    /** Coloured lines added onto the scene, depth tested, one pixel wide: glowing edges. */
+    public static final RenderType GLOW_LINES = RenderType.create("kuruma_world_glow_lines",
+        RenderSetup.builder(colored("glow_lines", Blend.ADD, VertexFormat.Mode.DEBUG_LINES, false)).createRenderSetup());
+
+    /**
+     * Coloured quads added onto the scene, both sides, depth tested and writing depth: solid-looking
+     * glowing shapes that hide what is drawn behind them afterwards.
+     */
+    public static final RenderType GLOW_QUADS_DEPTH = RenderType.create("kuruma_world_glow_quads_depth",
+        RenderSetup.builder(colored("glow_quads_depth", Blend.ADD, VertexFormat.Mode.QUADS, false, true)).createRenderSetup());
+
+    /** Coloured quads added onto the scene, both sides, drawn over everything: glowing shapes seen through walls. */
+    public static final RenderType GLOW_QUADS_THROUGH = RenderType.create("kuruma_world_glow_quads_through",
+        RenderSetup.builder(colored("glow_quads_through", Blend.ADD, VertexFormat.Mode.QUADS, false, false, false))
+            .createRenderSetup());
+
+    /** Coloured lines added onto the scene, one pixel wide, drawn over everything: glowing edges seen through walls. */
+    public static final RenderType GLOW_LINES_THROUGH = RenderType.create("kuruma_world_glow_lines_through",
+        RenderSetup.builder(colored("glow_lines_through", Blend.ADD, VertexFormat.Mode.DEBUG_LINES, false, false, false))
+            .createRenderSetup());
+
+    /** Wide coloured lines (vanilla's line shader, width per vertex) added onto the scene, depth tested. */
+    public static final RenderType GLOW_WIDE_LINES = RenderType.create("kuruma_world_glow_wide_lines",
+        RenderSetup.builder(wideLines("glow_wide_lines", true)).createRenderSetup());
+
+    /** Wide coloured lines added onto the scene, drawn over everything. */
+    public static final RenderType GLOW_WIDE_LINES_THROUGH = RenderType.create("kuruma_world_glow_wide_lines_through",
+        RenderSetup.builder(wideLines("glow_wide_lines_through", false)).createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -62,7 +93,16 @@ public final class WorldPipelines {
     }
 
     private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull) {
-        return RenderPipeline.builder()
+        return colored(name, blend, mode, cull, false);
+    }
+
+    private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull, boolean depthWrite) {
+        return colored(name, blend, mode, cull, depthWrite, true);
+    }
+
+    private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull, boolean depthWrite,
+                                          boolean depthTested) {
+        RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
             .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -70,9 +110,36 @@ public final class WorldPipelines {
             .withFragmentShader("core/position_color")
             .withBlend(blend.function)
             .withCull(cull)
+            .withDepthWrite(depthWrite)
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode);
+        if (!depthTested) {
+            builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
+        }
+        return builder.build();
+    }
+
+    /** Vanilla's line pipeline - its shader and uniforms - added onto the scene instead of blended. */
+    private static RenderPipeline wideLines(String name, boolean depthTested) {
+        RenderPipeline lines = net.minecraft.client.renderer.RenderPipelines.LINES;
+        RenderPipeline.Builder builder = RenderPipeline.builder()
+            .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
+            .withVertexShader(lines.getVertexShader())
+            .withFragmentShader(lines.getFragmentShader())
+            .withBlend(Blend.ADD.function)
+            .withCull(false)
             .withDepthWrite(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode)
-            .build();
+            .withVertexFormat(lines.getVertexFormat(), lines.getVertexFormatMode());
+        for (RenderPipeline.UniformDescription uniform : lines.getUniforms()) {
+            if (uniform.textureFormat() != null) {
+                builder.withUniform(uniform.name(), uniform.type(), uniform.textureFormat());
+            } else {
+                builder.withUniform(uniform.name(), uniform.type());
+            }
+        }
+        if (!depthTested) {
+            builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
+        }
+        return builder.build();
     }
 
     private static RenderPipeline texturePipeline(Blend blend, boolean depthTested) {

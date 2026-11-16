@@ -1,5 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.GameRenderer;
@@ -7,10 +9,12 @@ import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Projects the world with the overriding aspect ratio.
+ * Projects the world with the overriding aspect ratio, leaves out the hurt tilt when hidden, and
+ * marks the hand pass (ADR-0020).
  *
  * <p>In a perspective matrix the horizontal scale is the vertical one divided by the aspect ratio,
  * so replacing that one element is the whole change; field of view, clip planes and the vertical
@@ -27,5 +31,38 @@ public abstract class GameRendererMixin {
         }
         Matrix4f matrix = callbackInfo.getReturnValue();
         matrix.m00(matrix.m11() / ratio);
+    }
+
+    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideHurtTilt(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, CallbackInfo callbackInfo) {
+        OverrideSlots.HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
+        if (hidden != null && hidden.hurtTilt()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    /** Just before the depth buffer is cleared for the hand: the screen holds the world alone. */
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE",
+        target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V"))
+    private void kuruma$beforeHand(net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+        RuntimeBridge.beforeHand();
+    }
+
+    /** Once the hand and the screen effects with it are drawn: the depth buffer holds the hand alone. */
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V", ordinal = 0, shift = At.Shift.AFTER))
+    private void kuruma$afterHand(net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+        RuntimeBridge.afterHand();
+    }
+
+    /** Hands the world a view matrix swayed by the view sway, if one is set (SmoothCamera). */
+    @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V"))
+    private void kuruma$sway(net.minecraft.client.renderer.LevelRenderer level, com.mojang.blaze3d.resource.GraphicsResourceAllocator allocator,
+                             net.minecraft.client.DeltaTracker delta, boolean outline, net.minecraft.client.Camera camera, Matrix4f view,
+                             Matrix4f projection, Matrix4f cullingProjection, com.mojang.blaze3d.buffers.GpuBufferSlice fog,
+                             org.joml.Vector4f fogColor, boolean sky, Operation<Void> original) {
+        original.call(level, allocator, delta, outline, camera, RuntimeBridge.swayView(camera, delta, view), projection,
+            cullingProjection, fog, fogColor, sky);
     }
 }

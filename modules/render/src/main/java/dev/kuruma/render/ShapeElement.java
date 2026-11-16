@@ -32,6 +32,7 @@ final class ShapeElement implements GuiElementRenderState {
     private float softness;
     private float stroke;
     private float profile;
+    private float mode;
     private int topLeft;
     private int topRight;
     private int bottomRight;
@@ -68,6 +69,7 @@ final class ShapeElement implements GuiElementRenderState {
         int topLeft, int topRight, int bottomRight, int bottomLeft
     ) {
         this.profile = ShapeFormat.profileComponent(profile);
+        this.mode = 0;
         this.pipeline = pipeline;
         this.texture = texture;
         this.pose.set(pose);
@@ -92,6 +94,11 @@ final class ShapeElement implements GuiElementRenderState {
         return bounds != null;
     }
 
+    /** Switches the box just set to one of the Strange Legacy edge modes of {@link ShapeFormat}. */
+    void mode(int strangeMode) {
+        this.mode = ShapeFormat.modeComponent(strangeMode);
+    }
+
     @Override
     public void buildVertices(VertexConsumer consumer) {
         vertex(consumer, left, top, topLeft);
@@ -106,7 +113,7 @@ final class ShapeElement implements GuiElementRenderState {
             .setUv(x - centerX, y - centerY)
             .setUv1(halfWidth, halfHeight)
             .setUv2(topRadii, bottomRadii)
-            .setNormal(softness, profile, 0.0f)
+            .setNormal(softness, profile, mode)
             .setLineWidth(stroke);
     }
 

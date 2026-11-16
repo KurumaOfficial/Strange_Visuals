@@ -25,13 +25,27 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class HandTweaksFeature extends Feature implements HandTransform {
 
-    public enum SwingType { VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM }
+    /** SOUP's swings, then Strange Visuals' ("Кастомизировать руки"). */
+    public enum SwingType {
+        VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM,
+        STRANGE_SMOOTH, STRANGE_SWIPE, SWIPE_BACK, SWIPE_D, STRANGE_DOWN, SPIN;
+
+        boolean strange() {
+            return ordinal() >= STRANGE_SMOOTH.ordinal();
+        }
+    }
 
     private final GroupSetting swingGroup = settings().group("swing");
     private final BooleanSetting enableSwing = settings().in(swingGroup).bool("enableswing", false);
     private final EnumSetting<SwingType> swingType = settings().in(swingGroup).when(enableSwing::get)
         .enumValue("swingtype", SwingType.class, SwingType.VANILLA);
-    private final FloatSetting swingSpeed = settings().in(swingGroup).when(enableSwing::get).floating("swingspeed", 1, 0.5f, 2);
+    private final FloatSetting swingSpeed = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && !swingType.value().strange()).floating("swingspeed", 1, 0.5f, 2);
+    private final FloatSetting strangeSpeed = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && swingType.value().strange()).floating("strangespeed", 1, 0.5f, 2);
+    private final FloatSetting strangeSize = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && swingType.value().strange() && swingType.value() != SwingType.SPIN)
+        .floating("strangesize", 1, 0.1f, 3);
     private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
     private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
     private final FloatSetting translateY = settings().in(translateGroup).floating("customtranslatey", -0.32f, -2, 2);
@@ -116,12 +130,19 @@ public final class HandTweaksFeature extends Feature implements HandTransform {
 
     @Override
     public float swingDuration() {
-        return enableSwing.get() ? swingSpeed.get() : 1;
+        return enableSwing.get() && !swingType.value().strange() ? swingSpeed.get() : 1;
     }
 
     @Override
     public boolean swing(PoseStack pose, InteractionHand hand, float progress, int side, HumanoidArm arm) {
-        if (!enableSwing.get() || hand != InteractionHand.MAIN_HAND || swingType.value() == SwingType.VANILLA) {
+        if (!enableSwing.get() || swingType.value() == SwingType.VANILLA) {
+            return false;
+        }
+        if (swingType.value().strange()) {
+            strangeSwing(pose, progress, side);
+            return true;
+        }
+        if (hand != InteractionHand.MAIN_HAND) {
             return false;
         }
         float i = side;
@@ -181,10 +202,62 @@ public final class HandTweaksFeature extends Feature implements HandTransform {
                 turn(pose, Axis.YP, sin2 * swingRotateY.get() * i);
                 turn(pose, Axis.ZP, sin2 * swingRotateZ.get() * i);
             }
-            case VANILLA -> {
+            default -> {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * Strange Visuals' swings, for either hand: the speed reshapes the progress (a power of it), the
+     * size scales the movement; the equip raise is left out, as the reference's.
+     */
+    private void strangeSwing(PoseStack pose, float raw, int side) {
+        float speed = strangeSpeed.get();
+        float progress = raw <= 0.0f || raw >= 1.0f || Math.abs(speed - 1.0f) < 0.01f ? raw
+            : (float) Math.pow(raw, 1.0 / speed);
+        float i = side;
+        float sz = strangeSize.get();
+        float sin1 = (float) Math.sin(progress * Math.PI);
+        float sinSqrt = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
+        switch (swingType.value()) {
+            case STRANGE_SWIPE, SWIPE_BACK -> {
+                pose.translate(i * 0.67f, -0.32f, -1f);
+                pose.mulPose(Axis.YP.rotationDegrees(90 * i));
+                pose.mulPose(Axis.ZP.rotationDegrees(-60 * i));
+                pose.mulPose(Axis.XP.rotationDegrees(sin1 * (swingType.value() == SwingType.SWIPE_BACK ? sz : -sz) * 30));
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+            }
+            case SWIPE_D -> {
+                pose.translate(i * 0.67f, -0.32f, -1f);
+                pose.translate(sinSqrt * -sz * 0.1f, 0, sinSqrt * -sz * 0.1f);
+                pose.mulPose(Axis.YP.rotationDegrees(25 * i));
+                pose.mulPose(Axis.XP.rotationDegrees(sinSqrt * -sz * 15));
+                pose.mulPose(Axis.YP.rotationDegrees(30.0f * i));
+                pose.mulPose(Axis.XP.rotationDegrees(-90.0f));
+                pose.mulPose(Axis.YP.rotationDegrees(50.0f * i));
+            }
+            case STRANGE_DOWN -> {
+                pose.translate(i * 0.67f, -0.32f, -1f);
+                pose.mulPose(Axis.YP.rotationDegrees(80 * i));
+                pose.mulPose(Axis.ZP.rotationDegrees(-30 * i));
+                pose.mulPose(Axis.XP.rotationDegrees(sin1 * -sz * 30));
+                pose.mulPose(Axis.XP.rotationDegrees(-100));
+            }
+            case SPIN -> {
+                pose.translate(i * 0.56f, -0.42f, -0.72f);
+                pose.mulPose(Axis.XP.rotationDegrees(progress * 360.0f));
+                pose.translate(0, -0.1, 0);
+            }
+            default -> {
+                pose.translate(i * 0.56f, -0.42f, -0.72f);
+                pose.mulPose(Axis.YP.rotationDegrees(i * (45.0f + sin1 * -sz * 10)));
+                pose.mulPose(Axis.ZP.rotationDegrees(i * sin1 * -sz * 7));
+                pose.mulPose(Axis.XP.rotationDegrees(sin1 * -sz * 30));
+                pose.mulPose(Axis.YP.rotationDegrees(i * -45.0f));
+                pose.translate(0, -0.1, 0);
+            }
+        }
     }
 }

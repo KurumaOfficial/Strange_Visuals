@@ -1,0 +1,195 @@
+package dev.kuruma.features.client;
+
+import dev.kuruma.api.client.InterfaceMotion;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.IntSetting;
+import java.util.function.DoubleUnaryOperator;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import org.joml.Matrix3x2f;
+
+/**
+ * Strange Visuals' Smooth Interface ("Плавный интерфейс"): the player list unfolds from the top and
+ * folds away, the chat screen rises from the bottom left, new chat lines slide in from the left, and
+ * switching to third person backs the camera off instead of jumping. Timings and curves are the
+ * reference's.
+ *
+ * <p>The reference's "camera smoothing" and "smooth screens" settings did nothing (the first fed a
+ * value nothing read, the second was switched off in code), so they are not offered.
+ */
+public final class SmoothInterfaceFeature extends Feature implements InterfaceMotion {
+
+    private static final DoubleUnaryOperator QUAD_OUT = t -> 1 - Math.pow(1 - t, 2);
+    private static final DoubleUnaryOperator CUBIC_OUT = t -> 1 - Math.pow(1 - t, 3);
+    private static final DoubleUnaryOperator QUART_OUT = t -> 1 - Math.pow(1 - t, 4);
+    private static final DoubleUnaryOperator EXPO_OUT = t -> t != 1 ? 1 - Math.pow(2, -10 * t) : t;
+    private static final DoubleUnaryOperator CIRC_OUT = t -> Math.sqrt(1 - Math.pow(t - 1, 2));
+
+    /** A value moving to a target over a time along a curve, as the reference's animation. */
+    private static final class Motion {
+        private double from;
+        private double to;
+        private double value;
+        private long start;
+        private double durationMillis = 1;
+        private DoubleUnaryOperator curve = CUBIC_OUT;
+
+        double value() {
+            if (start != 0) {
+                double t = (System.currentTimeMillis() - start) / durationMillis;
+                if (t >= 1) {
+                    value = to;
+                    start = 0;
+                } else {
+                    value = from + (to - from) * curve.applyAsDouble(Math.max(0, t));
+                }
+            }
+            return value;
+        }
+
+        void set(double target) {
+            value = target;
+            from = target;
+            to = target;
+            start = 0;
+        }
+
+        /** Heads for {@code target}, unless already heading there or resting there. */
+        void towards(double target, double seconds, DoubleUnaryOperator easing) {
+            double current = value();
+            if (Math.abs(to - target) <= 1.0E-4 && (start != 0 || Math.abs(current - target) <= 1.0E-4)) {
+                return;
+            }
+            from = current;
+            to = target;
+            durationMillis = Math.max(1, Math.max(0.08, seconds) * 1000);
+            curve = easing;
+            start = System.currentTimeMillis();
+        }
+    }
+
+    private final BooleanSetting smoothTab = settings().bool("smoothtab", true);
+    private final IntSetting tabSpeed = settings().when(() -> smoothTab.get()).integer("tabspeed", 430, 180, 900);
+    private final BooleanSetting smoothCamera = settings().bool("smoothcamera", true);
+    private final BooleanSetting smoothChat = settings().bool("smoothchat", true);
+    private final IntSetting chatSpeed = settings().when(() -> smoothChat.get()).integer("chatspeed", 400, 160, 900);
+
+    private final Motion tab = new Motion();
+    private final Motion chat = new Motion();
+    private final Motion perspective = new Motion();
+    private Overrides overrides;
+    private boolean tabDown;
+
+    public SmoothInterfaceFeature() {
+        super("smoothinterface", FeatureCategory.HUD);
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
+        tab.set(0);
+        chat.set(0);
+        perspective.set(Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON ? 0 : 1);
+        overrides.set(OverrideSlots.INTERFACE_MOTION, this);
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.INTERFACE_MOTION);
+        }
+        overrides = null;
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (smoothChat.get()) {
+            boolean open = minecraft.screen instanceof ChatScreen;
+            double seconds = chatSpeed.get() / 1000.0;
+            chat.towards(open ? 1 : 0, open ? seconds : Math.max(0.18, seconds * 0.78), open ? EXPO_OUT : QUART_OUT);
+        }
+        tabDown = minecraft.options.keyPlayerList.isDown();
+        if (smoothTab.get()) {
+            double seconds = tabSpeed.get() / 1000.0;
+            tab.towards(tabDown ? 1 : 0, tabDown ? Math.max(0.22, seconds) : Math.max(0.18, seconds * 0.70),
+                tabDown ? EXPO_OUT : QUAD_OUT);
+        }
+        boolean firstPerson = minecraft.options.getCameraType() == CameraType.FIRST_PERSON;
+        if (smoothCamera.get()) {
+            perspective.towards(firstPerson ? 0 : 1, firstPerson ? 0.18 : 0.34, firstPerson ? CUBIC_OUT : CIRC_OUT);
+        } else {
+            perspective.set(firstPerson ? 0 : 1);
+        }
+    }
+
+    private double tabProgress() {
+        return smoothTab.get() ? tab.value() : 1;
+    }
+
+    private double chatProgress() {
+        return smoothChat.get() ? chat.value() : 1;
+    }
+
+    @Override
+    public boolean tabClosing() {
+        return smoothTab.get() && !tabDown && tabProgress() > 0.005;
+    }
+
+    @Override
+    public void transformTab(Matrix3x2f pose, int screenWidth) {
+        double progress = tabProgress();
+        if (progress >= 0.999) {
+            return;
+        }
+        float p = 1 - (float) Math.pow(1 - clamp(progress), 3);
+        float inverse = 1 - p;
+        float settle = 1 + (float) Math.sin(p * Math.PI) * inverse * 0.05f;
+        float anchorX = screenWidth / 2.0f;
+        float anchorY = 9.0f;
+        pose.translate(anchorX, anchorY - (inverse * inverse * 30 + inverse * 10));
+        pose.scale(0.72f + 0.28f * p, (0.52f + 0.48f * p) * settle);
+        pose.translate(-anchorX, -anchorY - inverse * 7);
+    }
+
+    @Override
+    public void transformChat(Matrix3x2f pose, int screenHeight) {
+        double progress = chatProgress();
+        if (progress >= 0.999) {
+            return;
+        }
+        float p = 1 - (float) Math.pow(1 - clamp(progress), 5);
+        float inverse = 1 - p;
+        float settle = 1 + (float) Math.sin(p * Math.PI) * inverse * 0.04f;
+        float anchorX = 4.0f;
+        float anchorY = screenHeight - 14.0f;
+        pose.translate(anchorX - inverse * 8, anchorY + inverse * inverse * 32 + inverse * 12);
+        pose.scale(0.88f + 0.12f * p, (0.40f + 0.60f * p) * settle);
+        pose.translate(-anchorX, -anchorY);
+    }
+
+    @Override
+    public int chatLineOffset(int ageTicks, boolean endOfEntry) {
+        if (!smoothChat.get() || ageTicks >= 14) {
+            return 0;
+        }
+        float progress = 1 - (float) Math.pow(1 - Math.min(1, ageTicks / 14f), 3);
+        float inverse = 1 - progress;
+        return -Math.round((endOfEntry ? 30 : 22) * inverse + 12 * inverse * inverse);
+    }
+
+    @Override
+    public float cameraDistance() {
+        return smoothCamera.get() ? clamp(perspective.value()) : 1;
+    }
+
+    private static float clamp(double value) {
+        return (float) Math.max(0, Math.min(1, value));
+    }
+}
