@@ -172,10 +172,10 @@ public final class OverrideSlots {
      */
     public record EffectLimits(boolean skipHudBlur, boolean skipScreenFilters, boolean skipHandShaders,
                                boolean skipModuleParticles, float particleMultiplier, boolean limitWorldEffects,
-                               boolean skipTrailBloom) {
+                               boolean skipTrailBloom, boolean limitEntityEsp) {
 
         /** No limits. */
-        public static final EffectLimits NONE = new EffectLimits(false, false, false, false, 1, false, false);
+        public static final EffectLimits NONE = new EffectLimits(false, false, false, false, 1, false, false, false);
 
         /** The limits set now, {@link #NONE} when nothing sets them. */
         public static EffectLimits of(Overrides overrides) {

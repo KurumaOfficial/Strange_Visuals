@@ -30,7 +30,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Нейм Протект | `nameprotect` | — |
 | Кастомный туман | `fog` | — |
 | Частицы Мира, FireFly | `ambientparticles` | сделано (ADR-0025) |
-| Боксы | `hitboxes` | глоу-обводка |
+| Боксы | `hitboxes` | сделано (ADR-0025) |
 | Custom Crosshair | `crosshair` (стиль HUD) | сделано (ADR-0025) |
 | Totem Pop Counter | `totempop` | сделано (ADR-0025) |
 | Module Sounds | звуки включения (ядро) | сделано: `modulesounds` (ADR-0025) |

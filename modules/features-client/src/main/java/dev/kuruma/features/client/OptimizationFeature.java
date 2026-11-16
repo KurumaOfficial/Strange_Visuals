@@ -67,6 +67,7 @@ public final class OptimizationFeature extends Feature {
         .floating("particlemultiplier", 1.0f, 0.0f, 4.0f);
     private final BooleanSetting worldEffects = settings().bool("worldeffects", true);
     private final BooleanSetting trailBloom = settings().bool("trailbloom", true);
+    private final BooleanSetting entityEsp = settings().bool("entityesp", true);
 
     private final List<Lowered<?>> lowered = new ArrayList<>();
     private Overrides overrides;
@@ -186,7 +187,8 @@ public final class OptimizationFeature extends Feature {
     private void sync() {
         if (overrides != null) {
             overrides.set(OverrideSlots.EFFECT_LIMITS, new EffectLimits(hudBlur.get(), screenShaders.get(), handShaders.get(),
-                moduleParticles.get(), particleMultiplier.get(), worldEffects.get(), trailBloom.get() || worldEffects.get()));
+                moduleParticles.get(), particleMultiplier.get(), worldEffects.get(), trailBloom.get() || worldEffects.get(),
+                entityEsp.get()));
         }
         Options options = Minecraft.getInstance().options;
         if (options == null) {

@@ -25,8 +25,11 @@ import net.minecraft.world.phys.Vec3;
  * The reference's Hitboxes: while vanilla's hitbox view is on (F3+B), entities' boxes are drawn in
  * the accent or a chosen colour, filled faintly, outlined, or both, reddening as a living entity is
  * hurt, with an optional red square at eye height.
+ *
+ * <p>Or Strange Visuals' Boxes ({@link StrangeBoxes}), shown whether or not the hitbox view is on, as
+ * in Strange: boxes and glows round the players and mobs in range that the camera sees (ADR-0025).
  */
-public final class HitboxesFeature extends Feature implements WorldRender.Listener {
+public final class HitboxesFeature extends Feature implements WorldRender.Listener, dev.kuruma.api.client.Attacks.Listener {
 
     public enum Mode { FILL, OUTLINE, BOTH }
 
@@ -34,15 +37,46 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     private static final float LINE_WIDTH = 2;
 
-    private final GroupSetting renderGroup = settings().group("render");
+    /** SOUP's hitboxes, or Strange Visuals' Boxes. */
+    public enum Variant { SOUP, STRANGE }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final GroupSetting renderGroup = settings().when(soup).group("render");
     private final EnumSetting<Mode> mode = settings().in(renderGroup).enumValue("rendermode", Mode.class, Mode.BOTH);
     private final BooleanSetting eyes = settings().in(renderGroup).bool("eyesline", false);
-    private final GroupSetting colors = settings().group("colors");
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final ColorSetting color = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("color", 0xFFFFFFFF);
     private final ColorSetting friendColor = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("friendcolor", 0xFF00FF00);
+    // Strange Visuals' Boxes, with its defaults.
+    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final EnumSetting<StrangeBoxes.Mode> strangeMode = settings().in(strangeGroup)
+        .enumValue("strangemode", StrangeBoxes.Mode.class, StrangeBoxes.Mode.BOTH);
+    private final dev.kuruma.api.setting.MultiSelectSetting<StrangeBoxes.Targets> targets = settings().in(strangeGroup)
+        .multiSelect("targets", StrangeBoxes.Targets.class, java.util.List.of(StrangeBoxes.Targets.values()),
+            java.util.List.of(StrangeBoxes.Targets.values()));
+    private final EnumSetting<StrangeBoxes.Style> style = settings().in(strangeGroup)
+        .enumValue("style", StrangeBoxes.Style.class, StrangeBoxes.Style.DEFAULT);
+    private final java.util.function.BooleanSupplier themed = () -> style.value() == StrangeBoxes.Style.THEME;
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(themed)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final BooleanSetting shaderFill = settings().in(strangeGroup).when(themed).bool("shaderfill", false);
+    private final BooleanSetting friendShader = settings().in(strangeGroup).when(themed).bool("friendshader", true);
+    private final EnumSetting<StrangeShaderTheme> friendTheme = settings().in(strangeGroup)
+        .when(() -> themed.getAsBoolean() && friendShader.get())
+        .enumValue("friendshadertheme", StrangeShaderTheme.class, StrangeShaderTheme.AURORA);
+    private final ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
+    private final BooleanSetting hitColorize = settings().in(strangeGroup).bool("hitcolorize", true);
+    private final ColorSetting hitColor = settings().in(strangeGroup).when(hitColorize::get).color("hitcolor", 0xFFFF6E6E);
+    private final dev.kuruma.api.setting.FloatSetting range = settings().in(strangeGroup).floating("range", 32, 8, 64);
+    private final dev.kuruma.api.setting.FloatSetting glowSize = settings().in(strangeGroup)
+        .when(() -> strangeMode.value() != StrangeBoxes.Mode.BOX).floating("glowsize", 1.0f, 0.5f, 2.5f);
+    private final StrangeBoxes strangeBoxes = new StrangeBoxes();
+    private dev.kuruma.api.client.Attacks attacks;
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
     private final java.util.List<AABB> boxes = new java.util.ArrayList<>();
     private Overrides overrides;
@@ -61,6 +95,8 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         world = services.require(WorldRender.class);
         friends = services.require(dev.kuruma.api.client.Friends.class);
         overrides.set(OverrideSlots.HITBOXES_REPLACED, true);
+        attacks = services.require(dev.kuruma.api.client.Attacks.class);
+        attacks.addListener(this);
         world.addListener(this);
     }
 
@@ -72,6 +108,11 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         if (overrides != null) {
             overrides.clear(OverrideSlots.HITBOXES_REPLACED);
         }
+        if (attacks != null) {
+            attacks.removeListener(this);
+        }
+        attacks = null;
+        strangeBoxes.reset();
         world = null;
         overrides = null;
     }
@@ -81,7 +122,20 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     }
 
     @Override
+    public void landed(dev.kuruma.api.client.Attacks.Hit hit) {
+        strangeBoxes.hit(hit.target());
+    }
+
+    @Override
     public void render(WorldRender.Context context) {
+        if (strange.getAsBoolean()) {
+            boolean limited = dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides).limitEntityEsp();
+            strangeBoxes.render(context, new StrangeBoxes.Look(strangeMode.value(), targets.contains(StrangeBoxes.Targets.PLAYERS),
+                targets.contains(StrangeBoxes.Targets.MOBS), style.value(), shaderTheme.value(), shaderFill.get(),
+                friendShader.get() ? friendTheme.value() : null, strangeColor.get(), hitColorize.get(), hitColor.get(), range.get(),
+                glowSize.get(), limited), friends::isFriend);
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || !minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
             return;

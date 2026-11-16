@@ -345,5 +345,7 @@
   "setting.hitsounds.soundtype.option.strange_hit_4": "Hit 4",
   "setting.hitsounds.soundtype.option.strange_hit_5": "Hit 5",
   "setting.optimization.trailbloom.name": "Trail Bloom",
-  "setting.optimization.trailbloom.desc": "Strange trails without their bloom"
+  "setting.optimization.trailbloom.desc": "Strange trails without their bloom",
+  "setting.optimization.entityesp.name": "Entity ESP",
+  "setting.optimization.entityesp.desc": "Strange boxes only as boxes, within 20 blocks"
 }
