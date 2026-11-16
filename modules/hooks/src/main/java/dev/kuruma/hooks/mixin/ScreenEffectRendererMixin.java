@@ -6,6 +6,7 @@ import dev.kuruma.api.client.OverrideSlots.FireValue;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Hides, lowers or fades the fire overlay of a burning player, as the overriding value says. */
+/**
+ * Hides, lowers or fades the fire overlay of a burning player, and sizes the totem that pops up over
+ * the screen, as the overriding values say.
+ */
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
 
@@ -48,5 +52,17 @@ public abstract class ScreenEffectRendererMixin {
     private static float kuruma$fadeFire(float alpha) {
         FireValue fire = RuntimeBridge.override(OverrideSlots.FIRE_OVERLAY);
         return fire == null ? alpha : fire.alpha();
+    }
+
+    @Inject(
+        method = "renderItemActivationAnimation",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0,
+            shift = At.Shift.AFTER)
+    )
+    private void kuruma$totemSize(PoseStack pose, float partialTick, SubmitNodeCollector collector, CallbackInfo callbackInfo) {
+        Float size = RuntimeBridge.override(OverrideSlots.TOTEM_SIZE);
+        if (size != null) {
+            pose.scale(size, size, size);
+        }
     }
 }

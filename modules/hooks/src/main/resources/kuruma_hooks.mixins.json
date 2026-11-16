@@ -6,9 +6,11 @@
   "client": [
     "ChatScreenMixin",
     "ClientLevelDataMixin",
+    "ClientLevelMixin",
     "ClientPacketListenerMixin",
     "FogRendererMixin",
     "GameRendererMixin",
+    "GuiGraphicsMixin",
     "GuiMixin",
     "GuiRendererMixin",
     "GuiRenderStateMixin",

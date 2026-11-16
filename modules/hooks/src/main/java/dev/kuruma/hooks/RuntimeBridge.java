@@ -7,7 +7,9 @@ import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -98,5 +100,33 @@ public final class RuntimeBridge {
         if (KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(HudSurface.class).release();
         }
+    }
+
+    /** The size items are drawn at; 1 before the runtime is ready. */
+    public static float itemScale() {
+        return KurumaRuntime.isReady() ? KurumaRuntime.services().require(HudSurface.class).itemScale() : 1.0f;
+    }
+
+    /** @return whether the item overlay drew the durability bar and vanilla must not */
+    public static boolean decorateBar(GuiGraphics graphics, ItemStack stack, int x, int y) {
+        return KurumaRuntime.isReady()
+            && KurumaRuntime.services().require(HudSurface.class).decorateBar(graphics, stack, x, y);
+    }
+
+    /** @return whether the item overlay drew the count and vanilla must not */
+    public static boolean decorateCount(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, String text) {
+        return KurumaRuntime.isReady()
+            && KurumaRuntime.services().require(HudSurface.class).decorateCount(graphics, font, stack, x, y, text);
+    }
+
+    /** @return whether the item overlay drew the cooldown and vanilla must not */
+    public static boolean decorateCooldown(GuiGraphics graphics, ItemStack stack, int x, int y) {
+        if (!KurumaRuntime.isReady()) {
+            return false;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        float progress = minecraft.player == null ? 0.0f : minecraft.player.getCooldowns()
+            .getCooldownPercent(stack, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+        return KurumaRuntime.services().require(HudSurface.class).decorateCooldown(graphics, stack, x, y, progress);
     }
 }

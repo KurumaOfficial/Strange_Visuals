@@ -26,5 +26,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new PlayerInfoFeature(icons));
         registry.register(new TargetHudFeature());
         registry.register(new CrossHairFeature());
+        registry.register(new TotemPopFeature());
+        registry.register(new ItemOverlayFeature());
     }
 }

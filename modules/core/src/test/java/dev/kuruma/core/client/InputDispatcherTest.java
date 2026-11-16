@@ -88,6 +88,28 @@ class InputDispatcherTest {
     }
 
     @Test
+    void unclaimedPressesGoToTheListenersUntilOneActs() {
+        java.util.List<Integer> seen = new java.util.ArrayList<>();
+        dispatcher.addListener(code -> {
+            seen.add(code);
+            return code == GLFW.GLFW_KEY_P;
+        });
+        java.util.function.IntPredicate never = code -> {
+            seen.add(-code);
+            return false;
+        };
+        dispatcher.addListener(never);
+
+        assertTrue(dispatcher.pressed(GLFW.GLFW_KEY_P));
+        assertFalse(dispatcher.pressed(GLFW.GLFW_KEY_O));
+        assertEquals(java.util.List.of(GLFW.GLFW_KEY_P, GLFW.GLFW_KEY_O, -GLFW.GLFW_KEY_O), seen);
+
+        dispatcher.removeListener(never);
+        assertFalse(dispatcher.pressed(GLFW.GLFW_KEY_O));
+        assertEquals(4, seen.size());
+    }
+
+    @Test
     void theMenuKeyOpensAndClosesTheMenu() {
         ProbeMenu menu = new ProbeMenu();
         services.register(MenuService.class, menu);

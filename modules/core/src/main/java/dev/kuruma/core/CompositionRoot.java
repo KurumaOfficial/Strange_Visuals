@@ -3,6 +3,7 @@ package dev.kuruma.core;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.MenuService;
+import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.client.Notifications;
 import dev.kuruma.api.client.ServerTicks;
 import dev.kuruma.api.client.ServerTimeUpdates;
@@ -130,7 +131,9 @@ public final class CompositionRoot {
             services.register(Notifications.class, notifications);
             services.register(FeatureCatalog.class, features);
             services.register(ClientTick.class, new ClientTicker(features, config));
-            services.register(ClientInput.class, new InputDispatcher(services));
+            InputDispatcher input = new InputDispatcher(services);
+            services.register(ClientInput.class, input);
+            services.register(KeyPresses.class, input);
             HudHost hud = new HudHost(hudStyles, clock);
             services.register(Hud.class, hud);
             services.register(HudSurface.class, hud);

@@ -17,6 +17,7 @@ final class SoupHudStyle implements HudStyle {
 
     private final Map<HudElementType<?>, HudRenderer<?>> renderers;
     private final ClientTheme theme;
+    private final SoupItemDecorator itemDecorator;
 
     SoupHudStyle(ClientTheme theme) {
         this.theme = theme;
@@ -37,6 +38,7 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(theme));
         this.renderers = Map.copyOf(map);
+        this.itemDecorator = new SoupItemDecorator(theme);
     }
 
     /** Pairs an element type with a renderer of the same view type. */
@@ -60,6 +62,11 @@ final class SoupHudStyle implements HudStyle {
     @Override
     public <V extends HudView> HudRenderer<V> renderer(HudElementType<V> type) {
         return (HudRenderer<V>) renderers.get(type);
+    }
+
+    @Override
+    public dev.kuruma.api.hud.ItemDecorator itemDecorator() {
+        return itemDecorator;
     }
 
     /** The reference draws guides as half-transparent text colour. */

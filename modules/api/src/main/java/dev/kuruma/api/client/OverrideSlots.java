@@ -16,6 +16,11 @@ public final class OverrideSlots {
     /** The fire overlay of a burning player. */
     public static final OverrideSlot<FireValue> FIRE_OVERLAY = new OverrideSlot<>("fire_overlay", FireValue.class);
 
+    /** Scale of the item that pops up over the screen when a totem is used. */
+    public static final OverrideSlot<Float> TOTEM_SIZE = new OverrideSlot<>("totem_size", Float.class);
+    /** Volume multiplier of the totem's sound. */
+    public static final OverrideSlot<Float> TOTEM_VOLUME = new OverrideSlot<>("totem_volume", Float.class);
+
     private OverrideSlots() {
     }
 

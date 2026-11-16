@@ -14,4 +14,9 @@ public interface HudStyle extends Style {
      * a thin rectangle in GUI units.
      */
     void drawGuide(GuiGraphics graphics, float x, float y, float width, float height);
+
+    /** How this style decorates items, or {@code null} to leave them to vanilla. */
+    default ItemDecorator itemDecorator() {
+        return null;
+    }
 }

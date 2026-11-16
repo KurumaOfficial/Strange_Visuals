@@ -1,6 +1,7 @@
 package dev.kuruma.core.client;
 
 import dev.kuruma.api.client.ClientInput;
+import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
@@ -9,7 +10,10 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Setting;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.IntPredicate;
 import java.util.Objects;
 import java.util.Optional;
 import org.lwjgl.glfw.GLFW;
@@ -28,17 +32,20 @@ import org.slf4j.LoggerFactory;
  * first press and rebuilt only when a binding changes, never per frame. When two features claim the
  * same key the first in registration order wins and the conflict is logged.
  *
+ * <p>A press neither claims goes to the {@link KeyPresses} listeners in the order they were added.
+ *
  * <p>While no menu surface is installed the menu press is passed on to the feature bindings and, if
  * nothing claims it, left to vanilla, so the key keeps its normal meaning instead of silently
  * disappearing.
  */
-public final class InputDispatcher implements ClientInput {
+public final class InputDispatcher implements ClientInput, KeyPresses {
 
     private static final int FALLBACK_MENU_KEY = GLFW.GLFW_KEY_0;
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/input");
 
     private final ServiceRegistry services;
     private final Map<Integer, Feature> bindings = new HashMap<>();
+    private final List<IntPredicate> listeners = new CopyOnWriteArrayList<>();
     private final FeatureListener bindListener = new FeatureListener() {
         @Override
         public void onBindChanged(Feature feature, int code) {
@@ -61,7 +68,25 @@ public final class InputDispatcher implements ClientInput {
         if (code == menuKey() && openMenu()) {
             return true;
         }
-        return toggleBound(code);
+        if (toggleBound(code)) {
+            return true;
+        }
+        for (IntPredicate listener : listeners) {
+            if (listener.test(code)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void addListener(IntPredicate listener) {
+        listeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    @Override
+    public void removeListener(IntPredicate listener) {
+        listeners.remove(listener);
     }
 
     /** @return whether a menu surface consumed the press */

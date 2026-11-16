@@ -16,4 +16,10 @@ public interface Hud {
 
     /** Hides the element; hiding one that is not shown does nothing. */
     void hide(HudElementType<?> type);
+
+    /** Has the active style decorate items as {@code view} says, in every screen. */
+    void showItemOverlay(ItemOverlayView view);
+
+    /** Leaves item decorations to vanilla again. */
+    void hideItemOverlay();
 }

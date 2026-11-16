@@ -10,6 +10,8 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.hud.HudView;
+import dev.kuruma.api.hud.ItemDecorator;
+import dev.kuruma.api.hud.ItemOverlayView;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.core.config.ConfigSection;
 import java.util.ArrayList;
@@ -18,7 +20,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.LongSupplier;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,6 +54,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
     private HudStyle style;
     private Runnable changed = () -> { };
     private HudEntry<?> dragged;
+    private ItemOverlayView itemOverlay;
     private int dragOffsetX;
     private int dragOffsetY;
 
@@ -88,6 +93,43 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             entries.add(entry);
         }
         positions.computeIfAbsent(type.id(), id -> new Position(type.defaultX(), type.defaultY()));
+    }
+
+    @Override
+    public void showItemOverlay(ItemOverlayView view) {
+        itemOverlay = Objects.requireNonNull(view, "view");
+    }
+
+    @Override
+    public void hideItemOverlay() {
+        itemOverlay = null;
+    }
+
+    private ItemDecorator decorator() {
+        return itemOverlay == null || style == null ? null : style.itemDecorator();
+    }
+
+    @Override
+    public float itemScale() {
+        return itemOverlay == null ? 1 : itemOverlay.itemScale();
+    }
+
+    @Override
+    public boolean decorateBar(GuiGraphics graphics, ItemStack stack, int x, int y) {
+        ItemDecorator decorator = decorator();
+        return decorator != null && decorator.bar(graphics, itemOverlay, stack, x, y);
+    }
+
+    @Override
+    public boolean decorateCount(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, String text) {
+        ItemDecorator decorator = decorator();
+        return decorator != null && decorator.count(graphics, itemOverlay, font, stack, x, y, text);
+    }
+
+    @Override
+    public boolean decorateCooldown(GuiGraphics graphics, ItemStack stack, int x, int y, float progress) {
+        ItemDecorator decorator = decorator();
+        return decorator != null && decorator.cooldown(graphics, itemOverlay, stack, x, y, progress);
     }
 
     @Override
