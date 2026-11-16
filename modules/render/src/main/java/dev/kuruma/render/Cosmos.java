@@ -37,6 +37,11 @@ import org.lwjgl.system.MemoryStack;
  *
  * <p>Use: {@link #begin()}, draw the shape into {@link #MASK_FILL} and draw that buffer at once,
  * then {@link #end(Look)} - all within one world pass, on the render thread.
+ *
+ * <p>For the first-person hand, {@link #begin()} before vanilla draws it and {@link #endHand(Look)}
+ * or {@link #endGlass(Glass)} after: the mask is also where the hand's depth (vanilla clears it for
+ * the hand) is not the cleared one. Glass is Strange's liquid glass: the scene behind blurred by a
+ * dual Kawase blur, its saturation set, tinted, with an edge glow and a slight refraction.
  */
 public final class Cosmos {
 
@@ -49,6 +54,11 @@ public final class Cosmos {
     public record Look(int theme, int base, int accent, float starDensity, float starSpeed, float intensity,
                        float edgeGlow, float patternScale, float sparkle, float starMix, float pulseAlpha,
                        boolean pulseOnly, float maskAlpha) {
+    }
+
+    /** Strange's liquid glass: blur offset and levels, saturation, tint and its strength, edge glow, and the glow's colour and strength. */
+    public record Glass(float blurRadius, int blurLevels, float saturation, int tint, float tintStrength, float edgeGlow,
+                        int glowColor, float glowStrength) {
     }
 
     private static final BlendFunction REPLACE = new BlendFunction(SourceFactor.ONE, DestFactor.ZERO,
@@ -71,6 +81,35 @@ public final class Cosmos {
     private static final int UNIFORM_SIZE = 6 * 16;
     private static final RenderPipeline MASK = screen("cosmos_mask", false);
     private static final RenderPipeline PAINT = screen("cosmos", true);
+    private static final RenderPipeline MASK_HAND = RenderPipeline.builder()
+        .withLocation(GuiPipelines.id("pipeline/cosmos_mask_hand"))
+        .withVertexShader("core/screenquad")
+        .withFragmentShader(GuiPipelines.id("core/cosmos_mask_hand"))
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withoutBlend()
+        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withSampler("BeforeSampler").withSampler("AfterSampler").withSampler("DepthSampler")
+        .build();
+    private static final RenderPipeline BLUR_DOWN = blur("glass_down");
+    private static final RenderPipeline BLUR_UP = blur("glass_up");
+    private static final RenderPipeline GLASS = RenderPipeline.builder()
+        .withLocation(GuiPipelines.id("pipeline/glass"))
+        .withVertexShader("core/screenquad")
+        .withFragmentShader(GuiPipelines.id("core/glass"))
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withoutBlend()
+        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withSampler("SceneSampler").withSampler("BlurSampler").withSampler("MaskSampler")
+        .withUniform("Glass", UniformType.UNIFORM_BUFFER)
+        .build();
+    private static final int LEVELS = 8;
+    private static final Copy[] DOWN = new Copy[LEVELS];
+    private static final Copy[] UP = new Copy[LEVELS];
+    private static Copy blurred;
+    private static GpuBuffer glassUniform;
+    private static final GpuBuffer[] BLUR_UNIFORMS = new GpuBuffer[LEVELS * 2 + 1];
     private static final long START = System.nanoTime();
 
     private static Copy scene;
@@ -80,6 +119,20 @@ public final class Cosmos {
     private static boolean begun;
 
     private Cosmos() {
+    }
+
+    private static RenderPipeline blur(String shader) {
+        return RenderPipeline.builder()
+            .withLocation(GuiPipelines.id("pipeline/" + shader))
+            .withVertexShader("core/screenquad")
+            .withFragmentShader(GuiPipelines.id("core/" + shader))
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withDepthWrite(false)
+            .withoutBlend()
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+            .withSampler("Sampler0")
+            .withUniform("Blur", UniformType.UNIFORM_BUFFER)
+            .build();
     }
 
     private static RenderPipeline screen(String shader, boolean paint) {
@@ -115,13 +168,131 @@ public final class Cosmos {
 
     /** Turns what changed since {@link #begin()} into the mask, puts the scene back and paints the theme through the mask. */
     public static void end(Look look) {
-        if (!begun) {
+        RenderTarget target = mask(false);
+        if (target != null) {
+            paint(look, target);
+        }
+    }
+
+    /** As {@link #end(Look)}, for the hand drawn since {@link #begin()}. */
+    public static void endHand(Look look) {
+        RenderTarget target = mask(true);
+        if (target != null) {
+            paint(look, target);
+        }
+    }
+
+    /** Strange's liquid glass in place of the hand drawn since {@link #begin()}. */
+    public static void endGlass(Glass glass) {
+        RenderTarget target = mask(true);
+        if (target == null) {
             return;
+        }
+        GpuTextureView blur = blur(target, Math.max(1, Math.min(LEVELS, glass.blurLevels())), glass.blurRadius());
+        GpuDevice device = RenderSystem.getDevice();
+        if (glassUniform == null) {
+            glassUniform = device.createBuffer(() -> "kuruma glass uniforms", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST,
+                4 * 16);
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            Std140Builder builder = Std140Builder.onStack(stack, 4 * 16);
+            builder.putVec4(target.width, target.height, glass.saturation(), 1);
+            putColor(builder, glass.tint());
+            builder.putVec4(glass.tintStrength(), glass.edgeGlow(), glass.glowStrength(), 0);
+            putColor(builder, glass.glowColor());
+            device.createCommandEncoder().writeToBuffer(glassUniform.slice(), builder.get());
+        }
+        GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        // As Strange's textures: the nearest texel when shrinking, blended when growing, wrapping.
+        GpuSampler smooth = RenderSystem.getSamplerCache().getSampler(com.mojang.blaze3d.textures.AddressMode.REPEAT,
+            com.mojang.blaze3d.textures.AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
+        try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "kuruma glass", target.getColorTextureView(),
+            OptionalInt.empty())) {
+            pass.setPipeline(GLASS);
+            pass.bindTexture("SceneSampler", scene.view, sampler);
+            pass.bindTexture("BlurSampler", blur, smooth);
+            pass.bindTexture("MaskSampler", mask.view, sampler);
+            pass.setUniform("Glass", glassUniform);
+            pass.draw(0, 3);
+        }
+    }
+
+    /**
+     * The dual Kawase blur of the kept scene: {@code levels} halvings and back, then up to full size,
+     * each pass reading its source at the offset in the source's own texels. Sampled as Strange's
+     * textures were: the nearest texel when shrinking, blended when growing, wrapping at the edges.
+     */
+    private static GpuTextureView blur(RenderTarget target, int levels, float offset) {
+        GpuDevice device = RenderSystem.getDevice();
+        GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(com.mojang.blaze3d.textures.AddressMode.REPEAT,
+            com.mojang.blaze3d.textures.AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
+        int w = target.width;
+        int h = target.height;
+        int[] widths = new int[LEVELS];
+        int[] heights = new int[LEVELS];
+        for (int i = 0; i < LEVELS; i++) {
+            w = Math.max(1, w / 2);
+            h = Math.max(1, h / 2);
+            widths[i] = w;
+            heights[i] = h;
+            DOWN[i] = Copy.sized(DOWN[i], "kuruma glass: down " + i, w, h);
+            UP[i] = Copy.sized(UP[i], "kuruma glass: up " + i, w, h);
+        }
+        blurred = Copy.sized(blurred, "kuruma glass: blurred", target.width, target.height);
+        GpuTextureView source = scene.view;
+        int sourceWidth = target.width;
+        int sourceHeight = target.height;
+        int slot = 0;
+        for (int i = 0; i < levels; i++) {
+            pass(BLUR_DOWN, DOWN[i].view, source, sampler, sourceWidth, sourceHeight, offset, slot++);
+            source = DOWN[i].view;
+            sourceWidth = widths[i];
+            sourceHeight = heights[i];
+        }
+        for (int i = levels - 1; i >= 0; i--) {
+            pass(BLUR_UP, UP[i].view, source, sampler, sourceWidth, sourceHeight, offset, slot++);
+            source = UP[i].view;
+            sourceWidth = widths[i];
+            sourceHeight = heights[i];
+        }
+        pass(BLUR_UP, blurred.view, source, sampler, sourceWidth, sourceHeight, offset, slot);
+        return blurred.view;
+    }
+
+    private static void pass(RenderPipeline pipeline, GpuTextureView output, GpuTextureView source, GpuSampler sampler,
+                             int sourceWidth, int sourceHeight, float offset, int slot) {
+        GpuDevice device = RenderSystem.getDevice();
+        if (BLUR_UNIFORMS[slot] == null) {
+            BLUR_UNIFORMS[slot] = device.createBuffer(() -> "kuruma glass blur uniforms",
+                GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, 16);
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            Std140Builder builder = Std140Builder.onStack(stack, 16);
+            builder.putVec4(sourceWidth, sourceHeight, offset, 0);
+            device.createCommandEncoder().writeToBuffer(BLUR_UNIFORMS[slot].slice(), builder.get());
+        }
+        try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "kuruma glass blur", output,
+            OptionalInt.empty())) {
+            pass.setPipeline(pipeline);
+            pass.bindTexture("Sampler0", source, sampler);
+            pass.setUniform("Blur", BLUR_UNIFORMS[slot]);
+            pass.draw(0, 3);
+        }
+    }
+
+    /**
+     * Keeps the screen with the shape (or hand), puts the kept scene back and makes the mask of
+     * what changed; {@code hand}: the hand's depth counts as a change too. The target, or {@code null}
+     * when there is nothing to do.
+     */
+    private static RenderTarget mask(boolean hand) {
+        if (!begun) {
+            return null;
         }
         begun = false;
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-        if (target.getColorTexture() == null) {
-            return;
+        if (target.getColorTexture() == null || hand && target.getDepthTexture() == null) {
+            return null;
         }
         after = Copy.fit(after, "kuruma cosmos: scene with the shape", target, false);
         mask = Copy.fit(mask, "kuruma cosmos: mask", target, true);
@@ -130,11 +301,20 @@ public final class Cosmos {
         encoder.copyTextureToTexture(scene.texture, target.getColorTexture(), 0, 0, 0, 0, 0, target.width, target.height);
         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         try (RenderPass pass = encoder.createRenderPass(() -> "kuruma cosmos mask", mask.view, OptionalInt.of(0))) {
-            pass.setPipeline(MASK);
+            pass.setPipeline(hand ? MASK_HAND : MASK);
             pass.bindTexture("BeforeSampler", scene.view, sampler);
             pass.bindTexture("AfterSampler", after.view, sampler);
+            if (hand) {
+                pass.bindTexture("DepthSampler", target.getDepthTextureView(), sampler);
+            }
             pass.draw(0, 3);
         }
+        return target;
+    }
+
+    private static void paint(Look look, RenderTarget target) {
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         // The target holds the kept scene again; the paint reads the copy of it and writes the target.
         GpuBuffer data = uniform(look, target);
         try (RenderPass pass = encoder.createRenderPass(() -> "kuruma cosmos paint", target.getColorTextureView(),
@@ -176,6 +356,21 @@ public final class Cosmos {
 
     /** A texture the size of the main target, remade when that size changes. */
     private record Copy(GpuTexture texture, GpuTextureView view) {
+
+        /** A texture drawn into and read, {@code width} by {@code height}, remade when that size changes. */
+        static Copy sized(Copy current, String label, int width, int height) {
+            if (current != null && current.texture.getWidth(0) == width && current.texture.getHeight(0) == height) {
+                return current;
+            }
+            if (current != null) {
+                current.view.close();
+                current.texture.close();
+            }
+            GpuDevice device = RenderSystem.getDevice();
+            GpuTexture texture = device.createTexture(() -> label,
+                GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT, TextureFormat.RGBA8, width, height, 1, 1);
+            return new Copy(texture, device.createTextureView(texture));
+        }
 
         static Copy fit(Copy current, String label, RenderTarget target, boolean drawnInto) {
             if (current != null && current.texture.getWidth(0) == target.width && current.texture.getHeight(0) == target.height) {

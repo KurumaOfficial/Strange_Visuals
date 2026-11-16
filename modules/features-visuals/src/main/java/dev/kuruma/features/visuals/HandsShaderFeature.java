@@ -22,6 +22,10 @@ import net.minecraft.world.level.GameType;
  * card-game paint, smoke, stripes, a glowing outline, liquid glass or falling snow), or two of them
  * blended. Glass can hide the hand itself, leaving a glass silhouette over the world. The effects
  * are {@link HandEffects}; this feature holds the settings and runs them in the hand pass.
+ *
+ * <p>Or Strange Visuals' Shader Hand (ADR-0025): its liquid glass - the scene behind the hand blurred,
+ * saturated, tinted, with an edge glow and a slight refraction - or a shader theme painted into the
+ * hand through {@link dev.kuruma.render.Cosmos}.
  */
 public final class HandsShaderFeature extends Feature implements HandPass.Listener {
 
@@ -30,10 +34,19 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     private final long start = System.nanoTime();
 
-    private final GroupSetting mode = settings().group("mode");
+    /** SOUP's hand effects, or Strange Visuals' Shader Hand. */
+    public enum Variant { SOUP, STRANGE }
+
+    /** Strange's modes: its glass, or a shader theme. */
+    public enum StrangeMode { GLASS, SHADER }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final GroupSetting mode = settings().when(soup).group("mode");
     private final EnumSetting<Shader> main = settings().in(mode).enumValue("mainshader", Shader.class, Shader.GLASS);
     private final BooleanSetting dual = settings().in(mode).bool("dualshadermode", true);
-    private final GroupSetting dualMode = settings().when(() -> dual.get()).group("dualmode");
+    private final GroupSetting dualMode = settings().when(() -> soup.getAsBoolean() && dual.get()).group("dualmode");
     private final EnumSetting<Shader> shader1 = settings().in(dualMode).enumValue("shader1", Shader.class, Shader.GLOW);
     private final EnumSetting<Shader> shader2 = settings().in(dualMode).enumValue("shader2", Shader.class, Shader.SMOKE);
     private final EnumSetting<HandEffects.Mix> blendMode = settings().in(dualMode)
@@ -96,6 +109,43 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final BooleanSetting glassChromatic = settings().in(glassAdvanced).bool("glasschromatic", true);
     private final BooleanSetting glassDistortion = settings().in(glassAdvanced).bool("glassdistortion", false);
 
+    // Strange Visuals' Shader Hand, with its defaults.
+    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final EnumSetting<StrangeMode> strangeMode = settings().in(strangeGroup)
+        .enumValue("strangemode", StrangeMode.class, StrangeMode.GLASS);
+    private final BooleanSupplier strangeGlass = () -> strangeMode.value() == StrangeMode.GLASS;
+    private final BooleanSupplier strangeShader = () -> strangeMode.value() == StrangeMode.SHADER;
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(strangeShader)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final FloatSetting blurRadius = settings().in(strangeGroup).when(strangeGlass).floating("blurradius", 2.5f, 0.5f, 10.0f);
+    private final IntSetting blurIterations = settings().in(strangeGroup).when(strangeGlass).integer("bluriterations", 3, 1, 8);
+    private final FloatSetting saturation = settings().in(strangeGroup).when(strangeGlass).floating("saturation", 1.0f, 0.0f, 2.0f);
+    private final BooleanSetting tint = settings().in(strangeGroup).when(strangeGlass).bool("tint", false);
+    private final ColorSetting tintColor = settings().in(strangeGroup).when(() -> strangeGlass.getAsBoolean() && tint.get())
+        .color("tintcolor", 0xFF00FFD4);
+    private final FloatSetting tintStrength = settings().in(strangeGroup).when(() -> strangeGlass.getAsBoolean() && tint.get())
+        .floating("tintstrength", 0.1f, 0.0f, 1.0f);
+    private final BooleanSetting edgeGlow = settings().in(strangeGroup).when(strangeGlass).bool("edgeglow", true);
+    private final FloatSetting edgeGlowStrength = settings().in(strangeGroup)
+        .when(() -> strangeGlass.getAsBoolean() && edgeGlow.get()).floating("edgeglowstrength", 0.3f, 0.0f, 1.0f);
+    private final BooleanSetting handGlow = settings().in(strangeGroup).when(strangeGlass).bool("handglow", false);
+    private final ColorSetting handGlowColor = settings().in(strangeGroup).when(() -> strangeGlass.getAsBoolean() && handGlow.get())
+        .color("handglowcolor", 0xFFAADCFF);
+    private final FloatSetting handGlowStrength = settings().in(strangeGroup)
+        .when(() -> strangeGlass.getAsBoolean() && handGlow.get()).floating("handglowstrength", 0.45f, 0.0f, 1.2f);
+    private final FloatSetting starDensity = settings().in(strangeGroup).when(strangeShader).floating("stardensity", 28, 5, 60);
+    private final FloatSetting starSpeed = settings().in(strangeGroup).when(strangeShader).floating("starspeed", 0.3f, 0.0f, 2.0f);
+    private final FloatSetting shaderIntensity = settings().in(strangeGroup).when(strangeShader)
+        .floating("shaderintensity", 0.8f, 0.0f, 2.0f);
+    private final ColorSetting shaderColor = settings().in(strangeGroup).when(strangeShader).color("shadercolor", 0xFF6F24B3);
+    private final BooleanSetting shaderEdgeGlow = settings().in(strangeGroup).when(strangeShader).bool("shaderedgeglow", true);
+    private final FloatSetting shaderEdgeStrength = settings().in(strangeGroup)
+        .when(() -> strangeShader.getAsBoolean() && shaderEdgeGlow.get()).floating("shaderedgestrength", 0.5f, 0.0f, 1.0f);
+    private final BooleanSupplier pulseTheme = () -> strangeShader.getAsBoolean() && shaderTheme.value().pulse();
+    private final FloatSetting pulseAlpha = settings().in(strangeGroup).when(pulseTheme).floating("pulsealpha", 0.75f, 0.05f, 1.5f);
+    private final BooleanSetting pulseOnly = settings().in(strangeGroup).when(pulseTheme).bool("pulseeffectonly", false);
+    private boolean strangeHand;
+
     private final HandEffects.Params first = new HandEffects.Params();
     private final HandEffects.Params second = new HandEffects.Params();
     private HandPass pass;
@@ -108,7 +158,8 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     /** Whether an effect's settings matter: it is the main effect, or one of the two blended. */
     private BooleanSupplier uses(Shader shader) {
-        return () -> main.value() == shader || dual.get() && (shader1.value() == shader || shader2.value() == shader);
+        return () -> soup.getAsBoolean()
+            && (main.value() == shader || dual.get() && (shader1.value() == shader || shader2.value() == shader));
     }
 
     @Override
@@ -134,6 +185,11 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     @Override
     public void beforeHand() {
+        strangeHand = strange.getAsBoolean() && handDrawn() && !EffectLimits.of(overrides).skipHandShaders();
+        if (strangeHand) {
+            dev.kuruma.render.Cosmos.begin();
+            return;
+        }
         // As the reference, glass chosen as the main effect with the hand hidden hides it in both modes.
         handHidden = main.value() == Shader.GLASS && hideHand.get() && handDrawn()
             && !EffectLimits.of(overrides).skipHandShaders();
@@ -144,6 +200,13 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     @Override
     public void afterHand() {
+        if (strange.getAsBoolean()) {
+            if (strangeHand) {
+                strangeHand = false;
+                strangeAfterHand();
+            }
+            return;
+        }
         try {
             if (!handDrawn() || EffectLimits.of(overrides).skipHandShaders()) {
                 return;
@@ -163,6 +226,26 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
         } finally {
             HandEffects.endFrame();
         }
+    }
+
+    /** Strange's glass or its shader theme in place of the hand, with the reference's numbers. */
+    private void strangeAfterHand() {
+        if (strangeMode.value() == StrangeMode.GLASS) {
+            dev.kuruma.render.Cosmos.endGlass(new dev.kuruma.render.Cosmos.Glass(blurRadius.get(), blurIterations.get(),
+                saturation.get(), tint.get() ? tintColor.get() : 0, tint.get() ? tintStrength.get() : 0,
+                edgeGlow.get() ? edgeGlowStrength.get() : 0, handGlow.get() ? handGlowColor.get() : 0xFFFFFFFF,
+                handGlow.get() ? handGlowStrength.get() : 0));
+            return;
+        }
+        StrangeShaderTheme theme = shaderTheme.value();
+        boolean pulse = theme.pulse();
+        int userTint = shaderColor.get() | 0xFF000000;
+        int base = pulse ? userTint : StrangeShaderTheme.mixColors(theme.primary(), userTint, 0.22f);
+        int accent = StrangeShaderTheme.mixColors(theme.accent(), userTint, pulse ? 0.38f : 0.18f);
+        dev.kuruma.render.Cosmos.endHand(new dev.kuruma.render.Cosmos.Look(theme.index(), base, accent,
+            starDensity.get() * theme.density(), starSpeed.get() * theme.speed(), shaderIntensity.get() * theme.intensity(),
+            shaderEdgeGlow.get() ? shaderEdgeStrength.get() * theme.edge() : 0, theme.pattern(), theme.sparkle(),
+            theme.starMix(), pulse ? pulseAlpha.get() : 1.0f, pulse && pulseOnly.get(), 1.0f));
     }
 
     private static HandEffects.Effect effect(Shader shader) {
