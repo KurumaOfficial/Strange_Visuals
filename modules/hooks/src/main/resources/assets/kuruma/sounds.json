@@ -1,0 +1,162 @@
+{
+  "gui_open": {
+    "sounds": [
+      "kuruma:gui_open"
+    ]
+  },
+  "gui_close": {
+    "sounds": [
+      "kuruma:gui_close"
+    ]
+  },
+  "module_enable": {
+    "sounds": [
+      "kuruma:module_enable"
+    ]
+  },
+  "module_disable": {
+    "sounds": [
+      "kuruma:module_disable"
+    ]
+  },
+  "turn_on_click": {
+    "sounds": [
+      "kuruma:turn_on_click"
+    ]
+  },
+  "turn_off_click": {
+    "sounds": [
+      "kuruma:turn_off_click"
+    ]
+  },
+  "click": {
+    "sounds": [
+      "kuruma:click"
+    ]
+  },
+  "change_category": {
+    "sounds": [
+      "kuruma:change_category"
+    ]
+  },
+  "slider_step": {
+    "sounds": [
+      "kuruma:slider_step"
+    ]
+  },
+  "trinket_hit": {
+    "sounds": [
+      "kuruma:trinket_hit"
+    ]
+  },
+  "8bit": {
+    "sounds": [
+      "kuruma:8bit"
+    ]
+  },
+  "glass": {
+    "sounds": [
+      "kuruma:glass"
+    ]
+  },
+  "drum_bass": {
+    "sounds": [
+      "kuruma:drum_bass"
+    ]
+  },
+  "aimbooster_hit": {
+    "sounds": [
+      "kuruma:aimbooster_hit"
+    ]
+  },
+  "plastic_ball": {
+    "sounds": [
+      "kuruma:plastic_ball"
+    ]
+  },
+  "blip": {
+    "sounds": [
+      "kuruma:blip"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "kuruma:pop"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "kuruma:bell"
+    ]
+  },
+  "bonk": {
+    "sounds": [
+      "kuruma:bonk"
+    ]
+  },
+  "bubble": {
+    "sounds": [
+      "kuruma:bubble"
+    ]
+  },
+  "get": {
+    "sounds": [
+      "kuruma:get"
+    ]
+  },
+  "magic_pok": {
+    "sounds": [
+      "kuruma:magic_pok"
+    ]
+  },
+  "off": {
+    "sounds": [
+      "kuruma:off"
+    ]
+  },
+  "on": {
+    "sounds": [
+      "kuruma:on"
+    ]
+  },
+  "squish": {
+    "sounds": [
+      "kuruma:squish"
+    ]
+  },
+  "kill_sounds/abmiss": {
+    "sounds": [
+      "kuruma:kill_sounds/abmiss"
+    ]
+  },
+  "kill_sounds/critow": {
+    "sounds": [
+      "kuruma:kill_sounds/critow"
+    ]
+  },
+  "kill_sounds/final_blink": {
+    "sounds": [
+      "kuruma:kill_sounds/final_blink"
+    ]
+  },
+  "kill_sounds/final_pok": {
+    "sounds": [
+      "kuruma:kill_sounds/final_pok"
+    ]
+  },
+  "kill_sounds/neptune": {
+    "sounds": [
+      "kuruma:kill_sounds/neptune"
+    ]
+  },
+  "kill_sounds/rust_headshot": {
+    "sounds": [
+      "kuruma:kill_sounds/rust_headshot"
+    ]
+  },
+  "kill_sounds/whii": {
+    "sounds": [
+      "kuruma:kill_sounds/whii"
+    ]
+  }
+}

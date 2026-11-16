@@ -21,6 +21,9 @@ public final class OverrideSlots {
     /** Volume multiplier of the totem's sound. */
     public static final OverrideSlot<Float> TOTEM_VOLUME = new OverrideSlot<>("totem_volume", Float.class);
 
+    /** Volume multipliers of the player's attack sounds. */
+    public static final OverrideSlot<AttackVolumes> ATTACK_VOLUMES = new OverrideSlot<>("attack_volumes", AttackVolumes.class);
+
     /** Names shown as something else in every text: the player's and, optionally, others. */
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
@@ -59,5 +62,9 @@ public final class OverrideSlots {
             names = java.util.List.copyOf(names);
             java.util.Objects.requireNonNull(replacement, "replacement");
         }
+    }
+
+    /** Volume multipliers of the sweep, critical and knockback attack sounds. */
+    public record AttackVolumes(float sweep, float critical, float knockback) {
     }
 }

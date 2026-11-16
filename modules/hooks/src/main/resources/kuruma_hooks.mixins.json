@@ -17,6 +17,7 @@
     "KeyboardHandlerMixin",
     "LightTextureMixin",
     "MinecraftMixin",
+    "MultiPlayerGameModeMixin",
     "ScreenEffectRendererMixin",
     "ShaderManagerMixin",
     "StringDecomposerMixin"

@@ -8,13 +8,13 @@ import java.security.MessageDigest
  * forbidden branches `limbo` and `legacy`.
  *
  * Files are compared by their git blob id, computed here so that uncommitted changes are checked
- * too. Binary assets transferred from SOUP (images, fonts) are recorded in
+ * too. Binary assets transferred from SOUP (images, fonts, sounds) are recorded in
  * `Docs/THIRD_PARTY_NOTICES.md` and reviewed there; every other file - code, shaders, metadata,
  * build scripts - must be original.
  */
 object Provenance {
 
-    private val ASSET = Regex("""/src/main/resources/assets/.+\.(png|ttf|otf)$""")
+    private val ASSET = Regex("""/src/main/resources/assets/.+\.(png|ttf|otf|ogg)$""")
 
     /** The git blob id of [bytes]: SHA-1 of `blob <length>\0<bytes>`. */
     fun blobId(bytes: ByteArray): String {

@@ -141,6 +141,8 @@ public final class CompositionRoot {
             services.register(VanillaHud.class, new VanillaHudService());
             ServerTickMeter serverTicks = new ServerTickMeter(System::currentTimeMillis);
             services.register(ServerTicks.class, serverTicks);
+            services.register(dev.kuruma.api.client.Sounds.class, new dev.kuruma.core.client.ClientSounds());
+            services.register(dev.kuruma.api.client.Attacks.class, new dev.kuruma.core.client.AttackDispatcher());
             services.register(ServerTimeUpdates.class, serverTicks);
             services.register(Overrides.class, new OverrideRegistry());
             ThemeHost themeHost = new ThemeHost();

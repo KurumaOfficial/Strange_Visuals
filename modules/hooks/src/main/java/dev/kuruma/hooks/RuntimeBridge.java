@@ -30,6 +30,46 @@ public final class RuntimeBridge {
     private RuntimeBridge() {
     }
 
+    /** Reports an attack of the player, {@code before} it is sent or after. */
+    public static void attack(net.minecraft.world.entity.Entity target, boolean before) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
+        dev.kuruma.api.client.Attacks attacks = KurumaRuntime.services().require(dev.kuruma.api.client.Attacks.class);
+        if (before) {
+            attacks.before(target);
+        } else {
+            attacks.after(target);
+        }
+    }
+
+    /** How much louder or quieter {@code sound} is played; 1 unless a feature changes it. */
+    public static float soundVolume(net.minecraft.sounds.SoundEvent sound) {
+        if (!KurumaRuntime.isReady()) {
+            return 1.0f;
+        }
+        Overrides overrides = KurumaRuntime.services().require(Overrides.class);
+        if (sound == net.minecraft.sounds.SoundEvents.TOTEM_USE) {
+            Float totem = overrides.get(dev.kuruma.api.client.OverrideSlots.TOTEM_VOLUME);
+            return totem == null ? 1.0f : totem;
+        }
+        dev.kuruma.api.client.OverrideSlots.AttackVolumes attack =
+            overrides.get(dev.kuruma.api.client.OverrideSlots.ATTACK_VOLUMES);
+        if (attack == null) {
+            return 1.0f;
+        }
+        if (sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP) {
+            return attack.sweep();
+        }
+        if (sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT) {
+            return attack.critical();
+        }
+        if (sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK) {
+            return attack.knockback();
+        }
+        return 1.0f;
+    }
+
     /** {@code text} with protected names replaced; the same object when nothing is protected. */
     public static CharSequence filterText(CharSequence text) {
         if (!KurumaRuntime.isReady()) {
