@@ -25,6 +25,9 @@ interface MenuHost {
         sound(name, 1, 1);
     }
 
+    /** What the menu keeps between launches: which cards are open. */
+    dev.kuruma.api.gui.MenuMemory memory();
+
     /** Whether the menu is being dragged; moving parts then follow without easing. */
     boolean dragging();
 }

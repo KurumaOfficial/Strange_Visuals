@@ -16,7 +16,7 @@
 | `StyleSlot<S>` | `dev.kuruma.core.style` | Реализация для одной поверхности: регистрация, выбор, заморозка |
 
 Контракты поведения — что именно стиль клик-GUI, HUD и главного меню обязан уметь рисовать —
-расширяют `Style`; для GUI это `GuiTheme` и `GuiThemeContext` (`ADR/0008`), первый экран —
+расширяют `Style`; для GUI это `GuiTheme` и `GuiThemeContext` (`ADR/0008`; `services()` даёт стилю службы клиента — друзей, `FeatureTransfer`, `MenuMemory`), первый экран —
 `SoupMenuScreen` в модуле `gui-soup`.
 
 ### Стиль `soup` (клик-GUI)

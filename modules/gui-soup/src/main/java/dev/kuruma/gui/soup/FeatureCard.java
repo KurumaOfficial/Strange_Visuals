@@ -65,7 +65,8 @@ final class FeatureCard {
         }
         this.settingCount = feature.settingList().size();
         this.enable = new CheckBox(catalog.isEnabled(feature.id()));
-        this.collapsed = canCollapse();
+        // Cards start folded, as the reference, unless the player left this one open.
+        this.collapsed = canCollapse() && !host.memory().expanded(feature.id());
         if (collapsed) {
             fold.direction(false);
         } else {
@@ -230,6 +231,7 @@ final class FeatureCard {
     boolean click(Ui ui, double mouseX, double mouseY, int button) {
         if (canCollapse() && button == 0 && Ui.inside(mouseX, mouseY, x + 4, y + 4, 10, 10)) {
             collapsed = !collapsed;
+            host.memory().setExpanded(feature.id(), !collapsed);
             fold.direction(!collapsed);
             host.sound(collapsed ? "turn_off_click" : "turn_on_click", 1.0f, 1.3f);
             return true;

@@ -155,6 +155,11 @@ public final class CompositionRoot {
             dev.kuruma.core.client.FriendList friends = new dev.kuruma.core.client.FriendList();
             services.register(dev.kuruma.api.client.Friends.class, friends);
             config.addSection(friends);
+            dev.kuruma.core.gui.MenuMemoryImpl menuMemory = new dev.kuruma.core.gui.MenuMemoryImpl();
+            services.register(dev.kuruma.api.gui.MenuMemory.class, menuMemory);
+            config.addSection(menuMemory);
+            services.register(dev.kuruma.api.client.FeatureTransfer.class,
+                new dev.kuruma.core.config.FeatureTransferImpl(features, config));
             commands.register("friend", new dev.kuruma.core.client.FriendCommand(friends,
                 () -> services.require(dev.kuruma.api.localization.LocalizationService.class),
                 text -> {
@@ -187,7 +192,7 @@ public final class CompositionRoot {
                 LOGGER.warn("No GUI style is installed; the menu key does nothing");
             } else {
                 GuiThemeContext context = new GuiThemeContextImpl(features, lang, styleService, guiThemes, services.require(ClientTheme.class),
-                    services.require(dev.kuruma.api.client.Sounds.class));
+                    services.require(dev.kuruma.api.client.Sounds.class), services);
                 services.register(MenuService.class, new MenuServiceImpl(guiStyles, context));
             }
             config.load();
@@ -201,6 +206,9 @@ public final class CompositionRoot {
             features.addListener(new FeatureListener() {
                 @Override
                 public void onEnabledChanged(Feature feature, boolean enabled) {
+                    if (dev.kuruma.core.feature.QuietToggles.active()) {
+                        return;
+                    }
                     notifications.push(toggleMessage(lang, feature, enabled), TOGGLE_NOTICE_MILLIS);
                     services.require(dev.kuruma.api.client.Sounds.class).play(enabled ? "module_enable" : "module_disable");
                 }

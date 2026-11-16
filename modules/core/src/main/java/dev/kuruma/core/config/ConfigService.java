@@ -298,7 +298,14 @@ public final class ConfigService {
         return repaired;
     }
 
-    private boolean applySection(Feature feature, JsonObject section) {
+    /**
+     * Applies one feature's block (enabled, bind, settings), as the file is applied: unknown or
+     * invalid values are skipped and reported. Used by the config file and by pasting a copied
+     * feature.
+     *
+     * @return whether a value had to be repaired or rejected
+     */
+    public boolean applySection(Feature feature, JsonObject section) {
         String id = feature.id();
         boolean repaired = false;
 
@@ -362,32 +369,42 @@ public final class ConfigService {
         return repaired;
     }
 
+    /** One feature's current block, as the file stores it. */
+    public JsonObject sectionOf(Feature feature) {
+        JsonObject section = new JsonObject();
+        fillSection(feature, section);
+        return section;
+    }
+
+    private void fillSection(Feature feature, JsonObject section) {
+        String id = feature.id();
+        if (feature.alwaysEnabled()) {
+            section.remove(KEY_ENABLED);
+        } else {
+            section.addProperty(KEY_ENABLED, features.isEnabled(id));
+        }
+        if (feature.bindable()) {
+            section.addProperty(KEY_BIND, features.bind(id));
+        } else {
+            section.remove(KEY_BIND);
+        }
+        JsonObject values = child(section, KEY_SETTINGS);
+        for (Setting<?> setting : feature.settingList()) {
+            if (setting.isPersistent()) {
+                values.add(setting.id(), SettingCodec.encode(setting));
+            } else {
+                values.remove(setting.id());
+            }
+        }
+    }
+
     /** The loaded document with everything this build knows replaced by the current state. */
     private JsonObject snapshot() {
         JsonObject root = document.deepCopy();
         root.addProperty(KEY_SCHEMA_VERSION, SCHEMA_VERSION);
         JsonObject sections = child(root, KEY_FEATURES);
         for (Feature feature : features.all()) {
-            String id = feature.id();
-            JsonObject section = child(sections, id);
-            if (feature.alwaysEnabled()) {
-                section.remove(KEY_ENABLED);
-            } else {
-                section.addProperty(KEY_ENABLED, features.isEnabled(id));
-            }
-            if (feature.bindable()) {
-                section.addProperty(KEY_BIND, features.bind(id));
-            } else {
-                section.remove(KEY_BIND);
-            }
-            JsonObject values = child(section, KEY_SETTINGS);
-            for (Setting<?> setting : feature.settingList()) {
-                if (setting.isPersistent()) {
-                    values.add(setting.id(), SettingCodec.encode(setting));
-                } else {
-                    values.remove(setting.id());
-                }
-            }
+            fillSection(feature, child(sections, feature.id()));
         }
         for (Map.Entry<String, StyleSelection<?>> entry : styles.entrySet()) {
             entry.getValue().active()

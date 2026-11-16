@@ -50,6 +50,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
 
     private final GuiThemeContext context;
     private final Ui ui = new Ui();
+    private static final long TRANSFER_COOLDOWN_MILLIS = 150;
     private final List<FeatureCard> cards = new ArrayList<>();
     private final List<FeatureCard> shown = new ArrayList<>();
     private int[] fixedColumns = new int[0];
@@ -83,6 +84,10 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     private Dropdown dropdown;
     /** Floating windows, the topmost last; closing ones stay until their animation ends. */
     private final List<MenuWindow> windows = new ArrayList<>();
+    private final dev.kuruma.api.gui.MenuMemory memory;
+    private final dev.kuruma.api.client.FeatureTransfer transfer;
+    private long lastCopy;
+    private long lastPaste;
     private long lastFrame;
     private String tooltipFor;
     private List<String> tooltipLines = List.of();
@@ -91,6 +96,8 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     SoupMenuScreen(GuiThemeContext context) {
         super(Component.literal("Kuruma"));
         this.context = context;
+        this.memory = context.services().require(dev.kuruma.api.gui.MenuMemory.class);
+        this.transfer = context.services().require(dev.kuruma.api.client.FeatureTransfer.class);
         List<Feature> features = new ArrayList<>(context.features().all());
         features.sort(Comparator.comparingInt((Feature f) -> f.settingList().size()).reversed());
         for (Feature feature : features) {
@@ -533,6 +540,13 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
                 return true;
             }
         }
+        if (event.hasControlDown() && key == GLFW.GLFW_KEY_C && copyHoveredCard()) {
+            return true;
+        }
+        if (event.hasControlDown() && key == GLFW.GLFW_KEY_V) {
+            pasteCard();
+            return true;
+        }
         for (FeatureCard card : shown) {
             if (card.key(key)) {
                 return true;
@@ -549,6 +563,44 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             return true;
         }
         return super.keyPressed(event);
+    }
+
+    /**
+     * Copies the hovered card's feature to the clipboard, as the reference's Ctrl+C. Presses closer
+     * than 150 ms apart count once, as there.
+     */
+    private boolean copyHoveredCard() {
+        FeatureCard hovered = null;
+        for (FeatureCard card : shown) {
+            if (card.hovered(ui.mouseX, ui.mouseY, menuX, menuY, WIDTH, HEIGHT)) {
+                hovered = card;
+            }
+        }
+        if (hovered == null) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastCopy >= TRANSFER_COOLDOWN_MILLIS) {
+            lastCopy = now;
+            context.client().keyboardHandler.setClipboard(transfer.copy(hovered.feature.id()));
+            sound("click", 1.0f, 1.5f);
+        }
+        return true;
+    }
+
+    /**
+     * Pastes a copied feature from the clipboard onto that feature, whichever card it is and
+     * whether or not it is shown, as the reference's Ctrl+V.
+     */
+    private void pasteCard() {
+        long now = System.currentTimeMillis();
+        if (now - lastPaste < TRANSFER_COOLDOWN_MILLIS) {
+            return;
+        }
+        lastPaste = now;
+        if (transfer.paste(context.client().keyboardHandler.getClipboard()).isPresent()) {
+            sound("click", 1.0f, 2.0f);
+        }
     }
 
     @Override
@@ -645,6 +697,11 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     @Override
     public boolean groupOpen(GroupSetting group) {
         return groupWindow(group) != null;
+    }
+
+    @Override
+    public dev.kuruma.api.gui.MenuMemory memory() {
+        return memory;
     }
 
     @Override
