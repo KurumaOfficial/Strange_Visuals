@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 
 /**
  * Highlights friends in the player list (TabList): each slot's background is filled (the third
@@ -41,5 +42,18 @@ abstract class PlayerTabOverlayMixin {
             }
         }
         return entry;
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void kuruma$unfold(net.minecraft.client.gui.GuiGraphics graphics, int width, net.minecraft.world.scores.Scoreboard scoreboard,
+                               net.minecraft.world.scores.Objective objective, org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        graphics.pose().pushMatrix();
+        dev.kuruma.hooks.RuntimeBridge.transformTab(graphics.pose(), width);
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void kuruma$unfolded(net.minecraft.client.gui.GuiGraphics graphics, int width, net.minecraft.world.scores.Scoreboard scoreboard,
+                                 net.minecraft.world.scores.Objective objective, org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        graphics.pose().popMatrix();
     }
 }

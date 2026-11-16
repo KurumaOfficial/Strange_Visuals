@@ -11,6 +11,7 @@
     "AvatarRendererMixin",
     "CameraMixin",
     "ChatComponentAccessor",
+    "ChatComponentLineMixin",
     "ChatComponentMixin",
     "ChatScreenMixin",
     "ClientLevelDataMixin",

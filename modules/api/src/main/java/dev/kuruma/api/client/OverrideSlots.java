@@ -30,6 +30,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
     /** Drawn over every open screen (CursorParticles). */
     public static final OverrideSlot<ScreenOverlay> SCREEN_OVERLAY = new OverrideSlot<>("screen_overlay", ScreenOverlay.class);
+    /** Opening and closing motion of vanilla's interface (BetterMinecraft). */
+    public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */

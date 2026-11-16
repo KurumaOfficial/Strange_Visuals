@@ -30,4 +30,17 @@ public abstract class ChatScreenMixin {
     private void kuruma$releaseHud(CallbackInfo callbackInfo) {
         RuntimeBridge.releaseHud();
     }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void kuruma$rise(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
+                             org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        graphics.pose().pushMatrix();
+        dev.kuruma.hooks.RuntimeBridge.transformChat(graphics.pose(), graphics.guiHeight());
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void kuruma$risen(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
+                              org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        graphics.pose().popMatrix();
+    }
 }

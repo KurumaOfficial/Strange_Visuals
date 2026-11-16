@@ -28,6 +28,16 @@ public abstract class GuiMixin {
         RuntimeBridge.renderHud(graphics);
     }
 
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private net.minecraft.client.gui.components.PlayerTabOverlay tabList;
+
+    /** Keeps drawing the player list while it folds away (BetterMinecraft). */
+    @Inject(method = "renderTabList", at = @At("TAIL"))
+    private void kuruma$foldingTab(GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, CallbackInfo callback) {
+        RuntimeBridge.renderClosingTab(tabList, graphics);
+    }
+
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void kuruma$crosshair(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
         if (hidden(VanillaHudElement.CROSSHAIR)) {

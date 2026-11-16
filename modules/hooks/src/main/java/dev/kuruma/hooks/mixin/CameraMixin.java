@@ -26,4 +26,12 @@ abstract class CameraMixin {
         FreeLookCamera free = RuntimeBridge.override(OverrideSlots.FREE_LOOK);
         return free != null && entity == Minecraft.getInstance().player ? free.pitch() : original.call(entity, partialTick);
     }
+
+    /** Backs the third-person camera off gradually (BetterMinecraft). */
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "setup",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"))
+    private float kuruma$distance(float distance) {
+        dev.kuruma.api.client.InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
+        return motion == null ? distance : Math.max(0.05f, distance * motion.cameraDistance());
+    }
 }

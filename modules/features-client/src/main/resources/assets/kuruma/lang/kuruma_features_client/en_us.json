@@ -241,5 +241,17 @@
   "feature.itemscroller.name": "Item Scroller",
   "feature.itemscroller.desc": "Move items by scrolling or shift-dragging over them",
   "setting.itemscroller.speed.name": "Speed",
-  "setting.itemscroller.speed.desc": "How fast items move"
+  "setting.itemscroller.speed.desc": "How fast items move",
+  "feature.smoothinterface.name": "Smooth Interface",
+  "feature.smoothinterface.desc": "Smooth opening of the player list, chat and third person",
+  "setting.smoothinterface.smoothtab.name": "Smooth Tab",
+  "setting.smoothinterface.smoothtab.desc": "The player list unfolds and folds",
+  "setting.smoothinterface.tabspeed.name": "Tab Speed",
+  "setting.smoothinterface.tabspeed.desc": "How long the player list takes, ms",
+  "setting.smoothinterface.smoothcamera.name": "Smooth Camera",
+  "setting.smoothinterface.smoothcamera.desc": "The third-person camera backs off smoothly",
+  "setting.smoothinterface.smoothchat.name": "Smooth Chat",
+  "setting.smoothinterface.smoothchat.desc": "The chat rises and new lines slide in",
+  "setting.smoothinterface.chatspeed.name": "Chat Speed",
+  "setting.smoothinterface.chatspeed.desc": "How long the chat takes, ms"
 }

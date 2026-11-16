@@ -241,5 +241,17 @@
   "feature.itemscroller.name": "Прокрутка предметов",
   "feature.itemscroller.desc": "Быстрое перемещение предметов скроллом и шифт-перетаскиванием",
   "setting.itemscroller.speed.name": "Скорость",
-  "setting.itemscroller.speed.desc": "Как быстро перемещаются предметы"
+  "setting.itemscroller.speed.desc": "Как быстро перемещаются предметы",
+  "feature.smoothinterface.name": "Плавный интерфейс",
+  "feature.smoothinterface.desc": "Плавная анимация открытия интерфейсов",
+  "setting.smoothinterface.smoothtab.name": "Плавный таб",
+  "setting.smoothinterface.smoothtab.desc": "Список игроков раскрывается и сворачивается",
+  "setting.smoothinterface.tabspeed.name": "Скорость таба",
+  "setting.smoothinterface.tabspeed.desc": "Длительность анимации таба, мс",
+  "setting.smoothinterface.smoothcamera.name": "Плавная камера",
+  "setting.smoothinterface.smoothcamera.desc": "Камера от третьего лица отъезжает плавно",
+  "setting.smoothinterface.smoothchat.name": "Плавный чат",
+  "setting.smoothinterface.smoothchat.desc": "Чат выезжает, новые строки въезжают",
+  "setting.smoothinterface.chatspeed.name": "Скорость чата",
+  "setting.smoothinterface.chatspeed.desc": "Длительность анимации чата, мс"
 }

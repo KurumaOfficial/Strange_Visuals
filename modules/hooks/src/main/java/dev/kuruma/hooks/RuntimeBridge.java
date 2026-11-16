@@ -260,6 +260,52 @@ public final class RuntimeBridge {
         return droppedTint == -1 ? color : droppedTint;
     }
 
+    /** Applies the player list's motion, if any (BetterMinecraft). */
+    public static void transformTab(org.joml.Matrix3x2f pose, int screenWidth) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.transformTab(pose, screenWidth);
+        }
+    }
+
+    /** Applies the chat screen's motion, if any (BetterMinecraft). */
+    public static void transformChat(org.joml.Matrix3x2f pose, int screenHeight) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.transformChat(pose, screenHeight);
+        }
+    }
+
+    /**
+     * Draws the player list while it folds away after its key was let go - when vanilla would show
+     * it at all: on a server, with company, or with a list objective.
+     */
+    public static void renderClosingTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, net.minecraft.client.gui.GuiGraphics graphics) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (motion == null || !motion.tabClosing() || minecraft.level == null || minecraft.player == null
+            || minecraft.options.keyPlayerList.isDown() || minecraft.getConnection() == null) {
+            return;
+        }
+        net.minecraft.world.scores.Scoreboard scoreboard = minecraft.level.getScoreboard();
+        net.minecraft.world.scores.Objective objective = scoreboard.getDisplayObjective(net.minecraft.world.scores.DisplaySlot.LIST);
+        if (minecraft.isLocalServer() && minecraft.getConnection().getListedOnlinePlayers().size() <= 1 && objective == null) {
+            return;
+        }
+        graphics.nextStratum();
+        tab.render(graphics, graphics.guiWidth(), scoreboard, objective);
+    }
+
+    /** How far a chat line sits left while sliding in (BetterMinecraft), 0 without the motion. */
+    public static int chatLineOffset(net.minecraft.client.GuiMessage.Line line) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion == null) {
+            return 0;
+        }
+        int age = Math.max(0, net.minecraft.client.Minecraft.getInstance().gui.getGuiTicks() - line.addedTime());
+        return motion.chatLineOffset(age, line.endOfEntry());
+    }
+
     /**
      * A camera environment value as features change it: the sky colour moved towards the
      * overriding one. Every other value passes unchanged.
