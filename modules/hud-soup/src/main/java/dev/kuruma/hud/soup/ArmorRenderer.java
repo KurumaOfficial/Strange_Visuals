@@ -24,13 +24,30 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
         box.size(82, 22);
-        box.pin(screenWidth / 2 + (view.rightHanded() ? 100 : -187), screenHeight - 19);
+        box.pin(screenWidth / 2 + (view.rightHanded() ? 100 : -187), screenHeight - (view.styledHotbar() ? 27 : 19));
+    }
+
+    private final dev.kuruma.api.client.ClientTheme theme;
+
+    ArmorRenderer(dev.kuruma.api.client.ClientTheme theme) {
+        this.theme = theme;
     }
 
     @Override
     public void draw(GuiGraphics graphics, ArmorView view, HudBox box) {
         int x = (int) box.x();
         int y = (int) box.y();
+        if (view.styledHotbar()) {
+            SoupPalette.use(theme.palette());
+            HudKit.panel(graphics, x - 0.5f, y - 0.5f, 83, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), box.opacity());
+            Minecraft minecraft = Minecraft.getInstance();
+            for (int i = 0; i < ArmorView.SLOTS; i++) {
+                ItemStack stack = view.stack(i);
+                graphics.renderItem(stack, x + 3 + i * 20, y + 3);
+                graphics.renderItemDecorations(minecraft.font, stack, x + 3 + i * 20, y + 3);
+            }
+            return;
+        }
         graphics.enableScissor(x - 3, y - 3, x - 3 + SLICE, y - 3 + 22);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, x - 3, y - 3, 182, 22);
         graphics.disableScissor();

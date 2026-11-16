@@ -12,7 +12,9 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(icons);
         registry.register(new WatermarkFeature());
         registry.register(new PotionsFeature(icons));
-        registry.register(new ArmorFeature());
+        HotBarFeature hotBar = new HotBarFeature();
+        registry.register(hotBar);
+        registry.register(new ArmorFeature(hotBar));
         registry.register(new BossBarsFeature());
         registry.register(new ScoreboardFeature());
         registry.register(new NotificationsFeature(icons));

@@ -124,5 +124,19 @@
   "setting.consumable.scale.name": "Масштаб",
   "setting.consumable.scale.desc": "Настроить размер предметов",
   "setting.consumable.showbackground.name": "Показать фон",
-  "setting.consumable.showbackground.desc": "Отображать фон для элемента"
+  "setting.consumable.showbackground.desc": "Отображать фон для элемента",
+  "feature.hotbar.name": "Быстрая панель",
+  "feature.hotbar.desc": "Настроить внешний вид быстрой панели",
+  "setting.hotbar.statusbarsmode.name": "Режим полосок",
+  "setting.hotbar.statusbarsmode.desc": "Выбрать между стандартными сердечками или современными полосками",
+  "setting.hotbar.showbinds.name": "Показать бинды",
+  "setting.hotbar.showbinds.desc": "Отображать клавиши биндов на слотах хотбара",
+  "setting.hotbar.barsglow.name": "Свечение полосок",
+  "setting.hotbar.barsglow.desc": "Включить эффекты свечения на полосках статуса",
+  "setting.hotbar.barstext.name": "Числа на полосках",
+  "setting.hotbar.barstext.desc": "Отображать числа на полосках статуса",
+  "setting.hotbar.experiencebar.name": "Полоска опыта",
+  "setting.hotbar.experiencebar.desc": "Отображать полоску опыта над хотбаром",
+  "setting.hotbar.statusbarsmode.option.default": "Default",
+  "setting.hotbar.statusbarsmode.option.bars": "Bars"
 }

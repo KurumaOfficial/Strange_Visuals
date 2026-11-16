@@ -30,6 +30,9 @@ public final class HudElements {
         new HudElementType<>("inventory", InventoryView.class, 390, 10);
     public static final HudElementType<ConsumableView> CONSUMABLE =
         new HudElementType<>("consumable", ConsumableView.class, 400, 200);
+    /** Placed by its renderer at the bottom centre. */
+    public static final HudElementType<HotBarView> HOT_BAR =
+        new HudElementType<>("hotbar", HotBarView.class, 0, 0);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

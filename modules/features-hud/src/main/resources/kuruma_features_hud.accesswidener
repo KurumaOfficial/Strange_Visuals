@@ -7,3 +7,9 @@ accessible field net/minecraft/client/gui/components/BossHealthOverlay events Lj
 accessible field net/minecraft/world/item/ItemCooldowns cooldowns Ljava/util/Map;
 accessible field net/minecraft/world/item/ItemCooldowns tickCount I
 accessible class net/minecraft/world/item/ItemCooldowns$CooldownInstance
+
+# HotBar draws the held item's name and the action bar itself, with vanilla's timers.
+accessible field net/minecraft/client/gui/Gui toolHighlightTimer I
+accessible field net/minecraft/client/gui/Gui lastToolHighlight Lnet/minecraft/world/item/ItemStack;
+accessible field net/minecraft/client/gui/Gui overlayMessageString Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/client/gui/Gui overlayMessageTime I

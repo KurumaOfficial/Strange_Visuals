@@ -19,6 +19,7 @@
 | `assets/kuruma/textures/hud/keys.png` | `_soup_ref/.../textures/keys.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Элементы HUD, сессия 2026-11-16 |
 | `assets/kuruma/textures/hud/clock.png` | `_soup_ref/.../textures/clock.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Элементы HUD, сессия 2026-11-16 |
 | `assets/kuruma/textures/hud/inv.png` | `_soup_ref/.../textures/inv.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Элементы HUD, сессия 2026-11-16 |
+| Значки полос `assets/kuruma/textures/hud/hotbar/{hp,armor,food,air}.png` | `_soup_ref/.../textures/hotbar/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | HotBar, сессия 2026-11-16 |
 | Тексты интерфейса: названия и описания функций, настроек, групп, вариантов, категорий (`assets/kuruma/lang/<модуль>/{en_us,ru_ru}.json`) | `_soup_ref/.../lang/{en_us,ru_ru}.ini` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Перенесены строки для функций, которые есть в Kuruma; ключи — свои (`feature.*`, `setting.*`) |
 | 33 цвета готовых образцов палитры (`ColorPicker.SWATCHES`) | `_soup_ref/.../ColorSetting.java`, `DEFAULT_PRESETS` | Значения цветов SOUP; решение владельца о переносе ассетов | Данные, не код: перечень цветов |
 

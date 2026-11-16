@@ -9,5 +9,7 @@ public enum VanillaHudElement {
     BOSS_BARS,
     SELECTED_ITEM_NAME,
     OVERLAY_MESSAGE,
-    STATUS_EFFECTS
+    STATUS_EFFECTS,
+    /** The experience bar and level, or the locator or jump bar in their place. */
+    CONTEXTUAL_BAR
 }

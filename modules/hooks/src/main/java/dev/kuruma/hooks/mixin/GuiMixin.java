@@ -6,10 +6,13 @@ import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -86,5 +89,29 @@ public abstract class GuiMixin {
             return false;
         }
         return KurumaRuntime.services().require(VanillaHud.class).isHidden(element);
+    }
+
+    @Redirect(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;renderBackground(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
+    private void kuruma$contextualBackground(ContextualBarRenderer renderer, GuiGraphics graphics, DeltaTracker deltaTracker) {
+        if (!hidden(VanillaHudElement.CONTEXTUAL_BAR)) {
+            renderer.renderBackground(graphics, deltaTracker);
+        }
+    }
+
+    @Redirect(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
+    private void kuruma$contextualBar(ContextualBarRenderer renderer, GuiGraphics graphics, DeltaTracker deltaTracker) {
+        if (!hidden(VanillaHudElement.CONTEXTUAL_BAR)) {
+            renderer.render(graphics, deltaTracker);
+        }
+    }
+
+    @Redirect(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;renderExperienceLevel(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;I)V"))
+    private void kuruma$experienceLevel(GuiGraphics graphics, Font font, int level) {
+        if (!hidden(VanillaHudElement.CONTEXTUAL_BAR)) {
+            ContextualBarRenderer.renderExperienceLevel(graphics, font, level);
+        }
     }
 }

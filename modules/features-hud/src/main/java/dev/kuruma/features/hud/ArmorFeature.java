@@ -19,12 +19,22 @@ public final class ArmorFeature extends Feature implements ArmorView {
         EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
     };
 
-    public ArmorFeature() {
+    private final HotBarFeature hotBar;
+    private dev.kuruma.api.feature.FeatureCatalog catalog;
+
+    public ArmorFeature(HotBarFeature hotBar) {
         super("armor", FeatureCategory.HUD);
+        this.hotBar = hotBar;
+    }
+
+    @Override
+    public boolean styledHotbar() {
+        return catalog != null && catalog.isEnabled(hotBar.id());
     }
 
     @Override
     public void onEnable(ServiceRegistry services) {
+        catalog = services.require(dev.kuruma.api.feature.FeatureCatalog.class);
         services.require(Hud.class).show(HudElements.ARMOR, this);
     }
 

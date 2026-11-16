@@ -20,17 +20,25 @@ final class SoupHudStyle implements HudStyle {
 
     SoupHudStyle(ClientTheme theme) {
         this.theme = theme;
-        this.renderers = Map.of(
-            HudElements.WATERMARK, new WatermarkRenderer(theme),
-            HudElements.POTIONS, new PotionsRenderer(theme),
-            HudElements.ARMOR, new ArmorRenderer(),
-            HudElements.BOSS_BARS, new BossBarsRenderer(theme),
-            HudElements.SCOREBOARD, new ScoreboardRenderer(theme),
-            HudElements.NOTIFICATIONS, new NotificationsRenderer(theme),
-            HudElements.HOT_KEYS, new HotKeysRenderer(theme),
-            HudElements.COOLDOWNS, new CooldownsRenderer(theme),
-            HudElements.INVENTORY, new InventoryRenderer(theme),
-            HudElements.CONSUMABLE, new ConsumableRenderer(theme));
+        Map<HudElementType<?>, HudRenderer<?>> map = new java.util.HashMap<>();
+        put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
+        put(map, HudElements.POTIONS, new PotionsRenderer(theme));
+        put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+        put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
+        put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
+        put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+        put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme));
+        put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
+        put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
+        put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
+        put(map, HudElements.HOT_BAR, new HotBarRenderer(theme));
+        this.renderers = Map.copyOf(map);
+    }
+
+    /** Pairs an element type with a renderer of the same view type. */
+    private static <V extends dev.kuruma.api.hud.HudView> void put(
+        Map<HudElementType<?>, HudRenderer<?>> map, HudElementType<V> type, HudRenderer<V> renderer) {
+        map.put(type, renderer);
     }
 
     @Override

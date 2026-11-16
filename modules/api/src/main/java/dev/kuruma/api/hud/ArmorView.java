@@ -13,6 +13,9 @@ public interface ArmorView extends HudView {
     /** Whether the player's main hand is the right one; the armour goes on the other side. */
     boolean rightHanded();
 
+    /** Whether the hotbar is the client's own; the armour then sits in a panel level with it. */
+    boolean styledHotbar();
+
     @Override
     default boolean hasContent() {
         for (int i = 0; i < SLOTS; i++) {

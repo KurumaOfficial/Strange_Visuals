@@ -124,5 +124,19 @@
   "setting.consumable.scale.name": "Scale",
   "setting.consumable.scale.desc": "Adjust item size scale",
   "setting.consumable.showbackground.name": "Show Background",
-  "setting.consumable.showbackground.desc": "Background for display"
+  "setting.consumable.showbackground.desc": "Background for display",
+  "feature.hotbar.name": "HotBar",
+  "feature.hotbar.desc": "Hotbar appearance",
+  "setting.hotbar.statusbarsmode.name": "Status Bars Mode",
+  "setting.hotbar.statusbarsmode.desc": "Choose between default hearts or modern bars",
+  "setting.hotbar.showbinds.name": "Show Binds",
+  "setting.hotbar.showbinds.desc": "Display keybinds on hotbar slots",
+  "setting.hotbar.barsglow.name": "Bars Glow",
+  "setting.hotbar.barsglow.desc": "Enable glow effects on status bars",
+  "setting.hotbar.barstext.name": "Bars Text",
+  "setting.hotbar.barstext.desc": "Display numbers on status bars",
+  "setting.hotbar.experiencebar.name": "Experience Bar",
+  "setting.hotbar.experiencebar.desc": "Display experience bar above hotbar",
+  "setting.hotbar.statusbarsmode.option.default": "Default",
+  "setting.hotbar.statusbarsmode.option.bars": "Bars"
 }
