@@ -84,6 +84,15 @@ public interface TargetHudView extends HudView {
     /** Hand items, then armour from the feet up; empty slots left out. */
     List<ItemStack> equipment();
 
+    /** The target's armour piece in slot {@code slot}, 0 head to 3 feet; empty when it wears none. */
+    ItemStack armor(int slot);
+
+    /** The target's health without absorption, unclamped. */
+    float baseHealth();
+
+    /** The target's absorption hearts, as health. */
+    float absorption();
+
     boolean usingItem();
 
     /** The item last used, kept while the indicator fades. */

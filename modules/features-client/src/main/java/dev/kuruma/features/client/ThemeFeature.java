@@ -27,7 +27,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
      * SOUP's modes, then the six themes of the Strange Legacy style (their names as there: its
      * "pink" is lavender and its "purple" pink). New modes go at the end, so configs keep working.
      */
-    public enum Mode { SYSTEM, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE }
+    public enum Mode { SYSTEM, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE, NEON }
 
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
 
@@ -45,8 +45,12 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     static final Palette STRANGE_BLACK = strange(0xFF171717, 0xFF141414, 0xFFFFFFFF, true);
     static final Palette STRANGE_TRANSPARENT_WHITE = strange(0xFFFFFFFF, 0x80F7F8FA, 0xFF000000, false);
     static final Palette STRANGE_TRANSPARENT_BLACK = strange(0xFF171717, 0x80141414, 0xFFFFFFFF, true);
-    static final Palette STRANGE_PINK = strange(0x80C6BCFF, 0xFFB2A4FF, 0xFF000000, false);
-    static final Palette STRANGE_PURPLE = strange(0x80FFD9E9, 0xFFFFCCE2, 0xFF000000, false);
+    // Strange Legacy's menu swapped the colours of pink and purple against their names and preview
+    // images; Strange Visuals 1.6.0 corrected it, and so do these.
+    static final Palette STRANGE_PINK = strange(0x80FFD9E9, 0xFFFFCCE2, 0xFF000000, false);
+    static final Palette STRANGE_PURPLE = strange(0x80C6BCFF, 0xFFB2A4FF, 0xFF000000, false);
+    /** Strange Visuals 1.6.0's neon theme. */
+    static final Palette STRANGE_NEON = strange(0xFF0D0018, 0xFF2A0040, 0xFFD090FF, true);
     private static final int CUSTOM_OUTLINE = 0xFF3A3A42;
     private static final int CUSTOM_FRIEND = 0xFF4ADE80;
 
@@ -130,6 +134,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             case TRANSPARENT_BLACK -> STRANGE_TRANSPARENT_BLACK;
             case PINK -> STRANGE_PINK;
             case PURPLE -> STRANGE_PURPLE;
+            case NEON -> STRANGE_NEON;
         };
     }
 
@@ -168,6 +173,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             case TRANSPARENT_BLACK -> STRANGE_TRANSPARENT_BLACK;
             case PINK -> STRANGE_PINK;
             case PURPLE -> STRANGE_PURPLE;
+            case NEON -> STRANGE_NEON;
             default -> palette();
         };
     }

@@ -478,5 +478,10 @@
   "setting.targethud.displaymode.option.three_d": "3D",
   "setting.targethud.anchor3d.option.head": "Head",
   "setting.targethud.anchor3d.option.body": "Body",
-  "setting.targethud.anchor3d.option.feet": "Feet"
+  "setting.targethud.anchor3d.option.feet": "Feet",
+  "setting.watermark.systeminfo.option.time": "Time",
+  "setting.potions.arrangement.name": "Arrangement",
+  "setting.potions.arrangement.desc": "How the Strange Legacy HUD lays effects out",
+  "setting.potions.arrangement.option.columns": "Columns",
+  "setting.potions.arrangement.option.list": "List"
 }

@@ -10,6 +10,7 @@ import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.hud.PotionsView;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,8 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
     private final BooleanSetting roman = settings().bool("romannumerals", false);
+    private final EnumSetting<PotionsView.Arrangement> arrangement =
+        settings().enumValue("arrangement", PotionsView.Arrangement.class, PotionsView.Arrangement.COLUMNS);
     private final BooleanSetting colored = settings().bool("coloredeffects", true);
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();
@@ -39,6 +42,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
         String duration = "";
         boolean beneficial;
         boolean ending;
+        int ticks;
 
         Entry(Holder<MobEffect> effect, long now) {
             this.effect = effect;
@@ -105,6 +109,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
         String level = amplifier <= 0 ? "" : " " + (roman.get() ? roman(amplifier + 1) : Integer.toString(amplifier + 1));
         entry.label = name + level;
         int ticks = active.getDuration();
+        entry.ticks = active.isInfiniteDuration() ? -1 : ticks;
         int minutes = ticks / 1200;
         entry.duration = active.isInfiniteDuration() || minutes > 60
             ? "**:**" : minutes + ":" + String.format("%02d", ticks % 1200 / 20);
@@ -157,6 +162,16 @@ public final class PotionsFeature extends Feature implements PotionsView {
     @Override
     public String duration(int index) {
         return entries.get(index).duration;
+    }
+
+    @Override
+    public int ticksLeft(int index) {
+        return entries.get(index).ticks;
+    }
+
+    @Override
+    public PotionsView.Arrangement arrangement() {
+        return arrangement.value();
     }
 
     @Override

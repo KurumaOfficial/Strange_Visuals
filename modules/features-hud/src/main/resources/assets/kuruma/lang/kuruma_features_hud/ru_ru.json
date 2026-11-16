@@ -478,5 +478,10 @@
   "setting.targethud.displaymode.option.three_d": "3D",
   "setting.targethud.anchor3d.option.head": "Голова",
   "setting.targethud.anchor3d.option.body": "Тело",
-  "setting.targethud.anchor3d.option.feet": "Ноги"
+  "setting.targethud.anchor3d.option.feet": "Ноги",
+  "setting.watermark.systeminfo.option.time": "Время",
+  "setting.potions.arrangement.name": "Расположение",
+  "setting.potions.arrangement.desc": "Как HUD Strange Legacy располагает эффекты",
+  "setting.potions.arrangement.option.columns": "Столбцы",
+  "setting.potions.arrangement.option.list": "Список"
 }

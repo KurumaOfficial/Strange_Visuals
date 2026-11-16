@@ -62,8 +62,9 @@ void main() {
         discard;
     }
     if (shapeMode == 4) {
-        // The blurred scene alone, untinted: the Strange Legacy window's see-through backing.
-        fragColor = vec4(blurredScene(), coverage) * ColorModulator;
+        // The blurred scene alone, untinted: the Strange Legacy window's see-through backing. The
+        // colour's alpha fades it in and out; its colour is not used.
+        fragColor = vec4(blurredScene(), coverage * shapeColor.a) * ColorModulator;
         return;
     }
     vec3 color = blurredScene() * (1.0 - shapeColor.a) + shapeColor.rgb;

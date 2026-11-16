@@ -19,6 +19,7 @@ public final class HudBox {
     private boolean growsLeft;
     private boolean pinnedXOnly;
     private boolean pinnedYOnly;
+    private boolean editing;
 
     public float x() {
         return x;
@@ -39,6 +40,19 @@ public final class HudBox {
     /** From 0 (hidden) to 1 (fully shown): the appear animation, to multiply every colour with. */
     public float opacity() {
         return opacity;
+    }
+
+    /**
+     * Whether the HUD layout is being edited this frame. A style that shows sample content for an
+     * empty element, as the Strange Legacy HUD does, shows it only then.
+     */
+    public boolean editing() {
+        return editing;
+    }
+
+    /** Sets whether the layout is being edited; called by the core before measuring. */
+    public void editing(boolean editing) {
+        this.editing = editing;
     }
 
     /** Sets the size; called by renderers while measuring. */

@@ -44,6 +44,10 @@
     {
       "name": "hud-soup",
       "kind": "hud-style"
+    },
+    {
+      "name": "hud-strange-legacy",
+      "kind": "hud-style"
     }
   ]
 }

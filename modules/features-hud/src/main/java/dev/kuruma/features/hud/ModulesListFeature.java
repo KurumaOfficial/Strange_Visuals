@@ -42,7 +42,7 @@ public final class ModulesListFeature extends Feature implements ModulesListView
     private LocalizationService lang;
     private String placeholder = "";
 
-    private record Line(String key, String name, int settings) {
+    private record Line(String key, String name, int settings, FeatureCategory category) {
     }
 
     /** When a line last switched on or off. */
@@ -77,14 +77,14 @@ public final class ModulesListFeature extends Feature implements ModulesListView
         return category == FeatureCategory.HUD || category == FeatureCategory.WORLD;
     }
 
-    private void track(String key, String name, int settings, boolean on, long now) {
+    private void track(String key, String name, int settings, FeatureCategory category, boolean on, long now) {
         Switch state = switches.computeIfAbsent(key, k -> new Switch());
         if (state.on != on) {
             state.on = on;
             state.at = now;
         }
         if (on || now - state.at < FADE_MILLIS) {
-            lines.add(new Line(key, name, settings));
+            lines.add(new Line(key, name, settings, category));
         }
     }
 
@@ -111,7 +111,7 @@ public final class ModulesListFeature extends Feature implements ModulesListView
             }
             String name = display(lang.get(feature.nameKey()));
             candidates.add(name);
-            track(feature.id(), name, feature.settingList().size(), on, now);
+            track(feature.id(), name, feature.settingList().size(), feature.category(), on, now);
         }
         for (FeatureCategory category : GROUPED) {
             boolean any = false;
@@ -120,7 +120,7 @@ public final class ModulesListFeature extends Feature implements ModulesListView
             }
             String name = display(lang.get(category.nameKey()));
             candidates.add(name);
-            track("#" + category.name(), name, 0, any, now);
+            track("#" + category.name(), name, 0, category, any, now);
         }
         placeholder = lang.get(enabled == 0 ? "hud.moduleslist.none"
             : enabled == enabledHud ? "hud.moduleslist.onlyhud" : "hud.moduleslist.title");
@@ -164,6 +164,11 @@ public final class ModulesListFeature extends Feature implements ModulesListView
     @Override
     public String name(int index) {
         return lines.get(index).name();
+    }
+
+    @Override
+    public FeatureCategory category(int index) {
+        return lines.get(index).category();
     }
 
     @Override

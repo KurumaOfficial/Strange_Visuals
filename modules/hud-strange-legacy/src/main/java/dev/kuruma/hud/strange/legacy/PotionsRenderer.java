@@ -1,0 +1,202 @@
+package dev.kuruma.hud.strange.legacy;
+
+import dev.kuruma.api.hud.HudBox;
+import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.api.hud.PotionsView;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+
+/**
+ * The reference's effects, the longest first, in one of its two arrangements: columns - a narrow
+ * card per effect with its icon, a vertical bar of the time left out of a minute and a half, and
+ * the time - or a list under a header with the potion icon, a row per effect with its name, its
+ * icon after the name and the time at the right edge. While the layout is edited and no effect is
+ * active, the reference's three samples stand in.
+ */
+final class PotionsRenderer implements HudRenderer<PotionsView> {
+
+    private static final float CARD_WIDTH = 24;
+    private static final float CARD_HEIGHT = 48;
+    private static final float GAP = 4;
+    private static final float ROW = 16;
+    private static final float HEADER = 20;
+    private static final float PAD_X = 8;
+    private static final float PAD_Y = 5;
+    private static final int ICON = 10;
+    private static final float HEADER_ICON = 10;
+    private static final int SIZE = 5;
+    private static final int HEADER_SIZE = 6;
+    private static final float MIN_LIST_WIDTH = 96;
+    private static final float NAME_ICON_GAP = 3;
+    private static final float ICON_TIME_GAP = 5;
+    private static final String[] PREVIEW_EFFECTS = {"speed", "strength", "jump_boost"};
+    /** The sample effects' levels after their names, as the reference's samples: Strength 2. */
+    private static final String[] PREVIEW_LEVELS = {"", " 2", ""};
+    private static final String[] PREVIEW_COLUMN_TIMES = {"0:01", "0:16", "1:12"};
+    private static final String[] PREVIEW_LIST_TIMES = {"3:42", "0:16", "1:12"};
+    private static final float[] PREVIEW_PROGRESS = {0.10f, 0.45f, 0.85f};
+    private static final Identifier[] PREVIEW_TEXTURES = new Identifier[PREVIEW_EFFECTS.length];
+
+    static {
+        for (int i = 0; i < PREVIEW_EFFECTS.length; i++) {
+            PREVIEW_TEXTURES[i] = Identifier.withDefaultNamespace("textures/mob_effect/" + PREVIEW_EFFECTS[i] + ".png");
+        }
+    }
+
+    private final Kit kit;
+    private final java.util.Map<Identifier, Identifier> textures = new java.util.HashMap<>();
+    private int[] order = new int[8];
+    private int count;
+    private boolean preview;
+    private boolean list;
+
+    PotionsRenderer(Kit kit) {
+        this.kit = kit;
+    }
+
+    @Override
+    public void measure(PotionsView view, HudBox box) {
+        list = view.arrangement() == PotionsView.Arrangement.LIST;
+        preview = view.size() == 0 && box.editing();
+        count = preview ? PREVIEW_EFFECTS.length : view.size();
+        if (order.length < count) {
+            order = new int[Math.max(count, order.length * 2)];
+        }
+        for (int i = 0; i < count; i++) {
+            order[i] = i;
+        }
+        if (!preview) {
+            // The longest first, as the reference sorts; endless effects count as longest.
+            for (int i = 1; i < count; i++) {
+                int index = order[i];
+                long ticks = ticks(view, index);
+                int j = i - 1;
+                while (j >= 0 && ticks(view, order[j]) < ticks) {
+                    order[j + 1] = order[j];
+                    j--;
+                }
+                order[j + 1] = index;
+            }
+        }
+        if (count == 0) {
+            box.size(0, 0);
+        } else if (list) {
+            box.size(listWidth(view), HEADER + PAD_Y + count * ROW + PAD_Y);
+        } else {
+            box.size(count * CARD_WIDTH + (count - 1) * GAP, CARD_HEIGHT);
+        }
+    }
+
+    private static long ticks(PotionsView view, int index) {
+        int ticks = view.ticksLeft(index);
+        return ticks < 0 ? Long.MAX_VALUE : ticks;
+    }
+
+    private String name(PotionsView view, int row) {
+        if (preview) {
+            return net.minecraft.client.resources.language.I18n.get("effect.minecraft." + PREVIEW_EFFECTS[row])
+                + PREVIEW_LEVELS[row];
+        }
+        return view.label(order[row]);
+    }
+
+    private String time(PotionsView view, int row) {
+        if (preview) {
+            return list ? PREVIEW_LIST_TIMES[row] : PREVIEW_COLUMN_TIMES[row];
+        }
+        return view.duration(order[row]);
+    }
+
+    private float progress(PotionsView view, int row) {
+        if (preview) {
+            return PREVIEW_PROGRESS[row];
+        }
+        int ticks = view.ticksLeft(order[row]);
+        return ticks < 0 ? 1 : Math.min(1, Math.max(0, ticks / 20f / 90f));
+    }
+
+    private Identifier texture(PotionsView view, int row) {
+        if (preview) {
+            return PREVIEW_TEXTURES[row];
+        }
+        Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(view.effect(order[row]).value());
+        if (id == null) {
+            return PREVIEW_TEXTURES[0];
+        }
+        return textures.computeIfAbsent(id, key -> key.withPath("textures/mob_effect/" + key.getPath() + ".png"));
+    }
+
+    private float listWidth(PotionsView view) {
+        float names = 0;
+        float times = 0;
+        for (int row = 0; row < count; row++) {
+            names = Math.max(names, Kit.width(SIZE, name(view, row)));
+            times = Math.max(times, Kit.width(SIZE, time(view, row)));
+        }
+        float rows = PAD_X + names + NAME_ICON_GAP + ICON + ICON_TIME_GAP + times + PAD_X;
+        float header = PAD_X + Kit.width(HEADER_SIZE, kit.tr("potions")) + 8 + HEADER_ICON + PAD_X;
+        return Math.max(MIN_LIST_WIDTH, Math.max(rows, header));
+    }
+
+    @Override
+    public void draw(GuiGraphics graphics, PotionsView view, HudBox box) {
+        if (count == 0) {
+            return;
+        }
+        kit.update();
+        float opacity = box.opacity();
+        if (list) {
+            drawList(graphics, view, box, opacity);
+            return;
+        }
+        for (int row = 0; row < count; row++) {
+            card(graphics, box.x() + row * (CARD_WIDTH + GAP), box.y(), texture(view, row), time(view, row),
+                progress(view, row), opacity);
+        }
+    }
+
+    private void card(GuiGraphics graphics, float x, float y, Identifier texture, String time, float progress,
+                      float opacity) {
+        kit.clientRect(graphics, x, y, CARD_WIDTH, CARD_HEIGHT, opacity);
+        effect(graphics, texture, x + CARD_WIDTH / 2 - 6, y + 4, 12, opacity);
+        float barX = x + CARD_WIDTH / 2 - 1.5f;
+        float barY = y + 18;
+        Kit.round(graphics, barX, barY, 3, 20, 1, kit.text(55, opacity));
+        float fill = 20 * progress;
+        Kit.round(graphics, barX, barY + (20 - fill), 3, fill, 1, kit.text(225, opacity));
+        Kit.text(graphics, 4, time, x + CARD_WIDTH / 2 - Kit.width(4, time) / 2, y + 42.5f, kit.text(215, opacity));
+    }
+
+    private void drawList(GuiGraphics graphics, PotionsView view, HudBox box, float opacity) {
+        float x = box.x();
+        float y = box.y();
+        float width = box.width();
+        kit.clientRect(graphics, x, y, width, box.height(), opacity);
+        Kit.text(graphics, HEADER_SIZE, kit.tr("potions"), x + PAD_X, y + PAD_Y + 10.8f, kit.text(215, opacity));
+        // The reference draws the header icon as it is, untinted.
+        Kit.image(graphics, Kit.POTION, (int) (x + width - PAD_X - HEADER_ICON), (int) (y + PAD_Y + 2), HEADER_ICON,
+            HEADER_ICON, Kit.with(0xFFFFFF, 255, opacity));
+        Kit.round(graphics, x + PAD_X, y + HEADER, width - PAD_X * 2, 0.9f, 0.4f, kit.text(78, opacity));
+        float rowY = y + HEADER + PAD_Y;
+        for (int row = 0; row < count; row++) {
+            String time = time(view, row);
+            float textY = rowY + ROW / 2 + 2.5f;
+            float timeX = x + width - PAD_X - Kit.width(SIZE, time);
+            float maxName = Math.max(10, timeX - (x + PAD_X) - ICON - NAME_ICON_GAP - ICON_TIME_GAP);
+            String name = Kit.trim(name(view, row), maxName, SIZE);
+            Kit.text(graphics, SIZE, name, x + PAD_X, textY, kit.text(220, opacity));
+            float iconX = Math.min(x + PAD_X + Kit.width(SIZE, name) + NAME_ICON_GAP, timeX - ICON_TIME_GAP - ICON);
+            effect(graphics, texture(view, row), iconX, rowY + ROW / 2 - ICON / 2f, ICON, opacity);
+            Kit.text(graphics, SIZE, time, timeX, textY, kit.text(170, opacity));
+            rowY += ROW;
+        }
+    }
+
+    /** An effect icon at whole units, as the reference blits it from the 18-pixel effect texture. */
+    private static void effect(GuiGraphics graphics, Identifier texture, float x, float y, int size, float opacity) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, (int) x, (int) y, 0, 0, size, size, 18, 18, 18, 18,
+            Kit.with(0xFFFFFF, 255, opacity));
+    }
+}

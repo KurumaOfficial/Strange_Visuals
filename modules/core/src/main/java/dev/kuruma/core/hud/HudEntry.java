@@ -21,6 +21,7 @@ final class HudEntry<V extends HudView> {
     final HudAppear appear;
     private final String profileKey;
     private HudStyle rendererStyle;
+    private HudStyle fallbackStyle;
     private HudRenderer<V> renderer;
     private HudStyle reportedStyle;
 
@@ -36,21 +37,39 @@ final class HudEntry<V extends HudView> {
         return profileKey;
     }
 
-    /** The renderer of the element in {@code style}, looked up once per style. */
-    HudRenderer<V> renderer(HudStyle style) {
+    /**
+     * The renderer of the element in {@code style}, looked up once per style. A style that does not
+     * draw the element leaves it to the first of {@code installed} that does, so switching styles
+     * never hides an element; {@code null} only when no installed style draws it.
+     */
+    HudRenderer<V> renderer(HudStyle style, java.util.List<HudStyle> installed) {
         if (style != rendererStyle) {
             rendererStyle = style;
             renderer = style.renderer(type);
+            fallbackStyle = null;
+            for (int index = 0; renderer == null && index < installed.size(); index++) {
+                renderer = installed.get(index).renderer(type);
+                fallbackStyle = renderer == null ? null : installed.get(index);
+            }
         }
         return renderer;
     }
 
-    /** Reports once per style that it cannot draw this element. */
+    /** Reports once per style that it cannot draw this element, or which style draws it instead. */
     void reportMissing(HudStyle style, Logger logger) {
         if (reportedStyle != style) {
             reportedStyle = style;
-            logger.warn("HUD style '{}' does not draw element '{}'; it is not shown", style.id(), type.id());
+            if (fallbackStyle != null) {
+                logger.info("HUD style '{}' leaves element '{}' to style '{}'", style.id(), type.id(), fallbackStyle.id());
+            } else {
+                logger.warn("HUD style '{}' does not draw element '{}'; it is not shown", style.id(), type.id());
+            }
         }
+    }
+
+    /** Whether the renderer last looked up belongs to another style than the active one. */
+    boolean drawnByFallback() {
+        return fallbackStyle != null;
     }
 
     void measure(HudRenderer<V> with) {

@@ -120,8 +120,9 @@ final class Paint {
         Draw.baselineText(graphics, FontFamily.INTER_MEDIUM, size, value, x, y, color);
     }
 
+    /** The ink width, as the reference's text renderer measures. */
     static float width(float size, String value) {
-        return Fonts.width(FontFamily.INTER_MEDIUM, size, value);
+        return Fonts.inkWidth(FontFamily.INTER_MEDIUM, size, value);
     }
 
     static GuiTexture texture(String name) {

@@ -35,8 +35,8 @@ import org.slf4j.LoggerFactory;
  * it snapped to drawn as a guide; the layout is saved when the drag ends.
  *
  * <p>The core draws nothing itself. An element whose type the active style does not support is
- * skipped and reported once per style; with no HUD style installed nothing is shown, which is
- * reported once at start. The frame path allocates nothing. Client thread only.
+ * drawn by the first installed style that does, and reported once per style; with no HUD style
+ * installed nothing is shown, which is reported once at start. The frame path allocates nothing. Client thread only.
  */
 public final class HudHost implements Hud, HudSurface, ConfigSection {
 
@@ -153,15 +153,18 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
                 continue;
             }
             if (style != null && (editing || entry.view.hasContent())) {
-                draw(graphics, entry, entry.appear.value(now), graphics.guiWidth());
+                draw(graphics, entry, entry.appear.value(now), graphics.guiWidth(), editing);
             }
         }
     }
 
-    private <V extends HudView> void draw(GuiGraphics graphics, HudEntry<V> entry, float opacity, int screenWidth) {
-        HudRenderer<V> renderer = entry.renderer(style);
-        if (renderer == null) {
+    private <V extends HudView> void draw(
+        GuiGraphics graphics, HudEntry<V> entry, float opacity, int screenWidth, boolean editing) {
+        HudRenderer<V> renderer = entry.renderer(style, styles.available());
+        if (renderer == null || entry.drawnByFallback()) {
             entry.reportMissing(style, LOGGER);
+        }
+        if (renderer == null) {
             return;
         }
         Position position = positions.get(entry.type.id());
@@ -170,6 +173,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         }
         float oldWidth = entry.box.width();
         entry.box.resetRequests();
+        entry.box.editing(editing);
         long started = dev.kuruma.core.perf.Timings.start();
         entry.measure(renderer);
         if (entry.box.growsLeft() && oldWidth > 0 && entry != dragged
@@ -209,7 +213,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         int x = Math.max(0, Math.min(wantedX, screenWidth - width));
         int y = Math.max(0, Math.min(wantedY, screenHeight - height));
         for (HudEntry<?> other : entries) {
-            if (other == dragged || !other.appear.forwards() || style == null || other.renderer(style) == null) {
+            if (other == dragged || !other.appear.forwards() || style == null || other.renderer(style, styles.available()) == null) {
                 continue;
             }
             Position at = positions.get(other.type.id());
@@ -265,7 +269,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         for (int index = entries.size() - 1; index >= 0; index--) {
             HudEntry<?> entry = entries.get(index);
             HudBox box = entry.box;
-            if (entry.appear.forwards() && entry.renderer(style) != null && !box.pinned()
+            if (entry.appear.forwards() && entry.renderer(style, styles.available()) != null && !box.pinned()
                 && mouseX >= box.x() && mouseX < box.x() + box.width()
                 && mouseY >= box.y() && mouseY < box.y() + box.height()) {
                 Position position = positions.get(entry.type.id());

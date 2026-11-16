@@ -48,12 +48,46 @@ public final class Fonts {
         text = filtered(text);
         FontFace face = face(family);
         float width = 0.0f;
+        int previous = -1;
         for (int index = 0, length = text.length(); index < length; ) {
             int codePoint = Character.codePointAt(text, index);
             index += Character.charCount(codePoint);
-            width += face.advance(CharacterSet.slot(codePoint), size);
+            width += face.kerning(previous, codePoint, size) + face.advance(CharacterSet.slot(codePoint), size);
+            previous = codePoint;
         }
         return width;
+    }
+
+    /**
+     * Width of the ink of {@code text} in GUI units: from the left edge of the first glyph image to
+     * the right edge of the last, as rasterised at the current GUI scale. This is how the Strange
+     * Legacy HUD measures text. Render thread only.
+     */
+    public static float inkWidth(FontFamily family, float size, CharSequence text) {
+        text = filtered(text);
+        if (text.isEmpty()) {
+            return 0.0f;
+        }
+        FontFace face = face(family);
+        GlyphAtlas atlas = atlas(family, size);
+        float[] glyphs = atlas.glyphs();
+        float toGui = size / atlas.pixelSize();
+        float min = Float.MAX_VALUE;
+        float max = -Float.MAX_VALUE;
+        float pen = 0.0f;
+        int previous = -1;
+        for (int index = 0, length = text.length(); index < length; ) {
+            int codePoint = Character.codePointAt(text, index);
+            index += Character.charCount(codePoint);
+            pen += face.kerning(previous, codePoint, size);
+            int slot = CharacterSet.slot(codePoint);
+            int offset = GlyphAtlas.offset(slot);
+            min = Math.min(min, pen + glyphs[offset] * toGui);
+            max = Math.max(max, pen + glyphs[offset + 2] * toGui);
+            pen += face.advance(slot, size);
+            previous = codePoint;
+        }
+        return max > min ? max - min : 0.0f;
     }
 
     /** Width of styled text; formatting does not change it. */

@@ -54,6 +54,7 @@
 | `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
 | `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
 | `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
+| `hud-strange-legacy` | `hud-style` | стиль HUD `strange_legacy` (Strange Visuals 1.6.0, ADR-0023) |
 
 Точки обнаружения и порядок запуска — `006__RUNTIME.md`.
 

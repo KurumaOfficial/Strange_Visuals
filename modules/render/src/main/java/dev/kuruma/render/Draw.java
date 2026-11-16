@@ -195,9 +195,12 @@ public final class Draw {
         ScreenRectangle scissor = GuiFrame.scissor(graphics);
         element.begin(graphics.pose(), scissor, atlas.texture(), color);
         float pen = x;
+        int previous = -1;
         for (int index = 0, length = text.length(); index < length; ) {
             int codePoint = Character.codePointAt(text, index);
             index += Character.charCount(codePoint);
+            pen += face.kerning(previous, codePoint, size);
+            previous = codePoint;
             int slot = CharacterSet.slot(codePoint);
             int offset = GlyphAtlas.offset(slot);
             float x0 = glyphs[offset];
@@ -394,12 +397,20 @@ public final class Draw {
 
     /** The scene behind the box, blurred and untinted, with the frosted panels' blur. */
     public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius) {
-        if (width <= 0 || height <= 0) {
+        blurred(graphics, x, y, width, height, radius, 1.0f);
+    }
+
+    /** {@link #blurred(GuiGraphics, float, float, float, float, float)} shown at {@code opacity}. */
+    public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                               float opacity) {
+        int alpha = Math.round(Math.max(0, Math.min(1, opacity)) * 255);
+        if (width <= 0 || height <= 0 || alpha == 0) {
             return;
         }
+        int white = alpha << 24 | 0xFFFFFF;
         ShapeElement element = GuiFrame.SHAPES.next();
         if (element.set(GuiPipelines.FROSTED, Backdrop.request(), graphics.pose(), GuiFrame.scissor(graphics),
-            x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)) {
+            x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, white, white, white, white)) {
             element.mode(ShapeFormat.MODE_PLAIN_BLUR);
             GuiFrame.submit(graphics, element);
         }

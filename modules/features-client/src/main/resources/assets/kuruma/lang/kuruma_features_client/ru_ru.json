@@ -211,5 +211,6 @@
   "setting.theme.thememode.option.transparent_white": "Прозрачная белая",
   "setting.theme.thememode.option.transparent_black": "Прозрачная чёрная",
   "setting.theme.thememode.option.pink": "Розовая",
-  "setting.theme.thememode.option.purple": "Фиолетовая"
+  "setting.theme.thememode.option.purple": "Фиолетовая",
+  "setting.theme.thememode.option.neon": "Неоновая"
 }

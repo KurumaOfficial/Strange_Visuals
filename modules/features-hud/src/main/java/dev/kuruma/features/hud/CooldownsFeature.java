@@ -33,6 +33,8 @@ public final class CooldownsFeature extends Feature implements CooldownsView {
         final Appear appear;
         ItemStack stack = ItemStack.EMPTY;
         int seconds;
+        float progress;
+        int ticks;
 
         Entry(Identifier group, long now) {
             this.group = group;
@@ -73,6 +75,8 @@ public final class CooldownsFeature extends Feature implements CooldownsView {
                 entry.appear.leave(now);
             } else {
                 entry.seconds = Math.max(0, (instance.endTime() - cooldowns.tickCount) / 20);
+                entry.progress = progress(instance, cooldowns.tickCount);
+                entry.ticks = Math.max(0, instance.endTime() - cooldowns.tickCount);
             }
         }
         for (Map.Entry<Identifier, ItemCooldowns.CooldownInstance> cooldown : active.entrySet()) {
@@ -80,9 +84,16 @@ public final class CooldownsFeature extends Feature implements CooldownsView {
                 Entry entry = new Entry(cooldown.getKey(), now);
                 entry.stack = stackOf(player, cooldowns, cooldown.getKey());
                 entry.seconds = Math.max(0, (cooldown.getValue().endTime() - cooldowns.tickCount) / 20);
+                entry.progress = progress(cooldown.getValue(), cooldowns.tickCount);
+                entry.ticks = Math.max(0, cooldown.getValue().endTime() - cooldowns.tickCount);
                 entries.add(entry);
             }
         }
+    }
+
+    private static float progress(ItemCooldowns.CooldownInstance instance, int tick) {
+        int total = instance.endTime() - instance.startTime();
+        return total <= 0 ? 1.0f : Math.min(1.0f, Math.max(0.0f, (tick - instance.startTime()) / (float) total));
     }
 
     private Entry find(Identifier group) {
@@ -143,6 +154,16 @@ public final class CooldownsFeature extends Feature implements CooldownsView {
     @Override
     public int secondsLeft(int index) {
         return entries.get(index).seconds;
+    }
+
+    @Override
+    public int ticksLeft(int index) {
+        return entries.get(index).ticks;
+    }
+
+    @Override
+    public float progress(int index) {
+        return entries.get(index).progress;
     }
 
     @Override

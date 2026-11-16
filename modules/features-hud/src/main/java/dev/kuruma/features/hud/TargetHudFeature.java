@@ -304,6 +304,24 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
         return equipment;
     }
 
+    private static final EquipmentSlot[] ARMOR =
+        {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    @Override
+    public ItemStack armor(int slot) {
+        return shown == null ? ItemStack.EMPTY : shown.getItemBySlot(ARMOR[slot]);
+    }
+
+    @Override
+    public float baseHealth() {
+        return shown == null ? 0 : shown.getHealth();
+    }
+
+    @Override
+    public float absorption() {
+        return shown == null ? 0 : shown.getAbsorptionAmount();
+    }
+
     @Override
     public boolean usingItem() {
         return shown != null && shown.isUsingItem();

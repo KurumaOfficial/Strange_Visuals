@@ -21,6 +21,12 @@ public interface CooldownsView extends HudView {
     /** Whole seconds left. */
     int secondsLeft(int index);
 
+    /** Ticks left of cooldown {@code index}. */
+    int ticksLeft(int index);
+
+    /** How much of the cooldown has passed, from 0 when it starts to 1 when it ends. */
+    float progress(int index);
+
     float appear(int index, long nowMillis);
 
     @Override

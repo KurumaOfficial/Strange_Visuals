@@ -1,0 +1,9 @@
+{
+  "style.hud.strange_legacy.name": "Strange Legacy",
+  "hud.strange_legacy.binds": "Binds",
+  "hud.strange_legacy.potions": "Potions",
+  "hud.strange_legacy.inventory": "Inventory",
+  "hud.strange_legacy.empty": "Empty",
+  "hud.strange_legacy.seconds": "%s sec",
+  "hud.strange_legacy.target_preview": "Practice target"
+}

@@ -1,0 +1,269 @@
+package dev.kuruma.hud.strange.legacy;
+
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.Palette;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.render.Draw;
+import dev.kuruma.render.FontFamily;
+import dev.kuruma.render.Fonts;
+import dev.kuruma.render.GuiTexture;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Colours and drawing calls shared by the renderers, as Strange Visuals 1.6.0 draws its HUD.
+ *
+ * <p>Three theme colours ease over about a fifth of a second when the palette changes, as the
+ * reference eases them: the text colour, the main colour (the reference's bar and accent colour)
+ * and the background colour. Every element sits on the reference's "client rect": a box of radius
+ * 3 in a fixed colour per theme, over the blurred scene in the see-through themes. Text is Rubik
+ * Medium, placed by its baseline and measured by its ink, as the reference's text renderer does.
+ *
+ * <p>Every renderer multiplies its colours by the element's appear opacity. Client thread only.
+ */
+final class Kit {
+
+    /** The reference eases a theme change by 0.08 a frame at 60 frames a second. */
+    private static final float CHANGE_MILLIS = 1000f / 60f / 0.08f;
+    private static final String TEXTURES = "/assets/kuruma/textures/hud/strange_legacy/";
+
+    static final GuiTexture LOGO = texture("logo");
+    static final GuiTexture COORD = texture("coord");
+    static final GuiTexture INVENTORY = texture("invent");
+    static final GuiTexture KEYBOARD = texture("keyboard");
+    static final GuiTexture POTION = texture("potion");
+    private static final GuiTexture PLAYER = texture("player");
+    private static final GuiTexture WORLD = texture("world");
+    private static final GuiTexture UTILITIES = texture("utilities");
+    private static final GuiTexture OTHER = texture("other");
+    private static final GuiTexture INTERFACE = texture("interface");
+
+    private final ClientTheme theme;
+    private final LocalizationService lang;
+    private Palette current;
+    private Palette previous;
+    private long changedAt;
+    private long frame = Long.MIN_VALUE;
+    private int text;
+    private int main;
+    private int background;
+    private int clientRect;
+    private boolean blurBehind;
+    private boolean neon;
+
+    Kit(ClientTheme theme, LocalizationService lang) {
+        this.theme = theme;
+        this.lang = lang;
+    }
+
+    /** The style's text for {@code key} ({@code hud.strange_legacy.<key>}). */
+    String tr(String key) {
+        return lang.get("hud.strange_legacy." + key);
+    }
+
+    /** Takes this frame's palette; cheap to call from every renderer. */
+    void update() {
+        long now = System.currentTimeMillis();
+        if (now == frame) {
+            return;
+        }
+        frame = now;
+        Palette palette = theme.palette();
+        if (current == null) {
+            current = palette;
+            previous = palette;
+            changedAt = now - (long) CHANGE_MILLIS;
+        } else if (!palette.equals(current)) {
+            previous = current;
+            current = palette;
+            changedAt = now;
+        }
+        float t = Math.min(1, (now - changedAt) / CHANGE_MILLIS);
+        text = mix(previous.text(), current.text(), t);
+        main = mix(previous.guiRect() | 0xFF000000, current.guiRect() | 0xFF000000, t);
+        background = mix(previous.mainGui(), current.mainGui(), t);
+        String chosen = theme.chosen();
+        neon = "neon".equals(chosen);
+        // The reference's client rect has its own colour per theme, switched at once.
+        switch (chosen == null ? "" : chosen) {
+            case "white" -> rect(0xCCFFFFFF, false);
+            case "black" -> rect(0xCC000000, false);
+            case "transparent_white" -> rect(0x99FFFFFF, true);
+            case "transparent_black" -> rect(0x99000000, true);
+            case "pink" -> rect(0xB3FFCCE2, true);
+            case "purple" -> rect(0xB3B2A4FF, true);
+            case "neon" -> rect(0xCC1A0033, true);
+            // Themes the reference does not have take its white or black, by how dark they are.
+            default -> rect(current.dark() ? 0xCC000000 : 0xCCFFFFFF, false);
+        }
+    }
+
+    private void rect(int color, boolean blur) {
+        clientRect = color;
+        blurBehind = blur;
+    }
+
+    /** Whether the reference's neon theme is chosen; some elements draw it their own way. */
+    boolean neon() {
+        return neon;
+    }
+
+    /** The text colour with alpha {@code alpha} (0-255) and faded by {@code opacity}. */
+    int text(int alpha, float opacity) {
+        return with(text, alpha, opacity);
+    }
+
+    /** The main colour with alpha {@code alpha} (0-255) and faded by {@code opacity}. */
+    int main(int alpha, float opacity) {
+        return with(main, alpha, opacity);
+    }
+
+    /** The background colour with alpha {@code alpha} (0-255) and faded by {@code opacity}. */
+    int background(int alpha, float opacity) {
+        return with(background, alpha, opacity);
+    }
+
+    /** The background colour at its own alpha, faded by {@code opacity}. */
+    int background(float opacity) {
+        return fade(background, opacity);
+    }
+
+    /** {@code color} with alpha {@code alpha}, as the reference's replAlpha, faded by {@code opacity}. */
+    static int with(int color, int alpha, float opacity) {
+        return Math.round(Math.max(0, Math.min(255, alpha)) * opacity) << 24 | color & 0xFFFFFF;
+    }
+
+    /** {@code color} with its alpha multiplied by {@code opacity}. */
+    static int fade(int color, float opacity) {
+        return Math.round((color >>> 24) * opacity) << 24 | color & 0xFFFFFF;
+    }
+
+    static int mix(int from, int to, float t) {
+        int a = channel(from >>> 24, to >>> 24, t);
+        int r = channel(from >> 16 & 0xFF, to >> 16 & 0xFF, t);
+        int g = channel(from >> 8 & 0xFF, to >> 8 & 0xFF, t);
+        int b = channel(from & 0xFF, to & 0xFF, t);
+        return a << 24 | r << 16 | g << 8 | b;
+    }
+
+    private static int channel(int from, int to, float t) {
+        return Math.round(from + (to - from) * t);
+    }
+
+    // --- drawing ---------------------------------------------------------------------------------
+
+    /** The reference's client rect: the backing of every element. */
+    void clientRect(GuiGraphics graphics, float x, float y, float width, float height, float opacity) {
+        if (blurBehind) {
+            Draw.blurred(graphics, x, y, width, height, 3, opacity);
+        }
+        Draw.insetRect(graphics, x, y, width, height, 3, 1, fade(clientRect, opacity));
+    }
+
+    /** A filled box, as the reference's rounded rectangle. */
+    static void round(GuiGraphics graphics, float x, float y, float width, float height, float radius, int color) {
+        Draw.insetRect(graphics, x, y, width, height, radius, 1, color);
+    }
+
+    /** An outline, as the reference's border. */
+    static void border(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                       float thickness, int color) {
+        Draw.insetBorder(graphics, x, y, width, height, radius, thickness, color);
+    }
+
+    static void image(GuiGraphics graphics, GuiTexture texture, float x, float y, float width, float height, int color) {
+        Draw.sprite(graphics, texture, x, y, width, height, color);
+    }
+
+    /** Text standing on {@code y}, in Rubik Medium of em size {@code size}. */
+    static void text(GuiGraphics graphics, int size, CharSequence value, float x, float y, int color) {
+        Draw.baselineText(graphics, FontFamily.RUBIK_MEDIUM, size, value, x, y, color);
+    }
+
+    /** The ink width of {@code value}, as the reference measures text. */
+    static float width(int size, CharSequence value) {
+        return Fonts.inkWidth(FontFamily.RUBIK_MEDIUM, size, value);
+    }
+
+    /** {@code value} cut with "..." to fit {@code maxWidth}, as the reference's trimToWidth. */
+    static String trim(String value, float maxWidth, int size) {
+        if (value == null) {
+            return "";
+        }
+        if (width(size, value) <= maxWidth) {
+            return value;
+        }
+        String result = value;
+        while (!result.isEmpty() && width(size, result + "...") > maxWidth) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result + "...";
+    }
+
+    /** An item drawn at {@code scale} with its top left corner at the given point. */
+    static void item(GuiGraphics graphics, ItemStack stack, float x, float y, float scale) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        graphics.renderItem(stack, 0, 0);
+        graphics.pose().popMatrix();
+    }
+
+    /** An item at whole units with its count and durability, as the reference's drawItem and overlay. */
+    static void itemWithOverlay(GuiGraphics graphics, ItemStack stack, int x, int y) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        graphics.renderItem(stack, x, y);
+        graphics.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x, y);
+    }
+
+    /**
+     * The reference's icon of a category. Its categories were player, world, utilities, interface
+     * and other; ours map onto them as the menu style maps them.
+     */
+    static GuiTexture icon(FeatureCategory category) {
+        if (category == null) {
+            return OTHER;
+        }
+        return switch (category) {
+            case VISUALS -> PLAYER;
+            case WORLD, PARTICLES -> WORLD;
+            case CLIENT -> UTILITIES;
+            case HUD -> INTERFACE;
+            case OTHER, MCTIERS -> OTHER;
+        };
+    }
+
+    /** Time-based easing of a value the reference moved by {@code perFrame} of the gap each frame at 60 fps. */
+    static float lerp(float from, float to, float perFrame, float frames) {
+        float keep = (float) Math.pow(1 - Math.min(1, perFrame), frames);
+        return to + (from - to) * keep;
+    }
+
+    /** The reference's linear approach by {@code perFrame} a frame at 60 fps. */
+    static float approach(float value, float target, float perFrame, float frames) {
+        float step = perFrame * frames;
+        return value < target ? Math.min(value + step, target) : Math.max(value - step, target);
+    }
+
+    private static GuiTexture texture(String name) {
+        return GuiTexture.classpath(TEXTURES + name + ".png");
+    }
+
+    /** Frames at 60 fps since the last call with the same clock, at most a second. */
+    static final class Clock {
+        private long last;
+
+        float frames() {
+            long now = System.nanoTime();
+            float frames = last == 0 ? 1 : Math.min(60, (now - last) / (1_000_000_000f / 60f));
+            last = now;
+            return frames;
+        }
+    }
+}
