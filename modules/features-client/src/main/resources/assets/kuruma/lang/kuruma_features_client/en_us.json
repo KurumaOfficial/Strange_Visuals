@@ -212,5 +212,18 @@
   "setting.theme.thememode.option.transparent_black": "Transparent Black",
   "setting.theme.thememode.option.pink": "Pink",
   "setting.theme.thememode.option.purple": "Purple",
-  "setting.theme.thememode.option.neon": "Neon"
+  "setting.theme.thememode.option.neon": "Neon",
+  "feature.autorun.name": "Auto Run",
+  "feature.autorun.desc": "Sprint whenever you walk forward",
+  "feature.autorespawn.name": "Auto Respawn",
+  "feature.autorespawn.desc": "Respawn at once and show where you died",
+  "setting.autorespawn.deathcoords.name": "Death Coordinates",
+  "setting.autorespawn.deathcoords.desc": "Write where you died into the chat",
+  "autorespawn.deathcoords": "Death coordinates: ",
+  "feature.chathelper.name": "Chat Helper",
+  "feature.chathelper.desc": "Stack repeated messages and keep the chat history",
+  "setting.chathelper.antispam.name": "Anti-Spam",
+  "setting.chathelper.antispam.desc": "Stack a repeated message into one with a count",
+  "setting.chathelper.keephistory.name": "Keep History",
+  "setting.chathelper.keephistory.desc": "Keep sent messages after leaving a world"
 }

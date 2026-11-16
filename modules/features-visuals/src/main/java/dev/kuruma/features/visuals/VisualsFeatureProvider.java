@@ -23,5 +23,6 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new EndCrystalFeature());
         registry.register(new TrinketFeature());
         registry.register(new HandsShaderFeature());
+        registry.register(new ScreenFiltersFeature());
     }
 }

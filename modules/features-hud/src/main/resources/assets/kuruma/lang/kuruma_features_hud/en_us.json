@@ -483,5 +483,11 @@
   "setting.potions.arrangement.name": "Arrangement",
   "setting.potions.arrangement.desc": "How the Strange Legacy HUD lays effects out",
   "setting.potions.arrangement.option.columns": "Columns",
-  "setting.potions.arrangement.option.list": "List"
+  "setting.potions.arrangement.option.list": "List",
+  "feature.saturation.name": "Saturation HUD",
+  "feature.saturation.desc": "Shows saturation over the food bar",
+  "setting.saturation.shownumber.name": "Show Number",
+  "setting.saturation.shownumber.desc": "Write the saturation above the icons",
+  "setting.saturation.color.name": "Color",
+  "setting.saturation.color.desc": "Colour of the number"
 }

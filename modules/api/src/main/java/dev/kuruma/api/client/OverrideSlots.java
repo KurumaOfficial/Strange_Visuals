@@ -7,6 +7,15 @@ public final class OverrideSlots {
     public static final OverrideSlot<FogValue> FOG = new OverrideSlot<>("fog", FogValue.class);
     /** Time of day in ticks, pinned regardless of the server. */
     public static final OverrideSlot<Long> DAY_TIME = new OverrideSlot<>("day_time", Long.class);
+    /** The sky's colour blended towards a chosen one (SkyColor). */
+    public static final OverrideSlot<SkyColorValue> SKY_COLOR = new OverrideSlot<>("sky_color", SkyColorValue.class);
+    /**
+     * Dropped items lie flat instead of floating and turning, at this scale (ItemPhysics); in the
+     * air they spin flat.
+     */
+    public static final OverrideSlot<Float> ITEM_PHYSICS = new OverrideSlot<>("item_physics", Float.class);
+    /** How the chat treats repeats and its history (ChatHelper). */
+    public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */
@@ -54,6 +63,26 @@ public final class OverrideSlots {
      * @param color ARGB
      */
     public record FogValue(float distance, int color) {
+    }
+
+    /**
+     * The sky colour as the sky hook applies it: vanilla's colour moved {@code blend} of the way to
+     * {@code rgb}, which rain and thunder darken when {@code weather} is set.
+     *
+     * @param rgb the target colour, RGB
+     * @param blend 0 keeps vanilla's colour, 1 takes the target
+     * @param weather whether rain and thunder darken the target
+     */
+    public record SkyColorValue(int rgb, float blend, boolean weather) {
+    }
+
+    /**
+     * The chat as the chat hook handles it.
+     *
+     * @param stackRepeats a message equal to the one before replaces it with a count, " [x2]"
+     * @param keepHistory the sent-message history survives leaving a world or server
+     */
+    public record ChatValue(boolean stackRepeats, boolean keepHistory) {
     }
 
     /**

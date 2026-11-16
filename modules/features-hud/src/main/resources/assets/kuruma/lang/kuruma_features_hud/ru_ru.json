@@ -483,5 +483,11 @@
   "setting.potions.arrangement.name": "Расположение",
   "setting.potions.arrangement.desc": "Как HUD Strange Legacy располагает эффекты",
   "setting.potions.arrangement.option.columns": "Столбцы",
-  "setting.potions.arrangement.option.list": "Список"
+  "setting.potions.arrangement.option.list": "Список",
+  "feature.saturation.name": "Сытость HUD",
+  "feature.saturation.desc": "Показывает насыщение над полоской еды",
+  "setting.saturation.shownumber.name": "Показать число",
+  "setting.saturation.shownumber.desc": "Писать насыщение над иконками",
+  "setting.saturation.color.name": "Цвет",
+  "setting.saturation.color.desc": "Цвет числа"
 }

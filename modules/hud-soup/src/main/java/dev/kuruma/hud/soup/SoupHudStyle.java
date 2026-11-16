@@ -38,6 +38,7 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(theme));
+        put(map, HudElements.SATURATION, new SaturationRenderer());
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new SoupItemDecorator(theme);
     }

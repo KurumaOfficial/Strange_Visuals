@@ -212,5 +212,18 @@
   "setting.theme.thememode.option.transparent_black": "Прозрачная чёрная",
   "setting.theme.thememode.option.pink": "Розовая",
   "setting.theme.thememode.option.purple": "Фиолетовая",
-  "setting.theme.thememode.option.neon": "Неоновая"
+  "setting.theme.thememode.option.neon": "Неоновая",
+  "feature.autorun.name": "Авто бег",
+  "feature.autorun.desc": "Бег при движении вперёд",
+  "feature.autorespawn.name": "Авто респавн",
+  "feature.autorespawn.desc": "Сразу возрождает и показывает место смерти",
+  "setting.autorespawn.deathcoords.name": "Координаты смерти",
+  "setting.autorespawn.deathcoords.desc": "Писать в чат, где вы умерли",
+  "autorespawn.deathcoords": "Координаты смерти: ",
+  "feature.chathelper.name": "Чат Хелпер",
+  "feature.chathelper.desc": "Анти-спам и сохранение истории чата",
+  "setting.chathelper.antispam.name": "Анти-спам",
+  "setting.chathelper.antispam.desc": "Сворачивать повторы в одно сообщение со счётчиком",
+  "setting.chathelper.keephistory.name": "Сохранять историю",
+  "setting.chathelper.keephistory.desc": "Хранить отправленные сообщения после выхода из мира"
 }

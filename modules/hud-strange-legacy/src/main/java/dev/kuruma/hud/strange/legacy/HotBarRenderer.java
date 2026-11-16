@@ -19,6 +19,10 @@ import net.minecraft.resources.Identifier;
  * <p>The reference left everything else of vanilla's hotbar area alone, and so does this style: the
  * hotbar element takes over the experience bar and level, the held item's name and the action bar,
  * so they are drawn here as vanilla draws them.
+ *
+ * <p>The hotbar element's "bars" mode hides vanilla's hearts and food; the reference had no such
+ * mode, so this style draws the bars its own way: client rects with a rounded fill in the bar's
+ * colour and the value in the middle - health and armour on the left, food and air on the right.
  */
 final class HotBarRenderer implements HudRenderer<HotBarView> {
 
@@ -30,6 +34,12 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
     private static final int LEVEL_COLOR = 0xFF80FF20;
 
     private final Kit kit;
+    private final Kit.Clock clock = new Kit.Clock();
+    private float health = Float.NaN;
+    private float absorption;
+    private float armor;
+    private float food;
+    private float air;
 
     HotBarRenderer(Kit kit) {
         this.kit = kit;
@@ -79,6 +89,67 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             }
         }
         vanilla(graphics, view, minecraft.font, screenWidth, screenHeight);
+        float frames = clock.frames();
+        if (view.statusMode() == HotBarView.StatusMode.BARS && view.survival()) {
+            bars(graphics, view, centerX, screenHeight, opacity, frames);
+        }
+    }
+
+    private void bars(GuiGraphics graphics, HotBarView view, int centerX, int screenHeight, float opacity, float frames) {
+        if (Float.isNaN(health)) {
+            health = view.health();
+            absorption = view.absorption();
+            armor = view.armor();
+            food = view.food();
+            air = view.air();
+        }
+        health = Kit.lerp(health, view.health(), 0.2f, frames);
+        absorption = Kit.lerp(absorption, view.absorption(), 0.2f, frames);
+        armor = Kit.lerp(armor, view.armor(), 0.2f, frames);
+        food = Kit.lerp(food, view.food(), 0.2f, frames);
+        air = Kit.lerp(air, view.air(), 0.2f, frames);
+        float left = centerX - 91;
+        float right = centerX + 91 - 81;
+        float y = screenHeight - 43;
+        bar(graphics, left, y, Math.min(health / view.maxHealth(), 1), false, 0xFFFF5555, opacity);
+        if (absorption > 0) {
+            float max = view.maxAbsorption() > 0 ? view.maxAbsorption() : 20;
+            fill(graphics, left, y, Math.min(absorption / max, 1), false, 0xFFFFDD33, opacity);
+        }
+        label(graphics, oneDecimal(view.health() + view.absorption()), left, y, opacity);
+        if (view.armor() > 0) {
+            bar(graphics, left, y - 15, Math.min(armor / 20, 1), false, 0xFF66AAFF, opacity);
+            label(graphics, Integer.toString(Math.round(view.armor())), left, y - 15, opacity);
+        }
+        bar(graphics, right, y, Math.min((food + view.saturation()) / 40, 1), true, 0xFFFFAA33, opacity);
+        label(graphics, Integer.toString(Math.round(view.food() + view.saturation())), right, y, opacity);
+        if (view.air() < view.maxAir()) {
+            bar(graphics, right, y - 15, Math.min(air / view.maxAir(), 1), true, 0xFF33CCFF, opacity);
+            label(graphics, Integer.toString(Math.round(view.air())), right, y - 15, opacity);
+        }
+    }
+
+    private void bar(GuiGraphics graphics, float x, float y, float progress, boolean fromRight, int color, float opacity) {
+        kit.clientRect(graphics, x, y, 81, 9, opacity);
+        fill(graphics, x, y, progress, fromRight, color, opacity);
+    }
+
+    private static void fill(GuiGraphics graphics, float x, float y, float progress, boolean fromRight, int color,
+                             float opacity) {
+        float width = 79 * Math.max(0, progress);
+        if (width > 0.01f) {
+            width = Math.max(width, 3);
+            Kit.round(graphics, fromRight ? x + 80 - width : x + 1, y + 1, width, 7, 2, Kit.fade(color, opacity));
+        }
+    }
+
+    private void label(GuiGraphics graphics, String text, float x, float y, float opacity) {
+        Kit.text(graphics, 5, text, x + 81 / 2f - Kit.width(5, text) / 2, y + 6.5f, kit.text(230, opacity));
+    }
+
+    private static String oneDecimal(float value) {
+        int tenths = Math.round(value * 10);
+        return tenths / 10 + "." + Math.abs(tenths % 10);
     }
 
     /** The parts of vanilla's hotbar area the reference kept: experience, held item name, action bar. */

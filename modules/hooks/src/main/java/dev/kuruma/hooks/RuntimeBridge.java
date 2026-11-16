@@ -182,6 +182,56 @@ public final class RuntimeBridge {
         return KurumaRuntime.services().require(Overrides.class).get(slot);
     }
 
+    /**
+     * Lays a dropped item flat at the physics scale, spinning flat by 24 degrees a tick while in
+     * the air, when item physics is on.
+     */
+    public static void layItemFlat(com.mojang.blaze3d.vertex.PoseStack pose, float ageInTicks, boolean onGround) {
+        Float scale = override(dev.kuruma.api.client.OverrideSlots.ITEM_PHYSICS);
+        if (scale == null) {
+            return;
+        }
+        pose.scale(scale, scale, scale);
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90.0f));
+        if (!onGround) {
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(ageInTicks * 24.0f));
+        }
+    }
+
+    /**
+     * A camera environment value as features change it: the sky colour moved towards the
+     * overriding one. Every other value passes unchanged.
+     */
+    public static Object environmentValue(net.minecraft.world.attribute.EnvironmentAttribute<?> attribute, Object value,
+                                          net.minecraft.world.level.Level level, float partialTick) {
+        if (attribute != net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR || !(value instanceof Integer vanilla)) {
+            return value;
+        }
+        dev.kuruma.api.client.OverrideSlots.SkyColorValue sky = override(dev.kuruma.api.client.OverrideSlots.SKY_COLOR);
+        if (sky == null || sky.blend() <= 0) {
+            return value;
+        }
+        double red = (sky.rgb() >> 16 & 0xFF) / 255.0;
+        double green = (sky.rgb() >> 8 & 0xFF) / 255.0;
+        double blue = (sky.rgb() & 0xFF) / 255.0;
+        if (sky.weather() && level != null) {
+            double darken = 1.0 - Math.min(0.45, level.getRainLevel(partialTick) * 0.24 + level.getThunderLevel(partialTick) * 0.20);
+            red *= darken;
+            green *= darken;
+            blue *= darken;
+        }
+        float blend = Math.min(1, sky.blend());
+        int r = channel((vanilla >> 16 & 0xFF) / 255.0, red, blend);
+        int g = channel((vanilla >> 8 & 0xFF) / 255.0, green, blend);
+        int b = channel((vanilla & 0xFF) / 255.0, blue, blend);
+        return vanilla & 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static int channel(double from, double to, float blend) {
+        double value = from + (to - from) * blend;
+        return (int) Math.round(Math.max(0, Math.min(1, value)) * 255);
+    }
+
     /** Reports a time update from the server. Called after vanilla handles one. */
     public static void serverTime() {
         if (KurumaRuntime.isReady()) {

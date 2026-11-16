@@ -17,5 +17,8 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new HitSoundsFeature());
         registry.register(new HandTweaksFeature());
         registry.register(new FakePlayerFeature());
+        registry.register(new AutoRunFeature());
+        registry.register(new AutoRespawnFeature());
+        registry.register(new ChatHelperFeature());
     }
 }
