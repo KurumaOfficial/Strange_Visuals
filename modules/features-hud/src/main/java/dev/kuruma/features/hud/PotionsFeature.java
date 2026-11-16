@@ -30,7 +30,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
     private final BooleanSetting roman = settings().bool("romannumerals", false);
     private final EnumSetting<PotionsView.Arrangement> arrangement =
-        settings().enumValue("arrangement", PotionsView.Arrangement.class, PotionsView.Arrangement.COLUMNS);
+        settings().enumValue("arrangement", PotionsView.Arrangement.class, PotionsView.Arrangement.STYLE);
     private final BooleanSetting colored = settings().bool("coloredeffects", true);
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();

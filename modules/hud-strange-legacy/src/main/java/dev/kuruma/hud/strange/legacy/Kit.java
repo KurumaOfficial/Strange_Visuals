@@ -116,6 +116,52 @@ final class Kit {
         return EffectLimits.of(overrides).skipHudBlur();
     }
 
+    /** The client's theme, for colours the reference took from it (particles). */
+    ClientTheme theme() {
+        return theme;
+    }
+
+    /**
+     * An icon's colour under the HUD's icon choice: {@code plain} as the reference draws it, or the
+     * accent - still or pulsing - when icons are to be coloured (ADR-0026).
+     */
+    int iconTint(dev.kuruma.api.hud.HudIconStyle icons, int plain, float opacity, long nowMillis) {
+        if (icons == null || !icons.colored()) {
+            return plain;
+        }
+        int accent = theme.accent();
+        int color = icons.gradient() ? dev.kuruma.api.anim.ColorCycles.accentFade(accent, 8, nowMillis) : accent;
+        return plain & 0xFF000000 | color & 0xFFFFFF;
+    }
+
+    /**
+     * The reference's panel header - title, icon at the right, a thin line under them - as the
+     * element's header choice draws it: none at all, or over a darker band. Returns the header's
+     * height; {@code icon} may be {@code null}.
+     */
+    float header(net.minecraft.client.gui.GuiGraphics graphics, float x, float y, float width, float height, String title,
+                 GuiTexture icon, int iconPlain, boolean show, boolean darken, dev.kuruma.api.hud.HudIconStyle icons,
+                 float opacity) {
+        if (!show) {
+            return 0;
+        }
+        if (darken) {
+            darkBand(graphics, x, y, width, height + 1, opacity);
+        }
+        text(graphics, 6, title, x + 8, y + 5 + 10.8f, text(215, opacity));
+        if (icon != null && (icons == null || icons.visible())) {
+            image(graphics, icon, x + width - 8 - 10, y + 5 + 2, 10, 10, iconTint(icons, iconPlain, opacity,
+                System.currentTimeMillis()));
+        }
+        round(graphics, x + 8, y + height, width - 16, 0.9f, 0.4f, text(78, opacity));
+        return height;
+    }
+
+    /** The darker band a header sits on when headers are darkened: black at 18%, the style's corner. */
+    void darkBand(net.minecraft.client.gui.GuiGraphics graphics, float x, float y, float width, float height, float opacity) {
+        Draw.insetRect(graphics, x, y, width, height, 3, 1, with(0x000000, 46, opacity));
+    }
+
     /** Whether the reference's neon theme is chosen; some elements draw it their own way. */
     boolean neon() {
         return neon;

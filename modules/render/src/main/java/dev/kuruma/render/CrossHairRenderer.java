@@ -1,11 +1,9 @@
-package dev.kuruma.hud.soup;
+package dev.kuruma.render;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.CrossHairView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
-import dev.kuruma.render.Argb;
-import dev.kuruma.render.Draw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -15,8 +13,12 @@ import net.minecraft.client.gui.GuiGraphics;
  * and flattens over an entity and stretches on a hit. Ring: an arc filling with the attack
  * strength. All of them blend to the target colour over an entity, and can lag behind the view
  * when it turns and drift back. Strange Visuals' shapes are drawn by {@link StrangeCrossHair}.
+ *
+ * <p>The crosshair's look is its own setting (its style and shape), not the HUD style's: every HUD
+ * style registers this renderer with its theme, so every crosshair setting works in every style
+ * (ADR-0026); the HUD style only lends the accent.
  */
-final class CrossHairRenderer implements HudRenderer<CrossHairView> {
+public final class CrossHairRenderer implements HudRenderer<CrossHairView> {
 
     private final ClientTheme theme;
     private final StrangeCrossHair strange = new StrangeCrossHair();
@@ -29,7 +31,7 @@ final class CrossHairRenderer implements HudRenderer<CrossHairView> {
     private float lastYaw = Float.NaN;
     private float lastPitch;
 
-    CrossHairRenderer(ClientTheme theme) {
+    public CrossHairRenderer(ClientTheme theme) {
         this.theme = theme;
     }
 
@@ -57,7 +59,7 @@ final class CrossHairRenderer implements HudRenderer<CrossHairView> {
         float total = (angle + now / 10) % 360;
         float progress = total / (360f / colors.length);
         int first = (int) Math.floor(progress) % colors.length;
-        return HudKit.mix(colors[first], colors[(first + 1) % colors.length], progress - (float) Math.floor(progress));
+        return Argb.mixFloor(colors[first], colors[(first + 1) % colors.length], progress - (float) Math.floor(progress));
     }
 
     private int base(CrossHairView view, long now, int angle, boolean ring) {
@@ -99,7 +101,7 @@ final class CrossHairRenderer implements HudRenderer<CrossHairView> {
             lastYaw = Float.NaN;
         }
         float strength = view.attackStrength();
-        int color = Argb.fade(HudKit.mix(base(view, now, 0, false), view.targetColor(), overEntity), alpha);
+        int color = Argb.fade(Argb.mixFloor(base(view, now, 0, false), view.targetColor(), overEntity), alpha);
         switch (view.style()) {
             case CROSS -> cross(graphics, view, centerX, centerY, view.attackIndent() * (1 - strength), color, alpha);
             case BLOB -> blob(graphics, view, centerX, centerY, 1 - strength, frameTicks, color);
@@ -107,9 +109,9 @@ final class CrossHairRenderer implements HudRenderer<CrossHairView> {
                 float half = view.ringSize() / 2;
                 float inner = Math.min(1, view.ringRoundness() * 2) * half;
                 float outer = Math.min(1, view.ringRoundness() * 2 + view.ringThickness()) * half;
-                int from = Argb.fade(HudKit.mix(base(view, now, 0, true), view.targetColor(), overEntity), alpha);
-                int to = Argb.fade(HudKit.mix(base(view, now, 90, true), view.targetColor(), overEntity), alpha);
-                HudKit.arc(graphics, centerX, centerY, inner, outer, strength, from, to);
+                int from = Argb.fade(Argb.mixFloor(base(view, now, 0, true), view.targetColor(), overEntity), alpha);
+                int to = Argb.fade(Argb.mixFloor(base(view, now, 90, true), view.targetColor(), overEntity), alpha);
+                Draw.progressArc(graphics, centerX, centerY, inner, outer, strength, from, to);
             }
         }
     }

@@ -83,7 +83,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         if (count == 0) {
             box.size(0, 0);
         } else if (list) {
-            box.size(listWidth(view), HEADER + PAD_Y + count * ROW + PAD_Y);
+            box.size(listWidth(view), (view.showHeader() ? HEADER : 0) + PAD_Y + count * ROW + PAD_Y);
         } else {
             box.size(count * CARD_WIDTH + (count - 1) * GAP, CARD_HEIGHT);
         }
@@ -136,7 +136,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             times = Math.max(times, Kit.width(SIZE, time(view, row)));
         }
         float rows = PAD_X + names + NAME_ICON_GAP + ICON + ICON_TIME_GAP + times + PAD_X;
-        float header = PAD_X + Kit.width(HEADER_SIZE, kit.tr("potions")) + 8 + HEADER_ICON + PAD_X;
+        float header = view.showHeader() ? PAD_X + Kit.width(HEADER_SIZE, kit.tr("potions")) + 8 + HEADER_ICON + PAD_X : 0;
         return Math.max(MIN_LIST_WIDTH, Math.max(rows, header));
     }
 
@@ -174,19 +174,20 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float y = box.y();
         float width = box.width();
         kit.clientRect(graphics, x, y, width, box.height(), opacity);
-        Kit.text(graphics, HEADER_SIZE, kit.tr("potions"), x + PAD_X, y + PAD_Y + 10.8f, kit.text(215, opacity));
-        // The reference draws the header icon as it is, untinted.
-        Kit.image(graphics, Kit.POTION, (int) (x + width - PAD_X - HEADER_ICON), (int) (y + PAD_Y + 2), HEADER_ICON,
-            HEADER_ICON, Kit.with(0xFFFFFF, 255, opacity));
-        Kit.round(graphics, x + PAD_X, y + HEADER, width - PAD_X * 2, 0.9f, 0.4f, kit.text(78, opacity));
-        float rowY = y + HEADER + PAD_Y;
+        // The reference draws the header icon as it is, untinted (white); coloured icons take the accent.
+        float header = kit.header(graphics, x, y, width, HEADER, kit.tr("potions"), Kit.POTION, Kit.with(0xFFFFFF, 255, opacity),
+            view.showHeader(), view.darkenHeader(), view.icons(), opacity);
+        float rowY = y + header + PAD_Y;
         for (int row = 0; row < count; row++) {
             String time = time(view, row);
             float textY = rowY + ROW / 2 + 2.5f;
             float timeX = x + width - PAD_X - Kit.width(SIZE, time);
             float maxName = Math.max(10, timeX - (x + PAD_X) - ICON - NAME_ICON_GAP - ICON_TIME_GAP);
             String name = Kit.trim(name(view, row), maxName, SIZE);
-            Kit.text(graphics, SIZE, name, x + PAD_X, textY, kit.text(220, opacity));
+            // Coloured effects: green for good ones, red for bad ones, as the element asks (ADR-0026).
+            int nameColor = !preview && view.coloredEffects()
+                ? Kit.with(view.beneficial(order[row]) ? 0x55FF55 : 0xFF5555, 220, opacity) : kit.text(220, opacity);
+            Kit.text(graphics, SIZE, name, x + PAD_X, textY, nameColor);
             float iconX = Math.min(x + PAD_X + Kit.width(SIZE, name) + NAME_ICON_GAP, timeX - ICON_TIME_GAP - ICON);
             effect(graphics, texture(view, row), iconX, rowY + ROW / 2 - ICON / 2f, ICON, opacity);
             Kit.text(graphics, SIZE, time, timeX, textY, kit.text(170, opacity));

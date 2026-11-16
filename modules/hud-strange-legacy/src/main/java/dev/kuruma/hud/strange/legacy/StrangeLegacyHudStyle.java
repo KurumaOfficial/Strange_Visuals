@@ -10,9 +10,9 @@ import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * The Strange Legacy HUD style. It draws the elements Strange Visuals 1.6.0 has; the GPS,
- * notifications, consumables and crosshair have no counterpart there and are drawn by the default
- * style.
+ * The Strange Legacy HUD style. It draws the elements Strange Visuals 1.6.0 has as the reference
+ * does, and every other element - GPS, notifications, consumables, the item overlay - in the
+ * reference's language (ADR-0026); the crosshair is the shared one, its look being its own setting.
  */
 final class StrangeLegacyHudStyle implements HudStyle {
 
@@ -20,6 +20,7 @@ final class StrangeLegacyHudStyle implements HudStyle {
 
     private final Map<HudElementType<?>, HudRenderer<?>> renderers;
     private final Kit kit;
+    private final StrangeItemDecorator itemDecorator;
 
     StrangeLegacyHudStyle(Kit kit) {
         this.kit = kit;
@@ -36,12 +37,23 @@ final class StrangeLegacyHudStyle implements HudStyle {
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(kit));
         put(map, HudElements.TARGET_HUD, new TargetHudRenderer(kit));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(kit));
+        put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(kit.theme()));
+        put(map, HudElements.CONSUMABLE, new ConsumableRenderer(kit));
+        put(map, HudElements.GPS, new GpsRenderer(kit));
+        put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(kit));
+        put(map, HudElements.SATURATION, new SaturationRenderer(kit));
         this.renderers = Map.copyOf(map);
+        this.itemDecorator = new StrangeItemDecorator(kit);
     }
 
     private static <V extends HudView> void put(
         Map<HudElementType<?>, HudRenderer<?>> map, HudElementType<V> type, HudRenderer<V> renderer) {
         map.put(type, renderer);
+    }
+
+    @Override
+    public dev.kuruma.api.hud.ItemDecorator itemDecorator() {
+        return itemDecorator;
     }
 
     @Override

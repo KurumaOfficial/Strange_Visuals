@@ -3,6 +3,7 @@ package dev.kuruma.hud.strange.legacy;
 import dev.kuruma.api.hud.CooldownsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.render.GuiTexture;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -10,13 +11,17 @@ import net.minecraft.world.item.Items;
 /**
  * The reference's cooldowns: a card per item group, the longest left first, with the item small
  * at the left, a thin bar, the seconds left and a bar filling as the cooldown passes. While the
- * layout is edited and nothing cools down, the reference's two samples stand in.
+ * layout is edited and nothing cools down, the reference's two samples stand in. A header card
+ * with the title and a clock stands above them unless the element leaves its header out.
  */
 final class CooldownsRenderer implements HudRenderer<CooldownsView> {
 
     private static final float WIDTH = 92;
     private static final float HEIGHT = 20;
     private static final float GAP = 4;
+    private static final float HEADER = 20;
+    /** The client's clock icon (shared with SOUP's cooldowns); the reference has none. */
+    private static final GuiTexture CLOCK = GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/soup/clock.png");
     private static final ItemStack[] PREVIEW_ITEMS = {
         new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), new ItemStack(Items.ENDER_PEARL)};
     private static final int[] PREVIEW_SECONDS = {128, 16};
@@ -52,16 +57,33 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
                 order[j + 1] = index;
             }
         }
-        box.size(WIDTH, count == 0 ? 0 : count * HEIGHT + (count - 1) * GAP);
+        float header = view.showHeader() ? HEADER + GAP : 0;
+        box.size(WIDTH, count == 0 ? 0 : header + count * HEIGHT + (count - 1) * GAP);
     }
 
     @Override
     public void draw(GuiGraphics graphics, CooldownsView view, HudBox box) {
         kit.update();
         long now = System.currentTimeMillis();
+        float top = box.y();
+        if (view.showHeader() && count > 0) {
+            // The reference has no header here; its own header card, as the style's other panels (ADR-0026).
+            float opacity = box.opacity();
+            kit.clientRect(graphics, box.x(), top, WIDTH, HEADER, opacity);
+            if (view.darkenHeader()) {
+                kit.darkBand(graphics, box.x(), top, WIDTH, HEADER, opacity);
+            }
+            Kit.text(graphics, 6, kit.tr("cooldowns"), box.x() + 8, top + 13, kit.text(215, opacity));
+            var icons = view.icons();
+            if (icons == null || icons.visible()) {
+                Kit.image(graphics, CLOCK, box.x() + WIDTH - 8 - 10, top + 5, 10, 10,
+                    kit.iconTint(icons, kit.text(210, opacity), opacity, now));
+            }
+            top += HEADER + GAP;
+        }
         for (int row = 0; row < count; row++) {
             float x = box.x();
-            float y = box.y() + row * (HEIGHT + GAP);
+            float y = top + row * (HEIGHT + GAP);
             ItemStack stack;
             int seconds;
             float fill;

@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.TargetHudView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.TargetHudParticles;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -21,10 +22,13 @@ import net.minecraft.world.item.ItemStack;
  */
 final class TargetHudRenderer implements HudRenderer<TargetHudView> {
 
+    /** The gold of absorption hearts. */
+    private static final int ABSORPTION = 0xFFFFC93C;
+
     private static final float BAR_UNITS = 61;
 
     private final ClientTheme theme;
-    private final TargetParticles particles = new TargetParticles();
+    private final TargetHudParticles particles = new TargetHudParticles();
     private float shown;
     private boolean forwards;
     private long lastFrame;
@@ -214,6 +218,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         Draw.roundRect(graphics, 34, 27, BAR_UNITS, 2, 0.75f, Argb.fade(0xFF060712, alpha));
         accentGlow(graphics, 34, 27, bar, 2, 1, 4, alpha);
         accentBar(graphics, 34, 27, bar, 2, 0.75f, alpha);
+        absorption(graphics, view, 34, 27, bar, 2, 0.75f, alpha);
         String hp = healthText(view.health());
         float textWidth = HudKit.boldWidth(14, hp);
         HudKit.boldText(graphics, 14, hp, Math.clamp(34 + bar - textWidth / 2, 34, 95 - textWidth), 21,
@@ -242,8 +247,23 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         Draw.roundRect(graphics, 48, 32, 68, 9, 1.5f, Argb.fade(SoupPalette.mainGui(), alpha));
         accentGlow(graphics, 47, 31, length + 2, 11, 2, 10, alpha);
         accentBar(graphics, 48, 32, length, 9, 2, alpha);
+        absorption(graphics, view, 48, 32, length, 9, 2, alpha);
         HudKit.boldText(graphics, 16, "HP: " + healthText(view.health()), 48, 20.5f, Argb.fade(SoupPalette.text(1), alpha));
         face(graphics, view, 3, 3, 40, 6, alpha);
+    }
+
+    /**
+     * The absorption part of the health bar, in gold at its far end - the reference only folded it into
+     * the length; Strange shows it apart, so this style does too (ADR-0026).
+     */
+    private static void absorption(GuiGraphics graphics, TargetHudView view, float x, float y, float length,
+                                   float height, float radius, float alpha) {
+        float health = view.health();
+        if (view.absorption() <= 0 || health <= 0 || length <= 0) {
+            return;
+        }
+        float part = length * Math.min(1, view.absorption() / health);
+        Draw.roundRect(graphics, x + length - part, y, part, height, radius, Argb.fade(ABSORPTION, alpha * 0.9f));
     }
 
     /** A ring filling beside the panel while the target uses an item, the item inside it. */

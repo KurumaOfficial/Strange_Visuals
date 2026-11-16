@@ -282,7 +282,15 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
     private static JsonObject read(Path file) {
         try {
             JsonElement parsed = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-            return parsed instanceof JsonObject root ? root : null;
+            if (!(parsed instanceof JsonObject root)) {
+                return null;
+            }
+            // A profile written by an older version is brought up to date as the main config is.
+            if (root.get(ConfigService.KEY_SCHEMA_VERSION) instanceof JsonPrimitive version && version.isNumber()
+                && version.getAsInt() < ConfigService.SCHEMA_VERSION) {
+                ConfigMigration.upgrade(root, version.getAsInt());
+            }
+            return root;
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Could not read the config profile {}", file, e);
             return null;

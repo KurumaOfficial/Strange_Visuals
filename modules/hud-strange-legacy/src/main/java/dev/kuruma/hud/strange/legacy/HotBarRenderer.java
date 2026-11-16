@@ -69,6 +69,14 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
         for (int i = 0; i < 9; i++) {
             Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19);
+            if (view.showBinds()) {
+                // The slot's key in the corner, as the hot bar element asks (ADR-0026).
+                String bind = view.bind(i);
+                if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
+                    Kit.text(graphics, 4, bind.toUpperCase(java.util.Locale.ROOT), centerX - 90 + i * 20 + 2, y + 5.5f,
+                        kit.text(190, opacity));
+                }
+            }
         }
         if (!view.offhand().isEmpty()) {
             // The offhand sits on the side of the arm that does not hold the main hand.
@@ -88,10 +96,14 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
                 }
             }
         }
-        vanilla(graphics, view, minecraft.font, screenWidth, screenHeight);
+        boolean bars = view.statusMode() == HotBarView.StatusMode.BARS && view.survival();
+        vanilla(graphics, view, minecraft.font, screenWidth, screenHeight, !(bars && view.experienceBar()));
         float frames = clock.frames();
-        if (view.statusMode() == HotBarView.StatusMode.BARS && view.survival()) {
+        if (bars) {
             bars(graphics, view, centerX, screenHeight, opacity, frames);
+            if (view.experienceBar()) {
+                experience(graphics, view, centerX, screenHeight, opacity);
+            }
         }
     }
 
@@ -111,40 +123,66 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         float left = centerX - 91;
         float right = centerX + 91 - 81;
         float y = screenHeight - 43;
-        bar(graphics, left, y, Math.min(health / view.maxHealth(), 1), false, 0xFFFF5555, opacity);
+        boolean text = view.barsText();
+        boolean glow = view.barsGlow();
+        bar(graphics, left, y, Math.min(health / view.maxHealth(), 1), false, 0xFFFF5555, opacity, glow);
         if (absorption > 0) {
             float max = view.maxAbsorption() > 0 ? view.maxAbsorption() : 20;
-            fill(graphics, left, y, Math.min(absorption / max, 1), false, 0xFFFFDD33, opacity);
+            fill(graphics, left, y, Math.min(absorption / max, 1), false, 0xFFFFDD33, opacity, glow);
         }
-        label(graphics, oneDecimal(view.health() + view.absorption()), left, y, opacity);
+        label(graphics, text, oneDecimal(view.health() + view.absorption()), left, y, opacity);
         if (view.armor() > 0) {
-            bar(graphics, left, y - 15, Math.min(armor / 20, 1), false, 0xFF66AAFF, opacity);
-            label(graphics, Integer.toString(Math.round(view.armor())), left, y - 15, opacity);
+            bar(graphics, left, y - 15, Math.min(armor / 20, 1), false, 0xFF66AAFF, opacity, glow);
+            label(graphics, text, Integer.toString(Math.round(view.armor())), left, y - 15, opacity);
         }
-        bar(graphics, right, y, Math.min((food + view.saturation()) / 40, 1), true, 0xFFFFAA33, opacity);
-        label(graphics, Integer.toString(Math.round(view.food() + view.saturation())), right, y, opacity);
+        bar(graphics, right, y, Math.min((food + view.saturation()) / 40, 1), true, 0xFFFFAA33, opacity, glow);
+        label(graphics, text, Integer.toString(Math.round(view.food() + view.saturation())), right, y, opacity);
         if (view.air() < view.maxAir()) {
-            bar(graphics, right, y - 15, Math.min(air / view.maxAir(), 1), true, 0xFF33CCFF, opacity);
-            label(graphics, Integer.toString(Math.round(view.air())), right, y - 15, opacity);
+            bar(graphics, right, y - 15, Math.min(air / view.maxAir(), 1), true, 0xFF33CCFF, opacity, glow);
+            label(graphics, text, Integer.toString(Math.round(view.air())), right, y - 15, opacity);
         }
     }
 
-    private void bar(GuiGraphics graphics, float x, float y, float progress, boolean fromRight, int color, float opacity) {
-        kit.clientRect(graphics, x, y, 81, 9, opacity);
-        fill(graphics, x, y, progress, fromRight, color, opacity);
+    /** The experience bar in this style, in place of vanilla's, when the element asks for its own. */
+    private void experience(GuiGraphics graphics, HotBarView view, int centerX, int screenHeight, float opacity) {
+        float x = centerX - 91;
+        float y = screenHeight - 29;
+        kit.clientRect(graphics, x, y, WIDTH, 5, opacity);
+        float width = (WIDTH - 2) * Math.max(0, Math.min(1, view.experienceProgress()));
+        if (width > 0.01f) {
+            width = Math.max(width, 2);
+            if (view.barsGlow()) {
+                dev.kuruma.render.Draw.outerShadow(graphics, x + 1, y + 1, width, 3, 1.5f, 4, Kit.fade(0x3355FF55, opacity));
+            }
+            Kit.round(graphics, x + 1, y + 1, width, 3, 1.5f, Kit.fade(0xFF55FF55, opacity));
+        }
     }
 
+    private void bar(GuiGraphics graphics, float x, float y, float progress, boolean fromRight, int color, float opacity,
+                     boolean glow) {
+        kit.clientRect(graphics, x, y, 81, 9, opacity);
+        fill(graphics, x, y, progress, fromRight, color, opacity, glow);
+    }
+
+    /** A bar's fill; with glow, a soft halo of its colour round it (ADR-0026). */
     private static void fill(GuiGraphics graphics, float x, float y, float progress, boolean fromRight, int color,
-                             float opacity) {
+                             float opacity, boolean glow) {
         float width = 79 * Math.max(0, progress);
         if (width > 0.01f) {
             width = Math.max(width, 3);
-            Kit.round(graphics, fromRight ? x + 80 - width : x + 1, y + 1, width, 7, 2, Kit.fade(color, opacity));
+            float fillX = fromRight ? x + 80 - width : x + 1;
+            if (glow) {
+                dev.kuruma.render.Draw.outerShadow(graphics, fillX, y + 1, width, 7, 2, 4,
+                    Kit.fade(0x33000000 | color & 0xFFFFFF, opacity));
+            }
+            Kit.round(graphics, fillX, y + 1, width, 7, 2, Kit.fade(color, opacity));
         }
     }
 
-    private void label(GuiGraphics graphics, String text, float x, float y, float opacity) {
-        Kit.text(graphics, 5, text, x + 81 / 2f - Kit.width(5, text) / 2, y + 6.5f, kit.text(230, opacity));
+    private void label(GuiGraphics graphics, boolean shown, String text, float x, float y, float opacity) {
+        if (shown) {
+            Kit.text(graphics, 5, text, x + 81 / 2f - Kit.width(5, text) / 2, y + 6.5f, kit.text(230, opacity));
+        }
     }
 
     private static String oneDecimal(float value) {
@@ -153,8 +191,9 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
     }
 
     /** The parts of vanilla's hotbar area the reference kept: experience, held item name, action bar. */
-    private static void vanilla(GuiGraphics graphics, HotBarView view, Font font, int screenWidth, int screenHeight) {
-        if (view.survival()) {
+    private static void vanilla(GuiGraphics graphics, HotBarView view, Font font, int screenWidth, int screenHeight,
+                                boolean experienceBar) {
+        if (view.survival() && experienceBar) {
             int left = (screenWidth - 182) / 2;
             int top = screenHeight - 24 - 5;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, XP_BACKGROUND, left, top, 182, 5);

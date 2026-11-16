@@ -24,8 +24,11 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
 
     @Override
     public void measure(InventoryView view, HudBox box) {
-        box.size(WIDTH, HEIGHT);
+        box.size(WIDTH, view.showHeader() ? HEIGHT : HEIGHT - TITLE);
     }
+
+    /** The title row's height: left out with the header (ADR-0026). */
+    private static final float TITLE = 11;
 
     @Override
     public void draw(GuiGraphics graphics, InventoryView view, HudBox box) {
@@ -33,16 +36,29 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         float opacity = box.opacity();
         float x = box.x();
         float y = box.y();
+        float height = box.height();
         // With the HUD backings off the inventory has no box either, as the reference.
         if (!kit.noBacking()) {
             if (kit.neon()) {
-                Kit.round(graphics, x, y, WIDTH, HEIGHT, 3, Kit.with(0x1A0033, 255, opacity));
-                Kit.border(graphics, x, y, WIDTH, HEIGHT, 3, 1, Kit.with(0x7B2FFF, 100, opacity));
+                Kit.round(graphics, x, y, WIDTH, height, 3, Kit.with(0x1A0033, 255, opacity));
+                Kit.border(graphics, x, y, WIDTH, height, 3, 1, Kit.with(0x7B2FFF, 100, opacity));
             } else {
-                Kit.round(graphics, x, y, WIDTH, HEIGHT, 3, kit.background(opacity));
+                Kit.round(graphics, x, y, WIDTH, height, 3, kit.background(opacity));
             }
         }
-        Kit.text(graphics, 5, kit.tr("inventory"), x + 7, y + 8.8f, kit.text(255, opacity));
+        if (view.showHeader()) {
+            if (view.darkenHeader()) {
+                kit.darkBand(graphics, x, y, WIDTH, 15, opacity);
+            }
+            Kit.text(graphics, 5, kit.tr("inventory"), x + 7, y + 8.8f, kit.text(255, opacity));
+            var icons = view.icons();
+            if (icons == null || icons.visible()) {
+                Kit.image(graphics, Kit.INVENTORY, x + WIDTH - 7 - 8, y + 3.5f, 8, 8,
+                    kit.iconTint(icons, kit.text(210, opacity), opacity, System.currentTimeMillis()));
+            }
+        } else {
+            y -= TITLE;
+        }
         boolean empty = true;
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {

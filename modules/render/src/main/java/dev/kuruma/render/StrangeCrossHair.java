@@ -1,9 +1,8 @@
-package dev.kuruma.hud.soup;
+package dev.kuruma.render;
 
 import dev.kuruma.api.hud.CrossHairView;
 import dev.kuruma.api.hud.CrossHairView.Shape;
 import dev.kuruma.api.hud.CrossHairView.Style;
-import dev.kuruma.render.Draw;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**

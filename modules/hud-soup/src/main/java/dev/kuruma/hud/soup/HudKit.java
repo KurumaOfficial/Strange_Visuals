@@ -95,14 +95,7 @@ final class HudKit {
 
     /** Blend with every channel truncated towards {@code from}; {@code progress} clamped to 0..1. */
     static int mix(int from, int to, float progress) {
-        float t = Math.clamp(progress, 0.0f, 1.0f);
-        int result = 0;
-        for (int shift = 0; shift < 32; shift += 8) {
-            int a = from >>> shift & 0xFF;
-            int b = to >>> shift & 0xFF;
-            result |= (a + (int) Math.floor(t * (b - a))) << shift;
-        }
-        return result;
+        return Argb.mixFloor(from, to, progress);
     }
 
     /** The reference's blink: a triangle wave of {@code peak} over {@code period} ms, clamped later. */
@@ -152,17 +145,6 @@ final class HudKit {
      * going from {@code from} to {@code to} and back over the turn.
      */
     static void arc(GuiGraphics graphics, float cx, float cy, float inner, float outer, float progress, int from, int to) {
-        int segments = 64;
-        int filled = Math.round(segments * Math.clamp(progress, 0, 1));
-        float radius = (inner + outer) / 2;
-        float thickness = outer - inner;
-        for (int i = 0; i < filled; i++) {
-            double a0 = Math.PI + 2 * Math.PI * i / segments;
-            double a1 = Math.PI + 2 * Math.PI * (i + 1) / segments;
-            float degrees = (float) (360.0 * (i + 0.5) / segments);
-            float swing = degrees >= 180 ? (360 - degrees) * 2 : degrees * 2;
-            Draw.line(graphics, cx + (float) Math.cos(a0) * radius, cy - (float) Math.sin(a0) * radius,
-                cx + (float) Math.cos(a1) * radius, cy - (float) Math.sin(a1) * radius, thickness, mix(from, to, swing / 360));
-        }
+        Draw.progressArc(graphics, cx, cy, inner, outer, progress, from, to);
     }
 }

@@ -28,13 +28,13 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
     public void measure(ScoreboardView view, HudBox box) {
         Font font = Minecraft.getInstance().font;
         int separator = font.width(": ");
-        int width = font.width(view.title());
+        int width = view.showHeader() ? font.width(view.title()) : 0;
         for (int i = 0; i < view.size(); i++) {
             int score = font.width(view.score(i));
             width = Math.max(width, font.width(view.line(i)) + (score > 0 ? separator + score : 0));
         }
         contentWidth = width;
-        box.size(width + 4, view.size() * LINE + 10);
+        box.size(width + 4, view.size() * LINE + (view.showHeader() ? 10 : 1));
         box.growLeftOnRightHalf();
     }
 
@@ -48,13 +48,19 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
         }
         Font font = Minecraft.getInstance().font;
         int left = Math.round(box.x());
-        int top = Math.round(box.y()) + 10;
+        int top = Math.round(box.y()) + (view.showHeader() ? 10 : 1);
         int right = left + contentWidth + 4;
         int bottom = top + view.size() * LINE;
         kit.clientRect(graphics, left, top - 1, right - left, bottom - top + 1, opacity);
         int white = alpha << 24 | 0xFFFFFF;
-        Component title = view.title();
-        graphics.drawString(font, title, left + 2 + contentWidth / 2 - font.width(title) / 2, top - LINE, white, false);
+        // The title can be left out, or set on a darker band (ADR-0026); the reference's has no backing.
+        if (view.showHeader()) {
+            if (view.darkenHeader()) {
+                kit.darkBand(graphics, left, top - LINE - 1, right - left, LINE, opacity);
+            }
+            Component title = view.title();
+            graphics.drawString(font, title, left + 2 + contentWidth / 2 - font.width(title) / 2, top - LINE, white, false);
+        }
         for (int i = 0; i < view.size(); i++) {
             int y = top + i * LINE;
             graphics.drawString(font, view.line(i), left + 2, y, white, false);
