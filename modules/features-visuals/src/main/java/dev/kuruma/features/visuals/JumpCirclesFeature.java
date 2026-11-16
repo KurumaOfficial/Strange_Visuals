@@ -2,7 +2,6 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.anim.Easing;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Jumps;
@@ -36,16 +35,6 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public enum ColorAnimation { WAVE, VERTEXES }
 
-    public enum CircleStyle {
-        DEFAULT("circle"), BOLD("circle_bold"), PORTAL("portal"), SOUP("soup");
-
-        final WorldTexture texture;
-
-        CircleStyle(String file) {
-            texture = WorldTexture.classpath("/assets/kuruma/textures/circles/" + file + ".png");
-        }
-    }
-
     public enum AnimationType { FADE, SCALE, BOTH }
 
     private final GroupSetting colors = settings().group("colors");
@@ -57,7 +46,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
     private final GroupSetting appearance = settings().group("appearance");
-    private final EnumSetting<CircleStyle> circleStyle = settings().in(appearance).enumValue("circlestyle", CircleStyle.class, CircleStyle.DEFAULT);
+    private final EnumSetting<RingTexture> circleStyle = settings().in(appearance).enumValue("circlestyle", RingTexture.class, RingTexture.DEFAULT);
     private final EnumSetting<AnimationType> animationType = settings().in(appearance).enumValue("animationtype", AnimationType.class, AnimationType.BOTH);
     private final GroupSetting duration = settings().group("duration");
     private final FloatSetting appearDuration = settings().in(duration).floating("appearduration", 1.0f, 0.1f, 3.0f);
@@ -70,7 +59,8 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     private final FloatSetting circleScale = settings().in(animation).floating("circlescale", 1.0f, 0.5f, 3.0f);
 
     private final List<Circle> circles = new ArrayList<>();
-    private final int[] corners = new int[4];
+    private final Rings rings = new Rings();
+    private final org.joml.Quaternionf orientation = new org.joml.Quaternionf();
     private final Runnable onJump = this::jumped;
     private Jumps jumps;
     private WorldRender world;
@@ -114,17 +104,6 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         }
     }
 
-    /** The ring's strength at {@code seconds} after the jump: eases in, holds at 1, eases out. */
-    private double strength(double seconds, double appear, double exist, double disappear) {
-        if (seconds <= appear) {
-            return appearEasing.value().apply(seconds / appear);
-        }
-        if (seconds <= appear + exist) {
-            return 1;
-        }
-        return 1 - disappearEasing.value().apply((seconds - appear - exist) / disappear);
-    }
-
     @Override
     public void render(WorldRender.Context context) {
         if (circles.isEmpty()) {
@@ -152,14 +131,17 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
             // Turning as the reference does, in degrees per 60th of a second, slowing as it fades.
             float frames = Math.min((nanos - circle.lastFrame) / 1e9f, 0.1f) * 60;
             circle.lastFrame = nanos;
-            float turn = seconds <= appear + exist ? 1 : (float) (1 - (seconds - appear - exist) / disappear);
-            circle.angle -= circle.spin * frames * turn * speed;
+            circle.angle -= circle.spin * frames * Rings.turnFactor(seconds, appear, exist, disappear) * speed;
 
-            float value = (float) Math.clamp(strength(seconds, appear, exist, disappear), 0, 1);
+            float value = (float) Math.clamp(Rings.strength(seconds, appear, exist, disappear,
+                appearEasing.value(), disappearEasing.value()), 0, 1);
             float alpha = motion == AnimationType.SCALE ? 1 : value;
             float size = 2 * circleScale.get() * (motion == AnimationType.FADE ? 1 : value);
-            colors(palette, alpha, now);
-            quad(consumer, pose, circle, camera, size / 2);
+            rings.color(theme.accent(), palette, colorAnimation.value() == ColorAnimation.VERTEXES, alpha, now);
+            // Flat on the ground: the reference turns the square a quarter about x, then by its angle.
+            orientation.rotationX((float) (Math.PI / 2)).rotateZ((float) Math.toRadians(circle.angle));
+            rings.square(consumer, pose, orientation, (float) (circle.at.x - camera.x),
+                (float) (circle.at.y - camera.y + 0.01), (float) (circle.at.z - camera.z), size / 2);
         }
     }
 
@@ -174,43 +156,6 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
             result[i] = customColors.value().get(i);
         }
         return result;
-    }
-
-    /** Fills {@link #corners} in the reference's order: first, second, third, fourth. */
-    private void colors(int[] palette, float alpha, long now) {
-        if (palette == null) {
-            java.util.Arrays.fill(corners, ColorCycles.fade(theme.accent() | 0xFF000000, alpha));
-        } else if (colorAnimation.value() == ColorAnimation.WAVE || palette.length == 1) {
-            java.util.Arrays.fill(corners, ColorCycles.fade(ColorCycles.wave(palette, now), alpha));
-        } else {
-            for (int i = 0; i < 4; i++) {
-                corners[i] = ColorCycles.fade(ColorCycles.around(palette, i * 90, now), alpha);
-            }
-        }
-    }
-
-    /**
-     * A flat square of half-size {@code half} on the ground at the jump, turned by its angle. The
-     * texture's corners and the colours sit as the reference places them.
-     */
-    private void quad(VertexConsumer consumer, PoseStack.Pose pose, Circle circle, Vec3 camera, float half) {
-        float x = (float) (circle.at.x - camera.x);
-        float y = (float) (circle.at.y - camera.y + 0.01);
-        float z = (float) (circle.at.z - camera.z);
-        double radians = Math.toRadians(circle.angle);
-        float cos = (float) Math.cos(radians);
-        float sin = (float) Math.sin(radians);
-        vertex(consumer, pose, x, y, z, cos, sin, -half, half, 0, 0, corners[0]);
-        vertex(consumer, pose, x, y, z, cos, sin, half, half, 0, 1, corners[1]);
-        vertex(consumer, pose, x, y, z, cos, sin, half, -half, 1, 1, corners[3]);
-        vertex(consumer, pose, x, y, z, cos, sin, -half, -half, 1, 0, corners[2]);
-    }
-
-    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z,
-                               float cos, float sin, float u, float v, float texU, float texV, int color) {
-        float a = u * cos - v * sin;
-        float b = u * sin + v * cos;
-        consumer.addVertex(pose, x + a, y, z + b).setUv(texU, texV).setColor(color);
     }
 
     private static final class Circle {
