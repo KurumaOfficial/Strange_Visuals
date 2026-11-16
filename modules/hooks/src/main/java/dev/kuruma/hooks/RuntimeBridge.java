@@ -11,6 +11,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
+import org.joml.Matrix4f;
 
 /**
  * The single crossing from vanilla into the runtime.
@@ -196,6 +197,23 @@ public final class RuntimeBridge {
         if (!onGround) {
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(ageInTicks * 24.0f));
         }
+    }
+
+    /**
+     * The world's view matrix with the view sway applied, or {@code view} itself when there is none.
+     * Feeds the sway this frame's camera direction.
+     */
+    public static Matrix4f swayView(net.minecraft.client.Camera camera, net.minecraft.client.DeltaTracker delta, Matrix4f view) {
+        dev.kuruma.api.client.ViewSway sway = override(dev.kuruma.api.client.OverrideSlots.VIEW_SWAY);
+        if (sway == null) {
+            return view;
+        }
+        net.minecraft.client.CameraType type = net.minecraft.client.Minecraft.getInstance().options.getCameraType();
+        sway.update(camera.yRot(), camera.xRot(), delta.getGameTimeDeltaPartialTick(true), !type.isFirstPerson(),
+            type.isMirrored(), override(dev.kuruma.api.client.OverrideSlots.FREE_LOOK) != null);
+        Matrix4f swayed = new Matrix4f(view);
+        sway.applyToWorld(swayed);
+        return swayed;
     }
 
     /**

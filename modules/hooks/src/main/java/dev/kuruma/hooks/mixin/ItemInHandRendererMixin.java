@@ -91,4 +91,22 @@ abstract class ItemInHandRendererMixin {
         original.call(renderer, entity, stack, context, pose, collector, light);
         pose.popPose();
     }
+
+    /** Sways each hand with the view sway, if one is set (SmoothCamera). */
+    @WrapOperation(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
+    private void kuruma$swayHand(ItemInHandRenderer renderer, net.minecraft.client.player.AbstractClientPlayer player, float partialTick,
+                                 float pitch, net.minecraft.world.InteractionHand hand, float swing, net.minecraft.world.item.ItemStack item,
+                                 float equip, PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector collector, int light,
+                                 Operation<Void> original) {
+        dev.kuruma.api.client.ViewSway sway = RuntimeBridge.override(OverrideSlots.VIEW_SWAY);
+        if (sway == null) {
+            original.call(renderer, player, partialTick, pitch, hand, swing, item, equip, pose, collector, light);
+            return;
+        }
+        pose.pushPose();
+        sway.applyToHand(pose);
+        original.call(renderer, player, partialTick, pitch, hand, swing, item, equip, pose, collector, light);
+        pose.popPose();
+    }
 }

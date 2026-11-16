@@ -225,5 +225,17 @@
   "setting.chathelper.antispam.name": "Anti-Spam",
   "setting.chathelper.antispam.desc": "Stack a repeated message into one with a count",
   "setting.chathelper.keephistory.name": "Keep History",
-  "setting.chathelper.keephistory.desc": "Keep sent messages after leaving a world"
+  "setting.chathelper.keephistory.desc": "Keep sent messages after leaving a world",
+  "feature.freelook.name": "Free Look",
+  "feature.freelook.desc": "Look around with the camera while holding a key",
+  "setting.freelook.key.name": "Key",
+  "setting.freelook.key.desc": "Hold to look around",
+  "setting.freelook.autothirdperson.name": "Auto Third Person",
+  "setting.freelook.autothirdperson.desc": "Switch to third person while looking around",
+  "feature.smoothcamera.name": "Smooth Camera",
+  "feature.smoothcamera.desc": "Visual inertia of the view without changing your aim",
+  "setting.smoothcamera.smoothness.name": "Smoothness",
+  "setting.smoothcamera.smoothness.desc": "How fast the view settles back",
+  "setting.smoothcamera.onlyf5.name": "Only F5",
+  "setting.smoothcamera.onlyf5.desc": "Only in third person"
 }

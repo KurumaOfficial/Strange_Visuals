@@ -225,5 +225,17 @@
   "setting.chathelper.antispam.name": "Анти-спам",
   "setting.chathelper.antispam.desc": "Сворачивать повторы в одно сообщение со счётчиком",
   "setting.chathelper.keephistory.name": "Сохранять историю",
-  "setting.chathelper.keephistory.desc": "Хранить отправленные сообщения после выхода из мира"
+  "setting.chathelper.keephistory.desc": "Хранить отправленные сообщения после выхода из мира",
+  "feature.freelook.name": "Фри Лук",
+  "feature.freelook.desc": "Свободный обзор камерой, пока зажата клавиша",
+  "setting.freelook.key.name": "Кнопка",
+  "setting.freelook.key.desc": "Зажмите, чтобы осмотреться",
+  "setting.freelook.autothirdperson.name": "Авто F5",
+  "setting.freelook.autothirdperson.desc": "Переключаться на вид от третьего лица",
+  "feature.smoothcamera.name": "Плавная камера",
+  "feature.smoothcamera.desc": "Визуальная инерция кадра без влияния на повороты",
+  "setting.smoothcamera.smoothness.name": "Плавность",
+  "setting.smoothcamera.smoothness.desc": "Как быстро кадр возвращается",
+  "setting.smoothcamera.onlyf5.name": "Только F5",
+  "setting.smoothcamera.onlyf5.desc": "Только от третьего лица"
 }

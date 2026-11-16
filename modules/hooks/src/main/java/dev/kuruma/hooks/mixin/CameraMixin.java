@@ -1,0 +1,29 @@
+package dev.kuruma.hooks.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.kuruma.api.client.FreeLookCamera;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.hooks.RuntimeBridge;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Turns the camera on its own while free look holds it ({@link OverrideSlots#FREE_LOOK}). */
+@Mixin(Camera.class)
+abstract class CameraMixin {
+
+    @WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
+    private float kuruma$yaw(Entity entity, float partialTick, Operation<Float> original) {
+        FreeLookCamera free = RuntimeBridge.override(OverrideSlots.FREE_LOOK);
+        return free != null && entity == Minecraft.getInstance().player ? free.yaw() : original.call(entity, partialTick);
+    }
+
+    @WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
+    private float kuruma$pitch(Entity entity, float partialTick, Operation<Float> original) {
+        FreeLookCamera free = RuntimeBridge.override(OverrideSlots.FREE_LOOK);
+        return free != null && entity == Minecraft.getInstance().player ? free.pitch() : original.call(entity, partialTick);
+    }
+}

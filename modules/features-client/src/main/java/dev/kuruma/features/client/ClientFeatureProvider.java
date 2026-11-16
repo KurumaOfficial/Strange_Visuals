@@ -20,5 +20,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new AutoRunFeature());
         registry.register(new AutoRespawnFeature());
         registry.register(new ChatHelperFeature());
+        registry.register(new FreeLookFeature());
+        registry.register(new SmoothCameraFeature());
     }
 }

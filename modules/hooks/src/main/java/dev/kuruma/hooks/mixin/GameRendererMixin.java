@@ -1,5 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.GameRenderer;
@@ -42,5 +44,16 @@ public abstract class GameRendererMixin {
         target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V", ordinal = 0, shift = At.Shift.AFTER))
     private void kuruma$afterHand(net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
         RuntimeBridge.afterHand();
+    }
+
+    /** Hands the world a view matrix swayed by the view sway, if one is set (SmoothCamera). */
+    @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V"))
+    private void kuruma$sway(net.minecraft.client.renderer.LevelRenderer level, com.mojang.blaze3d.resource.GraphicsResourceAllocator allocator,
+                             net.minecraft.client.DeltaTracker delta, boolean outline, net.minecraft.client.Camera camera, Matrix4f view,
+                             Matrix4f projection, Matrix4f cullingProjection, com.mojang.blaze3d.buffers.GpuBufferSlice fog,
+                             org.joml.Vector4f fogColor, boolean sky, Operation<Void> original) {
+        original.call(level, allocator, delta, outline, camera, RuntimeBridge.swayView(camera, delta, view), projection,
+            cullingProjection, fog, fogColor, sky);
     }
 }
