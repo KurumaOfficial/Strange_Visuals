@@ -58,6 +58,7 @@
 | `Sounds`, `Attacks` | `ClientSounds`, `AttackDispatcher` | Свои звуки, атаки игрока (ADR-0015) |
 | `WorldRender` | `WorldRenderDispatcher` | Рисование в мире раз в кадр (ADR-0016) |
 | `PlayerDecorations` | `PlayerDecorationDispatcher` | Слой рендера игроков (ADR-0016) |
+| `HandPass` | `HandPassDispatcher` | Перед рукой от первого лица и после неё (ADR-0020) |
 | `InventoryOverlays` | `InventoryOverlayDispatcher` | Поверх инвентаря выживания, с мышью и твёрдыми частями экрана (ADR-0019) |
 | `Jumps`, `TotemPops` | диспетчеры | Прыжки игрока; поп тотема с возможностью заменить ванильные частицы (ADR-0016) |
 | `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017); пользуются Gps и TargetHud в режиме 3D (ADR-0014) |
@@ -102,6 +103,7 @@
 | `PlayerTabOverlayMixin` | фон слота и выборка записи в `render` | подсветка друзей (TabList) |
 | `StringDecomposerMixin` | разбор строк | фильтр имён (NameProtect) |
 | `ShaderManagerMixin` | шейдеры | шейдеры модуля render (ADR-0009) |
+| `GameRendererMixin` (проход руки) | `renderLevel`: `clearDepthTexture`; после первого `endBatch` | `HandPass` (ADR-0020) |
 | `InventoryScreenMixin` | `render` `HEAD`/`TAIL`; `mouseReleased` `HEAD` | `InventoryOverlays`: начало кадра, рисование, отпускание (ADR-0019) |
 | `AbstractRecipeBookScreenMixin` | `mouseClicked`, `mouseDragged` `HEAD` | нажатие и перетаскивание для `InventoryOverlays` (ADR-0019) |
 | `EffectsInInventoryMixin` | `renderBackground` `RETURN` | плашки эффектов как твёрдые части (ADR-0019) |

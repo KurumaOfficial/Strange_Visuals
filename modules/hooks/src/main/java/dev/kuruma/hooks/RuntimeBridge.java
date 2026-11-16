@@ -319,4 +319,18 @@ public final class RuntimeBridge {
             KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class).drag(mouseX, mouseY, button);
         }
     }
+
+    /** Vanilla is about to draw the first-person hand (ADR-0020). */
+    public static void beforeHand() {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).beforeHand();
+        }
+    }
+
+    /** Vanilla has drawn the first-person hand (ADR-0020). */
+    public static void afterHand() {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).afterHand();
+        }
+    }
 }
