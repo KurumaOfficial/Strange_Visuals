@@ -123,6 +123,9 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             return;
         }
         Position position = positions.get(entry.type.id());
+        if (position.x < 0) {
+            position.x += screenWidth;
+        }
         float oldWidth = entry.box.width();
         entry.box.resetRequests();
         entry.measure(renderer);

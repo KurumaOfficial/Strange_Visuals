@@ -72,7 +72,15 @@ final class HudKit {
         if (!icons.gradient()) {
             return accent;
         }
-        int angle = (int) ((nowMillis / 8 + 8) % 360);
+        return fade(accent, nowMillis, 8);
+    }
+
+    /**
+     * The reference's {@code fade(8, offset, brighter, darker)}: the accent swinging between its
+     * lighter and darker shade over 2.88 seconds, {@code offset} degrees along the swing.
+     */
+    static int fade(int accent, long nowMillis, int offset) {
+        int angle = (int) ((nowMillis / 8 + offset) % 360);
         if (angle >= 180) {
             angle = 360 - angle;
         }

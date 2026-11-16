@@ -21,7 +21,8 @@ public final class HudElementType<V extends HudView> {
     private final int defaultY;
 
     /**
-     * @param defaultX left edge, in GUI units, where the element appears before the user moves it
+     * @param defaultX left edge, in GUI units, where the element appears before the user moves it;
+     *     a negative value counts from the right edge of the screen
      * @param defaultY top edge, in GUI units, where the element appears before the user moves it
      */
     public HudElementType(String id, Class<V> viewType, int defaultX, int defaultY) {

@@ -33,6 +33,9 @@ public final class HudElements {
     /** Placed by its renderer at the bottom centre. */
     public static final HudElementType<HotBarView> HOT_BAR =
         new HudElementType<>("hotbar", HotBarView.class, 0, 0);
+    /** Starts 105 units in from the right edge. */
+    public static final HudElementType<ModulesListView> MODULES_LIST =
+        new HudElementType<>("moduleslist", ModulesListView.class, -105, 3);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

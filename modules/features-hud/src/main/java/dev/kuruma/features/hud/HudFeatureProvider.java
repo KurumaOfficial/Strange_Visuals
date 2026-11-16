@@ -22,5 +22,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new CooldownsFeature(icons));
         registry.register(new InventoryFeature(icons));
         registry.register(new ConsumableFeature());
+        registry.register(new ModulesListFeature());
     }
 }
