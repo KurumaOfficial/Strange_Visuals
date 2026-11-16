@@ -27,6 +27,12 @@ public interface WorldRender {
 
         /** What the camera sees this frame, in world coordinates, for skipping what is off screen. */
         net.minecraft.client.renderer.culling.Frustum frustum();
+
+        /**
+         * Draws what was put into {@code type}'s buffer now, rather than after every listener: for an
+         * effect that reads the screen right after drawing.
+         */
+        void flush(net.minecraft.client.renderer.rendertype.RenderType type);
     }
 
     interface Listener {

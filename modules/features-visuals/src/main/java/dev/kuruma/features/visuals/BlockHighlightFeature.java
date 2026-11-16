@@ -21,11 +21,44 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The reference's BlockHighLight: the looked-at block's shape outlined in the accent, two pixels
  * wide, over a faint fill of its boxes, in place of vanilla's black outline.
+ *
+ * <p>Or Strange Visuals' Block Outline ({@link StrangeBlockOutline}): a glowing hitbox or a shader
+ * theme painted into the block, gliding from block to block (ADR-0025).
  */
 public final class BlockHighlightFeature extends Feature implements WorldRender.Listener {
 
     private static final float LINE_WIDTH = 2;
     private static final double GROW = 1e-3;
+
+    /** SOUP's outline, or Strange Visuals' Block Outline. */
+    public enum Variant { SOUP, STRANGE }
+
+    private final dev.kuruma.api.setting.EnumSetting<Variant> variant =
+        settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final dev.kuruma.api.setting.GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final dev.kuruma.api.setting.EnumSetting<StrangeBlockOutline.Mode> mode = settings().in(strangeGroup)
+        .enumValue("mode", StrangeBlockOutline.Mode.class, StrangeBlockOutline.Mode.HITBOX);
+    private final java.util.function.BooleanSupplier shader = () -> mode.value() == StrangeBlockOutline.Mode.SHADER;
+    private final dev.kuruma.api.setting.FloatSetting speed = settings().in(strangeGroup).when(shader)
+        .floating("speed", 1.0f, 0.2f, 3.0f);
+    private final dev.kuruma.api.setting.FloatSetting switchTime = settings().in(strangeGroup)
+        .floating("switchtime", 0.10f, 0.03f, 0.40f);
+    private final dev.kuruma.api.setting.FloatSetting fillAlpha = settings().in(strangeGroup)
+        .floating("fillalpha", 92, 20, 200);
+    private final dev.kuruma.api.setting.FloatSetting lineAlpha = settings().in(strangeGroup)
+        .floating("linealpha", 255, 100, 255);
+    private final dev.kuruma.api.setting.ColorSetting hitboxColor = settings().in(strangeGroup)
+        .when(() -> !shader.getAsBoolean()).color("hitboxcolor", 0xFFFFFFFF);
+    private final dev.kuruma.api.setting.ColorSetting shaderColor = settings().in(strangeGroup).when(shader)
+        .color("shadercolor", 0xFF591CC7);
+    private final dev.kuruma.api.setting.FloatSetting starAmount = settings().in(strangeGroup).when(shader)
+        .floating("staramount", 120, 30, 300);
+    private final dev.kuruma.api.setting.EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup)
+        .when(shader).enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final dev.kuruma.api.setting.FloatSetting pulseAlpha = settings().in(strangeGroup)
+        .when(() -> shader.getAsBoolean() && shaderTheme.value().pulse()).floating("pulsealpha", 0.75f, 0.05f, 1.5f);
+    private final StrangeBlockOutline strangeOutline = new StrangeBlockOutline();
 
     private Overrides overrides;
     private WorldRender world;
@@ -54,10 +87,17 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         }
         world = null;
         overrides = null;
+        strangeOutline.reset();
     }
 
     @Override
     public void render(WorldRender.Context context) {
+        if (strange.getAsBoolean()) {
+            strangeOutline.render(context, new StrangeBlockOutline.Look(mode.value(), speed.get(), switchTime.get(),
+                fillAlpha.get(), lineAlpha.get(), hitboxColor.get(), shaderColor.get(), starAmount.get(), shaderTheme.value(),
+                pulseAlpha.get()));
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
             || minecraft.level == null) {
