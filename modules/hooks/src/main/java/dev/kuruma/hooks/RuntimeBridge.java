@@ -43,6 +43,13 @@ public final class RuntimeBridge {
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
+    /** Tells the client the local player jumped. */
+    public static void jumped() {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.Jumps.class).jumped();
+        }
+    }
+
     /** Lets the client's decorations draw on one player. */
     public static void decoratePlayer(com.mojang.blaze3d.vertex.PoseStack pose,
                                       net.minecraft.client.renderer.SubmitNodeCollector collector, int light,

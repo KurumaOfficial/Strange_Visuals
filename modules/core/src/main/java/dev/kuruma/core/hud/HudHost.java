@@ -145,7 +145,6 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
 
     @Override
     public void render(GuiGraphics graphics, boolean editing) {
-        dev.kuruma.core.perf.Timings.frame();
         long now = clock.getAsLong();
         for (int index = 0; index < entries.size(); index++) {
             HudEntry<?> entry = entries.get(index);

@@ -41,6 +41,8 @@ public final class WorldRenderDispatcher implements WorldRender {
     @Override
     public void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera,
                        net.minecraft.client.renderer.culling.Frustum frustum, float partialTick) {
+        // The world is drawn once every frame in game, HUD hidden or not: the frame clock lives here.
+        dev.kuruma.core.perf.Timings.frame();
         if (listeners.isEmpty()) {
             return;
         }

@@ -1,0 +1,83 @@
+package dev.kuruma.render;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Objects;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * A PNG from a module's class path, for drawing into the world with a render type of its own.
+ *
+ * <p>Like {@link GuiTexture} it is read from the class path (no Fabric API, so module assets are
+ * not resources); on first use, on the render thread, it is decoded, registered with the texture
+ * manager under its own identifier and sampled with linear filtering. A texture that cannot be
+ * read is reported once and then skipped.
+ */
+public final class WorldTexture {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/render");
+
+    private final String resource;
+    private final Identifier id;
+    private RenderType glow;
+    private boolean failed;
+
+    private WorldTexture(String resource) {
+        this.resource = resource;
+        this.id = Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE,
+            "world" + resource.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
+    }
+
+    /** A texture read from {@code resource}, an absolute class-path location. */
+    public static WorldTexture classpath(String resource) {
+        Objects.requireNonNull(resource, "resource");
+        if (!resource.startsWith("/")) {
+            throw new IllegalArgumentException("Texture location must be absolute: " + resource);
+        }
+        return new WorldTexture(resource);
+    }
+
+    /**
+     * The render type that adds this texture onto the scene (see {@link WorldPipelines#glowTexture}),
+     * or {@code null} when the texture cannot be loaded. Render thread only.
+     */
+    public RenderType glow() {
+        if (glow == null && !failed && load()) {
+            glow = WorldPipelines.glowTexture(id,
+                () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        }
+        return glow;
+    }
+
+    private boolean load() {
+        RenderSystem.assertOnRenderThread();
+        try (InputStream in = WorldTexture.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                failed = true;
+                LOGGER.error("World texture {} is missing; it is not drawn", resource);
+                return false;
+            }
+            NativeImage image = NativeImage.read(NativeImage.Format.RGBA, in);
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "kuruma " + resource, image));
+            return true;
+        } catch (IOException e) {
+            failed = true;
+            LOGGER.error("World texture {} cannot be read; it is not drawn", resource, e);
+            return false;
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "WorldTexture[" + resource + "]";
+    }
+}

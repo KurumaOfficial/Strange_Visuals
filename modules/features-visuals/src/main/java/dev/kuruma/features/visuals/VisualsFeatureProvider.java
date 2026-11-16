@@ -11,5 +11,6 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new BlockHighlightFeature());
         registry.register(new HitboxesFeature());
         registry.register(new ChinaHatFeature());
+        registry.register(new JumpCirclesFeature());
     }
 }

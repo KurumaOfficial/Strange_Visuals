@@ -19,6 +19,7 @@
     "KeyboardHandlerMixin",
     "LevelRendererMixin",
     "LightTextureMixin",
+    "LivingEntityMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",
     "ScreenEffectRendererMixin",

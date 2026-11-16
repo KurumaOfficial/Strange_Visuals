@@ -25,20 +25,10 @@ final class SoupItemDecorator implements ItemDecorator {
         this.theme = theme;
     }
 
-    /** The custom colours flowing: two swing back and forth, more cycle through in turn. */
     private static int wave(int[] colors, long now) {
-        if (colors.length == 1) {
-            return colors[0];
-        }
-        if (colors.length == 2) {
-            int angle = (int) (now / 8 % 360);
-            angle = angle >= 180 ? 360 - angle : angle;
-            return HudKit.mix(colors[0], colors[1], angle / 180f);
-        }
-        float progress = (float) (now / 10 % (colors.length * 360L)) / 360f;
-        int first = (int) Math.floor(progress) % colors.length;
-        return HudKit.mix(colors[first], colors[(first + 1) % colors.length], progress - (float) Math.floor(progress));
+        return dev.kuruma.api.anim.ColorCycles.wave(colors, now);
     }
+
 
     @Override
     public boolean bar(GuiGraphics graphics, ItemOverlayView view, ItemStack stack, int x, int y) {
