@@ -22,7 +22,10 @@ final class SoupHudStyle implements HudStyle {
         this.theme = theme;
         this.renderers = Map.of(
             HudElements.WATERMARK, new WatermarkRenderer(theme),
-            HudElements.POTIONS, new PotionsRenderer(theme));
+            HudElements.POTIONS, new PotionsRenderer(theme),
+            HudElements.ARMOR, new ArmorRenderer(),
+            HudElements.BOSS_BARS, new BossBarsRenderer(theme),
+            HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
     }
 
     @Override

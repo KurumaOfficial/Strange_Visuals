@@ -13,6 +13,10 @@ public final class HudBox {
     private float width;
     private float height;
     private float opacity = 1.0f;
+    private boolean pinned;
+    private float pinnedX;
+    private float pinnedY;
+    private boolean growsLeft;
 
     public float x() {
         return x;
@@ -48,6 +52,46 @@ public final class HudBox {
     }
 
     /** Sets the appear progress; called by the core. */
+    /**
+     * Places the element where the renderer decides instead of where the user put it, for this
+     * frame; a pinned element cannot be dragged. Call it from {@code measure}.
+     */
+    public void pin(float x, float y) {
+        pinned = true;
+        pinnedX = x;
+        pinnedY = y;
+    }
+
+    public boolean pinned() {
+        return pinned;
+    }
+
+    public float pinnedX() {
+        return pinnedX;
+    }
+
+    public float pinnedY() {
+        return pinnedY;
+    }
+
+    /**
+     * Asks that an element on the right half of the screen keep its right edge when its width
+     * changes, so it grows to the left. Call it from {@code measure}.
+     */
+    public void growLeftOnRightHalf() {
+        growsLeft = true;
+    }
+
+    public boolean growsLeft() {
+        return growsLeft;
+    }
+
+    /** Clears the per-frame requests; the host calls it before every {@code measure}. */
+    public void resetRequests() {
+        pinned = false;
+        growsLeft = false;
+    }
+
     public void opacity(float opacity) {
         this.opacity = Math.max(0, Math.min(1, opacity));
     }

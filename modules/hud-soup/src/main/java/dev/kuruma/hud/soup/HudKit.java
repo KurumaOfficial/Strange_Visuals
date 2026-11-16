@@ -32,6 +32,30 @@ final class HudKit {
         Draw.text(graphics, FontFamily.INTER, size * 0.5f, text, x, y - TEXT_RISE, color);
     }
 
+    /** Bold text in the reference's font size {@code size}. */
+    static void boldText(GuiGraphics graphics, float size, String text, float x, float y, int color) {
+        Draw.text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text, x, y - TEXT_RISE, color);
+    }
+
+    static float boldWidth(float size, String text) {
+        return dev.kuruma.render.Fonts.width(FontFamily.INTER_BOLD, size * 0.5f, text);
+    }
+
+    /** Styled bold text: runs take their style's colour, the rest {@code color}. */
+    static void styled(GuiGraphics graphics, float size, net.minecraft.network.chat.Component text,
+                       float x, float y, int color) {
+        Draw.text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text.getVisualOrderText(), x, y - TEXT_RISE, color);
+    }
+
+    static float styledWidth(float size, net.minecraft.network.chat.Component text) {
+        return dev.kuruma.render.Fonts.width(FontFamily.INTER_BOLD, size * 0.5f, text.getVisualOrderText());
+    }
+
+    /** Height of one line of the reference's font size {@code size}, in the reference's half pixels. */
+    static float cell(float size) {
+        return dev.kuruma.render.Fonts.lineHeight(FontFamily.INTER_BOLD, size * 0.5f) * 2;
+    }
+
     static float width(float size, String text) {
         return dev.kuruma.render.Fonts.width(FontFamily.INTER, size * 0.5f, text);
     }

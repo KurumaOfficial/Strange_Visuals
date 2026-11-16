@@ -49,5 +49,17 @@
   "setting.icons.coloredicons.name": "Colored Icons",
   "setting.icons.coloredicons.desc": "Use client color for icons",
   "setting.icons.icongradient.name": "Icon Gradient",
-  "setting.icons.icongradient.desc": "Gradient animation for icons"
+  "setting.icons.icongradient.desc": "Gradient animation for icons",
+  "feature.armor.name": "Armor",
+  "feature.armor.desc": "Armor durability",
+  "feature.bossbars.name": "Boss Bars",
+  "feature.bossbars.desc": "Boss health bars",
+  "feature.scoreboard.name": "ScoreBoard",
+  "feature.scoreboard.desc": "Scoreboard display",
+  "setting.scoreboard.showheader.name": "Show Header",
+  "setting.scoreboard.showheader.desc": "Display header with title",
+  "setting.scoreboard.darkenheader.name": "Darken Header",
+  "setting.scoreboard.darkenheader.desc": "Darker header",
+  "setting.scoreboard.header.name": "Header",
+  "setting.scoreboard.header.desc": "Header display settings"
 }

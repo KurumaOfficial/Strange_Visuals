@@ -214,6 +214,39 @@ public final class Draw {
         }
     }
 
+    /**
+     * Styled text, such as a team-coloured name: every run takes its style's colour, or
+     * {@code color} where it has none, with {@code color}'s alpha. Formatting other than colour is
+     * ignored.
+     *
+     * @return the width drawn
+     */
+    public static float text(
+        GuiGraphics graphics, FontFamily family, float size, net.minecraft.util.FormattedCharSequence text,
+        float x, float y, int color
+    ) {
+        StringBuilder run = new StringBuilder();
+        int[] runColor = {color};
+        float[] pen = {x};
+        text.accept((index, style, codePoint) -> {
+            int glyphColor = style.getColor() == null ? color
+                : color & 0xFF000000 | style.getColor().getValue() & 0xFFFFFF;
+            if (glyphColor != runColor[0] && !run.isEmpty()) {
+                text(graphics, family, size, run, pen[0], y, runColor[0]);
+                pen[0] += Fonts.width(family, size, run);
+                run.setLength(0);
+            }
+            runColor[0] = glyphColor;
+            run.appendCodePoint(codePoint);
+            return true;
+        });
+        if (!run.isEmpty()) {
+            text(graphics, family, size, run, pen[0], y, runColor[0]);
+            pen[0] += Fonts.width(family, size, run);
+        }
+        return pen[0] - x;
+    }
+
     /** {@code text} horizontally centred on {@code centerX}. */
     public static void centeredText(
         GuiGraphics graphics, FontFamily family, float size, CharSequence text, float centerX, float y, int color

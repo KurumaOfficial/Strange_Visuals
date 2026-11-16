@@ -13,6 +13,14 @@ public final class HudElements {
         new HudElementType<>("watermark", WatermarkView.class, 10, 10);
     public static final HudElementType<PotionsView> POTIONS =
         new HudElementType<>("potions", PotionsView.class, 210, 10);
+    /** Placed by its renderer beside the hotbar. */
+    public static final HudElementType<ArmorView> ARMOR =
+        new HudElementType<>("armor", ArmorView.class, 0, 0);
+    /** Placed by its renderer at the top centre. */
+    public static final HudElementType<BossBarsView> BOSS_BARS =
+        new HudElementType<>("bossbars", BossBarsView.class, 0, 0);
+    public static final HudElementType<ScoreboardView> SCOREBOARD =
+        new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 
     private HudElements() {
     }

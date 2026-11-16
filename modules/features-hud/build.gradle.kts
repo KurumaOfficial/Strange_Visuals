@@ -10,3 +10,7 @@ kurumaModule {
 dependencies {
     implementation(project(path = ":modules:api", configuration = "namedElements"))
 }
+
+loom {
+    accessWidenerPath.set(file("src/main/resources/kuruma_features_hud.accesswidener"))
+}

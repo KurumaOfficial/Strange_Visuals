@@ -1,0 +1,99 @@
+package dev.kuruma.features.hud;
+
+import dev.kuruma.api.client.VanillaHud;
+import dev.kuruma.api.client.VanillaHudElement;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Hud;
+import dev.kuruma.api.hud.HudElements;
+import dev.kuruma.api.hud.ScoreboardView;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerScoreEntry;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
+
+/** The reference's ScoreBoard: the sidebar objective in a panel, drawn in place of vanilla's. */
+public final class ScoreboardFeature extends Feature implements ScoreboardView {
+
+    private static final Comparator<PlayerScoreEntry> ORDER = Comparator.comparingInt(PlayerScoreEntry::value)
+        .reversed().thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
+
+    private final GroupSetting header = settings().group("header");
+    private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
+    private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
+    private final List<Component> lines = new ArrayList<>();
+    private Component title = Component.empty();
+
+    public ScoreboardFeature() {
+        super("scoreboard", FeatureCategory.HUD);
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        services.require(Hud.class).show(HudElements.SCOREBOARD, this);
+        services.require(VanillaHud.class).hide(VanillaHudElement.SCOREBOARD);
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        services.require(Hud.class).hide(HudElements.SCOREBOARD);
+        services.require(VanillaHud.class).show(VanillaHudElement.SCOREBOARD);
+        lines.clear();
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        lines.clear();
+        title = Component.empty();
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        Scoreboard scoreboard = level.getScoreboard();
+        Objective objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+        if (objective == null) {
+            return;
+        }
+        title = objective.getDisplayName();
+        List<PlayerScoreEntry> entries = new ArrayList<>(scoreboard.listPlayerScores(objective));
+        entries.removeIf(PlayerScoreEntry::isHidden);
+        entries.sort(ORDER);
+        for (PlayerScoreEntry entry : entries) {
+            lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()));
+        }
+    }
+
+    @Override
+    public boolean showHeader() {
+        return showHeader.get();
+    }
+
+    @Override
+    public boolean darkenHeader() {
+        return darkenHeader.get();
+    }
+
+    @Override
+    public Component title() {
+        return title;
+    }
+
+    @Override
+    public int size() {
+        return lines.size();
+    }
+
+    @Override
+    public Component line(int index) {
+        return lines.get(index);
+    }
+}

@@ -111,20 +111,30 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
                 continue;
             }
             if (style != null && (editing || entry.view.hasContent())) {
-                draw(graphics, entry, entry.appear.value(now));
+                draw(graphics, entry, entry.appear.value(now), graphics.guiWidth());
             }
         }
     }
 
-    private <V extends HudView> void draw(GuiGraphics graphics, HudEntry<V> entry, float opacity) {
+    private <V extends HudView> void draw(GuiGraphics graphics, HudEntry<V> entry, float opacity, int screenWidth) {
         HudRenderer<V> renderer = entry.renderer(style);
         if (renderer == null) {
             entry.reportMissing(style, LOGGER);
             return;
         }
         Position position = positions.get(entry.type.id());
+        float oldWidth = entry.box.width();
+        entry.box.resetRequests();
         entry.measure(renderer);
-        entry.box.position(position.x, position.y);
+        if (entry.box.growsLeft() && oldWidth > 0 && entry != dragged
+            && position.x + oldWidth / 2 > screenWidth / 2.0f) {
+            position.x += Math.round(oldWidth - entry.box.width());
+        }
+        if (entry.box.pinned()) {
+            entry.box.position(entry.box.pinnedX(), entry.box.pinnedY());
+        } else {
+            entry.box.position(position.x, position.y);
+        }
         entry.box.opacity(opacity);
         if (opacity > VISIBLE) {
             entry.draw(graphics, renderer);
@@ -202,7 +212,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         for (int index = entries.size() - 1; index >= 0; index--) {
             HudEntry<?> entry = entries.get(index);
             HudBox box = entry.box;
-            if (entry.appear.forwards() && entry.renderer(style) != null
+            if (entry.appear.forwards() && entry.renderer(style) != null && !box.pinned()
                 && mouseX >= box.x() && mouseX < box.x() + box.width()
                 && mouseY >= box.y() && mouseY < box.y() + box.height()) {
                 Position position = positions.get(entry.type.id());

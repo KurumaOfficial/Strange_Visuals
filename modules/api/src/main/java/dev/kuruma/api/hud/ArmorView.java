@@ -1,0 +1,25 @@
+package dev.kuruma.api.hud;
+
+import net.minecraft.world.item.ItemStack;
+
+/** The worn armour, boots first, placed beside the hotbar on the side of the free hand. */
+public interface ArmorView extends HudView {
+
+    int SLOTS = 4;
+
+    /** Armour in slot {@code index}: 0 boots, 1 leggings, 2 chestplate, 3 helmet. */
+    ItemStack stack(int index);
+
+    /** Whether the player's main hand is the right one; the armour goes on the other side. */
+    boolean rightHanded();
+
+    @Override
+    default boolean hasContent() {
+        for (int i = 0; i < SLOTS; i++) {
+            if (!stack(i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

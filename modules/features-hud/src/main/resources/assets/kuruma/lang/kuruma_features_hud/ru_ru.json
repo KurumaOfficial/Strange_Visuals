@@ -49,5 +49,17 @@
   "setting.icons.coloredicons.name": "Цветные иконки",
   "setting.icons.coloredicons.desc": "Использовать цвет клиента для иконок",
   "setting.icons.icongradient.name": "Переливание иконок",
-  "setting.icons.icongradient.desc": "Градиентная анимация для иконок"
+  "setting.icons.icongradient.desc": "Градиентная анимация для иконок",
+  "feature.armor.name": "Броня",
+  "feature.armor.desc": "Отображать прочность брони",
+  "feature.bossbars.name": "Полоски боссов",
+  "feature.bossbars.desc": "Настроить полоски здоровья боссов",
+  "feature.scoreboard.name": "Табло",
+  "feature.scoreboard.desc": "Настроить отображение табло",
+  "setting.scoreboard.showheader.name": "Показывать шапку",
+  "setting.scoreboard.showheader.desc": "Отображать шапку с названием",
+  "setting.scoreboard.darkenheader.name": "Затемнение шапки",
+  "setting.scoreboard.darkenheader.desc": "Сделать шапку темнее области контента",
+  "setting.scoreboard.header.name": "Шапка",
+  "setting.scoreboard.header.desc": "Настройки отображения шапки"
 }

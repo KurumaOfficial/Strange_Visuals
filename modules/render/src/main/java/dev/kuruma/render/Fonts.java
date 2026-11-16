@@ -40,6 +40,16 @@ public final class Fonts {
     }
 
     /** Height of one line of text in GUI units. */
+    /** Width of styled text; formatting does not change it. */
+    public static float width(FontFamily family, float size, net.minecraft.util.FormattedCharSequence text) {
+        StringBuilder plain = new StringBuilder();
+        text.accept((index, style, codePoint) -> {
+            plain.appendCodePoint(codePoint);
+            return true;
+        });
+        return width(family, size, plain);
+    }
+
     public static float lineHeight(FontFamily family, float size) {
         return face(family).lineHeight(size);
     }
