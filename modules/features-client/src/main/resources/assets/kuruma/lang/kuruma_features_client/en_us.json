@@ -191,5 +191,19 @@
   "setting.handtweaks.swingtype.option.smooth": "Smooth",
   "setting.handtweaks.swingtype.option.power": "Power",
   "setting.handtweaks.swingtype.option.feast": "Feast",
-  "setting.handtweaks.swingtype.option.custom": "Custom"
+  "setting.handtweaks.swingtype.option.custom": "Custom",
+  "feature.fakeplayer.name": "Fake Player",
+  "feature.fakeplayer.desc": "Fake player for testing",
+  "setting.fakeplayer.autototem.name": "Auto Totem",
+  "setting.fakeplayer.autototem.desc": "Automatically equip totem",
+  "setting.fakeplayer.regen.name": "Regen",
+  "setting.fakeplayer.regen.desc": "Enable regeneration",
+  "setting.fakeplayer.invisibility.name": "Invisibility",
+  "setting.fakeplayer.invisibility.desc": "Make the fake player invisible",
+  "setting.fakeplayer.armor.name": "Armor",
+  "setting.fakeplayer.armor.desc": "Equip armor pieces",
+  "setting.fakeplayer.armor.option.helmet": "Helmet",
+  "setting.fakeplayer.armor.option.chestplate": "Chestplate",
+  "setting.fakeplayer.armor.option.leggings": "Leggings",
+  "setting.fakeplayer.armor.option.boots": "Boots"
 }

@@ -1,0 +1,223 @@
+package dev.kuruma.features.client;
+
+import com.mojang.authlib.GameProfile;
+import dev.kuruma.api.client.Attacks;
+import dev.kuruma.api.client.TotemPops;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.MultiSelectSetting;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * The reference's FakePlayer: a copy of the player, seen by this client only, to try targeting,
+ * hit effects and totem pops on. Hitting it hurts it by the held weapon's damage (half again on a
+ * critical), it can wear netherite, regenerate, be invisible and pop a totem; it is gone once dead.
+ *
+ * <p>The damage is the player's own attack-damage attribute (weapon, Strength and Weakness), where
+ * the reference kept a table of tools; the copy has an id no server hands out, and a UUID of its
+ * own (1.21.11 does not draw a second entity with the player's) while wearing the player's skin.
+ */
+public final class FakePlayerFeature extends Feature implements Attacks.Listener {
+
+    public enum Armor {
+        HELMET(EquipmentSlot.HEAD, Items.NETHERITE_HELMET), CHESTPLATE(EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE),
+        LEGGINGS(EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS), BOOTS(EquipmentSlot.FEET, Items.NETHERITE_BOOTS);
+
+        final EquipmentSlot slot;
+        final net.minecraft.world.item.Item item;
+
+        Armor(EquipmentSlot slot, net.minecraft.world.item.Item item) {
+            this.slot = slot;
+            this.item = item;
+        }
+    }
+
+    private static final int FAKE_ID = Integer.MIN_VALUE + 1;
+
+    private final BooleanSetting autoTotem = settings().bool("autototem", false);
+    private final BooleanSetting regen = settings().bool("regen", true);
+    private final BooleanSetting invisibility = settings().bool("invisibility", false);
+    private final MultiSelectSetting<Armor> armor = settings().multiSelect("armor", Armor.class, List.of(Armor.values()), List.of());
+
+    private RemotePlayer fake;
+    private boolean critical;
+    private int regenTicks;
+    private int deadTicks;
+    private Attacks attacks;
+    private TotemPops pops;
+    private ServiceRegistry services;
+    private boolean pending;
+
+    public FakePlayerFeature() {
+        super("fakeplayer", FeatureCategory.CLIENT);
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        this.services = services;
+        attacks = services.require(Attacks.class);
+        pops = services.require(TotemPops.class);
+        attacks.addListener(this);
+        pending = true;
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        if (attacks != null) {
+            attacks.removeListener(this);
+        }
+        attacks = null;
+        pending = false;
+        destroy();
+        regenTicks = 0;
+        deadTicks = 0;
+    }
+
+    private void summon(Minecraft minecraft, LocalPlayer player) {
+        destroy();
+        // A UUID of its own: the level keeps one entity per UUID and would not draw a second one.
+        // The skin and the shown skin layers are still the player's.
+        fake = new RemotePlayer(minecraft.level, new GameProfile(java.util.UUID.randomUUID(), "[Fake]")) {
+            @Override
+            public net.minecraft.world.entity.player.PlayerSkin getSkin() {
+                LocalPlayer self = Minecraft.getInstance().player;
+                return self != null ? self.getSkin() : super.getSkin();
+            }
+
+            @Override
+            public boolean isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart part) {
+                LocalPlayer self = Minecraft.getInstance().player;
+                return self != null ? self.isModelPartShown(part) : super.isModelPartShown(part);
+            }
+
+            @Override
+            public boolean isPushable() {
+                return false;
+            }
+        };
+        fake.setId(FAKE_ID);
+        fake.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        fake.setYHeadRot(player.getYHeadRot());
+        fake.yBodyRot = player.yBodyRot;
+        fake.setHealth(player.getHealth());
+        fake.setShiftKeyDown(player.isShiftKeyDown());
+        fake.setPose(player.getPose());
+        minecraft.level.addEntity(fake);
+        dress();
+    }
+
+    private void destroy() {
+        if (fake != null) {
+            fake.discard();
+            fake = null;
+        }
+    }
+
+    private void dress() {
+        for (Armor piece : Armor.values()) {
+            fake.setItemSlot(piece.slot, armor.contains(piece) ? new ItemStack(piece.item) : ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    public void beforeAttack(Entity target) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        critical = player != null && player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
+            && !player.isInWater() && !player.hasEffect(MobEffects.BLINDNESS) && player.getDeltaMovement().y < 0
+            && !player.isPassenger();
+    }
+
+    @Override
+    public void afterAttack(Entity target) {
+        if (fake != null && target == fake && fake.hurtTime == 0) {
+            hit(Minecraft.getInstance());
+        }
+    }
+
+    private void hit(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null) {
+            return;
+        }
+        minecraft.level.playSound(player, fake.getX(), fake.getY(), fake.getZ(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1, 1);
+        fake.handleDamageEvent(minecraft.level.damageSources().generic());
+        float damage = player.getMainHandItem().isEmpty() ? 1 : (float) Math.max(0, player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (critical) {
+            damage *= 1.5f;
+            minecraft.level.playSound(player, fake.getX(), fake.getY(), fake.getZ(), SoundEvents.PLAYER_ATTACK_CRIT,
+                SoundSource.PLAYERS, 1, 1);
+            for (int i = 0; i < 5; i++) {
+                double dx = fake.getRandom().nextGaussian() * 0.02;
+                double dy = fake.getRandom().nextGaussian() * 0.02;
+                double dz = fake.getRandom().nextGaussian() * 0.02;
+                minecraft.level.addParticle(ParticleTypes.CRIT, fake.getX() + dx, fake.getY() + fake.getBbHeight() * 0.5 + dy,
+                    fake.getZ() + dz, dx, dy, dz);
+            }
+        }
+        if (autoTotem.get() && fake.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && fake.getHealth() + fake.getAbsorptionAmount() <= damage) {
+            fake.setHealth(1);
+            fake.setAbsorptionAmount(8);
+            fake.getOffhandItem().shrink(1);
+            minecraft.level.playSound(player, fake.getX(), fake.getY(), fake.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1, 1);
+            if (!pops.pop(fake)) {
+                minecraft.particleEngine.createTrackingEmitter(fake, ParticleTypes.TOTEM_OF_UNDYING, 30);
+            }
+            return;
+        }
+        float absorbed = Math.min(damage, fake.getAbsorptionAmount());
+        fake.setAbsorptionAmount(fake.getAbsorptionAmount() - absorbed);
+        fake.setHealth(Math.max(0, fake.getHealth() - (damage - absorbed)));
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) {
+            return;
+        }
+        if (pending && minecraft.player.isAlive()) {
+            pending = false;
+            summon(minecraft, minecraft.player);
+        }
+        if (fake == null) {
+            return;
+        }
+        if (fake.level() != minecraft.level) {
+            fake = null;
+            return;
+        }
+        boolean totem = fake.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+        if (autoTotem.get() && !totem) {
+            fake.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+        } else if (!autoTotem.get() && totem) {
+            fake.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }
+        if (regen.get() && ++regenTicks >= 10) {
+            regenTicks = 0;
+            if (fake.isAlive()) {
+                fake.setHealth(Math.min(fake.getHealth() + 10, 20));
+            }
+        }
+        fake.setInvisible(invisibility.get());
+        dress();
+        if (fake.isDeadOrDying() && ++deadTicks > 10) {
+            deadTicks = 0;
+            services.require(dev.kuruma.api.feature.FeatureCatalog.class).setEnabled(id(), false);
+        }
+    }
+}

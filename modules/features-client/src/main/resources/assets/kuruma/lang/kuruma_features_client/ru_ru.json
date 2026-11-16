@@ -191,5 +191,19 @@
   "setting.handtweaks.swingtype.option.smooth": "Плавный",
   "setting.handtweaks.swingtype.option.power": "Мощный",
   "setting.handtweaks.swingtype.option.feast": "Пир",
-  "setting.handtweaks.swingtype.option.custom": "Свой"
+  "setting.handtweaks.swingtype.option.custom": "Свой",
+  "feature.fakeplayer.name": "Фейковый игрок",
+  "feature.fakeplayer.desc": "Создать фейкового игрока для тестирования",
+  "setting.fakeplayer.autototem.name": "Авто тотем",
+  "setting.fakeplayer.autototem.desc": "Автоматически надевать тотем",
+  "setting.fakeplayer.regen.name": "Регенерация",
+  "setting.fakeplayer.regen.desc": "Включить регенерацию",
+  "setting.fakeplayer.invisibility.name": "Невидимость",
+  "setting.fakeplayer.invisibility.desc": "Сделать фейкового игрока невидимым",
+  "setting.fakeplayer.armor.name": "Броня",
+  "setting.fakeplayer.armor.desc": "Надеть элементы брони",
+  "setting.fakeplayer.armor.option.helmet": "Шлем",
+  "setting.fakeplayer.armor.option.chestplate": "Нагрудник",
+  "setting.fakeplayer.armor.option.leggings": "Поножи",
+  "setting.fakeplayer.armor.option.boots": "Ботинки"
 }
