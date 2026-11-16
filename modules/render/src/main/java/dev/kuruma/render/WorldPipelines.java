@@ -28,6 +28,8 @@ public final class WorldPipelines {
         TRANSLUCENT(BlendFunction.TRANSLUCENT),
         /** Added onto the scene (source alpha, one): light; black adds nothing. */
         ADD(BlendFunction.LIGHTNING),
+        /** Added in full (one, one): alpha does not dim it, only a fully clear pixel is left out. */
+        ADDITIVE(BlendFunction.ADDITIVE),
         /** Screen (one, one minus source colour): brightens like smoke in light, never past white. */
         SCREEN(new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR));
 

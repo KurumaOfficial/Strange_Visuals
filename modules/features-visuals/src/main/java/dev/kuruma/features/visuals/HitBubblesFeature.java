@@ -10,6 +10,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
@@ -18,6 +19,7 @@ import dev.kuruma.api.setting.MultiColorSetting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -29,7 +31,8 @@ import org.joml.Quaternionf;
 
 /**
  * The reference's HitBubbles: each hit leaves a glowing ring where it struck, facing back along
- * the swing, that grows in, holds, fades out and turns meanwhile.
+ * the swing, that grows in, holds, fades out and turns meanwhile. Or Strange Visuals' Hit Bubble
+ * ({@link StrangeHitBubbles}).
  */
 public final class HitBubblesFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -41,7 +44,26 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
 
     public enum AnimationType { FADE, SCALE, BOTH }
 
-    private final GroupSetting colors = settings().group("colors");
+    /** SOUP's bubbles, or Strange Visuals' Hit Bubble. */
+    public enum Variant { SOUP, STRANGE }
+
+    /** How Strange's ring is coloured. */
+    public enum StrangeRender { TEXTURE, SHADER }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final GroupSetting strangeGroup = settings().when(() -> variant.value() == Variant.STRANGE).group("strange");
+    private final EnumSetting<StrangeHitBubbles.Texture> strangeTexture = settings().in(strangeGroup)
+        .enumValue("strangetexture", StrangeHitBubbles.Texture.class, StrangeHitBubbles.Texture.BUBBLE_1);
+    private final EnumSetting<StrangeRender> strangeRender = settings().in(strangeGroup)
+        .enumValue("strangerender", StrangeRender.class, StrangeRender.TEXTURE);
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup)
+        .when(() -> strangeRender.value() == StrangeRender.SHADER)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final ColorSetting strangeColor = settings().in(strangeGroup)
+        .when(() -> strangeRender.value() == StrangeRender.TEXTURE).color("strangecolor", 0xFFFFFFFF);
+    private final StrangeHitBubbles strangeBubbles = new StrangeHitBubbles();
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -49,18 +71,18 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final EnumSetting<RingTexture> style = settings().enumValue("bubblestyle", RingTexture.class, RingTexture.PORTAL);
-    private final EnumSetting<AnimationType> animationType = settings().enumValue("animationtype", AnimationType.class, AnimationType.BOTH);
-    private final GroupSetting duration = settings().group("duration");
+    private final EnumSetting<RingTexture> style = settings().when(soup).enumValue("bubblestyle", RingTexture.class, RingTexture.PORTAL);
+    private final EnumSetting<AnimationType> animationType = settings().when(soup).enumValue("animationtype", AnimationType.class, AnimationType.BOTH);
+    private final GroupSetting duration = settings().when(soup).group("duration");
     private final FloatSetting appearDuration = settings().in(duration).floating("appearduration", 0.3f, 0.1f, 3.0f);
     private final FloatSetting existDuration = settings().in(duration).floating("existduration", 0.5f, 0.1f, 3.0f);
     private final FloatSetting disappearDuration = settings().in(duration).floating("disappearduration", 0.5f, 0.1f, 3.0f);
-    private final GroupSetting animation = settings().group("animation");
+    private final GroupSetting animation = settings().when(soup).group("animation");
     private final EnumSetting<Easing> appearEasing = settings().in(animation).enumValue("appearinterpolation", Easing.class, Easing.BOUNCE);
     private final EnumSetting<Easing> disappearEasing = settings().in(animation).enumValue("disappearinterpolation", Easing.class, Easing.SMOOTH);
     private final FloatSetting rotateSpeed = settings().in(animation).floating("rotatespeed", 2.0f, 0.5f, 5.0f);
     private final FloatSetting scale = settings().in(animation).floating("scale", 0.75f, 0.5f, 2.0f);
-    private final BooleanSetting onlyCrits = settings().bool("onlycrits", false);
+    private final BooleanSetting onlyCrits = settings().when(soup).bool("onlycrits", false);
 
     private final List<Bubble> bubbles = new ArrayList<>();
     private final Rings rings = new Rings();
@@ -100,6 +122,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         world = null;
         attacks = null;
         bubbles.clear();
+        strangeBubbles.clear();
     }
 
     private static boolean critical(LocalPlayer player) {
@@ -121,7 +144,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (target == null || player == null || onlyCrits.get() && !lastAttackCrit
-            || EffectLimits.of(overrides).skipModuleParticles()) {
+            || EffectLimits.of(overrides).skipModuleParticles() || variant.value() == Variant.STRANGE) {
             return;
         }
         if (!(minecraft.hitResult instanceof EntityHitResult hit) || hit.getEntity() != target) {
@@ -132,6 +155,14 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         float yaw = (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90f;
         float pitch = (float) -Math.toDegrees(Math.asin(direction.y));
         bubbles.add(new Bubble(point, -yaw, pitch, System.nanoTime(), (float) ThreadLocalRandom.current().nextDouble(1, 3)));
+    }
+
+    /** Strange's bubble comes when the hit is seen to land, on any living target. */
+    @Override
+    public void landed(Attacks.Hit hit) {
+        if (variant.value() == Variant.STRANGE && !EffectLimits.of(overrides).skipModuleParticles()) {
+            strangeBubbles.hit(hit.target());
+        }
     }
 
     private int[] palette() {
@@ -151,6 +182,11 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         if (EffectLimits.of(overrides).skipModuleParticles()) {
             // As the reference, bubbles already shown go when particles are turned off.
             bubbles.clear();
+            strangeBubbles.clear();
+        }
+        if (!strangeBubbles.isEmpty()) {
+            strangeBubbles.render(context, strangeTexture.value(),
+                strangeRender.value() == StrangeRender.SHADER ? shaderTheme.value() : null, strangeColor.get());
         }
         if (bubbles.isEmpty()) {
             return;

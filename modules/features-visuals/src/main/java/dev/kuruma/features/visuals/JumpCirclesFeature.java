@@ -3,29 +3,38 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.Easing;
+import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Jumps;
+import dev.kuruma.api.client.TotemPops;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.render.WorldTexture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The reference's JumpCircles: each jump leaves a glowing ring on the ground that grows in, stays,
  * fades out and turns slowly meanwhile. The ring is one of four textures added onto the scene,
  * coloured by the accent or by custom colours, as one flowing colour or running round its corners.
+ * Or Strange Visuals' JumpCircle ({@link StrangeJumpCircles}): a spinning circle and a ground scan, on
+ * a jump, a totem pop or a kill.
  */
 public final class JumpCirclesFeature extends Feature implements WorldRender.Listener {
 
@@ -37,7 +46,13 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public enum AnimationType { FADE, SCALE, BOTH }
 
-    private final GroupSetting colors = settings().group("colors");
+    /** SOUP's rings, or Strange Visuals' circle and scan. */
+    public enum Variant { SOUP, STRANGE }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -45,18 +60,50 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting appearance = settings().group("appearance");
+    private final GroupSetting appearance = settings().when(soup).group("appearance");
     private final EnumSetting<RingTexture> circleStyle = settings().in(appearance).enumValue("circlestyle", RingTexture.class, RingTexture.DEFAULT);
     private final EnumSetting<AnimationType> animationType = settings().in(appearance).enumValue("animationtype", AnimationType.class, AnimationType.BOTH);
-    private final GroupSetting duration = settings().group("duration");
+    private final GroupSetting duration = settings().when(soup).group("duration");
     private final FloatSetting appearDuration = settings().in(duration).floating("appearduration", 1.0f, 0.1f, 3.0f);
     private final FloatSetting existDuration = settings().in(duration).floating("existduration", 1.5f, 0.1f, 3.0f);
     private final FloatSetting disappearDuration = settings().in(duration).floating("disappearduration", 1.0f, 0.1f, 3.0f);
-    private final GroupSetting animation = settings().group("animation");
+    private final GroupSetting animation = settings().when(soup).group("animation");
     private final EnumSetting<Easing> appearEasing = settings().in(animation).enumValue("appearinterpolation", Easing.class, Easing.BOUNCE);
     private final EnumSetting<Easing> disappearEasing = settings().in(animation).enumValue("disappearinterpolation", Easing.class, Easing.SMOOTH);
     private final FloatSetting rotateSpeed = settings().in(animation).floating("rotatespeed", 2.0f, 0.5f, 5.0f);
     private final FloatSetting circleScale = settings().in(animation).floating("circlescale", 1.0f, 0.5f, 3.0f);
+    // Strange Visuals' JumpCircle, with its defaults.
+    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final EnumSetting<StrangeJumpCircles.Effect> effect = settings().in(strangeGroup)
+        .enumValue("effect", StrangeJumpCircles.Effect.class, StrangeJumpCircles.Effect.BOTH);
+    private final BooleanSetting jumpTrigger = settings().in(strangeGroup).bool("triggerjump", true);
+    private final BooleanSetting onTotem = settings().in(strangeGroup).bool("triggertotem", true);
+    private final BooleanSetting onKill = settings().in(strangeGroup).bool("triggerkill", false);
+    private final ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
+    private final ColorSetting strangeAccent = settings().in(strangeGroup).color("strangeaccent", 0xFFFFFFFF);
+    private final BooleanSetting shaderColors = settings().in(strangeGroup).bool("shadercolors", false);
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaderColors::get)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final FloatSetting strangeRadius = settings().in(strangeGroup)
+        .when(() -> effect.value() != StrangeJumpCircles.Effect.SCAN).floating("strangeradius", 1.0f, 0.55f, 2.5f);
+    private final BooleanSupplier scanShown = () -> effect.value() != StrangeJumpCircles.Effect.CIRCLE;
+    private final FloatSetting scanRadius = settings().in(strangeGroup).when(scanShown).floating("scanradius", 14, 6, 28);
+    private final FloatSetting scanWidth = settings().in(strangeGroup).when(scanShown).floating("scanwidth", 1.4f, 0.4f, 3.5f);
+    private final FloatSetting scanLifetime = settings().in(strangeGroup).when(scanShown).floating("scanlifetime", 1.2f, 0.5f, 3.0f);
+    private final IntSetting scanSegments = settings().in(strangeGroup).when(scanShown).integer("scansegments", 56, 24, 96);
+    private final FloatSetting scanWave = settings().in(strangeGroup).when(scanShown).floating("scanwave", 0.18f, 0.0f, 0.6f);
+    private final StrangeJumpCircles strangeCircles = new StrangeJumpCircles();
+    private final TotemPops.Listener popListener = this::popped;
+    private final Attacks.Listener killListener = new Attacks.Listener() {
+        @Override
+        public void landed(Attacks.Hit hit) {
+            if (variant.value() == Variant.STRANGE && onKill.get() && hit.killed()) {
+                strangeCircles.spawn(hit.target().position().add(0.0, 0.04, 0.0), look());
+            }
+        }
+    };
+    private TotemPops pops;
+    private Attacks attacks;
 
     private final List<Circle> circles = new ArrayList<>();
     private final Rings rings = new Rings();
@@ -79,8 +126,12 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         theme = services.require(ClientTheme.class);
         jumps = services.require(Jumps.class);
         world = services.require(WorldRender.class);
+        pops = services.require(TotemPops.class);
+        attacks = services.require(Attacks.class);
         jumps.addListener(onJump);
         world.addListener(this);
+        pops.addListener(popListener);
+        attacks.addListener(killListener);
     }
 
     @Override
@@ -91,13 +142,41 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         if (world != null) {
             world.removeListener(this);
         }
+        if (pops != null) {
+            pops.removeListener(popListener);
+        }
+        if (attacks != null) {
+            attacks.removeListener(killListener);
+        }
         jumps = null;
         world = null;
+        pops = null;
+        attacks = null;
         circles.clear();
+        strangeCircles.clear();
+    }
+
+    private StrangeJumpCircles.Look look() {
+        return new StrangeJumpCircles.Look(effect.value(), strangeColor.get(), strangeAccent.get(),
+            shaderColors.get() ? shaderTheme.value() : null, strangeRadius.get(), scanRadius.get(), scanWidth.get(),
+            scanLifetime.get(), scanSegments.get(), scanWave.get());
+    }
+
+    private boolean popped(Entity entity) {
+        if (variant.value() == Variant.STRANGE && onTotem.get() && entity != null) {
+            strangeCircles.spawn(entity.position().add(0.0, 0.04, 0.0), look());
+        }
+        return false;
     }
 
     private void jumped() {
         var player = Minecraft.getInstance().player;
+        if (variant.value() == Variant.STRANGE) {
+            if (player != null && jumpTrigger.get()) {
+                strangeCircles.spawn(player.position().add(0.0, 0.05, 0.0), look());
+            }
+            return;
+        }
         if (player != null) {
             circles.add(new Circle(player.position(), System.nanoTime(),
                 (float) (ThreadLocalRandom.current().nextDouble() * 2 + 1)));
@@ -106,6 +185,11 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     @Override
     public void render(WorldRender.Context context) {
+        if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null) {
+            strangeCircles.clear();
+        } else if (!strangeCircles.isEmpty()) {
+            strangeCircles.render(context, look());
+        }
         if (circles.isEmpty()) {
             return;
         }

@@ -9,6 +9,8 @@ import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
@@ -75,7 +77,48 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
 
     private static final WorldTexture FIREFLY = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
 
-    private final GroupSetting colors = settings().group("colors");
+    /** SOUP's particles, or Strange Visuals' World Particles and FireFly. */
+    public enum Variant { SOUP, STRANGE }
+
+    /** Strange's particles coloured by the colour, or by a shader theme. */
+    public enum StrangeStyle { CUSTOM, THEME }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final GroupSetting worldGroup = settings().when(() -> variant.value() == Variant.STRANGE).group("strangeworld");
+    private final BooleanSetting worldOn = settings().in(worldGroup).bool("worldparticles", true);
+    private final EnumSetting<StrangeStyle> worldStyle = settings().in(worldGroup).when(worldOn::get)
+        .enumValue("worldstyle", StrangeStyle.class, StrangeStyle.CUSTOM);
+    private final ColorSetting worldColor = settings().in(worldGroup)
+        .when(() -> worldOn.get() && worldStyle.value() == StrangeStyle.CUSTOM).color("worldcolor", 0xFF83A6E8);
+    private final EnumSetting<StrangeParticles.Type> worldType = settings().in(worldGroup)
+        .when(() -> worldOn.get() && worldStyle.value() == StrangeStyle.CUSTOM)
+        .enumValue("worldtype", StrangeParticles.Type.class, StrangeParticles.Type.BLOOM);
+    private final EnumSetting<StrangeShaderTheme> worldTheme = settings().in(worldGroup)
+        .when(() -> worldOn.get() && worldStyle.value() == StrangeStyle.THEME)
+        .enumValue("worldtheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final FloatSetting worldSize = settings().in(worldGroup).when(worldOn::get).floating("worldsize", 0.5f, 0.0f, 1.0f);
+    private final GroupSetting fireflyStrange = settings().when(() -> variant.value() == Variant.STRANGE).group("strangefirefly");
+    private final BooleanSetting fireflyOn = settings().in(fireflyStrange).bool("fireflies", false);
+    private final IntSetting ffCount = settings().in(fireflyStrange).when(fireflyOn::get).integer("ffcount", 80, 20, 220);
+    private final FloatSetting ffRange = settings().in(fireflyStrange).when(fireflyOn::get).floating("ffrange", 24, 8, 50);
+    private final FloatSetting ffSize = settings().in(fireflyStrange).when(fireflyOn::get).floating("ffsize", 0.12f, 0.04f, 0.34f);
+    private final FloatSetting ffSpeed = settings().in(fireflyStrange).when(fireflyOn::get).floating("ffspeed", 1.0f, 0.25f, 3.0f);
+    private final IntSetting ffAlpha = settings().in(fireflyStrange).when(fireflyOn::get).integer("ffalpha", 180, 35, 255);
+    private final IntSetting ffTrailLength = settings().in(fireflyStrange).when(fireflyOn::get).integer("fftraillength", 16, 4, 28);
+    private final IntSetting ffTrailLife = settings().in(fireflyStrange).when(fireflyOn::get).integer("fftraillife", 1500, 500, 2600);
+    private final BooleanSetting ffRainbow = settings().in(fireflyStrange).when(fireflyOn::get).bool("ffrainbow", false);
+    private final BooleanSetting ffShader = settings().in(fireflyStrange).when(fireflyOn::get).bool("ffshadercolors", true);
+    private final EnumSetting<StrangeShaderTheme> ffTheme = settings().in(fireflyStrange).when(() -> fireflyOn.get() && ffShader.get())
+        .enumValue("fftheme", StrangeShaderTheme.class, StrangeShaderTheme.SOLARIS);
+    private final ColorSetting ffColor = settings().in(fireflyStrange).when(fireflyOn::get).color("ffcolor", 0xFFFFD273);
+    private final StrangeWorldParticles strangeWorld = new StrangeWorldParticles();
+    private final StrangeFireflies strangeFireflies = new StrangeFireflies();
+    private boolean active;
+    private boolean listening;
+    private boolean fireflyShown;
+
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -83,25 +126,25 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting appearance = settings().group("appearance");
+    private final GroupSetting appearance = settings().when(soup).group("appearance");
     private final MultiSelectSetting<Look> looks = settings().in(appearance).multiSelect("mode", Look.class,
         List.of(Look.values()), List.of(Look.STARS));
     private final MultiSelectSetting<Physics> motions = settings().in(appearance).multiSelect("physics", Physics.class,
         List.of(Physics.FALL, Physics.FLY, Physics.EMERGE), List.of(Physics.FLY));
-    private final GroupSetting regular = settings().when(() -> any(Look::regular)).group("regular");
+    private final GroupSetting regular = settings().when(() -> soup.getAsBoolean() && any(Look::regular)).group("regular");
     private final IntSetting regularCount = settings().in(regular).integer("regularcount", 100, 20, 500);
     private final FloatSetting regularScale = settings().in(regular).floating("regularscale", 2.5f, 0.1f, 15);
-    private final GroupSetting fireflyGroup = settings().when(() -> looks.contains(Look.FIREFLY)).group("firefly");
+    private final GroupSetting fireflyGroup = settings().when(() -> soup.getAsBoolean() && looks.contains(Look.FIREFLY)).group("firefly");
     private final IntSetting fireflyCount = settings().in(fireflyGroup).integer("fireflycount", 30, 10, 100);
     private final FloatSetting fireflyScale = settings().in(fireflyGroup).floating("fireflyscale", 1, 0.3f, 3);
     private final IntSetting trailLength = settings().in(fireflyGroup).integer("fireflytraillength", 20, 5, 60);
-    private final GroupSetting geometrics = settings().when(() -> any(Look::shape)).group("geometrics");
+    private final GroupSetting geometrics = settings().when(() -> soup.getAsBoolean() && any(Look::shape)).group("geometrics");
     private final IntSetting geometricsCount = settings().in(geometrics).integer("geometricscount", 50, 10, 200);
     private final FloatSetting geometricsScale = settings().in(geometrics).floating("geometricsscale", 2, 0.5f, 15);
-    private final GroupSetting networkGroup = settings().when(() -> looks.contains(Look.NETWORK)).group("network");
+    private final GroupSetting networkGroup = settings().when(() -> soup.getAsBoolean() && looks.contains(Look.NETWORK)).group("network");
     private final FloatSetting linkDistance = settings().in(networkGroup).floating("linkdistance", 5, 2, 8);
     private final IntSetting maxLinks = settings().in(networkGroup).integer("maxlinks", 5, 1, 10);
-    private final GroupSetting spawn = settings().group("spawn");
+    private final GroupSetting spawn = settings().when(soup).group("spawn");
     private final FloatSetting spawnRadius = settings().in(spawn).floating("spawnradius", 25, 10, 40);
     private final FloatSetting spawnHeight = settings().in(spawn).floating("spawnheight", 4, 2, 20);
 
@@ -138,16 +181,26 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
         overrides = services.require(Overrides.class);
-        world.addListener(this);
+        active = true;
+        if (!listening) {
+            world.addListener(this);
+            listening = true;
+        }
     }
 
+    /**
+     * Strange's fireflies fade out over about 0.6 s when turned off, as the reference's do: the
+     * world listener stays until they are gone.
+     */
     @Override
     public void onDisable(ServiceRegistry services) {
-        if (world != null) {
-            world.removeListener(this);
+        active = false;
+        updateFireflies();
+        if (!strangeFireflies.showing()) {
+            stopListening();
         }
-        world = null;
         sight = null;
+        strangeWorld.clear();
         particles.clear();
         shapes.clear();
         fireflies.clear();
@@ -165,11 +218,47 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         return result;
     }
 
+    private void stopListening() {
+        if (world != null && listening) {
+            world.removeListener(this);
+        }
+        listening = false;
+    }
+
+    private void updateFireflies() {
+        boolean wanted = active && variant.value() == Variant.STRANGE && fireflyOn.get();
+        if (wanted != fireflyShown) {
+            fireflyShown = wanted;
+            strangeFireflies.switchTo(wanted);
+        }
+    }
+
+    private StrangeFireflies.Look fireflyLook() {
+        return new StrangeFireflies.Look(ffCount.get(), ffRange.get(), ffSize.get(), ffSpeed.get(), ffAlpha.get(),
+            ffTrailLength.get(), ffTrailLife.get(), ffRainbow.get(), ffShader.get() ? ffTheme.value() : null, ffColor.get());
+    }
+
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) {
+            return;
+        }
+        updateFireflies();
+        strangeFireflies.tick(fireflyLook());
+        EffectLimits strangeLimits = EffectLimits.of(overrides);
+        if (variant.value() == Variant.STRANGE && worldOn.get() && strangeLimits.particles(1) > 0) {
+            strangeWorld.tick(new StrangeWorldParticles.Look(worldStyle.value() == StrangeStyle.THEME ? worldTheme.value() : null,
+                worldColor.get(), worldType.value(), worldSize.get(), strangeLimits.particleMultiplier(),
+                strangeLimits.limitWorldEffects()));
+        } else {
+            strangeWorld.clear();
+        }
+        if (variant.value() == Variant.STRANGE) {
+            particles.clear();
+            shapes.clear();
+            fireflies.clear();
             return;
         }
         List<Look> chosen = looks.value().selected();
@@ -233,6 +322,19 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
 
     @Override
     public void render(WorldRender.Context context) {
+        if (!active) {
+            // Only the fireflies' fade-out is left to draw.
+            strangeFireflies.render(context, fireflyLook());
+            if (!strangeFireflies.showing()) {
+                strangeFireflies.clear();
+                stopListening();
+            }
+            return;
+        }
+        strangeWorld.render(context);
+        if (strangeFireflies.showing()) {
+            strangeFireflies.render(context, fireflyLook());
+        }
         sight = context.frustum();
         ParticleColors colors = new ParticleColors(theme.accent(), palette(), colorAnimation.value() == ColorAnimation.VERTEX,
             System.currentTimeMillis());

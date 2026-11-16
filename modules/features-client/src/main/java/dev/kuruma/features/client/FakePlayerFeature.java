@@ -111,6 +111,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
             }
         };
         fake.setId(FAKE_ID);
+        fake.addTag(dev.kuruma.api.client.ClientEntities.FAKE_PLAYER_TAG);
         fake.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         fake.setYHeadRot(player.getYHeadRot());
         fake.yBodyRot = player.yBodyRot;
