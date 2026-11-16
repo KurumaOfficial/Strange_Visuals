@@ -3,6 +3,7 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.PlayerDecorations;
 import dev.kuruma.api.feature.Feature;
@@ -27,8 +28,18 @@ import org.joml.Vector3f;
  * The reference's ChinaHat: a translucent cone on the player's head, turning with it and spinning
  * slowly, coloured by the accent or by up to four colours spread round the brim, darker underneath,
  * with a darker rim line; on friends too if wanted.
+ *
+ * <p>The Strange variant is Strange Visuals' hat ({@link StrangeHat}): an upright cone standing on
+ * the head in the world, in one colour, two alternating colours (turning if wanted) or a shader
+ * theme, with an outline; hidden on oneself in first person, as there.
  */
 public final class ChinaHatFeature extends Feature implements PlayerDecorations.Decoration {
+
+    /** SOUP's hat on the head model, or Strange Visuals' hat. */
+    public enum Variant { SOUP, STRANGE }
+
+    /** Degrees a second the two-colour Strange hat turns at speed 1: the reference's per-frame step at 60 frames a second. */
+    private static final float SPIN_PER_SECOND = 15.0f;
 
     public enum ColorMode { SYNC, CUSTOM }
 
@@ -50,17 +61,46 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
         }
     }
 
-    private final GroupSetting colors = settings().group("colors");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .enumValue("colorcount", ColorCount.class, ColorCount.QUARTET);
     private final MultiColorSetting customColors = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
-    private final GroupSetting alpha = settings().group("alpha");
+    private final GroupSetting alpha = settings().when(soup).group("alpha");
     private final FloatSetting centerAlpha = settings().in(alpha).floating("centeralpha", 1, 0, 1);
     private final FloatSetting edgeAlpha = settings().in(alpha).floating("edgealpha", 0.4f, 0, 1);
     private final dev.kuruma.api.setting.BooleanSetting onFriends = settings().bool("renderonfriends", false);
-    private final FloatSetting rotationSpeed = settings().floating("rotationspeed", -0.2f, -3, 3);
+    private final FloatSetting rotationSpeed = settings().when(soup).floating("rotationspeed", -0.2f, -3, 3);
+    // Strange Visuals' hat, with its defaults.
+    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final EnumSetting<StrangeHat.ColorMode> strangeMode = settings().in(strangeGroup)
+        .enumValue("strangecolormode", StrangeHat.ColorMode.class, StrangeHat.ColorMode.ONE);
+    private final java.util.function.BooleanSupplier shaded = () -> strangeMode.value() == StrangeHat.ColorMode.SHADER;
+    private final java.util.function.BooleanSupplier twoColors = () -> strangeMode.value() == StrangeHat.ColorMode.TWO;
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaded)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final dev.kuruma.api.setting.ColorSetting firstColor = settings().in(strangeGroup).when(() -> !shaded.getAsBoolean())
+        .color("color1", 0xFF83A6E8);
+    private final dev.kuruma.api.setting.ColorSetting secondColor = settings().in(strangeGroup).when(twoColors)
+        .color("color2", 0xFFE883A6);
+    private final dev.kuruma.api.setting.IntSetting strangeAlpha = settings().in(strangeGroup).integer("strangealpha", 255, 0, 255);
+    private final dev.kuruma.api.setting.IntSetting segments = settings().in(strangeGroup).integer("segments", 120, 60, 240);
+    private final FloatSetting height = settings().in(strangeGroup).floating("height", 0.25f, 0.1f, 0.5f);
+    private final FloatSetting width = settings().in(strangeGroup).floating("width", 0.55f, 0.3f, 1.0f);
+    private final dev.kuruma.api.setting.BooleanSetting outline = settings().in(strangeGroup).bool("outline", true);
+    private final FloatSetting outlineWidth = settings().in(strangeGroup).when(outline::get).floating("outlinewidth", 2.5f, 1.0f, 5.0f);
+    private final dev.kuruma.api.setting.BooleanSetting rotate = settings().in(strangeGroup).when(twoColors).bool("rotate", true);
+    private final FloatSetting spinSpeed = settings().in(strangeGroup).when(() -> twoColors.getAsBoolean() && rotate.get())
+        .floating("strangerotationspeed", 1.0f, 0.1f, 5.0f);
+    private final StrangeHat strangeHat = new StrangeHat();
+    private final dev.kuruma.api.client.WorldRender.Listener strangeDrawer = this::drawStrange;
+    private dev.kuruma.api.client.WorldRender worldRender;
+    private float spin;
+    private long lastSpin;
     private final int[] segmentColors = new int[SEGMENTS + 1];
     private final Vector3f normal = new Vector3f();
     private PlayerDecorations decorations;
@@ -77,6 +117,8 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
         decorations = services.require(PlayerDecorations.class);
         friends = services.require(dev.kuruma.api.client.Friends.class);
         decorations.add(this);
+        worldRender = services.require(dev.kuruma.api.client.WorldRender.class);
+        worldRender.addListener(strangeDrawer);
     }
 
     @Override
@@ -85,6 +127,39 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
             decorations.remove(this);
         }
         decorations = null;
+        if (worldRender != null) {
+            worldRender.removeListener(strangeDrawer);
+        }
+        worldRender = null;
+        spin = 0;
+        lastSpin = 0;
+    }
+
+    private void drawStrange(dev.kuruma.api.client.WorldRender.Context context) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (variant.value() != Variant.STRANGE || minecraft.player == null || minecraft.level == null) {
+            lastSpin = 0;
+            return;
+        }
+        long now = System.nanoTime();
+        if (strangeMode.value() == StrangeHat.ColorMode.TWO && rotate.get()) {
+            float seconds = lastSpin == 0 ? 0 : (now - lastSpin) / 1.0e9f;
+            spin = (spin + spinSpeed.get() * SPIN_PER_SECOND * seconds) % 360.0f;
+        }
+        lastSpin = now;
+        StrangeHat.Look look = new StrangeHat.Look(strangeMode.value(), shaderTheme.value(), firstColor.value(),
+            secondColor.value(), strangeAlpha.get(), segments.get(), height.get(), width.get(), outline.get(),
+            outlineWidth.get(), strangeMode.value() == StrangeHat.ColorMode.TWO && rotate.get() ? spin : 0);
+        if (!minecraft.options.getCameraType().isFirstPerson()) {
+            strangeHat.draw(context, minecraft.player, look);
+        }
+        if (onFriends.get()) {
+            for (net.minecraft.world.entity.player.Player other : minecraft.level.players()) {
+                if (other != minecraft.player && friends.isFriend(other)) {
+                    strangeHat.draw(context, other, look);
+                }
+            }
+        }
     }
 
     /** The colour at {@code degrees} round the brim: custom colours blended in turn, or the accent. */
@@ -130,7 +205,7 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) {
+        if (variant.value() != Variant.SOUP || minecraft.player == null || minecraft.level == null) {
             return;
         }
         if (state.id != minecraft.player.getId()
