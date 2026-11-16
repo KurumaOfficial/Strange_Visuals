@@ -1,5 +1,6 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
@@ -23,7 +24,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * The reference's TargetHud: the player under the crosshair, kept for {@code livetime} seconds
@@ -38,6 +42,8 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
 
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Style> style = settings().in(appearance).enumValue("style", Style.class, Style.DEFAULT);
+    private final EnumSetting<DisplayMode> displayMode = settings().in(appearance)
+        .enumValue("displaymode", DisplayMode.class, DisplayMode.TWO_D);
     private final FloatSetting liveTime = settings().floating("livetime", 1, 0, 5);
     private final GroupSetting display = settings().group("display");
     private final FloatSetting scale = settings().in(display).floating("scale", 1, 0.5f, 2);
@@ -45,6 +51,9 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
     private final EnumSetting<Easing> easing = settings().in(display).enumValue("animationtype", Easing.class, Easing.DECELERATE);
     private final EnumSetting<Motion> motion = settings().in(display).enumValue("animationmode", Motion.class, Motion.BOTH);
     private final IntSetting speed = settings().in(display).integer("animationspeed", 200, 50, 500);
+    private final GroupSetting position3d = settings().when(() -> displayMode.value() == DisplayMode.THREE_D).group("position3d");
+    private final EnumSetting<Anchor> anchor = settings().in(position3d).enumValue("anchor3d", Anchor.class, Anchor.HEAD);
+    private final FloatSetting xOffset = settings().in(position3d).floating("xoffset3d", 0, -100, 100);
     private final GroupSetting particleGroup = settings().group("particlegroup");
     private final BooleanSetting particles = settings().in(particleGroup).bool("particles", true);
     private final EnumSetting<SpawnAt> spawnAt = settings().in(particleGroup).enumValue("particlespawnloc", SpawnAt.class, SpawnAt.FACE);
@@ -78,12 +87,16 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
     private boolean burst;
     private ItemStack usedItem = ItemStack.EMPTY;
 
+    private final Vector3f point = new Vector3f();
+    private WorldProjection projection;
+
     public TargetHudFeature() {
         super("targethud", FeatureCategory.HUD);
     }
 
     @Override
     public void onEnable(ServiceRegistry services) {
+        projection = services.require(WorldProjection.class);
         services.require(Hud.class).show(HudElements.TARGET_HUD, this);
     }
 
@@ -120,7 +133,8 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
             shown = minecraft.player;
             showing = true;
         } else {
-            showing = display != null;
+            // In 3D the panel shows only while the player can see the target close by, as the reference.
+            showing = display != null && (displayMode.value() == DisplayMode.TWO_D || seen(minecraft, display));
         }
         // The reference bursts only for a looked-at target; counting the previewed player too lets
         // the particle settings be tried in the chat screen.
@@ -187,7 +201,76 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
 
     @Override
     public boolean hasContent() {
-        return shown != null;
+        return shown != null && (displayMode.value() == DisplayMode.TWO_D || !Float.isNaN(worldCenterX()));
+    }
+
+    private static boolean seen(Minecraft minecraft, Player target) {
+        return minecraft.player != null && minecraft.player.position().distanceTo(target.position()) <= 16
+            && minecraft.player.hasLineOfSight(target);
+    }
+
+    @Override
+    public boolean worldAnchored() {
+        return displayMode.value() == DisplayMode.THREE_D;
+    }
+
+    private float partial() {
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    }
+
+    /**
+     * The middle of the target's box on screen: its eight corners, grown by a tenth of a block,
+     * projected; NaN unless the anchor point itself is in front of the camera.
+     */
+    @Override
+    public float worldCenterX() {
+        if (shown == null || projection == null) {
+            return Float.NaN;
+        }
+        float partial = partial();
+        Vec3 at = shown.getPosition(partial);
+        AABB box = shown.getBoundingBox().move(at.x - shown.getX(), at.y - shown.getY(), at.z - shown.getZ())
+            .inflate(0.1);
+        if (!projection.project(at.x, at.y + anchorHeight(box.getYsize() - 0.2), at.z, point)) {
+            return Float.NaN;
+        }
+        float min = Float.MAX_VALUE;
+        float max = -Float.MAX_VALUE;
+        for (int corner = 0; corner < 8; corner++) {
+            double x = (corner & 1) == 0 ? box.minX : box.maxX;
+            double y = (corner & 2) == 0 ? box.minY : box.maxY;
+            double z = (corner & 4) == 0 ? box.minZ : box.maxZ;
+            if (projection.project(x, y, z, point)) {
+                min = Math.min(min, point.x);
+                max = Math.max(max, point.x);
+            }
+        }
+        return min > max ? Float.NaN : (min + max) / 2 + xOffset.get();
+    }
+
+    @Override
+    public float worldCenterY(float height) {
+        if (shown == null || projection == null) {
+            return Float.NaN;
+        }
+        Vec3 at = shown.getPosition(partial());
+        if (!projection.project(at.x, at.y + anchorHeight(shown.getBoundingBox().getYsize()), at.z, point)) {
+            return Float.NaN;
+        }
+        return switch (anchor.value()) {
+            case HEAD -> point.y - height / 2 - 5;
+            case BODY -> point.y;
+            case FEET -> point.y + height / 2 + 5;
+        };
+    }
+
+    /** The anchor's height above the feet, as the reference: 85 % of the box, its middle, or a tenth of a block. */
+    private double anchorHeight(double boxHeight) {
+        return switch (anchor.value()) {
+            case HEAD -> boxHeight * 0.85;
+            case BODY -> boxHeight * 0.5;
+            case FEET -> 0.1;
+        };
     }
 
     @Override

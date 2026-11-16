@@ -48,7 +48,16 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
 
     @Override
     public void measure(TargetHudView view, HudBox box) {
-        box.size(width(view) * view.scale(), height(view) * view.scale());
+        float width = width(view) * view.scale();
+        float height = height(view) * view.scale();
+        box.size(width, height);
+        if (view.worldAnchored()) {
+            float x = view.worldCenterX();
+            float y = view.worldCenterY(height);
+            if (!Float.isNaN(x) && !Float.isNaN(y)) {
+                box.pin(x - width / 2, y - height / 2);
+            }
+        }
     }
 
     private static float ease(TargetHudView.Easing easing, float t) {

@@ -465,5 +465,18 @@
   "setting.tablist.friendcolor.name": "Цвет фона друзей",
   "setting.tablist.friendcolor.desc": "Цвет фона для ников друзей в табличке",
   "setting.tablist.friendcolormode.option.sync": "Синхронно",
-  "setting.tablist.friendcolormode.option.custom": "Свой"
+  "setting.tablist.friendcolormode.option.custom": "Свой",
+  "setting.targethud.displaymode.name": "Режим отображения",
+  "setting.targethud.displaymode.desc": "Режим отображения",
+  "setting.targethud.anchor3d.name": "3D Привязка",
+  "setting.targethud.anchor3d.desc": "Выбрать часть цели для привязки в 3D режиме",
+  "setting.targethud.xoffset3d.name": "3D смещение X",
+  "setting.targethud.xoffset3d.desc": "Горизонтальное смещение относительно центра цели",
+  "setting.targethud.position3d.name": "3D Позиция",
+  "setting.targethud.position3d.desc": "Настройки позиции для 3D режима",
+  "setting.targethud.displaymode.option.two_d": "2D",
+  "setting.targethud.displaymode.option.three_d": "3D",
+  "setting.targethud.anchor3d.option.head": "Голова",
+  "setting.targethud.anchor3d.option.body": "Тело",
+  "setting.targethud.anchor3d.option.feet": "Ноги"
 }

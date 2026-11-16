@@ -465,5 +465,18 @@
   "setting.tablist.friendcolor.name": "Friend Background Color",
   "setting.tablist.friendcolor.desc": "Background color for friend names in player list",
   "setting.tablist.friendcolormode.option.sync": "Sync",
-  "setting.tablist.friendcolormode.option.custom": "Custom"
+  "setting.tablist.friendcolormode.option.custom": "Custom",
+  "setting.targethud.displaymode.name": "Display Mode",
+  "setting.targethud.displaymode.desc": "Display mode",
+  "setting.targethud.anchor3d.name": "3D Anchor",
+  "setting.targethud.anchor3d.desc": "Target anchor point in 3D",
+  "setting.targethud.xoffset3d.name": "3D X Offset",
+  "setting.targethud.xoffset3d.desc": "Horizontal target offset",
+  "setting.targethud.position3d.name": "3D Position",
+  "setting.targethud.position3d.desc": "Position settings for 3D mode",
+  "setting.targethud.displaymode.option.two_d": "2D",
+  "setting.targethud.displaymode.option.three_d": "3D",
+  "setting.targethud.anchor3d.option.head": "Head",
+  "setting.targethud.anchor3d.option.body": "Body",
+  "setting.targethud.anchor3d.option.feet": "Feet"
 }

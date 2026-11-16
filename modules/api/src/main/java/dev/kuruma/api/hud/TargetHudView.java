@@ -15,6 +15,11 @@ public interface TargetHudView extends HudView {
 
     enum Easing { DECELERATE, LINEAR, EASE_IN_OUT }
 
+    /** 2D: where the player put the panel; 3D: over the target in the world. */
+    enum DisplayMode { TWO_D, THREE_D }
+
+    enum Anchor { HEAD, BODY, FEET }
+
     /** What the show and hide animation changes. */
     enum Motion { SCALE, FADE, BOTH }
 
@@ -48,6 +53,25 @@ public interface TargetHudView extends HudView {
 
     /** Whether a target is shown; the renderer animates the change. */
     boolean showing();
+
+    /** Whether the panel stands over the target in the world (3D) rather than where the player put it. */
+    default boolean worldAnchored() {
+        return false;
+    }
+
+    /**
+     * In 3D, where the panel's centre goes this frame, in GUI units: over the middle of the
+     * target's box on screen, at its anchor, moved by the X offset; NaN when the target is not on
+     * screen. {@code height} is the panel's drawn height, to keep a head or feet anchor clear of it.
+     */
+    default float worldCenterX() {
+        return Float.NaN;
+    }
+
+    /** See {@link #worldCenterX()}. */
+    default float worldCenterY(float height) {
+        return Float.NaN;
+    }
 
     String name();
 

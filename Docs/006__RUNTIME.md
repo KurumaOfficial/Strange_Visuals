@@ -59,7 +59,7 @@
 | `WorldRender` | `WorldRenderDispatcher` | Рисование в мире раз в кадр (ADR-0016) |
 | `PlayerDecorations` | `PlayerDecorationDispatcher` | Слой рендера игроков (ADR-0016) |
 | `Jumps`, `TotemPops` | диспетчеры | Прыжки игрока; поп тотема с возможностью заменить ванильные частицы (ADR-0016) |
-| `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017) |
+| `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017); пользуются Gps и TargetHud в режиме 3D (ADR-0014) |
 | `ClientCommands` | `ClientCommandDispatcher` | Свои команды клиента `/имя …` (ADR-0017) |
 | `Friends` | `FriendList` | Друзья по нику, блок `friends` конфига, команда `/friend` (ADR-0018) |
 
