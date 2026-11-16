@@ -49,6 +49,14 @@ public final class RuntimeBridge {
             && KurumaRuntime.services().require(dev.kuruma.api.client.TotemPops.class).pop(entity);
     }
 
+    /** Tells the crystal look, if any, that an end crystal left the world. */
+    public static void crystalRemoved(net.minecraft.world.entity.Entity crystal) {
+        dev.kuruma.api.client.CrystalLook look = override(dev.kuruma.api.client.OverrideSlots.CRYSTAL_LOOK);
+        if (look != null) {
+            look.removed(crystal);
+        }
+    }
+
     /** Tells the client the local player jumped. */
     public static void jumped() {
         if (KurumaRuntime.isReady()) {

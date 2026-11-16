@@ -9,6 +9,7 @@
     "ClientLevelDataMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
+    "EndCrystalRendererMixin",
     "EntityHitboxDebugRendererMixin",
     "FogRendererMixin",
     "GameRendererMixin",

@@ -47,6 +47,17 @@ public final class WorldTexture {
         return new WorldTexture(resource);
     }
 
+    /**
+     * The texture's identifier with the texture manager, for vanilla render types that take one;
+     * {@code null} when it cannot be loaded. Render thread only.
+     */
+    public Identifier id() {
+        if (!loaded && (failed || !(loaded = load()))) {
+            return null;
+        }
+        return id;
+    }
+
     /** This texture added onto the scene, depth tested; {@code null} when it cannot be loaded. Render thread. */
     public RenderType glow() {
         return type(WorldPipelines.Blend.ADD, true);

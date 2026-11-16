@@ -7,13 +7,28 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.Shadow;
 
 /**
  * Scales the volume of world sounds a feature turned up or down (the totem, attack sounds). Every
- * sound the level plays, local or sent by the server, is built here.
+ * sound the level plays, local or sent by the server, is built here. Also tells a crystal look
+ * when an end crystal leaves the world.
  */
 @Mixin(ClientLevel.class)
 abstract class ClientLevelMixin {
+
+    @Shadow
+    public abstract net.minecraft.world.entity.Entity getEntity(int id);
+
+    @Inject(method = "removeEntity", at = @At("HEAD"))
+    private void kuruma$removed(int id, net.minecraft.world.entity.Entity.RemovalReason reason, CallbackInfo callbackInfo) {
+        net.minecraft.world.entity.Entity entity = getEntity(id);
+        if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal) {
+            RuntimeBridge.crystalRemoved(entity);
+        }
+    }
 
     @ModifyArgs(
         method = "playSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZJ)V",

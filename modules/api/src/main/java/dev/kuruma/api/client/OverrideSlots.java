@@ -35,6 +35,9 @@ public final class OverrideSlots {
     /** How the first-person hands are held and swung (HandTweaks). */
     public static final OverrideSlot<HandTransform> HAND_TRANSFORM = new OverrideSlot<>("hand_transform", HandTransform.class);
 
+    /** How end crystals are drawn (EndCrystal). */
+    public static final OverrideSlot<CrystalLook> CRYSTAL_LOOK = new OverrideSlot<>("crystal_look", CrystalLook.class);
+
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
 
