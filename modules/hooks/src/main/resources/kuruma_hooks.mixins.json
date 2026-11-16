@@ -24,6 +24,7 @@
     "LivingEntityMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",
+    "PlayerTabOverlayMixin",
     "ScreenEffectRendererMixin",
     "ShaderManagerMixin",
     "StringDecomposerMixin"

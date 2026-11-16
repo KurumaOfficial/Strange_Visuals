@@ -455,5 +455,15 @@
   "setting.itemoverlay.cooldowncolormode.option.sync": "Sync",
   "setting.itemoverlay.cooldowncolormode.option.custom": "Custom",
   "setting.itemoverlay.cooldowncolorgroup.name": "Cooldown Colors",
-  "setting.itemoverlay.cooldowncolorgroup.desc": "Cooldown overlay color settings"
+  "setting.itemoverlay.cooldowncolorgroup.desc": "Cooldown overlay color settings",
+  "feature.tablist.name": "Tab List",
+  "feature.tablist.desc": "Player list (Tab) settings",
+  "setting.tablist.friends.name": "Friends",
+  "setting.tablist.friends.desc": "Friend highlighting in player list",
+  "setting.tablist.friendcolormode.name": "Friend Color Mode",
+  "setting.tablist.friendcolormode.desc": "Sync - use theme color, Custom - custom color",
+  "setting.tablist.friendcolor.name": "Friend Background Color",
+  "setting.tablist.friendcolor.desc": "Background color for friend names in player list",
+  "setting.tablist.friendcolormode.option.sync": "Sync",
+  "setting.tablist.friendcolormode.option.custom": "Custom"
 }

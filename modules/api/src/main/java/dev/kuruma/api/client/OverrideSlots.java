@@ -38,6 +38,9 @@ public final class OverrideSlots {
     /** How end crystals are drawn (EndCrystal). */
     public static final OverrideSlot<CrystalLook> CRYSTAL_LOOK = new OverrideSlot<>("crystal_look", CrystalLook.class);
 
+    /** Background drawn behind friends in the player list (TabList); ARGB. */
+    public static final OverrideSlot<Integer> TAB_FRIEND_BACKGROUND = new OverrideSlot<>("tab_friend_background", Integer.class);
+
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
 

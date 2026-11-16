@@ -455,5 +455,15 @@
   "setting.itemoverlay.cooldowncolormode.option.sync": "Синхронно",
   "setting.itemoverlay.cooldowncolormode.option.custom": "Свои",
   "setting.itemoverlay.cooldowncolorgroup.name": "Цвета кулдауна",
-  "setting.itemoverlay.cooldowncolorgroup.desc": "Настройки цвета оверлея кулдауна"
+  "setting.itemoverlay.cooldowncolorgroup.desc": "Настройки цвета оверлея кулдауна",
+  "feature.tablist.name": "Табличка игроков",
+  "feature.tablist.desc": "Настройки табличк��и игроков (Tab)",
+  "setting.tablist.friends.name": "Друзья",
+  "setting.tablist.friends.desc": "Настройки выделения друзей в табличке",
+  "setting.tablist.friendcolormode.name": "Режим цвета друзей",
+  "setting.tablist.friendcolormode.desc": "Sync - использовать цвет темы, Custom - пользовательский цвет",
+  "setting.tablist.friendcolor.name": "Цвет фона друзей",
+  "setting.tablist.friendcolor.desc": "Цвет фона для ников друзей в табличке",
+  "setting.tablist.friendcolormode.option.sync": "Синхронно",
+  "setting.tablist.friendcolormode.option.custom": "Свой"
 }

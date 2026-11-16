@@ -63,6 +63,12 @@ public final class RuntimeBridge {
             && KurumaRuntime.services().require(dev.kuruma.api.client.ClientCommands.class).handle(command);
     }
 
+    /** The background to draw behind {@code name} in the player list, or 0 for none. */
+    public static int tabFriendBackground(String name) {
+        Integer color = override(dev.kuruma.api.client.OverrideSlots.TAB_FRIEND_BACKGROUND);
+        return color != null && KurumaRuntime.services().require(dev.kuruma.api.client.Friends.class).isFriend(name) ? color : 0;
+    }
+
     /** Tells the crystal look, if any, that an end crystal left the world. */
     public static void crystalRemoved(net.minecraft.world.entity.Entity crystal) {
         dev.kuruma.api.client.CrystalLook look = override(dev.kuruma.api.client.OverrideSlots.CRYSTAL_LOOK);

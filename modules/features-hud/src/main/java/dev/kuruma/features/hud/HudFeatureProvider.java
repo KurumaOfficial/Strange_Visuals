@@ -28,5 +28,6 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new CrossHairFeature());
         registry.register(new TotemPopFeature());
         registry.register(new ItemOverlayFeature());
+        registry.register(new TabListFeature());
     }
 }

@@ -98,6 +98,7 @@
 | `LivingEntityMixin` | `jumpFromGround` `HEAD`; `getCurrentSwingDuration` | `Jumps`; длина взмаха (ADR-0017) |
 | `ItemInHandRendererMixin` | `renderArmWithItem` | `HandTransform` (ADR-0017) |
 | `EndCrystalRendererMixin` | `submit` | `CrystalLook` (ADR-0017) |
+| `PlayerTabOverlayMixin` | фон слота и выборка записи в `render` | подсветка друзей (TabList) |
 | `StringDecomposerMixin` | разбор строк | фильтр имён (NameProtect) |
 | `ShaderManagerMixin` | шейдеры | шейдеры модуля render (ADR-0009) |
 
