@@ -130,7 +130,8 @@ public final class CompositionRoot {
             NotificationService notifications = new NotificationService(clock);
             services.register(Notifications.class, notifications);
             services.register(FeatureCatalog.class, features);
-            services.register(ClientTick.class, new ClientTicker(features, config));
+            dev.kuruma.core.client.AttackDispatcher attacks = new dev.kuruma.core.client.AttackDispatcher();
+            services.register(ClientTick.class, new ClientTicker(features, config, attacks::tick));
             InputDispatcher input = new InputDispatcher(services);
             services.register(ClientInput.class, input);
             services.register(KeyPresses.class, input);
@@ -142,7 +143,7 @@ public final class CompositionRoot {
             ServerTickMeter serverTicks = new ServerTickMeter(System::currentTimeMillis);
             services.register(ServerTicks.class, serverTicks);
             services.register(dev.kuruma.api.client.Sounds.class, new dev.kuruma.core.client.ClientSounds());
-            services.register(dev.kuruma.api.client.Attacks.class, new dev.kuruma.core.client.AttackDispatcher());
+            services.register(dev.kuruma.api.client.Attacks.class, attacks);
             services.register(dev.kuruma.api.client.WorldRender.class, new dev.kuruma.core.client.WorldRenderDispatcher());
             services.register(dev.kuruma.api.client.PlayerDecorations.class, new dev.kuruma.core.client.PlayerDecorationDispatcher());
             services.register(dev.kuruma.api.client.InventoryOverlays.class, new dev.kuruma.core.client.InventoryOverlayDispatcher());
@@ -214,7 +215,7 @@ public final class CompositionRoot {
                         return;
                     }
                     notifications.push(toggleMessage(lang, feature, enabled), TOGGLE_NOTICE_MILLIS);
-                    services.require(dev.kuruma.api.client.Sounds.class).play(enabled ? "module_enable" : "module_disable");
+                    playToggleSound(services, enabled);
                 }
             });
             KurumaRuntime.markReady();
@@ -225,6 +226,26 @@ public final class CompositionRoot {
             io.shutdownNow();
             KurumaRuntime.clear();
             throw failure;
+        }
+    }
+
+    /** The toggle sound the toggle-sound override asks for, SOUP's when nothing overrides it. */
+    private static void playToggleSound(dev.kuruma.api.service.ServiceRegistry services, boolean enabled) {
+        dev.kuruma.api.client.Sounds sounds = services.require(dev.kuruma.api.client.Sounds.class);
+        dev.kuruma.api.client.OverrideSlots.ToggleSound sound = services.require(dev.kuruma.api.client.Overrides.class)
+            .get(dev.kuruma.api.client.OverrideSlots.TOGGLE_SOUND);
+        if (sound == null) {
+            sounds.play(enabled ? "module_enable" : "module_disable");
+            return;
+        }
+        String name = enabled ? sound.on() : sound.off();
+        if (name == null) {
+            return;
+        }
+        if (sound.wav()) {
+            sounds.playWav(name, sound.volume() * 100.0f);
+        } else {
+            sounds.play(name, sound.volume(), 1);
         }
     }
 

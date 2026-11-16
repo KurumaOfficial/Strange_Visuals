@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Projects the world with the overriding aspect ratio, and marks the hand pass (ADR-0020).
+ * Projects the world with the overriding aspect ratio, leaves out the hurt tilt when hidden, and
+ * marks the hand pass (ADR-0020).
  *
  * <p>In a perspective matrix the horizontal scale is the vertical one divided by the aspect ratio,
  * so replacing that one element is the whole change; field of view, clip planes and the vertical
@@ -30,6 +31,14 @@ public abstract class GameRendererMixin {
         }
         Matrix4f matrix = callbackInfo.getReturnValue();
         matrix.m00(matrix.m11() / ratio);
+    }
+
+    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideHurtTilt(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, CallbackInfo callbackInfo) {
+        OverrideSlots.HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
+        if (hidden != null && hidden.hurtTilt()) {
+            callbackInfo.cancel();
+        }
     }
 
     /** Just before the depth buffer is cleared for the hand: the screen holds the world alone. */

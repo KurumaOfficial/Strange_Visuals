@@ -14,11 +14,12 @@ import net.minecraft.client.gui.GuiGraphics;
  * while the attack recharges. Blob: a rounded outline that grows as the attack recharges, widens
  * and flattens over an entity and stretches on a hit. Ring: an arc filling with the attack
  * strength. All of them blend to the target colour over an entity, and can lag behind the view
- * when it turns and drift back.
+ * when it turns and drift back. Strange Visuals' shapes are drawn by {@link StrangeCrossHair}.
  */
 final class CrossHairRenderer implements HudRenderer<CrossHairView> {
 
     private final ClientTheme theme;
+    private final StrangeCrossHair strange = new StrangeCrossHair();
     private long lastFrame;
     private float overEntity;
     private float hit;
@@ -72,6 +73,11 @@ final class CrossHairRenderer implements HudRenderer<CrossHairView> {
 
     @Override
     public void draw(GuiGraphics graphics, CrossHairView view, HudBox box) {
+        if (view.style().strange()) {
+            var window = Minecraft.getInstance().getWindow();
+            strange.draw(graphics, view, window.getGuiScaledWidth() / 2.0f, window.getGuiScaledHeight() / 2.0f);
+            return;
+        }
         long now = System.currentTimeMillis();
         long nanos = System.nanoTime();
         float frameTicks = lastFrame == 0 ? 1 : Math.min(20, (nanos - lastFrame) / 50_000_000f);

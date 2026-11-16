@@ -1,14 +1,19 @@
 package dev.kuruma.hooks.mixin;
 
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.RuntimeBridge;
+import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.scores.Objective;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -90,6 +95,33 @@ public abstract class GuiMixin {
     @Inject(method = "renderOverlayMessage", at = @At("HEAD"), cancellable = true)
     private void kuruma$overlayMessage(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
         if (hidden(VanillaHudElement.OVERLAY_MESSAGE)) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "renderPortalOverlay", at = @At("HEAD"), cancellable = true)
+    private void kuruma$portal(GuiGraphics graphics, float strength, CallbackInfo callbackInfo) {
+        HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
+        if (hidden != null && hidden.portal()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideScoreboard(GuiGraphics graphics, Objective objective, CallbackInfo callbackInfo) {
+        HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
+        if (hidden != null && hidden.scoreboard()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    /** The carved pumpkin's view is a texture overlay whose path names the pumpkin. */
+    @Inject(method = "renderTextureOverlay", at = @At("HEAD"), cancellable = true)
+    private void kuruma$pumpkin(GuiGraphics graphics, Identifier texture, float alpha,
+        CallbackInfo callbackInfo) {
+        HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
+        if (hidden != null && hidden.pumpkin() && texture != null
+            && texture.getPath().toLowerCase(Locale.ROOT).contains("pumpkin")) {
             callbackInfo.cancel();
         }
     }

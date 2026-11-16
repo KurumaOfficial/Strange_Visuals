@@ -1,5 +1,6 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
@@ -19,11 +20,16 @@ import dev.kuruma.api.setting.MultiColorSetting;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** The reference's CrossHair: a cross, blob or ring in place of vanilla's crosshair. */
+/**
+ * The reference's CrossHair: a cross, blob or ring in place of vanilla's crosshair; or one of
+ * Strange Visuals' custom crosshair shapes (lines, dot, circle, brackets) with their own settings.
+ */
 public final class CrossHairFeature extends Feature implements CrossHairView {
 
     private final GroupSetting appearance = settings().group("appearance");
@@ -31,6 +37,12 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     private final BooleanSupplier cross = () -> style.value() == Style.CROSS;
     private final BooleanSupplier blob = () -> style.value() == Style.BLOB;
     private final BooleanSupplier ring = () -> style.value() == Style.RING;
+    private final BooleanSupplier soup = () -> !style.value().strange();
+    private final BooleanSupplier lines = () -> style.value() == Style.LINES;
+    private final BooleanSupplier dot = () -> style.value() == Style.DOT;
+    private final BooleanSupplier circle = () -> style.value() == Style.CIRCLE;
+    private final BooleanSupplier brackets = () -> style.value() == Style.BRACKETS;
+    private final BooleanSupplier strange = () -> style.value().strange();
     private final EnumSetting<Curve> curve = settings().in(appearance).when(blob).enumValue("animationtype", Curve.class, Curve.EASE_OUT);
     private final GroupSetting crossSize = settings().group("crosssize");
     private final FloatSetting width = settings().in(crossSize).when(cross).floating("width", 4, 2, 10);
@@ -44,17 +56,17 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     private final FloatSetting ringThickness = settings().in(ringSizes).when(ring).floating("ringthickness", 0.3f, 0.1f, 0.5f);
     private final FloatSetting ringRoundness = settings().in(ringSizes).when(ring).floating("ringroundness", 0.15f, 0, 0.3f);
     private final GroupSetting position = settings().group("position");
-    private final IntSetting attackIndent = settings().in(position).integer("attackindent", 10, 0, 20);
-    private final IntSetting indent = settings().in(position).integer("indent", 0, 0, 5);
+    private final IntSetting attackIndent = settings().in(position).when(soup).integer("attackindent", 10, 0, 20);
+    private final IntSetting indent = settings().in(position).when(soup).integer("indent", 0, 0, 5);
     private final GroupSetting dynamicGroup = settings().group("dynamicgroup");
-    private final BooleanSetting dynamic = settings().in(dynamicGroup).bool("dynamic", false);
-    private final BooleanSetting dynamicInvert = settings().in(dynamicGroup).when(() -> dynamic.get()).bool("dynamicinvert", true);
-    private final IntSetting dynamicRange = settings().in(dynamicGroup).when(() -> dynamic.get()).integer("dynamicrange", 15, 5, 30);
-    private final FloatSetting dynamicSpeed = settings().in(dynamicGroup).when(() -> dynamic.get()).floating("dynamicspeed", 3, 1, 10);
-    private final FloatSetting dynamicBack = settings().in(dynamicGroup).when(() -> dynamic.get()).floating("dynamicbackspeed", 5, 1, 10);
+    private final BooleanSetting dynamic = settings().in(dynamicGroup).when(soup).bool("dynamic", false);
+    private final BooleanSetting dynamicInvert = settings().in(dynamicGroup).when(() -> soup.getAsBoolean() && dynamic.get()).bool("dynamicinvert", true);
+    private final IntSetting dynamicRange = settings().in(dynamicGroup).when(() -> soup.getAsBoolean() && dynamic.get()).integer("dynamicrange", 15, 5, 30);
+    private final FloatSetting dynamicSpeed = settings().in(dynamicGroup).when(() -> soup.getAsBoolean() && dynamic.get()).floating("dynamicspeed", 3, 1, 10);
+    private final FloatSetting dynamicBack = settings().in(dynamicGroup).when(() -> soup.getAsBoolean() && dynamic.get()).floating("dynamicbackspeed", 5, 1, 10);
     private final GroupSetting basicColors = settings().group("basiccolors");
     private final BooleanSetting invert = settings().in(basicColors).when(cross).bool("invertcolor", false);
-    private final BooleanSupplier colored = () -> !(invert.get() && cross.getAsBoolean());
+    private final BooleanSupplier colored = () -> soup.getAsBoolean() && !(invert.get() && cross.getAsBoolean());
     private final EnumSetting<ColorMode> colorMode = settings().in(basicColors).when(colored).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final ColorSetting targetColor = settings().in(basicColors).when(colored).color("targetcolor", 0xFFFF0000);
     private final GroupSetting customGroup = settings().group("customcolors");
@@ -75,7 +87,36 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     private final BooleanSetting fill = settings().in(fillGroup).when(blob).bool("enablefill", true);
     private final FloatSetting fillAlpha = settings().in(fillGroup).when(() -> blob.getAsBoolean() && fill.get())
         .floating("fillmaxalpha", 0.5f, 0, 1);
+    // Strange Visuals' custom crosshair, with its defaults.
+    private final GroupSetting strangeGroup = settings().group("strangeshape");
+    private final FloatSetting linesLength = settings().in(strangeGroup).when(lines).floating("lineslength", 6, 2, 16);
+    private final FloatSetting linesThickness = settings().in(strangeGroup).when(lines).floating("linesthickness", 2, 1.5f, 5);
+    private final FloatSetting linesGap = settings().in(strangeGroup).when(lines).floating("linesgap", 3, 0, 12);
+    private final BooleanSetting linesDot = settings().in(strangeGroup).when(lines).bool("linesdot", false);
+    private final BooleanSetting linesDynamic = settings().in(strangeGroup).when(lines).bool("linesdynamic", true);
+    private final FloatSetting dotSize = settings().in(strangeGroup).when(dot).floating("dotsize", 4, 3, 12);
+    private final FloatSetting circleRadius = settings().in(strangeGroup).when(circle).floating("circleradius", 8, 4, 20);
+    private final FloatSetting circleThickness = settings().in(strangeGroup).when(circle).floating("circlethickness", 1.5f, 0.5f, 4);
+    private final BooleanSetting circleDot = settings().in(strangeGroup).when(circle).bool("circledot", false);
+    private final BooleanSetting circleDynamic = settings().in(strangeGroup).when(circle).bool("circledynamic", true);
+    private final FloatSetting bracketLength = settings().in(strangeGroup).when(brackets).floating("bracketlength", 6, 3, 14);
+    private final FloatSetting bracketThickness = settings().in(strangeGroup).when(brackets).floating("bracketthickness", 2, 1.5f, 5);
+    private final FloatSetting bracketGap = settings().in(strangeGroup).when(brackets).floating("bracketgap", 4, 1, 14);
+    private final BooleanSetting bracketDot = settings().in(strangeGroup).when(brackets).bool("bracketdot", false);
+    private final BooleanSetting bracketDynamic = settings().in(strangeGroup).when(brackets).bool("bracketdynamic", true);
+    private final IntSetting shapeOpacity = settings().in(strangeGroup).when(strange).integer("shapeopacity", 245, 60, 255);
+    private final BooleanSetting shapeOutline = settings().in(strangeGroup).when(strange).bool("shapeoutline", true);
+    private final BooleanSetting targetHighlight = settings().in(strangeGroup).when(strange).bool("targethighlight", true);
+    private final BooleanSetting hitMarker = settings().in(strangeGroup).when(strange).bool("hitmarker", true);
+    private final ColorSetting shapeColor = settings().in(strangeGroup).when(strange).color("shapecolor", 0xFFFFFFFF);
+    private final ColorSetting shapeTargetColor = settings().in(strangeGroup)
+        .when(() -> strange.getAsBoolean() && targetHighlight.get()).color("shapetargetcolor", 0xFF64DCFF);
+    private final ColorSetting critColor = settings().in(strangeGroup)
+        .when(() -> strange.getAsBoolean() && targetHighlight.get()).color("critcolor", 0xFFFFD25F);
+    private final ColorSetting hitColor = settings().in(strangeGroup)
+        .when(() -> strange.getAsBoolean() && hitMarker.get()).color("hitcolor", 0xFFFF4646);
     private VanillaHud vanilla;
+    private Attacks attacks;
 
     /** How many custom colours are used. */
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
@@ -87,6 +128,7 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     @Override
     public void onEnable(ServiceRegistry services) {
         vanilla = services.require(VanillaHud.class);
+        attacks = services.require(Attacks.class);
         vanilla.hide(VanillaHudElement.CROSSHAIR);
         services.require(Hud.class).show(HudElements.CROSSHAIR, this);
     }
@@ -104,6 +146,11 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     @Override
     public boolean shown() {
         Minecraft minecraft = Minecraft.getInstance();
+        // The reference's custom crosshair is not drawn under a screen other than the chat.
+        if (style.value().strange() && minecraft.screen != null
+            && !(minecraft.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) {
+            return false;
+        }
         if (minecraft.player == null || !minecraft.options.getCameraType().isFirstPerson()
             || minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
             return false;
@@ -294,5 +341,53 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     @Override
     public int targetColor() {
         return targetColor.value();
+    }
+
+    @Override
+    public Shape shape() {
+        return switch (style.value()) {
+            case DOT -> shape(dotSize.get(), 2.0f, 0, false, false);
+            case CIRCLE -> shape(circleRadius.get(), circleThickness.get(), 0, circleDot.get(), circleDynamic.get());
+            case BRACKETS -> shape(bracketLength.get(), bracketThickness.get(), bracketGap.get(), bracketDot.get(),
+                bracketDynamic.get());
+            default -> shape(linesLength.get(), linesThickness.get(), linesGap.get(), linesDot.get(), linesDynamic.get());
+        };
+    }
+
+    private Shape shape(float size, float thickness, float gap, boolean dot, boolean dynamic) {
+        return new Shape(size, thickness, gap, dot, dynamic, shapeOpacity.get(), shapeOutline.get(), targetHighlight.get(),
+            hitMarker.get(), shapeColor.get(), shapeTargetColor.get(), critColor.get(), hitColor.get());
+    }
+
+    @Override
+    public boolean onLivingTarget() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity living
+            && living.isAlive() && living != minecraft.player;
+    }
+
+    @Override
+    public boolean critReady() {
+        Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null || !(minecraft.hitResult instanceof EntityHitResult hit)
+            || !(hit.getEntity() instanceof LivingEntity living) || !living.isAlive() || living.isRemoved()) {
+            return false;
+        }
+        // The reference's conditions.
+        return player.getAttackStrengthScale(0.5f) > 0.9f && player.fallDistance > 0 && !player.onGround()
+            && !player.isSprinting() && !player.onClimbable() && !player.isInWater() && !player.isUnderWater()
+            && !player.isPassenger() && !player.hasEffect(MobEffects.BLINDNESS);
+    }
+
+    @Override
+    public float attackCharge() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? 1 : player.getAttackStrengthScale(0.5f);
+    }
+
+    @Override
+    public long lastHit() {
+        return attacks == null ? 0 : attacks.lastLanded();
     }
 }

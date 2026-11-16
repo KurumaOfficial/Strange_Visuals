@@ -43,12 +43,25 @@ class AspectRatioFeatureTest {
 
     @Test
     void noFireLowersAndFadesTheFlamesByDefault() {
-        NoFireFeature feature = new NoFireFeature();
+        NoRenderFeature feature = new NoRenderFeature();
         feature.onEnable(services);
         assertEquals(new FireValue(false, -0.2f, 0.5f), overrides.get(OverrideSlots.FIRE_OVERLAY));
 
         setting(feature, "hidefire").set(true);
         assertEquals(true, overrides.get(OverrideSlots.FIRE_OVERLAY).hidden());
+    }
+
+    @Test
+    void noRenderHidesStrangesOverlaysByDefault() {
+        NoRenderFeature feature = new NoRenderFeature();
+        feature.onEnable(services);
+        assertEquals(new OverrideSlots.HiddenOverlays(true, true, true, true, false), overrides.get(OverrideSlots.HIDDEN_OVERLAYS));
+
+        setting(feature, "scoreboard").set(true);
+        assertEquals(true, overrides.get(OverrideSlots.HIDDEN_OVERLAYS).scoreboard());
+
+        feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.HIDDEN_OVERLAYS));
     }
 
     @SuppressWarnings("unchecked")

@@ -12,7 +12,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Водяной знак | `watermark` (стиль HUD) | сделано: вид Strange — стиль `hud-strange-legacy` (ADR-0023); часть «Время» добавлена |
 | Аспект ратион | `aspectratio` | — |
 | Гамма | `bright` | — |
-| Без рендера | `nofire` и слоты `Overrides` | список того, что Strange выключает |
+| Без рендера | `nofire` и слоты `Overrides` | сделано (ADR-0025) |
 | Время суток | `time` | — |
 | Китайская шляпа | `chinahat` | режимы шляпы; потом — косметика (B-COSM) |
 | Хит бабл | `hitbubbles` | текстуры колец Strange |
@@ -22,18 +22,18 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Шлейф | `trails` | режимы шлейфа частиц |
 | Обводка блока | `blockhighlight` | режимы обводки |
 | GPS | `gps` | путь с обходом блоков |
-| Кастомизировать руки | `handtweaks` | анимации взмаха |
+| Кастомизировать руки | `handtweaks` | сделано (ADR-0025) |
 | Kill Effect | `killeffect` | ударная волна |
 | Shader Hand | `handsshader` | шейдеры Strange — новые варианты `HandEffects` |
 | Фейк игрок | `fakeplayer` | — |
-| Хит Саунд | `hitsounds` | звуки Strange |
+| Хит Саунд | `hitsounds` | сделано (ADR-0025) |
 | Нейм Протект | `nameprotect` | — |
 | Кастомный туман | `fog` | — |
 | Частицы Мира, FireFly | `ambientparticles` | режимы частиц |
 | Боксы | `hitboxes` | глоу-обводка |
-| Custom Crosshair | `crosshair` (стиль HUD) | виды прицела |
-| Totem Pop Counter | `totempop` | счёт тотемов у противников |
-| Module Sounds | звуки включения (ядро) | наборы звуков Strange |
+| Custom Crosshair | `crosshair` (стиль HUD) | сделано (ADR-0025) |
+| Totem Pop Counter | `totempop` | сделано (ADR-0025) |
+| Module Sounds | звуки включения (ядро) | сделано: `modulesounds` (ADR-0025) |
 | Клик гуи | выбор стиля меню | стиль `gui-strange-legacy` |
 | Добавить друга | друзья (ADR-0018) | кнопка добавления друга |
 

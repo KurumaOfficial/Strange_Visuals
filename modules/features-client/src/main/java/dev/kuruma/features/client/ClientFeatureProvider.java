@@ -12,7 +12,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new KeyBindFeature());
         registry.register(new LanguageFeature());
         registry.register(new AspectRatioFeature());
-        registry.register(new NoFireFeature());
+        registry.register(new NoRenderFeature());
         registry.register(new NameProtectFeature());
         registry.register(new HitSoundsFeature());
         registry.register(new HandTweaksFeature());
@@ -25,5 +25,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new ItemScrollerFeature());
         registry.register(new SmoothInterfaceFeature());
         registry.register(new OptimizationFeature());
+        registry.register(new ModuleSoundsFeature());
     }
 }

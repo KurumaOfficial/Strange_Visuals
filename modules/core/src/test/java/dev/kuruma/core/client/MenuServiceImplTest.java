@@ -76,7 +76,19 @@ class MenuServiceImplTest {
 
             @Override
             public dev.kuruma.api.client.Sounds sounds() {
-                return (name, volume, pitch) -> { };
+                return new dev.kuruma.api.client.Sounds() {
+                    @Override
+                    public void play(String name, float volume, float pitch) {
+                    }
+
+                    @Override
+                    public void playWav(String name, float volumePercent) {
+                    }
+
+                    @Override
+                    public void playWavFile(java.nio.file.Path file, float volumePercent) {
+                    }
+                };
             }
 
             @Override

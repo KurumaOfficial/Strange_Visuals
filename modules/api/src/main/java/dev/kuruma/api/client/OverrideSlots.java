@@ -36,12 +36,16 @@ public final class OverrideSlots {
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
     public static final OverrideSlot<EffectLimits> EFFECT_LIMITS = new OverrideSlot<>("effect_limits", EffectLimits.class);
+    /** The sound played when a feature is turned on or off (ModuleSounds); vanilla-free default when absent. */
+    public static final OverrideSlot<ToggleSound> TOGGLE_SOUND = new OverrideSlot<>("toggle_sound", ToggleSound.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */
     public static final OverrideSlot<Integer> LIGHT_COLOR = new OverrideSlot<>("light_color", Integer.class);
     /** Lowest gamma the light texture uses. */
     public static final OverrideSlot<Float> MIN_GAMMA = new OverrideSlot<>("min_gamma", Float.class);
+    /** Vanilla overlays and effects hidden besides the fire (NoRender). */
+    public static final OverrideSlot<HiddenOverlays> HIDDEN_OVERLAYS = new OverrideSlot<>("hidden_overlays", HiddenOverlays.class);
     /** The fire overlay of a burning player. */
     public static final OverrideSlot<FireValue> FIRE_OVERLAY = new OverrideSlot<>("fire_overlay", FireValue.class);
 
@@ -127,6 +131,29 @@ public final class OverrideSlots {
             names = java.util.List.copyOf(names);
             java.util.Objects.requireNonNull(replacement, "replacement");
         }
+    }
+
+    /**
+     * Vanilla overlays and effects a feature hides.
+     *
+     * @param blockOverlay the block texture seen with the head inside a block
+     * @param hurtTilt the camera's tilt when the player is hurt
+     * @param pumpkin the carved pumpkin's view
+     * @param portal the nether portal's swirl
+     * @param scoreboard the scoreboard at the side
+     */
+    public record HiddenOverlays(boolean blockOverlay, boolean hurtTilt, boolean pumpkin, boolean portal, boolean scoreboard) {
+    }
+
+    /**
+     * The sounds of turning a feature on and off.
+     *
+     * @param on the sound on turning on, {@code null} for none
+     * @param off the sound on turning off, {@code null} for none
+     * @param wav whether they are WAV sounds ({@link Sounds#playWav}) rather than game sounds
+     * @param volume 0..1
+     */
+    public record ToggleSound(String on, String off, boolean wav, float volume) {
     }
 
     /** Volume multipliers of the sweep, critical and knockback attack sounds. */
