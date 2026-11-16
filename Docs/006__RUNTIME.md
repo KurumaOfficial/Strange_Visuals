@@ -59,6 +59,7 @@
 | `WorldRender` | `WorldRenderDispatcher` | Рисование в мире раз в кадр (ADR-0016) |
 | `PlayerDecorations` | `PlayerDecorationDispatcher` | Слой рендера игроков (ADR-0016) |
 | `FeatureTransfer` | `FeatureTransferImpl` | Блок одной функции как текст для буфера обмена; тихая вставка (`004__CONFIG.md`) |
+| `ConfigProfiles` | `ConfigProfilesImpl` | Именованные профили настроек, активный пишется с конфигом (ADR-0021) |
 | `MenuMemory` | `MenuMemoryImpl` | Раскрытые карточки меню между запусками, блок `menu` |
 | `HandPass` | `HandPassDispatcher` | Перед рукой от первого лица и после неё (ADR-0020) |
 | `InventoryOverlays` | `InventoryOverlayDispatcher` | Поверх инвентаря выживания, с мышью и твёрдыми частями экрана (ADR-0019) |

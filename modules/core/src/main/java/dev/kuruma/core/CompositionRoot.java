@@ -160,6 +160,9 @@ public final class CompositionRoot {
             config.addSection(menuMemory);
             services.register(dev.kuruma.api.client.FeatureTransfer.class,
                 new dev.kuruma.core.config.FeatureTransferImpl(features, config));
+            dev.kuruma.core.config.ConfigProfilesImpl profiles = new dev.kuruma.core.config.ConfigProfilesImpl(config, features, io);
+            services.register(dev.kuruma.api.client.ConfigProfiles.class, profiles);
+            config.addSection(profiles);
             commands.register("friend", new dev.kuruma.core.client.FriendCommand(friends,
                 () -> services.require(dev.kuruma.api.localization.LocalizationService.class),
                 text -> {
@@ -196,6 +199,7 @@ public final class CompositionRoot {
                 services.register(MenuService.class, new MenuServiceImpl(guiStyles, context));
             }
             config.load();
+            profiles.start();
             features.freeze();
             guiStyles.freeze();
             hudStyles.freeze();

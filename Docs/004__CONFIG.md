@@ -18,7 +18,8 @@
   "styles": { "gui": "kuruma_gui_theme_1", "hud": "kuruma_hud_theme_1" },
   "hud": { "watermark": { "x": 10, "y": 10 } },
   "friends": { "names": ["Alex", "Steve"] },
-  "menu": { "expanded": ["trails"] }
+  "menu": { "expanded": ["trails"] },
+  "profiles": { "active": "default" }
 }
 ```
 
@@ -29,6 +30,9 @@
   (`HudHost`), список друзей (`FriendList`, ADR-0018) и память меню — раскрытые карточки
   (`MenuMemoryImpl`, контракт `api/gui/MenuMemory`, общий для всех стилей GUI). Неверные записи в
   них пропускаются при чтении.
+- `profiles` — имя активного профиля (ADR-0021). Сами профили — файлы
+  `profiles/<имя в нижнем регистре>.json` рядом с конфигом: `{"name", "schemaVersion",
+  "features"}`; активный пишется вместе с конфигом из того же снимка.
 - Блок одной функции — тот же, что копируется в буфер обмена по Ctrl+C на карточке
   (`api/client/FeatureTransfer`): `{"kuruma":"feature","feature":"<id>","config":{...}}`.
   Вставка (Ctrl+V) применяет его к функции с этим id тем же кодом, что и чтение файла

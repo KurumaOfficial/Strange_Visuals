@@ -92,6 +92,7 @@ public final class ConfigService {
 
     /** The document as loaded; it carries the keys this build does not know. */
     private final List<ConfigSection> ownedBlocks = new ArrayList<>();
+    private final List<java.util.function.Consumer<JsonObject>> writeListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private JsonObject document = new JsonObject();
     private boolean readOnly;
     private boolean dirty;
@@ -416,12 +417,42 @@ public final class ConfigService {
         return root;
     }
 
+    /**
+     * Calls {@code listener} on the IO thread with every document written, after the file: the
+     * active config profile saves itself from the same snapshot.
+     */
+    public void addWriteListener(java.util.function.Consumer<JsonObject> listener) {
+        writeListeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    /** The {@code features} block as it would be written now. Client thread. */
+    public JsonObject featuresSnapshot() {
+        return snapshot().getAsJsonObject(KEY_FEATURES);
+    }
+
+    /** The directory the config file is in. */
+    public java.nio.file.Path directory() {
+        return file.toAbsolutePath().getParent();
+    }
+
+    /** Asks for a write soon, as if a value had changed. */
+    public void requestSave() {
+        markDirty();
+    }
+
     /** Runs on the IO executor. A failure leaves the previous file intact. */
     private void write(JsonObject snapshot) {
         try {
             AtomicFiles.write(file, GSON.toJson(snapshot) + "\n");
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Could not save {}", file, e);
+        }
+        for (java.util.function.Consumer<JsonObject> listener : writeListeners) {
+            try {
+                listener.accept(snapshot);
+            } catch (RuntimeException e) {
+                LOGGER.error("A config write listener failed", e);
+            }
         }
     }
 
