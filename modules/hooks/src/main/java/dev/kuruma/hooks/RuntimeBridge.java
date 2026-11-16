@@ -259,4 +259,64 @@ public final class RuntimeBridge {
             .getCooldownPercent(stack, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
         return KurumaRuntime.services().require(HudSurface.class).decorateCooldown(graphics, stack, x, y, progress);
     }
+
+    // Inventory overlays (ADR-0019). The effect boxes are collected while vanilla draws them in
+    // this frame of the survival inventory and handed over with the panel and the recipe book.
+    private static final java.util.List<dev.kuruma.api.client.InventoryOverlays.Solid> INVENTORY_EFFECTS =
+        new java.util.ArrayList<>();
+    private static final int EFFECT_BOX_HEIGHT = 32;
+
+    /** A new frame of the survival inventory begins: forget last frame's effect boxes. */
+    public static void inventoryFrameStarted() {
+        INVENTORY_EFFECTS.clear();
+    }
+
+    /** Vanilla drew a status effect box {@code width} wide at ({@code x}, {@code y}). */
+    public static void inventoryEffectBox(int x, int y, int width) {
+        INVENTORY_EFFECTS.add(new dev.kuruma.api.client.InventoryOverlays.Solid(x, y, x + width, y + EFFECT_BOX_HEIGHT));
+    }
+
+    /** Draws the inventory overlays over the survival inventory, which has just drawn itself. */
+    public static void renderInventoryOverlays(net.minecraft.client.gui.screens.inventory.InventoryScreen screen,
+                                               net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
+        java.util.List<dev.kuruma.api.client.InventoryOverlays.Solid> solids = new java.util.ArrayList<>();
+        var panel = (dev.kuruma.hooks.mixin.AbstractContainerScreenAccessor) screen;
+        solids.add(new dev.kuruma.api.client.InventoryOverlays.Solid(panel.kuruma$left(), panel.kuruma$top(),
+            panel.kuruma$left() + panel.kuruma$imageWidth(), panel.kuruma$top() + panel.kuruma$imageHeight()));
+        var book = ((dev.kuruma.hooks.mixin.AbstractRecipeBookScreenAccessor) screen).kuruma$recipeBook();
+        if (book.isVisible()) {
+            var origin = (dev.kuruma.hooks.mixin.RecipeBookComponentAccessor) book;
+            int x = origin.kuruma$xOrigin();
+            int y = origin.kuruma$yOrigin();
+            solids.add(new dev.kuruma.api.client.InventoryOverlays.Solid(x, y,
+                x + net.minecraft.client.gui.screens.recipebook.RecipeBookComponent.IMAGE_WIDTH,
+                y + net.minecraft.client.gui.screens.recipebook.RecipeBookComponent.IMAGE_HEIGHT));
+        }
+        solids.addAll(INVENTORY_EFFECTS);
+        KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class)
+            .render(graphics, mouseX, mouseY, solids);
+    }
+
+    /** A press on a recipe-book screen; {@code true} when it is the survival inventory and an overlay took it. */
+    public static boolean inventoryPress(Object screen, double mouseX, double mouseY, int button) {
+        return screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen && KurumaRuntime.isReady()
+            && KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class).press(mouseX, mouseY, button);
+    }
+
+    /** A release on the survival inventory. */
+    public static void inventoryRelease(double mouseX, double mouseY, int button) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class).release(mouseX, mouseY, button);
+        }
+    }
+
+    /** A drag on a recipe-book screen; only the survival inventory's reach the overlays. */
+    public static void inventoryDrag(Object screen, double mouseX, double mouseY, int button) {
+        if (screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen && KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class).drag(mouseX, mouseY, button);
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package dev.kuruma.api.hud;
 
+import dev.kuruma.api.anim.ParticleKind;
 import java.util.List;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -22,12 +23,6 @@ public interface TargetHudView extends HudView {
 
     /** What the show and hide animation changes. */
     enum Motion { SCALE, FADE, BOTH }
-
-    /** The particle shapes, in the reference's order. */
-    enum ParticleKind {
-        STARS, HEARTS, BLOOM, GLYPH, THINGS, BLINK, CORON, DOLLAR, FLAME, GEOMETRIC, SNOWFLAKE, LOGO, VIRUS,
-        SOUPAPI_OLD, SWORD, CUBE, PYRAMID, NETWORK2D
-    }
 
     enum SpawnAt { FACE, HP_BAR }
 

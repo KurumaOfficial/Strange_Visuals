@@ -1,5 +1,6 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.anim.ParticleKind;
 import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;

@@ -7,7 +7,8 @@
 
 | Класс | Что даёт |
 |---|---|
-| `Draw` | `rect`, `roundRect` (один радиус или четыре), `gradientRect`, `outline`, `shadow`, `frosted`, общий `shape`; `text`, `centeredText`; `sprite` |
+| `Draw` | `rect`, `roundRect` (один радиус или четыре), `gradientRect`, `outline`, `shadow`, `frosted`, общий `shape`; `text`, `centeredText`; `sprite`, `glowSprite` (сложение), `screenSprite` (экранное смешивание, ADR-0019), `line` |
+| `GuiParticles` | плоские частицы GUI с шагом, заданным владельцем: текстуры, каркасы куба и пирамиды, сеть со связями (ADR-0019) |
 | `Fonts` | `width`, `lineHeight`, `ascent` — измерение без отрисовки, с любого потока |
 | `FontFamily` | `INTER`, `INTER_BOLD` — TrueType-файлы SOUP |
 | `GuiTexture` | PNG из class path; загружается при первой отрисовке |

@@ -341,6 +341,28 @@ public final class Draw {
     }
 
     /**
+     * A whole texture stretched over the box and screened onto what is behind it
+     * ({@link GuiPipelines#SCREEN_SPRITE}); the colour's alpha only decides whether it draws.
+     */
+    public static void screenSprite(
+        GuiGraphics graphics, GuiTexture texture, float x, float y, float width, float height, int color
+    ) {
+        if (width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        TextureSetup setup = texture.setup();
+        if (setup == null) {
+            return;
+        }
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        element.begin(GuiPipelines.SCREEN_SPRITE, graphics.pose(), GuiFrame.scissor(graphics), setup, color);
+        element.add(x, y, x + width, y + height, 0, 0, 1, 1);
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
      * The front of the head from the skin {@code skin} (a 64x64 player skin) in a rounded box,
      * tinted with {@code tint}: the hat layer over the face, pixels kept sharp.
      */

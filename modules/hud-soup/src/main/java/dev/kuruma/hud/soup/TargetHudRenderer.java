@@ -134,8 +134,6 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             graphics.pose().translate(-width / 2, -height / 2);
             particles.draw(graphics, view, theme);
             graphics.pose().popMatrix();
-        } else {
-            particles.advance();
         }
     }
 
