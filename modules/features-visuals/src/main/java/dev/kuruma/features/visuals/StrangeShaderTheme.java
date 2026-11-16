@@ -33,9 +33,13 @@ public enum StrangeShaderTheme {
         this.pulse = pulse;
     }
 
-    /** The theme's colour at {@code phase}, as the reference's animated primary colour. */
+    /**
+     * The theme's colour at {@code phase}, as the reference's animated primary colour. The clock
+     * is the reference's: seconds as a {@code float}, which at today's epoch moves in steps of 128 s,
+     * so the colour changes with the phase, not with time.
+     */
     public int color(long nowMillis, double phase) {
-        float time = nowMillis / 1000.0f;
+        float time = (float) (nowMillis / 1000.0);
         float wave = 0.5f + 0.5f * (float) Math.sin(time * (0.9f + speed * 0.35f) + phase);
         int mixed = mix(primary, accent, wave);
         if (pulse) {

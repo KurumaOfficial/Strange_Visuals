@@ -226,6 +226,16 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Lets the arm pose override pose a humanoid model's arms after vanilla. */
+    public static void poseArms(net.minecraft.client.renderer.entity.state.HumanoidRenderState state,
+                                net.minecraft.client.model.geom.ModelPart rightArm,
+                                net.minecraft.client.model.geom.ModelPart leftArm) {
+        dev.kuruma.api.client.ArmPose pose = override(dev.kuruma.api.client.OverrideSlots.ARM_POSE);
+        if (pose != null) {
+            pose.pose(state, rightArm, leftArm);
+        }
+    }
+
     /** Whether the item preview replaces the tooltip of the hovered slot's stack. */
     public static boolean previewReplacesTooltip(net.minecraft.world.inventory.Slot hovered) {
         dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);

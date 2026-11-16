@@ -3,6 +3,8 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -111,6 +113,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
     private final Vector3f up = new Vector3f();
     private Frustum sight;
     private WorldRender world;
+    private Overrides overrides;
     private ClientTheme theme;
 
     public AmbientParticlesFeature() {
@@ -134,6 +137,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
+        overrides = services.require(Overrides.class);
         world.addListener(this);
     }
 
@@ -177,7 +181,8 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         }
         particles.tick(sight);
         shapes.tick(sight);
-        if (chosen.isEmpty() || moving.isEmpty()) {
+        EffectLimits limits = EffectLimits.of(overrides);
+        if (chosen.isEmpty() || moving.isEmpty() || limits.skipModuleParticles() || limits.particles(1) == 0) {
             particles.clear();
             shapes.clear();
             fireflies.clear();
@@ -188,7 +193,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         if (regularLooks.isEmpty()) {
             particles.clear();
         } else {
-            for (int i = particles.size(); i < regularCount.get(); i++) {
+            for (int i = particles.size(); i < limits.particles(regularCount.get()); i++) {
                 Look look = regularLooks.get(random.nextInt(regularLooks.size()));
                 Physics physics = look == Look.NETWORK ? Physics.FLY : moving.get(random.nextInt(moving.size()));
                 particles.add(spawn(player, look.look, physics, regularScale.get()));
@@ -198,7 +203,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         if (shapeLooks.isEmpty()) {
             shapes.clear();
         } else {
-            for (int i = shapes.size(); i < geometricsCount.get(); i++) {
+            for (int i = shapes.size(); i < limits.particles(geometricsCount.get()); i++) {
                 Look look = shapeLooks.get(random.nextInt(shapeLooks.size()));
                 shapes.add(spawn(player, look.look, moving.get(random.nextInt(moving.size())), geometricsScale.get()));
             }
@@ -206,7 +211,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         if (chosen.contains(Look.FIREFLY)) {
             int[] palette = palette();
             int color = palette != null ? palette[0] : theme.accent() | 0xFF000000;
-            for (int i = fireflies.size(); i < fireflyCount.get(); i++) {
+            for (int i = fireflies.size(); i < limits.particles(fireflyCount.get()); i++) {
                 fireflies.add(new Firefly(around(player, random, false), color, palette, fireflyScale.get(), trailLength.get()));
             }
         }

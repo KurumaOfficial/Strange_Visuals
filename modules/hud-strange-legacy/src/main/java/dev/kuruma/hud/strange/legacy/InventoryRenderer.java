@@ -33,11 +33,14 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         float opacity = box.opacity();
         float x = box.x();
         float y = box.y();
-        if (kit.neon()) {
-            Kit.round(graphics, x, y, WIDTH, HEIGHT, 3, Kit.with(0x1A0033, 255, opacity));
-            Kit.border(graphics, x, y, WIDTH, HEIGHT, 3, 1, Kit.with(0x7B2FFF, 100, opacity));
-        } else {
-            Kit.round(graphics, x, y, WIDTH, HEIGHT, 3, kit.background(opacity));
+        // With the HUD backings off the inventory has no box either, as the reference.
+        if (!kit.noBacking()) {
+            if (kit.neon()) {
+                Kit.round(graphics, x, y, WIDTH, HEIGHT, 3, Kit.with(0x1A0033, 255, opacity));
+                Kit.border(graphics, x, y, WIDTH, HEIGHT, 3, 1, Kit.with(0x7B2FFF, 100, opacity));
+            } else {
+                Kit.round(graphics, x, y, WIDTH, HEIGHT, 3, kit.background(opacity));
+            }
         }
         Kit.text(graphics, 5, kit.tr("inventory"), x + 7, y + 8.8f, kit.text(255, opacity));
         boolean empty = true;

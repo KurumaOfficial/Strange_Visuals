@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.kuruma.api.client.Jumps;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -56,6 +58,7 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
     private static final double MAX_FROM_OWNER = 6.0;
     private static final double TRACK_RADIUS = 12.0;
     private static final long SPAWN_INTERVAL = 50;
+    private static final long LIMITED_SPAWN_INTERVAL = 120;
     private static final long CACHE_TTL = 150;
     private static final double CACHE_MOVE_SQ = 0.35 * 0.35;
     private static final int[] JUMP_YAWS = {0, 90, 180, 270};
@@ -75,6 +78,7 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
     private final Runnable jumpListener = this::jumped;
     private WorldRender world;
     private Jumps jumps;
+    private Overrides overrides;
     private long lastSpawn;
 
     private record Spot(BlockPos pos, double surfaceY) {
@@ -187,6 +191,7 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
         world.addListener(this);
         jumps = services.require(Jumps.class);
         jumps.addListener(jumpListener);
+        overrides = services.require(Overrides.class);
     }
 
     @Override
@@ -225,15 +230,16 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
             return;
         }
         long now = System.currentTimeMillis();
-        if (now - lastSpawn >= SPAWN_INTERVAL) {
-            for (LivingEntity entity : tracked(minecraft)) {
+        boolean limited = EffectLimits.of(overrides).limitWorldEffects();
+        if (now - lastSpawn >= (limited ? LIMITED_SPAWN_INTERVAL : SPAWN_INTERVAL)) {
+            for (LivingEntity entity : tracked(minecraft, limited)) {
                 SpotCache cache = caches.get(entity.getUUID());
                 if (cache == null || !cache.reusable(entity, now)) {
                     cache = new SpotCache(entity, spots(minecraft.level, entity), now);
                     caches.put(entity.getUUID(), cache);
                 }
                 cache.seen = now;
-                spawn(entity, cache.spots);
+                spawn(entity, cache.spots, limited ? Math.min(count.get(), 2) : count.get());
             }
             long stamp = now;
             caches.values().removeIf(cache -> cache.seen != stamp);
@@ -248,10 +254,10 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
         }
     }
 
-    private List<LivingEntity> tracked(Minecraft minecraft) {
+    private List<LivingEntity> tracked(Minecraft minecraft, boolean limited) {
         List<LivingEntity> result = new ArrayList<>();
         Player player = minecraft.player;
-        if (!allEntities.get()) {
+        if (!allEntities.get() || limited) {
             result.add(player);
             return result;
         }
@@ -311,11 +317,10 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
         return true;
     }
 
-    private void spawn(LivingEntity entity, List<Spot> spots) {
+    private void spawn(LivingEntity entity, List<Spot> spots, int wanted) {
         if (spots.isEmpty()) {
             return;
         }
-        int wanted = count.get();
         Vec3 center = entity.position();
         int attempts = Math.min(96, Math.max(spots.size(), wanted * 8));
         int spawned = 0;

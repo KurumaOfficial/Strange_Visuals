@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
 /**
- * Render types for shapes drawn into the world that vanilla has no type for. None writes depth:
- * what lies behind them still draws.
+ * Render types for shapes drawn into the world that vanilla has no type for. Only
+ * {@link #GLOW_QUADS_DEPTH} writes depth; behind the others, what lies there still draws.
  */
 public final class WorldPipelines {
 
@@ -59,6 +59,13 @@ public final class WorldPipelines {
     public static final RenderType GLOW_LINES = RenderType.create("kuruma_world_glow_lines",
         RenderSetup.builder(colored("glow_lines", Blend.ADD, VertexFormat.Mode.DEBUG_LINES, false)).createRenderSetup());
 
+    /**
+     * Coloured quads added onto the scene, both sides, depth tested and writing depth: solid-looking
+     * glowing shapes that hide what is drawn behind them afterwards.
+     */
+    public static final RenderType GLOW_QUADS_DEPTH = RenderType.create("kuruma_world_glow_quads_depth",
+        RenderSetup.builder(colored("glow_quads_depth", Blend.ADD, VertexFormat.Mode.QUADS, false, true)).createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -66,6 +73,10 @@ public final class WorldPipelines {
     }
 
     private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull) {
+        return colored(name, blend, mode, cull, false);
+    }
+
+    private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull, boolean depthWrite) {
         return RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
@@ -74,7 +85,7 @@ public final class WorldPipelines {
             .withFragmentShader("core/position_color")
             .withBlend(blend.function)
             .withCull(cull)
-            .withDepthWrite(false)
+            .withDepthWrite(depthWrite)
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode)
             .build();
     }

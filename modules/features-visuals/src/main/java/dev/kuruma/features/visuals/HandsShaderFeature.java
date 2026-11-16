@@ -1,6 +1,8 @@
 package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.HandPass;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
@@ -97,6 +99,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final HandEffects.Params first = new HandEffects.Params();
     private final HandEffects.Params second = new HandEffects.Params();
     private HandPass pass;
+    private Overrides overrides;
     private boolean handHidden;
 
     public HandsShaderFeature() {
@@ -111,6 +114,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     @Override
     public void onEnable(ServiceRegistry services) {
         pass = services.require(HandPass.class);
+        overrides = services.require(Overrides.class);
         pass.add(this);
     }
 
@@ -131,7 +135,8 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     @Override
     public void beforeHand() {
         // As the reference, glass chosen as the main effect with the hand hidden hides it in both modes.
-        handHidden = main.value() == Shader.GLASS && hideHand.get() && handDrawn();
+        handHidden = main.value() == Shader.GLASS && hideHand.get() && handDrawn()
+            && !EffectLimits.of(overrides).skipHandShaders();
         if (handHidden) {
             HandEffects.keepSceneWithoutHand();
         }
@@ -140,7 +145,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     @Override
     public void afterHand() {
         try {
-            if (!handDrawn()) {
+            if (!handDrawn() || EffectLimits.of(overrides).skipHandShaders()) {
                 return;
             }
             float time = (System.nanoTime() - start) / 1_000_000_000.0f;

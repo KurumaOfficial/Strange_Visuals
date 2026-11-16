@@ -1,6 +1,8 @@
 package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.HandPass;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
@@ -33,6 +35,7 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
 
     private final ScreenFilter.Params params = new ScreenFilter.Params();
     private HandPass pass;
+    private Overrides overrides;
 
     public ScreenFiltersFeature() {
         super("screenfilters", FeatureCategory.OTHER);
@@ -41,6 +44,7 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
     @Override
     public void onEnable(ServiceRegistry services) {
         pass = services.require(HandPass.class);
+        overrides = services.require(Overrides.class);
         pass.add(this);
     }
 
@@ -55,7 +59,7 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
     @Override
     public void afterHand() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) {
+        if (minecraft.player == null || minecraft.level == null || EffectLimits.of(overrides).skipScreenFilters()) {
             return;
         }
         params.saturation = saturation.get();

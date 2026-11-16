@@ -1,6 +1,8 @@
 package dev.kuruma.hud.strange.legacy;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.localization.LocalizationService;
@@ -41,6 +43,7 @@ final class Kit {
 
     private final ClientTheme theme;
     private final LocalizationService lang;
+    private final Overrides overrides;
     private Palette current;
     private Palette previous;
     private long changedAt;
@@ -52,9 +55,10 @@ final class Kit {
     private boolean blurBehind;
     private boolean neon;
 
-    Kit(ClientTheme theme, LocalizationService lang) {
+    Kit(ClientTheme theme, LocalizationService lang, Overrides overrides) {
         this.theme = theme;
         this.lang = lang;
+        this.overrides = overrides;
     }
 
     /** The style's text for {@code key} ({@code hud.strange_legacy.<key>}). */
@@ -102,6 +106,14 @@ final class Kit {
     private void rect(int color, boolean blur) {
         clientRect = color;
         blurBehind = blur;
+    }
+
+    /**
+     * Whether elements go without their backing, as the reference draws them when its Optimization
+     * turns the HUD blur off: the client rect and the inventory's box are left out, in every theme.
+     */
+    boolean noBacking() {
+        return EffectLimits.of(overrides).skipHudBlur();
     }
 
     /** Whether the reference's neon theme is chosen; some elements draw it their own way. */
@@ -155,6 +167,9 @@ final class Kit {
 
     /** The reference's client rect: the backing of every element. */
     void clientRect(GuiGraphics graphics, float x, float y, float width, float height, float opacity) {
+        if (noBacking()) {
+            return;
+        }
         if (blurBehind) {
             Draw.blurred(graphics, x, y, width, height, 3, opacity);
         }

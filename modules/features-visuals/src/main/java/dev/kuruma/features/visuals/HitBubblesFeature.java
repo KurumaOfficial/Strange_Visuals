@@ -3,6 +3,8 @@ package dev.kuruma.features.visuals;
 import dev.kuruma.api.anim.Easing;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -66,6 +68,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     private boolean lastAttackCrit;
     private WorldRender world;
     private Attacks attacks;
+    private Overrides overrides;
     private ClientTheme theme;
 
     public HitBubblesFeature() {
@@ -81,6 +84,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
+        overrides = services.require(Overrides.class);
         world.addListener(this);
         attacks.addListener(this);
     }
@@ -116,7 +120,8 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     public void afterAttack(Entity target) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (target == null || player == null || onlyCrits.get() && !lastAttackCrit) {
+        if (target == null || player == null || onlyCrits.get() && !lastAttackCrit
+            || EffectLimits.of(overrides).skipModuleParticles()) {
             return;
         }
         if (!(minecraft.hitResult instanceof EntityHitResult hit) || hit.getEntity() != target) {
@@ -143,6 +148,10 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
 
     @Override
     public void render(WorldRender.Context context) {
+        if (EffectLimits.of(overrides).skipModuleParticles()) {
+            // As the reference, bubbles already shown go when particles are turned off.
+            bubbles.clear();
+        }
         if (bubbles.isEmpty()) {
             return;
         }

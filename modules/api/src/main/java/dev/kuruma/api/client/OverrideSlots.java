@@ -32,6 +32,10 @@ public final class OverrideSlots {
     public static final OverrideSlot<ScreenOverlay> SCREEN_OVERLAY = new OverrideSlot<>("screen_overlay", ScreenOverlay.class);
     /** Opening and closing motion of vanilla's interface (BetterMinecraft). */
     public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
+    /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
+    public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
+    /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
+    public static final OverrideSlot<EffectLimits> EFFECT_LIMITS = new OverrideSlot<>("effect_limits", EffectLimits.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */
@@ -127,5 +131,36 @@ public final class OverrideSlots {
 
     /** Volume multipliers of the sweep, critical and knockback attack sounds. */
     public record AttackVolumes(float sweep, float critical, float knockback) {
+    }
+
+    /**
+     * Limits on the client's own effects, as the effects read them each frame.
+     *
+     * @param skipHudBlur the Strange Legacy HUD draws its elements without their backing boxes
+     * @param skipScreenFilters screen filters are not applied
+     * @param skipHandShaders hand shaders are not applied
+     * @param skipModuleParticles hit bubbles, hit particles and ambient particles are not made
+     * @param particleMultiplier how many of those particles are made, 1 as set
+     * @param limitWorldEffects world effects make fewer shapes: dash cubes
+     */
+    public record EffectLimits(boolean skipHudBlur, boolean skipScreenFilters, boolean skipHandShaders,
+                               boolean skipModuleParticles, float particleMultiplier, boolean limitWorldEffects) {
+
+        /** No limits. */
+        public static final EffectLimits NONE = new EffectLimits(false, false, false, false, 1, false);
+
+        /** The limits set now, {@link #NONE} when nothing sets them. */
+        public static EffectLimits of(Overrides overrides) {
+            EffectLimits limits = overrides == null ? null : overrides.get(EFFECT_LIMITS);
+            return limits == null ? NONE : limits;
+        }
+
+        /** {@code count} as the multiplier makes it: none when particles are off, else at least one. */
+        public int particles(int count) {
+            if (skipModuleParticles || particleMultiplier <= 0) {
+                return 0;
+            }
+            return Math.max(1, Math.round(count * particleMultiplier));
+        }
     }
 }

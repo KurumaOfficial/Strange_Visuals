@@ -24,5 +24,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new SmoothCameraFeature());
         registry.register(new ItemScrollerFeature());
         registry.register(new SmoothInterfaceFeature());
+        registry.register(new OptimizationFeature());
     }
 }

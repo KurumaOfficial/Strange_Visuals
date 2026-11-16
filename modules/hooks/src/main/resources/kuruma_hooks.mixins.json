@@ -27,6 +27,7 @@
     "GuiMixin",
     "GuiRenderStateMixin",
     "GuiRendererMixin",
+    "HumanoidModelMixin",
     "InventoryScreenMixin",
     "ItemEntityRenderStateMixin",
     "ItemEntityRendererMixin",

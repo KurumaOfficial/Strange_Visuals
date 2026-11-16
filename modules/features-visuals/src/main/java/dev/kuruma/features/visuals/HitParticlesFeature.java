@@ -2,6 +2,8 @@ package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -85,6 +87,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private boolean lastAttackCrit;
     private WorldRender world;
     private Attacks attacks;
+    private Overrides overrides;
     private ClientTheme theme;
 
     public HitParticlesFeature() {
@@ -100,6 +103,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
+        overrides = services.require(Overrides.class);
         world.addListener(this);
         attacks.addListener(this);
     }
@@ -168,7 +172,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         List<Motion> moving = motions.value().selected();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         float spread = speed.get() * 0.05f;
-        for (int i = 0; i < amount.get(); i++) {
+        int count = EffectLimits.of(overrides).particles(amount.get());
+        for (int i = 0; i < count; i++) {
             ParticleLook look = chosen.isEmpty() ? ParticleLook.STARS : chosen.get(random.nextInt(chosen.size()));
             Physics physics = look == ParticleLook.NETWORK ? Physics.FLY
                 : moving.isEmpty() ? Physics.FALL : moving.get(random.nextInt(moving.size())).physics;
@@ -190,6 +195,11 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (EffectLimits.of(overrides).particles(1) == 0) {
+            // As the reference, particles already made go when particles are turned off.
+            system.clear();
+            emitters.clear();
+        }
         if (system.isEmpty()) {
             return;
         }
