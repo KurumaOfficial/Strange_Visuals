@@ -28,6 +28,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<Boolean> BLOCK_OUTLINE_HIDDEN =
         new OverrideSlot<>("block_outline_hidden", Boolean.class);
 
+    /** {@code true} when a feature draws the hitbox view (F3+B) instead of vanilla. */
+    public static final OverrideSlot<Boolean> HITBOXES_REPLACED = new OverrideSlot<>("hitboxes_replaced", Boolean.class);
+
     /** Names shown as something else in every text: the player's and, optionally, others. */
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);

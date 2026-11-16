@@ -44,8 +44,12 @@ public final class RuntimeBridge {
 
     /** Whether a feature draws the block outline in vanilla's place. */
     public static boolean blockOutlineHidden() {
-        return KurumaRuntime.isReady() && Boolean.TRUE.equals(KurumaRuntime.services().require(Overrides.class)
-            .get(dev.kuruma.api.client.OverrideSlots.BLOCK_OUTLINE_HIDDEN));
+        return overridden(dev.kuruma.api.client.OverrideSlots.BLOCK_OUTLINE_HIDDEN);
+    }
+
+    /** Whether a feature set the switch {@code slot} on. */
+    public static boolean overridden(OverrideSlot<Boolean> slot) {
+        return Boolean.TRUE.equals(override(slot));
     }
 
     /** Reports an attack of the player, {@code before} it is sent or after. */

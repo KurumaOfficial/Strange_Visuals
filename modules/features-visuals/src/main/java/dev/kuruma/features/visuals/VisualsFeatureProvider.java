@@ -9,5 +9,6 @@ public final class VisualsFeatureProvider implements FeatureProvider {
     @Override
     public void registerFeatures(FeatureRegistry registry) {
         registry.register(new BlockHighlightFeature());
+        registry.register(new HitboxesFeature());
     }
 }

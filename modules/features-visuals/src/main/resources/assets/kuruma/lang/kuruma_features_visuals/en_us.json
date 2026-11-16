@@ -1,4 +1,23 @@
 {
   "feature.blockhighlight.name": "Block Highlight",
-  "feature.blockhighlight.desc": "Blocks you're looking at"
+  "feature.blockhighlight.desc": "Blocks you're looking at",
+  "feature.hitboxes.name": "Hitboxes",
+  "feature.hitboxes.desc": "Entity hitboxes",
+  "setting.hitboxes.rendermode.name": "Render Mode",
+  "setting.hitboxes.rendermode.desc": "Choose hitbox rendering mode",
+  "setting.hitboxes.eyesline.name": "Eyes Line",
+  "setting.hitboxes.eyesline.desc": "Draw line from eyes",
+  "setting.hitboxes.render.name": "Render",
+  "setting.hitboxes.render.desc": "Rendering settings",
+  "setting.hitboxes.colors.name": "Colors",
+  "setting.hitboxes.colors.desc": "Color customization settings",
+  "setting.hitboxes.colormode.name": "Color Mode",
+  "setting.hitboxes.colormode.desc": "Color mode",
+  "setting.hitboxes.color.name": "Hitbox Color",
+  "setting.hitboxes.color.desc": "Custom hitbox color",
+  "setting.hitboxes.rendermode.option.fill": "Fill",
+  "setting.hitboxes.rendermode.option.outline": "Outline",
+  "setting.hitboxes.rendermode.option.both": "Both",
+  "setting.hitboxes.colormode.option.sync": "Sync",
+  "setting.hitboxes.colormode.option.custom": "Custom"
 }

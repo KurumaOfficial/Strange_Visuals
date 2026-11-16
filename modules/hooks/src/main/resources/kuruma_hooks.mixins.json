@@ -8,6 +8,7 @@
     "ClientLevelDataMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
+    "EntityHitboxDebugRendererMixin",
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiGraphicsMixin",

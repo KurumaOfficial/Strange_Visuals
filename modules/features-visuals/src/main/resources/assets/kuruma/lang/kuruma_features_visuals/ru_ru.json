@@ -1,4 +1,23 @@
 {
   "feature.blockhighlight.name": "Подсветка блоков",
-  "feature.blockhighlight.desc": "Подсвечивать блоки на которые вы смотрите"
+  "feature.blockhighlight.desc": "Подсвечивать блоки на которые вы смотрите",
+  "feature.hitboxes.name": "Хитбоксы",
+  "feature.hitboxes.desc": "Отображать хитбоксы сущностей",
+  "setting.hitboxes.rendermode.name": "Режим отрисовки",
+  "setting.hitboxes.rendermode.desc": "Выбрать режим отрисовки хитбоксов",
+  "setting.hitboxes.eyesline.name": "Линия глаз",
+  "setting.hitboxes.eyesline.desc": "Рисовать линию от глаз",
+  "setting.hitboxes.render.name": "Рендер",
+  "setting.hitboxes.render.desc": "Настройки рендеринга",
+  "setting.hitboxes.colors.name": "Цвета",
+  "setting.hitboxes.colors.desc": "Настройки цветов",
+  "setting.hitboxes.colormode.name": "Режим цвета",
+  "setting.hitboxes.colormode.desc": "Режим цвета",
+  "setting.hitboxes.color.name": "Цвет хитбокса",
+  "setting.hitboxes.color.desc": "Пользовательский цвет хитбокса",
+  "setting.hitboxes.rendermode.option.fill": "Заливка",
+  "setting.hitboxes.rendermode.option.outline": "Контур",
+  "setting.hitboxes.rendermode.option.both": "Оба",
+  "setting.hitboxes.colormode.option.sync": "Синхронно",
+  "setting.hitboxes.colormode.option.custom": "Свой"
 }
