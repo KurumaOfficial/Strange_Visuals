@@ -27,6 +27,15 @@ abstract class LevelRendererMixin {
     @org.spongepowered.asm.mixin.Unique
     private net.minecraft.client.renderer.culling.Frustum kuruma$frustum;
 
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void kuruma$matrices(com.mojang.blaze3d.resource.GraphicsResourceAllocator allocator,
+                                 net.minecraft.client.DeltaTracker delta, boolean outline, net.minecraft.client.Camera camera,
+                                 org.joml.Matrix4f view, org.joml.Matrix4f projection, org.joml.Matrix4f cullingProjection,
+                                 com.mojang.blaze3d.buffers.GpuBufferSlice fog, org.joml.Vector4f fogColor, boolean sky,
+                                 CallbackInfo callbackInfo) {
+        RuntimeBridge.worldMatrices(view, projection);
+    }
+
     @Inject(method = "addMainPass", at = @At("HEAD"))
     private void kuruma$frustum(com.mojang.blaze3d.framegraph.FrameGraphBuilder graph,
                                 net.minecraft.client.renderer.culling.Frustum frustum, org.joml.Matrix4f modelView,

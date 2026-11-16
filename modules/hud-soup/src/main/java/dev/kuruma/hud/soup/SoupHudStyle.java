@@ -23,6 +23,7 @@ final class SoupHudStyle implements HudStyle {
         this.theme = theme;
         Map<HudElementType<?>, HudRenderer<?>> map = new java.util.HashMap<>();
         put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
+        put(map, HudElements.GPS, new GpsRenderer(theme));
         put(map, HudElements.POTIONS, new PotionsRenderer(theme));
         put(map, HudElements.ARMOR, new ArmorRenderer(theme));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));

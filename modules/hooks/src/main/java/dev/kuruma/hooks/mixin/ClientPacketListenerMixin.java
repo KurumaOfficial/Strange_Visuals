@@ -26,6 +26,13 @@ abstract class ClientPacketListenerMixin {
         RuntimeBridge.serverTime();
     }
 
+    @Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true)
+    private void kuruma$clientCommand(String command, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.clientCommand(command)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @WrapWithCondition(method = "handleEntityEvent", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/particle/ParticleEngine;createTrackingEmitter(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/particles/ParticleOptions;I)V"))
     private boolean kuruma$totemPop(ParticleEngine engine, Entity entity, ParticleOptions particle, int lifetime) {

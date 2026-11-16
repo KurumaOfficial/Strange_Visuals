@@ -103,7 +103,7 @@ class WorldFeaturesTest {
     void everyWorldFeatureIsOffByDefault() {
         List<Feature> features = new ArrayList<>();
         new WorldFeatureProvider().registerFeatures(features::add);
-        assertEquals(4, features.size());
+        assertEquals(5, features.size());
         for (Feature feature : features) {
             assertFalse(feature.enabledByDefault(), feature.id());
         }

@@ -49,6 +49,20 @@ public final class RuntimeBridge {
             && KurumaRuntime.services().require(dev.kuruma.api.client.TotemPops.class).pop(entity);
     }
 
+    /** Hands the projection service the matrices the world is about to be drawn with. */
+    public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
+                .frame(view, projection, net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
+        }
+    }
+
+    /** Offers a command about to be sent to the client's own commands; {@code true} when one answered it. */
+    public static boolean clientCommand(String command) {
+        return KurumaRuntime.isReady()
+            && KurumaRuntime.services().require(dev.kuruma.api.client.ClientCommands.class).handle(command);
+    }
+
     /** Tells the crystal look, if any, that an end crystal left the world. */
     public static void crystalRemoved(net.minecraft.world.entity.Entity crystal) {
         dev.kuruma.api.client.CrystalLook look = override(dev.kuruma.api.client.OverrideSlots.CRYSTAL_LOOK);

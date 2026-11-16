@@ -47,6 +47,10 @@ public final class HudElements {
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 
+    /** Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the waypoint is. */
+    public static final HudElementType<GpsView> GPS =
+        new HudElementType<>("gps", GpsView.class, 0, 0);
+
     private HudElements() {
     }
 }
