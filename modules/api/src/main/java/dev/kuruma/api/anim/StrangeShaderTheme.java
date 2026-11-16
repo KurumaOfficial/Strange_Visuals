@@ -1,9 +1,9 @@
-package dev.kuruma.features.visuals;
+package dev.kuruma.api.anim;
 
 /**
  * Strange Visuals' selectable shader themes, as its particles colour themselves by them: a primary
  * and an accent colour, a speed, and whether the colour pulses towards white. For the cosmos paint
- * ({@link dev.kuruma.render.Cosmos}) each also has its place in the reference's list of shader
+ * (the render module's {@code Cosmos}) each also has its place in the reference's list of shader
  * fields and the reference's scales of star density, field intensity, edge glow, pattern, sparkle
  * and star mix.
  */
@@ -51,53 +51,53 @@ public enum StrangeShaderTheme {
         this.starMix = starMix;
     }
 
-    int primary() {
+    public int primary() {
         return primary;
     }
 
-    int accent() {
+    public int accent() {
         return accent;
     }
 
-    float speed() {
+    public float speed() {
         return speed;
     }
 
-    boolean pulse() {
+    public boolean pulse() {
         return pulse;
     }
 
     /** Its place in the reference's list of shader fields. */
-    int index() {
+    public int index() {
         return index;
     }
 
-    float density() {
+    public float density() {
         return density;
     }
 
-    float intensity() {
+    public float intensity() {
         return intensity;
     }
 
-    float edge() {
+    public float edge() {
         return edge;
     }
 
-    float pattern() {
+    public float pattern() {
         return pattern;
     }
 
-    float sparkle() {
+    public float sparkle() {
         return sparkle;
     }
 
-    float starMix() {
+    public float starMix() {
         return starMix;
     }
 
     /** The reference's colour mix: every channel, alpha too, truncated. */
-    static int mixColors(int first, int second, float amount) {
+    public static int mixColors(int first, int second, float amount) {
         return mix(first, second, amount);
     }
 

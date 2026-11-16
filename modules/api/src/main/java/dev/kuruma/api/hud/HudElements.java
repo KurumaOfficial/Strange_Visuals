@@ -50,9 +50,12 @@ public final class HudElements {
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 
-    /** Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the waypoint is. */
+    /**
+     * Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the
+     * waypoint is. Over the other elements, so a marker or edge card is never hidden by one.
+     */
     public static final HudElementType<GpsView> GPS =
-        new HudElementType<>("gps", GpsView.class, 0, 0);
+        new HudElementType<>("gps", GpsView.class, 0, 0, true);
 
     private HudElements() {
     }

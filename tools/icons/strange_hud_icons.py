@@ -5,7 +5,8 @@ The reference's own HUD icons are solid white glyphs with rounded corners (its p
 category and arrow icons). These are drawn the same way - filled shapes, details cut out as
 transparent holes - so every icon of the style reads as one set. The reference's own globe was a faded 16-pixel
 picture unlike the rest of its set; it is redrawn here as a solid glyph too. Each is drawn 16 times larger
-and scaled down, so its edges are smooth.
+and scaled down, so its edges are smooth. The GPS marker is not drawn here: it is Strange Visuals'
+own pin (gps/marker.png, from its world GPS marker), which is already of this set.
 
     python3 tools/icons/strange_hud_icons.py OUT_DIR
 """
@@ -141,15 +142,6 @@ def globe(size):
     return m
 
 
-def pin(size):
-    """A map pin with a round hole."""
-    m, d, u = canvas(size)
-    ellipse(d, u, (6, 2, 26, 22), 255)
-    poly(d, u, [(6.6, 15.5), (25.4, 15.5), (16, 30.5)], 255)
-    ellipse(d, u, (11.5, 7.5, 20.5, 16.5), 0)
-    return m
-
-
 def navigation(size, outline):
     """The way arrow: a rounded triangle with a notch at its base, filled or as an outline."""
     m, d, u = canvas(size)
@@ -172,7 +164,6 @@ ICONS = {
     "server": (server, 32),
     "role": (badge, 32),
     "coord": (globe, 32),
-    "gps/pin": (pin, 128),
     "gps/arrow_fill": (lambda s: navigation(s, False), 128),
     "gps/arrow_outline": (lambda s: navigation(s, True), 128),
 }

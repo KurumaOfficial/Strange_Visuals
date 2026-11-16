@@ -50,6 +50,30 @@ public interface GpsView extends HudView {
     /** Horizontal distance to the waypoint in blocks. */
     float distance();
 
+    /**
+     * Strange Visuals' marker, when the feature is set to it: then it is all the element draws, with
+     * no arrow and no SOUP marker. {@code null} for SOUP's look.
+     */
+    default StrangeMarker strangeMarker() {
+        return null;
+    }
+
+    /**
+     * Strange Visuals' GPS marker this frame.
+     *
+     * @param x the marker's centre in GUI units, already kept inside the screen
+     * @param y as {@code x}
+     * @param edge whether the waypoint is out of view: the marker is then a small card with the
+     *             distance on the screen's edge, in the waypoint's direction
+     * @param size the marker's size in GUI units while in view
+     * @param color its colour (ARGB) when not painted with a theme
+     * @param theme the shader theme it is painted with, or {@code null} for the plain colour
+     * @param label the distance to show, in whole blocks
+     */
+    record StrangeMarker(float x, float y, boolean edge, float size, int color,
+                         dev.kuruma.api.anim.StrangeShaderTheme theme, String label) {
+    }
+
     @Override
     default boolean hasContent() {
         return active();

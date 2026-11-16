@@ -7,6 +7,11 @@
 // Themes by the reference's index: 0 cosmos (soft nebula), 1 aurora, 3 ocean, 5 toxin, 6 thunder,
 // 8 sunset, 11 void, 15 solaris, 16 fractal, 21 monsoon, 22 bloom, 23 pulse nebula, 24 pulse
 // starfield, 25 pulse cobweb, 26 pulse plasma.
+//
+// With Flags.z set this paints a GUI marker into a texture of its own: the mask is a shape image's
+// alpha over the box Rect, the texture covers the screen pixels Painted (both in pixels from the
+// screen's top left), the field is the whole screen's seen there, and the result is the theme with
+// the mask as its alpha (for the GUI to lay over what is behind).
 
 uniform sampler2D SceneSampler;
 uniform sampler2D SceneAfterSampler;
@@ -18,7 +23,9 @@ layout(std140) uniform Cosmos {
     vec4 Base;       // the theme's base colour
     vec4 Accent;     // the theme's accent colour
     vec4 Theme;      // pattern scale, sparkle, star mix, pulse alpha
-    vec4 Flags;      // pulse effect only, mask alpha
+    vec4 Flags;      // pulse effect only, mask alpha, shape in a box
+    vec4 Rect;       // the shape's box: x, y from the top left, width, height, in pixels
+    vec4 Painted;    // the screen pixels the marker's texture covers, as Rect
 };
 
 in vec2 texCoord;
@@ -393,15 +400,39 @@ vec2 inside(sampler2D sampler, vec2 uv) {
 }
 
 float maskAt(vec2 uv) {
+    if (Flags.z > 0.5) {
+        return texture(MaskSampler, inside(MaskSampler, uv)).a * clamp(Flags.y, 0.0, 1.0);
+    }
     return texture(MaskSampler, inside(MaskSampler, uv)).r * clamp(Flags.y, 0.0, 1.0);
 }
 
 void main() {
-    vec2 sceneUv = inside(SceneSampler, texCoord);
-    vec4 scene = texture(SceneSampler, sceneUv);
-    float mask = maskAt(sceneUv);
+    bool marker = Flags.z > 0.5;
+    vec2 sceneUv;
+    vec4 scene;
+    vec2 maskUv;
+    vec2 maskTexel;
+    if (marker) {
+        // The marker texture's first row is its top, as the GUI samples it.
+        vec2 pixel = Painted.xy + texCoord * Painted.zw;
+        vec2 size = max(Rect.zw, vec2(1.0));
+        maskUv = (pixel - Rect.xy) / size;
+        maskTexel = 1.0 / size;
+        sceneUv = vec2(pixel.x / Screen.x, 1.0 - pixel.y / Screen.y);
+        scene = vec4(0.0);
+        if (maskUv.x < 0.0 || maskUv.x > 1.0 || maskUv.y < 0.0 || maskUv.y > 1.0) {
+            fragColor = vec4(0.0);
+            return;
+        }
+    } else {
+        sceneUv = inside(SceneSampler, texCoord);
+        scene = texture(SceneSampler, sceneUv);
+        maskUv = sceneUv;
+        maskTexel = 1.0 / Screen.xy;
+    }
+    float mask = maskAt(maskUv);
     if (mask < 0.01) {
-        fragColor = scene;
+        fragColor = marker ? vec4(0.0) : scene;
         return;
     }
     float time = Screen.z;
@@ -419,15 +450,19 @@ void main() {
     cosmos += mix(base, vec3(1.0), 0.25) * stars(uv, Screen.w * 2.35, time, Params.x * 0.42, 2.0, sparkle * 0.72) * Theme.z * 0.36;
 
     if (Params.z > 0.0) {
-        vec2 texel = 1.0 / Screen.xy;
-        float edge = clamp((abs(maskAt(sceneUv + vec2(texel.x, 0.0)) - maskAt(sceneUv - vec2(texel.x, 0.0)))
-            + abs(maskAt(sceneUv + vec2(0.0, texel.y)) - maskAt(sceneUv - vec2(0.0, texel.y)))) * 3.2, 0.0, 1.0);
+        vec2 texel = maskTexel;
+        float edge = clamp((abs(maskAt(maskUv + vec2(texel.x, 0.0)) - maskAt(maskUv - vec2(texel.x, 0.0)))
+            + abs(maskAt(maskUv + vec2(0.0, texel.y)) - maskAt(maskUv - vec2(0.0, texel.y)))) * 3.2, 0.0, 1.0);
         cosmos += mix(base, accent, 0.65) * edge * Params.z;
     }
     cosmos = clamp(cosmos, 0.0, 1.0);
 
     if (theme >= 23.5) {
         vec3 effect = clamp(cosmos * max(0.0, Theme.w), 0.0, 1.0);
+        if (marker) {
+            fragColor = vec4(effect, mask);
+            return;
+        }
         if (Flags.x > 0.5) {
             fragColor = vec4(mix(scene.rgb, effect, clamp(mask * min(Theme.w, 1.0), 0.0, 1.0)), 1.0);
         } else {
@@ -436,5 +471,5 @@ void main() {
         }
         return;
     }
-    fragColor = vec4(mix(scene.rgb, cosmos, mask), 1.0);
+    fragColor = marker ? vec4(cosmos, mask) : vec4(mix(scene.rgb, cosmos, mask), 1.0);
 }

@@ -23,6 +23,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.nio.ByteBuffer;
 import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -78,7 +79,7 @@ public final class Cosmos {
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
             .build()).createRenderSetup());
 
-    private static final int UNIFORM_SIZE = 6 * 16;
+    private static final int UNIFORM_SIZE = 8 * 16;
     private static final RenderPipeline MASK = screen("cosmos_mask", false);
     private static final RenderPipeline PAINT = screen("cosmos", true);
     private static final RenderPipeline MASK_HAND = RenderPipeline.builder()
@@ -316,7 +317,7 @@ public final class Cosmos {
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         // The target holds the kept scene again; the paint reads the copy of it and writes the target.
-        GpuBuffer data = uniform(look, target);
+        GpuBuffer data = uniform(look, target.width, target.height, null, null);
         try (RenderPass pass = encoder.createRenderPass(() -> "kuruma cosmos paint", target.getColorTextureView(),
             OptionalInt.empty())) {
             pass.setPipeline(PAINT);
@@ -328,7 +329,7 @@ public final class Cosmos {
         }
     }
 
-    private static GpuBuffer uniform(Look look, RenderTarget target) {
+    private static GpuBuffer uniform(Look look, int width, int height, float[] rect, float[] painted) {
         GpuDevice device = RenderSystem.getDevice();
         if (uniform == null) {
             uniform = device.createBuffer(() -> "kuruma cosmos uniforms", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST,
@@ -337,12 +338,19 @@ public final class Cosmos {
         float seconds = (float) ((System.nanoTime() - START) / 1_000_000_000.0);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             Std140Builder builder = Std140Builder.onStack(stack, UNIFORM_SIZE);
-            builder.putVec4(target.width, target.height, seconds, look.starDensity());
+            builder.putVec4(width, height, seconds, look.starDensity());
             builder.putVec4(look.starSpeed(), look.intensity(), look.edgeGlow(), look.theme());
             putColor(builder, look.base());
             putColor(builder, look.accent());
             builder.putVec4(look.patternScale(), look.sparkle(), look.starMix(), look.pulseAlpha());
-            builder.putVec4(look.pulseOnly() ? 1 : 0, look.maskAlpha(), 0, 0);
+            builder.putVec4(look.pulseOnly() ? 1 : 0, look.maskAlpha(), rect == null ? 0 : 1, 0);
+            if (rect == null) {
+                builder.putVec4(0, 0, 1, 1);
+                builder.putVec4(0, 0, 1, 1);
+            } else {
+                builder.putVec4(rect[0], rect[1], rect[2], rect[3]);
+                builder.putVec4(painted[0], painted[1], painted[2], painted[3]);
+            }
             ByteBuffer bytes = builder.get();
             device.createCommandEncoder().writeToBuffer(uniform.slice(), bytes);
         }
@@ -352,6 +360,83 @@ public final class Cosmos {
     private static void putColor(Std140Builder builder, int color) {
         builder.putVec4((color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f, (color & 0xFF) / 255f,
             (color >>> 24) / 255f);
+    }
+
+    // --- GUI markers ------------------------------------------------------------------------------
+
+    /** Textures GUI markers are painted into this frame, reused from frame to frame. */
+    private static final java.util.List<Copy> MARKERS = new java.util.ArrayList<>();
+    private static int markersUsed;
+
+    /**
+     * Paints {@code theme} into the shape of {@code shape} (its alpha) over the box at {@code x, y}
+     * of {@code width} by {@code height} GUI units, as Strange's GPS marker, and draws it in its
+     * place among the GUI: what the GUI draws later lies over it, what it drew before lies under it.
+     * The field is the one Strange paints over the whole screen, seen through the shape, with the
+     * reference's scales for a marker (finer the smaller the marker is on screen). It is painted
+     * now into a texture of the screen pixels the box covers and laid over the GUI as Strange lays
+     * it over the scene: mixed in by the shape, or, for pulse themes, added on - which is the same
+     * but where a pulse theme's half-covered edge pixels would brighten a near-white background past
+     * white, there the sum stops at white.
+     *
+     * @param alpha how much of the shape is painted, 0-1
+     */
+    public static void guiMarker(GuiGraphics graphics, dev.kuruma.api.anim.StrangeShaderTheme theme, GuiTexture shape,
+                                 float x, float y, float width, float height, float alpha) {
+        GpuTextureView mask = shape.view();
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        if (mask == null || width <= 0 || height <= 0 || alpha <= 0) {
+            return;
+        }
+        var window = Minecraft.getInstance().getWindow();
+        float scaleX = main.width / (float) Math.max(1, window.getGuiScaledWidth());
+        float scaleY = main.height / (float) Math.max(1, window.getGuiScaledHeight());
+        org.joml.Vector2f corner = graphics.pose().transformPosition(x, y, new org.joml.Vector2f());
+        org.joml.Vector2f far = graphics.pose().transformPosition(x + width, y + height, new org.joml.Vector2f());
+        float left = Math.min(corner.x, far.x) * scaleX;
+        float top = Math.min(corner.y, far.y) * scaleY;
+        float right = Math.max(corner.x, far.x) * scaleX;
+        float bottom = Math.max(corner.y, far.y) * scaleY;
+        int fromX = (int) Math.floor(left);
+        int fromY = (int) Math.floor(top);
+        int pixelsWide = Math.max(1, (int) Math.ceil(right) - fromX);
+        int pixelsHigh = Math.max(1, (int) Math.ceil(bottom) - fromY);
+        float boost = Math.clamp((float) Math.sqrt(Math.max(1f, main.width * (float) main.height)
+            / (Math.max(1, right - left) * Math.max(1, bottom - top))) * 0.18f, 1.8f, 7.0f);
+        Look look = new Look(theme.index(), theme.primary(), theme.accent(), 52.0f * theme.density() * boost,
+            0.30f * theme.speed(), 1.12f * theme.intensity(), 0.54f * theme.edge(), theme.pattern() * 1.08f * boost,
+            theme.sparkle() * (1.0f + (boost - 1.0f) * 0.45f), theme.starMix(), theme.pulse() ? 0.84f : 1.0f, false,
+            Math.clamp(alpha, 0, 1));
+
+        if (markersUsed == MARKERS.size()) {
+            MARKERS.add(null);
+        }
+        Copy into = Copy.sized(MARKERS.get(markersUsed), "kuruma cosmos: gui marker", pixelsWide, pixelsHigh);
+        MARKERS.set(markersUsed++, into);
+        GpuBuffer data = uniform(look, main.width, main.height,
+            new float[] {left, top, right - left, bottom - top}, new float[] {fromX, fromY, pixelsWide, pixelsHigh});
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        GpuSampler unused = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        try (RenderPass pass = encoder.createRenderPass(() -> "kuruma cosmos gui marker", into.view, OptionalInt.of(0))) {
+            pass.setPipeline(PAINT);
+            pass.bindTexture("SceneSampler", mask, unused);
+            pass.bindTexture("SceneAfterSampler", mask, unused);
+            pass.bindTexture("MaskSampler", mask, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR, true));
+            pass.setUniform("Cosmos", data);
+            pass.draw(0, 3);
+        }
+        net.minecraft.client.gui.render.TextureSetup setup = net.minecraft.client.gui.render.TextureSetup.singleTexture(
+            into.view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+        graphics.pose().pushMatrix();
+        graphics.pose().identity();
+        Draw.textureQuad(graphics, theme.pulse() ? GuiPipelines.GLOW_SPRITE : net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+            setup, fromX / scaleX, fromY / scaleY, pixelsWide / scaleX, pixelsHigh / scaleY, 0xFFFFFFFF);
+        graphics.pose().popMatrix();
+    }
+
+    /** Lets the next frame reuse this frame's marker textures; called by the hooks module once the GUI is drawn. */
+    public static void endGuiFrame() {
+        markersUsed = 0;
     }
 
     /** A texture the size of the main target, remade when that size changes. */

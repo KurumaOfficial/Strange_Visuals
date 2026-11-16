@@ -135,6 +135,7 @@ public final class CompositionRoot {
             InputDispatcher input = new InputDispatcher(services);
             services.register(ClientInput.class, input);
             services.register(KeyPresses.class, input);
+            services.register(dev.kuruma.api.client.ChatMessages.class, new dev.kuruma.core.client.ChatDispatcher());
             HudHost hud = new HudHost(hudStyles, clock);
             services.register(Hud.class, hud);
             services.register(HudSurface.class, hud);

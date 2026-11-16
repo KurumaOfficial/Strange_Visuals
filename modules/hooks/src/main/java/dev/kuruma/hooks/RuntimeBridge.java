@@ -78,6 +78,13 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Tells the client of a message added to the chat. */
+    public static void chatReceived(net.minecraft.network.chat.Component message, boolean signed, boolean tagged) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.ChatMessages.class).dispatch(message, signed, tagged);
+        }
+    }
+
     /** Tells the client the local player jumped. */
     public static void jumped() {
         if (KurumaRuntime.isReady()) {

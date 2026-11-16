@@ -21,7 +21,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Таргет рендер | `targetrender` | сделано (ADR-0025) |
 | Шлейф | `trails` | сделано (ADR-0025) |
 | Обводка блока | `blockhighlight` | сделано (ADR-0025) |
-| GPS | `gps` | путь с обходом блоков |
+| GPS | `gps`, вариант «Strange» | сделано (ADR-0025): маркер, карточка на краю, линия маршрута, авто GPS |
 | Кастомизировать руки | `handtweaks` | сделано (ADR-0025) |
 | Kill Effect | `killeffect` | сделано (ADR-0025) |
 | Shader Hand | `handsshader` | сделано (ADR-0025), кроме «Custom Shader» — профилей на предмет |

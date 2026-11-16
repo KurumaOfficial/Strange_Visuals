@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.client.HandPass;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;

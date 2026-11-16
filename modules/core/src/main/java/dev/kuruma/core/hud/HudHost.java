@@ -143,17 +143,22 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         }
     }
 
+    /** Draws the elements in the order they appeared, those {@linkplain HudElementType#overlay() over the rest} last. */
     @Override
     public void render(GuiGraphics graphics, boolean editing) {
         long now = clock.getAsLong();
         for (int index = 0; index < entries.size(); index++) {
-            HudEntry<?> entry = entries.get(index);
-            if (entry.appear.hidden(now)) {
+            if (entries.get(index).appear.hidden(now)) {
                 entries.remove(index--);
-                continue;
             }
-            if (style != null && (editing || entry.view.hasContent())) {
-                draw(graphics, entry, entry.appear.value(now), graphics.guiWidth(), editing);
+        }
+        for (int pass = 0; pass < 2; pass++) {
+            boolean overlays = pass == 1;
+            for (int index = 0; index < entries.size(); index++) {
+                HudEntry<?> entry = entries.get(index);
+                if (entry.type.overlay() == overlays && style != null && (editing || entry.view.hasContent())) {
+                    draw(graphics, entry, entry.appear.value(now), graphics.guiWidth(), editing);
+                }
             }
         }
     }

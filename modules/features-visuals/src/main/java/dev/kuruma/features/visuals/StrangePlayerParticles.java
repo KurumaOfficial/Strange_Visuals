@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.client.WorldRender;
 import java.util.ArrayList;
 import java.util.List;

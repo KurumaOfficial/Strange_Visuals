@@ -19,6 +19,7 @@ public final class HudElementType<V extends HudView> {
     private final Class<V> viewType;
     private final int defaultX;
     private final int defaultY;
+    private final boolean overlay;
 
     /**
      * @param defaultX left edge, in GUI units, where the element appears before the user moves it;
@@ -26,6 +27,14 @@ public final class HudElementType<V extends HudView> {
      * @param defaultY top edge, in GUI units, where the element appears before the user moves it
      */
     public HudElementType(String id, Class<V> viewType, int defaultX, int defaultY) {
+        this(id, viewType, defaultX, defaultY, false);
+    }
+
+    /**
+     * @param overlay whether the element is drawn over every other element, as a marker pointing
+     *     somewhere on screen must be to stay readable; the rest are drawn in the order they appeared
+     */
+    public HudElementType(String id, Class<V> viewType, int defaultX, int defaultY, boolean overlay) {
         if (!ID.matcher(Objects.requireNonNull(id, "id")).matches()) {
             throw new IllegalArgumentException("Malformed HUD element id: " + id);
         }
@@ -33,6 +42,12 @@ public final class HudElementType<V extends HudView> {
         this.viewType = Objects.requireNonNull(viewType, "viewType");
         this.defaultX = defaultX;
         this.defaultY = defaultY;
+        this.overlay = overlay;
+    }
+
+    /** Whether the element is drawn over every element that is not. */
+    public boolean overlay() {
+        return overlay;
     }
 
     public String id() {

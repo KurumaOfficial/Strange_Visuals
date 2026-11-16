@@ -4,6 +4,8 @@ import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.GpsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.render.Argb;
+import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import java.util.Locale;
@@ -15,12 +17,27 @@ import net.minecraft.client.gui.GuiGraphics;
  * the crosshair, or circling the crosshair - and a location marker over the waypoint itself, both
  * fading from the accent to a darker half-clear shade, with the distance where chosen. The distance
  * is centred by the width of the font it is drawn in.
+ *
+ * <p>Strange's look (ADR-0026: drawn in this style's language): Strange Visuals' layout - the pin
+ * over the waypoint with the distance on a small panel under it, or a card on the screen's edge with
+ * the pin, a thin divider and the distance while the waypoint is out of view - with this style's
+ * pin, frosted panels and bold font. The pin is tinted with the chosen colour or painted with a
+ * shader theme ({@link Cosmos#guiMarker}); with a screen open it takes the theme's moving
+ * colour, as Strange's does.
  */
 final class GpsRenderer implements HudRenderer<GpsView> {
 
     private static final GuiTexture FILL = GuiTexture.classpath("/assets/kuruma/textures/hud/gps/arrow_fill.png");
     private static final GuiTexture OUTLINE = GuiTexture.classpath("/assets/kuruma/textures/hud/gps/arrow_outline.png");
     private static final GuiTexture MARKER = GuiTexture.classpath("/assets/kuruma/textures/hud/gps/loc.png");
+    private static final GuiTexture PIN = MARKER.mipmapped();
+    private static final float CARD_HEIGHT = 18;
+    private static final float CARD_MIN_WIDTH = 44;
+    private static final float CARD_MARGIN = 4;
+    private static final float ICON_AREA = 18;
+    private static final float ICON_SIZE = 10;
+    private static final float LABEL_GAP = 4;
+    private static final float LABEL_SIZE = 15;
     private static final float TEXT_SIZE = 15;
     private static final float MARGIN = 100;
 
@@ -45,6 +62,11 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
         if (!view.active()) {
+            return;
+        }
+        GpsView.StrangeMarker strange = view.strangeMarker();
+        if (strange != null) {
+            drawStrange(graphics, strange, box.opacity());
             return;
         }
         var window = Minecraft.getInstance().getWindow();
@@ -87,5 +109,60 @@ final class GpsRenderer implements HudRenderer<GpsView> {
                 HudKit.boldText(graphics, TEXT_SIZE, distance, x - HudKit.boldWidth(TEXT_SIZE, distance) / 2f, y + size + 4, textColor);
             }
         }
+    }
+
+    private static void drawStrange(GuiGraphics graphics, GpsView.StrangeMarker marker, float opacity) {
+        var window = Minecraft.getInstance().getWindow();
+        float width = window.getGuiScaledWidth();
+        float height = window.getGuiScaledHeight();
+        String label = marker.label();
+        float textWidth = HudKit.boldWidth(LABEL_SIZE, label);
+        float textRise = (CARD_HEIGHT - HudKit.cell(LABEL_SIZE) / 2) / 2 + 3;
+        int text = Argb.fade(SoupPalette.text(1), opacity);
+        if (marker.edge()) {
+            float cardWidth = Math.max(CARD_MIN_WIDTH, textWidth + ICON_AREA + 8);
+            float cardX = Math.clamp(marker.x() - cardWidth / 2, CARD_MARGIN, width - cardWidth - CARD_MARGIN);
+            float cardY = Math.clamp(marker.y() - CARD_HEIGHT / 2, CARD_MARGIN, height - CARD_HEIGHT - CARD_MARGIN);
+            HudKit.panel(graphics, cardX, cardY, cardWidth, CARD_HEIGHT, 3, 3, 3, 3, SoupPalette.rect(0.7f), opacity);
+            pin(graphics, marker, cardX + (ICON_AREA - ICON_SIZE) / 2 + 1, cardY + (CARD_HEIGHT - ICON_SIZE) / 2, ICON_SIZE,
+                220, opacity);
+            float dividerX = cardX + ICON_AREA - 5;
+            Draw.insetRect(graphics, dividerX, cardY + 3.5f, 1, 11, 0.5f, 1,
+                Argb.fade(72 << 24 | marker.color() & 0xFFFFFF, opacity));
+            float areaX = dividerX + 4;
+            float areaWidth = cardWidth - (areaX - cardX) - 4;
+            HudKit.boldText(graphics, LABEL_SIZE, label, areaX + (areaWidth - textWidth) / 2, cardY + textRise, text);
+            return;
+        }
+        float size = marker.size();
+        float drawX = Math.clamp(marker.x() - size / 2, CARD_MARGIN, width - size - CARD_MARGIN);
+        float drawY = Math.clamp(marker.y() - size / 2, CARD_MARGIN, height - size - CARD_MARGIN);
+        pin(graphics, marker, drawX, drawY, size, -1, opacity);
+        float cardWidth = Math.max(28, textWidth + 8);
+        float cardX = Math.clamp(drawX + size / 2 - cardWidth / 2, CARD_MARGIN, width - cardWidth - CARD_MARGIN);
+        float cardY = drawY + size + LABEL_GAP;
+        if (cardY > height - CARD_HEIGHT - CARD_MARGIN) {
+            cardY = drawY - LABEL_GAP - CARD_HEIGHT;
+        }
+        HudKit.panel(graphics, cardX, cardY, cardWidth, CARD_HEIGHT, 3, 3, 3, 3, SoupPalette.rect(0.7f), opacity);
+        HudKit.boldText(graphics, LABEL_SIZE, label, cardX + (cardWidth - textWidth) / 2, cardY + textRise, text);
+    }
+
+    /** @param alpha the alpha the pin is drawn at (0-255), or -1 for the colour's own */
+    private static void pin(GuiGraphics graphics, GpsView.StrangeMarker marker, float x, float y, float size, int alpha,
+                            float opacity) {
+        int painted = alpha < 0 ? marker.color() >>> 24 : alpha;
+        if (marker.theme() == null) {
+            Draw.sprite(graphics, PIN, x, y, size, size, Argb.fade(painted << 24 | marker.color() & 0xFFFFFF, opacity));
+            return;
+        }
+        painted = alpha < 0 ? 255 : alpha;
+        if (Minecraft.getInstance().screen != null) {
+            long now = System.currentTimeMillis();
+            int moving = marker.theme().color(now, now * 0.0022 + x * 0.08 + y * 0.06);
+            Draw.sprite(graphics, PIN, x, y, size, size, Argb.fade(painted << 24 | moving & 0xFFFFFF, opacity));
+            return;
+        }
+        Cosmos.guiMarker(graphics, marker.theme(), PIN, x, y, size, size, painted / 255f * opacity);
     }
 }

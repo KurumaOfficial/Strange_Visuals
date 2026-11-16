@@ -286,6 +286,20 @@ public final class Draw {
         }
     }
 
+    /** A whole texture over the box with {@code pipeline}, which takes position, texture and colour. */
+    static void textureQuad(GuiGraphics graphics, com.mojang.blaze3d.pipeline.RenderPipeline pipeline, TextureSetup setup,
+                            float x, float y, float width, float height, int color) {
+        if (width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        element.begin(pipeline, graphics.pose(), GuiFrame.scissor(graphics), setup, color);
+        element.add(x, y, x + width, y + height, 0, 0, 1, 1);
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** A rectangle inverting the colours behind it, as vanilla's crosshair. */
     public static void invertedRect(GuiGraphics graphics, float x, float y, float width, float height) {
         if (width <= 0 || height <= 0) {
