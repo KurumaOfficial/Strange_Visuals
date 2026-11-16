@@ -1,5 +1,6 @@
 package dev.kuruma.core.gui;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeRegistry;
@@ -15,13 +16,16 @@ public final class GuiThemeContextImpl implements GuiThemeContext {
     private final LocalizationService localization;
     private final StyleService styles;
     private final GuiThemeRegistry themes;
+    private final ClientTheme theme;
 
     public GuiThemeContextImpl(
         FeatureCatalog features,
         LocalizationService localization,
         StyleService styles,
-        GuiThemeRegistry themes
+        GuiThemeRegistry themes,
+        ClientTheme theme
     ) {
+        this.theme = Objects.requireNonNull(theme, "theme");
         this.features = Objects.requireNonNull(features, "features");
         this.localization = Objects.requireNonNull(localization, "localization");
         this.styles = Objects.requireNonNull(styles, "styles");
@@ -46,6 +50,11 @@ public final class GuiThemeContextImpl implements GuiThemeContext {
     @Override
     public StyleService styles() {
         return styles;
+    }
+
+    @Override
+    public ClientTheme theme() {
+        return theme;
     }
 
     @Override

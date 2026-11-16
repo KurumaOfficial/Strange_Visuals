@@ -8,6 +8,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.GroupSetting;
 
 /**
  * Light: block and sky light tinted with the theme's accent or a colour of its own.
@@ -18,8 +19,9 @@ import dev.kuruma.api.setting.ColorSetting;
  */
 public final class LightFeature extends Feature {
 
-    private final BooleanSetting customColor = settings().bool("customlightcolor", false);
-    private final ColorSetting color = settings().when(customColor::get).color("lightcolor", 0xFFD97757);
+    private final GroupSetting group = settings().group("light");
+    private final BooleanSetting customColor = settings().in(group).bool("customlightcolor", false);
+    private final ColorSetting color = settings().in(group).when(customColor::get).color("lightcolor", 0xFFD97757);
     private Overrides overrides;
     private ClientTheme theme;
     private int applied;

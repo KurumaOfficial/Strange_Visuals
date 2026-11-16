@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.WatermarkView;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import java.util.List;
 
@@ -32,14 +33,16 @@ public final class WatermarkFeature extends Feature {
         FPS, SERVER_IP, PING, MEMORY, CPU
     }
 
+    private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<WatermarkView.Layout> layout =
-        settings().enumValue("style", WatermarkView.Layout.class, WatermarkView.Layout.MONO);
-    private final BooleanSetting background = settings().bool("showbackground", true);
+        settings().in(appearance).enumValue("style", WatermarkView.Layout.class, WatermarkView.Layout.MONO);
+    private final BooleanSetting background = settings().in(appearance).bool("showbackground", true);
+    private final GroupSetting colors =
+        settings().when(() -> layout.value() == WatermarkView.Layout.MONO).group("colors");
     private final BooleanSetting coloredSeparators =
-        settings().when(() -> layout.value() == WatermarkView.Layout.MONO).bool("coloredseparators", false);
+        settings().in(colors).when(() -> layout.value() == WatermarkView.Layout.MONO).bool("coloredseparators", false);
     private final BooleanSetting separatorGradient =
-        settings().when(() -> layout.value() == WatermarkView.Layout.MONO && coloredSeparators.get())
-            .bool("separatorgradient", false);
+        settings().in(colors).when(() -> coloredSeparators.get()).bool("separatorgradient", false);
     private final MultiSelectSetting<ClientPart> clientParts = settings().multiSelect(
         "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of());
     private final MultiSelectSetting<SystemPart> systemParts = settings().multiSelect(

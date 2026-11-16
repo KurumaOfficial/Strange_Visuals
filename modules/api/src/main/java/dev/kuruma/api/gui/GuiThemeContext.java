@@ -1,5 +1,6 @@
 package dev.kuruma.api.gui;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.style.StyleService;
@@ -17,6 +18,9 @@ public interface GuiThemeContext {
     StyleService styles();
 
     GuiThemeRegistry themes();
+
+    /** The client's colours; the accent a style highlights with. */
+    ClientTheme theme();
 
     /** Logical width of the game window in GUI pixels. */
     int screenWidth();

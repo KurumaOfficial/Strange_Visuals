@@ -8,6 +8,7 @@ import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.DynamicSelectSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.MultiColor;
@@ -64,6 +65,7 @@ public final class SettingCodec {
             case MultiColorSetting s -> encodeColors(s.value());
             case MultiSelectSetting<?> s -> encodeNames(s.value().selected());
             case DynamicSelectSetting s -> new JsonPrimitive(s.value());
+            case GroupSetting s -> new JsonPrimitive(s.get());
         };
     }
 
@@ -83,14 +85,28 @@ public final class SettingCodec {
             case MultiColorSetting s -> decodeColors(s, json);
             case MultiSelectSetting<?> s -> decodeSelection(s, json);
             case DynamicSelectSetting s -> decodeDynamic(s, json);
+            case GroupSetting s -> decodeGroup(s, json);
         };
         if (result == Result.REJECTED) {
-            setting.reset();
+            // Resetting a group would reset the settings in it too; only its toggle is stored here.
+            if (setting instanceof GroupSetting group && group.hasToggle()) {
+                group.set(group.defaultValue());
+            } else {
+                setting.reset();
+            }
             LOGGER.warn("Config value {} is not valid for '{}'; using the default", json, setting.nameKey());
         } else if (result == Result.REPAIRED) {
             LOGGER.warn("Config value {} of '{}' was adjusted to {}", json, setting.nameKey(), encode(setting));
         }
         return result;
+    }
+
+    private static Result decodeGroup(GroupSetting setting, JsonElement json) {
+        if (!setting.hasToggle() || !(json instanceof JsonPrimitive primitive) || !primitive.isBoolean()) {
+            return Result.REJECTED;
+        }
+        setting.set(primitive.getAsBoolean());
+        return Result.APPLIED;
     }
 
     private static Result decodeBoolean(BooleanSetting setting, JsonElement json) {

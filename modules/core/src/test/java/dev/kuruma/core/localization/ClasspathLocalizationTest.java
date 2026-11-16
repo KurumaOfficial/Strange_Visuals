@@ -5,14 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.localization.LocalizationService;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class ClasspathLocalizationTest {
 
     private static final String DIRECTORY = "/assets/kuruma/lang";
+    private static final List<String> MODULES = List.of("kuruma_core", "kuruma_other", "kuruma_absent");
 
-    private final LocalizationService localization = new ClasspathLocalization(DIRECTORY, "test");
+    private final LocalizationService localization = new ClasspathLocalization(DIRECTORY, "test", MODULES);
 
     @Test
     void aKnownKeyIsTranslated() {
@@ -28,7 +30,7 @@ class ClasspathLocalizationTest {
 
     @Test
     void aMissingFileLeavesEveryKeyUntranslated() {
-        LocalizationService missing = new ClasspathLocalization(DIRECTORY, "does-not-exist");
+        LocalizationService missing = new ClasspathLocalization(DIRECTORY, "does-not-exist", MODULES);
 
         assertEquals("test.simple", missing.get("test.simple"));
         assertFalse(missing.has("test.simple"));
@@ -75,5 +77,11 @@ class ClasspathLocalizationTest {
         assertTrue(localization.setLanguage("test2"));
 
         assertEquals(0, notifications.get());
+    }
+
+    @Test
+    void everyModuleContributesItsOwnFileAndTheEarlierModuleWins() {
+        assertEquals("From B", localization.get("split.b"));
+        assertEquals("Simple", localization.get("test.simple"));
     }
 }

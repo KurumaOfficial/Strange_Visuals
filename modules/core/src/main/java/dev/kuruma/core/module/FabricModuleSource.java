@@ -2,7 +2,9 @@ package dev.kuruma.core.module;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,5 +38,18 @@ public final class FabricModuleSource implements ModuleSource {
             }
         }
         return entries;
+    }
+
+    @Override
+    public List<String> moduleIds() {
+        List<String> ids = new ArrayList<>();
+        for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            String id = mod.getMetadata().getId();
+            if (id.startsWith("kuruma_")) {
+                ids.add(id);
+            }
+        }
+        ids.sort(Comparator.comparing((String id) -> !id.equals("kuruma_core")).thenComparing(Comparator.naturalOrder()));
+        return ids;
     }
 }

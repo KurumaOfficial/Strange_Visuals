@@ -7,8 +7,10 @@
 //   UV1        half extents in 1/8 GUI unit
 //   UV2        corner radii in 1/2 GUI unit, 7 bits each: x = top-left | top-right << 7,
 //              y = bottom-right | bottom-left << 7
-//   Normal.x   edge softness in units of 8 GUI units (normalised byte)
-//   LineWidth  stroke width in GUI units; 0 fills the box
+//   Normal.x   edge softness in units of 8 (normalised byte)
+//   Normal.y   edge profile in halves: 0 plain, 1 border band, 2 fill under a border band
+//   LineWidth  stroke width; 0 fills the box
+// Softness and stroke are GUI units in the plain profile and screen pixels in the border ones.
 
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
@@ -34,6 +36,7 @@ flat out vec2 shapeHalfSize;
 flat out vec4 shapeRadii;
 flat out float shapeSoftness;
 flat out float shapeStroke;
+flat out int shapeProfile;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -43,4 +46,5 @@ void main() {
     shapeRadii = vec4(UV2.x & 127, (UV2.x >> 7) & 127, UV2.y & 127, (UV2.y >> 7) & 127) * 0.5;
     shapeSoftness = max(Normal.x, 0.0) * 8.0;
     shapeStroke = LineWidth;
+    shapeProfile = int(round(Normal.y * 2.0));
 }

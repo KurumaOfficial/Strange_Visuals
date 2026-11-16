@@ -10,6 +10,7 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
 
 /**
  * Fog: atmospheric fog at a chosen distance, in the theme's accent or a colour of its own.
@@ -21,9 +22,10 @@ import dev.kuruma.api.setting.FloatSetting;
  */
 public final class FogFeature extends Feature {
 
-    private final FloatSetting distance = settings().floating("fogdistance", 100.0f, 20.0f, 200.0f);
-    private final BooleanSetting customColor = settings().bool("customfogcolor", false);
-    private final ColorSetting color = settings().when(customColor::get).color("fogcolor", 0xFFD97757);
+    private final GroupSetting group = settings().group("fog");
+    private final FloatSetting distance = settings().in(group).floating("fogdistance", 100.0f, 20.0f, 200.0f);
+    private final BooleanSetting customColor = settings().in(group).bool("customfogcolor", false);
+    private final ColorSetting color = settings().in(group).when(customColor::get).color("fogcolor", 0xFFD97757);
     private Overrides overrides;
     private ClientTheme theme;
     private FogValue applied;

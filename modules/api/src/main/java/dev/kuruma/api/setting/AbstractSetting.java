@@ -17,6 +17,7 @@ abstract class AbstractSetting<T> {
     private final String descriptionKey;
     private final BooleanSupplier visibility;
     private final boolean persistent;
+    private final GroupSetting group;
     private final CopyOnWriteArrayList<Consumer<? super T>> listeners = new CopyOnWriteArrayList<>();
 
     AbstractSetting(SettingSpec spec) {
@@ -25,6 +26,7 @@ abstract class AbstractSetting<T> {
         this.descriptionKey = spec.descriptionKey();
         this.visibility = spec.visibility();
         this.persistent = spec.persistent();
+        this.group = spec.group();
     }
 
     public final String id() {
@@ -39,12 +41,30 @@ abstract class AbstractSetting<T> {
         return descriptionKey;
     }
 
+    /**
+     * Localisation key of one option of this setting:
+     * {@code setting.<owner>.<id>.option.<option in lower case>}.
+     */
+    final String optionKey(String option) {
+        return nameKey.substring(0, nameKey.length() - ".name".length()) + ".option." + option.toLowerCase(java.util.Locale.ROOT);
+    }
+
     public final boolean isVisible() {
         return visibility.getAsBoolean();
     }
 
-    public final boolean isPersistent() {
+    public boolean isPersistent() {
         return persistent;
+    }
+
+    /** The persistence trait the setting was declared with. */
+    final boolean isPersistentFlag() {
+        return persistent;
+    }
+
+    /** The group the setting was declared in, if any. */
+    public final java.util.Optional<GroupSetting> group() {
+        return java.util.Optional.ofNullable(group);
     }
 
     public final void addListener(Consumer<? super T> listener) {

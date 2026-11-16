@@ -134,7 +134,7 @@ public final class CompositionRoot {
             services.register(VanillaHud.class, new VanillaHudService());
             services.register(Overrides.class, new OverrideRegistry());
             services.register(ClientTheme.class, new DefaultTheme());
-            LocalizationService lang = new ClasspathLocalization("/assets/kuruma/lang", "en_us");
+            LocalizationService lang = new ClasspathLocalization("/assets/kuruma/lang", "en_us", modules.moduleIds());
             services.register(LocalizationService.class, lang);
 
             registerGuiThemes(guiThemes, modules);
@@ -151,7 +151,7 @@ public final class CompositionRoot {
             if (guiStyles.available().isEmpty()) {
                 LOGGER.warn("No GUI style is installed; the menu key does nothing");
             } else {
-                GuiThemeContext context = new GuiThemeContextImpl(features, lang, styleService, guiThemes);
+                GuiThemeContext context = new GuiThemeContextImpl(features, lang, styleService, guiThemes, services.require(ClientTheme.class));
                 services.register(MenuService.class, new MenuServiceImpl(guiStyles, context));
             }
             config.load();

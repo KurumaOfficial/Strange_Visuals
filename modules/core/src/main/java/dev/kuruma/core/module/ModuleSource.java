@@ -20,6 +20,9 @@ public interface ModuleSource {
     <T> List<Entry<T>> find(Class<T> type, String entrypointKey);
 
     /** One module's contribution. The mod id names the jar the provider came from, for logs. */
+    /** Ids of every Kuruma module that is loaded, the core first. */
+    List<String> moduleIds();
+
     record Entry<T>(String modId, T provider) {
 
         public Entry {

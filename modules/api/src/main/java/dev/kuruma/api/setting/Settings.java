@@ -41,12 +41,15 @@ public final class Settings {
     private final Declarations declarations;
     private final BooleanSupplier visibility;
     private final boolean persistent;
+    private final GroupSetting group;
 
-    private Settings(String ownerId, Declarations declarations, BooleanSupplier visibility, boolean persistent) {
+    private Settings(String ownerId, Declarations declarations, BooleanSupplier visibility, boolean persistent,
+                     GroupSetting group) {
         this.ownerId = ownerId;
         this.declarations = declarations;
         this.visibility = visibility;
         this.persistent = persistent;
+        this.group = group;
     }
 
     /**
@@ -60,7 +63,7 @@ public final class Settings {
         if (!OWNER_ID.matcher(ownerId).matches()) {
             throw new IllegalArgumentException("Owner id '" + ownerId + "' must match " + OWNER_ID.pattern());
         }
-        return new Settings(ownerId, new Declarations(), ALWAYS, true);
+        return new Settings(ownerId, new Declarations(), ALWAYS, true, null);
     }
 
     /**
@@ -71,12 +74,41 @@ public final class Settings {
         Objects.requireNonNull(predicate, "predicate");
         BooleanSupplier outer = visibility;
         BooleanSupplier combined = outer == ALWAYS ? predicate : () -> outer.getAsBoolean() && predicate.getAsBoolean();
-        return new Settings(ownerId, declarations, combined, persistent);
+        return new Settings(ownerId, declarations, combined, persistent, group);
     }
 
     /** A view whose settings the config does not store; use it for views over state persisted elsewhere. */
     public Settings unpersisted() {
-        return new Settings(ownerId, declarations, visibility, false);
+        return new Settings(ownerId, declarations, visibility, false, group);
+    }
+
+    /**
+     * A view whose settings join {@code group}. The group must belong to this scope; groups may
+     * nest.
+     *
+     * @throws IllegalArgumentException if the group was declared by another scope
+     */
+    public Settings in(GroupSetting group) {
+        Objects.requireNonNull(group, "group");
+        if (!declarations.ordered.contains(group)) {
+            throw new IllegalArgumentException("Group '" + group.id() + "' does not belong to '" + ownerId + "'");
+        }
+        return new Settings(ownerId, declarations, visibility, persistent, group);
+    }
+
+    /**
+     * Declares a group; settings join it through {@link #in(GroupSetting)}.
+     *
+     * @param toggle whether the group has its own on/off toggle
+     * @param enabledByDefault the toggle's default; ignored without a toggle
+     */
+    public GroupSetting group(String id, boolean toggle, boolean enabledByDefault) {
+        return declare(new GroupSetting(spec(id), toggle, enabledByDefault));
+    }
+
+    /** A group without a toggle. */
+    public GroupSetting group(String id) {
+        return group(id, false, false);
     }
 
     /** Every setting declared through this scope and its views, in declaration order. Read-only. */
@@ -148,13 +180,16 @@ public final class Settings {
             throw new IllegalArgumentException("Duplicate setting id '" + id + "' in '" + ownerId + "'");
         }
         String keyPrefix = "setting." + ownerId + "." + id;
-        return new SettingSpec(id, keyPrefix + ".name", keyPrefix + ".desc", visibility, persistent);
+        return new SettingSpec(id, keyPrefix + ".name", keyPrefix + ".desc", visibility, persistent, group);
     }
 
     /** Records a setting only after its constructor accepted the arguments. */
     private <S extends Setting<?>> S declare(S setting) {
         declarations.ids.add(setting.id());
         declarations.ordered.add(setting);
+        if (group != null) {
+            group.add(setting);
+        }
         return setting;
     }
 }

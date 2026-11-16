@@ -12,7 +12,7 @@ import java.util.function.Consumer;
  * @param <T> the value type; primitive-backed settings also offer an unboxed {@code get()}
  */
 public sealed interface Setting<T>
-    permits BooleanSetting, ColorSetting, DynamicSelectSetting, EnumSetting, FloatSetting, IntSetting,
+    permits BooleanSetting, ColorSetting, DynamicSelectSetting, EnumSetting, FloatSetting, GroupSetting, IntSetting,
         KeyBindSetting, MultiColorSetting, MultiSelectSetting, StringSetting {
 
     /** Stable machine id, unique within the owning feature. It is the config key. */
@@ -43,6 +43,9 @@ public sealed interface Setting<T>
 
     /** Whether the config stores this setting. Views over state persisted elsewhere are not stored. */
     boolean isPersistent();
+
+    /** The group the setting belongs to; empty for a setting shown directly on its feature. */
+    java.util.Optional<GroupSetting> group();
 
     void addListener(Consumer<? super T> listener);
 

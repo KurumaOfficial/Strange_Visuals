@@ -3,8 +3,9 @@ package dev.kuruma.features.client;
 /** Languages the client's own interface is translated into. */
 public enum Language {
 
-    EN_US("en_us"),
-    RU_RU("ru_ru");
+    // The reference lists Russian first.
+    RU_RU("ru_ru"),
+    EN_US("en_us");
 
     private final String code;
 

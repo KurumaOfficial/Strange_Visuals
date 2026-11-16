@@ -1,0 +1,11 @@
+{
+  "category.visuals": "Visuals",
+  "category.world": "World",
+  "category.particles": "Particles",
+  "category.client": "Client",
+  "category.other": "Other",
+  "category.hud": "HUD",
+  "category.mctiers": "MC Tiers",
+  "notification.on": "on",
+  "notification.off": "off"
+}

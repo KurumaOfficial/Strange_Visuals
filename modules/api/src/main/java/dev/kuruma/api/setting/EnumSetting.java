@@ -28,6 +28,11 @@ public final class EnumSetting<E extends Enum<E>> extends AbstractSetting<E> imp
         return options;
     }
 
+    /** Localisation key of the label of {@code option}: {@code setting.<owner>.<id>.option.<constant>}. */
+    public String optionKey(E option) {
+        return optionKey(option.name());
+    }
+
     @Override
     public E value() {
         return value;

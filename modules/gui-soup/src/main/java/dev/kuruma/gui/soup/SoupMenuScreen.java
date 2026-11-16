@@ -5,11 +5,9 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
-import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
-import dev.kuruma.render.Draw;
-import dev.kuruma.render.FontFamily;
-import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,59 +21,89 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The first screen of the Soup-style menu: search, category rail, feature cards and scrolling.
+ * The soup menu: a 322 by 233 panel with the search field and category title in the header, the
+ * category rail on the left and the feature cards in two columns.
  *
- * <p>All geometry comes from {@link SoupMenuLayout}, so the layout can be tested without a client.
- * The visible feature list is rebuilt only when the category or query changes; a frame walks the
- * prepared list and does not allocate.
+ * <p>The panel scales in when opened and out on Escape, can be dragged by its header and snaps to
+ * the screen centre. The same screen is reused between openings, so its place, scroll and folded
+ * cards are kept for the session.
  */
-public final class SoupMenuScreen extends Screen implements MenuStateCarrier {
+final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost {
 
-    private static final int PANEL_COLOR = 0xFF1A1A20;
-    private static final int CARD_COLOR = 0xFF1E1E24;
-    private static final int HOVER_COLOR = 0xFF22222A;
-    private static final int OUTLINE_COLOR = 0xFF3A3A42;
-    private static final int TEXT_COLOR = 0xFFD4D4D8;
-    private static final int DESCRIPTION_COLOR = 0xFF878894;
-    private static final int HOVER_TEXT_COLOR = 0xFFAEAEB8;
-    private static final int ACCENT_COLOR = 0xFF3574F0;
-    private static final int SEARCH_X = 35;
-    private static final int SEARCH_Y = 5;
-    private static final int SEARCH_COLLAPSED = 17;
-    private static final int SEARCH_EXPANDED = 78;
-    private static final int SEARCH_TEXT = 12;
-    private static final int SEARCH_TEXT_BUDGET = 58;
-    private static final int SEARCH_MAX_CHARS = 48;
+    static final float WIDTH = 322;
+    static final float HEIGHT = 233;
+    private static final float HEADER = 25;
+    private static final float CONTENT_X = 33;
+    private static final float CONTENT_Y = 28;
+    private static final float SNAP = 3;
+    private static final float TITLE_SIZE = 14;
+    private static final float TOOLTIP_SIZE = 16;
+    private static final float TOOLTIP_WIDTH = 300;
     private static final FeatureCategory[] CATEGORIES = FeatureCategory.values();
-    private static final GuiTexture SEARCH_ICON = loadIcon("search");
-    private static final GuiTexture[] RAIL_ICONS = {
-        loadIcon("visuals"),
-        loadIcon("world"),
-        loadIcon("particles"),
-        loadIcon("client"),
-        loadIcon("other"),
-        loadIcon("hud"),
-        loadIcon("mctiers")
-    };
+    private static final GuiTexture[] ICONS = new GuiTexture[CATEGORIES.length];
+
+    static {
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            ICONS[i] = GuiTexture.classpath("/assets/kuruma/textures/gui/icons/"
+                + CATEGORIES[i].name().toLowerCase(java.util.Locale.ROOT) + ".png");
+        }
+    }
 
     private final GuiThemeContext context;
-    private final List<SearchEntry> index = new ArrayList<>();
-    private FeatureCategory category = FeatureCategory.CLIENT;
-    private List<Feature> visible = List.of();
-    private boolean dirty = true;
-    private int scroll;
-    private boolean searchOpen;
-    private boolean searchFocused;
-    private String query = "";
-    private String displayQuery = "";
-    private int caretOffset;
-    private float searchProgress;
-    private long lastFrameNanos;
+    private final Ui ui = new Ui();
+    private final List<FeatureCard> cards = new ArrayList<>();
+    private final List<FeatureCard> shown = new ArrayList<>();
+    private int[] fixedColumns = new int[0];
+    private int[] columns = new int[0];
+    private float[] heights = new float[0];
+    private float[] ys = new float[0];
+    private final SearchBox search = new SearchBox();
+    private final Motion open = Motion.linear(200, 1);
+    private final Motion[] railHover = new Motion[CATEGORIES.length];
+    private final Motion[] railSelected = new Motion[CATEGORIES.length];
+    private final Motion selectionColor = Motion.decelerate(300, 1);
+    private final float[] scroll = new float[CATEGORIES.length + 1];
+    private final float[] shownScroll = new float[CATEGORIES.length + 1];
+    private FeatureCategory category = FeatureCategory.VISUALS;
+    private FeatureCategory beforeSearch = FeatureCategory.VISUALS;
+    private boolean searching;
+    private FeatureCategory railCategory;
+    private float selectionX = Float.NaN;
+    private float selectionY;
+    private FeatureCategory layoutCategory;
+    private boolean layoutSearching;
+    private String layoutQuery;
+    private String layoutLanguage;
+    private float menuX;
+    private float menuY;
+    private int customX = -1;
+    private int customY = -1;
+    private boolean dragging;
+    private int grabX;
+    private int grabY;
+    private Dropdown dropdown;
+    /** Floating windows, the topmost last; closing ones stay until their animation ends. */
+    private final List<MenuWindow> windows = new ArrayList<>();
+    private long lastFrame;
+    private String tooltipFor;
+    private List<String> tooltipLines = List.of();
+    private float tooltipWidth;
 
     SoupMenuScreen(GuiThemeContext context) {
         super(Component.literal("Kuruma"));
         this.context = context;
-        buildIndex();
+        List<Feature> features = new ArrayList<>(context.features().all());
+        features.sort(Comparator.comparingInt((Feature f) -> f.settingList().size()).reversed());
+        for (Feature feature : features) {
+            cards.add(new FeatureCard(feature, context.features(), this));
+        }
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            railHover[i] = Motion.decelerate(200, 0.15f);
+            railHover[i].direction(false);
+            railSelected[i] = Motion.decelerate(300, 1);
+            railSelected[i].direction(CATEGORIES[i] == category);
+        }
+        ui.lang = context.localization();
     }
 
     @Override
@@ -84,328 +112,544 @@ public final class SoupMenuScreen extends Screen implements MenuStateCarrier {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        updateSearchAnimation();
-        int x = SoupMenuLayout.menuX(width);
-        int y = SoupMenuLayout.menuY(height);
-        Draw.roundRect(graphics, x, y, SoupMenuLayout.MENU_WIDTH, SoupMenuLayout.MENU_HEIGHT, 5, PANEL_COLOR);
-        Draw.outline(graphics, x, y, SoupMenuLayout.MENU_WIDTH, SoupMenuLayout.MENU_HEIGHT, 5,
-            1.0f, OUTLINE_COLOR);
-        Draw.rect(graphics, x + 1, y + 27, SoupMenuLayout.MENU_WIDTH - 2, 1, 0x603A3A42);
-        drawSearch(graphics, mouseX, mouseY, x, y);
-        int titleX = x + 60 + Math.round(61.0f * searchProgress);
-        Draw.text(graphics, FontFamily.INTER_BOLD, 16 / 2.0f, "Kuruma", titleX, y + 8, TEXT_COLOR);
+    public void added() {
+        super.added();
+        open.direction(true);
+        open.restart();
+        dragging = false;
+        search.typing = false;
+        lastFrame = System.nanoTime();
+    }
 
-        drawRail(graphics, mouseX, mouseY, x, y);
-        drawCards(graphics, mouseX, mouseY, x, y);
-        if (isSearching() && visible.isEmpty()) {
-            drawEmptySearch(graphics, x, y);
+    /** Escape and the vanilla close path play the closing animation first. */
+    @Override
+    public void onClose() {
+        if (open.forwards()) {
+            open.direction(false);
         }
     }
 
-    private void drawSearch(GuiGraphics graphics, int mouseX, int mouseY, int x, int y) {
-        int fieldWidth = Math.round(SEARCH_COLLAPSED + (SEARCH_EXPANDED - SEARCH_COLLAPSED) * searchProgress);
-        int searchX = x + SEARCH_X;
-        int searchY = y + SEARCH_Y;
-        boolean hovered = mouseX >= searchX && mouseX < searchX + fieldWidth
-            && mouseY >= searchY && mouseY < searchY + 17;
-        int outline = searchFocused ? ACCENT_COLOR : (hovered ? 0xFF4A4A55 : OUTLINE_COLOR);
-        Draw.roundRect(graphics, searchX, searchY, fieldWidth, 17, 3, 0xFF1F1F27);
-        Draw.outline(graphics, searchX, searchY, fieldWidth, 17, 3, 1.0f, outline);
-        if (SEARCH_ICON != null) {
-            int tint = searchFocused ? ACCENT_COLOR : (hovered ? HOVER_TEXT_COLOR : DESCRIPTION_COLOR);
-            Draw.sprite(graphics, SEARCH_ICON, searchX + 5, searchY + 5, 7, 7, tint);
+    private void finishClose() {
+        if (dropdown != null) {
+            dropdown.fold();
+            dropdown = null;
         }
-        if (searchProgress > 0.05f) {
-            int textX = searchX + 18;
-            Draw.text(graphics, FontFamily.INTER_BOLD, SEARCH_TEXT / 2.0f, displayQuery, textX, searchY + 5, TEXT_COLOR);
-            if (searchFocused && (System.currentTimeMillis() / 500L) % 2L == 0L) {
-                Draw.rect(graphics, textX + caretOffset + 1, searchY + 4, 1, 9, TEXT_COLOR);
-            }
-        }
-    }
-
-    private void drawRail(GuiGraphics graphics, int mouseX, int mouseY, int x, int y) {
-        int hovered = SoupMenuLayout.railAt(mouseX, mouseY, x, y);
-        boolean searching = isSearching();
-        for (int index = 0; index < CATEGORIES.length; index++) {
-            int railY = SoupMenuLayout.railY(y, index);
-            boolean selected = !searching && CATEGORIES[index] == category;
-            if (selected) {
-                Draw.roundRect(graphics, x + SoupMenuLayout.RAIL_X, railY, SoupMenuLayout.RAIL_WIDTH,
-                    SoupMenuLayout.RAIL_HEIGHT, 4, CARD_COLOR);
-                Draw.outline(graphics, x + SoupMenuLayout.RAIL_X, railY,
-                    SoupMenuLayout.RAIL_WIDTH, SoupMenuLayout.RAIL_HEIGHT, 4, 1.0f, ACCENT_COLOR);
-            } else if (index == hovered) {
-                Draw.outline(graphics, x + SoupMenuLayout.RAIL_X, railY,
-                    SoupMenuLayout.RAIL_WIDTH, SoupMenuLayout.RAIL_HEIGHT, 4, 1.0f, OUTLINE_COLOR);
-            }
-            int color = selected ? ACCENT_COLOR : (index == hovered ? HOVER_TEXT_COLOR : DESCRIPTION_COLOR);
-            GuiTexture icon = RAIL_ICONS[index];
-            if (icon != null) {
-                Draw.sprite(graphics, icon, x + SoupMenuLayout.RAIL_X + 6, railY + 4, 11, 11, color);
-            } else {
-                Draw.text(graphics, FontFamily.INTER_BOLD, 12 / 2.0f, context.localization().get(railKey(CATEGORIES[index])), x + SoupMenuLayout.RAIL_X + 4, railY + 7, color);
-            }
-        }
-    }
-
-    private void drawCards(GuiGraphics graphics, int mouseX, int mouseY, int x, int y) {
-        List<Feature> features = visible();
-        if (features.isEmpty()) {
-            return;
-        }
-        int hovered = SoupMenuLayout.cardAt(mouseX, mouseY, x, y, features.size(), scroll);
-        graphics.enableScissor(x + SoupMenuLayout.CONTENT_X - 4, y + SoupMenuLayout.CONTENT_TOP - 4,
-            x + SoupMenuLayout.MENU_WIDTH, y + SoupMenuLayout.MENU_HEIGHT);
-        for (int index = 0; index < features.size(); index++) {
-            int cardX = SoupMenuLayout.cardX(x, index % 2);
-            int cardY = SoupMenuLayout.cardY(y, index / 2, scroll);
-            if (cardY + SoupMenuLayout.CARD_HEIGHT < y + SoupMenuLayout.CONTENT_TOP || cardY > y + SoupMenuLayout.MENU_HEIGHT) {
-                continue;
-            }
-            Feature feature = features.get(index);
-            boolean enabled = context.features().isEnabled(feature.id()) || feature.alwaysEnabled();
-            Draw.roundRect(graphics, cardX, cardY, SoupMenuLayout.CARD_WIDTH, SoupMenuLayout.CARD_HEIGHT, 4, index == hovered ? HOVER_COLOR : CARD_COLOR);
-            Draw.outline(graphics, cardX, cardY, SoupMenuLayout.CARD_WIDTH,
-                SoupMenuLayout.CARD_HEIGHT, 4, 1.0f, enabled ? ACCENT_COLOR : OUTLINE_COLOR);
-            Draw.text(graphics, FontFamily.INTER_BOLD, 14 / 2.0f, context.localization().get(feature.nameKey()), cardX + 8, cardY + 7, TEXT_COLOR);
-            int stateColor = enabled ? ACCENT_COLOR : DESCRIPTION_COLOR;
-            Draw.roundRect(graphics, cardX + SoupMenuLayout.CARD_WIDTH - 14, cardY + 9, 6, 6, 3, stateColor);
-        }
-        graphics.disableScissor();
-    }
-
-    private void drawEmptySearch(GuiGraphics graphics, int x, int y) {
-        String title = context.localization().get("gui.search.empty");
-        String hint = context.localization().get("gui.search.empty.hint");
-        int centerX = x + 177;
-        Draw.text(graphics, FontFamily.INTER_BOLD, 12 / 2.0f, title, centerX - Math.round(Fonts.width(FontFamily.INTER_BOLD, 12 / 2.0f, title) / 2.0f), y + 104, TEXT_COLOR);
-        Draw.text(graphics, FontFamily.INTER_BOLD, 10 / 2.0f, hint, centerX - Math.round(Fonts.width(FontFamily.INTER_BOLD, 10 / 2.0f, hint) / 2.0f), y + 118, DESCRIPTION_COLOR);
+        windows.clear();
+        super.onClose();
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) {
-            return false;
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // The reference draws the menu straight over the world, without blur or dimming.
+    }
+
+    // --- frame -------------------------------------------------------------------------------
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (open.finished(false)) {
+            finishClose();
+            return;
         }
+        long now = System.nanoTime();
+        ui.frameTicks = Math.min(20, (now - lastFrame) / 50_000_000.0f);
+        lastFrame = now;
+        ui.graphics = graphics;
+        ui.mouseX = mouseX;
+        ui.mouseY = mouseY;
+        ui.pixel = (float) (1.0 / minecraft.getWindow().getGuiScale());
+        ui.accent = context.theme().accent();
+        ui.screenWidth = width;
+        ui.screenHeight = height;
+
+        if (customX != -1 && customY != -1) {
+            menuX = customX;
+            menuY = customY;
+        } else {
+            // Integer halves, as the reference centres it.
+            menuX = width / 2 - (int) WIDTH / 2;
+            menuY = height / 2 - (int) HEIGHT / 2;
+        }
+        search.x = menuX + 35;
+        search.y = menuY + 5;
+
+        ui.pushScale(menuX + WIDTH / 2, menuY + HEIGHT / 2, open.value());
+        drawBackground();
+        drawRail();
+        drawCards();
+        search.render(ui, searching, searching || search.typing ? completion(search.text) : null);
+        drawTooltip();
+        windows.removeIf(MenuWindow::closed);
+        for (MenuWindow window : windows) {
+            window.render(ui);
+        }
+        ui.pop();
+
+        if (dragging) {
+            int guide = SoupColors.text(0.5f);
+            if (Math.abs(mouseX + grabX - (width - WIDTH) / 2) <= SNAP) {
+                ui.fill(width / 2.0f - 0.5f, 0, 1, height, 0, guide);
+            }
+            if (Math.abs(mouseY + grabY - (height - HEIGHT) / 2) <= SNAP) {
+                ui.fill(0, height / 2.0f - 0.5f, width, 1, 0, guide);
+            }
+        }
+    }
+
+    private void drawBackground() {
+        ui.box(menuX, menuY, WIDTH, HEIGHT, 4, 2, 1, SoupColors.MAIN_GUI, SoupColors.OUTLINE);
+        ui.fill(menuX + 32, menuY + 28, 1, 207 - 2, 0, SoupColors.outline(0.5f, 1));
+        ui.fill(menuX + 1, menuY + 27, 321, 1, 0, SoupColors.outline(0.5f, 1));
+        String title = searching ? ui.lang.get("gui.soup.search") : ui.lang.get(category.nameKey());
+        float titleX = menuX + 60 + search.progress() * 61;
+        float titleWidth = Ui.width(TITLE_SIZE, title);
+        ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.OUTLINE);
+        ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.DESCRIPTION);
+    }
+
+    private float railX() {
+        return menuX + 11;
+    }
+
+    private float railY(int index) {
+        return menuY + 49 + index * 25;
+    }
+
+    private void drawRail() {
+        FeatureCategory current = searching ? null : category;
+        if (current != railCategory) {
+            if (current != null) {
+                int index = current.ordinal();
+                if (railCategory == null || Float.isNaN(selectionX)) {
+                    selectionX = railX();
+                    selectionY = railY(index);
+                    selectionColor.direction(true);
+                } else {
+                    selectionColor.direction(false);
+                    selectionColor.restart();
+                    selectionColor.direction(true);
+                }
+            }
+            railCategory = current;
+        }
+        if (current != null) {
+            float targetY = railY(current.ordinal());
+            if (dragging) {
+                selectionX = railX();
+                selectionY = targetY;
+            } else {
+                selectionX = Smooth.approach(selectionX, railX(), ui.frameTicks, 4);
+                selectionY = Smooth.approach(selectionY, targetY, ui.frameTicks, 4);
+            }
+            int outline = SoupColors.mix(SoupColors.OUTLINE, ui.accent, selectionColor.value());
+            ui.box(selectionX - 3, selectionY - 3, 17, 17, 3, 2, 1, SoupColors.guiRect(0.5f), outline);
+        }
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            float x = railX();
+            float y = railY(i);
+            railSelected[i].direction(CATEGORIES[i] == current);
+            railHover[i].direction(ui.hovered(x - 6, y - 6, 23, 23));
+            ui.pushScale(x + 5.5f, y + 5.5f, 1 + railHover[i].value());
+            ui.sprite(ICONS[i], x, y, 11, 11, SoupColors.mix(SoupColors.DESCRIPTION, ui.accent, railSelected[i].value()));
+            ui.pop();
+        }
+    }
+
+    // --- cards -------------------------------------------------------------------------------
+
+    private int scrollSlot() {
+        return searching ? CATEGORIES.length : category.ordinal();
+    }
+
+    /** Rebuilds the list of shown cards when the category, the query or the language changed. */
+    private void updateShown() {
+        String query = MenuSearch.normalise(search.text);
+        if (category == layoutCategory && searching == layoutSearching && query.equals(layoutQuery)
+            && ui.lang.language().equals(layoutLanguage)) {
+            return;
+        }
+        layoutCategory = category;
+        layoutSearching = searching;
+        layoutQuery = query;
+        layoutLanguage = ui.lang.language();
+        shown.clear();
+        for (FeatureCard card : cards) {
+            if (searching ? !query.isEmpty() && card.matches(ui, query) : card.feature.category() == category) {
+                shown.add(card);
+            }
+        }
+        int count = shown.size();
+        fixedColumns = new int[count];
+        columns = new int[count];
+        heights = new float[count];
+        ys = new float[count];
+        for (int i = 0; i < count; i++) {
+            fixedColumns[i] = !searching && category == FeatureCategory.CLIENT
+                && "keybind".equals(shown.get(i).feature.id()) ? 1 : CardLayout.AUTO;
+        }
+        CardLayout.assignColumns(count, fixedColumns, columns);
+    }
+
+    private void drawCards() {
+        updateShown();
+        int count = shown.size();
+        for (int i = 0; i < count; i++) {
+            heights[i] = shown.get(i).measure(ui);
+        }
+        int slot = scrollSlot();
+        float tallest = CardLayout.place(count, heights, columns, menuY + 32 + CardLayout.GAP, ys);
+        float maxScroll = Math.max(0, tallest - (HEIGHT - 38));
+        scroll[slot] = Math.clamp(scroll[slot], -maxScroll, 0);
+        shownScroll[slot] = Smooth.approach(shownScroll[slot], scroll[slot], ui.frameTicks, 2);
+
+        float bottom = menuY + HEIGHT;
+        ui.clip(menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y - 1);
+        for (int i = count - 1; i >= 0; i--) {
+            FeatureCard card = shown.get(i);
+            card.x = menuX + 42 + columns[i] * (FeatureCard.WIDTH + CardLayout.GAP);
+            card.y = ys[i] + shownScroll[slot];
+            card.render(ui, menuY, bottom, dragging, card.hovered(ui.mouseX, ui.mouseY, menuX, menuY, WIDTH, HEIGHT));
+        }
+        ui.unclip();
+    }
+
+    /** The name the search text completes to: a feature first, then a setting. */
+    private String completion(String text) {
+        if (text.isEmpty()) {
+            return null;
+        }
+        String query = MenuSearch.normalise(text);
+        for (FeatureCard card : cards) {
+            String name = ui.lang.get(card.feature.nameKey());
+            if (MenuSearch.normalise(name).startsWith(query)) {
+                return name;
+            }
+        }
+        for (FeatureCard card : cards) {
+            for (Setting<?> setting : card.feature.settingList()) {
+                String name = ui.lang.get(setting.nameKey());
+                if (MenuSearch.normalise(name).startsWith(query)) {
+                    return name;
+                }
+            }
+        }
+        return null;
+    }
+
+    // --- description -------------------------------------------------------------------------
+
+    private void drawTooltip() {
+        String key = hoveredDescription();
+        if (key == null || !ui.lang.has(key)) {
+            return;
+        }
+        String text = ui.lang.get(key);
+        if (!text.equals(tooltipFor)) {
+            tooltipFor = text;
+            tooltipLines = TextWrap.wrap(text, TOOLTIP_WIDTH, line -> Ui.width(TOOLTIP_SIZE, line));
+            tooltipWidth = 0;
+            for (String line : tooltipLines) {
+                tooltipWidth = Math.max(tooltipWidth, Ui.width(TOOLTIP_SIZE, line));
+            }
+        }
+        // One line is 4 units in the reference; further lines get a real line height so they
+        // do not overlap.
+        float step = Ui.cell(TOOLTIP_SIZE) / 2;
+        float boxWidth = tooltipWidth + 8;
+        float boxHeight = 4 + (tooltipLines.size() - 1) * step + 8;
+        float boxX = menuX + WIDTH / 2 - boxWidth / 2;
+        float above = menuY - boxHeight - 10;
+        float boxY = above >= 10 ? above : menuY + 238;
+        boxX = Math.max(10, Math.min(boxX, width - boxWidth - 10));
+        boxY = Math.max(10, Math.min(boxY, height - boxHeight - 10));
+        ui.box(boxX, boxY, boxWidth, boxHeight, 4, 2, 1, SoupColors.guiRect(0.5f), SoupColors.OUTLINE);
+        float lineY = boxY + 4 - 0.5f;
+        for (String line : tooltipLines) {
+            ui.text(TOOLTIP_SIZE, line, boxX + 4, lineY, SoupColors.TEXT);
+            lineY += step;
+        }
+    }
+
+    /** Description key of what the pointer is over: a card's header, or one of its settings. */
+    private String hoveredDescription() {
+        for (int i = windows.size() - 1; i >= 0; i--) {
+            MenuWindow window = windows.get(i);
+            if (window.hovered(ui.mouseX, ui.mouseY)) {
+                return window.descriptionAt(ui.mouseX, ui.mouseY);
+            }
+        }
+        for (FeatureCard card : shown) {
+            if (card.hovered(ui.mouseX, ui.mouseY, menuX, menuY, WIDTH, HEIGHT)) {
+                if (card.overHeader(ui.mouseY)) {
+                    return card.feature.descriptionKey();
+                }
+                SettingRow row = card.rowAt(ui.mouseX, ui.mouseY);
+                return row == null ? null : row.setting.descriptionKey();
+            }
+        }
+        return null;
+    }
+
+    // --- input -------------------------------------------------------------------------------
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int x = SoupMenuLayout.menuX(width);
-        int y = SoupMenuLayout.menuY(height);
-        if (mouseX < x || mouseX >= x + SoupMenuLayout.MENU_WIDTH || mouseY < y || mouseY >= y + SoupMenuLayout.MENU_HEIGHT) {
-            return false;
+        int button = event.button();
+        if (!open.forwards()) {
+            return true;
         }
-        int fieldWidth = Math.round(SEARCH_COLLAPSED + (SEARCH_EXPANDED - SEARCH_COLLAPSED) * searchProgress);
-        int searchX = x + SEARCH_X;
-        int searchY = y + SEARCH_Y;
-        if (mouseX >= searchX && mouseX < searchX + fieldWidth && mouseY >= searchY && mouseY < searchY + 17) {
-            if (searchOpen && searchFocused && mouseX < searchX + SEARCH_COLLAPSED) {
-                closeSearch();
+        if (button == 0 && Ui.inside(mouseX, mouseY, menuX, menuY, WIDTH, HEADER)) {
+            if (search.click(mouseX, mouseY)) {
+                afterSearchClick();
                 return true;
             }
-            searchOpen = true;
-            searchFocused = true;
+            leaveEmptySearch();
+            dragging = true;
+            grabX = (int) (menuX - mouseX);
+            grabY = (int) (menuY - mouseY);
             return true;
         }
-        searchFocused = false;
-        int rail = SoupMenuLayout.railAt((int) mouseX, (int) mouseY, x, y);
-        if (rail >= 0) {
-            closeSearch();
-            category = CATEGORIES[rail];
-            scroll = 0;
-            dirty = true;
+        for (int i = windows.size() - 1; i >= 0; i--) {
+            if (windows.get(i).click(ui, mouseX, mouseY, button)) {
+                return true;
+            }
+        }
+        if (search.click(mouseX, mouseY)) {
+            afterSearchClick();
             return true;
         }
-        int card = SoupMenuLayout.cardAt((int) mouseX, (int) mouseY, x, y, visible().size(), scroll);
-        if (card >= 0) {
-            Feature feature = visible().get(card);
-            if (!feature.alwaysEnabled()) {
-                context.features().setEnabled(feature.id(), !context.features().isEnabled(feature.id()));
+        leaveEmptySearch();
+        if (button == 0) {
+            for (int i = 0; i < CATEGORIES.length; i++) {
+                if (Ui.inside(mouseX, mouseY, railX() - 6, railY(i) - 6, 23, 23)) {
+                    category = CATEGORIES[i];
+                    searching = false;
+                    return true;
+                }
+            }
+        }
+        if (Ui.inside(mouseX, mouseY, menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y)) {
+            ui.mouseX = (int) mouseX;
+            ui.mouseY = (int) mouseY;
+            for (FeatureCard card : shown) {
+                if (card.hovered(mouseX, mouseY, menuX, menuY, WIDTH, HEIGHT) && card.click(ui, mouseX, mouseY, button)) {
+                    return true;
+                }
+            }
+        }
+        if (dropdown != null && !dropdown.listHovered(mouseX, mouseY)) {
+            closeDropdown(dropdown);
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    private void afterSearchClick() {
+        if (!searching) {
+            beforeSearch = category;
+        }
+        if (!search.text.isEmpty()) {
+            searching = true;
+        }
+    }
+
+    /** Leaving an empty search field returns to the category it was opened from. */
+    private void leaveEmptySearch() {
+        if (search.text.isEmpty() && searching) {
+            searching = false;
+            category = beforeSearch;
+        }
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (dragging && event.button() == 0) {
+            dragging = false;
+            return true;
+        }
+        for (FeatureCard card : shown) {
+            card.release(event.x(), event.y(), event.button());
+        }
+        for (MenuWindow window : windows) {
+            window.release(event.x(), event.y(), event.button());
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (dragging) {
+            float x = (float) event.x() + grabX;
+            float y = (float) event.y() + grabY;
+            customX = (int) Math.max(0, Math.min(x, width - WIDTH));
+            customY = (int) Math.max(0, Math.min(y, height - HEIGHT));
+            if (Math.abs(x - (width - WIDTH) / 2) <= SNAP) {
+                customX = (int) ((width - WIDTH) / 2);
+            }
+            if (Math.abs(y - (height - HEIGHT) / 2) <= SNAP) {
+                customY = (int) ((height - HEIGHT) / 2);
             }
             return true;
         }
-        return true;
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int x = SoupMenuLayout.menuX(width);
-        int y = SoupMenuLayout.menuY(height);
-        if (mouseX < x || mouseX >= x + SoupMenuLayout.MENU_WIDTH || mouseY < y || mouseY >= y + SoupMenuLayout.MENU_HEIGHT) {
-            return false;
+        for (int i = windows.size() - 1; i >= 0; i--) {
+            if (windows.get(i).scroll(mouseX, mouseY, scrollY)) {
+                return true;
+            }
         }
-        scroll = SoupMenuLayout.clampScroll((int) Math.round(scroll - scrollY * 20.0), visible().size());
-        return true;
+        if (Ui.inside(mouseX, mouseY, menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y)) {
+            scroll[scrollSlot()] += (float) scrollY * 20;
+            return true;
+        }
+        return false;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.hasControlDown() && event.key() == GLFW.GLFW_KEY_F) {
-            searchOpen = true;
-            searchFocused = true;
+        int key = event.key();
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            onClose();
             return true;
         }
-        if (searchFocused) {
-            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
-                if (!query.isEmpty()) {
-                    clearQuery();
-                } else {
-                    closeSearch();
-                }
+        if (key == GLFW.GLFW_KEY_F && event.hasControlDown() && !search.typing) {
+            beforeSearch = searching ? FeatureCategory.VISUALS : category;
+            search.focus();
+            return true;
+        }
+        for (int i = windows.size() - 1; i >= 0; i--) {
+            if (windows.get(i).key(key, event.hasControlDown())) {
                 return true;
             }
-            if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
-                if (!query.isEmpty()) {
-                    query = query.substring(0, query.offsetByCodePoints(query.length(), -1));
-                    onQueryChanged();
-                }
-                return true;
+        }
+        boolean wasEmpty = search.text.isEmpty();
+        if (search.key(key, this::completion)) {
+            if (search.text.isEmpty() && searching && (!wasEmpty || key == GLFW.GLFW_KEY_ENTER)) {
+                searching = false;
+                category = beforeSearch;
+            } else if (!search.text.isEmpty()) {
+                searching = true;
             }
             return true;
+        }
+        for (FeatureCard card : shown) {
+            if (card.key(key)) {
+                return true;
+            }
         }
         return super.keyPressed(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (!searchFocused) {
-            return false;
-        }
-        int codepoint = event.codepoint();
-        if (codepoint >= 32 && codepoint != 127
-            && query.codePointCount(0, query.length()) < SEARCH_MAX_CHARS) {
-            query += Character.toString(codepoint);
-            onQueryChanged();
-        }
-        return true;
-    }
-
-    private void updateSearchAnimation() {
-        long now = System.nanoTime();
-        if (lastFrameNanos != 0L) {
-            float delta = Math.min(0.1f, (now - lastFrameNanos) / 1_000_000_000.0f);
-            float target = searchOpen ? 1.0f : 0.0f;
-            searchProgress += (target - searchProgress) * Math.min(1.0f, delta * 22.0f);
-            if (Math.abs(target - searchProgress) < 0.002f) {
-                searchProgress = target;
+        for (int i = windows.size() - 1; i >= 0; i--) {
+            if (windows.get(i).type(event.codepoint())) {
+                return true;
             }
         }
-        lastFrameNanos = now;
-    }
-
-    private boolean isSearching() {
-        return searchOpen && !query.isBlank();
-    }
-
-    private void onQueryChanged() {
-        dirty = true;
-        scroll = 0;
-        String text = query;
-        while (!text.isEmpty() && Fonts.width(FontFamily.INTER_BOLD, SEARCH_TEXT / 2.0f, text) > SEARCH_TEXT_BUDGET) {
-            text = text.substring(text.offsetByCodePoints(0, 1));
-        }
-        displayQuery = text;
-        caretOffset = Math.round(Fonts.width(FontFamily.INTER_BOLD, SEARCH_TEXT / 2.0f, text));
-    }
-
-    private void clearQuery() {
-        query = "";
-        displayQuery = "";
-        caretOffset = 0;
-        dirty = true;
-        scroll = 0;
-    }
-
-    private void closeSearch() {
-        searchOpen = false;
-        searchFocused = false;
-        clearQuery();
-    }
-
-    private List<Feature> visible() {
-        if (dirty) {
-            rebuild();
-        }
-        return visible;
-    }
-
-    private void rebuild() {
-        dirty = false;
-        if (isSearching()) {
-            String needle = MenuSearch.normalise(query);
-            List<Feature> found = new ArrayList<>();
-            for (SearchEntry entry : index) {
-                if (MenuSearch.matches(entry.text(), needle)) {
-                    found.add(entry.feature());
-                }
+        boolean wasEmpty = search.text.isEmpty();
+        if (search.type(event.codepoint())) {
+            if (wasEmpty && !search.text.isEmpty() && !searching) {
+                beforeSearch = category;
+                searching = true;
             }
-            visible = List.copyOf(found);
-        } else {
-            List<Feature> list = new ArrayList<>();
-            for (Feature feature : context.features().all()) {
-                if (feature.category() == category) {
-                    list.add(feature);
-                }
-            }
-            list.sort(Comparator.comparingInt((Feature feature) -> feature.settingList().size()).reversed());
-            visible = List.copyOf(list);
+            return true;
         }
-        scroll = SoupMenuLayout.clampScroll(scroll, visible.size());
+        return false;
     }
 
-    private void buildIndex() {
-        LocalizationService localization = context.localization();
-        List<Feature> all = new ArrayList<>(context.features().all());
-        all.sort(Comparator.comparingInt((Feature feature) -> feature.settingList().size()).reversed());
-        for (Feature feature : all) {
-            StringBuilder text = new StringBuilder(96);
-            text.append(localization.get(feature.nameKey())).append(' ')
-                .append(localization.get(feature.descriptionKey()));
-            for (Setting<?> setting : feature.settingList()) {
-                text.append(' ').append(localization.get(setting.nameKey())).append(' ')
-                    .append(localization.get(setting.descriptionKey()));
-            }
-            index.add(new SearchEntry(feature, MenuSearch.normalise(text.toString())));
+    // --- host --------------------------------------------------------------------------------
+
+    @Override
+    public void openDropdown(Dropdown next) {
+        if (dropdown != null && dropdown != next) {
+            dropdown.fold();
         }
-    }
-
-    private static String railKey(FeatureCategory category) {
-        return switch (category) {
-            case VISUALS -> "gui.rail.visuals";
-            case WORLD -> "gui.rail.world";
-            case PARTICLES -> "gui.rail.particles";
-            case CLIENT -> "gui.rail.client";
-            case OTHER -> "gui.rail.other";
-            case HUD -> "gui.rail.hud";
-            case MCTIERS -> "gui.rail.mctiers";
-        };
-    }
-
-    private static GuiTexture loadIcon(String name) {
-        return GuiTexture.classpath("/assets/kuruma/textures/gui/icons/" + name + ".png");
+        dropdown = next;
     }
 
     @Override
+    public void closeDropdown(Dropdown closing) {
+        closing.fold();
+        if (dropdown == closing) {
+            dropdown = null;
+        }
+    }
+
+    /** One colour picker at a time: the swatch of any colour closes an open picker. */
+    @Override
+    public void toggleColorPicker(ColorSetting setting, double mouseX, double mouseY) {
+        for (MenuWindow window : windows) {
+            if (window instanceof ColorPicker open && !open.closing()) {
+                open.close();
+                return;
+            }
+        }
+        float x = (float) Math.max(0, Math.min(mouseX + 10, width - ColorPicker.WIDTH));
+        float y = (float) Math.max(0, Math.min(mouseY + 10, height - ColorPicker.PLACEMENT_HEIGHT));
+        windows.add(new ColorPicker(setting, (int) x, (int) y));
+    }
+
+    @Override
+    public void toggleGroupWindow(GroupSetting group, double mouseX, double mouseY) {
+        GroupWindow open = groupWindow(group);
+        if (open != null) {
+            closeGroup(group);
+            return;
+        }
+        float x = (float) Math.max(0, Math.min(mouseX + 5, width - GroupWindow.WIDTH));
+        float y = (float) Math.max(0, Math.min(mouseY + 5, height - 200));
+        windows.add(new GroupWindow(group, this, (int) x, (int) y));
+    }
+
+    /** Closes the window of {@code group} and the windows of every group inside it. */
+    private void closeGroup(GroupSetting group) {
+        for (Setting<?> child : group.children()) {
+            if (child instanceof GroupSetting nested) {
+                closeGroup(nested);
+            }
+        }
+        GroupWindow open = groupWindow(group);
+        if (open != null) {
+            open.close();
+        }
+    }
+
+    private GroupWindow groupWindow(GroupSetting group) {
+        for (MenuWindow window : windows) {
+            if (window instanceof GroupWindow open && open.group == group && !open.closing()) {
+                return open;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean groupOpen(GroupSetting group) {
+        return groupWindow(group) != null;
+    }
+
+    @Override
+    public boolean dragging() {
+        return dragging;
+    }
+
+    // --- state -------------------------------------------------------------------------------
+
+    @Override
     public MenuState captureState() {
-        return new MenuState(category, isSearching() ? "search" : "features", query, scroll);
+        return new MenuState(category, "", search.text, scroll[scrollSlot()]);
     }
 
     @Override
     public void restoreState(MenuState state) {
-        if (state.category() != null) {
-            category = state.category();
-        }
-        scroll = (int) Math.max(0, Math.round(state.scroll()));
-        if ("search".equals(state.tab())) {
-            searchOpen = true;
-            searchFocused = true;
-            query = state.searchQuery() == null ? "" : state.searchQuery();
-            onQueryChanged();
-        }
-        dirty = true;
-    }
-
-    private record SearchEntry(Feature feature, String text) {
+        category = state.category();
+        search.text = state.searchQuery() == null ? "" : state.searchQuery();
+        searching = !search.text.isEmpty();
+        scroll[scrollSlot()] = (float) state.scroll();
     }
 }

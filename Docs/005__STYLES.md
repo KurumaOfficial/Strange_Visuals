@@ -8,7 +8,7 @@
 | Тип | Где | Назначение |
 |---|---|---|
 | `Style` | `dev.kuruma.api.style` | Общая часть любого стиля: `id()` и `nameKey()` |
-| `GuiTheme` | `dev.kuruma.api.gui` | GUI-стиль: описание и `createScreen(context)`; создаёт экран на каждое открытие |
+| `GuiTheme` | `dev.kuruma.api.gui` | GUI-стиль: описание и `createScreen(context)`; стиль решает, новый ли экран на каждое открытие |
 | `GuiThemeProvider` | `dev.kuruma.api.gui` | Модуль-поставщик тем, entrypoint `kuruma:theme_gui` |
 | `GuiThemeRegistry` | `dev.kuruma.api.gui` | Метаданные установленных тем; активную тему хранит `StyleService` |
 | `StyleService` | `dev.kuruma.api.style` | Активный и дефолтный id каждой поверхности, подписки |
@@ -18,6 +18,23 @@
 Контракты поведения — что именно стиль клик-GUI, HUD и главного меню обязан уметь рисовать —
 расширяют `Style`; для GUI это `GuiTheme` и `GuiThemeContext` (`ADR/0008`), первый экран —
 `SoupMenuScreen` в модуле `gui-soup`.
+
+### Стиль `soup` (клик-GUI)
+
+Экран 322×233 повторяет SOUP по геометрии, цветам и анимациям; код свой. Части:
+
+| Класс | Что |
+|---|---|
+| `SoupMenuScreen` | рамка, заголовок, рейка категорий, раскладка карточек, описание, окна, ввод; один экран на сессию |
+| `FeatureCard` | карточка: шапка, клавиша, Enable, сворачиваемые строки, масштаб 95→100 % под курсором |
+| `CardLayout` | две колонки, раздача с конца списка, отсортированного по числу настроек |
+| `SettingRow` и `ToggleRow`, `SliderRow`, `ChoiceRow`, `MultiChoiceRow`, `BindRow`, `ColorRow`, `GroupRow` | строки настроек; `SettingRows` выбирает строку по типу настройки |
+| `GroupWindow`, `ColorPicker` (`MenuWindow`) | окна групп и палитра поверх меню |
+| `SearchBox`, `OptionList`, `CheckBox` | поиск в шапке, раскрытый список, чекбокс |
+| `SoupColors`, `Motion`, `Smooth`, `Ui` | палитра и арифметика цветов SOUP, анимации, сглаживание, соглашения рисования |
+
+Сверка — пары снимков `Docs/evidence/2026-11-16/{soup,kuruma}_gui_*.png` при окне 1280×720 и
+масштабе 3. Чего ещё нет — `BACKLOG.md`, B-16b.
 
 ## 2. Правила выбора
 

@@ -50,6 +50,21 @@ final class ShapeFormat {
         return Math.round(Math.min(Math.max(halfExtent, 0.0f), MAX_HALF_EXTENT) * EXTENT_STEPS);
     }
 
+    /** Edge as described by softness and stroke in GUI units. */
+    static final int PROFILE_PLAIN = 0;
+    /**
+     * The ring of a bordered box: a band centred on the edge that fades inwards over the last two
+     * pixels of its width and outwards over the softness. Stroke and softness are screen pixels.
+     */
+    static final int PROFILE_BORDER = 1;
+    /** The fill of a bordered box: the inside, fading out where the border band covers it. */
+    static final int PROFILE_BORDER_FILL = 2;
+
+    /** Stores a profile in the normal's second component, in halves. */
+    static float profileComponent(int profile) {
+        return profile * 0.5f;
+    }
+
     /** Converts a softness into the normal component that stores it. */
     static float softnessComponent(float softness) {
         return Math.min(Math.max(softness, 0.0f), MAX_SOFTNESS) / MAX_SOFTNESS;

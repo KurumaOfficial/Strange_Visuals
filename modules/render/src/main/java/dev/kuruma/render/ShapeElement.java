@@ -31,6 +31,7 @@ final class ShapeElement implements GuiElementRenderState {
     private int bottomRadii;
     private float softness;
     private float stroke;
+    private float profile;
     private int topLeft;
     private int topRight;
     private int bottomRight;
@@ -50,6 +51,23 @@ final class ShapeElement implements GuiElementRenderState {
         float softness, float stroke, float margin,
         int topLeft, int topRight, int bottomRight, int bottomLeft
     ) {
+        return set(pipeline, texture, pose, scissor, x, y, width, height,
+            radiusTopLeft, radiusTopRight, radiusBottomRight, radiusBottomLeft,
+            softness, stroke, margin, ShapeFormat.PROFILE_PLAIN, topLeft, topRight, bottomRight, bottomLeft);
+    }
+
+    /**
+     * As above, with an edge profile: {@link ShapeFormat#PROFILE_PLAIN}, or one of the two
+     * bordered profiles, in which softness and stroke are in screen pixels.
+     */
+    boolean set(
+        RenderPipeline pipeline, TextureSetup texture, Matrix3x2fc pose, ScreenRectangle scissor,
+        float x, float y, float width, float height,
+        float radiusTopLeft, float radiusTopRight, float radiusBottomRight, float radiusBottomLeft,
+        float softness, float stroke, float margin, int profile,
+        int topLeft, int topRight, int bottomRight, int bottomLeft
+    ) {
+        this.profile = ShapeFormat.profileComponent(profile);
         this.pipeline = pipeline;
         this.texture = texture;
         this.pose.set(pose);
@@ -88,7 +106,7 @@ final class ShapeElement implements GuiElementRenderState {
             .setUv(x - centerX, y - centerY)
             .setUv1(halfWidth, halfHeight)
             .setUv2(topRadii, bottomRadii)
-            .setNormal(softness, 0.0f, 0.0f)
+            .setNormal(softness, profile, 0.0f)
             .setLineWidth(stroke);
     }
 

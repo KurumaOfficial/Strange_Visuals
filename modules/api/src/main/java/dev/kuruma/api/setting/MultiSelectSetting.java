@@ -15,6 +15,11 @@ public final class MultiSelectSetting<E extends Enum<E>> extends AbstractSetting
         this.value = defaultValue;
     }
 
+    /** Localisation key of the label of {@code option}: {@code setting.<owner>.<id>.option.<constant>}. */
+    public String optionKey(E option) {
+        return optionKey(option.name());
+    }
+
     @Override
     public MultiSelect<E> value() {
         return value;

@@ -85,6 +85,11 @@ class CompositionRootTest {
             requestedKeys.add(entrypointKey);
             return (List<Entry<T>>) (List<?>) entries.getOrDefault(type, List.of());
         }
+
+        @Override
+        public List<String> moduleIds() {
+            return List.of("kuruma_core");
+        }
     }
 
     @AfterEach

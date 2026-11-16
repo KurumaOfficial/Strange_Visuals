@@ -16,16 +16,22 @@ final class SoupGuiTheme implements GuiTheme {
 
     @Override
     public String nameKey() {
-        return "gui.theme.default.name";
+        return "style.gui.soup.name";
     }
 
     @Override
     public String descriptionKey() {
-        return "gui.theme.default.desc";
+        return "style.gui.soup.desc";
     }
 
+    private SoupMenuScreen screen;
+
+    /** One screen for the session, so the menu keeps its place, scroll and folded cards. */
     @Override
     public Screen createScreen(GuiThemeContext context) {
-        return new SoupMenuScreen(context);
+        if (screen == null) {
+            screen = new SoupMenuScreen(context);
+        }
+        return screen;
     }
 }

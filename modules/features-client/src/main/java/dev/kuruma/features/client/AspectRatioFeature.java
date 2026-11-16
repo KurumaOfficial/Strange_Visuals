@@ -8,6 +8,7 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import java.util.function.Consumer;
 
 /**
@@ -20,10 +21,11 @@ import java.util.function.Consumer;
  */
 public final class AspectRatioFeature extends Feature {
 
-    private final BooleanSetting usePreset = settings().bool("usepreset", false);
+    private final GroupSetting group = settings().group("main");
+    private final BooleanSetting usePreset = settings().in(group).bool("usepreset", false);
     private final EnumSetting<AspectPreset> preset =
-        settings().when(usePreset::get).enumValue("preset", AspectPreset.class, AspectPreset.WIDE_16_9);
-    private final FloatSetting factor = settings().when(() -> !usePreset.get()).floating("factor", 1.0f, 0.5f, 1.5f);
+        settings().in(group).when(usePreset::get).enumValue("preset", AspectPreset.class, AspectPreset.WIDE_16_9);
+    private final FloatSetting factor = settings().in(group).when(() -> !usePreset.get()).floating("factor", 1.0f, 0.5f, 1.5f);
     private final Consumer<Object> applyListener = value -> apply();
     private Overrides overrides;
 

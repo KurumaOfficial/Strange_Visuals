@@ -4,6 +4,10 @@
 // Coverage fades over one screen pixel on each side of the edge, widened outwards by the
 // softness, so the same geometry draws crisp panels and soft shadows. A non-zero stroke
 // turns the box into a ring of that width lying inside the edge.
+//
+// The border profiles draw a box the way a panel with a border is drawn in the reference style,
+// in two passes: the fill, then a band centred on the edge. Inside, the band is solid up to two
+// pixels short of its width and then fades; outside, it fades over the softness.
 
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
@@ -18,6 +22,7 @@ flat in vec2 shapeHalfSize;
 flat in vec4 shapeRadii;
 flat in float shapeSoftness;
 flat in float shapeStroke;
+flat in int shapeProfile;
 
 out vec4 fragColor;
 
@@ -31,14 +36,33 @@ float boxDistance(vec2 point, vec2 halfSize, vec4 radii) {
     return min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - radius;
 }
 
+float borderCoverage(float distance, float pixel) {
+    float d = distance / pixel;
+    float edge = 1.0 - smoothstep(-1.0, 1.0, d);
+    float band = 1.0 - smoothstep(shapeStroke - 2.0, shapeStroke, abs(d));
+    if (shapeProfile == 1) {
+        if (edge < 0.49) {
+            float softness = max(shapeSoftness, 0.001);
+            return 1.0 - smoothstep(-softness, softness, d);
+        }
+        return edge * band;
+    }
+    return edge < 0.49 ? 0.0 : edge * edge * (1.0 - band);
+}
+
 void main() {
     float distance = boxDistance(shapeLocal, shapeHalfSize, shapeRadii);
-    if (shapeStroke > 0.0) {
-        distance = abs(distance + shapeStroke * 0.5) - shapeStroke * 0.5;
-    }
     // GUI units covered by one screen pixel, independent of the pose's scale and rotation.
     float pixel = max(length(dFdx(shapeLocal)), length(dFdy(shapeLocal)));
-    float coverage = 1.0 - smoothstep(-pixel, shapeSoftness + pixel, distance);
+    float coverage;
+    if (shapeProfile != 0) {
+        coverage = borderCoverage(distance, pixel);
+    } else {
+        if (shapeStroke > 0.0) {
+            distance = abs(distance + shapeStroke * 0.5) - shapeStroke * 0.5;
+        }
+        coverage = 1.0 - smoothstep(-pixel, shapeSoftness + pixel, distance);
+    }
     float alpha = shapeColor.a * coverage;
     if (alpha <= 0.0) {
         discard;

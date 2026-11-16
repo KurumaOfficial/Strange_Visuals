@@ -104,6 +104,55 @@ public final class Draw {
     }
 
     /**
+     * A filled box with a border band centred on its edge, as the reference's panels draw it:
+     * the band is {@code thickness} screen pixels wide on each side of the edge, fades inwards over
+     * its last two pixels and outwards over {@code softness} pixels, and the fill gives way to it.
+     */
+    public static void bordered(
+        GuiGraphics graphics, float x, float y, float width, float height,
+        float radiusTopLeft, float radiusTopRight, float radiusBottomRight, float radiusBottomLeft,
+        float thickness, float softness,
+        int topLeft, int topRight, int bottomRight, int bottomLeft, int border
+    ) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        float pixel = 1.0f / guiScale();
+        float soft = Math.min(Math.max(softness, 0), ShapeFormat.MAX_SOFTNESS);
+        float margin = (Math.max(soft, thickness) + 1.0f) * pixel + 1.0f;
+        ScreenRectangle scissor = GuiFrame.scissor(graphics);
+        if ((topLeft | topRight | bottomRight | bottomLeft) >>> 24 != 0) {
+            ShapeElement fill = GuiFrame.SHAPES.next();
+            if (fill.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), scissor,
+                x, y, width, height, radiusTopLeft, radiusTopRight, radiusBottomRight, radiusBottomLeft,
+                soft, thickness, margin, ShapeFormat.PROFILE_BORDER_FILL, topLeft, topRight, bottomRight, bottomLeft)) {
+                GuiFrame.submit(graphics, fill);
+            }
+        }
+        if (border >>> 24 != 0 && thickness > 0) {
+            ShapeElement ring = GuiFrame.SHAPES.next();
+            if (ring.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), scissor,
+                x, y, width, height, radiusTopLeft, radiusTopRight, radiusBottomRight, radiusBottomLeft,
+                soft, thickness, margin, ShapeFormat.PROFILE_BORDER, border, border, border, border)) {
+                GuiFrame.submit(graphics, ring);
+            }
+        }
+    }
+
+    /** A bordered box with one radius and one fill colour. */
+    public static void bordered(
+        GuiGraphics graphics, float x, float y, float width, float height, float radius,
+        float thickness, float softness, int fill, int border
+    ) {
+        bordered(graphics, x, y, width, height, radius, radius, radius, radius, thickness, softness,
+            fill, fill, fill, fill, border);
+    }
+
+    private static float guiScale() {
+        return (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+    }
+
+    /**
      * A box showing the blurred scene behind it, tinted with {@code tint}: SOUP's panel background.
      * The tint's alpha sets how much of the scene shows through.
      */
