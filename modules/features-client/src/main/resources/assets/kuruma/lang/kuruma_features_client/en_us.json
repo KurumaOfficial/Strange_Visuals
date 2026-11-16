@@ -347,5 +347,12 @@
   "setting.optimization.trailbloom.name": "Trail Bloom",
   "setting.optimization.trailbloom.desc": "Strange trails without their bloom",
   "setting.optimization.entityesp.name": "Entity ESP",
-  "setting.optimization.entityesp.desc": "Strange boxes only as boxes, within 20 blocks"
+  "setting.optimization.entityesp.desc": "Strange boxes only as boxes, within 20 blocks",
+  "feature.addfriend.name": "Add Friend",
+  "feature.addfriend.desc": "Adds or removes the player under the crosshair as a friend with a key",
+  "feature.addfriend.prefix": "Friend - ",
+  "feature.addfriend.added": " added :)",
+  "feature.addfriend.removed": " removed :(",
+  "setting.addfriend.key.name": "Key",
+  "setting.addfriend.key.desc": "Press it while looking at a player"
 }

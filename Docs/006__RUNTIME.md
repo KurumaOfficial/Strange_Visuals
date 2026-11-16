@@ -46,7 +46,7 @@
 | `FeatureCatalog` | `FeatureManager` | Состояние функций, привязки, подписки; единственный способ включить или выключить функцию |
 | `ClientTick` | `ClientTicker` | Один клиентский тик: сначала функции, потом запись конфига |
 | `ClientInput` | `InputDispatcher` | Разбор нажатия: клавиша меню, привязки функций, слушатели `KeyPresses` |
-| `KeyPresses` | `InputDispatcher` | Нажатия клавиш для функций (после меню и привязок) |
+| `KeyPresses` | `InputDispatcher` | Нажатия клавиш и кнопок мыши для функций (после меню и привязок) |
 | `StyleService` | `StyleServiceImpl` | Активный и дефолтный стиль GUI/HUD |
 | `MenuService` | `MenuServiceImpl` | Экран активной GUI-темы; открывается клавишей меню |
 | `GuiThemeRegistry`, `Themes`, `ClientTheme` | ядро | Темы меню, палитры, акцентный цвет (ADR-0008, ADR-0013) |
@@ -91,6 +91,7 @@
 |---|---|---|
 | `MinecraftMixin` | `Minecraft.tick()` → `TAIL`; конструктор `PackRepository` | `RuntimeBridge.tick()`; встроенный пакет звуков (ADR-0015) |
 | `KeyboardHandlerMixin` | `KeyboardHandler.keyPress` → `HEAD` | `RuntimeBridge.press(key)`, при `true` отменяет ванильную обработку |
+| `MouseHandlerMixin` | `MouseHandler.turnPlayer` (поворот); `onButton` → `HEAD` | поворот камеры Фри Лука; нажатие кнопки мыши (без экрана, мышь захвачена) → `RuntimeBridge.press(button)`, при `true` отменяет ванильную обработку — привязки к кнопкам мыши (коды 0–7) работают так же, как к клавишам |
 | `GuiMixin`, `GuiGraphicsMixin`, `GuiRendererMixin`, `GuiRenderStateMixin` | HUD и GUI ванили | HUD Kuruma, скрытие ванильных элементов, оформление предметов (ADR-0010, ADR-0014) |
 | `ChatScreenMixin` | экран чата | редактирование HUD |
 | `ClientPacketListenerMixin` | `handleSetTime` `TAIL`; `sendCommand` `HEAD`; эмиттер тотема в `handleEntityEvent` | TPS; свои команды (ADR-0017); `TotemPops` (ADR-0016) |

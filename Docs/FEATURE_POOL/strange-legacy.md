@@ -35,7 +35,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Totem Pop Counter | `totempop` | сделано (ADR-0025) |
 | Module Sounds | звуки включения (ядро) | сделано: `modulesounds` (ADR-0025) |
 | Клик гуи | выбор стиля меню | стиль `gui-strange-legacy` |
-| Добавить друга | друзья (ADR-0018) | кнопка добавления друга |
+| Добавить друга | `addfriend` | сделано (ADR-0025) |
 
 ## Нет у нас — новые визуальные функции
 

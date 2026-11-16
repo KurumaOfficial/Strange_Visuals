@@ -347,5 +347,12 @@
   "setting.optimization.trailbloom.name": "Trail Bloom",
   "setting.optimization.trailbloom.desc": "Шлейф Strange без свечения",
   "setting.optimization.entityesp.name": "Entity ESP",
-  "setting.optimization.entityesp.desc": "Боксы Strange только коробками и не дальше 20 блоков"
+  "setting.optimization.entityesp.desc": "Боксы Strange только коробками и не дальше 20 блоков",
+  "feature.addfriend.name": "Добавить друга",
+  "feature.addfriend.desc": "Добавляет или убирает игрока под прицелом из друзей по кнопке",
+  "feature.addfriend.prefix": "Друг - ",
+  "feature.addfriend.added": " добавлен :)",
+  "feature.addfriend.removed": " удален :(",
+  "setting.addfriend.key.name": "Кнопка",
+  "setting.addfriend.key.desc": "Нажмите, глядя на игрока"
 }
