@@ -33,25 +33,35 @@ import org.joml.Vector3f;
  * marker texture facing the camera; Circle - a ring running up and down the target with a glowing
  * band trailing it; Ghosts - glowing orbs orbiting the target in trails. It fades in and out, turns
  * red as the target is hurt and can keep marking a lost target for a while.
+ *
+ * <p>Or Strange Visuals' Target ESP ({@link StrangeTargetEsp}): a spinning picture, ghosts in three
+ * paths or cubes, in its own colour or a shader theme, seen through walls (ADR-0025). The behaviour
+ * settings - how long a lost target stays marked, how far - work for both.
  */
 public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look {
 
     private static final long FADE_MILLIS = 500;
 
-    private final GroupSetting colors = settings().group("colors");
+    /** SOUP's marks, or Strange Visuals' Target ESP. */
+    public enum Variant { SOUP, STRANGE }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
+    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<TargetMarks.ColorMode> colorMode = settings().in(colors).enumValue("colormode", TargetMarks.ColorMode.class, TargetMarks.ColorMode.SYNC);
     private final EnumSetting<TargetMarks.ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", TargetMarks.ColorCount.class, TargetMarks.ColorCount.SOLO);
     private final MultiColorSetting customColors = settings().in(colors).when(this::custom)
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
-    private final EnumSetting<TargetMarks.RenderKind> kind = settings().enumValue("rendertype", TargetMarks.RenderKind.class, TargetMarks.RenderKind.LEGACY);
-    private final GroupSetting legacy = settings().when(() -> kind.value() == TargetMarks.RenderKind.LEGACY).group("legacy");
+    private final EnumSetting<TargetMarks.RenderKind> kind = settings().when(soup).enumValue("rendertype", TargetMarks.RenderKind.class, TargetMarks.RenderKind.LEGACY);
+    private final GroupSetting legacy = settings().when(() -> soup.getAsBoolean() && kind.value() == TargetMarks.RenderKind.LEGACY).group("legacy");
     private final EnumSetting<TargetMarks.LegacyTexture> legacyTexture = settings().in(legacy)
         .enumValue("legacytexture", TargetMarks.LegacyTexture.class, TargetMarks.LegacyTexture.CAPTURE);
     private final BooleanSetting optimalAim = settings().in(legacy).bool("optimalaim", false);
     private final BooleanSetting staticMode = settings().in(legacy).bool("staticmode", false);
     private final FloatSetting legacySize = settings().in(legacy).floating("legacysize", 1.0f, 0.5f, 1.5f);
-    private final GroupSetting ghosts = settings().when(() -> kind.value() == TargetMarks.RenderKind.GHOSTS).group("ghosts");
+    private final GroupSetting ghosts = settings().when(() -> soup.getAsBoolean() && kind.value() == TargetMarks.RenderKind.GHOSTS).group("ghosts");
     private final GroupSetting ghostsVisual = settings().in(ghosts).group("ghostsvisual");
     private final EnumSetting<TargetMarks.GhostTexture> ghostTexture = settings().in(ghostsVisual)
         .enumValue("ghoststexture", TargetMarks.GhostTexture.class, TargetMarks.GhostTexture.SOFT);
@@ -69,6 +79,36 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private final FloatSetting tailSize = settings().in(ghostsSize).floating("ghostsendsize", 0.7f, 0.1f, 1.0f);
     private final IntSetting ghostCount = settings().in(ghostsSize).integer("ghostscount", 4, 1, 8);
     private final IntSetting subdivision = settings().in(ghostsSize).integer("ghostssubdivision", 5, 1, 8);
+    // Strange Visuals' Target ESP, with its defaults.
+    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
+    private final EnumSetting<StrangeTargetEsp.Mode> strangeMode = settings().in(strangeGroup)
+        .enumValue("strangemode", StrangeTargetEsp.Mode.class, StrangeTargetEsp.Mode.IMAGE);
+    private final java.util.function.BooleanSupplier strangeImage = () -> strangeMode.value() == StrangeTargetEsp.Mode.IMAGE;
+    private final java.util.function.BooleanSupplier strangeGhosts = () -> strangeMode.value() == StrangeTargetEsp.Mode.GHOSTS;
+    private final java.util.function.BooleanSupplier strangeCubes = () -> strangeMode.value() == StrangeTargetEsp.Mode.CUBES;
+    private final EnumSetting<StrangeTargetEsp.Ghosts> strangeGhostMode = settings().in(strangeGroup).when(strangeGhosts)
+        .enumValue("strangeghosts", StrangeTargetEsp.Ghosts.class, StrangeTargetEsp.Ghosts.CLASSIC);
+    private final EnumSetting<StrangeTargetEsp.Cubes> strangeCubeMode = settings().in(strangeGroup).when(strangeCubes)
+        .enumValue("strangecubes", StrangeTargetEsp.Cubes.class, StrangeTargetEsp.Cubes.RING);
+    private final FloatSetting imageSize = settings().in(strangeGroup).when(strangeImage).floating("imagesize", 1.5f, 0.5f, 3.0f);
+    private final java.util.function.BooleanSupplier ring = () -> strangeCubes.getAsBoolean()
+        && strangeCubeMode.value() == StrangeTargetEsp.Cubes.RING;
+    private final java.util.function.BooleanSupplier rising = () -> strangeCubes.getAsBoolean()
+        && strangeCubeMode.value() == StrangeTargetEsp.Cubes.RISING;
+    private final FloatSetting cubeSize = settings().in(strangeGroup).when(ring).floating("cubesize", 0.19f, 0.1f, 0.5f);
+    private final IntSetting cubeCount = settings().in(strangeGroup).when(ring).integer("cubecount", 24, 12, 48);
+    private final FloatSetting risingSize = settings().in(strangeGroup).when(rising).floating("risingsize", 0.12f, 0.05f, 0.3f);
+    private final FloatSetting spawnRate = settings().in(strangeGroup).when(rising).floating("spawnrate", 0.02f, 0.01f, 0.1f);
+    private final IntSetting strangeGhostCount = settings().in(strangeGroup).when(strangeGhosts).integer("strangeghostcount", 12, 6, 24);
+    private final FloatSetting ghostRadius = settings().in(strangeGroup).when(strangeGhosts).floating("ghostradius", 1.0f, 0.5f, 2.5f);
+    private final FloatSetting ghostSpeed = settings().in(strangeGroup).when(strangeGhosts).floating("ghostspeed", 1.0f, 0.4f, 2.4f);
+    private final FloatSetting ghostPath = settings().in(strangeGroup).when(strangeGhosts).floating("ghostpath", 1.0f, 0.35f, 2.2f);
+    private final dev.kuruma.api.setting.ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
+    private final BooleanSetting shaderColors = settings().in(strangeGroup).bool("shadercolors", false);
+    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaderColors::get)
+        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final StrangeTargetEsp strangeEsp = new StrangeTargetEsp();
+
     private final GroupSetting behavior = settings().group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
@@ -114,6 +154,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         lastTargetTime = 0;
         shown = 0;
         lastFrame = 0;
+        strangeEsp.reset();
     }
 
     @Override
@@ -153,6 +194,10 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         if (target != null) {
             lastTarget = target;
         }
+        if (strange.getAsBoolean()) {
+            strangeEsp.render(context, lastTarget, show, strangeLook());
+            return;
+        }
         if (lastTarget == null || shown == 0 && !show) {
             return;
         }
@@ -160,6 +205,13 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         float partial = context.partialTick();
         float red = Math.clamp((lastTarget.hurtTime - partial) / 10.0f, 0, 1);
         marks.draw(this, context, lastTarget, fade, red);
+    }
+
+    private StrangeTargetEsp.Look strangeLook() {
+        return new StrangeTargetEsp.Look(strangeMode.value(), strangeGhostMode.value(), strangeCubeMode.value(),
+            imageSize.get(), cubeSize.get(), cubeCount.get(), risingSize.get(), spawnRate.get(), strangeGhostCount.get(),
+            ghostRadius.get(), ghostSpeed.get(), ghostPath.get(), strangeColor.get(),
+            shaderColors.get() ? shaderTheme.value() : null);
     }
 
     /** The entity under the crosshair this tick, for FriendsTargetRender's priority. */

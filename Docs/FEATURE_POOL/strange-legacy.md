@@ -18,7 +18,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Хит бабл | `hitbubbles` | сделано (ADR-0025) |
 | JumpCircle | `jumpcircles` | сделано (ADR-0025) |
 | Частицы Игрока | `hitparticles` | сделано (ADR-0025) |
-| Таргет рендер | `targetrender` | виды маркера Strange |
+| Таргет рендер | `targetrender` | сделано (ADR-0025) |
 | Шлейф | `trails` | режимы шлейфа частиц |
 | Обводка блока | `blockhighlight` | режимы обводки |
 | GPS | `gps` | путь с обходом блоков |

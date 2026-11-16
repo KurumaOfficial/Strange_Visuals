@@ -68,6 +68,16 @@ public final class WorldPipelines {
     public static final RenderType GLOW_QUADS_DEPTH = RenderType.create("kuruma_world_glow_quads_depth",
         RenderSetup.builder(colored("glow_quads_depth", Blend.ADD, VertexFormat.Mode.QUADS, false, true)).createRenderSetup());
 
+    /** Coloured quads added onto the scene, both sides, drawn over everything: glowing shapes seen through walls. */
+    public static final RenderType GLOW_QUADS_THROUGH = RenderType.create("kuruma_world_glow_quads_through",
+        RenderSetup.builder(colored("glow_quads_through", Blend.ADD, VertexFormat.Mode.QUADS, false, false, false))
+            .createRenderSetup());
+
+    /** Coloured lines added onto the scene, one pixel wide, drawn over everything: glowing edges seen through walls. */
+    public static final RenderType GLOW_LINES_THROUGH = RenderType.create("kuruma_world_glow_lines_through",
+        RenderSetup.builder(colored("glow_lines_through", Blend.ADD, VertexFormat.Mode.DEBUG_LINES, false, false, false))
+            .createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -79,7 +89,12 @@ public final class WorldPipelines {
     }
 
     private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull, boolean depthWrite) {
-        return RenderPipeline.builder()
+        return colored(name, blend, mode, cull, depthWrite, true);
+    }
+
+    private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull, boolean depthWrite,
+                                          boolean depthTested) {
+        RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
             .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -88,8 +103,11 @@ public final class WorldPipelines {
             .withBlend(blend.function)
             .withCull(cull)
             .withDepthWrite(depthWrite)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode)
-            .build();
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode);
+        if (!depthTested) {
+            builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
+        }
+        return builder.build();
     }
 
     private static RenderPipeline texturePipeline(Blend blend, boolean depthTested) {
