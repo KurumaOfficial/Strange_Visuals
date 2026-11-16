@@ -1,0 +1,97 @@
+package dev.kuruma.hud.soup;
+
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.hud.HudIconStyle;
+import dev.kuruma.render.Argb;
+import dev.kuruma.render.Draw;
+import dev.kuruma.render.FontFamily;
+import net.minecraft.client.gui.GuiGraphics;
+
+/** Drawing conventions the reference's HUD elements share. */
+final class HudKit {
+
+    /** The reference draws a string's line top three units above the given {@code y}. */
+    private static final float TEXT_RISE = 3;
+
+    private HudKit() {
+    }
+
+    /**
+     * The reference's blurred panel: the scene behind blurred and tinted with {@code tint}, with
+     * a two-pixel border band.
+     */
+    static void panel(GuiGraphics graphics, float x, float y, float width, float height,
+                      float topLeft, float topRight, float bottomRight, float bottomLeft, int tint, float opacity) {
+        Draw.frosted(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, Argb.fade(tint, opacity));
+        Draw.bordered(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, 2, 1,
+            0, 0, 0, 0, Argb.fade(SoupPalette.outline(1, 1), opacity));
+    }
+
+    /** Text in the reference's font size {@code size} (twice the GUI size), regular weight. */
+    static void text(GuiGraphics graphics, float size, String text, float x, float y, int color) {
+        Draw.text(graphics, FontFamily.INTER, size * 0.5f, text, x, y - TEXT_RISE, color);
+    }
+
+    static float width(float size, String text) {
+        return dev.kuruma.render.Fonts.width(FontFamily.INTER, size * 0.5f, text);
+    }
+
+    /**
+     * Colour of an element icon: the text colour, the accent, or the accent pulsing between a
+     * lighter and a darker shade every 2.9 seconds, as the reference's {@code fade(8)}.
+     */
+    static int iconColor(HudIconStyle icons, ClientTheme theme, long nowMillis) {
+        if (!icons.colored()) {
+            return SoupPalette.text(1);
+        }
+        int accent = theme.accent();
+        if (!icons.gradient()) {
+            return accent;
+        }
+        int angle = (int) ((nowMillis / 8 + 8) % 360);
+        if (angle >= 180) {
+            angle = 360 - angle;
+        }
+        return mix(brighter(accent), darker(accent), angle / 180.0f);
+    }
+
+    /** {@code java.awt.Color.brighter()}: divide by 0.7, lifting near-black channels to 3 first. */
+    static int brighter(int argb) {
+        int r = argb >> 16 & 0xFF;
+        int g = argb >> 8 & 0xFF;
+        int b = argb & 0xFF;
+        int floor = 3;
+        if (r == 0 && g == 0 && b == 0) {
+            return argb & 0xFF000000 | floor << 16 | floor << 8 | floor;
+        }
+        r = r > 0 && r < floor ? floor : r;
+        g = g > 0 && g < floor ? floor : g;
+        b = b > 0 && b < floor ? floor : b;
+        return argb & 0xFF000000 | Math.min((int) (r / 0.7), 255) << 16 | Math.min((int) (g / 0.7), 255) << 8
+            | Math.min((int) (b / 0.7), 255);
+    }
+
+    /** {@code java.awt.Color.darker()}: times 0.7. */
+    static int darker(int argb) {
+        return argb & 0xFF000000 | (int) ((argb >> 16 & 0xFF) * 0.7) << 16 | (int) ((argb >> 8 & 0xFF) * 0.7) << 8
+            | (int) ((argb & 0xFF) * 0.7);
+    }
+
+    /** Blend with every channel truncated towards {@code from}; {@code progress} clamped to 0..1. */
+    static int mix(int from, int to, float progress) {
+        float t = Math.clamp(progress, 0.0f, 1.0f);
+        int result = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+            int a = from >>> shift & 0xFF;
+            int b = to >>> shift & 0xFF;
+            result |= (a + (int) Math.floor(t * (b - a))) << shift;
+        }
+        return result;
+    }
+
+    /** The reference's blink: a triangle wave of {@code peak} over {@code period} ms, clamped later. */
+    static float blink(long nowMillis, double period, float peak) {
+        float value = (float) (nowMillis % period / (period / peak));
+        return value > peak / 2 ? peak - value : value;
+    }
+}

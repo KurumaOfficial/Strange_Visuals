@@ -55,7 +55,8 @@ public final class RuntimeBridge {
         if (!KurumaRuntime.isReady() || Minecraft.getInstance().options.hideGui) {
             return;
         }
-        KurumaRuntime.services().require(HudSurface.class).render(graphics);
+        KurumaRuntime.services().require(HudSurface.class)
+            .render(graphics, Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.ChatScreen);
     }
 
     /**

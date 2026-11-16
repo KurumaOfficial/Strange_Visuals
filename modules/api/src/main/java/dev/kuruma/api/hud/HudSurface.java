@@ -9,7 +9,8 @@ import net.minecraft.client.gui.GuiGraphics;
 public interface HudSurface {
 
     /** Draws every shown element; called after vanilla's own HUD unless the HUD is hidden. */
-    void render(GuiGraphics graphics);
+    /** @param editing whether the layout editor (the chat screen) is open */
+    void render(GuiGraphics graphics, boolean editing);
 
     /** Moves the dragged element and draws its guides; called while the chat screen is open. */
     void renderLayoutEditor(GuiGraphics graphics, int mouseX, int mouseY);

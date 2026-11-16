@@ -53,6 +53,13 @@ public abstract class GuiMixin {
         }
     }
 
+    @Inject(method = "renderEffects", at = @At("HEAD"), cancellable = true)
+    private void kuruma$effects(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+        if (hidden(VanillaHudElement.STATUS_EFFECTS)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Inject(method = "renderBossOverlay", at = @At("HEAD"), cancellable = true)
     private void kuruma$bossBars(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
         if (hidden(VanillaHudElement.BOSS_BARS)) {

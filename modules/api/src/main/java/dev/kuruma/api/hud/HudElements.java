@@ -11,6 +11,8 @@ public final class HudElements {
     /** The client watermark; SOUP places it at (10, 10). */
     public static final HudElementType<WatermarkView> WATERMARK =
         new HudElementType<>("watermark", WatermarkView.class, 10, 10);
+    public static final HudElementType<PotionsView> POTIONS =
+        new HudElementType<>("potions", PotionsView.class, 210, 10);
 
     private HudElements() {
     }

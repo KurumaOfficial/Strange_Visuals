@@ -31,6 +31,11 @@ final class SoupPalette {
         return Argb.fade(palette.rect(), alpha);
     }
 
+    /** The reference's {@code getRectDarker(alpha)}. */
+    static int rectDarker(float alpha) {
+        return Argb.fade(palette.rectDarker(), alpha);
+    }
+
     /** The reference's {@code getText(alpha)}. */
     static int text(float alpha) {
         return Argb.fade(palette.text(), alpha);

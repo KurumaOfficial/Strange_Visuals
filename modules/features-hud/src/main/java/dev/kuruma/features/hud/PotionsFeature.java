@@ -1,0 +1,176 @@
+package dev.kuruma.features.hud;
+
+import dev.kuruma.api.client.VanillaHud;
+import dev.kuruma.api.client.VanillaHudElement;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Hud;
+import dev.kuruma.api.hud.HudElements;
+import dev.kuruma.api.hud.HudIconStyle;
+import dev.kuruma.api.hud.PotionsView;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+
+/** The reference's Potions: the player's status effects with their level and remaining time. */
+public final class PotionsFeature extends Feature implements PotionsView {
+
+    private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+    private static final int ENDING_TICKS = 120;
+
+    private final GroupSetting header = settings().group("header");
+    private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
+    private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
+    private final BooleanSetting roman = settings().bool("romannumerals", false);
+    private final BooleanSetting colored = settings().bool("coloredeffects", true);
+    private final HudIconStyle icons;
+    private final List<Entry> entries = new ArrayList<>();
+
+    private static final class Entry {
+        final Holder<MobEffect> effect;
+        final Appear appear;
+        String label = "";
+        String duration = "";
+        boolean beneficial;
+        boolean ending;
+
+        Entry(Holder<MobEffect> effect, long now) {
+            this.effect = effect;
+            this.appear = new Appear(now);
+        }
+    }
+
+    public PotionsFeature(HudIconStyle icons) {
+        super("potions", FeatureCategory.HUD);
+        this.icons = icons;
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        entries.clear();
+        services.require(Hud.class).show(HudElements.POTIONS, this);
+        services.require(VanillaHud.class).hide(VanillaHudElement.STATUS_EFFECTS);
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        services.require(Hud.class).hide(HudElements.POTIONS);
+        services.require(VanillaHud.class).show(VanillaHudElement.STATUS_EFFECTS);
+        entries.clear();
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        long now = System.currentTimeMillis();
+        var player = Minecraft.getInstance().player;
+        entries.removeIf(entry -> entry.appear.gone(now));
+        for (Entry entry : entries) {
+            MobEffectInstance active = player == null ? null : player.getEffect(entry.effect);
+            if (active == null) {
+                entry.appear.leave(now);
+            } else {
+                describe(entry, active);
+            }
+        }
+        if (player == null) {
+            return;
+        }
+        for (MobEffectInstance active : player.getActiveEffects()) {
+            if (find(active.getEffect()) == null) {
+                Entry entry = new Entry(active.getEffect(), now);
+                describe(entry, active);
+                entries.add(entry);
+            }
+        }
+    }
+
+    private Entry find(Holder<MobEffect> effect) {
+        for (Entry entry : entries) {
+            if (entry.effect.equals(effect)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private void describe(Entry entry, MobEffectInstance active) {
+        int amplifier = active.getAmplifier();
+        String name = entry.effect.value().getDisplayName().getString();
+        String level = amplifier <= 0 ? "" : " " + (roman.get() ? roman(amplifier + 1) : Integer.toString(amplifier + 1));
+        entry.label = name + level;
+        int ticks = active.getDuration();
+        int minutes = ticks / 1200;
+        entry.duration = active.isInfiniteDuration() || minutes > 60
+            ? "**:**" : minutes + ":" + String.format("%02d", ticks % 1200 / 20);
+        entry.beneficial = entry.effect.value().isBeneficial();
+        entry.ending = !active.isInfiniteDuration() && ticks <= ENDING_TICKS;
+    }
+
+    static String roman(int number) {
+        if (number <= 0) {
+            return "";
+        }
+        return number >= 10 ? "X" : ROMAN[number - 1];
+    }
+
+    @Override
+    public boolean showHeader() {
+        return showHeader.get();
+    }
+
+    @Override
+    public boolean darkenHeader() {
+        return darkenHeader.get();
+    }
+
+    @Override
+    public boolean coloredEffects() {
+        return colored.get();
+    }
+
+    @Override
+    public HudIconStyle icons() {
+        return icons;
+    }
+
+    @Override
+    public int size() {
+        return entries.size();
+    }
+
+    @Override
+    public Holder<MobEffect> effect(int index) {
+        return entries.get(index).effect;
+    }
+
+    @Override
+    public String label(int index) {
+        return entries.get(index).label;
+    }
+
+    @Override
+    public String duration(int index) {
+        return entries.get(index).duration;
+    }
+
+    @Override
+    public boolean beneficial(int index) {
+        return entries.get(index).beneficial;
+    }
+
+    @Override
+    public boolean ending(int index) {
+        return entries.get(index).ending;
+    }
+
+    @Override
+    public float appear(int index, long nowMillis) {
+        return entries.get(index).appear.value(nowMillis);
+    }
+}

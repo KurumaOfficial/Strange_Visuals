@@ -102,7 +102,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
     }
 
     @Override
-    public void render(GuiGraphics graphics) {
+    public void render(GuiGraphics graphics, boolean editing) {
         long now = clock.getAsLong();
         for (int index = 0; index < entries.size(); index++) {
             HudEntry<?> entry = entries.get(index);
@@ -110,7 +110,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
                 entries.remove(index--);
                 continue;
             }
-            if (style != null) {
+            if (style != null && (editing || entry.view.hasContent())) {
                 draw(graphics, entry, entry.appear.value(now));
             }
         }

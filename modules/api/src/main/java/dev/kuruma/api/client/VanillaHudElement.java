@@ -8,5 +8,6 @@ public enum VanillaHudElement {
     SCOREBOARD,
     BOSS_BARS,
     SELECTED_ITEM_NAME,
-    OVERLAY_MESSAGE
+    OVERLAY_MESSAGE,
+    STATUS_EFFECTS
 }

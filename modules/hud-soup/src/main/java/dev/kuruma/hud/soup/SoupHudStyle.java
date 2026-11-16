@@ -20,7 +20,9 @@ final class SoupHudStyle implements HudStyle {
 
     SoupHudStyle(ClientTheme theme) {
         this.theme = theme;
-        this.renderers = Map.of(HudElements.WATERMARK, new WatermarkRenderer(theme));
+        this.renderers = Map.of(
+            HudElements.WATERMARK, new WatermarkRenderer(theme),
+            HudElements.POTIONS, new PotionsRenderer(theme));
     }
 
     @Override

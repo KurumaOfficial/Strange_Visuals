@@ -7,4 +7,12 @@ package dev.kuruma.api.hud;
  * on the client tick, so reading a view during a frame allocates nothing and sees a consistent tick.
  */
 public interface HudView {
+
+    /**
+     * Whether the element has anything to show. An element without content, such as an empty
+     * effect list, is drawn only while the HUD layout is being edited, so it can still be placed.
+     */
+    default boolean hasContent() {
+        return true;
+    }
 }

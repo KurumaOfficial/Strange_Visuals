@@ -8,6 +8,9 @@ public final class HudFeatureProvider implements FeatureProvider {
 
     @Override
     public void registerFeatures(FeatureRegistry registry) {
+        IconsFeature icons = new IconsFeature();
+        registry.register(icons);
         registry.register(new WatermarkFeature());
+        registry.register(new PotionsFeature(icons));
     }
 }
