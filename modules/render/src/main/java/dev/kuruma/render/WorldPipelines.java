@@ -2,63 +2,103 @@ package dev.kuruma.render;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
 /**
- * Render types for shapes drawn into the world that vanilla has no type for.
- *
- * <p>{@link #TRIANGLES}: coloured, translucent triangles with back faces culled and depth tested but
- * not written - one side of a surface shows, and what lies behind it still draws. Vertex order
- * picks the side: counter-clockwise as seen faces the viewer.
+ * Render types for shapes drawn into the world that vanilla has no type for. None writes depth:
+ * what lies behind them still draws.
  */
 public final class WorldPipelines {
 
-    private static final RenderPipeline TRIANGLES_PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_triangles"))
-        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-        .withVertexShader("core/position_color")
-        .withFragmentShader("core/position_color")
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withCull(true)
-        .withDepthWrite(false)
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
-        .build();
+    /** How a shape's colour meets what is behind it. */
+    public enum Blend {
+        /** Ordinary transparency (source alpha, one minus source alpha). */
+        TRANSLUCENT(BlendFunction.TRANSLUCENT),
+        /** Added onto the scene (source alpha, one): light; black adds nothing. */
+        ADD(BlendFunction.LIGHTNING),
+        /** Screen (one, one minus source colour): brightens like smoke in light, never past white. */
+        SCREEN(new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR));
 
-    public static final RenderType TRIANGLES = RenderType.create("kuruma_world_triangles",
-        RenderSetup.builder(TRIANGLES_PIPELINE).sortOnUpload().createRenderSetup());
+        final BlendFunction function;
 
-    private static final RenderPipeline GLOW_TEXTURE_PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_glow_texture"))
-        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-        .withVertexShader("core/position_tex_color")
-        .withFragmentShader("core/position_tex_color")
-        .withSampler("Sampler0")
-        .withBlend(BlendFunction.LIGHTNING)
-        .withCull(false)
-        .withDepthWrite(false)
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-        .build();
-
-    private static final java.util.Map<Identifier, RenderType> GLOW_TEXTURES = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /**
-     * A texture added onto what is behind it (source alpha, one): the brighter the texel and its
-     * alpha, the more it lights the scene up; black adds nothing. Both sides show; depth tested,
-     * not written. One render type per texture, made once.
-     */
-    public static RenderType glowTexture(Identifier texture,
-                                         java.util.function.Supplier<com.mojang.blaze3d.textures.GpuSampler> sampler) {
-        return GLOW_TEXTURES.computeIfAbsent(texture, id -> RenderType.create("kuruma_world_glow_texture",
-            RenderSetup.builder(GLOW_TEXTURE_PIPELINE).withTexture("Sampler0", id, sampler).createRenderSetup()));
+        Blend(BlendFunction function) {
+            this.function = function;
+        }
     }
 
+    /**
+     * Coloured, translucent triangles with back faces culled, depth tested - one side of a surface
+     * shows. Vertex order picks the side: counter-clockwise as seen faces the viewer.
+     */
+    public static final RenderType TRIANGLES = RenderType.create("kuruma_world_triangles",
+        RenderSetup.builder(colored("triangles", Blend.TRANSLUCENT, VertexFormat.Mode.TRIANGLES, true))
+            .sortOnUpload().createRenderSetup());
+
+    /** Coloured quads added onto the scene, both sides, depth tested: glowing walls and bands. */
+    public static final RenderType GLOW_QUADS = RenderType.create("kuruma_world_glow_quads",
+        RenderSetup.builder(colored("glow_quads", Blend.ADD, VertexFormat.Mode.QUADS, false)).createRenderSetup());
+
+    private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
+    private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
+
     private WorldPipelines() {
+    }
+
+    private static RenderPipeline colored(String name, Blend blend, VertexFormat.Mode mode, boolean cull) {
+        return RenderPipeline.builder()
+            .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
+            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+            .withVertexShader("core/position_color")
+            .withFragmentShader("core/position_color")
+            .withBlend(blend.function)
+            .withCull(cull)
+            .withDepthWrite(false)
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode)
+            .build();
+    }
+
+    private static RenderPipeline texturePipeline(Blend blend, boolean depthTested) {
+        String name = "world_texture_" + blend.name().toLowerCase(java.util.Locale.ROOT) + (depthTested ? "" : "_through");
+        return TEXTURE_PIPELINES.computeIfAbsent(name, key -> {
+            RenderPipeline.Builder builder = RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/" + key))
+                .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+                .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+                .withVertexShader("core/position_tex_color")
+                .withFragmentShader("core/position_tex_color")
+                .withSampler("Sampler0")
+                .withBlend(blend.function)
+                .withCull(false)
+                .withDepthWrite(false)
+                .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS);
+            if (!depthTested) {
+                builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
+            }
+            return builder.build();
+        });
+    }
+
+    /**
+     * Textured quads (position, uv, colour), both sides shown, blended by {@code blend}; drawn over
+     * everything when not {@code depthTested}. One render type per texture and kind, made once.
+     */
+    public static RenderType texture(Identifier texture, Blend blend, boolean depthTested, Supplier<GpuSampler> sampler) {
+        String key = texture + "|" + blend + "|" + depthTested;
+        return TEXTURES.computeIfAbsent(key, k -> RenderType.create("kuruma_world_texture",
+            RenderSetup.builder(texturePipeline(blend, depthTested)).withTexture("Sampler0", texture, sampler)
+                .createRenderSetup()));
     }
 }

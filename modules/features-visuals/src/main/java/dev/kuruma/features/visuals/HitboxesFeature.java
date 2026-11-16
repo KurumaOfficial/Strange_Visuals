@@ -72,13 +72,8 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         overrides = null;
     }
 
-    /** The reference's {@code gradientToRed}: towards pure red as {@code amount} goes to 1. */
     static int towardsRed(int argb, float amount) {
-        float t = Math.clamp(amount, 0, 1);
-        int r = Math.round((argb >> 16 & 0xFF) + (255 - (argb >> 16 & 0xFF)) * t);
-        int g = Math.round((argb >> 8 & 0xFF) * (1 - t));
-        int b = Math.round((argb & 0xFF) * (1 - t));
-        return argb & 0xFF000000 | r << 16 | g << 8 | b;
+        return dev.kuruma.api.anim.ColorCycles.towardsRed(argb, amount);
     }
 
     @Override

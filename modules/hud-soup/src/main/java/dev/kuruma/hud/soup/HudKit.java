@@ -1,5 +1,7 @@
 package dev.kuruma.hud.soup;
 
+import dev.kuruma.api.anim.ColorCycles;
+
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.render.Argb;
@@ -80,33 +82,15 @@ final class HudKit {
      * lighter and darker shade over 2.88 seconds, {@code offset} degrees along the swing.
      */
     static int fade(int accent, long nowMillis, int offset) {
-        int angle = (int) ((nowMillis / 8 + offset) % 360);
-        if (angle >= 180) {
-            angle = 360 - angle;
-        }
-        return mix(brighter(accent), darker(accent), angle / 180.0f);
+        return ColorCycles.accentFade(accent, offset, nowMillis);
     }
 
-    /** {@code java.awt.Color.brighter()}: divide by 0.7, lifting near-black channels to 3 first. */
     static int brighter(int argb) {
-        int r = argb >> 16 & 0xFF;
-        int g = argb >> 8 & 0xFF;
-        int b = argb & 0xFF;
-        int floor = 3;
-        if (r == 0 && g == 0 && b == 0) {
-            return argb & 0xFF000000 | floor << 16 | floor << 8 | floor;
-        }
-        r = r > 0 && r < floor ? floor : r;
-        g = g > 0 && g < floor ? floor : g;
-        b = b > 0 && b < floor ? floor : b;
-        return argb & 0xFF000000 | Math.min((int) (r / 0.7), 255) << 16 | Math.min((int) (g / 0.7), 255) << 8
-            | Math.min((int) (b / 0.7), 255);
+        return ColorCycles.brighter(argb);
     }
 
-    /** {@code java.awt.Color.darker()}: times 0.7. */
     static int darker(int argb) {
-        return argb & 0xFF000000 | (int) ((argb >> 16 & 0xFF) * 0.7) << 16 | (int) ((argb >> 8 & 0xFF) * 0.7) << 8
-            | (int) ((argb & 0xFF) * 0.7);
+        return ColorCycles.darker(argb);
     }
 
     /** Blend with every channel truncated towards {@code from}; {@code progress} clamped to 0..1. */

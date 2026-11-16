@@ -28,7 +28,8 @@ public final class WorldTexture {
 
     private final String resource;
     private final Identifier id;
-    private RenderType glow;
+    private final RenderType[] types = new RenderType[WorldPipelines.Blend.values().length * 2];
+    private boolean loaded;
     private boolean failed;
 
     private WorldTexture(String resource) {
@@ -46,16 +47,27 @@ public final class WorldTexture {
         return new WorldTexture(resource);
     }
 
-    /**
-     * The render type that adds this texture onto the scene (see {@link WorldPipelines#glowTexture}),
-     * or {@code null} when the texture cannot be loaded. Render thread only.
-     */
+    /** This texture added onto the scene, depth tested; {@code null} when it cannot be loaded. Render thread. */
     public RenderType glow() {
-        if (glow == null && !failed && load()) {
-            glow = WorldPipelines.glowTexture(id,
-                () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        return type(WorldPipelines.Blend.ADD, true);
+    }
+
+    /**
+     * The render type for this texture with {@code blend}, depth tested or drawn over everything;
+     * {@code null} when the texture cannot be loaded. Render thread only.
+     */
+    public RenderType type(WorldPipelines.Blend blend, boolean depthTested) {
+        if (!loaded && (failed || !(loaded = load()))) {
+            return null;
         }
-        return glow;
+        int index = blend.ordinal() * 2 + (depthTested ? 1 : 0);
+        RenderType type = types[index];
+        if (type == null) {
+            type = WorldPipelines.texture(id, blend, depthTested,
+                () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            types[index] = type;
+        }
+        return type;
     }
 
     private boolean load() {
