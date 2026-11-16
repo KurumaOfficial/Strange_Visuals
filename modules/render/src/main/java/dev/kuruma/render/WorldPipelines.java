@@ -78,6 +78,14 @@ public final class WorldPipelines {
         RenderSetup.builder(colored("glow_lines_through", Blend.ADD, VertexFormat.Mode.DEBUG_LINES, false, false, false))
             .createRenderSetup());
 
+    /** Wide coloured lines (vanilla's line shader, width per vertex) added onto the scene, depth tested. */
+    public static final RenderType GLOW_WIDE_LINES = RenderType.create("kuruma_world_glow_wide_lines",
+        RenderSetup.builder(wideLines("glow_wide_lines", true)).createRenderSetup());
+
+    /** Wide coloured lines added onto the scene, drawn over everything. */
+    public static final RenderType GLOW_WIDE_LINES_THROUGH = RenderType.create("kuruma_world_glow_wide_lines_through",
+        RenderSetup.builder(wideLines("glow_wide_lines_through", false)).createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -104,6 +112,30 @@ public final class WorldPipelines {
             .withCull(cull)
             .withDepthWrite(depthWrite)
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, mode);
+        if (!depthTested) {
+            builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
+        }
+        return builder.build();
+    }
+
+    /** Vanilla's line pipeline - its shader and uniforms - added onto the scene instead of blended. */
+    private static RenderPipeline wideLines(String name, boolean depthTested) {
+        RenderPipeline lines = net.minecraft.client.renderer.RenderPipelines.LINES;
+        RenderPipeline.Builder builder = RenderPipeline.builder()
+            .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
+            .withVertexShader(lines.getVertexShader())
+            .withFragmentShader(lines.getFragmentShader())
+            .withBlend(Blend.ADD.function)
+            .withCull(false)
+            .withDepthWrite(false)
+            .withVertexFormat(lines.getVertexFormat(), lines.getVertexFormatMode());
+        for (RenderPipeline.UniformDescription uniform : lines.getUniforms()) {
+            if (uniform.textureFormat() != null) {
+                builder.withUniform(uniform.name(), uniform.type(), uniform.textureFormat());
+            } else {
+                builder.withUniform(uniform.name(), uniform.type());
+            }
+        }
         if (!depthTested) {
             builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
         }

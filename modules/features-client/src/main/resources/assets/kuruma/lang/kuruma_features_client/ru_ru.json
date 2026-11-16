@@ -343,5 +343,7 @@
   "setting.hitsounds.soundtype.option.strange_hit_2": "Hit 2",
   "setting.hitsounds.soundtype.option.strange_hit_3": "Hit 3",
   "setting.hitsounds.soundtype.option.strange_hit_4": "Hit 4",
-  "setting.hitsounds.soundtype.option.strange_hit_5": "Hit 5"
+  "setting.hitsounds.soundtype.option.strange_hit_5": "Hit 5",
+  "setting.optimization.trailbloom.name": "Trail Bloom",
+  "setting.optimization.trailbloom.desc": "Шлейф Strange без свечения"
 }
