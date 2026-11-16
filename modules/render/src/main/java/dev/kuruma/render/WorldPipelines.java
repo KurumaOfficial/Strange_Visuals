@@ -46,6 +46,11 @@ public final class WorldPipelines {
         RenderSetup.builder(colored("triangles", Blend.TRANSLUCENT, VertexFormat.Mode.TRIANGLES, true))
             .sortOnUpload().createRenderSetup());
 
+    /** Coloured, translucent quads, both sides, depth tested, sorted back to front: ribbons and sheets. */
+    public static final RenderType TRANSLUCENT_QUADS = RenderType.create("kuruma_world_translucent_quads",
+        RenderSetup.builder(colored("translucent_quads", Blend.TRANSLUCENT, VertexFormat.Mode.QUADS, false))
+            .sortOnUpload().createRenderSetup());
+
     /** Coloured quads added onto the scene, both sides, depth tested: glowing walls and bands. */
     public static final RenderType GLOW_QUADS = RenderType.create("kuruma_world_glow_quads",
         RenderSetup.builder(colored("glow_quads", Blend.ADD, VertexFormat.Mode.QUADS, false)).createRenderSetup());

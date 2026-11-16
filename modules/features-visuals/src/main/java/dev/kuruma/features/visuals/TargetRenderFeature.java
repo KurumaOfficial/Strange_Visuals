@@ -59,7 +59,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         final WorldTexture texture;
 
         GhostTexture(String file) {
-            texture = WorldTexture.classpath("/assets/kuruma/textures/targetrender/" + file + ".png");
+            texture = WorldTexture.classpath("/assets/kuruma/textures/particles/" + file + ".png");
         }
     }
 
