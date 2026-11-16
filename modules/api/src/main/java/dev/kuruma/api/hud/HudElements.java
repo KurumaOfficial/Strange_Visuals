@@ -28,6 +28,8 @@ public final class HudElements {
         new HudElementType<>("cooldowns", CooldownsView.class, 120, 10);
     public static final HudElementType<InventoryView> INVENTORY =
         new HudElementType<>("inventory", InventoryView.class, 390, 10);
+    public static final HudElementType<ConsumableView> CONSUMABLE =
+        new HudElementType<>("consumable", ConsumableView.class, 400, 200);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

@@ -29,7 +29,8 @@ final class SoupHudStyle implements HudStyle {
             HudElements.NOTIFICATIONS, new NotificationsRenderer(theme),
             HudElements.HOT_KEYS, new HotKeysRenderer(theme),
             HudElements.COOLDOWNS, new CooldownsRenderer(theme),
-            HudElements.INVENTORY, new InventoryRenderer(theme));
+            HudElements.INVENTORY, new InventoryRenderer(theme),
+            HudElements.CONSUMABLE, new ConsumableRenderer(theme));
     }
 
     @Override
