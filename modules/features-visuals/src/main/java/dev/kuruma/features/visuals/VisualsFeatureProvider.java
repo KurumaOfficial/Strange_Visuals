@@ -27,5 +27,6 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new ShulkerPreviewFeature());
         registry.register(new CursorParticlesFeature());
         registry.register(new FlyingCubesFeature());
+        registry.register(new DashCubesFeature());
     }
 }
