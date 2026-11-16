@@ -20,7 +20,8 @@ import org.slf4j.LoggerFactory;
  * stop the rest.
  *
  * <p>An attack on a living entity waits up to 0.3 s for the target to show the hit - a higher hurt
- * time, less health, or death - checked each tick; then the listeners are told it landed. Strength
+ * time, less health, or death - checked each tick; then the listeners are told it landed (a flinch
+ * alone waits up to two ticks for the health to follow, as the two come in separate packets). Strength
  * and the critical and sweep conditions are read just before the attack is sent, while the
  * strength is still the one the attack uses.
  */
@@ -36,8 +37,27 @@ public final class AttackDispatcher implements Attacks {
     private boolean sweeping;
     private long lastLanded;
 
-    private record Pending(int entityId, int hurtTimeBefore, float healthBefore, float strength, boolean critical,
-                           boolean sweeping, long expires) {
+    private static final class Pending {
+        final int entityId;
+        final int hurtTimeBefore;
+        final float healthBefore;
+        final float strength;
+        final boolean critical;
+        final boolean sweeping;
+        final long expires;
+        /** Ticks the flinch has been seen without the health news; the hit lands after two at most. */
+        int flinched;
+
+        Pending(int entityId, int hurtTimeBefore, float healthBefore, float strength, boolean critical, boolean sweeping,
+                long expires) {
+            this.entityId = entityId;
+            this.hurtTimeBefore = hurtTimeBefore;
+            this.healthBefore = healthBefore;
+            this.strength = strength;
+            this.critical = critical;
+            this.sweeping = sweeping;
+            this.expires = expires;
+        }
     }
 
     @Override
@@ -105,19 +125,25 @@ public final class AttackDispatcher implements Attacks {
         Iterator<Pending> waiting = pending.values().iterator();
         while (waiting.hasNext()) {
             Pending attack = waiting.next();
-            if (!(minecraft.level.getEntity(attack.entityId()) instanceof LivingEntity living)) {
+            if (!(minecraft.level.getEntity(attack.entityId) instanceof LivingEntity living)) {
                 waiting.remove();
                 continue;
             }
             float health = living.getHealth();
-            boolean lostHealth = health + 0.001f < attack.healthBefore();
+            boolean lostHealth = health + 0.001f < attack.healthBefore;
             boolean killed = !living.isAlive() || living.deathTime > 0;
-            if (living.hurtTime > attack.hurtTimeBefore() || lostHealth || killed) {
+            boolean flinch = living.hurtTime > attack.hurtTimeBefore;
+            // The flinch and the new health come in separate packets and can fall in different
+            // ticks; a flinch alone waits up to two ticks for the health, so a kill is seen as one.
+            if (flinch && !lostHealth && !killed && attack.flinched++ < 2 && now <= attack.expires) {
+                continue;
+            }
+            if (flinch || lostHealth || killed) {
                 waiting.remove();
                 lastLanded = now;
-                landed(new Hit(living, attack.healthBefore(), health, attack.strength(), attack.critical(), attack.sweeping(),
+                landed(new Hit(living, attack.healthBefore, health, attack.strength, attack.critical, attack.sweeping,
                     lostHealth || killed, killed));
-            } else if (now > attack.expires()) {
+            } else if (now > attack.expires) {
                 waiting.remove();
             }
         }

@@ -15,21 +15,21 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Без рендера | `nofire` и слоты `Overrides` | сделано (ADR-0025) |
 | Время суток | `time` | — |
 | Китайская шляпа | `chinahat` | режимы шляпы; потом — косметика (B-COSM) |
-| Хит бабл | `hitbubbles` | текстуры колец Strange |
-| JumpCircle | `jumpcircles` | режимы world-scan |
-| Частицы Игрока | `hitparticles` | частицы при броске |
+| Хит бабл | `hitbubbles` | сделано (ADR-0025) |
+| JumpCircle | `jumpcircles` | сделано (ADR-0025) |
+| Частицы Игрока | `hitparticles` | сделано (ADR-0025) |
 | Таргет рендер | `targetrender` | виды маркера Strange |
 | Шлейф | `trails` | режимы шлейфа частиц |
 | Обводка блока | `blockhighlight` | режимы обводки |
 | GPS | `gps` | путь с обходом блоков |
 | Кастомизировать руки | `handtweaks` | сделано (ADR-0025) |
-| Kill Effect | `killeffect` | ударная волна |
+| Kill Effect | `killeffect` | сделано (ADR-0025) |
 | Shader Hand | `handsshader` | шейдеры Strange — новые варианты `HandEffects` |
 | Фейк игрок | `fakeplayer` | — |
 | Хит Саунд | `hitsounds` | сделано (ADR-0025) |
 | Нейм Протект | `nameprotect` | — |
 | Кастомный туман | `fog` | — |
-| Частицы Мира, FireFly | `ambientparticles` | режимы частиц |
+| Частицы Мира, FireFly | `ambientparticles` | сделано (ADR-0025) |
 | Боксы | `hitboxes` | глоу-обводка |
 | Custom Crosshair | `crosshair` (стиль HUD) | сделано (ADR-0025) |
 | Totem Pop Counter | `totempop` | сделано (ADR-0025) |
