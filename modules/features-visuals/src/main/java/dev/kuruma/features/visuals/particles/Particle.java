@@ -28,8 +28,12 @@ public final class Particle {
     float motionZ;
     float angle;
     float previousAngle;
-    final float spin;
+    float spin;
     int age;
+    boolean visible = true;
+    /** Place among this frame's network particles, for pairing. */
+    int index;
+    private int skipped;
 
     /**
      * @param lifetime seconds; 0 or less for a random 5 to 10 seconds
@@ -87,9 +91,34 @@ public final class Particle {
         return this;
     }
 
+    /** Sets the turn per tick, a random amount from {@code min} to {@code max} degrees. */
+    public Particle spin(float min, float max) {
+        spin = (float) (ThreadLocalRandom.current().nextDouble() * (max - min) + min);
+        return this;
+    }
+
     /** One game tick; {@code true} when the particle has run out. */
     boolean tick() {
-        if (--age < 0) {
+        return tick(true);
+    }
+
+    /**
+     * One game tick. A particle out of sight stands still and ages in steps of a second, as the
+     * reference saves work on what cannot be seen.
+     */
+    boolean tick(boolean inSight) {
+        visible = inSight;
+        if (!inSight) {
+            if (++skipped < 20) {
+                return false;
+            }
+            age -= skipped;
+            skipped = 0;
+        } else {
+            age--;
+            skipped = 0;
+        }
+        if (age < 0) {
             return true;
         }
         px = x;

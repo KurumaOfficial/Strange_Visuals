@@ -41,11 +41,22 @@ public final class ParticleSystem {
     private final List<Particle> shapes = new ArrayList<>();
     private final List<Particle> network = new ArrayList<>();
     private final Quaternionf camera = new Quaternionf();
+    /** The billboard's axes this frame, in world space and scaled to the reference's unit. */
+    private final Vector3f right = new Vector3f();
+    private final Vector3f up = new Vector3f();
+    private final Vector3f back = new Vector3f();
     private final Quaternionf turn = new Quaternionf();
     private final Vector3f offset = new Vector3f();
     private final Vector3f normal = new Vector3f();
     private final Vector3f[] vertices = new Vector3f[8];
     private float linkDistance = 3;
+    private int maxLinks = Integer.MAX_VALUE;
+    private boolean distanceFade;
+    private final it.unimi.dsi.fastutil.longs.LongOpenHashSet linked = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+    private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<List<Particle>> cells =
+        new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+    private final List<Particle> near = new ArrayList<>();
+    private final List<List<Particle>> spareCells = new ArrayList<>();
 
     public ParticleSystem() {
         for (int i = 0; i < vertices.length; i++) {
@@ -79,6 +90,31 @@ public final class ParticleSystem {
         particles.removeIf(Particle::tick);
     }
 
+    /**
+     * One game tick, particles out of the last frame's sight ticking slowly (see
+     * {@link Particle#tick(boolean)}) and skipped when drawing. With no frame seen yet all count as seen.
+     */
+    public void tick(net.minecraft.client.renderer.culling.Frustum sight) {
+        if (sight == null) {
+            tick();
+            return;
+        }
+        particles.removeIf(particle -> {
+            float size = particle.scale * UNIT;
+            return particle.tick(sight.isVisible(new net.minecraft.world.phys.AABB(particle.x - size, particle.y - size,
+                particle.z - size, particle.x + size, particle.y + size, particle.z + size)));
+        });
+    }
+
+    /**
+     * Network links as the ambient particles draw them: each particle joins at most {@code maxLinks}
+     * of its nearest neighbours (fewer when far from the camera), and far links fade.
+     */
+    public void linkLimit(int maxLinks, boolean distanceFade) {
+        this.maxLinks = maxLinks;
+        this.distanceFade = distanceFade;
+    }
+
     public void render(WorldRender.Context context, ParticleColors colors) {
         if (particles.isEmpty()) {
             return;
@@ -87,12 +123,19 @@ public final class ParticleSystem {
         Vec3 view = context.camera();
         PoseStack.Pose pose = context.pose().last();
         camera.set(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+        // The reference's billboard mirrors x and z; its axes are worked out once a frame, not per corner.
+        camera.transform(right.set(-UNIT, 0, 0));
+        camera.transform(up.set(0, UNIT, 0));
+        camera.transform(back.set(0, 0, -UNIT));
         for (List<Particle> list : byTexture.values()) {
             list.clear();
         }
         shapes.clear();
         network.clear();
         for (Particle particle : particles) {
+            if (!particle.visible) {
+                continue;
+            }
             switch (particle.look) {
                 case NETWORK -> network.add(particle);
                 case CUBE, PYRAMID -> shapes.add(particle);
@@ -136,7 +179,8 @@ public final class ParticleSystem {
 
     /** The camera-relative world offset of a point in the particle's billboard plane, into {@link #offset}. */
     private Vector3f facing(float x, float y, float z) {
-        return camera.transform(offset.set(-x, y, -z).mul(UNIT));
+        return offset.set(right.x * x + up.x * y + back.x * z, right.y * x + up.y * y + back.y * z,
+            right.z * x + up.z * y + back.z * z);
     }
 
     private void sprite(VertexConsumer consumer, PoseStack.Pose pose, Particle particle, Vec3 view, float partial,
@@ -269,7 +313,15 @@ public final class ParticleSystem {
         lines.addVertex(pose, b.x, b.y, b.z).setColor(color).setNormal(pose, normal).setLineWidth(SHAPE_LINE_WIDTH);
     }
 
-    /** Joins each pair of network particles closer than the link distance, fading with distance. */
+    private static long cell(int x, int y, int z) {
+        return ((long) x & 0x1FFFFF) << 42 | ((long) y & 0x1FFFFF) << 21 | (long) z & 0x1FFFFF;
+    }
+
+    /**
+     * Joins pairs of network particles closer than the link distance, fading with distance, each pair
+     * once. Neighbours come from a grid of link-distance cells, so the cost grows with the particles,
+     * not their square.
+     */
     private void links(VertexConsumer lines, PoseStack.Pose pose, Vec3 view, float partial, ParticleColors colors) {
         int count = network.size();
         if (count < 2) {
@@ -277,6 +329,23 @@ public final class ParticleSystem {
         }
         float max = linkDistance;
         float maxSquared = max * max;
+        for (List<Particle> list : cells.values()) {
+            list.clear();
+            spareCells.add(list);
+        }
+        cells.clear();
+        for (int i = 0; i < count; i++) {
+            Particle particle = network.get(i);
+            particle.index = i;
+            long key = cell((int) Math.floor(particle.x / max), (int) Math.floor(particle.y / max), (int) Math.floor(particle.z / max));
+            List<Particle> list = cells.get(key);
+            if (list == null) {
+                list = spareCells.isEmpty() ? new ArrayList<>() : spareCells.remove(spareCells.size() - 1);
+                cells.put(key, list);
+            }
+            list.add(particle);
+        }
+        linked.clear();
         Vector3f a = vertices[0];
         Vector3f b = vertices[1];
         for (int i = 0; i < count; i++) {
@@ -285,8 +354,47 @@ public final class ParticleSystem {
             float y1 = lerp(p1.py, p1.y, partial) + 0.1f;
             float z1 = lerp(p1.pz, p1.z, partial);
             float alpha1 = p1.alpha(partial);
-            for (int j = i + 1; j < count; j++) {
-                Particle p2 = network.get(j);
+            double cameraSquared = (x1 - view.x) * (x1 - view.x) + (y1 - view.y) * (y1 - view.y) + (z1 - view.z) * (z1 - view.z);
+            int allowed = maxLinks;
+            if (distanceFade && cameraSquared >= 100) {
+                allowed = Math.max(1, cameraSquared < 400 ? maxLinks / 2 : maxLinks / 4);
+            }
+            near.clear();
+            int cx = (int) Math.floor(p1.x / max);
+            int cy = (int) Math.floor(p1.y / max);
+            int cz = (int) Math.floor(p1.z / max);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        List<Particle> list = cells.get(cell(cx + dx, cy + dy, cz + dz));
+                        if (list == null) {
+                            continue;
+                        }
+                        for (Particle other : list) {
+                            float ox = other.x - p1.x;
+                            float oy = other.y - p1.y;
+                            float oz = other.z - p1.z;
+                            if (ox * ox + oy * oy + oz * oz <= maxSquared) {
+                                near.add(other);
+                            }
+                        }
+                    }
+                }
+            }
+            if (near.size() > allowed) {
+                // The nearest first; the particle itself is among them and takes a place, as in the reference.
+                near.sort((m, n) -> Float.compare(squared(m, p1), squared(n, p1)));
+            }
+            int drawn = 0;
+            for (int k = 0; k < near.size() && k < allowed && drawn < allowed; k++) {
+                Particle p2 = near.get(k);
+                if (p2 == p1) {
+                    continue;
+                }
+                long pair = p1.index < p2.index ? (long) p1.index * count + p2.index : (long) p2.index * count + p1.index;
+                if (!linked.add(pair)) {
+                    continue;
+                }
                 float dx = lerp(p2.px, p2.x, partial) - x1;
                 float dy = lerp(p2.py, p2.y, partial) + 0.1f - y1;
                 float dz = lerp(p2.pz, p2.z, partial) - z1;
@@ -295,6 +403,9 @@ public final class ParticleSystem {
                     continue;
                 }
                 float alpha = Math.min(1 - (float) Math.sqrt(squared) / max, Math.min(alpha1, p2.alpha(partial)));
+                if (distanceFade && cameraSquared > 100) {
+                    alpha *= Math.max(0.1f, 1.0f - (float) (cameraSquared - 100) / 300);
+                }
                 a.set((float) (x1 - view.x), (float) (y1 - view.y), (float) (z1 - view.z));
                 b.set(a.x + dx, a.y + dy, a.z + dz);
                 int c1 = colors.solid(p1, alpha);
@@ -302,7 +413,15 @@ public final class ParticleSystem {
                 normal.set(dx, dy, dz).normalize();
                 lines.addVertex(pose, a.x, a.y, a.z).setColor(c1).setNormal(pose, normal).setLineWidth(SHAPE_LINE_WIDTH);
                 lines.addVertex(pose, b.x, b.y, b.z).setColor(c2).setNormal(pose, normal).setLineWidth(SHAPE_LINE_WIDTH);
+                drawn++;
             }
         }
+    }
+
+    private static float squared(Particle a, Particle b) {
+        float dx = a.x - b.x;
+        float dy = a.y - b.y;
+        float dz = a.z - b.z;
+        return dx * dx + dy * dy + dz * dz;
     }
 }
