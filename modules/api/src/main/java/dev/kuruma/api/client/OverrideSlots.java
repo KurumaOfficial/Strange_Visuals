@@ -28,6 +28,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<Long> ITEM_SCROLLER = new OverrideSlot<>("item_scroller", Long.class);
     /** A preview of hovered items in container screens instead of their tooltip (ShulkerPreview). */
     public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
+    /** Drawn over every open screen (CursorParticles). */
+    public static final OverrideSlot<ScreenOverlay> SCREEN_OVERLAY = new OverrideSlot<>("screen_overlay", ScreenOverlay.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */
