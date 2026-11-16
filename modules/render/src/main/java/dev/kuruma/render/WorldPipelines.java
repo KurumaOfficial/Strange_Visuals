@@ -55,6 +55,10 @@ public final class WorldPipelines {
     public static final RenderType GLOW_QUADS = RenderType.create("kuruma_world_glow_quads",
         RenderSetup.builder(colored("glow_quads", Blend.ADD, VertexFormat.Mode.QUADS, false)).createRenderSetup());
 
+    /** Coloured lines added onto the scene, depth tested, one pixel wide: glowing edges. */
+    public static final RenderType GLOW_LINES = RenderType.create("kuruma_world_glow_lines",
+        RenderSetup.builder(colored("glow_lines", Blend.ADD, VertexFormat.Mode.DEBUG_LINES, false)).createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 

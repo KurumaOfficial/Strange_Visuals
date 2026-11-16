@@ -1103,5 +1103,11 @@
   "setting.cursorparticles.shadertheme.option.solaris": "Solaris",
   "setting.cursorparticles.shadertheme.option.fractal": "Fractal",
   "setting.cursorparticles.shadertheme.option.monsoon": "Monsoon",
-  "setting.cursorparticles.shadertheme.option.bloom": "Bloom"
+  "setting.cursorparticles.shadertheme.option.bloom": "Bloom",
+  "feature.cubes.name": "Cubes",
+  "feature.cubes.desc": "Glowing cubes float around you",
+  "setting.cubes.cubes.name": "Cube Count",
+  "setting.cubes.cubes.desc": "How many cubes float at once",
+  "setting.cubes.color.name": "Color",
+  "setting.cubes.color.desc": "Colour of the cubes"
 }

@@ -1103,5 +1103,11 @@
   "setting.cursorparticles.shadertheme.option.solaris": "Солярис",
   "setting.cursorparticles.shadertheme.option.fractal": "Фрактал",
   "setting.cursorparticles.shadertheme.option.monsoon": "Муссон",
-  "setting.cursorparticles.shadertheme.option.bloom": "Блум"
+  "setting.cursorparticles.shadertheme.option.bloom": "Блум",
+  "feature.cubes.name": "Кубики",
+  "feature.cubes.desc": "Летающие светящиеся кубики вокруг вас",
+  "setting.cubes.cubes.name": "Кол-во кубиков",
+  "setting.cubes.cubes.desc": "Сколько кубиков парит одновременно",
+  "setting.cubes.color.name": "Цвет",
+  "setting.cubes.color.desc": "Цвет кубиков"
 }
