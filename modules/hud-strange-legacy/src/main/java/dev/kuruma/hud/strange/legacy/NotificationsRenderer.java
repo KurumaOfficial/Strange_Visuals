@@ -20,7 +20,7 @@ import net.minecraft.util.FormattedCharSequence;
  */
 final class NotificationsRenderer implements HudRenderer<NotificationsView> {
 
-    private static final GuiTexture BELL = GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/soup/bell.png");
+    private static final GuiTexture BELL = GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/bell.png");
     private static final float WIDTH = 120;
     private static final float HEIGHT = 16;
     private static final float GAP = 4;

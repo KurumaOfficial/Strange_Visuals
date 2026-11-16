@@ -2,8 +2,6 @@ package dev.kuruma.gui.soup;
 
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
-import dev.kuruma.api.setting.EnumSetting;
-import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
@@ -312,44 +310,6 @@ final class FeatureCard {
 
     /** Whether any of the card's text matches an already lower-cased query. */
     boolean matches(Ui ui, String query) {
-        if (MenuSearch.normalise(ui.lang.get(feature.nameKey())).contains(query)) {
-            return true;
-        }
-        for (Setting<?> setting : feature.settingList()) {
-            if (MenuSearch.normalise(ui.lang.get(setting.nameKey())).contains(query)
-                || MenuSearch.normalise(ui.lang.get(setting.descriptionKey())).contains(query)
-                || optionMatches(ui, setting, query)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean optionMatches(Ui ui, Setting<?> setting, String query) {
-        if (setting instanceof EnumSetting<?> choice) {
-            return anyOption(ui, choice, query);
-        }
-        if (setting instanceof MultiSelectSetting<?> multi) {
-            return anyOption(ui, multi, query);
-        }
-        return false;
-    }
-
-    private static <E extends Enum<E>> boolean anyOption(Ui ui, EnumSetting<E> choice, String query) {
-        for (E option : choice.options()) {
-            if (MenuSearch.normalise(ui.lang.get(choice.optionKey(option))).contains(query)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static <E extends Enum<E>> boolean anyOption(Ui ui, MultiSelectSetting<E> multi, String query) {
-        for (E option : multi.value().allowedOptions()) {
-            if (MenuSearch.normalise(ui.lang.get(multi.optionKey(option))).contains(query)) {
-                return true;
-            }
-        }
-        return false;
+        return dev.kuruma.api.gui.FeatureSearch.matches(feature, ui.lang, query);
     }
 }

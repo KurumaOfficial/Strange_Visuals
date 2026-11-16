@@ -7,5 +7,20 @@
   "gui.strange_legacy.disabled": "DISABLED",
   "gui.strange_legacy.press_key": "Press a key",
   "gui.strange_legacy.press": "Press",
-  "gui.strange_legacy.choose": "Choose"
+  "gui.strange_legacy.choose": "Choose",
+  "gui.strange_legacy.search": "Search",
+  "gui.strange_legacy.friends": "Friends",
+  "gui.strange_legacy.configs": "Configs",
+  "gui.strange_legacy.no_match": "Nothing matches",
+  "gui.strange_legacy.features.hint": "RMB settings · MMB bind · Ctrl+C/V copy",
+  "gui.strange_legacy.friends.placeholder": "Player name...",
+  "gui.strange_legacy.friends.hint": "Enter add · Tab complete",
+  "gui.strange_legacy.friends.online": "ONLINE",
+  "gui.strange_legacy.friends.offline": "OFFLINE",
+  "gui.strange_legacy.friends.empty": "No friends yet",
+  "gui.strange_legacy.configs.placeholder": "Config name...",
+  "gui.strange_legacy.configs.hint": "Click load · RMB rename",
+  "gui.strange_legacy.configs.hint_exists": "Enter load · Del delete",
+  "gui.strange_legacy.configs.hint_new": "Enter save as new",
+  "gui.strange_legacy.configs.active": "ACTIVE"
 }

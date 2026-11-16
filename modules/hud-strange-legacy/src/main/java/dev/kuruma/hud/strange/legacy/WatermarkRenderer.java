@@ -40,9 +40,9 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     WatermarkRenderer(Kit kit) {
         this.kit = kit;
         // The client's part icons, shared with the SOUP style; the reference had none.
-        icons[Part.ROLE.ordinal()] = icon("role/user");
-        icons[Part.USER.ordinal()] = icon("user");
-        icons[Part.FPS.ordinal()] = icon("frame");
+        icons[Part.ROLE.ordinal()] = icon("role");
+        icons[Part.USER.ordinal()] = icon("player");
+        icons[Part.FPS.ordinal()] = icon("fps");
         icons[Part.SERVER_IP.ordinal()] = icon("server");
         icons[Part.PING.ordinal()] = icon("ping");
         icons[Part.MEMORY.ordinal()] = icon("ram");
@@ -50,7 +50,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     }
 
     private static GuiTexture icon(String name) {
-        return GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/soup/" + name + ".png");
+        return GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/" + name + ".png");
     }
 
     private static boolean split(WatermarkView view) {

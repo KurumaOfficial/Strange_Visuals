@@ -13,16 +13,16 @@ import net.minecraft.client.gui.GuiGraphics;
 /**
  * The way to a waypoint in this style, which Strange Legacy's HUD did not draw (ADR-0026): the arrow
  * turning towards it - below a point above the crosshair, or circling the crosshair - and the marker
- * over the waypoint, both in this style's accent fading to a darker half-clear shade (the textures
- * carry their own glow); the distance sits on a small client rect in the style's font, where the
+ * over the waypoint - solid glyphs drawn for this style like its other icons - both in its accent
+ * fading to a darker half-clear shade, blended over the scene as the style's icons are; the distance sits on a small client rect in the style's font, where the
  * element puts it. Every GPS setting works here as in the other styles.
  */
 final class GpsRenderer implements HudRenderer<GpsView> {
 
-    private static final String DIR = "/assets/kuruma/textures/hud/strange_legacy/soup/gps/";
+    private static final String DIR = "/assets/kuruma/textures/hud/strange_legacy/gps/";
     private static final GuiTexture FILL = GuiTexture.classpath(DIR + "arrow_fill.png");
     private static final GuiTexture OUTLINE = GuiTexture.classpath(DIR + "arrow_outline.png");
-    private static final GuiTexture MARKER = GuiTexture.classpath(DIR + "loc.png");
+    private static final GuiTexture MARKER = GuiTexture.classpath(DIR + "pin.png");
     private static final int SIZE = 5;
     private static final float PILL_HEIGHT = 11;
     private static final float PILL_PAD = 4;
@@ -70,7 +70,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             graphics.pose().rotate((float) Math.toRadians(view.arrowAngle()));
             graphics.pose().translate(-middleW, -anchorY);
             Draw.gradientSprite(graphics, view.outlineArrow() ? OUTLINE : FILL, middleW - size / 2f, posY, size, size,
-                top, bottom, true);
+                top, bottom, false);
             if (onArrow && (!point || view.textPlace() != GpsView.TextPlace.BOTTOM)) {
                 float pillY = point && view.textPlace() == GpsView.TextPlace.ABOVE ? posY - PILL_HEIGHT - 3 : posY + size + 3;
                 pill(graphics, view, distance, middleW, pillY, opacity);
@@ -85,7 +85,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         if (view.markerShown() && !Float.isNaN(x) && x >= -MARGIN && x <= window.getGuiScaledWidth() + MARGIN
             && y >= -MARGIN && y <= window.getGuiScaledHeight() + MARGIN) {
             float size = view.markerSize();
-            Draw.gradientSprite(graphics, MARKER, x - size / 2f, y, size, size, top, bottom, true);
+            Draw.gradientSprite(graphics, MARKER, x - size / 2f, y, size, size, top, bottom, false);
             if (view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.LOCATION_ICON) {
                 pill(graphics, view, distance, x, y + size + 3, opacity);
             }

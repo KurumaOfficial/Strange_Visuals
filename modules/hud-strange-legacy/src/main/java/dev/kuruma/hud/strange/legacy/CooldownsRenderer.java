@@ -21,7 +21,7 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
     private static final float GAP = 4;
     private static final float HEADER = 20;
     /** The client's clock icon (shared with SOUP's cooldowns); the reference has none. */
-    private static final GuiTexture CLOCK = GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/soup/clock.png");
+    private static final GuiTexture CLOCK = GuiTexture.classpath("/assets/kuruma/textures/hud/strange_legacy/clock.png");
     private static final ItemStack[] PREVIEW_ITEMS = {
         new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), new ItemStack(Items.ENDER_PEARL)};
     private static final int[] PREVIEW_SECONDS = {128, 16};

@@ -7,5 +7,20 @@
   "gui.strange_legacy.disabled": "ВЫКЛЮЧЕНО",
   "gui.strange_legacy.press_key": "Нажмите кнопку",
   "gui.strange_legacy.press": "Нажми",
-  "gui.strange_legacy.choose": "Выберите"
+  "gui.strange_legacy.choose": "Выберите",
+  "gui.strange_legacy.search": "Поиск",
+  "gui.strange_legacy.friends": "Друзья",
+  "gui.strange_legacy.configs": "Конфиги",
+  "gui.strange_legacy.no_match": "Ничего не найдено",
+  "gui.strange_legacy.features.hint": "ПКМ настройки · СКМ бинд · Ctrl+C/V копия",
+  "gui.strange_legacy.friends.placeholder": "Ник игрока...",
+  "gui.strange_legacy.friends.hint": "Enter добавить · Tab дополнить",
+  "gui.strange_legacy.friends.online": "В СЕТИ",
+  "gui.strange_legacy.friends.offline": "НЕ В СЕТИ",
+  "gui.strange_legacy.friends.empty": "Друзей пока нет",
+  "gui.strange_legacy.configs.placeholder": "Имя конфига...",
+  "gui.strange_legacy.configs.hint": "Клик загрузить · ПКМ имя",
+  "gui.strange_legacy.configs.hint_exists": "Enter загрузить · Del удалить",
+  "gui.strange_legacy.configs.hint_new": "Enter сохранить как новый",
+  "gui.strange_legacy.configs.active": "АКТИВНЫЙ"
 }
