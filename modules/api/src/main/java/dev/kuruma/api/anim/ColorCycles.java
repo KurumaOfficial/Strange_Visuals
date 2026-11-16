@@ -23,13 +23,18 @@ public final class ColorCycles {
 
     /** The whole shape in one colour flowing: two swing back and forth, more cycle through in turn. */
     public static int wave(int[] colors, long now) {
+        return wave(colors, 0, now);
+    }
+
+    /** {@link #wave(int[], long)} running {@code offset} steps ahead, so many shapes do not flow in step. */
+    public static int wave(int[] colors, int offset, long now) {
         if (colors.length == 1) {
             return colors[0];
         }
         if (colors.length == 2) {
-            return mix(colors[0], colors[1], pingPong((int) (now / 8 % 360)));
+            return mix(colors[0], colors[1], pingPong((int) ((now / 8 + offset) % 360)));
         }
-        float progress = (float) (now / 10 % (colors.length * 360L)) / 360f;
+        float progress = (float) ((now / 10 + offset) % (colors.length * 360L)) / 360f;
         int first = (int) Math.floor(progress) % colors.length;
         return mix(colors[first], colors[(first + 1) % colors.length], progress - (float) Math.floor(progress));
     }

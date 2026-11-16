@@ -1,0 +1,210 @@
+package dev.kuruma.features.visuals;
+
+import dev.kuruma.api.client.Attacks;
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.WorldRender;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
+import dev.kuruma.api.setting.MultiColor;
+import dev.kuruma.api.setting.MultiColorSetting;
+import dev.kuruma.api.setting.MultiSelectSetting;
+import dev.kuruma.features.visuals.particles.Particle;
+import dev.kuruma.features.visuals.particles.ParticleColors;
+import dev.kuruma.features.visuals.particles.ParticleLook;
+import dev.kuruma.features.visuals.particles.ParticleSystem;
+import dev.kuruma.features.visuals.particles.Physics;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The reference's HitParticles: each hit throws out a burst of particles at the point struck or the
+ * target's middle, for one or more ticks, in any mix of eighteen looks and two kinds of motion.
+ */
+public final class HitParticlesFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
+
+    public enum ColorMode { SYNC, CUSTOM }
+
+    public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
+
+    public enum ColorAnimation { WAVE, VERTEX }
+
+    public enum SpawnAt { CENTER, HIT_LOC }
+
+    /** The motions offered here (the engine also has EMERGE, for other features). */
+    public enum Motion {
+        FALL(Physics.FALL), FLY(Physics.FLY);
+
+        final Physics physics;
+
+        Motion(Physics physics) {
+            this.physics = physics;
+        }
+    }
+
+    private final GroupSetting colors = settings().group("colors");
+    private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
+    private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
+        .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
+    private final MultiColorSetting customColors = settings().in(colors).when(this::custom)
+        .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
+    private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
+        .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
+    private final GroupSetting appearance = settings().group("appearance");
+    private final MultiSelectSetting<ParticleLook> looks = settings().in(appearance).multiSelect("mode", ParticleLook.class,
+        List.of(ParticleLook.values()), List.of(ParticleLook.STARS, ParticleLook.HEARTS, ParticleLook.BLOOM));
+    private final MultiSelectSetting<Motion> motions = settings().in(appearance).multiSelect("physics", Motion.class,
+        List.of(Motion.FALL, Motion.FLY), List.of(Motion.FLY));
+    private final FloatSetting scale = settings().in(appearance).floating("scale", 3, 1, 10);
+    private final GroupSetting behavior = settings().group("behavior");
+    private final FloatSetting lifetime = settings().in(behavior).floating("lifetime", 2, 1, 15);
+    private final FloatSetting speed = settings().in(behavior).floating("speed", 2, 1, 20);
+    private final GroupSetting spawn = settings().group("spawn");
+    private final EnumSetting<SpawnAt> spawnAt = settings().in(spawn).enumValue("spawnloc", SpawnAt.class, SpawnAt.HIT_LOC);
+    private final BooleanSetting showSelf = settings().in(spawn).bool("showself", true);
+    private final BooleanSetting onlyCrits = settings().in(spawn).bool("onlycrits", false);
+    private final IntSetting amount = settings().in(spawn).integer("amount", 2, 1, 5);
+    private final IntSetting frequency = settings().in(spawn).integer("spawnfrequency", 1, 1, 10);
+    private final FloatSetting linkDistance = settings().when(() -> looks.contains(ParticleLook.NETWORK))
+        .floating("linkdistance", 3, 1, 10);
+
+    private final ParticleSystem system = new ParticleSystem();
+    private final List<Emitter> emitters = new ArrayList<>();
+    private boolean lastAttackCrit;
+    private WorldRender world;
+    private Attacks attacks;
+    private ClientTheme theme;
+
+    public HitParticlesFeature() {
+        super("hitparticles", FeatureCategory.PARTICLES);
+    }
+
+    private boolean custom() {
+        return colorMode.value() == ColorMode.CUSTOM;
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        theme = services.require(ClientTheme.class);
+        world = services.require(WorldRender.class);
+        attacks = services.require(Attacks.class);
+        world.addListener(this);
+        attacks.addListener(this);
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        if (world != null) {
+            world.removeListener(this);
+        }
+        if (attacks != null) {
+            attacks.removeListener(this);
+        }
+        world = null;
+        attacks = null;
+        system.clear();
+        emitters.clear();
+    }
+
+    /** The vanilla critical-hit conditions, read before the attack is sent. */
+    private static boolean critical(LocalPlayer player) {
+        return player.getAttackStrengthScale(0.5f) > 0.9f && player.fallDistance > 0 && !player.onGround()
+            && !player.onClimbable() && !player.isInWater() && !player.hasEffect(MobEffects.BLINDNESS)
+            && !player.isPassenger() && !player.isSprinting();
+    }
+
+    @Override
+    public void beforeAttack(Entity target) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && player.getAttackStrengthScale(0.5f) > 0.9f) {
+            lastAttackCrit = critical(player);
+        }
+    }
+
+    @Override
+    public void afterAttack(Entity target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (target == null || minecraft.player == null) {
+            return;
+        }
+        if (!showSelf.get() && target == minecraft.player || onlyCrits.get() && !lastAttackCrit) {
+            return;
+        }
+        Vec3 at = target.position().add(0, target.getBbHeight() / 2.0, 0);
+        if (spawnAt.value() == SpawnAt.HIT_LOC && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == target) {
+            at = hit.getLocation();
+        }
+        emitters.add(new Emitter(at, frequency.get()));
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        system.tick();
+        if (player != null && player.getAttackStrengthScale(0.5f) > 0.9f) {
+            lastAttackCrit = critical(player);
+        }
+        for (Emitter emitter : emitters) {
+            emit(emitter.at);
+            emitter.ticksLeft--;
+        }
+        emitters.removeIf(emitter -> emitter.ticksLeft <= 0);
+    }
+
+    private void emit(Vec3 at) {
+        List<ParticleLook> chosen = looks.value().selected();
+        List<Motion> moving = motions.value().selected();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        float spread = speed.get() * 0.05f;
+        for (int i = 0; i < amount.get(); i++) {
+            ParticleLook look = chosen.isEmpty() ? ParticleLook.STARS : chosen.get(random.nextInt(chosen.size()));
+            Physics physics = look == ParticleLook.NETWORK ? Physics.FLY
+                : moving.isEmpty() ? Physics.FALL : moving.get(random.nextInt(moving.size())).physics;
+            system.add(new Particle(look, physics, at.x, at.y, at.z, lifetime.get(), scale.get()).burst(spread));
+        }
+    }
+
+    private int[] palette() {
+        if (!custom()) {
+            return null;
+        }
+        int count = colorCount.value().ordinal() + 1;
+        int[] result = new int[count];
+        for (int i = 0; i < count; i++) {
+            result[i] = customColors.value().get(i);
+        }
+        return result;
+    }
+
+    @Override
+    public void render(WorldRender.Context context) {
+        if (system.isEmpty()) {
+            return;
+        }
+        system.linkDistance(linkDistance.get());
+        system.render(context, new ParticleColors(theme.accent(), palette(),
+            colorAnimation.value() == ColorAnimation.VERTEX, System.currentTimeMillis()));
+    }
+
+    private static final class Emitter {
+        final Vec3 at;
+        int ticksLeft;
+
+        Emitter(Vec3 at, int ticks) {
+            this.at = at;
+            this.ticksLeft = ticks;
+        }
+    }
+}
