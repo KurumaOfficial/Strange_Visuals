@@ -23,7 +23,11 @@ import dev.kuruma.api.setting.MultiColorSetting;
  */
 public final class ThemeFeature extends Feature implements ClientTheme {
 
-    public enum Mode { SYSTEM, DARK, LIGHT, CUSTOM }
+    /**
+     * SOUP's modes, then the six themes of the Strange Legacy style (their names as there: its
+     * "pink" is lavender and its "purple" pink). New modes go at the end, so configs keep working.
+     */
+    public enum Mode { SYSTEM, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE }
 
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
 
@@ -35,12 +39,20 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         0xFF98968E, 0xFF98968E, 0xFF41413E, 0xFF4ADE80, true);
     static final Palette SOFT_LIGHT = new Palette(0xFFFAF9F5, 0xFFFFFFFF, 0xFFF0EEE6, 0xFFDAD9D4, 0xFFDAD9D4,
         0xFF30302F, 0xFF615F57, 0xFFDAD9D4, 0xFF22C55E, false);
+    // Strange Legacy themes: the window and card colour is mainGui, the bar and control colour is
+    // guiRect, each with the reference's alpha; the style reads those two and the text.
+    static final Palette STRANGE_WHITE = strange(0xFFFFFFFF, 0xFFF7F8FA, 0xFF000000, false);
+    static final Palette STRANGE_BLACK = strange(0xFF171717, 0xFF141414, 0xFFFFFFFF, true);
+    static final Palette STRANGE_TRANSPARENT_WHITE = strange(0xFFFFFFFF, 0x80F7F8FA, 0xFF000000, false);
+    static final Palette STRANGE_TRANSPARENT_BLACK = strange(0xFF171717, 0x80141414, 0xFFFFFFFF, true);
+    static final Palette STRANGE_PINK = strange(0x80C6BCFF, 0xFFB2A4FF, 0xFF000000, false);
+    static final Palette STRANGE_PURPLE = strange(0x80FFD9E9, 0xFFFFCCE2, 0xFF000000, false);
     private static final int CUSTOM_OUTLINE = 0xFF3A3A42;
     private static final int CUSTOM_FRIEND = 0xFF4ADE80;
 
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
-    private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value() != Mode.CUSTOM)
+    private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
         .bool("soft", false);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
@@ -112,7 +124,66 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             case LIGHT -> soft ? SOFT_LIGHT : LIGHT;
             case SYSTEM -> system.dark() ? (soft ? SOFT_DARK : DARK) : (soft ? SOFT_LIGHT : LIGHT);
             case CUSTOM -> custom();
+            case WHITE -> STRANGE_WHITE;
+            case BLACK -> STRANGE_BLACK;
+            case TRANSPARENT_WHITE -> STRANGE_TRANSPARENT_WHITE;
+            case TRANSPARENT_BLACK -> STRANGE_TRANSPARENT_BLACK;
+            case PINK -> STRANGE_PINK;
+            case PURPLE -> STRANGE_PURPLE;
         };
+    }
+
+    /** A Strange Legacy palette: the other roles take the bar colour, made opaque. */
+    private static Palette strange(int window, int bar, int text, boolean dark) {
+        int opaqueBar = bar | 0xFF000000;
+        int description = text & 0xFFFFFF | 0x80000000;
+        int outline = dark ? 0x50FFFFFF : 0x50000000;
+        return new Palette(window, bar, opaqueBar, opaqueBar, opaqueBar, text, description, outline,
+            dark ? 0xFF4ADE80 : 0xFF22C55E, dark);
+    }
+
+    @Override
+    public java.util.List<Choice> choices() {
+        java.util.List<Choice> choices = new java.util.ArrayList<>();
+        for (Mode choice : Mode.values()) {
+            if (choice != Mode.SYSTEM && choice != Mode.CUSTOM) {
+                String key = "setting.theme.thememode.option." + choice.name().toLowerCase(java.util.Locale.ROOT);
+                choices.add(new Choice(choice.name().toLowerCase(java.util.Locale.ROOT), key, paletteOf(choice)));
+            }
+        }
+        return choices;
+    }
+
+    private Palette paletteOf(Mode choice) {
+        Mode current = mode.value();
+        if (choice == current) {
+            return palette();
+        }
+        return switch (choice) {
+            case DARK -> DARK;
+            case LIGHT -> LIGHT;
+            case WHITE -> STRANGE_WHITE;
+            case BLACK -> STRANGE_BLACK;
+            case TRANSPARENT_WHITE -> STRANGE_TRANSPARENT_WHITE;
+            case TRANSPARENT_BLACK -> STRANGE_TRANSPARENT_BLACK;
+            case PINK -> STRANGE_PINK;
+            case PURPLE -> STRANGE_PURPLE;
+            default -> palette();
+        };
+    }
+
+    @Override
+    public String chosen() {
+        return mode.value().name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    @Override
+    public void choose(String id) {
+        for (Mode choice : Mode.values()) {
+            if (choice.name().equalsIgnoreCase(id)) {
+                mode.set(choice);
+            }
+        }
     }
 
     /** The custom palette, rebuilt only when one of its colours changed. */

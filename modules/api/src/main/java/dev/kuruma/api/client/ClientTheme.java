@@ -23,4 +23,25 @@ public interface ClientTheme {
 
     /** The colours of panels, text and outlines. */
     Palette palette();
+
+    /**
+     * A palette the player can pick, as a style's theme picker shows them (the Strange Legacy
+     * style has a page of them). {@code nameKey} is a localisation key.
+     */
+    record Choice(String id, String nameKey, Palette palette) {
+    }
+
+    /** The palettes the player can pick, in the order to show them; empty when there is no choice. */
+    default java.util.List<Choice> choices() {
+        return java.util.List.of();
+    }
+
+    /** The id of the picked palette, empty when there is no choice. */
+    default String chosen() {
+        return "";
+    }
+
+    /** Picks a palette by its {@link Choice#id()}; unknown ids are ignored. */
+    default void choose(String id) {
+    }
 }

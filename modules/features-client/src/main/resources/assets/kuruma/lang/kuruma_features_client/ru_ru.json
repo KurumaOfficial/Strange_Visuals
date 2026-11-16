@@ -205,5 +205,11 @@
   "setting.fakeplayer.armor.option.helmet": "Шлем",
   "setting.fakeplayer.armor.option.chestplate": "Нагрудник",
   "setting.fakeplayer.armor.option.leggings": "Поножи",
-  "setting.fakeplayer.armor.option.boots": "Ботинки"
+  "setting.fakeplayer.armor.option.boots": "Ботинки",
+  "setting.theme.thememode.option.white": "Белая",
+  "setting.theme.thememode.option.black": "Чёрная",
+  "setting.theme.thememode.option.transparent_white": "Прозрачная белая",
+  "setting.theme.thememode.option.transparent_black": "Прозрачная чёрная",
+  "setting.theme.thememode.option.pink": "Розовая",
+  "setting.theme.thememode.option.purple": "Фиолетовая"
 }

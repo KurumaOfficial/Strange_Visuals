@@ -362,6 +362,71 @@ public final class Draw {
         }
     }
 
+    // --- Strange Legacy edges -----------------------------------------------------------------
+
+    /**
+     * A box as the Strange Legacy style fills one: everything is measured from the box shrunk by
+     * one GUI unit, and the last {@code smoothness} units before that edge fade out (that style
+     * uses 1). The radius is not limited to the box.
+     */
+    public static void insetRect(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                 float smoothness, int color) {
+        strange(graphics, x, y, width, height, radius, smoothness, 0, 0, ShapeFormat.MODE_INSET_FILL, color);
+    }
+
+    /**
+     * A box outline as the Strange Legacy style draws one: a line {@code thickness} wide on the
+     * box shrunk by one GUI unit, fading one unit to either side.
+     */
+    public static void insetBorder(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                   float thickness, int color) {
+        strange(graphics, x, y, width, height, radius, 0, thickness, 0, ShapeFormat.MODE_INSET_BORDER, color);
+    }
+
+    /**
+     * A shadow as the Strange Legacy style draws one: only outside the box shrunk by one GUI unit,
+     * fading out over {@code blur} units.
+     */
+    public static void outerShadow(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                   float blur, int color) {
+        strange(graphics, x, y, width, height, radius, 1, blur, blur, ShapeFormat.MODE_OUTER_SHADOW, color);
+    }
+
+    /** The scene behind the box, blurred and untinted, with the frosted panels' blur. */
+    public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.FROSTED, Backdrop.request(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)) {
+            element.mode(ShapeFormat.MODE_PLAIN_BLUR);
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    private static void strange(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                float softness, float stroke, float margin, int mode, int color) {
+        if (width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, softness, stroke, margin, color, color, color, color)) {
+            element.mode(mode);
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
+     * Text placed by its baseline, as the Strange Legacy style places it: {@code y} is where the
+     * letters stand.
+     */
+    public static void baselineText(GuiGraphics graphics, FontFamily family, float size, CharSequence text,
+                                    float x, float y, int color) {
+        text(graphics, family, size, text, x, y - Fonts.ascent(family, size), color);
+    }
+
     /**
      * The front of the head from the skin {@code skin} (a 64x64 player skin) in a rounded box,
      * tinted with {@code tint}: the hat layer over the face, pixels kept sharp.

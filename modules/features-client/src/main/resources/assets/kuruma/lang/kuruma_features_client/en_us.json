@@ -205,5 +205,11 @@
   "setting.fakeplayer.armor.option.helmet": "Helmet",
   "setting.fakeplayer.armor.option.chestplate": "Chestplate",
   "setting.fakeplayer.armor.option.leggings": "Leggings",
-  "setting.fakeplayer.armor.option.boots": "Boots"
+  "setting.fakeplayer.armor.option.boots": "Boots",
+  "setting.theme.thememode.option.white": "White",
+  "setting.theme.thememode.option.black": "Black",
+  "setting.theme.thememode.option.transparent_white": "Transparent White",
+  "setting.theme.thememode.option.transparent_black": "Transparent Black",
+  "setting.theme.thememode.option.pink": "Pink",
+  "setting.theme.thememode.option.purple": "Purple"
 }

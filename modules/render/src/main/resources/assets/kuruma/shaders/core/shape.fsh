@@ -23,6 +23,7 @@ flat in vec4 shapeRadii;
 flat in float shapeSoftness;
 flat in float shapeStroke;
 flat in int shapeProfile;
+flat in int shapeMode;
 
 out vec4 fragColor;
 
@@ -50,7 +51,45 @@ float borderCoverage(float distance, float pixel) {
     return edge < 0.49 ? 0.0 : edge * edge * (1.0 - band);
 }
 
+// As boxDistance, without limiting the radius to the box: the Strange Legacy style does not.
+float unclampedBoxDistance(vec2 point, vec2 halfSize, vec4 radii) {
+    float radius = point.x < 0.0
+        ? (point.y < 0.0 ? radii.x : radii.w)
+        : (point.y < 0.0 ? radii.y : radii.z);
+    vec2 corner = abs(point) - halfSize + radius;
+    return min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - radius;
+}
+
+// The Strange Legacy edges, all measured from the box shrunk by one GUI unit on every side:
+// 1 a fill fading over the last softness units before that edge; 2 a line on it, stroke wide,
+// fading one unit to either side; 3 a shadow only outside it, fading over stroke units.
+float strangeCoverage(int mode) {
+    float d = unclampedBoxDistance(shapeLocal, shapeHalfSize - 1.0, shapeRadii);
+    if (mode == 1) {
+        return 1.0 - smoothstep(1.0 - shapeSoftness, 1.0, d);
+    }
+    if (mode == 2) {
+        return smoothstep(-1.0 - shapeStroke, -shapeStroke, d) * (1.0 - smoothstep(0.0, 1.0, d));
+    }
+    if (d <= 0.0) {
+        return 0.0;
+    }
+    float coverage = 1.0 - smoothstep(0.0, max(shapeStroke, 1.0), d);
+    if (shapeSoftness > 0.0) {
+        coverage = max(coverage, (1.0 - smoothstep(-shapeSoftness, shapeSoftness, d)) * 0.5);
+    }
+    return coverage;
+}
+
 void main() {
+    if (shapeMode != 0) {
+        float strangeAlpha = shapeColor.a * strangeCoverage(shapeMode);
+        if (strangeAlpha <= 0.0) {
+            discard;
+        }
+        fragColor = vec4(shapeColor.rgb, strangeAlpha) * ColorModulator;
+        return;
+    }
     float distance = boxDistance(shapeLocal, shapeHalfSize, shapeRadii);
     // GUI units covered by one screen pixel, independent of the pose's scale and rotation.
     float pixel = max(length(dFdx(shapeLocal)), length(dFdy(shapeLocal)));

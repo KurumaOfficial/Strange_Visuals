@@ -1,0 +1,11 @@
+{
+  "style.gui.strange_legacy.name": "Strange Legacy",
+  "style.gui.strange_legacy.desc": "Компактное меню Strange Visuals",
+  "gui.strange_legacy.edition": "LEGACY",
+  "gui.strange_legacy.themes": "Темы",
+  "gui.strange_legacy.enabled": "ВКЛЮЧЕНО",
+  "gui.strange_legacy.disabled": "ВЫКЛЮЧЕНО",
+  "gui.strange_legacy.press_key": "Нажмите кнопку",
+  "gui.strange_legacy.press": "Нажми",
+  "gui.strange_legacy.choose": "Выберите"
+}

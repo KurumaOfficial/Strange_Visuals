@@ -12,7 +12,7 @@
 
 | Стиль | Вид | Источник | Состояние |
 |---|---|---|---|
-| Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | заглушка; исходник склонирован для справки |
+| Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | сделан: модуль `gui-strange-legacy` (ADR-0022) |
 | Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | заглушка; исходник склонирован для справки; сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
 | Strange GUI | `gui-style` | владелец пришлёт | заглушка |
 | Strange HUD | `hud-style` | владелец пришлёт | заглушка |

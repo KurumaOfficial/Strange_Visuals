@@ -1,0 +1,11 @@
+{
+  "style.gui.strange_legacy.name": "Strange Legacy",
+  "style.gui.strange_legacy.desc": "The compact menu of Strange Visuals",
+  "gui.strange_legacy.edition": "LEGACY",
+  "gui.strange_legacy.themes": "Themes",
+  "gui.strange_legacy.enabled": "ENABLED",
+  "gui.strange_legacy.disabled": "DISABLED",
+  "gui.strange_legacy.press_key": "Press a key",
+  "gui.strange_legacy.press": "Press",
+  "gui.strange_legacy.choose": "Choose"
+}

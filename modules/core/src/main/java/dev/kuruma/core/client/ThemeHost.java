@@ -32,4 +32,19 @@ public final class ThemeHost implements ClientTheme, Themes {
     public Palette palette() {
         return current.palette();
     }
+
+    @Override
+    public java.util.List<Choice> choices() {
+        return current.choices();
+    }
+
+    @Override
+    public String chosen() {
+        return current.chosen();
+    }
+
+    @Override
+    public void choose(String id) {
+        current.choose(id);
+    }
 }
