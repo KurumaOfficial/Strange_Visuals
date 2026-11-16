@@ -177,6 +177,11 @@ final class GroupWindow implements MenuWindow {
 
     @Override
     public boolean type(int codePoint) {
+        for (SettingRow row : rows) {
+            if (row.type(codePoint)) {
+                return true;
+            }
+        }
         return false;
     }
 

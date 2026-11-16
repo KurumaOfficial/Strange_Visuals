@@ -76,6 +76,11 @@ abstract class SettingRow {
         return false;
     }
 
+    /** @return whether the typed character was used */
+    boolean type(int codePoint) {
+        return false;
+    }
+
     /** Whether the pointer is over a part of the row that reacts to it. */
     abstract boolean hovered(double mouseX, double mouseY);
 

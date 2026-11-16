@@ -528,6 +528,11 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
                 return true;
             }
         }
+        for (FeatureCard card : shown) {
+            if (card.key(key)) {
+                return true;
+            }
+        }
         boolean wasEmpty = search.text.isEmpty();
         if (search.key(key, this::completion)) {
             if (search.text.isEmpty() && searching && (!wasEmpty || key == GLFW.GLFW_KEY_ENTER)) {
@@ -538,11 +543,6 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             }
             return true;
         }
-        for (FeatureCard card : shown) {
-            if (card.key(key)) {
-                return true;
-            }
-        }
         return super.keyPressed(event);
     }
 
@@ -550,6 +550,11 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     public boolean charTyped(CharacterEvent event) {
         for (int i = windows.size() - 1; i >= 0; i--) {
             if (windows.get(i).type(event.codepoint())) {
+                return true;
+            }
+        }
+        for (FeatureCard card : shown) {
+            if (card.type(event.codepoint())) {
                 return true;
             }
         }

@@ -289,6 +289,17 @@ final class FeatureCard {
         return false;
     }
 
+    boolean type(int codePoint) {
+        if (rowsActive()) {
+            for (SettingRow row : rows) {
+                if (row.type(codePoint)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Whether any of the card's text matches an already lower-cased query. */
     boolean matches(Ui ui, String query) {
         if (MenuSearch.normalise(ui.lang.get(feature.nameKey())).contains(query)) {

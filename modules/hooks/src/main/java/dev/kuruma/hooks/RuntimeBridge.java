@@ -21,7 +21,22 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RuntimeBridge {
 
+    private static final NameFilter NAMES = new NameFilter();
+
+    static {
+        dev.kuruma.render.Fonts.textFilter(RuntimeBridge::filterText);
+    }
+
     private RuntimeBridge() {
+    }
+
+    /** {@code text} with protected names replaced; the same object when nothing is protected. */
+    public static CharSequence filterText(CharSequence text) {
+        if (!KurumaRuntime.isReady()) {
+            return text;
+        }
+        return NAMES.apply(text, KurumaRuntime.services().require(Overrides.class)
+            .get(dev.kuruma.api.client.OverrideSlots.NAME_PROTECT));
     }
 
     /** Runs one client tick. Called at the end of every vanilla client tick. */

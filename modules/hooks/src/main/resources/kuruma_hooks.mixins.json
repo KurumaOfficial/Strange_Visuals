@@ -18,7 +18,8 @@
     "LightTextureMixin",
     "MinecraftMixin",
     "ScreenEffectRendererMixin",
-    "ShaderManagerMixin"
+    "ShaderManagerMixin",
+    "StringDecomposerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

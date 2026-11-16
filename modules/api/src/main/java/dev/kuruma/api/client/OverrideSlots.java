@@ -21,6 +21,10 @@ public final class OverrideSlots {
     /** Volume multiplier of the totem's sound. */
     public static final OverrideSlot<Float> TOTEM_VOLUME = new OverrideSlot<>("totem_volume", Float.class);
 
+    /** Names shown as something else in every text: the player's and, optionally, others. */
+    public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
+        new OverrideSlot<>("name_protect", NameProtectValue.class);
+
     private OverrideSlots() {
     }
 
@@ -41,5 +45,19 @@ public final class OverrideSlots {
      * @param alpha opacity of the flames
      */
     public record FireValue(boolean hidden, float offsetY, float alpha) {
+    }
+
+    /**
+     * Names to hide and what to show instead.
+     *
+     * @param names the names, matched as whole words, case ignored
+     * @param replacement the text shown in their place
+     */
+    public record NameProtectValue(java.util.List<String> names, String replacement) {
+
+        public NameProtectValue {
+            names = java.util.List.copyOf(names);
+            java.util.Objects.requireNonNull(replacement, "replacement");
+        }
     }
 }

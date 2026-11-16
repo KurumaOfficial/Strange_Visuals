@@ -70,5 +70,11 @@
   "setting.theme.textcolor.name": "Цвет текста",
   "setting.theme.textcolor.desc": "Цвет текстовых элементов",
   "setting.theme.descriptioncolor.name": "Цвет описания",
-  "setting.theme.descriptioncolor.desc": "Цвет текста описания"
+  "setting.theme.descriptioncolor.desc": "Цвет текста описания",
+  "feature.nameprotect.name": "Защита имени",
+  "feature.nameprotect.desc": "Скрыть имена игроков для приватности",
+  "setting.nameprotect.protection.name": "Защита",
+  "setting.nameprotect.protection.desc": "Настройки защиты имени",
+  "setting.nameprotect.name.name": "Имя",
+  "setting.nameprotect.name.desc": "Ник который будет заменён на ваш"
 }

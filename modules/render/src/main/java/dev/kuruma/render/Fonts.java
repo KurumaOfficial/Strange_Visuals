@@ -1,5 +1,6 @@
 package dev.kuruma.render;
 
+import java.util.function.UnaryOperator;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -24,11 +25,27 @@ public final class Fonts {
     private static int atlasCount;
     private static boolean releasePending;
 
+    private static volatile UnaryOperator<CharSequence> filter = UnaryOperator.identity();
+
     private Fonts() {
+    }
+
+    /**
+     * Sets what every plain text passes through before it is measured or drawn, for example to hide
+     * a name; it returns its argument when it changes nothing. Installed by the hooks module.
+     */
+    public static void textFilter(UnaryOperator<CharSequence> textFilter) {
+        filter = java.util.Objects.requireNonNull(textFilter, "textFilter");
+    }
+
+    /** {@code text} as the installed filter shows it. */
+    static CharSequence filtered(CharSequence text) {
+        return filter.apply(text);
     }
 
     /** Width of {@code text} in GUI units. */
     public static float width(FontFamily family, float size, CharSequence text) {
+        text = filtered(text);
         FontFace face = face(family);
         float width = 0.0f;
         for (int index = 0, length = text.length(); index < length; ) {
@@ -39,7 +56,6 @@ public final class Fonts {
         return width;
     }
 
-    /** Height of one line of text in GUI units. */
     /** Width of styled text; formatting does not change it. */
     public static float width(FontFamily family, float size, net.minecraft.util.FormattedCharSequence text) {
         StringBuilder plain = new StringBuilder();
@@ -50,6 +66,7 @@ public final class Fonts {
         return width(family, size, plain);
     }
 
+    /** Height of one line of text in GUI units. */
     public static float lineHeight(FontFamily family, float size) {
         return face(family).lineHeight(size);
     }

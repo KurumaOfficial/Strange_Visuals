@@ -35,10 +35,7 @@ final class SettingRows {
             case KeyBindSetting bind -> new BindRow(bind, host);
             case ColorSetting color -> new ColorRow(color, host);
             case GroupSetting group -> new GroupRow(group, host);
-            case StringSetting text -> {
-                LOGGER.warn("Setting '{}' is text, which the soup menu cannot edit yet; it is not shown", text.id());
-                yield null;
-            }
+            case StringSetting text -> new TextRow(text, host);
             case MultiColorSetting colors -> new MultiColorRow(colors, host);
         };
     }

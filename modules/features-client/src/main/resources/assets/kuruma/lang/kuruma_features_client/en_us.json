@@ -70,5 +70,11 @@
   "setting.theme.textcolor.name": "Text Color",
   "setting.theme.textcolor.desc": "Color for text elements",
   "setting.theme.descriptioncolor.name": "Description Color",
-  "setting.theme.descriptioncolor.desc": "Color for description text"
+  "setting.theme.descriptioncolor.desc": "Color for description text",
+  "feature.nameprotect.name": "Name Protect",
+  "feature.nameprotect.desc": "Player name privacy",
+  "setting.nameprotect.protection.name": "Protection",
+  "setting.nameprotect.protection.desc": "Name protection settings",
+  "setting.nameprotect.name.name": "Name",
+  "setting.nameprotect.name.desc": "Nickname to replace"
 }

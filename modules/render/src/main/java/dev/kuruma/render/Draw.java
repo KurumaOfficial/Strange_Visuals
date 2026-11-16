@@ -182,6 +182,7 @@ public final class Draw {
     public static void text(
         GuiGraphics graphics, FontFamily family, float size, CharSequence text, float x, float y, int color
     ) {
+        text = Fonts.filtered(text);
         if (text.isEmpty() || color >>> 24 == 0) {
             return;
         }
