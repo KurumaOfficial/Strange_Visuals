@@ -1025,3 +1025,13 @@ time работал в тиках 0–24000 вместо часов 0–24, у n
   Проверено в клиенте: светлая тема во всём меню, перелив Duo, сброс групп
   (`evidence/2026-11-16/kuruma_theme_light_duo.png`).
 
+- **B-HUD-2: все элементы HUD SOUP** (ADR-0014). Potions, Armor (ванильный хотбар и панель рядом
+  со своим), BossBars, ScoreBoard, Notifications (новый API уведомлений со сроком жизни и
+  затуханием, тексты переключения как у SOUP), HotKeys, CoolDowns (данные — перезарядки игрока),
+  Inventory, Consumable, HotBar (со статус-полосами Bars, опытом, названием предмета и строкой
+  действия), ModulesList, PlayerInfo (TPS измеряется по пакетам времени), TargetHud (стили Default
+  и Round, лицо из скина, полоса здоровья, кольцо использования предмета, 18 видов частиц), CrossHair
+  (Cross, Blob, Ring). Плюс TotemPop и ItemOverlay (украшения предметов во всех экранах через
+  `ItemDecorator` стиля). Каждый сверен в клиенте 1.21.11 (`evidence/2026-11-16/kuruma_hud_*.png`).
+  Не перенесено и записано в BACKLOG: 3D-режим TargetHud, TabList (ждёт друзей), прозрачность
+  тотема. Шрифт SF Pro SOUP не распространяется (лицензия Apple) — вместо него Inter Bold.
