@@ -36,6 +36,9 @@ public final class HudElements {
     /** Starts 105 units in from the right edge. */
     public static final HudElementType<ModulesListView> MODULES_LIST =
         new HudElementType<>("moduleslist", ModulesListView.class, -105, 3);
+    /** Its renderer keeps it at the bottom; the user moves it sideways. */
+    public static final HudElementType<PlayerInfoView> PLAYER_INFO =
+        new HudElementType<>("playerinfo", PlayerInfoView.class, 3, 0);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

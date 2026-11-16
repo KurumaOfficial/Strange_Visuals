@@ -18,6 +18,7 @@ public final class HudBox {
     private float pinnedY;
     private boolean growsLeft;
     private boolean pinnedXOnly;
+    private boolean pinnedYOnly;
 
     public float x() {
         return x;
@@ -52,7 +53,6 @@ public final class HudBox {
         this.y = y;
     }
 
-    /** Sets the appear progress; called by the core. */
     /**
      * Places the element where the renderer decides instead of where the user put it, for this
      * frame; a pinned element cannot be dragged. Call it from {@code measure}.
@@ -70,6 +70,19 @@ public final class HudBox {
     public void pinX(float x) {
         pinnedXOnly = true;
         pinnedX = x;
+    }
+
+    /**
+     * Places the element vertically where the renderer decides; the user still moves it left and
+     * right. Call it from {@code measure}.
+     */
+    public void pinY(float y) {
+        pinnedYOnly = true;
+        pinnedY = y;
+    }
+
+    public boolean pinnedYOnly() {
+        return pinnedYOnly;
     }
 
     public boolean pinnedX() {
@@ -104,9 +117,11 @@ public final class HudBox {
     public void resetRequests() {
         pinned = false;
         pinnedXOnly = false;
+        pinnedYOnly = false;
         growsLeft = false;
     }
 
+    /** Sets the appear progress; called by the core. */
     public void opacity(float opacity) {
         this.opacity = Math.max(0, Math.min(1, opacity));
     }

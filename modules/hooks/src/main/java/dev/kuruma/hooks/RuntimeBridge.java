@@ -50,6 +50,13 @@ public final class RuntimeBridge {
         return KurumaRuntime.services().require(Overrides.class).get(slot);
     }
 
+    /** Reports a time update from the server. Called after vanilla handles one. */
+    public static void serverTime() {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.ServerTimeUpdates.class).timeUpdate();
+        }
+    }
+
     /** Draws the HUD unless the player hid it (F1). Called at the end of vanilla's HUD. */
     public static void renderHud(GuiGraphics graphics) {
         if (!KurumaRuntime.isReady() || Minecraft.getInstance().options.hideGui) {
