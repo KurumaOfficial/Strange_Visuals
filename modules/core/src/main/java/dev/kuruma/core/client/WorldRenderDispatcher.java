@@ -26,6 +26,7 @@ public final class WorldRenderDispatcher implements WorldRender {
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private final Set<RenderType> used = new LinkedHashSet<>();
     private final Frame frame = new Frame();
+    private final java.util.Map<Listener, String> keys = new java.util.IdentityHashMap<>();
 
     @Override
     public void addListener(Listener listener) {
@@ -38,7 +39,8 @@ public final class WorldRenderDispatcher implements WorldRender {
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float partialTick) {
+    public void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera,
+                       net.minecraft.client.renderer.culling.Frustum frustum, float partialTick) {
         if (listeners.isEmpty()) {
             return;
         }
@@ -46,17 +48,25 @@ public final class WorldRenderDispatcher implements WorldRender {
         frame.target = buffers;
         frame.camera = camera;
         frame.partialTick = partialTick;
+        frame.frustum = frustum;
         for (Listener listener : listeners) {
+            long started = dev.kuruma.core.perf.Timings.start();
             try {
                 listener.render(frame);
+                if (dev.kuruma.core.perf.Timings.ENABLED) {
+                    dev.kuruma.core.perf.Timings.end(keys.computeIfAbsent(listener,
+                        l -> "world/" + l.getClass().getSimpleName()), started);
+                }
             } catch (RuntimeException e) {
                 LOGGER.error("A world drawing listener failed and is removed", e);
                 listeners.remove(listener);
             }
         }
+        long flush = dev.kuruma.core.perf.Timings.start();
         for (RenderType type : used) {
             buffers.endBatch(type);
         }
+        dev.kuruma.core.perf.Timings.end("world/flush", flush);
         used.clear();
     }
 
@@ -65,6 +75,12 @@ public final class WorldRenderDispatcher implements WorldRender {
         MultiBufferSource.BufferSource target;
         Vec3 camera;
         float partialTick;
+        net.minecraft.client.renderer.culling.Frustum frustum;
+
+        @Override
+        public net.minecraft.client.renderer.culling.Frustum frustum() {
+            return frustum;
+        }
 
         @Override
         public PoseStack pose() {

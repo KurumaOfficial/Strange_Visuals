@@ -145,6 +145,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
 
     @Override
     public void render(GuiGraphics graphics, boolean editing) {
+        dev.kuruma.core.perf.Timings.frame();
         long now = clock.getAsLong();
         for (int index = 0; index < entries.size(); index++) {
             HudEntry<?> entry = entries.get(index);
@@ -170,6 +171,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         }
         float oldWidth = entry.box.width();
         entry.box.resetRequests();
+        long started = dev.kuruma.core.perf.Timings.start();
         entry.measure(renderer);
         if (entry.box.growsLeft() && oldWidth > 0 && entry != dragged
             && position.x + oldWidth / 2 > screenWidth / 2.0f) {
@@ -187,6 +189,9 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         entry.box.opacity(opacity);
         if (opacity > VISIBLE) {
             entry.draw(graphics, renderer);
+        }
+        if (dev.kuruma.core.perf.Timings.ENABLED) {
+            dev.kuruma.core.perf.Timings.end(entry.profileKey(), started);
         }
     }
 

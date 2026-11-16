@@ -1,5 +1,6 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -11,16 +12,41 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Lets features draw into the world after entities, with the main pass's buffers and camera-
- * relative pose, and hides vanilla's block outline when a feature draws its own.
+ * Lets features draw into the world once per frame, and hides vanilla's block outline when a
+ * feature draws its own.
+ *
+ * <p>The drawing point is in the main pass right after the tripwire layer, the last terrain
+ * layer: the solid world, the entities and the translucent terrain are all down, so the features'
+ * translucent shapes blend over water and glass and are hidden by what stands in front. The pose
+ * and the buffers are the main pass's own. Vanilla calls the outline method twice and only while
+ * the outline is shown (not with F1), so it is not the drawing point.
  */
 @Mixin(LevelRenderer.class)
 abstract class LevelRendererMixin {
 
+    @org.spongepowered.asm.mixin.Unique
+    private net.minecraft.client.renderer.culling.Frustum kuruma$frustum;
+
+    @Inject(method = "addMainPass", at = @At("HEAD"))
+    private void kuruma$frustum(com.mojang.blaze3d.framegraph.FrameGraphBuilder graph,
+                                net.minecraft.client.renderer.culling.Frustum frustum, org.joml.Matrix4f modelView,
+                                com.mojang.blaze3d.buffers.GpuBufferSlice fog, boolean outline, LevelRenderState state,
+                                net.minecraft.client.DeltaTracker delta, net.minecraft.util.profiling.ProfilerFiller profiler,
+                                CallbackInfo callbackInfo) {
+        kuruma$frustum = frustum;
+    }
+
+    @Inject(method = "method_62214", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V",
+        ordinal = 2, shift = At.Shift.AFTER))
+    private void kuruma$world(CallbackInfo callbackInfo, @Local PoseStack pose,
+                              @Local(ordinal = 0) MultiBufferSource.BufferSource buffers) {
+        RuntimeBridge.renderWorld(pose, buffers, kuruma$frustum);
+    }
+
     @Inject(method = "renderBlockOutline", at = @At("HEAD"), cancellable = true)
-    private void kuruma$world(MultiBufferSource.BufferSource buffers, PoseStack pose, boolean translucent,
-                              LevelRenderState state, CallbackInfo callbackInfo) {
-        RuntimeBridge.renderWorld(pose, buffers);
+    private void kuruma$outline(MultiBufferSource.BufferSource buffers, PoseStack pose, boolean translucent,
+                                LevelRenderState state, CallbackInfo callbackInfo) {
         if (RuntimeBridge.blockOutlineHidden()) {
             callbackInfo.cancel();
         }

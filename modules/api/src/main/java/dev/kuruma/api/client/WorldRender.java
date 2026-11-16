@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Drawing into the world each frame, after entities and before the block outline.
+ * Drawing into the world each frame, after the entities and all terrain layers.
  *
  * <p>Geometry is given relative to the camera: subtract {@link Context#camera()} from world
  * positions. What a listener draws through {@link Context#buffers()} is flushed right after it, so
@@ -24,6 +24,9 @@ public interface WorldRender {
         Vec3 camera();
 
         float partialTick();
+
+        /** What the camera sees this frame, in world coordinates, for skipping what is off screen. */
+        net.minecraft.client.renderer.culling.Frustum frustum();
     }
 
     interface Listener {
@@ -36,5 +39,6 @@ public interface WorldRender {
     void removeListener(Listener listener);
 
     /** Called by the hooks module once per frame. */
-    void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float partialTick);
+    void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera,
+                net.minecraft.client.renderer.culling.Frustum frustum, float partialTick);
 }

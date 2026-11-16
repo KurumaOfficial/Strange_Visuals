@@ -32,13 +32,14 @@ public final class RuntimeBridge {
 
     /** Lets features draw into the world; once per frame from the main pass. */
     public static void renderWorld(com.mojang.blaze3d.vertex.PoseStack pose,
-                                   net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers) {
+                                   net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
+                                   net.minecraft.client.renderer.culling.Frustum frustum) {
         if (!KurumaRuntime.isReady()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         KurumaRuntime.services().require(dev.kuruma.api.client.WorldRender.class).render(pose, buffers,
-            minecraft.gameRenderer.getMainCamera().position(),
+            minecraft.gameRenderer.getMainCamera().position(), frustum,
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 

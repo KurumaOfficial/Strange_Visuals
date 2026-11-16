@@ -40,9 +40,11 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
         private boolean hasRequest;
         private int bind = KeyBindSetting.UNBOUND;
         private int tickFailures;
+        private final String profileKey;
 
         private Entry(Feature feature) {
             this.feature = feature;
+            this.profileKey = "tick/" + feature.id();
         }
     }
 
@@ -104,9 +106,13 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
             if (!entry.enabled) {
                 continue;
             }
+            long started = dev.kuruma.core.perf.Timings.start();
             try {
                 entry.feature.onTick(services);
                 entry.tickFailures = 0;
+                if (dev.kuruma.core.perf.Timings.ENABLED) {
+                    dev.kuruma.core.perf.Timings.end(entry.profileKey, started);
+                }
             } catch (RuntimeException e) {
                 onTickFailure(entry, e);
             }

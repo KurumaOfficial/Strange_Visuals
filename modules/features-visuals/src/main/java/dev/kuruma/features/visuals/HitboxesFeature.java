@@ -41,6 +41,8 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final ColorSetting color = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("color", 0xFFFFFFFF);
+    private final java.util.List<Entity> visible = new java.util.ArrayList<>();
+    private final java.util.List<AABB> boxes = new java.util.ArrayList<>();
     private Overrides overrides;
     private WorldRender world;
     private ClientTheme theme;
@@ -93,22 +95,27 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         Vec3 camera = context.camera();
         PoseStack.Pose pose = context.pose().last();
         float partial = context.partialTick();
+        // Only what the camera can see, as vanilla's hitbox view; each box worked out once.
+        visible.clear();
+        boxes.clear();
+        for (Entity entity : minecraft.level.entitiesForRendering()) {
+            if (shown(entity, cameraEntity, firstPerson) && context.frustum().isVisible(entity.getBoundingBox())) {
+                visible.add(entity);
+                boxes.add(box(entity, camera, partial));
+            }
+        }
         // A shared buffer takes one render type at a time: every fill first, then every line.
         if (fill) {
             VertexConsumer quads = context.buffers().getBuffer(RenderTypes.debugQuads());
-            for (Entity entity : minecraft.level.entitiesForRendering()) {
-                if (shown(entity, cameraEntity, firstPerson)) {
-                    WorldDraw.fillBox(quads, pose, box(entity, camera, partial), WorldDraw.fade(color(entity, base), 0.1f));
-                }
+            for (int i = 0; i < visible.size(); i++) {
+                WorldDraw.fillBox(quads, pose, boxes.get(i), WorldDraw.fade(color(visible.get(i), base), 0.1f));
             }
         }
         VertexConsumer lines = context.buffers().getBuffer(RenderTypes.lines());
-        for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (!shown(entity, cameraEntity, firstPerson)) {
-                continue;
-            }
+        for (int i = 0; i < visible.size(); i++) {
+            Entity entity = visible.get(i);
             if (outline) {
-                WorldDraw.boxLines(lines, pose, box(entity, camera, partial), color(entity, base), LINE_WIDTH);
+                WorldDraw.boxLines(lines, pose, boxes.get(i), color(entity, base), LINE_WIDTH);
             }
             if (eyes.get() && entity instanceof LivingEntity) {
                 float width = entity.getBbWidth();

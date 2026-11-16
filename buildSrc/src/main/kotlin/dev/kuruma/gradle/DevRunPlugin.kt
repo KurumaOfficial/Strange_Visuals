@@ -84,6 +84,14 @@ class DevRunPlugin : Plugin<Project> {
                 programArgs("--width", width.toString(), "--height", height.toString())
             }
         }
+
+        // `-Pprofile` turns on the client's own timings (dev.kuruma.core.perf.Timings): every ten
+        // seconds the log gets the time each part of the client took per frame.
+        if (project.providers.gradleProperty("profile").isPresent) {
+            loom.runs.named("client") {
+                vmArg("-Dkuruma.profile=true")
+            }
+        }
     }
 
     private fun Project.requiredProperty(name: String): String =

@@ -18,9 +18,12 @@ final class WorldDraw {
     private WorldDraw() {
     }
 
+    /** Reused for every line's direction; world drawing runs on the render thread only. */
+    private static final Vector3f NORMAL = new Vector3f();
+
     static void line(VertexConsumer lines, PoseStack.Pose pose, double x1, double y1, double z1,
                      double x2, double y2, double z2, int color, float width) {
-        Vector3f normal = new Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1));
+        Vector3f normal = NORMAL.set((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1));
         if (normal.lengthSquared() > 0) {
             normal.normalize();
         }

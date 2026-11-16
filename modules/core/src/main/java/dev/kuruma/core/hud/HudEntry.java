@@ -19,6 +19,7 @@ final class HudEntry<V extends HudView> {
     final V view;
     final HudBox box = new HudBox();
     final HudAppear appear;
+    private final String profileKey;
     private HudStyle rendererStyle;
     private HudRenderer<V> renderer;
     private HudStyle reportedStyle;
@@ -27,6 +28,12 @@ final class HudEntry<V extends HudView> {
         this.type = type;
         this.view = view;
         this.appear = appear;
+        this.profileKey = "hud/" + type.id();
+    }
+
+    /** The section this element's drawing is measured under. */
+    String profileKey() {
+        return profileKey;
     }
 
     /** The renderer of the element in {@code style}, looked up once per style. */
