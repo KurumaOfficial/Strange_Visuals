@@ -19,4 +19,7 @@ public interface AbstractContainerScreenAccessor {
 
     @Accessor("imageHeight")
     int kuruma$imageHeight();
+
+    @org.spongepowered.asm.mixin.gen.Invoker("getHoveredSlot")
+    net.minecraft.world.inventory.Slot kuruma$slotAt(double x, double y);
 }

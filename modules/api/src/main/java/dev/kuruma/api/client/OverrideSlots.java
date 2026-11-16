@@ -20,6 +20,12 @@ public final class OverrideSlots {
     public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
     /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
     public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
+    /**
+     * Fast item moving in container screens, the least milliseconds between two moves
+     * (ItemScroller): scrolling over a stack, or dragging over stacks with shift held, moves them
+     * as a shift-click does.
+     */
+    public static final OverrideSlot<Long> ITEM_SCROLLER = new OverrideSlot<>("item_scroller", Long.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */

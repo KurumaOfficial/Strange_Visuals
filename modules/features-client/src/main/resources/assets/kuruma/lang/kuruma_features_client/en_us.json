@@ -237,5 +237,9 @@
   "setting.smoothcamera.smoothness.name": "Smoothness",
   "setting.smoothcamera.smoothness.desc": "How fast the view settles back",
   "setting.smoothcamera.onlyf5.name": "Only F5",
-  "setting.smoothcamera.onlyf5.desc": "Only in third person"
+  "setting.smoothcamera.onlyf5.desc": "Only in third person",
+  "feature.itemscroller.name": "Item Scroller",
+  "feature.itemscroller.desc": "Move items by scrolling or shift-dragging over them",
+  "setting.itemscroller.speed.name": "Speed",
+  "setting.itemscroller.speed.desc": "How fast items move"
 }

@@ -237,5 +237,9 @@
   "setting.smoothcamera.smoothness.name": "Плавность",
   "setting.smoothcamera.smoothness.desc": "Как быстро кадр возвращается",
   "setting.smoothcamera.onlyf5.name": "Только F5",
-  "setting.smoothcamera.onlyf5.desc": "Только от третьего лица"
+  "setting.smoothcamera.onlyf5.desc": "Только от третьего лица",
+  "feature.itemscroller.name": "Прокрутка предметов",
+  "feature.itemscroller.desc": "Быстрое перемещение предметов скроллом и шифт-перетаскиванием",
+  "setting.itemscroller.speed.name": "Скорость",
+  "setting.itemscroller.speed.desc": "Как быстро перемещаются предметы"
 }
