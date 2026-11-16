@@ -282,6 +282,70 @@ public final class Draw {
         }
     }
 
+    /** A straight line {@code width} GUI units thick with round ends. */
+    public static void line(GuiGraphics graphics, float x1, float y1, float x2, float y2, float width, int color) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        if (length <= 0 || width <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x1, y1);
+        graphics.pose().rotate((float) Math.atan2(dy, dx));
+        float half = width * 0.5f;
+        shape(graphics, -half, -half, length + width, width, half, half, half, half, 0, 0, color, color, color, color);
+        graphics.pose().popMatrix();
+    }
+
+    /**
+     * A texture centred on ({@code centerX}, {@code centerY}), {@code size} wide, turned by
+     * {@code degrees} and added onto what is behind it: brighter where it overlaps, as glowing
+     * particles look.
+     */
+    public static void glowSprite(
+        GuiGraphics graphics, GuiTexture texture, float centerX, float centerY, float size, float degrees, int color
+    ) {
+        if (size <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        TextureSetup setup = texture.setup();
+        if (setup == null) {
+            return;
+        }
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, centerY);
+        graphics.pose().rotate((float) Math.toRadians(degrees));
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        element.begin(GuiPipelines.GLOW_SPRITE, graphics.pose(), GuiFrame.scissor(graphics), setup, color);
+        float half = size * 0.5f;
+        element.add(-half, -half, half, half, 0, 0, 1, 1);
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+        graphics.pose().popMatrix();
+    }
+
+    /**
+     * The front of the head from the skin {@code skin} (a 64x64 player skin) in a rounded box,
+     * tinted with {@code tint}: the hat layer over the face, pixels kept sharp.
+     */
+    public static void face(
+        GuiGraphics graphics, net.minecraft.resources.Identifier skin, float x, float y, float size, float radius, int tint
+    ) {
+        if (size <= 0 || tint >>> 24 == 0) {
+            return;
+        }
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(skin);
+        TextureSetup setup = TextureSetup.singleTexture(texture.getTextureView(),
+            com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST));
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.FACE, setup, graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, size, size, radius, radius, radius, radius, 0, 0, 1.0f, tint, tint, tint, tint)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** Rounds a vertical GUI coordinate to the nearest screen pixel row, so glyphs stay crisp. */
     private static float snapToPixel(float value) {
         double scale = Minecraft.getInstance().getWindow().getGuiScale();

@@ -10,8 +10,9 @@ import net.minecraft.resources.Identifier;
 /**
  * The render pipelines this module adds to the GUI.
  *
- * <p>Text and sprites need nothing vanilla lacks and use its textured GUI pipeline. Shapes have two
- * pipelines of their own: plain and frosted. Both mirror the vanilla GUI setup - the two uniform
+ * <p>Text and sprites need nothing vanilla lacks and use its textured GUI pipeline; glowing sprites
+ * add onto the scene instead. Shapes have three pipelines of their own: plain, frosted and a
+ * player's face. Both mirror the vanilla GUI setup - the two uniform
  * blocks the GUI renderer binds, translucent blending, no depth test - with the shape vertex layout.
  * Culling is off so a mirrored pose still draws.
  */
@@ -45,6 +46,33 @@ public final class GuiPipelines {
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .withCull(false)
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /** The front of a player's head from their skin, in a rounded box. */
+    public static final RenderPipeline FACE = RenderPipeline.builder()
+        .withLocation(id("pipeline/face"))
+        .withVertexShader(id("core/shape"))
+        .withFragmentShader(id("core/face"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /** Textures added onto what is behind them (source alpha, one), as glowing particles draw. */
+    public static final RenderPipeline GLOW_SPRITE = RenderPipeline.builder()
+        .withLocation(id("pipeline/glow_sprite"))
+        .withVertexShader("core/position_tex_color")
+        .withFragmentShader("core/position_tex_color")
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.LIGHTNING)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withVertexFormat(com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .build();
 
     private GuiPipelines() {

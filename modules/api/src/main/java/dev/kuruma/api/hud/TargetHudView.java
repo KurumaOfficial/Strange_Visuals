@@ -1,0 +1,105 @@
+package dev.kuruma.api.hud;
+
+import java.util.List;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The player under the crosshair, or the one last looked at for a moment after: name, face,
+ * health, equipment and the item being used. While the chat is open it is the player themself, so
+ * the element can be placed. Particles burst from it when the target is hurt.
+ */
+public interface TargetHudView extends HudView {
+
+    enum Style { DEFAULT, ROUND }
+
+    enum Easing { DECELERATE, LINEAR, EASE_IN_OUT }
+
+    /** What the show and hide animation changes. */
+    enum Motion { SCALE, FADE, BOTH }
+
+    /** The particle shapes, in the reference's order. */
+    enum ParticleKind {
+        STARS, HEARTS, BLOOM, GLYPH, THINGS, BLINK, CORON, DOLLAR, FLAME, GEOMETRIC, SNOWFLAKE, LOGO, VIRUS,
+        SOUPAPI_OLD, SWORD, CUBE, PYRAMID, NETWORK2D
+    }
+
+    enum SpawnAt { FACE, HP_BAR }
+
+    enum ParticleColors { SYNC, CUSTOM }
+
+    enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
+
+    /** How custom colours are dealt out: by time, or one each in turn. */
+    enum ColorCycle { WAVE, VERTEX }
+
+    Style style();
+
+    float scale();
+
+    /** Opacity of the panel tint, 0..1. */
+    float backAlpha();
+
+    Easing easing();
+
+    Motion motion();
+
+    int animationMillis();
+
+    /** Whether a target is shown; the renderer animates the change. */
+    boolean showing();
+
+    String name();
+
+    /** The target's skin, for its face. */
+    Identifier skin();
+
+    /** Health with absorption, at most the maximum. */
+    float health();
+
+    float maxHealth();
+
+    /** Ticks left of the red hurt flash, 10 down to 0. */
+    int hurtTime();
+
+    /** Hand items, then armour from the feet up; empty slots left out. */
+    List<ItemStack> equipment();
+
+    boolean usingItem();
+
+    /** The item last used, kept while the indicator fades. */
+    ItemStack usedItem();
+
+    /** How far the use has gone, 0..1. */
+    float useProgress();
+
+    /** Counts the hits taken by targets; particles burst when it changes. */
+    int hits();
+
+    boolean particles();
+
+    SpawnAt spawnAt();
+
+    List<ParticleKind> particleKinds();
+
+    int particleCount();
+
+    float particleSize();
+
+    float particleSpeed();
+
+    float particleMaxRadius();
+
+    float particleLifetime();
+
+    ParticleColors particleColors();
+
+    /** The custom colours in use, one to four; empty when synced to the theme. */
+    int[] customColors();
+
+    ColorCycle colorCycle();
+
+    float linkDistance();
+
+    int maxLinks();
+}

@@ -31,6 +31,7 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
         put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
+        put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
         put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(theme));

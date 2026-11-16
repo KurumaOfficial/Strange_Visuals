@@ -39,6 +39,8 @@ public final class HudElements {
     /** Its renderer keeps it at the bottom; the user moves it sideways. */
     public static final HudElementType<PlayerInfoView> PLAYER_INFO =
         new HudElementType<>("playerinfo", PlayerInfoView.class, 3, 0);
+    public static final HudElementType<TargetHudView> TARGET_HUD =
+        new HudElementType<>("targethud", TargetHudView.class, 10, 40);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

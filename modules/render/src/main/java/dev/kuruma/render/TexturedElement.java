@@ -27,6 +27,7 @@ final class TexturedElement implements GuiElementRenderState {
     private int count;
     private int color;
     private TextureSetup texture;
+    private RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
     private ScreenRectangle scissor;
     private ScreenRectangle bounds;
     private float left;
@@ -36,6 +37,12 @@ final class TexturedElement implements GuiElementRenderState {
 
     /** Starts a new run; quads are added with {@link #add} and the run is closed by {@link #finish}. */
     void begin(Matrix3x2fc pose, ScreenRectangle scissor, TextureSetup texture, int color) {
+        begin(RenderPipelines.GUI_TEXTURED, pose, scissor, texture, color);
+    }
+
+    /** Starts a run drawn with {@code pipeline}, which takes position, texture and colour. */
+    void begin(RenderPipeline pipeline, Matrix3x2fc pose, ScreenRectangle scissor, TextureSetup texture, int color) {
+        this.pipeline = pipeline;
         this.pose.set(pose);
         this.scissor = scissor;
         this.texture = texture;
@@ -101,7 +108,7 @@ final class TexturedElement implements GuiElementRenderState {
 
     @Override
     public RenderPipeline pipeline() {
-        return RenderPipelines.GUI_TEXTURED;
+        return pipeline;
     }
 
     @Override

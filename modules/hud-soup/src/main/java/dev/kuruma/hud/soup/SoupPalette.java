@@ -36,6 +36,10 @@ final class SoupPalette {
         return Argb.fade(palette.rectDarker(), alpha);
     }
 
+    static int mainGui() {
+        return palette.mainGui();
+    }
+
     static int description() {
         return palette.description();
     }
