@@ -32,6 +32,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<Boolean> HITBOXES_REPLACED = new OverrideSlot<>("hitboxes_replaced", Boolean.class);
 
     /** Names shown as something else in every text: the player's and, optionally, others. */
+    /** How the first-person hands are held and swung (HandTweaks). */
+    public static final OverrideSlot<HandTransform> HAND_TRANSFORM = new OverrideSlot<>("hand_transform", HandTransform.class);
+
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
 

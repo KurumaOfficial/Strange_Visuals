@@ -15,5 +15,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new NoFireFeature());
         registry.register(new NameProtectFeature());
         registry.register(new HitSoundsFeature());
+        registry.register(new HandTweaksFeature());
     }
 }

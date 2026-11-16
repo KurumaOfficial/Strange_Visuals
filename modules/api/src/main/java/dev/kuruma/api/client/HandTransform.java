@@ -1,0 +1,37 @@
+package dev.kuruma.api.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Changes to how the first-person hands are held and swung, set through
+ * {@link OverrideSlots#HAND_TRANSFORM}. All methods run on the render thread for each hand drawn.
+ */
+public interface HandTransform {
+
+    /** Moves the hand before vanilla places it. */
+    default void offset(PoseStack pose, InteractionHand hand, ItemStack stack) {
+    }
+
+    /** The size the held item is drawn at; 1 for vanilla. */
+    default float scale(InteractionHand hand) {
+        return 1;
+    }
+
+    /**
+     * Places a hand holding an ordinary item in place of vanilla's raise-and-swing.
+     *
+     * @param side 1 for the right arm, -1 for the left
+     * @return {@code true} when it placed the hand and vanilla's transform is to be skipped
+     */
+    default boolean swing(PoseStack pose, InteractionHand hand, float swingProgress, int side, HumanoidArm arm) {
+        return false;
+    }
+
+    /** How many times longer a swing lasts than vanilla's; 1 for vanilla. */
+    default float swingDuration() {
+        return 1;
+    }
+}

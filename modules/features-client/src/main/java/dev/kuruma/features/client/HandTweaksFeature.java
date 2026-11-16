@@ -1,0 +1,190 @@
+package dev.kuruma.features.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.kuruma.api.client.HandTransform;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The reference's HandTweaks: where each first-person hand sits, how it is turned and how big its
+ * item is, and six swings in place of vanilla's (or one built from the settings), with a longer or
+ * shorter swing.
+ */
+public final class HandTweaksFeature extends Feature implements HandTransform {
+
+    public enum SwingType { VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM }
+
+    private final GroupSetting swingGroup = settings().group("swing");
+    private final BooleanSetting enableSwing = settings().in(swingGroup).bool("enableswing", false);
+    private final EnumSetting<SwingType> swingType = settings().in(swingGroup).when(enableSwing::get)
+        .enumValue("swingtype", SwingType.class, SwingType.VANILLA);
+    private final FloatSetting swingSpeed = settings().in(swingGroup).when(enableSwing::get).floating("swingspeed", 1, 0.5f, 2);
+    private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
+    private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
+    private final FloatSetting translateY = settings().in(translateGroup).floating("customtranslatey", -0.32f, -2, 2);
+    private final FloatSetting translateZ = settings().in(translateGroup).floating("customtranslatez", -0.72f, -2, 2);
+    private final GroupSetting rotateGroup = settings().when(this::custom).group("customrotate");
+    private final FloatSetting rotateX = settings().in(rotateGroup).floating("customrotatex", 0, -180, 180);
+    private final FloatSetting rotateY = settings().in(rotateGroup).floating("customrotatey", 0, -180, 180);
+    private final FloatSetting rotateZ = settings().in(rotateGroup).floating("customrotatez", 0, -180, 180);
+    private final GroupSetting swingRotateGroup = settings().when(this::custom).group("customswingrotat");
+    private final FloatSetting swingRotateX = settings().in(swingRotateGroup).floating("customswingrotatex", -60, -180, 180);
+    private final FloatSetting swingRotateY = settings().in(swingRotateGroup).floating("customswingrotatey", 0, -180, 180);
+    private final FloatSetting swingRotateZ = settings().in(swingRotateGroup).floating("customswingrotatez", 0, -180, 180);
+    private final GroupSetting mainPosition = settings().group("mainposition");
+    private final FloatSetting mainX = settings().in(mainPosition).floating("mainhandx", 0, -1, 1);
+    private final FloatSetting mainY = settings().in(mainPosition).floating("mainhandy", 0, -1, 1);
+    private final FloatSetting mainZ = settings().in(mainPosition).floating("mainhandz", 0, -2.5f, 2.5f);
+    private final GroupSetting mainRotation = settings().group("mainrotation");
+    private final FloatSetting mainPitch = settings().in(mainRotation).floating("mainhandpitch", 0, -180, 180);
+    private final FloatSetting mainYaw = settings().in(mainRotation).floating("mainhandyaw", 0, -180, 180);
+    private final FloatSetting mainRoll = settings().in(mainRotation).floating("mainhandroll", 0, -180, 180);
+    private final FloatSetting mainScale = settings().floating("mainhandscale", 1, 0.1f, 2);
+    private final GroupSetting offPosition = settings().group("offposition");
+    private final FloatSetting offX = settings().in(offPosition).floating("offhandx", 0, -1, 1);
+    private final FloatSetting offY = settings().in(offPosition).floating("offhandy", 0, -1, 1);
+    private final FloatSetting offZ = settings().in(offPosition).floating("offhandz", 0, -2.5f, 2.5f);
+    private final GroupSetting offRotation = settings().group("offrotation");
+    private final FloatSetting offPitch = settings().in(offRotation).floating("offhandpitch", 0, -180, 180);
+    private final FloatSetting offYaw = settings().in(offRotation).floating("offhandyaw", 0, -180, 180);
+    private final FloatSetting offRoll = settings().in(offRotation).floating("offhandroll", 0, -180, 180);
+    private final FloatSetting offScale = settings().floating("offhandscale", 1, 0.1f, 2);
+    private Overrides overrides;
+
+    public HandTweaksFeature() {
+        super("handtweaks", FeatureCategory.OTHER);
+    }
+
+    private boolean custom() {
+        return enableSwing.get() && swingType.value() == SwingType.CUSTOM;
+    }
+
+    @Override
+    public void onEnable(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
+        overrides.set(OverrideSlots.HAND_TRANSFORM, this);
+    }
+
+    @Override
+    public void onDisable(ServiceRegistry services) {
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.HAND_TRANSFORM);
+        }
+        overrides = null;
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        overrides.set(OverrideSlots.HAND_TRANSFORM, this);
+    }
+
+    private static void turn(PoseStack pose, Axis axis, float degrees) {
+        if (degrees != 0) {
+            pose.mulPose(axis.rotationDegrees(degrees));
+        }
+    }
+
+    @Override
+    public void offset(PoseStack pose, InteractionHand hand, ItemStack stack) {
+        boolean main = hand == InteractionHand.MAIN_HAND;
+        if (main && stack.getItem() instanceof CrossbowItem) {
+            return;
+        }
+        pose.translate(main ? mainX.get() : offX.get(), main ? mainY.get() : offY.get(), main ? mainZ.get() : offZ.get());
+        turn(pose, Axis.XP, main ? mainPitch.get() : offPitch.get());
+        turn(pose, Axis.YP, main ? mainYaw.get() : offYaw.get());
+        turn(pose, Axis.ZP, main ? mainRoll.get() : offRoll.get());
+    }
+
+    @Override
+    public float scale(InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND ? mainScale.get() : offScale.get();
+    }
+
+    @Override
+    public float swingDuration() {
+        return enableSwing.get() ? swingSpeed.get() : 1;
+    }
+
+    @Override
+    public boolean swing(PoseStack pose, InteractionHand hand, float progress, int side, HumanoidArm arm) {
+        if (!enableSwing.get() || hand != InteractionHand.MAIN_HAND || swingType.value() == SwingType.VANILLA) {
+            return false;
+        }
+        float i = side;
+        float sin1 = Mth.sin(progress * progress * (float) Math.PI);
+        float sin2 = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
+        float smooth = (float) (Math.sin(progress * Math.PI) * 0.5f);
+        switch (swingType.value()) {
+            case SWIPE -> {
+                pose.translate(0.56f * i, -0.32f, -0.72f);
+                pose.mulPose(Axis.YP.rotationDegrees(60 * i));
+                pose.mulPose(Axis.ZP.rotationDegrees(-60 * i));
+                pose.mulPose(Axis.YP.rotationDegrees(sin2 * sin1 * -5));
+                pose.mulPose(Axis.XP.rotationDegrees(sin2 * sin1 * -120));
+                pose.mulPose(Axis.XP.rotationDegrees(-60));
+            }
+            case DOWN -> {
+                pose.translate(i * 0.56f, -0.32f, -0.72f);
+                pose.mulPose(Axis.YP.rotationDegrees(76 * i));
+                pose.mulPose(Axis.YP.rotationDegrees(sin2 * -5));
+                pose.mulPose(Axis.XN.rotationDegrees(sin2 * -100));
+                pose.mulPose(Axis.XP.rotationDegrees(sin2 * -155));
+                pose.mulPose(Axis.XP.rotationDegrees(-100));
+            }
+            case SMOOTH -> {
+                pose.translate(i * 0.56f, -0.42f, -0.72f);
+                pose.mulPose(Axis.YP.rotationDegrees(i * (45.0f + sin1 * -20.0f)));
+                pose.mulPose(Axis.ZP.rotationDegrees(i * sin2 * -20.0f));
+                pose.mulPose(Axis.XP.rotationDegrees(sin2 * -80.0f));
+                pose.mulPose(Axis.YP.rotationDegrees(i * -45.0f));
+                pose.translate(0, -0.1, 0);
+            }
+            case POWER -> {
+                pose.translate(i * 0.56f, -0.32f, -0.72f);
+                pose.translate(-smooth * smooth * sin1 * i, 0, 0);
+                pose.mulPose(Axis.YP.rotationDegrees(61 * i));
+                pose.mulPose(Axis.ZP.rotationDegrees(sin2));
+                pose.mulPose(Axis.YP.rotationDegrees(sin2 * sin1 * -5));
+                pose.mulPose(Axis.XP.rotationDegrees(sin2 * sin1 * -30));
+                pose.mulPose(Axis.XP.rotationDegrees(-60));
+                pose.mulPose(Axis.XP.rotationDegrees(smooth * -60));
+            }
+            case FEAST -> {
+                pose.translate(i * 0.56f, -0.32f, -0.72f);
+                pose.mulPose(Axis.YP.rotationDegrees(30 * i));
+                pose.mulPose(Axis.YP.rotationDegrees(sin2 * 75 * i));
+                pose.mulPose(Axis.XP.rotationDegrees(sin2 * -45));
+                pose.mulPose(Axis.YP.rotationDegrees(30 * i));
+                pose.mulPose(Axis.XP.rotationDegrees(-80));
+                pose.mulPose(Axis.YP.rotationDegrees(35 * i));
+            }
+            case CUSTOM -> {
+                pose.translate(i * translateX.get(), translateY.get(), translateZ.get());
+                turn(pose, Axis.XP, rotateX.get());
+                turn(pose, Axis.YP, rotateY.get() * i);
+                turn(pose, Axis.ZP, rotateZ.get() * i);
+                turn(pose, Axis.XP, sin2 * swingRotateX.get());
+                turn(pose, Axis.YP, sin2 * swingRotateY.get() * i);
+                turn(pose, Axis.ZP, sin2 * swingRotateZ.get() * i);
+            }
+            case VANILLA -> {
+                return false;
+            }
+        }
+        return true;
+    }
+}

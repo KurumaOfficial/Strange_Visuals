@@ -1,0 +1,94 @@
+package dev.kuruma.hooks.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.client.HandTransform;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.hooks.RuntimeBridge;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Lets a feature move, size and swing the first-person hands ({@link OverrideSlots#HAND_TRANSFORM}).
+ *
+ * <p>For an ordinary held item vanilla first raises the hand by the equip progress
+ * ({@code applyItemArmTransform}, the fifth call) and then, for whacking items, swings it
+ * ({@code swingArm}, the third call). A replacing swing takes both places, as the reference's did.
+ */
+@Mixin(ItemInHandRenderer.class)
+abstract class ItemInHandRendererMixin {
+
+    @Unique
+    private boolean kuruma$swingReplaced;
+
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
+        target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
+    private void kuruma$offset(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,
+                               float swingProgress, ItemStack stack, float equipProgress, PoseStack pose,
+                               SubmitNodeCollector collector, int light, CallbackInfo callbackInfo) {
+        kuruma$swingReplaced = false;
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        if (transform != null) {
+            transform.offset(pose, hand, stack);
+        }
+    }
+
+    @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V",
+        ordinal = 4))
+    private void kuruma$raise(ItemInHandRenderer renderer, PoseStack pose, HumanoidArm arm, float equipProgress,
+                              Operation<Void> original, @Local(argsOnly = true) InteractionHand hand,
+                              @Local(argsOnly = true, ordinal = 2) float swingProgress,
+                              @Local(argsOnly = true) ItemStack stack) {
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        boolean whacks = stack.getSwingAnimation().type() == net.minecraft.world.item.SwingAnimationType.WHACK;
+        if (transform != null && whacks
+            && transform.swing(pose, hand, swingProgress, arm == HumanoidArm.RIGHT ? 1 : -1, arm)) {
+            kuruma$swingReplaced = true;
+            return;
+        }
+        original.call(renderer, pose, arm, equipProgress);
+    }
+
+    @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;swingArm(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V",
+        ordinal = 2))
+    private void kuruma$swing(ItemInHandRenderer renderer, float swingProgress, PoseStack pose, int side, HumanoidArm arm,
+                              Operation<Void> original) {
+        if (kuruma$swingReplaced) {
+            kuruma$swingReplaced = false;
+            return;
+        }
+        original.call(renderer, swingProgress, pose, side, arm);
+    }
+
+    @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
+    private void kuruma$scale(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack, ItemDisplayContext context,
+                              PoseStack pose, SubmitNodeCollector collector, int light, Operation<Void> original,
+                              @Local(argsOnly = true) InteractionHand hand) {
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        float scale = transform == null ? 1 : transform.scale(hand);
+        if (scale == 1) {
+            original.call(renderer, entity, stack, context, pose, collector, light);
+            return;
+        }
+        pose.pushPose();
+        pose.scale(scale, scale, scale);
+        original.call(renderer, entity, stack, context, pose, collector, light);
+        pose.popPose();
+    }
+}
