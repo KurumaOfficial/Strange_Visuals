@@ -43,6 +43,17 @@ public final class RuntimeBridge {
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
+    /** Lets the client's decorations draw on one player. */
+    public static void decoratePlayer(com.mojang.blaze3d.vertex.PoseStack pose,
+                                      net.minecraft.client.renderer.SubmitNodeCollector collector, int light,
+                                      net.minecraft.client.renderer.entity.state.AvatarRenderState state,
+                                      net.minecraft.client.model.player.PlayerModel model) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.PlayerDecorations.class)
+                .submit(pose, collector, light, state, model);
+        }
+    }
+
     /** Whether a feature draws the block outline in vanilla's place. */
     public static boolean blockOutlineHidden() {
         return overridden(dev.kuruma.api.client.OverrideSlots.BLOCK_OUTLINE_HIDDEN);

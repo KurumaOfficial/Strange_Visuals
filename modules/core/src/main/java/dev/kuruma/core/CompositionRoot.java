@@ -144,6 +144,7 @@ public final class CompositionRoot {
             services.register(dev.kuruma.api.client.Sounds.class, new dev.kuruma.core.client.ClientSounds());
             services.register(dev.kuruma.api.client.Attacks.class, new dev.kuruma.core.client.AttackDispatcher());
             services.register(dev.kuruma.api.client.WorldRender.class, new dev.kuruma.core.client.WorldRenderDispatcher());
+            services.register(dev.kuruma.api.client.PlayerDecorations.class, new dev.kuruma.core.client.PlayerDecorationDispatcher());
             services.register(ServerTimeUpdates.class, serverTicks);
             services.register(Overrides.class, new OverrideRegistry());
             ThemeHost themeHost = new ThemeHost();
