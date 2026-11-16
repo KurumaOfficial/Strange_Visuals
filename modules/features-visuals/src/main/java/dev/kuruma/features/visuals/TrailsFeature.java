@@ -29,7 +29,7 @@ import org.joml.Vector3f;
 /**
  * The reference's Trails: the player leaves a ribbon as tall as they are (Trail), fading over its
  * lifetime, solid, faded towards the middle or towards the edges; or a stream of glowing sparks
- * (Tail). Friends' trails wait for the friends list.
+ * (Tail); friends leave theirs too if wanted.
  *
  * <p>Two departures, both for steadier pictures: the lifetime is the setting itself (the reference
  * dropped the fraction, so 1.5 s lasted 1 s), and each point is where the player was, not slid
@@ -61,6 +61,8 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
     private final GroupSetting render = settings().group("render");
     private final EnumSetting<Players> players = settings().in(render).enumValue("players", Players.class, Players.TRAIL);
+    private final BooleanSetting friendTrails = settings().in(render).when(() -> players.value() != Players.NONE)
+        .bool("friends", false);
     private final BooleanSetting onlyF5 = settings().in(render).when(this::ribbon).bool("onlyf5", false);
     private final GroupSetting styleGroup = settings().when(this::ribbon).group("stylegroup");
     private final EnumSetting<Style> style = settings().in(styleGroup).enumValue("style", Style.class, Style.SOLID);
@@ -75,11 +77,14 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     private final BooleanSetting debugLines = settings().in(dimensions).bool("debuglines", false);
     private final FloatSetting lineWidth = settings().in(dimensions).when(debugLines::get).floating("linewidth", 3, 1.5f, 5);
 
-    private final ArrayDeque<Point> points = new ArrayDeque<>();
+    /** Each player's points; {@link #points} is the one being worked on. */
+    private final java.util.Map<net.minecraft.world.entity.player.Player, ArrayDeque<Point>> trails = new java.util.IdentityHashMap<>();
+    private ArrayDeque<Point> points = new ArrayDeque<>();
     private final Quaternionf rotation = new Quaternionf();
     private final Vector3f corner = new Vector3f();
     private final Vector3f normal = new Vector3f();
     private WorldRender world;
+    private dev.kuruma.api.client.Friends friends;
     private ClientTheme theme;
     private Point[] scratch = new Point[64];
 
@@ -99,6 +104,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
+        friends = services.require(dev.kuruma.api.client.Friends.class);
         world.addListener(this);
     }
 
@@ -108,27 +114,61 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
             world.removeListener(this);
         }
         world = null;
-        points.clear();
+        trails.clear();
+    }
+
+    /** The players with trails now: the local player and, if wanted, friends in the world. */
+    private java.util.List<net.minecraft.world.entity.player.Player> trailed(Minecraft minecraft) {
+        java.util.List<net.minecraft.world.entity.player.Player> result = new java.util.ArrayList<>();
+        result.add(minecraft.player);
+        if (friendTrails.get() && friends != null) {
+            for (net.minecraft.world.entity.player.Player other : minecraft.level.players()) {
+                if (other != minecraft.player && friends.isFriend(other)) {
+                    result.add(other);
+                }
+            }
+        }
+        return result;
+    }
+
+    /** Drops the trails of players gone or no longer trailed once they have faded. */
+    private void forget(java.util.List<net.minecraft.world.entity.player.Player> kept) {
+        trails.entrySet().removeIf(entry -> entry.getKey().isRemoved()
+            || !kept.contains(entry.getKey()) && entry.getValue().isEmpty());
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        java.util.List<net.minecraft.world.entity.player.Player> trailed = trailed(minecraft);
         if (players.value() == Players.TAIL) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player != null) {
+            for (net.minecraft.world.entity.player.Player player : trailed) {
+                points = trails.computeIfAbsent(player, key -> new ArrayDeque<>());
                 add(player, player.position(), new Vec3(player.xo, player.yo, player.zo));
             }
         }
-        expire(System.currentTimeMillis());
+        for (ArrayDeque<Point> trail : trails.values()) {
+            points = trail;
+            expire(now);
+        }
+        forget(trailed);
     }
 
-    private boolean moving(LocalPlayer player) {
-        Vec3 motion = player.getDeltaMovement();
-        return motion.x != 0 || motion.z != 0;
+    /** The reference's test: the local player by its motion, others by having moved since the last tick. */
+    private static boolean moving(net.minecraft.world.entity.player.Player player) {
+        if (player instanceof LocalPlayer) {
+            Vec3 motion = player.getDeltaMovement();
+            return motion.x != 0 || motion.z != 0;
+        }
+        return player.getX() != player.xo || player.getZ() != player.zo;
     }
 
     /** Adds the pieces from the last point (or {@code start}) to {@code to}, at most ten, about a third of a block each. */
-    private void add(LocalPlayer player, Vec3 to, Vec3 start) {
+    private void add(net.minecraft.world.entity.player.Player player, Vec3 to, Vec3 start) {
         if (!moving(player)) {
             return;
         }
@@ -153,24 +193,27 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || players.value() == Players.NONE) {
+        if (minecraft.player == null || minecraft.level == null || players.value() == Players.NONE) {
             return;
         }
         long now = System.currentTimeMillis();
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
-        if (players.value() == Players.TRAIL) {
-            if (!onlyF5.get() || !firstPerson) {
-                Vec3 at = player.getPosition(context.partialTick());
-                add(player, at, new Vec3(player.xo, player.yo, player.zo));
+        for (net.minecraft.world.entity.player.Player player : trailed(minecraft)) {
+            boolean self = player == minecraft.player;
+            points = trails.computeIfAbsent(player, key -> new ArrayDeque<>());
+            boolean near = player.distanceToSqr(context.camera()) <= MAX_DISTANCE_SQR;
+            if (players.value() == Players.TRAIL) {
+                boolean shown = !self || !onlyF5.get() || !firstPerson;
+                if (shown) {
+                    add(player, player.getPosition(context.partialTick()), new Vec3(player.xo, player.yo, player.zo));
+                }
+                expire(now);
+                if (shown && near && points.size() >= 2) {
+                    ribbon(context, now);
+                }
+            } else if ((!self || !firstPerson) && near && !points.isEmpty()) {
+                sparks(context, now);
             }
-            expire(now);
-            if (points.size() >= 2 && player.distanceToSqr(context.camera()) <= MAX_DISTANCE_SQR
-                && (!onlyF5.get() || !firstPerson)) {
-                ribbon(context, now);
-            }
-        } else if (!firstPerson && !points.isEmpty() && player.distanceToSqr(context.camera()) <= MAX_DISTANCE_SQR) {
-            sparks(context, now);
         }
     }
 

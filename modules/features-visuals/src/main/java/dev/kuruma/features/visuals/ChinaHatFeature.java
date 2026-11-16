@@ -26,7 +26,7 @@ import org.joml.Vector3f;
 /**
  * The reference's ChinaHat: a translucent cone on the player's head, turning with it and spinning
  * slowly, coloured by the accent or by up to four colours spread round the brim, darker underneath,
- * with a darker rim line. The reference could put it on friends too; that waits for the friends list.
+ * with a darker rim line; on friends too if wanted.
  */
 public final class ChinaHatFeature extends Feature implements PlayerDecorations.Decoration {
 
@@ -59,11 +59,13 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
     private final GroupSetting alpha = settings().group("alpha");
     private final FloatSetting centerAlpha = settings().in(alpha).floating("centeralpha", 1, 0, 1);
     private final FloatSetting edgeAlpha = settings().in(alpha).floating("edgealpha", 0.4f, 0, 1);
+    private final dev.kuruma.api.setting.BooleanSetting onFriends = settings().bool("renderonfriends", false);
     private final FloatSetting rotationSpeed = settings().floating("rotationspeed", -0.2f, -3, 3);
     private final int[] segmentColors = new int[SEGMENTS + 1];
     private final Vector3f normal = new Vector3f();
     private PlayerDecorations decorations;
     private ClientTheme theme;
+    private dev.kuruma.api.client.Friends friends;
 
     public ChinaHatFeature() {
         super("chinahat", FeatureCategory.VISUALS);
@@ -73,6 +75,7 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
         decorations = services.require(PlayerDecorations.class);
+        friends = services.require(dev.kuruma.api.client.Friends.class);
         decorations.add(this);
     }
 
@@ -127,7 +130,11 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || state.id != minecraft.player.getId()) {
+        if (minecraft.player == null || minecraft.level == null) {
+            return;
+        }
+        if (state.id != minecraft.player.getId()
+            && !(onFriends.get() && friends.isFriend(minecraft.level.getEntity(state.id)))) {
             return;
         }
         model.head.translateAndRotate(pose);

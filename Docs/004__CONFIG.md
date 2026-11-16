@@ -15,13 +15,17 @@
       "settings": { "style": "MONO", "showbackground": true }
     }
   },
-  "styles": { "gui": "kuruma_gui_theme_1", "hud": "kuruma_hud_theme_1" }
+  "styles": { "gui": "kuruma_gui_theme_1", "hud": "kuruma_hud_theme_1" },
+  "hud": { "watermark": { "x": 10, "y": 10 } },
+  "friends": { "names": ["Alex", "Steve"] }
 }
 ```
 
 - `enabled` не пишется для всегда включённых функций, `bind` — для функций без привязки.
 - В `settings` попадают только сохраняемые настройки; формы значений — в `002__SETTINGS.md` §4.
 - `styles` хранит id активного стиля каждой поверхности. Это единственное место, где он записан.
+- `hud` и `friends` — блоки служб ядра (`ConfigSection`): позиции элементов HUD (`HudHost`) и
+  список друзей (`FriendList`, ADR-0018). Неверные записи в них пропускаются при чтении.
 - Записываются все значения, а не только отличные от дефолта: файл детерминирован и удобно
   сравнивается.
 

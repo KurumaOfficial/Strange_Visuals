@@ -41,10 +41,13 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final ColorSetting color = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("color", 0xFFFFFFFF);
+    private final ColorSetting friendColor = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
+        .color("friendcolor", 0xFF00FF00);
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
     private final java.util.List<AABB> boxes = new java.util.ArrayList<>();
     private Overrides overrides;
     private WorldRender world;
+    private dev.kuruma.api.client.Friends friends;
     private ClientTheme theme;
 
     public HitboxesFeature() {
@@ -56,6 +59,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         overrides = services.require(Overrides.class);
         theme = services.require(ClientTheme.class);
         world = services.require(WorldRender.class);
+        friends = services.require(dev.kuruma.api.client.Friends.class);
         overrides.set(OverrideSlots.HITBOXES_REPLACED, true);
         world.addListener(this);
     }
@@ -84,7 +88,9 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         }
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
         Entity cameraEntity = minecraft.getCameraEntity();
-        int base = (colorMode.value() == ColorMode.CUSTOM ? color.value() : theme.accent()) | 0xFF000000;
+        boolean custom = colorMode.value() == ColorMode.CUSTOM;
+        int base = (custom ? color.value() : theme.accent()) | 0xFF000000;
+        int friend = (custom ? friendColor.value() : theme.palette().friend()) | 0xFF000000;
         boolean outline = mode.value() != Mode.FILL;
         boolean fill = mode.value() != Mode.OUTLINE;
         Vec3 camera = context.camera();
@@ -103,14 +109,14 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         if (fill) {
             VertexConsumer quads = context.buffers().getBuffer(RenderTypes.debugQuads());
             for (int i = 0; i < visible.size(); i++) {
-                WorldDraw.fillBox(quads, pose, boxes.get(i), WorldDraw.fade(color(visible.get(i), base), 0.1f));
+                WorldDraw.fillBox(quads, pose, boxes.get(i), WorldDraw.fade(color(visible.get(i), friends.isFriend(visible.get(i)) ? friend : base), 0.1f));
             }
         }
         VertexConsumer lines = context.buffers().getBuffer(RenderTypes.lines());
         for (int i = 0; i < visible.size(); i++) {
             Entity entity = visible.get(i);
             if (outline) {
-                WorldDraw.boxLines(lines, pose, boxes.get(i), color(entity, base), LINE_WIDTH);
+                WorldDraw.boxLines(lines, pose, boxes.get(i), color(entity, friends.isFriend(entity) ? friend : base), LINE_WIDTH);
             }
             if (eyes.get() && entity instanceof LivingEntity) {
                 float width = entity.getBbWidth();

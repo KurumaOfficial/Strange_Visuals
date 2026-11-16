@@ -7,5 +7,13 @@
   "category.hud": "HUD",
   "category.mctiers": "MC Tiers",
   "notification.module.enabled": "Module %s - enabled!",
-  "notification.module.disabled": "Module %s - disabled!"
+  "notification.module.disabled": "Module %s - disabled!",
+  "message.friend.usage": "Usage: /friend add <name>, /friend remove <name>, /friend list, /friend clear",
+  "message.friend.added": "%s is now a friend",
+  "message.friend.already": "%s is already a friend or not a name",
+  "message.friend.removed": "%s is no longer a friend",
+  "message.friend.notfound": "%s is not a friend",
+  "message.friend.list": "Friends: %s",
+  "message.friend.empty": "No friends yet",
+  "message.friend.cleared": "Friends list cleared"
 }

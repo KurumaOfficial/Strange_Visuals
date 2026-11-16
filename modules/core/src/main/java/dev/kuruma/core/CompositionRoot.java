@@ -148,7 +148,20 @@ public final class CompositionRoot {
             services.register(dev.kuruma.api.client.Jumps.class, new dev.kuruma.core.client.JumpDispatcher());
             services.register(dev.kuruma.api.client.TotemPops.class, new dev.kuruma.core.client.TotemPopDispatcher());
             services.register(dev.kuruma.api.client.WorldProjection.class, new dev.kuruma.core.client.WorldProjectionImpl());
-            services.register(dev.kuruma.api.client.ClientCommands.class, new dev.kuruma.core.client.ClientCommandDispatcher());
+            dev.kuruma.core.client.ClientCommandDispatcher commands = new dev.kuruma.core.client.ClientCommandDispatcher();
+            services.register(dev.kuruma.api.client.ClientCommands.class, commands);
+            dev.kuruma.core.client.FriendList friends = new dev.kuruma.core.client.FriendList();
+            services.register(dev.kuruma.api.client.Friends.class, friends);
+            config.addSection(friends);
+            commands.register("friend", new dev.kuruma.core.client.FriendCommand(friends,
+                () -> services.require(dev.kuruma.api.localization.LocalizationService.class),
+                text -> {
+                    var player = net.minecraft.client.Minecraft.getInstance().player;
+                    if (player != null) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal(text)
+                            .withStyle(net.minecraft.ChatFormatting.GREEN), false);
+                    }
+                }));
             services.register(ServerTimeUpdates.class, serverTicks);
             services.register(Overrides.class, new OverrideRegistry());
             ThemeHost themeHost = new ThemeHost();

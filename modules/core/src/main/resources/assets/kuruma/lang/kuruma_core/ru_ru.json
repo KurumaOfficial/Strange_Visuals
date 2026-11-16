@@ -7,5 +7,13 @@
   "category.hud": "Интерфейс",
   "category.mctiers": "MC Tiers",
   "notification.module.enabled": "Модуль %s - включен!",
-  "notification.module.disabled": "Модуль %s - выключен!"
+  "notification.module.disabled": "Модуль %s - выключен!",
+  "message.friend.usage": "Использование: /friend add <ник>, /friend remove <ник>, /friend list, /friend clear",
+  "message.friend.added": "%s теперь в друзьях",
+  "message.friend.already": "%s уже в друзьях или это не ник",
+  "message.friend.removed": "%s больше не в друзьях",
+  "message.friend.notfound": "%s нет в друзьях",
+  "message.friend.list": "Друзья: %s",
+  "message.friend.empty": "Друзей пока нет",
+  "message.friend.cleared": "Список друзей очищен"
 }

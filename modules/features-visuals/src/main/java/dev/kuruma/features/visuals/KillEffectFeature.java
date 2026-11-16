@@ -37,7 +37,8 @@ import net.minecraft.world.phys.Vec3;
  * The reference's KillEffect: when something the player hit in the last five seconds dies, a
  * burst of particles from its middle or a harmless lightning bolt, with an optional kill sound.
  * Death is read as the reference reads it from health, so a kill the server reports late (health
- * left at a sliver, then the entity gone) still counts. Friends' kills wait for the friends list.
+ * left at a sliver, then the entity gone) still counts. A friend's kill can show its own effect;
+ * the client knows the attacker only when the game tells it (as in the reference).
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -68,6 +69,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     private final GroupSetting effect = settings().group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
+    private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
+        .enumValue("friendeffecttype", EffectType.class, EffectType.THUNDER);
+    private final BooleanSetting showForFriends = settings().in(effect).bool("showforfriends", true);
     private final EnumSetting<TargetType> targetType = settings().in(effect).enumValue("targettype", TargetType.class, TargetType.BOTH);
     private final GroupSetting colors = settings().when(this::particles).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
@@ -98,18 +102,21 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     private final ParticleSystem system = new ParticleSystem();
     private final Map<Entity, Long> attacked = new IdentityHashMap<>();
+    private final Map<Entity, Long> attackedByFriends = new IdentityHashMap<>();
     private final Map<Entity, Health> tracked = new IdentityHashMap<>();
     private WorldRender world;
     private Attacks attacks;
     private Sounds sounds;
     private ClientTheme theme;
+    private dev.kuruma.api.client.Friends friends;
 
     public KillEffectFeature() {
         super("killeffect", FeatureCategory.OTHER);
     }
 
     private boolean particles() {
-        return effectType.value() == EffectType.PARTICLES;
+        return effectType.value() == EffectType.PARTICLES
+            || showForFriends.get() && friendEffectType.value() == EffectType.PARTICLES;
     }
 
     private boolean custom() {
@@ -120,6 +127,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
         sounds = services.require(Sounds.class);
+        friends = services.require(dev.kuruma.api.client.Friends.class);
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
         world.addListener(this);
@@ -138,6 +146,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         attacks = null;
         system.clear();
         attacked.clear();
+        attackedByFriends.clear();
         tracked.clear();
     }
 
@@ -158,17 +167,22 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         system.tick();
         long now = System.currentTimeMillis();
         attacked.values().removeIf(time -> now - time > ATTACK_TIMEOUT_MILLIS);
+        attackedByFriends.values().removeIf(time -> now - time > ATTACK_TIMEOUT_MILLIS);
         for (Entity entity : level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || entity == minecraft.player) {
                 continue;
             }
             float health = living.getHealth();
             Health data = tracked.computeIfAbsent(entity, key -> new Health(health));
+            if (health < data.previous && friends.isFriend(living.getLastHurtByMob())) {
+                attackedByFriends.put(entity, now);
+            }
             if (data.wasAlive && !living.isAlive()) {
                 killedIfOurs(entity);
             } else if (data.previous > 0 && health <= 0) {
                 killedIfOurs(entity);
-            } else if (data.previous > 2.0f && health <= 2.0f && attacked.containsKey(entity)) {
+            } else if (data.previous > 2.0f && health <= 2.0f
+                && (attacked.containsKey(entity) || attackedByFriends.containsKey(entity))) {
                 data.marked = true;
                 data.markedAt = now;
             }
@@ -195,9 +209,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         });
     }
 
-    /** Plays the effect when the player hit {@code entity} lately; each kill once. */
+    /** Plays the effect when the player (or a friend) hit {@code entity} lately; each kill once. */
     private void killedIfOurs(Entity entity) {
-        if (attacked.remove(entity) == null) {
+        boolean ours = attacked.remove(entity) != null;
+        boolean friend = attackedByFriends.remove(entity) != null && !ours;
+        if (!ours && (!friend || !showForFriends.get())) {
             return;
         }
         boolean player = entity instanceof Player;
@@ -205,7 +221,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         Vec3 at = entity.position().add(0, entity.getBbHeight() / 2.0, 0);
-        if (particles()) {
+        if ((friend ? friendEffectType.value() : effectType.value()) == EffectType.PARTICLES) {
             burst(at);
         } else {
             thunder(at);
