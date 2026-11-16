@@ -41,6 +41,9 @@ public final class HudElements {
         new HudElementType<>("playerinfo", PlayerInfoView.class, 3, 0);
     public static final HudElementType<TargetHudView> TARGET_HUD =
         new HudElementType<>("targethud", TargetHudView.class, 10, 40);
+    /** Pinned to the screen centre by its renderer. */
+    public static final HudElementType<CrossHairView> CROSSHAIR =
+        new HudElementType<>("crosshair", CrossHairView.class, 0, 0);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
 

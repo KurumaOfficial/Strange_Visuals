@@ -252,30 +252,11 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         float fade = alpha * eased;
         graphics.enableScissor(-50, 0, 0, (int) height);
         HudKit.panel(graphics, x, y, size, size, 12, 12, 12, 12, SoupPalette.rect(0.7f), fade);
-        ring(graphics, x + size / 2, y + size / 2, 9.6f, 12, view.useProgress(), fade);
+        long now = System.currentTimeMillis();
+        HudKit.arc(graphics, x + size / 2, y + size / 2, 9.6f, 12, view.useProgress(),
+            Argb.fade(HudKit.fade(theme.accent(), now, 0), fade), Argb.fade(HudKit.fade(theme.accent(), now, 200), fade));
         HudKit.item(graphics, item, x + 3, y + 3, 1, false);
         graphics.disableScissor();
     }
 
-    /**
-     * The reference's progress arc: a band between {@code inner} and {@code outer} filled from the
-     * left edge round through the bottom, coloured from the accent at phase 0 to phase 200 and back.
-     */
-    private void ring(GuiGraphics graphics, float cx, float cy, float inner, float outer, float progress, float alpha) {
-        int segments = 48;
-        int filled = Math.round(segments * Math.min(1, progress));
-        float radius = (inner + outer) / 2;
-        float thickness = outer - inner;
-        int from = HudKit.fade(theme.accent(), System.currentTimeMillis(), 0);
-        int to = HudKit.fade(theme.accent(), System.currentTimeMillis(), 200);
-        for (int i = 0; i < filled; i++) {
-            double a0 = Math.PI + 2 * Math.PI * i / segments;
-            double a1 = Math.PI + 2 * Math.PI * (i + 1) / segments;
-            float degrees = (float) (360.0 * (i + 0.5) / segments);
-            float swing = degrees >= 180 ? (360 - degrees) * 2 : degrees * 2;
-            int color = Argb.fade(HudKit.mix(from, to, swing / 360), alpha);
-            Draw.line(graphics, cx + (float) Math.cos(a0) * radius, cy - (float) Math.sin(a0) * radius,
-                cx + (float) Math.cos(a1) * radius, cy - (float) Math.sin(a1) * radius, thickness, color);
-        }
-    }
 }

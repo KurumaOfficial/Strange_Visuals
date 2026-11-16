@@ -48,6 +48,19 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** Shapes that invert what is behind them, as vanilla's crosshair does. */
+    public static final RenderPipeline SHAPE_INVERT = RenderPipeline.builder()
+        .withLocation(id("pipeline/shape_invert"))
+        .withVertexShader(id("core/shape"))
+        .withFragmentShader(id("core/shape"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.INVERT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     /** The front of a player's head from their skin, in a rounded box. */
     public static final RenderPipeline FACE = RenderPipeline.builder()
         .withLocation(id("pipeline/face"))

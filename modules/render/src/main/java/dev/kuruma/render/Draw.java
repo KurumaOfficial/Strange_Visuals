@@ -282,6 +282,19 @@ public final class Draw {
         }
     }
 
+    /** A rectangle inverting the colours behind it, as vanilla's crosshair. */
+    public static void invertedRect(GuiGraphics graphics, float x, float y, float width, float height) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        int white = 0xFFFFFFFF;
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.SHAPE_INVERT, TextureSetup.noTexture(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, 0, 0, 0, 0, 0, 0, 1.0f, white, white, white, white)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** A straight line {@code width} GUI units thick with round ends. */
     public static void line(GuiGraphics graphics, float x1, float y1, float x2, float y2, float width, int color) {
         float dx = x2 - x1;

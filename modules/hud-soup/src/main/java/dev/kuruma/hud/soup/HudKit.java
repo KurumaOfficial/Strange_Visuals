@@ -161,4 +161,24 @@ final class HudKit {
         }
         graphics.pose().popMatrix();
     }
+
+    /**
+     * The reference's progress arc: a band from {@code inner} to {@code outer} round the centre,
+     * filled from the left edge down through the bottom for {@code progress} of a turn, its colour
+     * going from {@code from} to {@code to} and back over the turn.
+     */
+    static void arc(GuiGraphics graphics, float cx, float cy, float inner, float outer, float progress, int from, int to) {
+        int segments = 64;
+        int filled = Math.round(segments * Math.clamp(progress, 0, 1));
+        float radius = (inner + outer) / 2;
+        float thickness = outer - inner;
+        for (int i = 0; i < filled; i++) {
+            double a0 = Math.PI + 2 * Math.PI * i / segments;
+            double a1 = Math.PI + 2 * Math.PI * (i + 1) / segments;
+            float degrees = (float) (360.0 * (i + 0.5) / segments);
+            float swing = degrees >= 180 ? (360 - degrees) * 2 : degrees * 2;
+            Draw.line(graphics, cx + (float) Math.cos(a0) * radius, cy - (float) Math.sin(a0) * radius,
+                cx + (float) Math.cos(a1) * radius, cy - (float) Math.sin(a1) * radius, thickness, mix(from, to, swing / 360));
+        }
+    }
 }
