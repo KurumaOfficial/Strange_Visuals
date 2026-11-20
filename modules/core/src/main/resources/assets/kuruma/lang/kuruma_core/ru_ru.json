@@ -15,5 +15,15 @@
   "message.friend.notfound": "%s нет в друзьях",
   "message.friend.list": "Друзья: %s",
   "message.friend.empty": "Друзей пока нет",
-  "message.friend.cleared": "Список друзей очищен"
+  "message.friend.cleared": "Список друзей очищен",
+  "kuruma.translator.name": "Переводчик",
+  "kuruma.translator.on": "Перевод: вкл",
+  "kuruma.translator.off": "Перевод: выкл",
+  "kuruma.translator.auto": "Авто",
+  "kuruma.translator.incoming": "Чужие",
+  "kuruma.translator.yes": "вкл",
+  "kuruma.translator.no": "выкл",
+  "kuruma.translator.sending": "переводится…",
+  "kuruma.translator.busy": "Ещё переводится прошлое сообщение",
+  "kuruma.translator.failed": "Не удалось перевести, сообщение не отправлено (оно в истории)"
 }

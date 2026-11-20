@@ -15,5 +15,15 @@
   "message.friend.notfound": "%s is not a friend",
   "message.friend.list": "Friends: %s",
   "message.friend.empty": "No friends yet",
-  "message.friend.cleared": "Friends list cleared"
+  "message.friend.cleared": "Friends list cleared",
+  "kuruma.translator.name": "Translator",
+  "kuruma.translator.on": "Translate: on",
+  "kuruma.translator.off": "Translate: off",
+  "kuruma.translator.auto": "Auto",
+  "kuruma.translator.incoming": "Others",
+  "kuruma.translator.yes": "on",
+  "kuruma.translator.no": "off",
+  "kuruma.translator.sending": "translating…",
+  "kuruma.translator.busy": "Still translating the last message",
+  "kuruma.translator.failed": "Could not translate, the message was not sent (it is in the history)"
 }

@@ -10,9 +10,37 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The chat screen is where HUD elements are dragged, as in SOUP. */
+/**
+ * The chat screen is where HUD elements are dragged, as in SOUP, and where the chat translator's
+ * bar sits over the chat line ({@link dev.kuruma.api.client.ChatTranslation}).
+ */
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
+
+    @org.spongepowered.asm.mixin.Shadow
+    protected net.minecraft.client.gui.components.EditBox input;
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    private void kuruma$translatorClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
+        net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
+        if (RuntimeBridge.translatorClick(event.x(), event.y(), event.button(), screen.width, screen.height, input.getValue())) {
+            callbackInfo.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+    private void kuruma$translatorKey(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
+        if (RuntimeBridge.translatorKey(event.key(), event.hasControlDown())) {
+            callbackInfo.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "handleChatInput", at = @At("HEAD"), cancellable = true)
+    private void kuruma$translate(String message, boolean addToHistory, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.translatorSend(message, addToHistory)) {
+            callbackInfo.cancel();
+        }
+    }
 
     @Inject(method = "render", at = @At("HEAD"))
     private void kuruma$editHud(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callbackInfo) {
@@ -36,6 +64,12 @@ public abstract class ChatScreenMixin {
                              org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
         graphics.pose().pushMatrix();
         dev.kuruma.hooks.RuntimeBridge.transformChat(graphics.pose(), graphics.guiHeight());
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void kuruma$translatorBar(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
+                                      org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        RuntimeBridge.translatorBar(graphics, mouseX, mouseY, graphics.guiWidth(), graphics.guiHeight(), input.getValue());
     }
 
     @Inject(method = "render", at = @At("RETURN"))
