@@ -26,6 +26,9 @@ public final class AspectRatioFeature extends Feature {
     private final EnumSetting<AspectPreset> preset =
         settings().in(group).when(usePreset::get).enumValue("preset", AspectPreset.class, AspectPreset.WIDE_16_9);
     private final FloatSetting factor = settings().in(group).when(() -> !usePreset.get()).floating("factor", 1.0f, 0.5f, 1.5f);
+    /** Strange's custom ratio, width by height, with its range and default. */
+    private final FloatSetting customRatio = settings().in(group)
+        .when(() -> usePreset.get() && preset.value() == AspectPreset.CUSTOM).floating("customratio", 2.0f, 1.0f, 3.0f);
     private final Consumer<Object> applyListener = value -> apply();
     private Overrides overrides;
 
@@ -39,6 +42,7 @@ public final class AspectRatioFeature extends Feature {
         usePreset.addListener(applyListener);
         preset.addListener(applyListener);
         factor.addListener(applyListener);
+        customRatio.addListener(applyListener);
         apply();
     }
 
@@ -47,6 +51,7 @@ public final class AspectRatioFeature extends Feature {
         usePreset.removeListener(applyListener);
         preset.removeListener(applyListener);
         factor.removeListener(applyListener);
+        customRatio.removeListener(applyListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.ASPECT_RATIO);
         }
@@ -55,7 +60,10 @@ public final class AspectRatioFeature extends Feature {
 
     /** The ratio the world is projected with. */
     float ratio() {
-        return usePreset.get() ? preset.value().ratio() : factor.get();
+        if (!usePreset.get()) {
+            return factor.get();
+        }
+        return preset.value() == AspectPreset.CUSTOM ? customRatio.get() : preset.value().ratio();
     }
 
     private void apply() {

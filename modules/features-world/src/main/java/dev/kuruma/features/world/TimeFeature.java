@@ -14,13 +14,30 @@ import java.util.function.Consumer;
  * <p>The reference's {@code Time} module: the setting is in hours of the day clock, 0-24 (default
  * 12), and its whole part times 1000 is the day time in ticks - 0 sunrise, 6 noon, 12 sunset,
  * 18 midnight.
+ *
+ * <p>Strange Visuals' named times are presets on top, with its tick values (its "midnight" is
+ * 13000, as there); "By hours" keeps the slider.
  */
 public final class TimeFeature extends Feature {
+
+    /** The hours slider, or one of Strange's named times. */
+    public enum Preset {
+        HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000);
+
+        private final long ticks;
+
+        Preset(long ticks) {
+            this.ticks = ticks;
+        }
+    }
+
 
     /** Day-time ticks per hour of the setting. */
     static final long TICKS_PER_HOUR = 1000L;
 
-    private final FloatSetting time = settings().floating("time", 12.0f, 0.0f, 24.0f);
+    private final dev.kuruma.api.setting.EnumSetting<Preset> preset = settings().enumValue("preset", Preset.class, Preset.HOURS);
+    private final FloatSetting time = settings().when(() -> preset.value() == Preset.HOURS).floating("time", 12.0f, 0.0f, 24.0f);
+    private final Consumer<Preset> presetListener = value -> apply();
     private final Consumer<Float> applyListener = value -> apply();
     private Overrides overrides;
 
@@ -32,12 +49,14 @@ public final class TimeFeature extends Feature {
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
         time.addListener(applyListener);
+        preset.addListener(presetListener);
         apply();
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
         time.removeListener(applyListener);
+        preset.removeListener(presetListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.DAY_TIME);
         }
@@ -51,7 +70,8 @@ public final class TimeFeature extends Feature {
 
     private void apply() {
         if (overrides != null) {
-            overrides.set(OverrideSlots.DAY_TIME, dayTime(time.get()));
+            Preset chosen = preset.value();
+            overrides.set(OverrideSlots.DAY_TIME, chosen == Preset.HOURS ? dayTime(time.get()) : chosen.ticks);
         }
     }
 }

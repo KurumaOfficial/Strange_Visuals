@@ -10,10 +10,10 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Strange | Наша функция | Что сверить и добавить |
 |---|---|---|
 | Водяной знак | `watermark` (стиль HUD) | сделано: вид Strange — стиль `hud-strange-legacy` (ADR-0023); часть «Время» добавлена |
-| Аспект ратион | `aspectratio` | — |
-| Гамма | `bright` | — |
+| Аспект ратион | `aspectratio` | сделано (ADR-0025): пресеты Strange 1:1, 16:10, 32:9, 2:1 и «Кастомное» (1–3) |
+| Гамма | `bright` | сделано (ADR-0025): режим «Ночное зрение» |
 | Без рендера | `nofire` и слоты `Overrides` | сделано (ADR-0025) |
-| Время суток | `time` | — |
+| Время суток | `time` | сделано (ADR-0025): именованные времена Strange |
 | Китайская шляпа | `chinahat`, вариант «Strange» | сделано (ADR-0025); косметика — потом (B-COSM) |
 | Хит бабл | `hitbubbles` | сделано (ADR-0025) |
 | JumpCircle | `jumpcircles` | сделано (ADR-0025) |
@@ -25,10 +25,10 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Кастомизировать руки | `handtweaks` | сделано (ADR-0025) |
 | Kill Effect | `killeffect` | сделано (ADR-0025) |
 | Shader Hand | `handsshader` | сделано (ADR-0025), включая «Custom Shader» |
-| Фейк игрок | `fakeplayer` | — |
+| Фейк игрок | `fakeplayer` | есть всё: бесконечный тотем, копия брони |
 | Хит Саунд | `hitsounds` | сделано (ADR-0025) |
-| Нейм Протект | `nameprotect` | — |
-| Кастомный туман | `fog` | — |
+| Нейм Протект | `nameprotect` | есть всё («Скрывать в Tab» у Strange ничего не делает) |
+| Кастомный туман | `fog` | есть всё: цвет тумана |
 | Частицы Мира, FireFly | `ambientparticles` | сделано (ADR-0025) |
 | Боксы | `hitboxes` | сделано (ADR-0025) |
 | Custom Crosshair | `crosshair` (стиль HUD) | сделано (ADR-0025) |

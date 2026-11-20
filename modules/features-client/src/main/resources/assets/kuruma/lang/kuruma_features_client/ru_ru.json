@@ -354,5 +354,12 @@
   "feature.addfriend.added": " добавлен :)",
   "feature.addfriend.removed": " удален :(",
   "setting.addfriend.key.name": "Кнопка",
-  "setting.addfriend.key.desc": "Нажмите, глядя на игрока"
+  "setting.addfriend.key.desc": "Нажмите, глядя на игрока",
+  "setting.aspectratio.preset.option.square_1_1": "1:1",
+  "setting.aspectratio.preset.option.wide_16_10": "16:10",
+  "setting.aspectratio.preset.option.super_32_9": "32:9",
+  "setting.aspectratio.preset.option.wide_2_1": "2:1",
+  "setting.aspectratio.preset.option.custom": "Кастомное",
+  "setting.aspectratio.customratio.name": "Кастомное значение",
+  "setting.aspectratio.customratio.desc": "Ширина, делённая на высоту"
 }

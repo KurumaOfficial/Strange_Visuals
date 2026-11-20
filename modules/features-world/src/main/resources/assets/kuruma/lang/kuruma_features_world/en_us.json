@@ -136,5 +136,18 @@
   "setting.gps.shadertheme.option.solaris": "Solaris",
   "setting.gps.shadertheme.option.fractal": "Fractal",
   "setting.gps.shadertheme.option.monsoon": "Monsoon",
-  "setting.gps.shadertheme.option.bloom": "Bloom"
+  "setting.gps.shadertheme.option.bloom": "Bloom",
+  "setting.time.preset.name": "Time of Day",
+  "setting.time.preset.desc": "By hours, or one of Strange named times",
+  "setting.time.preset.option.hours": "By Hours",
+  "setting.time.preset.option.day": "Day",
+  "setting.time.preset.option.sunset": "Sunset",
+  "setting.time.preset.option.sunrise": "Sunrise",
+  "setting.time.preset.option.night": "Night",
+  "setting.time.preset.option.midnight": "Midnight",
+  "setting.time.preset.option.noon": "Noon",
+  "setting.bright.mode.name": "Mode",
+  "setting.bright.mode.desc": "Raise the gamma, or night vision on this client only",
+  "setting.bright.mode.option.gamma": "Gamma",
+  "setting.bright.mode.option.night_vision": "Night Vision"
 }

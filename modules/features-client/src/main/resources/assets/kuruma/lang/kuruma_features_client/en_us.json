@@ -354,5 +354,12 @@
   "feature.addfriend.added": " added :)",
   "feature.addfriend.removed": " removed :(",
   "setting.addfriend.key.name": "Key",
-  "setting.addfriend.key.desc": "Press it while looking at a player"
+  "setting.addfriend.key.desc": "Press it while looking at a player",
+  "setting.aspectratio.preset.option.square_1_1": "1:1",
+  "setting.aspectratio.preset.option.wide_16_10": "16:10",
+  "setting.aspectratio.preset.option.super_32_9": "32:9",
+  "setting.aspectratio.preset.option.wide_2_1": "2:1",
+  "setting.aspectratio.preset.option.custom": "Custom",
+  "setting.aspectratio.customratio.name": "Custom Ratio",
+  "setting.aspectratio.customratio.desc": "Width divided by height"
 }
