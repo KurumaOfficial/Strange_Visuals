@@ -122,7 +122,12 @@ public final class Fonts {
     /** The atlas that draws {@code size} sharply at the current GUI scale. Render thread only. */
     static GlyphAtlas atlas(FontFamily family, float size) {
         double scale = Minecraft.getInstance().getWindow().getGuiScale();
-        int pixels = (int) Math.max(MIN_PIXELS, Math.min(MAX_PIXELS, Math.round(size * scale)));
+        return atlasPixels(family, (int) Math.round(size * scale));
+    }
+
+    /** The atlas of {@code pixels} per em, clamped to the sizes kept. Render thread only. */
+    static GlyphAtlas atlasPixels(FontFamily family, int requested) {
+        int pixels = Math.max(MIN_PIXELS, Math.min(MAX_PIXELS, requested));
         GlyphAtlas[] sizes = ATLASES[family.ordinal()];
         GlyphAtlas atlas = sizes[pixels];
         if (atlas == null) {

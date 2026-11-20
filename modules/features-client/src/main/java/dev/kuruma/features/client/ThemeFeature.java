@@ -2,6 +2,7 @@ package dev.kuruma.features.client;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
+import dev.kuruma.api.client.PanelTheme;
 import dev.kuruma.api.client.Themes;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -30,6 +31,15 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     public enum Mode { SYSTEM, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE, NEON }
 
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
+
+    /** The System style's panel themes: its own ("Стандарт"), silver ("Сильвер") and custom. */
+    public enum PanelPreset { STANDARD, SILVER, CUSTOM }
+
+    /** System's silver theme: fill, border, then the colours of its light controls. */
+    static final float[] SILVER_PANELS = PanelTheme.rgba(
+        0xFFABADB0, 0xFF767673, 0xFF434445, 0xFF212121,
+        0xFFACAEB0, 0xFFBCBDBB, 0x00FFFFFF, 0x00FFFFFF,
+        0xFFABADB0, 0xFF767673, 0xFF434445, 0xFF212121);
 
     static final Palette DARK = new Palette(0xFF1A1A20, 0xFF1E1E24, 0xFF22222A, 0xFF1C1C22, 0xFF181820,
         0xFFD4D4D8, 0xFF878894, 0xFF3A3A42, 0xFF4ADE80, true);
@@ -73,6 +83,34 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final ColorSetting rectDarker = settings().in(custom).color("rectdarkercolor", DARK.rectDarker());
     private final ColorSetting text = settings().in(custom).color("textcolor", DARK.text());
     private final ColorSetting description = settings().in(custom).color("descriptioncolor", DARK.description());
+
+    private final GroupSetting panels = settings().group("systempanels");
+    private final EnumSetting<PanelPreset> panelPreset =
+        settings().in(panels).enumValue("panelpreset", PanelPreset.class, PanelPreset.STANDARD);
+    private final FloatSetting panelScaleX = settings().in(panels).floating("panelscalex", 0.7f, -10.0f, 10.0f);
+    private final FloatSetting panelScaleY = settings().in(panels).floating("panelscaley", -0.4f, -10.0f, 10.0f);
+    private final FloatSetting panelRadius = settings().in(panels).floating("panelradius", 1.9f, 0.0f, 10.0f);
+    private final FloatSetting panelCenterX = settings().in(panels).floating("panelcenterx", 1.0f, 0.0f, 1.0f);
+    private final FloatSetting panelCenterY = settings().in(panels).floating("panelcentery", 0.0f, -10.0f, 10.0f);
+    private final FloatSetting panelNoise = settings().in(panels).floating("panelnoise", 1.0f, 0.0f, 10.0f);
+    private final BooleanSetting panelTextShadow = settings().in(panels).bool("paneltextshadow", true);
+    private final GroupSetting panelCustom =
+        settings().when(() -> panelPreset.value() == PanelPreset.CUSTOM).group("systempanelcustom");
+    private final ColorSetting[] panelColors = {
+        settings().in(panelCustom).color("panelfill1", 0xFF2B2E32),
+        settings().in(panelCustom).color("panelfill2", 0xFF191A1D),
+        settings().in(panelCustom).color("panelfill3", 0xFF0F0F11),
+        settings().in(panelCustom).color("panelfill4", 0xFF040404),
+        settings().in(panelCustom).color("panelborder1", 0xFF484C53),
+        settings().in(panelCustom).color("panelborder2", 0xFF262626),
+        settings().in(panelCustom).color("panelborder3", 0x00101010),
+        settings().in(panelCustom).color("panelborder4", 0x00000000),
+    };
+
+    private final PanelBlend panelBlend = new PanelBlend();
+    private final float[] panelTarget = new float[PanelTheme.SLOTS * 4];
+    private PanelTheme panelTheme = PanelTheme.STANDARD;
+    private long panelMillis = Long.MIN_VALUE;
 
     private final SystemDarkMode system = new SystemDarkMode();
     private final int[] cycle = new int[MultiColor.SLOTS];
@@ -136,6 +174,49 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             case PURPLE -> STRANGE_PURPLE;
             case NEON -> STRANGE_NEON;
         };
+    }
+
+    /**
+     * The panel look now. The colours of the picked theme are blended in as {@link PanelBlend}
+     * describes; the gradient's placement, the grain and the text shadow apply at once.
+     */
+    @Override
+    public synchronized PanelTheme panel() {
+        long now = System.currentTimeMillis();
+        PanelTheme cached = panelTheme;
+        if (now == panelMillis && cached.centerX() == panelCenterX.get() && cached.centerY() == panelCenterY.get()
+            && cached.scaleX() == panelScaleX.get() && cached.scaleY() == panelScaleY.get()
+            && cached.radius() == panelRadius.get() && cached.noise() == panelNoise.get()
+            && cached.textShadow() == panelTextShadow.get()) {
+            return cached;
+        }
+        panelMillis = now;
+        PanelPreset preset = panelPreset.value();
+        switch (preset) {
+            case STANDARD -> System.arraycopy(PanelTheme.STANDARD.colors(), 0, panelTarget, 0, panelTarget.length);
+            case SILVER -> System.arraycopy(SILVER_PANELS, 0, panelTarget, 0, panelTarget.length);
+            case CUSTOM -> {
+                for (int i = 0; i < panelColors.length; i++) {
+                    put(panelTarget, i, panelColors[i].get());
+                }
+                // The light controls take the custom fill, as in the reference.
+                for (int i = 0; i < 4; i++) {
+                    put(panelTarget, PanelTheme.KNOB + i, panelColors[i].get());
+                }
+            }
+        }
+        float[] colors = panelBlend.step(now, preset, panelTarget);
+        PanelTheme next = new PanelTheme(colors, panelCenterX.get(), panelCenterY.get(), panelScaleX.get(),
+            panelScaleY.get(), panelRadius.get(), panelNoise.get(), panelTextShadow.get());
+        panelTheme = next.equals(cached) ? cached : next;
+        return panelTheme;
+    }
+
+    private static void put(float[] colors, int slot, int argb) {
+        colors[slot * 4] = (argb >>> 16 & 0xFF) / 255.0f;
+        colors[slot * 4 + 1] = (argb >>> 8 & 0xFF) / 255.0f;
+        colors[slot * 4 + 2] = (argb & 0xFF) / 255.0f;
+        colors[slot * 4 + 3] = (argb >>> 24) / 255.0f;
     }
 
     /** A Strange Legacy palette: the other roles take the bar colour, made opaque. */

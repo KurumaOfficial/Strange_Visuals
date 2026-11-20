@@ -31,6 +31,8 @@ final class FontFace {
     private final float ascentEm;
     private final float lineHeightEm;
     private final float[] advanceEm;
+    /** Ink box of each character per em, x0, y0, x1, y1 with y up; zeros for an empty glyph. */
+    private final float[] inkEm;
     private final boolean rounded;
     /** Kerning pairs as {@code first << 16 | second}, sorted; empty for SOUP faces. */
     private final int[] kerningPairs;
@@ -42,7 +44,7 @@ final class FontFace {
         this.data = data;
         this.rounded = family.soupMetrics();
         float unitsToEm = STBTruetype.stbtt_ScaleForMappingEmToPixels(info, 1.0f);
-        if (rounded) {
+        if (!family.kerned()) {
             this.kerningPairs = new int[0];
             this.kerningEm = new float[0];
         } else {
@@ -58,12 +60,24 @@ final class FontFace {
             this.ascentEm = ascent.get(0) * unitsToEm;
             this.lineHeightEm = (ascent.get(0) - descent.get(0) + lineGap.get(0)) * unitsToEm;
             this.advanceEm = new float[CharacterSet.size()];
+            this.inkEm = new float[CharacterSet.size() * 4];
             IntBuffer advance = stack.mallocInt(1);
             IntBuffer bearing = stack.mallocInt(1);
+            IntBuffer x0 = stack.mallocInt(1);
+            IntBuffer y0 = stack.mallocInt(1);
+            IntBuffer x1 = stack.mallocInt(1);
+            IntBuffer y1 = stack.mallocInt(1);
             for (int[] range : CharacterSet.ranges()) {
                 for (int codePoint = range[0]; codePoint < range[1]; codePoint++) {
+                    int slot = CharacterSet.slot(codePoint);
                     STBTruetype.stbtt_GetCodepointHMetrics(info, codePoint, advance, bearing);
-                    advanceEm[CharacterSet.slot(codePoint)] = advance.get(0) * unitsToEm;
+                    advanceEm[slot] = advance.get(0) * unitsToEm;
+                    if (STBTruetype.stbtt_GetCodepointBox(info, codePoint, x0, y0, x1, y1)) {
+                        inkEm[slot * 4] = x0.get(0) * unitsToEm;
+                        inkEm[slot * 4 + 1] = y0.get(0) * unitsToEm;
+                        inkEm[slot * 4 + 2] = x1.get(0) * unitsToEm;
+                        inkEm[slot * 4 + 3] = y1.get(0) * unitsToEm;
+                    }
                 }
             }
         }
@@ -92,6 +106,11 @@ final class FontFace {
         } finally {
             info.free();
         }
+    }
+
+    /** The ink box of a character per em: x0, y0, x1, y1 from the pen on the baseline, y up. */
+    float inkEm(int slot, int corner) {
+        return inkEm[slot * 4 + corner];
     }
 
     FontFamily family() {

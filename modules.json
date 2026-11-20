@@ -42,6 +42,10 @@
       "kind": "gui-style"
     },
     {
+      "name": "gui-system",
+      "kind": "gui-style"
+    },
+    {
       "name": "hud-soup",
       "kind": "hud-style"
     },

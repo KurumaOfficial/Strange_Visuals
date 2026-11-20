@@ -98,7 +98,8 @@ public final class GuiTexture {
     private GpuTextureView uploadMipmapped(NativeImage image) {
         int width = image.getWidth();
         int height = image.getHeight();
-        int levels = 32 - Integer.numberOfLeadingZeros(Math.max(width, height));
+        // Down to one pixel along the shorter side: the device takes no level narrower than a pixel.
+        int levels = 32 - Integer.numberOfLeadingZeros(Math.min(width, height));
         GpuDevice device = RenderSystem.getDevice();
         GpuTexture texture = device.createTexture(() -> "kuruma " + resource,
             GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8, width, height, 1, levels);

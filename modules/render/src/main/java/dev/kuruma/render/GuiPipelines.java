@@ -107,6 +107,40 @@ public final class GuiPipelines {
         .withVertexFormat(com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .build();
 
+    /**
+     * The System style's panels and light controls: the shape vertex layout carrying each panel's
+     * size, radius and opacity as exact floats, the theme read from a small texture.
+     */
+    public static final RenderPipeline SYSTEM_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_rect"))
+        .withVertexShader(id("core/system_rect"))
+        .withFragmentShader(id("core/system_rect"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * The System style's text: glyphs of a font atlas, white text shaded from dark at the foot of
+     * each glyph to white, as its reference's text shader does.
+     */
+    public static final RenderPipeline SYSTEM_TEXT = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_text"))
+        .withVertexShader(id("core/system_text"))
+        .withFragmentShader(id("core/system_text"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     private GuiPipelines() {
     }
 

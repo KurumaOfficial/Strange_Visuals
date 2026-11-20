@@ -34,6 +34,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public dev.kuruma.api.client.PanelTheme panel() {
+        return current.panel();
+    }
+
+    @Override
     public java.util.List<Choice> choices() {
         return current.choices();
     }

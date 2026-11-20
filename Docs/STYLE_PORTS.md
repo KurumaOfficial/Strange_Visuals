@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | сделан: модуль `gui-strange-legacy` (ADR-0022) |
 | Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-strange-legacy` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
-| System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | в работе: модуль `gui-system`; сверка функций — `Docs/FEATURE_POOL/system.md` |
+| System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-system` (ADR-0027); открыто — текст MSDF, LiquidGlass, страница тем предметов; сверка функций — `Docs/FEATURE_POOL/system.md` |
 | System HUD | `hud-style` | тот же архив | после GUI: модуль `hud-system` |
 | Strange GUI | `gui-style` | владелец пришлёт | заглушка |
 | Strange HUD | `hud-style` | владелец пришлёт | заглушка |

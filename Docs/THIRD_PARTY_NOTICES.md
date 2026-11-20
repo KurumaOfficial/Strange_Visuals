@@ -11,6 +11,7 @@
 | `modules/render/src/main/resources/assets/kuruma/fonts/inter.ttf`, `inter_bold.ttf` | SOUP `assets/minecraft/fonts/inter.ttf`, `inter_bold.ttf`; гарнитура **Inter** (Rasmus Andersson) | SIL Open Font License 1.1 | Перенесены 2026-11-16 вместе с переписанным `render` (ADR-0009). Атласы глифов строятся из них при запуске; файлов атласов в репозитории больше нет |
 | `modules/render/src/main/resources/assets/kuruma/fonts/inter_medium.ttf` | Strange Legacy `assets/strange/fonts/medium.ttf`; гарнитура **Inter Medium** (The Inter Project Authors) | SIL Open Font License 1.1 | Стиль меню Strange Legacy (ADR-0022), 2026-11-16 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/rubik_medium.ttf` | Strange Visuals 1.6.0 `assets/strange/fonts/rubik-medium.ttf`; гарнитура **Rubik Medium** (The Rubik Project Authors) | SIL Open Font License 1.1 | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium.ttf` | Репозиторий проекта Unbounded (`googlefonts/unbounded`, `fonts/ttf/Unbounded-Medium.ttf`, версия 1.701); гарнитура **Unbounded Medium** (The Unbounded Project Authors) — та же, что в атласе System DLC | SIL Open Font License 1.1 | Стиль меню System (ADR-0027), 2026-11-21 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/*.kern` | Таблицы парного кернинга, выведенные HarfBuzz (`tools/fonts/make_kerning.py`) из файлов шрифтов выше | производные шрифтов, SIL OFL 1.1 | ADR-0023, 2026-11-16 |
 | Иконки HUD `modules/hud-strange-legacy/src/main/resources/assets/kuruma/textures/hud/strange_legacy/**` (12 файлов) | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца, как с SOUP | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/shulker_preview/background.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/shulker_box_tooltip.png` (переведена в RGBA) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Просмотр шалкеров (ADR-0024), 2026-11-16 |
@@ -46,16 +47,69 @@
 | Стрелки и метка GPS `modules/hud-soup/src/main/resources/assets/kuruma/textures/hud/gps/{arrow_fill,arrow_outline,loc}.png` | `_soup_ref/.../textures/arrows/*.png`, `.../textures/loc.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Gps, сессия 2026-11-16 |
 | Иконки меню `modules/gui-strange-legacy/src/main/resources/assets/kuruma/textures/gui/strange_legacy/{person,menu,plus,close}.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Друзья и конфиги в меню Strange Legacy (ADR-0026), 2026-11-16 |
 | Не сторонние: иконки HUD Strange Legacy `.../textures/hud/strange_legacy/{bell,clock,cpu,fps,ping,ram,server,role,coord}.png`, `.../gps/{arrow_fill,arrow_outline}.png` | Нарисованы скриптом `tools/icons/strange_hud_icons.py` | Свои | Единый стиль иконок Strange Legacy (ADR-0026); `coord.png` эталона заменён своей — эталонная была блёклой 16-пиксельной картинкой не в стиле набора |
+| Значки меню System `modules/gui-system/src/main/resources/assets/kuruma/textures/gui/system/icons/*.png` (кроме `left.png`, `right.png`) | Нарисованы скриптом `tools/icons/system_icons.py` из SVG набора **Lucide** (`lucide-static` 1.77.0, Lucide Icons and Contributors) | ISC License | Стиль меню System (ADR-0027), 2026-11-21 |
+| Не сторонние: треугольники ползунка System `.../textures/gui/system/icons/{left,right}.png` | Нарисованы скриптом `tools/icons/system_icons.py` по размеру чернил глифов эталона | Свои | Стиль меню System (ADR-0027) |
 | Тексты интерфейса: названия и описания функций, настроек, групп, вариантов, категорий (`assets/kuruma/lang/<модуль>/{en_us,ru_ru}.json`) | `_soup_ref/.../lang/{en_us,ru_ru}.ini` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Перенесены строки для функций, которые есть в Kuruma; ключи — свои (`feature.*`, `setting.*`) |
 | 33 цвета готовых образцов палитры (`ColorPicker.SWATCHES`) | `_soup_ref/.../ColorSetting.java`, `DEFAULT_PRESETS` | Значения цветов SOUP; решение владельца о переносе ассетов | Данные, не код: перечень цветов |
 
 Требование OFL: при распространении шрифта сохраняется уведомление об авторстве гарнитуры. Полный текст лицензии — <https://openfontlicense.org>.
+
+Лицензия Lucide (ISC) требует сохранять уведомление в копиях; её текст:
+
+```
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие
   файлы получат строку в первой таблице с путём в SOUP и ссылкой на решение владельца.
 - Кода SOUP, Holo RECODE и `limbo`: он не переносится по правилам проекта.
+- Кода, шейдеров и ассетов System DLC by DENTO: стиль System перенесён по виду и формулам своим
+  кодом (ADR-0027); его атлас шрифта и атлас значков не используются, шейдеры эталона только
+  читаются инструментами проверки `tools/verify/` и в сборку не входят.
 
 ## Исправление записи 2026-11-16
 

@@ -1,0 +1,20 @@
+{
+  "style.gui.system.name": "System",
+  "style.gui.system.desc": "Широкое тёмное меню System DLC с затенёнными панелями",
+  "gui.system.page.all": "Все",
+  "gui.system.page.friends": "Друзья",
+  "gui.system.page.configs": "Конфиги",
+  "gui.system.profile.offline": "Меню",
+  "gui.system.search": "Поиск...",
+  "gui.system.search.empty": "Ничего не найдено",
+  "gui.system.favourites.empty": "Здесь пока нет избранных модулей",
+  "gui.system.card.empty1": "Здесь пока нет",
+  "gui.system.card.empty2": "настроек",
+  "gui.system.bind.prompt": "Нажмите любую кнопку...",
+  "gui.system.bind.none": "Нет",
+  "gui.system.friends.placeholder": "Ник друга...",
+  "gui.system.friends.empty": "Здесь будет список друзей",
+  "gui.system.configs.placeholder": "Название конфига...",
+  "gui.system.configs.empty": "Здесь будут ваши конфиги",
+  "gui.system.configs.active": "активен"
+}
