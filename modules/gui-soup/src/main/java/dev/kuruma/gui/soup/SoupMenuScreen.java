@@ -780,6 +780,31 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         windows.add(new GroupWindow(group, this, (int) x, (int) y));
     }
 
+    @Override
+    public void toggleItemThemes(dev.kuruma.api.setting.ItemThemesSetting setting, double mouseX, double mouseY) {
+        for (MenuWindow window : windows) {
+            if (window instanceof ItemThemesWindow open && open.setting == setting && !open.closing()) {
+                sound("gui_close", 1.0f, 1.5f);
+                open.close();
+                return;
+            }
+        }
+        sound("gui_open", 1.0f, 1.5f);
+        float x = (float) Math.max(0, Math.min(mouseX + 5, width - ItemThemesWindow.WIDTH));
+        float y = (float) Math.max(0, Math.min(mouseY + 5, height - ItemThemesWindow.HEIGHT));
+        windows.add(new ItemThemesWindow(setting, this, (int) x, (int) y));
+    }
+
+    @Override
+    public boolean itemThemesOpen(dev.kuruma.api.setting.ItemThemesSetting setting) {
+        for (MenuWindow window : windows) {
+            if (window instanceof ItemThemesWindow open && open.setting == setting && !open.closing()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Closes the window of {@code group} and the windows of every group inside it. */
     private void closeGroup(GroupSetting group) {
         for (Setting<?> child : group.children()) {

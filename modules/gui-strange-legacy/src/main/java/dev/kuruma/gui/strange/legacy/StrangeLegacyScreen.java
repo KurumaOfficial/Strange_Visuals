@@ -50,7 +50,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
     private static final GuiTexture MENU = Paint.texture("menu");
 
     /** What the list shows. */
-    private enum Page { FEATURES, THEMES, FRIENDS, CONFIGS }
+    private enum Page { FEATURES, THEMES, FRIENDS, CONFIGS, ITEMS }
     private static final GuiTexture LOGO = Paint.texture("logo");
     private static final Map<FeatureCategory, GuiTexture> ICONS = new EnumMap<>(FeatureCategory.class);
     private static final String[] STRANGE_THEMES = {
@@ -77,6 +77,8 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
     private final Field search = new Field(codePoint -> true, 32);
     private final FriendsPage friendsPage;
     private final ProfilesPage profilesPage;
+    /** The page of the theme-per-item setting being edited, while it is open. */
+    private ItemThemesPage itemsPage;
     private Page page = Page.FEATURES;
     private long lastCopy;
     private long lastPaste;
@@ -215,6 +217,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
             case THEMES -> drawThemes(theme);
             case FEATURES -> drawFeatures(mouseX, mouseY);
             case FRIENDS, CONFIGS -> drawNames(namesPage(), mouseX, mouseY);
+            case ITEMS -> drawItems(mouseX, mouseY);
         }
     }
 
@@ -293,6 +296,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         return switch (page) {
             case FRIENDS -> lang("gui.strange_legacy.friends");
             case CONFIGS -> lang("gui.strange_legacy.configs");
+            case ITEMS -> lang(itemsPage.setting.nameKey());
             case THEMES -> tabName(null);
             case FEATURES -> tabName(tab);
         };
@@ -331,6 +335,25 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         float content = names.draw(paint, listX, listY + scroll, mouseX, mouseY);
         scrollMax = -content + listHeight;
         paint.graphics.disableScissor();
+    }
+
+    private void drawItems(int mouseX, int mouseY) {
+        float listX = x + 7;
+        float listY = y + LIST_TOP;
+        float listHeight = HEIGHT - LIST_TOP - 7;
+        paint.graphics.enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
+        scroll = ease(scroll, scrollTarget, 0.08f);
+        float content = itemsPage.draw(paint, listX, listY + scroll, listY, listHeight, mouseX, mouseY);
+        scrollMax = -content + listHeight;
+        paint.graphics.disableScissor();
+    }
+
+    /** Opens the page of a theme-per-item setting (its row's button). */
+    void openItemThemes(dev.kuruma.api.setting.ItemThemesSetting setting) {
+        search.clear();
+        search.typing = false;
+        itemsPage = new ItemThemesPage(this, setting);
+        show(Page.ITEMS);
     }
 
     private void drawFeatures(int mouseX, int mouseY) {
@@ -470,6 +493,14 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         }
         if (shownPage() == Page.THEMES) {
             clickTheme(mouseX, mouseY);
+            return true;
+        }
+        if (shownPage() == Page.ITEMS) {
+            if (!Row.inside(mouseX, mouseY, x + 7, y + LIST_TOP, CARD_WIDTH, HEIGHT - LIST_TOP - 7)) {
+                itemsPage.stopTyping();
+            } else if (itemsPage.click(mouseX, mouseY, x + 7, y + LIST_TOP + scroll, button)) {
+                show(Page.FEATURES);
+            }
             return true;
         }
         float listY = y + LIST_TOP;
@@ -618,6 +649,9 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         if (names != null && names.typing() && names.key(key)) {
             return true;
         }
+        if (shownPage() == Page.ITEMS && itemsPage.typing() && itemsPage.key(key)) {
+            return true;
+        }
         if (event.hasControlDown() && key == GLFW.GLFW_KEY_C && copyHoveredCard()) {
             return true;
         }
@@ -702,6 +736,9 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         if (names != null && names.typing()) {
             return names.type(event.codepoint());
         }
+        if (shownPage() == Page.ITEMS && itemsPage.typing()) {
+            return itemsPage.type(event.codepoint());
+        }
         for (List<Row> list : rows.values()) {
             for (Row row : list) {
                 if (row.listening() && row.type(event.codepoint())) {
@@ -735,7 +772,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
             case THEMES -> "themes";
             case FRIENDS -> "friends";
             case CONFIGS -> "configs";
-            case FEATURES -> "";
+            case FEATURES, ITEMS -> "";
         };
         return new MenuState(tab == null ? FeatureCategory.VISUALS : tab, name, search.text, -scroll);
     }

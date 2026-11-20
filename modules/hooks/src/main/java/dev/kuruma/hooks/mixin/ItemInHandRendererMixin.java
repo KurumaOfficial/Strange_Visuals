@@ -27,12 +27,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>For an ordinary held item vanilla first raises the hand by the equip progress
  * ({@code applyItemArmTransform}, the fifth call) and then, for whacking items, swings it
  * ({@code swingArm}, the third call). A replacing swing takes both places, as the reference's did.
+ *
+ * <p>When a hand pass listener asks for split hands ({@link dev.kuruma.api.client.HandPass}), each
+ * hand is drawn to the screen as soon as it is submitted and reported, before the next one.
  */
 @Mixin(ItemInHandRenderer.class)
 abstract class ItemInHandRendererMixin {
 
     @Unique
     private boolean kuruma$swingReplaced;
+    @Unique
+    private boolean kuruma$splitHands;
+
+    @Inject(method = "renderHandsWithItems", at = @At("HEAD"))
+    private void kuruma$askSplit(float partialTick, PoseStack pose, SubmitNodeCollector collector,
+                                 net.minecraft.client.player.LocalPlayer player, int light, CallbackInfo callbackInfo) {
+        kuruma$splitHands = RuntimeBridge.splitHands();
+    }
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
         target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
@@ -102,11 +113,17 @@ abstract class ItemInHandRendererMixin {
         dev.kuruma.api.client.ViewSway sway = RuntimeBridge.override(OverrideSlots.VIEW_SWAY);
         if (sway == null) {
             original.call(renderer, player, partialTick, pitch, hand, swing, item, equip, pose, collector, light);
-            return;
+        } else {
+            pose.pushPose();
+            sway.applyToHand(pose);
+            original.call(renderer, player, partialTick, pitch, hand, swing, item, equip, pose, collector, light);
+            pose.popPose();
         }
-        pose.pushPose();
-        sway.applyToHand(pose);
-        original.call(renderer, player, partialTick, pitch, hand, swing, item, equip, pose, collector, light);
-        pose.popPose();
+        if (kuruma$splitHands) {
+            net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+            minecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+            minecraft.renderBuffers().bufferSource().endBatch();
+            RuntimeBridge.handDrawn(hand == InteractionHand.MAIN_HAND, item);
+        }
     }
 }

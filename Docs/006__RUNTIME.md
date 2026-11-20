@@ -104,7 +104,7 @@
 | `EntityHitboxDebugRendererMixin` | `showHitboxes` | замена вида хитбоксов |
 | `AvatarRendererMixin` | конструктор `AvatarRenderer` | слой `PlayerDecorations` (ADR-0016) |
 | `LivingEntityMixin` | `jumpFromGround` `HEAD`; `getCurrentSwingDuration` | `Jumps`; длина взмаха (ADR-0017) |
-| `ItemInHandRendererMixin` | `renderArmWithItem` | `HandTransform` (ADR-0017) |
+| `ItemInHandRendererMixin` | `renderArmWithItem`; `renderHandsWithItems` | `HandTransform` (ADR-0017); раздельные руки `HandPass` (ADR-0020) |
 | `EndCrystalRendererMixin` | `submit` | `CrystalLook` (ADR-0017) |
 | `PlayerTabOverlayMixin` | фон слота и выборка записи в `render` | подсветка друзей (TabList) |
 | `StringDecomposerMixin` | разбор строк | фильтр имён (NameProtect) |

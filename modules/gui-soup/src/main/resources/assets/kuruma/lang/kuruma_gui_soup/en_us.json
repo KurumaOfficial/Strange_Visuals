@@ -21,5 +21,11 @@
   "gui.soup.configs.no_match_title": "No matches",
   "gui.soup.configs.no_match_subtitle": "Try another search",
   "gui.soup.configs.active": " (Active)",
-  "gui.soup.home": "Home"
+  "gui.soup.home": "Home",
+  "gui.soup.items.placeholder": "Search by name or id",
+  "gui.soup.items.empty": "Nothing found",
+  "gui.soup.items.choose": "Choose an item\non the left",
+  "gui.soup.items.global": "Global",
+  "gui.soup.items.global_state": "Global theme",
+  "gui.soup.items.own": "Own theme"
 }

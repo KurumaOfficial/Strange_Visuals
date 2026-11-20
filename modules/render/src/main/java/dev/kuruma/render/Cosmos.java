@@ -90,7 +90,7 @@ public final class Cosmos {
         .withDepthWrite(false)
         .withoutBlend()
         .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-        .withSampler("BeforeSampler").withSampler("AfterSampler").withSampler("DepthSampler")
+        .withSampler("BeforeSampler").withSampler("AfterSampler").withSampler("DepthSampler").withSampler("ExcludeSampler")
         .build();
     private static final RenderPipeline BLUR_DOWN = blur("glass_down");
     private static final RenderPipeline BLUR_UP = blur("glass_up");
@@ -116,6 +116,8 @@ public final class Cosmos {
     private static Copy scene;
     private static Copy after;
     private static Copy mask;
+    /** What a hand painted earlier this frame covers, kept out of the next hand's mask; clear otherwise. */
+    private static Copy exclude;
     private static GpuBuffer uniform;
     private static boolean begun;
 
@@ -176,6 +178,42 @@ public final class Cosmos {
     }
 
     /** As {@link #end(Look)}, for the hand drawn since {@link #begin()}. */
+    /**
+     * As {@link #begin()}, for the hand: also forgets what hands painted earlier frames kept out
+     * ({@link #endHandPart}). Call it where the hand pass begins.
+     */
+    public static void beginHand() {
+        begin();
+        if (!begun) {
+            return;
+        }
+        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+        exclude = Copy.fit(exclude, "kuruma cosmos: painted hands", target, true);
+        RenderSystem.getDevice().createCommandEncoder().clearColorTexture(exclude.texture, 0);
+    }
+
+    /**
+     * Paints the hand drawn since {@link #beginHand()} (or the last part) with {@code look}, keeps its
+     * mask out of the next hand's, and begins again for the next hand: for hands painted one by one
+     * with different looks. The depth buffer still holds the earlier hands, so their pixels would
+     * count again; the kept mask takes them out.
+     */
+    public static void endHandPart(Look look) {
+        RenderTarget target = mask(true);
+        if (target == null) {
+            return;
+        }
+        paint(look, target);
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(mask.texture, exclude.texture, 0, 0, 0, 0, 0,
+            target.width, target.height);
+        begin();
+    }
+
+    /** Drops a begin with nothing to end: the screen is left as it is. */
+    public static void cancel() {
+        begun = false;
+    }
+
     public static void endHand(Look look) {
         RenderTarget target = mask(true);
         if (target != null) {
@@ -307,6 +345,8 @@ public final class Cosmos {
             pass.bindTexture("AfterSampler", after.view, sampler);
             if (hand) {
                 pass.bindTexture("DepthSampler", target.getDepthTextureView(), sampler);
+                exclude = Copy.fit(exclude, "kuruma cosmos: painted hands", target, true);
+                pass.bindTexture("ExcludeSampler", exclude.view, sampler);
             }
             pass.draw(0, 3);
         }
@@ -466,8 +506,8 @@ public final class Cosmos {
                 current.texture.close();
             }
             GpuDevice device = RenderSystem.getDevice();
-            int usage = GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_SRC
-                | (drawnInto ? GpuTexture.USAGE_RENDER_ATTACHMENT : GpuTexture.USAGE_COPY_DST);
+            int usage = GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST
+                | (drawnInto ? GpuTexture.USAGE_RENDER_ATTACHMENT : 0);
             GpuTexture texture = device.createTexture(() -> label, usage, TextureFormat.RGBA8, target.width, target.height, 1, 1);
             return new Copy(texture, device.createTextureView(texture));
         }

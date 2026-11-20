@@ -24,7 +24,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | GPS | `gps`, вариант «Strange» | сделано (ADR-0025): маркер, карточка на краю, линия маршрута, авто GPS |
 | Кастомизировать руки | `handtweaks` | сделано (ADR-0025) |
 | Kill Effect | `killeffect` | сделано (ADR-0025) |
-| Shader Hand | `handsshader` | сделано (ADR-0025), кроме «Custom Shader» — профилей на предмет |
+| Shader Hand | `handsshader` | сделано (ADR-0025), включая «Custom Shader» |
 | Фейк игрок | `fakeplayer` | — |
 | Хит Саунд | `hitsounds` | сделано (ADR-0025) |
 | Нейм Протект | `nameprotect` | — |

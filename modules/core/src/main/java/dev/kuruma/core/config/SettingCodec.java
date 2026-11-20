@@ -2,7 +2,9 @@ package dev.kuruma.core.config;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.DynamicSelectSetting;
@@ -10,6 +12,9 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.IntSetting;
+import dev.kuruma.api.setting.ItemTheme;
+import dev.kuruma.api.setting.ItemThemes;
+import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
@@ -17,7 +22,10 @@ import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.StringSetting;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +40,9 @@ import org.slf4j.LoggerFactory;
  *   <tr><td>string, enum, dynamic select</td><td>string; an enum is its constant name</td></tr>
  *   <tr><td>multi-colour</td><td>array of exactly four integers</td></tr>
  *   <tr><td>multi-select</td><td>array of constant names in selection order</td></tr>
+ *   <tr><td>item themes</td><td>object by item id; each an object with {@code theme} (constant name)
+ *     and, if set, {@code tintColor} ({@code "#RRGGBB"}), {@code tintMix}, {@code pulseAlpha},
+ *     {@code pulseEffectOnly}</td></tr>
  * </table>
  */
 public final class SettingCodec {
@@ -66,6 +77,7 @@ public final class SettingCodec {
             case MultiSelectSetting<?> s -> encodeNames(s.value().selected());
             case DynamicSelectSetting s -> new JsonPrimitive(s.value());
             case GroupSetting s -> new JsonPrimitive(s.get());
+            case ItemThemesSetting s -> encodeItemThemes(s.value());
         };
     }
 
@@ -86,6 +98,7 @@ public final class SettingCodec {
             case MultiSelectSetting<?> s -> decodeSelection(s, json);
             case DynamicSelectSetting s -> decodeDynamic(s, json);
             case GroupSetting s -> decodeGroup(s, json);
+            case ItemThemesSetting s -> decodeItemThemes(s, json);
         };
         if (result == Result.REJECTED) {
             // Resetting a group would reset the settings in it too; only its toggle is stored here.
@@ -225,6 +238,109 @@ public final class SettingCodec {
         }
         setting.set(stored);
         return Result.APPLIED;
+    }
+
+    private static JsonObject encodeItemThemes(ItemThemes themes) {
+        JsonObject out = new JsonObject();
+        for (Map.Entry<String, ItemTheme> entry : themes.asMap().entrySet()) {
+            ItemTheme theme = entry.getValue();
+            JsonObject one = new JsonObject();
+            one.addProperty("theme", theme.theme().name());
+            if (theme.tint() != null) {
+                one.addProperty("tintColor", String.format(Locale.ROOT, "#%06X", theme.tint() & 0xFFFFFF));
+            }
+            if (theme.tintMix() != null) {
+                one.addProperty("tintMix", theme.tintMix());
+            }
+            if (theme.pulseAlpha() != null) {
+                one.addProperty("pulseAlpha", theme.pulseAlpha());
+            }
+            if (theme.pulseOnly() != null) {
+                one.addProperty("pulseEffectOnly", theme.pulseOnly());
+            }
+            out.add(entry.getKey(), one);
+        }
+        return out;
+    }
+
+    /** Items that are not items, unknown themes and repeated items are dropped; so are bad optional values. */
+    private static Result decodeItemThemes(ItemThemesSetting setting, JsonElement json) {
+        if (!(json instanceof JsonObject object)) {
+            return Result.REJECTED;
+        }
+        boolean repaired = false;
+        Map<String, ItemTheme> kept = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+            String id = ItemThemes.normalise(entry.getKey());
+            if (id == null || kept.containsKey(id) || !(entry.getValue() instanceof JsonObject one)) {
+                repaired = true;
+                continue;
+            }
+            repaired |= !id.equals(entry.getKey());
+            StrangeShaderTheme theme = one.get("theme") instanceof JsonPrimitive name && name.isString()
+                ? byName(List.of(StrangeShaderTheme.values()), name.getAsString())
+                : null;
+            if (theme == null) {
+                repaired = true;
+                continue;
+            }
+            Integer tint = null;
+            if (one.has("tintColor")) {
+                tint = hexColor(one.get("tintColor"));
+                repaired |= tint == null;
+            }
+            Float tintMix = null;
+            if (one.has("tintMix")) {
+                tintMix = finite(one.get("tintMix"));
+                repaired |= tintMix == null || tintMix < 0 || tintMix > 1;
+            }
+            Float pulseAlpha = null;
+            if (one.has("pulseAlpha")) {
+                pulseAlpha = finite(one.get("pulseAlpha"));
+                repaired |= pulseAlpha == null || pulseAlpha < 0;
+            }
+            Boolean pulseOnly = null;
+            if (one.has("pulseEffectOnly")) {
+                if (one.get("pulseEffectOnly") instanceof JsonPrimitive flag && flag.isBoolean()) {
+                    pulseOnly = flag.getAsBoolean();
+                } else {
+                    repaired = true;
+                }
+            }
+            kept.put(id, new ItemTheme(theme, tint, tintMix, pulseAlpha, pulseOnly));
+        }
+        setting.set(ItemThemes.of(kept));
+        return repaired ? Result.REPAIRED : Result.APPLIED;
+    }
+
+    private static Integer hexColor(JsonElement json) {
+        if (!(json instanceof JsonPrimitive primitive) || !primitive.isString()) {
+            return null;
+        }
+        String text = primitive.getAsString().strip();
+        if (text.startsWith("#")) {
+            text = text.substring(1);
+        }
+        if (text.length() != 6) {
+            return null;
+        }
+        int rgb = 0;
+        for (int i = 0; i < 6; i++) {
+            int digit = Character.digit(text.charAt(i), 16);
+            if (digit < 0) {
+                return null;
+            }
+            rgb = rgb << 4 | digit;
+        }
+        return 0xFF000000 | rgb;
+    }
+
+    private static Float finite(JsonElement json) {
+        if (!(json instanceof JsonPrimitive primitive) || !primitive.isNumber()) {
+            return null;
+        }
+        float value = primitive.getAsFloat();
+        return Float.isFinite(value) ? value : null;
     }
 
     private static JsonArray encodeColors(MultiColor colors) {

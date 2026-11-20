@@ -21,5 +21,11 @@
   "gui.soup.configs.no_match_title": "Нет совпадений",
   "gui.soup.configs.no_match_subtitle": "Попробуйте другой запрос",
   "gui.soup.configs.active": " (Активен)",
-  "gui.soup.home": "Главная"
+  "gui.soup.home": "Главная",
+  "gui.soup.items.placeholder": "Поиск по названию или id",
+  "gui.soup.items.empty": "Ничего не найдено",
+  "gui.soup.items.choose": "Выберите предмет\nслева",
+  "gui.soup.items.global": "Общая",
+  "gui.soup.items.global_state": "Общая тема",
+  "gui.soup.items.own": "Своя тема"
 }

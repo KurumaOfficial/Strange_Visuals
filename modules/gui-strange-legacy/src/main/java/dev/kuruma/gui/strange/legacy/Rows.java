@@ -58,6 +58,8 @@ final class Rows {
                 case StringSetting text -> new Text(text, screen);
                 case ColorSetting color -> new Hue(color, color::get, color::set, screen.lang(color.nameKey()), screen);
                 case MultiColorSetting colors -> null;
+                case dev.kuruma.api.setting.ItemThemesSetting items -> new Button(items, () -> screen.openItemThemes(items),
+                    screen.lang("gui.strange_legacy.items.open"), screen);
                 default -> null;
             };
             if (row != null) {
@@ -148,6 +150,36 @@ final class Rows {
         void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 88, y + 4, 10, 10)) {
                 set.accept(!value.get());
+            }
+        }
+    }
+
+    // --- button ----------------------------------------------------------------------------------
+
+    /** The reference's button row: the name, then a bar-coloured control with its label and a gear. */
+    static final class Button extends Row {
+        private static final GuiTexture GEAR = Paint.texture("settings");
+        private final Runnable action;
+        private final String label;
+
+        Button(Setting<?> setting, Runnable action, String label, StrangeLegacyScreen screen) {
+            super(setting, screen);
+            this.action = action;
+            this.label = label;
+        }
+
+        @Override
+        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+            paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
+            paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
+            paint.image(GEAR, x + 88, y + 4, 10, 10, paint.text());
+            paint.text(TEXT, cut(label, VALUE_CHARS), x + 61, y + 11, paint.text());
+        }
+
+        @Override
+        void click(double mouseX, double mouseY, float x, float y, int button) {
+            if (button == 0 && inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
+                action.run();
             }
         }
     }

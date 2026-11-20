@@ -502,6 +502,18 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Whether a hand pass listener wants each hand drawn and reported on its own this frame. */
+    public static boolean splitHands() {
+        return KurumaRuntime.isReady() && KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).splitHands();
+    }
+
+    /** One hand was drawn to the screen on its own. */
+    public static void handDrawn(boolean mainHand, net.minecraft.world.item.ItemStack item) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).handDrawn(mainHand, item);
+        }
+    }
+
     /** Vanilla has drawn the first-person hand (ADR-0020). */
     public static void afterHand() {
         if (KurumaRuntime.isReady()) {

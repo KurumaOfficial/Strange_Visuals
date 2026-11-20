@@ -22,5 +22,9 @@
   "gui.strange_legacy.configs.hint": "Click load · RMB rename",
   "gui.strange_legacy.configs.hint_exists": "Enter load · Del delete",
   "gui.strange_legacy.configs.hint_new": "Enter save as new",
-  "gui.strange_legacy.configs.active": "ACTIVE"
+  "gui.strange_legacy.configs.active": "ACTIVE",
+  "gui.strange_legacy.items.placeholder": "Search by name or id...",
+  "gui.strange_legacy.items.global": "Global",
+  "gui.strange_legacy.items.own": "Own theme",
+  "gui.strange_legacy.items.open": "Open"
 }

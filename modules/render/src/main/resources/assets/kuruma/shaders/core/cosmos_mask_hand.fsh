@@ -1,11 +1,13 @@
 #version 330
 
 // Kuruma cosmos mask for the hand: where the hand drawing changed the scene - its colour, or the
-// depth vanilla cleared to 1 for the hand - eased and widened by a pixel, as cosmos_mask.
+// depth vanilla cleared to 1 for the hand - eased and widened by a pixel, as cosmos_mask; less what
+// a hand painted before it this frame covers (ExcludeSampler, clear when none was).
 
 uniform sampler2D BeforeSampler;
 uniform sampler2D AfterSampler;
 uniform sampler2D DepthSampler;
+uniform sampler2D ExcludeSampler;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -30,5 +32,5 @@ void main() {
         }
     }
     float mask = smoothstep(0.08, 0.92, mix(center, around, 0.45));
-    fragColor = vec4(mask);
+    fragColor = vec4(mask * (1.0 - texture(ExcludeSampler, texCoord).r));
 }

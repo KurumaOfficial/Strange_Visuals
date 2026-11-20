@@ -39,7 +39,8 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     public enum Variant { SOUP, STRANGE }
 
     /** Strange's modes: its glass, or a shader theme. */
-    public enum StrangeMode { GLASS, SHADER }
+    /** Strange's glass, its shader theme, or its theme per held item ("Custom Shader"). */
+    public enum StrangeMode { GLASS, SHADER, CUSTOM }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
@@ -115,7 +116,8 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final EnumSetting<StrangeMode> strangeMode = settings().in(strangeGroup)
         .enumValue("strangemode", StrangeMode.class, StrangeMode.GLASS);
     private final BooleanSupplier strangeGlass = () -> strangeMode.value() == StrangeMode.GLASS;
-    private final BooleanSupplier strangeShader = () -> strangeMode.value() == StrangeMode.SHADER;
+    private final BooleanSupplier strangeShader = () -> strangeMode.value() != StrangeMode.GLASS;
+    private final BooleanSupplier strangeCustom = () -> strangeMode.value() == StrangeMode.CUSTOM;
     private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(strangeShader)
         .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
     private final FloatSetting blurRadius = settings().in(strangeGroup).when(strangeGlass).floating("blurradius", 2.5f, 0.5f, 10.0f);
@@ -145,7 +147,12 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final BooleanSupplier pulseTheme = () -> strangeShader.getAsBoolean() && shaderTheme.value().pulse();
     private final FloatSetting pulseAlpha = settings().in(strangeGroup).when(pulseTheme).floating("pulsealpha", 0.75f, 0.05f, 1.5f);
     private final BooleanSetting pulseOnly = settings().in(strangeGroup).when(pulseTheme).bool("pulseeffectonly", false);
+    /** Strange's default item profiles (its item-shaders.json as it first writes it). */
+    private final dev.kuruma.api.setting.ItemThemesSetting itemThemes = settings().in(strangeGroup).when(strangeCustom)
+        .itemThemes("itemthemes", strangeProfiles());
     private boolean strangeHand;
+    /** This frame paints each hand on its own: their items have different themes. */
+    private boolean splitThisFrame;
 
     private final HandEffects.Params first = new HandEffects.Params();
     private final HandEffects.Params second = new HandEffects.Params();
@@ -155,6 +162,18 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     public HandsShaderFeature() {
         super("handsshader", FeatureCategory.VISUALS);
+    }
+
+    /** Strange's three default profiles, in its order. */
+    private static dev.kuruma.api.setting.ItemThemes strangeProfiles() {
+        java.util.Map<String, dev.kuruma.api.setting.ItemTheme> profiles = new java.util.LinkedHashMap<>();
+        profiles.put("minecraft:diamond_sword",
+            new dev.kuruma.api.setting.ItemTheme(StrangeShaderTheme.COSMOS, 0x8473FF, 0.18f, null, null));
+        profiles.put("minecraft:netherite_sword",
+            new dev.kuruma.api.setting.ItemTheme(StrangeShaderTheme.AURORA, 0x7BF5D2, 0.22f, null, null));
+        profiles.put("minecraft:totem_of_undying",
+            new dev.kuruma.api.setting.ItemTheme(StrangeShaderTheme.PLASMA, 0xFFD27C, 0.30f, 0.85f, true));
+        return dev.kuruma.api.setting.ItemThemes.of(profiles);
     }
 
     /** Whether an effect's settings matter: it is the main effect, or one of the two blended. */
@@ -187,8 +206,12 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     @Override
     public void beforeHand() {
         strangeHand = strange.getAsBoolean() && handDrawn() && !EffectLimits.of(overrides).skipHandShaders();
+        splitThisFrame = false;
         if (strangeHand) {
-            dev.kuruma.render.Cosmos.begin();
+            dev.kuruma.render.Cosmos.beginHand();
+            Minecraft minecraft = Minecraft.getInstance();
+            splitThisFrame = strangeCustom.getAsBoolean() && minecraft.player != null
+                && !java.util.Objects.equals(profile(minecraft.player.getMainHandItem()), profile(minecraft.player.getOffhandItem()));
             return;
         }
         // As the reference, glass chosen as the main effect with the hand hidden hides it in both modes.
@@ -204,7 +227,13 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
         if (strange.getAsBoolean()) {
             if (strangeHand) {
                 strangeHand = false;
-                strangeAfterHand();
+                if (splitThisFrame) {
+                    // Each hand was painted as it was drawn; the begin for a next hand is not needed.
+                    splitThisFrame = false;
+                    dev.kuruma.render.Cosmos.cancel();
+                } else {
+                    strangeAfterHand();
+                }
             }
             return;
         }
@@ -238,15 +267,51 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
                 handGlow.get() ? handGlowStrength.get() : 0));
             return;
         }
-        StrangeShaderTheme theme = shaderTheme.value();
+        Minecraft minecraft = Minecraft.getInstance();
+        dev.kuruma.render.Cosmos.endHand(shaderLook(minecraft.player == null ? null : profile(minecraft.player.getMainHandItem())));
+    }
+
+    @Override
+    public boolean splitHands() {
+        return strangeHand && splitThisFrame;
+    }
+
+    /** With split hands: paints the hand just drawn with its item's theme. */
+    @Override
+    public void handDrawn(boolean mainHand, net.minecraft.world.item.ItemStack item) {
+        if (strangeHand && splitThisFrame) {
+            dev.kuruma.render.Cosmos.endHandPart(shaderLook(profile(item)));
+        }
+    }
+
+    /** The item's own theme in "Custom Shader", or {@code null}: the feature's theme then. */
+    private dev.kuruma.api.setting.ItemTheme profile(net.minecraft.world.item.ItemStack item) {
+        if (!strangeCustom.getAsBoolean() || item == null || item.isEmpty()) {
+            return null;
+        }
+        return itemThemes.value().get(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
+    }
+
+    /**
+     * The shader look, as Strange works it out: the item's theme and its tint, mix and pulse values
+     * where it has them, the feature's otherwise; with an item profile the accent mixes at least as
+     * far as the primary (never under 0.12), without one 0.18 (0.38 for pulse themes).
+     */
+    private dev.kuruma.render.Cosmos.Look shaderLook(dev.kuruma.api.setting.ItemTheme profile) {
+        StrangeShaderTheme theme = profile != null ? profile.theme() : shaderTheme.value();
         boolean pulse = theme.pulse();
         int userTint = shaderColor.get() | 0xFF000000;
-        int base = pulse ? userTint : StrangeShaderTheme.mixColors(theme.primary(), userTint, 0.22f);
-        int accent = StrangeShaderTheme.mixColors(theme.accent(), userTint, pulse ? 0.38f : 0.18f);
-        dev.kuruma.render.Cosmos.endHand(new dev.kuruma.render.Cosmos.Look(theme.index(), base, accent,
+        int tintColor = profile != null && profile.tint() != null ? profile.tint() : userTint;
+        float primaryMix = profile != null && profile.tintMix() != null ? profile.tintMix() : 0.22f;
+        float accentMix = profile != null ? Math.max(0.12f, primaryMix) : pulse ? 0.38f : 0.18f;
+        float pulseStrength = profile != null && profile.pulseAlpha() != null ? profile.pulseAlpha() : pulseAlpha.get();
+        boolean effectOnly = profile != null && profile.pulseOnly() != null ? profile.pulseOnly() : pulseOnly.get();
+        int base = pulse ? tintColor : StrangeShaderTheme.mixColors(theme.primary(), tintColor, primaryMix);
+        int accent = StrangeShaderTheme.mixColors(theme.accent(), tintColor, accentMix);
+        return new dev.kuruma.render.Cosmos.Look(theme.index(), base, accent,
             starDensity.get() * theme.density(), starSpeed.get() * theme.speed(), shaderIntensity.get() * theme.intensity(),
             shaderEdgeGlow.get() ? shaderEdgeStrength.get() * theme.edge() : 0, theme.pattern(), theme.sparkle(),
-            theme.starMix(), pulse ? pulseAlpha.get() : 1.0f, pulse && pulseOnly.get(), 1.0f));
+            theme.starMix(), pulse ? pulseStrength : 1.0f, pulse && effectOnly, 1.0f);
     }
 
     private static HandEffects.Effect effect(Shader shader) {
