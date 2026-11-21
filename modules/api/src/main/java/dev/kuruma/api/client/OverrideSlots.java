@@ -83,10 +83,17 @@ public final class OverrideSlots {
     /**
      * Fog as the fog hook applies it.
      *
+     * @param start where the spherical fog starts, in blocks
      * @param distance where the fog becomes opaque, in blocks
      * @param color ARGB
+     * @param system whether to animate the fog and keep the vanilla visibility limits
      */
-    public record FogValue(float distance, int color) {
+    public record FogValue(float start, float distance, int color, boolean system) {
+
+        /** SOUP starts fog at two blocks and uses the specified colour for the entire fog. */
+        public FogValue(float distance, int color) {
+            this(2.0f, distance, color, false);
+        }
     }
 
     /**

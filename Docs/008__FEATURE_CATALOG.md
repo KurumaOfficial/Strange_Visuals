@@ -15,7 +15,7 @@
 |---|---|---|---|
 | `keybind` (F002) | `openmenu` — bind, дефолт `0` (`GLFW_KEY_0`) | `KeyBindSetting` | да |
 | `language` (F003) | `language` — enum/select, дефолт `EN_US`, варианты `en_us` / `ru_ru` | `EnumSetting` | да |
-| `fog` (F035) | `fogdistance` (value), `customfogcolor` (bool), `fogcolor` (color) + `GroupSetting` | `FloatSetting`, `BooleanSetting`, `ColorSetting` | состав да; группа — см. ниже |
+| `fog` (F035) | `fogdistance` (value), `customfogcolor` (bool), `fogcolor` (color) + `GroupSetting` | `FloatSetting`, `BooleanSetting`, `ColorSetting` | состав да; вариант System — [ADR-0032](ADR/0032-system-fog.md) |
 | `bright` (F034) | `bright` (value 0.0..1.0, дефолт 1.0) — множитель `BrightnessFactor` световой текстуры (в SOUP: ×10) | `FloatSetting` | да |
 | `consumable` (F008) | `itemtypes` (multiselect, 13 вариантов, дефолт яблоко/зачарованное яблоко/тотем/жемчуг), `layout` (LINE/COLUMN/TABLE, дефолт LINE), `showcount` (true), `scale` (1.0, 0.5..2.0), `showbackground` (true) | `MultiSelectSetting`, `EnumSetting`, `BooleanSetting`, `FloatSetting` | да |
 | `blockhighlight` (F026, `features-visuals`) | обводка текущей формы блока цветом клиента, 2 px, полупрозрачная заливка; настроек у SOUP нет | варианты Strange и System, [ADR-0025](ADR/0025-strange-modes-in-existing-features.md) и [ADR-0030](ADR/0030-system-block-outline.md) | да |

@@ -73,6 +73,24 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void systemFogScalesItsOwnRangesAndPreservesSoupSettings() {
+        FogFeature fog = new FogFeature();
+        setting(fog, "fogdistance").set(40.0f);
+        setting(fog, "variant").set(FogFeature.Variant.SYSTEM);
+        fog.onEnable(services);
+        assertEquals(new FogValue(0.0f, 29.0f / (1.0f / 2.4f), 0xFFFFFFFF, true), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "systemdensity").set(0.01f);
+        setting(fog, "systemstart").set(50);
+        fog.onTick(services);
+        assertEquals(new FogValue(29.0f, 29.0f, 0xFFFFFFFF, true), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "variant").set(FogFeature.Variant.SOUP);
+        fog.onTick(services);
+        assertEquals(new FogValue(40.0f, ACCENT), overrides.get(OverrideSlots.FOG));
+    }
+
+    @Test
     void lightUsesTheAccentWithoutAlpha() {
         LightFeature light = new LightFeature();
         light.onEnable(services);
