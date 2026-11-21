@@ -5,12 +5,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.core.config.ConfigSection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
@@ -23,8 +25,16 @@ public final class FriendList implements Friends, ConfigSection {
     private final List<String> names = new ArrayList<>();
     private final List<String> view = Collections.unmodifiableList(names);
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
-    private Runnable changed = () -> {
-    };
+    private final Consumer<InterfaceEvent> cues;
+    private Runnable changed = () -> {};
+
+    public FriendList() {
+        this(event -> {});
+    }
+
+    public FriendList(Consumer<InterfaceEvent> cues) {
+        this.cues = Objects.requireNonNull(cues, "cues");
+    }
 
     @Override
     public List<String> names() {
@@ -49,6 +59,7 @@ public final class FriendList implements Friends, ConfigSection {
         }
         names.add(trimmed);
         changed();
+        cues.accept(InterfaceEvent.FRIEND_ADD);
         return true;
     }
 
@@ -58,6 +69,7 @@ public final class FriendList implements Friends, ConfigSection {
             return false;
         }
         changed();
+        cues.accept(InterfaceEvent.FRIEND_REMOVE);
         return true;
     }
 
@@ -66,6 +78,7 @@ public final class FriendList implements Friends, ConfigSection {
         if (!names.isEmpty()) {
             names.clear();
             changed();
+            cues.accept(InterfaceEvent.FRIEND_REMOVE);
         }
     }
 

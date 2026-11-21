@@ -157,9 +157,12 @@ final class Controls {
         Supplier<String> name = () -> screen.lang(setting.nameKey());
         switch (setting) {
             case GroupSetting group -> controls.add(group.hasToggle()
-                ? new ToggleGroup(group, name, () -> card.openGroup(group))
+                ? new ToggleGroup(group, name, () -> card.openGroup(group), screen)
                 : new GroupButton(group, name, () -> card.openGroup(group)));
-            case BooleanSetting bool -> controls.add(new Switch(bool, name, bool::get, bool::set));
+            case BooleanSetting bool -> controls.add(new Switch(bool, name, bool::get, value -> {
+                screen.toggleSound(value);
+                bool.set(value);
+            }));
             case IntSetting number -> controls.add(new Slider(number, name, number::get,
                 value -> number.set(Math.round(value)), number.min(), number.max(), 1, 0));
             case FloatSetting number -> {
@@ -226,7 +229,11 @@ final class Controls {
             }
             return labels;
         }, i -> choice.contains(choice.value().allowedOptions().get(i)),
-            i -> choice.toggle(choice.value().allowedOptions().get(i)), true);
+            i -> {
+                E option = choice.value().allowedOptions().get(i);
+                screen.toggleSound(!choice.contains(option));
+                choice.toggle(option);
+            }, true);
     }
 
     static String keyName(int code) {
@@ -683,9 +690,12 @@ final class Controls {
         private final Switch toggle;
         private final GroupButton open;
 
-        ToggleGroup(GroupSetting group, Supplier<String> label, Runnable opener) {
+        ToggleGroup(GroupSetting group, Supplier<String> label, Runnable opener, SystemScreen screen) {
             super(group, label);
-            this.toggle = new Switch(group, label, group::value, group::set);
+            this.toggle = new Switch(group, label, group::value, value -> {
+                screen.toggleSound(value);
+                group.set(value);
+            });
             this.open = new GroupButton(group, label, opener);
         }
 

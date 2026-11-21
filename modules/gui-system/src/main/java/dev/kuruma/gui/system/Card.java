@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.setting.GroupSetting;
@@ -74,6 +75,7 @@ final class Card {
 
     void openGroup(GroupSetting opened) {
         closeAll();
+        screen.interfaceSound(InterfaceEvent.GROUP_OPEN);
         group = opened;
         groupControls = Controls.ofGroup(opened, screen, this);
         groupShown = new float[groupControls.size()];

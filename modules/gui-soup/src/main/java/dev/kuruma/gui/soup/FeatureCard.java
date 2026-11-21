@@ -1,5 +1,6 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.setting.Setting;
@@ -231,7 +232,12 @@ final class FeatureCard {
             collapsed = !collapsed;
             host.memory().setExpanded(feature.id(), !collapsed);
             fold.direction(!collapsed);
-            host.sound(collapsed ? "turn_off_click" : "turn_on_click", 1.0f, 1.3f);
+            if (!collapsed) {
+                host.interfaceSound(InterfaceEvent.GROUP_OPEN);
+            }
+            if (!host.interfaceProfileActive()) {
+                host.sound(collapsed ? "turn_off_click" : "turn_on_click", 1.0f, 1.3f);
+            }
             return true;
         }
         if (rowsActive()) {
@@ -265,7 +271,9 @@ final class FeatureCard {
             }
         }
         if (showEnable() && button == 0 && CheckBox.hit(mouseX, mouseY, x + WIDTH - 16, y + 27)) {
-            host.sound(catalog.isEnabled(feature.id()) ? "turn_off_click" : "turn_on_click");
+            if (!host.interfaceProfileActive()) {
+                host.sound(catalog.isEnabled(feature.id()) ? "turn_off_click" : "turn_on_click");
+            }
             catalog.toggle(feature.id());
             return true;
         }

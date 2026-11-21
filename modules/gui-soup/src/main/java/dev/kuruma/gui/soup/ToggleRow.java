@@ -1,5 +1,6 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.BooleanSetting;
 
 /** A boolean setting: name and check box. */
@@ -31,8 +32,12 @@ final class ToggleRow extends SettingRow {
             return true;
         }
         if (button == 0 && CheckBox.hit(mouseX, mouseY, x + width - 16, y + height / 2 - 3.5f)) {
-            host.sound(toggle.get() ? "turn_off_click" : "turn_on_click");
-            toggle.set(!toggle.get());
+            boolean enabled = !toggle.get();
+            boolean handled = host.interfaceSound(InterfaceEvent.toggle(enabled));
+            if (!handled) {
+                host.sound(enabled ? "turn_on_click" : "turn_off_click");
+            }
+            toggle.set(enabled);
             return true;
         }
         return false;

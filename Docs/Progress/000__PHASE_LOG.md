@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 266 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 267 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles` и `nameprotect` | снимки 1920×1080 и тесты (ADR-0029–0042) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect` и `modulesounds` | снимки 1920×1080 и тесты (ADR-0029–0043) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1290,3 +1290,16 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   в `Docs/evidence/2026-11-21/system-nameprotect/`.
 - Таблицу игроков, узкий перенос строк, озвучивание и сторонний сервер
   отдельно не проверяли. `check` зелёный, 266 тестов и все четыре гейта.
+
+## 2026-11-21 — System: события звуков интерфейса
+
+- В `modulesounds` добавлены одиннадцать событий System, регулятор
+  громкости и выбор событий. В предоставленном архиве были имена WAV.
+  Владелец разрешил использовать имеющиеся записи Kuruma. Выбор каждого
+  звука и поведение стандартного режима записаны в ADR-0043.
+- В Minecraft 1.21.11 на Windows проверены вызовы звукового движка для
+  всех событий, наличие ресурсов, громкость 20 и 45%, открытие и
+  закрытие в трёх стилях, отключение события и общего звука. Снимок
+  1920×1080 в `Docs/evidence/2026-11-21/system-interface-sounds/`.
+  Звук на колонках и все клики по настройкам отдельно не проверялись.
+- `check` зелёный, 267 тестов и все четыре гейта.

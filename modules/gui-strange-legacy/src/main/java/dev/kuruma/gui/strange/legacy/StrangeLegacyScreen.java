@@ -1,5 +1,6 @@
 package dev.kuruma.gui.strange.legacy;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
@@ -512,7 +513,11 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
                 if (button == 0 && !feature.alwaysEnabled()) {
                     catalog.toggle(feature.id());
                 } else if (button == 1) {
-                    memory.setExpanded(feature.id(), !opened(feature));
+                    boolean expand = !opened(feature);
+                    memory.setExpanded(feature.id(), expand);
+                    if (expand) {
+                        interfaceSound(InterfaceEvent.GROUP_OPEN);
+                    }
                 } else if (button == 2 && feature.bindable()) {
                     binding = feature.id();
                 }
@@ -564,6 +569,9 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         for (FeatureCategory category : tabs()) {
             float nameWidth = Paint.width(5, tabName(category));
             if (Row.inside(mouseX, mouseY, x + 10 + offset, y + 31, nameWidth + 6, 10)) {
+                if (!selectedTab(category)) {
+                    interfaceSound(InterfaceEvent.CATEGORY_SWITCH);
+                }
                 search.clear();
                 search.typing = false;
                 if (category == null) {
@@ -749,8 +757,19 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         return super.charTyped(event);
     }
 
+    void interfaceSound(InterfaceEvent event) {
+        context.sounds().playInterface(event);
+    }
+
+    @Override
+    public void added() {
+        super.added();
+        interfaceSound(InterfaceEvent.MENU_OPEN);
+    }
+
     @Override
     public void removed() {
+        interfaceSound(InterfaceEvent.MENU_CLOSE);
         for (List<Row> list : rows.values()) {
             for (Row row : list) {
                 row.release();

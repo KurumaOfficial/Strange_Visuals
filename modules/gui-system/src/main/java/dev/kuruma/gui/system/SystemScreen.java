@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.client.ConfigProfiles;
 import dev.kuruma.api.client.Friends;
@@ -228,6 +229,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     @Override
     public void added() {
         super.added();
+        interfaceSound(InterfaceEvent.MENU_OPEN);
         openedAt = System.currentTimeMillis();
         closing = false;
         lastFrame = 0;
@@ -711,11 +713,20 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
 
     @Override
     public void removed() {
+        interfaceSound(InterfaceEvent.MENU_CLOSE);
         for (Card card : cards.values()) {
             card.release();
             card.closeOverlays();
         }
         super.removed();
+    }
+
+    void interfaceSound(InterfaceEvent event) {
+        context.sounds().playInterface(event);
+    }
+
+    void toggleSound(boolean enabled) {
+        interfaceSound(InterfaceEvent.toggle(enabled));
     }
 
     // --- state -----------------------------------------------------------------------------------
@@ -812,6 +823,9 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         boolean press(float mx, float my, int button) {
             if (button == 0 && Card.inside(mx, my, x(), y, width(), 30)) {
                 press.press(true);
+                if (!picked()) {
+                    interfaceSound(InterfaceEvent.CATEGORY_SWITCH);
+                }
                 show(page, pageCategory);
                 return true;
             }

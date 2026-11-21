@@ -1,5 +1,6 @@
 package dev.kuruma.gui.strange.legacy;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
@@ -149,7 +150,9 @@ final class Rows {
         @Override
         void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 88, y + 4, 10, 10)) {
-                set.accept(!value.get());
+                boolean enabled = !value.get();
+                screen.interfaceSound(InterfaceEvent.toggle(enabled));
+                set.accept(enabled);
             }
         }
     }
@@ -345,6 +348,7 @@ final class Rows {
                 int count = labels.get().size();
                 for (int i = 0; i < count; i++) {
                     if (inside(mouseX, mouseY, x + 58, y + 16 + i * 6, 40, 6)) {
+                        screen.interfaceSound(InterfaceEvent.toggle(!chosen.test(i)));
                         toggle.accept(i);
                     }
                 }

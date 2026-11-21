@@ -22,6 +22,7 @@ import dev.kuruma.api.client.PlayerDecorations;
 import dev.kuruma.api.client.ServerTicks;
 import dev.kuruma.api.client.ServerTimeUpdates;
 import dev.kuruma.api.client.Sounds;
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.client.Themes;
 import dev.kuruma.api.client.TotemPops;
 import dev.kuruma.api.client.VanillaHud;
@@ -172,7 +173,10 @@ public final class CompositionRoot {
             services.register(VanillaHud.class, new VanillaHudService());
             ServerTickMeter serverTicks = new ServerTickMeter(System::currentTimeMillis);
             services.register(ServerTicks.class, serverTicks);
-            services.register(Sounds.class, new ClientSounds());
+            Overrides overrides = new OverrideRegistry();
+            services.register(Overrides.class, overrides);
+            Sounds sounds = new ClientSounds(overrides);
+            services.register(Sounds.class, sounds);
             services.register(Attacks.class, attacks);
             services.register(WorldRender.class, new WorldRenderDispatcher());
             services.register(PlayerDecorations.class, new PlayerDecorationDispatcher());
@@ -183,10 +187,10 @@ public final class CompositionRoot {
             services.register(WorldProjection.class, new WorldProjectionImpl());
             ClientCommandDispatcher commands = new ClientCommandDispatcher();
             services.register(ClientCommands.class, commands);
-            FriendList friends = new FriendList();
+            FriendList friends = new FriendList(sounds::playInterface);
             services.register(Friends.class, friends);
             config.addSection(friends);
-            MenuMemoryImpl menuMemory = new MenuMemoryImpl();
+            MenuMemoryImpl menuMemory = new MenuMemoryImpl(() -> sounds.playInterface(InterfaceEvent.FAVOURITE_ADD));
             services.register(MenuMemory.class, menuMemory);
             config.addSection(menuMemory);
             services.register(FeatureTransfer.class,
@@ -204,7 +208,6 @@ public final class CompositionRoot {
                     }
                 }));
             services.register(ServerTimeUpdates.class, serverTicks);
-            services.register(Overrides.class, new OverrideRegistry());
             ThemeHost themeHost = new ThemeHost();
             services.register(ClientTheme.class, themeHost);
             services.register(Themes.class, themeHost);
@@ -263,6 +266,9 @@ public final class CompositionRoot {
     /** The toggle sound the toggle-sound override asks for, SOUP's when nothing overrides it. */
     private static void playToggleSound(ServiceRegistry services, boolean enabled) {
         Sounds sounds = services.require(Sounds.class);
+        if (sounds.playInterface(enabled ? InterfaceEvent.MODULE_ENABLE : InterfaceEvent.MODULE_DISABLE)) {
+            return;
+        }
         OverrideSlots.ToggleSound sound = services.require(Overrides.class)
             .get(OverrideSlots.TOGGLE_SOUND);
         if (sound == null) {

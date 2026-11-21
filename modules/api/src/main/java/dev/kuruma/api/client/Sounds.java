@@ -5,6 +5,25 @@ import java.nio.file.Path;
 /** The client's sounds. */
 public interface Sounds {
 
+    enum InterfaceEvent {
+        MENU_OPEN, MENU_CLOSE, MODULE_ENABLE, MODULE_DISABLE, FRIEND_ADD, FRIEND_REMOVE,
+        GROUP_OPEN, FAVOURITE_ADD, CATEGORY_SWITCH, TOGGLE_ON, TOGGLE_OFF;
+
+        public static InterfaceEvent toggle(boolean enabled) {
+            return enabled ? TOGGLE_ON : TOGGLE_OFF;
+        }
+    }
+
+    /** Whether the interface profile controls these sounds, including when its output is muted. */
+    default boolean interfaceProfileActive() {
+        return false;
+    }
+
+    /** Plays a configured interface cue. Returns true when the profile owns the event. */
+    default boolean playInterface(InterfaceEvent event) {
+        return false;
+    }
+
     /** One of the client's sounds through the game, at the player; client thread. */
     void play(String name, float volume, float pitch);
 

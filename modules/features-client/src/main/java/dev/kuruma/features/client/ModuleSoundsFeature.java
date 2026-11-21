@@ -1,32 +1,60 @@
 package dev.kuruma.features.client;
 
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.InterfaceSounds;
 import dev.kuruma.api.client.OverrideSlots.ToggleSound;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.MultiSelectSetting;
+import java.util.List;
+import java.util.Set;
 
-/**
- * Strange Visuals' Module Sounds: which sound plays when a feature is turned on or off, and how
- * loud - Strange's "Function" or "Classic" sounds, played as Strange plays them (straight to the
- * system's audio), or the client's own; or none. Off, the client's own play at full volume.
- */
+/** Module toggle sounds and the System profile for interface events. */
 public final class ModuleSoundsFeature extends Feature {
+
+    public enum Variant { STANDARD, SYSTEM }
 
     /** The sound set. */
     public enum Profile { FUNCTION, CLASSIC, CLIENT }
 
-    private final BooleanSetting toggles = settings().bool("toggles", true);
-    private final EnumSetting<Profile> profile = settings().when(toggles::get).enumValue("profile", Profile.class, Profile.FUNCTION);
-    private final FloatSetting volume = settings().when(toggles::get).floating("volume", 0.65f, 0.0f, 1.0f);
+    private static final List<InterfaceEvent> CUES = List.of(InterfaceEvent.values());
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STANDARD);
+    private final BooleanSetting toggles = settings().when(() -> !system()).bool("toggles", true);
+    private final EnumSetting<Profile> profile = settings().when(() -> !system() && toggles.get())
+        .enumValue("profile", Profile.class, Profile.FUNCTION);
+    private final FloatSetting volume = settings().when(() -> !system() && toggles.get())
+        .floating("volume", 0.65f, 0.0f, 1.0f);
+    private final BooleanSetting interfaceEnabled = settings().when(this::system).bool("interfaceenabled", true);
+    private final FloatSetting interfaceVolume = settings().when(this::interfaceEnabled)
+        .floating("interfacevolume", 20, 0, 100, 0);
+    private final MultiSelectSetting<InterfaceEvent> cues = settings().when(this::interfaceEnabled)
+        .multiSelect("cues", InterfaceEvent.class, CUES, CUES);
     private Overrides overrides;
 
     public ModuleSoundsFeature() {
         super("modulesounds", FeatureCategory.CLIENT);
+        variant.addListener(ignored -> apply());
+        toggles.addListener(ignored -> apply());
+        profile.addListener(ignored -> apply());
+        volume.addListener(ignored -> apply());
+        interfaceEnabled.addListener(ignored -> apply());
+        interfaceVolume.addListener(ignored -> apply());
+        cues.addListener(ignored -> apply());
+    }
+
+    private boolean system() {
+        return variant.value() == Variant.SYSTEM;
+    }
+
+    private boolean interfaceEnabled() {
+        return system() && interfaceEnabled.get();
     }
 
     @Override
@@ -36,14 +64,10 @@ public final class ModuleSoundsFeature extends Feature {
     }
 
     @Override
-    public void onTick(ServiceRegistry services) {
-        apply();
-    }
-
-    @Override
     public void onDisable(ServiceRegistry services) {
         if (overrides != null) {
             overrides.clear(OverrideSlots.TOGGLE_SOUND);
+            overrides.clear(OverrideSlots.INTERFACE_SOUNDS);
         }
         overrides = null;
     }
@@ -52,6 +76,13 @@ public final class ModuleSoundsFeature extends Feature {
         if (overrides == null) {
             return;
         }
+        if (system()) {
+            overrides.clear(OverrideSlots.TOGGLE_SOUND);
+            overrides.set(OverrideSlots.INTERFACE_SOUNDS,
+                new InterfaceSounds(interfaceEnabled.get() ? Set.copyOf(cues.value().selected()) : Set.of(), interfaceVolume.get() / 100f));
+            return;
+        }
+        overrides.clear(OverrideSlots.INTERFACE_SOUNDS);
         ToggleSound sound;
         if (!toggles.get()) {
             sound = new ToggleSound(null, null, false, 0);

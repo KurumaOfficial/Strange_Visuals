@@ -1,5 +1,6 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 
 /** What a row may ask of the menu around it. */
 interface MenuHost {
@@ -23,6 +24,10 @@ interface MenuHost {
 
     /** Whether the window of {@code setting} is open. */
     boolean itemThemesOpen(dev.kuruma.api.setting.ItemThemesSetting setting);
+
+    boolean interfaceSound(InterfaceEvent event);
+
+    boolean interfaceProfileActive();
 
     /** Plays one of the client's sounds, as the reference's menu does on clicks. */
     void sound(String name, float volume, float pitch);

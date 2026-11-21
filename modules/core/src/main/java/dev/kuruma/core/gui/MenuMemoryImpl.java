@@ -22,7 +22,16 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
 
     private final Set<String> expanded = new LinkedHashSet<>();
     private final Set<String> favourites = new LinkedHashSet<>();
+    private final Runnable favouriteAdded;
     private Runnable changed = () -> { };
+
+    public MenuMemoryImpl() {
+        this(() -> {});
+    }
+
+    public MenuMemoryImpl(Runnable favouriteAdded) {
+        this.favouriteAdded = Objects.requireNonNull(favouriteAdded, "favouriteAdded");
+    }
 
     @Override
     public boolean expanded(String featureId) {
@@ -47,6 +56,9 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
         Objects.requireNonNull(featureId, "featureId");
         if (favourite ? favourites.add(featureId) : favourites.remove(featureId)) {
             changed.run();
+            if (favourite) {
+                favouriteAdded.run();
+            }
         }
     }
 

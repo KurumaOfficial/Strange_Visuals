@@ -1,5 +1,6 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.MultiSelect;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import java.util.ArrayList;
@@ -157,7 +158,10 @@ final class MultiChoiceRow<E extends Enum<E>> extends SettingRow implements Drop
     /** Toggles one option and keeps the chosen ones in list order, as the reference does. */
     private void toggle(E option) {
         List<E> selected = new ArrayList<>(multi.value().selected());
-        host.sound(selected.contains(option) ? "turn_off_click" : "turn_on_click", 1.0f, 1.5f);
+        boolean enabled = !selected.contains(option);
+        if (!host.interfaceSound(InterfaceEvent.toggle(enabled))) {
+            host.sound(enabled ? "turn_on_click" : "turn_off_click", 1.0f, 1.5f);
+        }
         if (!selected.remove(option)) {
             selected.add(option);
         }

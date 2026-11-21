@@ -5,6 +5,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.GuiTexture;
@@ -134,7 +135,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         super.added();
         open.direction(true);
         open.restart();
-        sound("gui_open");
+        if (!interfaceSound(InterfaceEvent.MENU_OPEN)) {
+            sound("gui_open");
+        }
         dragging = false;
         search.typing = false;
         lastFrame = System.nanoTime();
@@ -145,8 +148,16 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     public void onClose() {
         if (open.forwards()) {
             open.direction(false);
-            sound("gui_close");
+            if (!interfaceProfileActive()) {
+                sound("gui_close");
+            }
         }
+    }
+
+    @Override
+    public void removed() {
+        interfaceSound(InterfaceEvent.MENU_CLOSE);
+        super.removed();
     }
 
     private void finishClose() {
@@ -527,7 +538,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         if (button == 0) {
             for (int i = 0; i < CATEGORIES.length; i++) {
                 if (Ui.inside(mouseX, mouseY, railX() - 6, railY(i) - 6, 23, 23)) {
-                    if (category != CATEGORIES[i] || searching) {
+                    if ((category != CATEGORIES[i] || searching) && !interfaceSound(InterfaceEvent.CATEGORY_SWITCH)) {
                         sound("change_category", 2.0f, 1.3f);
                     }
                     category = CATEGORIES[i];
@@ -778,6 +789,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         float x = (float) Math.max(0, Math.min(mouseX + 5, width - GroupWindow.WIDTH));
         float y = (float) Math.max(0, Math.min(mouseY + 5, height - 200));
         windows.add(new GroupWindow(group, this, (int) x, (int) y));
+        interfaceSound(InterfaceEvent.GROUP_OPEN);
     }
 
     @Override
@@ -835,6 +847,16 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     @Override
     public dev.kuruma.api.gui.MenuMemory memory() {
         return memory;
+    }
+
+    @Override
+    public boolean interfaceProfileActive() {
+        return context.sounds().interfaceProfileActive();
+    }
+
+    @Override
+    public boolean interfaceSound(InterfaceEvent event) {
+        return context.sounds().playInterface(event);
     }
 
     @Override

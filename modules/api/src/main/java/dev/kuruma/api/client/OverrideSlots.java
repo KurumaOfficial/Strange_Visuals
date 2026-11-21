@@ -40,6 +40,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<EffectLimits> EFFECT_LIMITS = new OverrideSlot<>("effect_limits", EffectLimits.class);
     /** The sound played when a feature is turned on or off (ModuleSounds); vanilla-free default when absent. */
     public static final OverrideSlot<ToggleSound> TOGGLE_SOUND = new OverrideSlot<>("toggle_sound", ToggleSound.class);
+
+    public static final OverrideSlot<InterfaceSounds> INTERFACE_SOUNDS =
+        new OverrideSlot<>("interface_sounds", InterfaceSounds.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
     /** Colour of block and sky light, RGB. */
@@ -186,6 +189,14 @@ public final class OverrideSlots {
      * @param volume 0..1
      */
     public record ToggleSound(String on, String off, boolean wav, float volume) {
+    }
+
+    /** Cues enabled in the interface sound profile and their gain from zero to one. */
+    public record InterfaceSounds(java.util.Set<Sounds.InterfaceEvent> events, float volume) {
+
+        public InterfaceSounds {
+            events = java.util.Set.copyOf(events);
+        }
     }
 
     /** Volume multipliers of the sweep, critical and knockback attack sounds. */

@@ -1,5 +1,6 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.render.GuiTexture;
 
@@ -56,8 +57,12 @@ final class GroupRow extends SettingRow {
             return false;
         }
         if (group.hasToggle() && CheckBox.hit(mouseX, mouseY, x + width - 15, y + height / 2 - 3.5f)) {
-            host.sound(group.get() ? "turn_off_click" : "turn_on_click");
-            group.set(!group.get());
+            boolean enabled = !group.get();
+            boolean handled = host.interfaceSound(InterfaceEvent.toggle(enabled));
+            if (!handled) {
+                host.sound(enabled ? "turn_on_click" : "turn_off_click");
+            }
+            group.set(enabled);
             return true;
         }
         if (Ui.inside(mouseX, mouseY, gearX(), gearY(), 7, 7)) {

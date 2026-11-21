@@ -88,7 +88,9 @@ public final class AddFriendFeature extends Feature {
             .append(Component.literal(name).withStyle(adding ? ChatFormatting.GREEN : ChatFormatting.RED))
             .append(Component.literal(lang.get(adding ? "feature.addfriend.added" : "feature.addfriend.removed"))
                 .withStyle(ChatFormatting.GRAY)), false);
-        sounds.playWav(adding ? "friend_add" : "friend_remove", VOLUME_PERCENT);
+        if (!sounds.interfaceProfileActive()) {
+            sounds.playWav(adding ? "friend_add" : "friend_remove", VOLUME_PERCENT);
+        }
         last = now;
         return true;
     }
