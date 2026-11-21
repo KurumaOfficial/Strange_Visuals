@@ -77,6 +77,25 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /**
+     * The System style's panels in its LiquidGlass theme: the screen behind refracted and blurred
+     * (system_glass). Sampler0 is the screen just before the panel ({@link GlassBackdrop}),
+     * Sampler1 the theme texture.
+     */
+    public static final RenderPipeline SYSTEM_GLASS = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_glass"))
+        .withVertexShader(id("core/system_glass"))
+        .withFragmentShader(id("core/system_glass"))
+        .withSampler("Sampler0")
+        .withSampler("Sampler1")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     /** System's face: the bare front of a player's head as its target HUD draws it (system_face). */
     public static final RenderPipeline SYSTEM_FACE = RenderPipeline.builder()
         .withLocation(id("pipeline/system_face"))

@@ -8,3 +8,7 @@ accessible field net/minecraft/client/gui/GuiGraphics scissorStack Lnet/minecraf
 
 # World shapes need render types of their own (see WorldPipelines); the factory is package-private.
 accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
+
+# The System style's liquid glass copies the screen before each batch of glass panels; the hooks
+# module splits vanilla's GUI draws there and the render module finds the batches by pipeline.
+accessible class net/minecraft/client/gui/render/GuiRenderer$Draw

@@ -83,7 +83,10 @@ Unbounded Medium из атласа расстояний `SdfFont` (страни�
 прозрачность учитывается дважды) — пятый вид `system_rect`. `Draw.face(..., hat = false)` — лицо
 таргет худа System: пайплайн `SYSTEM_FACE` (шейдеры `system_face`, перенос `texture` эталона —
 голое лицо без шляпы, коробка втянута на 1 и сглажена на внешней единице, квад ровно по коробке);
-попиксельно с эталоном (`tools/verify/system_face_port_check.py`).
+попиксельно с эталоном (`tools/verify/system_face_port_check.py`). В теме LiquidGlass
+`SystemLook.panel` рисует стекло: пайплайн `SYSTEM_GLASS` (шейдер `system_glass`, перенос
+`liquidglass` эталона) читает копию экрана `GlassBackdrop`, сделанную прямо перед пачкой стекла:
+`GuiRendererMixin` делит ванильный `executeDrawRange` в этих местах (ADR-0027).
 
 ## Кадр
 

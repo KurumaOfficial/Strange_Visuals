@@ -14,6 +14,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
+import dev.kuruma.api.setting.Settings;
 
 /**
  * The client's theme, as the reference's Theme: a dark, light or custom palette, optionally soft,
@@ -34,6 +35,9 @@ public final class ThemeFeature extends Feature implements ClientTheme {
 
     /** The System style's panel themes: its own ("Стандарт"), silver ("Сильвер") and custom. */
     public enum PanelPreset { STANDARD, SILVER, CUSTOM }
+
+    /** How the System style draws its panels: shaded ("Обычный") or as liquid glass ("LiquidGlass"). */
+    public enum PanelRender { NORMAL, LIQUID_GLASS }
 
     /** System's silver theme: fill, border, then the colours of its light controls. */
     static final float[] SILVER_PANELS = PanelTheme.rgba(
@@ -85,17 +89,26 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final ColorSetting description = settings().in(custom).color("descriptioncolor", DARK.description());
 
     private final GroupSetting panels = settings().group("systempanels");
+    private final EnumSetting<PanelRender> panelRender =
+        settings().in(panels).enumValue("panelrender", PanelRender.class, PanelRender.NORMAL);
+    /** Shaded panels only: the reference hides the colours, gradient and grain in LiquidGlass. */
+    private final Settings shaded = settings().in(panels).when(() -> panelRender.value() == PanelRender.NORMAL);
     private final EnumSetting<PanelPreset> panelPreset =
-        settings().in(panels).enumValue("panelpreset", PanelPreset.class, PanelPreset.STANDARD);
-    private final FloatSetting panelScaleX = settings().in(panels).floating("panelscalex", 0.7f, -10.0f, 10.0f);
-    private final FloatSetting panelScaleY = settings().in(panels).floating("panelscaley", -0.4f, -10.0f, 10.0f);
-    private final FloatSetting panelRadius = settings().in(panels).floating("panelradius", 1.9f, 0.0f, 10.0f);
-    private final FloatSetting panelCenterX = settings().in(panels).floating("panelcenterx", 1.0f, 0.0f, 1.0f);
-    private final FloatSetting panelCenterY = settings().in(panels).floating("panelcentery", 0.0f, -10.0f, 10.0f);
-    private final FloatSetting panelNoise = settings().in(panels).floating("panelnoise", 1.0f, 0.0f, 10.0f);
+        shaded.enumValue("panelpreset", PanelPreset.class, PanelPreset.STANDARD);
+    private final FloatSetting panelScaleX = shaded.floating("panelscalex", 0.7f, -10.0f, 10.0f);
+    private final FloatSetting panelScaleY = shaded.floating("panelscaley", -0.4f, -10.0f, 10.0f);
+    private final FloatSetting panelRadius = shaded.floating("panelradius", 1.9f, 0.0f, 10.0f);
+    private final FloatSetting panelCenterX = shaded.floating("panelcenterx", 1.0f, 0.0f, 1.0f);
+    private final FloatSetting panelCenterY = shaded.floating("panelcentery", 0.0f, -10.0f, 10.0f);
+    private final FloatSetting panelNoise = shaded.floating("panelnoise", 1.0f, 0.0f, 10.0f);
     private final BooleanSetting panelTextShadow = settings().in(panels).bool("paneltextshadow", true);
-    private final GroupSetting panelCustom =
-        settings().when(() -> panelPreset.value() == PanelPreset.CUSTOM).group("systempanelcustom");
+    /** Glass only. */
+    private final Settings glass = settings().in(panels).when(() -> panelRender.value() == PanelRender.LIQUID_GLASS);
+    private final FloatSetting panelFresnel = glass.floating("panelfresnel", PanelTheme.FRESNEL, 1.0f, 100.0f);
+    private final FloatSetting panelBrightness = glass.floating("panelbrightness", PanelTheme.BRIGHTNESS, 0.1f, 3.0f);
+    private final GroupSetting panelCustom = settings()
+        .when(() -> panelRender.value() == PanelRender.NORMAL && panelPreset.value() == PanelPreset.CUSTOM)
+        .group("systempanelcustom");
     private final ColorSetting[] panelColors = {
         settings().in(panelCustom).color("panelfill1", 0xFF2B2E32),
         settings().in(panelCustom).color("panelfill2", 0xFF191A1D),
@@ -187,7 +200,9 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         if (now == panelMillis && cached.centerX() == panelCenterX.get() && cached.centerY() == panelCenterY.get()
             && cached.scaleX() == panelScaleX.get() && cached.scaleY() == panelScaleY.get()
             && cached.radius() == panelRadius.get() && cached.noise() == panelNoise.get()
-            && cached.textShadow() == panelTextShadow.get()) {
+            && cached.textShadow() == panelTextShadow.get()
+            && cached.liquidGlass() == (panelRender.value() == PanelRender.LIQUID_GLASS)
+            && cached.fresnel() == panelFresnel.get() && cached.brightness() == panelBrightness.get()) {
             return cached;
         }
         panelMillis = now;
@@ -207,7 +222,8 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         }
         float[] colors = panelBlend.step(now, preset, panelTarget);
         PanelTheme next = new PanelTheme(colors, panelCenterX.get(), panelCenterY.get(), panelScaleX.get(),
-            panelScaleY.get(), panelRadius.get(), panelNoise.get(), panelTextShadow.get());
+            panelScaleY.get(), panelRadius.get(), panelNoise.get(), panelTextShadow.get(),
+            panelRender.value() == PanelRender.LIQUID_GLASS, panelFresnel.get(), panelBrightness.get());
         panelTheme = next.equals(cached) ? cached : next;
         return panelTheme;
     }

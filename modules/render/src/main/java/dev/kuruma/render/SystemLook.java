@@ -34,6 +34,10 @@ public final class SystemLook {
     /** The reference's edge smoothing of text, in screen pixels of distance. */
     private static final float TEXT_SMOOTHNESS = 0.4f;
     private static final int THEME_TEXELS = 64;
+    /** How far a glass panel's quad reaches past it: the reference's |shadow offset| + shadow blur + 2. */
+    private static final float GLASS_MARGIN = Math.abs(2.0f) + 2.0f + 2.0f;
+    /** The reference's glass: smoothness, corner smoothness, distortion, blur, shadow offset, strength, blur. */
+    private static final float[] GLASS_VALUES = {2.0f, 2.0f, 0.5f, 5.5f, 2.0f, 0.7f, 2.0f};
 
     private static PanelTheme theme = PanelTheme.STANDARD;
     private static DynamicTexture themeTexture;
@@ -53,10 +57,39 @@ public final class SystemLook {
         return theme;
     }
 
-    /** A panel: the theme's gradient, border and shadow; {@code alpha} fades all of it. */
+    /**
+     * A panel: the theme's gradient, border and shadow; {@code alpha} fades all of it. In the
+     * LiquidGlass theme it is the reference's glass instead: the screen behind it refracted towards
+     * its edges, blurred and lit by the theme's brightness, with a soft shadow below.
+     */
     public static void panel(GuiGraphics graphics, float x, float y, float width, float height, float radius,
         float alpha) {
+        if (theme.liquidGlass()) {
+            glass(graphics, x, y, width, height, radius, alpha);
+            return;
+        }
         rect(graphics, x, y, width, height, radius, alpha, 0, PANEL_MARGIN, 0);
+    }
+
+    /**
+     * The reference's glass panel: its quad reaches the shadow's offset, blur and two more (6) past
+     * the box, and its opacity reaches the shader as a float, as the reference passes it.
+     */
+    private static void glass(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+        float alpha) {
+        if (alpha <= 0.0f || width <= 0.0f || height <= 0.0f) {
+            return;
+        }
+        themeSetup();
+        SystemRectElement element = GuiFrame.SYSTEM_RECTS.next();
+        if (element.set(GuiPipelines.SYSTEM_GLASS, GlassBackdrop.setup(themeTexture.getTextureView(), themeSampler()),
+            graphics.pose(), GuiFrame.scissor(graphics), x, y, width, height, radius, 0, GLASS_MARGIN, alpha, 0)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    private static com.mojang.blaze3d.textures.GpuSampler themeSampler() {
+        return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
     }
 
     /** A light control (a switch's knob, a slider's fill): its own gradient with a white rim. */
@@ -252,7 +285,13 @@ public final class SystemLook {
             pixels.setPixel(texel++, 0, bitsAsArgb(theme.scaleX()));
             pixels.setPixel(texel++, 0, bitsAsArgb(theme.scaleY()));
             pixels.setPixel(texel++, 0, bitsAsArgb(theme.radius()));
-            pixels.setPixel(texel, 0, bitsAsArgb(theme.noise()));
+            pixels.setPixel(texel++, 0, bitsAsArgb(theme.noise()));
+            pixels.setPixel(texel++, 0, bitsAsArgb(theme.fresnel()));
+            pixels.setPixel(texel++, 0, bitsAsArgb(theme.brightness()));
+            // The glass's fixed values, which the reference passes as uniforms (see system_glass.fsh).
+            for (float value : GLASS_VALUES) {
+                pixels.setPixel(texel++, 0, bitsAsArgb(value));
+            }
             themeTexture.upload();
             uploaded = theme;
         }

@@ -10,7 +10,7 @@ import org.joml.Matrix3x2fc;
 
 /**
  * One panel of the System style in the GUI render state: a single quad of
- * {@link GuiPipelines#SYSTEM_RECT}.
+ * {@link GuiPipelines#SYSTEM_RECT}, or of {@link GuiPipelines#SYSTEM_GLASS} in the liquid glass theme.
  *
  * <p>The panel's size, radius and opacity reach the shader unrounded: each float travels as its
  * bits (see {@code system_rect.vsh}), so a panel is shaded exactly at the size it is laid out.
@@ -19,6 +19,7 @@ import org.joml.Matrix3x2fc;
 final class SystemRectElement implements GuiElementRenderState {
 
     private final Matrix3x2f pose = new Matrix3x2f();
+    private RenderPipeline pipeline;
     private TextureSetup texture;
     private float x;
     private float y;
@@ -43,6 +44,14 @@ final class SystemRectElement implements GuiElementRenderState {
      */
     boolean set(TextureSetup texture, Matrix3x2fc pose, ScreenRectangle scissor, float x, float y,
         float width, float height, float radius, int kind, float margin, float alpha, int color) {
+        return set(GuiPipelines.SYSTEM_RECT, texture, pose, scissor, x, y, width, height, radius, kind, margin, alpha,
+            color);
+    }
+
+    /** {@link #set}, drawn by {@code pipeline}: the liquid glass reads the same vertices. */
+    boolean set(RenderPipeline pipeline, TextureSetup texture, Matrix3x2fc pose, ScreenRectangle scissor, float x,
+        float y, float width, float height, float radius, int kind, float margin, float alpha, int color) {
+        this.pipeline = pipeline;
         this.texture = texture;
         this.pose.set(pose);
         this.scissor = scissor;
@@ -101,7 +110,7 @@ final class SystemRectElement implements GuiElementRenderState {
 
     @Override
     public RenderPipeline pipeline() {
-        return GuiPipelines.SYSTEM_RECT;
+        return pipeline;
     }
 
     @Override

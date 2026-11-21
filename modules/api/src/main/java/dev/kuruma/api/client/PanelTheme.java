@@ -12,6 +12,10 @@ import java.util.Arrays;
  * not whole 8-bit values. The gradient is placed by its centre (fractions of the panel, y from the
  * top), its scale (fractions of the panel's longer side) and its radius.
  *
+ * <p>In the LiquidGlass look ({@link #liquidGlass()}) panels are glass instead: the screen behind
+ * them refracted towards the edges with the {@linkplain #fresnel() fresnel power} and lit by the
+ * {@linkplain #brightness() brightness}; the colours and gradient then go unused.
+ *
  * <p>Instances are immutable; {@link #STANDARD} is the default.
  */
 public final class PanelTheme {
@@ -40,12 +44,30 @@ public final class PanelTheme {
     private final float radius;
     private final float noise;
     private final boolean textShadow;
+    private final boolean liquidGlass;
+    private final float fresnel;
+    private final float brightness;
+
+    /** The LiquidGlass look's defaults: the reference's fresnel power and brightness. */
+    public static final float FRESNEL = 4.5f;
+    public static final float BRIGHTNESS = 0.8f;
 
     /**
+     * A shaded theme (not glass).
+     *
      * @param colors {@link #SLOTS} colours of four floats each, in slot order
      */
     public PanelTheme(float[] colors, float centerX, float centerY, float scaleX, float scaleY,
         float radius, float noise, boolean textShadow) {
+        this(colors, centerX, centerY, scaleX, scaleY, radius, noise, textShadow, false, FRESNEL, BRIGHTNESS);
+    }
+
+    /**
+     * @param colors {@link #SLOTS} colours of four floats each, in slot order
+     * @param liquidGlass whether panels are glass
+     */
+    public PanelTheme(float[] colors, float centerX, float centerY, float scaleX, float scaleY,
+        float radius, float noise, boolean textShadow, boolean liquidGlass, float fresnel, float brightness) {
         if (colors.length != SLOTS * 4) {
             throw new IllegalArgumentException("A panel theme has " + SLOTS * 4 + " colour components");
         }
@@ -57,6 +79,9 @@ public final class PanelTheme {
         this.radius = radius;
         this.noise = noise;
         this.textShadow = textShadow;
+        this.liquidGlass = liquidGlass;
+        this.fresnel = fresnel;
+        this.brightness = brightness;
     }
 
     /** Colour components of ARGB colours, four floats each. */
@@ -111,12 +136,28 @@ public final class PanelTheme {
         return textShadow;
     }
 
+    /** Whether panels are the LiquidGlass look. */
+    public boolean liquidGlass() {
+        return liquidGlass;
+    }
+
+    /** How sharply the glass refracts towards its edges: the power of its fresnel term. */
+    public float fresnel() {
+        return fresnel;
+    }
+
+    /** How bright the glass shows the screen behind it. */
+    public float brightness() {
+        return brightness;
+    }
+
     @Override
     public boolean equals(Object other) {
         return other instanceof PanelTheme theme && Arrays.equals(colors, theme.colors)
             && centerX == theme.centerX && centerY == theme.centerY && scaleX == theme.scaleX
             && scaleY == theme.scaleY && radius == theme.radius && noise == theme.noise
-            && textShadow == theme.textShadow;
+            && textShadow == theme.textShadow && liquidGlass == theme.liquidGlass
+            && fresnel == theme.fresnel && brightness == theme.brightness;
     }
 
     @Override
