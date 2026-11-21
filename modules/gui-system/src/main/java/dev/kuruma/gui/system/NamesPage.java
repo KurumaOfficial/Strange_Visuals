@@ -8,7 +8,9 @@ import java.util.Map;
 /**
  * The friends or the configs page, as the reference's: names in cards of 286 by 40, three to a row
  * with 11 between, each with its buttons at the right; a name is added from the field beside the
- * search. A removed card fades out over 200 ms.
+ * search (Enter or the plus), the search filters the cards. A page may complete the typed name
+ * (Tab; the rest shows in grey), let a name be renamed in place (right click; Enter keeps,
+ * Escape drops) and keep some names from removal.
  */
 abstract class NamesPage {
 
@@ -23,10 +25,45 @@ abstract class NamesPage {
     private final Motion.Press addPress = new Motion.Press(1.08f, 0.95f);
     private final Motion.Smooth scroll = new Motion.Smooth();
     private float range;
+    private final Field rename;
+    private String renaming;
 
     NamesPage(SystemScreen screen, Field field) {
         this.screen = screen;
         this.field = field;
+        this.rename = new Field(codePoint -> true, 32);
+    }
+
+    /** The names shown: those holding the search's text. */
+    private List<String> shown() {
+        String query = screen.query().toLowerCase(java.util.Locale.ROOT);
+        if (query.isEmpty()) {
+            return names();
+        }
+        List<String> shown = new java.util.ArrayList<>();
+        for (String name : names()) {
+            if (name.toLowerCase(java.util.Locale.ROOT).contains(query)) {
+                shown.add(name);
+            }
+        }
+        return shown;
+    }
+
+    /** The whole name the typed text completes to, or {@code null}. */
+    String completion() {
+        return null;
+    }
+
+    /** Whether a right click renames; the new name is given to {@link #rename}. */
+    boolean renamable() {
+        return false;
+    }
+
+    void rename(String from, String to) {
+    }
+
+    /** Del while typing in the field. */
+    void deleteTyped() {
     }
 
     abstract List<String> names();
@@ -57,6 +94,12 @@ abstract class NamesPage {
         ui.panel(x, y, 384, 30, 8, alpha);
         ui.clip(x + 7, y, 384 - 40, 30);
         field.draw(ui, 16, x + 10, Ui.centered(16, y + 15), 384 - 50, placeholder(), alpha);
+        String completion = field.typing ? completion() : null;
+        if (completion != null && completion.length() > field.text.length()) {
+            String rest = completion.substring(field.text.length());
+            ui.text(16, rest, x + 10 + Ui.width(16, field.text), Ui.centered(16, y + 15),
+                Ui.GREY, alpha);
+        }
         ui.unclip();
         float bx = x + 384 - 20 - 5;
         float by = y + 5;
@@ -71,9 +114,9 @@ abstract class NamesPage {
 
     void draw(Ui ui, float left, float top, float width, float height, float mouseX, float mouseY, float seconds,
         float alpha) {
-        List<String> names = names();
+        List<String> names = shown();
         if (names.isEmpty()) {
-            String text = empty();
+            String text = names().isEmpty() ? empty() : screen.lang("gui.system.search.empty");
             ui.text(15, text, left + (width - Ui.width(15, text)) / 2, Ui.centered(15, top + height / 2),
                 Ui.WHITE, alpha * 0.5f);
             return;
@@ -91,8 +134,14 @@ abstract class NamesPage {
                 continue;
             }
             ui.panel(cx, cy, CARD_WIDTH, CARD_HEIGHT, 8, alpha);
-            ui.text(16, name, cx + 10, cy + 11, Ui.WHITE, alpha);
-            String note = note(name);
+            if (name.equals(renaming)) {
+                ui.clip(cx + 8, cy, 200, CARD_HEIGHT);
+                rename.draw(ui, 16, cx + 10, cy + 11, 190, "", alpha);
+                ui.unclip();
+            } else {
+                ui.text(16, name, cx + 10, cy + 11, Ui.WHITE, alpha);
+            }
+            String note = name.equals(renaming) ? null : note(name);
             if (note != null) {
                 ui.text(13, note, cx + 10 + Ui.width(16, name) + 8, cy + 13.5f, Ui.GREY, alpha);
             }
@@ -126,7 +175,8 @@ abstract class NamesPage {
             return true;
         }
         field.typing = false;
-        List<String> names = names();
+        commitRename();
+        List<String> names = shown();
         float offset = scroll.value();
         for (int i = 0; i < names.size(); i++) {
             String name = names.get(i);
@@ -144,8 +194,63 @@ abstract class NamesPage {
                     return true;
                 }
             }
+            if (Card.inside(mouseX, mouseY, cx, cy, CARD_WIDTH, CARD_HEIGHT)) {
+                if (button == 1 && renamable()) {
+                    renaming = name;
+                    rename.text = name;
+                    rename.typing = true;
+                } else if (button == 0) {
+                    pressCard(name);
+                }
+                return true;
+            }
         }
         return false;
+    }
+
+    /** A click on a card itself. */
+    void pressCard(String name) {
+    }
+
+    private void commitRename() {
+        if (renaming != null) {
+            String to = rename.text.strip();
+            if (!to.isEmpty() && !to.equals(renaming)) {
+                rename(renaming, to);
+            }
+            renaming = null;
+            rename.typing = false;
+        }
+    }
+
+    boolean key(int key, boolean control) {
+        if (renaming != null) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+                renaming = null;
+                rename.typing = false;
+                return true;
+            }
+            return rename.key(key, control, this::commitRename);
+        }
+        if (!field.typing) {
+            return false;
+        }
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) {
+            String completion = completion();
+            if (completion != null) {
+                field.text = completion;
+            }
+            return true;
+        }
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE) {
+            deleteTyped();
+            return true;
+        }
+        return field.key(key, control, this::submit);
+    }
+
+    boolean type(int codePoint) {
+        return renaming != null ? rename.type(codePoint) : field.type(codePoint);
     }
 
     void release() {

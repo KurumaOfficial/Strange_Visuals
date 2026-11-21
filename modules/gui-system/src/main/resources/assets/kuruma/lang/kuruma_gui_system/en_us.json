@@ -16,5 +16,9 @@
   "gui.system.friends.empty": "Your friends will be listed here",
   "gui.system.configs.placeholder": "Config name...",
   "gui.system.configs.empty": "Your configs will be listed here",
-  "gui.system.configs.active": "in use"
+  "gui.system.configs.active": "in use",
+  "gui.system.friends.online": "online",
+  "gui.system.friends.offline": "offline",
+  "gui.system.items.placeholder": "Find an item...",
+  "gui.system.items.global": "Global"
 }

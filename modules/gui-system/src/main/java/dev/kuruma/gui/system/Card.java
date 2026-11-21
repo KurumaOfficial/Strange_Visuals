@@ -125,6 +125,17 @@ final class Card {
         return picker != null ? List.of() : group != null ? groupControls : settings;
     }
 
+    /** The active rows drawn in the last frame: only they take input. */
+    private List<Controls.Control> shownControls() {
+        List<Controls.Control> shownRows = new java.util.ArrayList<>();
+        for (Controls.Control control : activeControls()) {
+            if (control.drawn) {
+                shownRows.add(control);
+            }
+        }
+        return shownRows;
+    }
+
     // --- drawing ---------------------------------------------------------------------------------
 
     void draw(Ui ui, float mouseX, float mouseY, float seconds, float alpha) {
@@ -171,7 +182,9 @@ final class Card {
         } else {
             drawRows(ui, settings, shown, scroll, mouseX, mouseY, seconds, cardAlpha);
         }
-        drawButton(ui, togglePress, POWER, x + 211, y + 5, 16, mouseX, mouseY, seconds, cardAlpha);
+        if (!feature.alwaysEnabled()) {
+            drawButton(ui, togglePress, POWER, x + 211, y + 5, 16, mouseX, mouseY, seconds, cardAlpha);
+        }
         boolean starred = screen.memory().favourite(feature.id());
         drawButton(ui, starPress, starred ? STARRED : STAR, x + 246, y + 5, 18, mouseX, mouseY, seconds, cardAlpha);
     }
@@ -239,6 +252,8 @@ final class Card {
             Controls.Control control = controls.get(i);
             float share = heights[i];
             if (share <= 0.01f) {
+                control.drawn = false;
+                control.close();
                 continue;
             }
             float rowAlpha = alpha * share;
@@ -330,7 +345,7 @@ final class Card {
 
     /** Parts drawn over other cards (open lists) take presses first. */
     boolean pressOver(float mouseX, float mouseY, int button) {
-        for (Controls.Control control : activeControls()) {
+        for (Controls.Control control : shownControls()) {
             if (control.pressOver(mouseX, mouseY, button)) {
                 return true;
             }
@@ -366,7 +381,7 @@ final class Card {
             binding = true;
             return true;
         }
-        if (group == null && button == 0 && inside(mouseX, mouseY, x + 211, y + 5, 30, 30)) {
+        if (group == null && button == 0 && !feature.alwaysEnabled() && inside(mouseX, mouseY, x + 211, y + 5, 30, 30)) {
             togglePress.press(true);
             screen.features().toggle(feature.id());
             return true;
@@ -381,7 +396,7 @@ final class Card {
             return true;
         }
         if (mouseY >= y + CLIP_TOP && mouseY <= y + HEIGHT - CLIP_BOTTOM) {
-            for (Controls.Control control : activeControls()) {
+            for (Controls.Control control : shownControls()) {
                 if (control.press(mouseX, mouseY, button)) {
                     return true;
                 }
@@ -424,7 +439,7 @@ final class Card {
 
     /** A notch of the wheel over the card: an open list, then the card's rows when they scroll. */
     boolean scroll(float mouseX, float mouseY, double amount) {
-        for (Controls.Control control : activeControls()) {
+        for (Controls.Control control : shownControls()) {
             if (control.scrollOver(mouseX, mouseY, amount)) {
                 return true;
             }
@@ -471,7 +486,7 @@ final class Card {
             return null;
         }
         if (picker == null && mouseY > y + CLIP_TOP) {
-            for (Controls.Control control : activeControls()) {
+            for (Controls.Control control : shownControls()) {
                 if (control.setting != null && mouseY >= control.top && mouseY <= control.top + control.height()) {
                     String key = control.setting.descriptionKey();
                     return screen.has(key) ? screen.lang(key) : null;

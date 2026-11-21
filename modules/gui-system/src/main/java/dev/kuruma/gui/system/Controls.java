@@ -51,6 +51,8 @@ final class Controls {
         final String label;
         float left;
         float top;
+        /** Whether the row was drawn in the last frame; a hidden row takes no input. */
+        boolean drawn;
 
         Control(Setting<?> setting, String label) {
             this.setting = setting;
@@ -65,6 +67,7 @@ final class Controls {
         final void draw(Ui ui, float right, float top, float mouseX, float mouseY, float seconds, float alpha) {
             this.left = right - width();
             this.top = top;
+            this.drawn = true;
             paint(ui, mouseX, mouseY, seconds, alpha);
         }
 
@@ -147,7 +150,9 @@ final class Controls {
     private static void add(List<Control> controls, Setting<?> setting, SystemScreen screen, Card card) {
         String name = screen.lang(setting.nameKey());
         switch (setting) {
-            case GroupSetting group -> controls.add(new GroupButton(group, name, () -> card.openGroup(group)));
+            case GroupSetting group -> controls.add(group.hasToggle()
+                ? new ToggleGroup(group, name, () -> card.openGroup(group))
+                : new GroupButton(group, name, () -> card.openGroup(group)));
             case BooleanSetting bool -> controls.add(new Switch(bool, name, bool::get, bool::set));
             case IntSetting number -> controls.add(new Slider(number, name, number::get,
                 value -> number.set(Math.round(value)), number.min(), number.max(), 1, 0));
@@ -175,6 +180,8 @@ final class Controls {
                     controls.add(new Swatch(colors, slotName, get, argb -> card.openPicker(slotName, get, set)));
                 }
             }
+            case dev.kuruma.api.setting.ItemThemesSetting items ->
+                controls.add(new GroupButton(items, name, () -> screen.openItemThemes(items)));
             default -> {
             }
         }
@@ -654,6 +661,48 @@ final class Controls {
         @Override
         void release() {
             press.press(false);
+        }
+    }
+
+    /**
+     * A group that is switched on and off itself: its switch, then the gear that opens it (the
+     * reference's groups have no switch; this is the two side by side).
+     */
+    static final class ToggleGroup extends Control {
+        private final Switch toggle;
+        private final GroupButton open;
+
+        ToggleGroup(GroupSetting group, String label, Runnable opener) {
+            super(group, label);
+            this.toggle = new Switch(group, label, group::value, group::set);
+            this.open = new GroupButton(group, label, opener);
+        }
+
+        @Override
+        float width() {
+            return 40 + 6 + 20;
+        }
+
+        @Override
+        float height() {
+            return 20;
+        }
+
+        @Override
+        void paint(Ui ui, float mouseX, float mouseY, float seconds, float alpha) {
+            float right = left + width();
+            open.draw(ui, right, top, mouseX, mouseY, seconds, alpha);
+            toggle.draw(ui, right - 20 - 6, top, mouseX, mouseY, seconds, alpha);
+        }
+
+        @Override
+        boolean press(float mouseX, float mouseY, int button) {
+            return toggle.press(mouseX, mouseY, button) || open.press(mouseX, mouseY, button);
+        }
+
+        @Override
+        void release() {
+            open.release();
         }
     }
 

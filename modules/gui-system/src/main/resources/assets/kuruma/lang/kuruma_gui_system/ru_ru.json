@@ -16,5 +16,9 @@
   "gui.system.friends.empty": "Здесь будет список друзей",
   "gui.system.configs.placeholder": "Название конфига...",
   "gui.system.configs.empty": "Здесь будут ваши конфиги",
-  "gui.system.configs.active": "активен"
+  "gui.system.configs.active": "активен",
+  "gui.system.friends.online": "в сети",
+  "gui.system.friends.offline": "не в сети",
+  "gui.system.items.placeholder": "Поиск предмета...",
+  "gui.system.items.global": "Общая"
 }

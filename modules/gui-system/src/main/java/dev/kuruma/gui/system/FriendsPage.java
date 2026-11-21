@@ -4,7 +4,10 @@ import dev.kuruma.api.client.Friends;
 import dev.kuruma.render.GuiTexture;
 import java.util.List;
 
-/** The friends page: a card per friend with a button that removes them. */
+/**
+ * The friends page: a card per friend saying whether they are online, with a button that removes
+ * them; Tab completes the typed name from the players online, then from the friends.
+ */
 final class FriendsPage extends NamesPage {
 
     private static final List<GuiTexture> BUTTONS = List.of(Ui.icon("remove"));
@@ -45,5 +48,40 @@ final class FriendsPage extends NamesPage {
     @Override
     void pressButton(String name, int index) {
         friends.remove(name);
+    }
+
+    private static boolean online(String name) {
+        net.minecraft.client.multiplayer.ClientPacketListener connection =
+            net.minecraft.client.Minecraft.getInstance().getConnection();
+        return connection != null && connection.getPlayerInfo(name) != null;
+    }
+
+    @Override
+    String note(String name) {
+        return screen.lang(online(name) ? "gui.system.friends.online" : "gui.system.friends.offline");
+    }
+
+    @Override
+    String completion() {
+        String typed = field.text.toLowerCase(java.util.Locale.ROOT);
+        if (typed.isEmpty()) {
+            return null;
+        }
+        net.minecraft.client.multiplayer.ClientPacketListener connection =
+            net.minecraft.client.Minecraft.getInstance().getConnection();
+        if (connection != null) {
+            for (net.minecraft.client.multiplayer.PlayerInfo info : connection.getOnlinePlayers()) {
+                String name = info.getProfile().name();
+                if (name.toLowerCase(java.util.Locale.ROOT).startsWith(typed)) {
+                    return field.text + name.substring(typed.length());
+                }
+            }
+        }
+        for (String name : friends.names()) {
+            if (name.toLowerCase(java.util.Locale.ROOT).startsWith(typed)) {
+                return field.text + name.substring(typed.length());
+            }
+        }
+        return null;
     }
 }

@@ -67,7 +67,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     }
 
     /** What the content area shows. */
-    enum Kind { ALL, FRIENDS, FAVOURITES, CONFIGS, CATEGORY }
+    enum Kind { ALL, FRIENDS, FAVOURITES, CONFIGS, CATEGORY, ITEMS }
 
     /** Presses of Ctrl+C or Ctrl+V closer than this count once, as in the other styles. */
     private static final long TRANSFER_COOLDOWN_MILLIS = 150;
@@ -91,6 +91,9 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     private final Map<String, Motion.Smooth> scrolls = new HashMap<>();
     private Kind kind = Kind.ALL;
     private FeatureCategory category;
+    private ItemsPage itemsPage;
+    private Kind itemsReturn = Kind.ALL;
+    private FeatureCategory itemsReturnCategory;
     private long openedAt;
     private boolean closing;
     private long lastFrame;
@@ -162,6 +165,19 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         return memory;
     }
 
+    /** Opens the page of a theme-per-item setting; its cross comes back to the page shown now. */
+    void openItemThemes(dev.kuruma.api.setting.ItemThemesSetting setting) {
+        itemsReturn = kind;
+        itemsReturnCategory = category;
+        show(Kind.ITEMS, null);
+        itemsPage = new ItemsPage(this, setting);
+    }
+
+    private void closeItemThemes() {
+        itemsPage.field.typing = false;
+        show(itemsReturn, itemsReturnCategory);
+    }
+
     private Card card(Feature feature) {
         return cards.computeIfAbsent(feature.id(), id -> new Card(feature, this));
     }
@@ -177,7 +193,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     /** The features of the page, filtered by the search. */
     private List<Feature> shownFeatures() {
         List<Feature> features = new ArrayList<>();
-        String query = search.text.strip();
+        String query = FeatureSearch.normalise(search.text.strip());
         for (Feature feature : catalog.all()) {
             boolean onPage = switch (kind) {
                 case ALL -> true;
@@ -347,21 +363,41 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         return kind == Kind.FRIENDS || kind == Kind.CONFIGS;
     }
 
+    /** Whether the search is short, with a field of the page beside it. */
+    private boolean fieldShown() {
+        return namesShown() || kind == Kind.ITEMS;
+    }
+
+    private NamesPage namesPage() {
+        return kind == Kind.FRIENDS ? friendsPage : kind == Kind.CONFIGS ? configsPage : null;
+    }
+
+    /** The text of the search, for the pages that filter by it. */
+    String query() {
+        return search.text.strip();
+    }
+
     /** The search at (210, 15): 775 wide, or 385 beside the name field of the friends and configs pages. */
     private void drawSearch(float mx, float my, float seconds) {
-        float width = namesShown() ? 385 : 775;
+        float width = fieldShown() ? 385 : 775;
         ui.panel(210, 15, width, 30, 8, alpha);
         ui.icon(SEARCH, 210 + 7, 15 + 7, 16, Ui.WHITE, alpha);
         ui.clip(210 + 30, 15, width - 40, 30);
         search.draw(ui, 16, 210 + 30, Ui.centered(16, 30), width - 45, lang("gui.system.search"), alpha);
         ui.unclip();
         if (namesShown()) {
-            (kind == Kind.FRIENDS ? friendsPage : configsPage).drawField(ui, mx, my, seconds, alpha);
+            namesPage().drawField(ui, mx, my, seconds, alpha);
+        } else if (kind == Kind.ITEMS) {
+            itemsPage.drawField(ui, mx, my, seconds, alpha);
         }
     }
 
     /** Draws the page; returns the description under the pointer, if any. */
     private String drawContent(float mx, float my, float seconds) {
+        if (kind == Kind.ITEMS) {
+            itemsPage.draw(ui, GRID_X, GRID_Y, GRID_WIDTH, GRID_HEIGHT - 6, mx, my, seconds, alpha);
+            return null;
+        }
         if (namesShown()) {
             NamesPage page = kind == Kind.FRIENDS ? friendsPage : configsPage;
             page.draw(ui, GRID_X, GRID_Y, GRID_WIDTH, GRID_HEIGHT - 6, mx, my, seconds, alpha);
@@ -445,7 +481,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     }
 
     private List<Card> visibleCards() {
-        if (namesShown()) {
+        if (fieldShown()) {
             return List.of();
         }
         List<Card> visible = new ArrayList<>();
@@ -477,8 +513,17 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
                 return true;
             }
         }
-        search.typing = Card.inside(mx, my, 210, 15, namesShown() ? 385 : 775, 30);
+        search.typing = Card.inside(mx, my, 210, 15, fieldShown() ? 385 : 775, 30);
         if (search.typing) {
+            if (kind == Kind.ITEMS) {
+                itemsPage.field.typing = false;
+            } else if (namesShown()) {
+                namesPage().field.typing = false;
+            }
+            return true;
+        }
+        if (kind == Kind.ITEMS && itemsPage.pressField(mx, my, button)) {
+            closeItemThemes();
             return true;
         }
         for (SideButton each : side) {
@@ -497,8 +542,12 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
             context.localization().setLanguage(russian ? "en_us" : "ru_ru");
             return true;
         }
+        if (kind == Kind.ITEMS) {
+            itemsPage.press(mx, my, button, GRID_X, GRID_Y);
+            return true;
+        }
         if (namesShown()) {
-            return (kind == Kind.FRIENDS ? friendsPage : configsPage).press(mx, my, button, GRID_X, GRID_Y);
+            return namesPage().press(mx, my, button, GRID_X, GRID_Y);
         }
         boolean inGrid = Card.inside(mx, my, GRID_X, GRID_Y - 7.7f, GRID_WIDTH, GRID_HEIGHT + 7.7f);
         boolean taken = false;
@@ -526,6 +575,9 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         languagePress.press(false);
         friendsPage.release();
         configsPage.release();
+        if (itemsPage != null) {
+            itemsPage.release();
+        }
         return true;
     }
 
@@ -543,8 +595,11 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         float mx = unitX(mouseX);
         float my = unitY(mouseY);
+        if (kind == Kind.ITEMS) {
+            return itemsPage.scroll(scrollY);
+        }
         if (namesShown()) {
-            return (kind == Kind.FRIENDS ? friendsPage : configsPage).scroll(scrollY);
+            return namesPage().scroll(scrollY);
         }
         for (Card card : visibleCards()) {
             if (card.scroll(mx, my, scrollY)) {
@@ -569,8 +624,15 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         if (search.key(key, control, null)) {
             return true;
         }
-        NamesPage page = kind == Kind.FRIENDS ? friendsPage : kind == Kind.CONFIGS ? configsPage : null;
-        if (page != null && page.field.key(key, control, page::submit)) {
+        NamesPage page = namesPage();
+        if (page != null && page.key(key, control)) {
+            return true;
+        }
+        if (kind == Kind.ITEMS && itemsPage.field.key(key, control, null)) {
+            return true;
+        }
+        if (kind == Kind.ITEMS && key == GLFW.GLFW_KEY_ESCAPE) {
+            closeItemThemes();
             return true;
         }
         if (control && key == GLFW.GLFW_KEY_C && copyHoveredCard()) {
@@ -602,8 +664,11 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         if (search.type(codePoint)) {
             return true;
         }
-        NamesPage page = kind == Kind.FRIENDS ? friendsPage : kind == Kind.CONFIGS ? configsPage : null;
-        if (page != null && page.field.type(codePoint)) {
+        NamesPage page = namesPage();
+        if (page != null && page.type(codePoint)) {
+            return true;
+        }
+        if (kind == Kind.ITEMS && itemsPage.field.type(codePoint)) {
             return true;
         }
         return super.charTyped(event);
@@ -662,6 +727,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
             case FAVOURITES -> "favourites";
             case ALL -> "all";
             case CATEGORY -> "";
+            case ITEMS -> "all";
         };
         return new MenuState(category == null ? FeatureCategory.VISUALS : category, tab, search.text,
             gridScroll().target());
