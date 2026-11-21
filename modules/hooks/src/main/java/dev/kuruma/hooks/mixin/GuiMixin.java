@@ -1,6 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
@@ -14,12 +15,17 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.Scoreboard;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -33,19 +39,44 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private void kuruma$renderHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
-        RuntimeBridge.renderHud(graphics);
+    @Shadow @Final
+    private PlayerTabOverlay tabList;
+
+    @Unique
+    private boolean kuruma$systemTabPending;
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void kuruma$beginHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        kuruma$systemTabPending = false;
     }
 
-    @org.spongepowered.asm.mixin.Shadow
-    @org.spongepowered.asm.mixin.Final
-    private net.minecraft.client.gui.components.PlayerTabOverlay tabList;
+    @Inject(method = "render", at = @At("TAIL"))
+    private void kuruma$renderHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        RuntimeBridge.renderHud(graphics);
+        if (kuruma$systemTabPending) {
+            RuntimeBridge.drawActiveTab(tabList, graphics);
+        }
+    }
 
-    /** Keeps drawing the player list while it folds away (BetterMinecraft). */
+    // A wide System tab list must remain above the style's HUD widgets.
+    @WrapWithCondition(method = "renderTabList", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;render(Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V"))
+    private boolean kuruma$showTabNow(PlayerTabOverlay tab, GuiGraphics graphics, int width, Scoreboard scoreboard,
+                                      Objective objective) {
+        if (RuntimeBridge.override(OverrideSlots.TAB_VIEW) == null) {
+            return true;
+        }
+        kuruma$systemTabPending = true;
+        return false;
+    }
+
     @Inject(method = "renderTabList", at = @At("TAIL"))
-    private void kuruma$foldingTab(GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, CallbackInfo callback) {
-        RuntimeBridge.renderClosingTab(tabList, graphics);
+    private void kuruma$foldingTab(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
+        if (RuntimeBridge.override(OverrideSlots.TAB_VIEW) != null) {
+            kuruma$systemTabPending |= RuntimeBridge.systemTabClosing();
+        } else {
+            RuntimeBridge.renderClosingTab(tabList, graphics);
+        }
     }
 
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)

@@ -79,6 +79,8 @@ public final class OverrideSlots {
     /** Background drawn behind friends in the player list (TabList); ARGB. */
     public static final OverrideSlot<Integer> TAB_FRIEND_BACKGROUND = new OverrideSlot<>("tab_friend_background", Integer.class);
 
+    public static final OverrideSlot<TabView> TAB_VIEW = new OverrideSlot<>("tab_view", TabView.class);
+
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
 
@@ -134,6 +136,10 @@ public final class OverrideSlots {
      * @param alpha opacity of the flames
      */
     public record FireValue(boolean hidden, float offsetY, float alpha) {
+    }
+
+    /** System player-list layout. Zero columns or speed selects the automatic layout or disables motion. */
+    public record TabView(boolean numericPing, boolean hideDecorations, int columns, float animationSpeed) {
     }
 
     /**

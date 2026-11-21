@@ -5,15 +5,18 @@ import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.OverrideSlot;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.api.client.OverrideSlots.TabView;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.mixin.ChatScreenAccessor;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
@@ -29,6 +32,7 @@ import org.joml.Matrix4f;
 public final class RuntimeBridge {
 
     private static final NameFilter NAMES = new NameFilter();
+    private static final SystemTabView SYSTEM_TAB = new SystemTabView();
 
     static {
         dev.kuruma.render.Fonts.textFilter(RuntimeBridge::filterText);
@@ -78,7 +82,8 @@ public final class RuntimeBridge {
     /** The background to draw behind {@code name} in the player list, or 0 for none. */
     public static int tabFriendBackground(String name) {
         Integer color = override(dev.kuruma.api.client.OverrideSlots.TAB_FRIEND_BACKGROUND);
-        return color != null && KurumaRuntime.services().require(dev.kuruma.api.client.Friends.class).isFriend(name) ? color : 0;
+        return color != null && color != 0 && KurumaRuntime.services().require(dev.kuruma.api.client.Friends.class).isFriend(name)
+            ? color : 0;
     }
 
     /** Tells the crystal look, if any, that an end crystal left the world. */
@@ -331,8 +336,47 @@ public final class RuntimeBridge {
         return droppedTint == -1 ? color : droppedTint;
     }
 
-    /** Applies the player list's motion, if any (BetterMinecraft). */
+    public static void updateTab(boolean visible) {
+        var system = override(OverrideSlots.TAB_VIEW);
+        SYSTEM_TAB.update(visible, system == null ? 0 : system.animationSpeed(), system == null ? 0 : System.nanoTime());
+    }
+
+    public static int tabPingWidth(List<PlayerInfo> players, boolean numeric) {
+        int width = 13;
+        if (numeric) {
+            Font font = Minecraft.getInstance().font;
+            for (PlayerInfo player : players) {
+                width = Math.max(width, font.width(SystemTabView.ping(player.getLatency())) + 4);
+            }
+        }
+        return width;
+    }
+
+    public static int tabColumnCount(int requested, int entries, int screenWidth, int cellWidth) {
+        return SystemTabView.columnCount(requested, entries, screenWidth - 50, cellWidth);
+    }
+
+    public static boolean drawNumericPing(GuiGraphics graphics, int cellWidth, int x, int y, PlayerInfo player) {
+        TabView system = override(OverrideSlots.TAB_VIEW);
+        if (system == null || !system.numericPing()) {
+            return false;
+        }
+        Font font = Minecraft.getInstance().font;
+        int latency = player.getLatency();
+        String text = SystemTabView.ping(latency);
+        graphics.drawString(font, text, x + cellWidth - font.width(text) - 1, y, SystemTabView.pingColor(latency));
+        return true;
+    }
+
+    /** Applies the selected player-list animation. */
     public static void transformTab(org.joml.Matrix3x2f pose, int screenWidth) {
+        TabView system = override(OverrideSlots.TAB_VIEW);
+        if (system != null) {
+            if (system.animationSpeed() > 0) {
+                pose.translate(0, SYSTEM_TAB.offset());
+            }
+            return;
+        }
         dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
         if (motion != null) {
             motion.transformTab(pose, screenWidth);
@@ -351,11 +395,21 @@ public final class RuntimeBridge {
      * Draws the player list while it folds away after its key was let go - when vanilla would show
      * it at all: on a server, with company, or with a list objective.
      */
-    public static void renderClosingTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, net.minecraft.client.gui.GuiGraphics graphics) {
-        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
-        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
-        if (motion == null || !motion.tabClosing() || minecraft.level == null || minecraft.player == null
-            || minecraft.options.keyPlayerList.isDown() || minecraft.getConnection() == null) {
+    public static void renderClosingTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, GuiGraphics graphics) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(OverrideSlots.INTERFACE_MOTION);
+        if (motion != null && motion.tabClosing() && !Minecraft.getInstance().options.keyPlayerList.isDown()) {
+            drawActiveTab(tab, graphics);
+        }
+    }
+
+    public static boolean systemTabClosing() {
+        TabView system = override(OverrideSlots.TAB_VIEW);
+        return system != null && system.animationSpeed() > 0 && SYSTEM_TAB.closing();
+    }
+
+    public static void drawActiveTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, GuiGraphics graphics) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || minecraft.getConnection() == null) {
             return;
         }
         net.minecraft.world.scores.Scoreboard scoreboard = minecraft.level.getScoreboard();
