@@ -11,6 +11,11 @@ import net.minecraft.world.item.ItemStack;
  */
 public interface HandTransform {
 
+    /** The side used by first-person drawing for the item in the main hand. */
+    default HumanoidArm renderedMainArm(HumanoidArm original) {
+        return original;
+    }
+
     /** Moves the hand before vanilla places it. */
     default void offset(PoseStack pose, InteractionHand hand, ItemStack stack) {
     }

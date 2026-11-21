@@ -2,7 +2,9 @@ package dev.kuruma.features.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.HandTransform;
+import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
@@ -12,8 +14,12 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
+import java.util.function.IntPredicate;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
  * item is, and six swings in place of vanilla's (or one built from the settings), with a longer or
  * shorter swing.
  */
-public final class HandTweaksFeature extends Feature implements HandTransform {
+public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
 
     /** SOUP's swings, then Strange Visuals' ("Кастомизировать руки"). */
     public enum SwingType {
@@ -76,7 +82,15 @@ public final class HandTweaksFeature extends Feature implements HandTransform {
     private final FloatSetting offYaw = settings().in(offRotation).floating("offhandyaw", 0, -180, 180);
     private final FloatSetting offRoll = settings().in(offRotation).floating("offhandroll", 0, -180, 180);
     private final FloatSetting offScale = settings().floating("offhandscale", 1, 0.1f, 2);
+    private final GroupSetting swapGroup = settings().group("swap");
+    private final KeyBindSetting swapKey = settings().in(swapGroup).keyBind("swaphandkey", KeyBindSetting.UNBOUND);
+    private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
+    private final IntPredicate swapOnPress = this::keyPressed;
+    private boolean mirroredArm;
+    private int lastManualSwapTick;
     private Overrides overrides;
+    private KeyPresses keys;
+    private Attacks attacks;
 
     public HandTweaksFeature() {
         super("handtweaks", FeatureCategory.OTHER);
@@ -89,6 +103,11 @@ public final class HandTweaksFeature extends Feature implements HandTransform {
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
+        keys = services.require(KeyPresses.class);
+        attacks = services.require(Attacks.class);
+        lastManualSwapTick = -1;
+        keys.addListener(swapOnPress);
+        attacks.addListener(this);
         overrides.set(OverrideSlots.HAND_TRANSFORM, this);
     }
 
@@ -97,12 +116,50 @@ public final class HandTweaksFeature extends Feature implements HandTransform {
         if (overrides != null) {
             overrides.clear(OverrideSlots.HAND_TRANSFORM);
         }
+        if (keys != null) {
+            keys.removeListener(swapOnPress);
+        }
+        if (attacks != null) {
+            attacks.removeListener(this);
+        }
+        mirroredArm = false;
         overrides = null;
+        keys = null;
+        attacks = null;
+    }
+
+    private boolean keyPressed(int code) {
+        if (swapKey.isBound() && code == swapKey.get()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (firstPerson(minecraft)) {
+                toggleRenderedArm();
+                lastManualSwapTick = minecraft.gui.getGuiTicks();
+            }
+        }
+        return false;
     }
 
     @Override
-    public void onTick(ServiceRegistry services) {
-        overrides.set(OverrideSlots.HAND_TRANSFORM, this);
+    public void afterAttack(Entity target) {
+        if (swapAfterAttack.get()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (firstPerson(minecraft) && lastManualSwapTick != minecraft.gui.getGuiTicks()) {
+                toggleRenderedArm();
+            }
+        }
+    }
+
+    private static boolean firstPerson(Minecraft minecraft) {
+        return minecraft.player != null && minecraft.options.getCameraType().isFirstPerson();
+    }
+
+    void toggleRenderedArm() {
+        mirroredArm = !mirroredArm;
+    }
+
+    @Override
+    public HumanoidArm renderedMainArm(HumanoidArm original) {
+        return mirroredArm ? original.getOpposite() : original;
     }
 
     private static void turn(PoseStack pose, Axis axis, float degrees) {

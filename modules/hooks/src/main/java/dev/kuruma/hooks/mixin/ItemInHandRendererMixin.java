@@ -39,6 +39,15 @@ abstract class ItemInHandRendererMixin {
     @Unique
     private boolean kuruma$splitHands;
 
+    @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/player/AbstractClientPlayer;getMainArm()Lnet/minecraft/world/entity/HumanoidArm;"),
+        require = 2)
+    private HumanoidArm kuruma$visualMainArm(AbstractClientPlayer player, Operation<HumanoidArm> original) {
+        HumanoidArm arm = original.call(player);
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        return transform == null ? arm : transform.renderedMainArm(arm);
+    }
+
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"))
     private void kuruma$askSplit(float partialTick, PoseStack pose, SubmitNodeCollector collector,
                                  net.minecraft.client.player.LocalPlayer player, int light, CallbackInfo callbackInfo) {
