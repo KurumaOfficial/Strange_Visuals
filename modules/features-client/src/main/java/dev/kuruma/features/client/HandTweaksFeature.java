@@ -31,13 +31,18 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
 
-    /** SOUP's swings, then Strange Visuals' ("Кастомизировать руки"). */
+    /** First-person swing choices from the original client, Strange and System. */
     public enum SwingType {
         VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM,
-        STRANGE_SMOOTH, STRANGE_SWIPE, SWIPE_BACK, SWIPE_D, STRANGE_DOWN, SPIN;
+        STRANGE_SMOOTH, STRANGE_SWIPE, SWIPE_BACK, SWIPE_D, STRANGE_DOWN, SPIN,
+        SYSTEM_SMOOTH, SYSTEM_PUNCH, SYSTEM_SLIDE, SYSTEM_SWAG, SYSTEM_SELF_BACK;
 
         boolean strange() {
-            return ordinal() >= STRANGE_SMOOTH.ordinal();
+            return ordinal() >= STRANGE_SMOOTH.ordinal() && !system();
+        }
+
+        boolean system() {
+            return ordinal() >= SYSTEM_SMOOTH.ordinal();
         }
     }
 
@@ -46,12 +51,19 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final EnumSetting<SwingType> swingType = settings().in(swingGroup).when(enableSwing::get)
         .enumValue("swingtype", SwingType.class, SwingType.VANILLA);
     private final FloatSetting swingSpeed = settings().in(swingGroup)
-        .when(() -> enableSwing.get() && !swingType.value().strange()).floating("swingspeed", 1, 0.5f, 2);
+        .when(() -> enableSwing.get() && !swingType.value().strange() && !swingType.value().system()).floating("swingspeed", 1, 0.5f, 2);
     private final FloatSetting strangeSpeed = settings().in(swingGroup)
         .when(() -> enableSwing.get() && swingType.value().strange()).floating("strangespeed", 1, 0.5f, 2);
     private final FloatSetting strangeSize = settings().in(swingGroup)
         .when(() -> enableSwing.get() && swingType.value().strange() && swingType.value() != SwingType.SPIN)
         .floating("strangesize", 1, 0.1f, 3);
+    private final FloatSetting systemStrength = settings().in(swingGroup).when(this::systemSwing)
+        .floating("systemstrength", 1, 0, 15, 1);
+    private final FloatSetting systemSmoothing = settings().in(swingGroup).when(this::systemSwing)
+        .floating("systemsmoothing", 2, 1, 2.5f, 1);
+    private final BooleanSetting systemMainOnly = settings().in(swingGroup).when(this::systemSwing)
+        .bool("systemmainonly", true);
+    private final SystemHandSwing systemMotion = new SystemHandSwing();
     private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
     private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
     private final FloatSetting translateY = settings().in(translateGroup).floating("customtranslatey", -0.32f, -2, 2);
@@ -94,6 +106,13 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     public HandTweaksFeature() {
         super("handtweaks", FeatureCategory.OTHER);
+        enableSwing.addListener(ignored -> systemMotion.reset());
+        swingType.addListener(ignored -> systemMotion.reset());
+        systemMainOnly.addListener(ignored -> systemMotion.reset());
+    }
+
+    private boolean systemSwing() {
+        return enableSwing.get() && swingType.value().system();
     }
 
     private boolean custom() {
@@ -123,6 +142,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             attacks.removeListener(this);
         }
         mirroredArm = false;
+        systemMotion.reset();
         overrides = null;
         keys = null;
         attacks = null;
@@ -187,13 +207,21 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public float swingDuration() {
-        return enableSwing.get() && !swingType.value().strange() ? swingSpeed.get() : 1;
+        return enableSwing.get() && !swingType.value().strange() && !swingType.value().system() ? swingSpeed.get() : 1;
     }
 
     @Override
     public boolean swing(PoseStack pose, InteractionHand hand, float progress, int side, HumanoidArm arm) {
         if (!enableSwing.get() || swingType.value() == SwingType.VANILLA) {
             return false;
+        }
+        if (swingType.value().system()) {
+            if (systemMainOnly.get() && hand != InteractionHand.MAIN_HAND) {
+                return false;
+            }
+            systemMotion.render(pose, swingType.value(), hand, side, progress, systemStrength.get(),
+                systemSmoothing.get(), System.nanoTime());
+            return true;
         }
         if (swingType.value().strange()) {
             strangeSwing(pose, progress, side);
