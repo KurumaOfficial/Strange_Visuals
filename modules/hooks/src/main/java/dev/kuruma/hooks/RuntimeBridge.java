@@ -3,6 +3,8 @@ package dev.kuruma.hooks;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.OverrideSlot;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.runtime.KurumaRuntime;
@@ -29,6 +31,11 @@ public final class RuntimeBridge {
     }
 
     private RuntimeBridge() {
+    }
+
+    public static boolean hideVanillaOverlay(OverlayEffect effect) {
+        OverrideSlots.HiddenOverlays overlays = override(OverrideSlots.HIDDEN_OVERLAYS);
+        return overlays != null && overlays.effects().contains(effect);
     }
 
     /** Lets features draw into the world; once per frame from the main pass. */

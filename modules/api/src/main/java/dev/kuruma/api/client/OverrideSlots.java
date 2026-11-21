@@ -1,5 +1,7 @@
 package dev.kuruma.api.client;
 
+import java.util.Set;
+
 /** Every vanilla value a feature can take over. */
 public final class OverrideSlots {
 
@@ -145,6 +147,11 @@ public final class OverrideSlots {
         }
     }
 
+    public enum OverlayEffect {
+        WALK_BOB, NAUSEA, ATTACK_INDICATOR, STATUS_EFFECTS, SCOREBOARD, BOSS_BARS, AIR_BUBBLES,
+        PLAYER_GLOW, PRECIPITATION, VIGNETTE
+    }
+
     /**
      * Vanilla overlays and effects a feature hides.
      *
@@ -153,8 +160,18 @@ public final class OverrideSlots {
      * @param pumpkin the carved pumpkin's view
      * @param portal the nether portal's swirl
      * @param scoreboard the scoreboard at the side
+     * @param effects additional visual passes to skip
      */
-    public record HiddenOverlays(boolean blockOverlay, boolean hurtTilt, boolean pumpkin, boolean portal, boolean scoreboard) {
+    public record HiddenOverlays(boolean blockOverlay, boolean hurtTilt, boolean pumpkin, boolean portal, boolean scoreboard,
+                                 Set<OverlayEffect> effects) {
+
+        public HiddenOverlays {
+            effects = Set.copyOf(effects);
+        }
+
+        public HiddenOverlays(boolean blockOverlay, boolean hurtTilt, boolean pumpkin, boolean portal, boolean scoreboard) {
+            this(blockOverlay, hurtTilt, pumpkin, portal, scoreboard, Set.of());
+        }
     }
 
     /**

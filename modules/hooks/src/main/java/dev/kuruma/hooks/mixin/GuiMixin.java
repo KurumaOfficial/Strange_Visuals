@@ -1,18 +1,23 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.RuntimeBridge;
 import java.util.Locale;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.Objective;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -73,16 +78,50 @@ public abstract class GuiMixin {
 
     @Inject(method = "renderEffects", at = @At("HEAD"), cancellable = true)
     private void kuruma$effects(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
-        if (hidden(VanillaHudElement.STATUS_EFFECTS)) {
+        if (hidden(VanillaHudElement.STATUS_EFFECTS) || RuntimeBridge.hideVanillaOverlay(OverlayEffect.STATUS_EFFECTS)) {
             callbackInfo.cancel();
         }
     }
 
     @Inject(method = "renderBossOverlay", at = @At("HEAD"), cancellable = true)
     private void kuruma$bossBars(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
-        if (hidden(VanillaHudElement.BOSS_BARS)) {
+        if (hidden(VanillaHudElement.BOSS_BARS) || RuntimeBridge.hideVanillaOverlay(OverlayEffect.BOSS_BARS)) {
             callbackInfo.cancel();
         }
+    }
+
+    @Inject(method = "renderAirBubbles", at = @At("HEAD"), cancellable = true)
+    private void kuruma$bubbles(GuiGraphics graphics, Player player, int x, int y, int height, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.AIR_BUBBLES)) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "renderVignette", at = @At("HEAD"), cancellable = true)
+    private void kuruma$vignette(GuiGraphics graphics, Entity player, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.VIGNETTE)) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "renderConfusionOverlay", at = @At("HEAD"), cancellable = true)
+    private void kuruma$nausea(GuiGraphics graphics, float strength, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.NAUSEA)) {
+            callbackInfo.cancel();
+        }
+    }
+
+    // The constants are compared with the player's option. No option value matches null.
+    @ModifyExpressionValue(method = "renderCrosshair", at = @At(value = "FIELD",
+        target = "Lnet/minecraft/client/AttackIndicatorStatus;CROSSHAIR:Lnet/minecraft/client/AttackIndicatorStatus;"))
+    private AttackIndicatorStatus kuruma$crosshairAttackIndicator(AttackIndicatorStatus indicator) {
+        return RuntimeBridge.hideVanillaOverlay(OverlayEffect.ATTACK_INDICATOR) ? null : indicator;
+    }
+
+    @ModifyExpressionValue(method = "renderItemHotbar", at = @At(value = "FIELD",
+        target = "Lnet/minecraft/client/AttackIndicatorStatus;HOTBAR:Lnet/minecraft/client/AttackIndicatorStatus;"))
+    private AttackIndicatorStatus kuruma$hotbarAttackIndicator(AttackIndicatorStatus indicator) {
+        return RuntimeBridge.hideVanillaOverlay(OverlayEffect.ATTACK_INDICATOR) ? null : indicator;
     }
 
     @Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)

@@ -1,5 +1,9 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
@@ -33,6 +37,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
     private final List<Component> lines = new ArrayList<>();
     private final List<Component> scores = new ArrayList<>();
     private Component title = Component.empty();
+    private Overrides overrides;
 
     public ScoreboardFeature() {
         super("scoreboard", FeatureCategory.HUD);
@@ -40,6 +45,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
 
     @Override
     public void onEnable(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
         services.require(Hud.class).show(HudElements.SCOREBOARD, this);
         services.require(VanillaHud.class).hide(VanillaHudElement.SCOREBOARD);
     }
@@ -50,6 +56,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
         services.require(VanillaHud.class).show(VanillaHudElement.SCOREBOARD);
         lines.clear();
         scores.clear();
+        overrides = null;
     }
 
     @Override
@@ -75,6 +82,12 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
             scores.add(entry.formatValue(objective.numberFormatOrDefault(
                 net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT)));
         }
+    }
+
+    @Override
+    public boolean hasContent() {
+        HiddenOverlays overlay = overrides == null ? null : overrides.get(OverrideSlots.HIDDEN_OVERLAYS);
+        return !lines.isEmpty() && (overlay == null || !overlay.effects().contains(OverlayEffect.SCOREBOARD));
     }
 
     @Override

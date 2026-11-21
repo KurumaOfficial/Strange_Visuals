@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.FireValue;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.setting.Setting;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -93,6 +95,27 @@ class AspectRatioFeatureTest {
 
         feature.onDisable(services);
         assertNull(overrides.get(OverrideSlots.HIDDEN_OVERLAYS));
+    }
+
+    @Test
+    void systemOverlayPresetHasIndependentSettingsAndClearsItsOverrides() {
+        NoRenderFeature feature = new NoRenderFeature();
+        feature.onEnable(services);
+        setting(feature, "variant").set(NoRenderFeature.Variant.SYSTEM);
+        assertFalse(setting(feature, "hidefire").isVisible());
+        assertEquals(new FireValue(true, 0f, 1f), overrides.get(OverrideSlots.FIRE_OVERLAY));
+        assertEquals(new OverrideSlots.HiddenOverlays(false, true, false, false, true, Set.of(OverlayEffect.WALK_BOB,
+            OverlayEffect.NAUSEA, OverlayEffect.ATTACK_INDICATOR, OverlayEffect.STATUS_EFFECTS, OverlayEffect.SCOREBOARD,
+            OverlayEffect.BOSS_BARS, OverlayEffect.AIR_BUBBLES)), overrides.get(OverrideSlots.HIDDEN_OVERLAYS));
+        setting(feature, "systemprecipitation").set(true);
+        assertTrue(overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects().contains(OverlayEffect.PRECIPITATION));
+
+        setting(feature, "variant").set(NoRenderFeature.Variant.CUSTOM);
+        assertEquals(new FireValue(false, -0.2f, 0.5f), overrides.get(OverrideSlots.FIRE_OVERLAY));
+        assertTrue(overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects().isEmpty());
+        feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.HIDDEN_OVERLAYS));
+        assertNull(overrides.get(OverrideSlots.FIRE_OVERLAY));
     }
 
     @SuppressWarnings("unchecked")

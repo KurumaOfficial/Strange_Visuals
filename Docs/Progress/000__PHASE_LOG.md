@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 261 тест | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 262 теста | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` `handsshader`, `hitboxes`, `hitparticles` и `jumpcircles` | снимки 1920×1080 и тесты (ADR-0029–0039) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles` и NoOverlay в `nofire` | снимки 1920×1080 и тесты (ADR-0029–0040) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1253,3 +1253,16 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   `/friend list` после каждого события. Подтверждены добавление, удаление
   и содержимое списка. Снимки 1920×1080 в `Docs/evidence/2026-11-21/system-mcf/`.
   Звук и внешний сервер вручную не проверялись.
+
+## 2026-11-21 — System: визуальные наложения
+
+- В `nofire` добавлен вариант System с независимыми настройками HUD, камеры,
+  огня, осадков и контуров игроков. Таблица очков и полосы боссов учитывают
+  настройку в ванильном и стилизованном HUD. Тьма вардена сохраняет ограничение
+  видимости (ADR-0040).
+- В Minecraft 1.21.11 на Windows проверены скрытие огня, осадков, таблицы
+  очков, полосы босса, значка эффекта и пузырей. Во время скрытия проверены
+  игровое горение, уровень дождя и активный эффект. Отдельно включили тьму и
+  подтвердили её действие. Снимки 1920×1080 в `Docs/evidence/2026-11-21/system-no-overlay/`.
+- Наклон камеры, покачивание, тошноту, индикатор атаки, контуры игроков,
+  виньетку и внешний сервер отдельно не проверяли.

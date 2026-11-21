@@ -3,14 +3,20 @@ package dev.kuruma.features.client;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.FireValue;
 import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -27,20 +33,46 @@ import java.util.function.Consumer;
  */
 public final class NoRenderFeature extends Feature {
 
-    private final BooleanSetting hide = settings().bool("hidefire", false);
-    private final FloatSetting offsetY = settings().when(() -> !hide.get()).floating("yoffset", -0.2f, -0.5f, 0.0f);
-    private final FloatSetting alpha = settings().when(() -> !hide.get()).floating("firealpha", 0.5f, 0.0f, 1.0f);
-    private final BooleanSetting blockOverlay = settings().bool("blockoverlay", true);
-    private final BooleanSetting hurtTilt = settings().bool("hurttilt", true);
-    private final BooleanSetting pumpkin = settings().bool("pumpkin", true);
-    private final BooleanSetting portal = settings().bool("portal", true);
-    private final BooleanSetting scoreboard = settings().bool("scoreboard", false);
-    private final List<Setting<?>> watched = List.of(hide, offsetY, alpha, blockOverlay, hurtTilt, pumpkin, portal, scoreboard);
+    public enum Variant { CUSTOM, SYSTEM }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.CUSTOM);
+    private final BooleanSetting hide = settings().when(this::custom).bool("hidefire", false);
+    private final FloatSetting offsetY = settings().when(() -> custom() && !hide.get()).floating("yoffset", -0.2f, -0.5f, 0.0f);
+    private final FloatSetting alpha = settings().when(() -> custom() && !hide.get()).floating("firealpha", 0.5f, 0.0f, 1.0f);
+    private final BooleanSetting blockOverlay = settings().when(this::custom).bool("blockoverlay", true);
+    private final BooleanSetting hurtTilt = settings().when(this::custom).bool("hurttilt", true);
+    private final BooleanSetting pumpkin = settings().when(this::custom).bool("pumpkin", true);
+    private final BooleanSetting portal = settings().when(this::custom).bool("portal", true);
+    private final BooleanSetting scoreboard = settings().when(this::custom).bool("scoreboard", false);
+
+    private final GroupSetting system = settings().when(() -> !custom()).group("system");
+    private final BooleanSetting systemFire = settings().in(system).bool("systemfire", true);
+    private final BooleanSetting systemScoreboard = settings().in(system).bool("systemscoreboard", true);
+    private final BooleanSetting systemHurt = settings().in(system).bool("systemhurt", true);
+    private final Map<OverlayEffect, BooleanSetting> systemEffects = new EnumMap<>(OverlayEffect.class);
+    private final List<Setting<?>> watched = settings().list();
     private final Consumer<Object> applyListener = value -> apply();
     private Overrides overrides;
 
     public NoRenderFeature() {
         super("nofire", FeatureCategory.HUD);
+        systemEffect(OverlayEffect.WALK_BOB, "systemwalkbob", true);
+        systemEffect(OverlayEffect.NAUSEA, "systemnausea", true);
+        systemEffect(OverlayEffect.ATTACK_INDICATOR, "systemattackindicator", true);
+        systemEffect(OverlayEffect.STATUS_EFFECTS, "systemeffects", true);
+        systemEffect(OverlayEffect.BOSS_BARS, "systembossbars", true);
+        systemEffect(OverlayEffect.AIR_BUBBLES, "systembubbles", true);
+        systemEffect(OverlayEffect.PLAYER_GLOW, "systemplayerglow", false);
+        systemEffect(OverlayEffect.PRECIPITATION, "systemprecipitation", false);
+        systemEffect(OverlayEffect.VIGNETTE, "systemvignette", false);
+    }
+
+    private void systemEffect(OverlayEffect effect, String id, boolean defaultValue) {
+        systemEffects.put(effect, settings().in(system).bool(id, defaultValue));
+    }
+
+    private boolean custom() {
+        return variant.value() == Variant.CUSTOM;
     }
 
     @Override
@@ -61,10 +93,26 @@ public final class NoRenderFeature extends Feature {
     }
 
     private void apply() {
-        if (overrides != null) {
+        if (overrides == null) {
+            return;
+        }
+        if (custom()) {
             overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(hide.get(), offsetY.get(), alpha.get()));
             overrides.set(OverrideSlots.HIDDEN_OVERLAYS, new HiddenOverlays(blockOverlay.get(), hurtTilt.get(), pumpkin.get(),
                 portal.get(), scoreboard.get()));
+        } else {
+            EnumSet<OverlayEffect> effects = EnumSet.noneOf(OverlayEffect.class);
+            if (systemScoreboard.get()) {
+                effects.add(OverlayEffect.SCOREBOARD);
+            }
+            systemEffects.forEach((effect, setting) -> {
+                if (setting.get()) {
+                    effects.add(effect);
+                }
+            });
+            overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(systemFire.get(), 0f, 1f));
+            overrides.set(OverrideSlots.HIDDEN_OVERLAYS, new HiddenOverlays(false, systemHurt.get(), false, false,
+                systemScoreboard.get(), effects));
         }
     }
 }

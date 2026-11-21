@@ -1,5 +1,9 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
@@ -19,6 +23,7 @@ import net.minecraft.world.BossEvent;
 public final class BossBarsFeature extends Feature implements BossBarsView {
 
     private final List<LerpingBossEvent> bars = new ArrayList<>();
+    private Overrides overrides;
 
     public BossBarsFeature() {
         super("bossbars", FeatureCategory.HUD);
@@ -26,6 +31,7 @@ public final class BossBarsFeature extends Feature implements BossBarsView {
 
     @Override
     public void onEnable(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
         services.require(Hud.class).show(HudElements.BOSS_BARS, this);
         services.require(VanillaHud.class).hide(VanillaHudElement.BOSS_BARS);
     }
@@ -35,12 +41,19 @@ public final class BossBarsFeature extends Feature implements BossBarsView {
         services.require(Hud.class).hide(HudElements.BOSS_BARS);
         services.require(VanillaHud.class).show(VanillaHudElement.BOSS_BARS);
         bars.clear();
+        overrides = null;
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
         bars.clear();
         bars.addAll(Minecraft.getInstance().gui.getBossOverlay().events.values());
+    }
+
+    @Override
+    public boolean hasContent() {
+        HiddenOverlays overlay = overrides == null ? null : overrides.get(OverrideSlots.HIDDEN_OVERLAYS);
+        return !bars.isEmpty() && (overlay == null || !overlay.effects().contains(OverlayEffect.BOSS_BARS));
     }
 
     @Override

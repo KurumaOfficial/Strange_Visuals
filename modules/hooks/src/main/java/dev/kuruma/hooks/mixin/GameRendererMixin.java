@@ -3,6 +3,7 @@ package dev.kuruma.hooks.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
@@ -37,6 +38,13 @@ public abstract class GameRendererMixin {
     private void kuruma$hideHurtTilt(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, CallbackInfo callbackInfo) {
         OverrideSlots.HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
         if (hidden != null && hidden.hurtTilt()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideWalkBob(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.WALK_BOB)) {
             callbackInfo.cancel();
         }
     }

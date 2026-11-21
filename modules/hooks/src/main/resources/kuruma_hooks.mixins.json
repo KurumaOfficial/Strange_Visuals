@@ -46,7 +46,8 @@
     "ScreenMixin",
     "ShaderManagerMixin",
     "ShulkerBoxRendererMixin",
-    "StringDecomposerMixin"
+    "StringDecomposerMixin",
+    "WeatherEffectRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
