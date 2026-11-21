@@ -1,7 +1,9 @@
 package dev.kuruma.features.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.FireValue;
@@ -38,6 +40,35 @@ class AspectRatioFeatureTest {
         assertEquals(4.0f / 3.0f, overrides.get(OverrideSlots.ASPECT_RATIO));
 
         feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.ASPECT_RATIO));
+    }
+
+    @Test
+    void systemUsesAnAbsoluteRatioRoundedToTenths() {
+        AspectRatioFeature feature = new AspectRatioFeature();
+        Setting<Float> stretch = setting(feature, "stretchstrength");
+        feature.onEnable(services);
+        assertFalse(stretch.isVisible());
+
+        setting(feature, "usepreset").set(true);
+        setting(feature, "preset").set(AspectPreset.SYSTEM);
+        assertTrue(stretch.isVisible());
+        assertFalse(setting(feature, "customratio").isVisible());
+        assertEquals(1.0f, overrides.get(OverrideSlots.ASPECT_RATIO));
+
+        stretch.set(1.74f);
+        assertEquals(1.7f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        stretch.set(0.04f);
+        assertEquals(0.1f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        stretch.set(10.4f);
+        assertEquals(10.0f, overrides.get(OverrideSlots.ASPECT_RATIO));
+
+        setting(feature, "preset").set(AspectPreset.CUSTOM);
+        stretch.set(5.0f);
+        assertFalse(stretch.isVisible());
+        assertEquals(2.0f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        feature.onDisable(services);
+        stretch.set(3.0f);
         assertNull(overrides.get(OverrideSlots.ASPECT_RATIO));
     }
 

@@ -17,7 +17,8 @@ import java.util.function.Consumer;
  *
  * <p>The reference's {@code AspectRatio} module: either a preset (16:9 by default) or a free factor
  * from 0.5 to 1.5 (default 1.0), which is used as the ratio itself. The ratio goes into the
- * {@link OverrideSlots#ASPECT_RATIO} slot.
+ * {@link OverrideSlots#ASPECT_RATIO} slot. Strange and System each expose their own adjustable
+ * ratio as a preset.
  */
 public final class AspectRatioFeature extends Feature {
 
@@ -29,6 +30,9 @@ public final class AspectRatioFeature extends Feature {
     /** Strange's custom ratio, width by height, with its range and default. */
     private final FloatSetting customRatio = settings().in(group)
         .when(() -> usePreset.get() && preset.value() == AspectPreset.CUSTOM).floating("customratio", 2.0f, 1.0f, 3.0f);
+    private final FloatSetting stretchStrength = settings().in(group)
+        .when(() -> usePreset.get() && preset.value() == AspectPreset.SYSTEM)
+        .floating("stretchstrength", 1.0f, 0.1f, 10.0f, 1);
     private final Consumer<Object> applyListener = value -> apply();
     private Overrides overrides;
 
@@ -43,6 +47,7 @@ public final class AspectRatioFeature extends Feature {
         preset.addListener(applyListener);
         factor.addListener(applyListener);
         customRatio.addListener(applyListener);
+        stretchStrength.addListener(applyListener);
         apply();
     }
 
@@ -52,6 +57,7 @@ public final class AspectRatioFeature extends Feature {
         preset.removeListener(applyListener);
         factor.removeListener(applyListener);
         customRatio.removeListener(applyListener);
+        stretchStrength.removeListener(applyListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.ASPECT_RATIO);
         }
@@ -63,7 +69,11 @@ public final class AspectRatioFeature extends Feature {
         if (!usePreset.get()) {
             return factor.get();
         }
-        return preset.value() == AspectPreset.CUSTOM ? customRatio.get() : preset.value().ratio();
+        return switch (preset.value()) {
+            case CUSTOM -> customRatio.get();
+            case SYSTEM -> stretchStrength.get();
+            default -> preset.value().ratio();
+        };
     }
 
     private void apply() {

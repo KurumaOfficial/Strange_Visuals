@@ -2,7 +2,7 @@ package dev.kuruma.features.client;
 
 /**
  * The aspect ratio presets: the reference's {@code AspectRatio} module's four in its order, then
- * the ones Strange Visuals adds (1:1, 16:10, 32:9, 2:1) and its custom ratio.
+ * the ones Strange Visuals adds, followed by System's own adjustable range.
  */
 public enum AspectPreset {
 
@@ -15,7 +15,9 @@ public enum AspectPreset {
     SUPER_32_9(32.0f / 9.0f),
     WIDE_2_1(2.0f),
     /** The ratio of the "custom ratio" setting. */
-    CUSTOM(Float.NaN);
+    CUSTOM(Float.NaN),
+    /** The absolute ratio of the System stretch setting. */
+    SYSTEM(Float.NaN);
 
     private final float ratio;
 

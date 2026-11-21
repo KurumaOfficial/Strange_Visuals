@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 245 тестов | зелёная | `gradlew check --offline`, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 246 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | **не слиты** — следующая работа (`FEATURE_POOL/system.md`) | — |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; добавлен пресет `aspectratio` | снимки 1920×1080 и тест настроек (ADR-0029) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1105,3 +1105,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   (`evidence/overlays-2026-11-21/`).
 - `gradlew check --offline`: 245 тестов, все гейты зелёные.
 
+## 2026-11-21 — сессия 30: слияние бандла и соотношение сторон System
+
+- `kuruma-session30.bundle` влит в `main` коммитом `3a7a5a22`; `ded9116` подтверждён
+  как предок. Обе записи журнала сохранены. После слияния `.\gradlew.bat check` прошёл
+  на Windows с 245 тестами и всеми гейтами.
+- `aspectratio`: пресет System подставляет в проекцию выбранное соотношение 0,1–10,0,
+  по умолчанию 1,0 с шагом 0,1. Настройки хранятся в общем пуле (ADR-0029).
+- Windows, Minecraft 1.21.11: на копии `probe` в одном ракурсе при 1920×1080 ширина
+  головы на строке y=490 — 74 px при выключенной функции и 166 px при значении 0,8.
+  В меню System ползунок изменил значение до 5,4, конфиг сохранил его. Снимки —
+  `Docs/evidence/2026-11-21/system-aspectratio/`. SOUP и Strange Legacy проверены
+  гейтом паритета; вручную в этих двух меню ползунок не проверялся.

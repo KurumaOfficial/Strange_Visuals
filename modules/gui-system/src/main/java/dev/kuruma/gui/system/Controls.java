@@ -162,8 +162,11 @@ final class Controls {
             case BooleanSetting bool -> controls.add(new Switch(bool, name, bool::get, bool::set));
             case IntSetting number -> controls.add(new Slider(number, name, number::get,
                 value -> number.set(Math.round(value)), number.min(), number.max(), 1, 0));
-            case FloatSetting number -> controls.add(new Slider(number, name, number::get, number::set,
-                number.min(), number.max(), 0.01f, 2));
+            case FloatSetting number -> {
+                int decimals = number.decimalPlaces();
+                controls.add(new Slider(number, name, number::get, number::set, number.min(), number.max(),
+                    decimals < 0 ? 0.01f : 0.0f, decimals < 0 ? 2 : decimals));
+            }
             case EnumSetting<?> choice -> controls.add(enumList(choice, name, screen));
             case DynamicSelectSetting choice -> controls.add(new Dropdown(choice, name, () -> {
                 List<String> labels = new ArrayList<>();

@@ -127,7 +127,12 @@ public final class Settings {
 
     /** @throws IllegalArgumentException if the range is not finite or does not contain the default */
     public FloatSetting floating(String id, float defaultValue, float min, float max) {
-        return declare(new FloatSetting(spec(id), defaultValue, min, max));
+        return floating(id, defaultValue, min, max, -1);
+    }
+
+    /** Declares a bounded decimal setting with the given precision (0–9 digits, or -1 for continuous). */
+    public FloatSetting floating(String id, float defaultValue, float min, float max, int decimalPlaces) {
+        return declare(new FloatSetting(spec(id), defaultValue, min, max, decimalPlaces));
     }
 
     /** @throws IllegalArgumentException if the default is longer than {@code maxLength} or has control characters */
