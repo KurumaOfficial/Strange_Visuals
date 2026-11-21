@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 263 теста | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 266 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire` и `ambientparticles` | снимки 1920×1080 и тесты (ADR-0029–0041) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles` и `nameprotect` | снимки 1920×1080 и тесты (ADR-0029–0042) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1277,3 +1277,16 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   Снимки в `Docs/evidence/2026-11-21/system-ambient/`.
 - Время кадра и отсечение стеной отдельно не замеряли. `check` зелёный,
   263 теста, все четыре гейта.
+
+## 2026-11-21 — System: защита имени и поля чата
+
+- В `nameprotect` добавлены независимые настройки своего ника, псевдонимов
+  друзей и маски команд входа. Подмена применяется при раскладке текста с
+  сохранением стилей и действует на уже открытый чат (ADR-0042).
+- В Minecraft 1.21.11 на Windows проверены включение и выключение защиты,
+  оба псевдонима, скрытие подсказки, выделение и замена текста команды.
+  Значение поля сверено до и после редактирования. Использованы
+  вымышленные данные, команда не отправлялась. Снимки 1920×1080
+  в `Docs/evidence/2026-11-21/system-nameprotect/`.
+- Таблицу игроков, узкий перенос строк, озвучивание и сторонний сервер
+  отдельно не проверяли. `check` зелёный, 266 тестов и все четыре гейта.

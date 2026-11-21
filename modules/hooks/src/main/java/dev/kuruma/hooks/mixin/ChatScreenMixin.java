@@ -1,8 +1,11 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.kuruma.hooks.ChatStacking;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,6 +45,18 @@ public abstract class ChatScreenMixin {
         if (RuntimeBridge.translatorSend(message, addToHistory)) {
             callbackInfo.cancel();
         }
+    }
+
+    @ModifyExpressionValue(method = "updateNarrationState", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/components/EditBox;getValue()Ljava/lang/String;"))
+    private String kuruma$narrateMaskedText(String value) {
+        return RuntimeBridge.maskChatInput(input, value);
+    }
+
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/components/CommandSuggestions;render(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
+    private boolean kuruma$showSuggestions(CommandSuggestions suggestions, GuiGraphics graphics, int mouseX, int mouseY) {
+        return !RuntimeBridge.hideAuthSuggestions(input);
     }
 
     @Inject(method = "render", at = @At("HEAD"))

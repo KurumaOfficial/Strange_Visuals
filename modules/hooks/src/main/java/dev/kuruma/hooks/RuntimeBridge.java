@@ -8,9 +8,13 @@ import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.hooks.mixin.ChatScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 import org.joml.Matrix4f;
@@ -189,11 +193,27 @@ public final class RuntimeBridge {
 
     /** {@code text} with protected names replaced; the same object when nothing is protected. */
     public static CharSequence filterText(CharSequence text) {
-        if (!KurumaRuntime.isReady()) {
-            return text;
-        }
-        return NAMES.apply(text, KurumaRuntime.services().require(Overrides.class)
-            .get(dev.kuruma.api.client.OverrideSlots.NAME_PROTECT));
+        return NAMES.apply(text, override(OverrideSlots.NAME_PROTECT));
+    }
+
+    public static FormattedCharSequence filterGlyphs(FormattedCharSequence text) {
+        return NAMES.apply(text, override(OverrideSlots.NAME_PROTECT));
+    }
+
+    /** Returns the displayed chat text, keeping the EditBox value available to vanilla. */
+    public static String maskChatInput(EditBox input, String value) {
+        return isProtectedChatInput(input) ? AuthInputMask.mask(value) : value;
+    }
+
+    public static boolean hideAuthSuggestions(EditBox input) {
+        return isProtectedChatInput(input) && AuthInputMask.protects(input.getValue());
+    }
+
+    private static boolean isProtectedChatInput(EditBox input) {
+        OverrideSlots.NameProtectValue protection = override(OverrideSlots.NAME_PROTECT);
+        return protection != null && protection.maskAuth()
+            && Minecraft.getInstance().screen instanceof ChatScreen screen
+            && ((ChatScreenAccessor) screen).kuruma$input() == input;
     }
 
     /** Runs one client tick. Called at the end of every vanilla client tick. */

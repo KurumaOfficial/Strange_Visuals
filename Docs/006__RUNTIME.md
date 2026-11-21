@@ -109,7 +109,8 @@
 | `ItemInHandRendererMixin` | `renderArmWithItem`; `renderHandsWithItems` | `HandTransform` (ADR-0017); раздельные руки `HandPass` (ADR-0020) |
 | `EndCrystalRendererMixin` | `submit` | `CrystalLook` (ADR-0017) |
 | `PlayerTabOverlayMixin` | фон слота и выборка записи в `render` | подсветка друзей (TabList) |
-| `StringDecomposerMixin` | разбор строк | фильтр имён (NameProtect) |
+| `FontMixin` | раскладка текста | псевдонимы NameProtect с сохранением стилей |
+| `EditBoxMixin`, `ChatScreenMixin` | текст, озвучивание и подсказки поля чата | маска аргументов команд входа |
 | `ShaderManagerMixin` | шейдеры | шейдеры модуля render (ADR-0009) |
 | `GameRendererMixin` (проход руки) | `renderLevel`: `clearDepthTexture`; после первого `endBatch` | `HandPass` (ADR-0020) |
 | `InventoryScreenMixin` | `render` `HEAD`/`TAIL`; `mouseReleased` `HEAD` | `InventoryOverlays`: начало кадра, рисование, отпускание (ADR-0019) |

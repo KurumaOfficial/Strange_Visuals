@@ -134,16 +134,19 @@ public final class OverrideSlots {
     }
 
     /**
-     * Names to hide and what to show instead.
+     * Local privacy preferences for chat and other displayed text.
      *
-     * @param names the names, matched as whole words, case ignored
-     * @param replacement the text shown in their place
+     * @param ownName the local nickname, or an empty string if its alias is disabled
+     * @param replacement the alias for the local player
+     * @param friends the names to hide as "SystemFriend"
+     * @param maskAuth whether to mask auth arguments in the chat field
      */
-    public record NameProtectValue(java.util.List<String> names, String replacement) {
+    public record NameProtectValue(String ownName, String replacement, java.util.List<String> friends, boolean maskAuth) {
 
         public NameProtectValue {
-            names = java.util.List.copyOf(names);
+            java.util.Objects.requireNonNull(ownName, "ownName");
             java.util.Objects.requireNonNull(replacement, "replacement");
+            friends = java.util.List.copyOf(friends);
         }
     }
 

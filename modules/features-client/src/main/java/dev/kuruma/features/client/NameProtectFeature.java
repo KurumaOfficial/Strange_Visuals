@@ -1,25 +1,27 @@
 package dev.kuruma.features.client;
 
+import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.NameProtectValue;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.StringSetting;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 
-/**
- * The reference's NameProtect: the player's name is shown as another text everywhere, in vanilla's
- * texts and the client's own. The reference could hide friends' names too; that waits for the
- * friends list (BACKLOG B-HUD-TAB).
- */
+/** Local aliases and visual masking of authentication commands in the chat field. */
 public final class NameProtectFeature extends Feature {
 
     private final GroupSetting protection = settings().group("protection");
-    private final StringSetting name = settings().in(protection).string("name", "Protect", 16);
+    private final BooleanSetting hideOwn = settings().in(protection).bool("hideown", true);
+    private final StringSetting name = settings().in(protection).when(hideOwn::get).string("name", "Protect", 16);
+    private final BooleanSetting hideFriends = settings().in(protection).bool("hidefriends", true);
+    private final BooleanSetting maskAuth = settings().in(protection).bool("maskauth", true);
+    private Friends friends;
     private Overrides overrides;
     private NameProtectValue applied;
 
@@ -30,6 +32,7 @@ public final class NameProtectFeature extends Feature {
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
+        friends = services.require(Friends.class);
         applied = null;
         update();
     }
@@ -45,15 +48,17 @@ public final class NameProtectFeature extends Feature {
             overrides.clear(OverrideSlots.NAME_PROTECT);
         }
         overrides = null;
+        friends = null;
         applied = null;
     }
 
-    /** Publishes a new value only when the name or the replacement changed, so the filter keeps its patterns. */
     private void update() {
-        String own = Minecraft.getInstance().getUser().getName();
+        String own = hideOwn.get() ? Minecraft.getInstance().getUser().getName() : "";
+        List<String> protectedFriends = hideFriends.get() ? friends.names() : List.of();
         String replacement = name.value();
-        if (applied == null || !applied.replacement().equals(replacement) || !applied.names().getFirst().equals(own)) {
-            applied = new NameProtectValue(List.of(own), replacement);
+        if (applied == null || !applied.ownName().equals(own) || !applied.replacement().equals(replacement)
+            || !applied.friends().equals(protectedFriends) || applied.maskAuth() != maskAuth.get()) {
+            applied = new NameProtectValue(own, replacement, protectedFriends, maskAuth.get());
             overrides.set(OverrideSlots.NAME_PROTECT, applied);
         }
     }
