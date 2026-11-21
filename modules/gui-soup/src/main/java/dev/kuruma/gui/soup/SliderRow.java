@@ -90,8 +90,10 @@ final class SliderRow extends SettingRow {
 
     private void drag(double mouseX) {
         float offset = (float) Math.clamp(mouseX - (x + width - TRACK - 9), 0, TRACK);
-        float value = offset == 0 ? min()
-            : BigDecimal.valueOf(offset / TRACK * (max() - min()) + min()).setScale(2, RoundingMode.HALF_UP).floatValue();
+        float value = offset == 0 ? min() : offset / TRACK * (max() - min()) + min();
+        if (offset != 0 && (floating == null || floating.decimalPlaces() < 0)) {
+            value = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).floatValue();
+        }
         float before = integer != null ? integer.get() : floating.get();
         if (integer != null) {
             integer.set((int) value);

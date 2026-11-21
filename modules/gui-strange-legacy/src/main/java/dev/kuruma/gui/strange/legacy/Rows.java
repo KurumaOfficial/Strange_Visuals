@@ -193,6 +193,7 @@ final class Rows {
         private final float min;
         private final float max;
         private final boolean whole;
+        private final boolean stepped;
         private boolean sliding;
         private float shown = Float.NaN;
 
@@ -204,6 +205,7 @@ final class Rows {
             this.min = min;
             this.max = max;
             this.whole = whole;
+            this.stepped = setting instanceof FloatSetting floating && floating.decimalPlaces() >= 0;
         }
 
         @Override
@@ -211,8 +213,8 @@ final class Rows {
             if (sliding) {
                 float picked = min + (float) (mouseX - x - 4) / SIZE * (max - min);
                 picked = Math.clamp(picked, min, max);
-                // Floats move in hundredths: the reference rounds to each slider's step.
-                set.accept(whole ? Math.round(picked) : Math.round(picked * 100) / 100f);
+                // The setting owns its step. Continuous sliders retain the reference's hundredths.
+                set.accept(whole ? Math.round(picked) : stepped ? picked : Math.round(picked * 100) / 100f);
             }
             float current = value.get().floatValue();
             float target = (current - min) / (max - min) * SIZE;

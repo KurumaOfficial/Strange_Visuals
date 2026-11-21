@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 246 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 248 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; добавлен пресет `aspectratio` | снимки 1920×1080 и тест настроек (ADR-0029) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; варианты `aspectratio` и `blockhighlight` | снимки 1920×1080 и тесты (ADR-0029, ADR-0030) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1117,3 +1117,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   В меню System ползунок изменил значение до 5,4, конфиг сохранил его. Снимки —
   `Docs/evidence/2026-11-21/system-aspectratio/`. SOUP и Strange Legacy проверены
   гейтом паритета; вручную в этих двух меню ползунок не проверялся.
+
+## 2026-11-21 — System: подсветка выбранного блока
+
+- В `blockhighlight` добавлен вариант System. Обводка рёбер и углов, цвет, заливка и
+  плавный переход воспроизводят настройки эталона из общего пула (ADR-0030).
+- Проверка `.\gradlew.bat :devrun:runClient -Pwindow=1920x1080` на Windows: форма и
+  заливка видны на верхней грани выбранного блока, нижние рёбра скрыты глубиной.
+  Форма переключается в меню System. Снимки `Docs/evidence/2026-11-21/system-blockhighlight/`.
+- `SystemBlockOutlineTest` проверяет затухание, интерполяцию размеров и ограничение
+  дальности. Паритет меню проверен гейтом. Ручная проверка SOUP и Strange Legacy,
+  попиксельная сверка с эталоном и отдельный замер скорости не проводились.

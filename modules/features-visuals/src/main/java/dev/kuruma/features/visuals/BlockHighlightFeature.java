@@ -10,6 +10,12 @@ import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -31,8 +37,10 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private static final float LINE_WIDTH = 2;
     private static final double GROW = 1e-3;
 
-    /** SOUP's outline, or Strange Visuals' Block Outline. */
-    public enum Variant { SOUP, STRANGE }
+    /** The available reference styles for the vanilla block target. */
+    public enum Variant { SOUP, STRANGE, SYSTEM }
+
+    private enum SystemMode { BOX, CORNERS }
 
     private final dev.kuruma.api.setting.EnumSetting<Variant> variant =
         settings().enumValue("variant", Variant.class, Variant.SOUP);
@@ -59,7 +67,21 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         .when(shader).enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
     private final dev.kuruma.api.setting.FloatSetting pulseAlpha = settings().in(strangeGroup)
         .when(() -> shader.getAsBoolean() && shaderTheme.value().pulse()).floating("pulsealpha", 0.75f, 0.05f, 1.5f);
+    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
+    private final EnumSetting<SystemMode> systemMode = settings().in(systemGroup)
+        .enumValue("systemmode", SystemMode.class, SystemMode.BOX);
+    private final ColorSetting systemLineColor = settings().in(systemGroup).color("systemlinecolor", 0xC864C8FF);
+    private final BooleanSetting systemFill = settings().in(systemGroup).bool("systemfill", false);
+    private final ColorSetting systemFillColor = settings().in(systemGroup)
+        .when(systemFill::get).color("systemfillcolor", 0x3264C8FF);
+    private final FloatSetting systemWidth = settings().in(systemGroup)
+        .steppedFloat("systemwidth", 2.5f, 0.5f, 10.0f, 0.5f);
+    private final FloatSetting systemCorner = settings().in(systemGroup)
+        .when(() -> systemMode.value() == SystemMode.CORNERS)
+        .steppedFloat("systemcorner", 0.3f, 0.1f, 1.0f, 0.05f);
+    private final IntSetting systemSpeed = settings().in(systemGroup).integer("systemspeed", 8, 1, 20);
     private final StrangeBlockOutline strangeOutline = new StrangeBlockOutline();
+    private final SystemBlockOutline systemOutline = new SystemBlockOutline();
 
     private Overrides overrides;
     private WorldRender world;
@@ -67,6 +89,11 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
 
     public BlockHighlightFeature() {
         super("blockhighlight", FeatureCategory.VISUALS);
+        variant.addListener(value -> {
+            if (value != Variant.SYSTEM) {
+                systemOutline.reset();
+            }
+        });
     }
 
     @Override
@@ -89,6 +116,7 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         world = null;
         overrides = null;
         strangeOutline.reset();
+        systemOutline.reset();
     }
 
     @Override
@@ -97,6 +125,12 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
             strangeOutline.render(context, new StrangeBlockOutline.Look(mode.value(), speed.get(), switchTime.get(),
                 fillAlpha.get(), lineAlpha.get(), hitboxColor.get(), shaderColor.get(), starAmount.get(), shaderTheme.value(),
                 pulseAlpha.get()));
+            return;
+        }
+        if (variant.value() == Variant.SYSTEM) {
+            float corner = systemMode.value() == SystemMode.CORNERS ? systemCorner.get() : 0.0f;
+            int fill = systemFill.get() ? systemFillColor.get() : 0;
+            systemOutline.render(context, systemLineColor.get(), fill, systemWidth.get() * 0.01, corner, systemSpeed.get());
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

@@ -1,5 +1,6 @@
 package dev.kuruma.api.setting;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -132,7 +133,16 @@ public final class Settings {
 
     /** Declares a bounded decimal setting with the given precision (0–9 digits, or -1 for continuous). */
     public FloatSetting floating(String id, float defaultValue, float min, float max, int decimalPlaces) {
-        return declare(new FloatSetting(spec(id), defaultValue, min, max, decimalPlaces));
+        return declare(new FloatSetting(spec(id), defaultValue, min, max, decimalPlaces, Math.pow(10, -decimalPlaces)));
+    }
+
+    /** Declares a bounded float whose values advance in multiples of the given decimal step. */
+    public FloatSetting steppedFloat(String id, float defaultValue, float min, float max, float step) {
+        if (!Float.isFinite(step) || step <= 0.0f) {
+            throw new IllegalArgumentException("Setting '" + id + "': invalid step " + step);
+        }
+        BigDecimal decimal = new BigDecimal(Float.toString(step)).stripTrailingZeros();
+        return declare(new FloatSetting(spec(id), defaultValue, min, max, Math.max(0, decimal.scale()), decimal.doubleValue()));
     }
 
     /** @throws IllegalArgumentException if the default is longer than {@code maxLength} or has control characters */

@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.render.WorldBoxOutline;
 import net.minecraft.world.phys.AABB;
 import org.joml.Vector3f;
 
@@ -55,26 +56,8 @@ final class WorldDraw {
 
     /** The six faces of {@code box}. */
     static void fillBox(VertexConsumer quads, PoseStack.Pose pose, AABB box, int color) {
-        float x1 = (float) box.minX;
-        float y1 = (float) box.minY;
-        float z1 = (float) box.minZ;
-        float x2 = (float) box.maxX;
-        float y2 = (float) box.maxY;
-        float z2 = (float) box.maxZ;
-        quad(quads, pose, color, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2);
-        quad(quads, pose, color, x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1);
-        quad(quads, pose, color, x1, y1, z1, x1, y2, z1, x2, y2, z1, x2, y1, z1);
-        quad(quads, pose, color, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2);
-        quad(quads, pose, color, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1);
-        quad(quads, pose, color, x2, y1, z1, x2, y2, z1, x2, y2, z2, x2, y1, z2);
-    }
-
-    static void quad(VertexConsumer quads, PoseStack.Pose pose, int color, float ax, float ay, float az,
-                     float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz) {
-        quads.addVertex(pose, ax, ay, az).setColor(color);
-        quads.addVertex(pose, bx, by, bz).setColor(color);
-        quads.addVertex(pose, cx, cy, cz).setColor(color);
-        quads.addVertex(pose, dx, dy, dz).setColor(color);
+        WorldBoxOutline.fillBox(quads, pose, color,
+            box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
 
     /** {@code color} with its alpha scaled by {@code factor}, rounded as the reference does. */

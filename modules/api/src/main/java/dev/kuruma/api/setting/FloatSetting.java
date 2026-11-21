@@ -8,12 +8,12 @@ public final class FloatSetting extends AbstractSetting<Float> implements Settin
     private final float min;
     private final float max;
     private final int decimalPlaces;
-    private final double decimalScale;
+    private final double stepsPerUnit;
     private final Float defaultValue;
     private float value;
     private Float boxedValue;
 
-    FloatSetting(SettingSpec spec, float defaultValue, float min, float max, int decimalPlaces) {
+    FloatSetting(SettingSpec spec, float defaultValue, float min, float max, int decimalPlaces, double step) {
         super(spec);
         if (!Float.isFinite(min) || !Float.isFinite(max) || min > max) {
             throw new IllegalArgumentException("Setting '" + spec.id() + "': invalid range " + min + ".." + max);
@@ -28,7 +28,7 @@ public final class FloatSetting extends AbstractSetting<Float> implements Settin
         this.min = min;
         this.max = max;
         this.decimalPlaces = decimalPlaces;
-        this.decimalScale = Math.pow(10, decimalPlaces);
+        this.stepsPerUnit = 1.0 / step;
         if (normalized(defaultValue) != defaultValue) {
             throw new IllegalArgumentException("Setting '" + spec.id() + "': default exceeds its decimal precision");
         }
@@ -56,13 +56,13 @@ public final class FloatSetting extends AbstractSetting<Float> implements Settin
 
     private float normalized(float value) {
         if (decimalPlaces >= 0) {
-            value = (float) (Math.floor(value * decimalScale + 0.5) / decimalScale);
+            value = (float) (Math.floor(value * stepsPerUnit + 0.5) / stepsPerUnit);
         }
         return Math.max(min, Math.min(max, value));
     }
 
     /**
-     * Stores {@code value} at the declared precision and clamped to {@code min()..max()}.
+     * Stores {@code value} at the declared step and clamped to {@code min()..max()}.
      *
      * @throws IllegalArgumentException if {@code value} is NaN or infinite
      */
