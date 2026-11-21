@@ -43,6 +43,8 @@ public final class SystemLook {
     private static DynamicTexture themeTexture;
     private static TextureSetup themeSetup;
     private static PanelTheme uploaded;
+    /** A text pass's element per atlas page; reused, a pass never runs inside another. */
+    private static final SystemTextElement[] RUNS = new SystemTextElement[2];
 
     private SystemLook() {
     }
@@ -227,7 +229,9 @@ public final class SystemLook {
     private static void run(GuiGraphics graphics, float size, CharSequence text, float x, float y, int color,
         boolean shaded, float alpha, float smoothness) {
         SdfFont font = SdfFont.UNBOUNDED_MEDIUM;
-        SystemTextElement[] runs = new SystemTextElement[2];
+        SystemTextElement[] runs = RUNS;
+        runs[0] = null;
+        runs[1] = null;
         float baseline = y + font.ascender * size;
         float pen = x;
         for (int index = 0, length = text.length(); index < length; ) {
@@ -258,7 +262,9 @@ public final class SystemLook {
             }
             pen += font.advance(at) * size + 0.0f + TRACKING;
         }
-        for (SystemTextElement element : runs) {
+        for (int page = 0; page < runs.length; page++) {
+            SystemTextElement element = runs[page];
+            runs[page] = null;
             if (element != null && element.finish()) {
                 GuiFrame.submit(graphics, element);
             }

@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.SystemLook;
@@ -39,7 +40,7 @@ final class Ui {
 
     /** A plain fill, for the few flat parts (a track, a highlight). */
     void fill(float x, float y, float width, float height, float radius, int color, float alpha) {
-        Draw.roundRect(graphics, x, y, width, height, radius, fade(color, alpha));
+        Draw.roundRect(graphics, x, y, width, height, radius, Argb.fade(color, alpha));
     }
 
     void text(float size, CharSequence text, float x, float y, int color, float alpha) {
@@ -62,12 +63,12 @@ final class Ui {
     void icon(GuiTexture icon, float x, float y, float size, int color, float alpha) {
         float box = size * 1.2f;
         float inset = size * 0.1f;
-        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, fade(color, alpha));
+        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, Argb.fade(color, alpha));
     }
 
     /** A picture stretched over the box exactly, for shapes drawn to their ink (the slider's triangles). */
     void iconBox(GuiTexture icon, float x, float y, float width, float height, float alpha) {
-        Draw.sprite(graphics, icon, x, y, width, height, fade(WHITE, alpha));
+        Draw.sprite(graphics, icon, x, y, width, height, Argb.fade(WHITE, alpha));
     }
 
     void swatch(float x, float y, float width, float height, int argb, float alpha) {
@@ -124,8 +125,4 @@ final class Ui {
         graphics.disableScissor();
     }
 
-    static int fade(int color, float alpha) {
-        int a = Math.round((color >>> 24) * Math.max(0, Math.min(1, alpha)));
-        return a << 24 | color & 0xFFFFFF;
-    }
 }

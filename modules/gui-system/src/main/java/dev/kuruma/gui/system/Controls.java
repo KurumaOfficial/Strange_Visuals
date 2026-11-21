@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.anim.SystemCurves;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
@@ -268,7 +269,7 @@ final class Controls {
                 progress = target;
             }
             ui.panel(left, top, 40, 20, 10, alpha);
-            float knobX = left + 2 + 20 * Motion.easeOutCubic(progress);
+            float knobX = left + 2 + 20 * SystemCurves.easeOutCubic(progress);
             ui.panel(knobX, top + 2, 16, 16, 8, alpha * (1 - progress));
             ui.control(knobX, top + 2, 16, 16, 8, alpha * progress);
         }
@@ -487,7 +488,7 @@ final class Controls {
 
         @Override
         float below() {
-            return (open || shown > 0) ? (5 + listHeight()) * Motion.easeOutCubic(shown) : 0;
+            return (open || shown > 0) ? (5 + listHeight()) * SystemCurves.easeOutCubic(shown) : 0;
         }
 
         @Override
@@ -513,7 +514,7 @@ final class Controls {
             }
             scrollShown.target(scroll);
             float offset = scrollShown.update(seconds);
-            float eased = Motion.easeOutCubic(shown);
+            float eased = SystemCurves.easeOutCubic(shown);
             float width = listWidth();
             float x = left + width() - width;
             float y = top + height() + 5 + (1 - eased) * -8;
@@ -524,7 +525,7 @@ final class Controls {
             List<String> all = labels.get();
             for (int i = 0; i < all.size(); i++) {
                 float delay = (float) i / all.size() * 0.3f;
-                float each = Motion.easeOutCubic(Math.max(0, Math.min(1, (shown - delay) / (1 - delay))));
+                float each = SystemCurves.easeOutCubic(Math.max(0, Math.min(1, (shown - delay) / (1 - delay))));
                 boolean chosen = picked.test(i);
                 float optionAlpha = fade * each * (chosen ? 1.0f : 0.2f);
                 float optionY = y + 6 + i * (LINE + 6) - offset + (1 - each) * -6;

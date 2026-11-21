@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.TargetHudView;
@@ -103,13 +104,6 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         }
     }
 
-    private static float ease(TargetHudView.Easing easing, float t) {
-        return switch (easing) {
-            case LINEAR -> t;
-            case EASE_IN_OUT -> Look.easeInOutCubic(t);
-            case DECELERATE -> 1 - (1 - t) * (1 - t);
-        };
-    }
 
     /** A reference step of {@code perFrame} of the way, for {@code frames} of its 60 frames a second. */
     private static float toward(float value, float target, float perFrame, float frames) {
@@ -128,7 +122,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         update(view, frames, millis);
 
         float scale = Look.scale() * view.scale();
-        float eased = preview ? 1 : ease(view.easing(), shown);
+        float eased = preview ? 1 : view.easing().apply(shown);
         boolean scales = view.motion() != TargetHudView.Motion.FADE;
         boolean fades = view.motion() != TargetHudView.Motion.SCALE;
         float alpha = fades ? eased : 1;
@@ -333,7 +327,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         graphics.pose().pushMatrix();
         graphics.pose().translate(5 + FACE / 2, 5 + FACE / 2).scale(squeeze);
         Draw.face(graphics, texture, -FACE / 2, -FACE / 2, FACE, round ? FACE / 2 - 1 : 4,
-            Look.fade(0xFFFF0000 | gb << 8 | gb, alpha * look.opacity), false);
+            Argb.fade(0xFFFF0000 | gb << 8 | gb, alpha * look.opacity), false);
         graphics.pose().popMatrix();
     }
 
@@ -381,10 +375,10 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         look.item(item, itemX, y + 4, ARMOR_ITEM);
         graphics.pose().popMatrix();
         float barWidth = USE - 10;
-        look.fill(x + 5, y + USE - 6, barWidth, 2, 1, Look.fade(0xFF000000, alpha * eased));
+        look.fill(x + 5, y + USE - 6, barWidth, 2, 1, Argb.fade(0xFF000000, alpha * eased));
         float use = Math.max(0, Math.min(1, view.useProgress()));
         if (use > 0.005f) {
-            look.fill(x + 5, y + USE - 6, barWidth * use, 2, 1, Look.fade(Look.WHITE, alpha * eased));
+            look.fill(x + 5, y + USE - 6, barWidth * use, 2, 1, Argb.fade(Look.WHITE, alpha * eased));
         }
     }
 

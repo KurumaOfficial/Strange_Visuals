@@ -73,13 +73,6 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         }
     }
 
-    private static float ease(TargetHudView.Easing easing, float t) {
-        return switch (easing) {
-            case LINEAR -> t;
-            case EASE_IN_OUT -> t < 0.5f ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) / 2;
-            case DECELERATE -> 1 - (1 - t) * (1 - t);
-        };
-    }
 
     @Override
     public void draw(GuiGraphics graphics, TargetHudView view, HudBox box) {
@@ -105,7 +98,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         }
         float centerX = box.x() + box.width() / 2;
         float centerY = box.y() + box.height() / 2;
-        float eased = preview ? 1 : ease(view.easing(), shown);
+        float eased = preview ? 1 : view.easing().apply(shown);
         boolean scales = view.motion() != TargetHudView.Motion.FADE;
         boolean fades = view.motion() != TargetHudView.Motion.SCALE;
         float opacity = box.opacity() * (preview ? 0.95f : fades ? eased : 1);
@@ -246,7 +239,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         if (useShown <= 0 || item.isEmpty() || preview) {
             return;
         }
-        float eased = ease(TargetHudView.Easing.DECELERATE, useShown);
+        float eased = TargetHudView.Easing.DECELERATE.apply(useShown);
         float x = -(CIRCLE + 4) * eased;
         float y = (HEIGHT - CIRCLE) / 2;
         float fade = opacity * eased;

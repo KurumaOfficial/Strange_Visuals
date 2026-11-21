@@ -1,5 +1,6 @@
 package dev.kuruma.features.client;
 
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.client.PanelTheme;
 
 /**
@@ -55,7 +56,7 @@ final class PanelBlend {
         float fraction = 1.0f;
         if (blending) {
             long elapsed = now - start;
-            fraction = easeInOutCubic(Math.min(1.0f, (float) elapsed / DURATION_MILLIS));
+            fraction = SystemCurves.easeInOutCubic(Math.min(1.0f, (float) elapsed / DURATION_MILLIS));
             if (elapsed >= DURATION_MILLIS) {
                 blending = false;
                 fraction = 1.0f;
@@ -67,9 +68,6 @@ final class PanelBlend {
         return shown;
     }
 
-    static float easeInOutCubic(float t) {
-        return t < 0.5f ? 4.0f * t * t * t : 1.0f - (float) Math.pow(-2.0f * t + 2.0f, 3.0) / 2.0f;
-    }
 
     private static boolean same(float[] a, float[] b) {
         for (int i = 0; i < a.length; i++) {

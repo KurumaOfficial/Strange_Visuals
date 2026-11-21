@@ -1,5 +1,7 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.PotionsView;
@@ -137,10 +139,10 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             if (shown <= 0.001f) {
                 continue;
             }
-            float eased = Look.easeInOutCubic(shown);
+            float eased = SystemCurves.easeInOutCubic(shown);
             float rowHeight = Look.ROW * eased;
             float rowY = top + offset;
-            float grow = 0.95f + 0.05f * Look.easeInOutQuad(shown);
+            float grow = 0.95f + 0.05f * SystemCurves.easeInOutQuad(shown);
             graphics.pose().pushMatrix();
             graphics.pose().translate(width / 2, rowY + rowHeight / 2).scale(grow)
                 .translate(-width / 2, -(rowY + rowHeight / 2));
@@ -171,7 +173,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             if (shown <= 0.001f) {
                 continue;
             }
-            float eased = Look.easeInOutCubic(shown);
+            float eased = SystemCurves.easeInOutCubic(shown);
             look.panel(x, 0, CARD_WIDTH, CARD_HEIGHT, 8, eased);
             if (view.icons().visible()) {
                 icon(graphics, view, row, x + (CARD_WIDTH - 20) / 2, 8, 20, eased);
@@ -208,7 +210,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y).scale(size / 18f);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect), 0, 0, 18, 18,
-            Look.fade(0xFFFFFFFF, alpha * look.opacity));
+            Argb.fade(0xFFFFFFFF, alpha * look.opacity));
         graphics.pose().popMatrix();
     }
 }

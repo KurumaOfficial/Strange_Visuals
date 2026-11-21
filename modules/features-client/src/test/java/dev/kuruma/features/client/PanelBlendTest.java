@@ -1,5 +1,6 @@
 package dev.kuruma.features.client;
 
+import dev.kuruma.api.anim.SystemCurves;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,9 +48,9 @@ class PanelBlendTest {
 
     @Test
     void easingIsTheReferenceCurve() {
-        assertEquals(0.0f, PanelBlend.easeInOutCubic(0.0f));
-        assertEquals(0.5f, PanelBlend.easeInOutCubic(0.5f), 1e-6);
-        assertEquals(1.0f, PanelBlend.easeInOutCubic(1.0f), 1e-6);
-        assertEquals(4.0f * 0.25f * 0.25f * 0.25f, PanelBlend.easeInOutCubic(0.25f), 1e-6);
+        assertEquals(0.0f, SystemCurves.easeInOutCubic(0.0f));
+        assertEquals(0.5f, SystemCurves.easeInOutCubic(0.5f), 1e-6);
+        assertEquals(1.0f, SystemCurves.easeInOutCubic(1.0f), 1e-6);
+        assertEquals(4.0f * 0.25f * 0.25f * 0.25f, SystemCurves.easeInOutCubic(0.25f), 1e-6);
     }
 }

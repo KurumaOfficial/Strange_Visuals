@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.gui.ItemCatalog;
 import dev.kuruma.api.setting.ItemTheme;
@@ -164,9 +165,9 @@ final class ItemsPage {
 
     /** A theme's two colours, from the first at the top-left to the second at the bottom-right. */
     private static void swatch(Ui ui, StrangeShaderTheme theme, float x, float y, float size, float alpha) {
-        Draw.gradientRect(ui.graphics, x, y, size, size, 4, Ui.fade(theme.primary() | 0xFF000000, alpha),
-            Ui.fade(theme.accent() | 0xFF000000, alpha), Ui.fade(theme.accent() | 0xFF000000, alpha),
-            Ui.fade(theme.primary() | 0xFF000000, alpha));
+        Draw.gradientRect(ui.graphics, x, y, size, size, 4, Argb.fade(theme.primary() | 0xFF000000, alpha),
+            Argb.fade(theme.accent() | 0xFF000000, alpha), Argb.fade(theme.accent() | 0xFF000000, alpha),
+            Argb.fade(theme.primary() | 0xFF000000, alpha));
     }
 
     /** Whether a press went to the cross back. */

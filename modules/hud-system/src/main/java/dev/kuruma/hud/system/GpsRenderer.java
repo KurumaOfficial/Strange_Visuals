@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.hud.GpsView;
 import dev.kuruma.api.hud.HudBox;
@@ -63,7 +64,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         var window = Minecraft.getInstance().getWindow();
         float middleW = window.getGuiScaledWidth() / 2f;
         float middleH = window.getGuiScaledHeight() / 2f;
-        int top = Look.fade(look.theme.accent() | 0xFF000000, opacity);
+        int top = Argb.fade(look.theme.accent() | 0xFF000000, opacity);
         int bottom = ColorCycles.fade(dark(top, 0.4f), 0.5f);
         String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
         if (view.arrowShown()) {
@@ -125,7 +126,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             look.beginAt(graphics, cardX, cardY, opacity);
             look.panel(0, 0, cardWidth, cardHeight, 8, 1);
             look.icon(PIN, 10, 6.5f, 13, pin, 1);
-            look.fill(10 + 13 + 7, 7, 1, cardHeight - 14, 0.5f, Look.fade(pin, 0.3f));
+            look.fill(10 + 13 + 7, 7, 1, cardHeight - 14, 0.5f, Argb.fade(pin, 0.3f));
             look.text(13, label, 10 + 13 + 7 + 1 + 7, 5.5f, Look.WHITE, 1);
             look.end();
             return;
@@ -133,7 +134,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         float size = marker.size();
         float drawX = Math.clamp(marker.x() - size / 2, EDGE, screenWidth - size - EDGE);
         float drawY = Math.clamp(marker.y() - size / 2, EDGE, screenHeight - size - EDGE);
-        Draw.sprite(graphics, PIN, drawX, drawY, size, size, Look.fade(pin, opacity));
+        Draw.sprite(graphics, PIN, drawX, drawY, size, size, Argb.fade(pin, opacity));
         float cardWidth = Math.max(44, textWidth + 16);
         float cardHeight = 22;
         float cardX = Math.clamp(drawX + size / 2 - cardWidth * s / 2, EDGE, screenWidth - cardWidth * s - EDGE);

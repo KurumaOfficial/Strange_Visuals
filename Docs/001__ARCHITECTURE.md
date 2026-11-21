@@ -55,6 +55,8 @@
 | `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
 | `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
 | `hud-strange-legacy` | `hud-style` | стиль HUD `strange_legacy` (Strange Visuals 1.6.0, ADR-0023) |
+| `gui-system` | `gui-style` | стиль меню `system` (System DLC by DENTO, ADR-0027) |
+| `hud-system` | `hud-style` | стиль HUD `system` (System DLC by DENTO, ADR-0028) |
 
 Точки обнаружения и порядок запуска — `006__RUNTIME.md`.
 
@@ -112,6 +114,8 @@
 | `verifyModule` | `ModuleGate.kt` | Три плоскости зависимостей согласованы: Gradle, `fabric.mod.json`, импорты — отдельно плоскость компиляции (`api`, `implementation`, `compileOnly`) и отдельно рантайма (`runtimeOnly`). Плюс запрещённые конструкции в исходниках |
 | `kuruma.bundle` | `BundlePlugin.kt` | Собирает бандл из модулей `modules.json`, генерирует корневой `fabric.mod.json` |
 | `verifyBundle` | `BundleVerifier.kt` | Корневые метаданные; список `jars` совпадает с содержимым; нет дублей классов и ресурсов между модулями; у каждого вложенного JAR есть `fabric.mod.json` и его mixin-конфиги; зависимости `kuruma_*` закрываются внутри бандла; посторонние зависимости запрещены |
+| `verifyProvenance` | `VerifyProvenanceTask.kt` | Ни один файл модуля не копия файла веток `limbo`/`legacy` (Docs/009 §2) |
+| `verifyStyleParity` | `StyleParity.kt` | Паритет стилей (ADR-0026): каждый стиль HUD читает каждый метод каждого `*View`, каждый стиль GUI знает каждый тип настройки; сознательные остатки — с причиной в `style-parity.txt`, устаревшая строка там тоже роняет сборку |
 | `buildLogicTest` | `buildSrc/src/test` | Тесты самих гейтов |
 
 `gradlew build` запускает всё перечисленное. Debug-бандл (`kuruma-<version>-debug.jar`) и

@@ -16,6 +16,9 @@ import net.minecraft.client.Minecraft;
  */
 public final class Fonts {
 
+    /** The plain text of a styled one while it is measured; reused, render thread only. */
+    private static final StringBuilder PLAIN = new StringBuilder();
+
     private static final int MAX_ATLASES = 32;
     private static final int MIN_PIXELS = 4;
     private static final int MAX_PIXELS = 256;
@@ -92,7 +95,8 @@ public final class Fonts {
 
     /** Width of styled text; formatting does not change it. */
     public static float width(FontFamily family, float size, net.minecraft.util.FormattedCharSequence text) {
-        StringBuilder plain = new StringBuilder();
+        StringBuilder plain = PLAIN;
+        plain.setLength(0);
         text.accept((index, style, codePoint) -> {
             plain.appendCodePoint(codePoint);
             return true;

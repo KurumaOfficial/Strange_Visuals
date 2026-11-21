@@ -1,5 +1,7 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.hud.CooldownsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
@@ -102,10 +104,10 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             if (shown <= 0.001f) {
                 continue;
             }
-            float eased = Look.easeInOutCubic(shown);
+            float eased = SystemCurves.easeInOutCubic(shown);
             float rowHeight = Look.ROW * eased;
             float rowY = top + offset;
-            float grow = 0.95f + 0.05f * Look.easeInOutQuad(shown);
+            float grow = 0.95f + 0.05f * SystemCurves.easeInOutQuad(shown);
             graphics.pose().pushMatrix();
             graphics.pose().translate(width / 2, rowY + rowHeight / 2).scale(grow)
                 .translate(-width / 2, -(rowY + rowHeight / 2));
@@ -129,9 +131,9 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             float lineX = x;
             float lineWidth = width - 10 - lineX;
             float lineY = rowY + rowHeight + 1.5f;
-            look.fill(lineX, lineY, lineWidth, 2, 1, Look.fade(0x26FFFFFF, eased));
+            look.fill(lineX, lineY, lineWidth, 2, 1, Argb.fade(0x26FFFFFF, eased));
             if (fill > 0.001f) {
-                look.fill(lineX, lineY, Math.max(2, lineWidth * fill), 2, 1, Look.fade(0xB3FFFFFF, eased));
+                look.fill(lineX, lineY, Math.max(2, lineWidth * fill), 2, 1, Argb.fade(0xB3FFFFFF, eased));
             }
             graphics.pose().popMatrix();
             offset += (Look.ROW + Look.ROW_GAP) * shown;

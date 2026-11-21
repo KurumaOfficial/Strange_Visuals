@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.WatermarkView;
@@ -151,7 +152,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
                     int accent = view.separatorGradient()
                         ? dev.kuruma.api.anim.ColorCycles.accentFade(look.theme.accent(), 8, nowMillis)
                         : look.theme.accent();
-                    look.fill(x + GAP / 2 - 0.5f, 7, 1, HEIGHT - 14, 0.5f, Look.fade(accent | 0xFF000000, share));
+                    look.fill(x + GAP / 2 - 0.5f, 7, 1, HEIGHT - 14, 0.5f, Argb.fade(accent | 0xFF000000, share));
                 }
                 partX = x + GAP * share;
                 x += (GAP + partWidth) * share;

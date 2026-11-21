@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.HudBox;
@@ -35,6 +36,8 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
 
     private final Look look;
     private final Map<String, Float> places = new HashMap<>();
+    /** The keys drawn this frame, kept between frames so a frame allocates nothing. */
+    private final java.util.Set<String> seen = new java.util.HashSet<>();
     private int[] order = new int[16];
     private float[] widths = new float[16];
     private int[] counts = new int[16];
@@ -132,7 +135,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         float screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         boolean right = box.x() + box.width() / 2 > screenWidth / 2;
         int accent = look.theme.accent();
-        java.util.Set<String> seen = new java.util.HashSet<>();
+        seen.clear();
         for (int row = 0; row < count; row++) {
             int index = order[row];
             String key = preview ? "preview" + index : view.key(index);
@@ -160,7 +163,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
             float content = x;
             if (view.sideLine()) {
                 float stripX = right ? x + width - 3 - STRIP : x + 3;
-                look.fill(stripX, y + 6, STRIP, HEIGHT - 12, STRIP / 2, Look.fade(line | 0xFF000000, shown));
+                look.fill(stripX, y + 6, STRIP, HEIGHT - 12, STRIP / 2, Argb.fade(line | 0xFF000000, shown));
                 content = right ? x : x + STRIP + 3;
             }
             int text = Look.WHITE;

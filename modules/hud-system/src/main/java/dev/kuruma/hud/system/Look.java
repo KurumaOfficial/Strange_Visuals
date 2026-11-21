@@ -1,5 +1,7 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudIconStyle;
@@ -82,7 +84,7 @@ final class Look {
         graphics.pose().pushMatrix();
         graphics.pose().translate(box.x(), box.y()).scale(scale);
         if (opacity < 1) {
-            float grow = 0.92f + 0.08f * easeOutBack(opacity);
+            float grow = 0.92f + 0.08f * SystemCurves.easeOutBack(opacity);
             float cx = box.width() / scale / 2;
             float cy = box.height() / scale / 2;
             graphics.pose().translate(cx, cy).scale(grow).translate(-cx, -cy);
@@ -156,7 +158,7 @@ final class Look {
     void icon(GuiTexture icon, float x, float y, float size, int color, float alpha) {
         float box = size * 1.2f;
         float inset = size * 0.1f;
-        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, fade(color, alpha * opacity));
+        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, Argb.fade(color, alpha * opacity));
     }
 
     /** The colour of an icon: plain, or the accent, still or pulsing, as the HUD's icon choice says. */
@@ -171,7 +173,7 @@ final class Look {
 
     /** A flat fill (bars, a separator), faded with the element. */
     void fill(float x, float y, float width, float height, float radius, int color) {
-        Draw.roundRect(graphics, x, y, width, height, radius, fade(color, opacity));
+        Draw.roundRect(graphics, x, y, width, height, radius, Argb.fade(color, opacity));
     }
 
     /** An item {@code size} units tall with its top-left at the point, as the reference draws them. */
@@ -206,7 +208,7 @@ final class Look {
             return;
         }
         float left = (float) (max - stack.getDamageValue()) / max;
-        Draw.rect(graphics, x, y, width, height, fade(0xFF000000, opacity * alpha));
+        Draw.rect(graphics, x, y, width, height, Argb.fade(0xFF000000, opacity * alpha));
         if (left > 0) {
             int red;
             int green;
@@ -217,7 +219,7 @@ final class Look {
                 red = 255;
                 green = (int) (left * 2.0f * 255.0f);
             }
-            Draw.rect(graphics, x, y, left * width, height, fade(0xFF000000 | red << 16 | green << 8, opacity * alpha));
+            Draw.rect(graphics, x, y, left * width, height, Argb.fade(0xFF000000 | red << 16 | green << 8, opacity * alpha));
         }
     }
 
@@ -242,24 +244,9 @@ final class Look {
         return header ? HEADER + ROW_GAP + rows + BOTTOM : ROW_GAP + rows + ROW_GAP;
     }
 
-    static float easeInOutCubic(float t) {
-        return t < 0.5f ? 4.0f * t * t * t : 1.0f - (float) Math.pow(-2.0f * t + 2.0f, 3.0) / 2.0f;
-    }
 
-    static float easeInOutQuad(float t) {
-        return t < 0.5f ? 2.0f * t * t : 1.0f - (float) Math.pow(-2.0f * t + 2.0f, 2.0) / 2.0f;
-    }
 
-    static float easeOutBack(float t) {
-        float c1 = 1.70158f;
-        float c3 = c1 + 1.0f;
-        return 1.0f + c3 * (float) Math.pow(t - 1.0f, 3.0) + c1 * (float) Math.pow(t - 1.0f, 2.0);
-    }
 
-    static int fade(int color, float alpha) {
-        int a = Math.round((color >>> 24) * Math.max(0, Math.min(1, alpha)));
-        return a << 24 | color & 0xFFFFFF;
-    }
 
     static String trim(String text, float size, float room) {
         if (width(size, text) <= room) {

@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.render.GuiTexture;
@@ -143,7 +144,7 @@ final class Card {
         level.target(enabled ? 1 : 0.3f);
         float cardAlpha = alpha * level.update(seconds);
         float view = Math.min(1, (System.currentTimeMillis() - viewChangedAt) / (float) VIEW_MILLIS);
-        float eased = Motion.easeOutCubic(view);
+        float eased = SystemCurves.easeOutCubic(view);
         float viewAlpha = cardAlpha * (0.0f + eased);
         float scale = 0.95f + 0.05f * eased;
         ui.push();

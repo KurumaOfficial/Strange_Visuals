@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.anim.StrangeShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -347,7 +348,7 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
 
     private int colorOf(Cube cube, float alpha, long now) {
         if (shaderColors.get()) {
-            return fade(shaderTheme.value().color(now, now * 0.002 + alpha * 4.0), alpha);
+            return Argb.fade(shaderTheme.value().color(now, now * 0.002 + alpha * 4.0), alpha);
         }
         int base = switch (colorMode.value()) {
             case RGB -> Color.HSBtoRGB((int) (now / 10 % 360) / 360f, 1, 1) | 0xFF000000;
@@ -355,7 +356,7 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
             case RANDOM -> cube.randomColor;
             case CLIENT -> color.get();
         };
-        return fade(base, alpha);
+        return Argb.fade(base, alpha);
     }
 
     /** The reference's sky rainbow: a half-saturated hue sweep, mirrored in its first half. */
@@ -365,9 +366,6 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
         return Color.getHSBColor(hue, 0.5f, 1.0f).getRGB();
     }
 
-    private static int fade(int color, float alpha) {
-        return Math.round((color >>> 24) * Math.max(0, Math.min(1, alpha))) << 24 | color & 0xFFFFFF;
-    }
 
     @Override
     public void render(WorldRender.Context context) {
@@ -401,7 +399,7 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
             double value = Math.sin(cube.jumpPhase(partial) * Math.PI) * cube.jumpHeight;
             lift = Double.isNaN(value) ? 0 : value;
         }
-        int colour = fade(colorOf(cube, alpha, now), fill ? 0.22f : 0.35f);
+        int colour = Argb.fade(colorOf(cube, alpha, now), fill ? 0.22f : 0.35f);
         pose.pushPose();
         pose.translate(cube.x - view.x, cube.y + lift - view.y, cube.z - view.z);
         if (cube.jumpTicksMax > 0) {

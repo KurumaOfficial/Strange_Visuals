@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -68,9 +69,9 @@ final class Picker {
         float sx = x + SQUARE_X;
         float sy = y + SQUARE_Y;
         Draw.gradientRect(ui.graphics, sx, sy, SQUARE_WIDTH, SQUARE_HEIGHT, 6,
-            Ui.fade(0xFFFFFFFF, cardAlpha), Ui.fade(pure, cardAlpha), Ui.fade(pure, cardAlpha), Ui.fade(0xFFFFFFFF, cardAlpha));
+            Argb.fade(0xFFFFFFFF, cardAlpha), Argb.fade(pure, cardAlpha), Argb.fade(pure, cardAlpha), Argb.fade(0xFFFFFFFF, cardAlpha));
         Draw.gradientRect(ui.graphics, sx, sy, SQUARE_WIDTH, SQUARE_HEIGHT, 6,
-            0, 0, Ui.fade(0xFF000000, cardAlpha), Ui.fade(0xFF000000, cardAlpha));
+            0, 0, Argb.fade(0xFF000000, cardAlpha), Argb.fade(0xFF000000, cardAlpha));
         knob(ui, sx + saturation * SQUARE_WIDTH, sy + (1 - brightness) * SQUARE_HEIGHT, cardAlpha);
         // The hue bar: six stretches round the colour circle.
         float hx = x + SQUARE_X;
@@ -84,8 +85,8 @@ final class Picker {
             // Each stretch reaches a unit into the next, so no seam shows between their smoothed edges.
             float reach = i < 5 ? 1 : 0;
             Draw.shape(ui.graphics, hx + i * part, hy, part + reach, BAR_HEIGHT, left, right, right, left, 0, 0,
-                Ui.fade(from, cardAlpha), Ui.fade(i < 5 ? mixed(from, to, reach / part) : to, cardAlpha),
-                Ui.fade(i < 5 ? mixed(from, to, reach / part) : to, cardAlpha), Ui.fade(from, cardAlpha));
+                Argb.fade(from, cardAlpha), Argb.fade(i < 5 ? mixed(from, to, reach / part) : to, cardAlpha),
+                Argb.fade(i < 5 ? mixed(from, to, reach / part) : to, cardAlpha), Argb.fade(from, cardAlpha));
         }
         knob(ui, hx + hue * SQUARE_WIDTH, hy + BAR_HEIGHT / 2, cardAlpha);
         // Opacity: the colour fading in over a dark panel.
@@ -93,7 +94,7 @@ final class Picker {
         int rgb = java.awt.Color.HSBtoRGB(hue, saturation, brightness) & 0xFFFFFF;
         ui.panel(hx, ay, SQUARE_WIDTH, BAR_HEIGHT, 4, cardAlpha);
         Draw.gradientRect(ui.graphics, hx, ay, SQUARE_WIDTH, BAR_HEIGHT, 4,
-            Ui.fade(rgb, 0), Ui.fade(0xFF000000 | rgb, cardAlpha), Ui.fade(0xFF000000 | rgb, cardAlpha), Ui.fade(rgb, 0));
+            Argb.fade(rgb, 0), Argb.fade(0xFF000000 | rgb, cardAlpha), Argb.fade(0xFF000000 | rgb, cardAlpha), Argb.fade(rgb, 0));
         knob(ui, hx + alpha * SQUARE_WIDTH, ay + BAR_HEIGHT / 2, cardAlpha);
     }
 

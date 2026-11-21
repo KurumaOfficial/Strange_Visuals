@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.anim.SystemCurves;
 /**
  * The reference's small animations, each driven by the time between two frames.
  *
@@ -10,20 +11,8 @@ final class Motion {
     private Motion() {
     }
 
-    static float easeOutCubic(float t) {
-        return 1.0f - (float) Math.pow(1.0f - t, 3.0);
-    }
 
-    static float easeInOutCubic(float t) {
-        return t < 0.5f ? 4.0f * t * t * t : 1.0f - (float) Math.pow(-2.0f * t + 2.0f, 3.0) / 2.0f;
-    }
 
-    /** The reference's back-out curve (overshoot 1.70158). */
-    static float easeOutBack(float t) {
-        float c1 = 1.70158f;
-        float c3 = c1 + 1.0f;
-        return 1.0f + c3 * (float) Math.pow(t - 1.0f, 3.0) + c1 * (float) Math.pow(t - 1.0f, 2.0);
-    }
 
     /**
      * A per-frame approach by {@code factor} of the remaining distance, as the reference does at
@@ -78,7 +67,7 @@ final class Motion {
         float update(float seconds) {
             elapsed += seconds;
             float t = Math.min(elapsed / duration, 1.0f);
-            scale = from + (to - from) * easeOutCubic(t);
+            scale = from + (to - from) * SystemCurves.easeOutCubic(t);
             return scale;
         }
 

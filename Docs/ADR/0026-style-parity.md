@@ -33,32 +33,18 @@ Strange (`gps/marker.png`, 512 пикселей, с мип-уровнями); с
 
 ## Как проверять
 
-- При переносе или изменении стиля сверяются все методы `*View` элементов HUD: какой стиль какой метод
-  читает (скрипт сверки — в этом ADR ниже). Метод, который не читает ни один рисовальщик стиля, — пробел.
-- Для GUI сверяются виды настроек (все `Setting`) и страницы меню: поиск, друзья, профили конфигов,
-  темы, редактор HUD.
+- Сверку делает гейт `verifyStyleParity` (часть `check`, `buildSrc/.../StyleParity.kt`, с тестами):
+  каждый стиль HUD читает каждый метод каждого `*View` (с аргументами и без) — в своих исходниках
+  или в общих рисовальщиках `render`, в файле, где названо представление; каждый стиль GUI называет
+  каждый конкретный класс настройки. `hasContent` — дело ядра и не требуется. Сознательные остатки
+  перечислены с причиной в `style-parity.txt` в корне; пробел не из списка роняет сборку, и строка
+  списка, которая больше не пробел, — тоже, так что список не устаревает.
+- Для GUI вручную сверяются ещё страницы меню: поиск, друзья, профили конфигов, темы, редактор HUD.
 - Таблица пробелов ниже ведётся до нуля; закрытый пункт помечается «сделано».
 
-Сверка HUD (из `modules/`):
-
-```
-python3 - <<'PY'
-import re,glob,os
-views={os.path.basename(f)[:-5]:set(re.findall(r'^\s+(?:default\s+)?[\w<>\[\], .?]+\s+(\w+)\(\)\s*[;{]',open(f).read(),re.M))-{'hasContent'}
-       for f in glob.glob('api/src/main/java/dev/kuruma/api/hud/*View.java')}
-def used(style,view):
-    out=set()
-    for f in glob.glob(style+'/src/main/java/**/*.java',recursive=True):
-        s=open(f).read()
-        if view in s: out|=set(re.findall(r'\b\w*[vV]iew\.(\w+)\(',s))
-    return out
-for v,ms in sorted(views.items()):
-    shared=used('render',v)  # общие рисовальщики (прицел, частицы таргет худа)
-    a=(used('hud-soup',v)|shared)&ms; b=(used('hud-strange-legacy',v)|shared)&ms
-    c=(used('hud-system',v)|shared)&ms
-    print(v,'soup-only',sorted(a-b),'strange-only',sorted(b-a),'none',sorted(ms-a-b),'system-missing',sorted(ms-c))
-PY
-```
+До гейта (до 2026-11-21) сверка была скриптом в этом ADR, и он видел только методы без аргументов:
+методы вида `ending(int)` и `appear(int, long)` выпадали. Гейт нашёл их; все оказались сознательными
+и записаны в `style-parity.txt` с причинами (аудит `Docs/audit/2026-11-21.md`).
 
 Ожидаемые остатки сверки (не пробелы):
 

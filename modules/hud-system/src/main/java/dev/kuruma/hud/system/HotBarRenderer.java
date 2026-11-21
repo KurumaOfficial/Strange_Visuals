@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.render.Argb;
 import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
@@ -238,7 +239,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
     /** With glow, a soft halo of the bar's colour round its fill. */
     private void glow(HotBarView view, float x, float y, float width, float height, int color) {
         if (view.barsGlow()) {
-            Draw.outerShadow(look.graphics, x, y, width, height, 4, 8, Look.fade(0x40000000 | color & 0xFFFFFF, look.opacity));
+            Draw.outerShadow(look.graphics, x, y, width, height, 4, 8, Argb.fade(0x40000000 | color & 0xFFFFFF, look.opacity));
         }
     }
 

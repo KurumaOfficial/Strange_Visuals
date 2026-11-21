@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
@@ -106,10 +107,10 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             if (shown <= 0.001f) {
                 continue;
             }
-            float eased = Look.easeInOutCubic(shown);
+            float eased = SystemCurves.easeInOutCubic(shown);
             float rowHeight = Look.ROW * eased;
             float rowY = top + offset;
-            float grow = 0.95f + 0.05f * Look.easeInOutQuad(shown);
+            float grow = 0.95f + 0.05f * SystemCurves.easeInOutQuad(shown);
             boolean dim = !preview && !view.activeOnly() && !view.active(i);
             float alpha = eased * (dim ? 0.55f : 1);
             graphics.pose().pushMatrix();

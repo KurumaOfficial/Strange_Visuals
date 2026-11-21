@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.client.ConfigProfiles;
 import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.feature.Feature;
@@ -248,7 +249,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
 
     private void updateAlpha() {
         float t = Math.min(1, (System.currentTimeMillis() - openedAt) / (float) FADE_MILLIS);
-        float eased = Motion.easeInOutCubic(t);
+        float eased = SystemCurves.easeInOutCubic(t);
         alpha = closing ? 1 - eased : eased;
         if (closing && t >= 1) {
             closing = false;
@@ -456,8 +457,8 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         if (tooltipShown.isEmpty() || tooltipLevel <= 0.001f) {
             return;
         }
-        float fade = Motion.easeInOutCubic(tooltipLevel) * alpha;
-        float grow = 0.9f + 0.1f * Motion.easeOutBack(tooltipLevel);
+        float fade = SystemCurves.easeInOutCubic(tooltipLevel) * alpha;
+        float grow = 0.9f + 0.1f * SystemCurves.easeOutBack(tooltipLevel);
         float size = 16 * scale;
         float textWidth = Ui.width(size, tooltipShown);
         float boxWidth = textWidth + 10 * scale;
