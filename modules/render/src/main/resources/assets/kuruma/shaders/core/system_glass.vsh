@@ -4,7 +4,7 @@
 // it in its LiquidGlass theme. The vertices are a System panel's (see system_rect.vsh and
 // dev.kuruma.render.SystemRectElement): UV0 the panel-local position (the quad reaching 6 past the
 // panel, the reference's offset), Color the corner radius's bits, UV1 and UV2 the width's and
-// height's bits, LineWidth the opacity. As there, the scene coordinate is the clip position mapped
+// height's bits, LineWidth the opacity, Normal.x which set of values the glass takes. As there, the scene coordinate is the clip position mapped
 // to 0..1 at each corner.
 
 layout(std140) uniform DynamicTransforms {
@@ -30,6 +30,7 @@ out vec2 TexCoord;
 flat out vec2 Size;
 flat out float CornerRadius;
 flat out float GlobalAlpha;
+flat out int Block;
 
 float shortsToFloat(ivec2 halves) {
     return uintBitsToFloat(uint(halves.x & 0xFFFF) | uint(halves.y & 0xFFFF) << 16);
@@ -43,4 +44,6 @@ void main() {
     uvec4 bytes = uvec4(round(Color * 255.0));
     CornerRadius = uintBitsToFloat(bytes.r | bytes.g << 8 | bytes.b << 16 | bytes.a << 24);
     GlobalAlpha = LineWidth;
+    // The values to read: the panels' (texel 54) or, with Normal.x set, the bind veil's (texel 64).
+    Block = Normal.x > 0.5 ? 64 : 54;
 }

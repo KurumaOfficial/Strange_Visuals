@@ -9,7 +9,9 @@ power and brightness. The client packs the panel as all System panels (size, rad
 float bits in the vertices, the quad 6 past the panel) and reads the fresnel power, brightness and
 the fixed values from the theme texture. Both sample the same made-up screen - a smooth gradient with fine detail -
 nearest and clamped, as the reference's framebuffer copy. Every pixel, colour and alpha, is
-compared, where either draws it, for several sizes, radii, sub-pixel positions, opacities, fresnel
+compared, where either draws it, for the bind veil over a menu card (the reference's values with
+its zero brightness and zero corner smoothness taken as the shader's defaults, 1 and 4), and for
+several sizes, radii, sub-pixel positions, opacities, fresnel
 powers (below and above 20, where the reference switches formula) and brightnesses.
 
     python3 tools/verify/system_glass_port_check.py REFERENCE_SHADER_DIR CLIENT_SHADER_DIR
@@ -43,12 +45,17 @@ def scene(fw, fh):
     return texture
 
 
-def theme(fresnel, brightness):
-    data = bytearray(64 * 4)
-    for index, value in ((54, fresnel), (55, brightness), (56, 2.0), (57, 2.0), (58, 0.5), (59, 5.5), (60, 2.0),
-                         (61, 0.7), (62, 2.0)):
+PANEL = (2.0, 2.0, 0.5, 5.5, 2.0, 0.7, 2.0)
+# The bind veil over a menu card: smoothness 1, corner smoothness 4, distortion 1, blur 10, no shadow.
+VEIL = (1.0, 4.0, 1.0, 10.0, 0.0, 0.0, 8.0)
+
+
+def theme(fresnel, brightness, values=PANEL, block=54):
+    data = bytearray(128 * 4)
+    for offset, value in enumerate((fresnel, brightness) + values):
+        index = block + offset
         data[index * 4:index * 4 + 4] = struct.pack("<I", rect.float_bits(value))
-    texture = CTX.texture((64, 1), 4, bytes(data))
+    texture = CTX.texture((128, 1), 4, bytes(data))
     texture.filter = (moderngl.NEAREST, moderngl.NEAREST)
     return texture
 
@@ -66,19 +73,22 @@ def render(prog, rows, fmt, attrs, fw, fh, textures):
     return np.frombuffer(fbo.read(components=4), dtype=np.uint8).reshape(fh, fw, 4)
 
 
-MARGIN = float(f(abs(f(2.0))) + f(2.0) + f(2.0))
+def margin(values):
+    # The reference's offset: the shadow's reach and two more, only with a shadow.
+    return float(f(abs(f(values[4]))) + f(values[6]) + f(2.0)) if values[5] > 0.001 else 0.0
 
 
-def reference(shader_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh, screen):
+def reference(shader_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh, screen, values=PANEL):
+    MARGIN = margin(values)
     prog = CTX.program(vertex_shader=(shader_dir / "liquidglass.vsh").read_text(),
                        fragment_shader=(shader_dir / "liquidglass.fsh").read_text())
     prog["ModelViewMat"].value = tuple(np.eye(4, dtype="f4").flatten())
     prog["ProjMat"].value = tuple(rect.proj(fw, fh).T.flatten())
-    values = {"Size": (w, h), "Offset": (MARGIN, MARGIN), "Radius": (radius,) * 4, "Smoothness": 2.0,
-              "CornerSmoothness": 2.0, "GlobalAlpha": alpha, "FresnelPower": fresnel, "DistortStrength": 0.5,
-              "BlurRadius": 5.5, "Brightness": brightness, "ShadowOffset": 2.0, "ShadowStrength": 0.7,
-              "ShadowBlurRadius": 2.0, "Sampler0": 0}
-    for key, value in values.items():
+    uniforms = {"Size": (w, h), "Offset": (MARGIN, MARGIN), "Radius": (radius,) * 4, "Smoothness": values[0],
+                "CornerSmoothness": values[1], "GlobalAlpha": alpha, "FresnelPower": fresnel,
+                "DistortStrength": values[2], "BlurRadius": values[3], "Brightness": brightness,
+                "ShadowOffset": values[4], "ShadowStrength": values[5], "ShadowBlurRadius": values[6], "Sampler0": 0}
+    for key, value in uniforms.items():
         if key in prog:
             prog[key].value = value
     a = int(alpha * 255.0)
@@ -89,7 +99,9 @@ def reference(shader_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh
     return render(prog, rows, "3f 4f1", ["Position", "Color"], fw, fh, [screen])
 
 
-def client(shader_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh, screen):
+def client(shader_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh, screen, values=PANEL):
+    MARGIN = margin(values)
+    veil = values is VEIL
     prog = CTX.program(vertex_shader=(shader_dir / "system_glass.vsh").read_text(),
                        fragment_shader=(shader_dir / "system_glass.fsh").read_text())
     transforms = np.zeros(16 + 4 + 4 + 16, dtype="f4")
@@ -116,10 +128,10 @@ def client(shader_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh, s
         rows.append(struct.pack("<3f4B2f2h2h", px, py, 0, r, g, b, a, lx, ly,
                                 np.int16(np.uint16(wbits & 0xFFFF)), np.int16(np.uint16(wbits >> 16)),
                                 np.int16(np.uint16(hbits & 0xFFFF)), np.int16(np.uint16(hbits >> 16)))
-                    + struct.pack("<3ff", 0, 0, 0, alpha))
-    # The shader reads neither the normal; its bytes are skipped.
-    return render(prog, b"".join(rows), "3f 4f1 2f 2i2 2i2 12x f",
-                  ["Position", "Color", "UV0", "UV1", "UV2", "LineWidth"], fw, fh, [screen, theme(fresnel, brightness)])
+                    + struct.pack("<3ff", 1.0 if veil else 0.0, 0, 0, alpha))
+    return render(prog, b"".join(rows), "3f 4f1 2f 2i2 2i2 3f f",
+                  ["Position", "Color", "UV0", "UV1", "UV2", "Normal", "LineWidth"], fw, fh,
+                  [screen, theme(fresnel, brightness, values, 64 if veil else 54)])
 
 
 def main():
@@ -136,6 +148,15 @@ def main():
         b = client(client_dir, x, y, w, h, radius, alpha, fresnel, brightness, fw, fh, screen)
         ok &= rect.compare(f"glass {w}x{h} r{radius} a{alpha} fresnel {fresnel} brightness {brightness}", a, b,
                            clear_equal=True)
+    # The bind veil over a menu card (286 by 201, corners of 12) as it fades in and at full.
+    for (alpha, fx, fy) in ((1.0, 0.0, 0.0), (0.35, 0.4, 0.7)):
+        w, h = 286.0, 201.0
+        fw, fh = int(w + 40), int(h + 40)
+        screen = scene(fw, fh)
+        x, y = 20 + fx, 20 + fy
+        a = reference(ref_dir, x, y, w, h, 12.0, alpha, 50.0, 1.0, fw, fh, screen, VEIL)
+        b = client(client_dir, x, y, w, h, 12.0, alpha, 50.0, 1.0, fw, fh, screen, VEIL)
+        ok &= rect.compare(f"bind veil {w}x{h} a{alpha}", a, b, clear_equal=True)
     print("ALL IDENTICAL" if ok else "DIFFERENCES FOUND")
 
 

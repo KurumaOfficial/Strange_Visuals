@@ -36,6 +36,10 @@ class StyleServiceImplTest {
             }
 
             @Override
+            public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+                return null;
+            }
+
             public Screen createScreen(GuiThemeContext context) {
                 return null;
             }

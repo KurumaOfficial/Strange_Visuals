@@ -33,11 +33,23 @@ public final class SystemLook {
     private static final float SHADOW_ALPHA = 0.25f;
     /** The reference's edge smoothing of text, in screen pixels of distance. */
     private static final float TEXT_SMOOTHNESS = 0.4f;
-    private static final int THEME_TEXELS = 64;
+    private static final int THEME_TEXELS = 128;
     /** How far a glass panel's quad reaches past it: the reference's |shadow offset| + shadow blur + 2. */
     private static final float GLASS_MARGIN = Math.abs(2.0f) + 2.0f + 2.0f;
+    /** The veil's quad: the reference adds the shadow's reach only with a shadow, so none. */
+    private static final float VEIL_MARGIN = 0.0f;
     /** The reference's glass: smoothness, corner smoothness, distortion, blur, shadow offset, strength, blur. */
     private static final float[] GLASS_VALUES = {2.0f, 2.0f, 0.5f, 5.5f, 2.0f, 0.7f, 2.0f};
+    /** The first texel of the veil's glass values (see {@link #veil}). */
+    private static final int VEIL_TEXEL = 64;
+    /**
+     * The veil's glass: fresnel power, brightness, smoothness, corner smoothness, distortion, blur and
+     * the shadow's offset, strength and blur. The reference builds it from fresnel 50, distortion 1,
+     * blur 10 and smoothness 1 and leaves the rest at zero, which zeroes the brightness (a black veil)
+     * and divides by a corner smoothness of zero; those two take the shader's own defaults, 1 and 4,
+     * and the shadow stays off as there.
+     */
+    private static final float[] VEIL_VALUES = {50.0f, 1.0f, 1.0f, 4.0f, 1.0f, 10.0f, 0.0f, 0.0f, 8.0f};
 
     private static PanelTheme theme = PanelTheme.STANDARD;
     private static DynamicTexture themeTexture;
@@ -52,6 +64,19 @@ public final class SystemLook {
     /** Sets the theme of what is drawn from now on; call once per frame before drawing. */
     public static void theme(PanelTheme panelTheme) {
         theme = panelTheme;
+    }
+
+    /** Whether System's font has every character of {@code text}. */
+    public static boolean covers(CharSequence text) {
+        SdfFont font = SdfFont.UNBOUNDED_MEDIUM;
+        for (int index = 0, length = text.length(); index < length; ) {
+            int codePoint = Character.codePointAt(text, index);
+            index += Character.charCount(codePoint);
+            if (font.find(codePoint) < 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The theme in effect. */
@@ -86,6 +111,24 @@ public final class SystemLook {
         SystemRectElement element = GuiFrame.SYSTEM_RECTS.next();
         if (element.set(GuiPipelines.SYSTEM_GLASS, GlassBackdrop.setup(themeTexture.getTextureView(), themeSampler()),
             graphics.pose(), GuiFrame.scissor(graphics), x, y, width, height, radius, 0, GLASS_MARGIN, alpha, 0)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
+     * The glass veil the reference lays over a card while a key is bound: the screen behind refracted
+     * hard at the edges (fresnel 50, distortion 1) and blurred by 10, at full brightness, without a
+     * shadow, whatever the panel theme. Its quad reaches 2 past the box (no shadow).
+     */
+    public static void veil(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+        float alpha) {
+        if (alpha <= 0.0f || width <= 0.0f || height <= 0.0f) {
+            return;
+        }
+        themeSetup();
+        SystemRectElement element = GuiFrame.SYSTEM_RECTS.next();
+        if (element.set(GuiPipelines.SYSTEM_GLASS, GlassBackdrop.setup(themeTexture.getTextureView(), themeSampler()),
+            graphics.pose(), GuiFrame.scissor(graphics), x, y, width, height, radius, 1, VEIL_MARGIN, alpha, 0)) {
             GuiFrame.submit(graphics, element);
         }
     }
@@ -296,6 +339,10 @@ public final class SystemLook {
             pixels.setPixel(texel++, 0, bitsAsArgb(theme.brightness()));
             // The glass's fixed values, which the reference passes as uniforms (see system_glass.fsh).
             for (float value : GLASS_VALUES) {
+                pixels.setPixel(texel++, 0, bitsAsArgb(value));
+            }
+            texel = VEIL_TEXEL;
+            for (float value : VEIL_VALUES) {
                 pixels.setPixel(texel++, 0, bitsAsArgb(value));
             }
             themeTexture.upload();

@@ -16,4 +16,7 @@ public interface GuiTheme extends Style {
 
     /** Creates a new screen for one open of the menu. */
     Screen createScreen(GuiThemeContext context);
+
+    /** Draws the client's parts outside the menu (the chat translator's bar, item previews) in this style. */
+    GuiOverlayRenderer overlays();
 }

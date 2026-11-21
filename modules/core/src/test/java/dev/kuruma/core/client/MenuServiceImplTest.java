@@ -58,6 +58,10 @@ class MenuServiceImplTest {
         }
 
         @Override
+        public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+            return null;
+        }
+
         public Screen createScreen(GuiThemeContext context) {
             created++;
             if (failure != null) {

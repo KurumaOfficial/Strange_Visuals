@@ -51,9 +51,8 @@ final class Card {
     private List<Controls.Control> groupControls;
     private Picker picker;
     private long viewChangedAt;
-    private boolean binding;
-    private long boundAt;
-    private String boundKey;
+    /** The bind overlay: waiting for a key, then the key bound, under the reference's glass veil. */
+    private final BindOverlay bind = new BindOverlay();
     float x;
     float y;
 
@@ -111,7 +110,7 @@ final class Card {
     }
 
     boolean listening() {
-        if (binding) {
+        if (bind.waiting()) {
             return true;
         }
         for (Controls.Control control : activeControls()) {
@@ -157,9 +156,7 @@ final class Card {
             drawSettings(ui, mouseX, mouseY, seconds, viewAlpha, alpha, enabled);
         }
         ui.pop();
-        if (binding || System.currentTimeMillis() - boundAt < 1000) {
-            drawBinding(ui, alpha);
-        }
+        bind.draw(ui, x, y, seconds, alpha, screen);
     }
 
     private void drawSettings(Ui ui, float mouseX, float mouseY, float seconds, float cardAlpha, float alpha,
@@ -314,26 +311,6 @@ final class Card {
         return "";
     }
 
-    /** The bind prompt over the card, then the key bound, for a second. */
-    private void drawBinding(Ui ui, float alpha) {
-        ui.panel(x, y, WIDTH, HEIGHT, 8, alpha * 0.92f);
-        if (binding) {
-            String prompt = screen.lang("gui.system.bind.prompt");
-            float px = x + 37 + 15;
-            float py = y + 91;
-            ui.panel(px - 15, py, 207, 20, 4, alpha);
-            ui.text(Controls.LABEL_SIZE, prompt, px - 15 + (207 - Ui.width(Controls.LABEL_SIZE, prompt)) / 2,
-                py + 3.5f, Ui.WHITE, alpha);
-        } else {
-            float fade = 1 - Math.max(0, (System.currentTimeMillis() - boundAt - 700) / 300f);
-            float width = Ui.width(Controls.LABEL_SIZE, boundKey) + 8;
-            float bx = x + (WIDTH - width) / 2;
-            float by = y + (HEIGHT - 21) / 2;
-            ui.panel(bx, by, width, 21, 4, alpha * fade);
-            ui.text(Controls.LABEL_SIZE, boundKey, bx + 4, by + 4, Ui.WHITE, alpha * fade);
-        }
-    }
-
     // --- input -----------------------------------------------------------------------------------
 
     static boolean inside(float mouseX, float mouseY, float bx, float by, float width, float height) {
@@ -355,7 +332,7 @@ final class Card {
     }
 
     boolean press(float mouseX, float mouseY, int button) {
-        if (binding) {
+        if (bind.waiting()) {
             bound(button);
             return true;
         }
@@ -379,7 +356,7 @@ final class Card {
             return true;
         }
         if (group == null && button == 2 && feature.bindable()) {
-            binding = true;
+            bind.open();
             return true;
         }
         if (group == null && button == 0 && !feature.alwaysEnabled() && inside(mouseX, mouseY, x + 211, y + 5, 30, 30)) {
@@ -453,8 +430,13 @@ final class Card {
     }
 
     boolean key(int key, boolean control) {
-        if (binding) {
-            bound(key == org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE || key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE ? -1 : key);
+        if (bind.waiting()) {
+            // As the reference: Escape leaves the bind as it was, Delete clears it.
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+                bind.close();
+            } else {
+                bound(key == org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE ? -1 : key);
+            }
             return true;
         }
         for (Controls.Control each : activeControls()) {
@@ -475,10 +457,8 @@ final class Card {
     }
 
     private void bound(int code) {
-        binding = false;
         screen.features().setBind(feature.id(), code);
-        boundKey = code < 0 ? screen.lang("gui.system.bind.none") : Controls.keyName(code);
-        boundAt = System.currentTimeMillis();
+        bind.bound(code < 0 ? screen.lang("gui.system.bind.none") : Controls.keyName(code));
     }
 
     /** The description to show for what is under the pointer: a setting's, else the feature's. */
@@ -500,7 +480,7 @@ final class Card {
     }
 
     void closeOverlays() {
-        binding = false;
+        bind.reset();
         closeAll();
     }
 

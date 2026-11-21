@@ -7,6 +7,8 @@ package dev.kuruma.gradle
  * - A HUD style reads every method of every element view (`api/hud/ *View.java`). A method counts
  *   as read when a source of the style, or of the shared render module, that names the view calls
  *   it. `hasContent` is the core's and is never required.
+ * - A GUI style reads every method of every view of the parts it draws outside its menu
+ *   (`api/gui/ *View.java`: the chat translator's bar, item previews), by the same rule.
  * - A GUI style handles every kind of setting: its sources name every concrete setting class.
  *
  * What a style deliberately leaves out is listed with its reason in the residuals file; a gap that

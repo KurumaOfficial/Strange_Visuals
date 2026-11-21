@@ -22,18 +22,19 @@ in vec2 TexCoord;
 flat in vec2 Size;
 flat in float CornerRadius;
 flat in float GlobalAlpha;
+flat in int Block;
 
 out vec4 OutColor;
 
-const int FRESNEL = 54;
-const int BRIGHTNESS = 55;
-const int SMOOTHNESS = 56;
-const int CORNER_SMOOTHNESS = 57;
-const int DISTORT = 58;
-const int BLUR = 59;
-const int SHADOW_OFFSET = 60;
-const int SHADOW_STRENGTH = 61;
-const int SHADOW_BLUR = 62;
+const int FRESNEL = 0;
+const int BRIGHTNESS = 1;
+const int SMOOTHNESS = 2;
+const int CORNER_SMOOTHNESS = 3;
+const int DISTORT = 4;
+const int BLUR = 5;
+const int SHADOW_OFFSET = 6;
+const int SHADOW_STRENGTH = 7;
+const int SHADOW_BLUR = 8;
 
 // The reference passes these as uniforms; read at run time they cannot be folded into constants
 // the compiler would round differently.
@@ -85,15 +86,15 @@ float roundedBoxSDF(vec2 p, vec2 b, vec4 r, float smoothness) {
 }
 
 void main() {
-    float FresnelPower = themeValue(FRESNEL);
-    float Brightness = themeValue(BRIGHTNESS);
-    Smoothness = themeValue(SMOOTHNESS);
-    CornerSmoothness = themeValue(CORNER_SMOOTHNESS);
-    DistortStrength = themeValue(DISTORT);
-    BlurRadius = themeValue(BLUR);
-    ShadowOffset = themeValue(SHADOW_OFFSET);
-    ShadowStrength = themeValue(SHADOW_STRENGTH);
-    ShadowBlurRadius = themeValue(SHADOW_BLUR);
+    float FresnelPower = themeValue(Block + FRESNEL);
+    float Brightness = themeValue(Block + BRIGHTNESS);
+    Smoothness = themeValue(Block + SMOOTHNESS);
+    CornerSmoothness = themeValue(Block + CORNER_SMOOTHNESS);
+    DistortStrength = themeValue(Block + DISTORT);
+    BlurRadius = themeValue(Block + BLUR);
+    ShadowOffset = themeValue(Block + SHADOW_OFFSET);
+    ShadowStrength = themeValue(Block + SHADOW_STRENGTH);
+    ShadowBlurRadius = themeValue(Block + SHADOW_BLUR);
     vec4 Radius = vec4(CornerRadius);
     vec2 center = Size * 0.5;
     vec2 box_half_size = center - 1.0;

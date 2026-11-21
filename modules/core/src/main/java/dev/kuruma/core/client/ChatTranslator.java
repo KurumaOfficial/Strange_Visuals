@@ -20,7 +20,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -29,9 +28,10 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The chat translator (System's "Транзлатор", made a bar over the chat line at the owner's wish
- * rather than a menu feature): a row of small chips in the chat line's own look - translation on or
- * off, the language one writes in, a swap, the language to send in, and whether others' messages
- * are translated too. Ctrl+T switches it. While on, a message (not a command) is held, translated
+ * rather than a menu feature): a row of chips - translation on or off, the language one writes in,
+ * a swap, the language to send in, and whether others' messages are translated too - which the
+ * active GUI style draws in its own look ({@link dev.kuruma.api.gui.ChatBarView}); this class keeps
+ * the state and does the translating. Ctrl+T switches it. While on, a message (not a command) is held, translated
  * through the public MyMemory service and sent translated; if that fails nothing is sent and the
  * chat says so (the message stays in the history). Others' messages, when chosen, get their
  * translation into one's own language on a grey line under them, one request at a time.
@@ -39,7 +39,7 @@ import org.slf4j.LoggerFactory;
  * <p>Translation sends the text to MyMemory (api.mymemory.translated.net), whose free use has a
  * daily limit; nothing is sent while the translator is off.
  */
-public final class ChatTranslator implements ChatTranslation, ConfigSection {
+public final class ChatTranslator implements ChatTranslation, dev.kuruma.api.gui.ChatBarView, ConfigSection {
 
     /** The languages offered, by the code MyMemory takes; {@code AUTO} only for the language one writes in. */
     public enum Language {
@@ -61,11 +61,9 @@ public final class ChatTranslator implements ChatTranslation, ConfigSection {
     private static final String SERVICE = "https://api.mymemory.translated.net/get";
     private static final Duration TIMEOUT = Duration.ofSeconds(6);
     private static final int MAX_WAITING = 16;
-    private static final int CHIP_HEIGHT = 12;
-    private static final int GAP = 2;
-    private static final int PAD = 4;
 
     private final Supplier<LocalizationService> lang;
+    private final dev.kuruma.api.gui.GuiOverlays overlays;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     private final ArrayDeque<String> incomingQueue = new ArrayDeque<>();
     private boolean enabled;
@@ -79,36 +77,13 @@ public final class ChatTranslator implements ChatTranslation, ConfigSection {
     private boolean translatingIncoming;
     private boolean addingOwnLine;
 
-    public ChatTranslator(Supplier<LocalizationService> lang, ChatMessages messages) {
+    public ChatTranslator(Supplier<LocalizationService> lang, ChatMessages messages, dev.kuruma.api.gui.GuiOverlays overlays) {
         this.lang = lang;
+        this.overlays = overlays;
         messages.addListener(this::received);
     }
 
-    // --- the bar ---------------------------------------------------------------------------------
-
-    private record Chip(int x, int width, String text) {
-    }
-
-    private Chip[] chips(Font font, int width) {
-        String state = text(enabled ? "kuruma.translator.on" : "kuruma.translator.off");
-        String source = from == Language.AUTO ? text("kuruma.translator.auto") : from.nativeName;
-        String swap = "⇄";
-        String target = to.nativeName;
-        String others = text("kuruma.translator.incoming") + ": " + text(incoming ? "kuruma.translator.yes" : "kuruma.translator.no");
-        String[] texts = {state, source, swap, target, others};
-        Chip[] chips = new Chip[texts.length];
-        int x = 2;
-        for (int i = 0; i < texts.length; i++) {
-            int chipWidth = font.width(texts[i]) + PAD * 2;
-            chips[i] = new Chip(x, chipWidth, texts[i]);
-            x += chipWidth + GAP;
-        }
-        return chips;
-    }
-
-    private static int barTop(int height) {
-        return height - 14 - GAP - CHIP_HEIGHT;
-    }
+    // --- the bar: data for the active GUI style (GuiOverlayRenderer) -------------------------------
 
     private static boolean command(String typed) {
         return typed != null && typed.startsWith("/");
@@ -120,29 +95,117 @@ public final class ChatTranslator implements ChatTranslation, ConfigSection {
             openList = 0;
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        Font font = minecraft.font;
-        int background = minecraft.options.getBackgroundColor(Integer.MIN_VALUE);
-        int top = barTop(height);
-        Chip[] chips = chips(font, width);
-        for (int i = 0; i < chips.length; i++) {
-            Chip chip = chips[i];
-            boolean over = inside(mouseX, mouseY, chip.x, top, chip.width, CHIP_HEIGHT);
-            graphics.fill(chip.x, top, chip.x + chip.width, top + CHIP_HEIGHT, over ? 0xA0303030 : background);
-            int color = i == 0 ? (enabled ? 0xFF55FF55 : 0xFFAAAAAA) : i == 4 ? (incoming ? 0xFFFFFFFF : 0xFFAAAAAA) : 0xFFFFFFFF;
-            if (!enabled && i > 0) {
-                color = 0xFF808080;
+        overlays.drawChatBar(graphics, this, mouseX, mouseY, width, height);
+    }
+
+    @Override
+    public boolean clickBar(double mouseX, double mouseY, int button, int width, int height, String typed) {
+        if (command(typed) || button != 0) {
+            return false;
+        }
+        return overlays.clickChatBar(this, mouseX, mouseY, width, height);
+    }
+
+    @Override
+    public String text(Chip chip) {
+        return switch (chip) {
+            case STATE -> text(enabled ? "kuruma.translator.on" : "kuruma.translator.off");
+            case SOURCE -> name(from);
+            case SWAP -> "↔";
+            case TARGET -> to.nativeName;
+            case INCOMING -> text("kuruma.translator.incoming") + ": "
+                + text(incoming ? "kuruma.translator.yes" : "kuruma.translator.no");
+        };
+    }
+
+    @Override
+    public boolean enabled() {
+        return enabled;
+    }
+
+    @Override
+    public boolean incoming() {
+        return incoming;
+    }
+
+    @Override
+    public String status() {
+        return sending ? text("kuruma.translator.sending") : null;
+    }
+
+    @Override
+    public OpenList openList() {
+        return openList == 1 ? OpenList.SOURCE : openList == 2 ? OpenList.TARGET : OpenList.NONE;
+    }
+
+    @Override
+    public java.util.List<String> languages() {
+        if (openList == 0) {
+            return java.util.List.of();
+        }
+        Language[] languages = listed();
+        String[] names = new String[languages.length];
+        for (int i = 0; i < languages.length; i++) {
+            names[i] = name(languages[i]);
+        }
+        return java.util.List.of(names);
+    }
+
+    @Override
+    public java.util.List<String> languagesInClientLanguage() {
+        if (openList == 0) {
+            return java.util.List.of();
+        }
+        Language[] languages = listed();
+        String[] names = new String[languages.length];
+        for (int i = 0; i < languages.length; i++) {
+            names[i] = languages[i] == Language.AUTO ? text("kuruma.translator.auto")
+                : text("kuruma.translator.language." + languages[i].code);
+        }
+        return java.util.List.of(names);
+    }
+
+    @Override
+    public int chosen() {
+        Language chosen = openList == 1 ? from : to;
+        Language[] languages = listed();
+        for (int i = 0; i < languages.length; i++) {
+            if (languages[i] == chosen) {
+                return i;
             }
-            graphics.drawString(font, chip.text, chip.x + PAD, top + 2, color, false);
         }
-        Chip last = chips[chips.length - 1];
-        String status = sending ? text("kuruma.translator.sending") : null;
-        if (status != null) {
-            graphics.drawString(font, status, last.x + last.width + GAP + 2, top + 2, 0xFFFFFF55, true);
+        return -1;
+    }
+
+    @Override
+    public void press(Chip chip) {
+        switch (chip) {
+            case STATE -> enabled = !enabled;
+            case SOURCE -> openList = openList == 1 ? 0 : 1;
+            case SWAP -> swap();
+            case TARGET -> openList = openList == 2 ? 0 : 2;
+            case INCOMING -> incoming = !incoming;
         }
-        if (openList != 0) {
-            drawList(graphics, font, mouseX, mouseY, openList == 1 ? chips[1] : chips[3], top, background);
+        changed.run();
+    }
+
+    @Override
+    public void pick(int index) {
+        Language[] languages = listed();
+        if (openList != 0 && index >= 0 && index < languages.length) {
+            if (openList == 1) {
+                from = languages[index];
+            } else {
+                to = languages[index];
+            }
+            changed.run();
         }
+        openList = 0;
+    }
+
+    @Override
+    public void closeList() {
+        openList = 0;
     }
 
     private Language[] listed() {
@@ -157,76 +220,6 @@ public final class ChatTranslator implements ChatTranslation, ConfigSection {
 
     private String name(Language language) {
         return language == Language.AUTO ? text("kuruma.translator.auto") : language.nativeName;
-    }
-
-    private int listWidth(Font font) {
-        int widest = 0;
-        for (Language language : Language.values()) {
-            widest = Math.max(widest, font.width(name(language)));
-        }
-        return widest + PAD * 2;
-    }
-
-    private void drawList(GuiGraphics graphics, Font font, int mouseX, int mouseY, Chip under, int top, int background) {
-        Language[] languages = listed();
-        Language chosen = openList == 1 ? from : to;
-        int listWidth = listWidth(font);
-        int bottom = top - GAP;
-        int listTop = bottom - languages.length * CHIP_HEIGHT;
-        graphics.fill(under.x, listTop, under.x + listWidth, bottom, 0xE0101010);
-        for (int i = 0; i < languages.length; i++) {
-            int rowY = listTop + i * CHIP_HEIGHT;
-            if (inside(mouseX, mouseY, under.x, rowY, listWidth, CHIP_HEIGHT)) {
-                graphics.fill(under.x, rowY, under.x + listWidth, rowY + CHIP_HEIGHT, 0x40FFFFFF);
-            }
-            graphics.drawString(font, name(languages[i]), under.x + PAD, rowY + 2,
-                languages[i] == chosen ? 0xFF55FF55 : 0xFFFFFFFF, false);
-        }
-    }
-
-    @Override
-    public boolean clickBar(double mouseX, double mouseY, int button, int width, int height, String typed) {
-        if (command(typed) || button != 0) {
-            return false;
-        }
-        Font font = Minecraft.getInstance().font;
-        int top = barTop(height);
-        Chip[] chips = chips(font, width);
-        if (openList != 0) {
-            Chip under = openList == 1 ? chips[1] : chips[3];
-            Language[] languages = listed();
-            int listTop = top - GAP - languages.length * CHIP_HEIGHT;
-            int index = (int) Math.floor((mouseY - listTop) / CHIP_HEIGHT);
-            boolean onList = inside(mouseX, mouseY, under.x, listTop, listWidth(font), languages.length * CHIP_HEIGHT);
-            if (onList && index >= 0 && index < languages.length) {
-                if (openList == 1) {
-                    from = languages[index];
-                } else {
-                    to = languages[index];
-                }
-                changed.run();
-            }
-            openList = 0;
-            if (onList) {
-                return true;
-            }
-        }
-        for (int i = 0; i < chips.length; i++) {
-            Chip chip = chips[i];
-            if (!inside(mouseX, mouseY, chip.x, top, chip.width, CHIP_HEIGHT)) {
-                continue;
-            }
-            switch (i) {
-                case 0 -> enabled = !enabled;
-                case 1 -> openList = 1;
-                case 2 -> swap();
-                case 3 -> openList = 2;
-                default -> incoming = !incoming;
-            }
-            changed.run();
-            return true;
-        }
-        return false;
     }
 
     /** Swaps the two languages; with "auto" as one's own, the target becomes it and "auto" stays out of the target. */
@@ -252,10 +245,6 @@ public final class ChatTranslator implements ChatTranslation, ConfigSection {
             return true;
         }
         return false;
-    }
-
-    private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
-        return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
     }
 
     // --- sending ---------------------------------------------------------------------------------

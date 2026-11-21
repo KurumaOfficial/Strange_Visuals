@@ -7,6 +7,8 @@ import net.minecraft.client.gui.screens.Screen;
 /** The Soup-style GUI theme; the default one. */
 final class SoupGuiTheme implements GuiTheme {
 
+    private final SoupOverlays overlays = new SoupOverlays();
+
     static final String ID = "soup";
 
     @Override
@@ -33,5 +35,10 @@ final class SoupGuiTheme implements GuiTheme {
             screen = new SoupMenuScreen(context);
         }
         return screen;
+    }
+
+    @Override
+    public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+        return overlays;
     }
 }

@@ -48,7 +48,11 @@ abstract class VerifyStyleParityTask : DefaultTask() {
         }.orEmpty().map { it.name.removeSuffix(".java") }.toSet()
         val hud = catalog.modules.filter { it.kind == ModuleKind.HUD_STYLE }.associate { it.name to sources(it.name) }
         val gui = catalog.modules.filter { it.kind == ModuleKind.GUI_STYLE }.associate { it.name to sources(it.name) }
-        val gaps = StyleParity.hudGaps(views, hud, sources("render")) + StyleParity.guiGaps(settings, gui)
+        val guiViews = api.resolve("gui").listFiles { file -> file.name.endsWith("View.java") }.orEmpty()
+            .associate { it.name.removeSuffix(".java") to it.readText() }
+        val render = sources("render")
+        val gaps = StyleParity.hudGaps(views, hud, render) + StyleParity.hudGaps(guiViews, gui, render) +
+            StyleParity.guiGaps(settings, gui)
         val problems = StyleParity.problems(gaps, StyleParity.residuals(residualsFile.get().asFile.readText()))
         if (problems.isNotEmpty()) {
             throw GradleException(

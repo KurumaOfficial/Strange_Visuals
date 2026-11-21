@@ -10,6 +10,7 @@ final class SystemGuiTheme implements GuiTheme {
     static final String ID = "system";
 
     private SystemScreen screen;
+    private final SystemOverlays overlays = new SystemOverlays();
 
     @Override
     public String id() {
@@ -33,5 +34,10 @@ final class SystemGuiTheme implements GuiTheme {
             screen = new SystemScreen(context);
         }
         return screen;
+    }
+
+    @Override
+    public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+        return overlays;
     }
 }

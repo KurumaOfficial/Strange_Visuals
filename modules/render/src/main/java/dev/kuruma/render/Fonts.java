@@ -93,6 +93,19 @@ public final class Fonts {
         return max > min ? max - min : 0.0f;
     }
 
+    /** Whether {@code family} draws every character of {@code text} itself (none falls back). */
+    public static boolean covers(FontFamily family, CharSequence text) {
+        FontFace face = face(family);
+        for (int index = 0, length = text.length(); index < length; ) {
+            int codePoint = Character.codePointAt(text, index);
+            index += Character.charCount(codePoint);
+            if (!face.covers(codePoint)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Width of styled text; formatting does not change it. */
     public static float width(FontFamily family, float size, net.minecraft.util.FormattedCharSequence text) {
         StringBuilder plain = PLAIN;

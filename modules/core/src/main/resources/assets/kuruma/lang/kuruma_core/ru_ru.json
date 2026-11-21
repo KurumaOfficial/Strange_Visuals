@@ -25,5 +25,20 @@
   "kuruma.translator.no": "выкл",
   "kuruma.translator.sending": "переводится…",
   "kuruma.translator.busy": "Ещё переводится прошлое сообщение",
-  "kuruma.translator.failed": "Не удалось перевести, сообщение не отправлено (оно в истории)"
+  "kuruma.translator.failed": "Не удалось перевести, сообщение не отправлено (оно в истории)",
+  "kuruma.translator.language.ru": "Русский",
+  "kuruma.translator.language.en": "Английский",
+  "kuruma.translator.language.uk": "Украинский",
+  "kuruma.translator.language.de": "Немецкий",
+  "kuruma.translator.language.fr": "Французский",
+  "kuruma.translator.language.es": "Испанский",
+  "kuruma.translator.language.it": "Итальянский",
+  "kuruma.translator.language.pl": "Польский",
+  "kuruma.translator.language.pt": "Португальский",
+  "kuruma.translator.language.tr": "Турецкий",
+  "kuruma.translator.language.kk": "Казахский",
+  "kuruma.translator.language.be": "Белорусский",
+  "kuruma.translator.language.zh": "Китайский",
+  "kuruma.translator.language.ja": "Японский",
+  "kuruma.translator.language.ko": "Корейский"
 }
