@@ -88,6 +88,15 @@ public final class SystemLook {
         rect(graphics, x, y, width, height, 0.0f, alpha, 4, 0.0f, rgb | 0xFF000000);
     }
 
+    /**
+     * The reference's outline: a white border 0.3 thick softened over 1 around the box (inside and
+     * out), {@code radius} round; the opacity counts twice, as there.
+     */
+    public static void outline(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+        float alpha) {
+        rect(graphics, x, y, width, height, radius, alpha, 5, 0.3f + 1.0f + 2.0f, 0);
+    }
+
     private static void rect(GuiGraphics graphics, float x, float y, float width, float height, float radius,
         float alpha, int kind, float margin, int color) {
         if (alpha <= 0.0f || width <= 0.0f || height <= 0.0f) {

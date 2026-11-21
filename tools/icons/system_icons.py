@@ -11,7 +11,11 @@ The slider's two triangles are System's own shape rather than an icon: narrow so
 tall as 0.833 and as wide as 0.375 of their em, with rounded corners. They are drawn here at that
 aspect (72 by 160 pixels, the ink filling the picture), sixteen times larger and scaled down.
 
-    python3 tools/icons/system_icons.py LUCIDE_ICONS_DIR OUT_DIR
+    python3 tools/icons/system_icons.py LUCIDE_ICONS_DIR OUT_DIR [gui|hud]
+
+The menu (gui-system, "gui", the default) and the HUD (hud-system, "hud") each keep their own
+set: a style does not use another style's assets. The HUD's set is the category and watermark
+glyphs it shows, the icons of its own elements, and the GPS arrow (filled and outline) and pin.
 """
 import re
 import subprocess
@@ -50,6 +54,37 @@ ICONS = {
     "user": ("user", False, 0),
 }
 
+HUD_ICONS = {
+    "logo": ("sparkle", True, 0),
+    "visuals": ("wand-sparkles", False, 0),
+    "world": ("earth", False, 0),
+    "particles": ("sparkles", False, 0),
+    "client": ("vector-square", False, 0),
+    "hud": ("layout-dashboard", False, 0),
+    "other": ("shapes", False, 0),
+    "mctiers": ("crown", False, 0),
+    "user": ("user", False, 0),
+    "potion": ("flask-conical", False, 0),
+    "armor": ("shield", False, 0),
+    "clock": ("clock", False, 0),
+    "fps": ("activity", False, 0),
+    "server": ("server", False, 0),
+    "ping": ("wifi", False, 0),
+    "memory": ("memory-stick", False, 0),
+    "cpu": ("cpu", False, 0),
+    "role": ("crown", False, 0),
+    "bell": ("bell", False, 0),
+    "inventory": ("backpack", False, 0),
+    "cooldown": ("hourglass", False, 0),
+    "scoreboard": ("list-ordered", False, 0),
+    "boss": ("skull", False, 0),
+    "speed": ("gauge", False, 0),
+    "position": ("locate", False, 0),
+    "arrow": ("navigation-2", True, 0),
+    "arrow_outline": ("navigation-2", False, 0),
+    "pin": ("map-pin", False, 0),
+}
+
 
 def triangle(path, pointing_left):
     from PIL import Image, ImageDraw
@@ -71,9 +106,9 @@ def triangle(path, pointing_left):
     out.save(path)
 
 
-def main(source, out):
+def main(source, out, which):
     out.mkdir(parents=True, exist_ok=True)
-    for name, (lucide, filled, rotation) in ICONS.items():
+    for name, (lucide, filled, rotation) in (HUD_ICONS if which == "hud" else ICONS).items():
         svg = (source / f"{lucide}.svg").read_text()
         svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
         svg = svg.replace('stroke="currentColor"', 'stroke="#ffffff"')
@@ -85,9 +120,10 @@ def main(source, out):
         target = out / f"{name}.png"
         subprocess.run(["rsvg-convert", "-w", str(SIZE), "-h", str(SIZE), "-o", str(target)],
                        input=svg.encode(), check=True)
-    triangle(out / "left.png", True)
-    triangle(out / "right.png", False)
+    if which != "hud":
+        triangle(out / "left.png", True)
+        triangle(out / "right.png", False)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "gui")

@@ -38,7 +38,7 @@ final class SystemRectElement implements GuiElementRenderState {
 
     /**
      * @param kind 0 a panel, 1 a light control, 2 a corner bracket, 3 a colour swatch of {@code color},
-     *     4 a flat quad of {@code color}
+     *     4 a flat quad of {@code color}, 5 a white outline 0.3 wide softened over 1 (the target HUD's bar)
      * @return {@code false} when the scissor hides the panel and it must not be submitted
      */
     boolean set(TextureSetup texture, Matrix3x2fc pose, ScreenRectangle scissor, float x, float y,
@@ -54,7 +54,7 @@ final class SystemRectElement implements GuiElementRenderState {
         this.radiusBits = Float.floatToRawIntBits(radius);
         this.widthBits = Float.floatToRawIntBits(width);
         this.heightBits = Float.floatToRawIntBits(height);
-        this.control = kind == 1 ? 1.0f : 0.0f;
+        this.control = kind == 1 ? 1.0f : kind == 5 ? -1.0f : 0.0f;
         this.bracket = kind == 2 ? 1.0f : 0.0f;
         this.swatch = kind == 3 ? 1.0f : kind == 4 ? -1.0f : 0.0f;
         this.swatchColor = color;

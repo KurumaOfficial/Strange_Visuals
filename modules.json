@@ -52,6 +52,10 @@
     {
       "name": "hud-strange-legacy",
       "kind": "hud-style"
+    },
+    {
+      "name": "hud-system",
+      "kind": "hud-style"
     }
   ]
 }

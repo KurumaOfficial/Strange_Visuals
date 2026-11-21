@@ -7,7 +7,7 @@ them, and the client's "system_rect" with the same values packed as the client p
 theme in a texture of float bits, size and radius as float bits in the vertices). Every pixel of
 both images, colour and alpha, is compared, for panels of several sizes, radii and sub-pixel
 positions, in the standard and silver themes and with changed gradient settings, and for light
-controls, swatches and brackets.
+controls, swatches, brackets and outlines (the target HUD's health bar).
 
     python3 tools/verify/system_rect_port_check.py REFERENCE_SHADER_DIR CLIENT_SHADER_DIR
 """
@@ -108,7 +108,7 @@ def client(shader_dir, kind, x, y, w, h, radius, margin, alpha, fw, fh, texture,
         r, g, b, a = color >> 16 & 255, color >> 8 & 255, color & 255, color >> 24 & 255
     else:
         r, g, b, a = rbits & 255, rbits >> 8 & 255, rbits >> 16 & 255, rbits >> 24 & 255
-    normal = {0: (0, 0, 0), 1: (1.0, 0, 0), 2: (0, 1.0, 0), 3: (0, 0, 1.0), 4: (0, 0, -1.0)}[kind]
+    normal = {0: (0, 0, 0), 1: (1.0, 0, 0), 2: (0, 1.0, 0), 3: (0, 0, 1.0), 4: (0, 0, -1.0), 5: (-1.0, 0, 0)}[kind]
     rows = []
     f = np.float32
     span_x, span_y = f(w) + f(margin) * f(2), f(h) + f(margin) * f(2)
@@ -125,7 +125,15 @@ def client(shader_dir, kind, x, y, w, h, radius, margin, alpha, fw, fh, texture,
                 ["Position", "Color", "UV0", "UV1", "UV2", "Normal", "LineWidth"], fw, fh, texture)
 
 
-def compare(label, a, b):
+def compare(label, a, b, clear_equal=False):
+    if clear_equal:
+        # Where both leave the pixel fully clear, its colour cannot be seen through any blending:
+        # the reference writes white there, the client discards the pixel.
+        clear = (a[..., 3] == 0) & (b[..., 3] == 0)
+        a = a.copy()
+        b = b.copy()
+        a[clear] = 0
+        b[clear] = 0
     diff = np.abs(a.astype(int) - b.astype(int))
     exact = np.count_nonzero(diff.max(axis=2) == 0)
     total = diff.shape[0] * diff.shape[1]
@@ -191,6 +199,18 @@ def main():
     a = reference(ref_dir, "corner_bracket", uniforms, 10.25, 10.5, 18.0, 17.0, 2.0, 40, 40)
     b = client(client_dir, 2, 10.25, 10.5, 18.0, 17.0, 5.0, 2.0, 0.7, 40, 40, texture)
     ok &= compare("bracket", a, b)
+    for (w, h, r, alpha, fx, fy) in ((79.0, 10.0, 4.0, 1.0, 0.0, 0.0), (31.6, 10.0, 4.0, 0.55, 0.3, 0.7),
+                                     (10.0, 10.0, 5.0, 0.8, 0.5, 0.25), (140.25, 10.0, 4.0, 0.2, 0.0, 0.5)):
+        # The reference's offset: the thickness and the softness and two more, in float.
+        margin = float(np.float32(np.float32(0.3) + np.float32(1.0)) + np.float32(2.0))
+        fw, fh = int(w + 20), int(h + 20)
+        x, y = 10 + fx, 10 + fy
+        uniforms = {"Size": (w, h), "Offset": (margin, margin), "CornerRadius": r, "BorderThickness": 0.3,
+                    "BorderSoftness": 1.0, "Margin": 0.0, "GlobalAlpha": alpha,
+                    "BorderColor": (1.0, 1.0, 1.0, float(np.float32(1.0) * np.float32(alpha)))}
+        a = reference(ref_dir, "outline", uniforms, x, y, w, h, margin, fw, fh)
+        b = client(client_dir, 5, x, y, w, h, r, margin, alpha, fw, fh, texture)
+        ok &= compare(f"outline {w}x{h} r{r} at {alpha}", a, b, clear_equal=True)
     print("ALL IDENTICAL" if ok else "DIFFERENCES FOUND")
 
 

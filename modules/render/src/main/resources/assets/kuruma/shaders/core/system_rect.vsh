@@ -6,8 +6,8 @@
 //              reaches past the panel on every side so its shadow fits
 //   Color      the corner radius, the bits of a float, one byte per channel; a swatch's colour
 //   UV1, UV2   the panel's width and height, the bits of a float in two shorts each
-//   Normal     the kind: x full for a light control, y for a corner bracket, z for a colour
-//              swatch, z negative for a flat quad, else a panel
+//   Normal     the kind: x full for a light control, x negative for an outline, y for a corner
+//              bracket, z for a colour swatch, z negative for a flat quad, else a panel
 //   LineWidth  the panel's opacity
 // The theme's colours and gradient come from the theme texture (Sampler0).
 
@@ -46,7 +46,7 @@ void main() {
     Resolution = vec2(shortsToFloat(UV1), shortsToFloat(UV2));
     uvec4 bytes = uvec4(round(Color * 255.0));
     CornerRadius = uintBitsToFloat(bytes.r | bytes.g << 8 | bytes.b << 16 | bytes.a << 24);
-    Kind = Normal.x > 0.5 ? 1 : (Normal.y > 0.5 ? 2 : (Normal.z > 0.5 ? 3 : (Normal.z < -0.5 ? 4 : 0)));
+    Kind = Normal.x > 0.5 ? 1 : (Normal.x < -0.5 ? 5 : (Normal.y > 0.5 ? 2 : (Normal.z > 0.5 ? 3 : (Normal.z < -0.5 ? 4 : 0))));
     if (Kind == 3) {
         // A swatch's corners are always 4; its colour bytes stand where a radius would.
         CornerRadius = 4.0;

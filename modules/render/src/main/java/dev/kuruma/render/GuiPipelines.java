@@ -77,6 +77,20 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** System's face: the bare front of a player's head as its target HUD draws it (system_face). */
+    public static final RenderPipeline SYSTEM_FACE = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_face"))
+        .withVertexShader(id("core/system_face"))
+        .withFragmentShader(id("core/system_face"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     /** Textures added onto what is behind them (source alpha, one), as glowing particles draw. */
     public static final RenderPipeline GLOW_SPRITE = RenderPipeline.builder()
         .withLocation(id("pipeline/glow_sprite"))

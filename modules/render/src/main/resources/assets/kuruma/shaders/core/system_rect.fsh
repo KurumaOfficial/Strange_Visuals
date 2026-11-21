@@ -218,9 +218,24 @@ vec4 swatch() {
     return vec4(finalCol, smoothedAlpha * GlobalAlpha);
 }
 
+// An outline: the reference's "outline" shader with a white border 0.3 thick softened over 1.0 and
+// no margin. Its colour's alpha is the opacity and its output is multiplied by the opacity again,
+// so the opacity counts twice, as there.
+vec4 outline() {
+    vec2 center = Resolution / 2.0;
+    vec2 hsize = Resolution / 2.0 - vec2(0.0);
+    float distRect = sdRoundRect(FragCoord - center, hsize, CornerRadius);
+    float borderDist = abs(distRect);
+    float borderAlpha = 1.0 - smoothstep(0.3, 0.3 + 1.0, borderDist);
+    float finalAlpha = borderAlpha * GlobalAlpha;
+    return vec4(vec3(1.0), finalAlpha * GlobalAlpha);
+}
+
 void main() {
     vec4 color;
-    if (Kind == 4) {
+    if (Kind == 5) {
+        color = outline();
+    } else if (Kind == 4) {
         // A flat quad: the colour at the opacity, nothing smoothed.
         color = vec4(SwatchColor.rgb, GlobalAlpha);
     } else {

@@ -459,6 +459,17 @@ public final class Draw {
     public static void face(
         GuiGraphics graphics, net.minecraft.resources.Identifier skin, float x, float y, float size, float radius, int tint
     ) {
+        face(graphics, skin, x, y, size, radius, tint, true);
+    }
+
+    /**
+     * {@link #face}, with the hat layer only when {@code hat}. Without it this is System's face:
+     * the reference's own texture shader on the bare face, its edge smoothed over the outer unit.
+     */
+    public static void face(
+        GuiGraphics graphics, net.minecraft.resources.Identifier skin, float x, float y, float size, float radius, int tint,
+        boolean hat
+    ) {
         if (size <= 0 || tint >>> 24 == 0) {
             return;
         }
@@ -466,8 +477,9 @@ public final class Draw {
         TextureSetup setup = TextureSetup.singleTexture(texture.getTextureView(),
             com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST));
         ShapeElement element = GuiFrame.SHAPES.next();
-        if (element.set(GuiPipelines.FACE, setup, graphics.pose(), GuiFrame.scissor(graphics),
-            x, y, size, size, radius, radius, radius, radius, 0, 0, 1.0f, tint, tint, tint, tint)) {
+        if (element.set(hat ? GuiPipelines.FACE : GuiPipelines.SYSTEM_FACE, setup, graphics.pose(),
+            GuiFrame.scissor(graphics), x, y, size, size, radius, radius, radius, radius, 0, 0, hat ? 1.0f : 0.0f,
+            tint, tint, tint, tint)) {
             GuiFrame.submit(graphics, element);
         }
     }
