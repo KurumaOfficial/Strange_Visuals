@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 260 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 261 тест | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` `handsshader`, `hitboxes` и `hitparticles` | снимки 1920×1080 и тесты (ADR-0029–0038) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` `handsshader`, `hitboxes`, `hitparticles` и `jumpcircles` | снимки 1920×1080 и тесты (ADR-0029–0039) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1229,3 +1229,16 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   скрытого клиента в `Docs/evidence/2026-11-21/system-hitparticles/`.
   В игре отдельно не проверялись перекрытие стеной, радужный режим,
   внешний сервер и время кадра.
+
+## 2026-11-21 — System: звёзды и волны при прыжке
+
+- В `jumpcircles` добавлен вариант System с двумя режимами. Звёзды расходятся
+  от ног при штатном прыжке. Волна подсвечивает открытые поверхности и
+  огибает ступени. Для волны настраиваются время, радиус, цвет, ширина,
+  плавность и свечение (ADR-0039).
+- Владелец согласовал `glow_line.png` и подтвердил права. SHA-256 совпал с
+  эталоном, происхождение зафиксировано вместе с `glow_star.png`.
+- В Minecraft 1.21.11 на Windows, 1920×1080, проверены звёзды, обычная
+  и светящаяся волны на каменной ступени и исчезновение волны.
+  Снимки в `Docs/evidence/2026-11-21/system-jump/`. Частые повторные
+  прыжки, внешний сервер, профиль GPU и радужные звёзды не проверялись.

@@ -110,6 +110,7 @@ SOFTWARE.
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/textures/particles/system/glow_star.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_star.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Частицы удара System (ADR-0038), 2026-11-21 |
+| `modules/render/src/main/resources/assets/kuruma/textures/particles/system/glow_line.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_line.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Свечение волн прыжка System (ADR-0039), 2026-11-21 |
 
 ## Чего здесь нет
 
@@ -117,7 +118,7 @@ SOFTWARE.
   файлы получат строку в первой таблице с путём в SOUP и ссылкой на решение владельца.
 - Кода SOUP, Holo RECODE и `limbo`: он не переносится по правилам проекта.
 - Кода, шейдеров и прочих ассетов System DLC by DENTO: стиль System перенесён по виду и формулам
-  своим кодом (ADR-0027); из ассетов взяты атлас шрифта и текстура звезды по отдельным разрешениям выше. Атлас значков в сборку не входит.
+  своим кодом (ADR-0027); из ассетов взяты атлас шрифта, текстуры звезды и светящейся линии по отдельным разрешениям выше. Атлас значков в сборку не входит.
   Шейдеры эталона читаются инструментами проверки `tools/verify/`.
 
 ## Исправление записи 2026-11-16

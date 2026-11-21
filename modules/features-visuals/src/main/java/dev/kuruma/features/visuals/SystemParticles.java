@@ -44,6 +44,19 @@ final class SystemParticles {
         }
     }
 
+    void launchRing(double x, double y, double z, int count, float speed) {
+        int amount = reserve(count);
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        long born = System.nanoTime();
+        for (int i = 0; i < amount; i++) {
+            float phase = (float) i / amount;
+            double angle = Math.TAU * i / amount;
+            double velocity = speed * random.nextDouble(0.25, 1.75);
+            add(x, y + 0.1, z, velocity * Math.cos(angle), 0.0, velocity * Math.sin(angle),
+                0f, 0.95f, phase, 0.9f + random.nextFloat() * 0.2f, born);
+        }
+    }
+
     private int reserve(int count) {
         int amount = Math.min(count, CAPACITY);
         int excess = stars.size() + amount - CAPACITY;

@@ -7,6 +7,8 @@ import dev.kuruma.api.anim.Easing;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Jumps;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.TotemPops;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
@@ -26,7 +28,9 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,8 +51,9 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public enum AnimationType { FADE, SCALE, BOTH }
 
-    /** SOUP's rings, or Strange Visuals' circle and scan. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
+
+    public enum SystemMode { PARTICLES, WAVES }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
@@ -94,6 +99,35 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     private final IntSetting scanSegments = settings().in(strangeGroup).when(scanShown).integer("scansegments", 56, 24, 96);
     private final FloatSetting scanWave = settings().in(strangeGroup).when(scanShown).floating("scanwave", 0.18f, 0.0f, 0.6f);
     private final StrangeJumpCircles strangeCircles = new StrangeJumpCircles();
+    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
+    private final EnumSetting<SystemMode> systemMode = settings().in(systemGroup)
+        .enumValue("systemmode", SystemMode.class, SystemMode.PARTICLES);
+    private final BooleanSupplier systemStars = () -> systemMode.value() == SystemMode.PARTICLES;
+    private final BooleanSupplier systemWave = () -> systemMode.value() == SystemMode.WAVES;
+    private final IntSetting systemCount = settings().in(systemGroup).when(systemStars).integer("systemcount", 30, 5, 50);
+    private final FloatSetting systemSize = settings().in(systemGroup).when(systemStars)
+        .floating("systemsize", 0.3f, 0.05f, 0.5f, 2);
+    private final FloatSetting systemLifetime = settings().in(systemGroup).when(systemStars)
+        .floating("systemlifetime", 2f, 0.5f, 5f, 1);
+    private final FloatSetting systemSpeed = settings().in(systemGroup).when(systemStars)
+        .floating("systemspeed", 0.1f, 0.05f, 0.5f, 2);
+    private final BooleanSetting systemRainbow = settings().in(systemGroup).when(systemStars).bool("systemrainbow", false);
+    private final ColorSetting systemStarColor = settings().in(systemGroup).when(systemStars).color("systemstarcolor", 0xFF64C8FF);
+    private final ColorSetting systemWaveColor = settings().in(systemGroup).when(systemWave).color("systemwavecolor", 0xFF55AAFF);
+    private final FloatSetting systemDuration = settings().in(systemGroup).when(systemWave)
+        .steppedFloat("systemduration", 1000f, 300f, 1500f, 100f);
+    private final IntSetting systemRadius = settings().in(systemGroup).when(systemWave).integer("systemradius", 8, 3, 10);
+    private final FloatSetting systemWidth = settings().in(systemGroup).when(systemWave)
+        .steppedFloat("systemwidth", 2f, 0.5f, 3f, 0.5f);
+    private final BooleanSetting systemGlow = settings().in(systemGroup).when(systemWave).bool("systemglow", false);
+    private final FloatSetting systemAppear = settings().in(systemGroup).when(systemWave)
+        .steppedFloat("systemappear", 150f, 50f, 500f, 50f);
+    private final FloatSetting systemDisappear = settings().in(systemGroup).when(systemWave)
+        .steppedFloat("systemdisappear", 300f, 100f, 800f, 50f);
+    private final SystemParticles systemParticles = new SystemParticles();
+    private final SystemJumpWaves systemWaves = new SystemJumpWaves();
+    private ClientLevel systemLevel;
+    private Overrides overrides;
     private final TotemPops.Listener popListener = this::popped;
     private final Attacks.Listener killListener = new Attacks.Listener() {
         @Override
@@ -125,6 +159,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     @Override
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
+        overrides = services.require(Overrides.class);
         jumps = services.require(Jumps.class);
         world = services.require(WorldRender.class);
         pops = services.require(TotemPops.class);
@@ -155,6 +190,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         attacks = null;
         circles.clear();
         strangeCircles.clear();
+        resetSystem(null);
     }
 
     private StrangeJumpCircles.Look look() {
@@ -171,7 +207,26 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     }
 
     private void jumped() {
-        var player = Minecraft.getInstance().player;
+        Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (variant.value() == Variant.SYSTEM) {
+            if (player == null || minecraft.level == null || player.isSpectator()) {
+                return;
+            }
+            if (systemLevel != minecraft.level) {
+                resetSystem(minecraft.level);
+            }
+            int amount = EffectLimits.of(overrides).particles(systemCount.get());
+            if (amount > 0) {
+                if (systemStars.getAsBoolean()) {
+                    systemParticles.launchRing(player.getX(), player.getY(), player.getZ(), amount, systemSpeed.get());
+                } else {
+                    BlockPos ground = BlockPos.containing(player.getX(), player.getY() - 0.1, player.getZ());
+                    systemWaves.start(systemLevel, ground);
+                }
+            }
+            return;
+        }
         if (variant.value() == Variant.STRANGE) {
             if (player != null && jumpTrigger.get()) {
                 strangeCircles.spawn(player.position().add(0.0, 0.05, 0.0), look());
@@ -185,8 +240,52 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     }
 
     @Override
+    public void onTick(ServiceRegistry services) {
+        if (variant.value() != Variant.SYSTEM) {
+            if (systemLevel != null) {
+                resetSystem(null);
+            }
+            return;
+        }
+        circles.clear();
+        strangeCircles.clear();
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
+            resetSystem(level);
+        }
+        if (systemStars.getAsBoolean()) {
+            systemWaves.clear();
+        } else {
+            systemParticles.clear();
+            if (level != null) {
+                systemWaves.tick(level, systemDuration.get());
+            }
+        }
+    }
+
+    private void resetSystem(ClientLevel level) {
+        systemLevel = level;
+        systemParticles.clear();
+        systemWaves.clear();
+    }
+
+    @Override
     public void render(WorldRender.Context context) {
-        if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (variant.value() == Variant.SYSTEM) {
+            if (systemLevel == null || minecraft.level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
+                return;
+            }
+            if (systemStars.getAsBoolean()) {
+                systemParticles.render(context, minecraft.gameRenderer.getMainCamera(), systemLifetime.get(), systemSize.get(),
+                    1f, systemStarColor.get(), systemRainbow.get(), false);
+            } else {
+                systemWaves.render(context, systemRadius.get(), systemDuration.get(), systemAppear.get(), systemDisappear.get(),
+                    systemWidth.get(), systemWaveColor.get(), systemGlow.get());
+            }
+            return;
+        }
+        if (minecraft.level == null || minecraft.player == null) {
             strangeCircles.clear();
         } else if (!strangeCircles.isEmpty()) {
             strangeCircles.render(context, look());
