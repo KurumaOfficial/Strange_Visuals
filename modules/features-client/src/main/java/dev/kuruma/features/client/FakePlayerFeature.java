@@ -7,8 +7,10 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
@@ -31,8 +33,11 @@ import net.minecraft.world.item.Items;
  * <p>The damage is the player's own attack-damage attribute (weapon, Strength and Weakness), where
  * the reference kept a table of tools; the copy has an id no server hands out, and a UUID of its
  * own (1.21.11 does not draw a second entity with the player's) while wearing the player's skin.
+ * The System variant is a display-only snapshot of the player's pose and equipment.
  */
 public final class FakePlayerFeature extends Feature implements Attacks.Listener {
+
+    enum Variant { SOUP, SYSTEM }
 
     public enum Armor {
         HELMET(EquipmentSlot.HEAD, Items.NETHERITE_HELMET), CHESTPLATE(EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE),
@@ -49,10 +54,19 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
 
     private static final int FAKE_ID = Integer.MIN_VALUE + 1;
 
-    private final BooleanSetting autoTotem = settings().bool("autototem", false);
-    private final BooleanSetting regen = settings().bool("regen", true);
-    private final BooleanSetting invisibility = settings().bool("invisibility", false);
-    private final MultiSelectSetting<Armor> armor = settings().multiSelect("armor", Armor.class, List.of(Armor.values()), List.of());
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final java.util.function.BooleanSupplier training = () -> variant.value() == Variant.SOUP;
+    private final BooleanSetting autoTotem = settings().when(training).bool("autototem", false);
+    private final BooleanSetting regen = settings().when(training).bool("regen", true);
+    private final BooleanSetting invisibility = settings().when(training).bool("invisibility", false);
+    private final MultiSelectSetting<Armor> armor =
+        settings().when(training).multiSelect("armor", Armor.class, List.of(Armor.values()), List.of());
+    private final Consumer<Variant> changeVariant = value -> {
+        destroy();
+        regenTicks = 0;
+        deadTicks = 0;
+        pending = true;
+    };
 
     private RemotePlayer fake;
     private boolean critical;
@@ -73,6 +87,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         attacks = services.require(Attacks.class);
         pops = services.require(TotemPops.class);
         attacks.addListener(this);
+        variant.addListener(changeVariant);
         pending = true;
     }
 
@@ -81,6 +96,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         if (attacks != null) {
             attacks.removeListener(this);
         }
+        variant.removeListener(changeVariant);
         attacks = null;
         pending = false;
         destroy();
@@ -92,7 +108,9 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         destroy();
         // A UUID of its own: the level keeps one entity per UUID and would not draw a second one.
         // The skin and the shown skin layers are still the player's.
-        fake = new RemotePlayer(minecraft.level, new GameProfile(java.util.UUID.randomUUID(), "[Fake]")) {
+        boolean snapshot = variant.value() == Variant.SYSTEM;
+        String name = snapshot ? "System" : "[Fake]";
+        fake = new RemotePlayer(minecraft.level, new GameProfile(java.util.UUID.randomUUID(), name)) {
             @Override
             public net.minecraft.world.entity.player.PlayerSkin getSkin() {
                 LocalPlayer self = Minecraft.getInstance().player;
@@ -103,6 +121,17 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
             public boolean isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart part) {
                 LocalPlayer self = Minecraft.getInstance().player;
                 return self != null ? self.isModelPartShown(part) : super.isModelPartShown(part);
+            }
+
+            @Override
+            public boolean isPickable() {
+                return !snapshot && super.isPickable();
+            }
+
+            /** Uses vanilla's depth-tested nameplate for a non-interactive snapshot. */
+            @Override
+            public boolean isDiscrete() {
+                return snapshot || super.isDiscrete();
             }
 
             @Override
@@ -119,7 +148,13 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         fake.setShiftKeyDown(player.isShiftKeyDown());
         fake.setPose(player.getPose());
         minecraft.level.addEntity(fake);
-        dress();
+        if (snapshot) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                fake.setItemSlot(slot, player.getItemBySlot(slot).copy());
+            }
+        } else {
+            dress();
+        }
     }
 
     private void destroy() {
@@ -137,6 +172,9 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
 
     @Override
     public void beforeAttack(Entity target) {
+        if (!training.getAsBoolean()) {
+            return;
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         critical = player != null && player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
             && !player.isInWater() && !player.hasEffect(MobEffects.BLINDNESS) && player.getDeltaMovement().y < 0
@@ -145,7 +183,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
 
     @Override
     public void afterAttack(Entity target) {
-        if (fake != null && target == fake && fake.hurtTime == 0) {
+        if (training.getAsBoolean() && fake != null && target == fake && fake.hurtTime == 0) {
             hit(Minecraft.getInstance());
         }
     }
@@ -188,6 +226,10 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (!training.getAsBoolean() && fake != null && fake.level() != minecraft.level) {
+            services.require(dev.kuruma.api.feature.FeatureCatalog.class).setEnabled(id(), false);
+            return;
+        }
         if (minecraft.level == null || minecraft.player == null) {
             return;
         }
@@ -195,7 +237,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
             pending = false;
             summon(minecraft, minecraft.player);
         }
-        if (fake == null) {
+        if (fake == null || !training.getAsBoolean()) {
             return;
         }
         if (fake.level() != minecraft.level) {
