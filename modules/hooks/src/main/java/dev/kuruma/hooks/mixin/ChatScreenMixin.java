@@ -1,5 +1,6 @@
 package dev.kuruma.hooks.mixin;
 
+import dev.kuruma.hooks.ChatStacking;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -23,7 +24,8 @@ public abstract class ChatScreenMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void kuruma$translatorClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
-        if (RuntimeBridge.translatorClick(event.x(), event.y(), event.button(), screen.width, screen.height, input.getValue())) {
+        if (RuntimeBridge.translatorClick(event.x(), event.y(), event.button(), screen.width, screen.height, input.getValue())
+            || ChatStacking.copyClicked(event.x(), event.y(), event.button(), screen.height)) {
             callbackInfo.setReturnValue(true);
         }
     }

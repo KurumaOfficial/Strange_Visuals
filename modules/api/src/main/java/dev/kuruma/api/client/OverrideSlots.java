@@ -105,8 +105,13 @@ public final class OverrideSlots {
      *
      * @param stackRepeats a message equal to the one before replaces it with a count, " [x2]"
      * @param keepHistory the sent-message history survives leaving a world or server
+     * @param groupRecent also look for a repeat among the five newest messages
+     * @param extendedHistory use the extended in-memory history limit
+     * @param keepMessages preserve received messages on automatic chat clears
+     * @param copyMessage allow copying full messages with the right mouse button
      */
-    public record ChatValue(boolean stackRepeats, boolean keepHistory) {
+    public record ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
+                            boolean keepMessages, boolean copyMessage) {
     }
 
     /**

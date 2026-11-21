@@ -10,12 +10,17 @@ import java.util.function.Consumer;
 
 /**
  * Strange Visuals' Chat Helper: repeated messages stack into one with a count, and the history of
- * sent messages survives leaving a world or server.
+ * sent messages survives leaving a world or server. System adds an optional larger scrollback,
+ * retention of received messages, copying on right click and a wider search for repeats.
  */
 public final class ChatHelperFeature extends Feature {
 
     private final BooleanSetting antiSpam = settings().bool("antispam", true);
     private final BooleanSetting keepHistory = settings().bool("keephistory", true);
+    private final BooleanSetting groupRecent = settings().when(antiSpam::get).bool("grouprecent", false);
+    private final BooleanSetting extendedHistory = settings().bool("extendedhistory", false);
+    private final BooleanSetting keepMessages = settings().bool("keepmessages", false);
+    private final BooleanSetting copyMessage = settings().bool("copymessage", true);
     private final Consumer<Boolean> applyListener = value -> apply();
     private Overrides overrides;
 
@@ -28,6 +33,10 @@ public final class ChatHelperFeature extends Feature {
         overrides = services.require(Overrides.class);
         antiSpam.addListener(applyListener);
         keepHistory.addListener(applyListener);
+        groupRecent.addListener(applyListener);
+        extendedHistory.addListener(applyListener);
+        keepMessages.addListener(applyListener);
+        copyMessage.addListener(applyListener);
         apply();
     }
 
@@ -35,6 +44,10 @@ public final class ChatHelperFeature extends Feature {
     public void onDisable(ServiceRegistry services) {
         antiSpam.removeListener(applyListener);
         keepHistory.removeListener(applyListener);
+        groupRecent.removeListener(applyListener);
+        extendedHistory.removeListener(applyListener);
+        keepMessages.removeListener(applyListener);
+        copyMessage.removeListener(applyListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.CHAT);
         }
@@ -43,7 +56,8 @@ public final class ChatHelperFeature extends Feature {
 
     private void apply() {
         if (overrides != null) {
-            overrides.set(OverrideSlots.CHAT, new OverrideSlots.ChatValue(antiSpam.get(), keepHistory.get()));
+            overrides.set(OverrideSlots.CHAT, new OverrideSlots.ChatValue(antiSpam.get(), keepHistory.get(),
+                groupRecent.get(), extendedHistory.get(), keepMessages.get(), copyMessage.get()));
         }
     }
 }
