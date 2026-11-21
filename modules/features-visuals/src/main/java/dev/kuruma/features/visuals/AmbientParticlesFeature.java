@@ -78,8 +78,9 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
 
     private static final WorldTexture FIREFLY = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
 
-    /** SOUP's particles, or Strange Visuals' World Particles and FireFly. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
+
+    public enum SystemMode { CUBES, TRIANGLES, ORBS, COMETS }
 
     /** Strange's particles coloured by the colour, or by a shader theme. */
     public enum StrangeStyle { CUSTOM, THEME }
@@ -115,6 +116,17 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
     private final ColorSetting ffColor = settings().in(fireflyStrange).when(fireflyOn::get).color("ffcolor", 0xFFFFD273);
     private final StrangeWorldParticles strangeWorld = new StrangeWorldParticles();
     private final StrangeFireflies strangeFireflies = new StrangeFireflies();
+    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
+    private final EnumSetting<SystemMode> systemMode = settings().in(systemGroup)
+        .enumValue("systemmode", SystemMode.class, SystemMode.CUBES);
+    private final ColorSetting systemColor = settings().in(systemGroup).color("systemcolor", 0xFFFFFFFF);
+    private final FloatSetting systemCount = settings().in(systemGroup).steppedFloat("systemcount", 100f, 10f, 200f, 10f);
+    private final FloatSetting systemRadius = settings().in(systemGroup).steppedFloat("systemradius", 20f, 5f, 50f, 5f);
+    private final FloatSetting systemLifetime = settings().in(systemGroup).steppedFloat("systemlifetime", 3000f, 500f, 10000f, 100f);
+    private final FloatSetting systemSize = settings().in(systemGroup).steppedFloat("systemsize", 0.2f, 0.05f, 1f, 0.05f);
+    private final FloatSetting systemGlowAlpha = settings().in(systemGroup).floating("systemglowalpha", 0.4f, 0f, 1f, 1);
+    private final FloatSetting systemGlowSize = settings().in(systemGroup).steppedFloat("systemglowsize", 4f, 1f, 10f, 0.5f);
+    private final SystemAmbientParticles systemParticles = new SystemAmbientParticles();
     private boolean active;
     private boolean listening;
     private boolean fireflyShown;
@@ -205,6 +217,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         particles.clear();
         shapes.clear();
         fireflies.clear();
+        systemParticles.clear();
     }
 
     private int[] palette() {
@@ -244,6 +257,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) {
+            systemParticles.clear();
             return;
         }
         updateFireflies();
@@ -256,6 +270,16 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         } else {
             strangeWorld.clear();
         }
+        if (variant.value() == Variant.SYSTEM) {
+            particles.clear();
+            shapes.clear();
+            fireflies.clear();
+            float radius = strangeLimits.limitWorldEffects() ? Math.min(20f, systemRadius.get()) : systemRadius.get();
+            systemParticles.tick(minecraft.level, player, systemMode.value(), strangeLimits.particles((int) systemCount.get()),
+                radius, systemSize.get(), systemLifetime.get());
+            return;
+        }
+        systemParticles.clear();
         if (variant.value() == Variant.STRANGE) {
             particles.clear();
             shapes.clear();
@@ -335,6 +359,15 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         strangeWorld.render(context);
         if (strangeFireflies.showing()) {
             strangeFireflies.render(context, fireflyLook());
+        }
+        if (variant.value() == Variant.SYSTEM) {
+            Minecraft minecraft = Minecraft.getInstance();
+            EffectLimits limits = EffectLimits.of(overrides);
+            if (minecraft.level != null && limits.particles(1) > 0) {
+                systemParticles.render(context, minecraft.gameRenderer.getMainCamera(), systemColor.get(), systemSize.get(),
+                    systemGlowSize.get(), systemGlowAlpha.get(), systemRadius.get(), limits.limitWorldEffects());
+            }
+            return;
         }
         sight = context.frustum();
         ParticleColors colors = new ParticleColors(theme.accent(), palette(), colorAnimation.value() == ColorAnimation.VERTEX,
