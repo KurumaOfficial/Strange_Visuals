@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 257 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 258 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` | снимки 1920×1080 и тесты (ADR-0029–0035) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` и `handsshader` | снимки 1920×1080 и тесты (ADR-0029–0036) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1190,3 +1190,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   клавиша и атака по жителю. Снимки: `Docs/evidence/2026-11-21/system-handswap/`.
   Автотест покрывает обе исходные стороны и сброс. Внешний сервер и карта в
   обеих руках вручную не проверялись.
+
+## 2026-11-21 — System: шейдеры руки
+
+- В `handsshader` добавлен вариант System. В нём LiquidGlass с настройками
+  преломления, яркости, размытия и краёв, отдельные Solid, Glass, Balatro
+  и четыре способа смешивания LiquidGlass с Solid (ADR-0036).
+- На RTX 5070 скрипт `tools/verify/system_hand_port_check.py` сравнил по
+  16 вариантов RGBA8 при 1920×1080 и 407×239. Во всех вариантах 0 отличающихся
+  пикселей. Снимки из Minecraft 1.21.11 на Windows, 1920×1080, в
+  `Docs/evidence/2026-11-21/system-handshader/`. В игре проверены LiquidGlass,
+  смешивание Add, Glass, Balatro и возврат обычного вида руки при отключении.
+- Карта в руках, другие GPU и замер времени кадра вручную не проверялись.

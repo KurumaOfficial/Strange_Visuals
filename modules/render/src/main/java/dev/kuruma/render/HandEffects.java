@@ -32,8 +32,8 @@ import org.lwjgl.system.MemoryStack;
  * the hand alone (vanilla clears it just before). Each effect reads a copy of the scene; two
  * effects can be drawn on their own and blended into the hand. Render thread only.
  *
- * <p>Textures are made on first use and follow the size of the main render target. Sampling is
- * nearest with clamped edges, as the reference's frame buffers.
+ * <p>Textures are made on first use and follow the size of the main render target. SOUP samples
+ * nearest, System samples linearly, and both clamp at the edges.
  */
 public final class HandEffects {
 
@@ -42,6 +42,10 @@ public final class HandEffects {
 
     /** How two effects combine, in the reference's order. */
     public enum Mix { MIX, ADD, MULTIPLY, SCREEN, OVERLAY, DIFFERENCE }
+
+    public enum SystemEffect { LIQUID_GLASS, SOLID, GLASS, BALATRO }
+
+    public enum SystemMix { MIX, ADD, MULTIPLY, DIFFERENCE }
 
     /**
      * What one pass of an effect reads: four colours (ARGB), eight numbers and flag bits, each
@@ -61,6 +65,10 @@ public final class HandEffects {
     private static final RenderPipeline COPY = pipeline("copy", "copy", null, false);
     private static final RenderPipeline ERASE = pipeline("erase", "erase", null, false);
     private static final RenderPipeline COMBINE = pipeline("blend", "blend", BlendFunction.TRANSLUCENT, true);
+    private static final RenderPipeline SYSTEM = pipeline("system", "system", null, false);
+    private static final RenderPipeline SYSTEM_COMBINE = pipeline("system_blend", "system_blend", null, true);
+    private static final Params SYSTEM_BLEND_PARAMS = new Params();
+    private static final OptionalInt CLEAR = OptionalInt.of(0);
 
     static {
         for (Effect effect : Effect.values()) {
@@ -80,13 +88,19 @@ public final class HandEffects {
     }
 
     private static RenderPipeline pipeline(String shader, String name, BlendFunction blend, boolean combine) {
+        boolean system = shader.startsWith("system");
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(GuiPipelines.id("pipeline/hand_" + name))
-            .withVertexShader("core/screenquad")
             .withFragmentShader(GuiPipelines.id("core/hand_" + shader))
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
-            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
+            .withDepthWrite(false);
+        if (system) {
+            builder.withVertexShader(GuiPipelines.id("core/hand_system"))
+                .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLE_STRIP);
+        } else {
+            builder.withVertexShader("core/screenquad")
+                .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
+        }
         if (combine) {
             builder.withSampler("FirstSampler").withSampler("SecondSampler").withSampler("DepthSampler");
         } else {
@@ -159,6 +173,46 @@ public final class HandEffects {
             depth, uniform(3, blend, target));
     }
 
+    public static void applySystem(SystemEffect effect, Params params, boolean usesWorld) {
+        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+        GpuTextureView depth = target.getDepthTextureView();
+        if (depth == null || target.getColorTextureView() == null || usesWorld && !withoutHandTaken) {
+            return;
+        }
+        GpuTextureView input = switch (effect) {
+            case LIQUID_GLASS, GLASS -> usesWorld ? withoutHand.view : copyScene(target);
+            // This sampler is unused in both colour-only branches.
+            case SOLID, BALATRO -> depth;
+        };
+        params.flags = effect.ordinal();
+        draw("kuruma System hand", SYSTEM, target.getColorTextureView(), OptionalInt.empty(), input, null, depth,
+            uniform(0, params, target), FilterMode.LINEAR);
+    }
+
+    /** System blends the quantized LiquidGlass and Solid results, with LiquidGlass as the base. */
+    public static void applySystemDual(Params liquid, Params solid, SystemMix mix, float amount,
+                                       float liquidStrength, float solidStrength) {
+        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+        GpuTextureView depth = target.getDepthTextureView();
+        if (!withoutHandTaken || depth == null || target.getColorTextureView() == null) {
+            return;
+        }
+        first = Copy.fit(first, "kuruma hand: first effect", target, true);
+        second = Copy.fit(second, "kuruma hand: second effect", target, true);
+        liquid.flags = SystemEffect.LIQUID_GLASS.ordinal();
+        solid.flags = SystemEffect.SOLID.ordinal();
+        draw("kuruma System hand liquid glass", SYSTEM, first.view, CLEAR, withoutHand.view, null,
+            depth, uniform(1, liquid, target), FilterMode.LINEAR);
+        draw("kuruma System hand solid", SYSTEM, second.view, CLEAR, depth, null, depth,
+            uniform(2, solid, target), FilterMode.LINEAR);
+        SYSTEM_BLEND_PARAMS.values[0] = amount;
+        SYSTEM_BLEND_PARAMS.values[1] = liquidStrength;
+        SYSTEM_BLEND_PARAMS.values[2] = solidStrength;
+        SYSTEM_BLEND_PARAMS.flags = mix.ordinal();
+        draw("kuruma System hand blend", SYSTEM_COMBINE, target.getColorTextureView(), OptionalInt.empty(),
+            first.view, second.view, depth, uniform(3, SYSTEM_BLEND_PARAMS, target), FilterMode.LINEAR);
+    }
+
     /** Ends the frame: the kept scene is good for this frame only. */
     public static void endFrame() {
         withoutHandTaken = false;
@@ -190,6 +244,10 @@ public final class HandEffects {
                 target.getDepthTextureView(), null);
             return withoutHand.view;
         }
+        return copyScene(target);
+    }
+
+    private static GpuTextureView copyScene(RenderTarget target) {
         scene = Copy.fit(scene, "kuruma hand: scene", target, false);
         RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
             target.getColorTexture(), scene.texture, 0, 0, 0, 0, 0, target.width, target.height);
@@ -225,7 +283,13 @@ public final class HandEffects {
 
     private static void draw(String label, RenderPipeline pipeline, GpuTextureView output, OptionalInt clear,
                              GpuTextureView sceneOrFirst, GpuTextureView second, GpuTextureView depth, GpuBuffer uniform) {
-        GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        draw(label, pipeline, output, clear, sceneOrFirst, second, depth, uniform, FilterMode.NEAREST);
+    }
+
+    private static void draw(String label, RenderPipeline pipeline, GpuTextureView output, OptionalInt clear,
+                             GpuTextureView sceneOrFirst, GpuTextureView second, GpuTextureView depth, GpuBuffer uniform,
+                             FilterMode filter) {
+        GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(filter);
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         try (RenderPass pass = encoder.createRenderPass(() -> label, output, clear)) {
             pass.setPipeline(pipeline);
@@ -241,7 +305,7 @@ public final class HandEffects {
             if (uniform != null) {
                 pass.setUniform("HandEffect", uniform);
             }
-            pass.draw(0, 3);
+            pass.draw(0, pipeline == SYSTEM || pipeline == SYSTEM_COMBINE ? 4 : 3);
         }
     }
 

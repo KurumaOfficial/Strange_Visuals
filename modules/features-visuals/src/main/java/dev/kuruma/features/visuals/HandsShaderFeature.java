@@ -16,6 +16,7 @@ import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.render.HandEffects;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /**
@@ -35,8 +36,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     private final long start = System.nanoTime();
 
-    /** SOUP's hand effects, or Strange Visuals' Shader Hand. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
 
     /** Strange's modes: its glass, or a shader theme. */
     /** Strange's glass, its shader theme, or its theme per held item ("Custom Shader"). */
@@ -45,6 +45,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
     private final BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
+    private final BooleanSupplier system = () -> variant.value() == Variant.SYSTEM;
     private final GroupSetting mode = settings().when(soup).group("mode");
     private final EnumSetting<Shader> main = settings().in(mode).enumValue("mainshader", Shader.class, Shader.GLASS);
     private final BooleanSetting dual = settings().in(mode).bool("dualshadermode", true);
@@ -150,6 +151,43 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     /** Strange's default item profiles (its item-shaders.json as it first writes it). */
     private final dev.kuruma.api.setting.ItemThemesSetting itemThemes = settings().in(strangeGroup).when(strangeCustom)
         .itemThemes("itemthemes", strangeProfiles());
+
+    private final GroupSetting systemGroup = settings().when(system).group("system");
+    private final EnumSetting<HandEffects.SystemEffect> systemEffect = settings().in(systemGroup)
+        .enumValue("systemeffect", HandEffects.SystemEffect.class, HandEffects.SystemEffect.LIQUID_GLASS);
+    private final BooleanSupplier systemLiquid = () -> systemEffect.value() == HandEffects.SystemEffect.LIQUID_GLASS;
+    private final BooleanSupplier systemPlain = () -> systemEffect.value() == HandEffects.SystemEffect.GLASS;
+    private final FloatSetting systemDistortion = settings().in(systemGroup).when(systemLiquid)
+        .floating("systemdistortion", 0.08f, 0f, 0.3f, 3);
+    private final IntSetting systemEdgeRadius = settings().in(systemGroup).when(systemLiquid)
+        .integer("systemedgeradius", 4, 1, 10);
+    private final FloatSetting systemBrightness = settings().in(systemGroup)
+        .when(() -> systemLiquid.getAsBoolean() || systemPlain.getAsBoolean())
+        .steppedFloat("systembrightness", 1.1f, 0.5f, 2f, 0.05f);
+    private final BooleanSetting systemHideHand = settings().in(systemGroup).when(systemPlain)
+        .bool("systemhidehand", true);
+    private final FloatSetting systemBlur = settings().in(systemGroup).when(this::systemUsesWorld)
+        .steppedFloat("systemblur", 70f, 0f, 150f, 5f);
+    private final BooleanSetting systemDual = settings().in(systemGroup).when(systemLiquid).bool("systemdual", false);
+    private final BooleanSupplier systemBlending = () -> systemLiquid.getAsBoolean() && systemDual.get();
+    private final EnumSetting<HandEffects.SystemMix> systemMix = settings().in(systemGroup).when(systemBlending)
+        .enumValue("systemmix", HandEffects.SystemMix.class, HandEffects.SystemMix.ADD);
+    private final FloatSetting systemBlendAmount = settings().in(systemGroup).when(systemBlending)
+        .steppedFloat("systemblendamount", 1f, 0f, 1f, 0.05f);
+    private final FloatSetting systemLiquidStrength = settings().in(systemGroup).when(systemBlending)
+        .steppedFloat("systemliquidstrength", 1f, 0f, 1f, 0.05f);
+    private final FloatSetting systemSolidStrength = settings().in(systemGroup).when(systemBlending)
+        .steppedFloat("systemsolidstrength", 1f, 0f, 1f, 0.05f);
+    private final BooleanSupplier systemSolid = () -> systemBlending.getAsBoolean()
+        || systemEffect.value() == HandEffects.SystemEffect.SOLID;
+    private final ColorSetting systemColor1 = settings().in(systemGroup).when(systemSolid).color("systemcolor1", 0xFFE66450);
+    private final ColorSetting systemColor2 = settings().in(systemGroup).when(systemSolid).color("systemcolor2", 0xFF5064E6);
+    private final BooleanSetting systemAnimate = settings().in(systemGroup).when(systemSolid).bool("systemanimate", true);
+    private final FloatSetting systemSpeed = settings().in(systemGroup).when(() -> systemSolid.getAsBoolean() && systemAnimate.get())
+        .floating("systemspeed", 0.5f, 0.1f, 2f, 1);
+    private final FloatSetting systemPosition = settings().in(systemGroup).when(() -> systemSolid.getAsBoolean() && !systemAnimate.get())
+        .floating("systemposition", 0f, 0f, 1f, 2);
+    private boolean systemHand;
     private boolean strangeHand;
     /** This frame paints each hand on its own: their items have different themes. */
     private boolean splitThisFrame;
@@ -205,6 +243,15 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     @Override
     public void beforeHand() {
+        if (system.getAsBoolean()) {
+            var player = Minecraft.getInstance().player;
+            systemHand = handDrawn() && !EffectLimits.of(overrides).skipHandShaders()
+                && !player.getMainHandItem().is(Items.FILLED_MAP) && !player.getOffhandItem().is(Items.FILLED_MAP);
+            if (systemHand && systemUsesWorld()) {
+                HandEffects.keepSceneWithoutHand();
+            }
+            return;
+        }
         strangeHand = strange.getAsBoolean() && handDrawn() && !EffectLimits.of(overrides).skipHandShaders();
         splitThisFrame = false;
         if (strangeHand) {
@@ -238,6 +285,13 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
             return;
         }
         try {
+            if (system.getAsBoolean()) {
+                if (systemHand) {
+                    systemHand = false;
+                    systemAfterHand();
+                }
+                return;
+            }
             if (!handDrawn() || EffectLimits.of(overrides).skipHandShaders()) {
                 return;
             }
@@ -255,6 +309,40 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
             }
         } finally {
             HandEffects.endFrame();
+        }
+    }
+
+    private boolean systemUsesWorld() {
+        return systemLiquid.getAsBoolean() || systemPlain.getAsBoolean() && systemHideHand.get();
+    }
+
+    private void systemAfterHand() {
+        HandEffects.SystemEffect effect = systemEffect.value();
+        if (systemSolid.getAsBoolean()) {
+            second.colors[0] = systemColor1.get();
+            second.colors[1] = systemColor2.get();
+            double phase = systemAnimate.get() ? (System.nanoTime() - start) * 1.0e-9 * systemSpeed.get()
+                : systemPosition.get() * Math.TAU;
+            second.time = (float) (phase % Math.TAU);
+        }
+        if (effect == HandEffects.SystemEffect.SOLID) {
+            HandEffects.applySystem(effect, second, false);
+            return;
+        }
+        first.values[0] = systemDistortion.get();
+        first.values[1] = systemBrightness.get();
+        first.values[2] = systemBlur.get();
+        first.values[3] = systemEdgeRadius.get();
+        first.values[4] = systemLiquid.getAsBoolean() ? 0.01f : systemHideHand.get() ? 1f : 0f;
+        first.values[5] = systemLiquid.getAsBoolean() ? 3f : 10f;
+        first.values[6] = 10f;
+        first.values[7] = 4f;
+        first.time = effect == HandEffects.SystemEffect.BALATRO ? (System.nanoTime() - start) / 1_000_000_000.0f : 0.5f;
+        if (systemBlending.getAsBoolean()) {
+            HandEffects.applySystemDual(first, second, systemMix.value(), systemBlendAmount.get(),
+                systemLiquidStrength.get(), systemSolidStrength.get());
+        } else {
+            HandEffects.applySystem(effect, first, systemUsesWorld());
         }
     }
 
