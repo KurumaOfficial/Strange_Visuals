@@ -13,6 +13,7 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -38,8 +39,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     private static final float LINE_WIDTH = 2;
 
-    /** SOUP's hitboxes, or Strange Visuals' Boxes. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
@@ -77,6 +77,20 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final dev.kuruma.api.setting.FloatSetting glowSize = settings().in(strangeGroup)
         .when(() -> strangeMode.value() != StrangeBoxes.Mode.BOX).floating("glowsize", 1.0f, 0.5f, 2.5f);
     private final StrangeBoxes strangeBoxes = new StrangeBoxes();
+    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
+    private final ColorSetting systemPlayer = settings().in(systemGroup).color("systemplayer", 0xFFFFFFFF);
+    private final ColorSetting systemFriend = settings().in(systemGroup).color("systemfriend", 0xFF00FF00);
+    private final BooleanSetting systemHover = settings().in(systemGroup).bool("systemhover", false);
+    private final ColorSetting systemHoverColor = settings().in(systemGroup).when(systemHover::get)
+        .color("systemhovercolor", 0xFF00FFFF);
+    private final BooleanSetting systemImpact = settings().in(systemGroup).bool("systemimpact", false);
+    private final ColorSetting systemImpactColor = settings().in(systemGroup).when(systemImpact::get)
+        .color("systemimpactcolor", 0xFFFF0000);
+    private final FloatSetting systemDuration = settings().in(systemGroup).when(systemImpact::get)
+        .steppedFloat("systemduration", 800f, 200f, 2000f, 50f);
+    private final FloatSetting systemFade = settings().in(systemGroup).when(systemImpact::get)
+        .steppedFloat("systemfade", 50f, 20f, 80f, 5f);
+    private final SystemHitboxes systemBoxes = new SystemHitboxes();
     private dev.kuruma.api.client.Attacks attacks;
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
     private final java.util.List<AABB> boxes = new java.util.ArrayList<>();
@@ -114,6 +128,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         }
         attacks = null;
         strangeBoxes.reset();
+        systemBoxes.clear();
         world = null;
         overrides = null;
     }
@@ -124,7 +139,24 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     @Override
     public void landed(dev.kuruma.api.client.Attacks.Hit hit) {
-        strangeBoxes.hit(hit.target());
+        if (variant.value() == Variant.SYSTEM) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (debugEnabled(minecraft) && !minecraft.showOnlyReducedInfo() && systemImpact.get()) {
+                systemBoxes.hit(hit.target(), systemDuration.get(), systemFade.get() / 100f);
+            }
+        } else {
+            strangeBoxes.hit(hit.target());
+        }
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (variant.value() == Variant.SYSTEM && debugEnabled(minecraft) && !minecraft.showOnlyReducedInfo()) {
+            systemBoxes.tick(minecraft, systemHover.get(), systemImpact.get(), systemDuration.get());
+        } else {
+            systemBoxes.clear();
+        }
     }
 
     @Override
@@ -138,7 +170,14 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
+        if (!debugEnabled(minecraft)) {
+            return;
+        }
+        if (variant.value() == Variant.SYSTEM) {
+            if (!minecraft.showOnlyReducedInfo()) {
+                systemBoxes.render(minecraft, context, friends, systemPlayer.get(), systemFriend.get(),
+                    systemHoverColor.get(), systemImpactColor.get(), systemDuration.get(), systemFade.get() / 100f);
+            }
             return;
         }
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
@@ -187,6 +226,10 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     private static boolean shown(Entity entity, Entity cameraEntity, boolean firstPerson) {
         return entity != cameraEntity || !firstPerson;
+    }
+
+    private static boolean debugEnabled(Minecraft minecraft) {
+        return minecraft.level != null && minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES);
     }
 
     private static AABB box(Entity entity, Vec3 camera, float partial) {

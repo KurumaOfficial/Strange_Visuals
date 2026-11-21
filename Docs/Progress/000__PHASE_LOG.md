@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 258 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 259 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` и `handsshader` | снимки 1920×1080 и тесты (ADR-0029–0036) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks` `handsshader` и `hitboxes` | снимки 1920×1080 и тесты (ADR-0029–0037) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1202,3 +1202,16 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   `Docs/evidence/2026-11-21/system-handshader/`. В игре проверены LiquidGlass,
   смешивание Add, Glass, Balatro и возврат обычного вида руки при отключении.
 - Карта в руках, другие GPU и замер времени кадра вручную не проверялись.
+
+## 2026-11-21 — System: отладочные хитбоксы
+
+- В `hitboxes` добавлен вариант System в режиме F3+B. Настройки цвета
+  игрока, друга, наводки и попадания доступны во всех стилях. Рамки требуют
+  прямой видимости и проверки глубины и ограничены 20 блоками (ADR-0037).
+- В Minecraft 1.21.11 на Windows, 1920×1080, проверены зелёная рамка друга,
+  голубая наводка, красная заливка после подтверждённого удара по
+  тренировочному манекену, отсечение за каменной стеной и на расстоянии
+  около 21 блока. На расстоянии около 19 блоков та же рамка видима.
+  Снимки: `Docs/evidence/2026-11-21/system-hitboxes/`.
+- Тест покрывает кривую и повторный запуск анимации. Внешний сервер и
+  ограниченная отладочная информация в игре не проверялись.

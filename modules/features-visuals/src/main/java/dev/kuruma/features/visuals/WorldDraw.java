@@ -34,12 +34,11 @@ final class WorldDraw {
 
     /** The twelve edges of {@code box}. */
     static void boxLines(VertexConsumer lines, PoseStack.Pose pose, AABB box, int color, float width) {
-        double x1 = box.minX;
-        double y1 = box.minY;
-        double z1 = box.minZ;
-        double x2 = box.maxX;
-        double y2 = box.maxY;
-        double z2 = box.maxZ;
+        boxLines(lines, pose, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, color, width);
+    }
+
+    static void boxLines(VertexConsumer lines, PoseStack.Pose pose, double x1, double y1, double z1,
+                         double x2, double y2, double z2, int color, float width) {
         line(lines, pose, x1, y1, z1, x2, y1, z1, color, width);
         line(lines, pose, x2, y1, z1, x2, y1, z2, color, width);
         line(lines, pose, x2, y1, z2, x1, y1, z2, color, width);
