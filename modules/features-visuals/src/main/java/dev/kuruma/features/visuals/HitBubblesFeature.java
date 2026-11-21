@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.anim.Easing;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;

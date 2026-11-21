@@ -1,0 +1,9 @@
+{
+  "style.hud.system.name": "System",
+  "hud.system.binds": "Binds",
+  "hud.system.potions": "Effects",
+  "hud.system.cooldowns": "Cooldowns",
+  "hud.system.seconds": "%ss",
+  "hud.system.inventory": "Inventory",
+  "hud.system.empty": "Empty"
+}

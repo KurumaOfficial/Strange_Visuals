@@ -17,6 +17,7 @@ TargetHud, CrossHair) и связанных функций (TotemPop, ItemOverla
 | Элемент стоит там, где решает рендерер (HotBar, Armor, CrossHair, PlayerInfo) | `HudBox.pin(x, y)` — целиком, такой элемент не перетаскивается; `pinX(x)` — по горизонтали; `pinY(y)` — по вертикали | `api/hud/HudBox`, `HudHost` |
 | Элемент у правого края растёт влево | `HudBox.growLeftOnRightHalf()` | то же |
 | Элемент по умолчанию у правого края (ModulesList) | отрицательный `defaultX` отсчитывается от правого края экрана при первом показе | `HudElementType`, `HudHost` |
+| Элемент поверх остальных (GPS) | `HudElementType(..., overlay = true)` рисуется после всех обычных элементов, обычные — в порядке появления; маркер и карточка на краю не прячутся под хотбаром | `HudElementType.overlay()`, `HudHost.render` |
 | Украшения предметов во всех экранах (ItemOverlay) | `Hud.showItemOverlay(view)` / `hideItemOverlay()`; стиль даёт `HudStyle.itemDecorator()` (`ItemDecorator`: полоса прочности, количество, перезарядка); хуки `GuiGraphics.renderItemBar/Count/Cooldown` и масштаб в `renderItem` | `api/hud`, `HudHost`, `hooks/GuiGraphicsMixin` |
 | Функции нужна своя клавиша (TotemPop) | сервис `KeyPresses`: слушатели получают нажатие, которое не взяли клавиша меню и переключатели функций; взятое не уходит в ваниль | `api/client`, `core/client/InputDispatcher` |
 | TPS сервера (PlayerInfo) | `ServerTicks`: измеряется по промежуткам между пакетами времени (сервер шлёт их каждые 20 тиков); хук `ClientPacketListener.handleSetTime` | `api/client`, `core/client/ServerTickMeter`, `hooks` |

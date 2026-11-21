@@ -18,6 +18,12 @@ interface MenuHost {
     /** Whether the window of {@code group} is open. */
     boolean groupOpen(dev.kuruma.api.setting.GroupSetting group);
 
+    /** Opens the window of a theme-per-item setting near the pointer, or closes it if it is open. */
+    void toggleItemThemes(dev.kuruma.api.setting.ItemThemesSetting setting, double mouseX, double mouseY);
+
+    /** Whether the window of {@code setting} is open. */
+    boolean itemThemesOpen(dev.kuruma.api.setting.ItemThemesSetting setting);
+
     /** Plays one of the client's sounds, as the reference's menu does on clicks. */
     void sound(String name, float volume, float pitch);
 

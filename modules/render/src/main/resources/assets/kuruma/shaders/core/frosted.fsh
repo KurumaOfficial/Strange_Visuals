@@ -54,12 +54,35 @@ vec3 blurredScene() {
     return sum / BLUR_DIVISOR;
 }
 
+// The System style's backdrop blur: the same disc, written as its reference writes the loops, with
+// float steps (2 pi / 16 and 0.2) accumulated until they pass 2 pi and 1. That accumulation decides
+// how many directions and rings are taken, as in the reference; the sum is divided by 80 either way.
+vec3 systemBlurredScene(float radius) {
+    vec2 resolution = vec2(textureSize(Sampler0, 0));
+    vec2 uv = gl_FragCoord.xy / resolution;
+    vec2 multiplier = radius / resolution;
+    vec3 average = texture(Sampler0, uv).rgb;
+    const float DPI = 6.28318530718;
+    const float STEP = DPI / 16.0;
+    for (float d = 0.0; d < DPI; d += STEP) {
+        for (float i = 0.2; i <= 1.0; i += 0.2) {
+            average += texture(Sampler0, uv + vec2(cos(d), sin(d)) * multiplier * i).rgb;
+        }
+    }
+    return average / 80.0;
+}
+
 void main() {
     float distance = boxDistance(shapeLocal, shapeHalfSize, shapeRadii);
     float pixel = max(length(dFdx(shapeLocal)), length(dFdy(shapeLocal)));
     float coverage = 1.0 - smoothstep(-pixel, shapeSoftness + pixel, distance);
     if (coverage <= 0.0) {
         discard;
+    }
+    if (shapeMode == 4 && shapeStroke > 0.0) {
+        // The System style's backdrop: its blur of the stroke's radius in screen pixels.
+        fragColor = vec4(systemBlurredScene(shapeStroke), coverage * shapeColor.a) * ColorModulator;
+        return;
     }
     if (shapeMode == 4) {
         // The blurred scene alone, untinted: the Strange Legacy window's see-through backing. The

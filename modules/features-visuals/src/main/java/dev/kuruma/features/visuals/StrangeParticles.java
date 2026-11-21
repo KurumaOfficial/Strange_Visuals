@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.anim.StrangeShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.WorldRender;

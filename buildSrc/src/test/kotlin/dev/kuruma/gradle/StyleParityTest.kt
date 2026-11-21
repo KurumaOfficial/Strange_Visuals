@@ -1,0 +1,75 @@
+package dev.kuruma.gradle
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Test
+
+class StyleParityTest {
+
+    private val view = """
+        package dev.kuruma.api.hud;
+
+        public interface DemoView extends HudView {
+            enum Mode { A, B }
+
+            static DemoView empty() { return null; }
+
+            float size();
+
+            String label(int index);
+
+            @Override
+            default boolean hasContent() {
+                return size() > 0;
+            }
+
+            default boolean wide() {
+                return size() > 2;
+            }
+        }
+    """.trimIndent()
+
+    @Test
+    fun `top-level methods are the view's, statics and hasContent are not`() {
+        assertEquals(setOf("size", "label", "wide"), StyleParity.viewMethods(view))
+    }
+
+    @Test
+    fun `a method counts only where the view is named, in the style or the shared module`() {
+        val styles = mapOf(
+            "hud-a" to listOf("class R { void draw(DemoView v) { v.size(); v.label(0); } }"),
+            "hud-b" to listOf("class R { void draw(Other v) { v.size(); v.label(0); v.wide(); } }"),
+        )
+        val shared = listOf("class S { boolean wide(DemoView v) { return v.wide(); } }")
+        val gaps = StyleParity.hudGaps(mapOf("DemoView" to view), styles, shared)
+        assertEquals(listOf("hud-b DemoView.label", "hud-b DemoView.size"), gaps.map { it.toString() })
+    }
+
+    @Test
+    fun `gui styles name every setting class`() {
+        val gaps = StyleParity.guiGaps(setOf("IntSetting", "ColorSetting"),
+            mapOf("gui-a" to listOf("IntSetting x; ColorSetting y;"), "gui-b" to listOf("IntSettings z;")))
+        assertEquals(listOf("gui-b ColorSetting.*", "gui-b IntSetting.*"), gaps.map { it.toString() })
+    }
+
+    @Test
+    fun `unlisted gaps and stale residuals both fail`() {
+        val residuals = StyleParity.residuals("""
+            # comment
+            hud-a DemoView.wide the reference has no wide mode
+
+            hud-a DemoView.gone it was read once
+        """.trimIndent())
+        val gaps = listOf(StyleParity.Gap("hud-a", "DemoView", "wide"), StyleParity.Gap("hud-a", "DemoView", "size"))
+        assertEquals(
+            listOf("not read and not a listed residual: hud-a DemoView.size",
+                "listed residual is no longer a gap: hud-a DemoView.gone"),
+            StyleParity.problems(gaps, residuals),
+        )
+    }
+
+    @Test
+    fun `a residual needs a reason`() {
+        assertThrows(IllegalArgumentException::class.java) { StyleParity.residuals("hud-a DemoView.wide") }
+    }
+}

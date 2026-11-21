@@ -147,6 +147,10 @@ class CompositionRootTest {
             }
 
             @Override
+            public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+                return null;
+            }
+
             public net.minecraft.client.gui.screens.Screen createScreen(dev.kuruma.api.gui.GuiThemeContext context) {
                 return null;
             }

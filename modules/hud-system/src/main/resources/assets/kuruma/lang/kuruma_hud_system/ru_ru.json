@@ -1,0 +1,9 @@
+{
+  "style.hud.system.name": "System",
+  "hud.system.binds": "Бинды",
+  "hud.system.potions": "Эффекты",
+  "hud.system.cooldowns": "Кулдауны",
+  "hud.system.seconds": "%s сек",
+  "hud.system.inventory": "Инвентарь",
+  "hud.system.empty": "Пусто"
+}

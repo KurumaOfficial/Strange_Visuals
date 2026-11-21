@@ -13,7 +13,7 @@ import java.util.function.Consumer;
  */
 public sealed interface Setting<T>
     permits BooleanSetting, ColorSetting, DynamicSelectSetting, EnumSetting, FloatSetting, GroupSetting, IntSetting,
-        KeyBindSetting, MultiColorSetting, MultiSelectSetting, StringSetting {
+        ItemThemesSetting, KeyBindSetting, MultiColorSetting, MultiSelectSetting, StringSetting {
 
     /** Stable machine id, unique within the owning feature. It is the config key. */
     String id();

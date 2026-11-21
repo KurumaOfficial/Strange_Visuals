@@ -37,6 +37,7 @@ final class SettingRows {
             case GroupSetting group -> new GroupRow(group, host);
             case StringSetting text -> new TextRow(text, host);
             case MultiColorSetting colors -> new MultiColorRow(colors, host);
+            case dev.kuruma.api.setting.ItemThemesSetting items -> new ItemThemesRow(items, host);
         };
     }
 

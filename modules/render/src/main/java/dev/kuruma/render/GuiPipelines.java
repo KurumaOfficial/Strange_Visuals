@@ -77,6 +77,39 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /**
+     * The System style's panels in its LiquidGlass theme: the screen behind refracted and blurred
+     * (system_glass). Sampler0 is the screen just before the panel ({@link GlassBackdrop}),
+     * Sampler1 the theme texture.
+     */
+    public static final RenderPipeline SYSTEM_GLASS = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_glass"))
+        .withVertexShader(id("core/system_glass"))
+        .withFragmentShader(id("core/system_glass"))
+        .withSampler("Sampler0")
+        .withSampler("Sampler1")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /** System's face: the bare front of a player's head as its target HUD draws it (system_face). */
+    public static final RenderPipeline SYSTEM_FACE = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_face"))
+        .withVertexShader(id("core/system_face"))
+        .withFragmentShader(id("core/system_face"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     /** Textures added onto what is behind them (source alpha, one), as glowing particles draw. */
     public static final RenderPipeline GLOW_SPRITE = RenderPipeline.builder()
         .withLocation(id("pipeline/glow_sprite"))
@@ -105,6 +138,40 @@ public final class GuiPipelines {
         .withBlend(new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR))
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .withVertexFormat(com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * The System style's panels and light controls: the shape vertex layout carrying each panel's
+     * size, radius and opacity as exact floats, the theme read from a small texture.
+     */
+    public static final RenderPipeline SYSTEM_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_rect"))
+        .withVertexShader(id("core/system_rect"))
+        .withFragmentShader(id("core/system_rect"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * The System style's text: glyphs of a font atlas, white text shaded from dark at the foot of
+     * each glyph to white, as its reference's text shader does.
+     */
+    public static final RenderPipeline SYSTEM_TEXT = RenderPipeline.builder()
+        .withLocation(id("pipeline/system_text"))
+        .withVertexShader(id("core/system_text"))
+        .withFragmentShader(id("core/system_text"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
     private GuiPipelines() {

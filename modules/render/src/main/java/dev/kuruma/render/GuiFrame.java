@@ -17,6 +17,10 @@ public final class GuiFrame {
         new ElementPool<>("shape", ShapeElement::new, ShapeElement[]::new);
     static final ElementPool<TexturedElement> TEXTURED =
         new ElementPool<>("textured", TexturedElement::new, TexturedElement[]::new);
+    static final ElementPool<SystemRectElement> SYSTEM_RECTS =
+        new ElementPool<>("system rect", SystemRectElement::new, SystemRectElement[]::new);
+    static final ElementPool<SystemTextElement> SYSTEM_TEXTS =
+        new ElementPool<>("system text", SystemTextElement::new, SystemTextElement[]::new);
 
     private GuiFrame() {
     }
@@ -29,6 +33,8 @@ public final class GuiFrame {
         RenderSystem.assertOnRenderThread();
         SHAPES.reset();
         TEXTURED.reset();
+        SYSTEM_RECTS.reset();
+        SYSTEM_TEXTS.reset();
         Fonts.frameFinished();
     }
 
@@ -39,6 +45,11 @@ public final class GuiFrame {
 
     /** Hands a finished element to the frame. */
     static void submit(GuiGraphics graphics, ShapeElement element) {
+        graphics.guiRenderState.submitGuiElement(element);
+    }
+
+    /** Hands a finished element to the frame. */
+    static void submit(GuiGraphics graphics, net.minecraft.client.gui.render.state.GuiElementRenderState element) {
         graphics.guiRenderState.submitGuiElement(element);
     }
 

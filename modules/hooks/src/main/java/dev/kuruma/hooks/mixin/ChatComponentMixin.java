@@ -10,13 +10,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Stacks repeated chat messages and keeps the sent-message history, when a feature asks. */
+/**
+ * Tells the runtime of every message added to the chat (before it is stacked or shown), stacks
+ * repeated messages and keeps the sent-message history, when a feature asks.
+ */
 @Mixin(ChatComponent.class)
 abstract class ChatComponentMixin {
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
         at = @At("HEAD"), cancellable = true)
     private void kuruma$stack(Component message, MessageSignature signature, GuiMessageTag tag, CallbackInfo callbackInfo) {
+        if (!ChatStacking.restacking()) {
+            dev.kuruma.hooks.RuntimeBridge.chatReceived(message, signature != null, tag != null);
+        }
         if (ChatStacking.message((ChatComponent) (Object) this, message, signature, tag)) {
             callbackInfo.cancel();
         }

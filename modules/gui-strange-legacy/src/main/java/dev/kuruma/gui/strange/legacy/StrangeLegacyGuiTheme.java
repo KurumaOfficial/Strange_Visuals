@@ -10,6 +10,7 @@ final class StrangeLegacyGuiTheme implements GuiTheme {
     static final String ID = "strange_legacy";
 
     private StrangeLegacyScreen screen;
+    private final StrangeLegacyOverlays overlays = new StrangeLegacyOverlays();
 
     @Override
     public String id() {
@@ -33,5 +34,10 @@ final class StrangeLegacyGuiTheme implements GuiTheme {
             screen = new StrangeLegacyScreen(context);
         }
         return screen;
+    }
+
+    @Override
+    public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+        return overlays;
     }
 }

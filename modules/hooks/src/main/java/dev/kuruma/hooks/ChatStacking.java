@@ -30,6 +30,11 @@ public final class ChatStacking {
     private ChatStacking() {
     }
 
+    /** Whether the message being added is a stacked copy of one already seen, not a new message. */
+    public static boolean restacking() {
+        return adding;
+    }
+
     /** Handles a new message; {@code true} when it was stacked and vanilla must not add it. */
     public static boolean message(ChatComponent chat, Component message, MessageSignature signature, GuiMessageTag tag) {
         OverrideSlots.ChatValue value = RuntimeBridge.override(OverrideSlots.CHAT);

@@ -152,6 +152,42 @@ class FeatureManagerTest {
     }
 
     @Test
+    void freezeInstallsEveryFeatureOnceBeforeTurningAnyOnAndSurvivesAFailingOne() {
+        Feature failing = new Feature("failing", FeatureCategory.CLIENT) {
+            @Override
+            public void onInstalled(ServiceRegistry services) {
+                journal.add("failing:install");
+                throw new IllegalStateException("install failure under test");
+            }
+        };
+        manager.register(failing);
+        Feature listening = new Feature("listening", FeatureCategory.CLIENT) {
+            @Override
+            public boolean enabledByDefault() {
+                return true;
+            }
+
+            @Override
+            public void onInstalled(ServiceRegistry services) {
+                journal.add("listening:install");
+            }
+
+            @Override
+            public void onEnable(ServiceRegistry services) {
+                journal.add("listening:enable");
+            }
+        };
+        manager.register(listening);
+
+        manager.freeze();
+        manager.freeze();
+
+        assertEquals(List.of("failing:install", "listening:install", "listening:enable"), journal);
+        assertFalse(manager.isEnabled("failing"));
+        assertTrue(manager.isEnabled("listening"));
+    }
+
+    @Test
     void stateChangesAfterFreezeRunTheLifecycleAndNotifyOnce() {
         listen();
         probe("fog");

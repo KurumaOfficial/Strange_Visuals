@@ -14,7 +14,19 @@ public interface TargetHudView extends HudView {
 
     enum Style { DEFAULT, ROUND }
 
-    enum Easing { DECELERATE, LINEAR, EASE_IN_OUT }
+    /** How the panel's appearance runs over its time; one curve for every style. */
+    enum Easing {
+        DECELERATE, LINEAR, EASE_IN_OUT;
+
+        /** The curve at progress {@code t}, 0..1: quadratic slow end, straight, quadratic in and out. */
+        public float apply(float t) {
+            return switch (this) {
+                case LINEAR -> t;
+                case EASE_IN_OUT -> t < 0.5f ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) / 2;
+                case DECELERATE -> 1 - (1 - t) * (1 - t);
+            };
+        }
+    }
 
     /** 2D: where the player put the panel; 3D: over the target in the world. */
     enum DisplayMode { TWO_D, THREE_D }

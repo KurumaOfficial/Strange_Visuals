@@ -50,6 +50,32 @@ public final class HandPassDispatcher implements HandPass {
         }
     }
 
+    @Override
+    public boolean splitHands() {
+        boolean split = false;
+        for (Listener listener : listeners) {
+            try {
+                split |= listener.splitHands();
+            } catch (RuntimeException e) {
+                fail(listener, e);
+            }
+        }
+        return split;
+    }
+
+    @Override
+    public void handDrawn(boolean mainHand, net.minecraft.world.item.ItemStack item) {
+        for (Listener listener : listeners) {
+            long started = dev.kuruma.core.perf.Timings.start();
+            try {
+                listener.handDrawn(mainHand, item);
+            } catch (RuntimeException e) {
+                fail(listener, e);
+            }
+            dev.kuruma.core.perf.Timings.end("world/hand-drawn", started);
+        }
+    }
+
     private void fail(Listener listener, RuntimeException e) {
         LOGGER.error("A hand pass listener failed and is removed", e);
         listeners.remove(listener);

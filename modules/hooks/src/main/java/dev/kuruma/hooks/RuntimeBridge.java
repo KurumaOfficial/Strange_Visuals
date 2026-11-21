@@ -78,6 +78,40 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Draws the chat translator's bar over the chat line. */
+    public static void translatorBar(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, int width, int height,
+                                     String typed) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.ChatTranslation.class)
+                .drawBar(graphics, mouseX, mouseY, width, height, typed);
+        }
+    }
+
+    /** A press on the chat screen; whether the translator's bar took it. */
+    public static boolean translatorClick(double mouseX, double mouseY, int button, int width, int height, String typed) {
+        return KurumaRuntime.isReady() && KurumaRuntime.services().require(dev.kuruma.api.client.ChatTranslation.class)
+            .clickBar(mouseX, mouseY, button, width, height, typed);
+    }
+
+    /** A key on the chat screen; whether the translator took it. */
+    public static boolean translatorKey(int key, boolean control) {
+        return KurumaRuntime.isReady() && KurumaRuntime.services().require(dev.kuruma.api.client.ChatTranslation.class)
+            .key(key, control);
+    }
+
+    /** A message sent from the chat line; whether the translator took it. */
+    public static boolean translatorSend(String message, boolean addToHistory) {
+        return KurumaRuntime.isReady() && KurumaRuntime.services().require(dev.kuruma.api.client.ChatTranslation.class)
+            .send(message, addToHistory);
+    }
+
+    /** Tells the client of a message added to the chat. */
+    public static void chatReceived(net.minecraft.network.chat.Component message, boolean signed, boolean tagged) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.ChatMessages.class).dispatch(message, signed, tagged);
+        }
+    }
+
     /** Tells the client the local player jumped. */
     public static void jumped() {
         if (KurumaRuntime.isReady()) {
@@ -492,6 +526,18 @@ public final class RuntimeBridge {
     public static void beforeHand() {
         if (KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).beforeHand();
+        }
+    }
+
+    /** Whether a hand pass listener wants each hand drawn and reported on its own this frame. */
+    public static boolean splitHands() {
+        return KurumaRuntime.isReady() && KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).splitHands();
+    }
+
+    /** One hand was drawn to the screen on its own. */
+    public static void handDrawn(boolean mainHand, net.minecraft.world.item.ItemStack item) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).handDrawn(mainHand, item);
         }
     }
 

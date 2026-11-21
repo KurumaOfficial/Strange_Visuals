@@ -17,7 +17,8 @@ import org.slf4j.LoggerFactory;
  * read of a constant and nothing else. When on, each section's time is summed with
  * {@link System#nanoTime()} and, every {@value #REPORT_SECONDS} seconds, the log gets each section's
  * median, average and worst time per call, calls per frame, the frame rate with the median frame
- * time, and the bytes the render thread allocated per frame. The median is the number to compare
+ * time, and the bytes the render thread allocated per frame, in all and in each section (nested
+ * sections count in their parents too). The median is the number to compare
  * before and after a change: one garbage collection or JIT pause moves the average and the worst
  * time a lot at low frame rates and the median hardly at all. Render thread only.
  */
@@ -36,13 +37,23 @@ public final class Timings {
     private static long windowStart;
     private static long frames;
     private static long allocatedAtStart = -1;
+    /** The thread's allocated bytes at each open section's start, innermost last. */
+    private static final long[] OPEN = new long[64];
+    private static int depth;
 
     private Timings() {
     }
 
     /** The start of a section; 0 when measuring is off. */
     public static long start() {
-        return ENABLED ? System.nanoTime() : 0;
+        if (!ENABLED) {
+            return 0;
+        }
+        if (depth < OPEN.length) {
+            OPEN[depth] = THREADS.getThreadAllocatedBytes(Thread.currentThread().threadId());
+        }
+        depth++;
+        return System.nanoTime();
     }
 
     /** Ends a section begun at {@code start}; {@code section} should be a constant or cached string. */
@@ -50,12 +61,23 @@ public final class Timings {
         if (!ENABLED) {
             return;
         }
-        SECTIONS.computeIfAbsent(section, key -> new Section()).add(System.nanoTime() - start);
+        long elapsed = System.nanoTime() - start;
+        long bytes = 0;
+        if (depth > 0) {
+            depth--;
+            if (depth < OPEN.length) {
+                bytes = THREADS.getThreadAllocatedBytes(Thread.currentThread().threadId()) - OPEN[depth];
+            }
+        }
+        Section entry = SECTIONS.computeIfAbsent(section, key -> new Section());
+        entry.add(elapsed);
+        entry.bytes += bytes;
     }
 
     /** One section's samples in the current window. */
     private static final class Section {
         long total;
+        long bytes;
         long max;
         long[] samples = new long[256];
         int count;
@@ -77,6 +99,7 @@ public final class Timings {
 
         void clear() {
             total = 0;
+            bytes = 0;
             max = 0;
             count = 0;
         }
@@ -112,9 +135,9 @@ public final class Timings {
         for (Map.Entry<String, Section> entry : sorted) {
             Section t = entry.getValue();
             report.append(String.format(Locale.ROOT,
-                "%n  %-32s %8.1f us/frame  median %7.1f us  avg %7.1f us  max %7.1f us  %5.1f calls/frame",
+                "%n  %-32s %8.1f us/frame  median %7.1f us  avg %7.1f us  max %7.1f us  %5.1f calls/frame  %7.2f KB/frame",
                 entry.getKey(), t.total / 1000.0 / frames, t.median() / 1000.0, t.total / 1000.0 / t.count,
-                t.max / 1000.0, (double) t.count / frames));
+                t.max / 1000.0, (double) t.count / frames, t.bytes / 1024.0 / frames));
         }
         LOGGER.info(report.toString());
         for (Section section : SECTIONS.values()) {
@@ -122,6 +145,8 @@ public final class Timings {
         }
         FRAMES.clear();
         frames = 0;
+        // A section left open by an exception must not skew the next window.
+        depth = 0;
         windowStart = now;
         allocatedAtStart = THREADS.getThreadAllocatedBytes(thread);
     }

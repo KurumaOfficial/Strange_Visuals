@@ -114,4 +114,24 @@ class FeatureTransferTest {
         assertFalse(restored.expanded("other"));
         assertEquals(1, changes[0]);
     }
+
+    @Test
+    void menuMemoryKeepsFavourites() {
+        MenuMemoryImpl memory = new MenuMemoryImpl();
+        int[] changes = {0};
+        memory.listen(() -> changes[0]++);
+        memory.setFavourite("probe", true);
+        memory.setFavourite("probe", true);
+        memory.setFavourite("other", true);
+        memory.setFavourite("other", false);
+        JsonObject block = new JsonObject();
+        memory.write(block);
+
+        MenuMemoryImpl restored = new MenuMemoryImpl();
+        restored.read(block);
+        assertTrue(restored.favourite("probe"));
+        assertFalse(restored.favourite("other"));
+        assertFalse(restored.expanded("probe"));
+        assertEquals(3, changes[0]);
+    }
 }

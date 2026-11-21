@@ -31,6 +31,8 @@ final class FontFace {
     private final float ascentEm;
     private final float lineHeightEm;
     private final float[] advanceEm;
+    /** Whether the font file has each character of the set (missing ones draw as its blank box). */
+    private final boolean[] present;
     private final boolean rounded;
     /** Kerning pairs as {@code first << 16 | second}, sorted; empty for SOUP faces. */
     private final int[] kerningPairs;
@@ -58,12 +60,14 @@ final class FontFace {
             this.ascentEm = ascent.get(0) * unitsToEm;
             this.lineHeightEm = (ascent.get(0) - descent.get(0) + lineGap.get(0)) * unitsToEm;
             this.advanceEm = new float[CharacterSet.size()];
+            this.present = new boolean[CharacterSet.size()];
             IntBuffer advance = stack.mallocInt(1);
             IntBuffer bearing = stack.mallocInt(1);
             for (int[] range : CharacterSet.ranges()) {
                 for (int codePoint = range[0]; codePoint < range[1]; codePoint++) {
                     STBTruetype.stbtt_GetCodepointHMetrics(info, codePoint, advance, bearing);
                     advanceEm[CharacterSet.slot(codePoint)] = advance.get(0) * unitsToEm;
+                    present[CharacterSet.slot(codePoint)] = STBTruetype.stbtt_FindGlyphIndex(info, codePoint) != 0;
                 }
             }
         }
@@ -96,6 +100,16 @@ final class FontFace {
 
     FontFamily family() {
         return family;
+    }
+
+    /** Whether the face draws {@code codePoint} itself: in the character set and in the font file. */
+    boolean covers(int codePoint) {
+        int slot = CharacterSet.slot(codePoint);
+        // Characters outside the set take the fallback's slot.
+        if (codePoint != CharacterSet.FALLBACK && slot == CharacterSet.slot(CharacterSet.FALLBACK)) {
+            return false;
+        }
+        return present[slot];
     }
 
     /** The raw font, as stb_truetype's packer needs it. */

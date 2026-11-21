@@ -15,6 +15,11 @@ Difference). Рука выделяется буфером глубины: ван
   экране мир без руки) и `afterHand` (рука и экранные эффекты нарисованы). Реализация —
   `core/client/HandPassDispatcher` (`Timings`: `world/hand-before`, `world/hand-after`).
   Хуки — `GameRendererMixin`: `renderLevel` у `clearDepthTexture` и после первого `endBatch`.
+- Раздельные руки (добавлено для «Custom Shader» Strange, ADR-0025): слушатель может попросить
+  `splitHands()`; тогда `ItemInHandRendererMixin` после каждой руки сразу рисует её на экран
+  (`FeatureRenderDispatcher.renderAllFeatures` + `endBatch`) и зовёт `handDrawn(main, item)` до
+  следующей руки. Глубина копится по обеим рукам, поэтому `render/Cosmos` вычитает из маски второй
+  руки маску уже раскрашенной (`beginHand` / `endHandPart`). Без просьбы порядок ванили не меняется.
 - `render/HandEffects` — проходы на весь экран (`core/screenquad`, без вершин, три вершины)
   в пайплайнах `kuruma:pipeline/hand_*`; шейдеры `kuruma:core/hand_*.fsh` написаны заново по
   математике эффектов SOUP (код SOUP не переносился). Один эффект: копия экрана → проход на

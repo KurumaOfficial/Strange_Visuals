@@ -105,6 +105,12 @@ public final class WorldRenderDispatcher implements WorldRender {
         }
 
         @Override
+        public void flush(RenderType type) {
+            target.endBatch(type);
+            used.remove(type);
+        }
+
+        @Override
         public VertexConsumer getBuffer(RenderType type) {
             used.add(type);
             return target.getBuffer(type);

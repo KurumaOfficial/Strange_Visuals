@@ -42,11 +42,19 @@
       "kind": "gui-style"
     },
     {
+      "name": "gui-system",
+      "kind": "gui-style"
+    },
+    {
       "name": "hud-soup",
       "kind": "hud-style"
     },
     {
       "name": "hud-strange-legacy",
+      "kind": "hud-style"
+    },
+    {
+      "name": "hud-system",
       "kind": "hud-style"
     }
   ]

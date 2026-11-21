@@ -46,7 +46,7 @@
 | `FeatureCatalog` | `FeatureManager` | Состояние функций, привязки, подписки; единственный способ включить или выключить функцию |
 | `ClientTick` | `ClientTicker` | Один клиентский тик: сначала функции, потом запись конфига |
 | `ClientInput` | `InputDispatcher` | Разбор нажатия: клавиша меню, привязки функций, слушатели `KeyPresses` |
-| `KeyPresses` | `InputDispatcher` | Нажатия клавиш для функций (после меню и привязок) |
+| `KeyPresses` | `InputDispatcher` | Нажатия клавиш и кнопок мыши для функций (после меню и привязок) |
 | `StyleService` | `StyleServiceImpl` | Активный и дефолтный стиль GUI/HUD |
 | `MenuService` | `MenuServiceImpl` | Экран активной GUI-темы; открывается клавишей меню |
 | `GuiThemeRegistry`, `Themes`, `ClientTheme` | ядро | Темы меню, палитры, акцентный цвет (ADR-0008, ADR-0013) |
@@ -64,6 +64,8 @@
 | `HandPass` | `HandPassDispatcher` | Перед рукой от первого лица и после неё (ADR-0020) |
 | `InventoryOverlays` | `InventoryOverlayDispatcher` | Поверх инвентаря выживания, с мышью и твёрдыми частями экрана (ADR-0019) |
 | `Jumps`, `TotemPops` | диспетчеры | Прыжки игрока; поп тотема с возможностью заменить ванильные частицы (ADR-0016) |
+| `ChatTranslation` | `ChatTranslator` | Переводчик чата: полоса над строкой чата (вкл/выкл, свой язык или «Авто», ↔, язык отправки, перевод чужих), Ctrl+T; полосу рисует активный стиль GUI (`ChatBarView`, `GuiOverlays`), ядро держит только данные; при включённом отправляемое сообщение (не команда) переводится сервисом MyMemory и уходит переведённым, при ошибке не уходит; чужие строки вида «<ник> текст» / «ник: текст» получают перевод серой строкой под собой. Свой блок конфига `chattranslator` |
+| `ChatMessages` | `ChatDispatcher` | Сообщения, приходящие в чат, до показа и склейки повторов (подписан ли игроком, помечен ли игрой); пользуется авто GPS |
 | `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017); пользуются Gps и TargetHud в режиме 3D (ADR-0014) |
 | `ClientCommands` | `ClientCommandDispatcher` | Свои команды клиента `/имя …` (ADR-0017) |
 | `Friends` | `FriendList` | Друзья по нику, блок `friends` конфига, команда `/friend` (ADR-0018) |
@@ -91,8 +93,11 @@
 |---|---|---|
 | `MinecraftMixin` | `Minecraft.tick()` → `TAIL`; конструктор `PackRepository` | `RuntimeBridge.tick()`; встроенный пакет звуков (ADR-0015) |
 | `KeyboardHandlerMixin` | `KeyboardHandler.keyPress` → `HEAD` | `RuntimeBridge.press(key)`, при `true` отменяет ванильную обработку |
-| `GuiMixin`, `GuiGraphicsMixin`, `GuiRendererMixin`, `GuiRenderStateMixin` | HUD и GUI ванили | HUD Kuruma, скрытие ванильных элементов, оформление предметов (ADR-0010, ADR-0014) |
+| `MouseHandlerMixin` | `MouseHandler.turnPlayer` (поворот); `onButton` → `HEAD` | поворот камеры Фри Лука; нажатие кнопки мыши (без экрана, мышь захвачена) → `RuntimeBridge.press(button)`, при `true` отменяет ванильную обработку — привязки к кнопкам мыши (коды 0–7) работают так же, как к клавишам |
+| `GuiMixin`, `GuiGraphicsMixin`, `GuiRendererMixin`, `GuiRenderStateMixin` | HUD и GUI ванили | HUD Kuruma, скрытие ванильных элементов, оформление предметов (ADR-0010, ADR-0014); в начале отрисовки GUI — копия сцены для матовых панелей и возврат текстур маркеров `Cosmos.guiMarker` на следующий кадр |
 | `ChatScreenMixin` | экран чата | редактирование HUD |
+| `ChatScreenMixin` (переводчик) | `render` RETURN, `mouseClicked`, `keyPressed`, `handleChatInput` HEAD | `ChatTranslation`: полоса, щелчки, Ctrl+T, перехват отправки |
+| `ChatComponentMixin` | `addMessage` `HEAD`; `clearMessages` | `ChatMessages` (повтор, который склейка добавляет заново, не передаётся второй раз); склейка повторов и история (Chat Helper) |
 | `ClientPacketListenerMixin` | `handleSetTime` `TAIL`; `sendCommand` `HEAD`; эмиттер тотема в `handleEntityEvent` | TPS; свои команды (ADR-0017); `TotemPops` (ADR-0016) |
 | `ClientLevelMixin` | `playSound`; `removeEntity` `HEAD` | громкость (ADR-0015); удаление кристалла для `CrystalLook` |
 | `ClientLevelDataMixin`, `FogRendererMixin`, `LightTextureMixin`, `GameRendererMixin`, `ScreenEffectRendererMixin` | время, туман, свет, пропорции, оверлеи | слоты `Overrides` (ADR-0011) |
@@ -101,7 +106,7 @@
 | `EntityHitboxDebugRendererMixin` | `showHitboxes` | замена вида хитбоксов |
 | `AvatarRendererMixin` | конструктор `AvatarRenderer` | слой `PlayerDecorations` (ADR-0016) |
 | `LivingEntityMixin` | `jumpFromGround` `HEAD`; `getCurrentSwingDuration` | `Jumps`; длина взмаха (ADR-0017) |
-| `ItemInHandRendererMixin` | `renderArmWithItem` | `HandTransform` (ADR-0017) |
+| `ItemInHandRendererMixin` | `renderArmWithItem`; `renderHandsWithItems` | `HandTransform` (ADR-0017); раздельные руки `HandPass` (ADR-0020) |
 | `EndCrystalRendererMixin` | `submit` | `CrystalLook` (ADR-0017) |
 | `PlayerTabOverlayMixin` | фон слота и выборка записи в `render` | подсветка друзей (TabList) |
 | `StringDecomposerMixin` | разбор строк | фильтр имён (NameProtect) |

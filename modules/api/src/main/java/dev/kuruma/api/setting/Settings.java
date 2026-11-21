@@ -152,6 +152,11 @@ public final class Settings {
         return declare(new MultiColorSetting(spec(id), defaultValue));
     }
 
+    /** A shader theme per item; {@code defaultValue} is what a fresh config holds. */
+    public ItemThemesSetting itemThemes(String id, ItemThemes defaultValue) {
+        return declare(new ItemThemesSetting(spec(id), defaultValue));
+    }
+
     /**
      * @param allowedOptions the options offered to the user, in display order
      * @param selectedByDefault the default selection, in selection order

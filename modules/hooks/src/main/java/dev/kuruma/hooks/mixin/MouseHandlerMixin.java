@@ -5,12 +5,25 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.FreeLookCamera;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.player.LocalPlayer;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Sends mouse turns to the free-look camera instead of the player while it is held. */
+/**
+ * Sends mouse turns to the free-look camera instead of the player while it is held, and forwards
+ * fresh mouse button presses to the runtime as {@link KeyboardHandlerMixin} does keys, so a feature
+ * bound to a mouse button acts on it.
+ *
+ * <p>A press is forwarded only while no screen is open and the mouse is grabbed: the click that
+ * gives the window its mouse back stays vanilla's. When the runtime acts on the press vanilla never
+ * sees it; the release always reaches vanilla, which only lets go of the button.
+ */
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
 
@@ -21,6 +34,20 @@ abstract class MouseHandlerMixin {
             free.turn(yaw, pitch);
         } else {
             original.call(player, yaw, pitch);
+        }
+    }
+
+    @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
+    private void kuruma$button(long window, MouseButtonInfo info, int action, CallbackInfo callbackInfo) {
+        if (action != GLFW.GLFW_PRESS) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null || window != minecraft.getWindow().handle() || !minecraft.mouseHandler.isMouseGrabbed()) {
+            return;
+        }
+        if (RuntimeBridge.press(info.button())) {
+            callbackInfo.cancel();
         }
     }
 }

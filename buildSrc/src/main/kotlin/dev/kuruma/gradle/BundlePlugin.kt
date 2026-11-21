@@ -47,6 +47,15 @@ class BundlePlugin : Plugin<Project> {
             forbiddenBranches.set(listOf("limbo", "legacy"))
         }
         project.tasks.named("check") { dependsOn(verifyProvenance) }
+        val verifyStyleParity = project.tasks.register("verifyStyleParity", VerifyStyleParityTask::class.java) {
+            group = "verification"
+            description = "Fails when a GUI or HUD style leaves part of the feature pool out (ADR-0026)."
+            modulesDirectory.set(project.layout.projectDirectory.dir("modules"))
+            sources.from(project.fileTree("modules") { include("*/src/main/java/**/*.java") })
+            catalogFile.set(project.layout.projectDirectory.file(FabricModulePlugin.CATALOG_FILE))
+            residualsFile.set(project.layout.projectDirectory.file("style-parity.txt"))
+        }
+        project.tasks.named("check") { dependsOn(verifyStyleParity) }
 
         registerBundle(project, "bundle", classifier = null, modules = selected.filterNot { it.kind.debugOnly })
         if (selected.any { it.kind.debugOnly }) {

@@ -10,32 +10,32 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Strange | Наша функция | Что сверить и добавить |
 |---|---|---|
 | Водяной знак | `watermark` (стиль HUD) | сделано: вид Strange — стиль `hud-strange-legacy` (ADR-0023); часть «Время» добавлена |
-| Аспект ратион | `aspectratio` | — |
-| Гамма | `bright` | — |
+| Аспект ратион | `aspectratio` | сделано (ADR-0025): пресеты Strange 1:1, 16:10, 32:9, 2:1 и «Кастомное» (1–3) |
+| Гамма | `bright` | сделано (ADR-0025): режим «Ночное зрение» |
 | Без рендера | `nofire` и слоты `Overrides` | сделано (ADR-0025) |
-| Время суток | `time` | — |
-| Китайская шляпа | `chinahat` | режимы шляпы; потом — косметика (B-COSM) |
+| Время суток | `time` | сделано (ADR-0025): именованные времена Strange |
+| Китайская шляпа | `chinahat`, вариант «Strange» | сделано (ADR-0025); косметика — потом (B-COSM) |
 | Хит бабл | `hitbubbles` | сделано (ADR-0025) |
 | JumpCircle | `jumpcircles` | сделано (ADR-0025) |
 | Частицы Игрока | `hitparticles` | сделано (ADR-0025) |
 | Таргет рендер | `targetrender` | сделано (ADR-0025) |
 | Шлейф | `trails` | сделано (ADR-0025) |
-| Обводка блока | `blockhighlight` | режимы обводки |
-| GPS | `gps` | путь с обходом блоков |
+| Обводка блока | `blockhighlight` | сделано (ADR-0025) |
+| GPS | `gps`, вариант «Strange» | сделано (ADR-0025): маркер, карточка на краю, линия маршрута, авто GPS |
 | Кастомизировать руки | `handtweaks` | сделано (ADR-0025) |
 | Kill Effect | `killeffect` | сделано (ADR-0025) |
-| Shader Hand | `handsshader` | шейдеры Strange — новые варианты `HandEffects` |
-| Фейк игрок | `fakeplayer` | — |
+| Shader Hand | `handsshader` | сделано (ADR-0025), включая «Custom Shader» |
+| Фейк игрок | `fakeplayer` | есть всё: бесконечный тотем, копия брони |
 | Хит Саунд | `hitsounds` | сделано (ADR-0025) |
-| Нейм Протект | `nameprotect` | — |
-| Кастомный туман | `fog` | — |
+| Нейм Протект | `nameprotect` | есть всё («Скрывать в Tab» у Strange ничего не делает) |
+| Кастомный туман | `fog` | есть всё: цвет тумана |
 | Частицы Мира, FireFly | `ambientparticles` | сделано (ADR-0025) |
-| Боксы | `hitboxes` | глоу-обводка |
+| Боксы | `hitboxes` | сделано (ADR-0025) |
 | Custom Crosshair | `crosshair` (стиль HUD) | сделано (ADR-0025) |
 | Totem Pop Counter | `totempop` | сделано (ADR-0025) |
 | Module Sounds | звуки включения (ядро) | сделано: `modulesounds` (ADR-0025) |
 | Клик гуи | выбор стиля меню | стиль `gui-strange-legacy` |
-| Добавить друга | друзья (ADR-0018) | кнопка добавления друга |
+| Добавить друга | `addfriend` | сделано (ADR-0025) |
 
 ## Нет у нас — новые визуальные функции
 

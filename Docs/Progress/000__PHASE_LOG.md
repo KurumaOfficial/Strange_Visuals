@@ -1,26 +1,21 @@
 # Журнал фаз
 
-## Состояние на 2026-11-16
+## Состояние на 2026-11-21
 
 Единственный источник текущего статуса; ниже — журнал, только дописывается.
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`, 209 тестов | зелёная | `gradlew build --offline`, 2026-11-16 |
-| `api`, `core`, `hooks` | рабочие; переопределения через слоты (ADR-0011), HUD-хост (ADR-0010), друзья (ADR-0018) | запуск клиента 1.21.11 |
-| `render` | переписан с нуля (ADR-0009, `Fix/007`); тесты `ShapeFormat`, `ElementBounds`, `CharacterSet`, `Argb`; метрики `FontFace` — B-R1 | меню, HUD и мировые визуалы в живом клиенте |
-| `features-world` | fog, time, light, bright — 1:1 с SOUP | тесты; все четыре проверены в игре на Windows, 2026-11-16 |
-| `features-client` | keybind, language, aspectratio, nofire, nameprotect, theme, hands, sounds, fakeplayer | тесты; aspectratio и nofire проверены в игре |
-| `features-hud` + `hud-soup` | все элементы SOUP (ADR-0010, ADR-0014); 3D TargetHud и TabList — B-HUD-2/B-HUD-TAB | снимки рядом с SOUP; HUD на Windows |
-| `features-visuals` | BlockHighlight, Hitboxes, ChinaHat, JumpCircles, TargetRender, Trails, particles, KillEffect, HandTweaks, EndCrystal, FakePlayer, Gps, Trinket, друзья | снимки и замеры в `Docs/evidence`, `Docs/perf` |
-| `gui-soup` | паритет SOUP (B-16); остаток — B-16b: Домой, статистика, Ctrl+C/V, сохранение раскрытых карточек | снимки рядом с SOUP; меню на Windows |
-| Theme SOUP (ADR-0013) | режимы System/Dark/Light/Custom, до четырёх цветов клиента, перелив | снимок `kuruma_theme_light_duo.png` |
-| Стили Strange/Linken/Pulse | заглушки `modules/_planned`, план `Docs/STYLE_PORTS.md` | BACKLOG |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 245 тестов | зелёная | `gradlew check --offline`, 2026-11-21 |
+| `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
+| Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
+| Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
+| Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
+| Функции System (DENTO) | **не слиты** — следующая работа (`FEATURE_POOL/system.md`) | — |
+| Решения владельца | открытые — в `BACKLOG.md` | — |
 
-Проверка в игре: облако — Xvfb + Mesa (программный OpenGL), 1280×720, масштаб GUI 3, SOUP 1.21.4
-рядом для эталонов; ПК владельца — Windows, реальный GPU, окно 1280×720 на втором мониторе, звук
-выключен, 2026-11-16.
-
+Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
+владельца — Windows, реальный GPU, окно 1280×720 на втором мониторе, звук выключен (2026-11-16).
 
 Фазы — по `MASTER_PROMPT.md` §23 с поправками из `ADR/0002`. В журнал попадает только то, что
 проверено; рядом указано, чем.
@@ -1090,3 +1085,23 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Сравнение FPS с HUD и без сделано; остались оптимизация GUI-прохода и попиксельное «до/после» —
   B-PERF.
 - Остаток клик-GUI (Домой, статистика, Ctrl+C/V, сохранение раскрытых карточек) — B-16b.
+
+## 2026-11-16 … 2026-11-21 — сессии 28–29 (Claude)
+
+Подробности — в коммитах `a2ed219..b45910c`, ADR и аудите; здесь итог.
+
+- **Strange Legacy:** стиль меню и HUD (ADR-0022, 0023), сверка пула (`FEATURE_POOL/strange-legacy.md`),
+  первые функции Strange и варианты Strange в наших функциях (ADR-0024, 0025), паритет стилей
+  (ADR-0026).
+- **System (DENTO):** план и сверка пула (`FEATURE_POOL/system.md`), меню System (ADR-0027) с
+  панелями, текстом (поле расстояний эталона), обводкой и лицом, совпадающими с шейдерами эталона
+  попиксельно (`tools/verify/system_*_port_check.py`); HUD System (ADR-0028); панели LiquidGlass;
+  переводчик чата.
+- **Аудит архитектуры** (`Docs/audit/2026-11-21.md`): гейт `verifyStyleParity` вместо скрипта,
+  общие кривые и помощники, замер выделений по секциям.
+- **Решения владельца по аудиту:** полоса переводчика и превью шалкера рисуются каждым стилем GUI
+  (`api/gui/GuiOverlayRenderer`); оверлей привязки System — как у эталона, без его ошибок;
+  `blobThickness` остаётся остатком. Проверено в игре во всех трёх стилях
+  (`evidence/overlays-2026-11-21/`).
+- `gradlew check --offline`: 245 тестов, все гейты зелёные.
+

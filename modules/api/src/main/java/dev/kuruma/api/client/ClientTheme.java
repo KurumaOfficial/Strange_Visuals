@@ -31,6 +31,14 @@ public interface ClientTheme {
     record Choice(String id, String nameKey, Palette palette) {
     }
 
+    /**
+     * The System style's panel look now, blended while a change of theme plays out. Read it once per
+     * frame: the blend moves on with each read in a new millisecond, as the reference's does.
+     */
+    default PanelTheme panel() {
+        return PanelTheme.STANDARD;
+    }
+
     /** The palettes the player can pick, in the order to show them; empty when there is no choice. */
     default java.util.List<Choice> choices() {
         return java.util.List.of();

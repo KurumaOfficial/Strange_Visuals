@@ -21,3 +21,5 @@ runs/
 *.log
 logs/
 config/kuruma/debug/
+
+__pycache__/

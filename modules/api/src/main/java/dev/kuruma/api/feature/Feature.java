@@ -101,6 +101,14 @@ public abstract class Feature {
         return true;
     }
 
+    /**
+     * Called once when the runtime is ready, whether the feature is on or off: for a feature that
+     * must hear something while it is off, such as a message that turns it on. Keep it to cheap
+     * listeners; a failure here is logged and leaves the feature as it is.
+     */
+    public void onInstalled(ServiceRegistry services) {
+    }
+
     /** Called when the feature turns on. Acquire services and register hooks here. */
     public void onEnable(ServiceRegistry services) {
     }

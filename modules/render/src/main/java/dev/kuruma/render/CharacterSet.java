@@ -24,6 +24,7 @@ final class CharacterSet {
         {0x20AC, 0x20AD},
         {0x2116, 0x2117},
         {0x2122, 0x2123},
+        {0x2190, 0x2195},
     };
 
     private static final short[] SLOTS;

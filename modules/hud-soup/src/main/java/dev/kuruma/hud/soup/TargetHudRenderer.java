@@ -64,19 +64,11 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         }
     }
 
-    private static float ease(TargetHudView.Easing easing, float t) {
-        return switch (easing) {
-            case LINEAR -> t;
-            case EASE_IN_OUT -> t < 0.5f ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) / 2;
-            case DECELERATE -> 1 - (1 - t) * (1 - t);
-        };
-    }
 
     /** The health bar's length in the reference's 61 units, easing to a new value over 150 ms. */
     private float bar(TargetHudView view, long now) {
         float target = view.maxHealth() <= 0 ? 0 : view.health() / view.maxHealth() * BAR_UNITS;
-        float current = barTo < 0 ? target : barFrom + (barTo - barFrom) * ease(TargetHudView.Easing.DECELERATE,
-            Math.min(1, (now - barSince) / 150f));
+        float current = barTo < 0 ? target : barFrom + (barTo - barFrom) * TargetHudView.Easing.DECELERATE.apply(Math.min(1, (now - barSince) / 150f));
         if (barTo < 0) {
             barFrom = barTo = target;
         } else if (Math.abs(barTo - target) > 0.1f) {
@@ -113,7 +105,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
 
         float centerX = box.x() + box.width() / 2;
         float centerY = box.y() + box.height() / 2;
-        float eased = ease(view.easing(), shown);
+        float eased = view.easing().apply(shown);
         boolean scales = view.motion() != TargetHudView.Motion.FADE;
         boolean fades = view.motion() != TargetHudView.Motion.SCALE;
         float alpha = (fades ? eased : 1) * box.opacity();
@@ -272,7 +264,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         if (useShown <= 0 || item.isEmpty()) {
             return;
         }
-        float eased = ease(TargetHudView.Easing.DECELERATE, useShown);
+        float eased = TargetHudView.Easing.DECELERATE.apply(useShown);
         float size = 24;
         float x = -(size + 5) * eased;
         float y = 6;

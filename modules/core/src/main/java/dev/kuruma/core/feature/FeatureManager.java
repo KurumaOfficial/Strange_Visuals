@@ -80,15 +80,24 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
     }
 
     /**
-     * Ends registration and turns on, in registration order, every feature that is always enabled,
-     * was requested on, or defaults to on without a request. Listeners are not notified: nothing here
-     * is a user choice. Calling it again does nothing.
+     * Ends registration, tells every feature it is {@linkplain Feature#onInstalled installed}, and
+     * turns on, in registration order, every feature that is always enabled, was requested on, or
+     * defaults to on without a request. Listeners are not notified: nothing here is a user choice.
+     * Calling it again does nothing.
      */
     public void freeze() {
         if (frozen) {
             return;
         }
         frozen = true;
+        for (int index = 0; index < entries.size(); index++) {
+            Feature feature = entries.get(index).feature;
+            try {
+                feature.onInstalled(services);
+            } catch (RuntimeException e) {
+                LOGGER.error("Feature '{}' failed to install its listeners", feature.id(), e);
+            }
+        }
         for (int index = 0; index < entries.size(); index++) {
             Entry entry = entries.get(index);
             Feature feature = entry.feature;
