@@ -1,23 +1,21 @@
 # Журнал фаз
 
-## Состояние на 2026-11-16
+## Состояние на 2026-11-21
 
 Единственный источник текущего статуса; ниже — журнал, только дописывается.
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`, 148 тестов | зелёная | `gradlew build --offline`, 2026-11-16 |
-| `api`, `core`, `hooks` | рабочие; переопределения через слоты (ADR-0011), HUD-хост (ADR-0010) | запуск клиента 1.21.11 |
-| `render` | переписан с нуля (ADR-0009, `Fix/007`); тестов нет (B-R1) | меню и HUD в живом клиенте |
-| `features-world` | fog, time, light, bright — настройки 1:1 с SOUP | тесты `WorldFeaturesTest`; в игре не проверены |
-| `features-client` | keybind, language, aspectratio, nofire — 1:1 с SOUP | тесты; aspectratio/nofire в игре не проверены |
-| `features-hud` + `hud-soup` | watermark (Mono, системные части) | снимок рядом с SOUP, перетаскивание, сохранение позиции |
-| `gui-soup` | работает на новом рендере; **не паритет SOUP** (B-16) | снимок меню |
-| Остальные 13 HUD-элементов SOUP, Theme, клик-GUI SOUP | не начаты | BACKLOG |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 245 тестов | зелёная | `gradlew check --offline`, 2026-11-21 |
+| `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11, аудит `Docs/audit/2026-11-21.md` |
+| Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`, журнал ниже |
+| Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки, `evidence/overlays-2026-11-21/` |
+| Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028 |
+| Функции System (DENTO) | **не слиты** — следующая работа (`FEATURE_POOL/system.md`) | — |
+| Решения владельца | открытые — в `BACKLOG.md` | — |
 
-Проверка в игре на этом этапе — Xvfb + Mesa (программный OpenGL) в облаке, 1280×720, масштаб GUI 3;
-SOUP 1.21.4 запускался там же для эталонных снимков.
-
+Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
+владельца — `.\gradlew.bat :devrun:runClient`.
 
 Фазы — по `MASTER_PROMPT.md` §23 с поправками из `ADR/0002`. В журнал попадает только то, что
 проверено; рядом указано, чем.
@@ -1035,3 +1033,23 @@ time работал в тиках 0–24000 вместо часов 0–24, у n
   `ItemDecorator` стиля). Каждый сверен в клиенте 1.21.11 (`evidence/2026-11-16/kuruma_hud_*.png`).
   Не перенесено и записано в BACKLOG: 3D-режим TargetHud, TabList (ждёт друзей), прозрачность
   тотема. Шрифт SF Pro SOUP не распространяется (лицензия Apple) — вместо него Inter Bold.
+
+## 2026-11-16 … 2026-11-21 — сессии 28–29 (Claude)
+
+Подробности — в коммитах `a2ed219..b45910c`, ADR и аудите; здесь итог.
+
+- **Strange Legacy:** стиль меню и HUD (ADR-0022, 0023), сверка пула (`FEATURE_POOL/strange-legacy.md`),
+  первые функции Strange и варианты Strange в наших функциях (ADR-0024, 0025), паритет стилей
+  (ADR-0026).
+- **System (DENTO):** план и сверка пула (`FEATURE_POOL/system.md`), меню System (ADR-0027) с
+  панелями, текстом (поле расстояний эталона), обводкой и лицом, совпадающими с шейдерами эталона
+  попиксельно (`tools/verify/system_*_port_check.py`); HUD System (ADR-0028); панели LiquidGlass;
+  переводчик чата.
+- **Аудит архитектуры** (`Docs/audit/2026-11-21.md`): гейт `verifyStyleParity` вместо скрипта,
+  общие кривые и помощники, замер выделений по секциям.
+- **Решения владельца по аудиту:** полоса переводчика и превью шалкера рисуются каждым стилем GUI
+  (`api/gui/GuiOverlayRenderer`); оверлей привязки System — как у эталона, без его ошибок;
+  `blobThickness` остаётся остатком. Проверено в игре во всех трёх стилях
+  (`evidence/overlays-2026-11-21/`).
+- `gradlew check --offline`: 245 тестов, все гейты зелёные.
+
