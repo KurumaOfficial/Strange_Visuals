@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -59,8 +60,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    /** SOUP's particles, or Strange Visuals' Player Particles. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
 
     /** Strange's particles coloured by the colour, or by a shader theme. */
     public enum StrangeStyle { CUSTOM, THEME }
@@ -81,6 +81,18 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
     private final FloatSetting strangeSize = settings().in(strangeGroup).floating("strangesize", 0.5f, 0.0f, 1.0f);
     private final StrangePlayerParticles strangeParticles = new StrangePlayerParticles();
+    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
+    private final ColorSetting systemColor = settings().in(systemGroup).color("systemcolor", 0xFFFF6464);
+    private final IntSetting systemCount = settings().in(systemGroup).integer("systemcount", 30, 3, 30);
+    private final FloatSetting systemSize = settings().in(systemGroup).floating("systemsize", 0.25f, 0.05f, 0.5f, 2);
+    private final FloatSetting systemLifetime = settings().in(systemGroup).floating("systemlifetime", 0.5f, 0.5f, 3f, 1);
+    private final FloatSetting systemSpread = settings().in(systemGroup).floating("systemspread", 0.15f, 0.02f, 0.15f, 2);
+    private final FloatSetting systemGravity = settings().in(systemGroup).floating("systemgravity", 0.012f, 0.005f, 0.03f, 3);
+    private final FloatSetting systemFade = settings().in(systemGroup).floating("systemfade", 1f, 0.3f, 2f, 1);
+    private final BooleanSetting systemRainbow = settings().in(systemGroup).bool("systemrainbow", false);
+    private final SystemParticles systemParticles = new SystemParticles();
+    private ClientLevel systemLevel;
+    private int lastHurtTime;
     private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
     private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
@@ -161,6 +173,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         system.clear();
         emitters.clear();
         strangeParticles.clear();
+        resetSystem(null);
     }
 
     /** The vanilla critical-hit conditions, read before the attack is sent. */
@@ -184,6 +197,16 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         if (target == null || minecraft.player == null) {
             return;
         }
+        if (variant.value() == Variant.SYSTEM) {
+            if (systemLevel != minecraft.level) {
+                resetSystem(minecraft.level);
+            }
+            if (target.isAlive() && !target.isInvisible() && !target.isSpectator()
+                && minecraft.player.distanceToSqr(target) <= 400.0 && minecraft.player.hasLineOfSight(target)) {
+                systemBurst(target);
+            }
+            return;
+        }
         if (variant.value() == Variant.STRANGE || !showSelf.get() && target == minecraft.player
             || onlyCrits.get() && !lastAttackCrit) {
             return;
@@ -197,7 +220,26 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void onTick(ServiceRegistry services) {
-        LocalPlayer player = Minecraft.getInstance().player;
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (variant.value() == Variant.SYSTEM) {
+            system.clear();
+            emitters.clear();
+            strangeParticles.clear();
+            if (systemLevel != minecraft.level) {
+                resetSystem(minecraft.level);
+            }
+            if (player != null) {
+                if (player.hurtTime > lastHurtTime && !player.isInvisible() && !player.isSpectator()) {
+                    systemBurst(player);
+                }
+                lastHurtTime = player.hurtTime;
+            }
+            return;
+        }
+        if (systemLevel != null) {
+            resetSystem(null);
+        }
         system.tick();
         if (variant.value() == Variant.STRANGE && EffectLimits.of(overrides).particles(1) > 0) {
             strangeParticles.tick(strangeLook());
@@ -212,6 +254,20 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             emitter.ticksLeft--;
         }
         emitters.removeIf(emitter -> emitter.ticksLeft <= 0);
+    }
+
+    private void resetSystem(ClientLevel level) {
+        systemParticles.clear();
+        systemLevel = level;
+        lastHurtTime = 0;
+    }
+
+    private void systemBurst(Entity entity) {
+        int count = EffectLimits.of(overrides).particles(systemCount.get());
+        if (count > 0) {
+            systemParticles.burst(entity.getX(), entity.getY() + entity.getBbHeight() / 2.0, entity.getZ(), count,
+                systemSpread.get(), systemGravity.get());
+        }
     }
 
     private void emit(Vec3 at) {
@@ -242,6 +298,16 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (variant.value() == Variant.SYSTEM) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (systemLevel == null || minecraft.level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
+                systemParticles.clear();
+            } else {
+                systemParticles.render(context, minecraft.gameRenderer.getMainCamera(), systemLifetime.get(), systemSize.get(),
+                    systemFade.get(), systemColor.get(), systemRainbow.get(), true);
+            }
+            return;
+        }
         if (EffectLimits.of(overrides).particles(1) == 0) {
             // As the reference, particles already made go when particles are turned off.
             system.clear();
