@@ -10,24 +10,24 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 
 /**
- * A run of System-style text in the GUI render state: glyph quads of {@link GuiPipelines#SYSTEM_TEXT}.
- *
- * <p>Each quad also carries where its corners lie in the glyph's box of the reference font, so the
- * shader can shade the glyph as the reference does. Instances are pooled per frame.
+ * A run of System-style text in the GUI render state: glyph quads of {@link GuiPipelines#SYSTEM_TEXT}
+ * from the distance-field atlas, each quad the glyph's box, its corners telling the shader where in
+ * the box a pixel lies. Instances are pooled per frame.
  */
 final class SystemTextElement implements GuiElementRenderState {
 
-    /** x0, y0, x1, y1, u0, v0, u1, v1, then the glyph-box place of (x0, y0) and of (x1, y1). */
-    private static final int STRIDE = 12;
-    /** Glyph-box places are stored as shorts in these steps. */
-    static final float PLACE_STEPS = 16384.0f;
+    /** x0, y0, x1, y1, u0, v0, u1, v1. */
+    private static final int STRIDE = 8;
+    /** The far corner of the glyph box, as stored in a short. */
+    private static final int FAR = 16384;
 
     private final Matrix3x2f pose = new Matrix3x2f();
     private float[] quads = new float[STRIDE * 16];
     private int count;
     private int color;
-    private int shaded;
+    private float shaded;
     private float opacity;
+    private int smoothnessBits;
     private TextureSetup texture;
     private ScreenRectangle scissor;
     private ScreenRectangle bounds;
@@ -37,13 +37,14 @@ final class SystemTextElement implements GuiElementRenderState {
     private float bottom;
 
     void begin(Matrix3x2fc pose, ScreenRectangle scissor, TextureSetup texture, int color, boolean shaded,
-        float opacity) {
+        float opacity, float smoothness) {
         this.pose.set(pose);
         this.scissor = scissor;
         this.texture = texture;
         this.color = color;
-        this.shaded = shaded ? 1 : 0;
+        this.shaded = shaded ? 1.0f : 0.0f;
         this.opacity = opacity;
+        this.smoothnessBits = Float.floatToRawIntBits(smoothness);
         this.count = 0;
         this.left = Float.POSITIVE_INFINITY;
         this.top = Float.POSITIVE_INFINITY;
@@ -51,8 +52,7 @@ final class SystemTextElement implements GuiElementRenderState {
         this.bottom = Float.NEGATIVE_INFINITY;
     }
 
-    void add(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1,
-        float placeX0, float placeY0, float placeX1, float placeY1) {
+    void add(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
         int offset = count * STRIDE;
         if (offset + STRIDE > quads.length) {
             quads = Arrays.copyOf(quads, quads.length * 2);
@@ -65,10 +65,6 @@ final class SystemTextElement implements GuiElementRenderState {
         quads[offset + 5] = v0;
         quads[offset + 6] = u1;
         quads[offset + 7] = v1;
-        quads[offset + 8] = placeX0;
-        quads[offset + 9] = placeY0;
-        quads[offset + 10] = placeX1;
-        quads[offset + 11] = placeY1;
         count++;
         left = Math.min(left, x0);
         top = Math.min(top, y0);
@@ -96,14 +92,13 @@ final class SystemTextElement implements GuiElementRenderState {
             float v0 = quads[offset + 5];
             float u1 = quads[offset + 6];
             float v1 = quads[offset + 7];
-            int px0 = place(quads[offset + 8]);
-            int py0 = place(quads[offset + 9]);
-            int px1 = place(quads[offset + 10]);
-            int py1 = place(quads[offset + 11]);
-            vertex(consumer, x0, y0, u0, v0, px0, py0);
-            vertex(consumer, x0, y1, u0, v1, px0, py1);
-            vertex(consumer, x1, y1, u1, v1, px1, py1);
-            vertex(consumer, x1, y0, u1, v0, px1, py0);
+            // The reference meant to give its shader each corner's place across and down in the
+            // colour's red and green, but wrote "across" into blue: its shader reads 0 across at
+            // every corner. Kept, as it sets how its white text is shaded.
+            vertex(consumer, x0, y0, u0, v0, 0, 0);
+            vertex(consumer, x0, y1, u0, v1, 0, FAR);
+            vertex(consumer, x1, y1, u1, v1, 0, FAR);
+            vertex(consumer, x1, y0, u1, v0, 0, 0);
         }
     }
 
@@ -112,13 +107,9 @@ final class SystemTextElement implements GuiElementRenderState {
             .setColor(color)
             .setUv(u, v)
             .setUv1(placeX, placeY)
-            .setUv2(shaded, 0)
-            .setNormal(0.0f, 0.0f, 0.0f)
+            .setUv2((short) smoothnessBits, (short) (smoothnessBits >>> 16))
+            .setNormal(shaded, 0.0f, 0.0f)
             .setLineWidth(opacity);
-    }
-
-    private static int place(float value) {
-        return Math.round(Math.max(-1.99f, Math.min(1.99f, value)) * PLACE_STEPS);
     }
 
     @Override

@@ -11,7 +11,9 @@
 | `modules/render/src/main/resources/assets/kuruma/fonts/inter.ttf`, `inter_bold.ttf` | SOUP `assets/minecraft/fonts/inter.ttf`, `inter_bold.ttf`; гарнитура **Inter** (Rasmus Andersson) | SIL Open Font License 1.1 | Перенесены 2026-11-16 вместе с переписанным `render` (ADR-0009). Атласы глифов строятся из них при запуске; файлов атласов в репозитории больше нет |
 | `modules/render/src/main/resources/assets/kuruma/fonts/inter_medium.ttf` | Strange Legacy `assets/strange/fonts/medium.ttf`; гарнитура **Inter Medium** (The Inter Project Authors) | SIL Open Font License 1.1 | Стиль меню Strange Legacy (ADR-0022), 2026-11-16 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/rubik_medium.ttf` | Strange Visuals 1.6.0 `assets/strange/fonts/rubik-medium.ttf`; гарнитура **Rubik Medium** (The Rubik Project Authors) | SIL Open Font License 1.1 | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
-| `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium.ttf` | Репозиторий проекта Unbounded (`googlefonts/unbounded`, `fonts/ttf/Unbounded-Medium.ttf`, версия 1.701); гарнитура **Unbounded Medium** (The Unbounded Project Authors) — та же, что в атласе System DLC | SIL Open Font License 1.1 | Стиль меню System (ADR-0027), 2026-11-21 |
+| `tools/fonts/unbounded_medium.ttf` (исходник атласа, в сборку не входит; лицензия рядом — `tools/fonts/UNBOUNDED_OFL.txt`) | Репозиторий проекта Unbounded (`googlefonts/unbounded`, `fonts/ttf/Unbounded-Medium.ttf`, версия 1.701); гарнитура **Unbounded Medium** (The Unbounded Project Authors) | SIL Open Font License 1.1 | Стиль меню System (ADR-0027), 2026-11-21 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium_sdf.{png,json}` | Поле расстояний, построенное `tools/fonts/system_sdf_atlas.py` из Unbounded Medium 1.701 (производное от шрифта) | SIL Open Font License 1.1 | Текст стиля System (ADR-0027), 2026-11-21 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium_msdf_ascii.png` | System DLC `assets/ddnt/fonts/unbounded-medium-atlas.png` (побайтно): атлас MSDF гарнитуры Unbounded Medium (производное от шрифта); его метрики — в `unbounded_medium_sdf.json` | SIL Open Font License 1.1 (как производное от шрифта); перенос как ассета эталона по решению владельца | Текст ASCII стиля System — как у эталона (ADR-0027), 2026-11-21 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/*.kern` | Таблицы парного кернинга, выведенные HarfBuzz (`tools/fonts/make_kerning.py`) из файлов шрифтов выше | производные шрифтов, SIL OFL 1.1 | ADR-0023, 2026-11-16 |
 | Иконки HUD `modules/hud-strange-legacy/src/main/resources/assets/kuruma/textures/hud/strange_legacy/**` (12 файлов) | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца, как с SOUP | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/shulker_preview/background.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/shulker_box_tooltip.png` (переведена в RGBA) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Просмотр шалкеров (ADR-0024), 2026-11-16 |
@@ -107,9 +109,10 @@ SOFTWARE.
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие
   файлы получат строку в первой таблице с путём в SOUP и ссылкой на решение владельца.
 - Кода SOUP, Holo RECODE и `limbo`: он не переносится по правилам проекта.
-- Кода, шейдеров и ассетов System DLC by DENTO: стиль System перенесён по виду и формулам своим
-  кодом (ADR-0027); его атлас шрифта и атлас значков не используются, шейдеры эталона только
-  читаются инструментами проверки `tools/verify/` и в сборку не входят.
+- Кода, шейдеров и прочих ассетов System DLC by DENTO: стиль System перенесён по виду и формулам
+  своим кодом (ADR-0027); из ассетов взят только атлас шрифта (строка выше), атлас значков не
+  используется, шейдеры эталона только читаются инструментами проверки `tools/verify/` и в
+  сборку не входят.
 
 ## Исправление записи 2026-11-16
 

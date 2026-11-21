@@ -1,11 +1,13 @@
 #version 330
 
-// Kuruma System text: glyph quads of a font atlas (see dev.kuruma.render.SystemText).
+// Kuruma System text: glyph quads of the distance-field atlas (see dev.kuruma.render.SystemLook).
 //   UV0        atlas coordinates
-//   Color      the text colour, exactly
-//   UV1        the vertex's place in the glyph's box of the reference font, in 1/16384
-//   UV2.x      1 to shade white text from dark at the glyph's foot, 0 for a flat colour
-//   LineWidth  the text's opacity
+//   Color      the text colour, divided out of its bytes as the reference divides its colours
+//   UV1        the vertex's place in the glyph box: across always 0 (as the reference's
+//              shader reads it), down 0 or 16384
+//   UV2        the edge smoothing, the bits of a float in two shorts
+//   Normal.x   full to shade white text towards the glyph's foot
+//   LineWidth  the opacity the colour's alpha is multiplied by
 
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
@@ -25,17 +27,19 @@ in ivec2 UV2;
 in vec3 Normal;
 in float LineWidth;
 
-out vec2 atlasCoord;
-out vec2 glyphCoord;
-flat out vec4 textColor;
-flat out int shaded;
-flat out float opacity;
+out vec2 TexCoord;
+out vec2 LocalCoord;
+flat out vec4 TextColor;
+flat out float Smoothness;
+flat out int UseGradient;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-    atlasCoord = UV0;
-    glyphCoord = vec2(UV1) / 16384.0;
-    textColor = Color;
-    shaded = UV2.x;
-    opacity = LineWidth;
+    TexCoord = UV0;
+    LocalCoord = vec2(UV1) / 16384.0;
+    uvec4 bytes = uvec4(round(Color * 255.0));
+    vec4 color = vec4(bytes) / 255.0;
+    TextColor = vec4(color.rgb, color.a * LineWidth);
+    Smoothness = uintBitsToFloat(uint(UV2.x & 0xFFFF) | uint(UV2.y & 0xFFFF) << 16);
+    UseGradient = Normal.x > 0.5 ? 1 : 0;
 }

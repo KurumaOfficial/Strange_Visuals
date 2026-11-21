@@ -257,7 +257,7 @@ final class Card {
                 continue;
             }
             float rowAlpha = alpha * share;
-            String label = control.label;
+            String label = control.label();
             float room = right - control.width() - x - 18;
             ui.text(Controls.LABEL_SIZE, fit(label, room), x + 10, rowY + 2, Ui.GREY, rowAlpha);
             control.draw(ui, right, rowY, mouseX, mouseY, seconds, rowAlpha);

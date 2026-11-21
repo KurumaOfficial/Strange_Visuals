@@ -8,8 +8,7 @@ package dev.kuruma.render;
  *
  * <p>SOUP's faces keep SOUP's text model: advances and the ascent rounded to half a unit, no
  * kerning. The Strange faces keep Strange's: exact advances plus the font's pair kerning, as its
- * HarfBuzz shaper places them. The System face keeps System's: exact advances without kerning, as
- * its signed-distance atlas has no pairs.
+ * HarfBuzz shaper places them.
  */
 public enum FontFamily {
     /** Inter Regular. */
@@ -19,32 +18,19 @@ public enum FontFamily {
     /** Inter Medium: the face of the Strange Legacy menu. */
     INTER_MEDIUM("inter_medium.ttf", false),
     /** Rubik Medium: the face of the Strange Legacy HUD. */
-    RUBIK_MEDIUM("rubik_medium.ttf", false),
-    /** Unbounded Medium: the face of the System style. */
-    UNBOUNDED_MEDIUM("unbounded_medium.ttf", false, false);
+    RUBIK_MEDIUM("rubik_medium.ttf", false);
 
     private final String file;
     private final boolean soupMetrics;
-    private final boolean kerned;
 
     FontFamily(String file, boolean soupMetrics) {
-        this(file, soupMetrics, !soupMetrics);
-    }
-
-    FontFamily(String file, boolean soupMetrics, boolean kerned) {
         this.file = file;
         this.soupMetrics = soupMetrics;
-        this.kerned = kerned;
     }
 
     /** Whether text in this face follows SOUP's rounded, unkerned metrics. */
     boolean soupMetrics() {
         return soupMetrics;
-    }
-
-    /** Whether the face applies the font's pair kerning (from a {@code .kern} table). */
-    boolean kerned() {
-        return kerned;
     }
 
     /** Class-path location of the pair-kerning table of a Strange face. */

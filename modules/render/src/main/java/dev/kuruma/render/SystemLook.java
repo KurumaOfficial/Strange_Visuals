@@ -4,12 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import dev.kuruma.api.client.PanelTheme;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import org.joml.Matrix3x2fc;
 
 /**
  * Drawing in the System style: its shaded panels, light controls and text.
@@ -34,10 +31,8 @@ public final class SystemLook {
     private static final float SHADOW_SPREAD = 0.15f;
     private static final float SHADOW_DROP = 0.1f;
     private static final float SHADOW_ALPHA = 0.25f;
-    /** Half the reference atlas's distance range, per em: its glyph boxes reach this far past the ink. */
-    private static final float BOX_PADDING = 6.0f / 64.0f;
-    /** The reference atlas's pixels per em; its glyph boxes are whole pixels of it. */
-    private static final float BOX_PIXELS = 64.0f;
+    /** The reference's edge smoothing of text, in screen pixels of distance. */
+    private static final float TEXT_SMOOTHNESS = 0.4f;
     private static final int THEME_TEXELS = 64;
 
     private static PanelTheme theme = PanelTheme.STANDARD;
@@ -124,19 +119,33 @@ public final class SystemLook {
     /** Width of {@code text} at {@code size} as the reference measures it: advances only. */
     public static float textWidth(float size, CharSequence text) {
         text = Fonts.filtered(text);
-        FontFace face = Fonts.face(FontFamily.UNBOUNDED_MEDIUM);
+        SdfFont font = SdfFont.UNBOUNDED_MEDIUM;
         float width = 0;
         for (int index = 0, length = text.length(); index < length; ) {
             int codePoint = Character.codePointAt(text, index);
             index += Character.charCount(codePoint);
-            width += face.advance(CharacterSet.slot(codePoint), size);
+            int at = font.find(codePoint);
+            if (at >= 0) {
+                width += font.advance(at) * size;
+            }
         }
         return width;
     }
 
     /** Width of {@code text} as drawn: the advances and the tracking. */
     public static float drawnWidth(float size, CharSequence text) {
-        return textWidth(size, text) + TRACKING * Fonts.filtered(text).codePoints().count();
+        text = Fonts.filtered(text);
+        SdfFont font = SdfFont.UNBOUNDED_MEDIUM;
+        float width = 0;
+        for (int index = 0, length = text.length(); index < length; ) {
+            int codePoint = Character.codePointAt(text, index);
+            index += Character.charCount(codePoint);
+            int at = font.find(codePoint);
+            if (at >= 0) {
+                width += font.advance(at) * size + TRACKING;
+            }
+        }
+        return width;
     }
 
     /**
@@ -151,73 +160,66 @@ public final class SystemLook {
         }
         boolean shaded = (color & 0xFFFFFF) == 0xFFFFFF;
         if (theme.textShadow()) {
-            float tap = size * SHADOW_SPREAD * 0.5f;
-            float shadowAlpha = alpha * SHADOW_ALPHA / 9.0f;
+            // The reference's shadow: nine copies a cross of 0.15 em wide, 0.1 em lower, a quarter
+            // dark between them, their edges smoothed 0.3 wider.
+            float tap = SHADOW_SPREAD * size * 0.5f;
+            float shadowAlpha = SHADOW_ALPHA * alpha / 9;
+            float smoothness = TEXT_SMOOTHNESS + SHADOW_SPREAD * 2.0f;
             for (int i = 0; i < 9; i++) {
                 int row = i / 3 - 1;
                 int column = i % 3 - 1;
-                run(graphics, size, text, x + column * tap, y + size * SHADOW_DROP + row * tap, 0xFF000000, false,
-                    shadowAlpha);
+                float dx = column * SHADOW_SPREAD * size * 0.5f;
+                float dy = row * SHADOW_SPREAD * size * 0.5f;
+                run(graphics, size, text, x + 0.0f * size + dx, y + SHADOW_DROP * size + dy, 0xFF000000, false,
+                    shadowAlpha, smoothness);
             }
         }
-        run(graphics, size, text, x, y, color, shaded, alpha);
+        run(graphics, size, text, x, y, color, shaded, alpha, TEXT_SMOOTHNESS);
     }
 
+    /**
+     * One pass of the text, placed as the reference places it: each glyph's box starts at the pen
+     * (the reference does not move it by the box's left edge), its top at the baseline less the
+     * box's top, the pen moving by the advance and the tracking.
+     */
     private static void run(GuiGraphics graphics, float size, CharSequence text, float x, float y, int color,
-        boolean shaded, float alpha) {
-        Matrix3x2fc pose = graphics.pose();
-        float poseScale = (float) Math.hypot(pose.m00(), pose.m01());
-        double guiScale = Minecraft.getInstance().getWindow().getGuiScale();
-        GlyphAtlas atlas = Fonts.atlasPixels(FontFamily.UNBOUNDED_MEDIUM, (int) Math.round(size * guiScale * poseScale));
-        FontFace face = Fonts.face(FontFamily.UNBOUNDED_MEDIUM);
-        float[] glyphs = atlas.glyphs();
-        float pixels = atlas.pixelSize();
-        float toUnits = size / pixels;
-        // The baseline on the pixel grid, so raster glyphs stay sharp.
-        float pixelPerUnit = (float) (guiScale * poseScale);
-        float originY = pose.m21() * (float) guiScale;
-        float baseline = y + face.ascent(size);
-        baseline = (Math.round(baseline * pixelPerUnit + originY) - originY) / pixelPerUnit;
-        ScreenRectangle scissor = GuiFrame.scissor(graphics);
-        SystemTextElement element = GuiFrame.SYSTEM_TEXTS.next();
-        element.begin(pose, scissor, atlas.texture(), color, shaded, alpha);
+        boolean shaded, float alpha, float smoothness) {
+        SdfFont font = SdfFont.UNBOUNDED_MEDIUM;
+        SystemTextElement[] runs = new SystemTextElement[2];
+        float baseline = y + font.ascender * size;
         float pen = x;
         for (int index = 0, length = text.length(); index < length; ) {
             int codePoint = Character.codePointAt(text, index);
             index += Character.charCount(codePoint);
-            int slot = CharacterSet.slot(codePoint);
-            int offset = GlyphAtlas.offset(slot);
-            float x0 = glyphs[offset];
-            float x1 = glyphs[offset + 2];
-            if (x1 > x0) {
-                float y0 = glyphs[offset + 1];
-                float y1 = glyphs[offset + 3];
-                // The glyph's box in the reference atlas, per em with y up: the ink grown by half
-                // the distance range, then widened evenly to whole atlas pixels.
-                float inkLeft = face.inkEm(slot, 0);
-                float inkBottom = face.inkEm(slot, 1);
-                float boxWidth = (face.inkEm(slot, 2) - inkLeft + 2 * BOX_PADDING) * BOX_PIXELS;
-                float boxHeight = (face.inkEm(slot, 3) - inkBottom + 2 * BOX_PADDING) * BOX_PIXELS;
-                float wholeWidth = (float) Math.ceil(boxWidth - 1e-4f);
-                float wholeHeight = (float) Math.ceil(boxHeight - 1e-4f);
-                float left = inkLeft - BOX_PADDING - (wholeWidth - boxWidth) / (2 * BOX_PIXELS);
-                float bottom = inkBottom - BOX_PADDING - (wholeHeight - boxHeight) / (2 * BOX_PIXELS);
-                float width = wholeWidth / BOX_PIXELS;
-                float height = wholeHeight / BOX_PIXELS;
-                float top = bottom + height;
-                float placeX0 = (x0 / pixels - left) / width;
-                float placeX1 = (x1 / pixels - left) / width;
-                float placeY0 = (top + y0 / pixels) / height;
-                float placeY1 = (top + y1 / pixels) / height;
-                element.add(
-                    pen + x0 * toUnits, baseline + y0 * toUnits, pen + x1 * toUnits, baseline + y1 * toUnits,
-                    glyphs[offset + 4], glyphs[offset + 5], glyphs[offset + 6], glyphs[offset + 7],
-                    placeX0, placeY0, placeX1, placeY1);
+            int at = font.find(codePoint);
+            if (at < 0) {
+                continue;
             }
-            pen += face.advance(slot, size) + TRACKING;
+            if (font.inked(at)) {
+                int page = font.pageIndex(at);
+                SystemTextElement element = runs[page];
+                if (element == null) {
+                    TextureSetup setup = font.page(at).setup();
+                    if (setup == null) {
+                        pen += font.advance(at) * size + 0.0f + TRACKING;
+                        continue;
+                    }
+                    element = GuiFrame.SYSTEM_TEXTS.next();
+                    element.begin(graphics.pose(), GuiFrame.scissor(graphics), setup, color, shaded, alpha, smoothness);
+                    runs[page] = element;
+                }
+                float top = baseline - font.value(at, 3) * size;
+                float width = (font.value(at, 2) - font.value(at, 0)) * size;
+                float height = (font.value(at, 3) - font.value(at, 1)) * size;
+                element.add(pen, top, pen + width, top + height,
+                    font.value(at, 4), font.value(at, 5), font.value(at, 6), font.value(at, 7));
+            }
+            pen += font.advance(at) * size + 0.0f + TRACKING;
         }
-        if (element.finish()) {
-            GuiFrame.submit(graphics, element);
+        for (SystemTextElement element : runs) {
+            if (element != null && element.finish()) {
+                GuiFrame.submit(graphics, element);
+            }
         }
     }
 

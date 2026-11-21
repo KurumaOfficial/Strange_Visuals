@@ -48,15 +48,20 @@ final class Controls {
     /** A control of a setting row. */
     abstract static class Control {
         final Setting<?> setting;
-        final String label;
+        /** The row's name, looked up each frame so a change of language shows at once. */
+        private final Supplier<String> label;
         float left;
         float top;
         /** Whether the row was drawn in the last frame; a hidden row takes no input. */
         boolean drawn;
 
-        Control(Setting<?> setting, String label) {
+        Control(Setting<?> setting, Supplier<String> label) {
             this.setting = setting;
             this.label = label;
+        }
+
+        String label() {
+            return label.get();
         }
 
         abstract float width();
@@ -139,7 +144,7 @@ final class Controls {
     static List<Control> ofGroup(GroupSetting group, SystemScreen screen, Card card) {
         List<Control> controls = new ArrayList<>();
         if (group.hasToggle()) {
-            controls.add(new Switch(group, screen.lang(group.nameKey()), group::value, group::set));
+            controls.add(new Switch(group, () -> screen.lang(group.nameKey()), group::value, group::set));
         }
         for (Setting<?> setting : group.children()) {
             add(controls, setting, screen, card);
@@ -148,7 +153,7 @@ final class Controls {
     }
 
     private static void add(List<Control> controls, Setting<?> setting, SystemScreen screen, Card card) {
-        String name = screen.lang(setting.nameKey());
+        Supplier<String> name = () -> screen.lang(setting.nameKey());
         switch (setting) {
             case GroupSetting group -> controls.add(group.hasToggle()
                 ? new ToggleGroup(group, name, () -> card.openGroup(group))
@@ -170,14 +175,14 @@ final class Controls {
             case KeyBindSetting bind -> controls.add(new Bind(bind, name, bind::get, bind::set));
             case StringSetting text -> controls.add(new Text(text, name));
             case ColorSetting color -> controls.add(new Swatch(color, name, color::get,
-                argb -> card.openPicker(name, color::get, color::set)));
+                argb -> card.openPicker(name.get(), color::get, color::set)));
             case MultiColorSetting colors -> {
                 for (int slot = 0; slot < MultiColor.SLOTS; slot++) {
                     int index = slot;
-                    String slotName = name + " " + (slot + 1);
+                    Supplier<String> slotName = () -> name.get() + " " + (index + 1);
                     IntSupplier get = () -> colors.value().get(index);
                     IntConsumer set = argb -> colors.set(colors.value().with(index, argb));
-                    controls.add(new Swatch(colors, slotName, get, argb -> card.openPicker(slotName, get, set)));
+                    controls.add(new Swatch(colors, slotName, get, argb -> card.openPicker(slotName.get(), get, set)));
                 }
             }
             case dev.kuruma.api.setting.ItemThemesSetting items ->
@@ -197,7 +202,8 @@ final class Controls {
         return -1;
     }
 
-    private static <E extends Enum<E>> Dropdown enumList(EnumSetting<E> choice, String name, SystemScreen screen) {
+    private static <E extends Enum<E>> Dropdown enumList(EnumSetting<E> choice, Supplier<String> name,
+        SystemScreen screen) {
         return new Dropdown(choice, name, () -> {
             List<String> labels = new ArrayList<>();
             for (E option : choice.options()) {
@@ -207,7 +213,8 @@ final class Controls {
         }, i -> choice.options().indexOf(choice.value()) == i, i -> choice.set(choice.options().get(i)), false);
     }
 
-    private static <E extends Enum<E>> Dropdown multiList(MultiSelectSetting<E> choice, String name, SystemScreen screen) {
+    private static <E extends Enum<E>> Dropdown multiList(MultiSelectSetting<E> choice, Supplier<String> name,
+        SystemScreen screen) {
         return new Dropdown(choice, name, () -> {
             List<String> labels = new ArrayList<>();
             for (E option : choice.value().allowedOptions()) {
@@ -237,7 +244,7 @@ final class Controls {
         private final java.util.function.Consumer<Boolean> set;
         private float progress = -1;
 
-        Switch(Setting<?> setting, String label, Supplier<Boolean> get, java.util.function.Consumer<Boolean> set) {
+        Switch(Setting<?> setting, Supplier<String> label, Supplier<Boolean> get, java.util.function.Consumer<Boolean> set) {
             super(setting, label);
             this.get = get;
             this.set = set;
@@ -297,7 +304,7 @@ final class Controls {
         private float shownFill = -1;
         private boolean dragging;
 
-        Slider(Setting<?> setting, String label, Supplier<? extends Number> get,
+        Slider(Setting<?> setting, Supplier<String> label, Supplier<? extends Number> get,
             java.util.function.Consumer<Float> set, float min, float max, float step, int decimals) {
             super(setting, label);
             this.get = get;
@@ -418,7 +425,7 @@ final class Controls {
         private float scroll;
         private final Motion.Smooth scrollShown = new Motion.Smooth();
 
-        Dropdown(Setting<?> setting, String label, Supplier<List<String>> labels,
+        Dropdown(Setting<?> setting, Supplier<String> label, Supplier<List<String>> labels,
             java.util.function.IntPredicate picked, IntConsumer pick, boolean several) {
             super(setting, label);
             this.labels = labels;
@@ -622,7 +629,7 @@ final class Controls {
         private final Runnable open;
         private final Motion.Press press = new Motion.Press(1.08f, 0.95f);
 
-        GroupButton(Setting<?> setting, String label, Runnable open) {
+        GroupButton(Setting<?> setting, Supplier<String> label, Runnable open) {
             super(setting, label);
             this.open = open;
         }
@@ -672,7 +679,7 @@ final class Controls {
         private final Switch toggle;
         private final GroupButton open;
 
-        ToggleGroup(GroupSetting group, String label, Runnable opener) {
+        ToggleGroup(GroupSetting group, Supplier<String> label, Runnable opener) {
             super(group, label);
             this.toggle = new Switch(group, label, group::value, group::set);
             this.open = new GroupButton(group, label, opener);
@@ -715,7 +722,7 @@ final class Controls {
         private final IntConsumer open;
         private final Motion.Press press = new Motion.Press(1.08f, 0.95f);
 
-        Swatch(Setting<?> setting, String label, IntSupplier get, IntConsumer open) {
+        Swatch(Setting<?> setting, Supplier<String> label, IntSupplier get, IntConsumer open) {
             super(setting, label);
             this.get = get;
             this.open = open;
@@ -766,7 +773,7 @@ final class Controls {
         private final IntConsumer set;
         private boolean waiting;
 
-        Bind(Setting<?> setting, String label, IntSupplier get, IntConsumer set) {
+        Bind(Setting<?> setting, Supplier<String> label, IntSupplier get, IntConsumer set) {
             super(setting, label);
             this.get = get;
             this.set = set;
@@ -839,7 +846,7 @@ final class Controls {
         private final StringSetting text;
         private final Field field = new Field(codePoint -> true, 64);
 
-        Text(StringSetting text, String label) {
+        Text(StringSetting text, Supplier<String> label) {
             super(text, label);
             this.text = text;
         }
