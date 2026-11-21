@@ -5,14 +5,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.render.WorldPipelines;
@@ -20,6 +23,7 @@ import dev.kuruma.render.WorldTexture;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -51,8 +55,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Style { SOLID, FADED, INVERT }
 
-    /** SOUP's ribbon and sparks, or Strange Visuals' Trails. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
 
     private static final WorldTexture SPARK = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final float SPARK_HALF = 0.6f;
@@ -109,6 +112,22 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     private final FloatSetting stripLifetime = settings().in(strangeGroup).when(strangeStrip).floating("striplifetime", 3.5f, 1.0f, 10.0f);
     private final BooleanSetting stripOutline = settings().in(strangeGroup).when(strangeStrip).bool("stripoutline", true);
     private final StrangeTrails strangeTrails = new StrangeTrails();
+    private final GroupSetting systemGroup = settings().when(this::system).group("systemtrail");
+    private final BooleanSetting systemRainbow = settings().in(systemGroup).bool("systemrainbow", false);
+    private final ColorSetting systemColor = settings().in(systemGroup).when(() -> !systemRainbow.get())
+        .color("systemcolor", 0xFF78B3FF);
+    private final IntSetting spawnRate = settings().in(systemGroup).integer("systemspawnrate", 5, 1, 15);
+    private final FloatSetting particleSize = settings().in(systemGroup).floating("systemsize", 0.25f, 0.05f, 0.5f, 2);
+    private final FloatSetting lifetime = settings().in(systemGroup).floating("systemlifetime", 1f, 0.5f, 3f, 1);
+    private final FloatSetting spread = settings().in(systemGroup).floating("systemspread", 0.15f, 0.01f, 0.3f, 2);
+    private final FloatSetting gravity = settings().in(systemGroup).floating("systemgravity", 0.01f, 0f, 0.03f, 3);
+    private final FloatSetting fadeSpeed = settings().in(systemGroup).floating("systemfadespeed", 1.5f, 0.3f, 2f, 1);
+    private final FloatSetting minSpeed = settings().in(systemGroup).floating("systemminspeed", 0.05f, 0f, 0.3f, 2);
+    private final FloatSetting spawnHeight = settings().in(systemGroup).floating("systemheight", 0.3f, 0f, 2f, 1);
+    private final SystemParticles systemTrail = new SystemParticles(1500);
+    private LocalPlayer systemPlayer;
+    private ClientLevel systemLevel;
+    private Vec3 priorPosition;
     private dev.kuruma.api.client.Overrides overrides;
 
     /** Each player's points; {@link #points} is the one being worked on. */
@@ -124,6 +143,18 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public TrailsFeature() {
         super("trails", FeatureCategory.VISUALS);
+        variant.addListener(ignored -> clearSystemTrail());
+    }
+
+    private boolean system() {
+        return variant.value() == Variant.SYSTEM;
+    }
+
+    private void clearSystemTrail() {
+        systemTrail.clear();
+        systemPlayer = null;
+        systemLevel = null;
+        priorPosition = null;
     }
 
     private boolean custom() {
@@ -151,6 +182,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         world = null;
         trails.clear();
         strangeTrails.reset();
+        clearSystemTrail();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -176,6 +208,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (system()) {
+            tickSystemTrail(minecraft.player, minecraft.level, EffectLimits.of(overrides));
+            return;
+        }
         if (minecraft.player == null || minecraft.level == null) {
             return;
         }
@@ -198,6 +234,31 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
             expire(now);
         }
         forget(trailed);
+    }
+
+    private void tickSystemTrail(LocalPlayer player, ClientLevel level, EffectLimits limits) {
+        if (player != systemPlayer || level != systemLevel) {
+            clearSystemTrail();
+            systemPlayer = player;
+            systemLevel = level;
+        }
+        int count = limits.particles(spawnRate.get());
+        if (player == null || count == 0) {
+            systemTrail.clear();
+            priorPosition = null;
+            return;
+        }
+        Vec3 position = player.position();
+        if (priorPosition != null && movedHorizontally(priorPosition, position, minSpeed.get())) {
+            systemTrail.leaveTrail(position, count, spread.get(), gravity.get(), spawnHeight.get());
+        }
+        priorPosition = position;
+    }
+
+    static boolean movedHorizontally(Vec3 start, Vec3 end, float minimum) {
+        double dx = end.x - start.x;
+        double dz = end.z - start.z;
+        return dx * dx + dz * dz >= (double) minimum * minimum;
     }
 
     /** The reference's test: the local player by its motion, others by having moved since the last tick. */
@@ -235,6 +296,14 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (system()) {
+            if (minecraft.player != null && minecraft.player == systemPlayer && minecraft.level == systemLevel) {
+                EffectLimits limits = EffectLimits.of(overrides);
+                systemTrail.render(context, minecraft.gameRenderer.getMainCamera(), lifetime.get(), particleSize.get(),
+                    fadeSpeed.get(), systemColor.get(), systemRainbow.get(), !limits.skipTrailBloom());
+            }
+            return;
+        }
         if (strange.getAsBoolean()) {
             strangeTrails.render(context, strangeLook());
             return;

@@ -21,8 +21,18 @@ final class SystemParticles {
     private static final int CAPACITY = 500;
     private static final float FADE_IN = 0.15f;
     private static final float DRAG = 0.97f;
-    private final List<Star> stars = new ArrayList<>(CAPACITY);
+    private final int capacity;
+    private final List<Star> stars;
     private long lastFrame;
+
+    SystemParticles() {
+        this(CAPACITY);
+    }
+
+    SystemParticles(int capacity) {
+        this.capacity = capacity;
+        this.stars = new ArrayList<>(Math.min(CAPACITY, capacity));
+    }
 
     void clear() {
         stars.clear();
@@ -57,9 +67,24 @@ final class SystemParticles {
         }
     }
 
+    void leaveTrail(Vec3 position, int count, float spread, float gravity, float height) {
+        int amount = reserve(count);
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        long born = System.nanoTime();
+        for (int i = 0; i < amount; i++) {
+            double angle = random.nextDouble(Math.TAU);
+            double velocity = random.nextDouble() * spread * 0.3;
+            double dy = (random.nextDouble() - 0.3) * spread * 0.2;
+            double y = height > 0 ? height + random.nextDouble(0.3) : random.nextDouble(-0.05, 0.05);
+            add(position.x + random.nextDouble(-0.1, 0.1), position.y + y, position.z + random.nextDouble(-0.1, 0.1),
+                velocity * Math.cos(angle), dy, velocity * Math.sin(angle), gravity, DRAG, (float) i / amount,
+                0.7f + random.nextFloat() * 0.6f, born);
+        }
+    }
+
     private int reserve(int count) {
-        int amount = Math.min(count, CAPACITY);
-        int excess = stars.size() + amount - CAPACITY;
+        int amount = Math.min(count, capacity);
+        int excess = stars.size() + amount - capacity;
         if (excess > 0) {
             stars.subList(0, excess).clear();
         }
