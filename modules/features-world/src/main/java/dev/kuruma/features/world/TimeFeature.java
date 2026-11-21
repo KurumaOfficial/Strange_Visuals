@@ -5,7 +5,9 @@ import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.IntSetting;
 import java.util.function.Consumer;
 
 /**
@@ -16,13 +18,13 @@ import java.util.function.Consumer;
  * 18 midnight.
  *
  * <p>Strange Visuals' named times are presets on top, with its tick values (its "midnight" is
- * 13000, as there); "By hours" keeps the slider.
+ * 13000, as there); "By hours" keeps the slider. System can pin an exact day-time tick.
  */
 public final class TimeFeature extends Feature {
 
-    /** The hours slider, or one of Strange's named times. */
+    /** The SOUP hours slider, Strange's named times or System's tick slider. */
     public enum Preset {
-        HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000);
+        HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000), SYSTEM(-1);
 
         private final long ticks;
 
@@ -35,8 +37,10 @@ public final class TimeFeature extends Feature {
     /** Day-time ticks per hour of the setting. */
     static final long TICKS_PER_HOUR = 1000L;
 
-    private final dev.kuruma.api.setting.EnumSetting<Preset> preset = settings().enumValue("preset", Preset.class, Preset.HOURS);
+    private final EnumSetting<Preset> preset = settings().enumValue("preset", Preset.class, Preset.HOURS);
     private final FloatSetting time = settings().when(() -> preset.value() == Preset.HOURS).floating("time", 12.0f, 0.0f, 24.0f);
+    private final IntSetting ticks = settings().when(() -> preset.value() == Preset.SYSTEM).integer("systemticks", 0, 0, 24_000);
+    private final Consumer<Integer> ticksListener = value -> apply();
     private final Consumer<Preset> presetListener = value -> apply();
     private final Consumer<Float> applyListener = value -> apply();
     private Overrides overrides;
@@ -49,6 +53,7 @@ public final class TimeFeature extends Feature {
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
         time.addListener(applyListener);
+        ticks.addListener(ticksListener);
         preset.addListener(presetListener);
         apply();
     }
@@ -56,6 +61,7 @@ public final class TimeFeature extends Feature {
     @Override
     public void onDisable(ServiceRegistry services) {
         time.removeListener(applyListener);
+        ticks.removeListener(ticksListener);
         preset.removeListener(presetListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.DAY_TIME);
@@ -71,7 +77,12 @@ public final class TimeFeature extends Feature {
     private void apply() {
         if (overrides != null) {
             Preset chosen = preset.value();
-            overrides.set(OverrideSlots.DAY_TIME, chosen == Preset.HOURS ? dayTime(time.get()) : chosen.ticks);
+            long dayTime = switch (chosen) {
+                case HOURS -> dayTime(time.get());
+                case SYSTEM -> ticks.get();
+                default -> chosen.ticks;
+            };
+            overrides.set(OverrideSlots.DAY_TIME, dayTime);
         }
     }
 }

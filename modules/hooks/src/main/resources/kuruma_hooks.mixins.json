@@ -14,6 +14,7 @@
     "ChatComponentLineMixin",
     "ChatComponentMixin",
     "ChatScreenMixin",
+    "ClientLevelDataAccessor",
     "ClientLevelDataMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",

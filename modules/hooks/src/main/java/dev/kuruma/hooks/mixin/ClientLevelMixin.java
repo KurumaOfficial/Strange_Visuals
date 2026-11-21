@@ -1,5 +1,8 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -21,6 +24,13 @@ abstract class ClientLevelMixin {
 
     @Shadow
     public abstract net.minecraft.world.entity.Entity getEntity(int id);
+
+    @WrapOperation(method = "tickTime", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/multiplayer/ClientLevel$ClientLevelData;getDayTime()J"))
+    private long kuruma$tickStoredDayTime(ClientLevel.ClientLevelData data, Operation<Long> original) {
+        return RuntimeBridge.override(OverrideSlots.DAY_TIME) == null
+            ? original.call(data) : ((ClientLevelDataAccessor) data).kuruma$storedDayTime();
+    }
 
     @Inject(method = "removeEntity", at = @At("HEAD"))
     private void kuruma$removed(int id, net.minecraft.world.entity.Entity.RemovalReason reason, CallbackInfo callbackInfo) {

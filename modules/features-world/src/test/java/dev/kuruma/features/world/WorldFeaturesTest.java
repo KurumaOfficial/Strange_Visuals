@@ -118,6 +118,28 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void systemTimePinsAnExactTickAndKeepsTheOlderPresets() {
+        TimeFeature feature = new TimeFeature();
+        setting(feature, "time").set(7.5f);
+        feature.onEnable(services);
+        assertEquals(7_000L, overrides.get(OverrideSlots.DAY_TIME));
+
+        setting(feature, "preset").set(TimeFeature.Preset.SYSTEM);
+        assertEquals(0L, overrides.get(OverrideSlots.DAY_TIME));
+        setting(feature, "systemticks").set(6_007);
+        assertEquals(6_007L, overrides.get(OverrideSlots.DAY_TIME));
+        setting(feature, "systemticks").set(24_010);
+        assertEquals(24_000L, overrides.get(OverrideSlots.DAY_TIME));
+
+        setting(feature, "preset").set(TimeFeature.Preset.NIGHT);
+        assertEquals(18_000L, overrides.get(OverrideSlots.DAY_TIME));
+        setting(feature, "preset").set(TimeFeature.Preset.HOURS);
+        assertEquals(7_000L, overrides.get(OverrideSlots.DAY_TIME));
+        feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.DAY_TIME));
+    }
+
+    @Test
     void skyColorTakesThePresetOrTheChosenColour() {
         SkyColorFeature sky = new SkyColorFeature();
         sky.onEnable(services);

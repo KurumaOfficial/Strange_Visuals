@@ -20,7 +20,7 @@
 | `consumable` (F008) | `itemtypes` (multiselect, 13 вариантов, дефолт яблоко/зачарованное яблоко/тотем/жемчуг), `layout` (LINE/COLUMN/TABLE, дефолт LINE), `showcount` (true), `scale` (1.0, 0.5..2.0), `showbackground` (true) | `MultiSelectSetting`, `EnumSetting`, `BooleanSetting`, `FloatSetting` | да |
 | `blockhighlight` (F026, `features-visuals`) | обводка текущей формы блока цветом клиента, 2 px, полупрозрачная заливка; настроек у SOUP нет | варианты Strange и System, [ADR-0025](ADR/0025-strange-modes-in-existing-features.md) и [ADR-0030](ADR/0030-system-block-outline.md) | да |
 | `aspectratio` (F043, `features-client`) | `usepreset` (false), `preset` (16:9, 5:4, 4:3, 21:9), `factor` (1,0; 0,5–1,5 без пресета) | `BooleanSetting`, `EnumSetting`, `FloatSetting`; дополнения Strange и System в [ADR-0025](ADR/0025-strange-modes-in-existing-features.md) и [ADR-0029](ADR/0029-system-aspect-ratio.md) | да |
-| `time` (F038) | `time` (value) | `IntSetting` | да |
+| `time` (F038) | `time` (value, дефолт 12; 0–24, целая часть × 1000) | `FloatSetting`; пресеты Strange и тики System — [ADR-0033](ADR/0033-system-time.md) | да |
 | `light` (F037) | `customlightcolor` (bool), `lightcolor` (color) + `GroupSetting` | `BooleanSetting`, `ColorSetting` | состав да; яркость — отдельная `bright` |
 | `gps` (F036) | 12 настроек: `anchor`, `arrowtype`, `arrowsize`, `arrowradius`, `markersize`, `showdistance`, `distanceposition`, `distancetextposition`, `distancecolor`, `showbeam`, `autodelete`, `autodeletedistance` + 4 группы | enum/float/bool/color по смыслу | состав совпадает |
 
