@@ -4,12 +4,14 @@ import dev.kuruma.api.anim.StrangeShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.ColorCycles;
+import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
@@ -39,12 +41,11 @@ import org.joml.Vector3f;
  * paths or cubes, in its own colour or a shader theme, seen through walls (ADR-0025). The behaviour
  * settings - how long a lost target stays marked, how far - work for both.
  */
-public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look {
+public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look, Attacks.Listener {
 
     private static final long FADE_MILLIS = 500;
 
-    /** SOUP's marks, or Strange Visuals' Target ESP. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, SYSTEM }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
@@ -110,12 +111,28 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
     private final StrangeTargetEsp strangeEsp = new StrangeTargetEsp();
 
-    private final GroupSetting behavior = settings().group("behavior");
+    private final GroupSetting systemGroup = settings().when(this::system).group("systemghosts");
+    private final EnumSetting<SystemTargetEsp.Texture> systemTexture = settings().in(systemGroup)
+        .enumValue("systemtexture", SystemTargetEsp.Texture.class, SystemTargetEsp.Texture.HALO);
+    private final BooleanSetting rainbow = settings().in(systemGroup).bool("systemrainbow", true);
+    private final ColorSetting systemColor = settings().in(systemGroup).when(() -> !rainbow.get())
+        .color("systemcolor", 0xFF42A5F5);
+    private final FloatSetting systemSpeed = settings().in(systemGroup).floating("systemghostspeed", 0.5f, 0.1f, 2f, 1);
+    private final BooleanSetting hitFlash = settings().in(systemGroup).bool("systemhitflash", true);
+    private final ColorSetting hitColor = settings().in(systemGroup).when(hitFlash::get).color("systemhitcolor", 0xFFFF0000);
+    private final FloatSetting hitDuration = settings().in(systemGroup).when(hitFlash::get)
+        .steppedFloat("systemhitduration", 800, 200, 2000, 50);
+    private final FloatSetting fadeStart = settings().in(systemGroup).when(hitFlash::get)
+        .steppedFloat("systemfadestart", 50, 20, 80, 5);
+    private final SystemTargetEsp systemEsp = new SystemTargetEsp();
+
+    private final GroupSetting behavior = settings().when(() -> !system()).group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
     private final FloatSetting maxDistance = settings().in(behavior).floating("maxdistance", 64, 16, 128);
 
     private WorldRender world;
+    private Attacks attacks;
     private ClientTheme theme;
 
     private LivingEntity target;
@@ -129,6 +146,11 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     public TargetRenderFeature() {
         super("targetrender", FeatureCategory.VISUALS);
+        variant.addListener(ignored -> systemEsp.clear());
+    }
+
+    private boolean system() {
+        return variant.value() == Variant.SYSTEM;
     }
 
     private boolean custom() {
@@ -142,6 +164,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         catalog = services.require(dev.kuruma.api.feature.FeatureCatalog.class);
         world = services.require(WorldRender.class);
         world.addListener(this);
+        attacks = services.require(Attacks.class);
+        attacks.addListener(this);
     }
 
     @Override
@@ -150,6 +174,11 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             world.removeListener(this);
         }
         world = null;
+        if (attacks != null) {
+            attacks.removeListener(this);
+        }
+        attacks = null;
+        systemEsp.clear();
         target = null;
         lastTarget = null;
         lastTargetTime = 0;
@@ -161,6 +190,16 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (system()) {
+            target = null;
+            lastTarget = null;
+            if (minecraft.player == null) {
+                systemEsp.clear();
+            } else {
+                systemEsp.tick(minecraft.player, System.currentTimeMillis(), systemSpeed.get());
+            }
+            return;
+        }
         if (minecraft.player == null) {
             return;
         }
@@ -177,8 +216,29 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     }
 
     @Override
+    public void landed(Attacks.Hit hit) {
+        if (!system() || !hit.damaging() || hit.killed()) {
+            return;
+        }
+        var player = Minecraft.getInstance().player;
+        if (player != null && SystemTargetEsp.visibleTarget(player, hit.target())) {
+            systemEsp.hit(hit.target(), System.currentTimeMillis(), (int) hitDuration.get(), fadeStart.get() / 100f);
+        }
+    }
+
+    @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (system()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                long now = System.currentTimeMillis();
+                int base = rainbow.get() ? java.awt.Color.HSBtoRGB((now % 3000L) / 3000f, 0.8f, 1f)
+                    : systemColor.get() | 0xFF000000;
+                systemEsp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, systemTexture.value(),
+                    base, hitFlash.get() ? hitColor.get() : base, (int) hitDuration.get(), fadeStart.get() / 100f, now);
+            }
+            return;
+        }
         long nanos = System.nanoTime();
         float frame = lastFrame == 0 ? 0 : (nanos - lastFrame) / 1e6f / FADE_MILLIS;
         lastFrame = nanos;

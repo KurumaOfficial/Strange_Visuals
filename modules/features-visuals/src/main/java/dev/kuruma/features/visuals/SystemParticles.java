@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 /** The System star, drawn additively against the level's depth buffer. */
 final class SystemParticles {
 
-    private static final WorldTexture STAR = WorldTexture.classpath("/assets/kuruma/textures/particles/system/glow_star.png");
+    static final WorldTexture STAR = WorldTexture.classpath("/assets/kuruma/textures/particles/system/glow_star.png");
     private static final int CAPACITY = 500;
     private static final float FADE_IN = 0.15f;
     private static final float DRAG = 0.97f;
@@ -128,7 +128,7 @@ final class SystemParticles {
         }
     }
 
-    private static void quad(PoseStack pose, Camera view, VertexConsumer buffer, double x, double y, double z,
+    static void quad(PoseStack pose, Camera view, VertexConsumer buffer, double x, double y, double z,
                              float diameter, int color) {
         pose.pushPose();
         pose.translate(x, y, z);

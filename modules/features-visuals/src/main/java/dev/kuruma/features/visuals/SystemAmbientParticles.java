@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 /** Local decorative particles. Their glow and geometry both test against the world's depth. */
 final class SystemAmbientParticles {
 
-    private static final WorldTexture HALO = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
+    static final WorldTexture HALO = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final int MAX_COUNT = 200;
     private static final int TRAIL_POINTS = 55;
     private static final double TRAIL_INTERVAL = 1.0 / 60.0;
