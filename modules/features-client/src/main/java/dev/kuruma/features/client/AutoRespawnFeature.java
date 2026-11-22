@@ -5,20 +5,27 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Strange Visuals' Auto Respawn: leaves the death screen at once and, if chosen, writes where the
- * player died into the chat (only for the player, nothing is sent).
+ * The existing auto-respawn option and the System variant for locally showing the death position.
  */
 public final class AutoRespawnFeature extends Feature {
 
+    public enum Variant { STANDARD, SYSTEM }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STANDARD);
     private final BooleanSetting deathCoords = settings().bool("deathcoords", true);
     private LocalizationService lang;
-    private boolean respawned;
+    private LocalPlayer observed;
+    private boolean handled;
 
     public AutoRespawnFeature() {
         super("autorespawn", FeatureCategory.CLIENT);
@@ -30,25 +37,47 @@ public final class AutoRespawnFeature extends Feature {
     }
 
     @Override
+    public void onDisable(ServiceRegistry services) {
+        observed = null;
+        handled = false;
+        lang = null;
+    }
+
+    @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) {
+        LocalPlayer player = minecraft.player;
+        if (player != observed) {
+            observed = player;
+            handled = false;
+        }
+        if (player == null || minecraft.level == null) {
             return;
         }
-        if (!(minecraft.screen instanceof DeathScreen)) {
-            respawned = false;
+        boolean reportOnly = variant.value() == Variant.SYSTEM;
+        boolean dead = minecraft.screen instanceof DeathScreen || reportOnly && player.isDeadOrDying();
+        if (!dead) {
+            handled = false;
             return;
         }
-        if (respawned) {
+        if (handled) {
             return;
         }
+        handled = true;
         if (deathCoords.get()) {
-            String where = String.format(Locale.US, "%.1f, %.1f, %.1f",
-                minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ());
-            minecraft.gui.getChat().addMessage(Component.literal(lang.get("autorespawn.deathcoords") + where));
+            String where = reportOnly ? formatBlock(lang.get("autorespawn.deathcoords.system"), player.position())
+                : lang.get("autorespawn.deathcoords") + String.format(Locale.US, "%.1f, %.1f, %.1f",
+                    player.getX(), player.getY(), player.getZ());
+            minecraft.gui.getChat().addMessage(Component.literal(where));
         }
-        minecraft.player.respawn();
-        minecraft.setScreen(null);
-        respawned = true;
+        if (!reportOnly) {
+            player.respawn();
+            minecraft.setScreen(null);
+        }
+    }
+
+    static String formatBlock(String format, Vec3 location) {
+        BlockPos block = BlockPos.containing(location);
+        return String.format(Locale.ROOT, format, block.getX(), block.getY(), block.getZ());
     }
 }
