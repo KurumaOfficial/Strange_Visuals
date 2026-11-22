@@ -42,6 +42,7 @@
     "LightTextureMixin",
     "LivingEntityMixin",
     "MinecraftMixin",
+    "ModelFeatureRendererMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
     "PlayerTabOverlayMixin",
