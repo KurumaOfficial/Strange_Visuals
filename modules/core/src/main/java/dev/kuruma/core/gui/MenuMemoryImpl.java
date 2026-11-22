@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.kuruma.api.gui.MenuMemory;
-import dev.kuruma.core.config.ConfigSection;
+import dev.kuruma.api.client.ConfigSection;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;

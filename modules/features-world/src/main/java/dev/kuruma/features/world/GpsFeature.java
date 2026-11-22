@@ -111,6 +111,7 @@ public final class GpsFeature extends Feature implements GpsView {
     private final FloatSetting autoDeleteDistance = settings().in(autoDeleteGroup).when(autoDelete::get)
         .floating("autodeletedistance", 5, 1, 10);
 
+    private final Waypoints waypoints = new Waypoints(settings());
     private final Vector3f screen = new Vector3f();
     private BlockPos target;
     private boolean anyHeight;
@@ -144,6 +145,7 @@ public final class GpsFeature extends Feature implements GpsView {
         catalog = services.require(FeatureCatalog.class);
         localization = services.require(dev.kuruma.api.localization.LocalizationService.class);
         services.require(ChatMessages.class).addListener(chatListener);
+        waypoints.install(services);
     }
 
     @Override
@@ -174,6 +176,7 @@ public final class GpsFeature extends Feature implements GpsView {
         hud = null;
         worldRender = null;
         dropRoute();
+        waypoints.clearView();
     }
 
     /**
@@ -250,7 +253,9 @@ public final class GpsFeature extends Feature implements GpsView {
 
     @Override
     public void onTick(ServiceRegistry services) {
-        LocalPlayer player = Minecraft.getInstance().player;
+        Minecraft minecraft = Minecraft.getInstance();
+        waypoints.tick(minecraft);
+        LocalPlayer player = minecraft.player;
         if (player == null) {
             return;
         }
@@ -334,6 +339,11 @@ public final class GpsFeature extends Feature implements GpsView {
 
     private static float partial() {
         return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    }
+
+    @Override
+    public List<WaypointHint> waypoints() {
+        return waypoints.visible(Minecraft.getInstance());
     }
 
     @Override

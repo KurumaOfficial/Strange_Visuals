@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.hud.GpsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.render.Argb;
 import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
@@ -63,10 +64,11 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
+        kit.update();
+        drawWaypoints(graphics, view, box.opacity());
         if (!view.active()) {
             return;
         }
-        kit.update();
         GpsView.StrangeMarker strange = view.strangeMarker();
         if (strange != null) {
             drawStrange(graphics, strange, box.opacity());
@@ -109,6 +111,33 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             if (view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.LOCATION_ICON) {
                 pill(graphics, view, distance, x, y + size + 3, opacity);
             }
+        }
+    }
+
+    private void drawWaypoints(GuiGraphics graphics, GpsView view, float opacity) {
+        var points = view.waypoints();
+        if (points.isEmpty()) {
+            return;
+        }
+        var minecraft = Minecraft.getInstance();
+        var window = minecraft.getWindow();
+        float middleX = window.getGuiScaledWidth() / 2.0f;
+        float middleY = window.getGuiScaledHeight() / 2.0f;
+        float yaw = (float) Math.toRadians(minecraft.gameRenderer.getMainCamera().yRot());
+        for (int i = 0; i < points.size(); i++) {
+            var point = points.get(i);
+            float angle = point.heading() - yaw;
+            float x = middleX + (float) Math.sin(angle) * point.radius();
+            float y = middleY - (float) Math.cos(angle) * point.radius();
+            int top = Argb.fade(point.arrowColor(), opacity);
+            int bottom = point.shaded() ? dark(top, 0.38f) : top;
+            Draw.rotatedGradientSprite(graphics, FILL, x, y, 11, angle, top, bottom);
+            String label = point.label();
+            float width = Kit.width(LABEL_SIZE, label) + 8;
+            float left = Draw.compassLabelLeft(x, middleX, width);
+            float labelY = Math.abs(x - middleX) < 5.0f ? y + 7 : y - PILL_HEIGHT / 2;
+            kit.clientRect(graphics, left, labelY, width, PILL_HEIGHT, opacity);
+            Kit.text(graphics, LABEL_SIZE, label, left + 4, labelY + 8, Argb.fade(point.textColor(), opacity));
         }
     }
 

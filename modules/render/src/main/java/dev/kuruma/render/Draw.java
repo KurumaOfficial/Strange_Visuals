@@ -313,6 +313,26 @@ public final class Draw {
         }
     }
 
+    /** Draws a coloured sprite with its centre at {@code x, y}, rotated by {@code radians}. */
+    public static void rotatedGradientSprite(GuiGraphics graphics, GuiTexture texture, float x, float y, float size,
+                                    float radians, int top, int bottom) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().rotate(radians);
+        float half = size / 2;
+        gradientSprite(graphics, texture, -half, -half, size, size, top, bottom, false);
+        graphics.pose().popMatrix();
+    }
+
+    /**
+     * Puts a compass label outside the arrow ring horizontally and inside the viewport.
+     * Near the vertical axis, the label is centred under the arrow.
+     */
+    public static float compassLabelLeft(float x, float middleX, float width) {
+        float left = Math.abs(x - middleX) < 5.0f ? x - width / 2.0f : x < middleX ? x - width - 8 : x + 8;
+        return Math.clamp(left, 2, Math.max(2, middleX * 2 - width - 2));
+    }
+
     /** A straight line {@code width} GUI units thick with round ends. */
     public static void line(GuiGraphics graphics, float x1, float y1, float x2, float y2, float width, int color) {
         float dx = x2 - x1;

@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Commands the client answers itself, typed as {@code /name ...}: they never reach the server.
- * Without Fabric API the game has no client command registry, so these are taken out of the
- * commands the player sends. Client thread.
+ * Client-only commands. A registered name without a prefix is entered as {@code /name ...};
+ * a registered name starting with a dot is entered directly into chat. Matched commands are
+ * taken out of outgoing messages before they reach the server. Client thread.
  */
 public interface ClientCommands {
 

@@ -26,6 +26,13 @@ abstract class ClientPacketListenerMixin {
         RuntimeBridge.serverTime();
     }
 
+    @Inject(method = "sendChat", at = @At("HEAD"), cancellable = true)
+    private void kuruma$clientChatCommand(String message, CallbackInfo callbackInfo) {
+        if (message.startsWith(".") && RuntimeBridge.clientCommand(message)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true)
     private void kuruma$clientCommand(String command, CallbackInfo callbackInfo) {
         if (RuntimeBridge.clientCommand(command)) {

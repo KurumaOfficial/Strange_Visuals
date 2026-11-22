@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import dev.kuruma.api.client.ChatMessages;
 import dev.kuruma.api.client.ChatTranslation;
 import dev.kuruma.api.localization.LocalizationService;
-import dev.kuruma.core.config.ConfigSection;
+import dev.kuruma.api.client.ConfigSection;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;

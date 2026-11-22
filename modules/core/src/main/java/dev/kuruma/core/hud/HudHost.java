@@ -13,7 +13,7 @@ import dev.kuruma.api.hud.HudView;
 import dev.kuruma.api.hud.ItemDecorator;
 import dev.kuruma.api.hud.ItemOverlayView;
 import dev.kuruma.api.style.StyleSelection;
-import dev.kuruma.core.config.ConfigSection;
+import dev.kuruma.api.client.ConfigSection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

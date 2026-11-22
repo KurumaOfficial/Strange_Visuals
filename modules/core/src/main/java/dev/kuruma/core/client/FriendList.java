@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
-import dev.kuruma.core.config.ConfigSection;
+import dev.kuruma.api.client.ConfigSection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

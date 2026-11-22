@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.client.ConfigSection;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureListener;
@@ -94,6 +95,7 @@ public final class ConfigService {
     private final List<ConfigSection> ownedBlocks = new ArrayList<>();
     private final List<java.util.function.Consumer<JsonObject>> writeListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private JsonObject document = new JsonObject();
+    private boolean loaded;
     private boolean readOnly;
     private boolean dirty;
     private long lastChange;
@@ -128,15 +130,17 @@ public final class ConfigService {
         boolean repaired = applyFeatures(document);
         repaired |= applyStyles(document);
         for (ConfigSection section : ownedBlocks) {
-            section.read(document.get(section.key()) instanceof JsonObject block ? block : new JsonObject());
+            readSection(section);
         }
+        loaded = true;
         if (repaired) {
             markDirty();
         }
     }
 
     /**
-     * Adds a block owned by a core service. Call it before {@link #load()}.
+     * Adds a block before change tracking starts. Features register during installation, after
+     * the built-in sections have loaded. Apply their stored data as soon as they register.
      *
      * @throws IllegalArgumentException if the key is taken
      */
@@ -148,6 +152,13 @@ public final class ConfigService {
             throw new IllegalArgumentException("Config block '" + key + "' is already owned");
         }
         ownedBlocks.add(section);
+        if (loaded) {
+            readSection(section);
+        }
+    }
+
+    private void readSection(ConfigSection section) {
+        section.read(document.get(section.key()) instanceof JsonObject block ? block : new JsonObject());
     }
 
     /** Starts tracking changes. Call it once the features and styles are frozen. */

@@ -52,6 +52,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
+        drawWaypoints(graphics, view, box.opacity());
         if (!view.active()) {
             return;
         }
@@ -98,6 +99,35 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             if (view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.LOCATION_ICON) {
                 pill(graphics, view, distance, x, y + size + 3, opacity);
             }
+        }
+    }
+
+    private void drawWaypoints(GuiGraphics graphics, GpsView view, float opacity) {
+        var points = view.waypoints();
+        if (points.isEmpty()) {
+            return;
+        }
+        var minecraft = Minecraft.getInstance();
+        var window = minecraft.getWindow();
+        float middleX = window.getGuiScaledWidth() / 2.0f;
+        float middleY = window.getGuiScaledHeight() / 2.0f;
+        float yaw = (float) Math.toRadians(minecraft.gameRenderer.getMainCamera().yRot());
+        for (int i = 0; i < points.size(); i++) {
+            var point = points.get(i);
+            float angle = point.heading() - yaw;
+            float x = middleX + (float) Math.sin(angle) * point.radius();
+            float y = middleY - (float) Math.cos(angle) * point.radius();
+            int top = Argb.fade(point.arrowColor(), opacity);
+            int bottom = point.shaded() ? dark(top, 0.38f) : top;
+            Draw.rotatedGradientSprite(graphics, ARROW, x, y, 11, angle, top, bottom);
+            String label = point.label();
+            float width = Look.width(SIZE, label) + 14;
+            float left = Draw.compassLabelLeft(x, middleX, width * Look.scale());
+            float labelY = Math.abs(x - middleX) < 5.0f ? y + 7 : y - PILL * Look.scale() / 2;
+            look.beginAt(graphics, left, labelY, opacity);
+            look.panel(0, 0, width, PILL, 6, 1);
+            look.text(SIZE, label, 7, Look.centered(SIZE, PILL / 2), point.textColor(), 1);
+            look.end();
         }
     }
 

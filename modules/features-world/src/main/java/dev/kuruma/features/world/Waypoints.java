@@ -1,0 +1,339 @@
+package dev.kuruma.features.world;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.client.ClientCommands;
+import dev.kuruma.api.client.ConfigSection;
+import dev.kuruma.api.client.ConfigSections;
+import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.hud.GpsView.WaypointHint;
+import dev.kuruma.api.localization.LocalizationService;
+import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.Settings;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Named local GPS points, with one section in the client config and a read-only HUD view. */
+final class Waypoints implements ConfigSection {
+
+    enum Arrow { FLAT, SHADED }
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/waypoints");
+    private static final String ENTRIES = "entries";
+    private static final double RANGE_SQUARED = 20.0 * 20.0;
+
+    private final EnumSetting<Arrow> arrow;
+    private final ColorSetting arrowColor;
+    private final ColorSetting textColor;
+    private final List<Point> points = new ArrayList<>();
+    private final List<WaypointHint> visible = new ArrayList<>();
+    private final List<WaypointHint> view = Collections.unmodifiableList(visible);
+    private Runnable changed = () -> {};
+    private ClientLevel lastLevel;
+    private Scope scope;
+    private float radius = 25.0f;
+    private LocalizationService localization;
+
+    Waypoints(Settings settings) {
+        var group = settings.group("waypoints");
+        var options = settings.in(group);
+        arrow = options.enumValue("waypointarrow", Arrow.class, Arrow.FLAT);
+        arrowColor = options.color("waypointarrowcolor", 0xFFFFFFFF);
+        textColor = options.color("waypointtextcolor", 0xFFFFFFFF);
+    }
+
+    void install(ServiceRegistry services) {
+        FeatureCatalog catalog = services.require(FeatureCatalog.class);
+        localization = services.require(LocalizationService.class);
+        services.require(ConfigSections.class).register(this);
+        ClientCommands commands = services.require(ClientCommands.class);
+        commands.register(".wp", args -> command(args, catalog.isEnabled("gps")));
+        commands.register(".waypoint", args -> command(args, catalog.isEnabled("gps")));
+        commands.register(".w", args -> command(args, catalog.isEnabled("gps")));
+    }
+
+    @Override
+    public String key() {
+        return "waypoints";
+    }
+
+    @Override
+    public void read(JsonObject stored) {
+        points.clear();
+        if (!(stored.get(ENTRIES) instanceof JsonArray entries)) {
+            return;
+        }
+        for (var element : entries) {
+            if (!(element instanceof JsonObject entry)) {
+                continue;
+            }
+            try {
+                Scope world = new Scope(text(entry, "world"), text(entry, "dimension"));
+                var point = new Point(world, name(text(entry, "name")),
+                    position(text(entry, "x"), text(entry, "y"), text(entry, "z")),
+                    entry.has("color") ? parseColor(text(entry, "color")) : null,
+                    !entry.has("visible") || entry.get("visible").getAsBoolean());
+                if (find(world, point.name()) == null) {
+                    points.add(point);
+                }
+            } catch (IllegalArgumentException | IllegalStateException | UnsupportedOperationException exception) {
+                LOGGER.warn("Ignoring an invalid waypoint in the client config", exception);
+            }
+        }
+    }
+
+    private static String text(JsonObject entry, String key) {
+        if (!(entry.get(key) instanceof JsonPrimitive value)) {
+            throw new IllegalArgumentException("Missing waypoint field: " + key);
+        }
+        return value.getAsString();
+    }
+
+    @Override
+    public void write(JsonObject block) {
+        if (points.isEmpty()) {
+            block.remove(ENTRIES);
+            return;
+        }
+        JsonArray entries = new JsonArray();
+        for (Point point : points) {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("world", point.scope().world());
+            entry.addProperty("dimension", point.scope().dimension());
+            entry.addProperty("name", point.name());
+            entry.addProperty("x", point.position().x);
+            entry.addProperty("y", point.position().y);
+            entry.addProperty("z", point.position().z);
+            if (point.color() != null) {
+                entry.addProperty("color", String.format(Locale.ROOT, "#%06X", point.color() & 0xFFFFFF));
+            }
+            entry.addProperty("visible", point.visible());
+            entries.add(entry);
+        }
+        block.add(ENTRIES, entries);
+    }
+
+    @Override
+    public void listen(Runnable changed) {
+        this.changed = changed;
+    }
+
+    List<WaypointHint> visible(Minecraft client) {
+        return lastLevel == client.level && client.getCameraEntity() == client.player ? view : List.of();
+    }
+
+    void clearView() {
+        visible.clear();
+        lastLevel = null;
+        scope = null;
+        radius = 25.0f;
+    }
+
+    void tick(Minecraft client) {
+        if (lastLevel != client.level) {
+            clearView();
+            lastLevel = client.level;
+            scope = scope(client);
+        }
+        visible.clear();
+        var player = client.player;
+        if (scope == null || player == null || client.getCameraEntity() != player) {
+            return;
+        }
+
+        var camera = client.gameRenderer.getMainCamera();
+        Vec3 eye = camera.position();
+        float reach = (float) Math.min(1.0, player.getDeltaMovement().horizontalDistance() * 2.5);
+        radius = Mth.lerp(0.26f, radius, Mth.lerp(reach, 25.0f, 45.0f));
+        for (Point point : points) {
+            if (!point.visible() || !scope.equals(point.scope())
+                || player.distanceToSqr(point.position()) > RANGE_SQUARED) {
+                continue;
+            }
+            Vec3 destination = point.position();
+            double dx = destination.x - player.getX();
+            double dz = destination.z - player.getZ();
+            double distance = Math.hypot(dx, dz);
+            if (distance < 0.1) {
+                continue;
+            }
+            var hit = lastLevel.clip(new ClipContext(eye, destination, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+            if (hit.getType() != HitResult.Type.MISS && hit.getLocation().distanceToSqr(destination) > 1.0e-6) {
+                continue;
+            }
+            int color = point.color() == null ? arrowColor.get() : point.color();
+            String label = String.format(Locale.ROOT, localization.get("message.gps.waypointlabel"), point.name(), Math.round(distance));
+            visible.add(new WaypointHint((float) Mth.atan2(-dx, dz), radius, color, textColor.get(),
+                label, arrow.value() == Arrow.SHADED));
+        }
+    }
+
+    private void command(List<String> args, boolean gpsEnabled) {
+        String action = args.isEmpty() ? "help" : args.getFirst().toLowerCase(Locale.ROOT);
+        if (action.equals("help") || action.equals("h")) {
+            say("message.gps.waypointusage");
+            return;
+        }
+        if (!gpsEnabled) {
+            say("message.gps.waypointdisabled");
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        Scope world = scope(client);
+        if (client.player == null || world == null) {
+            say("message.gps.waypointworld");
+            return;
+        }
+
+        try {
+            switch (action) {
+                case "add", "create", "a" -> add(world, client.player.position(), args);
+                case "remove", "delete", "rem", "r", "toggle", "t" -> edit(world, args, action.equals("toggle") || action.equals("t"));
+                case "list", "ls", "l" -> list(world);
+                case "clear", "c" -> {
+                    if (points.removeIf(point -> point.scope().equals(world))) {
+                        changed.run();
+                    }
+                    say("message.gps.waypointclear");
+                }
+                default -> say("message.gps.waypointusage");
+            }
+        } catch (IllegalArgumentException exception) {
+            say("message.gps.waypointinvalid");
+        }
+    }
+
+    private void add(Scope world, Vec3 from, List<String> args) {
+        int count = args.size();
+        if (count != 2 && count != 3 && count != 5 && count != 6) {
+            throw new IllegalArgumentException("Unexpected waypoint arguments");
+        }
+        String name = name(args.get(1));
+        if (find(world, name) != null) {
+            say("message.gps.waypointduplicate", name);
+            return;
+        }
+        Vec3 position = count >= 5 ? position(args.get(2), args.get(3), args.get(4)) : from;
+        Integer color = count == 3 || count == 6 ? parseColor(args.getLast()) : null;
+        points.add(new Point(world, name, position, color, true));
+        changed.run();
+        say("message.gps.waypointadded", name);
+    }
+
+    private void edit(Scope world, List<String> args, boolean toggle) {
+        if (args.size() != 2) {
+            throw new IllegalArgumentException("Waypoint name required");
+        }
+        String name = name(args.get(1));
+        Point found = find(world, name);
+        if (found == null) {
+            say("message.gps.waypointmissing", name);
+            return;
+        }
+        if (toggle) {
+            points.set(points.indexOf(found), new Point(world, found.name(), found.position(), found.color(), !found.visible()));
+            say(found.visible() ? "message.gps.waypointhidden" : "message.gps.waypointshown", found.name());
+        } else {
+            points.remove(found);
+            say("message.gps.waypointremoved", found.name());
+        }
+        changed.run();
+    }
+
+    private void list(Scope world) {
+        say("message.gps.waypointlist");
+        for (Point point : points) {
+            if (point.scope().equals(world)) {
+                say("message.gps.waypointentry", point.visible() ? "+" : "-", point.name(),
+                    point.position().x, point.position().y, point.position().z);
+            }
+        }
+    }
+
+    private Point find(Scope world, String name) {
+        for (Point point : points) {
+            if (point.scope().equals(world) && point.name().equalsIgnoreCase(name)) {
+                return point;
+            }
+        }
+        return null;
+    }
+
+    private void say(String key, Object... args) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.displayClientMessage(Component.literal(String.format(Locale.ROOT, localization.get(key), args)), false);
+        }
+    }
+
+    private static Scope scope(Minecraft client) {
+        if (client.level == null) {
+            return null;
+        }
+        String dimension = client.level.dimension().identifier().toString();
+        var integrated = client.getSingleplayerServer();
+        if (integrated != null) {
+            var folder = integrated.getWorldPath(LevelResource.ROOT).normalize().getFileName();
+            return new Scope("local:" + folder, dimension);
+        }
+        var server = client.getCurrentServer();
+        return server == null ? null : new Scope("remote:" + server.ip.toLowerCase(Locale.ROOT), dimension);
+    }
+
+    static String name(String raw) {
+        if (raw.isBlank() || raw.codePointCount(0, raw.length()) > 24
+            || raw.codePoints().anyMatch(code -> Character.isWhitespace(code) || Character.isISOControl(code))) {
+            throw new IllegalArgumentException("Invalid waypoint name");
+        }
+        return raw;
+    }
+
+    static Vec3 position(String x, String y, String z) {
+        double px = Double.parseDouble(x);
+        double py = Double.parseDouble(y);
+        double pz = Double.parseDouble(z);
+        if (!Double.isFinite(px) || !Double.isFinite(py) || !Double.isFinite(pz)) {
+            throw new IllegalArgumentException("Coordinate is not finite");
+        }
+        return new Vec3(px, py, pz);
+    }
+
+    static int parseColor(String input) {
+        if (input.matches("#[0-9a-fA-F]{6}")) {
+            return 0xFF000000 | Integer.parseInt(input.substring(1), 16);
+        }
+        return switch (input.toLowerCase(Locale.ROOT)) {
+            case "red" -> 0xFFFF0000;
+            case "green" -> 0xFF00FF00;
+            case "blue" -> 0xFF0000FF;
+            case "yellow" -> 0xFFFFFF00;
+            case "white" -> 0xFFFFFFFF;
+            case "cyan" -> 0xFF00FFFF;
+            case "magenta" -> 0xFFFF00FF;
+            case "orange" -> 0xFFFFC800;
+            case "pink" -> 0xFFFFAFAF;
+            default -> throw new IllegalArgumentException("Unknown waypoint colour");
+        };
+    }
+
+    private record Scope(String world, String dimension) {
+    }
+
+    private record Point(Scope scope, String name, Vec3 position, Integer color, boolean visible) {
+    }
+}

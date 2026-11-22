@@ -61,6 +61,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
+        drawWaypoints(graphics, view, box.opacity());
         if (!view.active()) {
             return;
         }
@@ -108,6 +109,32 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             if (view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.LOCATION_ICON) {
                 HudKit.boldText(graphics, TEXT_SIZE, distance, x - HudKit.boldWidth(TEXT_SIZE, distance) / 2f, y + size + 4, textColor);
             }
+        }
+    }
+
+    private void drawWaypoints(GuiGraphics graphics, GpsView view, float opacity) {
+        var points = view.waypoints();
+        if (points.isEmpty()) {
+            return;
+        }
+        var minecraft = Minecraft.getInstance();
+        var window = minecraft.getWindow();
+        float middleX = window.getGuiScaledWidth() / 2.0f;
+        float middleY = window.getGuiScaledHeight() / 2.0f;
+        float yaw = (float) Math.toRadians(minecraft.gameRenderer.getMainCamera().yRot());
+        for (int i = 0; i < points.size(); i++) {
+            var point = points.get(i);
+            float angle = point.heading() - yaw;
+            float x = middleX + (float) Math.sin(angle) * point.radius();
+            float y = middleY - (float) Math.cos(angle) * point.radius();
+            int top = Argb.fade(point.arrowColor(), opacity);
+            int bottom = point.shaded() ? dark(top, 0.38f) : top;
+            Draw.rotatedGradientSprite(graphics, FILL, x, y, 11, angle, top, bottom);
+            String label = point.label();
+            float width = HudKit.boldWidth(11, label);
+            float left = Draw.compassLabelLeft(x, middleX, width);
+            float labelY = Math.abs(x - middleX) < 5.0f ? y + 7 : y - 4;
+            HudKit.boldText(graphics, 11, label, left, labelY, Argb.fade(point.textColor(), opacity));
         }
     }
 

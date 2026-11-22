@@ -1,10 +1,10 @@
-package dev.kuruma.core.config;
+package dev.kuruma.api.client;
 
 import com.google.gson.JsonObject;
 
 /**
- * A top-level block of the config file owned by a core service rather than by a feature, such as
- * the HUD layout. Registered with {@link ConfigService#addSection} before the file is loaded.
+ * An independently persisted block of the client config, outside feature profiles.
+ * The configuration host calls it on the client thread.
  */
 public interface ConfigSection {
 

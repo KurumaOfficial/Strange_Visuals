@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.kuruma.api.client.ConfigSection;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.setting.BooleanSetting;
@@ -101,6 +102,48 @@ class ConfigServiceTest {
     private void flush(Client client) {
         now += ConfigService.MIN_WRITE_INTERVAL_MILLIS;
         client.config.tick();
+    }
+
+    @Test
+    void sectionRegisteredDuringFeatureInstallationReadsAndWritesTheLoadedDocument() throws IOException {
+        file = directory.resolve("client.json");
+        Files.writeString(file, "{\"schemaVersion\":3,\"extension\":{\"value\":5,\"future\":true}}");
+        var manager = new FeatureManager(new DefaultServiceRegistry());
+        var config = new ConfigService(file, manager, Map.of(), Runnable::run, () -> now);
+        config.load();
+
+        class Extension implements ConfigSection {
+            int value;
+            Runnable dirty;
+
+            @Override public String key() {
+                return "extension";
+            }
+
+            @Override public void read(JsonObject stored) {
+                value = stored.get("value").getAsInt();
+            }
+
+            @Override public void write(JsonObject block) {
+                block.addProperty("value", value);
+            }
+
+            @Override public void listen(Runnable changed) {
+                dirty = changed;
+            }
+        }
+        var extension = new Extension();
+        config.addSection(extension);
+        assertEquals(5, extension.value);
+        manager.freeze();
+        config.start();
+        extension.value = 7;
+        extension.dirty.run();
+        now += ConfigService.MIN_WRITE_INTERVAL_MILLIS;
+        config.tick();
+        JsonObject stored = written().getAsJsonObject("extension");
+        assertEquals(7, stored.get("value").getAsInt());
+        assertTrue(stored.get("future").getAsBoolean());
     }
 
     @Test

@@ -1,5 +1,7 @@
 package dev.kuruma.api.hud;
 
+import java.util.List;
+
 /**
  * The way to a waypoint: an arrow turning towards it (at a point above the crosshair, or circling
  * the crosshair) and a marker where it lies on screen, each with the distance if wanted.
@@ -74,8 +76,17 @@ public interface GpsView extends HudView {
                          dev.kuruma.api.anim.StrangeShaderTheme theme, String label) {
     }
 
+    /** Named points visible from the camera, independent of the single GPS target. */
+    default List<WaypointHint> waypoints() {
+        return List.of();
+    }
+
+    /** The point's heading in radians, radius in GUI units and appearance in the compass. */
+    record WaypointHint(float heading, float radius, int arrowColor, int textColor, String label, boolean shaded) {
+    }
+
     @Override
     default boolean hasContent() {
-        return active();
+        return active() || !waypoints().isEmpty();
     }
 }

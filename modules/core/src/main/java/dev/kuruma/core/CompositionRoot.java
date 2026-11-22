@@ -8,6 +8,7 @@ import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.ConfigProfiles;
+import dev.kuruma.api.client.ConfigSections;
 import dev.kuruma.api.client.FeatureTransfer;
 import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.client.HandPass;
@@ -197,6 +198,7 @@ public final class CompositionRoot {
                 new FeatureTransferImpl(features, config));
             ConfigProfilesImpl profiles = new ConfigProfilesImpl(config, features, io);
             services.register(ConfigProfiles.class, profiles);
+            services.register(ConfigSections.class, config::addSection);
             config.addSection(profiles);
             commands.register("friend", new FriendCommand(friends,
                 () -> services.require(LocalizationService.class),
