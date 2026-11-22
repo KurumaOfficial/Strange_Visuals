@@ -9,6 +9,7 @@
     "AbstractRecipeBookScreenAccessor",
     "AbstractRecipeBookScreenMixin",
     "AvatarRendererMixin",
+    "CameraAccessor",
     "CameraMixin",
     "ChatComponentAccessor",
     "ChatComponentLineMixin",

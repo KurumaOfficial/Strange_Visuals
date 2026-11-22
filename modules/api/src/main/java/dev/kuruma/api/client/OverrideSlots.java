@@ -22,6 +22,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
     /** The field-of-view transition controlled by the Zoom feature. */
     public static final OverrideSlot<ZoomCamera> ZOOM_CAMERA = new OverrideSlot<>("zoom_camera", ZoomCamera.class);
+    /** Optional positioning of the third-person camera. */
+    public static final OverrideSlot<CameraPlacement> CAMERA_PLACEMENT =
+        new OverrideSlot<>("camera_placement", CameraPlacement.class);
     /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
     public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
     /**
