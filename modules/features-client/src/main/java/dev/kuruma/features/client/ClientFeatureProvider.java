@@ -12,6 +12,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new KeyBindFeature());
         registry.register(new LanguageFeature());
         registry.register(new AspectRatioFeature());
+        registry.register(new ZoomFeature());
         registry.register(new NoRenderFeature());
         registry.register(new NameProtectFeature());
         registry.register(new HitSoundsFeature());

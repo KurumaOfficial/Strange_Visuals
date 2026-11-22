@@ -1,13 +1,17 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.api.client.ZoomCamera;
 import dev.kuruma.hooks.RuntimeBridge;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -23,6 +27,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+
+    @Shadow public abstract boolean isPanoramicMode();
+
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void kuruma$prepareZoom(DeltaTracker tracker, CallbackInfo callbackInfo) {
+        ZoomCamera zoom = RuntimeBridge.override(OverrideSlots.ZOOM_CAMERA);
+        if (zoom != null && !isPanoramicMode()) {
+            zoom.prepareFrame();
+        }
+    }
+
+    @ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+    private float kuruma$zoomFov(float vanilla) {
+        ZoomCamera zoom = RuntimeBridge.override(OverrideSlots.ZOOM_CAMERA);
+        return zoom == null || isPanoramicMode() ? vanilla : vanilla * zoom.factor();
+    }
 
     @Inject(method = "getProjectionMatrix", at = @At("RETURN"))
     private void kuruma$aspectRatio(float partialTick, CallbackInfoReturnable<Matrix4f> callbackInfo) {

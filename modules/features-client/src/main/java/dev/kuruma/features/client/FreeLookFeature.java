@@ -1,6 +1,5 @@
 package dev.kuruma.features.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.kuruma.api.client.FreeLookCamera;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
@@ -52,7 +51,7 @@ public final class FreeLookFeature extends Feature implements FreeLookCamera {
         if (player == null || minecraft.level == null || minecraft.screen != null || key.get() == KeyBindSetting.UNBOUND) {
             return;
         }
-        if (down(minecraft, key.get())) {
+        if (key.isDown(minecraft.getWindow())) {
             if (!holding) {
                 holding = true;
                 yaw = player.getYRot();
@@ -99,13 +98,6 @@ public final class FreeLookFeature extends Feature implements FreeLookCamera {
             direction -= side * 90;
         }
         player.setYRot(direction);
-    }
-
-    private static boolean down(Minecraft minecraft, int code) {
-        long window = minecraft.getWindow().handle();
-        return code < GLFW.GLFW_MOUSE_BUTTON_LAST + 1
-            ? GLFW.glfwGetMouseButton(window, code) == GLFW.GLFW_PRESS
-            : InputConstants.isKeyDown(minecraft.getWindow(), code);
     }
 
     @Override

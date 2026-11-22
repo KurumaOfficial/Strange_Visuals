@@ -20,6 +20,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
     public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
+    /** The field-of-view transition controlled by the Zoom feature. */
+    public static final OverrideSlot<ZoomCamera> ZOOM_CAMERA = new OverrideSlot<>("zoom_camera", ZoomCamera.class);
     /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
     public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
     /**

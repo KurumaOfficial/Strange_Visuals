@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.FreeLookCamera;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.ZoomCamera;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -34,6 +35,14 @@ abstract class MouseHandlerMixin {
             free.turn(yaw, pitch);
         } else {
             original.call(player, yaw, pitch);
+        }
+    }
+
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+    private void kuruma$zoomScroll(long window, double horizontal, double vertical, CallbackInfo callbackInfo) {
+        ZoomCamera zoom = RuntimeBridge.override(OverrideSlots.ZOOM_CAMERA);
+        if (zoom != null && window == Minecraft.getInstance().getWindow().handle() && zoom.scroll(vertical)) {
+            callbackInfo.cancel();
         }
     }
 

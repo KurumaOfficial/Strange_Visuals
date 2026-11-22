@@ -1,5 +1,7 @@
 package dev.kuruma.api.setting;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import java.util.Objects;
 import org.lwjgl.glfw.GLFW;
 
@@ -37,6 +39,16 @@ public final class KeyBindSetting extends AbstractSetting<Integer> implements Se
 
     public boolean isBound() {
         return value != UNBOUND;
+    }
+
+    /** Whether the assigned key or mouse button is currently held in this window. */
+    public boolean isDown(Window window) {
+        if (!isBound()) {
+            return false;
+        }
+        return value <= GLFW.GLFW_MOUSE_BUTTON_LAST
+            ? GLFW.glfwGetMouseButton(window.handle(), value) == GLFW.GLFW_PRESS
+            : InputConstants.isKeyDown(window, value);
     }
 
     /** @throws IllegalArgumentException if {@code code} is not {@linkplain #isValidCode(int) valid} */
