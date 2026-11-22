@@ -14,4 +14,6 @@ public interface GuiOverlays {
     boolean clickChatBar(ChatBarView view, double mouseX, double mouseY, int width, int height);
 
     void drawItemPreview(GuiGraphics graphics, ItemPreviewView view, int mouseX, int mouseY);
+
+    void drawCosmetics(GuiGraphics graphics, CosmeticsView view);
 }

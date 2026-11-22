@@ -25,4 +25,7 @@ public interface GuiOverlayRenderer {
      * and go smoothly: {@code view} is the hovered item's contents, or {@code null} when none.
      */
     void drawItemPreview(GuiGraphics graphics, ItemPreviewView view, int mouseX, int mouseY, GuiThemeContext context);
+
+    /** Draws the chrome and controls of the pause menu's cosmetic panel. */
+    void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context);
 }

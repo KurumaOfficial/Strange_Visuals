@@ -45,6 +45,7 @@
     "ModelFeatureRendererMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
+    "PauseScreenMixin",
     "PlayerTabOverlayMixin",
     "RecipeBookComponentAccessor",
     "ScreenEffectRendererMixin",

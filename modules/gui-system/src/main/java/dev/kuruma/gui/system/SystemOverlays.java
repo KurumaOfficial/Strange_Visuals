@@ -2,10 +2,12 @@ package dev.kuruma.gui.system;
 
 import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.gui.ChatBarView;
+import dev.kuruma.api.gui.CosmeticsView;
 import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.ItemPreviewView;
 import dev.kuruma.render.ChatBarLayout;
+import dev.kuruma.render.CosmeticsPanel;
 import dev.kuruma.render.SystemLook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -55,6 +57,19 @@ final class SystemOverlays implements GuiOverlayRenderer {
     private static float scale() {
         var window = Minecraft.getInstance().getWindow();
         return (float) (window.getWidth() / 1920.0 / window.getGuiScale());
+    }
+
+    @Override
+    public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
+        SystemLook.theme(context.theme().panel());
+        CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
+            if (kind == CosmeticsPanel.Surface.HOVER || kind == CosmeticsPanel.Surface.SELECTED) {
+                SystemLook.control(graphics, box.x(), box.y(), box.width(), box.height(), 4, 1);
+            } else {
+                boolean outer = kind == CosmeticsPanel.Surface.PANEL;
+                SystemLook.panel(graphics, box.x(), box.y(), box.width(), box.height(), outer ? 9 : 4, outer ? 1 : 0.75f);
+            }
+        }, Ui.WHITE, 0xFFB5B5BB, Ui.WHITE);
     }
 
     // --- chat bar --------------------------------------------------------------------------------

@@ -143,8 +143,12 @@ public final class RuntimeBridge {
                                       net.minecraft.client.renderer.entity.state.AvatarRenderState state,
                                       net.minecraft.client.model.player.PlayerModel model) {
         if (KurumaRuntime.isReady()) {
-            KurumaRuntime.services().require(dev.kuruma.api.client.PlayerDecorations.class)
-                .submit(pose, collector, light, state, model);
+            var services = KurumaRuntime.services();
+            boolean doll = dev.kuruma.hooks.gui.CosmeticDoll.isDoll(state);
+            services.require(dev.kuruma.api.client.Cosmetics.class).submit(doll, pose, collector, light, state, model);
+            if (!doll) {
+                services.require(dev.kuruma.api.client.PlayerDecorations.class).submit(pose, collector, light, state, model);
+            }
         }
     }
 

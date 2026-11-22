@@ -1,6 +1,7 @@
 package dev.kuruma.core.gui;
 
 import dev.kuruma.api.gui.ChatBarView;
+import dev.kuruma.api.gui.CosmeticsView;
 import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiOverlays;
 import dev.kuruma.api.gui.GuiTheme;
@@ -75,6 +76,18 @@ public final class GuiOverlaysImpl implements GuiOverlays {
         if (renderer != null) {
             try {
                 renderer.drawItemPreview(graphics, view, mouseX, mouseY, context.get());
+            } catch (RuntimeException e) {
+                failed(e);
+            }
+        }
+    }
+
+    @Override
+    public void drawCosmetics(GuiGraphics graphics, CosmeticsView view) {
+        GuiOverlayRenderer renderer = renderer();
+        if (renderer != null) {
+            try {
+                renderer.drawCosmetics(graphics, view, context.get());
             } catch (RuntimeException e) {
                 failed(e);
             }

@@ -101,6 +101,11 @@ public abstract class Feature {
         return true;
     }
 
+    /** Whether the feature has a card in the click GUI. */
+    public boolean visibleInMenu() {
+        return true;
+    }
+
     /**
      * Called once when the runtime is ready, whether the feature is on or off: for a feature that
      * must hear something while it is off, such as a message that turns it on. Keep it to cheap

@@ -1,0 +1,74 @@
+package dev.kuruma.core.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.client.Cosmetics;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Registers cosmetic items once, keeps category order and isolates render failures per item. */
+public final class CosmeticsRegistry implements Cosmetics {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/cosmetics");
+
+    private final Map<String, Category> categories = new LinkedHashMap<>();
+    private final Map<String, List<Item>> items = new LinkedHashMap<>();
+    private final List<Item> ordered = new ArrayList<>();
+    private final Set<String> ids = new HashSet<>();
+    private final Set<String> failed = new HashSet<>();
+
+    @Override
+    public void register(Category category, Item item) {
+        var existing = categories.get(category.id());
+        if (existing != null && !existing.equals(category)) {
+            throw new IllegalArgumentException("Conflicting cosmetic category " + category.id());
+        }
+        if (!ids.add(item.id())) {
+            throw new IllegalArgumentException("Duplicate cosmetic item " + item.id());
+        }
+        categories.putIfAbsent(category.id(), category);
+        items.computeIfAbsent(category.id(), ignored -> new ArrayList<>()).add(item);
+        ordered.add(item);
+    }
+
+    @Override
+    public List<Category> categories() {
+        return List.copyOf(categories.values());
+    }
+
+    @Override
+    public List<Item> items(String categoryId) {
+        return List.copyOf(items.getOrDefault(categoryId, List.of()));
+    }
+
+    @Override
+    public void submit(boolean doll, PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state,
+                       PlayerModel model) {
+        if (!doll && (state.isInvisible || state.isInvisibleToPlayer || state.isSpectator)) {
+            return;
+        }
+        for (var item : ordered) {
+            if (failed.contains(item.id()) || !item.equipped().getAsBoolean()) {
+                continue;
+            }
+            pose.pushPose();
+            try {
+                var callback = doll ? item.doll() : item.world();
+                callback.submit(pose, nodes, light, state, model);
+            } catch (RuntimeException e) {
+                failed.add(item.id());
+                LOGGER.error("Cosmetic '{}' failed while drawing", item.id(), e);
+            } finally {
+                pose.popPose();
+            }
+        }
+    }
+}

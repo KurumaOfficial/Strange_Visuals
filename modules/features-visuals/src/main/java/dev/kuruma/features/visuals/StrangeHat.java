@@ -7,6 +7,8 @@ import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.WorldPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -66,6 +68,33 @@ final class StrangeHat {
             outline(context, at, look, false);
         }
         pose.popPose();
+    }
+
+    void submitDoll(PoseStack pose, SubmitNodeCollector collector, AvatarRenderState state, Look appearance) {
+        pose.translate(0, state.headEquipment.isEmpty() ? -0.49f : -0.57f, 0);
+        pose.mulPose(Axis.XP.rotationDegrees(180));
+        if (appearance.spin() != 0) {
+            pose.mulPose(Axis.YP.rotationDegrees(appearance.spin()));
+        }
+        Look look = appearance.mode() == ColorMode.SHADER ? presetDollLook(appearance) : appearance;
+        if (look.alpha() > 0) {
+            collector.submitCustomGeometry(pose, WorldPipelines.TRIANGLES, (at, buffer) -> {
+                circle(Math.max(3, look.segments()));
+                fill(buffer, at.pose(), look);
+            });
+        }
+        if (look.outline()) {
+            collector.submitCustomGeometry(pose, RenderTypes.linesTranslucent(), (at, buffer) -> {
+                circle(Math.max(3, look.segments()));
+                outline(buffer, at, look, false);
+            });
+        }
+    }
+
+    private static Look presetDollLook(Look look) {
+        var preset = look.theme();
+        return new Look(ColorMode.TWO, preset, preset.primary(), preset.accent(), look.alpha(), look.segments(),
+            look.height(), look.radius(), look.outline(), look.outlineWidth(), look.spin());
     }
 
     private void circle(int segments) {
@@ -130,11 +159,14 @@ final class StrangeHat {
         if (!look.outline()) {
             return;
         }
+        outline(context.buffers().getBuffer(RenderTypes.linesTranslucent()), at, look, shader);
+    }
+
+    private void outline(VertexConsumer lines, PoseStack.Pose at, Look look, boolean shader) {
         int segments = cos.length - 1;
         int alpha = Math.max(look.alpha(), 40);
         float r = look.radius();
         long now = System.currentTimeMillis();
-        VertexConsumer lines = context.buffers().getBuffer(RenderTypes.linesTranslucent());
         for (int i = 0; i < segments; i++) {
             int from = shader ? shaderRim(look.theme(), i, segments, alpha, now) : segmentColor(i, segments, look, alpha);
             int to = shader ? shaderRim(look.theme(), i + 1, segments, alpha, now) : segmentColor(i + 1, segments, look, alpha);

@@ -1,10 +1,12 @@
 package dev.kuruma.gui.soup;
 
 import dev.kuruma.api.gui.ChatBarView;
+import dev.kuruma.api.gui.CosmeticsView;
 import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.ItemPreviewView;
 import dev.kuruma.render.ChatBarLayout;
+import dev.kuruma.render.CosmeticsPanel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +50,21 @@ final class SoupOverlays implements GuiOverlayRenderer {
         ui.pixel = (float) (1.0 / Minecraft.getInstance().getWindow().getGuiScale());
         ui.accent = context.theme().accent();
         SoupColors.use(context.theme().palette());
+    }
+
+    @Override
+    public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
+        begin(graphics, context);
+        CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
+            int fill = switch (kind) {
+                case PANEL -> SoupColors.guiRect(1);
+                case DOLL -> SoupColors.rect(0.6f);
+                case CATEGORY, ROW -> SoupColors.rect(0.88f);
+                case SELECTED, HOVER -> SoupColors.rect(1);
+            };
+            ui.box(box.x(), box.y(), box.width(), box.height(), kind == CosmeticsPanel.Surface.PANEL ? 8 : 4,
+                1, 1, fill, SoupColors.outline(1));
+        }, SoupColors.text(1), SoupColors.description(), ui.accent | 0xFF000000);
     }
 
     // --- chat bar --------------------------------------------------------------------------------

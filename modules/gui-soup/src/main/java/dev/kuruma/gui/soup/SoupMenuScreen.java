@@ -116,7 +116,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         List<Feature> features = new ArrayList<>(context.features().all());
         features.sort(Comparator.comparingInt((Feature f) -> f.settingList().size()).reversed());
         for (Feature feature : features) {
-            cards.add(new FeatureCard(feature, context.features(), this));
+            if (feature.visibleInMenu()) {
+                cards.add(new FeatureCard(feature, context.features(), this));
+            }
         }
         for (int i = 0; i < CATEGORIES.length; i++) {
             railHover[i] = Motion.decelerate(200, 0.15f);

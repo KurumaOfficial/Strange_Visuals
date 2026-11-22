@@ -14,7 +14,7 @@ HUD (`KurumaOfficial/Strange-Visuals`, Strange Visuals 1.6.0, 63 модуля; �
 | Гамма | `bright` | сделано (ADR-0025): режим «Ночное зрение» |
 | Без рендера | `nofire` и слоты `Overrides` | сделано (ADR-0025) |
 | Время суток | `time` | сделано (ADR-0025): именованные времена Strange |
-| Китайская шляпа | `chinahat`, вариант «Strange» | сделано (ADR-0025); косметика — потом (B-COSM) |
+| Китайская шляпа | `chinahat`, вариант «Strange» | сделано (ADR-0025); управление перенесено в меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
 | Хит бабл | `hitbubbles` | сделано (ADR-0025) |
 | JumpCircle | `jumpcircles` | сделано (ADR-0025) |
 | Частицы Игрока | `hitparticles` | сделано (ADR-0025) |

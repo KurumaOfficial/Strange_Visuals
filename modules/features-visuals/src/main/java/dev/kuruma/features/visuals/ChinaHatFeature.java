@@ -5,8 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.client.ClientTheme;
-import dev.kuruma.api.client.PlayerDecorations;
+import dev.kuruma.api.client.Cosmetics;
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.EnumSetting;
@@ -33,7 +34,7 @@ import org.joml.Vector3f;
  * the head in the world, in one colour, two alternating colours (turning if wanted) or a shader
  * theme, with an outline; hidden on oneself in first person, as there.
  */
-public final class ChinaHatFeature extends Feature implements PlayerDecorations.Decoration {
+public final class ChinaHatFeature extends Feature {
 
     /** SOUP's hat on the head model, or Strange Visuals' hat. */
     public enum Variant { SOUP, STRANGE }
@@ -103,7 +104,6 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
     private long lastSpin;
     private final int[] segmentColors = new int[SEGMENTS + 1];
     private final Vector3f normal = new Vector3f();
-    private PlayerDecorations decorations;
     private ClientTheme theme;
     private dev.kuruma.api.client.Friends friends;
 
@@ -112,21 +112,33 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
     }
 
     @Override
+    public boolean visibleInMenu() {
+        return false;
+    }
+
+    @Override
+    public boolean bindable() {
+        return false;
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        var catalog = services.require(FeatureCatalog.class);
+        services.require(Cosmetics.class).register(new Cosmetics.Category("hats", "cosmetics.category.hats"),
+            new Cosmetics.Item(id(), nameKey(), descriptionKey(), settingList(), () -> catalog.isEnabled(id()),
+                enabled -> catalog.setEnabled(id(), enabled), this::submit, this::submitDoll));
+    }
+
+    @Override
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
-        decorations = services.require(PlayerDecorations.class);
         friends = services.require(dev.kuruma.api.client.Friends.class);
-        decorations.add(this);
         worldRender = services.require(dev.kuruma.api.client.WorldRender.class);
         worldRender.addListener(strangeDrawer);
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        if (decorations != null) {
-            decorations.remove(this);
-        }
-        decorations = null;
         if (worldRender != null) {
             worldRender.removeListener(strangeDrawer);
         }
@@ -147,9 +159,7 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
             spin = (spin + spinSpeed.get() * SPIN_PER_SECOND * seconds) % 360.0f;
         }
         lastSpin = now;
-        StrangeHat.Look look = new StrangeHat.Look(strangeMode.value(), shaderTheme.value(), firstColor.value(),
-            secondColor.value(), strangeAlpha.get(), segments.get(), height.get(), width.get(), outline.get(),
-            outlineWidth.get(), strangeMode.value() == StrangeHat.ColorMode.TWO && rotate.get() ? spin : 0);
+        StrangeHat.Look look = strangeLook();
         if (!minecraft.options.getCameraType().isFirstPerson()) {
             strangeHat.draw(context, minecraft.player, look);
         }
@@ -159,6 +169,20 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
                     strangeHat.draw(context, other, look);
                 }
             }
+        }
+    }
+
+    private StrangeHat.Look strangeLook() {
+        return new StrangeHat.Look(strangeMode.value(), shaderTheme.value(), firstColor.value(),
+            secondColor.value(), strangeAlpha.get(), segments.get(), height.get(), width.get(), outline.get(),
+            outlineWidth.get(), strangeMode.value() == StrangeHat.ColorMode.TWO && rotate.get() ? spin : 0);
+    }
+
+    private void submitDoll(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model) {
+        if (strange.getAsBoolean()) {
+            strangeHat.submitDoll(pose, collector, state, strangeLook());
+        } else {
+            submit(pose, collector, light, state, model);
         }
     }
 
@@ -202,8 +226,7 @@ public final class ChinaHatFeature extends Feature implements PlayerDecorations.
         return argb & 0x00FFFFFF | (int) (alpha * 255) << 24;
     }
 
-    @Override
-    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model) {
+    private void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model) {
         Minecraft minecraft = Minecraft.getInstance();
         if (variant.value() != Variant.SOUP || minecraft.player == null || minecraft.level == null) {
             return;

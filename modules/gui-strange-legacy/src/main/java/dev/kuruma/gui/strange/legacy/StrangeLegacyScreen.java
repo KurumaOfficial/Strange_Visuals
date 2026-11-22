@@ -107,7 +107,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         this.friendsPage = new FriendsPage(this, context.services().require(dev.kuruma.api.client.Friends.class));
         this.profilesPage = new ProfilesPage(this, context.services().require(dev.kuruma.api.client.ConfigProfiles.class));
         for (FeatureCategory category : FeatureCategory.values()) {
-            if (catalog.all().stream().anyMatch(feature -> feature.category() == category)) {
+            if (catalog.all().stream().anyMatch(feature -> feature.visibleInMenu() && feature.category() == category)) {
                 categories.add(category);
             }
         }
@@ -139,6 +139,9 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         List<Feature> shown = new ArrayList<>();
         String query = dev.kuruma.api.gui.FeatureSearch.normalise(search.text.strip());
         for (Feature feature : catalog.all()) {
+            if (!feature.visibleInMenu()) {
+                continue;
+            }
             if (searching() ? dev.kuruma.api.gui.FeatureSearch.matches(feature, context.localization(), query)
                 : feature.category() == tab) {
                 shown.add(feature);

@@ -135,7 +135,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         y += 38;
         float previous = y;
         for (FeatureCategory each : ORDER) {
-            if (catalog.all().stream().noneMatch(feature -> feature.category() == each)) {
+            if (catalog.all().stream().noneMatch(feature -> feature.visibleInMenu() && feature.category() == each)) {
                 continue;
             }
             boolean sub = each == FeatureCategory.PARTICLES;
@@ -198,6 +198,9 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         List<Feature> features = new ArrayList<>();
         String query = FeatureSearch.normalise(search.text.strip());
         for (Feature feature : catalog.all()) {
+            if (!feature.visibleInMenu()) {
+                continue;
+            }
             boolean onPage = switch (kind) {
                 case ALL -> true;
                 case FAVOURITES -> memory.favourite(feature.id());

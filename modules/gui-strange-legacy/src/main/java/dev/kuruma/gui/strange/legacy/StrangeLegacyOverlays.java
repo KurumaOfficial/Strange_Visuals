@@ -2,10 +2,12 @@ package dev.kuruma.gui.strange.legacy;
 
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.gui.ChatBarView;
+import dev.kuruma.api.gui.CosmeticsView;
 import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.ItemPreviewView;
 import dev.kuruma.render.ChatBarLayout;
+import dev.kuruma.render.CosmeticsPanel;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import net.minecraft.client.Minecraft;
@@ -55,6 +57,24 @@ final class StrangeLegacyOverlays implements GuiOverlayRenderer {
     private boolean placed;
     private int columns = COLUMNS;
     private long lastFrame;
+
+    @Override
+    public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
+        paint.graphics = graphics;
+        paint.update(context.theme().palette(), System.currentTimeMillis());
+        CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
+            int fill = switch (kind) {
+                case PANEL -> Paint.alpha(paint.bg(), 250);
+                case DOLL -> Paint.alpha(paint.bg(), 170);
+                case CATEGORY -> Paint.alpha(paint.main(), 210);
+                case ROW -> Paint.alpha(paint.bg(), 222);
+                case SELECTED, HOVER -> Paint.alpha(paint.main(), 140);
+            };
+            float radius = kind == CosmeticsPanel.Surface.PANEL ? 6 : 3;
+            paint.rect(box.x(), box.y(), box.width(), box.height(), radius, fill);
+            paint.border(box.x(), box.y(), box.width(), box.height(), radius, 0.6f, paint.cardBorder());
+        }, paint.text(), Paint.alpha(paint.text(), 192), paint.text());
+    }
 
     StrangeLegacyOverlays() {
         java.util.Arrays.fill(items, ItemStack.EMPTY);
