@@ -1,5 +1,6 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.client.ClientTheme.MenuBlur;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.anim.SystemCurves;
 import dev.kuruma.api.client.ConfigProfiles;
@@ -289,7 +290,9 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         originX = (float) ((windowWidth - WIDTH * windowWidth / REFERENCE_WIDTH) / 2.0 / guiScale);
         originY = (float) ((windowHeight - HEIGHT * windowWidth / REFERENCE_WIDTH) / 2.0 / guiScale);
         // The backdrop: the game blurred by up to 10 pixels, darkened by a panel at 30 %.
-        SystemLook.blur(graphics, 0, 0, width, height, 10 * alpha);
+        if (context.theme().menuBlur() != MenuBlur.DISABLED) {
+            SystemLook.blur(graphics, 0, 0, width, height, 10 * alpha);
+        }
         SystemLook.panel(graphics, -10, -10, width + 50, height + 50, 8, 0.3f * alpha);
         float mx = (mouseX - originX) / scale;
         float my = (mouseY - originY) / scale;

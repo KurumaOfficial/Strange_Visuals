@@ -10,6 +10,13 @@ package dev.kuruma.api.client;
  */
 public interface ClientTheme {
 
+    enum MenuBlur { STYLE, ENABLED, DISABLED }
+
+    /** Whether the click menu uses its usual blur, enables it explicitly or disables it. */
+    default MenuBlur menuBlur() {
+        return MenuBlur.STYLE;
+    }
+
     /** The accent colour now, ARGB. */
     default int accent() {
         return accent(0);

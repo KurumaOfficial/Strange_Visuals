@@ -1,13 +1,15 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.ClientTheme.MenuBlur;
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
-import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
+import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -193,6 +195,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         SoupColors.use(context.theme().palette());
         ui.screenWidth = width;
         ui.screenHeight = height;
+        if (context.theme().menuBlur() == MenuBlur.ENABLED) {
+            Draw.blurred(graphics, 0, 0, width, height, 10 * open.value());
+        }
 
         if (customX != -1 && customY != -1) {
             menuX = customX;

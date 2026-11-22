@@ -72,6 +72,8 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
         .bool("soft", false);
+    private final EnumSetting<MenuBlur> menuBlur = settings().in(appearance)
+        .enumValue("menublur", MenuBlur.class, MenuBlur.STYLE);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
         settings().in(clientColors).enumValue("colormode", ColorCount.class, ColorCount.SOLO);
@@ -187,6 +189,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             case PURPLE -> STRANGE_PURPLE;
             case NEON -> STRANGE_NEON;
         };
+    }
+
+    @Override
+    public MenuBlur menuBlur() {
+        return menuBlur.value();
     }
 
     /**

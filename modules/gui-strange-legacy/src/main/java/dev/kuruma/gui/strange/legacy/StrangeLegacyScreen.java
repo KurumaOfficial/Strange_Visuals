@@ -1,7 +1,8 @@
 package dev.kuruma.gui.strange.legacy;
 
-import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.ClientTheme.MenuBlur;
+import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -228,8 +229,12 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
     }
 
     private void drawWindow() {
+        MenuBlur blur = context.theme().menuBlur();
+        if (blur == MenuBlur.ENABLED) {
+            Draw.blurred(paint.graphics, 0, 0, width, height, 8);
+        }
         Draw.outerShadow(paint.graphics, x - 2, y - 2, WIDTH, HEIGHT, 8, 12, 0x40000000);
-        if (paint.seeThrough()) {
+        if (blur == MenuBlur.STYLE && paint.seeThrough()) {
             Draw.blurred(paint.graphics, x, y, WIDTH, HEIGHT, 8);
         }
         paint.rect(x, y, WIDTH, HEIGHT, 8, paint.seeThrough() ? Paint.alpha(paint.bg(), 127) : paint.bg());
