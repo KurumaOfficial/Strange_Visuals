@@ -1,4 +1,7 @@
 {
+  "cosmetics.category.capes": "Плащи",
+  "feature.kurumacape.name": "Плащ Kuruma",
+  "feature.kurumacape.desc": "Надеть оригинальный плащ Kuruma",
   "feature.trajectories.name": "Траектории",
   "feature.trajectories.desc": "Показывает расчётный полёт снаряда из своей руки",
   "setting.trajectories.landing.name": "Место попадания",

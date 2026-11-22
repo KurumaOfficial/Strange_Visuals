@@ -21,7 +21,8 @@ public final class CosmeticsRegistry implements Cosmetics {
 
     private final Map<String, Category> categories = new LinkedHashMap<>();
     private final Map<String, List<Item>> items = new LinkedHashMap<>();
-    private final List<Item> ordered = new ArrayList<>();
+    private final List<Item> modelParts = new ArrayList<>();
+    private final List<Item> avatarLooks = new ArrayList<>();
     private final Set<String> ids = new HashSet<>();
     private final Set<String> failed = new HashSet<>();
 
@@ -36,7 +37,11 @@ public final class CosmeticsRegistry implements Cosmetics {
         }
         categories.putIfAbsent(category.id(), category);
         items.computeIfAbsent(category.id(), ignored -> new ArrayList<>()).add(item);
-        ordered.add(item);
+        if (item.appearance() instanceof AvatarAppearance) {
+            avatarLooks.add(item);
+        } else {
+            modelParts.add(item);
+        }
     }
 
     @Override
@@ -50,25 +55,51 @@ public final class CosmeticsRegistry implements Cosmetics {
     }
 
     @Override
+    public void prepare(AvatarRenderState state) {
+        if (state.isInvisible || state.isInvisibleToPlayer || state.isSpectator) {
+            return;
+        }
+        for (var item : avatarLooks) {
+            if (!ready(item)) {
+                continue;
+            }
+            try {
+                ((AvatarAppearance) item.appearance()).apply(state);
+            } catch (RuntimeException exception) {
+                fail(item, exception);
+            }
+        }
+    }
+
+    @Override
     public void submit(boolean doll, PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state,
                        PlayerModel model) {
         if (!doll && (state.isInvisible || state.isInvisibleToPlayer || state.isSpectator)) {
             return;
         }
-        for (var item : ordered) {
-            if (failed.contains(item.id()) || !item.equipped().getAsBoolean()) {
+        for (var item : modelParts) {
+            if (!ready(item)) {
                 continue;
             }
             pose.pushPose();
             try {
-                var callback = doll ? item.doll() : item.world();
+                var parts = (ModelParts) item.appearance();
+                var callback = doll ? parts.doll() : parts.world();
                 callback.submit(pose, nodes, light, state, model);
             } catch (RuntimeException e) {
-                failed.add(item.id());
-                LOGGER.error("Cosmetic '{}' failed while drawing", item.id(), e);
+                fail(item, e);
             } finally {
                 pose.popPose();
             }
         }
+    }
+
+    private boolean ready(Item item) {
+        return !failed.contains(item.id()) && item.equipped().getAsBoolean();
+    }
+
+    private void fail(Item item, RuntimeException exception) {
+        failed.add(item.id());
+        LOGGER.error("Cosmetic '{}' failed while drawing", item.id(), exception);
     }
 }

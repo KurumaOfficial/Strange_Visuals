@@ -1,4 +1,7 @@
 {
+  "cosmetics.category.capes": "Capes",
+  "feature.kurumacape.name": "Kuruma Cape",
+  "feature.kurumacape.desc": "Wear the original Kuruma cape",
   "feature.trajectories.name": "Trajectories",
   "feature.trajectories.desc": "Preview the flight of your held projectile",
   "setting.trajectories.landing.name": "Impact marker",

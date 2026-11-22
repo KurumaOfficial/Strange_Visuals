@@ -1,13 +1,26 @@
 package dev.kuruma.core.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.client.Cosmetics;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 final class CosmeticsRegistryTest {
+
+    @BeforeAll
+    static void loadItems() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @Test
     void collectsMultipleItemsUnderTheSameCategoryAndRejectsDuplicateIds() {
@@ -24,6 +37,26 @@ final class CosmeticsRegistryTest {
         assertEquals(List.of(first, second), registry.items("hats"));
         assertThrows(IllegalArgumentException.class, () -> registry.register(pets, first));
         assertEquals(1, registry.items("pets").size());
+    }
+
+    @Test
+    void preparesVanillaLayersOnlyForEquippedItemsAndVisibleAvatars() {
+        var registry = new CosmeticsRegistry();
+        var enabled = new AtomicBoolean(false);
+        registry.register(new Cosmetics.Category("capes", "cosmetics.category.capes"),
+            new Cosmetics.Item("cape", "cape", "cape", List.of(), enabled::get, enabled::set,
+                (Cosmetics.AvatarAppearance) state -> state.showCape = true));
+        var state = new AvatarRenderState();
+        state.showCape = false;
+        registry.prepare(state);
+        assertFalse(state.showCape);
+        enabled.set(true);
+        state.isInvisible = true;
+        registry.prepare(state);
+        assertFalse(state.showCape);
+        state.isInvisible = false;
+        registry.prepare(state);
+        assertTrue(state.showCape);
     }
 
     private static Cosmetics.Item item(String id) {

@@ -20,10 +20,25 @@ public interface Cosmetics {
         }
     }
 
+    /** Supplies geometry or small changes to the game's existing model layers. */
+    sealed interface Appearance permits ModelParts, AvatarAppearance {}
+
+    record ModelParts(PlayerDecorations.Decoration world, PlayerDecorations.Decoration doll) implements Appearance {
+        public ModelParts {
+            Objects.requireNonNull(world, "world");
+            Objects.requireNonNull(doll, "doll");
+        }
+    }
+
+    /** Edits only the transient render state, shared by the world and the doll. */
+    @FunctionalInterface
+    non-sealed interface AvatarAppearance extends Appearance {
+        void apply(AvatarRenderState state);
+    }
+
     /** Labels use the client's localization. Render callbacks are only called for equipped items. */
     record Item(String id, String nameKey, String descriptionKey, List<Setting<?>> settings,
-                BooleanSupplier equipped, Consumer<Boolean> equip, PlayerDecorations.Decoration world,
-                PlayerDecorations.Decoration doll) {
+                BooleanSupplier equipped, Consumer<Boolean> equip, Appearance appearance) {
         public Item {
             validateId(id);
             Objects.requireNonNull(nameKey, "nameKey");
@@ -31,8 +46,13 @@ public interface Cosmetics {
             settings = List.copyOf(settings);
             Objects.requireNonNull(equipped, "equipped");
             Objects.requireNonNull(equip, "equip");
-            Objects.requireNonNull(world, "world");
-            Objects.requireNonNull(doll, "doll");
+            Objects.requireNonNull(appearance, "appearance");
+        }
+
+        public Item(String id, String nameKey, String descriptionKey, List<Setting<?>> settings,
+                    BooleanSupplier equipped, Consumer<Boolean> equip, PlayerDecorations.Decoration world,
+                    PlayerDecorations.Decoration doll) {
+            this(id, nameKey, descriptionKey, settings, equipped, equip, new ModelParts(world, doll));
         }
     }
 
@@ -42,6 +62,9 @@ public interface Cosmetics {
     List<Category> categories();
 
     List<Item> items(String categoryId);
+
+    /** Applies cosmetics drawn by the game's own layers before their render state is submitted. */
+    void prepare(AvatarRenderState state);
 
     /** Submits the selected model parts for either the world avatar or the pause-menu doll. */
     void submit(boolean doll, PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state, PlayerModel model);

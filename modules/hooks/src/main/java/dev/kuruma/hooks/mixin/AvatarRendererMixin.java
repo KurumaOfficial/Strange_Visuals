@@ -3,8 +3,10 @@ package dev.kuruma.hooks.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.AvatarScale;
 import dev.kuruma.api.client.ClientEntities;
+import dev.kuruma.api.client.Cosmetics;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.PlayerNameplates;
+import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.layer.DecorationLayer;
 import dev.kuruma.render.PlayerNameplate;
@@ -17,6 +19,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.world.entity.Avatar;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,6 +31,14 @@ abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.wo
 
     private AvatarRendererMixin(EntityRendererProvider.Context context, PlayerModel model, float shadow) {
         super(context, model, shadow);
+    }
+
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
+        at = @At("TAIL"))
+    private void kuruma$cosmeticAppearance(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo callback) {
+        if (KurumaRuntime.isReady()) {
+            KurumaRuntime.services().require(Cosmetics.class).prepare(state);
+        }
     }
 
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V",
