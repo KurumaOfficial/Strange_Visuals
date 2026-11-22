@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 281 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 282 теста | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme и `zoom` | снимки 1920×1080 и тесты (ADR-0029–0053) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom` и `worldtint` | снимки 1920×1080 и тесты (ADR-0029–0054) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1440,3 +1440,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   панорамные снимки и другие устройства ввода отдельно
   не проверяли.
 - `check` зелёный, 281 тест и все четыре гейта.
+
+## 2026-11-22 — System: оттенок мира
+
+- `worldtint` применяет цвет по формуле насыщенности System
+  до захвата изображения эффектами руки (ADR-0054).
+- В Minecraft 1.21.11 на Windows три пары RGB-кадров 1920×1080
+  совпали с формулой попиксельно. Проверены рука, хотбар,
+  LiquidGlass рук и отключение модуля. Доказательства в
+  `Docs/evidence/2026-11-22/system-world-tint/`. Другие GPU
+  и время GPU-прохода не проверяли.
+- `check` зелёный, 282 теста и все четыре гейта.

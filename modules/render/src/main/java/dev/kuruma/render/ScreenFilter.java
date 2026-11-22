@@ -80,9 +80,8 @@ public final class ScreenFilter {
             return;
         }
         GpuDevice device = RenderSystem.getDevice();
-        fit(device, target);
         CommandEncoder encoder = device.createCommandEncoder();
-        encoder.copyTextureToTexture(target.getColorTexture(), scene, 0, 0, 0, 0, 0, target.width, target.height);
+        GpuTextureView sample = copyScene(device, target, encoder);
         if (uniform == null) {
             uniform = device.createBuffer(() -> "kuruma screen filter uniforms",
                 GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UNIFORM_SIZE);
@@ -100,10 +99,17 @@ public final class ScreenFilter {
         try (RenderPass pass = encoder.createRenderPass(() -> "kuruma screen filter", target.getColorTextureView(),
             OptionalInt.empty())) {
             pass.setPipeline(PIPELINE);
-            pass.bindTexture("SceneSampler", sceneView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            pass.bindTexture("SceneSampler", sample, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.setUniform("ScreenFilter", uniform);
             pass.draw(0, 3);
         }
+    }
+
+    /** Captures the target for immediate consumption by a fullscreen pass on the render thread. */
+    static GpuTextureView copyScene(GpuDevice device, RenderTarget target, CommandEncoder encoder) {
+        fit(device, target);
+        encoder.copyTextureToTexture(target.getColorTexture(), scene, 0, 0, 0, 0, 0, target.width, target.height);
+        return sceneView;
     }
 
     private static void fit(GpuDevice device, RenderTarget target) {
@@ -117,7 +123,7 @@ public final class ScreenFilter {
         sceneView = device.createTextureView(scene);
     }
 
-    /** Frees the copy of the image, for when the filter is switched off. */
+    /** Frees the shared scene copy when a filter is switched off. */
     public static void release() {
         if (sceneView != null) {
             sceneView.close();

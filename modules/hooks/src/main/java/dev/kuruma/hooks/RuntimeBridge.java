@@ -606,6 +606,10 @@ public final class RuntimeBridge {
     /** Vanilla is about to draw the first-person hand (ADR-0020). */
     public static void beforeHand() {
         if (KurumaRuntime.isReady()) {
+            var tint = override(OverrideSlots.WORLD_TINT);
+            if (tint != null) {
+                dev.kuruma.render.WorldTint.apply(tint);
+            }
             KurumaRuntime.services().require(dev.kuruma.api.client.HandPass.class).beforeHand();
         }
     }

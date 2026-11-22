@@ -1,4 +1,8 @@
 {
+  "feature.worldtint.name": "World Tint",
+  "feature.worldtint.desc": "Tint the world while preserving the hand and HUD colours",
+  "setting.worldtint.color.name": "Tint colour",
+  "setting.worldtint.color.desc": "Saturated colours tint the world more strongly. Greys and alpha are ignored",
   "feature.blockhighlight.name": "Block Highlight",
   "feature.blockhighlight.desc": "Blocks you're looking at",
   "feature.hitboxes.name": "Hitboxes",

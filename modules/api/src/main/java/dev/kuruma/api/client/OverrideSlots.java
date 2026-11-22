@@ -47,6 +47,8 @@ public final class OverrideSlots {
         new OverrideSlot<>("interface_sounds", InterfaceSounds.class);
     /** Aspect ratio of the world projection. */
     public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
+    /** Colour multipliers of the finished world, before hand effects capture it. */
+    public static final OverrideSlot<WorldTintValue> WORLD_TINT = new OverrideSlot<>("world_tint", WorldTintValue.class);
     /** Colour of block and sky light, RGB. */
     public static final OverrideSlot<Integer> LIGHT_COLOR = new OverrideSlot<>("light_color", Integer.class);
     /** Lowest gamma the light texture uses. */
@@ -103,6 +105,11 @@ public final class OverrideSlots {
         public FogValue(float distance, int color) {
             this(2.0f, distance, color, false);
         }
+    }
+
+    public record WorldTintValue(float red, float green, float blue) {
+
+        public static final WorldTintValue NEUTRAL = new WorldTintValue(1.0f, 1.0f, 1.0f);
     }
 
     /**

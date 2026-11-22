@@ -1,4 +1,8 @@
 {
+  "feature.worldtint.name": "Оттенок мира",
+  "feature.worldtint.desc": "Окрашивает мир, сохраняя цвета руки и HUD",
+  "setting.worldtint.color.name": "Цвет мира",
+  "setting.worldtint.color.desc": "Насыщенные цвета окрашивают мир сильнее. Серые оттенки и прозрачность не влияют",
   "feature.blockhighlight.name": "Подсветка блоков",
   "feature.blockhighlight.desc": "Подсвечивать блоки на которые вы смотрите",
   "feature.hitboxes.name": "Хитбоксы",
