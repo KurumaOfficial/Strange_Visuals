@@ -133,6 +133,28 @@ public final class ThemeFeature extends Feature implements ClientTheme {
 
     public ThemeFeature() {
         super("theme", FeatureCategory.CLIENT);
+        shaded.action("panelresetposition", () -> {
+            panelScaleX.reset();
+            panelScaleY.reset();
+            panelRadius.reset();
+            panelCenterX.reset();
+            panelCenterY.reset();
+            panelNoise.reset();
+        });
+        Settings customPanels = settings().in(panelCustom).when(panelCustom::isVisible);
+        customPanels.action("panelresetfill", () -> resetPanelColors(PanelTheme.FILL, PanelTheme.BORDER));
+        customPanels.action("panelresetborder", () -> resetPanelColors(PanelTheme.BORDER, panelColors.length));
+        glass.action("panelresetglass", () -> {
+            panelFresnel.reset();
+            // The System reset uses 0.7, while the initial brightness is 0.8.
+            panelBrightness.set(0.7f);
+        });
+    }
+
+    private void resetPanelColors(int from, int to) {
+        for (int i = from; i < to; i++) {
+            panelColors[i].reset();
+        }
     }
 
     @Override
