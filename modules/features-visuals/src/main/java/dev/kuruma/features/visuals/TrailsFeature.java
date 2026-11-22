@@ -124,6 +124,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     private final FloatSetting fadeSpeed = settings().in(systemGroup).floating("systemfadespeed", 1.5f, 0.3f, 2f, 1);
     private final FloatSetting minSpeed = settings().in(systemGroup).floating("systemminspeed", 0.05f, 0f, 0.3f, 2);
     private final FloatSetting spawnHeight = settings().in(systemGroup).floating("systemheight", 0.3f, 0f, 2f, 1);
+    private final PearlTrail pearls = new PearlTrail(settings());
     private final SystemParticles systemTrail = new SystemParticles(1500);
     private LocalPlayer systemPlayer;
     private ClientLevel systemLevel;
@@ -183,6 +184,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         trails.clear();
         strangeTrails.reset();
         clearSystemTrail();
+        pearls.clear();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -208,8 +210,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        EffectLimits limits = EffectLimits.of(overrides);
+        pearls.tick(minecraft, limits);
         if (system()) {
-            tickSystemTrail(minecraft.player, minecraft.level, EffectLimits.of(overrides));
+            tickSystemTrail(minecraft.player, minecraft.level, limits);
             return;
         }
         if (minecraft.player == null || minecraft.level == null) {
@@ -296,9 +300,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
+        EffectLimits limits = EffectLimits.of(overrides);
+        pearls.render(minecraft, context, limits);
         if (system()) {
             if (minecraft.player != null && minecraft.player == systemPlayer && minecraft.level == systemLevel) {
-                EffectLimits limits = EffectLimits.of(overrides);
                 systemTrail.render(context, minecraft.gameRenderer.getMainCamera(), lifetime.get(), particleSize.get(),
                     fadeSpeed.get(), systemColor.get(), systemRainbow.get(), !limits.skipTrailBloom());
             }
