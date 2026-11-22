@@ -1,4 +1,10 @@
 {
+  "feature.trajectories.name": "Trajectories",
+  "feature.trajectories.desc": "Preview the flight of your held projectile",
+  "setting.trajectories.landing.name": "Impact marker",
+  "setting.trajectories.landing.desc": "Draw a ring at the predicted visible block impact",
+  "setting.trajectories.landingcolor.name": "Impact color",
+  "setting.trajectories.landingcolor.desc": "Color of the impact ring",
   "feature.droppeditems.name": "Dropped Items",
   "feature.droppeditems.desc": "Mark visible dropped items within 20 blocks",
   "setting.droppeditems.shape.name": "Shape",

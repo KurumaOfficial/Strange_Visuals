@@ -1,4 +1,10 @@
 {
+  "feature.trajectories.name": "Траектории",
+  "feature.trajectories.desc": "Показывает расчётный полёт снаряда из своей руки",
+  "setting.trajectories.landing.name": "Место попадания",
+  "setting.trajectories.landing.desc": "Рисовать кольцо в расчётной точке попадания по видимому блоку",
+  "setting.trajectories.landingcolor.name": "Цвет попадания",
+  "setting.trajectories.landingcolor.desc": "Цвет кольца попадания",
   "feature.droppeditems.name": "Выпавшие предметы",
   "feature.droppeditems.desc": "Отмечает видимые выпавшие предметы в пределах 20 блоков",
   "setting.droppeditems.shape.name": "Форма",

@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 294 теста | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 296 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
@@ -1563,3 +1563,18 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   При выключенной группировке близкие подписи перекрываются.
   Пользовательские модели и массовые сцены не проверяли.
 - `check` зелёный, 294 теста и все четыре гейта.
+
+## 2026-11-22 — System: прогноз полёта своего снаряда
+
+- `trajectories` показывает линию до 20 блоков и опциональное
+  кольцо на первой видимой поверхности, с проверкой глубины
+  (ADR-0064).
+- В Minecraft 1.21.11 на Windows проверены снежок, натянутый
+  лук, незаряженный арбалет, выключение кольца и дальность
+  ветряного заряда. Снимки 1920×1080 в
+  `Docs/evidence/2026-11-22/system-trajectories/`. Фактический
+  полёт, вода, зелья, трезубец и заряженный арбалет отдельно
+  в игре не проверялись.
+- Перевод чата остаётся в существующей полосе над строкой чата.
+  Следующий пункт — B-COSM.
+- `check` зелёный, 296 тестов и все четыре гейта.

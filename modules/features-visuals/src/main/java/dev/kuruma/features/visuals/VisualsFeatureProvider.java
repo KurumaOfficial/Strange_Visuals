@@ -29,6 +29,7 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new NameTagsFeature());
         registry.register(new PlayerOutlinesFeature());
         registry.register(new DroppedItemsFeature());
+        registry.register(new TrajectoriesFeature());
         registry.register(new ItemRadiusFeature());
         registry.register(new ShulkerPreviewFeature());
         registry.register(new CursorParticlesFeature());
