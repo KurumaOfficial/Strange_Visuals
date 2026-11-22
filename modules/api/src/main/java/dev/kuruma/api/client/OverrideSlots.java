@@ -41,6 +41,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
     /** Visual model scaling for visible remote players (PlayerScaler). */
     public static final OverrideSlot<AvatarScale> AVATAR_SCALE = new OverrideSlot<>("avatar_scale", AvatarScale.class);
+    /** Optional styling of vanilla-eligible player names. */
+    public static final OverrideSlot<PlayerNameplates> PLAYER_NAMEPLATES =
+        new OverrideSlot<>("player_nameplates", PlayerNameplates.class);
     /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
