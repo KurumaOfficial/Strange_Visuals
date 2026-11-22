@@ -36,6 +36,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<ScreenOverlay> SCREEN_OVERLAY = new OverrideSlot<>("screen_overlay", ScreenOverlay.class);
     /** Opening and closing motion of vanilla's interface (BetterMinecraft). */
     public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
+    /** Visual model scaling for visible remote players (PlayerScaler). */
+    public static final OverrideSlot<AvatarScale> AVATAR_SCALE = new OverrideSlot<>("avatar_scale", AvatarScale.class);
     /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */

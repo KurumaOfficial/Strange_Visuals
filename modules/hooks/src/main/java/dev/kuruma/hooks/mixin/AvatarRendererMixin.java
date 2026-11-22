@@ -1,5 +1,9 @@
 package dev.kuruma.hooks.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.client.AvatarScale;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.layer.DecorationLayer;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -11,12 +15,26 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Adds the client's decoration layer to every player renderer. */
+/** Adds the decoration layer and applies visual remote-player scaling at the vanilla model transform. */
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.world.entity.Avatar, AvatarRenderState, PlayerModel> {
 
     private AvatarRendererMixin(EntityRendererProvider.Context context, PlayerModel model, float shadow) {
         super(context, model, shadow);
+    }
+
+    @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+        at = @At("HEAD"), cancellable = true)
+    private void kuruma$scaleVisiblePlayer(AvatarRenderState state, PoseStack pose, CallbackInfo callbackInfo) {
+        AvatarScale scaling = RuntimeBridge.override(OverrideSlots.AVATAR_SCALE);
+        if (scaling == null || state.isInvisible || state.isInvisibleToPlayer || state.isSpectator) {
+            return;
+        }
+        AvatarScale.Factors factors = scaling.forPlayer(state.id);
+        if (factors != null) {
+            pose.scale(factors.x(), factors.y(), factors.z());
+            callbackInfo.cancel();
+        }
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
