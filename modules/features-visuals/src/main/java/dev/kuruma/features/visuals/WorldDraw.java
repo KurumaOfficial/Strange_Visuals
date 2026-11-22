@@ -53,6 +53,28 @@ final class WorldDraw {
         line(lines, pose, x1, y1, z2, x1, y2, z2, color, width);
     }
 
+    /** Three short segments at each corner, capped at half the adjacent edge. */
+    static void cornerLines(VertexConsumer lines, PoseStack.Pose pose, double minX, double minY, double minZ,
+                            double maxX, double maxY, double maxZ, int color, float width, float corner) {
+        if (corner == 0 || color >>> 24 == 0) {
+            return;
+        }
+        double dx = Math.min(corner, (maxX - minX) / 2.0);
+        double dy = Math.min(corner, (maxY - minY) / 2.0);
+        double dz = Math.min(corner, (maxZ - minZ) / 2.0);
+        for (int index = 0; index < 8; index++) {
+            boolean highX = (index & 1) != 0;
+            boolean highY = (index & 2) != 0;
+            boolean highZ = (index & 4) != 0;
+            double x = highX ? maxX : minX;
+            double y = highY ? maxY : minY;
+            double z = highZ ? maxZ : minZ;
+            line(lines, pose, x, y, z, x + (highX ? -dx : dx), y, z, color, width);
+            line(lines, pose, x, y, z, x, y + (highY ? -dy : dy), z, color, width);
+            line(lines, pose, x, y, z, x, y, z + (highZ ? -dz : dz), color, width);
+        }
+    }
+
     /** The six faces of {@code box}. */
     static void fillBox(VertexConsumer quads, PoseStack.Pose pose, AABB box, int color) {
         WorldBoxOutline.fillBox(quads, pose, color,

@@ -69,6 +69,7 @@ public final class RuntimeBridge {
     public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
         if (KurumaRuntime.isReady()) {
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
+            dev.kuruma.render.PlayerBoneEffect.worldFrame(true);
             KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
                 .frame(view, projection, net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
         }
@@ -607,6 +608,7 @@ public final class RuntimeBridge {
     /** Vanilla is about to draw the first-person hand (ADR-0020). */
     public static void beforeHand() {
         if (KurumaRuntime.isReady()) {
+            dev.kuruma.render.PlayerBoneEffect.worldFrame(false);
             var outline = override(OverrideSlots.PLAYER_OUTLINES);
             dev.kuruma.render.PlayerOutlineEffect.composite(outline == null ? null : outline.look());
             var tint = override(OverrideSlots.WORLD_TINT);

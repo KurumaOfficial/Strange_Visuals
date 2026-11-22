@@ -86,14 +86,19 @@ final class SystemHitboxes {
         }
     }
 
+    boolean sees(Minecraft minecraft, Entity entity) {
+        return minecraft.level == level && minecraft.player != null && entity != null
+            && eligible(minecraft.player, entity) && visible.contains(entity);
+    }
+
     void render(Minecraft minecraft, WorldRender.Context context, Friends friends, int playerColor, int friendColor,
-                int hoverColor, int impactColor, float duration, float fadeStart) {
+                int hoverColor, int impactColor, float duration, float fadeStart, boolean debug, PlayerMarkers markers) {
         LocalPlayer player = minecraft.player;
         if (minecraft.level != level || player == null || visible.isEmpty()) {
             return;
         }
         long now = millis();
-        if (impactColor >>> 24 != 0 && !impacts.isEmpty()) {
+        if (debug && impactColor >>> 24 != 0 && !impacts.isEmpty()) {
             VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_QUADS);
             for (int i = 0; i < visible.size(); i++) {
                 Entity entity = visible.get(i);
@@ -110,6 +115,13 @@ final class SystemHitboxes {
         for (int i = 0; i < visible.size(); i++) {
             Entity entity = visible.get(i);
             if (!drawable(minecraft, context, player, entity)) {
+                continue;
+            }
+            if (markers.active() && markers.allows(minecraft, entity, friends)) {
+                draw(context, lines, entity, markers.color(), false, markers.width(), markers.cornerLength());
+                continue;
+            }
+            if (!debug) {
                 continue;
             }
             int color = 0xFFFFFFFF;
@@ -139,6 +151,11 @@ final class SystemHitboxes {
     }
 
     private static void draw(WorldRender.Context context, VertexConsumer buffer, Entity entity, int color, boolean fill) {
+        draw(context, buffer, entity, color, fill, 1.0f, -1.0f);
+    }
+
+    private static void draw(WorldRender.Context context, VertexConsumer buffer, Entity entity, int color, boolean fill,
+                             float width, float cornerLength) {
         PoseStack.Pose pose = context.pose().last();
         Vec3 camera = context.camera();
         double previousWeight = 1.0 - context.partialTick();
@@ -149,9 +166,12 @@ final class SystemHitboxes {
         if (fill) {
             WorldBoxOutline.fillBox(buffer, pose, color,
                 box.minX + x, box.minY + y, box.minZ + z, box.maxX + x, box.maxY + y, box.maxZ + z);
+        } else if (cornerLength >= 0.0f) {
+            WorldDraw.cornerLines(buffer, pose, box.minX + x, box.minY + y, box.minZ + z,
+                box.maxX + x, box.maxY + y, box.maxZ + z, color, width, cornerLength);
         } else {
             WorldDraw.boxLines(buffer, pose, box.minX + x, box.minY + y, box.minZ + z,
-                box.maxX + x, box.maxY + y, box.maxZ + z, color, 1f);
+                box.maxX + x, box.maxY + y, box.maxZ + z, color, width);
         }
     }
 

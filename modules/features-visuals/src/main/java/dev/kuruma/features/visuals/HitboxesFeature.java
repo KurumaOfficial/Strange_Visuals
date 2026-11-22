@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.PlayerBones;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -15,6 +16,7 @@ import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.render.PlayerBoneEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -31,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>Or Strange Visuals' Boxes ({@link StrangeBoxes}), shown whether or not the hitbox view is on, as
  * in Strange: boxes and glows round the players and mobs in range that the camera sees (ADR-0025).
  */
-public final class HitboxesFeature extends Feature implements WorldRender.Listener, dev.kuruma.api.client.Attacks.Listener {
+public final class HitboxesFeature extends Feature implements WorldRender.Listener, dev.kuruma.api.client.Attacks.Listener, PlayerBones {
 
     public enum Mode { FILL, OUTLINE, BOTH }
 
@@ -91,6 +93,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final FloatSetting systemFade = settings().in(systemGroup).when(systemImpact::get)
         .steppedFloat("systemfade", 50f, 20f, 80f, 5f);
     private final SystemHitboxes systemBoxes = new SystemHitboxes();
+    private final PlayerMarkers playerMarkers = new PlayerMarkers(settings(), () -> variant.value() == Variant.SYSTEM);
     private dev.kuruma.api.client.Attacks attacks;
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
     private final java.util.List<AABB> boxes = new java.util.ArrayList<>();
@@ -110,6 +113,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         world = services.require(WorldRender.class);
         friends = services.require(dev.kuruma.api.client.Friends.class);
         overrides.set(OverrideSlots.HITBOXES_REPLACED, true);
+        overrides.set(OverrideSlots.PLAYER_BONES, this);
         attacks = services.require(dev.kuruma.api.client.Attacks.class);
         attacks.addListener(this);
         world.addListener(this);
@@ -122,6 +126,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         }
         if (overrides != null) {
             overrides.clear(OverrideSlots.HITBOXES_REPLACED);
+            overrides.clear(OverrideSlots.PLAYER_BONES);
         }
         if (attacks != null) {
             attacks.removeListener(this);
@@ -129,6 +134,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         attacks = null;
         strangeBoxes.reset();
         systemBoxes.clear();
+        Minecraft.getInstance().execute(PlayerBoneEffect::release);
         world = null;
         overrides = null;
     }
@@ -152,11 +158,29 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (variant.value() == Variant.SYSTEM && debugEnabled(minecraft) && !minecraft.showOnlyReducedInfo()) {
-            systemBoxes.tick(minecraft, systemHover.get(), systemImpact.get(), systemDuration.get());
+        boolean debug = debugEnabled(minecraft);
+        if (variant.value() == Variant.SYSTEM && (debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
+            systemBoxes.tick(minecraft, debug && systemHover.get(), debug && systemImpact.get(), systemDuration.get());
         } else {
             systemBoxes.clear();
         }
+    }
+
+    @Override
+    public int color(int entityId) {
+        if (!playerMarkers.skeleton()) {
+            return 0;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
+        return !minecraft.showOnlyReducedInfo() && systemBoxes.sees(minecraft, entity)
+            && playerMarkers.allows(minecraft, entity, friends)
+            ? playerMarkers.color() : 0;
+    }
+
+    @Override
+    public float width() {
+        return playerMarkers.width();
     }
 
     @Override
@@ -170,14 +194,16 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (!debugEnabled(minecraft)) {
+        boolean debug = debugEnabled(minecraft);
+        if (variant.value() == Variant.SYSTEM) {
+            if ((debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
+                systemBoxes.render(minecraft, context, friends, systemPlayer.get(), systemFriend.get(),
+                    systemHoverColor.get(), systemImpactColor.get(), systemDuration.get(), systemFade.get() / 100f,
+                    debug, playerMarkers);
+            }
             return;
         }
-        if (variant.value() == Variant.SYSTEM) {
-            if (!minecraft.showOnlyReducedInfo()) {
-                systemBoxes.render(minecraft, context, friends, systemPlayer.get(), systemFriend.get(),
-                    systemHoverColor.get(), systemImpactColor.get(), systemDuration.get(), systemFade.get() / 100f);
-            }
+        if (!debug) {
             return;
         }
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();

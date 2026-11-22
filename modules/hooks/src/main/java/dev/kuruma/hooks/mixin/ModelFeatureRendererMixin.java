@@ -3,9 +3,12 @@ package dev.kuruma.hooks.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.PlayerBones;
 import dev.kuruma.api.client.PlayerOutlines;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.render.PlayerBoneEffect;
 import dev.kuruma.render.PlayerOutlineEffect;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -36,6 +39,15 @@ abstract class ModelFeatureRendererMixin {
         PlayerOutlines effect = RuntimeBridge.override(OverrideSlots.PLAYER_OUTLINES);
         if (effect != null && effect.look().color() >>> 24 != 0 && effect.allows(avatar)) {
             PlayerOutlineEffect.capture(submit, type, poseStack);
+        }
+        if (submit.model() instanceof PlayerModel model && !avatar.isInvisibleToPlayer) {
+            PlayerBones bones = RuntimeBridge.override(OverrideSlots.PLAYER_BONES);
+            if (bones != null) {
+                int color = bones.color(avatar.id);
+                if (color >>> 24 != 0) {
+                    PlayerBoneEffect.draw(poseStack, model, color, bones.width());
+                }
+            }
         }
     }
 }

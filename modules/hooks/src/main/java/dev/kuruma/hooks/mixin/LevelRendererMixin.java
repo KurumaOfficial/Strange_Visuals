@@ -50,6 +50,7 @@ abstract class LevelRendererMixin {
         ordinal = 2, shift = At.Shift.AFTER))
     private void kuruma$world(CallbackInfo callbackInfo, @Local PoseStack pose,
                               @Local(ordinal = 0) MultiBufferSource.BufferSource buffers) {
+        dev.kuruma.render.PlayerBoneEffect.flush();
         RuntimeBridge.renderWorld(pose, buffers, kuruma$frustum);
     }
 

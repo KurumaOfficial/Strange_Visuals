@@ -46,6 +46,8 @@ public final class OverrideSlots {
         new OverrideSlot<>("player_nameplates", PlayerNameplates.class);
     /** Glow from visible player silhouettes. */
     public static final OverrideSlot<PlayerOutlines> PLAYER_OUTLINES = new OverrideSlot<>("player_outlines", PlayerOutlines.class);
+    /** Player markers for Hitboxes' depth-tested skeleton. */
+    public static final OverrideSlot<PlayerBones> PLAYER_BONES = new OverrideSlot<>("player_bones", PlayerBones.class);
     /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
