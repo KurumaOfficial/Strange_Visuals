@@ -58,11 +58,12 @@ abstract class ItemInHandRendererMixin {
         target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
     private void kuruma$offset(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,
                                float swingProgress, ItemStack stack, float equipProgress, PoseStack pose,
-                               SubmitNodeCollector collector, int light, CallbackInfo callbackInfo) {
+                               SubmitNodeCollector collector, int light, CallbackInfo callbackInfo,
+                               @Local HumanoidArm renderedArm) {
         kuruma$swingReplaced = false;
         HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
         if (transform != null) {
-            transform.offset(pose, hand, stack);
+            transform.offset(pose, hand, stack, renderedArm);
         }
     }
 

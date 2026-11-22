@@ -6,12 +6,12 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 274 теста | зелёная | `.\gradlew.bat check` на Windows, 2026-11-21 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 275 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender` и `trails` | снимки 1920×1080 и тесты (ADR-0029–0047) |
+| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails` и модель рук `handtweaks` | снимки 1920×1080 и тесты (ADR-0029–0048) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1354,3 +1354,18 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   режим. Снимки 1920×1080 в `Docs/evidence/2026-11-21/system-player-trail/`.
   Первое лицо, отсечение стеной и время кадра отдельно не проверяли.
 - `check` зелёный, 274 теста и все четыре гейта.
+
+## 2026-11-22 — System: модель рук
+
+- В `handtweaks` добавлены преобразования правой и левой руки.
+  Применяются по видимой стороне, включая смену руки по клавише.
+  Сброс поз работает через общий тип действия меню `ActionSetting`
+  и не затрагивает остальные настройки (ADR-0048).
+- В Minecraft 1.21.11 на Windows проверены зеркало, разные позы,
+  визуальная смена стороны и сброс чисел. Снимки 1920×1080 в
+  `Docs/evidence/2026-11-22/system-viewmodel/`. Сброс вызван через
+  общий API. Клики по кнопке во всех стилях, карты и арбалет в игре
+  отдельно не проверяли.
+- `check` зелёный, 275 тестов и все четыре гейта.
+  Повторный прогон без неполного набора служебных переменных Git
+  проверил обе локальные ссылки `origin/legacy` и `origin/limbo`.

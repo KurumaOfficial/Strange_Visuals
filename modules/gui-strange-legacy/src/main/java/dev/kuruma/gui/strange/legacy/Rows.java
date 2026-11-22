@@ -2,6 +2,7 @@ package dev.kuruma.gui.strange.legacy;
 
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.kuruma.api.setting.ActionSetting;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.DynamicSelectSetting;
@@ -47,6 +48,7 @@ final class Rows {
         for (Setting<?> setting : settings) {
             Row row = switch (setting) {
                 case GroupSetting group -> group.hasToggle() ? new Toggle(group, group::value, group::set, screen) : null;
+                case ActionSetting action -> new Button(action, action::invoke, "", screen);
                 case BooleanSetting bool -> new Toggle(bool, bool::get, bool::set, screen);
                 case IntSetting number -> new Slider(number, number::get, value -> number.set(Math.round(value)),
                     number.min(), number.max(), true, screen);

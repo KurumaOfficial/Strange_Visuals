@@ -2,6 +2,7 @@ package dev.kuruma.gui.system;
 
 import dev.kuruma.api.anim.SystemCurves;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.kuruma.api.setting.ActionSetting;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.DynamicSelectSetting;
@@ -156,6 +157,7 @@ final class Controls {
     private static void add(List<Control> controls, Setting<?> setting, SystemScreen screen, Card card) {
         Supplier<String> name = () -> screen.lang(setting.nameKey());
         switch (setting) {
+            case ActionSetting action -> controls.add(new GroupButton(action, name, action::invoke));
             case GroupSetting group -> controls.add(group.hasToggle()
                 ? new ToggleGroup(group, name, () -> card.openGroup(group), screen)
                 : new GroupButton(group, name, () -> card.openGroup(group)));

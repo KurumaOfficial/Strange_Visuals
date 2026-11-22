@@ -1,5 +1,6 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.setting.ActionSetting;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.DynamicSelectSetting;
@@ -26,6 +27,7 @@ final class SettingRows {
     /** @return the row, or {@code null} for a kind of setting this menu cannot edit yet */
     static SettingRow create(Setting<?> setting, MenuHost host) {
         return switch (setting) {
+            case ActionSetting action -> new ActionRow(action, host);
             case BooleanSetting toggle -> new ToggleRow(toggle, host);
             case FloatSetting floating -> SliderRow.of(floating, host);
             case IntSetting integer -> SliderRow.of(integer, host);

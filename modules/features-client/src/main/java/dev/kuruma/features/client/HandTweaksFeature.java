@@ -15,6 +15,7 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
+import dev.kuruma.api.setting.Settings;
 import java.util.function.IntPredicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -76,24 +77,31 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final FloatSetting swingRotateX = settings().in(swingRotateGroup).floating("customswingrotatex", -60, -180, 180);
     private final FloatSetting swingRotateY = settings().in(swingRotateGroup).floating("customswingrotatey", 0, -180, 180);
     private final FloatSetting swingRotateZ = settings().in(swingRotateGroup).floating("customswingrotatez", 0, -180, 180);
-    private final GroupSetting mainPosition = settings().group("mainposition");
+    private final BooleanSetting systemViewModel = settings().bool("systemviewmodel", false);
+    private final GroupSetting viewModelSettings = settings().when(systemViewModel::get).group("systemmodel");
+    private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(systemViewModel::get)
+        .bool("systemmirror", true);
+    private final HandModel rightModel = HandModel.create(settings().in(viewModelSettings).when(systemViewModel::get), "systemright");
+    private final HandModel leftModel = HandModel.create(
+        settings().in(viewModelSettings).when(() -> systemViewModel.get() && !reflectViewModel.get()), "systemleft");
+    private final GroupSetting mainPosition = settings().when(() -> !systemViewModel.get()).group("mainposition");
     private final FloatSetting mainX = settings().in(mainPosition).floating("mainhandx", 0, -1, 1);
     private final FloatSetting mainY = settings().in(mainPosition).floating("mainhandy", 0, -1, 1);
     private final FloatSetting mainZ = settings().in(mainPosition).floating("mainhandz", 0, -2.5f, 2.5f);
-    private final GroupSetting mainRotation = settings().group("mainrotation");
+    private final GroupSetting mainRotation = settings().when(() -> !systemViewModel.get()).group("mainrotation");
     private final FloatSetting mainPitch = settings().in(mainRotation).floating("mainhandpitch", 0, -180, 180);
     private final FloatSetting mainYaw = settings().in(mainRotation).floating("mainhandyaw", 0, -180, 180);
     private final FloatSetting mainRoll = settings().in(mainRotation).floating("mainhandroll", 0, -180, 180);
-    private final FloatSetting mainScale = settings().floating("mainhandscale", 1, 0.1f, 2);
-    private final GroupSetting offPosition = settings().group("offposition");
+    private final FloatSetting mainScale = settings().when(() -> !systemViewModel.get()).floating("mainhandscale", 1, 0.1f, 2);
+    private final GroupSetting offPosition = settings().when(() -> !systemViewModel.get()).group("offposition");
     private final FloatSetting offX = settings().in(offPosition).floating("offhandx", 0, -1, 1);
     private final FloatSetting offY = settings().in(offPosition).floating("offhandy", 0, -1, 1);
     private final FloatSetting offZ = settings().in(offPosition).floating("offhandz", 0, -2.5f, 2.5f);
-    private final GroupSetting offRotation = settings().group("offrotation");
+    private final GroupSetting offRotation = settings().when(() -> !systemViewModel.get()).group("offrotation");
     private final FloatSetting offPitch = settings().in(offRotation).floating("offhandpitch", 0, -180, 180);
     private final FloatSetting offYaw = settings().in(offRotation).floating("offhandyaw", 0, -180, 180);
     private final FloatSetting offRoll = settings().in(offRotation).floating("offhandroll", 0, -180, 180);
-    private final FloatSetting offScale = settings().floating("offhandscale", 1, 0.1f, 2);
+    private final FloatSetting offScale = settings().when(() -> !systemViewModel.get()).floating("offhandscale", 1, 0.1f, 2);
     private final GroupSetting swapGroup = settings().group("swap");
     private final KeyBindSetting swapKey = settings().in(swapGroup).keyBind("swaphandkey", KeyBindSetting.UNBOUND);
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
@@ -109,6 +117,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         enableSwing.addListener(ignored -> systemMotion.reset());
         swingType.addListener(ignored -> systemMotion.reset());
         systemMainOnly.addListener(ignored -> systemMotion.reset());
+        settings().in(viewModelSettings).when(systemViewModel::get).action("systemmodelreset", () -> {
+            rightModel.reset();
+            leftModel.reset();
+        });
     }
 
     private boolean systemSwing() {
@@ -169,6 +181,43 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
     }
 
+    private record HandModel(FloatSetting x, FloatSetting y, FloatSetting z, FloatSetting size, FloatSetting pitch,
+                             FloatSetting yaw, FloatSetting roll) {
+
+        static HandModel create(Settings settings, String side) {
+            return new HandModel(
+                settings.floating(side + "x", 0f, -2f, 2f, 2),
+                settings.floating(side + "y", 0f, -2f, 2f, 2),
+                settings.floating(side + "z", 0f, -2f, 2f, 2),
+                settings.floating(side + "size", 1f, 0.1f, 3f, 2),
+                settings.floating(side + "pitch", 0f, -180f, 180f, 1),
+                settings.floating(side + "yaw", 0f, -180f, 180f, 1),
+                settings.floating(side + "roll", 0f, -180f, 180f, 1));
+        }
+
+        void apply(PoseStack pose, boolean reflected) {
+            float flip = reflected ? -1f : 1f;
+            pose.translate(x.get() * flip, y.get(), z.get());
+            turn(pose, Axis.XP, pitch.get());
+            turn(pose, Axis.YP, yaw.get() * flip);
+            turn(pose, Axis.ZP, roll.get() * flip);
+            float scale = size.get();
+            if (scale != 1f) {
+                pose.scale(scale, scale, scale);
+            }
+        }
+
+        void reset() {
+            x.reset();
+            y.reset();
+            z.reset();
+            size.reset();
+            pitch.reset();
+            yaw.reset();
+            roll.reset();
+        }
+    }
+
     private static boolean firstPerson(Minecraft minecraft) {
         return minecraft.player != null && minecraft.options.getCameraType().isFirstPerson();
     }
@@ -201,7 +250,21 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     }
 
     @Override
+    public void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm) {
+        if (!systemViewModel.get()) {
+            offset(pose, hand, stack);
+            return;
+        }
+        boolean reflected = renderedArm == HumanoidArm.LEFT && reflectViewModel.get();
+        HandModel model = renderedArm == HumanoidArm.RIGHT || reflected ? rightModel : leftModel;
+        model.apply(pose, reflected);
+    }
+
+    @Override
     public float scale(InteractionHand hand) {
+        if (systemViewModel.get()) {
+            return 1f;
+        }
         return hand == InteractionHand.MAIN_HAND ? mainScale.get() : offScale.get();
     }
 

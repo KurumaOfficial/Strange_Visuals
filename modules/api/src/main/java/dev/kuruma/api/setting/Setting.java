@@ -12,7 +12,7 @@ import java.util.function.Consumer;
  * @param <T> the value type; primitive-backed settings also offer an unboxed {@code get()}
  */
 public sealed interface Setting<T>
-    permits BooleanSetting, ColorSetting, DynamicSelectSetting, EnumSetting, FloatSetting, GroupSetting, IntSetting,
+    permits ActionSetting, BooleanSetting, ColorSetting, DynamicSelectSetting, EnumSetting, FloatSetting, GroupSetting, IntSetting,
         ItemThemesSetting, KeyBindSetting, MultiColorSetting, MultiSelectSetting, StringSetting {
 
     /** Stable machine id, unique within the owning feature. It is the config key. */

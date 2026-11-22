@@ -20,6 +20,11 @@ public interface HandTransform {
     default void offset(PoseStack pose, InteractionHand hand, ItemStack stack) {
     }
 
+    /** Moves the rendered hand, including changes linked to its physical side on screen. */
+    default void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm) {
+        offset(pose, hand, stack);
+    }
+
     /** The size the held item is drawn at; 1 for vanilla. */
     default float scale(InteractionHand hand) {
         return 1;

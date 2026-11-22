@@ -2,9 +2,11 @@ package dev.kuruma.core.config;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.setting.ActionSetting;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.DynamicSelectSetting;
@@ -66,6 +68,7 @@ public final class SettingCodec {
     /** The JSON form of the setting's current value. */
     public static JsonElement encode(Setting<?> setting) {
         return switch (setting) {
+            case ActionSetting ignored -> JsonNull.INSTANCE;
             case BooleanSetting s -> new JsonPrimitive(s.get());
             case IntSetting s -> new JsonPrimitive(s.get());
             case FloatSetting s -> new JsonPrimitive(s.get());
@@ -87,6 +90,7 @@ public final class SettingCodec {
      */
     public static Result decode(Setting<?> setting, JsonElement json) {
         Result result = switch (setting) {
+            case ActionSetting ignored -> Result.APPLIED;
             case BooleanSetting s -> decodeBoolean(s, json);
             case IntSetting s -> decodeInt(s, json);
             case FloatSetting s -> decodeFloat(s, json);

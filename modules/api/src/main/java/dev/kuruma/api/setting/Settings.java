@@ -117,6 +117,11 @@ public final class Settings {
         return declarations.view;
     }
 
+    /** A menu action with no value in the config. */
+    public ActionSetting action(String id, Runnable action) {
+        return declare(new ActionSetting(unpersisted().spec(id), action));
+    }
+
     public BooleanSetting bool(String id, boolean defaultValue) {
         return declare(new BooleanSetting(spec(id), defaultValue));
     }
