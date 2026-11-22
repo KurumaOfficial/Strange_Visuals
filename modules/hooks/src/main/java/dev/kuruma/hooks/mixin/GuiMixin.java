@@ -95,8 +95,15 @@ public abstract class GuiMixin {
 
     @Inject(method = "renderItemHotbar", at = @At("HEAD"), cancellable = true)
     private void kuruma$hotbar(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
-        if (hidden(VanillaHudElement.HOTBAR)) {
+        if (hidden(VanillaHudElement.HOTBAR) || RuntimeBridge.hideVanillaOverlay(OverlayEffect.HOTBAR_SLOTS)) {
             callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "renderChat", at = @At("HEAD"), cancellable = true)
+    private void kuruma$inactiveChat(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.INACTIVE_CHAT)) {
+            ci.cancel();
         }
     }
 

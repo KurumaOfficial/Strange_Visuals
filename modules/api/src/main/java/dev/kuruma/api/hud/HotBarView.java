@@ -14,6 +14,11 @@ public interface HotBarView extends HudView {
 
     StatusMode statusMode();
 
+    /** Whether the item slots and adjacent hotbar attack indicator are visible. */
+    default boolean showSlots() {
+        return true;
+    }
+
     boolean showBinds();
 
     boolean barsGlow();

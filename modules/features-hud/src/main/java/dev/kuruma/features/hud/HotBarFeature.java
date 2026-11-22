@@ -1,5 +1,8 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
@@ -34,6 +37,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
     private final BooleanSetting text = settings().when(this::bars).bool("barstext", true);
     private final BooleanSetting experience = settings().when(this::bars).bool("experiencebar", false);
     private VanillaHud vanilla;
+    private Overrides overrides;
 
     public HotBarFeature() {
         super("hotbar", FeatureCategory.HUD);
@@ -46,6 +50,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
     @Override
     public void onEnable(ServiceRegistry services) {
         vanilla = services.require(VanillaHud.class);
+        overrides = services.require(Overrides.class);
         for (VanillaHudElement element : REPLACED) {
             vanilla.hide(element);
         }
@@ -68,6 +73,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
             vanilla.show(element);
         }
         vanilla.show(VanillaHudElement.PLAYER_HEALTH);
+        overrides = null;
     }
 
     private static LocalPlayer player() {
@@ -77,6 +83,12 @@ public final class HotBarFeature extends Feature implements HotBarView {
     @Override
     public StatusMode statusMode() {
         return statusMode.value();
+    }
+
+    @Override
+    public boolean showSlots() {
+        var hidden = overrides == null ? null : overrides.get(OverrideSlots.HIDDEN_OVERLAYS);
+        return hidden == null || !hidden.effects().contains(OverlayEffect.HOTBAR_SLOTS);
     }
 
     @Override

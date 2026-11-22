@@ -56,28 +56,31 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         lastFrame = now;
         float x = box.x();
         float y = box.y();
-        float target = view.selectedSlot() * 20;
-        selected = Float.isNaN(selected) ? target : selected + (target - selected) * Math.min(1, frameTicks);
-
-        HudKit.panel(graphics, x - 0.5f, y - 0.5f, WIDTH + 1, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
-        Draw.bordered(graphics, x + selected + 1, y + 1, 20, 20, 2.25f, 3, 0, 0, theme.accent());
         Minecraft minecraft = Minecraft.getInstance();
-        for (int i = 0; i < 9; i++) {
-            float slotX = x + i * 20 + 2;
-            HudKit.item(graphics, view.slot(i), slotX, y + 2, 1, true);
-            if (view.showBinds()) {
-                String bind = view.bind(i);
-                if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
-                    Draw.text(graphics, FontFamily.INTER_BOLD, 6, bind.toUpperCase(Locale.ROOT), slotX + 1, y + 2 + 2 - 3,
-                        SoupPalette.description());
+        if (view.showSlots()) {
+            float target = view.selectedSlot() * 20;
+            selected = Float.isNaN(selected) ? target : selected + (target - selected) * Math.min(1, frameTicks);
+
+            HudKit.panel(graphics, x - 0.5f, y - 0.5f, WIDTH + 1, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
+            Draw.bordered(graphics, x + selected + 1, y + 1, 20, 20, 2.25f, 3, 0, 0, theme.accent());
+            for (int i = 0; i < 9; i++) {
+                float slotX = x + i * 20 + 2;
+                HudKit.item(graphics, view.slot(i), slotX, y + 2, 1, true);
+                if (view.showBinds()) {
+                    String bind = view.bind(i);
+                    if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
+                        Draw.text(graphics, FontFamily.INTER_BOLD, 6, bind.toUpperCase(Locale.ROOT), slotX + 1, y + 2 + 2 - 3,
+                            SoupPalette.description());
+                    }
                 }
             }
+            if (!view.offhand().isEmpty()) {
+                float offX = x + (view.rightHanded() ? -28 : 198);
+                HudKit.panel(graphics, offX - 2.5f, y + 2 - 2.5f, 23, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
+                HudKit.item(graphics, view.offhand(), offX, y + 2, 1, true);
+            }
         }
-        if (!view.offhand().isEmpty()) {
-            float offX = x + (view.rightHanded() ? -28 : 198);
-            HudKit.panel(graphics, offX - 2.5f, y + 2 - 2.5f, 23, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
-            HudKit.item(graphics, view.offhand(), offX, y + 2, 1, true);
-        }
+
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
         if (view.survival()) {

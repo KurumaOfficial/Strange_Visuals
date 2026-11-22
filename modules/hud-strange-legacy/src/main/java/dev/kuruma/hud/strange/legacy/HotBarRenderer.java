@@ -60,42 +60,45 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
         int centerX = screenWidth / 2;
-        float x = centerX - 91;
-        float y = screenHeight - 22;
-        kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
-        float selectedX = x + 1 + view.selectedSlot() * SLOT;
-        Kit.round(graphics, selectedX - 1, y, SLOT + 2, 22, 3, Kit.fade(0xD8FFFFFF, opacity));
-        Kit.round(graphics, selectedX - 0.5f, y + 0.5f, SLOT + 1, SLOT + 1, 2.5f, kit.main(185, opacity));
-        Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
-        for (int i = 0; i < 9; i++) {
-            Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19);
-            if (view.showBinds()) {
-                // The slot's key in the corner, as the hot bar element asks (ADR-0026).
-                String bind = view.bind(i);
-                if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
-                    Kit.text(graphics, 4, bind.toUpperCase(java.util.Locale.ROOT), centerX - 90 + i * 20 + 2, y + 5.5f,
-                        kit.text(190, opacity));
+        if (view.showSlots()) {
+            float x = centerX - 91;
+            float y = screenHeight - 22;
+            kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
+            float selectedX = x + 1 + view.selectedSlot() * SLOT;
+            Kit.round(graphics, selectedX - 1, y, SLOT + 2, 22, 3, Kit.fade(0xD8FFFFFF, opacity));
+            Kit.round(graphics, selectedX - 0.5f, y + 0.5f, SLOT + 1, SLOT + 1, 2.5f, kit.main(185, opacity));
+            Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
+            for (int i = 0; i < 9; i++) {
+                Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19);
+                if (view.showBinds()) {
+                    // The slot's key in the corner, as the hot bar element asks (ADR-0026).
+                    String bind = view.bind(i);
+                    if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
+                        Kit.text(graphics, 4, bind.toUpperCase(java.util.Locale.ROOT), centerX - 90 + i * 20 + 2, y + 5.5f,
+                            kit.text(190, opacity));
+                    }
+                }
+            }
+            if (!view.offhand().isEmpty()) {
+                // The offhand sits on the side of the arm that does not hold the main hand.
+                int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
+                kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
+                Kit.itemWithOverlay(graphics, view.offhand(), itemX, screenHeight - 19);
+            }
+            if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
+                float cooldown = minecraft.player.getAttackStrengthScale(0);
+                if (cooldown < 1) {
+                    int attackX = view.rightHanded() ? centerX + 97 : centerX - 113;
+                    int attackY = screenHeight - 20;
+                    Kit.round(graphics, attackX, attackY, 18, 18, 3, kit.background(220, opacity));
+                    int progress = Math.max(0, Math.min(18, (int) (cooldown * 19)));
+                    if (progress > 0) {
+                        Kit.round(graphics, attackX + 4, attackY + 18 - progress, 10, progress, 2, kit.main(210, opacity));
+                    }
                 }
             }
         }
-        if (!view.offhand().isEmpty()) {
-            // The offhand sits on the side of the arm that does not hold the main hand.
-            int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
-            kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
-            Kit.itemWithOverlay(graphics, view.offhand(), itemX, screenHeight - 19);
-        }
-        if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
-            float cooldown = minecraft.player.getAttackStrengthScale(0);
-            if (cooldown < 1) {
-                int attackX = view.rightHanded() ? centerX + 97 : centerX - 113;
-                int attackY = screenHeight - 20;
-                Kit.round(graphics, attackX, attackY, 18, 18, 3, kit.background(220, opacity));
-                int progress = Math.max(0, Math.min(18, (int) (cooldown * 19)));
-                if (progress > 0) {
-                    Kit.round(graphics, attackX + 4, attackY + 18 - progress, 10, progress, 2, kit.main(210, opacity));
-                }
-            }
-        }
+
         boolean bars = view.statusMode() == HotBarView.StatusMode.BARS && view.survival();
         vanilla(graphics, view, minecraft.font, screenWidth, screenHeight, !(bars && view.experienceBar()));
         float frames = clock.frames();

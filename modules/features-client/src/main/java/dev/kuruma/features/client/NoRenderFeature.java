@@ -49,6 +49,7 @@ public final class NoRenderFeature extends Feature {
     private final BooleanSetting systemFire = settings().in(system).bool("systemfire", true);
     private final BooleanSetting systemScoreboard = settings().in(system).bool("systemscoreboard", true);
     private final BooleanSetting systemHurt = settings().in(system).bool("systemhurt", true);
+    private final BooleanSetting cleanHud = settings().in(system).bool("systemcleanhud", false);
     private final Map<OverlayEffect, BooleanSetting> systemEffects = new EnumMap<>(OverlayEffect.class);
     private final List<Setting<?>> watched = settings().list();
     private final Consumer<Object> applyListener = value -> apply();
@@ -104,6 +105,10 @@ public final class NoRenderFeature extends Feature {
             EnumSet<OverlayEffect> effects = EnumSet.noneOf(OverlayEffect.class);
             if (systemScoreboard.get()) {
                 effects.add(OverlayEffect.SCOREBOARD);
+            }
+            if (cleanHud.get()) {
+                effects.add(OverlayEffect.HOTBAR_SLOTS);
+                effects.add(OverlayEffect.INACTIVE_CHAT);
             }
             systemEffects.forEach((effect, setting) -> {
                 if (setting.get()) {

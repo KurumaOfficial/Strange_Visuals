@@ -63,47 +63,49 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         float s = Look.scale();
         float u = 1 / s;
 
-        look.beginAt(graphics, centerX - 91, height - 22, opacity);
-        look.panel(0, 0, 182 * u, 22 * u, 8, 1);
-        look.control((1 + view.selectedSlot() * 20) * u, 1 * u, 20 * u, 20 * u, 6, 1);
-        boolean offhand = !view.offhand().isEmpty();
-        float offhandX = view.rightHanded() ? -29 : 189;
-        if (offhand) {
-            look.panel(offhandX * u, 0, 22 * u, 22 * u, 8, 1);
-        }
-        float attack = attack(minecraft);
-        float attackX = view.rightHanded() ? 188 : -24;
-        if (attack < 1) {
-            look.panel(attackX * u, 2 * u, 18 * u, 18 * u, 6, 1);
-            float filled = 14 * attack;
-            if (filled > 0.01f) {
-                look.fill((attackX + 4) * u, (18 - filled) * u, 10 * u, filled * u, 3, look.theme.accent() | 0xFF000000);
-            }
-        }
-        look.end();
-
-        for (int i = 0; i < 9; i++) {
-            int x = centerX - 90 + i * 20 + 2;
-            int y = height - 19;
-            ItemStack stack = view.slot(i);
-            graphics.renderItem(stack, x, y);
-            graphics.renderItemDecorations(minecraft.font, stack, x, y);
-        }
-        if (offhand) {
-            int x = centerX - 91 + (int) offhandX + 3;
-            graphics.renderItem(view.offhand(), x, height - 19);
-            graphics.renderItemDecorations(minecraft.font, view.offhand(), x, height - 19);
-        }
-        if (view.showBinds()) {
-            graphics.nextStratum();
+        if (view.showSlots()) {
             look.beginAt(graphics, centerX - 91, height - 22, opacity);
-            for (int i = 0; i < 9; i++) {
-                String bind = view.bind(i);
-                if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
-                    look.text(9, bind.toUpperCase(Locale.ROOT), (1 + i * 20 + 2) * u, 2 * u, Look.WHITE, 0.75f);
+            look.panel(0, 0, 182 * u, 22 * u, 8, 1);
+            look.control((1 + view.selectedSlot() * 20) * u, 1 * u, 20 * u, 20 * u, 6, 1);
+            boolean offhand = !view.offhand().isEmpty();
+            float offhandX = view.rightHanded() ? -29 : 189;
+            if (offhand) {
+                look.panel(offhandX * u, 0, 22 * u, 22 * u, 8, 1);
+            }
+            float attack = attack(minecraft);
+            float attackX = view.rightHanded() ? 188 : -24;
+            if (attack < 1) {
+                look.panel(attackX * u, 2 * u, 18 * u, 18 * u, 6, 1);
+                float filled = 14 * attack;
+                if (filled > 0.01f) {
+                    look.fill((attackX + 4) * u, (18 - filled) * u, 10 * u, filled * u, 3, look.theme.accent() | 0xFF000000);
                 }
             }
             look.end();
+
+            for (int i = 0; i < 9; i++) {
+                int x = centerX - 90 + i * 20 + 2;
+                int y = height - 19;
+                ItemStack stack = view.slot(i);
+                graphics.renderItem(stack, x, y);
+                graphics.renderItemDecorations(minecraft.font, stack, x, y);
+            }
+            if (offhand) {
+                int x = centerX - 91 + (int) offhandX + 3;
+                graphics.renderItem(view.offhand(), x, height - 19);
+                graphics.renderItemDecorations(minecraft.font, view.offhand(), x, height - 19);
+            }
+            if (view.showBinds()) {
+                graphics.nextStratum();
+                look.beginAt(graphics, centerX - 91, height - 22, opacity);
+                for (int i = 0; i < 9; i++) {
+                    String bind = view.bind(i);
+                    if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
+                        look.text(9, bind.toUpperCase(Locale.ROOT), (1 + i * 20 + 2) * u, 2 * u, Look.WHITE, 0.75f);
+                    }
+                }
+                look.end();
+            }
         }
 
         boolean bars = view.statusMode() == HotBarView.StatusMode.BARS && view.survival();

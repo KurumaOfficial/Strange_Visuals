@@ -118,6 +118,24 @@ class AspectRatioFeatureTest {
         assertNull(overrides.get(OverrideSlots.FIRE_OVERLAY));
     }
 
+    @Test
+    void cleanHudHidesOnlyTheSlotsAndClosedChatAlongsideOtherSystemSettings() {
+        NoRenderFeature feature = new NoRenderFeature();
+        feature.onEnable(services);
+        setting(feature, "variant").set(NoRenderFeature.Variant.SYSTEM);
+        var original = overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects();
+        assertFalse(original.contains(OverlayEffect.HOTBAR_SLOTS));
+        setting(feature, "systemcleanhud").set(true);
+        var active = overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects();
+        assertTrue(active.containsAll(original));
+        assertTrue(active.contains(OverlayEffect.HOTBAR_SLOTS));
+        assertTrue(active.contains(OverlayEffect.INACTIVE_CHAT));
+        assertEquals(original.size() + 2, active.size());
+        setting(feature, "systemcleanhud").set(false);
+        assertEquals(original, overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects());
+        feature.onDisable(services);
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> Setting<T> setting(Feature feature, String id) {
         return (Setting<T>) feature.setting(id).orElseThrow();

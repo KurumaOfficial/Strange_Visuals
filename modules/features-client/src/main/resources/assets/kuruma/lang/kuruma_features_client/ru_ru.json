@@ -31,6 +31,8 @@
   "setting.nofire.systemfire.desc": "Скрывать огонь от первого лица",
   "setting.nofire.systemscoreboard.name": "Таблица очков",
   "setting.nofire.systemscoreboard.desc": "Скрывать таблицу очков справа",
+  "setting.nofire.systemcleanhud.name": "Чистый HUD",
+  "setting.nofire.systemcleanhud.desc": "Скрывать слоты хотбара и закрытый чат во время игры",
   "setting.nofire.systemhurt.name": "Тряска при уроне",
   "setting.nofire.systemhurt.desc": "Убирать наклон камеры при уроне",
   "setting.nofire.systemwalkbob.name": "Покачивание камеры",

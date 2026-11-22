@@ -31,6 +31,8 @@
   "setting.nofire.systemfire.desc": "Hide the fire overlay in first person",
   "setting.nofire.systemscoreboard.name": "Scoreboard",
   "setting.nofire.systemscoreboard.desc": "Hide the sidebar scoreboard",
+  "setting.nofire.systemcleanhud.name": "Clean HUD",
+  "setting.nofire.systemcleanhud.desc": "Hide hotbar slots and closed chat while playing",
   "setting.nofire.systemhurt.name": "Hurt tilt",
   "setting.nofire.systemhurt.desc": "Hide the camera tilt when hurt",
   "setting.nofire.systemwalkbob.name": "View bobbing",
