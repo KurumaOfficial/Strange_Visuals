@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 300 тестов | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 301 тест | зелёная | `.\gradlew.bat check` на Windows, 2026-11-22 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
@@ -1602,3 +1602,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   `Docs/evidence/2026-11-22/kuruma-cape/`. Плащ Mojang,
   ресурспаки и внешний сервер не проверяли.
 - `check` зелёный, 300 тестов и все четыре гейта.
+
+## 2026-11-22 — Попугай на плече
+
+- В меню паузы добавлена категория питомцев. Попугай
+  использует модель Minecraft, четыре окраса System и выбор
+  плеча. Занятое плечо сохраняет настоящую птицу (ADR-0067).
+- В Minecraft 1.21.11 на Windows проверены оба плеча, два
+  окраса, вид в мире и снятие. Снимки 1920×1080 в
+  `Docs/evidence/2026-11-22/system-shoulder-parrot/`.
+  Остальные окрасы, езду и внешний сервер не проверяли.
+- `check` зелёный, 301 тест и все четыре гейта. B-COSM завершён.
