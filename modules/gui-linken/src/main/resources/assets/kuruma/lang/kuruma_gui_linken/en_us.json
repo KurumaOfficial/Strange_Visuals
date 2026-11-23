@@ -1,6 +1,8 @@
 {
   "style.gui.linken.name": "Linken",
   "style.gui.linken.desc": "Docked categories, a card grid and a settings inspector",
+  "style.gui.linken_panel.name": "Linken Panel",
+  "style.gui.linken_panel.desc": "A panel per category with its settings inside",
   "gui.linken.bind": "Key",
   "gui.linken.choose": "Choose",
   "gui.linken.configs": "Configs",

@@ -74,6 +74,7 @@ class StyleParityTest {
             "gui-b" to listOf("import dev.kuruma.render.menu.SettingRows;"),
             "gui-c" to listOf("return new CatalogMenuScreen(context, paint, layout, prefix);"),
             "gui-d" to listOf("import dev.kuruma.render.menu.CatalogMenuScreen;"),
+            "gui-e" to listOf("return new PanelMenuScreen(context, paint, prefix);"),
         )
         val gaps = StyleParity.guiGaps(setOf("ColorSetting"), styles, "case ColorSetting color -> row(color);")
         assertEquals(listOf("gui-b ColorSetting.*", "gui-d ColorSetting.*"), gaps.map { it.toString() })

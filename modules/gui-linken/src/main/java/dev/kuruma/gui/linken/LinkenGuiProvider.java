@@ -6,23 +6,33 @@ import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.render.menu.CatalogMenuScreen;
 import dev.kuruma.render.menu.MenuOverlays;
+import dev.kuruma.render.menu.PanelMenuScreen;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Registers the docked Linken layout and its overlays. */
+/** Registers Linken's two click-menu layouts - the docked one and the category panels - and their overlays. */
 public final class LinkenGuiProvider implements GuiThemeProvider {
+
+    private static final String PREFIX = "gui.linken.";
 
     @Override
     public List<GuiTheme> provideThemes() {
-        return List.of(new Theme());
+        GuiOverlayRenderer overlays = new MenuOverlays(new LinkenPaint(), null);
+        return List.of(new Theme("linken", overlays), new Theme("linken_panel", overlays));
     }
 
     private static final class Theme implements GuiTheme {
-        private final GuiOverlayRenderer overlays = new MenuOverlays(new LinkenPaint(), null);
+        private final String id;
+        private final GuiOverlayRenderer overlays;
+
+        Theme(String id, GuiOverlayRenderer overlays) {
+            this.id = id;
+            this.overlays = overlays;
+        }
 
         @Override
         public String id() {
-            return "linken";
+            return id;
         }
 
         @Override
@@ -32,17 +42,19 @@ public final class LinkenGuiProvider implements GuiThemeProvider {
 
         @Override
         public String nameKey() {
-            return "style.gui.linken.name";
+            return "style.gui." + id + ".name";
         }
 
         @Override
         public String descriptionKey() {
-            return "style.gui.linken.desc";
+            return "style.gui." + id + ".desc";
         }
 
         @Override
         public Screen createScreen(GuiThemeContext context) {
-            return new CatalogMenuScreen(context, new LinkenPaint(), CatalogMenuScreen.Layout.LINKEN, "gui.linken.");
+            return id.equals("linken")
+                ? new CatalogMenuScreen(context, new LinkenPaint(), CatalogMenuScreen.Layout.LINKEN, PREFIX)
+                : new PanelMenuScreen(context, new LinkenPaint(), PREFIX);
         }
 
         @Override

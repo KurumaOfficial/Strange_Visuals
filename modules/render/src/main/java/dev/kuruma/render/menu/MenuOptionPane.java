@@ -4,21 +4,28 @@ import dev.kuruma.api.feature.Feature;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The selected feature's settings and the scroll position of their pane. */
+/** The selected feature's settings in one or two columns, and the scroll position of their pane. */
 final class MenuOptionPane {
 
     private static final int SECOND_COLUMN = 112;
     private static final int TOP_INSET = 2;
     private final MenuWidgetHost host;
     private final Panel bounds;
+    private final boolean twoColumns;
     private final List<Row> left = new ArrayList<>();
     private final List<Row> right = new ArrayList<>();
     private Feature feature;
     private float scroll;
 
     MenuOptionPane(MenuWidgetHost host, Panel bounds) {
+        this(host, bounds, true);
+    }
+
+    /** A pane whose rows go alternately into two columns 112 apart, or all into one. */
+    MenuOptionPane(MenuWidgetHost host, Panel bounds, boolean twoColumns) {
         this.host = host;
         this.bounds = bounds;
+        this.twoColumns = twoColumns;
     }
 
     void select(Feature selected) {
@@ -34,9 +41,14 @@ final class MenuOptionPane {
             boolean first = true;
             for (Row row : SettingRows.of(selected.settingList(), host)) {
                 (first ? left : right).add(row);
-                first = !first;
+                first = !first || !twoColumns;
             }
         }
+    }
+
+    /** The feature whose settings the pane shows, or {@code null}. */
+    Feature feature() {
+        return feature;
     }
 
     void draw(MenuPaint paint, double mouseX, double mouseY) {

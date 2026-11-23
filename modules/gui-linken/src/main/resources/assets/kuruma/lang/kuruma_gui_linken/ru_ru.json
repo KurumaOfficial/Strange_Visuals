@@ -1,6 +1,8 @@
 {
   "style.gui.linken.name": "Linken",
   "style.gui.linken.desc": "Док категорий, сетка карточек и панель настроек",
+  "style.gui.linken_panel.name": "Linken Panel",
+  "style.gui.linken_panel.desc": "Панель на каждую категорию, настройки внутри панели",
   "gui.linken.bind": "Клавиша",
   "gui.linken.choose": "Выберите",
   "gui.linken.configs": "Конфиги",

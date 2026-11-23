@@ -1,6 +1,5 @@
 package dev.kuruma.render.menu;
 
-import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.ClientTheme.MenuBlur;
 import dev.kuruma.api.client.ClientTheme.MenuClose;
 import dev.kuruma.api.client.ConfigProfiles;
@@ -20,7 +19,6 @@ import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
-import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import java.util.ArrayList;
@@ -38,7 +36,6 @@ import org.lwjgl.glfw.GLFW;
 public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
 
     private static final int STEP = 26;
-    private static final int CARD_HEIGHT = 22;
     private static final int RAIL_STEP = 28;
     private static final int RAIL_TOP = 49;
     private static final int RAIL_X = 461;
@@ -106,8 +103,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     private final MenuOptionPane settings;
     private final NamesPage friends;
     private final NamesPage profiles;
-    private final List<SelectOption> guiStyles;
-    private final List<SelectOption> hudStyles;
+    private final ThemesPage themes;
     private final List<Feature> features = new ArrayList<>();
     private final List<FeatureCategory> categories = new ArrayList<>();
     private final Map<String, String> widgetKeys = new HashMap<>();
@@ -151,8 +147,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
-        this.guiStyles = context.styles().guiThemeOptions();
-        this.hudStyles = context.styles().hudThemeOptions();
+        this.themes = new ThemesPage(this, context, this);
         for (FeatureCategory kind : FeatureCategory.values()) {
             if (catalog.all().stream().anyMatch(feature -> feature.visibleInMenu() && feature.category() == kind)) {
                 categories.add(kind);
@@ -363,7 +358,8 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
         } else if (page == Page.ITEMS) {
             contentHeight = items.draw(paint, left, top, layout.content.y() + 22, layout.content.height() - 22, pointerX, pointerY);
         } else {
-            contentHeight = drawThemes(left, top);
+            contentHeight = themes.draw(paint, left, top, layout.content.y() + 22, layout.content.bottom(), pointerX,
+                pointerY);
         }
         paint.graphics().disableScissor();
         clampContent();
@@ -387,52 +383,6 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
         }
         paint.line(layout.content.x() + 4, settingsBounds.y() - 3, layout.content.right() - 2, settingsBounds.y() - 3, paint.cardBorder());
         settings.draw(paint, pointerX, pointerY);
-    }
-
-    private float drawThemes(int x, float top) {
-        ClientTheme theme = context.theme();
-        List<ClientTheme.Choice> choices = theme.choices();
-        drawStyles(x, top + 12, "menu_style", guiStyles, context.styles().activeGuiTheme());
-        if (!hudStyles.isEmpty()) {
-            drawStyles(x, top + hudStyleOffset(), "hud_style", hudStyles, context.styles().activeHudTheme());
-        }
-        top += themePaletteOffset();
-        paint.text(7, widgetText("palette"), x + 2, top - 4, paint.text());
-        for (int i = 0; i < choices.size(); i++) {
-            ClientTheme.Choice choice = choices.get(i);
-            float y = top + i * STEP;
-            if (y + CARD_HEIGHT <= layout.content.y() + 22 || y >= layout.content.bottom()) {
-                continue;
-            }
-            drawThemeChoice(x, y, lang(choice.nameKey()), choice.id().equals(theme.chosen()));
-            paint.rect(x + 6, y + 6, 10, 10, 2.5f, choice.palette().mainGui());
-        }
-        return themePaletteOffset() + choices.size() * STEP;
-    }
-
-    private void drawThemeChoice(int x, float y, String label, boolean active) {
-        boolean over = hover(x, y, 211, CARD_HEIGHT);
-        paint.panel(x, y, 211, CARD_HEIGHT, 5, MenuPaint.alpha(paint.main(), active || over ? 215 : 120));
-        paint.text(8, label, x + 22, y + 14, active ? paint.accent() : paint.text());
-    }
-
-    private void drawStyles(int x, float top, String label, List<SelectOption> options, String active) {
-        paint.text(7, widgetText(label), x + 2, top - 4, paint.text());
-        for (int i = 0; i < options.size(); i++) {
-            float y = top + i * STEP;
-            if (y + CARD_HEIGHT > layout.content.y() + 22 && y < layout.content.bottom()) {
-                SelectOption option = options.get(i);
-                drawThemeChoice(x, y, lang(option.labelKey()), option.id().equals(active));
-            }
-        }
-    }
-
-    private int hudStyleOffset() {
-        return 26 + guiStyles.size() * STEP;
-    }
-
-    private int themePaletteOffset() {
-        return hudStyleOffset() + (hudStyles.isEmpty() ? 0 : 14 + hudStyles.size() * STEP);
     }
 
     @Override
@@ -520,37 +470,9 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             if (items.click(x, y, left, pageTop(), button)) {
                 show(Page.FEATURES);
             }
-        } else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && x >= left && x < left + 211) {
-            chooseTheme(y - pageTop());
+        } else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && x >= left && x < left + ThemesPage.CARD_WIDTH) {
+            themes.choose(y - pageTop());
         }
-    }
-
-    private void chooseTheme(double y) {
-        if (y < hudStyleOffset()) {
-            int index = choiceIndex(y - 12, guiStyles.size());
-            if (index >= 0) {
-                MenuStylePicker.select(guiStyles.get(index).id(), context, this);
-            }
-            return;
-        }
-        if (y < themePaletteOffset()) {
-            int index = choiceIndex(y - hudStyleOffset(), hudStyles.size());
-            if (index >= 0) {
-                context.styles().setActiveHudTheme(hudStyles.get(index).id());
-            }
-            return;
-        }
-        ClientTheme theme = context.theme();
-        List<ClientTheme.Choice> choices = theme.choices();
-        int index = choiceIndex(y - themePaletteOffset(), choices.size());
-        if (index >= 0) {
-            theme.choose(choices.get(index).id());
-        }
-    }
-
-    private static int choiceIndex(double y, int size) {
-        int index = (int) (y / STEP);
-        return y >= 0 && index < size && y - index * STEP < CARD_HEIGHT ? index : -1;
     }
 
     @Override
