@@ -1,6 +1,6 @@
 # Журнал фаз
 
-## Состояние на 2026-11-21
+## Состояние на 2026-11-23
 
 Единственный источник текущего статуса; ниже — журнал, только дописывается.
 
@@ -11,7 +11,9 @@
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
-| Функции System (DENTO) | перенос по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов `camtweaks` `nametags` и `playeroutlines` | снимки 1920×1080 и тесты (ADR-0029–0061) |
+| Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
+| Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
+| Производительность | A/B System HUD, GPU-замер руки, оптимизация LiquidGlass | Ryzen 7 7700X и RTX 5070, [результаты](../perf/2026-11-23.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1626,3 +1628,19 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   во всех трёх парах. Творчество и контейнеры отдельно
   не проверяли.
 - `check` зелёный, 302 теста и все четыре гейта.
+
+## 2026-11-23 — B-PERF на ПК владельца
+
+- На Windows с RTX 5070 проведены замеры одной сцены 1280×720
+  с обычным HUD, System HUD и System HandsShader LiquidGlass.
+  Медиана GPU-прохода руки составила 0,015 мс без шейдера
+  и 0,061 мс с ним.
+- Переиспользованы привязки текстур LiquidGlass, упаковка
+  радиуса панели выполняется один раз. На меню из 147 привязок
+  на кадр контрольная экономия составила 5,74 КиБ/кадр.
+  Ускорение FPS не подтверждено. В контрольном запуске совпали
+  все 921 600 RGB-пикселей кадра в каждой из двух пар.
+- Сверка восьми сценариев шейдера дала 0 ошибок RGBA.
+  Полный `check` зелёный, 302 теста и все четыре гейта.
+  Смена разрешения и другие GPU не проверены.
+  [Протокол и снимки](../perf/2026-11-23.md)

@@ -26,13 +26,12 @@ final class SystemRectElement implements GuiElementRenderState {
     private float margin;
     private float width;
     private float height;
-    private int radiusBits;
     private int widthBits;
     private int heightBits;
     private float control;
     private float bracket;
     private float swatch;
-    private int swatchColor;
+    private int vertexColor;
     private float alpha;
     private ScreenRectangle scissor;
     private ScreenRectangle bounds;
@@ -60,13 +59,15 @@ final class SystemRectElement implements GuiElementRenderState {
         this.margin = margin;
         this.width = width;
         this.height = height;
-        this.radiusBits = Float.floatToRawIntBits(radius);
         this.widthBits = Float.floatToRawIntBits(width);
         this.heightBits = Float.floatToRawIntBits(height);
         this.control = kind == 1 ? 1.0f : kind == 5 ? -1.0f : 0.0f;
         this.bracket = kind == 2 ? 1.0f : 0.0f;
         this.swatch = kind == 3 ? 1.0f : kind == 4 ? -1.0f : 0.0f;
-        this.swatchColor = color;
+        // The radius's bits as the four colour bytes: red holds the lowest.
+        int radiusBits = Float.floatToRawIntBits(radius);
+        this.vertexColor = swatch != 0 ? color : radiusBits >>> 24 << 24 | (radiusBits & 0xFF) << 16
+            | (radiusBits >>> 8 & 0xFF) << 8 | radiusBits >>> 16 & 0xFF;
         this.alpha = alpha;
         this.bounds = ElementBounds.of(this.pose, x - margin, y - margin, x + width + margin, y + height + margin,
             scissor, bounds);
@@ -96,11 +97,8 @@ final class SystemRectElement implements GuiElementRenderState {
     }
 
     private void vertex(VertexConsumer consumer, float positionX, float positionY, float localX, float localY) {
-        // The radius's bits as the four colour bytes: red holds the lowest.
-        int argb = swatch != 0 ? swatchColor : radiusBits >>> 24 << 24 | (radiusBits & 0xFF) << 16
-            | (radiusBits >>> 8 & 0xFF) << 8 | radiusBits >>> 16 & 0xFF;
         consumer.addVertexWith2DPose(pose, positionX, positionY)
-            .setColor(argb)
+            .setColor(vertexColor)
             .setUv(localX, localY)
             .setUv1((short) widthBits, (short) (widthBits >>> 16))
             .setUv2((short) heightBits, (short) (heightBits >>> 16))

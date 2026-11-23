@@ -35,6 +35,7 @@ public final class GuiFrame {
         TEXTURED.reset();
         SYSTEM_RECTS.reset();
         SYSTEM_TEXTS.reset();
+        GlassBackdrop.frameFinished();
         Fonts.frameFinished();
     }
 

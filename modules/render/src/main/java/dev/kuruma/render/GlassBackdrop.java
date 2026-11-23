@@ -32,6 +32,10 @@ public final class GlassBackdrop {
     private static GpuTexture texture;
     private static GpuTextureView view;
     private static GpuSampler sampler;
+    private static GpuTextureView boundTheme;
+    private static GpuSampler boundThemeSampler;
+    private static TextureSetup boundTextures;
+    private static boolean requested;
     private static int[] cuts = new int[16];
 
     private GlassBackdrop() {
@@ -43,7 +47,18 @@ public final class GlassBackdrop {
         if (texture == null || texture.getWidth(0) != target.width || texture.getHeight(0) != target.height) {
             allocate(target.width, target.height);
         }
-        return TextureSetup.doubleTexture(view, sampler, theme, themeSampler);
+        if (boundTextures == null || boundTheme != theme || boundThemeSampler != themeSampler) {
+            boundTheme = theme;
+            boundThemeSampler = themeSampler;
+            boundTextures = TextureSetup.doubleTexture(view, sampler, theme, themeSampler);
+        }
+        requested = true;
+        return boundTextures;
+    }
+
+    /** Clears this frame's request when the GUI element pools are reset. */
+    static void frameFinished() {
+        requested = false;
     }
 
     /**
@@ -52,6 +67,9 @@ public final class GlassBackdrop {
      * {@code -1}.
      */
     public static int[] cuts(List<?> draws, int from, int to) {
+        if (!requested) {
+            return null;
+        }
         int count = 0;
         for (int i = from; i < to; i++) {
             if (isGlass(((GuiRenderer.Draw) draws.get(i)).pipeline())) {
@@ -93,5 +111,6 @@ public final class GlassBackdrop {
             GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8, width, height, 1, 1);
         view = device.createTextureView(texture);
         sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        boundTextures = null;
     }
 }
