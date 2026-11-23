@@ -1,0 +1,26 @@
+allprojects {
+    afterEvaluate { p ->
+        p.sourceSets.main.java.srcDir('tools/validation/java')
+        boolean sodium = !p.hasProperty('validationNoSodium')
+        if (sodium) p.dependencies.add('modLocalRuntime', p.files(p.findProperty('validationSodiumJar') ?:
+                'E:/Programms/Minecraft/game/mods/sodium-fabric-0.6.13-mc1.21.4(1).jar'))
+        p.tasks.named('processResources').configure {
+            outputs.upToDateWhen { false }
+            doLast {
+                def manifest = new File(destinationDir, 'fabric.mod.json')
+                def json = new groovy.json.JsonSlurper().parse(manifest)
+                json.entrypoints.client.add('validation.ClientSmoke')
+                manifest.text = groovy.json.JsonOutput.toJson(json)
+            }
+        }
+        p.loom.runs.client {
+            vmArg '-Dlv.tg.crash.enabled=false'
+            vmArg '-Djava.awt.headless=true'
+            vmArg "-Dvalidation.sodium=${sodium}"
+            programArg '--width'
+            programArg '1100'
+            programArg '--height'
+            programArg '760'
+        }
+    }
+}

@@ -1,0 +1,49 @@
+/* SVG sprite helpers — icons.svg */
+
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.icon use {
+  fill: currentColor;
+}
+
+.icon--section {
+  width: var(--section-chip);
+  height: var(--section-chip);
+  color: var(--purple-section);
+}
+
+.icon--tab {
+  width: var(--tab-icon);
+  height: var(--tab-icon);
+}
+
+.icon--header {
+  width: 14px;
+  height: 14px;
+  color: #fff;
+}
+
+.icon--badge {
+  width: 10px;
+  height: 10px;
+  color: var(--purple-section);
+}
+
+.icon--card {
+  width: 100%;
+  height: 100%;
+}
+
+.icon--close {
+  width: 12px;
+  height: 12px;
+}
+
+.icon--check {
+  width: 12px;
+  height: 12px;
+  color: #fff;
+}

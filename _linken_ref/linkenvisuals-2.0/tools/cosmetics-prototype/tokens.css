@@ -1,0 +1,108 @@
+/**
+ * Design tokens — sampled from assets/reference/cosmetics-mockup.png (1024×682)
+ * Python/PIL region sampling — not hand-picked approximations
+ */
+:root {
+  --design-w: 1120px;
+  --design-h: 700px;
+
+  /* Sampled accent purples */
+  --purple: #7752d6;           /* card selected border */
+  --purple-bright: #bc92ff;    /* header chip highlight */
+  --purple-tab: #6848b5;       /* active tab mid */
+  --purple-tab-deep: #6246ad;  /* active tab bottom */
+  --purple-section: #9b87f5;
+  --purple-muted: #9b87f5;
+
+  --lavender-rgb: 119, 82, 214;
+  --lavender-bright-rgb: 188, 146, 255;
+  --lavender-deep-rgb: 104, 77, 180;
+  --lavender-dark-rgb: 98, 70, 173;
+  --lavender-section-rgb: 142, 113, 210;
+
+  --text-title: #c49aff;       /* COSMETICS title */
+  --text-title-glow: rgba(196, 154, 255, 0.24);
+  --text-primary: #ffffff;
+  --text-subtitle: #686679;    /* subtitle grey from mockup */
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-tab-active: #ffffff;
+  --text-tab-idle: #9ca3af;
+
+  --bg-modal: rgba(26, 22, 37, 0.92);  /* #1a1625 */
+  --bg-panel: rgba(33, 31, 47, 0.72);  /* #211f2f */
+  --bg-viewport: #080612;
+  --bg-card: #1b1b26;
+  --bg-tab-idle: #272535;
+  --chip-bg: linear-gradient(135deg, #bc92ff 0%, #6246ad 100%);
+
+  --glow-modal:
+    0 0 0 1px rgba(var(--lavender-rgb), 0.28),
+    0 0 24px rgba(var(--lavender-rgb), 0.14),
+    0 0 64px rgba(var(--lavender-dark-rgb), 0.1);
+
+  --purple-tab-top: #684db4;
+  --purple-tab-mid: #6848b5;
+  --purple-tab-bottom: #6246ad;
+  --purple-tab-border: rgba(var(--lavender-bright-rgb), 0.22);
+  --purple-tab-icon-active: #ffffff;
+  --purple-tab-icon-idle: #9ca3af;
+
+  --glow-tab-active:
+    0 0 0 1px rgba(var(--lavender-bright-rgb), 0.16),
+    0 0 14px rgba(var(--lavender-deep-rgb), 0.24);
+
+  --glow-card-selected:
+    0 0 0 1.5px rgba(var(--lavender-rgb), 0.85),
+    0 0 16px rgba(var(--lavender-rgb), 0.42),
+    0 0 36px rgba(var(--lavender-deep-rgb), 0.2);
+
+  /* Layout — 25% / 35% / 40% */
+  --outer-radius: 24px;
+  --outer-pad: 34px;
+  --header-h: 76px;
+  --content-bottom-pad: 28px;
+
+  --sidebar-w: 255px;
+  --preview-w: 357px;
+  --grid-w: 408px;
+  --col-gap: 16px;
+
+  --tab-h: 64px;
+  --tab-gap: 10px;
+  --tab-radius: 6px;
+  --tab-check: 22px;
+
+  --col-panel-pad: 12px;
+  --grid-pad: 10px;
+  --grid-gap: 14px;
+
+  --card-h: 178px;
+  --card-radius: 8px;
+  --icon-well: 52px;
+  --inset-radius: 8px;
+  --col-panel-radius: 10px;
+  --close-size: 30px;
+
+  --toggle-w: 34px;
+  --toggle-h: 18px;
+
+  /* Typography */
+  --font-title: 17px;
+  --font-subtitle: 11px;
+  --font-section: 13px;
+  --font-tab: 12px;
+  --font-card-title: 12px;
+  --font-card-desc: 10px;
+  --font-badge-name: 11px;
+  --font-badge-time: 9px;
+  --font-wings-tint: 10px;
+
+  --header-chip: 30px;
+  --section-chip: 16px;
+  --section-gap: 10px;
+  --tab-icon: 20px;
+
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}

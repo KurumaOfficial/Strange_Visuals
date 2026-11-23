@@ -1,0 +1,32 @@
+{
+  "branch": "codex/references",
+  "archive_inputs": [
+    {
+      "path": "_strange_ref/2.0",
+      "filename": "StrangeVisuals-1.21.11 (2).zip",
+      "size": 279136289,
+      "sha256": "79b028e76d52d8d2690c306dd355739430f6e7ca306d3d8aa4ad8f64ad3d4127"
+    },
+    {
+      "path": "_pulse_ref",
+      "filename": "PulseVisuals_Halloween.zip",
+      "size": 483482,
+      "sha256": "c7d8d71e972a8b0b855864c7e4e9615d9900b6bee3d68695e161b2782a0a32d9"
+    },
+    {
+      "path": "_linken_ref/linkenvisuals-2.0",
+      "filename": "визу34алы.rar",
+      "size": 828454415,
+      "sha256": "91b491a7cda9c21a48923e6b82a9f77aa64b1df8c815b294e097e201f79eb60c"
+    }
+  ],
+  "files_by_directory": {
+    "_soup_ref": 573,
+    "_dento_ref": 734,
+    "_strange_ref": 1585,
+    "samples": 7,
+    "_pulse_ref": 43,
+    "_linken_ref": 1193
+  },
+  "reference_bytes": 287688695
+}

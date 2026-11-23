@@ -1,0 +1,295 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.guardsquare:proguard-gradle:7.6.1'
+    }
+}
+
+plugins {
+    id 'fabric-loom' version '1.16.2'
+    id 'maven-publish'
+    id 'com.gradleup.shadow' version '9.0.0-beta15'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+configurations {
+    libImpl
+    modImpl
+}
+
+repositories {
+    // Локальный репозиторий для вшитых сторонних модов. Loom отказывается вкладывать
+    // include files(...) («not a module component and has no capabilities») — ему нужны
+    // настоящие координаты, поэтому джарка лежит в maven-раскладке. metadataSources
+    // artifact() — потому что .pom рядом нет и не нужен.
+    maven {
+        name = "vendored"
+        url = uri("${rootDir}/libs/maven")
+        metadataSources { artifact() }
+    }
+    mavenCentral()
+    maven { url "https://maven.meteordev.org/releases" }
+    maven { url "https://maven.meteordev.org" }
+    maven { url "https://jitpack.io" }
+    maven { url "https://packages.jetbrains.team/maven/p/skija/maven" }
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:${project.minecraft_version}")
+    mappings("net.fabricmc:yarn:${project.yarn_mappings}:v2")
+    modImplementation("net.fabricmc:fabric-loader:${project.loader_version}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
+    // WaveyCapes (Protective License) НЕ подключаем как зависимость (не редистрибутим). Для dev-теста
+    // кладём его jar в run/mods — там Fabric сам разворачивает вложенные jar'ы (JiJ). В игре пользователя
+    // ставится отдельным модом в mods/. Волна применяется к любому плащу, включая FBO-плащ linken.
+    // In-Game Account Switcher вшивается jar-in-jar: Fabric грузит его как вложенный мод,
+    // отдельный файл в mods/ больше не нужен. Только include — НЕ implementation и НЕ shadow,
+    // иначе классы ru.vidtu.ias распакуются в основной jar и попадут под ProGuard, а это и
+    // сломает энтрипоинт по имени, и нарушит LGPL-3.0, под которой мод распространяется.
+    // IasBridge находит его через FabricLoader.isModLoaded("ias") — код менять не требуется.
+    include "ru.vidtu:ias:9.0.7+1.21.4-fabric"
+    include implementation("meteordevelopment:orbit:0.2.3")
+    implementation(files("libs/MediaPlayerInfo-0.1.0.jar"))
+    shadow(files("libs/MediaPlayerInfo-0.1.0.jar"))
+    include implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.25")
+    include implementation("net.java.dev.jna:jna:5.15.0")
+    include implementation("net.java.dev.jna:jna-platform:5.15.0")
+    include implementation("org.jetbrains.skija:skija-shared:0.93.6")
+    include implementation("org.jetbrains.skija:skija-windows:0.93.6")
+    include implementation("org.jetbrains.skija:skija-macos-arm64:0.93.6")
+    include implementation("org.jetbrains.skija:skija-macos-x64:0.93.6")
+    compileOnly("org.projectlombok:lombok:1.18.38")
+    annotationProcessor("org.projectlombok:lombok:1.18.38")
+    annotationProcessor("net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7")
+    annotationProcessor("net.fabricmc:fabric-mixin-compile-extensions:0.6.0")
+    testImplementation(platform("org.junit:junit-bom:5.10.2"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    // Gradle 9 больше не тянет лаунчер платформы транзитивно — без него тест-раннер не стартует.
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    filteringCharset = "UTF-8"
+}
+
+test {
+    useJUnitPlatform()
+}
+
+def targetJavaVersion = 21
+java {
+    sourceCompatibility = JavaVersion.toVersion(targetJavaVersion)
+    targetCompatibility = JavaVersion.toVersion(targetJavaVersion)
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    withSourcesJar()
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/linkenvisuals.accesswidener")
+    mixin {
+        defaultRefmapName = "linkenvisuals.refmap.json"
+        useLegacyMixinAp = true
+    }
+    runs {
+        client {
+            vmArg "-Doshi.util.wmi.timeout=1000"
+        }
+    }
+}
+configurations.libImpl.dependencies.each {
+    implementation(it)
+}
+
+configurations.modImpl.dependencies.each {
+    modImplementation(it)
+    include(it)
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+
+    filesMatching("fabric.mod.json") {
+        expand(
+                "version": project.version,
+                "minecraft_version": project.minecraft_version,
+                "loader_version": project.loader_version
+        )
+    }
+
+    exclude("natives/**")
+    exclude("assets/linkenvisuals/noviygod/**")
+
+    from("src/main/resources/assets/linkenvisuals/noviygod/items") {
+        into("assets/linkenvisuals/items/noviygod")
+    }
+    from("src/main/resources/assets/linkenvisuals/noviygod/models/item") {
+        into("assets/linkenvisuals/models/item/noviygod")
+    }
+    from("src/main/resources/assets/linkenvisuals/noviygod/textures") {
+        into("assets/linkenvisuals/textures")
+    }
+}
+
+
+jar {
+    from("LICENSE.txt") {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+    from {
+        configurations.libImpl.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+}
+
+shadowJar {
+    exclude("org/objectweb/**")
+    configurations = [project.configurations.shadow]
+    archiveClassifier.set("dev")
+}
+
+remapJar {
+    dependsOn(shadowJar)
+    inputFile = tasks.shadowJar.archiveFile
+}
+
+tasks.register('obfuscateJar', proguard.gradle.ProGuardTask) {
+    group = 'build'
+    description = 'Builds an obfuscated distribution jar while keeping Fabric entrypoints and mixins runnable.'
+
+    dependsOn(remapJar)
+
+    def inputJar = remapJar.archiveFile.get().asFile
+    def outputJar = layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}-obf.jar").get().asFile
+
+    injars inputJar
+    outjars outputJar
+
+    if (System.getProperty('java.version').startsWith('1.')) {
+        libraryjars "${System.getProperty('java.home')}/lib/rt.jar"
+    } else {
+        libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
+        libraryjars "${System.getProperty('java.home')}/jmods/java.desktop.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
+        libraryjars "${System.getProperty('java.home')}/jmods/java.logging.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
+        libraryjars "${System.getProperty('java.home')}/jmods/java.management.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
+    }
+
+    dontshrink
+    dontoptimize
+    ignorewarnings
+    dontnote
+    adaptclassstrings
+    dontusemixedcaseclassnames
+    useuniqueclassmembernames
+    obfuscationdictionary file('proguard-dictionary.txt')
+    classobfuscationdictionary file('proguard-dictionary.txt')
+    packageobfuscationdictionary file('proguard-dictionary.txt')
+    repackageclasses 'ru.method.linkenvisuals.obf'
+    allowaccessmodification
+
+    keepattributes 'StackMapTable,Signature,RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations,RuntimeVisibleParameterAnnotations,RuntimeInvisibleParameterAnnotations,AnnotationDefault,InnerClasses,EnclosingMethod'
+
+    keep 'class ru.method.linkenvisuals.LinkenVisuals { *; }'
+    keep 'class ru.method.linkenvisuals.api.mixins.** { *; }'
+    // Punchy (Punch Mode): миксины обязаны сохранить имена, анимационное ядро полагается на
+    // имена костей/рефлексию по json-ресурсам — не обфусцируем весь порт целиком.
+    keep 'class ru.method.linkenvisuals.punchy.** { *; }'
+    keep 'class ru.method.linkenvisuals.api.render.msdf.FontData { *; }'
+    keep 'class ru.method.linkenvisuals.api.render.msdf.FontData$** { *; }'
+    keep 'class ru.method.linkenvisuals.screen.mainmenu.** { *; }'
+    keep 'class ru.method.linkenvisuals.api.render.** { *; }'
+    keep 'class ru.method.linkenvisuals.utils.render.** { *; }'
+    keep 'class ru.method.linkenvisuals.utils.debug.** { *; }'
+    keep 'class ru.method.linkenvisuals.utils.client.discord.** { *; }'
+    keep 'class com.sun.jna.** { *; }'
+    keepclassmembers 'class * implements com.sun.jna.Callback { *; }'
+    keepclassmembers 'class * extends com.sun.jna.Structure { *; }'
+    keep 'class dev.redstones.mediaplayerinfo.** { *; }'
+    keep 'class ru.method.linkenvisuals.utils.mediaplayer.** { *; }'
+    keep 'class meteordevelopment.orbit.** { *; }'
+    keep 'class kotlin.Metadata { *; }'
+    keep 'class ru.method.linkenvisuals.screen.clickgui.** { *; }'
+    keep 'class ru.method.linkenvisuals.modules.impl.client.UI { *; }'
+    keep 'class ru.method.linkenvisuals.managers.system.ModuleManager { *; }'
+    // Косметика (питомцы/эффекты) активно использует рефлексию по именам своих классов/методов/полей —
+    // без keep ProGuard переименовывает их, и питомцы/анимации перестают работать в обф-релизе.
+    keep 'class ru.method.linkenvisuals.modules.impl.render.cosmetic.** { *; }'
+    // visual-test (HUD-стиль «Карточка/Field»): client-entrypoint Visual_testClient грузится Fabric'ом
+    // ПО ИМЕНИ из fabric.mod.json, миксины visual-test — тоже по именам классов. Без keep ProGuard
+    // переименовывает пакет → ClassNotFoundException при старте (краш). Секретов в пакете нет.
+    keep 'class unkw.** { *; }'
+    keep 'class ru.method.linkenvisuals.api.events.impl.EventMouse { *; }'
+    keepclassmembers 'class ru.method.linkenvisuals.hud.impl.DynamicIsland { public boolean handleScreenClick(int,int,int); public boolean handleInteractionMouse(ru.method.linkenvisuals.api.events.impl.EventMouse); }'
+    keepclassmembers 'class ru.method.linkenvisuals.screen.clickgui.ClickGui { void method_25394(net.minecraft.class_332,int,int,float); void method_25426(); void method_25393(); void method_25419(); boolean method_25421(); boolean method_25402(double,double,int); boolean method_25406(double,double,int); boolean method_25401(double,double,double,double); boolean method_25404(int,int,int); boolean method_16803(int,int,int); boolean method_25400(char,int); }'
+    keepclassmembers 'class ru.method.linkenvisuals.screen.cmddelay.CMDDelayScreen { void method_25394(net.minecraft.class_332,int,int,float); void method_25426(); void method_25393(); void method_25419(); boolean method_25421(); boolean method_25402(double,double,int); boolean method_25406(double,double,int); boolean method_25401(double,double,double,double); boolean method_25404(int,int,int); boolean method_16803(int,int,int); boolean method_25400(char,int); }'
+    keepclassmembers 'class * extends net.minecraft.class_437 { void method_25394(net.minecraft.class_332,int,int,float); void method_25426(); void method_25393(); void method_25419(); boolean method_25421(); boolean method_25402(double,double,int); boolean method_25406(double,double,int); boolean method_25401(double,double,double,double); boolean method_25404(int,int,int); boolean method_16803(int,int,int); boolean method_25400(char,int); }'
+    keep '@org.spongepowered.asm.mixin.Mixin class * { *; }'
+    keep '@org.spongepowered.asm.mixin.gen.Accessor class * { *; }'
+    keep '@org.spongepowered.asm.mixin.gen.Invoker class * { *; }'
+    keepclassmembers 'class * { @meteordevelopment.orbit.EventHandler <methods>; }'
+    keepclassmembers 'class * extends java.lang.Enum { public static **[] values(); public static ** valueOf(java.lang.String); }'
+    keepclassmembers 'class * { public static final ** INSTANCE; }'
+
+    // Fabric resource-reload listener'ы (анонимные классы) вызываются Fabric'ом по ИМЕНИ метода:
+    // getFabricId()/reload(...). MC и Fabric не входят в libraryjars, поэтому ProGuard не видит,
+    // что это override интерфейса, и переименовывает методы → AbstractMethodError при старте игры.
+    // Сохраняем имена этих методов в любом классе (не зависит от резолва интерфейса).
+    // getFabricId — метод самого Fabric (имя не ремапится). reload(ResourceManager) — это метод
+    // Minecraft class_4013, в intermediary-jar он называется method_14491, поэтому keep по этому имени.
+    keepclassmembernames 'class * { net.minecraft.class_2960 getFabricId(); }'
+    keepclassmembernames 'class * { void method_14491(net.minecraft.class_3300); }'
+    // CustomPayload-пакеты (reward C2S/S2C): getId() — это class_8710.method_56479(), override
+    // интерфейса class_8710. По той же причине (MC не в libraryjars) ProGuard переименовывал его →
+    // AbstractMethodError в ClientPlayNetworking.send при .reward. Keep по intermediary-имени.
+    keepclassmembernames 'class * { net.minecraft.class_8710$class_9154 method_56479(); }'
+
+    keepdirectories 'assets/**,data/**,META-INF/**,mediaplayerinfo/**,win32-x86-64/**'
+
+    printmapping layout.buildDirectory.file("proguard/linkenvisuals-obf.map").get().asFile
+}
+
+tasks.register('releaseObf') {
+    group = 'build'
+    description = 'Builds the obfuscated release jar. Do not publish the ProGuard mapping file.'
+    dependsOn(obfuscateJar)
+}
+
+// PojavLauncher runs the same Java/Fabric client on Android, but cannot load the
+// desktop-only native payloads bundled for Windows/macOS. Keep the Java mod code
+// and strip only optional desktop natives from the distributable archive.
+tasks.register('pojavObf', Jar) {
+    group = 'build'
+    description = 'Builds an obfuscated PojavLauncher-compatible release jar.'
+    dependsOn(obfuscateJar)
+    archiveFileName = "${base.archivesName.get()}-${version}-pojav-obf.jar"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    def obfuscatedInput = layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}-obf.jar")
+    from(zipTree(obfuscatedInput)) {
+        exclude('win32-x86/**')
+        exclude('win32-x86-64/**')
+        exclude('assets/win32-x86/**')
+        exclude('assets/win32-x86-64/**')
+        exclude('mediaplayerinfo/natives/**')
+        exclude('META-INF/jars/skija-windows-*.jar')
+        exclude('META-INF/jars/skija-macos-*.jar')
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+task copyAllDependencies(type: Copy) {
+    from configurations.runtimeClasspath
+    into "$buildDir/allLibs"
+}

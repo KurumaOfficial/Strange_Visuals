@@ -1,0 +1,27 @@
+# Gradle & Build caches
+source/.gradle/
+source/build/
+source/out/
+.gradle/
+build/
+out/
+
+# Compiled jars at root
+*.jar
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Runtime test runs
+run/
+logs/
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini

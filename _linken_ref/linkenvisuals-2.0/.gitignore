@@ -1,0 +1,33 @@
+/.idea/
+/.gradle/
+/.gradle-user-home/
+/.tmp_mcsrc/
+/build/
+/out/
+/run/
+/bin/
+/.classpath/
+/.project/
+/.settings/
+/primevisuals-fabric_client.launch/
+/primevisuals-fabric_server.launch/
+gradle.properties
+
+# Декомпилированный PrimeVisuals (чужой код) и инструменты — не публикуем
+/.prime-decomp/
+/.tools/
+.mcp.json
+.DS_Store
+*.iml
+
+# HMAC-секрет подписи ответов бэкенда — не коммитить (кладётся руками рядом с сервером)
+signing.secret
+vds-party-server/signing.secret
+
+# Артефакты инструментов/отладки (Playwright MCP, временные превью) — не в репозиторий
+/.playwright-mcp/
+/proto-full.png
+/LensB.java
+# JVM crash dumps
+hs_err_pid*.log
+replay_pid*.log
