@@ -14,6 +14,8 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -25,7 +27,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
     private static final int ENDING_TICKS = 120;
 
-    private final GroupSetting header = settings().group("header");
+    private final GroupSetting header = settings().when(() -> layout() != Arrangement.SEPARATE).group("header");
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
     private final BooleanSetting roman = settings().bool("romannumerals", false);
@@ -34,6 +36,10 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private final BooleanSetting colored = settings().bool("coloredeffects", true);
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();
+    private final List<Slot> slots = IntStream.range(0, HudElements.POTION_SLOTS.size()).mapToObj(Slot::new).toList();
+    private Hud hud;
+    private boolean separateShown;
+    private Arrangement groupedLayout = Arrangement.STYLE;
 
     private static final class Entry {
         final Holder<MobEffect> effect;
@@ -53,20 +59,52 @@ public final class PotionsFeature extends Feature implements PotionsView {
     public PotionsFeature(HudIconStyle icons) {
         super("potions", FeatureCategory.HUD);
         this.icons = icons;
+        arrangement.addListener(mode -> {
+            if (mode != Arrangement.SEPARATE) {
+                groupedLayout = mode;
+            }
+            if (hud != null && separateShown != (mode == Arrangement.SEPARATE)) {
+                hideLayout();
+                showLayout();
+            }
+        });
     }
 
     @Override
     public void onEnable(ServiceRegistry services) {
         entries.clear();
-        services.require(Hud.class).show(HudElements.POTIONS, this);
+        hud = services.require(Hud.class);
+        showLayout();
         services.require(VanillaHud.class).hide(VanillaHudElement.STATUS_EFFECTS);
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        services.require(Hud.class).hide(HudElements.POTIONS);
+        if (hud != null) {
+            hideLayout();
+            hud = null;
+        }
         services.require(VanillaHud.class).show(VanillaHudElement.STATUS_EFFECTS);
         entries.clear();
+    }
+
+    private void showLayout() {
+        separateShown = layout() == Arrangement.SEPARATE;
+        if (separateShown) {
+            for (int i = 0; i < slots.size(); i++) {
+                hud.show(HudElements.POTION_SLOTS.get(i), slots.get(i));
+            }
+        } else {
+            hud.show(HudElements.POTIONS, this);
+        }
+    }
+
+    private void hideLayout() {
+        if (separateShown) {
+            HudElements.POTION_SLOTS.forEach(hud::hide);
+        } else {
+            hud.hide(HudElements.POTIONS);
+        }
     }
 
     @Override
@@ -171,6 +209,10 @@ public final class PotionsFeature extends Feature implements PotionsView {
 
     @Override
     public PotionsView.Arrangement arrangement() {
+        return groupedLayout;
+    }
+
+    private Arrangement layout() {
         return arrangement.value();
     }
 
@@ -187,5 +229,85 @@ public final class PotionsFeature extends Feature implements PotionsView {
     @Override
     public float appear(int index, long nowMillis) {
         return entries.get(index).appear.value(nowMillis);
+    }
+
+    /** One independently placed view of an effect from the shared, ordered list. */
+    private final class Slot implements PotionsView {
+
+        private final int position;
+
+        Slot(int position) {
+            this.position = position;
+        }
+
+        @Override
+        public Arrangement arrangement() {
+            return Arrangement.SEPARATE;
+        }
+
+        @Override
+        public boolean showHeader() {
+            return false;
+        }
+
+        @Override
+        public boolean darkenHeader() {
+            return false;
+        }
+
+        @Override
+        public boolean coloredEffects() {
+            return PotionsFeature.this.coloredEffects();
+        }
+
+        @Override
+        public HudIconStyle icons() {
+            return PotionsFeature.this.icons();
+        }
+
+        @Override
+        public int size() {
+            return entries.size() > position ? 1 : 0;
+        }
+
+        @Override
+        public Holder<MobEffect> effect(int index) {
+            return entry(index).effect;
+        }
+
+        @Override
+        public String label(int index) {
+            return entry(index).label;
+        }
+
+        @Override
+        public String duration(int index) {
+            return entry(index).duration;
+        }
+
+        @Override
+        public int ticksLeft(int index) {
+            return entry(index).ticks;
+        }
+
+        @Override
+        public boolean beneficial(int index) {
+            return entry(index).beneficial;
+        }
+
+        @Override
+        public boolean ending(int index) {
+            return entry(index).ending;
+        }
+
+        @Override
+        public float appear(int index, long nowMillis) {
+            return entry(index).appear.value(nowMillis);
+        }
+
+        private Entry entry(int index) {
+            Objects.checkIndex(index, size());
+            return entries.get(position);
+        }
     }
 }

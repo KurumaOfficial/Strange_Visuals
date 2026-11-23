@@ -11,9 +11,9 @@ public interface PotionsView extends HudView {
 
     /**
      * How the effects are laid out: each style's own way ({@code STYLE}: columns in Strange Legacy, the
-     * list in SOUP, as their references), or columns or the list in every style (ADR-0026).
+     * list in SOUP, as their references), columns, a list, or separate movable slots.
      */
-    enum Arrangement { STYLE, COLUMNS, LIST }
+    enum Arrangement { STYLE, COLUMNS, LIST, SEPARATE }
 
     /** The chosen arrangement. */
     Arrangement arrangement();

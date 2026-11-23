@@ -82,7 +82,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
     @Override
     public void measure(PotionsView view, HudBox box) {
         preview = view.size() == 0 && box.editing();
-        count = preview ? PREVIEW_LABELS.length : view.size();
+        count = preview ? (view.arrangement() == PotionsView.Arrangement.SEPARATE ? 1 : PREVIEW_LABELS.length) : view.size();
         if (count == 0) {
             box.size(0, 0);
             return;

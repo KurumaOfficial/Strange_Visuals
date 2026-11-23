@@ -49,6 +49,10 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         return view.arrangement() == PotionsView.Arrangement.COLUMNS;
     }
 
+    private static boolean emptySlot(PotionsView view, HudBox box) {
+        return box.editing() && view.arrangement() == PotionsView.Arrangement.SEPARATE && view.size() == 0;
+    }
+
     @Override
     public void measure(PotionsView view, HudBox box) {
         long now = System.currentTimeMillis();
@@ -65,6 +69,9 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         }
         float width = MIN_WIDTH;
         float height = view.showHeader() ? HEADER + 7 : 7;
+        if (emptySlot(view, box)) {
+            height += LINE;
+        }
         for (int i = 0; i < view.size(); i++) {
             width = Math.max(width, (int) HudKit.width(LINE_SIZE, view.label(i) + view.duration(i)) + 30);
             height += (int) (LINE * view.appear(i, now));
@@ -97,6 +104,10 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             }
         } else {
             HudKit.panel(graphics, x, y, width, height, 4, 4, 4, 4, SoupPalette.rect(0.7f), opacity);
+        }
+        if (emptySlot(view, box)) {
+            HudKit.text(graphics, LINE_SIZE, "—", x + PADDING, y + 8, text);
+            return;
         }
         float centerX = x + width / 2;
         float offset = view.showHeader() ? (int) (HEADER + 7) : 7;

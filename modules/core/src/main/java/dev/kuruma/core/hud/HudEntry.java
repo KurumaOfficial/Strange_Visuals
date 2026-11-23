@@ -45,10 +45,11 @@ final class HudEntry<V extends HudView> {
     HudRenderer<V> renderer(HudStyle style, java.util.List<HudStyle> installed) {
         if (style != rendererStyle) {
             rendererStyle = style;
-            renderer = style.renderer(type);
+            HudElementType<V> rendererType = type.rendererType();
+            renderer = style.renderer(rendererType);
             fallbackStyle = null;
             for (int index = 0; renderer == null && index < installed.size(); index++) {
-                renderer = installed.get(index).renderer(type);
+                renderer = installed.get(index).renderer(rendererType);
                 fallbackStyle = renderer == null ? null : installed.get(index);
             }
         }

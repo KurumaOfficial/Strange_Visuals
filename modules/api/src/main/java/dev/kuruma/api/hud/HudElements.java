@@ -1,5 +1,7 @@
 package dev.kuruma.api.hud;
 
+import java.util.List;
+
 /**
  * The HUD element types the client knows, with SOUP's default positions.
  *
@@ -13,6 +15,11 @@ public final class HudElements {
         new HudElementType<>("watermark", WatermarkView.class, 10, 10);
     public static final HudElementType<PotionsView> POTIONS =
         new HudElementType<>("potions", PotionsView.class, 210, 10);
+    public static final List<HudElementType<PotionsView>> POTION_SLOTS = List.of(
+        POTIONS.placedAs("potions_slot_1", 10, 40),
+        POTIONS.placedAs("potions_slot_2", 10, 70),
+        POTIONS.placedAs("potions_slot_3", 10, 100),
+        POTIONS.placedAs("potions_slot_4", 10, 130));
     /** Placed by its renderer beside the hotbar. */
     public static final HudElementType<ArmorView> ARMOR =
         new HudElementType<>("armor", ArmorView.class, 0, 0);

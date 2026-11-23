@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 309 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 310 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -1746,3 +1746,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   перезапуска. В `build` прошли 309 тестов и четыре гейта.
   [Beta](../evidence/2026-11-23/client-name/beta-picker.png) ·
   [Classic](../evidence/2026-11-23/client-name/classic.png)
+
+## 2026-11-23 — B-STYLES: независимые слоты эффектов
+
+- Добавили режим «Зелья → Расположение → Отдельно». Позиции четырёх
+  слотов и общего блока хранятся независимо. [ADR-0071](../ADR/0071-separate-potion-slots.md)
+- В Minecraft 1.21.11 перетащили пустой четвёртый слот в чате. Он
+  показал эффект на новом месте и сохранил координаты после перехода
+  в общий список, смены стиля HUD и выхода. При пяти эффектах общий
+  список показывает все пять, отдельные слоты показывают первые четыре.
+  Проверили отображение в Strange Legacy, System и SOUP. В `build`
+  прошли 310 тестов, четыре гейта и проверка 15 вложенных модулей.
+  [Снимок отдельных слотов](../evidence/2026-11-23/potion-slots.png)
