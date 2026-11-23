@@ -2,8 +2,11 @@ package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.ZoomCamera;
@@ -77,6 +80,13 @@ public abstract class GameRendererMixin {
         if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.WALK_BOB)) {
             callbackInfo.cancel();
         }
+    }
+
+    @WrapWithCondition(method = "renderItemInHand", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/GameRenderer;bobView(Lcom/mojang/blaze3d/vertex/PoseStack;F)V"))
+    private boolean kuruma$vanillaHandBob(GameRenderer renderer, PoseStack pose, float partialTick) {
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        return transform == null || !transform.replacesViewBob(Minecraft.getInstance().player);
     }
 
     /** Just before the depth buffer is cleared for the hand: the screen holds the world alone. */

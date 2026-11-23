@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  *
  * <pre>{@code
  * {
- *   "schemaVersion": 4,
+ *   "schemaVersion": 5,
  *   "features": {
  *     "watermark": { "enabled": true, "bind": -1, "settings": { "style": "MONO" } }
  *   },
@@ -58,7 +58,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ConfigService {
 
-    public static final int SCHEMA_VERSION = 4;
+    public static final int SCHEMA_VERSION = 5;
 
     static final long DEBOUNCE_MILLIS = 1_000;
     static final long MIN_WRITE_INTERVAL_MILLIS = 4_000;

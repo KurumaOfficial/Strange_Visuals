@@ -1,7 +1,6 @@
 package dev.kuruma.gui.system;
 
 import dev.kuruma.api.anim.SystemCurves;
-import dev.kuruma.render.SystemLook;
 
 /**
  * The reference's bind overlay over a card: a glass veil over the whole card (corners of 12) fades
@@ -108,17 +107,17 @@ final class BindOverlay {
         if (phase == Phase.HIDDEN || a < 0.01f) {
             return;
         }
-        SystemLook.veil(ui.graphics, x, y, Card.WIDTH, Card.HEIGHT, 12, a);
+        ui.veil(x, y, Card.WIDTH, Card.HEIGHT, 12, a);
         if (key == null) {
             String prompt = screen.lang("gui.system.bind.prompt");
-            float textWidth = Ui.width(Controls.LABEL_SIZE, prompt);
+            float textWidth = ui.width(Controls.LABEL_SIZE, prompt);
             float barWidth = Math.max(PROMPT_WIDTH, textWidth + 2 * PROMPT_PADDING);
             float barX = x + (Card.WIDTH - barWidth) / 2;
             float barY = y + 91;
             ui.fill(barX, barY, barWidth, 20, 4, 0xFF000000 | BAR, a);
             ui.text(Controls.LABEL_SIZE, prompt, barX + (barWidth - textWidth) / 2, barY + 3.5f, Ui.WHITE, a);
         } else {
-            float width = Ui.width(Controls.LABEL_SIZE, key) + 8;
+            float width = ui.width(Controls.LABEL_SIZE, key) + 8;
             float barX = x + (Card.WIDTH - width) / 2;
             float barY = y + (Card.HEIGHT - 21) / 2;
             ui.fill(barX, barY, width, 21, 4, 0xFF000000 | BAR, a);

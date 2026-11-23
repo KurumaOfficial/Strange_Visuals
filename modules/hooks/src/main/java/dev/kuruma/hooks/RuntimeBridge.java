@@ -464,7 +464,10 @@ public final class RuntimeBridge {
         double green = (sky.rgb() >> 8 & 0xFF) / 255.0;
         double blue = (sky.rgb() & 0xFF) / 255.0;
         if (sky.weather() && level != null) {
-            double darken = 1.0 - Math.min(0.45, level.getRainLevel(partialTick) * 0.24 + level.getThunderLevel(partialTick) * 0.20);
+            var weather = VisualWeatherEnvironment.active(level);
+            float rain = weather == null ? level.getRainLevel(partialTick) : weather.rain();
+            float thunder = weather == null ? level.getThunderLevel(partialTick) : weather.thunder();
+            double darken = 1.0 - Math.min(0.45, rain * 0.24 + thunder * 0.20);
             red *= darken;
             green *= darken;
             blue *= darken;

@@ -9,6 +9,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<FogValue> FOG = new OverrideSlot<>("fog", FogValue.class);
     /** Time of day in ticks, pinned regardless of the server. */
     public static final OverrideSlot<Long> DAY_TIME = new OverrideSlot<>("day_time", Long.class);
+    /** Weather gradients read by client presentation. An empty slot follows the server. */
+    public static final OverrideSlot<VisualWeather> VISUAL_WEATHER =
+        new OverrideSlot<>("visual_weather", VisualWeather.class);
     /** The sky's colour blended towards a chosen one (SkyColor). */
     public static final OverrideSlot<SkyColorValue> SKY_COLOR = new OverrideSlot<>("sky_color", SkyColorValue.class);
     /**
@@ -138,6 +141,27 @@ public final class OverrideSlots {
      * @param weather whether rain and thunder darken the target
      */
     public record SkyColorValue(int rgb, float blend, boolean weather) {
+    }
+
+    /** Local weather presets with vanilla rain and thunder gradients. */
+    public enum VisualWeather {
+        CLEAR(0f, 0f), RAIN(1f, 0f);
+
+        private final float rain;
+        private final float thunder;
+
+        VisualWeather(float rain, float thunder) {
+            this.rain = rain;
+            this.thunder = thunder;
+        }
+
+        public float rain() {
+            return rain;
+        }
+
+        public float thunder() {
+            return thunder;
+        }
     }
 
     /**

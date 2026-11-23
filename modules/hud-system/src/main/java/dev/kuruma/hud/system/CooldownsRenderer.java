@@ -77,8 +77,8 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
         float rows = 0;
         boolean first = true;
         for (int row = 0; row < count; row++) {
-            float timeBox = Math.max(40, Look.width(SIZE, time(view, row)) + 8);
-            widest = Math.max(widest, icon + Look.width(SIZE, name(view, row)) + 7 + timeBox);
+            float timeBox = Math.max(40, look.width(SIZE, time(view, row)) + 8);
+            widest = Math.max(widest, icon + look.width(SIZE, name(view, row)) + 7 + timeBox);
             float shown = appear(view, row, now);
             if (shown > 0.001f) {
                 rows += (first ? 0 : Look.ROW_GAP * shown) + Look.ROW * shown;
@@ -124,7 +124,7 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             float textY = rowY + (rowHeight - SIZE) * 0.5f;
             look.text(SIZE, name(view, row), x, textY, Look.NAME, eased);
             String time = time(view, row);
-            float timeWidth = Look.width(SIZE, time);
+            float timeWidth = look.width(SIZE, time);
             float timeBox = Math.max(40, timeWidth + 8);
             look.text(SIZE, time, width - 10 - timeBox + (timeBox - timeWidth) * 0.5f, textY - 1, Look.WHITE, eased);
             float fill = Math.max(0, Math.min(1, preview ? PREVIEW_FILL[row] : view.progress(order[row])));

@@ -25,6 +25,8 @@
     "EndCrystalRendererMixin",
     "EntityHitboxDebugRendererMixin",
     "EnvironmentAttributeProbeMixin",
+    "EnvironmentAttributeSystemMixin",
+    "EnvironmentValueProbeMixin",
     "FogRendererMixin",
     "FontMixin",
     "GameRendererMixin",
@@ -54,6 +56,7 @@
     "ScreenMixin",
     "ShaderManagerMixin",
     "ShulkerBoxRendererMixin",
+    "SkyRendererMixin",
     "WeatherEffectRendererMixin"
   ],
   "injectors": {

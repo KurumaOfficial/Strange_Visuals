@@ -42,7 +42,8 @@ final class SystemItemDecorator implements ItemDecorator {
         int color;
         int[] colors = view.barColors();
         if (colors.length == 0) {
-            color = look.theme.accent() | 0xFF000000;
+            look.prepare();
+            color = look.accent() | 0xFF000000;
         } else if (view.barColorFlow() == ItemOverlayView.ColorFlow.WAVE) {
             color = ColorCycles.wave(colors, System.currentTimeMillis()) | 0xFF000000;
         } else {
@@ -63,8 +64,9 @@ final class SystemItemDecorator implements ItemDecorator {
         }
         int color = view.countColor() != 0 ? view.countColor() : Look.WHITE;
         if (view.countFont()) {
+            look.prepare();
             look.beginAt(graphics, x + 17, y + 17, 1);
-            look.text(COUNT, shown, -Look.width(COUNT, shown), -COUNT - 1, color, 1);
+            look.text(COUNT, shown, -look.width(COUNT, shown), -COUNT - 1, color, 1);
             look.end();
         } else {
             graphics.drawString(font, shown, x + 17 - font.width(shown), y + 9, color, true);
@@ -77,7 +79,8 @@ final class SystemItemDecorator implements ItemDecorator {
         if (!view.customCooldown() || progress <= 0) {
             return false;
         }
-        int base = view.cooldownColorMode() == ItemOverlayView.ColorMode.CUSTOM ? view.cooldownColor() : look.theme.accent();
+        look.prepare();
+        int base = view.cooldownColorMode() == ItemOverlayView.ColorMode.CUSTOM ? view.cooldownColor() : look.accent();
         int color = base & 0x00FFFFFF | Math.round(Math.clamp(view.cooldownAlpha(), 0, 1) * 255) << 24;
         if (progress >= 0.01f) {
             if (view.cooldownStyle() == ItemOverlayView.CooldownStyle.RING) {
@@ -90,7 +93,7 @@ final class SystemItemDecorator implements ItemDecorator {
         if (view.cooldownNumber()) {
             String number = String.format(Locale.ROOT, "%.1f", progress);
             look.beginAt(graphics, x + 8, y + 8, 1);
-            look.text(NUMBER, number, -Look.width(NUMBER, number) / 2, Look.centered(NUMBER, 0), Look.WHITE, 1);
+            look.text(NUMBER, number, -look.width(NUMBER, number) / 2, Look.centered(NUMBER, 0), Look.WHITE, 1);
             look.end();
         }
         return true;

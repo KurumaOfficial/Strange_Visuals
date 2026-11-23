@@ -4,32 +4,37 @@ import com.sun.management.OperatingSystemMXBean;
 import dev.kuruma.api.hud.WatermarkView;
 import java.lang.management.ManagementFactory;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ForkJoinPool;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The watermark's numbers and texts, sampled on the client tick the way the reference samples them.
  *
  * <p>FPS moves towards the current value by the partial tick, ping is the player-list latency, CPU
- * is the process load refreshed once a second, memory is the share of the maximum heap in use. Texts
- * are rebuilt in place, so sampling allocates nothing once the builders have grown.
+ * is the process load requested every twenty ticks when visible, and memory is the share of the
+ * maximum heap in use. The game thread consumes the completed CPU reading and prepares the text.
  */
 final class WatermarkData implements WatermarkView {
 
     /** The role part's text: the reference's role for anyone not on its lists. */
     static final String ROLE = "USER";
     private static final String SINGLEPLAYER = "Singleplayer";
-    private static final int CPU_PERIOD_TICKS = 20;
     private static final int PARTS = Part.values().length;
 
     private final WatermarkFeature feature;
     private final StringBuilder[] texts = new StringBuilder[PARTS];
     private final StringBuilder[] widest = new StringBuilder[PARTS];
-    private final OperatingSystemMXBean system =
-        (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
+    private final CpuSampler cpuSampler = new CpuSampler(task -> ForkJoinPool.commonPool().execute(task),
+        WatermarkData::processCpuSource);
     private float fps;
-    private int cpuTicks = CPU_PERIOD_TICKS;
     private double cpuPercent;
 
     WatermarkData(WatermarkFeature feature) {
@@ -64,10 +69,7 @@ final class WatermarkData implements WatermarkView {
         long maxMegabytes = runtime.maxMemory() / 1024 / 1024;
         number(Part.MEMORY, (int) (usedMegabytes * 100 / maxMegabytes), "%");
 
-        if (++cpuTicks >= CPU_PERIOD_TICKS) {
-            cpuTicks = 0;
-            cpuPercent = Math.max(0.0, system.getProcessCpuLoad() * 100.0);
-        }
+        cpuPercent = cpuSampler.sample(feature.shows(Part.CPU));
         cpu();
         time();
 
@@ -80,6 +82,17 @@ final class WatermarkData implements WatermarkView {
             : minecraft.getUser().getName();
         replace(texts[Part.USER.ordinal()], user);
         replace(widest[Part.USER.ordinal()], user);
+    }
+
+    void pauseCpuSampling() {
+        cpuSampler.pause();
+    }
+
+    private static DoubleSupplier processCpuSource() {
+        if (ManagementFactory.getOperatingSystemMXBean() instanceof OperatingSystemMXBean bean) {
+            return bean::getProcessCpuLoad;
+        }
+        return () -> 0.0;
     }
 
     private void number(Part part, int value, String unit) {
@@ -189,5 +202,72 @@ final class WatermarkData implements WatermarkView {
     @Override
     public String toString() {
         return String.format(Locale.ROOT, "WatermarkData[fps=%.1f, cpu=%.1f]", fps, cpuPercent);
+    }
+
+    static final class CpuSampler {
+
+        private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/watermark");
+        private static final int PERIOD_TICKS = 20;
+
+        private final Executor executor;
+        private final Supplier<DoubleSupplier> sourceFactory;
+        private DoubleSupplier source;
+        private boolean failureReported;
+        private CompletableFuture<Double> pending;
+        private boolean active;
+        private boolean acceptPending;
+        private int ticks;
+        private double percent;
+
+        CpuSampler(Executor executor, Supplier<DoubleSupplier> sourceFactory) {
+            this.executor = executor;
+            this.sourceFactory = sourceFactory;
+        }
+
+        double sample(boolean visible) {
+            if (!visible) {
+                pause();
+                return percent;
+            }
+            if (!active) {
+                active = true;
+                ticks = PERIOD_TICKS;
+            } else if (ticks < PERIOD_TICKS) {
+                ticks++;
+            }
+            if (pending != null && pending.isDone()) {
+                if (acceptPending) {
+                    percent = pending.getNow(percent);
+                }
+                pending = null;
+            }
+            if (pending == null && ticks == PERIOD_TICKS) {
+                pending = CompletableFuture.supplyAsync(this::read, executor);
+                acceptPending = true;
+                ticks = 0;
+            }
+            return percent;
+        }
+
+        void pause() {
+            active = false;
+            // The native query may still be running. Keep its slot until it really completes.
+            acceptPending = false;
+        }
+
+        private double read() {
+            try {
+                if (source == null) {
+                    source = sourceFactory.get();
+                }
+                return Math.max(0.0, source.getAsDouble() * 100.0);
+            } catch (RuntimeException | LinkageError failure) {
+                if (!failureReported) {
+                    LOGGER.warn("Could not sample process CPU load for the watermark", failure);
+                    failureReported = true;
+                }
+                return 0.0;
+            }
+        }
     }
 }

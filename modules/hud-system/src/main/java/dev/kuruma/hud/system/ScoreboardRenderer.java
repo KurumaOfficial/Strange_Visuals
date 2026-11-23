@@ -36,10 +36,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void measure(ScoreboardView view, HudBox box) {
-        float widest = view.showHeader() ? Look.width(TITLE, view.title()) + 20 : 0;
+        float widest = view.showHeader() ? look.width(TITLE, view.title()) + 20 : 0;
         for (int i = 0; i < view.size(); i++) {
-            float score = Look.width(SIZE, view.score(i));
-            widest = Math.max(widest, 10 + Look.width(SIZE, view.line(i)) + (score > 0 ? 15 + score : 0) + 10);
+            float score = look.width(SIZE, view.score(i));
+            widest = Math.max(widest, 10 + look.width(SIZE, view.line(i)) + (score > 0 ? 15 + score : 0) + 10);
         }
         width = Math.max(widest, 120);
         Look.size(box, width, Look.listHeight(Math.max(rows(view), LINE), view.showHeader()));
@@ -53,13 +53,13 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
         float top = look.listPanel(width, height, "", view.showHeader(), view.darkenHeader());
         if (view.showHeader()) {
             Component title = view.title();
-            look.text(TITLE, title, (width - Look.width(TITLE, title)) / 2, 5, Look.WHITE, 1);
+            look.text(TITLE, title, (width - look.width(TITLE, title)) / 2, 5, Look.WHITE, 1);
         }
         for (int i = 0; i < view.size(); i++) {
             float y = top + i * (LINE + LINE_GAP) + (LINE - SIZE) / 2;
             look.text(SIZE, view.line(i), 10, y, Look.WHITE, 1);
             Component score = view.score(i);
-            look.text(SIZE, score, width - 10 - Look.width(SIZE, score), y, SCORE, 1);
+            look.text(SIZE, score, width - 10 - look.width(SIZE, score), y, SCORE, 1);
         }
         look.end();
     }

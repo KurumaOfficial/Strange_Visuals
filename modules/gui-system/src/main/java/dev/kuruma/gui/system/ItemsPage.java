@@ -102,7 +102,7 @@ final class ItemsPage {
         }
         if (entries.isEmpty()) {
             String text = screen.lang("gui.system.search.empty");
-            ui.text(15, text, left + (width - Ui.width(15, text)) / 2, Ui.centered(15, top + head + height / 2 - head / 2),
+            ui.text(15, text, left + (width - ui.width(15, text)) / 2, Ui.centered(15, top + head + height / 2 - head / 2),
                 Ui.WHITE, alpha * 0.5f);
         }
         float listTop = top + head - offset;
@@ -120,9 +120,9 @@ final class ItemsPage {
             float cardAlpha = alpha * (picked || theme != null ? 1 : hovered ? 0.7f : 0.5f);
             ui.panel(cardX, cardY, CARD_WIDTH, CARD_HEIGHT, 8, cardAlpha);
             item(ui, entry.stack(), cardX + 10, cardY + 10, 20);
-            ui.text(14, fit(entry.name(), 14, CARD_WIDTH - 50), cardX + 40, cardY + 6, Ui.WHITE, cardAlpha);
+            ui.text(14, fit(ui, entry.name(), 14, CARD_WIDTH - 50), cardX + 40, cardY + 6, Ui.WHITE, cardAlpha);
             String note = theme == null ? entry.id() : screen.lang(setting.themeKey(theme.theme()));
-            ui.text(11, fit(note, 11, CARD_WIDTH - 50), cardX + 40, cardY + 23, theme == null ? Ui.GREY : Ui.WHITE,
+            ui.text(11, fit(ui, note, 11, CARD_WIDTH - 50), cardX + 40, cardY + 23, theme == null ? Ui.GREY : Ui.WHITE,
                 cardAlpha * (theme == null ? 1 : 0.8f));
             if (theme != null) {
                 swatch(ui, theme.theme(), cardX + CARD_WIDTH - 10 - 14, cardY + 13, 14, cardAlpha);
@@ -158,7 +158,7 @@ final class ItemsPage {
                 ui.control(chipX + 6, chipY + 6, 14, 14, 4, chipAlpha);
                 name = screen.lang("gui.system.items.global");
             }
-            ui.text(13, fit(name, 13, chipWidth - 32), chipX + 26, Ui.centered(13, chipY + CHIP_HEIGHT / 2),
+            ui.text(13, fit(ui, name, 13, chipWidth - 32), chipX + 26, Ui.centered(13, chipY + CHIP_HEIGHT / 2),
                 Ui.WHITE, chipAlpha);
         }
     }
@@ -243,13 +243,13 @@ final class ItemsPage {
         pose.popMatrix();
     }
 
-    private static String fit(String text, float size, float room) {
-        if (Ui.width(size, text) <= room) {
+    private static String fit(Ui ui, String text, float size, float room) {
+        if (ui.width(size, text) <= room) {
             return text;
         }
         for (int end = text.length(); end > 0; end--) {
             String cut = text.substring(0, end) + "...";
-            if (Ui.width(size, cut) <= room) {
+            if (ui.width(size, cut) <= room) {
                 return cut;
             }
         }

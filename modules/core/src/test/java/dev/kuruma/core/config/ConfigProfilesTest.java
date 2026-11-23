@@ -28,6 +28,7 @@ class ConfigProfilesTest {
 
     private enum Mode { DEFAULT, SYSTEM, LINKEN }
     private enum KillVariant { SOUP, STRANGE, SHATTER }
+    private enum Weather { SERVER, CLEAR, RAIN }
 
     @TempDir
     Path directory;
@@ -240,6 +241,33 @@ class ConfigProfilesTest {
         assertEquals(Mode.LINKEN, mode.value());
         assertEquals(0.45f, strength.get());
         assertTrue(session.features.isEnabled("hitcolor"));
+    }
+
+    @Test
+    void aVersionFourProfileDefaultsMissingWeatherAndKeepsItsOtherSettings() throws IOException {
+        writeProfile("Old", 4, """
+            {"time":{"settings":{"time":9.0}},"zoom":{"settings":{"mode":"LINKEN"}}}
+            """);
+        writeProfile("Explicit", 4, """
+            {"time":{"settings":{"weather":"CLEAR"}}}
+            """);
+        var time = new ProfileFeature("time");
+        var weather = time.controls().enumValue("weather", Weather.class, Weather.SERVER);
+        var hours = time.controls().floating("time", 12f, 0f, 24f);
+        var zoom = new ProfileFeature("zoom");
+        var mode = zoom.controls().enumValue("mode", Mode.class, Mode.SYSTEM);
+        Session session = start(time, zoom);
+        weather.set(Weather.RAIN);
+
+        assertTrue(session.profiles.load("Old"));
+        assertEquals(Weather.SERVER, weather.value());
+        assertEquals(9f, hours.get());
+        assertEquals(Mode.LINKEN, mode.value());
+
+        assertTrue(session.profiles.load("Explicit"));
+        assertEquals(Weather.CLEAR, weather.value());
+        assertEquals(9f, hours.get());
+        assertEquals(Mode.LINKEN, mode.value());
     }
 
     private void writeProfile(String name, int schema, String features) throws IOException {

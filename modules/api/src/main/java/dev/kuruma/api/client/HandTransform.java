@@ -1,6 +1,7 @@
 package dev.kuruma.api.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +11,15 @@ import net.minecraft.world.item.ItemStack;
  * {@link OverrideSlots#HAND_TRANSFORM}. All methods run on the render thread for each hand drawn.
  */
 public interface HandTransform {
+
+    /** Samples any motion that needs to be shared by both first-person hands this frame. */
+    default void beginFrame(LocalPlayer player) {
+    }
+
+    /** Whether this hand pose supplies its own walking motion for this frame. */
+    default boolean replacesViewBob(LocalPlayer player) {
+        return false;
+    }
 
     /** The side used by first-person drawing for the item in the main hand. */
     default HumanoidArm renderedMainArm(HumanoidArm original) {
@@ -23,6 +33,12 @@ public interface HandTransform {
     /** Moves the rendered hand, including changes linked to its physical side on screen. */
     default void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm) {
         offset(pose, hand, stack);
+    }
+
+    /** Moves the rendered hand with vanilla's current equipment transition available. */
+    default void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm,
+                        float equipProgress) {
+        offset(pose, hand, stack, renderedArm);
     }
 
     /** The size the held item is drawn at; 1 for vanilla. */

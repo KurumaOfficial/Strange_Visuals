@@ -40,7 +40,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         boolean icon = view.showHeader() && view.icons().visible();
         float top = look.listPanel(WIDTH, height, icon ? "" : title, view.showHeader(), view.darkenHeader());
         if (icon) {
-            float titleWidth = Look.width(16, title);
+            float titleWidth = look.width(16, title);
             float x = (WIDTH - (ICON + 5 + titleWidth)) / 2;
             look.icon(Look.icon("inventory"), x, 6.5f, ICON, look.iconColor(view.icons(), Look.WHITE,
                 System.currentTimeMillis()), 1);
@@ -63,7 +63,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         }
         if (empty) {
             String text = look.tr("empty");
-            look.text(13, text, (WIDTH - Look.width(13, text)) / 2, Look.centered(13, top + GRID / 2), Look.NAME, 1);
+            look.text(13, text, (WIDTH - look.width(13, text)) / 2, Look.centered(13, top + GRID / 2), Look.NAME, 1);
         }
         look.end();
     }

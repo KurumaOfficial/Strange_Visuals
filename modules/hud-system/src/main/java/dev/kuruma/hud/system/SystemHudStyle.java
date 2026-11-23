@@ -1,5 +1,6 @@
 package dev.kuruma.hud.system;
 
+import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudElementType;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudRenderer;
@@ -21,8 +22,10 @@ final class SystemHudStyle implements HudStyle {
 
     private final Map<HudElementType<?>, HudRenderer<?>> renderers;
     private final SystemItemDecorator decorator;
+    private final Look look;
 
     SystemHudStyle(Look look) {
+        this.look = look;
         this.decorator = new SystemItemDecorator(look);
         Map<HudElementType<?>, HudRenderer<?>> map = new HashMap<>();
         put(map, HudElements.WATERMARK, new WatermarkRenderer(look));
@@ -45,14 +48,19 @@ final class SystemHudStyle implements HudStyle {
         this.renderers = Map.copyOf(map);
     }
 
-    private static <V extends HudView> void put(
+    private <V extends HudView> void put(
         Map<HudElementType<?>, HudRenderer<?>> map, HudElementType<V> type, HudRenderer<V> renderer) {
-        map.put(type, renderer);
+        map.put(type, new DesignedRenderer<>(look, renderer));
     }
 
     @Override
     public String id() {
         return ID;
+    }
+
+    @Override
+    public boolean supportsDesign() {
+        return true;
     }
 
     @Override
@@ -75,6 +83,20 @@ final class SystemHudStyle implements HudStyle {
     /** The layout editor outlines elements in white at a fifth, as the menu's separators. */
     @Override
     public void drawGuide(GuiGraphics graphics, float x, float y, float width, float height) {
-        dev.kuruma.render.Draw.rect(graphics, x, y, width, height, 0x33FFFFFF);
+        look.prepare();
+        dev.kuruma.render.Draw.rect(graphics, x, y, width, height, look.ink(0x33FFFFFF));
+    }
+
+    private record DesignedRenderer<V extends HudView>(Look look, HudRenderer<V> renderer) implements HudRenderer<V> {
+        @Override
+        public void measure(V view, HudBox box) {
+            look.prepare();
+            renderer.measure(view, box);
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, V view, HudBox box) {
+            renderer.draw(graphics, view, box);
+        }
     }
 }

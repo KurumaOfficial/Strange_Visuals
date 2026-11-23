@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.VisualWeather;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.setting.Setting;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,43 @@ final class LinkenTimePresetsTest {
         assertTrue(hours.isVisible());
         assertTicks(6_007L, TimeFeature.Preset.SYSTEM, preset, overrides);
         assertTrue(exactTicks.isVisible());
+    }
+
+    @Test
+    void setsVisualRainAndClearIndependentlyOfTimeAndRestoresServerWeather() {
+        var feature = new TimeFeature();
+        var overrides = new FakeOverrides();
+        var services = new TestServices();
+        services.put(Overrides.class, overrides);
+        Setting<TimeFeature.WeatherPreset> weather = setting(feature, "weather");
+        Setting<TimeFeature.Preset> time = setting(feature, "preset");
+
+        assertEquals(TimeFeature.WeatherPreset.SERVER, weather.value());
+        feature.onEnable(services);
+        assertNull(overrides.get(OverrideSlots.VISUAL_WEATHER));
+        assertTicks(14_000L, TimeFeature.Preset.LINKEN_NIGHT, time, overrides);
+
+        weather.set(TimeFeature.WeatherPreset.CLEAR);
+        assertEquals(VisualWeather.CLEAR, overrides.get(OverrideSlots.VISUAL_WEATHER));
+        assertEquals(0f, overrides.get(OverrideSlots.VISUAL_WEATHER).rain());
+        assertEquals(0f, overrides.get(OverrideSlots.VISUAL_WEATHER).thunder());
+        weather.set(TimeFeature.WeatherPreset.RAIN);
+        assertEquals(1f, overrides.get(OverrideSlots.VISUAL_WEATHER).rain());
+        assertEquals(0f, overrides.get(OverrideSlots.VISUAL_WEATHER).thunder());
+        assertEquals(14_000L, overrides.get(OverrideSlots.DAY_TIME));
+        assertTicks(1_000L, TimeFeature.Preset.DAY, time, overrides);
+        assertEquals(VisualWeather.RAIN, overrides.get(OverrideSlots.VISUAL_WEATHER));
+
+        weather.set(TimeFeature.WeatherPreset.SERVER);
+        assertNull(overrides.get(OverrideSlots.VISUAL_WEATHER));
+        assertEquals(1_000L, overrides.get(OverrideSlots.DAY_TIME));
+        weather.set(TimeFeature.WeatherPreset.RAIN);
+        feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.VISUAL_WEATHER));
+        weather.set(TimeFeature.WeatherPreset.CLEAR);
+        assertNull(overrides.get(OverrideSlots.VISUAL_WEATHER));
+        feature.onEnable(services);
+        assertEquals(VisualWeather.CLEAR, overrides.get(OverrideSlots.VISUAL_WEATHER));
     }
 
     private static void assertTicks(long expected, TimeFeature.Preset selected, Setting<TimeFeature.Preset> setting,

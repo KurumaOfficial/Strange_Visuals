@@ -1,9 +1,11 @@
 package dev.kuruma.gui.system;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.SystemLook;
+import dev.kuruma.render.SystemPaint;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,6 +26,16 @@ final class Ui {
     private static final Map<String, GuiTexture> ICONS = new HashMap<>();
 
     GuiGraphics graphics;
+    private final SystemPaint paint = new SystemPaint();
+
+    void prepare(GuiGraphics graphics, ClientTheme theme) {
+        this.graphics = graphics;
+        paint.prepare(theme, theme.guiDesign());
+    }
+
+    int accent(int original) {
+        return paint.accent(original);
+    }
 
     static GuiTexture icon(String name) {
         return ICONS.computeIfAbsent(name,
@@ -31,24 +43,32 @@ final class Ui {
     }
 
     void panel(float x, float y, float width, float height, float radius, float alpha) {
-        SystemLook.panel(graphics, x, y, width, height, radius, alpha);
+        paint.panel(graphics, x, y, width, height, radius, alpha);
     }
 
     void control(float x, float y, float width, float height, float radius, float alpha) {
-        SystemLook.control(graphics, x, y, width, height, radius, alpha);
+        paint.control(graphics, x, y, width, height, radius, alpha);
+    }
+
+    void veil(float x, float y, float width, float height, float radius, float alpha) {
+        paint.veil(graphics, x, y, width, height, radius, alpha);
+    }
+
+    void bracket(float x, float y, float width, float height, float radius, float alpha) {
+        paint.bracket(graphics, x, y, width, height, radius, alpha);
     }
 
     /** A plain fill, for the few flat parts (a track, a highlight). */
     void fill(float x, float y, float width, float height, float radius, int color, float alpha) {
-        Draw.roundRect(graphics, x, y, width, height, radius, Argb.fade(color, alpha));
+        Draw.roundRect(graphics, x, y, width, height, radius, Argb.fade(paint.ink(color), alpha));
     }
 
     void text(float size, CharSequence text, float x, float y, int color, float alpha) {
-        SystemLook.text(graphics, size, text, x, y, color, alpha);
+        paint.text(graphics, size, text, x, y, color, alpha);
     }
 
-    static float width(float size, CharSequence text) {
-        return SystemLook.textWidth(size, text);
+    float width(float size, CharSequence text) {
+        return paint.width(size, text);
     }
 
     /** The top of the em box that centres a line of {@code size} on {@code centerY}, as the reference centres. */
@@ -63,12 +83,12 @@ final class Ui {
     void icon(GuiTexture icon, float x, float y, float size, int color, float alpha) {
         float box = size * 1.2f;
         float inset = size * 0.1f;
-        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, Argb.fade(color, alpha));
+        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, Argb.fade(paint.ink(color), alpha));
     }
 
     /** A picture stretched over the box exactly, for shapes drawn to their ink (the slider's triangles). */
     void iconBox(GuiTexture icon, float x, float y, float width, float height, float alpha) {
-        Draw.sprite(graphics, icon, x, y, width, height, Argb.fade(WHITE, alpha));
+        Draw.sprite(graphics, icon, x, y, width, height, Argb.fade(paint.ink(WHITE), alpha));
     }
 
     void swatch(float x, float y, float width, float height, int argb, float alpha) {
@@ -80,7 +100,7 @@ final class Ui {
      * without smoothed edges, so it covers exactly the pixels whose centres it holds.
      */
     void line(float x, float y, float width, float height, float alpha) {
-        SystemLook.flat(graphics, x, y, width, height, 0xFFFFFF, alpha);
+        paint.flat(graphics, x, y, width, height, WHITE, alpha);
     }
 
     void push() {

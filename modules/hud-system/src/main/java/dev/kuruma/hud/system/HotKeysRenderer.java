@@ -70,8 +70,8 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
         float icon = view.icons().visible() ? ICON + 5 : 0;
         float widest = Look.LIST_WIDTH;
         for (int i = 0; i < count; i++) {
-            float keyBox = Math.max(20, Look.width(SIZE, key(view, i)) + 8);
-            widest = Math.max(widest, 10 + icon + Look.width(SIZE, name(view, i)) + 10 + keyBox + 10);
+            float keyBox = Math.max(20, look.width(SIZE, key(view, i)) + 8);
+            widest = Math.max(widest, 10 + icon + look.width(SIZE, name(view, i)) + 10 + keyBox + 10);
         }
         width = widest;
         Look.size(box, width, Look.listHeight(rows(view), view.showHeader()));
@@ -123,10 +123,10 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
                 x += ICON + 5;
             }
             String key = key(view, i);
-            float keyWidth = Look.width(SIZE, key);
+            float keyWidth = look.width(SIZE, key);
             float keyBox = Math.max(20, keyWidth + 8);
             float keyX = width - 10 - keyBox + (keyBox - keyWidth) * 0.5f;
-            String name = Look.trim(name(view, i), SIZE, keyX - x - 10);
+            String name = look.trim(name(view, i), SIZE, keyX - x - 10);
             look.text(SIZE, name, x, textY, Look.GREY, alpha);
             look.text(SIZE, key, keyX, textY - 1, Look.WHITE, alpha);
             graphics.pose().popMatrix();

@@ -51,6 +51,10 @@ abstract class ItemInHandRendererMixin {
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"))
     private void kuruma$askSplit(float partialTick, PoseStack pose, SubmitNodeCollector collector,
                                  net.minecraft.client.player.LocalPlayer player, int light, CallbackInfo callbackInfo) {
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        if (transform != null) {
+            transform.beginFrame(player);
+        }
         kuruma$splitHands = RuntimeBridge.splitHands();
     }
 
@@ -63,7 +67,7 @@ abstract class ItemInHandRendererMixin {
         kuruma$swingReplaced = false;
         HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
         if (transform != null) {
-            transform.offset(pose, hand, stack, renderedArm);
+            transform.offset(pose, hand, stack, renderedArm, equipProgress);
         }
     }
 

@@ -80,6 +80,7 @@ public final class WatermarkFeature extends Feature {
 
     @Override
     public void onDisable(ServiceRegistry services) {
+        data.pauseCpuSampling();
         services.require(Hud.class).hide(HudElements.WATERMARK);
     }
 

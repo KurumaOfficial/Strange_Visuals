@@ -65,7 +65,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         var window = Minecraft.getInstance().getWindow();
         float middleW = window.getGuiScaledWidth() / 2f;
         float middleH = window.getGuiScaledHeight() / 2f;
-        int top = Argb.fade(look.theme.accent() | 0xFF000000, opacity);
+        int top = Argb.fade(look.accent() | 0xFF000000, opacity);
         int bottom = ColorCycles.fade(dark(top, 0.4f), 0.5f);
         String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
         if (view.arrowShown()) {
@@ -121,7 +121,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             int bottom = point.shaded() ? dark(top, 0.38f) : top;
             Draw.rotatedGradientSprite(graphics, ARROW, x, y, 11, angle, top, bottom);
             String label = point.label();
-            float width = Look.width(SIZE, label) + 14;
+            float width = look.width(SIZE, label) + 14;
             float left = Draw.compassLabelLeft(x, middleX, width * Look.scale());
             float labelY = Math.abs(x - middleX) < 5.0f ? y + 7 : y - PILL * Look.scale() / 2;
             look.beginAt(graphics, left, labelY, opacity);
@@ -133,7 +133,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     /** The distance on a panel centred on {@code centerX} (GUI units), its top at {@code y}. */
     private void pill(GuiGraphics graphics, GpsView view, String text, float centerX, float y, float opacity) {
-        float width = Look.width(SIZE, text) + 16;
+        float width = look.width(SIZE, text) + 16;
         look.beginAt(graphics, centerX - width * Look.scale() / 2, y, opacity);
         look.panel(0, 0, width, PILL, 6, 1);
         look.text(SIZE, text, 8, Look.centered(SIZE, PILL / 2), view.distanceColor() | 0xFF000000, 1);
@@ -146,7 +146,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         float screenHeight = window.getGuiScaledHeight();
         float s = Look.scale();
         String label = marker.label();
-        float textWidth = Look.width(13, label);
+        float textWidth = look.width(13, label);
         int pin = pinColor(marker);
         if (marker.edge()) {
             float cardWidth = 10 + 13 + 7 + 1 + 7 + textWidth + 10;

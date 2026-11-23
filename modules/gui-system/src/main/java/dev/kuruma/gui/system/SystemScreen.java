@@ -276,6 +276,10 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
 
     // --- drawing ---------------------------------------------------------------------------------
 
+    Ui ui() {
+        return ui;
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
@@ -285,8 +289,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
         if (alpha < 0.01f) {
             return;
         }
-        SystemLook.theme(context.theme().panel());
-        ui.graphics = graphics;
+        ui.prepare(graphics, context.theme());
         double guiScale = context.client().getWindow().getGuiScale();
         int windowWidth = context.client().getWindow().getWidth();
         int windowHeight = context.client().getWindow().getHeight();
@@ -297,7 +300,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
         if (context.theme().menuBlur() != MenuBlur.DISABLED) {
             SystemLook.blur(graphics, 0, 0, width, height, 10 * alpha);
         }
-        SystemLook.panel(graphics, -10, -10, width + 50, height + 50, 8, 0.3f * alpha);
+        ui.panel(-10, -10, width + 50, height + 50, 8, 0.3f * alpha);
         float mx = (mouseX - originX) / scale;
         float my = (mouseY - originY) / scale;
         pointerX = mx;
@@ -326,9 +329,9 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
     /** The client name above the player and server in the identity panel. */
     private void drawProfile() {
         ui.panel(10, 10, 180, 40, 8, alpha);
-        ui.icon(BrandMark.GUI, 15, 15, 27, Ui.WHITE, alpha);
+        ui.icon(BrandMark.GUI, 15, 15, 27, ui.accent(Ui.WHITE), alpha);
         String name = clientName();
-        ui.text(Fonts.fitSize(12, Ui.width(12, name), 135), name, 50, 14, Ui.WHITE, alpha);
+        ui.text(Fonts.fitSize(12, ui.width(12, name), 135), name, 50, 14, Ui.WHITE, alpha);
         ui.text(10, fit(context.client().getUser().getName(), 10, 135), 50, 27, Ui.WHITE, alpha);
         String server;
         if (context.client().hasSingleplayerServer()) {
@@ -340,16 +343,16 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
         ui.text(10, fit(server, 10, 135), 50, 37, Ui.GREY, alpha);
     }
 
-    private static String fit(String text, float size, float room) {
+    private String fit(String text, float size, float room) {
         if (text == null) {
             return "";
         }
-        if (Ui.width(size, text) <= room) {
+        if (ui.width(size, text) <= room) {
             return text;
         }
         for (int end = text.length(); end > 0; end--) {
             String cut = text.substring(0, end) + "...";
-            if (Ui.width(size, cut) <= room) {
+            if (ui.width(size, cut) <= room) {
                 return cut;
             }
         }
@@ -366,7 +369,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
         ui.scaleAbout(x + 23.5f, y + 15, s);
         ui.panel(x, y, 47, 30, 5, alpha);
         String code = context.localization().language().toLowerCase(Locale.ROOT).startsWith("ru") ? "RU" : "EN";
-        ui.text(14, code, x + (47 - Ui.width(14, code)) / 2, Ui.centered(14, y + 15), Ui.WHITE, alpha);
+        ui.text(14, code, x + (47 - ui.width(14, code)) / 2, Ui.centered(14, y + 15), Ui.WHITE, alpha);
         ui.pop();
     }
 
@@ -417,7 +420,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
         List<Feature> features = shownFeatures();
         if (features.isEmpty()) {
             String text = lang(kind == Kind.FAVOURITES ? "gui.system.favourites.empty" : "gui.system.search.empty");
-            ui.text(15, text, GRID_X + (GRID_WIDTH - Ui.width(15, text)) / 2, Ui.centered(15, GRID_Y + GRID_HEIGHT / 2),
+            ui.text(15, text, GRID_X + (GRID_WIDTH - ui.width(15, text)) / 2, Ui.centered(15, GRID_Y + GRID_HEIGHT / 2),
                 Ui.WHITE, alpha * 0.5f);
             return null;
         }
@@ -468,7 +471,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
         float fade = SystemCurves.easeInOutCubic(tooltipLevel) * alpha;
         float grow = 0.9f + 0.1f * SystemCurves.easeOutBack(tooltipLevel);
         float size = 16 * scale;
-        float textWidth = Ui.width(size, tooltipShown);
+        float textWidth = ui.width(size, tooltipShown);
         float boxWidth = textWidth + 10 * scale;
         float boxHeight = 16 * 1.2f * scale + 10 * scale;
         float centerX = originX + WIDTH / 2 * scale;
@@ -796,7 +799,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
             float s = press.update(seconds);
             float a = alpha * brightness;
             if (sub) {
-                SystemLook.bracket(ui.graphics, x() - 22, y + 15 - 16.5f, 18, 17, 5, a);
+                ui.bracket(x() - 22, y + 15 - 16.5f, 18, 17, 5, a);
             }
             ui.push();
             ui.scaleAbout(x() + width() / 2, y + 15, s);

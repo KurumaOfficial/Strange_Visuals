@@ -3,10 +3,15 @@ package dev.kuruma.hooks.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.VisualWeather;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.VisualWeatherEnvironment;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
@@ -20,10 +25,37 @@ import org.spongepowered.asm.mixin.Shadow;
  * when an end crystal leaves the world.
  */
 @Mixin(ClientLevel.class)
-abstract class ClientLevelMixin {
+abstract class ClientLevelMixin implements VisualWeatherEnvironment.Provider {
+
+    @Unique
+    private VisualWeatherEnvironment kuruma$weatherEnvironment;
 
     @Shadow
     public abstract net.minecraft.world.entity.Entity getEntity(int id);
+
+    @Shadow
+    private EnvironmentAttributeSystem.Builder addEnvironmentAttributeLayers(EnvironmentAttributeSystem.Builder builder) {
+        throw new AssertionError();
+    }
+
+    @Override
+    public EnvironmentAttributeSystem kuruma$visualWeatherAttributes(VisualWeather weather) {
+        if (kuruma$weatherEnvironment == null) {
+            kuruma$weatherEnvironment = new VisualWeatherEnvironment(weather, this::addEnvironmentAttributeLayers);
+        }
+        return kuruma$weatherEnvironment.attributes(weather);
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void kuruma$tickWeatherEnvironment(BooleanSupplier hasTime, CallbackInfo callbackInfo) {
+        if (kuruma$weatherEnvironment != null) {
+            if (RuntimeBridge.override(OverrideSlots.VISUAL_WEATHER) == null) {
+                kuruma$weatherEnvironment = null;
+            } else {
+                kuruma$weatherEnvironment.invalidateTickCache();
+            }
+        }
+    }
 
     @WrapOperation(method = "tickTime", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/multiplayer/ClientLevel$ClientLevelData;getDayTime()J"))

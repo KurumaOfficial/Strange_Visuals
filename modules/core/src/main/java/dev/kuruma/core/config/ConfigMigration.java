@@ -24,11 +24,19 @@ final class ConfigMigration {
         root.addProperty(ConfigService.KEY_SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
     }
 
-    /** Legacy profiles overlay live settings, so supply defaults for keys added in version 4. */
+    /** Legacy profiles overlay live settings, so supply defaults for newly introduced keys. */
     static void upgradeProfile(JsonObject root, int fromVersion) {
         upgrade(root, fromVersion);
-        if (fromVersion < 4 && root.get(ConfigService.KEY_FEATURES) instanceof JsonObject features) {
-            addVersion4ProfileDefaults(features);
+        if (root.get(ConfigService.KEY_FEATURES) instanceof JsonObject features) {
+            if (fromVersion < 4) {
+                addVersion4ProfileDefaults(features);
+            }
+            if (fromVersion < 5) {
+                JsonObject time = settingsFor(features, "time");
+                if (time != null) {
+                    time.asMap().putIfAbsent("weather", new JsonPrimitive("SERVER"));
+                }
+            }
         }
     }
 

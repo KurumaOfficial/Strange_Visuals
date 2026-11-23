@@ -39,7 +39,7 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
     }
 
     private float content(PlayerInfoView view, int i) {
-        return (view.icons().visible() ? ICON + 3 : 0) + Look.width(SIZE, view.text(i));
+        return (view.icons().visible() ? ICON + 3 : 0) + look.width(SIZE, view.text(i));
     }
 
     private static boolean vertical(PlayerInfoView view) {
@@ -108,8 +108,8 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
             float panelWidth = vertical && mono ? boxWidth : part;
             if (mono && i > 0 && view.coloredSeparators()) {
                 int accent = view.separatorGradient()
-                    ? dev.kuruma.api.anim.ColorCycles.accentFade(look.theme.accent(), i * 30, now)
-                    : look.theme.accent();
+                    ? dev.kuruma.api.anim.ColorCycles.accentFade(look.accent(), i * 30, now)
+                    : look.accent();
                 if (vertical) {
                     look.fill(7, y - 0.5f, boxWidth - 14, 1, 0.5f, accent | 0xFF000000);
                 } else {

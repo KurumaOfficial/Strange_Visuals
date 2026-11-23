@@ -29,7 +29,7 @@ final class Field {
             }
             return;
         }
-        float width = Ui.width(size, text);
+        float width = ui.width(size, text);
         float shift = Math.max(0, width - room);
         ui.text(size, text, x - shift, y, Ui.WHITE, alpha);
         if (typing && System.currentTimeMillis() / 500 % 2 == 0) {

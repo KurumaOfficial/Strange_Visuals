@@ -175,9 +175,9 @@ final class Card {
         if (settings.isEmpty()) {
             String first = screen.lang("gui.system.card.empty1");
             String second = screen.lang("gui.system.card.empty2");
-            ui.text(Controls.LABEL_SIZE, first, x + (WIDTH - Ui.width(Controls.LABEL_SIZE, first)) / 2, y + 95,
+            ui.text(Controls.LABEL_SIZE, first, x + (WIDTH - ui.width(Controls.LABEL_SIZE, first)) / 2, y + 95,
                 Ui.GREY, cardAlpha);
-            ui.text(Controls.LABEL_SIZE, second, x + (WIDTH - Ui.width(Controls.LABEL_SIZE, second)) / 2,
+            ui.text(Controls.LABEL_SIZE, second, x + (WIDTH - ui.width(Controls.LABEL_SIZE, second)) / 2,
                 y + 95 + 12, Ui.GREY, cardAlpha);
         } else {
             drawRows(ui, settings, shown, scroll, mouseX, mouseY, seconds, cardAlpha);
@@ -191,23 +191,23 @@ final class Card {
 
     private float keyChipWidth() {
         String key = Controls.keyName(screen.features().bind(feature.id()));
-        return key.isEmpty() ? 26 : Math.max(20, Ui.width(Controls.LABEL_SIZE, key) + 8);
+        return key.isEmpty() ? 26 : Math.max(20, screen.ui().width(Controls.LABEL_SIZE, key) + 8);
     }
 
     /** The key chip after the name: the key's name, or a keyboard while unbound. */
     private void drawKeyChip(Ui ui, String name, float alpha) {
         int code = screen.features().bind(feature.id());
         String key = Controls.keyName(code);
-        float chipX = x + 10 + Ui.width(16, name) + 10;
+        float chipX = x + 10 + ui.width(16, name) + 10;
         float chipY = y + 12 - (20 - 15) / 2f + 3;
         if (key.isEmpty()) {
             float width = 26;
             ui.panel(chipX, chipY, width, 20, 5, alpha);
             ui.icon(KEYBOARD, chipX + 5, chipY + 2, 16, Ui.WHITE, alpha);
         } else {
-            float width = Math.max(20, Ui.width(Controls.LABEL_SIZE, key) + 8);
+            float width = Math.max(20, ui.width(Controls.LABEL_SIZE, key) + 8);
             ui.panel(chipX, chipY, width, 20, 5, alpha);
-            ui.text(Controls.LABEL_SIZE, key, chipX + (width - Ui.width(Controls.LABEL_SIZE, key)) / 2,
+            ui.text(Controls.LABEL_SIZE, key, chipX + (width - ui.width(Controls.LABEL_SIZE, key)) / 2,
                 chipY + (20 - 13) / 2f - 1, Ui.WHITE, alpha);
         }
     }
@@ -296,17 +296,17 @@ final class Card {
     }
 
     /** {@code text} cut with "..." to fit {@code room}, as the reference cuts setting names. */
-    private static String fit(String text, float room) {
+    private String fit(String text, float room) {
         return fit(text, Controls.LABEL_SIZE, room);
     }
 
-    private static String fit(String text, float size, float room) {
-        if (room <= 0 || Ui.width(size, text) <= room) {
+    private String fit(String text, float size, float room) {
+        if (room <= 0 || screen.ui().width(size, text) <= room) {
             return text;
         }
         for (int end = text.length(); end > 0; end--) {
             String cut = text.substring(0, end) + "...";
-            if (Ui.width(size, cut) <= room) {
+            if (screen.ui().width(size, cut) <= room) {
                 return cut;
             }
         }

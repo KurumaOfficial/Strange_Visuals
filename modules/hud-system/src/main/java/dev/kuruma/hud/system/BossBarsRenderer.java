@@ -67,12 +67,12 @@ final class BossBarsRenderer implements HudRenderer<BossBarsView> {
             int color = preview ? color(BossEvent.BossBarColor.PURPLE) : color(view.color(i));
             look.panel(0, y, WIDTH, HEIGHT, 8, 1);
             String percent = Math.round(progress * 100) + "%";
-            float percentWidth = Look.width(SIZE, percent);
+            float percentWidth = look.width(SIZE, percent);
             look.text(SIZE, percent, WIDTH - 10 - percentWidth, y + 6, Look.NAME, 1);
             Component shown = name.getString().isBlank() ? Component.literal("Boss") : name;
             float room = WIDTH - 30 - percentWidth;
-            if (Look.width(SIZE, shown) > room) {
-                look.text(SIZE, Look.trim(shown.getString(), SIZE, room), 10, y + 6, Look.WHITE, 1);
+            if (look.width(SIZE, shown) > room) {
+                look.text(SIZE, look.trim(shown.getString(), SIZE, room), 10, y + 6, Look.WHITE, 1);
             } else {
                 look.text(SIZE, shown, 10, y + 6, Look.WHITE, 1);
             }

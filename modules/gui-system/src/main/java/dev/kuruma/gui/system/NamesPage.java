@@ -97,7 +97,7 @@ abstract class NamesPage {
         String completion = field.typing ? completion() : null;
         if (completion != null && completion.length() > field.text.length()) {
             String rest = completion.substring(field.text.length());
-            ui.text(16, rest, x + 10 + Ui.width(16, field.text), Ui.centered(16, y + 15),
+            ui.text(16, rest, x + 10 + ui.width(16, field.text), Ui.centered(16, y + 15),
                 Ui.GREY, alpha);
         }
         ui.unclip();
@@ -117,7 +117,7 @@ abstract class NamesPage {
         List<String> names = shown();
         if (names.isEmpty()) {
             String text = names().isEmpty() ? empty() : screen.lang("gui.system.search.empty");
-            ui.text(15, text, left + (width - Ui.width(15, text)) / 2, Ui.centered(15, top + height / 2),
+            ui.text(15, text, left + (width - ui.width(15, text)) / 2, Ui.centered(15, top + height / 2),
                 Ui.WHITE, alpha * 0.5f);
             return;
         }
@@ -143,7 +143,7 @@ abstract class NamesPage {
             }
             String note = name.equals(renaming) ? null : note(name);
             if (note != null) {
-                ui.text(13, note, cx + 10 + Ui.width(16, name) + 8, cy + 13.5f, Ui.GREY, alpha);
+                ui.text(13, note, cx + 10 + ui.width(16, name) + 8, cy + 13.5f, Ui.GREY, alpha);
             }
             List<GuiTexture> icons = buttons(name);
             for (int b = 0; b < icons.size(); b++) {

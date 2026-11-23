@@ -8,7 +8,7 @@ import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.ItemPreviewView;
 import dev.kuruma.render.ChatBarLayout;
 import dev.kuruma.render.CosmeticsPanel;
-import dev.kuruma.render.SystemLook;
+import dev.kuruma.render.SystemPaint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -40,6 +40,7 @@ final class SystemOverlays implements GuiOverlayRenderer {
     private static final float CELL = 36;
     private static final float CELL_GAP = 4;
 
+    private final SystemPaint paint = new SystemPaint();
     private final ChatBarLayout bar = new ChatBarLayout();
     private final ItemStack[] items = new ItemStack[SLOTS];
     private Component title = Component.empty();
@@ -61,15 +62,15 @@ final class SystemOverlays implements GuiOverlayRenderer {
 
     @Override
     public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
-        SystemLook.theme(context.theme().panel());
+        paint.prepare(context.theme(), context.theme().guiDesign());
         CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
             if (kind == CosmeticsPanel.Surface.HOVER || kind == CosmeticsPanel.Surface.SELECTED) {
-                SystemLook.control(graphics, box.x(), box.y(), box.width(), box.height(), 4, 1);
+                paint.control(graphics, box.x(), box.y(), box.width(), box.height(), 4, 1);
             } else {
                 boolean outer = kind == CosmeticsPanel.Surface.PANEL;
-                SystemLook.panel(graphics, box.x(), box.y(), box.width(), box.height(), outer ? 9 : 4, outer ? 1 : 0.75f);
+                paint.panel(graphics, box.x(), box.y(), box.width(), box.height(), outer ? 9 : 4, outer ? 1 : 0.75f);
             }
-        }, Ui.WHITE, 0xFFB5B5BB, Ui.WHITE);
+        }, paint.ink(Ui.WHITE), paint.ink(0xFFB5B5BB), paint.accent(Ui.WHITE));
     }
 
     // --- chat bar --------------------------------------------------------------------------------
@@ -77,10 +78,10 @@ final class SystemOverlays implements GuiOverlayRenderer {
     @Override
     public void drawChatBar(GuiGraphics graphics, ChatBarView view, int mouseX, int mouseY, int width, int height,
         GuiThemeContext context) {
-        SystemLook.theme(context.theme().panel());
+        paint.prepare(context.theme(), context.theme().guiDesign());
         float s = scale();
         float chip = 26 * s;
-        bar.layout(view, text -> SystemLook.textWidth(TEXT, text) * s, SystemLook::covers, 8 * s, 4 * s, chip, 2,
+        bar.layout(view, text -> paint.width(TEXT, text) * s, paint::covers, 8 * s, 4 * s, chip, 2,
             height - 14 - 2);
         graphics.pose().pushMatrix();
         graphics.pose().scale(s);
@@ -93,30 +94,30 @@ final class SystemOverlays implements GuiOverlayRenderer {
                 || each == ChatBarView.Chip.INCOMING && view.incoming();
             boolean over = each == bar.chipAt(mouseX, mouseY);
             if (on) {
-                SystemLook.control(graphics, chipX, top, chipWidth, 26, 6, 1);
+                paint.control(graphics, chipX, top, chipWidth, 26, 6, 1);
             } else {
-                SystemLook.panel(graphics, chipX, top, chipWidth, 26, 6, 1);
+                paint.panel(graphics, chipX, top, chipWidth, 26, 6, 1);
             }
             boolean dim = !view.enabled() && each != ChatBarView.Chip.STATE;
             int color = on || over ? Ui.WHITE : 0xFFA0A0A0;
-            SystemLook.text(graphics, TEXT, view.text(each), chipX + 8, textY, color, dim ? 0.4f : 1);
+            paint.text(graphics, TEXT, view.text(each), chipX + 8, textY, color, dim ? 0.4f : 1);
         }
         String status = view.status();
         if (status != null) {
-            SystemLook.text(graphics, TEXT, status, bar.statusX() / s + 4, textY, 0xFFA0A0A0, 1);
+            paint.text(graphics, TEXT, status, bar.statusX() / s + 4, textY, 0xFFA0A0A0, 1);
         }
         if (bar.listShown()) {
             float listX = bar.listX() / s;
             float listTop = bar.listTop() / s;
-            SystemLook.panel(graphics, listX, listTop, bar.listWidth() / s, bar.listHeight() / s, 8, 1);
-                        int over = bar.rowAt(mouseX, mouseY);
+            paint.panel(graphics, listX, listTop, bar.listWidth() / s, bar.listHeight() / s, 8, 1);
+            int over = bar.rowAt(mouseX, mouseY);
             for (int row = 0; row < bar.rows(); row++) {
                 float rowTop = bar.rowTop(row) / s;
                 if (row == over) {
-                    SystemLook.flat(graphics, listX + 2, rowTop, bar.listWidth() / s - 4, 26, 0xFFFFFF, 0.06f);
+                    paint.flat(graphics, listX + 2, rowTop, bar.listWidth() / s - 4, 26, Ui.WHITE, 0.06f);
                 }
                 int color = row == view.chosen() ? Ui.WHITE : 0xFFA0A0A0;
-                SystemLook.text(graphics, TEXT, bar.name(row), listX + 8, rowTop + (26 - TEXT) * 0.5f, color, 1);
+                paint.text(graphics, TEXT, bar.name(row), listX + 8, rowTop + (26 - TEXT) * 0.5f, color, 1);
             }
         }
         graphics.pose().popMatrix();
@@ -149,11 +150,11 @@ final class SystemOverlays implements GuiOverlayRenderer {
             columns = Math.max(1, view.columns());
         }
         int rows = (items.length + columns - 1) / columns;
-        SystemLook.theme(context.theme().panel());
+        paint.prepare(context.theme(), context.theme().guiDesign());
         float s = scale();
         String name = title.getString();
         float gridWidth = columns * CELL + (columns - 1) * CELL_GAP;
-        float panelWidth = Math.max(gridWidth + 20, SystemLook.textWidth(TITLE, name) + 20);
+        float panelWidth = Math.max(gridWidth + 20, paint.width(TITLE, name) + 20);
         float panelHeight = 10 + 20 + 8 + rows * CELL + (rows - 1) * CELL_GAP + 10;
         if (view != null) {
             x = mouseX + 12;
@@ -170,15 +171,15 @@ final class SystemOverlays implements GuiOverlayRenderer {
         graphics.pose().translate(x + panelWidth * s / 2, y + panelHeight * s / 2).scale(grow)
             .translate(-(x + panelWidth * s / 2), -(y + panelHeight * s / 2));
         graphics.pose().translate(x, y).scale(s);
-        SystemLook.panel(graphics, 0, 0, panelWidth, panelHeight, 8, shown);
-        SystemLook.text(graphics, TITLE, name, 10, 10, Ui.WHITE, shown);
-        SystemLook.flat(graphics, 10, 33, panelWidth - 20, 1, 0xFFFFFF, 0.2f * shown);
+        paint.panel(graphics, 0, 0, panelWidth, panelHeight, 8, shown);
+        paint.text(graphics, TITLE, name, 10, 10, Ui.WHITE, shown);
+        paint.flat(graphics, 10, 33, panelWidth - 20, 1, Ui.WHITE, 0.2f * shown);
         float gridX = (panelWidth - gridWidth) / 2;
         float gridY = 38;
         for (int i = 0; i < items.length; i++) {
             float cellX = gridX + i % columns * (CELL + CELL_GAP);
             float cellY = gridY + i / columns * (CELL + CELL_GAP);
-            SystemLook.panel(graphics, cellX, cellY, CELL, CELL, 4, 0.3f * shown);
+            paint.panel(graphics, cellX, cellY, CELL, CELL, 4, 0.3f * shown);
             ItemStack stack = items[i];
             if (!stack.isEmpty()) {
                 // The game's items cannot be faded; they grow with the panel and come in once it is half in.

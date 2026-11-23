@@ -78,7 +78,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
                 look.panel(attackX * u, 2 * u, 18 * u, 18 * u, 6, 1);
                 float filled = 14 * attack;
                 if (filled > 0.01f) {
-                    look.fill((attackX + 4) * u, (18 - filled) * u, 10 * u, filled * u, 3, look.theme.accent() | 0xFF000000);
+                    look.fill((attackX + 4) * u, (18 - filled) * u, 10 * u, filled * u, 3, look.accent() | 0xFF000000);
                 }
             }
             look.end();
@@ -119,7 +119,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             }
             if (view.experienceLevel() > 0) {
                 String level = Integer.toString(view.experienceLevel());
-                look.text(13, level, centerX * u - Look.width(13, level) / 2, Look.centered(13, (height - 31.5f) * u), LEVEL, 1);
+                look.text(13, level, centerX * u - look.width(13, level) / 2, Look.centered(13, (height - 31.5f) * u), LEVEL, 1);
             }
         }
         if (bars) {
@@ -128,12 +128,12 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         Component held = view.heldName();
         if (held != null && view.heldNameAlpha() > 0.004f) {
             float y = Look.centered(13, (height - 55.5f + (view.survival() ? 0 : 14)) * u);
-            look.text(13, held, centerX * u - Look.width(13, held) / 2, y, Look.WHITE, view.heldNameAlpha());
+            look.text(13, held, centerX * u - look.width(13, held) / 2, y, Look.WHITE, view.heldNameAlpha());
         }
         Component message = view.actionBar();
         if (message != null && view.actionBarAlpha() > 0.03f) {
             float y = Look.centered(13, (height - 68.5f) * u);
-            look.text(13, message, centerX * u - Look.width(13, message) / 2, y, Look.WHITE, view.actionBarAlpha());
+            look.text(13, message, centerX * u - look.width(13, message) / 2, y, Look.WHITE, view.actionBarAlpha());
         }
         look.end();
     }
@@ -220,7 +220,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         if (view.barsText()) {
             // On the bright fill the value is dark, on the bare track white, so it reads either way.
             boolean onFill = Math.max(0, Math.min(1, progress)) >= 0.5f;
-            look.text(11, value, x + 81 * u / 2 - Look.width(11, value) / 2, Look.centered(11, y + 4.5f * u),
+            look.text(11, value, x + 81 * u / 2 - look.width(11, value) / 2, Look.centered(11, y + 4.5f * u),
                 onFill ? 0xE6141414 : Look.WHITE, 1);
         }
     }

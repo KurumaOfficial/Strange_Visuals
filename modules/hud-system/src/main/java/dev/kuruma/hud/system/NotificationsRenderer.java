@@ -30,7 +30,7 @@ final class NotificationsRenderer implements HudRenderer<NotificationsView> {
     }
 
     private float cardWidth(NotificationsView view, Component text) {
-        return 10 + (view.icons().visible() ? ICON + 7 : 0) + Look.width(SIZE, text) + 10;
+        return 10 + (view.icons().visible() ? ICON + 7 : 0) + look.width(SIZE, text) + 10;
     }
 
     @Override

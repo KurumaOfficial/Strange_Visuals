@@ -51,8 +51,8 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         this.look = look;
     }
 
-    private static float lineWidth(ModulesListView view, String name) {
-        return 8 + ICON + 6 + Look.width(SIZE, name) + 9 + (view.sideLine() ? STRIP + 3 : 0);
+    private float lineWidth(ModulesListView view, String name) {
+        return 8 + ICON + 6 + look.width(SIZE, name) + 9 + (view.sideLine() ? STRIP + 3 : 0);
     }
 
     @Override
@@ -76,7 +76,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         }
         placeholder = count == 0 && !view.placeholder().isEmpty();
         if (placeholder) {
-            boxWidth = Math.max(widest, 9 + Look.width(SIZE, view.placeholder()) + 9);
+            boxWidth = Math.max(widest, 9 + look.width(SIZE, view.placeholder()) + 9);
             Look.size(box, boxWidth, HEIGHT);
             return;
         }
@@ -134,7 +134,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         }
         float screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         boolean right = box.x() + box.width() / 2 > screenWidth / 2;
-        int accent = look.theme.accent();
+        int accent = look.accent();
         seen.clear();
         for (int row = 0; row < count; row++) {
             int index = order[row];

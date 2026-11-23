@@ -1,6 +1,7 @@
 package dev.kuruma.features.world;
 
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.VisualWeather;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -35,6 +36,15 @@ public final class TimeFeature extends Feature {
         }
     }
 
+    enum WeatherPreset {
+        SERVER(null), CLEAR(VisualWeather.CLEAR), RAIN(VisualWeather.RAIN);
+
+        private final VisualWeather weather;
+
+        WeatherPreset(VisualWeather weather) {
+            this.weather = weather;
+        }
+    }
 
     /** Day-time ticks per hour of the setting. */
     static final long TICKS_PER_HOUR = 1000L;
@@ -42,9 +52,11 @@ public final class TimeFeature extends Feature {
     private final EnumSetting<Preset> preset = settings().enumValue("preset", Preset.class, Preset.HOURS);
     private final FloatSetting time = settings().when(() -> preset.value() == Preset.HOURS).floating("time", 12.0f, 0.0f, 24.0f);
     private final IntSetting ticks = settings().when(() -> preset.value() == Preset.SYSTEM).integer("systemticks", 0, 0, 24_000);
+    private final EnumSetting<WeatherPreset> weather = settings().enumValue("weather", WeatherPreset.class, WeatherPreset.SERVER);
     private final Consumer<Integer> ticksListener = value -> apply();
     private final Consumer<Preset> presetListener = value -> apply();
     private final Consumer<Float> applyListener = value -> apply();
+    private final Consumer<WeatherPreset> weatherListener = this::applyWeather;
     private Overrides overrides;
 
     public TimeFeature() {
@@ -57,7 +69,9 @@ public final class TimeFeature extends Feature {
         time.addListener(applyListener);
         ticks.addListener(ticksListener);
         preset.addListener(presetListener);
+        weather.addListener(weatherListener);
         apply();
+        applyWeather(weather.value());
     }
 
     @Override
@@ -65,10 +79,20 @@ public final class TimeFeature extends Feature {
         time.removeListener(applyListener);
         ticks.removeListener(ticksListener);
         preset.removeListener(presetListener);
+        weather.removeListener(weatherListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.DAY_TIME);
+            overrides.clear(OverrideSlots.VISUAL_WEATHER);
         }
         overrides = null;
+    }
+
+    private void applyWeather(WeatherPreset preset) {
+        if (preset.weather == null) {
+            overrides.clear(OverrideSlots.VISUAL_WEATHER);
+        } else {
+            overrides.set(OverrideSlots.VISUAL_WEATHER, preset.weather);
+        }
     }
 
     /** The day time the setting stands for, in ticks. */

@@ -189,7 +189,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             oldSkin = null;
         }
 
-        float goal = name.isEmpty() ? MIN_WIDTH : Math.max(MIN_WIDTH, 65 + Look.width(NAME_SIZE, name) + 30);
+        float goal = name.isEmpty() ? MIN_WIDTH : Math.max(MIN_WIDTH, 65 + look.width(NAME_SIZE, name) + 30);
         width = Math.abs(goal - width) > 0.5f ? toward(width, goal, 0.1f, frames) : goal;
 
         // Health with absorption over the maximum with absorption, as the reference counts it.

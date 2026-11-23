@@ -103,8 +103,8 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float rows = 0;
         boolean first = true;
         for (int row = 0; row < count; row++) {
-            float timeBox = Math.max(40, Look.width(SIZE, time(view, row)) + 8);
-            widest = Math.max(widest, icon + Look.width(SIZE, label(view, row)) + 7 + timeBox);
+            float timeBox = Math.max(40, look.width(SIZE, time(view, row)) + 8);
+            widest = Math.max(widest, icon + look.width(SIZE, label(view, row)) + 7 + timeBox);
             float shown = appear(view, row, now);
             if (shown > 0.001f) {
                 rows += (first ? 0 : Look.ROW_GAP * shown) + Look.ROW * shown;
@@ -156,7 +156,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
                 ? (view.beneficial(order[row]) ? GOOD : BAD) : Look.NAME;
             look.text(SIZE, label(view, row), x, textY, nameColor, eased);
             String time = time(view, row);
-            float timeWidth = Look.width(SIZE, time);
+            float timeWidth = look.width(SIZE, time);
             float timeBox = Math.max(40, timeWidth + 8);
             float timeX = width - 10 - timeBox + (timeBox - timeWidth) * 0.5f;
             look.text(SIZE, time, timeX, textY - 1, Look.WHITE, eased * blink(view, row, now));
@@ -180,12 +180,12 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             }
             String time = time(view, row);
             int color = !preview && view.coloredEffects() ? (view.beneficial(order[row]) ? GOOD : BAD) : Look.WHITE;
-            look.text(11, time, x + (CARD_WIDTH - Look.width(11, time)) / 2, 34, color, eased * blink(view, row, now));
+            look.text(11, time, x + (CARD_WIDTH - look.width(11, time)) / 2, 34, color, eased * blink(view, row, now));
             String label = label(view, row);
             int space = label.lastIndexOf(' ');
             String level = space > 0 ? label.substring(space + 1) : "";
             if (!level.isEmpty() && level.chars().allMatch(c -> "IVXLCDM0123456789".indexOf(c) >= 0)) {
-                look.text(9, level, x + (CARD_WIDTH - Look.width(9, level)) / 2, 47, Look.NAME, eased);
+                look.text(9, level, x + (CARD_WIDTH - look.width(9, level)) / 2, 47, Look.NAME, eased);
             }
             x += (CARD_WIDTH + CARD_GAP) * shown;
         }

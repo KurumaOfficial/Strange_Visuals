@@ -9,6 +9,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -21,6 +22,8 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/mcp");
     private static final String OPTIMIZATION = "optimization";
+    // The vanilla graphics-mode migration at this version would overwrite a patched vignette.
+    private static final int VIGNETTE_DATA_VERSION = 4651;
     private static final List<VideoOption<?>> OPTIONS = List.of(
         VideoOption.integer("render_distance", "renderDistance", Options::renderDistance),
         VideoOption.integer("simulation_distance", "simulationDistance", Options::simulationDistance),
@@ -86,7 +89,7 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
 
     JsonObject writeOnClient(Options options, String id, JsonElement value) {
         if (features.find(OPTIMIZATION).isPresent() && features.isEnabled(OPTIMIZATION)) {
-            // Vanilla saves all options, including Optimization's temporary overrides.
+            // Keep runtime overrides separate from persistent user choices.
             throw new McpTools.ToolFailure("Turn off Kuruma Optimization before saving Minecraft video options");
         }
         return apply(options, OPTIONS.get(IDS.indexOf(id)), value);
@@ -96,32 +99,67 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
         OptionInstance<T> option = setting.getOption().apply(options);
         T requested = setting.decode(option, input);
         T previous = option.get();
-        boolean changed = !previous.equals(requested);
+        switch (setting.id()) {
+            case "max_fps", "vsync", "vignette" -> saveIndependent(options, setting, option, requested, previous);
+            default -> saveVanilla(options, setting, option, requested, previous);
+        }
+        JsonObject result = new JsonObject();
+        result.addProperty("setting", setting.id());
+        result.add("previous_value", setting.encode(previous));
+        result.add("value", setting.encode(option.get()));
+        result.addProperty("changed", !previous.equals(option.get()));
+        result.addProperty("persisted", true);
+        return result;
+    }
+
+    private static <T> void saveIndependent(Options options, VideoOption<T> setting, OptionInstance<T> option,
+                                            T requested, T previous) {
         try {
-            if (changed) {
-                option.set(requested);
+            JsonElement encoded = option.codec().encodeStart(JsonOps.INSTANCE, requested).result()
+                .orElseThrow(() -> new IOException("The vanilla option codec could not encode the requested value"));
+            int version = SharedConstants.getCurrentVersion().dataVersion().version();
+            int minimumVersion = "vignette".equals(setting.id()) ? VIGNETTE_DATA_VERSION : 0;
+            try (OptionsFilePatch update = OptionsFilePatch.prepare(options.getFile().toPath(), setting.storageKey(),
+                encoded.toString(), version, minimumVersion)) {
+                update.commit(() -> applyValue(option, requested), () -> applyValue(option, previous));
             }
-            if (!requested.equals(option.get())) {
-                throw new IOException("Minecraft did not accept the requested value");
-            }
+        } catch (OptionsFilePatch.OldOptionsFormat failure) {
+            throw new McpTools.ToolFailure("Save video settings in Minecraft to migrate options.txt before changing vignette through MCP");
+        } catch (IOException | RuntimeException failure) {
+            LOGGER.warn("Could not atomically save Minecraft video option {}", setting.id(), failure);
+            throw new McpTools.ToolFailure("Minecraft could not atomically save this setting. Read the current value before retrying.");
+        }
+        try {
+            options.broadcastOptions();
+        } catch (RuntimeException failure) {
+            LOGGER.warn("Saved Minecraft video option {} but could not broadcast client options", setting.id(), failure);
+        }
+    }
+
+    private static <T> void saveVanilla(Options options, VideoOption<T> setting, OptionInstance<T> option,
+                                        T requested, T previous) {
+        try {
+            applyValue(option, requested);
             options.save();
             if (!persisted(options, option, setting.storageKey(), requested)) {
                 throw new IOException("The vanilla options file did not contain the requested value");
             }
         } catch (IOException | RuntimeException failure) {
             LOGGER.warn("Could not verify Minecraft video option {}", setting.id(), failure);
-            if (changed) {
+            if (!previous.equals(requested)) {
                 restore(options, option, previous, setting);
             }
             throw new McpTools.ToolFailure("Minecraft could not apply and save this setting. Read it again before retrying.");
         }
-        JsonObject result = new JsonObject();
-        result.addProperty("setting", setting.id());
-        result.add("previous_value", setting.encode(previous));
-        result.add("value", setting.encode(option.get()));
-        result.addProperty("changed", changed);
-        result.addProperty("persisted", true);
-        return result;
+    }
+
+    private static <T> void applyValue(OptionInstance<T> option, T value) {
+        if (!value.equals(option.get())) {
+            option.set(value);
+        }
+        if (!value.equals(option.get())) {
+            throw new IllegalStateException("Minecraft did not accept the requested value");
+        }
     }
 
     private static <T> boolean persisted(Options options, OptionInstance<T> option, String key, T requested)

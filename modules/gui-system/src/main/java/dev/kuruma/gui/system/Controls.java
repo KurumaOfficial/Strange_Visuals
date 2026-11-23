@@ -52,6 +52,7 @@ final class Controls {
         final Setting<?> setting;
         /** The row's name, looked up each frame so a change of language shows at once. */
         private final Supplier<String> label;
+        private Ui typography;
         float left;
         float top;
         /** Whether the row was drawn in the last frame; a hidden row takes no input. */
@@ -64,6 +65,10 @@ final class Controls {
 
         String label() {
             return label.get();
+        }
+
+        final float textWidth(float size, CharSequence text) {
+            return typography.width(size, text);
         }
 
         abstract float width();
@@ -139,6 +144,7 @@ final class Controls {
             }
             add(controls, setting, screen, card);
         }
+        useTypography(controls, screen.ui());
         return controls;
     }
 
@@ -151,7 +157,14 @@ final class Controls {
         for (Setting<?> setting : group.children()) {
             add(controls, setting, screen, card);
         }
+        useTypography(controls, screen.ui());
         return controls;
+    }
+
+    private static void useTypography(List<Control> controls, Ui typography) {
+        for (Control control : controls) {
+            control.typography = typography;
+        }
     }
 
     private static void add(List<Control> controls, Setting<?> setting, SystemScreen screen, Card card) {
@@ -312,7 +325,8 @@ final class Controls {
         private final float max;
         private final float step;
         private final int decimals;
-        private final float widest;
+        private final String minimumLabel;
+        private final String maximumLabel;
         private float shownWidth = -1;
         private float shownFill = -1;
         private boolean dragging;
@@ -326,7 +340,8 @@ final class Controls {
             this.max = max;
             this.step = step;
             this.decimals = decimals;
-            this.widest = Math.max(Ui.width(LABEL_SIZE, format(min)), Ui.width(LABEL_SIZE, format(max)));
+            this.minimumLabel = format(min);
+            this.maximumLabel = format(max);
         }
 
         private String format(float value) {
@@ -335,7 +350,8 @@ final class Controls {
         }
 
         private float targetWidth() {
-            float text = dragging ? widest : Ui.width(LABEL_SIZE, format(get.get().floatValue()));
+            float text = dragging ? Math.max(textWidth(LABEL_SIZE, minimumLabel), textWidth(LABEL_SIZE, maximumLabel))
+                : textWidth(LABEL_SIZE, format(get.get().floatValue()));
             return ARROWS + 1 + 5 + text + 4;
         }
 
@@ -467,7 +483,7 @@ final class Controls {
 
         @Override
         float width() {
-            float text = Ui.width(LABEL_SIZE, current());
+            float text = textWidth(LABEL_SIZE, current());
             return 8 + Math.max(text, 1) + 10 + 8 + 15;
         }
 
@@ -479,7 +495,7 @@ final class Controls {
         private float listWidth() {
             float widest = 0;
             for (String option : labels.get()) {
-                widest = Math.max(widest, Ui.width(LABEL_SIZE, option));
+                widest = Math.max(widest, textWidth(LABEL_SIZE, option));
             }
             return 8 + widest + 10 + 8 + 15 + (scrolls() ? 7 : 0);
         }
@@ -802,7 +818,7 @@ final class Controls {
         @Override
         float width() {
             String text = text();
-            return text.isEmpty() ? 20 : Math.max(20, Ui.width(LABEL_SIZE, text) + 8);
+            return text.isEmpty() ? 20 : Math.max(20, textWidth(LABEL_SIZE, text) + 8);
         }
 
         @Override
@@ -818,7 +834,7 @@ final class Controls {
             if (text.isEmpty()) {
                 ui.icon(KEYBOARD, left + 3, top + 2, 14, Ui.WHITE, alpha);
             } else {
-                ui.text(LABEL_SIZE, text, left + (width - Ui.width(LABEL_SIZE, text)) / 2, top + 3.5f - 1, Ui.WHITE, alpha);
+                ui.text(LABEL_SIZE, text, left + (width - textWidth(LABEL_SIZE, text)) / 2, top + 3.5f - 1, Ui.WHITE, alpha);
             }
         }
 

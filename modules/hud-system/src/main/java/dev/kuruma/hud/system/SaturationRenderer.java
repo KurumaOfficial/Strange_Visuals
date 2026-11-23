@@ -35,7 +35,7 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         var window = Minecraft.getInstance().getWindow();
         int right = window.getGuiScaledWidth() / 2 + 91;
         float top = view.overStatusBars() ? window.getGuiScaledHeight() - 43 - 1.5f - BAND : window.getGuiScaledHeight() - 39 - 2 - BAND;
-        float extra = view.showNumber() ? 3 + Look.width(SIZE, number(view)) * Look.scale() : 0;
+        float extra = view.showNumber() ? 3 + look.width(SIZE, number(view)) * Look.scale() : 0;
         box.size(WIDTH + extra, BAND);
         box.pin(right - WIDTH, top);
     }

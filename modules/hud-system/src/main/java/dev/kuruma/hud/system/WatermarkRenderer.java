@@ -53,19 +53,19 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     }
 
     /** The head: the name, then the sparkle 3 after it, as the reference; either may be hidden. */
-    private static float head(WatermarkView view) {
+    private float head(WatermarkView view) {
         boolean logo = view.shows(Part.ICON);
         boolean name = view.shows(Part.CLIENT_NAME);
         if (!logo && !name) {
             return 0;
         }
-        return (name ? Look.width(SIZE, view.widestText(Part.CLIENT_NAME)) : 0) + (logo ? (name ? 3 : 0) + ICON : 0);
+        return (name ? look.width(SIZE, view.widestText(Part.CLIENT_NAME)) : 0) + (logo ? (name ? 3 : 0) + ICON : 0);
     }
 
     /** A part's full width without the gap before it: its icon and its widest text. */
     private float partWidth(WatermarkView view, Part part) {
         float icon = icons[part.ordinal()] != null && view.icons().visible() ? ICON + 3 : 0;
-        return icon + Look.width(SIZE, view.widestText(part));
+        return icon + look.width(SIZE, view.widestText(part));
     }
 
     @Override
@@ -116,7 +116,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (view.shows(Part.CLIENT_NAME)) {
             CharSequence name = view.text(Part.CLIENT_NAME);
             look.text(SIZE, name, x, y, Look.WHITE, 1);
-            x += Look.width(SIZE, name);
+            x += look.width(SIZE, name);
         }
         if (view.shows(Part.ICON)) {
             x += view.shows(Part.CLIENT_NAME) ? 3 : 0;
@@ -144,8 +144,8 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             } else {
                 if (any && view.coloredSeparators()) {
                     int accent = view.separatorGradient()
-                        ? dev.kuruma.api.anim.ColorCycles.accentFade(look.theme.accent(), 8, nowMillis)
-                        : look.theme.accent();
+                        ? dev.kuruma.api.anim.ColorCycles.accentFade(look.accent(), 8, nowMillis)
+                        : look.accent();
                     look.fill(x + GAP / 2 - 0.5f, 7, 1, HEIGHT - 14, 0.5f, Argb.fade(accent | 0xFF000000, share));
                 }
                 partX = x + GAP * share;

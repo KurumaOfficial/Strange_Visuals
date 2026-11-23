@@ -18,6 +18,7 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Settings;
 import java.util.function.IntPredicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 
 /**
@@ -33,7 +35,7 @@ import net.minecraft.world.item.PotionItem;
  * shorter swing.
  */
 public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
-    enum ViewModelMode { DEFAULT, LINKEN }
+    enum ViewModelMode { DEFAULT, LINKEN, PUNCHY }
 
     /** First-person swing choices. */
     public enum SwingType {
@@ -94,7 +96,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final FloatSetting swingRotateZ = settings().in(swingRotateGroup).floating("customswingrotatez", 0, -180, 180);
     private final EnumSetting<ViewModelMode> viewModelMode = settings()
         .enumValue("viewmodelmode", ViewModelMode.class, ViewModelMode.DEFAULT);
-    private final BooleanSetting systemViewModel = settings().when(() -> !linkenViewModel()).bool("systemviewmodel", false);
+    private final BooleanSetting systemViewModel = settings().when(this::defaultViewModel).bool("systemviewmodel", false);
     private final GroupSetting viewModelSettings = settings().when(this::systemModel).group("systemmodel");
     private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::systemModel)
         .bool("systemmirror", true);
@@ -129,6 +131,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final KeyBindSetting swapKey = settings().in(swapGroup).keyBind("swaphandkey", KeyBindSetting.UNBOUND);
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
     private final IntPredicate swapOnPress = this::keyPressed;
+    private final PunchyMovement punchyMovement = new PunchyMovement();
+    private LocalPlayer movementPlayer;
     private boolean mirroredArm;
     private int lastManualSwapTick;
     private Overrides overrides;
@@ -140,6 +144,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         enableSwing.addListener(ignored -> systemMotion.reset());
         swingType.addListener(ignored -> systemMotion.reset());
         systemMainOnly.addListener(ignored -> systemMotion.reset());
+        viewModelMode.addListener(ignored -> resetMovement());
         settings().in(viewModelSettings).when(this::systemModel).action("systemmodelreset", () -> {
             rightModel.reset();
             leftModel.reset();
@@ -154,12 +159,16 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         return viewModelMode.value() == ViewModelMode.LINKEN;
     }
 
+    private boolean defaultViewModel() {
+        return viewModelMode.value() == ViewModelMode.DEFAULT;
+    }
+
     private boolean systemModel() {
-        return !linkenViewModel() && systemViewModel.get();
+        return defaultViewModel() && systemViewModel.get();
     }
 
     private boolean standardModel() {
-        return !linkenViewModel() && !systemViewModel.get();
+        return defaultViewModel() && !systemViewModel.get();
     }
 
     private boolean custom() {
@@ -190,9 +199,46 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
         mirroredArm = false;
         systemMotion.reset();
+        resetMovement();
         overrides = null;
         keys = null;
         attacks = null;
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        if (movementPlayer != null && Minecraft.getInstance().player != movementPlayer) {
+            resetMovement();
+        }
+    }
+
+    @Override
+    public void beginFrame(LocalPlayer player) {
+        if (viewModelMode.value() != ViewModelMode.PUNCHY) {
+            return;
+        }
+        if (movementPlayer != player) {
+            punchyMovement.reset();
+            movementPlayer = player;
+        }
+        punchyMovement.sample(System.nanoTime(), player.xxa, player.zza, player.walkAnimation.speed(), player.isSprinting(),
+            movementAvailable(player));
+    }
+
+    @Override
+    public boolean replacesViewBob(LocalPlayer player) {
+        return viewModelMode.value() == ViewModelMode.PUNCHY && player != null && movementAvailable(player);
+    }
+
+    private static boolean movementAvailable(LocalPlayer player) {
+        return player.onGround() && !player.isCrouching() && !player.isSwimming() && !player.isInWater()
+            && !player.isFallFlying() && !player.isPassenger() && !player.isUsingItem()
+            && !player.getMainHandItem().is(Items.FILLED_MAP) && !player.getOffhandItem().is(Items.FILLED_MAP);
+    }
+
+    private void resetMovement() {
+        punchyMovement.reset();
+        movementPlayer = null;
     }
 
     private boolean keyPressed(int code) {
@@ -306,7 +352,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void offset(PoseStack pose, InteractionHand hand, ItemStack stack) {
-        if (linkenViewModel()) {
+        if (!defaultViewModel()) {
             return;
         }
         boolean main = hand == InteractionHand.MAIN_HAND;
@@ -321,7 +367,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm) {
-        if (linkenViewModel()) {
+        if (!defaultViewModel()) {
             return;
         }
         if (!systemViewModel.get()) {
@@ -331,6 +377,15 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         boolean reflected = renderedArm == HumanoidArm.LEFT && reflectViewModel.get();
         HandModel model = renderedArm == HumanoidArm.RIGHT || reflected ? rightModel : leftModel;
         model.apply(pose, reflected);
+    }
+
+    @Override
+    public void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm, float equipProgress) {
+        if (viewModelMode.value() == ViewModelMode.PUNCHY && !stack.is(Items.FILLED_MAP)) {
+            punchyMovement.apply(pose, renderedArm, equipProgress);
+        } else {
+            offset(pose, hand, stack, renderedArm);
+        }
     }
 
     @Override

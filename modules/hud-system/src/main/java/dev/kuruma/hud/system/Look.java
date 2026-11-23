@@ -8,7 +8,7 @@ import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
-import dev.kuruma.render.SystemLook;
+import dev.kuruma.render.SystemPaint;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The drawing of the System HUD in its units: the reference lays its HUD out for a window 1920
  * pixels wide, so one unit is a 1920th of the window's width. Panels and text are those of
- * {@link SystemLook}; the panel theme is the client's ({@link ClientTheme#panel()}).
+ * {@link SystemPaint}; the HUD keeps the same layout in every design.
  */
 final class Look {
 
@@ -43,6 +43,7 @@ final class Look {
 
     final ClientTheme theme;
     private final LocalizationService lang;
+    private final SystemPaint paint = new SystemPaint();
     GuiGraphics graphics;
     float opacity;
 
@@ -58,6 +59,18 @@ final class Look {
 
     String tr(String key) {
         return lang.get("hud.system." + key);
+    }
+
+    void prepare() {
+        paint.prepare(theme, theme.hudDesign());
+    }
+
+    int accent() {
+        return paint.accent(theme.accent());
+    }
+
+    int ink(int original) {
+        return paint.ink(original);
     }
 
     /** GUI units per unit of the reference's layout. */
@@ -79,7 +92,6 @@ final class Look {
     void begin(GuiGraphics graphics, HudBox box) {
         this.graphics = graphics;
         this.opacity = box.opacity();
-        SystemLook.theme(theme.panel());
         float scale = scale();
         graphics.pose().pushMatrix();
         graphics.pose().translate(box.x(), box.y()).scale(scale);
@@ -95,7 +107,6 @@ final class Look {
     void beginAt(GuiGraphics graphics, float x, float y, float opacity) {
         this.graphics = graphics;
         this.opacity = opacity;
-        SystemLook.theme(theme.panel());
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y).scale(scale());
     }
@@ -105,27 +116,27 @@ final class Look {
     }
 
     void panel(float x, float y, float width, float height, float radius, float alpha) {
-        SystemLook.panel(graphics, x, y, width, height, radius, alpha * opacity);
+        paint.panel(graphics, x, y, width, height, radius, alpha * opacity);
     }
 
     void outline(float x, float y, float width, float height, float radius, float alpha) {
-        SystemLook.outline(graphics, x, y, width, height, radius, alpha * opacity);
+        paint.outline(graphics, x, y, width, height, radius, alpha * opacity);
     }
 
     void control(float x, float y, float width, float height, float radius, float alpha) {
-        SystemLook.control(graphics, x, y, width, height, radius, alpha * opacity);
+        paint.control(graphics, x, y, width, height, radius, alpha * opacity);
     }
 
     void text(float size, CharSequence text, float x, float y, int color, float alpha) {
-        SystemLook.text(graphics, size, text, x, y, color, alpha * opacity);
+        paint.text(graphics, size, text, x, y, color, alpha * opacity);
     }
 
-    static float width(float size, CharSequence text) {
-        return SystemLook.textWidth(size, text);
+    float width(float size, CharSequence text) {
+        return paint.width(size, text);
     }
 
     /** The width of a styled text: its parts' advances. */
-    static float width(float size, Component text) {
+    float width(float size, Component text) {
         return width(size, text.getString());
     }
 
@@ -139,7 +150,7 @@ final class Look {
             TextColor color = style.getColor();
             int argb = color == null ? fallback : fallback & 0xFF000000 | color.getValue() & 0xFFFFFF;
             text(size, part, pen[0], y, argb, alpha);
-            pen[0] += SystemLook.drawnWidth(size, part);
+            pen[0] += paint.drawnWidth(size, part);
             return Optional.empty();
         }, Style.EMPTY);
     }
@@ -158,7 +169,7 @@ final class Look {
     void icon(GuiTexture icon, float x, float y, float size, int color, float alpha) {
         float box = size * 1.2f;
         float inset = size * 0.1f;
-        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, Argb.fade(color, alpha * opacity));
+        Draw.sprite(graphics, icon, x - inset, y - inset, box, box, Argb.fade(paint.ink(color), alpha * opacity));
     }
 
     /** The colour of an icon: plain, or the accent, still or pulsing, as the HUD's icon choice says. */
@@ -166,14 +177,14 @@ final class Look {
         if (icons == null || !icons.colored()) {
             return plain;
         }
-        int accent = theme.accent();
+        int accent = accent();
         int color = icons.gradient() ? dev.kuruma.api.anim.ColorCycles.accentFade(accent, 8, nowMillis) : accent;
         return plain & 0xFF000000 | color & 0xFFFFFF;
     }
 
     /** A flat fill (bars, a separator), faded with the element. */
     void fill(float x, float y, float width, float height, float radius, int color) {
-        Draw.roundRect(graphics, x, y, width, height, radius, Argb.fade(color, opacity));
+        Draw.roundRect(graphics, x, y, width, height, radius, Argb.fade(paint.ink(color), opacity));
     }
 
     /** An item {@code size} units tall with its top-left at the point, as the reference draws them. */
@@ -248,7 +259,7 @@ final class Look {
 
 
 
-    static String trim(String text, float size, float room) {
+    String trim(String text, float size, float room) {
         if (width(size, text) <= room) {
             return text;
         }

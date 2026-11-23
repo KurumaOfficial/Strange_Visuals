@@ -6,13 +6,13 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 359 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 375 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
-| Стили GUI: `soup`, `strange_legacy`, `strange_beta`, `system` | независимый выбор дизайна в SOUP и Strange, общий знак клиента (ADR-0072, 0073) | [кадры смены дизайна](../evidence/2026-11-23/layout-design/) |
-| Стили HUD: `soup`, `strange_legacy`, `strange_2`, `strange_classic`, `system` | пять раскладок, независимый дизайн в SOUP и Strange (ADR-0075), паритет под гейтом | [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png), [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png) |
-| Локальный MCP | пять инструментов для Minecraft и настроек Kuruma (ADR-0074) | изменение и возврат лимита FPS и `aspectratio.usepreset` в игровой сессии, запись обоих файлов и закрытие порта при выходе |
+| Стили GUI: `soup`, `strange_legacy`, `strange_beta`, `system` | независимый выбор дизайна у всех раскладок, общий знак клиента (ADR-0072, 0073) | [снимки SOUP и Strange](../evidence/2026-11-23/layout-design/), [System](../evidence/2026-11-23/system-design-weather/) |
+| Стили HUD: `soup`, `strange_legacy`, `strange_2`, `strange_classic`, `system` | пять раскладок, независимый выбор дизайна у всех раскладок, паритет под гейтом | [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png), [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png), [System](../evidence/2026-11-23/system-design-weather/) |
+| Локальный MCP | пять инструментов для Minecraft и настроек Kuruma, атомарная запись FPS, VSync и виньетки (ADR-0074) | три изменения и отката побайтно сверены в игре, а сохранение Kuruma и закрытие порта проверены предыдущим прогоном |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
@@ -1781,3 +1781,22 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   перестал слушать. [Руководство](../MCP.md)
 - Итоговая сборка прошла 359 тестов, проверку происхождения, паритета
   стилей и состава 15 вложенных модулей.
+
+## 2026-11-23 — System, погода Linken и сохранение MCP
+
+- Раскладки System получили независимое оформление GUI и HUD. Ширина
+  текста и плашек учитывает выбранный шрифт, а родной System
+  использует свои шейдеры. [Кадры](../evidence/2026-11-23/system-design-weather/)
+- В `time` добавлены серверная погода, «Ясно» и «Дождь». В одном мире
+  проверено, что выбор осадков клиента отделён от погоды сервера.
+  Схема 5 добавляет безопасное умолчание для старых профилей.
+- Покачивание ходьбы и спринта из Punchy перенесено в `handtweaks`.
+  Формулы и совместимость настроек покрыты тестами.
+- Атомарная запись MCP проверена в игре на трёх независимых
+  параметрах. При каждом изменении и откате проверены байты
+  остальных строк `options.txt`. [ADR-0074](../ADR/0074-local-mcp.md)
+- Опрос CPU водяного знака вынесен в фон и запускается при показе
+  показателя. Два контрольных окна при скрытом CPU дали максимум
+  45–51 мс до изменения и 0,13–0,15 мс после. [Замеры](../perf/2026-11-23.md#фоновый-опрос-cpu-водяного-знака)
+- Сборка прошла 375 тестов и гейты состава, происхождения и
+  паритета стилей.
