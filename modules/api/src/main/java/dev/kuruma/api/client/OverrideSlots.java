@@ -220,7 +220,13 @@ public final class OverrideSlots {
 
     public enum OverlayEffect {
         WALK_BOB, NAUSEA, ATTACK_INDICATOR, STATUS_EFFECTS, SCOREBOARD, BOSS_BARS, AIR_BUBBLES,
-        PLAYER_GLOW, PRECIPITATION, VIGNETTE, HOTBAR_SLOTS, INACTIVE_CHAT, TOTEM_ACTIVATION
+        PLAYER_GLOW, PRECIPITATION, VIGNETTE, HOTBAR_SLOTS, INACTIVE_CHAT, TOTEM_ACTIVATION,
+        /** The world's particles (vanilla's particle engine, not the client's own effects). */
+        PARTICLES,
+        /** Armour worn by humanoids. */
+        ARMOR,
+        /** The dimming behind container screens in the world. */
+        CONTAINER_BACKGROUND
     }
 
     /**

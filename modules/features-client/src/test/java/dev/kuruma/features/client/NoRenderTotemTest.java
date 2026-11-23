@@ -43,6 +43,27 @@ final class NoRenderTotemTest {
         assertNull(overrides.get(OverrideSlots.HIDDEN_OVERLAYS));
     }
 
+    @Test
+    void linkensParticleArmourAndBackgroundSwitchesStartOffAndActInBothVariants() {
+        NoRenderFeature feature = new NoRenderFeature();
+        FakeOverrides overrides = new FakeOverrides();
+        TestServices services = new TestServices();
+        services.put(Overrides.class, overrides);
+        feature.onEnable(services);
+        for (String id : new String[] {"particles", "armor", "containerbackground"}) {
+            assertFalse(((BooleanSetting) feature.setting(id).orElseThrow()).defaultValue());
+            ((BooleanSetting) feature.setting(id).orElseThrow()).set(true);
+        }
+        Set<OverlayEffect> linken = Set.of(OverlayEffect.PARTICLES, OverlayEffect.ARMOR, OverlayEffect.CONTAINER_BACKGROUND);
+        assertEquals(linken, overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects());
+
+        selectSystem(feature);
+        assertTrue(overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects().containsAll(linken));
+        ((BooleanSetting) feature.setting("armor").orElseThrow()).set(false);
+        assertFalse(overrides.get(OverrideSlots.HIDDEN_OVERLAYS).effects().contains(OverlayEffect.ARMOR));
+        feature.onDisable(services);
+    }
+
     @SuppressWarnings("unchecked")
     private static void selectSystem(NoRenderFeature feature) {
         Setting<NoRenderFeature.Variant> variant = (Setting<NoRenderFeature.Variant>) feature.setting("variant").orElseThrow();

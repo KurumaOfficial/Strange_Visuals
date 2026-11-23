@@ -29,7 +29,9 @@ import java.util.function.Consumer;
  * defaults: the block overlay, the hurt tilt, the pumpkin view and the portal swirl hidden, the
  * scoreboard kept; through the {@link OverrideSlots#HIDDEN_OVERLAYS} slot. (Strange's fire and block
  * overlay switches never took effect - their names were compared in a broken encoding; here they
- * do.) The feature keeps its id {@code nofire} so saved settings stay.
+ * do.) Linken's {@code NoRender} adds the world's particles, worn armour and the dimming behind
+ * container screens, off by default here so saved settings look as before. The feature keeps its
+ * id {@code nofire} so saved settings stay.
  */
 public final class NoRenderFeature extends Feature {
 
@@ -45,6 +47,9 @@ public final class NoRenderFeature extends Feature {
     private final BooleanSetting portal = settings().when(this::custom).bool("portal", true);
     private final BooleanSetting scoreboard = settings().when(this::custom).bool("scoreboard", false);
     private final BooleanSetting hideTotemAnimation = settings().bool("hidetotemanimation", false);
+    private final BooleanSetting particles = settings().bool("particles", false);
+    private final BooleanSetting armor = settings().bool("armor", false);
+    private final BooleanSetting containerBackground = settings().bool("containerbackground", false);
 
     private final GroupSetting system = settings().when(() -> !custom()).group("system");
     private final BooleanSetting systemFire = settings().in(system).bool("systemfire", true);
@@ -101,6 +106,15 @@ public final class NoRenderFeature extends Feature {
         EnumSet<OverlayEffect> effects = EnumSet.noneOf(OverlayEffect.class);
         if (hideTotemAnimation.get()) {
             effects.add(OverlayEffect.TOTEM_ACTIVATION);
+        }
+        if (particles.get()) {
+            effects.add(OverlayEffect.PARTICLES);
+        }
+        if (armor.get()) {
+            effects.add(OverlayEffect.ARMOR);
+        }
+        if (containerBackground.get()) {
+            effects.add(OverlayEffect.CONTAINER_BACKGROUND);
         }
         if (custom()) {
             overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(hide.get(), offsetY.get(), alpha.get()));
