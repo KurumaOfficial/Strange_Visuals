@@ -15,7 +15,7 @@
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
-| Референсы будущих стилей | Strange 2.0 и Linken 2.0 доступны для сверки. Для Pulse доступна косметика Halloween | `origin/codex/references`, пути в [плане переноса](../STYLE_PORTS.md) |
+| Референсы будущих стилей | Сверены реестр и точки входа Strange 2.0. Linken 2.0 доступен для сверки. Для Pulse доступна косметика Halloween | `origin/codex/references`, [сверка Strange 2.0](../FEATURE_POOL/strange-2.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1687,3 +1687,13 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Первый запуск при нехватке памяти Windows завершился нативной
   ошибкой OpenGL. Повтор прошёл с `-Xmx600m`, 854×480 и уровнем mipmap 0.
   В офлайн-профиле сообщения об авторизации Realms возникали при старте.
+
+## 2026-11-23 — B-STYLES: начальная сверка Strange 2.0
+
+- Сопоставили 14 записей `ModuleRegistry` с функциями Kuruma.
+  Зафиксировали точки входа Classic и Beta, `Custom Screens`
+  и восемь зарегистрированных объектов HUD. По уточнению владельца
+  Classic GUI уже есть, объём переноса — Beta GUI, новый HUD и Classic HUD.
+  Оба HUD берут поведение из 2.0. В Classic HUD оформление адаптируется
+  к существующему Classic GUI.
+  [Таблица сверки](../FEATURE_POOL/strange-2.md)
