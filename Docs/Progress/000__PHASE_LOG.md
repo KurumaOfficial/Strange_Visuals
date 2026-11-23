@@ -1956,3 +1956,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Проверено в игре. [Кадр](../evidence/2026-11-23/pulse-tnt-timer/). Наложение воды
   под водой глазами не проверено.
 - `gradlew build`: 438 тестов, все гейты зелёные.
+
+## 2026-11-23 — SF Pro Display в Pulse (Claude)
+
+- Владелец разрешил брать все шрифты и ассеты эталонов. Раскладки и дизайн Pulse набраны
+  SF Pro Display из архива Pulse (`FontFamily.SF_PRO_REGULAR`, `SF_PRO_MEDIUM`, метрики Pulse:
+  ширины до половины единицы, без кернинга). `MenuPaint` получил обычное начертание
+  (`regularText`, `regularMeasure`) и метрики строки стиля; пресет `PULSE` переводит
+  на SF Pro любую раскладку. B-PULSE-FONT закрыт.
+- Проверено в игре: [меню](../evidence/2026-11-23/pulse-gui/09-sf-pro-menu.png),
+  [HUD](../evidence/2026-11-23/pulse-hud/04-sf-pro-hud.png).
+- `gradlew build`: 438 тестов, все гейты зелёные.

@@ -99,6 +99,25 @@ public abstract class MenuPaint {
         return width(size, value);
     }
 
+    /** Text in this style's regular weight, placed by its baseline; most styles have one weight. */
+    public void regularText(float size, String value, float x, float y, int color) {
+        text(size, value, x, y, color);
+    }
+
+    public float regularMeasure(float size, String value) {
+        return measure(size, value);
+    }
+
+    /** Distance from the top of a line to its baseline in this style's face. */
+    public float ascent(float size) {
+        return Fonts.ascent(FontFamily.INTER_MEDIUM, size);
+    }
+
+    /** Height of a line in this style's face. */
+    public float lineHeight(float size) {
+        return Fonts.lineHeight(FontFamily.INTER_MEDIUM, size);
+    }
+
     public boolean covers(String value) {
         return Fonts.covers(FontFamily.INTER_MEDIUM, value);
     }

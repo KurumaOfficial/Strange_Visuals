@@ -28,18 +28,19 @@ final class PulseCooldownsRenderer implements HudRenderer<CooldownsView> {
         return seconds >= 60 ? seconds / 60 + ":" + String.format("%02d", seconds % 60) : seconds + "s";
     }
 
-    private static float nameWidth(CooldownsView view, int index) {
-        return Fonts.width(FontFamily.INTER, PulseCard.NAME, view.name(index).getVisualOrderText());
+    private float nameWidth(CooldownsView view, int index) {
+        return Fonts.width(card.regular, PulseCard.NAME, view.name(index).getVisualOrderText());
     }
 
     @Override
     public void measure(CooldownsView view, HudBox box) {
+        card.use(1);
         long now = System.currentTimeMillis();
         float width = 112;
         float rows = 0;
         for (int i = 0; i < view.size(); i++) {
             width = Math.max(width, PulseCard.INSET * 2 + 8 + 2.5f + nameWidth(view, i) + 8
-                + PulseCard.badgeWidth(time(view.secondsLeft(i))));
+                + card.badgeWidth(time(view.secondsLeft(i))));
             rows += view.appear(i, now);
         }
         box.size((float) Math.ceil(width), (float) Math.ceil(PulseCard.height(view.showHeader(), rows)));
@@ -65,8 +66,8 @@ final class PulseCooldownsRenderer implements HudRenderer<CooldownsView> {
             float middle = rowY + PulseCard.ROW / 2;
             HudKit.item(graphics, view.stack(i), x + PulseCard.INSET, middle - 4, 0.5f, false);
             int text = Argb.fade(card.text, shown);
-            Draw.text(graphics, FontFamily.INTER, PulseCard.NAME, view.name(i).getVisualOrderText(),
-                x + PulseCard.INSET + 8 + 2.5f, middle - Fonts.lineHeight(FontFamily.INTER, PulseCard.NAME) / 2, text);
+            Draw.text(graphics, card.regular, PulseCard.NAME, view.name(i).getVisualOrderText(),
+                x + PulseCard.INSET + 8 + 2.5f, middle - Fonts.lineHeight(card.regular, PulseCard.NAME) / 2, text);
             int seconds = view.secondsLeft(i);
             int timeColor = seconds <= 5 ? HudKit.mix(card.text, 0xFF8CD98C, HudKit.blink(now, 1000, 8)) : card.text;
             card.badge(graphics, time(seconds), x + width - PulseCard.INSET, rowY, Argb.fade(timeColor, shown));

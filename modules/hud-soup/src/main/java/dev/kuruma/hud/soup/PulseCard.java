@@ -28,6 +28,9 @@ final class PulseCard {
     static final float VALUE = 7;
 
     private final ClientTheme theme;
+    /** The faces of the design: SF Pro Display in Pulse's, the design's own otherwise. */
+    FontFamily regular = FontFamily.SF_PRO_REGULAR;
+    FontFamily medium = FontFamily.SF_PRO_MEDIUM;
     int top;
     int bottom;
     int line;
@@ -46,6 +49,8 @@ final class PulseCard {
     /** Reads the colours for this frame, faded by {@code opacity}. */
     void use(float opacity) {
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.PULSE);
+        regular = look.font(FontFamily.INTER);
+        medium = look.font(FontFamily.INTER_MEDIUM);
         if (look == SurfaceLook.PULSE) {
             top = 0xFF0D0D11;
             bottom = 0xFF111117;
@@ -98,8 +103,8 @@ final class PulseCard {
             Draw.text(graphics, FontFamily.PULSE_ICONS, size, glyph, left + (16 - glyphWidth) / 2 - 4,
                 middle - Fonts.lineHeight(FontFamily.PULSE_ICONS, size) / 2 + 0.5f, accentTop);
         }
-        Draw.text(graphics, FontFamily.INTER_MEDIUM, TITLE, name, left + 16 - 2,
-            middle - Fonts.lineHeight(FontFamily.INTER_MEDIUM, TITLE) / 2 + 1, title);
+        Draw.text(graphics, medium, TITLE, name, left + 16 - 2,
+            middle - Fonts.lineHeight(medium, TITLE) / 2 + 1, title);
         Draw.rect(graphics, x, y + HEADER, width, 1, line);
     }
 
@@ -115,13 +120,12 @@ final class PulseCard {
 
     /** The row's name, vertically centred on the row, from {@code x}. */
     void name(GuiGraphics graphics, String value, float x, float rowY, int color) {
-        Draw.text(graphics, FontFamily.INTER, NAME, value, x,
-            rowY + ROW / 2 - Fonts.lineHeight(FontFamily.INTER, NAME) / 2, color);
+        Draw.text(graphics, regular, NAME, value, x, rowY + ROW / 2 - Fonts.lineHeight(regular, NAME) / 2, color);
     }
 
     /** The width the badge of {@code value} takes. */
-    static float badgeWidth(String value) {
-        return Fonts.width(FontFamily.INTER, VALUE, value) + 6.5f * 2 + 0.5f * 2 - 2;
+    float badgeWidth(String value) {
+        return Fonts.width(regular, VALUE, value) + 6.5f * 2 + 0.5f * 2 - 2;
     }
 
     /** A value badge ending at {@code right}: an outer box and an inner one half a unit in. */
@@ -132,11 +136,11 @@ final class PulseCard {
         Draw.gradientRect(graphics, x, y, width, 13, 6, badgeTop, badgeTop, badgeBottom, badgeBottom);
         Draw.gradientRect(graphics, x + 0.5f, y + 0.5f, width - 1, 12, 5.5f, badgeInnerTop, badgeInnerTop,
             badgeInnerBottom, badgeInnerBottom);
-        Draw.text(graphics, FontFamily.INTER, VALUE, value, x + (width - Fonts.width(FontFamily.INTER, VALUE, value)) / 2,
-            rowY + ROW / 2 - Fonts.lineHeight(FontFamily.INTER, VALUE) / 2, color);
+        Draw.text(graphics, regular, VALUE, value, x + (width - Fonts.width(regular, VALUE, value)) / 2,
+            rowY + ROW / 2 - Fonts.lineHeight(regular, VALUE) / 2, color);
     }
 
-    static float nameWidth(String value) {
-        return Fonts.width(FontFamily.INTER, NAME, value);
+    float nameWidth(String value) {
+        return Fonts.width(regular, NAME, value);
     }
 }

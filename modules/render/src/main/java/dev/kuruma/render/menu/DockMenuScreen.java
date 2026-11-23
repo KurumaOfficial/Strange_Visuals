@@ -697,7 +697,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float top = Y0 - 25 - 12;
         Draw.sprite(paint.graphics(), BrandMark.GUI, left, top + (25 - mark) / 2, mark, mark,
             DockTones.fade(tones.accentTop, paint.fade));
-        DockRows.middle(paint, size, name, left + mark + 6, top + 12.5f, tones.text);
+        DockRows.middleMedium(paint, size, name, left + mark + 6, top + 12.5f, tones.text);
     }
 
     private void drawPanel(Page shownPage, float offsetX, float offsetY, boolean previous) {
@@ -746,7 +746,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         }
         if (shownCards.isEmpty() && !search.text().isBlank()) {
             String text = widgetText("no_match");
-            DockRows.middle(paint, TEXT, text, x + (WIDTH - paint.measure(TEXT, text)) / 2, listY + 20, tones.hover);
+            DockRows.middleMedium(paint, TEXT, text, x + (WIDTH - paint.measure(TEXT, text)) / 2, listY + 20, tones.hover);
         }
         paint.graphics().disableScissor();
         paint.gradient(x, y + HEIGHT - 50 - 5 + 0.5f, WIDTH, 50, 25, DockTones.fade(tones.surfaceBottom, 0),
@@ -781,11 +781,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
                 ? DockTones.mix(DockTones.mix(tones.dim, tones.hover, category.hover.get() * (1 - sel)), tones.white, sel)
                 : tones.white;
             category.x = tabX;
-            DockRows.label(paint, TEXT, category.name, tabX, top, color);
+            DockRows.labelMedium(paint, TEXT, category.name, tabX, top, color);
             tabX += category.width;
             if (i < tabs.size() - 1) {
                 tabX += 6;
-                DockRows.label(paint, TEXT, "/", tabX, top, tones.dim);
+                DockRows.labelMedium(paint, TEXT, "/", tabX, top, tones.dim);
                 tabX += slash + 6;
             }
         }
@@ -793,7 +793,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     }
 
     private void drawTitle(String title, float x, float y) {
-        DockRows.label(paint, TEXT, title, x + INSET, y + INSET, tones.white);
+        DockRows.labelMedium(paint, TEXT, title, x + INSET, y + INSET, tones.white);
         paint.rect(x + INSET, y + 35.5f, WIDTH - 2 * INSET, 0.5f, 0, DockTones.fade(0xFFFFFFFF, 25 / 255f));
     }
 
@@ -811,7 +811,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float glyphWidth = Fonts.width(FontFamily.PULSE_ICONS, glyphSize, SEARCH_GLYPH);
         int iconColor = DockTones.mix(DockTones.mix(tones.dim, tones.text, searchHover.get()), tones.text,
             searchFocus.get());
-        float lineHeight = Fonts.lineHeight(FontFamily.INTER_MEDIUM, TEXT);
+        float lineHeight = paint.lineHeight(TEXT);
         glyph(SEARCH_GLYPH, glyphSize, x + 10 - glyphWidth / 2 + 2, y + SEARCH_HEIGHT / 2 - lineHeight / 2 + 0.5f,
             iconColor);
         float textX = x + 20;
@@ -829,11 +829,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             caretUp = true;
         }
         if (text.isEmpty() && !search.typing()) {
-            DockRows.label(paint, TEXT, widgetText("search"), textX, textTop, tones.dim);
+            DockRows.labelMedium(paint, TEXT, widgetText("search"), textX, textTop, tones.dim);
         } else {
             float textWidth = paint.measure(TEXT, text);
             float shift = Math.max(0, textWidth - room + 2);
-            DockRows.label(paint, TEXT, text, textX - shift, textTop, tones.text);
+            DockRows.labelMedium(paint, TEXT, text, textX - shift, textTop, tones.text);
             if (search.typing() && caret.get() > 0.3f) {
                 paint.rect(textX - shift + textWidth, y + 5, 1, SEARCH_HEIGHT - 10, 0,
                     DockTones.fade(tones.text, caret.get()));
@@ -897,7 +897,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         paint.rect(x, y, CARD_WIDTH, CARD_HEIGHT, RADIUS, fill);
         float on = card.on.get();
         float room = (bindable ? keyX : switchX) - (x + 11) - 4;
-        DockRows.middle(paint, TEXT, DockRows.fit(paint, TEXT, card.name, room), Math.round(x + 11),
+        DockRows.middleMedium(paint, TEXT, DockRows.fit(paint, TEXT, card.name, room, true), Math.round(x + 11),
             y + CARD_HEIGHT / 2, DockTones.mix(tones.dim, tones.white, on));
         float keyShown = card.keyShown.get();
         if (bindable && keyShown > 0.01f) {

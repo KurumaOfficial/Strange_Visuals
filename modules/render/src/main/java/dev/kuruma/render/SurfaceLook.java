@@ -54,6 +54,11 @@ public enum SurfaceLook {
     }
 
     public FontFamily font(FontFamily nativeFont) {
+        if (this == PULSE) {
+            // Pulse sets everything in SF Pro Display: its regular face for regular text, medium otherwise.
+            return nativeFont == FontFamily.INTER ? FontFamily.SF_PRO_REGULAR
+                : nativeFont == FontFamily.PULSE_ICONS ? nativeFont : FontFamily.SF_PRO_MEDIUM;
+        }
         return this == STRANGE && nativeFont == FontFamily.INTER ? FontFamily.INTER_MEDIUM : nativeFont;
     }
 

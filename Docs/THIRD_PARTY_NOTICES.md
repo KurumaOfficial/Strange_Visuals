@@ -129,8 +129,8 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/textures/pulse/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
 | `modules/render/src/main/resources/assets/kuruma/textures/pulse/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081 |
 
-Шрифты SF Pro Display из снимка Pulse **не взяты**: лицензия Apple запрещает встраивать их
-в программы (B-PULSE-FONT).
+| `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_regular.ttf` | Там же, `assets/pulse/font/SFPRODISPLAYREGULAR.ttf`, побайтно | © Apple Inc., лицензия Apple запрещает встраивание в программы | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст Pulse (ADR-0081) |
+| `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` | Там же, `assets/pulse/font/SFProDisplay-Medium-test.ttf`, побайтно (этот файл Pulse берёт для полужирного текста) | © Apple Inc., та же лицензия | То же решение владельца |
 
 ## Чего здесь нет
 

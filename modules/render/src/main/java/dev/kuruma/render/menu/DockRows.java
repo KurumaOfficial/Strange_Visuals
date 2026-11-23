@@ -132,26 +132,43 @@ final class DockRows {
 
     // --- shared drawing --------------------------------------------------------------------------
 
-    /** Text in the dock's regular face with the top of its line at {@code top}. */
+    /** Text in the style's regular weight with the top of its line at {@code top}. */
     static void label(MenuPaint paint, float size, String value, float x, float top, int color) {
-        paint.text(size, value, x, top + Fonts.ascent(FontFamily.INTER_MEDIUM, size), color);
+        paint.regularText(size, value, x, top + paint.ascent(size), color);
     }
 
-    /** Text vertically centred on {@code middle}, as Pulse centres a line by its height. */
+    /** Regular text vertically centred on {@code middle}, as Pulse centres a line by its height. */
     static void middle(MenuPaint paint, float size, String value, float x, float middle, int color) {
-        label(paint, size, value, x, middle - Fonts.lineHeight(FontFamily.INTER_MEDIUM, size) / 2, color);
+        label(paint, size, value, x, middle - paint.lineHeight(size) / 2, color);
     }
 
-    /** {@code value} cut with "..." to {@code room} units. */
+    /** Text in the style's medium weight with the top of its line at {@code top}. */
+    static void labelMedium(MenuPaint paint, float size, String value, float x, float top, int color) {
+        paint.text(size, value, x, top + paint.ascent(size), color);
+    }
+
+    static void middleMedium(MenuPaint paint, float size, String value, float x, float middle, int color) {
+        labelMedium(paint, size, value, x, middle - paint.lineHeight(size) / 2, color);
+    }
+
+    /** Regular {@code value} cut with "..." to {@code room} units. */
     static String fit(MenuPaint paint, float size, String value, float room) {
-        if (paint.measure(size, value) <= room) {
+        return fit(paint, size, value, room, false);
+    }
+
+    static String fit(MenuPaint paint, float size, String value, float room, boolean medium) {
+        if (width(paint, size, value, medium) <= room) {
             return value;
         }
         String cut = value;
-        while (cut.length() > 1 && paint.measure(size, cut + "...") > room) {
+        while (cut.length() > 1 && width(paint, size, cut + "...", medium) > room) {
             cut = cut.substring(0, cut.offsetByCodePoints(cut.length(), -1));
         }
         return cut + "...";
+    }
+
+    private static float width(MenuPaint paint, float size, String value, boolean medium) {
+        return medium ? paint.measure(size, value) : paint.regularMeasure(size, value);
     }
 
     /** A Pulse surface: the half-unit edge band, then the gradient fill. */
@@ -345,7 +362,7 @@ final class DockRows {
         void draw(MenuPaint paint, DockTones tones, float x, float y, float width, double mouseX, double mouseY,
                   float alpha) {
             String label = host.widgetText("items.open");
-            badgeWidth = Math.max(20, paint.measure(TEXT, label) + 10) - 2.5f;
+            badgeWidth = Math.max(20, paint.regularMeasure(TEXT, label) + 10) - 2.5f;
             badgeX = x + width - INSET - badgeWidth;
             badgeY = y + 3;
             boolean over = Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14);
@@ -356,7 +373,7 @@ final class DockRows {
             float room = badgeX - (x + INSET) - 4;
             middle(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, y + 10, DockTones.fade(tones.text, alpha));
             badge(paint, tones, badgeX, badgeY, badgeWidth, 14, hover.get(), alpha);
-            middle(paint, TEXT, label, badgeX + (badgeWidth - paint.measure(TEXT, label)) / 2, badgeY + 7,
+            middle(paint, TEXT, label, badgeX + (badgeWidth - paint.regularMeasure(TEXT, label)) / 2, badgeY + 7,
                 DockTones.fade(tones.text, alpha));
         }
 
@@ -424,14 +441,14 @@ final class DockRows {
                 shownValue = current;
             }
             String number = format(current);
-            float numberWidth = paint.measure(TEXT, number);
+            float numberWidth = paint.regularMeasure(TEXT, number);
             float badgeWidth = numberWidth + 10;
             float badgeX = x + width - INSET - badgeWidth;
             float room = badgeX - (x + INSET) - 4;
             float nameTop = y + 5;
             label(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, nameTop, DockTones.fade(tones.text, alpha));
             // Pulse measures a line at twice its size: the badge stands a line below the name's top, less 12.
-            float badgeY = y + 6 + Fonts.lineHeight(FontFamily.INTER_MEDIUM, TEXT) - 12;
+            float badgeY = y + 6 + paint.lineHeight(TEXT) - 12;
             badge(paint, tones, badgeX, badgeY, badgeWidth, 14, 0, alpha);
             middle(paint, TEXT, number, Math.round(badgeX + (badgeWidth - numberWidth) / 2), badgeY + 7,
                 DockTones.fade(tones.text, alpha));
@@ -503,6 +520,7 @@ final class DockRows {
         private final DockAnim opening = new DockAnim(0);
         private final DockAnim pressed = new DockAnim(0);
         private final List<DockAnim> optionHover = new ArrayList<>();
+        private float step = 15;
         private boolean opened;
         private float buttonX;
         private float buttonY;
@@ -547,7 +565,7 @@ final class DockRows {
             List<String> options = labels.get();
             float widest = 0;
             for (String option : options) {
-                widest = Math.max(widest, paint.measure(TEXT, option));
+                widest = Math.max(widest, paint.regularMeasure(TEXT, option));
             }
             float inner = Math.min(widest + 20 + 6, width * 0.62f);
             buttonWidth = inner + PAD * 2;
@@ -577,7 +595,7 @@ final class DockRows {
             String shown = current(options);
             middle(paint, TEXT, shown, textX, buttonY + BUTTON / 2 - 1, DockTones.fade(tones.white, alpha));
             paint.graphics().disableScissor();
-            if (paint.measure(TEXT, shown) > textRoom - 15) {
+            if (paint.regularMeasure(TEXT, shown) > textRoom - 15) {
                 // As Pulse: a value too long for the button fades out over its last 15 units.
                 int clear = DockTones.fade(tones.surfaceTop, 0);
                 int solid = DockTones.fade(tones.surfaceTop, alpha);
@@ -585,12 +603,13 @@ final class DockRows {
             }
             // Pulse's indicator is a dash 6 by 1.5.
             paint.rect(arrowX, buttonY + BUTTON / 2 - 0.75f, 6, 1.5f, 0, DockTones.fade(tones.white, alpha));
-            listHeight = options.size() * (line() + 2) - 2 * (options.size() - 1) + PAD * 2 - 8;
+            step = line(paint);
+            listHeight = options.size() * (step + 2) - 2 * (options.size() - 1) + PAD * 2 - 8;
         }
 
         /** Pulse's step between options: its line height measured at twice the size, less 2. */
-        private static float line() {
-            return 2 * Fonts.lineHeight(FontFamily.INTER_MEDIUM, TEXT) - 2;
+        private static float line(MenuPaint paint) {
+            return 2 * paint.lineHeight(TEXT) - 2;
         }
 
         @Override
@@ -613,7 +632,7 @@ final class DockRows {
                 return;
             }
             float shown = Math.min(1, (open - 0.3f) / 0.7f);
-            float line = line();
+            float line = line(paint);
             float glyphs = line + 2;
             paint.graphics().enableScissor((int) Math.floor(buttonX), (int) Math.floor(top),
                 (int) Math.ceil(buttonX + buttonWidth), (int) Math.ceil(top + height));
@@ -652,7 +671,7 @@ final class DockRows {
             if (!Row.inside(mouseX, mouseY, buttonX, top, buttonWidth, listHeight)) {
                 return false;
             }
-            float line = line();
+            float line = step;
             float first = top + PAD * opening.get();
             int index = (int) Math.floor((mouseY - first) / line);
             List<String> options = labels.get();
@@ -728,10 +747,10 @@ final class DockRows {
             int code = value.getAsInt();
             String shown = active ? "..." : code == KeyBindSetting.UNBOUND
                 ? host.widgetText("unbound") : SettingRows.keyName(code).toUpperCase(Locale.ROOT);
-            float textWidth = paint.measure(TEXT, shown);
+            float textWidth = paint.regularMeasure(TEXT, shown);
             badgeWidth = Math.max(20, textWidth + 10) - 2.5f;
             badgeX = x + width - INSET - badgeWidth;
-            float lineHeight = Fonts.lineHeight(FontFamily.INTER_MEDIUM, TEXT);
+            float lineHeight = paint.lineHeight(TEXT);
             float nameTop = y + 10 - lineHeight / 2;
             badgeY = nameTop + lineHeight - 12;
             boolean over = Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14);
@@ -810,7 +829,7 @@ final class DockRows {
         void draw(MenuPaint paint, DockTones tones, float x, float y, float width, double mouseX, double mouseY,
                   float alpha) {
             String value = text.value();
-            fieldWidth = Math.clamp(paint.measure(TEXT, value) + 10, 40, 100);
+            fieldWidth = Math.clamp(paint.regularMeasure(TEXT, value) + 10, 40, 100);
             fieldX = x + width - INSET - fieldWidth;
             fieldY = y + 3;
             lit.to(active ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
@@ -819,7 +838,7 @@ final class DockRows {
             badge(paint, tones, fieldX, fieldY, fieldWidth, 14, lit.get() * 0.35f, alpha);
             paint.graphics().enableScissor((int) Math.floor(fieldX + 3), (int) Math.floor(fieldY),
                 (int) Math.ceil(fieldX + fieldWidth - 3), (int) Math.ceil(fieldY + 14));
-            float textWidth = paint.measure(TEXT, value);
+            float textWidth = paint.regularMeasure(TEXT, value);
             float shift = Math.max(0, textWidth - (fieldWidth - 10));
             middle(paint, TEXT, value, fieldX + 5 - shift, fieldY + 7, DockTones.fade(tones.text, alpha));
             if (active && System.currentTimeMillis() % 1000 < 500) {
@@ -895,6 +914,7 @@ final class DockRows {
         private final String label;
         private final DockAnim opening = new DockAnim(0);
         private boolean opened;
+        private float lineHeight = 8.5f;
         private boolean shading;
         private boolean hueing;
         private float hue = Float.NaN;
@@ -930,7 +950,7 @@ final class DockRows {
         }
 
         private float titleHeight() {
-            return Fonts.lineHeight(FontFamily.INTER_MEDIUM, TEXT) + 2;
+            return lineHeight + 2;
         }
 
         private float pickerHeight() {
@@ -940,6 +960,7 @@ final class DockRows {
         @Override
         void draw(MenuPaint paint, DockTones tones, float x, float y, float width, double mouseX, double mouseY,
                   float alpha) {
+            lineHeight = paint.lineHeight(TEXT);
             swatchX = x + width - INSET - 14;
             swatchY = y + 3;
             float room = swatchX - (x + INSET) - 4;

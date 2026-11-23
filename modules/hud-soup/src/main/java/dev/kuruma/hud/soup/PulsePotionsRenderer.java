@@ -46,6 +46,7 @@ final class PulsePotionsRenderer implements HudRenderer<PotionsView> {
 
     @Override
     public void measure(PotionsView view, HudBox box) {
+        card.use(1);
         if (!list(view)) {
             columns.measure(view, box);
             return;
@@ -54,8 +55,8 @@ final class PulsePotionsRenderer implements HudRenderer<PotionsView> {
         float width = 112;
         float rows = 0;
         for (int i = 0; i < view.size(); i++) {
-            width = Math.max(width, PulseCard.INSET * 2 + 8 + 2.5f + PulseCard.nameWidth(view.label(i)) + 8
-                + PulseCard.badgeWidth(view.duration(i)));
+            width = Math.max(width, PulseCard.INSET * 2 + 8 + 2.5f + card.nameWidth(view.label(i)) + 8
+                + card.badgeWidth(view.duration(i)));
             rows += view.appear(i, now);
         }
         if (box.editing() && view.arrangement() == PotionsView.Arrangement.SEPARATE && view.size() == 0) {

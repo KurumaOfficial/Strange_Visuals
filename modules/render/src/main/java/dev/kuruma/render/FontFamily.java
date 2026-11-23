@@ -3,8 +3,9 @@ package dev.kuruma.render;
 /**
  * The typefaces the client ships, by TrueType file.
  *
- * <p>All are under the SIL Open Font License (see {@code Docs/THIRD_PARTY_NOTICES.md}), as the
- * reference clients ship them; each style picks the face its reference uses for the same text.
+ * <p>Inter and Rubik are under the SIL Open Font License; the Pulse faces come from that client's
+ * archive by the owner's decision (see {@code Docs/THIRD_PARTY_NOTICES.md}). Each style picks the
+ * face its reference uses for the same text.
  *
  * <p>SOUP's faces keep SOUP's text model: advances and the ascent rounded to half a unit, no
  * kerning. The Strange faces keep Strange's: exact advances plus the font's pair kerning, as its
@@ -23,7 +24,14 @@ public enum FontFamily {
      * Pulse's icon face: its glyphs sit in the private use area from U+E900. Its advances are
      * rounded to half a unit as Pulse rounds every glyph it draws.
      */
-    PULSE_ICONS("pulse_icons.ttf", true);
+    PULSE_ICONS("pulse_icons.ttf", true),
+    /**
+     * SF Pro Display Regular, Pulse Visuals' text face, with Pulse's metrics: advances rounded to
+     * half a unit, no kerning (it lays text out glyph by glyph through AWT).
+     */
+    SF_PRO_REGULAR("sf_pro_display_regular.ttf", true),
+    /** SF Pro Display Medium, Pulse's face for names and titles, with the same metrics. */
+    SF_PRO_MEDIUM("sf_pro_display_medium.ttf", true);
 
     private final String file;
     private final boolean soupMetrics;

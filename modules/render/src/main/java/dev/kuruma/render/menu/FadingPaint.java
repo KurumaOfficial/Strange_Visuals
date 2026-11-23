@@ -140,6 +140,26 @@ final class FadingPaint extends MenuPaint {
     }
 
     @Override
+    public void regularText(float size, String value, float x, float y, int color) {
+        inner.regularText(size, value, x, y, f(color));
+    }
+
+    @Override
+    public float regularMeasure(float size, String value) {
+        return inner.regularMeasure(size, value);
+    }
+
+    @Override
+    public float ascent(float size) {
+        return inner.ascent(size);
+    }
+
+    @Override
+    public float lineHeight(float size) {
+        return inner.lineHeight(size);
+    }
+
+    @Override
     public boolean covers(String value) {
         return inner.covers(value);
     }

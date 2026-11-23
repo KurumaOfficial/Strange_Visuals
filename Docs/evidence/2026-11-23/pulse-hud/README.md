@@ -12,3 +12,4 @@
    когда курсор уходит.
 
 Не снято: карточка Cooldowns с полосой (жемчуг не был в хотбаре).
+4. `04-sf-pro-hud.png` — HUD Pulse с SF Pro Display.

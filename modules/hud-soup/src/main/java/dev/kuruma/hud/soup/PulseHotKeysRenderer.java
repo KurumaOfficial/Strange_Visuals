@@ -26,11 +26,12 @@ final class PulseHotKeysRenderer implements HudRenderer<HotKeysView> {
 
     @Override
     public void measure(HotKeysView view, HudBox box) {
+        card.use(1);
         long now = System.currentTimeMillis();
         float width = 82;
         for (int i = 0; i < view.size(); i++) {
-            width = Math.max(width, PulseCard.INSET * 2 + PulseCard.nameWidth(view.name(i)) + 8
-                + PulseCard.badgeWidth(view.key(i)));
+            width = Math.max(width, PulseCard.INSET * 2 + card.nameWidth(view.name(i)) + 8
+                + card.badgeWidth(view.key(i)));
         }
         box.size((float) Math.ceil(width), (float) Math.ceil(PulseCard.height(view.showHeader(), rows(view, now))));
     }

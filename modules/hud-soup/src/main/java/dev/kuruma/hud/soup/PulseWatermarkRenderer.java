@@ -34,11 +34,12 @@ final class PulseWatermarkRenderer implements HudRenderer<WatermarkView> {
         this.theme = theme;
     }
 
-    private static FontFamily font(Part part) {
-        return part == Part.CLIENT_NAME ? FontFamily.INTER_MEDIUM : FontFamily.INTER;
+    private FontFamily font(Part part) {
+        SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.PULSE);
+        return look.font(part == Part.CLIENT_NAME ? FontFamily.INTER_MEDIUM : FontFamily.INTER);
     }
 
-    private static float partWidth(WatermarkView view, Part part, boolean widest) {
+    private float partWidth(WatermarkView view, Part part, boolean widest) {
         if (part == Part.ICON) {
             return MARK;
         }
@@ -46,7 +47,7 @@ final class PulseWatermarkRenderer implements HudRenderer<WatermarkView> {
     }
 
     private float slash() {
-        return Fonts.width(FontFamily.INTER, SIZE, "/");
+        return Fonts.width(font(Part.FPS), SIZE, "/");
     }
 
     @Override
@@ -146,8 +147,8 @@ final class PulseWatermarkRenderer implements HudRenderer<WatermarkView> {
                     pen += GAP;
                 } else {
                     pen += GAP;
-                    Draw.text(graphics, FontFamily.INTER, SIZE, "/", pen,
-                        middle - Fonts.lineHeight(FontFamily.INTER, SIZE) / 2 - 0.5f, separator);
+                    Draw.text(graphics, font(Part.FPS), SIZE, "/", pen,
+                        middle - Fonts.lineHeight(font(Part.FPS), SIZE) / 2 - 0.5f, separator);
                     pen += slash() + GAP;
                 }
             }

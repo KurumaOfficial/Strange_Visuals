@@ -121,7 +121,27 @@ final class PulsePaint extends MenuPaint {
     }
 
     @Override
+    public void regularText(float size, String value, float x, float y, int color) {
+        look.baselineText(graphics, FontFamily.INTER, size, value, x, y, color);
+    }
+
+    @Override
+    public float regularMeasure(float size, String value) {
+        return look.width(FontFamily.INTER, size, value);
+    }
+
+    @Override
+    public float ascent(float size) {
+        return Fonts.ascent(look.font(FontFamily.INTER_MEDIUM), size);
+    }
+
+    @Override
+    public float lineHeight(float size) {
+        return Fonts.lineHeight(look.font(FontFamily.INTER_MEDIUM), size);
+    }
+
+    @Override
     public boolean covers(String value) {
-        return look.usesSystemFont(value) || Fonts.covers(FontFamily.INTER_MEDIUM, value);
+        return look.usesSystemFont(value) || Fonts.covers(look.font(FontFamily.INTER_MEDIUM), value);
     }
 }
