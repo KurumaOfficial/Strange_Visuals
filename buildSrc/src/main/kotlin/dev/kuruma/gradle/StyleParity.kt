@@ -51,12 +51,14 @@ object StyleParity {
     }
 
     /** The setting classes each GUI style never names. */
-    fun guiGaps(settingClasses: Set<String>, styles: Map<String, List<String>>): List<Gap> {
+    fun guiGaps(settingClasses: Set<String>, styles: Map<String, List<String>>, settingRows: String? = null): List<Gap> {
         val gaps = mutableListOf<Gap>()
+        val sharedRowsCall = Regex("""\bSettingRows\s*\.\s*of\s*\(""")
         for ((module, sources) in styles.toSortedMap()) {
+            val shared = settingRows?.takeIf { sources.any(sharedRowsCall::containsMatchIn) }
             for (setting in settingClasses.sorted()) {
                 val name = Regex("""\b${Regex.escape(setting)}\b""")
-                if (sources.none { name.containsMatchIn(it) }) {
+                if (sources.none { name.containsMatchIn(it) } && (shared == null || !name.containsMatchIn(shared))) {
                     gaps += Gap(module, setting, "*")
                 }
             }

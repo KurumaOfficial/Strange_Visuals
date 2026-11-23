@@ -2,6 +2,7 @@ package dev.kuruma.gui.strange.legacy;
 
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeContext;
+import dev.kuruma.render.menu.MenuOverlays;
 import net.minecraft.client.gui.screens.Screen;
 
 /** The Strange Legacy GUI style: the compact menu of Strange Visuals (legacy). */
@@ -10,7 +11,7 @@ final class StrangeLegacyGuiTheme implements GuiTheme {
     static final String ID = "strange_legacy";
 
     private StrangeLegacyScreen screen;
-    private final StrangeLegacyOverlays overlays = new StrangeLegacyOverlays();
+    private final MenuOverlays overlays = new MenuOverlays(new Paint(), Paint.texture("shulker_background"));
 
     @Override
     public String id() {

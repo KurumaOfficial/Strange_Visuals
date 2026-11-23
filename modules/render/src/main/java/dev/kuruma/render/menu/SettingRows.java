@@ -1,4 +1,4 @@
-package dev.kuruma.gui.strange.legacy;
+package dev.kuruma.render.menu;
 
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -17,7 +17,6 @@ import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.StringSetting;
-import dev.kuruma.render.GuiTexture;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,24 +25,24 @@ import java.util.function.Supplier;
 import org.lwjgl.glfw.GLFW;
 
 /** The rows of every setting type, drawn and handled as the reference's settings. */
-final class Rows {
+public final class SettingRows {
 
-    private static final GuiTexture BIND = Paint.texture("b_s");
-    private static final GuiTexture STRING = Paint.texture("t_s");
-    private static final GuiTexture DROPDOWN = Paint.texture("m_d");
-    private static final GuiTexture SHADE = Paint.texture("c_bg");
-    private static final GuiTexture HUE = Paint.texture("hue");
+    private static final String BIND = "b_s";
+    private static final String STRING = "t_s";
+    private static final String DROPDOWN = "m_d";
+    private static final String SHADE = "c_bg";
+    private static final String HUE = "hue";
     /** Mouse buttons are codes below this, keys above. */
     private static final int MOUSE_BUTTONS = 8;
 
-    private Rows() {
+    private SettingRows() {
     }
 
     /**
      * The rows of a feature's settings, flattened: groups have no row of their own (the
      * reference has none) except toggle groups, whose switch is a row; their settings follow.
      */
-    static List<Row> of(List<Setting<?>> settings, StrangeLegacyScreen screen) {
+    public static List<Row> of(List<Setting<?>> settings, MenuWidgetHost screen) {
         List<Row> rows = new ArrayList<>();
         for (Setting<?> setting : settings) {
             Row row = switch (setting) {
@@ -62,7 +61,7 @@ final class Rows {
                 case ColorSetting color -> new Hue(color, color::get, color::set, screen.lang(color.nameKey()), screen);
                 case MultiColorSetting colors -> null;
                 case dev.kuruma.api.setting.ItemThemesSetting items -> new Button(items, () -> screen.openItemThemes(items),
-                    screen.lang("gui.strange_legacy.items.open"), screen);
+                    screen.widgetText("items.open"), screen);
                 default -> null;
             };
             if (row != null) {
@@ -80,7 +79,7 @@ final class Rows {
         return rows;
     }
 
-    private static <E extends Enum<E>> Row enumRow(EnumSetting<E> choice, StrangeLegacyScreen screen) {
+    private static <E extends Enum<E>> Row enumRow(EnumSetting<E> choice, MenuWidgetHost screen) {
         return new Mode(choice, () -> {
             List<String> labels = new ArrayList<>();
             for (E option : choice.options()) {
@@ -90,7 +89,7 @@ final class Rows {
         }, () -> choice.options().indexOf(choice.value()), i -> choice.set(choice.options().get(i)), screen);
     }
 
-    private static <E extends Enum<E>> Row multiRow(MultiSelectSetting<E> choice, StrangeLegacyScreen screen) {
+    private static <E extends Enum<E>> Row multiRow(MultiSelectSetting<E> choice, MenuWidgetHost screen) {
         return new Multi(choice, () -> {
             List<String> labels = new ArrayList<>();
             for (E option : choice.value().allowedOptions()) {
@@ -101,7 +100,7 @@ final class Rows {
             i -> choice.toggle(choice.value().allowedOptions().get(i)), screen);
     }
 
-    private static List<String> labels(DynamicSelectSetting choice, StrangeLegacyScreen screen) {
+    private static List<String> labels(DynamicSelectSetting choice, MenuWidgetHost screen) {
         List<String> labels = new ArrayList<>();
         for (SelectOption option : choice.options()) {
             labels.add(screen.lang(option.labelKey()));
@@ -119,7 +118,7 @@ final class Rows {
         return -1;
     }
 
-    static String keyName(int code) {
+    public static String keyName(int code) {
         if (code < 0) {
             return "null";
         }
@@ -134,14 +133,14 @@ final class Rows {
         private final java.util.function.Consumer<Boolean> set;
 
         Toggle(Setting<?> setting, Supplier<Boolean> value, java.util.function.Consumer<Boolean> set,
-               StrangeLegacyScreen screen) {
+               MenuWidgetHost screen) {
             super(setting, screen);
             this.value = value;
             this.set = set;
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             paint.text(TEXT, fittedName(80), x + 6, y + 11, paint.text());
             paint.rect(x + 88, y + 4, 10, 10, 1.5f, paint.control());
             if (value.get()) {
@@ -150,7 +149,7 @@ final class Rows {
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 88, y + 4, 10, 10)) {
                 boolean enabled = !value.get();
                 screen.interfaceSound(InterfaceEvent.toggle(enabled));
@@ -163,26 +162,26 @@ final class Rows {
 
     /** The reference's button row: the name, then a bar-coloured control with its label and a gear. */
     static final class Button extends Row {
-        private static final GuiTexture GEAR = Paint.texture("settings");
+        private static final String GEAR = "settings";
         private final Runnable action;
         private final String label;
 
-        Button(Setting<?> setting, Runnable action, String label, StrangeLegacyScreen screen) {
+        Button(Setting<?> setting, Runnable action, String label, MenuWidgetHost screen) {
             super(setting, screen);
             this.action = action;
             this.label = label;
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
-            paint.image(GEAR, x + 88, y + 4, 10, 10, paint.text());
+            paint.icon(GEAR, x + 88, y + 4, 10, 10, paint.text());
             paint.text(TEXT, cut(label, VALUE_CHARS), x + 61, y + 11, paint.text());
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (button == 0 && inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
                 action.run();
             }
@@ -203,7 +202,7 @@ final class Rows {
         private float shown = Float.NaN;
 
         Slider(Setting<?> setting, Supplier<? extends Number> value, java.util.function.Consumer<Float> set,
-               float min, float max, boolean whole, StrangeLegacyScreen screen) {
+               float min, float max, boolean whole, MenuWidgetHost screen) {
             super(setting, screen);
             this.value = value;
             this.set = set;
@@ -214,7 +213,7 @@ final class Rows {
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             if (sliding) {
                 float picked = min + (float) (mouseX - x - 4) / SIZE * (max - min);
                 picked = Math.clamp(picked, min, max);
@@ -225,7 +224,7 @@ final class Rows {
             float target = (current - min) / (max - min) * SIZE;
             shown = Float.isNaN(shown) ? target : screen.ease(shown, target, 0.3f);
             String number = whole ? Integer.toString(Math.round(current)) : format(current);
-            paint.text(TEXT, fittedName(84 - Paint.width(TEXT, number)), x + 5, y + 8, paint.text());
+            paint.text(TEXT, fittedName(84 - MenuPaint.width(TEXT, number)), x + 5, y + 8, paint.text());
             paint.text(TEXT, number, x + 90, y + 8, paint.text());
             paint.rect(x + 4, y + 12, SIZE, 6, 1.5f, paint.control());
             paint.rect(x + 5, y + 13, shown - 2, 4, 1, paint.text());
@@ -238,14 +237,14 @@ final class Rows {
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 4, y + 12, SIZE, 6)) {
                 sliding = true;
             }
         }
 
         @Override
-        void release() {
+        public void release() {
             sliding = false;
         }
     }
@@ -259,7 +258,7 @@ final class Rows {
         private boolean opened;
 
         Mode(Setting<?> setting, Supplier<List<String>> labels, Supplier<Integer> selected,
-             java.util.function.IntConsumer select, StrangeLegacyScreen screen) {
+             java.util.function.IntConsumer select, MenuWidgetHost screen) {
             super(setting, screen);
             this.labels = labels;
             this.selected = selected;
@@ -272,24 +271,24 @@ final class Rows {
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             List<String> options = labels.get();
             int current = selected.get();
             paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10 + (opened ? options.size() * 6 + 5 : 0), 1.5f, paint.control());
-            paint.image(DROPDOWN, x + 87, y + 3, 12, 12, paint.text());
+            paint.icon(DROPDOWN, x + 87, y + 3, 12, 12, paint.text());
             String shown = current >= 0 && current < options.size() ? options.get(current) : "";
             paint.text(TEXT, cut(shown, VALUE_CHARS), x + 61, y + 11, paint.text());
             if (opened) {
                 for (int i = 0; i < options.size(); i++) {
-                    int color = i == current ? paint.text() : Paint.alpha(paint.text(), 90);
+                    int color = i == current ? paint.text() : MenuPaint.alpha(paint.text(), 90);
                     paint.text(TEXT, cut(options.get(i), 10), x + 61, y + 21 + i * 6, color);
                 }
             }
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
                 opened = !opened;
             }
@@ -313,7 +312,7 @@ final class Rows {
         private boolean opened;
 
         Multi(Setting<?> setting, Supplier<List<String>> labels, java.util.function.IntPredicate chosen,
-              java.util.function.IntConsumer toggle, StrangeLegacyScreen screen) {
+              java.util.function.IntConsumer toggle, MenuWidgetHost screen) {
             super(setting, screen);
             this.labels = labels;
             this.chosen = chosen;
@@ -326,23 +325,23 @@ final class Rows {
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             List<String> options = labels.get();
             paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10 + (opened ? options.size() * 6 + 5 : 0), 1.5f, paint.control());
-            paint.text(TEXT, screen.lang("gui.strange_legacy.choose"), x + 63, y + 11, paint.text());
+            paint.text(TEXT, screen.widgetText("choose"), x + 63, y + 11, paint.text());
             paint.rect(x + 60, y + 6, 2, 6, 1, paint.text());
-            paint.image(DROPDOWN, x + 87, y + 3, 12, 12, paint.text());
+            paint.icon(DROPDOWN, x + 87, y + 3, 12, 12, paint.text());
             if (opened) {
                 for (int i = 0; i < options.size(); i++) {
-                    int color = chosen.test(i) ? paint.text() : Paint.alpha(paint.text(), 90);
+                    int color = chosen.test(i) ? paint.text() : MenuPaint.alpha(paint.text(), 90);
                     paint.text(TEXT, cut(options.get(i), 10), x + 61, y + 21 + i * 6, color);
                 }
             }
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
                 opened = !opened;
             }
@@ -364,23 +363,23 @@ final class Rows {
         private final KeyBindSetting bind;
         private boolean active;
 
-        Bind(KeyBindSetting bind, StrangeLegacyScreen screen) {
+        Bind(KeyBindSetting bind, MenuWidgetHost screen) {
             super(bind, screen);
             this.bind = bind;
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
-            paint.image(BIND, x + 89, y + 5, 8, 8, paint.text());
-            String shown = active ? screen.lang("gui.strange_legacy.press")
+            paint.icon(BIND, x + 89, y + 5, 8, 8, paint.text());
+            String shown = active ? screen.widgetText("press")
                 : cut(keyName(bind.value()).toUpperCase(Locale.ROOT), VALUE_CHARS);
             paint.text(TEXT, shown, x + 61, y + 11, paint.text());
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
                 active = !active;
             } else if (active) {
@@ -391,7 +390,7 @@ final class Rows {
         }
 
         @Override
-        boolean key(int key) {
+        public boolean key(int key) {
             if (!active) {
                 return false;
             }
@@ -401,7 +400,7 @@ final class Rows {
         }
 
         @Override
-        boolean listening() {
+        public boolean listening() {
             return active;
         }
     }
@@ -412,16 +411,16 @@ final class Rows {
         private final StringSetting text;
         private boolean active;
 
-        Text(StringSetting text, StrangeLegacyScreen screen) {
+        Text(StringSetting text, MenuWidgetHost screen) {
             super(text, screen);
             this.text = text;
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
-            paint.image(STRING, x + 89, y + 5, 8, 8, paint.text());
+            paint.icon(STRING, x + 89, y + 5, 8, 8, paint.text());
             String value = text.value();
             String shown = value.isEmpty() && !active ? "..."
                 : value + (active ? (System.currentTimeMillis() % 1000 >= 500 ? " " : "_") : " ");
@@ -429,12 +428,12 @@ final class Rows {
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             active = inside(mouseX, mouseY, x + 58, y + 4, 40, 10) && !active;
         }
 
         @Override
-        boolean key(int key) {
+        public boolean key(int key) {
             if (!active) {
                 return false;
             }
@@ -445,7 +444,7 @@ final class Rows {
         }
 
         @Override
-        boolean type(int codePoint) {
+        public boolean type(int codePoint) {
             if (!active || codePoint < 32 || codePoint == 127) {
                 return false;
             }
@@ -457,7 +456,7 @@ final class Rows {
         }
 
         @Override
-        boolean listening() {
+        public boolean listening() {
             return active;
         }
     }
@@ -475,7 +474,7 @@ final class Rows {
         private float shownHue = Float.NaN;
 
         Hue(Setting<?> setting, Supplier<Integer> value, java.util.function.IntConsumer set, String label,
-            StrangeLegacyScreen screen) {
+            MenuWidgetHost screen) {
             super(setting, screen);
             this.value = value;
             this.set = set;
@@ -503,7 +502,7 @@ final class Rows {
         }
 
         @Override
-        void draw(Paint paint, float x, float y, double mouseX, double mouseY) {
+        public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             float[] hsb = hsb();
             float colorX = x + 5;
             float colorY = y + 16;
@@ -526,17 +525,17 @@ final class Rows {
             if (opened) {
                 paint.rect(colorX, colorY, 92, 78, 2.5f, paint.control());
                 paint.rect(colorX + 5, colorY + 5, SIZE, 60, 1.5f, 0xFF000000 | Color.HSBtoRGB(hsb[0], 1, 1));
-                paint.image(SHADE, colorX + 5, colorY + 5, SIZE, 60, 0xFFFFFFFF);
+                paint.icon(SHADE, colorX + 5, colorY + 5, SIZE, 60, 0xFFFFFFFF);
                 float circleX = colorX + 5 + hsb[1] * SIZE - 3;
                 float circleY = colorY + 5 + (1 - hsb[2]) * 60 - 3;
                 paint.border(circleX, circleY, 6, 6, 2, 0.3f, 0xFFFFFFFF);
-                paint.image(HUE, colorX + 5, colorY + 69, SIZE, 4, 0xFFFFFFFF);
+                paint.icon(HUE, colorX + 5, colorY + 69, SIZE, 4, 0xFFFFFFFF);
                 paint.border(colorX + 5 - 3 + shownHue, colorY + 69 - 1, 6, 6, 2, 0.3f, 0xFFFFFFFF);
             }
         }
 
         @Override
-        void click(double mouseX, double mouseY, float x, float y, int button) {
+        public void click(double mouseX, double mouseY, float x, float y, int button) {
             if (inside(mouseX, mouseY, x + 88, y + 4, 10, 10)) {
                 opened = !opened;
                 return;
@@ -554,7 +553,7 @@ final class Rows {
         }
 
         @Override
-        void release() {
+        public void release() {
             slidingHue = false;
             slidingShade = false;
         }

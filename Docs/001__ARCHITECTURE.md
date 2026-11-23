@@ -53,6 +53,7 @@
 | `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020); движок частиц `particles/` (ADR-0016) |
 | `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
 | `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
+| `gui-strange-beta` | `gui-style` | стиль меню `strange_beta` (Strange 2.0 Beta, ADR-0069) |
 | `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
 | `hud-strange-legacy` | `hud-style` | стиль HUD `strange_legacy` (Strange Visuals 1.6.0, ADR-0023) |
 | `gui-system` | `gui-style` | стиль меню `system` (System DLC by DENTO, ADR-0027) |

@@ -1,4 +1,4 @@
-package dev.kuruma.gui.strange.legacy;
+package dev.kuruma.render.menu;
 
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.gui.ChatBarView;
@@ -16,31 +16,19 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Strange Legacy's parts outside its menu.
- *
- * <p>The shulker preview is the reference's (Strange Visuals' Shulker Preview): its background
- * picture stretched over the panel (so only its top-left part with the drawn grid shows, under the
- * slots, as there), an accent dash in the theme's bar colour, the name, a thin line, and rounded
- * slots outlined in the bar colour where they hold something. The panel glides to the mouse, fades
- * and grows a little as it appears, at the reference's rates per frame of 60 a second.
- *
- * <p>The chat translator's bar has no reference; it is drawn as the menu's controls: small cards in
- * the window colour with Inter Medium text, the "on" chip in the bar colour, the language list a
- * card above its chip.
- */
-final class StrangeLegacyOverlays implements GuiOverlayRenderer {
+/** The shared overlays painted with the active menu style. */
+public final class MenuOverlays implements GuiOverlayRenderer {
 
     private static final int COLUMNS = 9;
     /** The slots a preview holds: a shulker box's 27. */
     private static final int SLOTS = 27;
     private static final int SLOT = 18;
     private static final int PADDING = 4;
-    private static final GuiTexture BACKGROUND = Paint.texture("shulker_background");
     private static final float TEXT = 6;
     private static final float CHIP = 12;
 
-    private final Paint paint = new Paint();
+    private final MenuPaint paint;
+    private final GuiTexture previewBackground;
     private final ChatBarLayout bar = new ChatBarLayout();
     private Component title = Component.empty();
     private final ItemStack[] items = new ItemStack[SLOTS];
@@ -60,23 +48,25 @@ final class StrangeLegacyOverlays implements GuiOverlayRenderer {
 
     @Override
     public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
-        paint.graphics = graphics;
+        paint.graphics(graphics);
         paint.update(context.theme().palette(), System.currentTimeMillis());
         CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
             int fill = switch (kind) {
-                case PANEL -> Paint.alpha(paint.bg(), 250);
-                case DOLL -> Paint.alpha(paint.bg(), 170);
-                case CATEGORY -> Paint.alpha(paint.main(), 210);
-                case ROW -> Paint.alpha(paint.bg(), 222);
-                case SELECTED, HOVER -> Paint.alpha(paint.main(), 140);
+                case PANEL -> MenuPaint.alpha(paint.bg(), 250);
+                case DOLL -> MenuPaint.alpha(paint.bg(), 170);
+                case CATEGORY -> MenuPaint.alpha(paint.main(), 210);
+                case ROW -> MenuPaint.alpha(paint.bg(), 222);
+                case SELECTED, HOVER -> MenuPaint.alpha(paint.main(), 140);
             };
             float radius = kind == CosmeticsPanel.Surface.PANEL ? 6 : 3;
             paint.rect(box.x(), box.y(), box.width(), box.height(), radius, fill);
             paint.border(box.x(), box.y(), box.width(), box.height(), radius, 0.6f, paint.cardBorder());
-        }, paint.text(), Paint.alpha(paint.text(), 192), paint.text());
+        }, paint.text(), MenuPaint.alpha(paint.text(), 192), paint.text());
     }
 
-    StrangeLegacyOverlays() {
+    public MenuOverlays(MenuPaint paint, GuiTexture previewBackground) {
+        this.paint = paint;
+        this.previewBackground = previewBackground;
         java.util.Arrays.fill(items, ItemStack.EMPTY);
     }
 
@@ -85,9 +75,9 @@ final class StrangeLegacyOverlays implements GuiOverlayRenderer {
     @Override
     public void drawChatBar(GuiGraphics graphics, ChatBarView view, int mouseX, int mouseY, int width, int height,
         GuiThemeContext context) {
-        paint.graphics = graphics;
+        paint.graphics(graphics);
         paint.update(context.theme().palette(), System.currentTimeMillis());
-        bar.layout(view, text -> Paint.width(TEXT, text),
+        bar.layout(view, text -> MenuPaint.width(TEXT, text),
             text -> dev.kuruma.render.Fonts.covers(dev.kuruma.render.FontFamily.INTER_MEDIUM, text), 4, 2, CHIP, 2, height - 14 - 2);
         for (ChatBarView.Chip chip : ChatBarView.Chip.values()) {
             float chipX = bar.chipX(chip);
@@ -95,17 +85,17 @@ final class StrangeLegacyOverlays implements GuiOverlayRenderer {
             boolean on = chip == ChatBarView.Chip.STATE && view.enabled()
                 || chip == ChatBarView.Chip.INCOMING && view.incoming();
             boolean over = chip == bar.chipAt(mouseX, mouseY);
-            paint.rect(chipX, bar.top(), chipWidth, CHIP, 3, on ? paint.main() : Paint.alpha(paint.bg(), over ? 255 : 225));
+            paint.rect(chipX, bar.top(), chipWidth, CHIP, 3, on ? paint.main() : MenuPaint.alpha(paint.bg(), over ? 255 : 225));
             paint.border(chipX, bar.top(), chipWidth, CHIP, 3, 0.6f, paint.cardBorder());
             boolean dim = !view.enabled() && chip != ChatBarView.Chip.STATE;
-            paint.text(TEXT, view.text(chip), chipX + 4, bar.top() + 8, Paint.alpha(paint.text(), dim ? 110 : over ? 255 : 220));
+            paint.text(TEXT, view.text(chip), chipX + 4, bar.top() + 8, MenuPaint.alpha(paint.text(), dim ? 110 : over ? 255 : 220));
         }
         String status = view.status();
         if (status != null) {
-            paint.text(TEXT, status, bar.statusX() + 2, bar.top() + 8, Paint.alpha(paint.text(), 200));
+            paint.text(TEXT, status, bar.statusX() + 2, bar.top() + 8, MenuPaint.alpha(paint.text(), 200));
         }
         if (bar.listShown()) {
-            paint.rect(bar.listX(), bar.listTop(), bar.listWidth(), bar.listHeight(), 3, Paint.alpha(paint.bg(), 240));
+            paint.rect(bar.listX(), bar.listTop(), bar.listWidth(), bar.listHeight(), 3, MenuPaint.alpha(paint.bg(), 240));
             paint.border(bar.listX(), bar.listTop(), bar.listWidth(), bar.listHeight(), 3, 0.6f, paint.cardBorder());
             int over = bar.rowAt(mouseX, mouseY);
             for (int row = 0; row < bar.rows(); row++) {
@@ -114,9 +104,9 @@ final class StrangeLegacyOverlays implements GuiOverlayRenderer {
                 // The chosen row is filled like an enabled chip; the accent is too dark to be text on the list.
                 if (chosen || row == over) {
                     paint.rect(bar.listX() + 1, rowTop, bar.listWidth() - 2, bar.rowHeight(), 2,
-                        chosen ? paint.main() : Paint.alpha(paint.main(), 120));
+                        chosen ? paint.main() : MenuPaint.alpha(paint.main(), 120));
                 }
-                int color = chosen ? Paint.alpha(paint.text(), 255) : Paint.alpha(paint.text(), 220);
+                int color = chosen ? MenuPaint.alpha(paint.text(), 255) : MenuPaint.alpha(paint.text(), 220);
                 paint.text(TEXT, bar.name(row), bar.listX() + 4, rowTop + 8, color);
             }
         }
@@ -203,7 +193,14 @@ final class StrangeLegacyOverlays implements GuiOverlayRenderer {
         graphics.pose().translate(centerX, centerY);
         graphics.pose().scale(scale, scale);
         graphics.pose().translate(-centerX, -centerY);
-        Draw.sprite(graphics, BACKGROUND, left, top, panelWidth, panelHeight, with(0xFFFFFF, 255));
+        if (previewBackground == null) {
+            paint.graphics(graphics);
+            paint.update(palette, System.currentTimeMillis());
+            paint.rect(left, top, panelWidth, panelHeight, 5, with(palette.mainGui(), 245));
+            paint.border(left, top, panelWidth, panelHeight, 5, 0.7f, with(palette.text(), 56));
+        } else {
+            Draw.sprite(graphics, previewBackground, left, top, panelWidth, panelHeight, with(0xFFFFFF, 255));
+        }
         int main = palette.guiRect();
         Draw.insetRect(graphics, left + 6, top + 4, Math.min(44, panelWidth - 12), 2, 1, 1, with(main, 210));
         graphics.drawString(font, title, left + PADDING, top + 6, with(palette.text(), 235), true);

@@ -15,6 +15,7 @@ import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.SystemLook;
+import dev.kuruma.render.menu.MenuStylePicker;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -653,11 +654,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
             search.typing = true;
             return true;
         }
-        if (control && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {
-            switchStyle(key == GLFW.GLFW_KEY_RIGHT ? 1 : -1);
-            return true;
-        }
-        return super.keyPressed(event);
+        return MenuStylePicker.key(event, context, this) || super.keyPressed(event);
     }
 
     @Override
@@ -703,16 +700,6 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
             lastPaste = now;
             transfer.paste(context.client().keyboardHandler.getClipboard());
         }
-    }
-
-    /** Ctrl+Left and Ctrl+Right switch to the previous or next menu style, as in the other styles. */
-    private void switchStyle(int direction) {
-        List<String> styles = context.styles().availableGuiThemes();
-        if (styles.size() < 2) {
-            return;
-        }
-        int index = styles.indexOf(context.styles().activeGuiTheme());
-        context.styles().setActiveGuiTheme(styles.get(Math.floorMod(index + direction, styles.size())));
     }
 
     @Override

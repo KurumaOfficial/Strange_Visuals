@@ -16,7 +16,7 @@
 | Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-strange-legacy` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
 | System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-system` (ADR-0027); LiquidGlass перенесён; сверка функций — `Docs/FEATURE_POOL/system.md` |
 | System HUD | `hud-style` | тот же архив | перенесён: модуль `hud-system` (ADR-0028) — элементы эталона по его раскладке, остальные в языке System; сверка ADR-0026 без пробелов |
-| Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | [сверка реестра и точек входа](FEATURE_POOL/strange-2.md) |
+| Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | модуль `gui-strange-beta`, раскладка Beta и общие настройки Kuruma ([ADR-0069](ADR/0069-strange-beta-gui.md)) |
 | Strange 2.0 HUD | `hud-style` | тот же снимок | [сверка зарегистрированных элементов](FEATURE_POOL/strange-2.md#hud), предстоит проверка отрисовки |
 | Strange Classic HUD | `hud-style` | HUD из снимка Strange 2.0 | самостоятельное оформление в духе Classic GUI |
 | Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | исходники доступны, предстоит сверка GUI |
@@ -32,7 +32,7 @@ Classic GUI уже есть в Kuruma по уточнению владельца
 Заглушка — каталог `modules/_planned/<модуль>/README.md` с источником и планом. В сборку
 (`modules.json`) модуль попадает только когда стиль рисует хотя бы меню или все элементы HUD,
 чтобы в выборе стилей не было пустого пункта. Имена модулей: `gui-strange-legacy`,
-`hud-strange-legacy`, `gui-strange`, `hud-strange`, `gui-linken`, `hud-linken`, `gui-pulse`,
+`hud-strange-legacy`, `gui-strange-beta`, `hud-strange`, `gui-linken`, `hud-linken`, `gui-pulse`,
 `hud-pulse`.
 
 Правила те же, что для SOUP: код не копируется, переносятся внешний вид и поведение, своим кодом;

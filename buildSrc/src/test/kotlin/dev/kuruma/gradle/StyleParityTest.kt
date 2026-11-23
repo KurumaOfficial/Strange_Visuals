@@ -53,6 +53,16 @@ class StyleParityTest {
     }
 
     @Test
+    fun `shared setting rows count only for styles that build them`() {
+        val styles = mapOf(
+            "gui-a" to listOf("return SettingRows.of(feature.settings(), this);"),
+            "gui-b" to listOf("import dev.kuruma.render.menu.SettingRows;"),
+        )
+        val gaps = StyleParity.guiGaps(setOf("ColorSetting"), styles, "case ColorSetting color -> row(color);")
+        assertEquals(listOf("gui-b ColorSetting.*"), gaps.map { it.toString() })
+    }
+
+    @Test
     fun `unlisted gaps and stale residuals both fail`() {
         val residuals = StyleParity.residuals("""
             # comment

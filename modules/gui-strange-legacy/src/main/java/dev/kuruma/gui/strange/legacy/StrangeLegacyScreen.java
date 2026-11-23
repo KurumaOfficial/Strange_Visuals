@@ -11,6 +11,15 @@ import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.menu.Field;
+import dev.kuruma.render.menu.FriendsPage;
+import dev.kuruma.render.menu.ItemThemesPage;
+import dev.kuruma.render.menu.MenuStylePicker;
+import dev.kuruma.render.menu.MenuWidgetHost;
+import dev.kuruma.render.menu.NamesPage;
+import dev.kuruma.render.menu.ProfilesPage;
+import dev.kuruma.render.menu.Row;
+import dev.kuruma.render.menu.SettingRows;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -37,7 +46,7 @@ import org.lwjgl.glfw.GLFW;
  * buttons beside it open the friends and the configs pages; open cards are remembered between
  * launches; Ctrl+C over a card copies its feature and Ctrl+V pastes one.
  */
-final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
+final class StrangeLegacyScreen extends Screen implements MenuStateCarrier, MenuWidgetHost {
 
     static final float WIDTH = 225;
     static final float HEIGHT = 217;
@@ -121,23 +130,28 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         }
     }
 
-    String lang(String key) {
+    public String lang(String key) {
         return context.localization().get(key);
     }
 
+    @Override
+    public String widgetText(String key) {
+        return lang("gui.strange_legacy." + key);
+    }
+
     /** One step of the reference's per-frame easing {@code factor}, scaled to this frame's length. */
-    float ease(float from, float to, float factor) {
+    public float ease(float from, float to, float factor) {
         float scaled = 1 - (float) Math.pow(1 - factor, frameScale);
         return from + (to - from) * scaled;
     }
 
     private boolean searching() {
-        return !search.text.isBlank();
+        return !search.text().isBlank();
     }
 
     private List<Feature> shownFeatures() {
         List<Feature> shown = new ArrayList<>();
-        String query = dev.kuruma.api.gui.FeatureSearch.normalise(search.text.strip());
+        String query = dev.kuruma.api.gui.FeatureSearch.normalise(search.text().strip());
         for (Feature feature : catalog.all()) {
             if (!feature.visibleInMenu()) {
                 continue;
@@ -164,7 +178,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
     }
 
     private List<Row> rowsOf(Feature feature) {
-        return rows.computeIfAbsent(feature.id(), id -> Rows.of(feature.settingList(), this));
+        return rows.computeIfAbsent(feature.id(), id -> SettingRows.of(feature.settingList(), this));
     }
 
     private boolean opened(Feature feature) {
@@ -211,7 +225,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         frameScale = lastFrame == 0 ? 1 : Math.min(10, (now - lastFrame) / 16_666_667f);
         lastFrame = now;
         ClientTheme theme = context.theme();
-        paint.graphics = graphics;
+        paint.graphics(graphics);
         paint.update(theme.palette(), System.currentTimeMillis());
         x = width / 2f - WIDTH / 2f;
         y = height / 2f - HEIGHT / 2f;
@@ -234,11 +248,11 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
     private void drawWindow() {
         MenuBlur blur = context.theme().menuBlur();
         if (blur == MenuBlur.ENABLED) {
-            Draw.blurred(paint.graphics, 0, 0, width, height, 8);
+            Draw.blurred(paint.graphics(), 0, 0, width, height, 8);
         }
-        Draw.outerShadow(paint.graphics, x - 2, y - 2, WIDTH, HEIGHT, 8, 12, 0x40000000);
+        Draw.outerShadow(paint.graphics(), x - 2, y - 2, WIDTH, HEIGHT, 8, 12, 0x40000000);
         if (blur == MenuBlur.STYLE && paint.seeThrough()) {
-            Draw.blurred(paint.graphics, x, y, WIDTH, HEIGHT, 8);
+            Draw.blurred(paint.graphics(), x, y, WIDTH, HEIGHT, 8);
         }
         paint.rect(x, y, WIDTH, HEIGHT, 8, paint.seeThrough() ? Paint.alpha(paint.bg(), 127) : paint.bg());
         int mark = Paint.alpha(paint.text(), 204);
@@ -305,7 +319,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         return switch (page) {
             case FRIENDS -> lang("gui.strange_legacy.friends");
             case CONFIGS -> lang("gui.strange_legacy.configs");
-            case ITEMS -> lang(itemsPage.setting.nameKey());
+            case ITEMS -> lang(itemsPage.setting().nameKey());
             case THEMES -> tabName(null);
             case FEATURES -> tabName(tab);
         };
@@ -339,28 +353,28 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         float listX = x + 7;
         float listY = y + LIST_TOP;
         float listHeight = HEIGHT - LIST_TOP - 7;
-        paint.graphics.enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
+        paint.graphics().enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
         scroll = ease(scroll, scrollTarget, 0.08f);
         float content = names.draw(paint, listX, listY + scroll, mouseX, mouseY);
         scrollMax = -content + listHeight;
-        paint.graphics.disableScissor();
+        paint.graphics().disableScissor();
     }
 
     private void drawItems(int mouseX, int mouseY) {
         float listX = x + 7;
         float listY = y + LIST_TOP;
         float listHeight = HEIGHT - LIST_TOP - 7;
-        paint.graphics.enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
+        paint.graphics().enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
         scroll = ease(scroll, scrollTarget, 0.08f);
         float content = itemsPage.draw(paint, listX, listY + scroll, listY, listHeight, mouseX, mouseY);
         scrollMax = -content + listHeight;
-        paint.graphics.disableScissor();
+        paint.graphics().disableScissor();
     }
 
     /** Opens the page of a theme-per-item setting (its row's button). */
-    void openItemThemes(dev.kuruma.api.setting.ItemThemesSetting setting) {
+    public void openItemThemes(dev.kuruma.api.setting.ItemThemesSetting setting) {
         search.clear();
-        search.typing = false;
+        search.focus(false);
         itemsPage = new ItemThemesPage(this, setting);
         show(Page.ITEMS);
     }
@@ -369,7 +383,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         float listX = x + 7;
         float listY = y + LIST_TOP;
         float listHeight = HEIGHT - LIST_TOP - 7;
-        paint.graphics.enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
+        paint.graphics().enableScissor((int) listX, (int) listY, (int) (listX + CARD_WIDTH), (int) (listY + listHeight));
         scroll = ease(scroll, scrollTarget, 0.08f);
         float down = 0;
         float content = 0;
@@ -381,7 +395,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
             content += 30 + up;
         }
         scrollMax = -content + listHeight;
-        paint.graphics.disableScissor();
+        paint.graphics().disableScissor();
     }
 
     private void drawCard(Feature feature, float cardX, float cardY, float up, int mouseX, int mouseY) {
@@ -393,7 +407,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         if (!feature.id().equals(binding) && feature.bindable()) {
             int code = catalog.bind(feature.id());
             if (code >= 0) {
-                title += " [" + Rows.keyName(code) + "]";
+                title += " [" + SettingRows.keyName(code) + "]";
             }
         }
         paint.text(6, title, cardX + 25, cardY + 12, paint.text());
@@ -445,8 +459,8 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
                 paint.image(preview, cardX - 0.5f, cardY, 102 + 1, 14, 0xFFFFFFFF);
             } else {
                 // Our own palettes have no picture: their window and bar colours side by side.
-                Draw.roundRect(paint.graphics, cardX, cardY, 51, 14, 2.5f, 0, 0, 0, choice.palette().mainGui());
-                Draw.roundRect(paint.graphics, cardX + 51, cardY, 51, 14, 0, 2.5f, 0, 0, choice.palette().guiRect());
+                Draw.roundRect(paint.graphics(), cardX, cardY, 51, 14, 2.5f, 0, 0, 0, choice.palette().mainGui());
+                Draw.roundRect(paint.graphics(), cardX + 51, cardY, 51, 14, 0, 2.5f, 0, 0, choice.palette().guiRect());
             }
             String name = lang(choice.nameKey());
             paint.text(6, name, cardX + 5, cardY + 20, paint.text());
@@ -581,7 +595,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
                     interfaceSound(InterfaceEvent.CATEGORY_SWITCH);
                 }
                 search.clear();
-                search.typing = false;
+                search.focus(false);
                 if (category == null) {
                     show(Page.THEMES);
                 } else {
@@ -651,7 +665,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
                 }
             }
         }
-        if (search.typing) {
+        if (search.typing()) {
             boolean wasSearching = searching();
             if (search.key(key, null, null)) {
                 if (wasSearching != searching()) {
@@ -676,14 +690,10 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
             return true;
         }
         if (event.hasControlDown() && key == GLFW.GLFW_KEY_F) {
-            search.typing = true;
+            search.focus(true);
             return true;
         }
-        if (event.hasControlDown() && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {
-            switchStyle(key == GLFW.GLFW_KEY_RIGHT ? 1 : -1);
-            return true;
-        }
-        return super.keyPressed(event);
+        return MenuStylePicker.key(event, context, this) || super.keyPressed(event);
     }
 
     /** The feature card under the pointer in the features list, or {@code null}. */
@@ -727,19 +737,9 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         transfer.paste(context.client().keyboardHandler.getClipboard());
     }
 
-    /** Ctrl+Left and Ctrl+Right switch to the previous or next menu style, as the reference's click GUI. */
-    private void switchStyle(int direction) {
-        List<String> styles = context.styles().availableGuiThemes();
-        if (styles.size() < 2) {
-            return;
-        }
-        int index = styles.indexOf(context.styles().activeGuiTheme());
-        context.styles().setActiveGuiTheme(styles.get(Math.floorMod(index + direction, styles.size())));
-    }
-
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (search.typing) {
+        if (search.typing()) {
             boolean wasSearching = searching();
             search.type(event.codepoint());
             if (wasSearching != searching()) {
@@ -765,7 +765,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
         return super.charTyped(event);
     }
 
-    void interfaceSound(InterfaceEvent event) {
+    public void interfaceSound(InterfaceEvent event) {
         context.sounds().playInterface(event);
     }
 
@@ -801,7 +801,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
             case CONFIGS -> "configs";
             case FEATURES, ITEMS -> "";
         };
-        return new MenuState(tab == null ? FeatureCategory.VISUALS : tab, name, search.text, -scroll);
+        return new MenuState(tab == null ? FeatureCategory.VISUALS : tab, name, search.text(), -scroll);
     }
 
     @Override
@@ -815,7 +815,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier {
             case "configs" -> Page.CONFIGS;
             default -> tab == null ? Page.THEMES : Page.FEATURES;
         };
-        search.text = state.searchQuery() == null ? "" : state.searchQuery();
+        search.text(state.searchQuery() == null ? "" : state.searchQuery());
         scroll = 0;
         scrollTarget = 0;
     }

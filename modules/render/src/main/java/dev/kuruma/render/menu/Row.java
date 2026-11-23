@@ -1,4 +1,4 @@
-package dev.kuruma.gui.strange.legacy;
+package dev.kuruma.render.menu;
 
 import dev.kuruma.api.setting.Setting;
 import java.util.Optional;
@@ -8,7 +8,7 @@ import java.util.Optional;
  * 4 between, in two columns 102 wide; the name on the left, the control on the right. Opened
  * controls (lists, the colour picker) make their row taller.
  */
-abstract class Row {
+public abstract class Row {
 
     static final float HEIGHT = 16;
     static final float GAP = 4;
@@ -17,15 +17,15 @@ abstract class Row {
     static final int VALUE_CHARS = 8;
 
     final Setting<?> setting;
-    final StrangeLegacyScreen screen;
+    final MenuWidgetHost screen;
 
-    Row(Setting<?> setting, StrangeLegacyScreen screen) {
+    Row(Setting<?> setting, MenuWidgetHost screen) {
         this.setting = setting;
         this.screen = screen;
     }
 
     /** Whether the row shows: its setting and every group above it are visible (and on, for toggle groups). */
-    boolean shown() {
+    public boolean shown() {
         if (!setting.isVisible()) {
             return false;
         }
@@ -46,30 +46,30 @@ abstract class Row {
     }
 
     /** The vertical step this row takes. */
-    final float step() {
+    public final float step() {
         return HEIGHT + GAP + extra();
     }
 
-    abstract void draw(Paint paint, float x, float y, double mouseX, double mouseY);
+    public abstract void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY);
 
     /** A press anywhere in the menu while the row is at ({@code x}, {@code y}). */
-    void click(double mouseX, double mouseY, float x, float y, int button) {
+    public void click(double mouseX, double mouseY, float x, float y, int button) {
     }
 
-    void release() {
+    public void release() {
     }
 
     /** A key while the row is listening; returns whether it took it. */
-    boolean key(int key) {
+    public boolean key(int key) {
         return false;
     }
 
-    boolean type(int codePoint) {
+    public boolean type(int codePoint) {
         return false;
     }
 
     /** Whether the row waits for a key or text (a bind or a text field), so menu keys go to it. */
-    boolean listening() {
+    public boolean listening() {
         return false;
     }
 
@@ -80,10 +80,10 @@ abstract class Row {
     /** The name, cut so it does not run under the control at {@code room} units. */
     String fittedName(float room) {
         String name = name();
-        if (Paint.width(TEXT, name) <= room) {
+        if (MenuPaint.width(TEXT, name) <= room) {
             return name;
         }
-        while (name.length() > 1 && Paint.width(TEXT, name + "...") > room) {
+        while (name.length() > 1 && MenuPaint.width(TEXT, name + "...") > room) {
             name = name.substring(0, name.length() - 1);
         }
         return name + "...";
@@ -93,7 +93,7 @@ abstract class Row {
         return value.length() > chars ? value.substring(0, chars) + "..." : value;
     }
 
-    static boolean inside(double mouseX, double mouseY, float x, float y, float width, float height) {
+    public static boolean inside(double mouseX, double mouseY, float x, float y, float width, float height) {
         return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
     }
 }

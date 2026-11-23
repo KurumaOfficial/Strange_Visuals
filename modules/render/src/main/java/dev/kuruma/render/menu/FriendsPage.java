@@ -1,7 +1,6 @@
-package dev.kuruma.gui.strange.legacy;
+package dev.kuruma.render.menu;
 
 import dev.kuruma.api.client.Friends;
-import dev.kuruma.render.GuiTexture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -14,33 +13,33 @@ import net.minecraft.client.multiplayer.PlayerInfo;
  * completes from the players online, then from the friends. Each friend's badge says whether they
  * are on the server now; the cross removes them.
  */
-final class FriendsPage extends NamesPage {
+public final class FriendsPage extends NamesPage {
 
-    private static final GuiTexture PERSON = Paint.texture("person");
+    private static final String PERSON = "person";
     /** The longest player name. */
     private static final int MAX_NAME = 16;
 
     private final Friends friends;
 
-    FriendsPage(StrangeLegacyScreen screen, Friends friends) {
+    public FriendsPage(MenuWidgetHost screen, Friends friends) {
         // A friend's name is a player name: letters, digits and underscores.
         super(screen, new Field(codePoint -> Character.isLetterOrDigit(codePoint) || codePoint == '_', MAX_NAME));
         this.friends = friends;
     }
 
     @Override
-    GuiTexture icon() {
+    String icon() {
         return PERSON;
     }
 
     @Override
     String placeholder() {
-        return screen.lang("gui.strange_legacy.friends.placeholder");
+        return screen.widgetText("friends.placeholder");
     }
 
     @Override
-    String hint() {
-        return screen.lang("gui.strange_legacy.friends.hint");
+    public String hint() {
+        return screen.widgetText("friends.hint");
     }
 
     @Override
@@ -62,7 +61,7 @@ final class FriendsPage extends NamesPage {
 
     @Override
     String badge(String entry) {
-        return screen.lang(online(entry) ? "gui.strange_legacy.friends.online" : "gui.strange_legacy.friends.offline");
+        return screen.widgetText(online(entry) ? "friends.online" : "friends.offline");
     }
 
     @Override
@@ -127,6 +126,6 @@ final class FriendsPage extends NamesPage {
 
     @Override
     String emptyText() {
-        return screen.lang(field.text.isEmpty() ? "gui.strange_legacy.friends.empty" : "gui.strange_legacy.no_match");
+        return screen.widgetText(field.text.isEmpty() ? "friends.empty" : "no_match");
     }
 }

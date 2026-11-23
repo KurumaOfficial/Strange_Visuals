@@ -1,6 +1,7 @@
 {
   "gui.soup.enable": "Включить",
   "gui.soup.search": "Поиск",
+  "gui.soup.styles": "Стиль меню",
   "style.gui.soup.name": "Soup",
   "style.gui.soup.desc": "Тёмное меню клиента",
   "gui.soup.hex": "HEX",

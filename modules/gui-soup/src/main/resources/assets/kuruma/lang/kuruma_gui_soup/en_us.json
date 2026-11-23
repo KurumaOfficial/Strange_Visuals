@@ -1,6 +1,7 @@
 {
   "gui.soup.enable": "Enable",
   "gui.soup.search": "Search",
+  "gui.soup.styles": "Menu style",
   "style.gui.soup.name": "Soup",
   "style.gui.soup.desc": "The dark client menu",
   "gui.soup.hex": "HEX",

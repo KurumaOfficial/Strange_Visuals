@@ -2,22 +2,22 @@ package dev.kuruma.gui.strange.legacy;
 
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.render.Draw;
-import dev.kuruma.render.FontFamily;
-import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
-import net.minecraft.client.gui.GuiGraphics;
+import dev.kuruma.render.menu.MenuPaint;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * The colours and drawing calls of the style, as the reference: three theme colours (the window
  * and card colour, the bar and control colour, the text colour) that ease over about a fifth of
  * a second when the palette changes, and shapes measured from the box shrunk by one unit.
  */
-final class Paint {
+final class Paint extends MenuPaint {
 
     /** The reference eases a theme change by 0.08 a frame at 60 frames a second. */
     private static final float CHANGE_MILLIS = 1000f / 60f / 0.08f;
 
-    GuiGraphics graphics;
+    private final Map<String, GuiTexture> icons = new HashMap<>();
     private Palette current;
     private Palette previous;
     private long changedAt;
@@ -26,7 +26,8 @@ final class Paint {
     private int text;
 
     /** Takes this frame's palette; a new one starts the ease from the colours shown before. */
-    void update(Palette palette, long now) {
+    @Override
+    public void update(Palette palette, long now) {
         if (current == null) {
             current = palette;
             previous = palette;
@@ -42,20 +43,24 @@ final class Paint {
         text = mix(previous.text(), current.text(), t);
     }
 
-    int bg() {
+    @Override
+    public int bg() {
         return bg;
     }
 
-    int main() {
+    @Override
+    public int main() {
         return main;
     }
 
-    int text() {
+    @Override
+    public int text() {
         return text;
     }
 
     /** The reference's see-through themes: a translucent window or bar colour. */
-    boolean seeThrough() {
+    @Override
+    public boolean seeThrough() {
         return current.mainGui() >>> 24 < 255 || current.guiRect() >>> 24 < 255;
     }
 
@@ -75,18 +80,15 @@ final class Paint {
     }
 
     /** The colour of controls inside cards: the bar colour, half see-through in see-through themes. */
-    int control() {
+    @Override
+    public int control() {
         return seeThrough() ? alpha(main, 125) : main;
     }
 
     /** The outline of cards: faint white on black, faint black otherwise. */
-    int cardBorder() {
+    @Override
+    public int cardBorder() {
         return black() ? alpha(0xFFFFFF, 80) : alpha(0x000000, seeThrough() ? 40 : 80);
-    }
-
-    /** {@code color} with its alpha replaced, as the reference's replAlpha. */
-    static int alpha(int color, int alpha) {
-        return alpha << 24 | color & 0xFFFFFF;
     }
 
     static int mix(int from, int to, float t) {
@@ -103,11 +105,13 @@ final class Paint {
 
     // --- drawing ---------------------------------------------------------------------------------
 
-    void rect(float x, float y, float width, float height, float radius, int color) {
+    @Override
+    public void rect(float x, float y, float width, float height, float radius, int color) {
         Draw.insetRect(graphics, x, y, width, height, radius, 1, color);
     }
 
-    void border(float x, float y, float width, float height, float radius, float thickness, int color) {
+    @Override
+    public void border(float x, float y, float width, float height, float radius, float thickness, int color) {
         Draw.insetBorder(graphics, x, y, width, height, radius, thickness, color);
     }
 
@@ -115,14 +119,9 @@ final class Paint {
         Draw.sprite(graphics, texture, x, y, width, height, color);
     }
 
-    /** Text standing on {@code y}, in Inter Medium of em size {@code size}, as the reference. */
-    void text(float size, String value, float x, float y, int color) {
-        Draw.baselineText(graphics, FontFamily.INTER_MEDIUM, size, value, x, y, color);
-    }
-
-    /** The ink width, as the reference's text renderer measures. */
-    static float width(float size, String value) {
-        return Fonts.inkWidth(FontFamily.INTER_MEDIUM, size, value);
+    @Override
+    public void icon(String id, float x, float y, float width, float height, int color) {
+        image(icons.computeIfAbsent(id, Paint::texture), x, y, width, height, color);
     }
 
     static GuiTexture texture(String name) {

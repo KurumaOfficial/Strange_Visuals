@@ -6,11 +6,11 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 302 теста | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 305 тестов | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
-| Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
+| Стили GUI: `soup`, `strange_legacy`, `strange_beta`, `system` | паритет под гейтом (ADR-0026, ADR-0069) | снимки `evidence/overlays-2026-11-21/` и `evidence/2026-11-23/strange-beta-gui/` |
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
@@ -1697,3 +1697,17 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   Оба HUD берут поведение из 2.0. В Classic HUD оформление адаптируется
   к существующему Classic GUI.
   [Таблица сверки](../FEATURE_POOL/strange-2.md)
+
+## 2026-11-23 — B-STYLES: Strange Beta ClickGUI
+
+- Добавили `strange_beta` отдельным модулем. Список функций и настройки
+  прокручиваются независимо. Classic и Beta используют общие контролы,
+  страницы друзей, профилей и предметных тем, со своим оформлением.
+- В локальном мире Minecraft 1.21.11 на Windows проверили выбор Beta
+  из SOUP, поиск с вставкой, включение Zoom, ползунок FOV, назначение
+  бинда, страницы друзей и профилей, редактор HUD и оверлей переводчика.
+  Переход из Beta в Classic сохранил запрос `zoom`, состояние функции и FOV.
+  [Beta](../evidence/2026-11-23/strange-beta-gui/beta-settings.png) ·
+  [Classic после перехода](../evidence/2026-11-23/strange-beta-gui/classic-after-switch.png)
+- `check`: 305 тестов, 15 вложенных модулей и четыре гейта. Эффект Shatter,
+  пиксельная сверка с эталоном и оба HUD остаются в B-STYLES.

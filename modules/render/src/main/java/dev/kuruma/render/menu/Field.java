@@ -1,4 +1,4 @@
-package dev.kuruma.gui.strange.legacy;
+package dev.kuruma.render.menu;
 
 import java.util.function.IntPredicate;
 import org.lwjgl.glfw.GLFW;
@@ -9,43 +9,43 @@ import org.lwjgl.glfw.GLFW;
  * the reference's text rows, a faint placeholder while empty and the rest of a completion after the
  * text. Text is typed and erased at its end, as in the reference's text rows.
  */
-final class Field {
+public final class Field {
 
     private final IntPredicate allowed;
     private final int maxLength;
     String text = "";
     boolean typing;
 
-    Field(IntPredicate allowed, int maxLength) {
+    public Field(IntPredicate allowed, int maxLength) {
         this.allowed = allowed;
         this.maxLength = maxLength;
     }
 
-    void draw(Paint paint, float x, float y, float width, float height, String placeholder, String completionRest) {
+    public void draw(MenuPaint paint, float x, float y, float width, float height, String placeholder, String completionRest) {
         paint.rect(x, y, width, height, 3, paint.control());
         float baseline = y + height / 2 + 2;
-        paint.graphics.enableScissor((int) (x + 2), (int) y, (int) (x + width - 2), (int) (y + height));
+        paint.graphics().enableScissor((int) (x + 2), (int) y, (int) (x + width - 2), (int) (y + height));
         if (text.isEmpty() && !typing) {
-            paint.text(Row.TEXT, placeholder, x + 4, baseline, Paint.alpha(paint.text(), 127));
+            paint.text(Row.TEXT, placeholder, x + 4, baseline, MenuPaint.alpha(paint.text(), 127));
         } else {
             // Long text scrolls so its end stays in view.
-            float textWidth = Paint.width(Row.TEXT, text);
+            float textWidth = MenuPaint.width(Row.TEXT, text);
             float room = width - 12;
             float shift = Math.max(0, textWidth - room);
             paint.text(Row.TEXT, text, x + 4 - shift, baseline, paint.text());
             float end = x + 4 - shift + textWidth;
             if (completionRest != null && !completionRest.isEmpty()) {
-                paint.text(Row.TEXT, completionRest, end + 0.5f, baseline, Paint.alpha(paint.text(), 100));
+                paint.text(Row.TEXT, completionRest, end + 0.5f, baseline, MenuPaint.alpha(paint.text(), 100));
             }
             if (typing && System.currentTimeMillis() % 1000 < 500) {
                 paint.text(Row.TEXT, "_", end + 0.5f, baseline, paint.text());
             }
         }
-        paint.graphics.disableScissor();
+        paint.graphics().disableScissor();
     }
 
     /** A press: the field takes typing when it is inside, and leaves it otherwise. */
-    boolean click(double mouseX, double mouseY, float x, float y, float width, float height) {
+    public boolean click(double mouseX, double mouseY, float x, float y, float width, float height) {
         typing = Row.inside(mouseX, mouseY, x, y, width, height);
         return typing;
     }
@@ -54,7 +54,7 @@ final class Field {
      * A key while typing: Backspace erases, Enter runs {@code enter}, Tab runs {@code complete},
      * Escape stops typing.
      */
-    boolean key(int key, Runnable enter, Runnable complete) {
+    public boolean key(int key, Runnable enter, Runnable complete) {
         if (!typing) {
             return false;
         }
@@ -82,17 +82,53 @@ final class Field {
         return true;
     }
 
-    boolean type(int codePoint) {
+    public boolean type(int codePoint) {
         if (!typing) {
             return false;
         }
-        if (codePoint >= 32 && codePoint != 127 && allowed.test(codePoint) && text.length() < maxLength) {
+        if (accepts(codePoint) && text.length() + Character.charCount(codePoint) <= maxLength) {
             text += Character.toString(codePoint);
         }
         return true;
     }
 
-    void clear() {
+    /** Inserts clipboard text using the same character and size limits as typing. */
+    public void insert(String value) {
+        if (!typing) {
+            return;
+        }
+        StringBuilder result = new StringBuilder(text);
+        for (int index = 0; index < value.length() && result.length() < maxLength;) {
+            int codePoint = value.codePointAt(index);
+            int units = Character.charCount(codePoint);
+            if (accepts(codePoint) && result.length() + units <= maxLength) {
+                result.appendCodePoint(codePoint);
+            }
+            index += units;
+        }
+        text = result.toString();
+    }
+
+    private boolean accepts(int codePoint) {
+        return codePoint >= 32 && codePoint != 127 && allowed.test(codePoint);
+    }
+
+    public void clear() {
         text = "";
+    }
+    public String text() {
+        return text;
+    }
+
+    public void text(String value) {
+        text = value;
+    }
+
+    public boolean typing() {
+        return typing;
+    }
+
+    public void focus(boolean focused) {
+        typing = focused;
     }
 }

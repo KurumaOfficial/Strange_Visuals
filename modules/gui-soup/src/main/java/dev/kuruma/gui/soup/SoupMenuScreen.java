@@ -4,6 +4,7 @@ import dev.kuruma.api.client.ClientTheme.MenuBlur;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
@@ -11,6 +12,7 @@ import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.menu.MenuStylePicker;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -39,6 +41,8 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     private static final float CONTENT_Y = 28;
     private static final float SNAP = 3;
     private static final float TITLE_SIZE = 14;
+    private static final float STYLE_WIDTH = 86;
+    private static final float STYLE_ROW = 17;
     private static final float TOOLTIP_SIZE = 16;
     private static final float TOOLTIP_WIDTH = 300;
     private static final FeatureCategory[] CATEGORIES = FeatureCategory.values();
@@ -52,6 +56,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     }
 
     private final GuiThemeContext context;
+    private final List<GuiTheme> guiThemes;
     private final Ui ui = new Ui();
     private static final long TRANSFER_COOLDOWN_MILLIS = 150;
     private final List<FeatureCard> cards = new ArrayList<>();
@@ -85,6 +90,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     private int grabX;
     private int grabY;
     private Dropdown dropdown;
+    private boolean stylesOpen;
     /** Floating windows, the topmost last; closing ones stay until their animation ends. */
     private final List<MenuWindow> windows = new ArrayList<>();
     private final dev.kuruma.api.gui.MenuMemory memory;
@@ -107,6 +113,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     SoupMenuScreen(GuiThemeContext context) {
         super(Component.literal("Kuruma"));
         this.context = context;
+        this.guiThemes = context.themes().themes();
         this.memory = context.services().require(dev.kuruma.api.gui.MenuMemory.class);
         this.transfer = context.services().require(dev.kuruma.api.client.FeatureTransfer.class);
         this.friendsCard = new FriendsCard(context.services().require(dev.kuruma.api.client.Friends.class), this);
@@ -227,6 +234,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         for (MenuWindow window : windows) {
             window.render(ui);
         }
+        drawStyles();
         ui.pop();
 
         if (dragging) {
@@ -250,6 +258,60 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         float titleWidth = Ui.width(TITLE_SIZE, title);
         ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.outline());
         ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.description());
+    }
+
+    private float styleButtonX() {
+        return menuX + WIDTH - STYLE_WIDTH - 8;
+    }
+
+    private void drawStyles() {
+        if (guiThemes.size() < 2) {
+            return;
+        }
+        float x = styleButtonX();
+        float y = menuY + 5;
+        ui.box(x, y, STYLE_WIDTH, STYLE_ROW, 3, 2, 1, SoupColors.guiRect(0.5f),
+            stylesOpen || ui.hovered(x, y, STYLE_WIDTH, STYLE_ROW) ? ui.accent : SoupColors.outline());
+        ui.text(TITLE_SIZE, ui.lang.get("gui.soup.styles"), x + 5, y + 7, SoupColors.description());
+        if (!stylesOpen) {
+            return;
+        }
+        y += STYLE_ROW + 2;
+        ui.box(x, y, STYLE_WIDTH, guiThemes.size() * STYLE_ROW, 3, 2, 1, SoupColors.mainGui(), SoupColors.outline());
+        String active = context.styles().activeGuiTheme();
+        for (GuiTheme theme : guiThemes) {
+            if (ui.hovered(x + 2, y, STYLE_WIDTH - 4, STYLE_ROW)) {
+                ui.fill(x + 2, y, STYLE_WIDTH - 4, STYLE_ROW, 2, SoupColors.guiRect(0.8f));
+            }
+            ui.text(TITLE_SIZE, ui.lang.get(theme.nameKey()), x + 5, y + 7,
+                theme.id().equals(active) ? ui.accent : SoupColors.description());
+            y += STYLE_ROW;
+        }
+    }
+
+    private boolean clickStyles(double mouseX, double mouseY, int button) {
+        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT || guiThemes.size() < 2) {
+            return false;
+        }
+        float x = styleButtonX();
+        float y = menuY + 5;
+        if (Ui.inside(mouseX, mouseY, x, y, STYLE_WIDTH, STYLE_ROW)) {
+            stylesOpen = !stylesOpen;
+            stopHomeTyping();
+            search.typing = false;
+            return true;
+        }
+        if (!stylesOpen) {
+            return false;
+        }
+        stylesOpen = false;
+        y += STYLE_ROW + 2;
+        if (Ui.inside(mouseX, mouseY, x, y, STYLE_WIDTH, STYLE_ROW * guiThemes.size())) {
+            int index = (int) ((mouseY - y) / STYLE_ROW);
+            MenuStylePicker.select(guiThemes.get(index).id(), context, this);
+            return true;
+        }
+        return false;
     }
 
     /** The home page shows while no search is running. */
@@ -495,6 +557,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         if (!open.forwards()) {
             return true;
         }
+        if (clickStyles(mouseX, mouseY, button)) {
+            return true;
+        }
         if (button == 0 && Ui.inside(mouseX, mouseY, menuX + 8, menuY + 5, 17, 17)) {
             home = true;
             searching = false;
@@ -646,6 +711,10 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             return true;
         }
         if (key == GLFW.GLFW_KEY_ESCAPE) {
+            if (stylesOpen) {
+                stylesOpen = false;
+                return true;
+            }
             onClose();
             return true;
         }
@@ -682,7 +751,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
             }
             return true;
         }
-        return super.keyPressed(event);
+        return MenuStylePicker.key(event, context, this) || super.keyPressed(event);
     }
 
     /**

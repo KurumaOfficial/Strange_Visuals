@@ -1,7 +1,6 @@
-package dev.kuruma.gui.strange.legacy;
+package dev.kuruma.render.menu;
 
 import dev.kuruma.api.client.ConfigProfiles;
-import dev.kuruma.render.GuiTexture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -13,15 +12,15 @@ import org.lwjgl.glfw.GLFW;
  * click, a right click renames it in place (Enter keeps the new name, Escape drops it), its cross
  * deletes it - never the last one. The active config wears the green badge.
  */
-final class ProfilesPage extends NamesPage {
+public final class ProfilesPage extends NamesPage {
 
-    private static final GuiTexture MENU = Paint.texture("menu");
+    private static final String MENU = "menu";
 
     private final ConfigProfiles profiles;
     private final Field rename = new Field(ProfilesPage::allowed, ConfigProfiles.MAX_NAME);
     private String renaming;
 
-    ProfilesPage(StrangeLegacyScreen screen, ConfigProfiles profiles) {
+    public ProfilesPage(MenuWidgetHost screen, ConfigProfiles profiles) {
         super(screen, new Field(ProfilesPage::allowed, ConfigProfiles.MAX_NAME));
         this.profiles = profiles;
     }
@@ -32,20 +31,20 @@ final class ProfilesPage extends NamesPage {
     }
 
     @Override
-    GuiTexture icon() {
+    String icon() {
         return MENU;
     }
 
     @Override
     String placeholder() {
-        return screen.lang("gui.strange_legacy.configs.placeholder");
+        return screen.widgetText("configs.placeholder");
     }
 
     @Override
-    String hint() {
+    public String hint() {
         String typed = field.text.strip();
-        return screen.lang(typed.isEmpty() ? "gui.strange_legacy.configs.hint"
-            : profiles.exists(typed) ? "gui.strange_legacy.configs.hint_exists" : "gui.strange_legacy.configs.hint_new");
+        return screen.widgetText(typed.isEmpty() ? "configs.hint"
+            : profiles.exists(typed) ? "configs.hint_exists" : "configs.hint_new");
     }
 
     @Override
@@ -62,7 +61,7 @@ final class ProfilesPage extends NamesPage {
 
     @Override
     String badge(String entry) {
-        return entry.equals(profiles.active()) ? screen.lang("gui.strange_legacy.configs.active") : null;
+        return entry.equals(profiles.active()) ? screen.widgetText("configs.active") : null;
     }
 
     @Override
@@ -121,11 +120,11 @@ final class ProfilesPage extends NamesPage {
 
     @Override
     String emptyText() {
-        return screen.lang("gui.strange_legacy.no_match");
+        return screen.widgetText("no_match");
     }
 
     @Override
-    boolean click(double mouseX, double mouseY, float x, float top, int button) {
+    public boolean click(double mouseX, double mouseY, float x, float top, int button) {
         boolean taken = super.click(mouseX, mouseY, x, top, button);
         if (!taken || field.typing) {
             cancelRename();
@@ -139,7 +138,7 @@ final class ProfilesPage extends NamesPage {
     }
 
     @Override
-    boolean key(int key) {
+    public boolean key(int key) {
         if (renaming != null) {
             if (key == GLFW.GLFW_KEY_ESCAPE) {
                 cancelRename();
@@ -166,7 +165,7 @@ final class ProfilesPage extends NamesPage {
     }
 
     @Override
-    boolean type(int codePoint) {
+    public boolean type(int codePoint) {
         if (renaming != null) {
             return rename.type(codePoint);
         }
@@ -174,12 +173,12 @@ final class ProfilesPage extends NamesPage {
     }
 
     @Override
-    boolean typing() {
+    public boolean typing() {
         return field.typing || renaming != null;
     }
 
     @Override
-    void stopTyping() {
+    public void stopTyping() {
         super.stopTyping();
         cancelRename();
     }
