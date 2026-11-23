@@ -359,6 +359,48 @@ class ConfigProfilesTest {
         assertEquals(255, outlineAlpha.get());
     }
 
+    @Test
+    void aVersionSixProfileRestoresDefaultsForLinkenFogChatAndHands() throws IOException {
+        writeProfile("Old", 6, """
+            {"chathelper":{"settings":{"history":400}}}
+            """);
+        writeProfile("Explicit", 6, """
+            {"fogblur":{"enabled":true,"bind":70,"settings":{"strength":12,"rainbow":true}},
+             "usetracker":{"enabled":true,"bind":85},"chathelper":{"settings":{"showtime":true}},
+             "handtweaks":{"settings":{"punchylanding":true}}}
+            """);
+        var fog = new ProfileFeature("fogblur");
+        var strength = fog.controls().steppedFloat("strength", 6, 1, 20, 1);
+        var rainbow = fog.controls().bool("rainbow", false);
+        var chat = new ProfileFeature("chathelper");
+        var time = chat.controls().bool("showtime", false);
+        var history = chat.controls().integer("history", 100, 100, 5000);
+        var hands = new ProfileFeature("handtweaks");
+        var landing = hands.controls().bool("punchylanding", false);
+        Session session = start(fog, new ProfileFeature("usetracker"), chat, hands);
+
+        assertTrue(session.profiles.load("Explicit"));
+        assertTrue(session.features.isEnabled("fogblur"));
+        assertEquals(70, session.features.bind("fogblur"));
+        assertEquals(12f, strength.get());
+        assertTrue(rainbow.get());
+        assertTrue(session.features.isEnabled("usetracker"));
+        assertEquals(85, session.features.bind("usetracker"));
+        assertTrue(time.get());
+        assertTrue(landing.get());
+
+        assertTrue(session.profiles.load("Old"));
+        assertFalse(session.features.isEnabled("fogblur"));
+        assertEquals(KeyBindSetting.UNBOUND, session.features.bind("fogblur"));
+        assertEquals(6f, strength.get());
+        assertFalse(rainbow.get());
+        assertFalse(session.features.isEnabled("usetracker"));
+        assertEquals(KeyBindSetting.UNBOUND, session.features.bind("usetracker"));
+        assertFalse(time.get());
+        assertFalse(landing.get());
+        assertEquals(400, history.get());
+    }
+
     private void writeProfile(String name, int schema, String features) throws IOException {
         Path profiles = Files.createDirectories(directory.resolve("profiles"));
         Files.writeString(profiles.resolve(name.toLowerCase(Locale.ROOT) + ".json"),

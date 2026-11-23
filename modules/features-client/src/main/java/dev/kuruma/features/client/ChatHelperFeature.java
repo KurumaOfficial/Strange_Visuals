@@ -11,7 +11,8 @@ import java.util.function.Consumer;
 /**
  * Strange Visuals' Chat Helper: repeated messages stack into one with a count, and the history of
  * sent messages survives leaving a world or server. System adds an optional larger scrollback,
- * retention of received messages, copying on right click and a wider search for repeats.
+ * retention of received messages, copying on right click and a wider search for repeats. Linken
+ * adds an optional local timestamp to new chat messages.
  */
 public final class ChatHelperFeature extends Feature {
 
@@ -21,6 +22,7 @@ public final class ChatHelperFeature extends Feature {
     private final BooleanSetting extendedHistory = settings().bool("extendedhistory", false);
     private final BooleanSetting keepMessages = settings().bool("keepmessages", false);
     private final BooleanSetting copyMessage = settings().bool("copymessage", true);
+    private final BooleanSetting showTime = settings().bool("showtime", false);
     private final Consumer<Boolean> applyListener = value -> apply();
     private Overrides overrides;
 
@@ -37,6 +39,7 @@ public final class ChatHelperFeature extends Feature {
         extendedHistory.addListener(applyListener);
         keepMessages.addListener(applyListener);
         copyMessage.addListener(applyListener);
+        showTime.addListener(applyListener);
         apply();
     }
 
@@ -48,6 +51,7 @@ public final class ChatHelperFeature extends Feature {
         extendedHistory.removeListener(applyListener);
         keepMessages.removeListener(applyListener);
         copyMessage.removeListener(applyListener);
+        showTime.removeListener(applyListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.CHAT);
         }
@@ -57,7 +61,7 @@ public final class ChatHelperFeature extends Feature {
     private void apply() {
         if (overrides != null) {
             overrides.set(OverrideSlots.CHAT, new OverrideSlots.ChatValue(antiSpam.get(), keepHistory.get(),
-                groupRecent.get(), extendedHistory.get(), keepMessages.get(), copyMessage.get()));
+                groupRecent.get(), extendedHistory.get(), keepMessages.get(), copyMessage.get(), showTime.get()));
         }
     }
 }

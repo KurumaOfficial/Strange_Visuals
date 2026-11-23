@@ -1,15 +1,19 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
-/** Reports the local player's jumps and lets a feature lengthen its swings. */
+/** Reports local player actions and lets a feature lengthen its swings. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 
@@ -18,6 +22,17 @@ abstract class LivingEntityMixin {
         if ((Object) this == Minecraft.getInstance().player) {
             RuntimeBridge.jumped();
         }
+    }
+
+    @WrapOperation(method = "completeUsingItem", at = @At(value = "INVOKE", target =
+        "Lnet/minecraft/world/item/ItemStack;finishUsingItem(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack kuruma$consumed(ItemStack stack, Level level, LivingEntity user, Operation<ItemStack> original) {
+        Runnable announce = RuntimeBridge.prepareConsumption(user, stack);
+        ItemStack result = original.call(stack, level, user);
+        if (announce != null) {
+            announce.run();
+        }
+        return result;
     }
 
     @ModifyReturnValue(method = "getCurrentSwingDuration", at = @At("RETURN"))

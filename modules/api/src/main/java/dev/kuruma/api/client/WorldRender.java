@@ -1,5 +1,6 @@
 package dev.kuruma.api.client;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -40,6 +41,14 @@ public interface WorldRender {
     interface Listener {
 
         void render(Context context);
+    }
+
+    /** A colour-only effect reading the main world's colour and depth before world listeners. */
+    @FunctionalInterface
+    interface DepthEffect {
+
+        /** Processes the target in place, using this frame's clipping distance and camera angles. */
+        void render(RenderTarget target, float far, float yaw, float pitch);
     }
 
     /** Submits effect models in the world's entity pass, after vanilla's entities are queued. */

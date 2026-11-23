@@ -2,6 +2,7 @@ package dev.kuruma.hooks;
 
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
+import dev.kuruma.api.client.Consumptions;
 import dev.kuruma.api.client.OverrideSlot;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
@@ -17,7 +18,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 import org.joml.Matrix4f;
@@ -54,8 +57,17 @@ public final class RuntimeBridge {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        KurumaRuntime.services().require(dev.kuruma.api.client.WorldRender.class).render(pose, buffers,
-            minecraft.gameRenderer.getMainCamera().position(), frustum,
+        var services = KurumaRuntime.services();
+        var overrides = services.require(Overrides.class);
+        var fogBlur = overrides.get(OverrideSlots.FOG_BLUR);
+        var renderer = minecraft.gameRenderer;
+        var camera = renderer.getMainCamera();
+        if (fogBlur != null && !Minecraft.useShaderTransparency() && !renderer.isPanoramicMode()
+            && !OverrideSlots.EffectLimits.of(overrides).skipScreenFilters()) {
+            fogBlur.render(minecraft.getMainRenderTarget(), renderer.getDepthFar(), camera.yRot(), camera.xRot());
+        }
+        services.require(dev.kuruma.api.client.WorldRender.class).render(pose, buffers,
+            camera.position(), frustum,
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
@@ -145,6 +157,27 @@ public final class RuntimeBridge {
         if (KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(dev.kuruma.api.client.Jumps.class).jumped();
         }
+    }
+
+    /** Captures a local consumable's name before vanilla can replace the stack. */
+    public static Runnable prepareConsumption(LivingEntity user, ItemStack stack) {
+        if (!(user instanceof LocalPlayer player) || Minecraft.getInstance().player != player || !KurumaRuntime.isReady()) {
+            return null;
+        }
+        Consumptions consumptions = KurumaRuntime.services().require(Consumptions.class);
+        if (!consumptions.hasListeners()) {
+            return null;
+        }
+        Consumptions.Kind kind = switch (stack.getUseAnimation()) {
+            case EAT -> Consumptions.Kind.FOOD;
+            case DRINK -> Consumptions.Kind.DRINK;
+            default -> null;
+        };
+        if (kind == null) {
+            return null;
+        }
+        var name = stack.getHoverName();
+        return () -> consumptions.finished(player, kind, name);
     }
 
     /** Lets the client's decorations draw on one player. */

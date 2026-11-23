@@ -7,6 +7,9 @@ public final class OverrideSlots {
 
     /** Atmospheric fog: distance and colour. */
     public static final OverrideSlot<FogValue> FOG = new OverrideSlot<>("fog", FogValue.class);
+    /** Distance-masked blur of the rendered world. */
+    public static final OverrideSlot<WorldRender.DepthEffect> FOG_BLUR =
+        new OverrideSlot<>("fog_blur", WorldRender.DepthEffect.class);
     /** Time of day in ticks, pinned regardless of the server. */
     public static final OverrideSlot<Long> DAY_TIME = new OverrideSlot<>("day_time", Long.class);
     /** Weather gradients read by client presentation. An empty slot follows the server. */
@@ -19,7 +22,7 @@ public final class OverrideSlots {
      * air they spin flat.
      */
     public static final OverrideSlot<Float> ITEM_PHYSICS = new OverrideSlot<>("item_physics", Float.class);
-    /** How the chat treats repeats and its history (ChatHelper). */
+    /** How the chat handles repeats, history and local display options (ChatHelper). */
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
     public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
@@ -173,9 +176,15 @@ public final class OverrideSlots {
      * @param extendedHistory use the extended in-memory history limit
      * @param keepMessages preserve received messages on automatic chat clears
      * @param copyMessage allow copying full messages with the right mouse button
+     * @param showTime show the local arrival time in the chat display
      */
     public record ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
-                            boolean keepMessages, boolean copyMessage) {
+                            boolean keepMessages, boolean copyMessage, boolean showTime) {
+
+        public ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
+                         boolean keepMessages, boolean copyMessage) {
+            this(stackRepeats, keepHistory, groupRecent, extendedHistory, keepMessages, copyMessage, false);
+        }
     }
 
     /**

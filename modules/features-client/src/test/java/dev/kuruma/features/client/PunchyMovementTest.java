@@ -42,26 +42,33 @@ final class PunchyMovementTest {
     void retainsThePriorModeValuesAndSwingSelection() {
         var feature = new HandTweaksFeature();
         Setting<HandTweaksFeature.ViewModelMode> mode = setting(feature, "viewmodelmode");
+        Setting<Boolean> landing = setting(feature, "punchylanding");
         Setting<Boolean> system = setting(feature, "systemviewmodel");
         Setting<Float> manualX = setting(feature, "linkenmainx");
         Setting<HandTweaksFeature.SwingType> swing = setting(feature, "swingtype");
         assertEquals(HandTweaksFeature.ViewModelMode.DEFAULT, mode.value());
+        assertFalse(landing.value());
+        assertFalse(landing.isVisible());
         system.set(true);
         manualX.set(0.75f);
         swing.set(HandTweaksFeature.SwingType.LINKEN_CLASSIC);
 
         mode.set(HandTweaksFeature.ViewModelMode.PUNCHY);
+        assertTrue(landing.isVisible());
+        landing.set(true);
         assertFalse(system.isVisible());
         assertFalse(manualX.isVisible());
         assertEquals(1.0f, feature.scale(net.minecraft.world.InteractionHand.MAIN_HAND));
         assertEquals(HandTweaksFeature.SwingType.LINKEN_CLASSIC, swing.value());
 
         mode.set(HandTweaksFeature.ViewModelMode.LINKEN);
+        assertFalse(landing.isVisible());
         assertTrue(manualX.isVisible());
         assertEquals(0.75f, manualX.value());
         mode.set(HandTweaksFeature.ViewModelMode.DEFAULT);
         assertTrue(system.isVisible());
         assertTrue(system.value());
+        assertTrue(landing.value());
     }
 
     private static PunchyMovement moving(boolean sprint) {

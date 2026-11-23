@@ -31,5 +31,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new ModuleSoundsFeature());
         registry.register(new LowArmorNotifyFeature());
         registry.register(new PotionTrackerFeature());
+        registry.register(new UseTrackerFeature());
     }
 }

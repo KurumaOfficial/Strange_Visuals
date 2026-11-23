@@ -96,6 +96,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final FloatSetting swingRotateZ = settings().in(swingRotateGroup).floating("customswingrotatez", 0, -180, 180);
     private final EnumSetting<ViewModelMode> viewModelMode = settings()
         .enumValue("viewmodelmode", ViewModelMode.class, ViewModelMode.DEFAULT);
+    private final BooleanSetting punchyLanding = settings().when(this::punchyViewModel).bool("punchylanding", false);
     private final BooleanSetting systemViewModel = settings().when(this::defaultViewModel).bool("systemviewmodel", false);
     private final GroupSetting viewModelSettings = settings().when(this::systemModel).group("systemmodel");
     private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::systemModel)
@@ -132,6 +133,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
     private final IntPredicate swapOnPress = this::keyPressed;
     private final PunchyMovement punchyMovement = new PunchyMovement();
+    private final HandLandingMotion landingMotion = new HandLandingMotion();
     private LocalPlayer movementPlayer;
     private boolean mirroredArm;
     private int lastManualSwapTick;
@@ -145,6 +147,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         swingType.addListener(ignored -> systemMotion.reset());
         systemMainOnly.addListener(ignored -> systemMotion.reset());
         viewModelMode.addListener(ignored -> resetMovement());
+        punchyLanding.addListener(ignored -> landingMotion.reset());
         settings().in(viewModelSettings).when(this::systemModel).action("systemmodelreset", () -> {
             rightModel.reset();
             leftModel.reset();
@@ -157,6 +160,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     private boolean linkenViewModel() {
         return viewModelMode.value() == ViewModelMode.LINKEN;
+    }
+
+    private boolean punchyViewModel() {
+        return viewModelMode.value() == ViewModelMode.PUNCHY;
     }
 
     private boolean defaultViewModel() {
@@ -207,27 +214,44 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (movementPlayer != null && Minecraft.getInstance().player != movementPlayer) {
-            resetMovement();
+        if (!punchyViewModel()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        syncMovementPlayer(player);
+        if (!punchyLanding.get()) {
+            return;
+        }
+        if (landingAvailable(minecraft, player)) {
+            landingMotion.observeTick(System.nanoTime(), player.onGround(), player.getDeltaMovement().y);
+        } else {
+            landingMotion.reset();
         }
     }
 
     @Override
     public void beginFrame(LocalPlayer player) {
-        if (viewModelMode.value() != ViewModelMode.PUNCHY) {
+        if (!punchyViewModel()) {
             return;
         }
-        if (movementPlayer != player) {
-            punchyMovement.reset();
-            movementPlayer = player;
-        }
-        punchyMovement.sample(System.nanoTime(), player.xxa, player.zza, player.walkAnimation.speed(), player.isSprinting(),
+        syncMovementPlayer(player);
+        long now = System.nanoTime();
+        punchyMovement.sample(now, player.xxa, player.zza, player.walkAnimation.speed(), player.isSprinting(),
             movementAvailable(player));
+        if (!punchyLanding.get()) {
+            return;
+        }
+        if (landingAvailable(Minecraft.getInstance(), player)) {
+            landingMotion.sampleFrame(now);
+        } else {
+            landingMotion.reset();
+        }
     }
 
     @Override
     public boolean replacesViewBob(LocalPlayer player) {
-        return viewModelMode.value() == ViewModelMode.PUNCHY && player != null && movementAvailable(player);
+        return punchyViewModel() && player != null && movementAvailable(player);
     }
 
     private static boolean movementAvailable(LocalPlayer player) {
@@ -236,8 +260,24 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             && !player.getMainHandItem().is(Items.FILLED_MAP) && !player.getOffhandItem().is(Items.FILLED_MAP);
     }
 
+    private static boolean landingAvailable(Minecraft minecraft, LocalPlayer player) {
+        return player != null && minecraft.getCameraEntity() == player && firstPerson(minecraft) && !minecraft.isPaused()
+            && player.isAlive() && !player.isSpectator() && !player.isSleeping() && !player.getAbilities().flying
+            && !player.isFallFlying() && !player.isPassenger() && !player.onClimbable()
+            && !player.isSwimming() && !player.isInWater() && !player.isInLava() && !player.isUsingItem()
+            && !player.getMainHandItem().has(DataComponents.MAP_ID) && !player.getOffhandItem().has(DataComponents.MAP_ID);
+    }
+
+    private void syncMovementPlayer(LocalPlayer player) {
+        if (movementPlayer != player) {
+            resetMovement();
+            movementPlayer = player;
+        }
+    }
+
     private void resetMovement() {
         punchyMovement.reset();
+        landingMotion.reset();
         movementPlayer = null;
     }
 
@@ -381,7 +421,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm, float equipProgress) {
-        if (viewModelMode.value() == ViewModelMode.PUNCHY && !stack.is(Items.FILLED_MAP)) {
+        if (punchyViewModel() && !stack.is(Items.FILLED_MAP)) {
+            if (punchyLanding.get() && !stack.has(DataComponents.MAP_ID)) {
+                landingMotion.apply(pose, equipProgress);
+            }
             punchyMovement.apply(pose, renderedArm, equipProgress);
         } else {
             offset(pose, hand, stack, renderedArm);

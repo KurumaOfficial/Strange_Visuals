@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 392 теста | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 403 теста | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -1818,3 +1818,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   Первый запуск DevRun завершился в драйвере Intel OpenGL при освобождении
   синхронизации в ванильном `GuiRenderer`. Повторный прогон релизного JAR
   в том же мире завершился сохранением и штатным выходом.
+
+## 2026-11-23 — FogBlur, чат и приземление Punchy
+
+- Добавили FogBlur по мировой глубине. Два уменьшенных буфера оставляют
+  ближний план, руку и HUD резкими. Отдельно проверены шейдеры в OpenGL
+  и парные кадры релизного клиента. [ADR-0077](../ADR/0077-linken-fog-blur.md)
+- Добавили Use Tracker, метки чата и опциональный отклик Punchy на
+  приземление. В релизном клиенте проверили чат, одно сообщение о молоке,
+  и позу предмета при посадке. [Кадры](../evidence/2026-11-23/linken-fog/)
+- Схема 7 сохраняет совместимость старых профилей. Релизный клиент
+  обновил конфиг с версии 6 и сохранил его при закрытии. Общая сборка
+  прошла 403 теста и проверку 16 вложенных модулей.

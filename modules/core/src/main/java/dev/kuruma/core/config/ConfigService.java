@@ -58,7 +58,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ConfigService {
 
-    public static final int SCHEMA_VERSION = 6;
+    public static final int SCHEMA_VERSION = 7;
 
     static final long DEBOUNCE_MILLIS = 1_000;
     static final long MIN_WRITE_INTERVAL_MILLIS = 4_000;

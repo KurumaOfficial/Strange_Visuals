@@ -40,6 +40,32 @@ final class ConfigMigration {
             if (fromVersion < 6) {
                 addVersion6ProfileDefaults(features);
             }
+            if (fromVersion < 7) {
+                addVersion7ProfileDefaults(features);
+            }
+        }
+    }
+
+    private static void addVersion7ProfileDefaults(JsonObject features) {
+        JsonObject fog = newFeatureSettingsFor(features, "fogblur");
+        if (fog != null) {
+            fog.asMap().putIfAbsent("strength", new JsonPrimitive(6));
+            fog.asMap().putIfAbsent("distance", new JsonPrimitive(50));
+            fog.asMap().putIfAbsent("linearsampling", new JsonPrimitive(true));
+            fog.asMap().putIfAbsent("color", new JsonPrimitive(0x4178AAFF));
+            fog.asMap().putIfAbsent("rainbow", new JsonPrimitive(false));
+            fog.asMap().putIfAbsent("rainbowopacity", new JsonPrimitive(30));
+            fog.asMap().putIfAbsent("rainbowsaturation", new JsonPrimitive(70));
+            fog.asMap().putIfAbsent("rainbowbrightness", new JsonPrimitive(100));
+        }
+        newFeatureSettingsFor(features, "usetracker");
+        JsonObject chat = settingsFor(features, "chathelper");
+        if (chat != null) {
+            chat.asMap().putIfAbsent("showtime", new JsonPrimitive(false));
+        }
+        JsonObject hands = settingsFor(features, "handtweaks");
+        if (hands != null) {
+            hands.asMap().putIfAbsent("punchylanding", new JsonPrimitive(false));
         }
     }
 

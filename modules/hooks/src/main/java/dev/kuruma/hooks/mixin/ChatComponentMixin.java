@@ -4,12 +4,15 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.kuruma.hooks.ChatStacking;
+import dev.kuruma.hooks.ChatTimestamps;
 import java.util.List;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -34,7 +37,16 @@ abstract class ChatComponentMixin {
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
         at = @At("STORE"))
     private GuiMessage kuruma$group(GuiMessage message) {
-        return ChatStacking.group((ChatComponent) (Object) this, message);
+        GuiMessage grouped = ChatStacking.group((ChatComponent) (Object) this, message);
+        ChatTimestamps.remember(grouped);
+        return grouped;
+    }
+
+    @WrapOperation(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/GuiMessage;splitLines(Lnet/minecraft/client/gui/Font;I)Ljava/util/List;"))
+    private List<FormattedCharSequence> kuruma$showTime(GuiMessage message, Font font, int width,
+                                                       Operation<List<FormattedCharSequence>> original) {
+        return original.call(ChatTimestamps.display(message), font, width);
     }
 
     @ModifyConstant(method = {"addMessageToDisplayQueue", "addMessageToQueue", "addRecentChat"}, constant = @Constant(intValue = 100))
