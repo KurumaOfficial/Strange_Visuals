@@ -6,15 +6,15 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 415 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 429 тестов и 16 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI | Пять раскладок, общий знак и независимый выбор дизайна, включая Linken | [Linken](../evidence/2026-11-23/linken/gui-native.png) · [Linken с дизайном System](../evidence/2026-11-23/linken/gui-system-design.png) |
 | Стили HUD | Шесть раскладок с независимым выбором дизайна и общим редактором | [Linken](../evidence/2026-11-23/linken/hud-native.png) · [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png) · [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png) |
-| Локальный MCP | пять инструментов для Minecraft и настроек Kuruma, атомарная запись FPS, VSync и виньетки (ADR-0074) | три изменения и отката побайтно сверены в игре, а сохранение Kuruma и закрытие порта проверены предыдущим прогоном |
+| Локальный MCP | пять инструментов, 17 настроек Minecraft и параметры трёх функций Kuruma. Атомарная запись четырёх настроек и проверка последнего вхождения ключа | [проверки и ограничения](../MCP.md) |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
-| Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
+| Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в одной панели меню паузы | проверка в игре на Windows, ADR-0065–0067 и [кадр с раскладкой Beta](../evidence/2026-11-23/hands-and-beta/08-pause-cosmetics.png) |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
 | Референсы | Сверены реестр и точки входа Strange 2.0 и все 89 записей Linken 2.0. Для Pulse доступна косметика Halloween | [Strange 2.0](../FEATURE_POOL/strange-2.md) · [Linken](../FEATURE_POOL/linken.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |

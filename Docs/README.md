@@ -19,6 +19,7 @@
 | [`009__ARCHITECTURE_LAWS.md`](009__ARCHITECTURE_LAWS.md) | **Законы архитектуры** — сводный свод правил; при расхождении с другими документами действует он |
 | [`AGENT_PROMPT.md`](AGENT_PROMPT.md) | Рабочая инструкция агента разработки: что читать, приоритеты, цикл задачи, отчёт |
 | [`MASTER_HANDOFF_PROMPT.md`](MASTER_HANDOFF_PROMPT.md) | Готовый промпт для продолжения на другом устройстве с точкой старта и открытыми решениями |
+| [`REFERENCE_STATUS.md`](REFERENCE_STATUS.md) | Покрытие SOUP, System, Strange, Linken и Pulse, оставшиеся переносы и проверки |
 | [`REVIEW/`](REVIEW/) | Ревью работы по коммитам: находки с доказательствами и их статус |
 | [`HOLO_RECODE/`](HOLO_RECODE/) | Справочник уроков Holo RECODE: архитектурные законы, аудит, Fix-уроки, проверенные GUI/HUD-константы, карта функций, REVIEW ошибок; не закон, см. `009` |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Сторонние ассеты: шрифты, иконки и их лицензии |
