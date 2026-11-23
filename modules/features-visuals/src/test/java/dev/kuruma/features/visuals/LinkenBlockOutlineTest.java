@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.features.visuals.BlockHighlightFeature.Variant;
@@ -53,6 +54,28 @@ final class LinkenBlockOutlineTest {
         assertTrue(outlineAlpha.isVisible());
         variant.set(Variant.SYSTEM);
         assertFalse(group.isVisible());
+    }
+
+    @Test
+    void onlyExposesShaderSpeedWhenTheLinkenFillUsesIt() {
+        var feature = new BlockHighlightFeature();
+        var variant = variant(feature);
+        var fill = (BooleanSetting) feature.setting("linkenfill").orElseThrow();
+        var shader = (BooleanSetting) feature.setting("linkenshader").orElseThrow();
+        var speed = (FloatSetting) feature.setting("linkenshaderspeed").orElseThrow();
+        assertFalse(shader.isVisible());
+        assertFalse(speed.isVisible());
+
+        variant.set(Variant.LINKEN);
+        assertTrue(shader.isVisible());
+        assertFalse(shader.get());
+        assertFalse(speed.isVisible());
+        shader.set(true);
+        assertTrue(speed.isVisible());
+        assertEquals(1f, speed.get());
+        fill.set(false);
+        assertFalse(shader.isVisible());
+        assertFalse(speed.isVisible());
     }
 
     @Test

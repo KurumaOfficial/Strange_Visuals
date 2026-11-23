@@ -401,6 +401,45 @@ class ConfigProfilesTest {
         assertEquals(400, history.get());
     }
 
+    @Test
+    void aVersionSevenProfileRestoresBlockNameAndShulkerDefaults() throws IOException {
+        writeProfile("Old", 7, """
+            {"blockhighlight":{"settings":{"variant":"SYSTEM"}}}
+            """);
+        writeProfile("Explicit", 7, """
+            {"blockhighlight":{"settings":{"linkenshader":true,"linkenshaderspeed":2.5}},
+             "nametags":{"settings":{"showself":true}},
+             "shulkerpreview":{"settings":{"previewmode":"HOLD","previewkey":72}}}
+            """);
+        var block = new ProfileFeature("blockhighlight");
+        var variant = block.controls().enumValue("variant", Mode.class, Mode.DEFAULT);
+        var shader = block.controls().bool("linkenshader", false);
+        var speed = block.controls().steppedFloat("linkenshaderspeed", 1, 0.1f, 5, 0.1f);
+        var names = new ProfileFeature("nametags");
+        var self = names.controls().bool("showself", false);
+        var shulker = new ProfileFeature("shulkerpreview");
+        var previewMode = shulker.controls().enumValue("previewmode", PreviewMode.class, PreviewMode.ALWAYS);
+        var previewKey = shulker.controls().keyBind("previewkey", KeyBindSetting.UNBOUND);
+        Session session = start(block, names, shulker);
+
+        assertTrue(session.profiles.load("Explicit"));
+        assertTrue(shader.get());
+        assertEquals(2.5f, speed.get());
+        assertTrue(self.get());
+        assertEquals(PreviewMode.HOLD, previewMode.value());
+        assertEquals(72, previewKey.get());
+
+        assertTrue(session.profiles.load("Old"));
+        assertEquals(Mode.SYSTEM, variant.value());
+        assertFalse(shader.get());
+        assertEquals(1f, speed.get());
+        assertFalse(self.get());
+        assertEquals(PreviewMode.ALWAYS, previewMode.value());
+        assertEquals(KeyBindSetting.UNBOUND, previewKey.get());
+    }
+
+    private enum PreviewMode { ALWAYS, HOLD }
+
     private void writeProfile(String name, int schema, String features) throws IOException {
         Path profiles = Files.createDirectories(directory.resolve("profiles"));
         Files.writeString(profiles.resolve(name.toLowerCase(Locale.ROOT) + ".json"),

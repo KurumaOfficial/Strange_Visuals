@@ -8,6 +8,11 @@ public interface PlayerNameplates {
 
     Format format();
 
+    /** Whether to show the local avatar's own label in third person. */
+    default boolean showSelf() {
+        return false;
+    }
+
     /** The observed player's nameplate data, or null while no custom label should be drawn. */
     PlayerTag visibleTag(int playerId);
 

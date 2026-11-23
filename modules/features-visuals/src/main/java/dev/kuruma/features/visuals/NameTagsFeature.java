@@ -38,6 +38,7 @@ public final class NameTagsFeature extends Feature implements PlayerNameplates {
     private final BooleanSetting fixed = settings().in(display).bool("fixedsize", false);
     private final BooleanSetting showFriends = settings().in(display).bool("showfriends", true);
     private final BooleanSetting prefix = settings().in(display).bool("serverprefix", false);
+    private final BooleanSetting self = settings().in(display).bool("showself", false);
     private final Int2ObjectOpenHashMap<Tag> tags = new Int2ObjectOpenHashMap<>();
     private Format current = readFormat();
     private Friends friends;
@@ -108,6 +109,11 @@ public final class NameTagsFeature extends Feature implements PlayerNameplates {
     @Override
     public Format format() {
         return current;
+    }
+
+    @Override
+    public boolean showSelf() {
+        return self.get();
     }
 
     @Override

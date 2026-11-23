@@ -84,6 +84,10 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private final EnumSetting<LinkenBlockOutline.Palette> linkenPalette = settings().in(linkenGroup).when(this::linken)
         .enumValue("linkenpalette", LinkenBlockOutline.Palette.class, LinkenBlockOutline.Palette.AURORA);
     private final BooleanSetting linkenFill = settings().in(linkenGroup).when(this::linken).bool("linkenfill", true);
+    private final BooleanSetting linkenShader = settings().in(linkenGroup).when(this::linkenFilling)
+        .bool("linkenshader", false);
+    private final FloatSetting linkenShaderSpeed = settings().in(linkenGroup).when(() -> linkenFilling() && linkenShader.get())
+        .steppedFloat("linkenshaderspeed", 1f, 0.1f, 5f, 0.1f);
     private final IntSetting linkenFillAlpha = settings().in(linkenGroup).when(() -> linken() && linkenFill.get())
         .integer("linkenfillalpha", 70, 0, 255);
     private final IntSetting linkenOutlineAlpha = settings().in(linkenGroup).when(this::linken)
@@ -106,6 +110,10 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
 
     private boolean linken() {
         return variant.value() == Variant.LINKEN;
+    }
+
+    private boolean linkenFilling() {
+        return linken() && linkenFill.get();
     }
 
     @Override
@@ -147,7 +155,8 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         }
         if (linken()) {
             LinkenBlockOutline.render(context, theme, linkenPalette.value(),
-                linkenFill.get() ? linkenFillAlpha.get() : 0, linkenOutlineAlpha.get());
+                linkenFill.get() ? linkenFillAlpha.get() : 0, linkenOutlineAlpha.get(),
+                linkenShader.get(), linkenShaderSpeed.get());
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

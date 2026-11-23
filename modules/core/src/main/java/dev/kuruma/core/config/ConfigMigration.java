@@ -43,6 +43,26 @@ final class ConfigMigration {
             if (fromVersion < 7) {
                 addVersion7ProfileDefaults(features);
             }
+            if (fromVersion < 8) {
+                addVersion8ProfileDefaults(features);
+            }
+        }
+    }
+
+    private static void addVersion8ProfileDefaults(JsonObject features) {
+        JsonObject block = settingsFor(features, "blockhighlight");
+        if (block != null) {
+            block.asMap().putIfAbsent("linkenshader", new JsonPrimitive(false));
+            block.asMap().putIfAbsent("linkenshaderspeed", new JsonPrimitive(1));
+        }
+        JsonObject names = settingsFor(features, "nametags");
+        if (names != null) {
+            names.asMap().putIfAbsent("showself", new JsonPrimitive(false));
+        }
+        JsonObject shulker = settingsFor(features, "shulkerpreview");
+        if (shulker != null) {
+            shulker.asMap().putIfAbsent("previewmode", new JsonPrimitive("ALWAYS"));
+            shulker.asMap().putIfAbsent("previewkey", new JsonPrimitive(KeyBindSetting.UNBOUND));
         }
     }
 

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.Argb;
+import dev.kuruma.render.LinkenBlockFill;
 import dev.kuruma.render.WorldBoxOutline;
 import dev.kuruma.render.WorldPipelines;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-/** The layered, colour-only Linken block overlay. The only target comes from vanilla's pick. */
+/** Linken's layered or procedural block overlay. The only target comes from vanilla's pick. */
 final class LinkenBlockOutline {
     enum Palette {
         AURORA(0, 0, 0, 0.22f, 0.55f, 0.12f, 0.07f),
@@ -52,7 +53,8 @@ final class LinkenBlockOutline {
     private LinkenBlockOutline() {
     }
 
-    static void render(WorldRender.Context context, ClientTheme theme, Palette palette, int fillAlpha, int outlineAlpha) {
+    static void render(WorldRender.Context context, ClientTheme theme, Palette palette, int fillAlpha, int outlineAlpha,
+                       boolean shaderFill, float shaderSpeed) {
         if (fillAlpha == 0 && outlineAlpha == 0) {
             return;
         }
@@ -86,8 +88,13 @@ final class LinkenBlockOutline {
         float phase = (float) ((System.nanoTime() - START) / 4_000_000_000.0);
         PoseStack.Pose pose = context.pose().last();
         if (fillAlpha > 0) {
-            VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_QUADS);
-            fill(quads, pose, palette, fillAlpha, phase, first, middle, last, x1, y1, z1, x2, y2, z2);
+            if (shaderFill) {
+                LinkenBlockFill.box(context.buffers(), pose, palette.ordinal(), shaderSpeed, alpha(middle, fillAlpha),
+                    x1, y1, z1, x2, y2, z2);
+            } else {
+                VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_QUADS);
+                fill(quads, pose, palette, fillAlpha, phase, first, middle, last, x1, y1, z1, x2, y2, z2);
+            }
         }
         if (outlineAlpha > 0) {
             VertexConsumer lines = context.buffers().getBuffer(RenderTypes.lines());

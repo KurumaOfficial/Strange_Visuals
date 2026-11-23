@@ -8,8 +8,12 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.gui.GuiOverlays;
 import dev.kuruma.api.gui.ItemPreviewView;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -19,18 +23,24 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 
 /**
- * Strange Visuals' Shulker Preview. Hovering a shulker box in a container screen shows its 27
- * slots by the mouse instead of the tooltip, drawn by the active GUI style in its own look
- * ({@link GuiOverlays}); a dropped shulker box holding items lies a third bigger and tinted green.
- * This feature only finds the box and its contents.
+ * Shows a hovered shulker box's 27 slots in place of its tooltip, either on hover or while a binding
+ * is held. The active GUI style draws the panel through {@link GuiOverlays}. A dropped shulker box
+ * containing items is drawn a third bigger and tinted green.
  */
 public final class ShulkerPreviewFeature extends Feature implements ItemPreview, ItemPreviewView {
+
+    enum PreviewMode { ALWAYS, HOLD }
 
     private static final int COLUMNS = 9;
     private static final int ROWS = 3;
     /** The reference's tint: each colour channel 0.72 of the way to (85, 255, 115), on a white model. */
     private static final int DROPPED_TINT = 0xFF85FF9A;
 
+    private final EnumSetting<PreviewMode> previewMode = settings()
+        .enumValue("previewmode", PreviewMode.class, PreviewMode.ALWAYS);
+    private final KeyBindSetting previewKey = settings().when(() -> previewMode.value() == PreviewMode.HOLD)
+        .keyBind("previewkey", KeyBindSetting.UNBOUND);
+    private final Predicate<KeyBindSetting> bindingHeld;
     private final List<ItemStack> items = new ArrayList<>();
     private final List<ItemStack> shown = java.util.Collections.unmodifiableList(items);
     private Overrides overrides;
@@ -38,7 +48,15 @@ public final class ShulkerPreviewFeature extends Feature implements ItemPreview,
     private Component title = Component.empty();
 
     public ShulkerPreviewFeature() {
+        this(key -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            return minecraft.isWindowActive() && key.isDown(minecraft.getWindow());
+        });
+    }
+
+    ShulkerPreviewFeature(Predicate<KeyBindSetting> bindingHeld) {
         super("shulkerpreview", FeatureCategory.CLIENT);
+        this.bindingHeld = bindingHeld;
     }
 
     @Override
@@ -67,7 +85,18 @@ public final class ShulkerPreviewFeature extends Feature implements ItemPreview,
 
     @Override
     public boolean replacesTooltip(ItemStack stack) {
-        return shulker(stack);
+        return previewContents(stack) != null;
+    }
+
+    private ItemContainerContents previewContents(ItemStack stack) {
+        if (!shulker(stack)) {
+            return null;
+        }
+        ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+        if (contents == null || previewMode.value() == PreviewMode.ALWAYS) {
+            return contents;
+        }
+        return previewKey.isBound() && bindingHeld.test(previewKey) ? contents : null;
     }
 
     @Override
@@ -82,7 +111,7 @@ public final class ShulkerPreviewFeature extends Feature implements ItemPreview,
 
     @Override
     public void render(GuiGraphics graphics, ItemStack hovered, int mouseX, int mouseY) {
-        ItemContainerContents contents = shulker(hovered) ? hovered.get(DataComponents.CONTAINER) : null;
+        ItemContainerContents contents = previewContents(hovered);
         if (contents != null) {
             items.clear();
             contents.stream().forEach(items::add);
