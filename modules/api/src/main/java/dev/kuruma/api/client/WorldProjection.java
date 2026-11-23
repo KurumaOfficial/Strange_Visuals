@@ -16,6 +16,14 @@ public interface WorldProjection {
      */
     boolean project(double x, double y, double z, Vector3f out);
 
+    /**
+     * Unprojects GUI-scaled coordinates and depth (0 to 1) into a camera-relative world point.
+     * Returns false before a usable world projection is available.
+     */
+    default boolean unprojectRelative(float x, float y, float depth, Vector3f out) {
+        return false;
+    }
+
     /** Called by the hooks module as the world starts drawing, with that frame's matrices. */
     void frame(org.joml.Matrix4f view, org.joml.Matrix4f projection, net.minecraft.world.phys.Vec3 camera);
 }

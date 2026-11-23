@@ -46,6 +46,29 @@ final class ConfigMigration {
             if (fromVersion < 8) {
                 addVersion8ProfileDefaults(features);
             }
+            if (fromVersion < 9) {
+                addVersion9ProfileDefaults(features);
+            }
+        }
+    }
+
+    private static void addVersion9ProfileDefaults(JsonObject features) {
+        JsonObject theme = settingsFor(features, "theme");
+        if (theme != null) {
+            theme.asMap().putIfAbsent("betamenuclose", new JsonPrimitive("ZOOM_OUT"));
+        }
+        JsonObject hitColor = settingsFor(features, "hitcolor");
+        if (hitColor != null) {
+            hitColor.asMap().putIfAbsent("colorarmor", new JsonPrimitive(false));
+        }
+        JsonObject hands = settingsFor(features, "handtweaks");
+        if (hands != null) {
+            for (String hand : List.of("punchymain", "punchyoff")) {
+                for (String component : List.of("x", "y", "z", "pitch", "yaw", "roll")) {
+                    hands.asMap().putIfAbsent(hand + component, new JsonPrimitive(0));
+                }
+                hands.asMap().putIfAbsent(hand + "size", new JsonPrimitive(1));
+            }
         }
     }
 

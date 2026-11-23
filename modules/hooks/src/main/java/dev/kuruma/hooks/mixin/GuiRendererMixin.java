@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.kuruma.render.Backdrop;
 import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.GlassBackdrop;
+import dev.kuruma.render.menu.MenuShatter;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -50,6 +51,11 @@ public abstract class GuiRendererMixin {
     private void kuruma$captureBackdrop(GpuBufferSlice fog, CallbackInfo callbackInfo) {
         Backdrop.capture();
         Cosmos.endGuiFrame();
+    }
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void kuruma$captureMenu(GpuBufferSlice fog, CallbackInfo callbackInfo) {
+        MenuShatter.afterGui();
     }
 
     @Inject(method = "executeDrawRange", at = @At("HEAD"), cancellable = true)

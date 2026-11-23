@@ -89,6 +89,9 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .bool("soft", false);
     private final EnumSetting<MenuBlur> menuBlur = settings().in(appearance)
         .enumValue("menublur", MenuBlur.class, MenuBlur.STYLE);
+    private final EnumSetting<MenuClose> menuClose = settings().in(appearance)
+        .when(() -> styles != null && "strange_beta".equals(styles.activeGuiTheme()))
+        .enumValue("betamenuclose", MenuClose.class, MenuClose.ZOOM_OUT);
     private final BooleanSetting inventoryBlur = settings().in(appearance).bool("inventoryblur", false);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
@@ -250,6 +253,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public MenuBlur menuBlur() {
         return menuBlur.value();
+    }
+
+    @Override
+    public MenuClose menuClose() {
+        return menuClose.value();
     }
 
     @Override

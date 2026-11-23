@@ -12,6 +12,13 @@ public interface ClientTheme {
 
     enum MenuBlur { STYLE, ENABLED, DISABLED }
 
+    enum MenuClose { ZOOM_OUT, SHATTER }
+
+    /** How the Strange Beta menu closes. */
+    default MenuClose menuClose() {
+        return MenuClose.ZOOM_OUT;
+    }
+
     /** Whether the click menu uses its usual blur, enables it explicitly or disables it. */
     default MenuBlur menuBlur() {
         return MenuBlur.STYLE;

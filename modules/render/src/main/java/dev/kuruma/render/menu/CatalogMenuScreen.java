@@ -2,11 +2,14 @@ package dev.kuruma.render.menu;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.ClientTheme.MenuBlur;
+import dev.kuruma.api.client.ClientTheme.MenuClose;
 import dev.kuruma.api.client.ConfigProfiles;
 import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.FeatureTransfer;
 import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
+import dev.kuruma.api.client.WorldProjection;
+import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -127,6 +130,8 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     private long lastTransfer;
     private long openedAt;
     private long closingAt;
+    private boolean shatterClose;
+    private boolean captureAttempted;
     private String language;
     private DesignPreset design;
     private int displayedBind = Integer.MIN_VALUE;
@@ -186,11 +191,12 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             displayedBind = Integer.MIN_VALUE;
             refreshFeatures();
         }
-        if (closingAt != 0 && now - closingAt >= 160_000_000L) {
+        boolean captureClosingFrame = shatterClose && !captureAttempted;
+        if (!captureClosingFrame && closingAt != 0 && now - closingAt >= 160_000_000L) {
             super.onClose();
             return;
         }
-        float progress = closingAt == 0 ? Math.min(1, (now - openedAt) / 180_000_000f)
+        float progress = closingAt == 0 || captureClosingFrame ? Math.min(1, (now - openedAt) / 180_000_000f)
             : 1 - Math.min(1, (now - closingAt) / 160_000_000f);
         place(0.94f + 0.06f * (1 - (1 - progress) * (1 - progress)));
         pointerX = localX(mouseX);
@@ -208,6 +214,12 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
         drawFeatures();
         drawPage();
         graphics.pose().popMatrix();
+        if (captureClosingFrame) {
+            captureAttempted = true;
+            MenuShatter.request(this, context.services().require(WorldRender.class),
+                context.services().require(WorldProjection.class), originX, originY, layout.width * scale,
+                layout.height * scale, super::onClose);
+        }
     }
 
     private void drawWindow(GuiGraphics graphics) {
@@ -791,12 +803,14 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     public void onClose() {
         if (closingAt == 0) {
             closingAt = System.nanoTime();
+            shatterClose = layout == Layout.BETA && context.theme().menuClose() == MenuClose.SHATTER;
             settings.release();
         }
     }
 
     @Override
     public void removed() {
+        MenuShatter.cancel(this);
         settings.release();
         interfaceSound(InterfaceEvent.MENU_CLOSE);
         super.removed();

@@ -11,13 +11,16 @@ import org.joml.Vector4f;
 public final class WorldProjectionImpl implements WorldProjection {
 
     private final Matrix4f combined = new Matrix4f();
+    private final Matrix4f inverse = new Matrix4f();
     private final Vector4f point = new Vector4f();
     private Vec3 camera;
+    private boolean inverseReady;
 
     @Override
     public void frame(Matrix4f view, Matrix4f projection, Vec3 camera) {
         combined.set(projection).mul(view);
         this.camera = camera;
+        inverseReady = false;
     }
 
     @Override
@@ -35,5 +38,24 @@ public final class WorldProjectionImpl implements WorldProjection {
         out.set((ndcX + 1) / 2 * window.getGuiScaledWidth(), (1 - ndcY) / 2 * window.getGuiScaledHeight(),
             (point.z / point.w + 1) / 2);
         return true;
+    }
+
+    @Override
+    public boolean unprojectRelative(float x, float y, float depth, Vector3f out) {
+        if (camera == null) {
+            return false;
+        }
+        if (!inverseReady) {
+            combined.invert(inverse);
+            inverseReady = true;
+        }
+        var window = Minecraft.getInstance().getWindow();
+        point.set(2 * x / window.getGuiScaledWidth() - 1, 1 - 2 * y / window.getGuiScaledHeight(),
+            2 * depth - 1, 1).mul(inverse);
+        if (!(point.w > 0) || !point.isFinite()) {
+            return false;
+        }
+        out.set(point.x / point.w, point.y / point.w, point.z / point.w);
+        return out.isFinite();
     }
 }

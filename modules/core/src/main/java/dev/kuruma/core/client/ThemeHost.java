@@ -30,6 +30,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public MenuClose menuClose() {
+        return current.menuClose();
+    }
+
+    @Override
     public boolean inventoryBlur() {
         return current.inventoryBlur();
     }
