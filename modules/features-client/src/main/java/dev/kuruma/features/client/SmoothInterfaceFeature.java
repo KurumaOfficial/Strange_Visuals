@@ -78,7 +78,7 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
 
     private final BooleanSetting smoothTab = settings().bool("smoothtab", true);
     private final IntSetting tabSpeed = settings().when(() -> smoothTab.get()).integer("tabspeed", 430, 180, 900);
-    private final BooleanSetting smoothCamera = settings().bool("smoothcamera", true);
+    private final BooleanSetting smoothCamera = settings().when(this::usesVanillaCameraPlacement).bool("smoothcamera", true);
     private final BooleanSetting smoothChat = settings().bool("smoothchat", true);
     private final IntSetting chatSpeed = settings().when(() -> smoothChat.get()).integer("chatspeed", 400, 160, 900);
     private final BooleanSetting smoothInventory = settings().bool("smoothinventory", false);
@@ -98,6 +98,16 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
     }
 
     @Override
+    public void onInstalled(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
+    }
+
+    private boolean usesVanillaCameraPlacement() {
+        // Camera Tweaks owns third-person distance whenever its placement is active, even without easing.
+        return overrides == null || overrides.get(OverrideSlots.CAMERA_PLACEMENT) == null;
+    }
+
+    @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
         tab.set(0);
@@ -114,7 +124,6 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         if (overrides != null) {
             overrides.clear(OverrideSlots.INTERFACE_MOTION);
         }
-        overrides = null;
         tabDown = false;
         perspectiveInitialized = false;
         resetInventory();
