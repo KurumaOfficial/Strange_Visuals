@@ -46,6 +46,21 @@ class StyleParityTest {
     }
 
     @Test
+    fun `optional HUD renderers count only for styles that construct them`() {
+        val styles = mapOf(
+            "hud-a" to listOf("import dev.kuruma.render.hud.DemoRenderer;\nnew DemoRenderer(paint);"),
+            "hud-b" to listOf("import dev.kuruma.render.hud.DemoRenderer;"),
+            "hud-c" to listOf("new DemoRenderer(paint);"),
+            "hud-d" to listOf("new dev.kuruma.render.hud.DemoRenderer(paint);"),
+        )
+        val renderer = "class DemoRenderer { void draw(DemoView v) { v.label(0); v.size(); v.wide(); } }"
+        val gaps = StyleParity.hudGaps(mapOf("DemoView" to view), styles, emptyList(), mapOf("DemoRenderer" to renderer))
+        assertEquals(listOf("hud-b", "hud-c").flatMap { module ->
+            listOf("label", "size", "wide").map { method -> "$module DemoView.$method" }
+        }, gaps.map { it.toString() })
+    }
+
+    @Test
     fun `gui styles name every setting class`() {
         val gaps = StyleParity.guiGaps(setOf("IntSetting", "ColorSetting"),
             mapOf("gui-a" to listOf("IntSetting x; ColorSetting y;"), "gui-b" to listOf("IntSettings z;")))

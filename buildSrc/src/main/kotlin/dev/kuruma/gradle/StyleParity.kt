@@ -37,12 +37,26 @@ object StyleParity {
      * @param styles module name to the sources of its classes
      * @param shared sources every style draws through (the render module)
      */
-    fun hudGaps(views: Map<String, String>, styles: Map<String, List<String>>, shared: List<String>): List<Gap> {
+    fun hudGaps(
+        views: Map<String, String>, styles: Map<String, List<String>>, shared: List<String>,
+        rendererSources: Map<String, String> = emptyMap()
+    ): List<Gap> {
         val gaps = mutableListOf<Gap>()
         for ((module, sources) in styles.toSortedMap()) {
+            val renderers = rendererSources.filter { (renderer, _) ->
+                val simpleName = Regex.escape(renderer)
+                val qualifiedName = Regex.escape("dev.kuruma.render.hud.$renderer")
+                val imported = Regex("""(?m)^import\s+$qualifiedName\s*;""")
+                val construction = Regex("""\bnew\s+$simpleName\s*\(""")
+                val qualifiedConstruction = Regex("""\bnew\s+$qualifiedName\s*\(""")
+                sources.any { source ->
+                    qualifiedConstruction.containsMatchIn(source) ||
+                        imported.containsMatchIn(source) && construction.containsMatchIn(source)
+                }
+            }.values
             for ((view, source) in views.toSortedMap()) {
                 val name = Regex("""\b${Regex.escape(view)}\b""")
-                val called = (sources + shared).filter { name.containsMatchIn(it) }
+                val called = (sources + shared + renderers).filter { name.containsMatchIn(it) }
                     .flatMap { file -> CALL.findAll(file).map { it.groupValues[1] } }.toSet()
                 viewMethods(source).filter { it !in called }.sorted().forEach { gaps += Gap(module, view, it) }
             }

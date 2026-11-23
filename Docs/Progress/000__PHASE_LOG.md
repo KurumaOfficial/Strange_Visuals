@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 305 тестов | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 306 тестов | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -1720,3 +1720,17 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   водяной знак и хотбар перерисовались сразу, выбранное меню осталось Beta.
   Конфигурация после выхода хранит `strange_beta` и `strange_legacy`.
   `check`: 305 тестов и четыре гейта.
+
+## 2026-11-23 — B-STYLES: общий код хотбара
+
+- Вынесли статусные шкалы, опыт, а также подписи предмета и строки
+  действий в общий `render.hud.HotBarRenderer`. Рамки слотов, подписи
+  и оформление подложек задаёт стиль.
+- `verifyStyleParity` учитывает общий рендерер только у HUD, который
+  его создаёт. Проверка различает конструктор общего класса, импорт
+  без вызова и одноимённый класс внутри стиля.
+- В выживании Minecraft 1.21.11 проверили в Strange Legacy предмет
+  с количеством в первом слоте, щит во второй руке, подписи клавиш,
+  здоровье, сытость и заполнение шкалы опыта. В `check` прошли 306 тестов,
+  четыре гейта и проверка 15 вложенных модулей.
+  [Снимок хотбара](../evidence/2026-11-23/strange-legacy-hotbar.png)

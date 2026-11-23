@@ -50,10 +50,13 @@ abstract class VerifyStyleParityTask : DefaultTask() {
         val gui = catalog.modules.filter { it.kind == ModuleKind.GUI_STYLE }.associate { it.name to sources(it.name) }
         val guiViews = api.resolve("gui").listFiles { file -> file.name.endsWith("View.java") }.orEmpty()
             .associate { it.name.removeSuffix(".java") to it.readText() }
-        val render = sources("render")
+        val renderers = root.resolve("render/src/main/java/dev/kuruma/render/hud")
+            .listFiles { file -> file.name.endsWith("Renderer.java") }.orEmpty()
+            .associate { it.nameWithoutExtension to it.readText() }
+        val render = sources("render").filter { it !in renderers.values }
         val settingRows = root.resolve("render/src/main/java/dev/kuruma/render/menu/SettingRows.java")
             .takeIf { it.isFile }?.readText()
-        val gaps = StyleParity.hudGaps(views, hud, render) + StyleParity.hudGaps(guiViews, gui, render) +
+        val gaps = StyleParity.hudGaps(views, hud, render, renderers) + StyleParity.hudGaps(guiViews, gui, render) +
             StyleParity.guiGaps(settings, gui, settingRows)
         val problems = StyleParity.problems(gaps, StyleParity.residuals(residualsFile.get().asFile.readText()))
         if (problems.isNotEmpty()) {

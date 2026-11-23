@@ -5,6 +5,7 @@ import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.hud.HudView;
+import dev.kuruma.render.hud.HotBarRenderer;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
@@ -36,7 +37,7 @@ final class StrangeLegacyHudStyle implements HudStyle {
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(kit));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(kit));
         put(map, HudElements.TARGET_HUD, new TargetHudRenderer(kit));
-        put(map, HudElements.HOT_BAR, new HotBarRenderer(kit));
+        put(map, HudElements.HOT_BAR, new HotBarRenderer(new LegacyHotBarPaint(kit)));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(kit.theme()));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(kit));
         put(map, HudElements.GPS, new GpsRenderer(kit));

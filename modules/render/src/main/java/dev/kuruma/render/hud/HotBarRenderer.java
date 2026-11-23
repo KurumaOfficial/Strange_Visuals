@@ -1,9 +1,10 @@
-package dev.kuruma.hud.strange.legacy;
+package dev.kuruma.render.hud;
 
 import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
-import net.minecraft.client.AttackIndicatorStatus;
+import dev.kuruma.render.Argb;
+import dev.kuruma.render.Draw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,38 +12,32 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/**
- * The reference's hotbar: vanilla's bar swapped for a client rect where vanilla's stands, the
- * selected slot framed in white over the theme's main colour, the offhand in its own small rect and
- * the attack indicator as a filling block beside it.
- *
- * <p>The reference left everything else of vanilla's hotbar area alone, and so does this style: the
- * hotbar element takes over the experience bar and level, the held item's name and the action bar,
- * so they are drawn here as vanilla draws them.
- *
- * <p>The hotbar element's "bars" mode hides vanilla's hearts and food; the reference had no such
- * mode, so this style draws the bars its own way: client rects with a rounded fill in the bar's
- * colour and the value in the middle - health and armour on the left, food and air on the right.
- */
-final class HotBarRenderer implements HudRenderer<HotBarView> {
+/** Draws the hotbar status area and delegates the slot strip to the active style. */
+public final class HotBarRenderer implements HudRenderer<HotBarView> {
+
+    /** Draws the style-owned parts of the hotbar and custom status meters. */
+    public interface Paint {
+        void slots(GuiGraphics graphics, HotBarView view, HudBox box);
+        void statusPanel(GuiGraphics graphics, float x, float y, float width, float height, float opacity);
+        void statusValue(GuiGraphics graphics, String text, float centerX, float baseline, float opacity);
+    }
 
     private static final float WIDTH = 182;
     private static final float HEIGHT = 22;
-    private static final float SLOT = 20;
     private static final Identifier XP_BACKGROUND = Identifier.withDefaultNamespace("hud/experience_bar_background");
     private static final Identifier XP_PROGRESS = Identifier.withDefaultNamespace("hud/experience_bar_progress");
     private static final int LEVEL_COLOR = 0xFF80FF20;
 
-    private final Kit kit;
-    private final Kit.Clock clock = new Kit.Clock();
+    private final Paint paint;
+    private long lastFrame;
     private float health = Float.NaN;
     private float absorption;
     private float armor;
     private float food;
     private float air;
 
-    HotBarRenderer(Kit kit) {
-        this.kit = kit;
+    public HotBarRenderer(Paint paint) {
+        this.paint = paint;
     }
 
     @Override
@@ -54,54 +49,18 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
 
     @Override
     public void draw(GuiGraphics graphics, HotBarView view, HudBox box) {
-        kit.update();
         Minecraft minecraft = Minecraft.getInstance();
         float opacity = box.opacity();
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
         int centerX = screenWidth / 2;
         if (view.showSlots()) {
-            float x = centerX - 91;
-            float y = screenHeight - 22;
-            kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
-            float selectedX = x + 1 + view.selectedSlot() * SLOT;
-            Kit.round(graphics, selectedX - 1, y, SLOT + 2, 22, 3, Kit.fade(0xD8FFFFFF, opacity));
-            Kit.round(graphics, selectedX - 0.5f, y + 0.5f, SLOT + 1, SLOT + 1, 2.5f, kit.main(185, opacity));
-            Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
-            for (int i = 0; i < 9; i++) {
-                Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19);
-                if (view.showBinds()) {
-                    // The slot's key in the corner, as the hot bar element asks (ADR-0026).
-                    String bind = view.bind(i);
-                    if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
-                        Kit.text(graphics, 4, bind.toUpperCase(java.util.Locale.ROOT), centerX - 90 + i * 20 + 2, y + 5.5f,
-                            kit.text(190, opacity));
-                    }
-                }
-            }
-            if (!view.offhand().isEmpty()) {
-                // The offhand sits on the side of the arm that does not hold the main hand.
-                int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
-                kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
-                Kit.itemWithOverlay(graphics, view.offhand(), itemX, screenHeight - 19);
-            }
-            if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
-                float cooldown = minecraft.player.getAttackStrengthScale(0);
-                if (cooldown < 1) {
-                    int attackX = view.rightHanded() ? centerX + 97 : centerX - 113;
-                    int attackY = screenHeight - 20;
-                    Kit.round(graphics, attackX, attackY, 18, 18, 3, kit.background(220, opacity));
-                    int progress = Math.max(0, Math.min(18, (int) (cooldown * 19)));
-                    if (progress > 0) {
-                        Kit.round(graphics, attackX + 4, attackY + 18 - progress, 10, progress, 2, kit.main(210, opacity));
-                    }
-                }
-            }
+            paint.slots(graphics, view, box);
         }
 
         boolean bars = view.statusMode() == HotBarView.StatusMode.BARS && view.survival();
         vanilla(graphics, view, minecraft.font, screenWidth, screenHeight, !(bars && view.experienceBar()));
-        float frames = clock.frames();
+        float frames = frames();
         if (bars) {
             bars(graphics, view, centerX, screenHeight, opacity, frames);
             if (view.experienceBar()) {
@@ -118,11 +77,11 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             food = view.food();
             air = view.air();
         }
-        health = Kit.lerp(health, view.health(), 0.2f, frames);
-        absorption = Kit.lerp(absorption, view.absorption(), 0.2f, frames);
-        armor = Kit.lerp(armor, view.armor(), 0.2f, frames);
-        food = Kit.lerp(food, view.food(), 0.2f, frames);
-        air = Kit.lerp(air, view.air(), 0.2f, frames);
+        health = ease(health, view.health(), 0.2f, frames);
+        absorption = ease(absorption, view.absorption(), 0.2f, frames);
+        armor = ease(armor, view.armor(), 0.2f, frames);
+        food = ease(food, view.food(), 0.2f, frames);
+        air = ease(air, view.air(), 0.2f, frames);
         float left = centerX - 91;
         float right = centerX + 91 - 81;
         float y = screenHeight - 43;
@@ -146,24 +105,24 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         }
     }
 
-    /** The experience bar in this style, in place of vanilla's, when the element asks for its own. */
+    /** Experience meter used with the custom status bars. */
     private void experience(GuiGraphics graphics, HotBarView view, int centerX, int screenHeight, float opacity) {
         float x = centerX - 91;
         float y = screenHeight - 29;
-        kit.clientRect(graphics, x, y, WIDTH, 5, opacity);
+        paint.statusPanel(graphics, x, y, WIDTH, 5, opacity);
         float width = (WIDTH - 2) * Math.max(0, Math.min(1, view.experienceProgress()));
         if (width > 0.01f) {
             width = Math.max(width, 2);
             if (view.barsGlow()) {
-                dev.kuruma.render.Draw.outerShadow(graphics, x + 1, y + 1, width, 3, 1.5f, 4, Kit.fade(0x3355FF55, opacity));
+                Draw.outerShadow(graphics, x + 1, y + 1, width, 3, 1.5f, 4, Argb.fade(0x3355FF55, opacity));
             }
-            Kit.round(graphics, x + 1, y + 1, width, 3, 1.5f, Kit.fade(0xFF55FF55, opacity));
+            Draw.insetRect(graphics, x + 1, y + 1, width, 3, 1.5f, 1, Argb.fade(0xFF55FF55, opacity));
         }
     }
 
     private void bar(GuiGraphics graphics, float x, float y, float progress, boolean fromRight, int color, float opacity,
                      boolean glow) {
-        kit.clientRect(graphics, x, y, 81, 9, opacity);
+        paint.statusPanel(graphics, x, y, 81, 9, opacity);
         fill(graphics, x, y, progress, fromRight, color, opacity, glow);
     }
 
@@ -175,17 +134,29 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             width = Math.max(width, 3);
             float fillX = fromRight ? x + 80 - width : x + 1;
             if (glow) {
-                dev.kuruma.render.Draw.outerShadow(graphics, fillX, y + 1, width, 7, 2, 4,
-                    Kit.fade(0x33000000 | color & 0xFFFFFF, opacity));
+                Draw.outerShadow(graphics, fillX, y + 1, width, 7, 2, 4,
+                    Argb.fade(0x33000000 | color & 0xFFFFFF, opacity));
             }
-            Kit.round(graphics, fillX, y + 1, width, 7, 2, Kit.fade(color, opacity));
+            Draw.insetRect(graphics, fillX, y + 1, width, 7, 2, 1, Argb.fade(color, opacity));
         }
     }
 
     private void label(GuiGraphics graphics, boolean shown, String text, float x, float y, float opacity) {
         if (shown) {
-            Kit.text(graphics, 5, text, x + 81 / 2f - Kit.width(5, text) / 2, y + 6.5f, kit.text(230, opacity));
+            paint.statusValue(graphics, text, x + 81 / 2f, y + 6.5f, opacity);
         }
+    }
+
+    private float frames() {
+        long now = System.nanoTime();
+        float elapsed = lastFrame == 0 ? 1 : Math.min(60, (now - lastFrame) / (1_000_000_000f / 60f));
+        lastFrame = now;
+        return elapsed;
+    }
+
+    private static float ease(float from, float target, float perFrame, float frames) {
+        float keep = (float) Math.pow(1 - perFrame, frames);
+        return target + (from - target) * keep;
     }
 
     private static String oneDecimal(float value) {
@@ -193,7 +164,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         return tenths / 10 + "." + Math.abs(tenths % 10);
     }
 
-    /** The parts of vanilla's hotbar area the reference kept: experience, held item name, action bar. */
+    /** The vanilla experience meter, held item name and action bar. */
     private static void vanilla(GuiGraphics graphics, HotBarView view, Font font, int screenWidth, int screenHeight,
                                 boolean experienceBar) {
         if (view.survival() && experienceBar) {
