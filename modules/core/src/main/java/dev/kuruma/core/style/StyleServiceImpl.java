@@ -2,6 +2,7 @@ package dev.kuruma.core.style;
 
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.hud.HudStyle;
+import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.style.Style;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.api.style.StyleService;
@@ -49,6 +50,16 @@ public final class StyleServiceImpl implements StyleService {
     @Override
     public List<String> availableHudThemes() {
         return ids(hud.available());
+    }
+
+    @Override
+    public List<SelectOption> guiThemeOptions() {
+        return gui.options();
+    }
+
+    @Override
+    public List<SelectOption> hudThemeOptions() {
+        return hud.options();
     }
 
     @Override

@@ -16,6 +16,7 @@ import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
+import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.menu.Field;
 import dev.kuruma.render.menu.FriendsPage;
@@ -76,7 +77,8 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
     private final BetaSettings settings = new BetaSettings(this, SETTINGS);
     private final NamesPage friends;
     private final NamesPage profiles;
-    private final List<String> guiStyles;
+    private final List<SelectOption> guiStyles;
+    private final List<SelectOption> hudStyles;
     private final List<Feature> features = new ArrayList<>();
     private final List<FeatureCategory> categories = new ArrayList<>();
     private final Map<String, String> widgetKeys = new HashMap<>();
@@ -111,7 +113,8 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
-        this.guiStyles = context.styles().availableGuiThemes();
+        this.guiStyles = context.styles().guiThemeOptions();
+        this.hudStyles = context.styles().hudThemeOptions();
         for (FeatureCategory kind : FeatureCategory.values()) {
             if (catalog.all().stream().anyMatch(feature -> feature.visibleInMenu() && feature.category() == kind)) {
                 categories.add(kind);
@@ -299,15 +302,9 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
     private float drawThemes(int x, float top) {
         ClientTheme theme = context.theme();
         List<ClientTheme.Choice> choices = theme.choices();
-        String activeStyle = context.styles().activeGuiTheme();
-        paint.text(7, widgetText("menu_style"), x + 2, top + 8, paint.text());
-        for (int i = 0; i < guiStyles.size(); i++) {
-            String style = guiStyles.get(i);
-            float y = top + 12 + i * STEP;
-            if (y + CARD_HEIGHT > CONTENT.y() + 22 && y < CONTENT.bottom()) {
-                drawThemeChoice(x, y, lang(context.themes().find(style).map(themeStyle -> themeStyle.nameKey())
-                    .orElse(style)), style.equals(activeStyle));
-            }
+        drawStyles(x, top + 12, "menu_style", guiStyles, context.styles().activeGuiTheme());
+        if (!hudStyles.isEmpty()) {
+            drawStyles(x, top + hudStyleOffset(), "hud_style", hudStyles, context.styles().activeHudTheme());
         }
         top += themePaletteOffset();
         paint.text(7, widgetText("palette"), x + 2, top - 4, paint.text());
@@ -329,8 +326,23 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
         paint.text(8, label, x + 22, y + 14, active ? context.theme().accent() : paint.text());
     }
 
-    private int themePaletteOffset() {
+    private void drawStyles(int x, float top, String label, List<SelectOption> options, String active) {
+        paint.text(7, widgetText(label), x + 2, top - 4, paint.text());
+        for (int i = 0; i < options.size(); i++) {
+            float y = top + i * STEP;
+            if (y + CARD_HEIGHT > CONTENT.y() + 22 && y < CONTENT.bottom()) {
+                SelectOption option = options.get(i);
+                drawThemeChoice(x, y, lang(option.labelKey()), option.id().equals(active));
+            }
+        }
+    }
+
+    private int hudStyleOffset() {
         return 26 + guiStyles.size() * STEP;
+    }
+
+    private int themePaletteOffset() {
+        return hudStyleOffset() + (hudStyles.isEmpty() ? 0 : 14 + hudStyles.size() * STEP);
     }
 
     @Override
@@ -424,10 +436,17 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
     }
 
     private void chooseTheme(double y) {
-        if (y < themePaletteOffset()) {
+        if (y < hudStyleOffset()) {
             int index = choiceIndex(y - 12, guiStyles.size());
             if (index >= 0) {
-                MenuStylePicker.select(guiStyles.get(index), context, this);
+                MenuStylePicker.select(guiStyles.get(index).id(), context, this);
+            }
+            return;
+        }
+        if (y < themePaletteOffset()) {
+            int index = choiceIndex(y - hudStyleOffset(), hudStyles.size());
+            if (index >= 0) {
+                context.styles().setActiveHudTheme(hudStyles.get(index).id());
             }
             return;
         }

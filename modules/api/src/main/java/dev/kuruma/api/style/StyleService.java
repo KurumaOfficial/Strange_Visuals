@@ -1,5 +1,6 @@
 package dev.kuruma.api.style;
 
+import dev.kuruma.api.setting.SelectOption;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -14,6 +15,10 @@ public interface StyleService {
     List<String> availableGuiThemes();
 
     List<String> availableHudThemes();
+
+    List<SelectOption> guiThemeOptions();
+
+    List<SelectOption> hudThemeOptions();
 
     String activeGuiTheme();
 

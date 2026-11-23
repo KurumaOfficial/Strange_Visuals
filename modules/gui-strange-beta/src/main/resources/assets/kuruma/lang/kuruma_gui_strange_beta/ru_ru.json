@@ -10,6 +10,7 @@
   "gui.strange_beta.configs.hint_new": "Enter сохранить как новый",
   "gui.strange_beta.configs.placeholder": "Имя конфига...",
   "gui.strange_beta.features": "Функции",
+  "gui.strange_beta.hud_style": "Стиль HUD",
   "gui.strange_beta.friends": "Друзья",
   "gui.strange_beta.friends.empty": "Друзей пока нет",
   "gui.strange_beta.friends.hint": "Enter добавить · Tab дополнить",

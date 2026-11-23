@@ -10,6 +10,7 @@
   "gui.strange_beta.configs.hint_new": "Enter save as new",
   "gui.strange_beta.configs.placeholder": "Config name...",
   "gui.strange_beta.features": "Features",
+  "gui.strange_beta.hud_style": "HUD style",
   "gui.strange_beta.friends": "Friends",
   "gui.strange_beta.friends.empty": "No friends yet",
   "gui.strange_beta.friends.hint": "Enter add · Tab complete",
