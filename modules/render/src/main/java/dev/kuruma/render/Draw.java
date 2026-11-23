@@ -429,6 +429,33 @@ public final class Draw {
         strange(graphics, x, y, width, height, radius, 1, blur, blur, ShapeFormat.MODE_OUTER_SHADOW, color);
     }
 
+    /**
+     * A glow as the Pulse style draws its shadows and lights: the box filled, then fading to
+     * nothing over {@code blur} units outside it (smoothstep), corner colours blended as a
+     * gradient.
+     */
+    public static void glow(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                            float blur, int topLeft, int topRight, int bottomRight, int bottomLeft) {
+        if (width <= 0 || height <= 0 || (topLeft | topRight | bottomRight | bottomLeft) >>> 24 == 0) {
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, 0, blur, blur + 1.0f,
+            topLeft, topRight, bottomRight, bottomLeft)) {
+            element.mode(ShapeFormat.MODE_GLOW);
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
+     * The Pulse style's soft light of radius {@code radius} round a point: a dot half a unit
+     * wide whose glow fades over twice the radius, as that style draws its circle lights.
+     */
+    public static void glowDot(GuiGraphics graphics, float centerX, float centerY, float radius, int color) {
+        glow(graphics, centerX - 0.5f, centerY - 0.5f, 1, 1, 0.5f, radius * 2, color, color, color, color);
+    }
+
     /** The scene behind the box, blurred and untinted, with the frosted panels' blur. */
     public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius) {
         blurred(graphics, x, y, width, height, radius, 1.0f);

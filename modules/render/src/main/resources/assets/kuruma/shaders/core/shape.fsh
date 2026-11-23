@@ -82,6 +82,16 @@ float strangeCoverage(int mode) {
 }
 
 void main() {
+    if (shapeMode == -1) {
+        // A drop glow: full inside the box, fading to nothing over the stroke outside it.
+        float glowDistance = max(boxDistance(shapeLocal, shapeHalfSize, shapeRadii), 0.0);
+        float glowAlpha = shapeColor.a * (1.0 - smoothstep(0.0, max(shapeStroke, 0.001), glowDistance));
+        if (glowAlpha <= 0.0) {
+            discard;
+        }
+        fragColor = vec4(shapeColor.rgb, glowAlpha) * ColorModulator;
+        return;
+    }
     if (shapeMode != 0) {
         float strangeAlpha = shapeColor.a * strangeCoverage(shapeMode);
         if (strangeAlpha <= 0.0) {

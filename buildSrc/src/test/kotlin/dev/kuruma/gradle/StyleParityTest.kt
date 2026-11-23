@@ -81,6 +81,17 @@ class StyleParityTest {
     }
 
     @Test
+    fun `the dock rows count only for styles that open the dock screen`() {
+        val styles = mapOf(
+            "gui-f" to listOf("return new DockMenuScreen(context, paint, prefix);"),
+            "gui-g" to listOf("import dev.kuruma.render.menu.DockMenuScreen;"),
+        )
+        val gaps = StyleParity.guiGaps(setOf("ColorSetting", "IntSetting"), styles, "case IntSetting n -> row(n);",
+            "case ColorSetting color -> swatch(color); case IntSetting n -> slider(n);")
+        assertEquals(listOf("gui-g ColorSetting.*", "gui-g IntSetting.*"), gaps.map { it.toString() })
+    }
+
+    @Test
     fun `unlisted gaps and stale residuals both fail`() {
         val residuals = StyleParity.residuals("""
             # comment

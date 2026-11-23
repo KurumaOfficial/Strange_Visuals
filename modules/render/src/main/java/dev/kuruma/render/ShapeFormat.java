@@ -72,6 +72,12 @@ final class ShapeFormat {
     /** Only outside the shrunk edge: fades out over {@code stroke} units. */
     static final int MODE_OUTER_SHADOW = 3;
 
+    /**
+     * A drop glow, the Pulse style's shadow: full inside the box (its radius limited to the box)
+     * and fading out over {@code stroke} units outside it with a smoothstep.
+     */
+    static final int MODE_GLOW = -1;
+
     /** Frosted pipeline only: the blurred scene without a tint. */
     static final int MODE_PLAIN_BLUR = 4;
 

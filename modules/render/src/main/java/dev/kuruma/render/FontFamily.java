@@ -18,7 +18,12 @@ public enum FontFamily {
     /** Inter Medium: the face of the Strange Legacy menu. */
     INTER_MEDIUM("inter_medium.ttf", false),
     /** Rubik Medium: the face of the Strange Legacy HUD. */
-    RUBIK_MEDIUM("rubik_medium.ttf", false);
+    RUBIK_MEDIUM("rubik_medium.ttf", false),
+    /**
+     * Pulse's icon face: its glyphs sit in the private use area from U+E900. Its advances are
+     * rounded to half a unit as Pulse rounds every glyph it draws.
+     */
+    PULSE_ICONS("pulse_icons.ttf", true);
 
     private final String file;
     private final boolean soupMetrics;

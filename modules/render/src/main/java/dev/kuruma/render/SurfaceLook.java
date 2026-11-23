@@ -14,7 +14,13 @@ public enum SurfaceLook {
     SYSTEM(new Palette(0xFF0D0E10, 0xFF212226, 0xFF292A2D, 0xF40F1012, 0xFA07080A,
         0xFFFFFFFF, 0xFFB3B5BA, 0x706C7077, 0xFF87CAA0, true), 0xFFC4C9D1),
     LINKEN(new Palette(0xF0162024, 0xFF233439, 0xFF2E4449, 0xE919282C, 0xF0101A1D,
-        0xFFEAF6F4, 0xFFB0C7C7, 0x80527A7A, 0xFFA8E6A1, true), 0xFFC0F494);
+        0xFFEAF6F4, 0xFFB0C7C7, 0x80527A7A, 0xFFA8E6A1, true), 0xFFC0F494),
+    /**
+     * Pulse Visuals' click menu: near-black violet surfaces that darken downwards, a hairline
+     * edge brightening downwards, lavender-white text and its violet accent (ClickGuiColors).
+     */
+    PULSE(new Palette(0xFF111117, 0xFF18181F, 0xFF1E1E28, 0xF0111117, 0xF50D0D11,
+        0xFFDFDFF3, 0xFF646482, 0xFF1A1A23, 0xFF28A745, true), 0xFF7353FF);
 
     private final Palette fixedPalette;
     private final int fixedAccent;
@@ -31,6 +37,7 @@ public enum SurfaceLook {
             case STRANGE -> STRANGE;
             case SYSTEM -> SYSTEM;
             case LINKEN -> LINKEN;
+            case PULSE -> PULSE;
         };
     }
 
@@ -83,6 +90,14 @@ public enum SurfaceLook {
 
     public void panel(GuiGraphics graphics, float x, float y, float width, float height,
                       float topLeft, float topRight, float bottomRight, float bottomLeft, int fill, int outline) {
+        if (this == PULSE) {
+            // Pulse's edge is a half-unit band just outside the box, darker at the top.
+            int upper = Argb.mix(outline, 0xFF000000, 0.2f) & 0xFFFFFF | outline & 0xFF000000;
+            Draw.shape(graphics, x - 0.5f, y - 0.5f, width + 1, height + 1, grow(topLeft), grow(topRight),
+                grow(bottomRight), grow(bottomLeft), 0, 0.5f, upper, upper, outline, outline);
+            surface(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill);
+            return;
+        }
         surface(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill);
         Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
             0, 0.7f, outline, outline, outline, outline);
@@ -90,7 +105,12 @@ public enum SurfaceLook {
 
     public void surface(GuiGraphics graphics, float x, float y, float width, float height,
                         float topLeft, float topRight, float bottomRight, float bottomLeft, int fill) {
-        if (this == SYSTEM) {
+        if (this == PULSE) {
+            // Pulse's surfaces fall from (17, 17, 23) at the top to (13, 13, 17) at the bottom.
+            int lower = Argb.mix(fill, 0xFF000000, 0.235f) & 0xFFFFFF | fill & 0xFF000000;
+            Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
+                0, 0, fill, fill, lower, lower);
+        } else if (this == SYSTEM) {
             int upper = Argb.mix(fill, 0xFF4D4F54, 0.39f) & 0xFFFFFF | fill & 0xFF000000;
             int lower = Argb.mix(fill, 0xFF030405, 0.45f) & 0xFFFFFF | fill & 0xFF000000;
             Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
@@ -98,5 +118,9 @@ public enum SurfaceLook {
         } else {
             Draw.roundRect(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill);
         }
+    }
+
+    private static float grow(float radius) {
+        return radius > 0 ? radius + 0.5f : 0;
     }
 }

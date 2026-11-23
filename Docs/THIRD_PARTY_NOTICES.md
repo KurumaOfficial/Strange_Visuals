@@ -118,6 +118,20 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/textures/particles/system/glow_star.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_star.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Частицы удара System (ADR-0038), 2026-11-21 |
 | `modules/render/src/main/resources/assets/kuruma/textures/particles/system/glow_line.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_line.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Свечение волн прыжка System (ADR-0039), 2026-11-21 |
 
+## Pulse Visuals
+
+Права на исходники и ассеты в снимке не указаны; по правилу проекта берутся поведение и
+ассеты с записью здесь, код не переносится.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/fonts/pulse_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/textures/pulse/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/textures/pulse/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081 |
+
+Шрифты SF Pro Display из снимка Pulse **не взяты**: лицензия Apple запрещает встраивать их
+в программы (B-PULSE-FONT).
+
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие

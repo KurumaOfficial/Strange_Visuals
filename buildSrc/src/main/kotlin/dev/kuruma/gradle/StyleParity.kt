@@ -64,17 +64,28 @@ object StyleParity {
         return gaps
     }
 
-    /** The setting classes each GUI style never names. */
-    fun guiGaps(settingClasses: Set<String>, styles: Map<String, List<String>>, settingRows: String? = null): List<Gap> {
+    /**
+     * The setting classes each GUI style never names. A style that builds its settings with the
+     * shared rows ([SettingRows.of], or a shared screen that does) reads them through [settingRows];
+     * one that opens the shared dock screen reads them through [dockRows].
+     */
+    fun guiGaps(
+        settingClasses: Set<String>, styles: Map<String, List<String>>, settingRows: String? = null,
+        dockRows: String? = null
+    ): List<Gap> {
         val gaps = mutableListOf<Gap>()
         val sharedRowsCall = Regex(
             """\b(?:SettingRows\s*\.\s*of|new\s+(?:dev\.kuruma\.render\.menu\.)?(?:CatalogMenuScreen|PanelMenuScreen))\s*\("""
         )
+        val dockCall = Regex("""\bnew\s+(?:dev\.kuruma\.render\.menu\.)?DockMenuScreen\s*\(""")
         for ((module, sources) in styles.toSortedMap()) {
-            val shared = settingRows?.takeIf { sources.any(sharedRowsCall::containsMatchIn) }
+            val shared = listOfNotNull(
+                settingRows?.takeIf { sources.any(sharedRowsCall::containsMatchIn) },
+                dockRows?.takeIf { sources.any(dockCall::containsMatchIn) }
+            )
             for (setting in settingClasses.sorted()) {
                 val name = Regex("""\b${Regex.escape(setting)}\b""")
-                if (sources.none { name.containsMatchIn(it) } && (shared == null || !name.containsMatchIn(shared))) {
+                if (sources.none { name.containsMatchIn(it) } && shared.none { name.containsMatchIn(it) }) {
                     gaps += Gap(module, setting, "*")
                 }
             }

@@ -54,6 +54,10 @@
       "kind": "gui-style"
     },
     {
+      "name": "gui-pulse",
+      "kind": "gui-style"
+    },
+    {
       "name": "hud-soup",
       "kind": "hud-style"
     },

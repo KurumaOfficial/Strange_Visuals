@@ -18,4 +18,15 @@ public interface MenuMemory {
 
     default void setFavourite(String featureId, boolean favourite) {
     }
+
+    /**
+     * Where a layout with a movable dock keeps it (the dock layout's category bar): {@code bottom},
+     * {@code left} or {@code right}.
+     */
+    default String dockSide() {
+        return "bottom";
+    }
+
+    default void setDockSide(String side) {
+    }
 }

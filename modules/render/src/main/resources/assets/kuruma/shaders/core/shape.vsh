@@ -10,7 +10,7 @@
 //   Normal.x   edge softness in units of 8 (normalised byte)
 //   Normal.y   edge profile in halves: 0 plain, 1 border band, 2 fill under a border band
 //   Normal.z   Strange Legacy edge mode in quarters: 0 none, 1 inset fill, 2 inset border,
-//              3 outer shadow (see ShapeFormat)
+//              3 outer shadow (see ShapeFormat); -1 a drop glow fading over the stroke
 //   LineWidth  stroke width; 0 fills the box
 // Softness and stroke are GUI units in the plain profile and screen pixels in the border ones.
 

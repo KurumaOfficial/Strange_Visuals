@@ -28,6 +28,11 @@ final class LinkenPaint extends LineMenuPaint {
     }
 
     @Override
+    public SurfaceLook look() {
+        return look;
+    }
+
+    @Override
     public int bg() {
         return colors.mainGui();
     }

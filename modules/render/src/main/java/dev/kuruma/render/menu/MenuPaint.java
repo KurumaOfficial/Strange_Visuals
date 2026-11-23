@@ -5,6 +5,7 @@ import dev.kuruma.api.client.Palette;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** Drawing operations used by the shared menu widgets. */
@@ -49,6 +50,34 @@ public abstract class MenuPaint {
     public void panel(float x, float y, float width, float height, float radius, int color) {
         rect(x, y, width, height, radius, color);
         border(x, y, width, height, radius, 0.7f, cardBorder());
+    }
+
+    /** The design this paint draws in, or {@code null} for a style's own native look. */
+    public SurfaceLook look() {
+        return null;
+    }
+
+    /** A box whose colour falls from {@code top} to {@code bottom}. */
+    public void gradient(float x, float y, float width, float height, float radius, int top, int bottom) {
+        Draw.gradientRect(graphics, x, y, width, height, radius, top, top, bottom, bottom);
+    }
+
+    /** A box with a radius per corner whose colour blends between the four corner colours. */
+    public void shape(float x, float y, float width, float height, float topLeft, float topRight,
+                      float bottomRight, float bottomLeft, int colorTopLeft, int colorTopRight,
+                      int colorBottomRight, int colorBottomLeft) {
+        Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, 0, 0,
+            colorTopLeft, colorTopRight, colorBottomRight, colorBottomLeft);
+    }
+
+    /** A line {@code width} wide. */
+    public void line(float x1, float y1, float x2, float y2, float width, int color) {
+        Draw.line(graphics, x1, y1, x2, y2, width, color);
+    }
+
+    /** A soft light round a point, fading out over twice {@code radius}. */
+    public void glow(float centerX, float centerY, float radius, int color) {
+        Draw.glowDot(graphics, centerX, centerY, radius, color);
     }
 
     public void line(float x1, float y1, float x2, float y2, int color) {
