@@ -35,6 +35,8 @@
   "setting.nofire.armor.desc": "Скрывать броню на игроках и мобах",
   "setting.nofire.containerbackground.name": "Скрыть фон контейнеров",
   "setting.nofire.containerbackground.desc": "Не затемнять мир за сундуками и другими контейнерами",
+  "setting.nofire.wateroverlay.name": "Скрыть воду на экране",
+  "setting.nofire.wateroverlay.desc": "Не рисовать текстуру воды поверх обзора под водой; туман остаётся",
   "setting.nofire.system.name": "System",
   "setting.nofire.system.desc": "Скрывать выбранные эффекты Minecraft",
   "setting.nofire.systemfire.name": "Огонь",

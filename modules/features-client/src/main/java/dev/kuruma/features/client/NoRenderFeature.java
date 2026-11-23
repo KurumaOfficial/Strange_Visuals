@@ -50,6 +50,7 @@ public final class NoRenderFeature extends Feature {
     private final BooleanSetting particles = settings().bool("particles", false);
     private final BooleanSetting armor = settings().bool("armor", false);
     private final BooleanSetting containerBackground = settings().bool("containerbackground", false);
+    private final BooleanSetting waterOverlay = settings().bool("wateroverlay", false);
 
     private final GroupSetting system = settings().when(() -> !custom()).group("system");
     private final BooleanSetting systemFire = settings().in(system).bool("systemfire", true);
@@ -115,6 +116,9 @@ public final class NoRenderFeature extends Feature {
         }
         if (containerBackground.get()) {
             effects.add(OverlayEffect.CONTAINER_BACKGROUND);
+        }
+        if (waterOverlay.get()) {
+            effects.add(OverlayEffect.WATER_OVERLAY);
         }
         if (custom()) {
             overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(hide.get(), offsetY.get(), alpha.get()));

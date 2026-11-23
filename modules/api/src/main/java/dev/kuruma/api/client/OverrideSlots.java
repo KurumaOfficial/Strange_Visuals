@@ -226,7 +226,9 @@ public final class OverrideSlots {
         /** Armour worn by humanoids. */
         ARMOR,
         /** The dimming behind container screens in the world. */
-        CONTAINER_BACKGROUND
+        CONTAINER_BACKGROUND,
+        /** The water texture over the view while the camera is under water (Pulse's NoFluid overlay). */
+        WATER_OVERLAY
     }
 
     /**

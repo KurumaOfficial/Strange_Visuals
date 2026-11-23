@@ -40,7 +40,7 @@
 | KillEffect | `killeffect` | сверить варианты |
 | MotionBlur | — | новая |
 | Nimb | `chinahat`/косметика | сверить (нимб над головой) |
-| NoFluid | `nofire` | новая настройка: скрыть наложение жидкости |
+| NoFluid | `nofire` → «Скрыть воду на экране» | перенесено наложение воды; снятие подводного тумана не взято — оно открывает дальний обзор под водой |
 | RenderTweaks | `nofire`, `optimization` | сверить |
 | SeeInvisible | — | вне объёма: раскрывает скрытое |
 | SelfNametag | `nametags` | сверить |
@@ -55,7 +55,7 @@ Armor, Cooldowns, Hotkeys, InventoryHud, Potions, Saturation, TargetHUD, Waterma
 представления Kuruma есть, нужен вид стиля `pulse`. ClientColor — `theme`.
 EffectNotify — `potiontracker`/`notifications`. Новые элементы-кандидаты: HitCounter
 (счёт ударов по цели), LowHp (предупреждение о низком здоровье), TNTTimer (таймер фитиля
-видимого заряженного динамита), TotemBar (запас тотемов). Острова (Music, Notification,
+видимого заряженного динамита — перенесено как `tnttimer` над самим ТНТ, только в прямой видимости и до 20 блоков), TotemBar (запас тотемов). Острова (Music, Notification,
 ModuleToggle, EventStatus) — общее решение по медиа и уведомлениям.
 
 ## Утилиты (`utilities`)

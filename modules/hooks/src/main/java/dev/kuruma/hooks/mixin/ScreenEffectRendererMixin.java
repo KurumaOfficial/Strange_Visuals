@@ -30,6 +30,14 @@ public abstract class ScreenEffectRendererMixin {
         }
     }
 
+    @Inject(method = "renderWater", at = @At("HEAD"), cancellable = true)
+    private static void kuruma$hideWater(net.minecraft.client.Minecraft minecraft, PoseStack pose,
+        MultiBufferSource buffers, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.hideVanillaOverlay(OverrideSlots.OverlayEffect.WATER_OVERLAY)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Inject(method = "renderTex", at = @At("HEAD"), cancellable = true)
     private static void kuruma$hideBlockOverlay(TextureAtlasSprite sprite, PoseStack pose, MultiBufferSource buffers,
         CallbackInfo callbackInfo) {

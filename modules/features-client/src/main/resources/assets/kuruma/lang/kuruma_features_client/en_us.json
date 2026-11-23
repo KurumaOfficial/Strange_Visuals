@@ -35,6 +35,8 @@
   "setting.nofire.armor.desc": "Hide armour worn by players and mobs",
   "setting.nofire.containerbackground.name": "Hide container background",
   "setting.nofire.containerbackground.desc": "Do not dim the world behind chests and other containers",
+  "setting.nofire.wateroverlay.name": "Hide water overlay",
+  "setting.nofire.wateroverlay.desc": "Do not draw the water texture over the view under water; the fog stays",
   "setting.nofire.system.name": "System",
   "setting.nofire.system.desc": "Hide selected vanilla effects",
   "setting.nofire.systemfire.name": "Fire",
