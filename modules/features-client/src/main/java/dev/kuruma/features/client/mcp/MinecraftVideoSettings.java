@@ -9,8 +9,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.PrioritizeChunkUpdates;
@@ -22,12 +24,15 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/mcp");
     private static final String OPTIMIZATION = "optimization";
+    private static final String INACTIVITY_FPS_LIMIT = "inactivity_fps_limit";
     // The vanilla graphics-mode migration at this version would overwrite a patched vignette.
     private static final int VIGNETTE_DATA_VERSION = 4651;
     private static final List<VideoOption<?>> OPTIONS = List.of(
         VideoOption.integer("render_distance", "renderDistance", Options::renderDistance),
         VideoOption.integer("simulation_distance", "simulationDistance", Options::simulationDistance),
         VideoOption.framerate(Options::framerateLimit),
+        VideoOption.choice(INACTIVITY_FPS_LIMIT, "inactivityFpsLimit", Options::inactivityFpsLimit,
+            InactivityFpsLimit.values()),
         VideoOption.toggle("vsync", "enableVsync", Options::enableVsync),
         VideoOption.choice("clouds", "renderClouds", Options::cloudStatus, CloudStatus.values()),
         VideoOption.integer("cloud_distance", "cloudRange", Options::cloudRange),
@@ -75,7 +80,10 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
     public JsonObject performance() {
         return clientThread.call(game -> {
             JsonObject result = new JsonObject();
+            var framerate = game.getFramerateLimitTracker();
             result.addProperty("fps", game.getFps());
+            result.addProperty("effective_fps_limit", framerate.getFramerateLimit());
+            result.addProperty("fps_throttle_reason", framerate.getThrottleReason().name().toLowerCase(Locale.ROOT));
             result.addProperty("in_world", game.level != null);
             result.addProperty("effective_render_distance", game.options.getEffectiveRenderDistance());
             return result;
@@ -100,7 +108,8 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
         T requested = setting.decode(option, input);
         T previous = option.get();
         switch (setting.id()) {
-            case "max_fps", "vsync", "vignette" -> saveIndependent(options, setting, option, requested, previous);
+            case "max_fps", INACTIVITY_FPS_LIMIT, "vsync", "vignette" ->
+                saveIndependent(options, setting, option, requested, previous);
             default -> saveVanilla(options, setting, option, requested, previous);
         }
         JsonObject result = new JsonObject();

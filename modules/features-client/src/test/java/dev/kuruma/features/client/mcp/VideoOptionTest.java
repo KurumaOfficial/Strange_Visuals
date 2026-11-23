@@ -2,9 +2,12 @@ package dev.kuruma.features.client.mcp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.client.Options;
 import org.junit.jupiter.api.Test;
 
 final class VideoOptionTest {
@@ -35,6 +38,18 @@ final class VideoOptionTest {
         assertEquals(Choice.FAST, choice.decode(null, new JsonPrimitive("fast")));
         assertThrows(IllegalArgumentException.class, () -> choice.decode(null, new JsonPrimitive("fabulous")));
         assertThrows(IllegalArgumentException.class, () -> choice.decode(null, new JsonPrimitive(1)));
+    }
+
+    @Test
+    void inactivityFpsLimitExposesOnlyTheVanillaPolicies() {
+        VideoOption<InactivityFpsLimit> option = VideoOption.choice("inactivity_fps_limit", "inactivityFpsLimit",
+            Options::inactivityFpsLimit, InactivityFpsLimit.values());
+
+        assertTrue(new MinecraftVideoSettings(null, null).settingIds().contains(option.id()));
+        assertEquals(InactivityFpsLimit.MINIMIZED, option.decode(null, new JsonPrimitive("minimized")));
+        assertEquals(InactivityFpsLimit.AFK, option.decode(null, new JsonPrimitive("afk")));
+        assertThrows(IllegalArgumentException.class, () -> option.decode(null, new JsonPrimitive("unlimited")));
+        assertThrows(IllegalArgumentException.class, () -> option.decode(null, new JsonPrimitive(false)));
     }
 
     private enum Choice {

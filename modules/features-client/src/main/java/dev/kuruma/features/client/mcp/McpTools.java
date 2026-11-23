@@ -32,7 +32,8 @@ final class McpTools {
         tools.add(tool(READ_FEATURES, "Read the current settings and enabled state of supported Kuruma features.", true, schema()));
         tools.add(tool(WRITE_FEATURE, "Change one supported Kuruma feature setting. Configuration is saved by the client "
             + "after the change. Read the setting's schema before changing it.", false, featureChangeSchema()));
-        tools.add(tool(PERFORMANCE, "Read Minecraft's latest FPS and effective render distance.", true, schema()));
+        tools.add(tool(PERFORMANCE, "Read Minecraft's latest FPS, effective FPS limit and throttle reason, and "
+            + "effective render distance.", true, schema()));
         tools.add(tool(READ, "Read the current value and allowed values for each exposed Minecraft video option.",
             true, schema()));
         tools.add(tool(WRITE, "Set and save one Minecraft video option. Read its schema first. The result includes "

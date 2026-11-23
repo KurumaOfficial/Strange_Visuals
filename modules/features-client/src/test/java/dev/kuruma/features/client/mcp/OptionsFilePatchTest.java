@@ -5,12 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.client.InactivityFpsLimit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -44,6 +46,21 @@ final class OptionsFilePatchTest {
         Files.writeString(file, "version:4671\nmod:value\r\n");
         commit(file, "enableVsync", "true", 0);
         assertArrayEquals(utf8("version:4671\nmod:value\r\nenableVsync:true\r\n"), Files.readAllBytes(file));
+    }
+
+    @Test
+    void inactivityPolicyUsesTheVanillaCodecAndPreservesTheGraphicsPresetAndOtherLines() throws IOException {
+        Path file = directory.resolve("options.txt");
+        String before = "version:4671\r\ngraphicsPreset:\"fancy\"\r\n";
+        String after = "\r\nmaxFps:120\nmod:без изменений";
+        Files.write(file, utf8(before + "inactivityFpsLimit:\"afk\"" + after));
+        String encoded = InactivityFpsLimit.CODEC.encodeStart(JsonOps.INSTANCE, InactivityFpsLimit.MINIMIZED)
+            .getOrThrow().toString();
+
+        commit(file, "inactivityFpsLimit", encoded, 0);
+
+        assertArrayEquals(utf8(before + "inactivityFpsLimit:\"minimized\"" + after), Files.readAllBytes(file));
+        assertOnlyTarget(file);
     }
 
     @Test
