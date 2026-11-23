@@ -2,7 +2,7 @@ package dev.kuruma.api.client;
 
 import net.minecraft.world.entity.LivingEntity;
 
-/** Optional body tint for a living entity whose hit the local player confirmed. */
+/** Optional model tint for a living entity whose hit the local player confirmed. */
 public interface HitColor {
 
     /** The active tint for this exact entity instance, or {@code null}. */
@@ -14,5 +14,10 @@ public interface HitColor {
 
         /** Blends the model's RGB and keeps its original alpha. */
         int tint(int argb);
+
+        /** Blends the equipped armor's RGB when armor tint is enabled. */
+        default int tintArmor(int argb) {
+            return argb;
+        }
     }
 }

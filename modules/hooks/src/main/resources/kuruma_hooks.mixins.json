@@ -27,6 +27,7 @@
     "EnvironmentAttributeProbeMixin",
     "EnvironmentAttributeSystemMixin",
     "EnvironmentValueProbeMixin",
+    "EquipmentLayerRendererMixin",
     "FogRendererMixin",
     "FontMixin",
     "GameRendererMixin",

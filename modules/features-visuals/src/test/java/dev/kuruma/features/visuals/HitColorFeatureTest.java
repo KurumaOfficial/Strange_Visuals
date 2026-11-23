@@ -34,6 +34,7 @@ final class HitColorFeatureTest {
         var feature = new HitColorFeature();
         assertFalse(feature.enabledByDefault());
         assertEquals(0xFF5FDA8B, feature.setting("color").orElseThrow().value());
+        assertEquals(false, feature.setting("colorarmor").orElseThrow().value());
         var opacity = (IntSetting) feature.setting("opacity").orElseThrow();
         assertEquals(140, opacity.get());
         assertEquals(0, opacity.min());

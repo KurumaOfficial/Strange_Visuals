@@ -7,6 +7,7 @@ import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.render.Argb;
@@ -15,7 +16,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Changes the body colour of visible living targets hit by the local player. */
+/** Changes the model colour of visible living targets hit by the local player. */
 public final class HitColorFeature extends Feature implements HitColor, Attacks.Listener {
 
     private static final int MAX_RECENT_HITS = 8;
@@ -26,6 +27,7 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
 
     private final ColorSetting color = settings().color("color", 0xFF5FDA8B);
     private final IntSetting opacity = settings().integer("opacity", 140, 0, 1000);
+    private final BooleanSetting colorArmor = settings().bool("colorarmor", false);
     private final TargetFlash[] hits = new TargetFlash[MAX_RECENT_HITS];
     private int hitCount;
     private ClientLevel level;
@@ -179,6 +181,11 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
         public int tint(int argb) {
             int selected = color.get();
             return HitColorFeature.tint(argb, selected, factor(selected));
+        }
+
+        @Override
+        public int tintArmor(int argb) {
+            return colorArmor.get() ? tint(argb) : argb;
         }
     }
 }
