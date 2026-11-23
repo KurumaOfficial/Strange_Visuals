@@ -4,7 +4,7 @@
 
 ## Порядок
 
-1. Доделать перенос SOUP (функции, HUD, GUI) — текущая работа.
+1. Перенести SOUP (функции, HUD, GUI) — выполнено.
 2. Перенести стили из клиентов ниже, по одному: сначала GUI, потом HUD того же клиента.
 3. Для каждого клиента сверить его пул функций с нашим (см. «Слияние функций»).
 
@@ -16,12 +16,16 @@
 | Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-strange-legacy` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
 | System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-system` (ADR-0027); LiquidGlass перенесён; сверка функций — `Docs/FEATURE_POOL/system.md` |
 | System HUD | `hud-style` | тот же архив | перенесён: модуль `hud-system` (ADR-0028) — элементы эталона по его раскладке, остальные в языке System; сверка ADR-0026 без пробелов |
-| Strange GUI | `gui-style` | владелец пришлёт | заглушка |
-| Strange HUD | `hud-style` | владелец пришлёт | заглушка |
-| Linken GUI | `gui-style` | владелец пришлёт | заглушка |
-| Linken HUD | `hud-style` | владелец пришлёт | заглушка |
-| Pulse GUI | `gui-style` | владелец пришлёт | заглушка |
-| Pulse HUD | `hud-style` | владелец пришлёт | заглушка |
+| Strange GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | исходники доступны, предстоит сверка GUI |
+| Strange HUD | `hud-style` | тот же снимок | исходники доступны, предстоит сверка HUD |
+| Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | исходники доступны, предстоит сверка GUI |
+| Linken HUD | `hud-style` | тот же снимок | исходники доступны, предстоит сверка HUD |
+| Pulse GUI | `gui-style` | ожидается референс GUI | заглушка |
+| Pulse HUD | `hud-style` | ожидается референс HUD | заглушка |
+
+Пути Strange 2.0 и Linken относятся к ветке `origin/codex/references`.
+В ней также есть `_pulse_ref/PulseVisuals_Halloween/` с моделями и превью
+косметики. Для сверки интерфейсов Pulse нужны материалы GUI и HUD.
 
 Заглушка — каталог `modules/_planned/<модуль>/README.md` с источником и планом. В сборку
 (`modules.json`) модуль попадает только когда стиль рисует хотя бы меню или все элементы HUD,
@@ -61,11 +65,10 @@
   (ESC), в своей категории (B-COSM). Косметика из любого клиента сливается туда же: та, что у
   нас уже есть, получает новые варианты, а не вторую запись.
 
-Порядок: сначала весь SOUP и архитектура мода, затем Strange Legacy GUI/HUD (исходники уже
-склонированы для справки), затем System (архив владельца), затем Strange, Linken и Pulse по мере
-поступления исходников.
+После SOUP, Strange Legacy и System следующий в очереди Strange 2.0, затем Linken.
+Очередь Pulse зависит от получения референсов GUI и HUD.
 
-Таблица сверки для каждого клиента — в `Docs/FEATURE_POOL/<клиент>.md`, когда придёт исходник.
+Таблицу сверки по каждому клиенту ведём в `Docs/FEATURE_POOL/<клиент>.md`.
 
 ## Производительность
 

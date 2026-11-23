@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 302 теста | зелёная | `.\gradlew.bat check` на Windows, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 302 теста | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
@@ -14,6 +14,7 @@
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизация LiquidGlass | Ryzen 7 7700X и RTX 5070, [результаты](../perf/2026-11-23.md) |
+| Референсы будущих стилей | Strange 2.0 и Linken 2.0 доступны для сверки. Для Pulse доступна косметика Halloween | `origin/codex/references`, пути в [плане переноса](../STYLE_PORTS.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1644,3 +1645,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   Полный `check` зелёный, 302 теста и все четыре гейта.
   Смена разрешения и другие GPU не проверены.
   [Протокол и снимки](../perf/2026-11-23.md)
+
+## 2026-11-23 — Ветка референсов и проверка на другом устройстве
+
+- Проверили семь каталогов в `origin/codex/references` (`0f4becbc`).
+  Промпты, бэклог и план переноса ссылаются на ветку. Для Strange 2.0
+  и Linken 2.0 доступны исходники и ресурсы. Для Pulse GUI/HUD
+  ещё нужен референс интерфейсов.
+- На Windows с Java 21 `check` завершился успешно: 302 теста,
+  14 вложенных модулей и все четыре гейта. `verifyProvenance`
+  проверил `origin/legacy` и `origin/limbo` после очистки
+  `GIT_CONFIG_*` в окружении процесса сборки.

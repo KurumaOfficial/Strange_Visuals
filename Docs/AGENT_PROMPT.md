@@ -64,16 +64,10 @@
    `Docs/FEATURE_POOL/<клиент>.md` и ADR этого стиля (Strange Legacy — 0022–0025, System — 0027–0028).
 9. Последний аудит: `Docs/audit/2026-11-21.md` (с дополнением о решениях владельца).
 
-Референсы — только для чтения:
-
-- SOUP — `WeTTeA_Projects\_soup_ref\`;
-- Strange Legacy GUI — `WeTTeA_Projects\_strange_ref\legacy-gui\`
-  (<https://github.com/strangemap/1.21.8-Strange-Visuals>, `44cd517`);
-- Strange Legacy HUD — `WeTTeA_Projects\_strange_ref\legacy-hud\`
-  (<https://github.com/KurumaOfficial/Strange-Visuals>, `fda9a91`);
-- System DLC by DENTO — `WeTTeA_Projects\_dento_ref\ddnt\` (архив владельца
-  `systemdlc-by-DENTO.rar`, Fabric 1.21.4, Yarn; шейдеры — `ddnt\minecraft\shaders\core`);
-- Holo RECODE — `origin/legacy`, предыдущая попытка — `origin/limbo`.
+Снимки SOUP, System DLC by DENTO, Strange Legacy, Strange 2.0, Linken и набора
+Pulse Halloween доступны для чтения в `origin/codex/references`. Пути и способ
+получения ветки описаны в [промпте передачи](MASTER_HANDOFF_PROMPT.md#3-что-прочитать-и-где-брать-референсы).
+Holo RECODE находится в `origin/legacy`, предыдущая попытка — в `origin/limbo`.
 
 ## 3. Текущие приоритеты
 
