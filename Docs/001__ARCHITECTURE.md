@@ -56,7 +56,7 @@
 | `gui-strange-beta` | `gui-style` | стиль меню `strange_beta` (Strange 2.0 Beta, ADR-0069) |
 | `gui-linken` | `gui-style` | Linken ClickGUI с общим каталогом и независимым пресетом (ADR-0076) |
 | `gui-pulse` | `gui-style` | меню Pulse Visuals: общий экран дока `DockMenuScreen` и строки `DockRows` в `render` (ADR-0081) |
-| `hud-soup` | `hud-style` | раскладки SOUP и Linken с общими представлениями (ADR-0076) |
+| `hud-soup` | `hud-style` | раскладки SOUP, Linken и Pulse с общими представлениями (ADR-0076, ADR-0082) |
 | `hud-strange-legacy` | `hud-style` | раскладки HUD `strange_legacy` (ADR-0023), `strange_2` и `strange_classic` (ADR-0075) |
 | `gui-system` | `gui-style` | стиль меню `system` (System DLC by DENTO, ADR-0027) |
 | `hud-system` | `hud-style` | стиль HUD `system` (System DLC by DENTO, ADR-0028) |

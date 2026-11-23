@@ -51,12 +51,12 @@ final class HudKit {
 
     /**
      * A panel with a header band {@code header} high over the body, as the reference's titled
-     * lists: two panels, the header darker when {@code darken}. The Linken design draws one panel
-     * with a line under the header instead, so its style's shadow and edge go round the whole element.
+     * lists: two panels, the header darker when {@code darken}. The Linken and Pulse designs draw one
+     * panel with a line under the header instead, as those clients draw their titled cards.
      */
     static void headed(GuiGraphics graphics, float x, float y, float width, float header, float height,
                        boolean darken, float opacity) {
-        if (SoupPalette.look() == SurfaceLook.LINKEN) {
+        if (SoupPalette.look() == SurfaceLook.LINKEN || SoupPalette.look() == SurfaceLook.PULSE) {
             panel(graphics, x, y, width, height, 4, 4, 4, 4, SoupPalette.rect(0.7f), opacity);
             Draw.rect(graphics, x + 4, y + header - 0.5f, width - 8, 0.5f,
                 Argb.fade(SoupPalette.outline(1, 1), opacity * 0.6f));

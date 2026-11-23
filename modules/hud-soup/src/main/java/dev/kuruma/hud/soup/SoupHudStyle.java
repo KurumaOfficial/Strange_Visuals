@@ -11,11 +11,11 @@ import dev.kuruma.render.Draw;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Shared card elements for two independently registered layouts. */
+/** Shared card elements for three independently registered layouts: SOUP, Linken and Pulse. */
 final class SoupHudStyle implements HudStyle {
 
     enum Layout {
-        SOUP("soup"), LINKEN("linken");
+        SOUP("soup"), LINKEN("linken"), PULSE("pulse");
 
         final String id;
 
@@ -33,16 +33,18 @@ final class SoupHudStyle implements HudStyle {
         this.theme = theme;
         this.layout = layout;
         boolean linken = layout == Layout.LINKEN;
+        boolean pulse = layout == Layout.PULSE;
         Map<HudElementType<?>, HudRenderer<?>> map = new java.util.HashMap<>();
-        put(map, HudElements.WATERMARK, linken ? new LinkenWatermarkRenderer(theme) : new WatermarkRenderer(theme));
+        put(map, HudElements.WATERMARK, linken ? new LinkenWatermarkRenderer(theme)
+            : pulse ? new PulseWatermarkRenderer(theme) : new WatermarkRenderer(theme));
         put(map, HudElements.GPS, new GpsRenderer(theme));
-        put(map, HudElements.POTIONS, new PotionsRenderer(theme, linken));
+        put(map, HudElements.POTIONS, pulse ? new PulsePotionsRenderer(theme) : new PotionsRenderer(theme, linken));
         put(map, HudElements.ARMOR, new ArmorRenderer(theme));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
         put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
-        put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, linken));
-        put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
+        put(map, HudElements.HOT_KEYS, pulse ? new PulseHotKeysRenderer(theme) : new HotKeysRenderer(theme, linken));
+        put(map, HudElements.COOLDOWNS, pulse ? new PulseCooldownsRenderer(theme) : new CooldownsRenderer(theme));
         put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
