@@ -3,11 +3,15 @@ package dev.kuruma.features.world;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.VisualWeather;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.IntSetting;
 import java.util.function.Consumer;
 
@@ -20,7 +24,9 @@ import java.util.function.Consumer;
  *
  * <p>Strange Visuals' named times are presets on top, with its tick values (its "midnight" is
  * 13000, as there); "By hours" keeps the slider. System can pin an exact day-time tick.
- * Linken shares the sunrise and day presets and adds its own sunset and night times.
+ * Linken shares the sunrise and day presets and adds its own sunset and night times, and its
+ * falling line glyphs ({@link LineGlyphs}): a toggle group with the colour, the number of lines
+ * (20-400, 120), their width (1-8, 2.5), speed (0.1-3, 1) and a halo, the reference's ranges.
  */
 public final class TimeFeature extends Feature {
 
@@ -53,6 +59,15 @@ public final class TimeFeature extends Feature {
     private final FloatSetting time = settings().when(() -> preset.value() == Preset.HOURS).floating("time", 12.0f, 0.0f, 24.0f);
     private final IntSetting ticks = settings().when(() -> preset.value() == Preset.SYSTEM).integer("systemticks", 0, 0, 24_000);
     private final EnumSetting<WeatherPreset> weather = settings().enumValue("weather", WeatherPreset.class, WeatherPreset.SERVER);
+    private final GroupSetting glyphs = settings().group("glyphs", true, false);
+    private final ColorSetting glyphsColor = settings().in(glyphs).color("glyphscolor", 0xFF5FDA8B);
+    private final IntSetting glyphsVolume = settings().in(glyphs).integer("glyphsvolume", 120, 20, 400);
+    private final FloatSetting glyphsThickness = settings().in(glyphs).steppedFloat("glyphsthickness", 2.5f, 1, 8, 0.5f);
+    private final FloatSetting glyphsSpeed = settings().in(glyphs).steppedFloat("glyphsspeed", 1, 0.1f, 3, 0.1f);
+    private final BooleanSetting glyphsGlow = settings().in(glyphs).bool("glyphsglow", false);
+    private final LineGlyphs lines = new LineGlyphs();
+    private WorldRender world;
+    private boolean drawing;
     private final Consumer<Integer> ticksListener = value -> apply();
     private final Consumer<Preset> presetListener = value -> apply();
     private final Consumer<Float> applyListener = value -> apply();
@@ -66,6 +81,7 @@ public final class TimeFeature extends Feature {
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
+        world = services.get(WorldRender.class).orElse(null);
         time.addListener(applyListener);
         ticks.addListener(ticksListener);
         preset.addListener(presetListener);
@@ -80,11 +96,37 @@ public final class TimeFeature extends Feature {
         ticks.removeListener(ticksListener);
         preset.removeListener(presetListener);
         weather.removeListener(weatherListener);
+        draw(false);
+        world = null;
+        lines.clear();
         if (overrides != null) {
             overrides.clear(OverrideSlots.DAY_TIME);
             overrides.clear(OverrideSlots.VISUAL_WEATHER);
         }
         overrides = null;
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        draw(glyphs.get());
+        if (!glyphs.get()) {
+            lines.clear();
+            return;
+        }
+        lines.configure(glyphsColor.get(), glyphsThickness.get(), glyphsGlow.get());
+        lines.tick(glyphsVolume.get(), glyphsSpeed.get());
+    }
+
+    /** Listens to the world pass only while the glyphs are on. */
+    private void draw(boolean on) {
+        if (world != null && on != drawing) {
+            if (on) {
+                world.addListener(lines);
+            } else {
+                world.removeListener(lines);
+            }
+            drawing = on;
+        }
     }
 
     private void applyWeather(WeatherPreset preset) {

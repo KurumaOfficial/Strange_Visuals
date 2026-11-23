@@ -8,10 +8,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.VisualWeather;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.Setting;
 import org.junit.jupiter.api.Test;
 
 final class LinkenTimePresetsTest {
+
+    @Test
+    void glyphsStartOffWithTheReferenceRanges() {
+        var feature = new TimeFeature();
+        var group = (GroupSetting) feature.setting("glyphs").orElseThrow();
+        assertTrue(group.hasToggle());
+        assertFalse(group.get());
+        var volume = (IntSetting) feature.setting("glyphsvolume").orElseThrow();
+        assertEquals(120, volume.get());
+        assertEquals(20, volume.min());
+        assertEquals(400, volume.max());
+        var width = (FloatSetting) feature.setting("glyphsthickness").orElseThrow();
+        assertEquals(2.5f, width.get());
+        assertEquals(8f, width.max());
+        var speed = (FloatSetting) feature.setting("glyphsspeed").orElseThrow();
+        assertEquals(1f, speed.get());
+        assertEquals(0.1f, speed.min());
+        assertEquals(0xFF5FDA8B, ((ColorSetting) feature.setting("glyphscolor").orElseThrow()).get());
+    }
 
     @Test
     void usesTheFourReferenceTimesThroughTheExistingOverride() {
