@@ -3,6 +3,7 @@ package dev.kuruma.hud.strange.legacy;
 import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.render.hud.HotBarRenderer;
+import dev.kuruma.render.hud.HotbarHighlight;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -57,6 +58,10 @@ final class LegacyHotBarPaint implements HotBarRenderer.Paint {
                 Kit.round(graphics, x + 1 + i * SLOT, y + 4, 0.65f, box.height() - 8, 0, kit.text(36, opacity));
             }
             Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19 - lift);
+            if (view.highlightItems()) {
+                HotbarHighlight.draw(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19 - lift,
+                    System.currentTimeMillis());
+            }
             if (view.showBinds()) {
                 // The slot's key in the corner, as the hot bar element asks (ADR-0026).
                 String bind = view.bind(i);
@@ -71,6 +76,9 @@ final class LegacyHotBarPaint implements HotBarRenderer.Paint {
             int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
             kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
             Kit.itemWithOverlay(graphics, view.offhand(), itemX, screenHeight - 19);
+            if (view.highlightItems()) {
+                HotbarHighlight.draw(graphics, view.offhand(), itemX, screenHeight - 19, System.currentTimeMillis());
+            }
         }
         if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
             float cooldown = minecraft.player.getAttackStrengthScale(0);

@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Draw;
 import java.util.Locale;
 import net.minecraft.client.AttackIndicatorStatus;
+import dev.kuruma.render.hud.HotbarHighlight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -89,11 +90,17 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
                 ItemStack stack = view.slot(i);
                 graphics.renderItem(stack, x, y);
                 graphics.renderItemDecorations(minecraft.font, stack, x, y);
+                if (view.highlightItems()) {
+                    HotbarHighlight.draw(graphics, stack, x, y, System.currentTimeMillis());
+                }
             }
             if (offhand) {
                 int x = centerX - 91 + (int) offhandX + 3;
                 graphics.renderItem(view.offhand(), x, height - 19);
                 graphics.renderItemDecorations(minecraft.font, view.offhand(), x, height - 19);
+                if (view.highlightItems()) {
+                    HotbarHighlight.draw(graphics, view.offhand(), x, height - 19, System.currentTimeMillis());
+                }
             }
             if (view.showBinds()) {
                 graphics.nextStratum();

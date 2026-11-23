@@ -33,6 +33,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
     private final EnumSetting<StatusMode> statusMode =
         settings().enumValue("statusbarsmode", StatusMode.class, StatusMode.DEFAULT);
     private final BooleanSetting showBinds = settings().bool("showbinds", false);
+    private final BooleanSetting highlightItems = settings().bool("highlightitems", false);
     private final BooleanSetting glow = settings().when(this::bars).bool("barsglow", true);
     private final BooleanSetting text = settings().when(this::bars).bool("barstext", true);
     private final BooleanSetting experience = settings().when(this::bars).bool("experiencebar", false);
@@ -94,6 +95,11 @@ public final class HotBarFeature extends Feature implements HotBarView {
     @Override
     public boolean showBinds() {
         return showBinds.get();
+    }
+
+    @Override
+    public boolean highlightItems() {
+        return highlightItems.get();
     }
 
     @Override

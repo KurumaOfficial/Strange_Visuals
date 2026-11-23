@@ -131,6 +131,8 @@
   "setting.hotbar.statusbarsmode.desc": "Выбрать между стандартными сердечками или современными полосками",
   "setting.hotbar.showbinds.name": "Показать бинды",
   "setting.hotbar.showbinds.desc": "Отображать клавиши биндов на слотах хотбара",
+  "setting.hotbar.highlightitems.name": "Подсветка предметов",
+  "setting.hotbar.highlightitems.desc": "Пульсирующий фон зачарованных и золотых яблок и зелий исцеления",
   "setting.hotbar.barsglow.name": "Свечение полосок",
   "setting.hotbar.barsglow.desc": "Включить эффекты свечения на полосках статуса",
   "setting.hotbar.barstext.name": "Числа на полосках",

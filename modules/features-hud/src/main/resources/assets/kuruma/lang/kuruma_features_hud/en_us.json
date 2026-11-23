@@ -131,6 +131,8 @@
   "setting.hotbar.statusbarsmode.desc": "Choose between default hearts or modern bars",
   "setting.hotbar.showbinds.name": "Show Binds",
   "setting.hotbar.showbinds.desc": "Display keybinds on hotbar slots",
+  "setting.hotbar.highlightitems.name": "Highlight items",
+  "setting.hotbar.highlightitems.desc": "Pulse enchanted and golden apples and healing potions in their slots",
   "setting.hotbar.barsglow.name": "Bars Glow",
   "setting.hotbar.barsglow.desc": "Enable glow effects on status bars",
   "setting.hotbar.barstext.name": "Bars Text",
