@@ -16,6 +16,7 @@
 | 008 | [`008__HUD_DRAG_LEFT_BUTTON_FLAG_FIX.md`](008__HUD_DRAG_LEFT_BUTTON_FLAG_FIX.md) | Перетаскивание HUD в чате обрывалось сразу | исправлено |
 | 009 | [`009__MIXIN_LISTED_WITHOUT_CLASS_FIX.md`](009__MIXIN_LISTED_WITHOUT_CLASS_FIX.md) | Миксин в конфигурации без класса ронял клиент при зелёной сборке | исправлено |
 | 010 | [`010__SOUP_ALPHA_ROUNDING_FIX.md`](010__SOUP_ALPHA_ROUNDING_FIX.md) | Альфа производных цветов SOUP в документах округлена не так, как в SOUP | исправлено |
+| 011 | [`011__MCP_EFFECTIVE_OPTIONS_VALUE_FIX.md`](011__MCP_EFFECTIVE_OPTIONS_VALUE_FIX.md) | При дубликате ключа MCP мог подтвердить раннее значение | исправлено |
 
 ## Шаблон
 

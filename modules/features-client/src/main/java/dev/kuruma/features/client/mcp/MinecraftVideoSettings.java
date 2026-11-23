@@ -2,12 +2,16 @@ package dev.kuruma.features.client.mcp;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import dev.kuruma.api.feature.FeatureCatalog;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.SharedConstants;
@@ -150,7 +154,7 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
         try {
             applyValue(option, requested);
             options.save();
-            if (!persisted(options, option, setting.storageKey(), requested)) {
+            if (!persisted(options.getFile().toPath(), option.codec(), setting.storageKey(), requested)) {
                 throw new IOException("The vanilla options file did not contain the requested value");
             }
         } catch (IOException | RuntimeException failure) {
@@ -171,26 +175,34 @@ final class MinecraftVideoSettings implements McpTools.VideoSettings {
         }
     }
 
-    private static <T> boolean persisted(Options options, OptionInstance<T> option, String key, T requested)
-        throws IOException {
+    static <T> boolean persisted(Path file, Codec<T> codec, String key, T requested) throws IOException {
         String prefix = key + ':';
-        try (BufferedReader reader = Files.newBufferedReader(options.getFile().toPath())) {
+        String stored = null;
+        try (BufferedReader reader = Files.newBufferedReader(file)) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.startsWith(prefix)) {
-                    JsonElement encoded = JsonParser.parseString(line.substring(prefix.length()));
-                    return option.codec().parse(JsonOps.INSTANCE, encoded).result().filter(requested::equals).isPresent();
+                    stored = line.substring(prefix.length());
                 }
             }
         }
-        return false;
+        if (stored == null) {
+            return false;
+        }
+        // Options.load collects all lines by exact key before decoding the last assignment.
+        try {
+            JsonElement encoded = stored.isEmpty() ? new JsonPrimitive("") : JsonParser.parseString(stored);
+            return codec.parse(JsonOps.INSTANCE, encoded).result().filter(requested::equals).isPresent();
+        } catch (JsonParseException failure) {
+            throw new IOException("The last Minecraft options entry for " + key + " contains invalid JSON", failure);
+        }
     }
 
     private static <T> void restore(Options options, OptionInstance<T> option, T previous, VideoOption<T> setting) {
         try {
             option.set(previous);
             options.save();
-            if (!persisted(options, option, setting.storageKey(), previous)) {
+            if (!persisted(options.getFile().toPath(), option.codec(), setting.storageKey(), previous)) {
                 throw new IOException("The vanilla options file did not contain the previous value");
             }
         } catch (IOException | RuntimeException failure) {
