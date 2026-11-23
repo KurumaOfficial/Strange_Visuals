@@ -13,7 +13,7 @@
 | Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
-| Производительность | A/B System HUD, GPU-замер руки, оптимизация LiquidGlass | Ryzen 7 7700X и RTX 5070, [результаты](../perf/2026-11-23.md) |
+| Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
 | Референсы будущих стилей | Strange 2.0 и Linken 2.0 доступны для сверки. Для Pulse доступна косметика Halloween | `origin/codex/references`, пути в [плане переноса](../STYLE_PORTS.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
@@ -1656,3 +1656,16 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   14 вложенных модулей и все четыре гейта. `verifyProvenance`
   проверил `origin/legacy` и `origin/limbo` после очистки
   `GIT_CONFIG_*` в окружении процесса сборки.
+
+## 2026-11-23 — B-PERF: сетка карточек System
+
+- Убрали создание и заполнение неиспользуемого списка в
+  `SystemScreen.drawContent`.
+- В Minecraft 1.21.11 произвели замер со списком, без списка и после
+  его возврата в одном JVM-процессе. Проба показала экономию
+  136–160 байт/кадр на странице All. Совпали все 921 600 RGB-пикселей.
+  Прирост FPS не подтверждён. Полный проход `GuiRenderer` отдельно
+  не измеряли.
+  [Условия и результаты](../perf/2026-11-23.md#список-отрисованных-карточек-меню-system)
+- `check` зелёный, 302 теста и все четыре гейта. Пробный код
+  и файлы тестового запуска убраны из рабочей копии.

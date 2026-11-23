@@ -427,7 +427,6 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         boolean inGrid = Card.inside(mx, my, GRID_X, GRID_Y - 7.7f, GRID_WIDTH, GRID_HEIGHT + 7.7f);
         String hovered = null;
         ui.clip(GRID_X, GRID_Y - 7.7f, GRID_WIDTH, GRID_HEIGHT + 7.7f);
-        List<Card> drawn = new ArrayList<>();
         for (int i = 0; i < features.size(); i++) {
             Card card = card(features.get(i));
             card.x = GRID_X + (i % 3) * COLUMN;
@@ -437,7 +436,6 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
             }
             float cmx = inGrid ? mx : -10000;
             card.draw(ui, cmx, my, seconds, alpha);
-            drawn.add(card);
             if (inGrid && hovered == null) {
                 hovered = card.hoverDescription(mx, my);
             }
