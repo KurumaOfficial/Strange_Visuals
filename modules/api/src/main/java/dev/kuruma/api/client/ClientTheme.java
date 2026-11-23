@@ -17,6 +17,11 @@ public interface ClientTheme {
         return MenuBlur.STYLE;
     }
 
+    /** Whether the survival inventory blurs the world behind its panel. */
+    default boolean inventoryBlur() {
+        return false;
+    }
+
     /** The accent colour now, ARGB. */
     default int accent() {
         return accent(0);

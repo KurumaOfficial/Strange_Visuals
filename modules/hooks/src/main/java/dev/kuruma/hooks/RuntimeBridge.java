@@ -595,6 +595,12 @@ public final class RuntimeBridge {
             && KurumaRuntime.services().require(dev.kuruma.api.client.InventoryOverlays.class).press(mouseX, mouseY, button);
     }
 
+    /** Whether this screen requests the optional survival inventory blur. */
+    public static boolean inventoryBlur(Object screen) {
+        return screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen && KurumaRuntime.isReady()
+            && KurumaRuntime.services().require(dev.kuruma.api.client.ClientTheme.class).inventoryBlur();
+    }
+
     /** A release on the survival inventory. */
     public static void inventoryRelease(double mouseX, double mouseY, int button) {
         if (KurumaRuntime.isReady()) {

@@ -1,5 +1,6 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -8,6 +9,7 @@ import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.ZoomCamera;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +30,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 
+    private static final int KURUMA_INVENTORY_BLUR_RADIUS = 10;
+
     @Shadow public abstract boolean isPanoramicMode();
+
+    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/Options;getMenuBackgroundBlurriness()I"))
+    private int kuruma$inventoryBlurRadius(int vanilla) {
+        return RuntimeBridge.inventoryBlur(Minecraft.getInstance().screen) ? KURUMA_INVENTORY_BLUR_RADIUS : vanilla;
+    }
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void kuruma$prepareZoom(DeltaTracker tracker, CallbackInfo callbackInfo) {

@@ -1,4 +1,6 @@
 {
+  "setting.theme.inventoryblur.name": "Размытие инвентаря",
+  "setting.theme.inventoryblur.desc": "Размывать мир за инвентарём выживания",
   "feature.keybind.name": "Привязка клавиш",
   "feature.keybind.desc": "Настроить привязки клавиш",
   "setting.keybind.openmenu.name": "Открыть меню",

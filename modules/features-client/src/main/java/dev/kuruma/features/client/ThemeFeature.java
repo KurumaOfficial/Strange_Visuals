@@ -74,6 +74,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .bool("soft", false);
     private final EnumSetting<MenuBlur> menuBlur = settings().in(appearance)
         .enumValue("menublur", MenuBlur.class, MenuBlur.STYLE);
+    private final BooleanSetting inventoryBlur = settings().in(appearance).bool("inventoryblur", false);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
         settings().in(clientColors).enumValue("colormode", ColorCount.class, ColorCount.SOLO);
@@ -216,6 +217,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public MenuBlur menuBlur() {
         return menuBlur.value();
+    }
+
+    @Override
+    public boolean inventoryBlur() {
+        return inventoryBlur.get();
     }
 
     /**

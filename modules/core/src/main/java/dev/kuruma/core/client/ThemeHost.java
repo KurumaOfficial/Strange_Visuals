@@ -29,6 +29,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public boolean inventoryBlur() {
+        return current.inventoryBlur();
+    }
+
+    @Override
     public int accent(int offset) {
         return current.accent(offset);
     }

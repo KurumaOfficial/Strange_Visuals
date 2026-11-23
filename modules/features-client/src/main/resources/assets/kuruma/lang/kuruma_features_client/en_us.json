@@ -1,4 +1,6 @@
 {
+  "setting.theme.inventoryblur.name": "Inventory blur",
+  "setting.theme.inventoryblur.desc": "Blur the world behind the survival inventory",
   "feature.keybind.name": "KeyBind",
   "feature.keybind.desc": "Configure key bindings",
   "setting.keybind.openmenu.name": "Open Menu",
