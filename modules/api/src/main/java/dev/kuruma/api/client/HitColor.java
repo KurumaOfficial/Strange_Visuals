@@ -1,0 +1,18 @@
+package dev.kuruma.api.client;
+
+import net.minecraft.world.entity.LivingEntity;
+
+/** Optional body tint for a living entity whose hit the local player confirmed. */
+public interface HitColor {
+
+    /** The active tint for this exact entity instance, or {@code null}. */
+    Flash forEntity(LivingEntity entity);
+
+    /** A short-lived tint shared with the entity's render snapshot. */
+    @FunctionalInterface
+    interface Flash {
+
+        /** Blends the model's RGB and keeps its original alpha. */
+        int tint(int argb);
+    }
+}

@@ -34,11 +34,17 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
     private static final FeatureCategory[] PREVIEW_ICONS = {FeatureCategory.CLIENT, FeatureCategory.HUD};
 
     private final Kit kit;
+    private final float rowHeight;
+    private final float headerHeight;
+    private final float minWidth;
     private boolean preview;
     private int count;
 
     HotKeysRenderer(Kit kit) {
         this.kit = kit;
+        rowHeight = kit.layout() == StrangeHudLayout.LEGACY ? ROW : 13;
+        headerHeight = kit.layout() == StrangeHudLayout.LEGACY ? HEADER : 17;
+        minWidth = kit.layout() == StrangeHudLayout.LEGACY ? MIN_WIDTH : 80;
     }
 
     private String name(HotKeysView view, int index) {
@@ -56,18 +62,18 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
         float nameBlock = 0;
         float keys = 0;
         for (int i = 0; i < count; i++) {
-            nameBlock = Math.max(nameBlock, Kit.width(SIZE, name(view, i)) + NAME_ICON_GAP + ROW_ICON);
-            keys = Math.max(keys, Kit.width(SIZE, key(view, i)));
+            nameBlock = Math.max(nameBlock, kit.width(SIZE, name(view, i)) + NAME_ICON_GAP + ROW_ICON);
+            keys = Math.max(keys, kit.width(SIZE, key(view, i)));
         }
         float rows = PAD_X + nameBlock + ICON_BIND_GAP + keys + PAD_X;
-        float header = view.showHeader() ? PAD_X + Kit.width(HEADER_SIZE, kit.tr("binds")) + 8 + HEADER_ICON + PAD_X : 0;
+        float header = view.showHeader() ? PAD_X + kit.width(HEADER_SIZE, kit.tr("binds")) + 8 + HEADER_ICON + PAD_X : 0;
         long now = System.currentTimeMillis();
         float rowsHeight = 0;
         for (int i = 0; i < count; i++) {
-            rowsHeight += ROW * grow(view, i, now);
+            rowsHeight += rowHeight * grow(view, i, now);
         }
-        box.size(Math.max(MIN_WIDTH, Math.max(rows, header)),
-            count == 0 ? 0 : (view.showHeader() ? HEADER : 0) + PAD_Y + rowsHeight + PAD_Y);
+        box.size(Math.max(minWidth, Math.max(rows, header)),
+            count == 0 ? 0 : (view.showHeader() ? headerHeight : 0) + PAD_Y + rowsHeight + PAD_Y);
     }
 
     private float grow(HotKeysView view, int index, long now) {
@@ -85,7 +91,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
         float y = box.y();
         float width = box.width();
         kit.clientRect(graphics, x, y, width, box.height(), opacity);
-        float header = kit.header(graphics, x, y, width, HEADER, kit.tr("binds"), Kit.KEYBOARD, kit.text(210, opacity),
+        float header = kit.header(graphics, x, y, width, headerHeight, kit.tr("binds"), Kit.KEYBOARD, kit.text(210, opacity),
             view.showHeader(), view.darkenHeader(), view.icons(), opacity);
         float rowY = y + header + PAD_Y;
         long now = System.currentTimeMillis();
@@ -101,22 +107,22 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
                 row(graphics, x, 0, width, name(view, i), key(view, i), category, opacity * (dim ? 0.55f : 1), view.icons());
                 graphics.pose().popMatrix();
             }
-            rowY += ROW * grow;
+            rowY += rowHeight * grow;
         }
     }
 
     private void row(GuiGraphics graphics, float x, float y, float width, String name, String key,
                      FeatureCategory category, float opacity, dev.kuruma.api.hud.HudIconStyle icons) {
-        float textY = y + ROW / 2 + 2.5f;
-        float keyX = x + width - PAD_X - Kit.width(SIZE, key);
+        float textY = y + rowHeight / 2 + 2.5f;
+        float keyX = x + width - PAD_X - kit.width(SIZE, key);
         float maxName = Math.max(10, keyX - (x + PAD_X) - ROW_ICON - NAME_ICON_GAP - ICON_BIND_GAP);
-        String shown = Kit.trim(name, maxName, SIZE);
-        Kit.text(graphics, SIZE, shown, x + PAD_X, textY, kit.text(220, opacity));
-        float iconX = x + PAD_X + Kit.width(SIZE, shown) + NAME_ICON_GAP;
+        String shown = kit.trim(name, maxName, SIZE);
+        kit.text(graphics, SIZE, shown, x + PAD_X, textY, kit.text(220, opacity));
+        float iconX = x + PAD_X + kit.width(SIZE, shown) + NAME_ICON_GAP;
         if (icons == null || icons.visible()) {
-            Kit.image(graphics, Kit.icon(category), iconX, y + ROW / 2 - ROW_ICON / 2, ROW_ICON, ROW_ICON,
+            Kit.image(graphics, Kit.icon(category), iconX, y + rowHeight / 2 - ROW_ICON / 2, ROW_ICON, ROW_ICON,
                 kit.iconTint(icons, kit.text(210, opacity), opacity, System.currentTimeMillis()));
         }
-        Kit.text(graphics, SIZE, key, keyX, textY, kit.text(170, opacity));
+        kit.text(graphics, SIZE, key, keyX, textY, kit.text(170, opacity));
     }
 }

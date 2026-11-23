@@ -1,0 +1,39 @@
+package dev.kuruma.hooks.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.kuruma.api.client.HitColor;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.hooks.HitColorRenderState;
+import dev.kuruma.hooks.RuntimeBridge;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Binds a known hit to its render snapshot and colours the base model's submission. */
+@Mixin(LivingEntityRenderer.class)
+abstract class LivingEntityRendererMixin {
+
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
+        at = @At("TAIL"))
+    private void kuruma$captureHitColor(LivingEntity entity, LivingEntityRenderState state, float partialTick, CallbackInfo ci) {
+        HitColor tint = RuntimeBridge.override(OverrideSlots.HIT_COLOR);
+        HitColor.Flash flash = tint == null || state.isInvisible || state.isInvisibleToPlayer ? null : tint.forEntity(entity);
+        ((HitColorRenderState) state).kuruma$hitColor(flash);
+        if (flash != null && state instanceof AvatarRenderState) {
+            state.hasRedOverlay = false;
+        }
+    }
+
+    @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;multiply(II)I"))
+    private int kuruma$tintBody(int argb, @Local(argsOnly = true) LivingEntityRenderState state) {
+        HitColor.Flash flash = ((HitColorRenderState) state).kuruma$hitColor();
+        return flash == null || state.isInvisible || state.isInvisibleToPlayer ? argb : flash.tint(argb);
+    }
+}

@@ -36,6 +36,14 @@ public interface ClientTheme {
     /** The colours of panels, text and outlines. */
     Palette palette();
 
+    default DesignPreset guiDesign() {
+        return DesignPreset.NATIVE;
+    }
+
+    default DesignPreset hudDesign() {
+        return DesignPreset.NATIVE;
+    }
+
     /**
      * A palette the player can pick, as a style's theme picker shows them (the Strange Legacy
      * style has a page of them). {@code nameKey} is a localisation key.

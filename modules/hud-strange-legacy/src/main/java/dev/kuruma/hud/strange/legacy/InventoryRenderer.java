@@ -50,7 +50,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
             if (view.darkenHeader()) {
                 kit.darkBand(graphics, x, y, WIDTH, 15, opacity);
             }
-            Kit.text(graphics, 5, kit.tr("inventory"), x + 7, y + 8.8f, kit.text(255, opacity));
+            kit.text(graphics, 5, kit.tr("inventory"), x + 7, y + 8.8f, kit.text(255, opacity));
             var icons = view.icons();
             if (icons == null || icons.visible()) {
                 Kit.image(graphics, Kit.INVENTORY, x + WIDTH - 7 - 8, y + 3.5f, 8, 8,
@@ -78,7 +78,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
             float gridY = y + 16;
             float gridWidth = 16 + 8 * 17;
             float gridHeight = 16 + 2 * 17;
-            Kit.text(graphics, 11, text, gridX + gridWidth / 2 - Kit.width(11, text) / 2, gridY + gridHeight / 2 + 5,
+            kit.text(graphics, 11, text, gridX + gridWidth / 2 - kit.width(11, text) / 2, gridY + gridHeight / 2 + 5,
                 kit.text(70, opacity));
         }
     }

@@ -3,6 +3,7 @@ package dev.kuruma.gui.soup;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.MultiSelect;
 import dev.kuruma.api.setting.MultiSelectSetting;
+import dev.kuruma.render.SurfaceLook;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +25,7 @@ final class MultiChoiceRow<E extends Enum<E>> extends SettingRow implements Drop
     private final StringBuilder joined = new StringBuilder();
     private MultiSelect<E> joinedFor;
     private String joinedLanguage;
+    private SurfaceLook joinedLook;
     private String joinedText = "";
     private String scrollingText = "";
     private float joinedWidth;
@@ -49,9 +51,11 @@ final class MultiChoiceRow<E extends Enum<E>> extends SettingRow implements Drop
             labels[i] = ui.lang.get(keys[i]);
         }
         MultiSelect<E> value = multi.value();
-        if (value != joinedFor || !ui.lang.language().equals(joinedLanguage)) {
+        SurfaceLook look = SoupColors.look();
+        if (value != joinedFor || !ui.lang.language().equals(joinedLanguage) || look != joinedLook) {
             joinedFor = value;
             joinedLanguage = ui.lang.language();
+            joinedLook = look;
             joined.setLength(0);
             for (E option : value.selected()) {
                 if (!joined.isEmpty()) {

@@ -76,7 +76,7 @@ public final class ItemThemesPage {
         List<ItemCatalog.Entry> entries = entries();
         if (entries.isEmpty()) {
             String text = screen.widgetText("no_match");
-            paint.text(Row.TEXT, text, x + CARD_WIDTH / 2 - MenuPaint.width(Row.TEXT, text) / 2, top + down + 12,
+            paint.text(Row.TEXT, text, x + CARD_WIDTH / 2 - paint.measure(Row.TEXT, text) / 2, top + down + 12,
                 MenuPaint.alpha(paint.text(), 127));
             return down + 20;
         }
@@ -90,15 +90,15 @@ public final class ItemThemesPage {
                 paint.border(x, cardY, CARD_WIDTH, CARD_HEIGHT, 5, 0.1f, MenuPaint.alpha(paint.text(), 150));
             }
             icon(paint, entry.stack(), x + 7, cardY + 7, 12);
-            paint.text(6, fit(entry.name(), 6, 150), x + 25, cardY + 12, paint.text());
+            paint.text(6, fit(paint, entry.name(), 6, 150), x + 25, cardY + 12, paint.text());
             ItemTheme theme = setting.value().get(entry.id());
             String badge = theme == null ? entry.id() : screen.lang(setting.themeKey(theme.theme()));
-            float badgeWidth = MenuPaint.width(4, badge);
+            float badgeWidth = paint.measure(4, badge);
             if (theme != null) {
                 paint.rect(x + 23, cardY + 14.5f, badgeWidth + 5.5f, 7, 3, 0x3300FF3A);
                 paint.text(4, badge, x + 26, cardY + 19.5f, 0xFF66E2CE);
             } else {
-                paint.text(4, fit(badge, 4, 170), x + 25, cardY + 20, MenuPaint.alpha(paint.text(), 127));
+                paint.text(4, fit(paint, badge, 4, 170), x + 25, cardY + 20, MenuPaint.alpha(paint.text(), 127));
             }
         }
         return down + entries.size() * STEP;
@@ -110,12 +110,12 @@ public final class ItemThemesPage {
         ItemCatalog.Entry entry = find(selected);
         if (entry != null) {
             icon(paint, entry.stack(), x + 7, y + 6, 14);
-            paint.text(6, fit(entry.name(), 6, 120), x + 26, y + 12, paint.text());
-            paint.text(4, fit(entry.id(), 4, 120), x + 26, y + 19.5f, MenuPaint.alpha(paint.text(), 127));
+            paint.text(6, fit(paint, entry.name(), 6, 120), x + 26, y + 12, paint.text());
+            paint.text(4, fit(paint, entry.id(), 4, 120), x + 26, y + 19.5f, MenuPaint.alpha(paint.text(), 127));
         }
         ItemTheme own = setting.value().get(selected);
         String state = screen.lang(own == null ? "items.global" : "items.own");
-        float stateWidth = MenuPaint.width(4, state);
+        float stateWidth = paint.measure(4, state);
         paint.rect(x + CARD_WIDTH - 8 - stateWidth - 5.5f, y + 8, stateWidth + 5.5f, 7, 3, own == null ? 0x33FFFFFF : 0x3300FF3A);
         paint.text(4, state, x + CARD_WIDTH - 8 - stateWidth - 2.75f, y + 13, own == null ? MenuPaint.alpha(paint.text(), 180) : 0xFF66E2CE);
         StrangeShaderTheme[] themes = StrangeShaderTheme.values();
@@ -138,7 +138,7 @@ public final class ItemThemesPage {
                 paint.border(chipX + 3, chipY + 3, 8, 8, 2, 0.1f, MenuPaint.alpha(paint.text(), 150));
                 name = screen.widgetText("items.global");
             }
-            paint.text(4, fit(name, 4, CHIP_WIDTH - 17), chipX + 14, chipY + 9, paint.text());
+            paint.text(4, fit(paint, name, 4, CHIP_WIDTH - 17), chipX + 14, chipY + 9, paint.text());
         }
     }
 
@@ -214,12 +214,12 @@ public final class ItemThemesPage {
         pose.popMatrix();
     }
 
-    private static String fit(String text, float size, float room) {
-        if (MenuPaint.width(size, text) <= room) {
+    private static String fit(MenuPaint paint, String text, float size, float room) {
+        if (paint.measure(size, text) <= room) {
             return text;
         }
         String cut = text;
-        while (cut.length() > 1 && MenuPaint.width(size, cut + "...") > room) {
+        while (cut.length() > 1 && paint.measure(size, cut + "...") > room) {
             cut = cut.substring(0, cut.length() - 1);
         }
         return cut + "...";

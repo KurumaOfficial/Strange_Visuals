@@ -159,9 +159,9 @@ class ConfigServiceTest {
 
         assertEquals(
             JsonParser.parseString("""
-                {"schemaVersion":3,"features":{
+                {"schemaVersion":%d,"features":{
                   "fog":{"enabled":true,"bind":-1,"settings":{"fogdistance":100.0,"customfogcolor":false}},
-                  "theme":{"settings":{"soft":false}}}}"""),
+                  "theme":{"settings":{"soft":false}}}}""".formatted(ConfigService.SCHEMA_VERSION)),
             written());
     }
 
@@ -275,7 +275,9 @@ class ConfigServiceTest {
 
     @Test
     void fileFromANewerSchemaIsNeverOverwritten() throws IOException {
-        String newer = "{\"schemaVersion\":4,\"features\":{\"fog\":{\"enabled\":true}}}";
+        String newer = """
+            {"schemaVersion":%d,"features":{"fog":{"enabled":true}}}
+            """.formatted(ConfigService.SCHEMA_VERSION + 1);
         Client client = start(newer);
 
         assertTrue(client.config.isReadOnly());

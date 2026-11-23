@@ -3,8 +3,8 @@ plugins {
 }
 
 kurumaModule {
-    displayName.set("Kuruma HUD: Strange Legacy")
-    description.set("The Strange Legacy HUD style: the HUD of Strange Visuals 1.6.0.")
+    displayName.set("Kuruma HUD: Strange")
+    description.set("Strange Legacy, Strange 2.0 and Strange Classic HUD layouts.")
 }
 
 dependencies {

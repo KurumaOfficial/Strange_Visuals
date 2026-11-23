@@ -49,6 +49,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
         boolean beneficial;
         boolean ending;
         int ticks;
+        int fullDuration;
 
         Entry(Holder<MobEffect> effect, long now) {
             this.effect = effect;
@@ -147,6 +148,9 @@ public final class PotionsFeature extends Feature implements PotionsView {
         String level = amplifier <= 0 ? "" : " " + (roman.get() ? roman(amplifier + 1) : Integer.toString(amplifier + 1));
         entry.label = name + level;
         int ticks = active.getDuration();
+        if (entry.fullDuration <= 0 || ticks > entry.ticks) {
+            entry.fullDuration = ticks;
+        }
         entry.ticks = active.isInfiniteDuration() ? -1 : ticks;
         int minutes = ticks / 1200;
         entry.duration = active.isInfiniteDuration() || minutes > 60
@@ -205,6 +209,15 @@ public final class PotionsFeature extends Feature implements PotionsView {
     @Override
     public int ticksLeft(int index) {
         return entries.get(index).ticks;
+    }
+
+    @Override
+    public float durationProgress(int index) {
+        return progress(entries.get(index));
+    }
+
+    private static float progress(Entry entry) {
+        return entry.ticks < 0 ? 1 : Math.clamp((float) entry.ticks / Math.max(1, entry.fullDuration), 0, 1);
     }
 
     @Override
@@ -288,6 +301,11 @@ public final class PotionsFeature extends Feature implements PotionsView {
         @Override
         public int ticksLeft(int index) {
             return entry(index).ticks;
+        }
+
+        @Override
+        public float durationProgress(int index) {
+            return progress(entry(index));
         }
 
         @Override

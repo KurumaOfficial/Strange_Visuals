@@ -49,9 +49,9 @@ final class BossBarsRenderer implements HudRenderer<BossBarsView> {
     private void card(GuiGraphics graphics, float x, float y, String name, float progress, float opacity) {
         progress = Math.max(0, Math.min(1, progress));
         kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
-        Kit.text(graphics, SIZE, Kit.trim(name, WIDTH - 62, SIZE), x + 8, y + 9, kit.text(225, opacity));
+        kit.text(graphics, SIZE, kit.trim(name, WIDTH - 62, SIZE), x + 8, y + 9, kit.text(225, opacity));
         String percent = Math.round(progress * 100) + "%";
-        Kit.text(graphics, SIZE, percent, x + WIDTH - 8 - Kit.width(SIZE, percent), y + 9, kit.text(165, opacity));
+        kit.text(graphics, SIZE, percent, x + WIDTH - 8 - kit.width(SIZE, percent), y + 9, kit.text(165, opacity));
         float barWidth = WIDTH - 16;
         Kit.round(graphics, x + 8, y + 18, barWidth, 6, 2, kit.background(210, opacity));
         if (progress > 0) {

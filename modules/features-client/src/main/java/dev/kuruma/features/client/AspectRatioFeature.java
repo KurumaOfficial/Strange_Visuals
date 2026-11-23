@@ -17,8 +17,8 @@ import java.util.function.Consumer;
  *
  * <p>The reference's {@code AspectRatio} module: either a preset (16:9 by default) or a free factor
  * from 0.5 to 1.5 (default 1.0), which is used as the ratio itself. The ratio goes into the
- * {@link OverrideSlots#ASPECT_RATIO} slot. Strange and System each expose their own adjustable
- * ratio as a preset.
+ * {@link OverrideSlots#ASPECT_RATIO} slot. Strange, System and Linken each expose their own
+ * adjustable ratio as a preset.
  */
 public final class AspectRatioFeature extends Feature {
 
@@ -33,6 +33,9 @@ public final class AspectRatioFeature extends Feature {
     private final FloatSetting stretchStrength = settings().in(group)
         .when(() -> usePreset.get() && preset.value() == AspectPreset.SYSTEM)
         .floating("stretchstrength", 1.0f, 0.1f, 10.0f, 1);
+    private final FloatSetting linkenRatio = settings().in(group)
+        .when(() -> usePreset.get() && preset.value() == AspectPreset.LINKEN)
+        .steppedFloat("linkenratio", 1.75f, 0.1f, 5.0f, 0.05f);
     private final Consumer<Object> applyListener = value -> apply();
     private Overrides overrides;
 
@@ -48,6 +51,7 @@ public final class AspectRatioFeature extends Feature {
         factor.addListener(applyListener);
         customRatio.addListener(applyListener);
         stretchStrength.addListener(applyListener);
+        linkenRatio.addListener(applyListener);
         apply();
     }
 
@@ -58,6 +62,7 @@ public final class AspectRatioFeature extends Feature {
         factor.removeListener(applyListener);
         customRatio.removeListener(applyListener);
         stretchStrength.removeListener(applyListener);
+        linkenRatio.removeListener(applyListener);
         if (overrides != null) {
             overrides.clear(OverrideSlots.ASPECT_RATIO);
         }
@@ -72,6 +77,7 @@ public final class AspectRatioFeature extends Feature {
         return switch (preset.value()) {
             case CUSTOM -> customRatio.get();
             case SYSTEM -> stretchStrength.get();
+            case LINKEN -> linkenRatio.get();
             default -> preset.value().ratio();
         };
     }

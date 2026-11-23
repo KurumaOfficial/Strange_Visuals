@@ -21,6 +21,10 @@ public interface PotionsView extends HudView {
     /** Ticks left of effect {@code index}; {@code -1} for an endless effect. */
     int ticksLeft(int index);
 
+    /** Fraction remaining since this effect was first observed or last extended, 0..1. */
+    default float durationProgress(int index) {
+        return ticksLeft(index) != 0 ? 1 : 0;
+    }
 
     boolean showHeader();
 

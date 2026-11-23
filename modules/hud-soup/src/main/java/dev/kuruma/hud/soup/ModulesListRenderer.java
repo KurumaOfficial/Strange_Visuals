@@ -60,7 +60,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
 
     @Override
     public void draw(GuiGraphics graphics, ModulesListView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         long nanos = System.nanoTime();
         float frameTicks = lastFrame == 0 ? 1 : Math.min(20, (nanos - lastFrame) / 50_000_000f);
@@ -102,7 +102,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         boolean right = box.x() > screenWidth / 2f;
         boolean strip = view.sideLine();
         float total = box.width();
-        int accent = theme.accent();
+        int accent = SoupPalette.accent(theme);
         for (int row = 0; row < order.size(); row++) {
             int index = order.get(row);
             String name = view.name(index);

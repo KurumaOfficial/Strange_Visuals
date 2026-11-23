@@ -48,8 +48,8 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         this.kit = kit;
     }
 
-    private static float cardWidth(String name) {
-        return Kit.width(SIZE, name) + 24;
+    private float cardWidth(String name) {
+        return kit.width(SIZE, name) + 24;
     }
 
     @Override
@@ -70,7 +70,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         }
         placeholder = count == 0 && !view.placeholder().isEmpty();
         if (placeholder) {
-            float width = Kit.width(SIZE, view.placeholder()) + 12;
+            float width = kit.width(SIZE, view.placeholder()) + 12;
             box.size(width, ITEM_HEIGHT);
             return;
         }
@@ -122,11 +122,11 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
             if (view.showBackground()) {
                 kit.clientRect(graphics, box.x(), y, box.width(), ITEM_HEIGHT, box.opacity());
             }
-            Kit.text(graphics, SIZE, view.placeholder(), box.x() + 6, y + 8.65f, kit.text(220, box.opacity()));
+            kit.text(graphics, SIZE, view.placeholder(), box.x() + 6, y + 8.65f, kit.text(220, box.opacity()));
             return;
         }
         boolean strip = view.sideLine();
-        int accent = kit.theme().accent();
+        int accent = kit.accent();
         for (int row = 0; row < count; row++) {
             int index = order[row];
             String name = preview ? view.candidates().get(index) : view.name(index);
@@ -151,7 +151,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
                 textColor = Kit.with(tint, 230, opacity);
             }
             Kit.image(graphics, Kit.icon(category), content + 4.5f, y + 2.7f, ICON, ICON, kit.text(210, opacity));
-            Kit.text(graphics, SIZE, name, content + 14.5f, y + 8.65f, textColor);
+            kit.text(graphics, SIZE, name, content + 14.5f, y + 8.65f, textColor);
             y += ITEM_STEP;
         }
     }

@@ -40,7 +40,7 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void draw(GuiGraphics graphics, ScoreboardView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         float x = box.x();
         float y = box.y();
         float width = box.width();

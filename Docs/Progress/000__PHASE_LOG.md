@@ -6,12 +6,13 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 310 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 359 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
-| Стили GUI: `soup`, `strange_legacy`, `strange_beta`, `system` | паритет под гейтом (ADR-0026, ADR-0069) | снимки `evidence/overlays-2026-11-21/` и `evidence/2026-11-23/strange-beta-gui/` |
-| Стили HUD: `soup`, `strange_legacy`, `system` | все три, паритет под гейтом | снимки, ADR-0028; HUD SOUP проверен на Windows (`windows_hud_world.png`), замеры A/B на реальном GPU в `Docs/perf/2026-11-16.md` |
+| Стили GUI: `soup`, `strange_legacy`, `strange_beta`, `system` | независимый выбор дизайна в SOUP и Strange, общий знак клиента (ADR-0072, 0073) | [кадры смены дизайна](../evidence/2026-11-23/layout-design/) |
+| Стили HUD: `soup`, `strange_legacy`, `strange_2`, `strange_classic`, `system` | пять раскладок, независимый дизайн в SOUP и Strange (ADR-0075), паритет под гейтом | [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png), [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png) |
+| Локальный MCP | пять инструментов для Minecraft и настроек Kuruma (ADR-0074) | изменение и возврат лимита FPS и `aspectratio.usepreset` в игровой сессии, запись обоих файлов и закрытие порта при выходе |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
@@ -1758,3 +1759,25 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   Проверили отображение в Strange Legacy, System и SOUP. В `build`
   прошли 310 тестов, четыре гейта и проверка 15 вложенных модулей.
   [Снимок отдельных слотов](../evidence/2026-11-23/potion-slots.png)
+
+## 2026-11-23 — Strange HUD, дизайн и MCP
+
+- В одном мире переключили оформление Strange Beta и SOUP HUD, затем
+  переключили раскладку Strange 2.0 HUD на Strange Classic. Проверили
+  четыре капсулы зелий, их перетаскивание и сохранение координат, хотбар,
+  вторую руку, бинды и общий знак клиента. Начальные позиции новых
+  капсул теперь оставляют место для высокой раскладки. [Замеры](../perf/2026-11-23.md#игровая-проба-strange-20-hud-и-strange-classic)
+- После удара в выживании сняли замороженную модель и разлёт Shatter.
+  [Модель](../evidence/2026-11-23/layout-design/shatter-frozen-model.png) ·
+  [Осколки](../evidence/2026-11-23/layout-design/shatter-fragments.png)
+- Добавили функции Linken по [сверке](../FEATURE_POOL/linken.md).
+  Тесты профилей покрывают переключение между сохранениями схем 1–3
+  и текущей схемой 4. В клиенте проверили обновление конфига с версии 3,
+  старт включённого Smooth Interface и перенос стака в инвентаре.
+  [Цвет попадания в игре](../evidence/2026-11-23/layout-design/hit-color.png)
+- В одной игровой сессии MCP подтвердил запись и возврат `maxFps` в
+  `options.txt` и `aspectratio.usepreset` в `client.json`. Запросы
+  с неверными значениями отклонены. После закрытия Minecraft порт
+  перестал слушать. [Руководство](../MCP.md)
+- Итоговая сборка прошла 359 тестов, проверку происхождения, паритета
+  стилей и состава 15 вложенных модулей.

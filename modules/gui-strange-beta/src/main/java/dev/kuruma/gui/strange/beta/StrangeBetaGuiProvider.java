@@ -17,6 +17,11 @@ public final class StrangeBetaGuiProvider implements GuiThemeProvider {
     }
 
     private static final class Theme implements GuiTheme {
+        @Override
+        public boolean supportsDesign() {
+            return true;
+        }
+
         private final GuiOverlayRenderer overlays = new MenuOverlays(new BetaPaint(), null);
 
         @Override

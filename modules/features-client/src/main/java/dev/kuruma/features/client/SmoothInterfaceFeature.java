@@ -12,7 +12,9 @@ import java.util.function.DoubleUnaryOperator;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fStack;
 
 /**
  * Strange Visuals' Smooth Interface ("Плавный интерфейс"): the player list unfolds from the top and
@@ -79,15 +81,20 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
     private final BooleanSetting smoothCamera = settings().bool("smoothcamera", true);
     private final BooleanSetting smoothChat = settings().bool("smoothchat", true);
     private final IntSetting chatSpeed = settings().when(() -> smoothChat.get()).integer("chatspeed", 400, 160, 900);
+    private final BooleanSetting smoothInventory = settings().bool("smoothinventory", false);
 
     private final Motion tab = new Motion();
     private final Motion chat = new Motion();
     private final Motion perspective = new Motion();
+    private final InventoryItemMotion inventory = new InventoryItemMotion();
+    private Screen inventoryScreen;
     private Overrides overrides;
     private boolean tabDown;
+    private boolean perspectiveInitialized;
 
     public SmoothInterfaceFeature() {
         super("smoothinterface", FeatureCategory.HUD);
+        smoothInventory.addListener(ignored -> resetInventory());
     }
 
     @Override
@@ -95,7 +102,10 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         overrides = services.require(Overrides.class);
         tab.set(0);
         chat.set(0);
-        perspective.set(Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON ? 0 : 1);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft != null && minecraft.options != null) {
+            updatePerspective(minecraft.options.getCameraType());
+        }
         overrides.set(OverrideSlots.INTERFACE_MOTION, this);
     }
 
@@ -105,11 +115,20 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
             overrides.clear(OverrideSlots.INTERFACE_MOTION);
         }
         overrides = null;
+        tabDown = false;
+        perspectiveInitialized = false;
+        resetInventory();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null || minecraft.options == null) {
+            return;
+        }
+        if (inventoryScreen != null && inventoryScreen != minecraft.screen) {
+            resetInventory();
+        }
         if (smoothChat.get()) {
             boolean open = minecraft.screen instanceof ChatScreen;
             double seconds = chatSpeed.get() / 1000.0;
@@ -121,11 +140,17 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
             tab.towards(tabDown ? 1 : 0, tabDown ? Math.max(0.22, seconds) : Math.max(0.18, seconds * 0.70),
                 tabDown ? EXPO_OUT : QUAD_OUT);
         }
-        boolean firstPerson = minecraft.options.getCameraType() == CameraType.FIRST_PERSON;
-        if (smoothCamera.get()) {
-            perspective.towards(firstPerson ? 0 : 1, firstPerson ? 0.18 : 0.34, firstPerson ? CUBIC_OUT : CIRC_OUT);
-        } else {
+        updatePerspective(minecraft.options.getCameraType());
+    }
+
+    /** Seeds the transition from the first camera type available after each enable. */
+    void updatePerspective(CameraType type) {
+        boolean firstPerson = type == CameraType.FIRST_PERSON;
+        if (!perspectiveInitialized || !smoothCamera.get()) {
             perspective.set(firstPerson ? 0 : 1);
+            perspectiveInitialized = true;
+        } else {
+            perspective.towards(firstPerson ? 0 : 1, firstPerson ? 0.18 : 0.34, firstPerson ? CUBIC_OUT : CIRC_OUT);
         }
     }
 
@@ -186,7 +211,47 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
 
     @Override
     public float cameraDistance() {
-        return smoothCamera.get() ? clamp(perspective.value()) : 1;
+        return perspectiveInitialized && smoothCamera.get() ? clamp(perspective.value()) : 1;
+    }
+
+    @Override
+    public boolean inventoryFrame(Screen screen, int focusedSlot, boolean carrying) {
+        if (!smoothInventory.get()) {
+            return false;
+        }
+        useInventory(screen);
+        inventory.frame(focusedSlot, carrying, System.nanoTime());
+        return true;
+    }
+
+    @Override
+    public void inventorySlotClicked(Screen screen, int slot) {
+        if (smoothInventory.get()) {
+            useInventory(screen);
+            inventory.press(slot, System.nanoTime());
+        }
+    }
+
+    @Override
+    public boolean pushInventoryItem(Matrix3x2fStack pose, int slot, float x, float y) {
+        float scale = slot == -1 ? inventory.cursorScale() : inventory.slotScale(slot);
+        if (scale == 1.0f) {
+            return false;
+        }
+        pose.pushMatrix().translate(x, y).scale(scale).translate(-x, -y);
+        return true;
+    }
+
+    private void useInventory(Screen screen) {
+        if (inventoryScreen != screen) {
+            inventory.reset();
+            inventoryScreen = screen;
+        }
+    }
+
+    private void resetInventory() {
+        inventory.reset();
+        inventoryScreen = null;
     }
 
     private static float clamp(double value) {

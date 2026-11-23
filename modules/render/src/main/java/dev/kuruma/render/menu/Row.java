@@ -78,12 +78,12 @@ public abstract class Row {
     }
 
     /** The name, cut so it does not run under the control at {@code room} units. */
-    String fittedName(float room) {
+    String fittedName(MenuPaint paint, float room) {
         String name = name();
-        if (MenuPaint.width(TEXT, name) <= room) {
+        if (paint.measure(TEXT, name) <= room) {
             return name;
         }
-        while (name.length() > 1 && MenuPaint.width(TEXT, name + "...") > room) {
+        while (name.length() > 1 && paint.measure(TEXT, name + "...") > room) {
             name = name.substring(0, name.length() - 1);
         }
         return name + "...";

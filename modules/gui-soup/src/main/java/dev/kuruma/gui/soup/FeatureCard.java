@@ -6,6 +6,7 @@ import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.SurfaceLook;
 import java.util.ArrayList;
 import java.util.List;
 import org.lwjgl.glfw.GLFW;
@@ -36,6 +37,7 @@ final class FeatureCard {
     private boolean binding;
     private int shownBind = Integer.MIN_VALUE;
     private boolean shownBinding;
+    private SurfaceLook shownLook;
     private String bindTag = "";
     private float bindWidth;
     private float settingsHeight;
@@ -106,9 +108,11 @@ final class FeatureCard {
             height = Math.round(base() + settingsHeight * fold.value());
         }
         int code = catalog.bind(feature.id());
-        if (code != shownBind || binding != shownBinding) {
+        SurfaceLook look = SoupColors.look();
+        if (code != shownBind || binding != shownBinding || look != shownLook) {
             shownBind = code;
             shownBinding = binding;
+            shownLook = look;
             String name = BindNames.name(code);
             bindTag = binding ? "(" + name + ") ..." : name;
             bindWidth = Ui.width(BIND_SIZE, bindTag);

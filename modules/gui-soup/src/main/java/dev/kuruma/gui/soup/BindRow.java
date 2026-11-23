@@ -2,6 +2,7 @@ package dev.kuruma.gui.soup;
 
 import dev.kuruma.api.setting.KeyBindSetting;
 import org.lwjgl.glfw.GLFW;
+import dev.kuruma.render.SurfaceLook;
 
 /** A key: name and a tag with the key's name; click the row, then press a key or Delete. */
 final class BindRow extends SettingRow {
@@ -12,6 +13,7 @@ final class BindRow extends SettingRow {
     private boolean binding;
     private int shownCode = Integer.MIN_VALUE;
     private boolean shownBinding;
+    private SurfaceLook shownLook;
     private String tag = "";
     private float tagWidth;
 
@@ -22,9 +24,11 @@ final class BindRow extends SettingRow {
 
     @Override
     void measure(Ui ui) {
-        if (bind.get() != shownCode || binding != shownBinding) {
+        SurfaceLook look = SoupColors.look();
+        if (bind.get() != shownCode || binding != shownBinding || look != shownLook) {
             shownCode = bind.get();
             shownBinding = binding;
+            shownLook = look;
             String name = BindNames.name(shownCode);
             tag = binding ? "(" + name + ") ..." : name;
             tagWidth = Ui.width(TAG_TEXT, tag) - 2;

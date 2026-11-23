@@ -1,0 +1,109 @@
+# Локальный MCP для Minecraft
+
+Kuruma открывает MCP-подключение к работающему клиенту Minecraft 1.21.11. Через него можно прочитать
+настройки видео и FPS, изменить настройку Minecraft и сохранить её в `options.txt`. Для выбранных
+функций Kuruma можно проверить включённость и изменить параметры в конфигурации мода.
+
+## Запуск и подключение
+
+Установите `KURUMA_MCP_TOKEN` в окружении процесса Minecraft. Без этой переменной сервер выключен.
+Токен должен содержать от 32 до 128 символов `A–Z`, `a–z`, `0–9`, `_` или `-`. Для запуска из репозитория
+в PowerShell 7 сгенерируйте токен и передайте его через окружение:
+
+```powershell
+$env:KURUMA_MCP_TOKEN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+.\gradlew.bat :devrun:runClient
+```
+
+Передайте то же значение доверенному MCP-клиенту. В графическом лаунчере запускайте сам лаунчер из
+окружения с этой переменной. При занятом порте задайте `KURUMA_MCP_PORT` в диапазоне 1024–65535 перед
+запуском Minecraft и укажите тот же порт в MCP-клиенте.
+
+| Параметр | Значение |
+|---|---|
+| URL | `http://127.0.0.1:32187/mcp` |
+| Транспорт | Streamable HTTP |
+| Авторизация | `Authorization: Bearer <KURUMA_MCP_TOKEN>` |
+| Версии MCP | `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26` |
+
+Сервер слушает только IPv4 loopback. Права одного токена позволяют как читать, так и менять доступные
+настройки. Чтобы отозвать этот доступ, перезапустите Minecraft с новым токеном либо без переменной.
+На сервере используется один HTTP-адрес и JSON-ответы. Статическая авторизация подходит клиентам,
+которые умеют отправлять Bearer-токен. [Спецификация Streamable HTTP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) ·
+[Спецификация Streamable HTTP 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+
+Java-среда должна содержать модуль `jdk.httpserver`. Если журнал запуска на Windows показывает
+`Unable to establish loopback connection` или ошибку сокета в `sun.nio.ch.UnixDomainSockets`, задайте
+параметр JVM `-Djdk.net.unixdomain.tmpdir=<путь>` с коротким существующим каталогом для временных файлов.
+
+## Инструменты
+
+| Инструмент | Результат |
+|---|---|
+| `minecraft_get_video_settings` | Текущее значение, тип и допустимый диапазон, шаг или список значений каждой настройки |
+| `minecraft_get_performance` | Последнее значение FPS, признак открытого мира и эффективная дальность прорисовки с учётом ограничения сервера |
+| `minecraft_set_video_setting` | Принимает `setting` и `value`, возвращает предыдущее и новое значения, признаки изменения и сохранения |
+| `kuruma_get_feature_settings` | Состояние включения доступных функций Kuruma, текущие и исходные значения параметров, их типы и доступность записи |
+| `kuruma_set_feature_setting` | Принимает `feature`, `setting` и `value`, возвращает предыдущее и фактическое значения и состояние сохранения |
+
+Доступны дальность прорисовки и симуляции, ограничение FPS, VSync, облака и их дальность, частицы,
+тени и дальность сущностей, ambient occlusion, прозрачность листвы, улучшенная прозрачность,
+виньетка, смешивание биомов, радиус осадков и приоритет обновления чанков. Для возврата к старому
+значению повторите вызов изменения с `previous_value`. При включённой «Оптимизации» чтение показывает
+текущие значения с учётом временных переопределений, а сохранение видеонастроек доступно после
+выключения этого модуля. Minecraft сохраняет `options.txt` целиком, поэтому иначе временные значения
+тоже попадут в файл. FPS в меню и в мире измеряется в разных условиях. MCP возвращает текущее
+показание Minecraft.
+
+Ответ `persisted: true` подтверждает, что после ванильной записи выбранное значение прочиталось
+из `options.txt`. Проверка охватывает одну строку. При сбое записи после этой строки часть
+остальных настроек может быть потеряна. Если изменённое значение не удалось подтвердить, MCP
+пытается восстановить прежнее значение в клиенте и повторно сохранить файл.
+
+Для Kuruma открыты отдельные логические, дробные и перечисляемые настройки `aspectratio`,
+`optimization` и `screenfilters`. `kuruma_get_feature_settings` показывает установленные функции и
+точные идентификаторы параметров. Запись доступна для видимых настроек и конфигурации с разрешёнными
+изменениями. Числа должны попадать в диапазон параметра. Если у него задан шаг, используется то же
+округление, что в GUI. Включённость функций доступна для чтения.
+
+Например, аргументы `{"feature":"aspectratio","setting":"usepreset","value":true}` выбирают режим
+пресета. После изменения ответ содержит `persistence: "scheduled"`, а `client.json` и активный профиль
+сохраняются через обычный цикл конфигурации Kuruma. Состояние `scheduled` означает постановку изменения
+на сохранение. При повторном вызове с тем же итоговым значением ответ содержит `"unchanged"`.
+
+## Проверка из PowerShell
+
+Запустите Minecraft с токеном и выполните команды из другой вкладки PowerShell с тем же значением
+`KURUMA_MCP_TOKEN`. Для старой версии протокола достаточно `initialize`, затем
+`notifications/initialized` и вызова инструмента:
+
+```powershell
+$mcpUrl = 'http://127.0.0.1:32187/mcp'
+$mcpHeaders = @{
+    Authorization = "Bearer $env:KURUMA_MCP_TOKEN"
+    Accept = 'application/json, text/event-stream'
+}
+
+function Invoke-KurumaMcp ($Message) {
+    Invoke-RestMethod -Uri $mcpUrl -Method Post -Headers $mcpHeaders `
+        -ContentType 'application/json' -Body ($Message | ConvertTo-Json -Depth 8 -Compress)
+}
+
+$mcpInit = Invoke-KurumaMcp @{
+    jsonrpc = '2.0'; id = 1; method = 'initialize'
+    params = @{
+        protocolVersion = '2025-11-25'; capabilities = @{}
+        clientInfo = @{ name = 'powershell'; version = '1' }
+    }
+}
+$mcpHeaders['MCP-Protocol-Version'] = $mcpInit.result.protocolVersion
+Invoke-KurumaMcp @{ jsonrpc = '2.0'; method = 'notifications/initialized' } | Out-Null
+$mcpVideo = Invoke-KurumaMcp @{
+    jsonrpc = '2.0'; id = 2; method = 'tools/call'
+    params = @{ name = 'minecraft_get_video_settings' }
+}
+$mcpVideo.result.structuredContent.settings.max_fps
+```
+
+Изменить ограничение можно инструментом `minecraft_set_video_setting` с аргументами
+`{"setting":"max_fps","value":120}`. Значение `260` в этом поле означает «Без ограничений».

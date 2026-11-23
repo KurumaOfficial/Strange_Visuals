@@ -6,7 +6,6 @@ import dev.kuruma.api.hud.ItemOverlayView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
-import dev.kuruma.render.Fonts;
 import java.util.Locale;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -38,7 +37,7 @@ final class SoupItemDecorator implements ItemDecorator {
         int[] colors = view.barColors();
         int color;
         if (colors.length == 0) {
-            color = theme.accent() | 0xFF000000;
+            color = SoupPalette.accent(theme) | 0xFF000000;
         } else if (view.barColorFlow() == ItemOverlayView.ColorFlow.WAVE) {
             color = wave(colors, System.currentTimeMillis()) | 0xFF000000;
         } else {
@@ -62,11 +61,12 @@ final class SoupItemDecorator implements ItemDecorator {
         if (view.countPrefix() && text == null) {
             shown = "x" + shown;
         }
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         int color = view.countColor() != 0 ? view.countColor() : SoupPalette.text(1);
         if (view.countFont()) {
-            int textX = x + 17 - (int) Fonts.width(FontFamily.INTER_BOLD, 9, shown);
-            Draw.text(graphics, FontFamily.INTER_BOLD, 9, shown, textX, y + 10 - 3, color);
+            var look = SoupPalette.look();
+            int textX = x + 17 - (int) look.width(FontFamily.INTER_BOLD, 9, shown);
+            look.text(graphics, FontFamily.INTER_BOLD, 9, shown, textX, y + 10 - 3, color);
         } else {
             graphics.drawString(font, shown, x + 17 - font.width(shown), y + 9, color, true);
         }
@@ -78,7 +78,7 @@ final class SoupItemDecorator implements ItemDecorator {
         if (!view.customCooldown() || progress <= 0) {
             return false;
         }
-        int base = view.cooldownColorMode() == ItemOverlayView.ColorMode.CUSTOM ? view.cooldownColor() : theme.accent();
+        int base = view.cooldownColorMode() == ItemOverlayView.ColorMode.CUSTOM ? view.cooldownColor() : SoupPalette.accent(theme);
         int color = base & 0x00FFFFFF | Math.round(Math.clamp(view.cooldownAlpha(), 0, 1) * 255) << 24;
         if (progress >= 0.01f) {
             if (view.cooldownStyle() == ItemOverlayView.CooldownStyle.RING) {
@@ -92,8 +92,10 @@ final class SoupItemDecorator implements ItemDecorator {
         if (view.cooldownNumber()) {
             // The reference prints the fraction left, not seconds.
             String number = String.format(Locale.ROOT, "%.1f", progress);
-            SoupPalette.use(theme.palette());
-            Draw.centeredText(graphics, FontFamily.INTER_BOLD, 7, number, x + 8, y + 8 - 3, SoupPalette.text(1));
+            SoupPalette.use(theme);
+            var look = SoupPalette.look();
+            float textX = x + 8 - look.width(FontFamily.INTER_BOLD, 7, number) / 2;
+            look.text(graphics, FontFamily.INTER_BOLD, 7, number, textX, y + 8 - 3, SoupPalette.text(1));
         }
         return true;
     }

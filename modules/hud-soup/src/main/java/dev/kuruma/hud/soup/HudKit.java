@@ -7,6 +7,8 @@ import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
+import dev.kuruma.render.Fonts;
+import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** Drawing conventions the reference's HUD elements share. */
@@ -24,6 +26,16 @@ final class HudKit {
      */
     static void panel(GuiGraphics graphics, float x, float y, float width, float height,
                       float topLeft, float topRight, float bottomRight, float bottomLeft, int tint, float opacity) {
+        SurfaceLook look = SoupPalette.look();
+        if (look != SurfaceLook.SOUP) {
+            if (look == SurfaceLook.STRANGE) {
+                Draw.frosted(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
+                    Argb.fade(0x287A99EE, opacity));
+            }
+            look.panel(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
+                Argb.fade(tint, opacity), SoupPalette.outline(opacity, 1));
+            return;
+        }
         Draw.frosted(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, Argb.fade(tint, opacity));
         Draw.bordered(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, 2, 1,
             0, 0, 0, 0, Argb.fade(SoupPalette.outline(1, 1), opacity));
@@ -31,35 +43,36 @@ final class HudKit {
 
     /** Text in the reference's font size {@code size} (twice the GUI size), regular weight. */
     static void text(GuiGraphics graphics, float size, String text, float x, float y, int color) {
-        Draw.text(graphics, FontFamily.INTER, size * 0.5f, text, x, y - TEXT_RISE, color);
+        SoupPalette.look().text(graphics, FontFamily.INTER, size * 0.5f, text, x, y - TEXT_RISE, color);
     }
 
     /** Bold text in the reference's font size {@code size}. */
     static void boldText(GuiGraphics graphics, float size, String text, float x, float y, int color) {
-        Draw.text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text, x, y - TEXT_RISE, color);
+        SoupPalette.look().text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text, x, y - TEXT_RISE, color);
     }
 
     static float boldWidth(float size, String text) {
-        return dev.kuruma.render.Fonts.width(FontFamily.INTER_BOLD, size * 0.5f, text);
+        return SoupPalette.look().width(FontFamily.INTER_BOLD, size * 0.5f, text);
     }
 
     /** Styled bold text: runs take their style's colour, the rest {@code color}. */
     static void styled(GuiGraphics graphics, float size, net.minecraft.network.chat.Component text,
                        float x, float y, int color) {
-        Draw.text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text.getVisualOrderText(), x, y - TEXT_RISE, color);
+        Draw.text(graphics, SoupPalette.look().font(FontFamily.INTER_BOLD), size * 0.5f,
+            text.getVisualOrderText(), x, y - TEXT_RISE, color);
     }
 
     static float styledWidth(float size, net.minecraft.network.chat.Component text) {
-        return dev.kuruma.render.Fonts.width(FontFamily.INTER_BOLD, size * 0.5f, text.getVisualOrderText());
+        return Fonts.width(SoupPalette.look().font(FontFamily.INTER_BOLD), size * 0.5f, text.getVisualOrderText());
     }
 
     /** Height of one line of the reference's font size {@code size}, in the reference's half pixels. */
     static float cell(float size) {
-        return dev.kuruma.render.Fonts.lineHeight(FontFamily.INTER_BOLD, size * 0.5f) * 2;
+        return Fonts.lineHeight(SoupPalette.look().font(FontFamily.INTER_BOLD), size * 0.5f) * 2;
     }
 
     static float width(float size, String text) {
-        return dev.kuruma.render.Fonts.width(FontFamily.INTER, size * 0.5f, text);
+        return SoupPalette.look().width(FontFamily.INTER, size * 0.5f, text);
     }
 
     /**
@@ -70,7 +83,7 @@ final class HudKit {
         if (!icons.colored()) {
             return SoupPalette.text(1);
         }
-        int accent = theme.accent();
+        int accent = SoupPalette.accent(theme);
         if (!icons.gradient()) {
             return accent;
         }

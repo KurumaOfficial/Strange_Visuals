@@ -75,6 +75,35 @@ class AspectRatioFeatureTest {
     }
 
     @Test
+    void linkenUsesItsOwnRatioRangeAndStep() {
+        AspectRatioFeature feature = new AspectRatioFeature();
+        Setting<Float> linkenRatio = setting(feature, "linkenratio");
+        Setting<AspectPreset> preset = setting(feature, "preset");
+        feature.onEnable(services);
+        assertFalse(linkenRatio.isVisible());
+        setting(feature, "stretchstrength").set(2.6f);
+        setting(feature, "usepreset").set(true);
+        preset.set(AspectPreset.LINKEN);
+        assertTrue(linkenRatio.isVisible());
+        assertEquals(1.75f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        linkenRatio.set(1.77f);
+        assertEquals(1.75f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        linkenRatio.set(1.78f);
+        assertEquals(1.8f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        linkenRatio.set(0f);
+        assertEquals(0.1f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        linkenRatio.set(8.0f);
+        assertEquals(5.0f, overrides.get(OverrideSlots.ASPECT_RATIO));
+
+        preset.set(AspectPreset.SYSTEM);
+        assertFalse(linkenRatio.isVisible());
+        assertEquals(2.6f, overrides.get(OverrideSlots.ASPECT_RATIO));
+        feature.onDisable(services);
+        linkenRatio.set(3.5f);
+        assertNull(overrides.get(OverrideSlots.ASPECT_RATIO));
+    }
+
+    @Test
     void noFireLowersAndFadesTheFlamesByDefault() {
         NoRenderFeature feature = new NoRenderFeature();
         feature.onEnable(services);

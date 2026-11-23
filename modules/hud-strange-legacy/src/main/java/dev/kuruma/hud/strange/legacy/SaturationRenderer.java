@@ -48,7 +48,7 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         int right = window.getGuiScaledWidth() / 2 + 91;
         if (view.overStatusBars()) {
             float top = screenHeight - BAR_TOP - BAND_GAP - BAND;
-            float extra = view.showNumber() ? 3 + Kit.width(NUMBER_SIZE, number(view)) : 0;
+            float extra = view.showNumber() ? 3 + kit.width(NUMBER_SIZE, number(view)) : 0;
             box.size(BAR_WIDTH + extra, BAND);
             box.pin(right - BAR_WIDTH, top);
             return;
@@ -103,7 +103,7 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
             Kit.round(graphics, x + BAR_WIDTH - 1 - width, y + 1, width, BAND - 2, (BAND - 2) / 2, Kit.fade(color, opacity));
         }
         if (view.showNumber()) {
-            Kit.text(graphics, NUMBER_SIZE, number(view), x + BAR_WIDTH + 3, y + BAND / 2 + 1.8f,
+            kit.text(graphics, NUMBER_SIZE, number(view), x + BAR_WIDTH + 3, y + BAND / 2 + 1.8f,
                 Kit.fade(view.numberColor(), opacity));
         }
     }

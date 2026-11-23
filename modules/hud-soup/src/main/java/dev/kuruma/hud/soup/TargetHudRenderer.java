@@ -81,7 +81,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
 
     @Override
     public void draw(GuiGraphics graphics, TargetHudView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         long nanos = System.nanoTime();
         float frameMillis = lastFrame == 0 ? 0 : (nanos - lastFrame) / 1_000_000f;
@@ -150,8 +150,8 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     /** The accent at the four corner phases of the reference's {@code roundClientColor}. */
     private void accentBar(GuiGraphics graphics, float x, float y, float width, float height, float radius, float alpha) {
         Draw.gradientRect(graphics, x, y, width, height, radius,
-            Argb.fade(theme.accent(0), alpha), Argb.fade(theme.accent(90), alpha),
-            Argb.fade(theme.accent(180), alpha), Argb.fade(theme.accent(270), alpha));
+            Argb.fade(SoupPalette.accent(theme, 0), alpha), Argb.fade(SoupPalette.accent(theme, 90), alpha),
+            Argb.fade(SoupPalette.accent(theme, 180), alpha), Argb.fade(SoupPalette.accent(theme, 270), alpha));
     }
 
     private void accentGlow(GuiGraphics graphics, float x, float y, float width, float height, float radius,
@@ -159,8 +159,8 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         float pixel = (float) (1.0 / Minecraft.getInstance().getWindow().getGuiScale());
         float glow = 0.2f * alpha;
         Draw.shape(graphics, x, y, width, height, radius, radius, radius, radius, Math.min(8, softness * pixel), 0,
-            Argb.fade(theme.accent(0), glow), Argb.fade(theme.accent(90), glow),
-            Argb.fade(theme.accent(180), glow), Argb.fade(theme.accent(270), glow));
+            Argb.fade(SoupPalette.accent(theme, 0), glow), Argb.fade(SoupPalette.accent(theme, 90), glow),
+            Argb.fade(SoupPalette.accent(theme, 180), glow), Argb.fade(SoupPalette.accent(theme, 270), glow));
     }
 
     private static String healthText(float health) {
@@ -273,7 +273,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         HudKit.panel(graphics, x, y, size, size, 12, 12, 12, 12, SoupPalette.rect(0.7f), fade);
         long now = System.currentTimeMillis();
         HudKit.arc(graphics, x + size / 2, y + size / 2, 9.6f, 12, view.useProgress(),
-            Argb.fade(HudKit.fade(theme.accent(), now, 0), fade), Argb.fade(HudKit.fade(theme.accent(), now, 200), fade));
+            Argb.fade(HudKit.fade(SoupPalette.accent(theme), now, 0), fade), Argb.fade(HudKit.fade(SoupPalette.accent(theme), now, 200), fade));
         HudKit.item(graphics, item, x + 3, y + 3, 1, false);
         graphics.disableScissor();
     }

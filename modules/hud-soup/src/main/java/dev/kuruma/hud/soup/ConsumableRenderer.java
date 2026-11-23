@@ -38,7 +38,7 @@ final class ConsumableRenderer implements HudRenderer<ConsumableView> {
 
     @Override
     public void draw(GuiGraphics graphics, ConsumableView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         if (view.showBackground()) {
             HudKit.panel(graphics, box.x(), box.y(), box.width(), box.height(), 4, 4, 4, 4,
                 SoupPalette.rect(0.7f), box.opacity());

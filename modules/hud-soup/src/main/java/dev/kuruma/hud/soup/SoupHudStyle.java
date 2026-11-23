@@ -2,6 +2,7 @@ package dev.kuruma.hud.soup;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudElementType;
+import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.HudStyle;
@@ -44,14 +45,19 @@ final class SoupHudStyle implements HudStyle {
     }
 
     /** Pairs an element type with a renderer of the same view type. */
-    private static <V extends dev.kuruma.api.hud.HudView> void put(
+    private <V extends HudView> void put(
         Map<HudElementType<?>, HudRenderer<?>> map, HudElementType<V> type, HudRenderer<V> renderer) {
-        map.put(type, renderer);
+        map.put(type, new DesignedRenderer<>(theme, renderer));
     }
 
     @Override
     public String id() {
         return ID;
+    }
+
+    @Override
+    public boolean supportsDesign() {
+        return true;
     }
 
     @Override
@@ -74,7 +80,20 @@ final class SoupHudStyle implements HudStyle {
     /** The reference draws guides as half-transparent text colour. */
     @Override
     public void drawGuide(GuiGraphics graphics, float x, float y, float width, float height) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         Draw.rect(graphics, x, y, width, height, SoupPalette.text(0.5f));
+    }
+
+    private record DesignedRenderer<V extends HudView>(ClientTheme theme, HudRenderer<V> renderer) implements HudRenderer<V> {
+        @Override
+        public void measure(V view, HudBox box) {
+            SoupPalette.use(theme);
+            renderer.measure(view, box);
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, V view, HudBox box) {
+            renderer.draw(graphics, view, box);
+        }
     }
 }

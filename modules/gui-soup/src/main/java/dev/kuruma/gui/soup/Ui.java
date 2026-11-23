@@ -5,6 +5,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -36,7 +37,7 @@ final class Ui {
 
     /** Width of {@code text} in the reference's font size {@code size} (twice the GUI size). */
     static float width(float size, CharSequence text) {
-        return Fonts.width(FontFamily.INTER_BOLD, size * 0.5f, text);
+        return SoupColors.look().width(FontFamily.INTER_BOLD, size * 0.5f, text);
     }
 
     /** Height of one line of the reference's font size {@code size}, in the reference's units. */
@@ -46,12 +47,12 @@ final class Ui {
 
     /** Draws like the reference's {@code drawString}: bold Inter, line top at {@code y - 3}. */
     void text(float size, CharSequence text, float x, float y, int color) {
-        Draw.text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text, x, y - TEXT_RISE, color);
+        SoupColors.look().text(graphics, FontFamily.INTER_BOLD, size * 0.5f, text, x, y - TEXT_RISE, color);
     }
 
     /** As {@link #text}, regular weight. */
     void regularText(float size, CharSequence text, float x, float y, int color) {
-        Draw.text(graphics, FontFamily.INTER, size * 0.5f, text, x, y - TEXT_RISE, color);
+        SoupColors.look().text(graphics, FontFamily.INTER, size * 0.5f, text, x, y - TEXT_RISE, color);
     }
 
     /**
@@ -60,7 +61,11 @@ final class Ui {
      */
     void box(float x, float y, float width, float height, float radius, float thickness, float softness,
              int fill, int outline) {
-        Draw.bordered(graphics, x, y, width, height, radius, thickness, softness, fill, outline);
+        if (SoupColors.look() == SurfaceLook.SYSTEM && width >= 20 && height >= 10) {
+            SoupColors.look().panel(graphics, x, y, width, height, radius, fill, outline);
+        } else {
+            Draw.bordered(graphics, x, y, width, height, radius, thickness, softness, fill, outline);
+        }
     }
 
     void fill(float x, float y, float width, float height, float radius, int color) {

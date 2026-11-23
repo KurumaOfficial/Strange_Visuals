@@ -2,6 +2,7 @@ package dev.kuruma.gui.soup;
 
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.SurfaceLook;
 import java.util.List;
 
 /**
@@ -32,6 +33,7 @@ abstract class SettingRow {
     float alpha = 1;
 
     private String wrappedName;
+    private SurfaceLook wrappedLook;
     private float wrappedWidth = -1;
     private List<String> lines = List.of();
 
@@ -102,9 +104,11 @@ abstract class SettingRow {
     final float nameHeight(Ui ui, float controlRoom, float base) {
         String name = ui.lang.get(setting.nameKey());
         float room = width - controlRoom - textOffset();
-        if (!name.equals(wrappedName) || room != wrappedWidth) {
+        SurfaceLook look = SoupColors.look();
+        if (!name.equals(wrappedName) || room != wrappedWidth || look != wrappedLook) {
             wrappedName = name;
             wrappedWidth = room;
+            wrappedLook = look;
             lines = TextWrap.wrap(name, room, text -> Ui.width(NAME_SIZE, text));
         }
         float textHeight = lines.size() * Ui.cell(NAME_SIZE);

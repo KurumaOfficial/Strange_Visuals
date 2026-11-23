@@ -59,6 +59,16 @@ public final class RuntimeBridge {
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
+    /** Adds death effect models to the current entity pass. */
+    public static void submitDeathEffect(com.mojang.blaze3d.vertex.PoseStack pose,
+                                         net.minecraft.client.renderer.state.CameraRenderState camera,
+                                         net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        var effect = override(OverrideSlots.DEATH_EFFECT_MODEL);
+        if (effect != null) {
+            effect.submit(pose, camera, collector);
+        }
+    }
+
     /** Tells the client of a totem pop; {@code true} when vanilla's totem particles are to be left out. */
     public static boolean totemPopped(net.minecraft.world.entity.Entity entity) {
         return KurumaRuntime.isReady()

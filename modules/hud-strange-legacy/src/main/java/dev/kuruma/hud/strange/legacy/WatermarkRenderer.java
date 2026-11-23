@@ -5,6 +5,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.WatermarkView;
 import dev.kuruma.api.hud.WatermarkView.Part;
 import dev.kuruma.api.anim.ColorCycles;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.GuiTexture;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -31,6 +32,11 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         Part.USER, Part.ROLE, Part.FPS, Part.PING, Part.MEMORY, Part.CPU, Part.TIME, Part.SERVER_IP};
 
     private final Kit kit;
+    private final float height;
+    private final float baseline;
+    private final float logoSize;
+    private final int nameSize;
+    private final int detailSize;
     private final Kit.Clock clock = new Kit.Clock();
     private final float[] progress = new float[Part.values().length];
     private final GuiTexture[] icons = new GuiTexture[Part.values().length];
@@ -38,6 +44,11 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
 
     WatermarkRenderer(Kit kit) {
         this.kit = kit;
+        height = kit.layout() == StrangeHudLayout.LEGACY ? HEIGHT : 17;
+        baseline = kit.layout() == StrangeHudLayout.LEGACY ? 10.5f : 11;
+        logoSize = kit.layout() == StrangeHudLayout.MODERN ? 10 : 9;
+        nameSize = kit.layout() == StrangeHudLayout.MODERN ? 8 : SIZE;
+        detailSize = kit.layout() == StrangeHudLayout.LEGACY ? SIZE : 6;
         // The client's part icons, shared with the SOUP style; the reference had none.
         icons[Part.ROLE.ordinal()] = icon("role");
         icons[Part.USER.ordinal()] = icon("player");
@@ -57,13 +68,13 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     }
 
     /** The logo and name segment: as the reference, either may be hidden. */
-    private static float head(WatermarkView view) {
+    private float head(WatermarkView view) {
         boolean logo = view.shows(Part.ICON);
         boolean name = view.shows(Part.CLIENT_NAME);
         if (!logo && !name) {
             return 0;
         }
-        return (logo ? 15 : 4) + (name ? Kit.width(SIZE, view.text(Part.CLIENT_NAME)) + 6 : 1);
+        return (logo ? 6 + logoSize : 4) + (name ? kit.width(nameSize, view.text(Part.CLIENT_NAME)) + 6 : 1);
     }
 
     private float iconSpace(WatermarkView view, Part part) {
@@ -79,7 +90,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             int index = part.ordinal();
             progress[index] = Kit.approach(progress[index], view.shows(part) ? 1 : 0, SEGMENT_SPEED, frames);
             if (progress[index] > 0.001f) {
-                float segment = Kit.width(SIZE, view.text(part)) + 6 + iconSpace(view, part) + (split ? 4 + SPLIT_GAP : 0);
+                float segment = kit.width(detailSize, view.text(part)) + 6 + iconSpace(view, part) + (split ? 4 + SPLIT_GAP : 0);
                 target += segment * progress[index];
             }
         }
@@ -87,7 +98,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             target = 2;
         }
         width = Float.isNaN(width) ? target : Kit.lerp(width, target, WIDTH_SPEED, frames);
-        box.size(width - 2, HEIGHT);
+        box.size(width - 2, height);
     }
 
     @Override
@@ -100,14 +111,17 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         boolean split = split(view);
         float head = head(view);
         if (view.background()) {
-            kit.clientRect(graphics, x, y, split && head > 0 ? head - 2 : split ? 0 : box.width(), HEIGHT, opacity);
+            kit.clientRect(graphics, x, y, split && head > 0 ? head - 2 : split ? 0 : box.width(), height, opacity);
         }
-        int label = kit.text(178, opacity);
+        int label = kit.text(kit.layout() == StrangeHudLayout.MODERN ? 234 : 178, opacity);
         if (view.shows(Part.ICON)) {
-            Kit.image(graphics, Kit.LOGO, x + 4.09f, y + 4, 8.17f, 8, label);
+            int mark = kit.layout() == StrangeHudLayout.MODERN ? Kit.with(kit.accent(), 240, opacity) : label;
+            float logoY = kit.layout() == StrangeHudLayout.LEGACY ? 4 : (height - logoSize) * 0.5f;
+            Kit.image(graphics, BrandMark.GUI, x + 4, y + logoY, logoSize, logoSize, mark);
         }
         if (view.shows(Part.CLIENT_NAME)) {
-            Kit.text(graphics, SIZE, view.text(Part.CLIENT_NAME), x + (view.shows(Part.ICON) ? 15 : 4), y + 10.5f, label);
+            kit.text(graphics, nameSize, view.text(Part.CLIENT_NAME), x + (view.shows(Part.ICON) ? 6 + logoSize : 4),
+                y + baseline, label);
         }
         float cursor = x + head;
         int separatorIndex = 0;
@@ -118,12 +132,12 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             }
             CharSequence text = view.text(part);
             float iconSpace = iconSpace(view, part);
-            float segment = Kit.width(SIZE, text) + 6 + iconSpace;
+            float segment = kit.width(detailSize, text) + 6 + iconSpace;
             float drawX = cursor - (1 - p) * 6;
             if (split) {
                 drawX += SPLIT_GAP + 4;
                 if (view.background()) {
-                    kit.clientRect(graphics, cursor + SPLIT_GAP, y, segment + 2, HEIGHT, opacity * p);
+                    kit.clientRect(graphics, cursor + SPLIT_GAP, y, segment + 2, height, opacity * p);
                 }
             } else if (cursor > x + 0.5f) {
                 Kit.round(graphics, drawX - 3, y + 4, 1, 8, 0.5f, separator(view, p, opacity, now, separatorIndex++));
@@ -132,7 +146,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
                 Kit.image(graphics, icons[part.ordinal()], drawX, y + 6, ICON, ICON,
                     kit.iconTint(view.icons(), kit.text((int) (178 * p), opacity), opacity, now));
             }
-            Kit.text(graphics, SIZE, text, drawX + iconSpace, y + 10.5f, kit.text((int) (178 * p), opacity));
+            kit.text(graphics, detailSize, text, drawX + iconSpace, y + baseline, kit.text((int) (178 * p), opacity));
             cursor += (segment + (split ? 4 + SPLIT_GAP : 0)) * p;
         }
     }
@@ -142,7 +156,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (!view.coloredSeparators()) {
             return kit.text((int) (150 * p), opacity);
         }
-        int accent = kit.theme().accent();
+        int accent = kit.accent();
         int color = view.separatorGradient() ? ColorCycles.accentFade(accent, index * 30, now) : accent;
         return Kit.with(color, (int) (220 * p), opacity);
     }

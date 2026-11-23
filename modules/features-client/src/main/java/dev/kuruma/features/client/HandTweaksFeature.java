@@ -18,12 +18,14 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Settings;
 import java.util.function.IntPredicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
 
 /**
  * The reference's HandTweaks: where each first-person hand sits, how it is turned and how big its
@@ -31,19 +33,29 @@ import net.minecraft.world.item.ItemStack;
  * shorter swing.
  */
 public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
+    enum ViewModelMode { DEFAULT, LINKEN }
 
-    /** First-person swing choices from the original client, Strange and System. */
+    /** First-person swing choices. */
     public enum SwingType {
         VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM,
         STRANGE_SMOOTH, STRANGE_SWIPE, SWIPE_BACK, SWIPE_D, STRANGE_DOWN, SPIN,
-        SYSTEM_SMOOTH, SYSTEM_PUNCH, SYSTEM_SLIDE, SYSTEM_SWAG, SYSTEM_SELF_BACK;
+        SYSTEM_SMOOTH, SYSTEM_PUNCH, SYSTEM_SLIDE, SYSTEM_SWAG, SYSTEM_SELF_BACK,
+        LINKEN_CLASSIC, LINKEN_RIPOSTE, LINKEN_LUNGE, LINKEN_CLEAVE, LINKEN_WHIRL, LINKEN_CASCADE, LINKEN_ORBIT;
 
         boolean strange() {
-            return ordinal() >= STRANGE_SMOOTH.ordinal() && !system();
+            return ordinal() >= STRANGE_SMOOTH.ordinal() && ordinal() < SYSTEM_SMOOTH.ordinal();
         }
 
         boolean system() {
-            return ordinal() >= SYSTEM_SMOOTH.ordinal();
+            return ordinal() >= SYSTEM_SMOOTH.ordinal() && ordinal() < LINKEN_CLASSIC.ordinal();
+        }
+
+        boolean linken() {
+            return ordinal() >= LINKEN_CLASSIC.ordinal();
+        }
+
+        boolean usesSwingSpeed() {
+            return ordinal() < STRANGE_SMOOTH.ordinal();
         }
     }
 
@@ -52,7 +64,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final EnumSetting<SwingType> swingType = settings().in(swingGroup).when(enableSwing::get)
         .enumValue("swingtype", SwingType.class, SwingType.VANILLA);
     private final FloatSetting swingSpeed = settings().in(swingGroup)
-        .when(() -> enableSwing.get() && !swingType.value().strange() && !swingType.value().system()).floating("swingspeed", 1, 0.5f, 2);
+        .when(() -> enableSwing.get() && swingType.value().usesSwingSpeed()).floating("swingspeed", 1, 0.5f, 2);
     private final FloatSetting strangeSpeed = settings().in(swingGroup)
         .when(() -> enableSwing.get() && swingType.value().strange()).floating("strangespeed", 1, 0.5f, 2);
     private final FloatSetting strangeSize = settings().in(swingGroup)
@@ -64,6 +76,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         .floating("systemsmoothing", 2, 1, 2.5f, 1);
     private final BooleanSetting systemMainOnly = settings().in(swingGroup).when(this::systemSwing)
         .bool("systemmainonly", true);
+    private final FloatSetting linkenPower = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && swingType.value().linken())
+        .steppedFloat("linkenpower", 5f, 1f, 10f, 0.05f);
     private final SystemHandSwing systemMotion = new SystemHandSwing();
     private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
     private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
@@ -77,31 +92,39 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final FloatSetting swingRotateX = settings().in(swingRotateGroup).floating("customswingrotatex", -60, -180, 180);
     private final FloatSetting swingRotateY = settings().in(swingRotateGroup).floating("customswingrotatey", 0, -180, 180);
     private final FloatSetting swingRotateZ = settings().in(swingRotateGroup).floating("customswingrotatez", 0, -180, 180);
-    private final BooleanSetting systemViewModel = settings().bool("systemviewmodel", false);
-    private final GroupSetting viewModelSettings = settings().when(systemViewModel::get).group("systemmodel");
-    private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(systemViewModel::get)
+    private final EnumSetting<ViewModelMode> viewModelMode = settings()
+        .enumValue("viewmodelmode", ViewModelMode.class, ViewModelMode.DEFAULT);
+    private final BooleanSetting systemViewModel = settings().when(() -> !linkenViewModel()).bool("systemviewmodel", false);
+    private final GroupSetting viewModelSettings = settings().when(this::systemModel).group("systemmodel");
+    private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::systemModel)
         .bool("systemmirror", true);
-    private final HandModel rightModel = HandModel.create(settings().in(viewModelSettings).when(systemViewModel::get), "systemright");
+    private final HandModel rightModel = HandModel.create(settings().in(viewModelSettings).when(this::systemModel), "systemright");
     private final HandModel leftModel = HandModel.create(
-        settings().in(viewModelSettings).when(() -> systemViewModel.get() && !reflectViewModel.get()), "systemleft");
-    private final GroupSetting mainPosition = settings().when(() -> !systemViewModel.get()).group("mainposition");
+        settings().in(viewModelSettings).when(() -> systemModel() && !reflectViewModel.get()), "systemleft");
+    private final GroupSetting linkenMainGroup = settings().when(this::linkenViewModel).group("linkenmainmodel");
+    private final GroupSetting linkenOffGroup = settings().when(this::linkenViewModel).group("linkenoffmodel");
+    private final LinkenItemPose linkenMain = LinkenItemPose.create(
+        settings().in(linkenMainGroup).when(this::linkenViewModel), "linkenmain");
+    private final LinkenItemPose linkenOff = LinkenItemPose.create(
+        settings().in(linkenOffGroup).when(this::linkenViewModel), "linkenoff");
+    private final GroupSetting mainPosition = settings().when(this::standardModel).group("mainposition");
     private final FloatSetting mainX = settings().in(mainPosition).floating("mainhandx", 0, -1, 1);
     private final FloatSetting mainY = settings().in(mainPosition).floating("mainhandy", 0, -1, 1);
     private final FloatSetting mainZ = settings().in(mainPosition).floating("mainhandz", 0, -2.5f, 2.5f);
-    private final GroupSetting mainRotation = settings().when(() -> !systemViewModel.get()).group("mainrotation");
+    private final GroupSetting mainRotation = settings().when(this::standardModel).group("mainrotation");
     private final FloatSetting mainPitch = settings().in(mainRotation).floating("mainhandpitch", 0, -180, 180);
     private final FloatSetting mainYaw = settings().in(mainRotation).floating("mainhandyaw", 0, -180, 180);
     private final FloatSetting mainRoll = settings().in(mainRotation).floating("mainhandroll", 0, -180, 180);
-    private final FloatSetting mainScale = settings().when(() -> !systemViewModel.get()).floating("mainhandscale", 1, 0.1f, 2);
-    private final GroupSetting offPosition = settings().when(() -> !systemViewModel.get()).group("offposition");
+    private final FloatSetting mainScale = settings().when(this::standardModel).floating("mainhandscale", 1, 0.1f, 2);
+    private final GroupSetting offPosition = settings().when(this::standardModel).group("offposition");
     private final FloatSetting offX = settings().in(offPosition).floating("offhandx", 0, -1, 1);
     private final FloatSetting offY = settings().in(offPosition).floating("offhandy", 0, -1, 1);
     private final FloatSetting offZ = settings().in(offPosition).floating("offhandz", 0, -2.5f, 2.5f);
-    private final GroupSetting offRotation = settings().when(() -> !systemViewModel.get()).group("offrotation");
+    private final GroupSetting offRotation = settings().when(this::standardModel).group("offrotation");
     private final FloatSetting offPitch = settings().in(offRotation).floating("offhandpitch", 0, -180, 180);
     private final FloatSetting offYaw = settings().in(offRotation).floating("offhandyaw", 0, -180, 180);
     private final FloatSetting offRoll = settings().in(offRotation).floating("offhandroll", 0, -180, 180);
-    private final FloatSetting offScale = settings().when(() -> !systemViewModel.get()).floating("offhandscale", 1, 0.1f, 2);
+    private final FloatSetting offScale = settings().when(this::standardModel).floating("offhandscale", 1, 0.1f, 2);
     private final GroupSetting swapGroup = settings().group("swap");
     private final KeyBindSetting swapKey = settings().in(swapGroup).keyBind("swaphandkey", KeyBindSetting.UNBOUND);
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
@@ -117,7 +140,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         enableSwing.addListener(ignored -> systemMotion.reset());
         swingType.addListener(ignored -> systemMotion.reset());
         systemMainOnly.addListener(ignored -> systemMotion.reset());
-        settings().in(viewModelSettings).when(systemViewModel::get).action("systemmodelreset", () -> {
+        settings().in(viewModelSettings).when(this::systemModel).action("systemmodelreset", () -> {
             rightModel.reset();
             leftModel.reset();
         });
@@ -125,6 +148,18 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     private boolean systemSwing() {
         return enableSwing.get() && swingType.value().system();
+    }
+
+    private boolean linkenViewModel() {
+        return viewModelMode.value() == ViewModelMode.LINKEN;
+    }
+
+    private boolean systemModel() {
+        return !linkenViewModel() && systemViewModel.get();
+    }
+
+    private boolean standardModel() {
+        return !linkenViewModel() && !systemViewModel.get();
     }
 
     private boolean custom() {
@@ -218,6 +253,38 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
     }
 
+    private record LinkenItemPose(FloatSetting x, FloatSetting y, FloatSetting z, FloatSetting scaleX,
+                                  FloatSetting scaleY, FloatSetting scaleZ) {
+        static LinkenItemPose create(Settings settings, String hand) {
+            return new LinkenItemPose(
+                settings.steppedFloat(hand + "x", 0f, -2f, 2f, 0.05f),
+                settings.steppedFloat(hand + "y", 0f, -2f, 2f, 0.05f),
+                settings.steppedFloat(hand + "z", 0f, -2f, 2f, 0.05f),
+                settings.steppedFloat(hand + "scalex", 1f, 0f, 3f, 0.05f),
+                settings.steppedFloat(hand + "scaley", 1f, 0f, 3f, 0.05f),
+                settings.steppedFloat(hand + "scalez", 1f, 0f, 3f, 0.05f));
+        }
+
+        void apply(PoseStack pose, HumanoidArm arm, boolean consuming) {
+            float side = arm == HumanoidArm.RIGHT ? -1f : 1f;
+            float moveX = consuming ? 0f : x.get() * side;
+            float moveY = y.get();
+            float moveZ = consuming ? 0f : z.get();
+            if (moveX != 0f || moveY != 0f || moveZ != 0f) {
+                pose.translate(moveX, moveY, moveZ);
+            }
+            float sizeX = scaleX.get();
+            float sizeY = scaleY.get();
+            float sizeZ = scaleZ.get();
+            if (sizeX == 0f || sizeY == 0f || sizeZ == 0f) {
+                // The position collapses exactly; retain finite normals for the singular scale.
+                pose.last().pose().scale(sizeX, sizeY, sizeZ);
+            } else if (sizeX != 1f || sizeY != 1f || sizeZ != 1f) {
+                pose.scale(sizeX, sizeY, sizeZ);
+            }
+        }
+    }
+
     private static boolean firstPerson(Minecraft minecraft) {
         return minecraft.player != null && minecraft.options.getCameraType().isFirstPerson();
     }
@@ -239,6 +306,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void offset(PoseStack pose, InteractionHand hand, ItemStack stack) {
+        if (linkenViewModel()) {
+            return;
+        }
         boolean main = hand == InteractionHand.MAIN_HAND;
         if (main && stack.getItem() instanceof CrossbowItem) {
             return;
@@ -251,6 +321,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm) {
+        if (linkenViewModel()) {
+            return;
+        }
         if (!systemViewModel.get()) {
             offset(pose, hand, stack);
             return;
@@ -262,42 +335,67 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public float scale(InteractionHand hand) {
-        if (systemViewModel.get()) {
+        if (!standardModel()) {
             return 1f;
         }
         return hand == InteractionHand.MAIN_HAND ? mainScale.get() : offScale.get();
     }
 
     @Override
+    public void itemPose(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm,
+                         ItemStack activeItem) {
+        if (!linkenViewModel()) {
+            HandTransform.super.itemPose(pose, hand, stack, renderedArm, activeItem);
+            return;
+        }
+        LinkenItemPose model = hand == InteractionHand.MAIN_HAND ? linkenMain : linkenOff;
+        var heldItem = stack.getItem();
+        boolean consuming = heldItem == activeItem.getItem()
+            && (stack.has(DataComponents.FOOD) || heldItem instanceof PotionItem);
+        model.apply(pose, renderedArm, consuming);
+    }
+
+    @Override
     public float swingDuration() {
-        return enableSwing.get() && !swingType.value().strange() && !swingType.value().system() ? swingSpeed.get() : 1;
+        return enableSwing.get() && swingType.value().usesSwingSpeed() ? swingSpeed.get() : 1;
     }
 
     @Override
     public boolean swing(PoseStack pose, InteractionHand hand, float progress, int side, HumanoidArm arm) {
-        if (!enableSwing.get() || swingType.value() == SwingType.VANILLA) {
+        return swing(pose, hand, progress, 0f, side, arm);
+    }
+
+    @Override
+    public boolean swing(PoseStack pose, InteractionHand hand, float progress, float equipProgress,
+                         int side, HumanoidArm arm) {
+        SwingType type = swingType.value();
+        if (!enableSwing.get() || type == SwingType.VANILLA) {
             return false;
         }
-        if (swingType.value().system()) {
+        if (type.system()) {
             if (systemMainOnly.get() && hand != InteractionHand.MAIN_HAND) {
                 return false;
             }
-            systemMotion.render(pose, swingType.value(), hand, side, progress, systemStrength.get(),
+            systemMotion.render(pose, type, hand, side, progress, systemStrength.get(),
                 systemSmoothing.get(), System.nanoTime());
             return true;
         }
-        if (swingType.value().strange()) {
+        if (type.strange()) {
             strangeSwing(pose, progress, side);
             return true;
         }
         if (hand != InteractionHand.MAIN_HAND) {
             return false;
         }
+        if (type.linken()) {
+            LinkenHandSwing.apply(pose, type, side, progress, equipProgress, linkenPower.get());
+            return true;
+        }
         float i = side;
         float sin1 = Mth.sin(progress * progress * (float) Math.PI);
         float sin2 = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
         float smooth = (float) (Math.sin(progress * Math.PI) * 0.5f);
-        switch (swingType.value()) {
+        switch (type) {
             case SWIPE -> {
                 pose.translate(0.56f * i, -0.32f, -0.72f);
                 pose.mulPose(Axis.YP.rotationDegrees(60 * i));

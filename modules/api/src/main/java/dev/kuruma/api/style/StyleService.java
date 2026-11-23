@@ -24,6 +24,14 @@ public interface StyleService {
 
     String activeHudTheme();
 
+    default boolean activeGuiSupportsDesign() {
+        return false;
+    }
+
+    default boolean activeHudSupportsDesign() {
+        return false;
+    }
+
     String defaultGuiTheme();
 
     String defaultHudTheme();

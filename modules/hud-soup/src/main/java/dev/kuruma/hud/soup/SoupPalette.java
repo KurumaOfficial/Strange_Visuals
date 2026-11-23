@@ -1,8 +1,10 @@
 package dev.kuruma.hud.soup;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
 
 import dev.kuruma.render.Argb;
+import dev.kuruma.render.SurfaceLook;
 
 /**
  * The reference's dark palette and the derived colours its HUD uses.
@@ -17,13 +19,27 @@ final class SoupPalette {
     private static final Palette DARK = new Palette(0xFF1A1A20, 0xFF1E1E24, 0xFF22222A, 0xFF1C1C22, 0xFF181820,
         0xFFD4D4D8, 0xFF878894, 0xFF3A3A42, 0xFF4ADE80, true);
     private static Palette palette = DARK;
+    private static SurfaceLook look = SurfaceLook.SOUP;
 
     private SoupPalette() {
     }
 
     /** The client's palette for what is drawn next; renderers set it before they draw. */
-    static void use(Palette current) {
-        palette = current;
+    static void use(ClientTheme theme) {
+        look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.SOUP);
+        palette = look.palette(theme.palette());
+    }
+
+    static SurfaceLook look() {
+        return look;
+    }
+
+    static int accent(ClientTheme theme, int offset) {
+        return SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.SOUP).accent(theme, offset);
+    }
+
+    static int accent(ClientTheme theme) {
+        return accent(theme, 0);
     }
 
     /** The reference's {@code getRect(alpha)}. */

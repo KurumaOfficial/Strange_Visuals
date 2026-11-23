@@ -10,11 +10,13 @@ import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.MenuStylePicker;
+import dev.kuruma.render.SurfaceLook;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -109,6 +111,7 @@ final class SoupMenuScreen extends BrandedMenuScreen implements MenuStateCarrier
     private String tooltipFor;
     private List<String> tooltipLines = List.of();
     private float tooltipWidth;
+    private SurfaceLook tooltipLook;
 
     SoupMenuScreen(GuiThemeContext context) {
         super(context);
@@ -200,8 +203,8 @@ final class SoupMenuScreen extends BrandedMenuScreen implements MenuStateCarrier
         ui.mouseX = mouseX;
         ui.mouseY = mouseY;
         ui.pixel = (float) (1.0 / minecraft.getWindow().getGuiScale());
-        ui.accent = context.theme().accent();
-        SoupColors.use(context.theme().palette());
+        SoupColors.use(context.theme());
+        ui.accent = SoupColors.look().accent(context.theme());
         ui.screenWidth = width;
         ui.screenHeight = height;
         if (context.theme().menuBlur() == MenuBlur.ENABLED) {
@@ -259,11 +262,13 @@ final class SoupMenuScreen extends BrandedMenuScreen implements MenuStateCarrier
         ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.outline());
         ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.description());
         float right = guiThemes.size() > 1 ? styleButtonX() - 8 : menuX + WIDTH - 8;
-        float room = right - (titleX + titleWidth + 14);
+        float room = right - (titleX + titleWidth + 26);
         if (room > 0) {
             String brand = clientName();
             float size = Fonts.fitSize(TITLE_SIZE, Ui.width(TITLE_SIZE, brand), room);
-            ui.text(size, brand, right - Ui.width(size, brand), menuY + 12, SoupColors.text());
+            float nameX = right - Ui.width(size, brand);
+            ui.sprite(BrandMark.GUI, nameX - 12, menuY + 8, 10, 10, ui.accent);
+            ui.text(size, brand, nameX, menuY + 12, SoupColors.text());
         }
     }
 
@@ -508,8 +513,10 @@ final class SoupMenuScreen extends BrandedMenuScreen implements MenuStateCarrier
             return;
         }
         String text = ui.lang.get(key);
-        if (!text.equals(tooltipFor)) {
+        SurfaceLook look = SoupColors.look();
+        if (!text.equals(tooltipFor) || look != tooltipLook) {
             tooltipFor = text;
+            tooltipLook = look;
             tooltipLines = TextWrap.wrap(text, TOOLTIP_WIDTH, line -> Ui.width(TOOLTIP_SIZE, line));
             tooltipWidth = 0;
             for (String line : tooltipLines) {

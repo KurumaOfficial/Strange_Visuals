@@ -50,6 +50,11 @@ public final class OverrideSlots {
     public static final OverrideSlot<PlayerBones> PLAYER_BONES = new OverrideSlot<>("player_bones", PlayerBones.class);
     /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
+    /** Optional death effect models submitted in the entity pass. */
+    public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
+        new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** Body colour after an attack by the local player. */
+    public static final OverrideSlot<HitColor> HIT_COLOR = new OverrideSlot<>("hit_color", HitColor.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
     public static final OverrideSlot<EffectLimits> EFFECT_LIMITS = new OverrideSlot<>("effect_limits", EffectLimits.class);
     /** The sound played when a feature is turned on or off (ModuleSounds); vanilla-free default when absent. */

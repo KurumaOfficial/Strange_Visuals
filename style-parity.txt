@@ -47,6 +47,7 @@ hud-soup ModulesListView.category the reference's list has no category icons
 hud-strange-legacy BossBarsView.color the reference fills every bar with the theme's main colour
 hud-strange-legacy CooldownsView.name the reference shows the item, not its name
 hud-strange-legacy ModulesListView.key the reference's lines do not slide to new places
-hud-strange-legacy PotionsView.appear the reference's rows neither slide nor fade
 hud-strange-legacy PotionsView.ending the reference does not mark ending effects
 hud-strange-legacy WatermarkView.widestText the reference sizes each part by the text it shows now
+hud-soup PotionsView.durationProgress SOUP's duration label uses its elapsed-time formatting and has no duration track.
+hud-system PotionsView.durationProgress System's timer displays the remaining time without a fill track.

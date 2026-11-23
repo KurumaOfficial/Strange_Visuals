@@ -180,15 +180,15 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             float lineHeight = dev.kuruma.render.Fonts.lineHeight(dev.kuruma.render.FontFamily.RUBIK_MEDIUM, SIZE);
             float ascent = dev.kuruma.render.Fonts.ascent(dev.kuruma.render.FontFamily.RUBIK_MEDIUM, SIZE);
             float hpY = circleY + (CIRCLE - lineHeight) / 2 + ascent + 0.5f;
-            Kit.text(graphics, SIZE, hp, circleX + CIRCLE / 2 - Kit.width(SIZE, hp) / 2, hpY, text);
+            kit.text(graphics, SIZE, hp, circleX + CIRCLE / 2 - kit.width(SIZE, hp) / 2, hpY, text);
         } else {
             String hp = oneDecimal(health);
-            float hpX = right - Kit.width(SIZE, hp);
+            float hpX = right - kit.width(SIZE, hp);
             maxName = Math.max(18, hpX - textX - 4);
-            Kit.text(graphics, SIZE, hp, hpX, nameY - 0.2f, text);
+            kit.text(graphics, SIZE, hp, hpX, nameY - 0.2f, text);
         }
-        String name = preview ? kit.tr("target_preview") : Kit.trim(view.name(), maxName, SIZE);
-        Kit.text(graphics, SIZE, name, textX, nameY, text);
+        String name = preview ? kit.tr("target_preview") : kit.trim(view.name(), maxName, SIZE);
+        kit.text(graphics, SIZE, name, textX, nameY, text);
         for (int slot = 0; slot < 4; slot++) {
             Kit.item(graphics, preview ? PREVIEW_ARMOR[slot] : view.armor(slot), textX + slot * ARMOR_STEP, armorY,
                 ARMOR_SCALE);

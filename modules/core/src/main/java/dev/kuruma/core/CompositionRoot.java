@@ -47,6 +47,7 @@ import dev.kuruma.api.hud.HudStyleProvider;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.runtime.McpIntegration;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.api.style.StyleService;
@@ -91,6 +92,7 @@ import dev.kuruma.core.style.StyleServiceImpl;
 import dev.kuruma.core.style.StyleSlot;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -118,13 +120,16 @@ public final class CompositionRoot {
     private final ConfigService config;
     private final ExecutorService io;
     private final NotificationService notifications;
+    private final List<ModuleSource.Entry<McpIntegration>> mcpIntegrations;
     private boolean stopped;
 
-    private CompositionRoot(FeatureManager features, ConfigService config, ExecutorService io, NotificationService notifications) {
+    private CompositionRoot(FeatureManager features, ConfigService config, ExecutorService io,
+                            NotificationService notifications, List<ModuleSource.Entry<McpIntegration>> mcpIntegrations) {
         this.features = features;
         this.config = config;
         this.io = io;
         this.notifications = notifications;
+        this.mcpIntegrations = mcpIntegrations;
     }
 
     /**
@@ -265,12 +270,25 @@ public final class CompositionRoot {
             KurumaRuntime.markReady();
 
             reportReady(features, guiStyles, hudStyles, providers);
-            return new CompositionRoot(features, config, io, notifications);
+            return new CompositionRoot(features, config, io, notifications, startMcp(modules, features, config));
         } catch (RuntimeException | Error failure) {
             io.shutdownNow();
             KurumaRuntime.clear();
             throw failure;
         }
+    }
+
+    private static List<ModuleSource.Entry<McpIntegration>> startMcp(ModuleSource modules, FeatureCatalog features,
+                                                                    ConfigService config) {
+        List<ModuleSource.Entry<McpIntegration>> entries = modules.find(McpIntegration.class, McpIntegration.ENTRYPOINT);
+        for (ModuleSource.Entry<McpIntegration> entry : entries) {
+            try {
+                entry.provider().start(features, () -> !config.isReadOnly());
+            } catch (RuntimeException | LinkageError failure) {
+                LOGGER.warn("Could not start MCP integration from '{}'", entry.modId(), failure);
+            }
+        }
+        return entries;
     }
 
     /** The toggle sound the toggle-sound override asks for, SOUP's when nothing overrides it. */
@@ -306,6 +324,13 @@ public final class CompositionRoot {
         }
         stopped = true;
         LOGGER.info("Kuruma runtime stopping");
+        for (ModuleSource.Entry<McpIntegration> entry : mcpIntegrations) {
+            try {
+                entry.provider().close();
+            } catch (RuntimeException | LinkageError failure) {
+                LOGGER.warn("Could not stop MCP integration from '{}'", entry.modId(), failure);
+            }
+        }
         config.saveNowBlocking();
         features.disableAll();
         io.shutdown();

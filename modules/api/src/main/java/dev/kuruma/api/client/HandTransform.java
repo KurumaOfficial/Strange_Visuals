@@ -31,6 +31,19 @@ public interface HandTransform {
     }
 
     /**
+     * Transforms the item after the hand pose, immediately before it is rendered.
+     *
+     * @param activeItem the player's item in use, or {@link ItemStack#EMPTY}
+     */
+    default void itemPose(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm,
+                          ItemStack activeItem) {
+        float scale = scale(hand);
+        if (scale != 1) {
+            pose.scale(scale, scale, scale);
+        }
+    }
+
+    /**
      * Places a hand holding an ordinary item in place of vanilla's raise-and-swing.
      *
      * @param side 1 for the right arm, -1 for the left
@@ -38,6 +51,12 @@ public interface HandTransform {
      */
     default boolean swing(PoseStack pose, InteractionHand hand, float swingProgress, int side, HumanoidArm arm) {
         return false;
+    }
+
+    /** Places the hand using both the swing progress and vanilla's equip progress. */
+    default boolean swing(PoseStack pose, InteractionHand hand, float swingProgress, float equipProgress,
+                          int side, HumanoidArm arm) {
+        return swing(pose, hand, swingProgress, side, arm);
     }
 
     /** How many times longer a swing lasts than vanilla's; 1 for vanilla. */

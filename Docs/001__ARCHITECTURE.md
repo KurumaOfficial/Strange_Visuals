@@ -55,7 +55,7 @@
 | `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
 | `gui-strange-beta` | `gui-style` | стиль меню `strange_beta` (Strange 2.0 Beta, ADR-0069) |
 | `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
-| `hud-strange-legacy` | `hud-style` | стиль HUD `strange_legacy` (Strange Visuals 1.6.0, ADR-0023) |
+| `hud-strange-legacy` | `hud-style` | раскладки HUD `strange_legacy` (ADR-0023), `strange_2` и `strange_classic` (ADR-0075) |
 | `gui-system` | `gui-style` | стиль меню `system` (System DLC by DENTO, ADR-0027) |
 | `hud-system` | `hud-style` | стиль HUD `system` (System DLC by DENTO, ADR-0028) |
 

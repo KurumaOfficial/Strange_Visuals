@@ -8,4 +8,9 @@ public interface Style {
 
     /** Localisation key of the name shown in the style picker. */
     String nameKey();
+
+    /** Whether this layout can draw the independently selected design. */
+    default boolean supportsDesign() {
+        return false;
+    }
 }

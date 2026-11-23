@@ -1,6 +1,8 @@
 package dev.kuruma.api.client;
 
+import net.minecraft.client.gui.screens.Screen;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fStack;
 
 /**
  * Opening and closing motion of vanilla's interface (BetterMinecraft): the player list unfolds and
@@ -23,4 +25,18 @@ public interface InterfaceMotion {
 
     /** The share of the third-person camera distance, 0 to 1, while it backs off. */
     float cameraDistance();
+
+    /** Updates motion before the container draws its slots and returns whether to animate them. */
+    default boolean inventoryFrame(Screen screen, int focusedSlot, boolean carrying) {
+        return false;
+    }
+
+    /** Records a slot action. Coordinates and the vanilla action are independent of its animation. */
+    default void inventorySlotClicked(Screen screen, int slot) {
+    }
+
+    /** Pushes a scaled pose for a slot or, for slot -1, the item carried by the cursor. */
+    default boolean pushInventoryItem(Matrix3x2fStack pose, int slot, float x, float y) {
+        return false;
+    }
 }

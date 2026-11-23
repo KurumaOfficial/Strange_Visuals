@@ -286,10 +286,10 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
             if (!(parsed instanceof JsonObject root)) {
                 return null;
             }
-            // A profile written by an older version is brought up to date as the main config is.
+            // Older profiles also receive defaults for keys that did not exist when they were saved.
             if (root.get(ConfigService.KEY_SCHEMA_VERSION) instanceof JsonPrimitive version && version.isNumber()
                 && version.getAsInt() < ConfigService.SCHEMA_VERSION) {
-                ConfigMigration.upgrade(root, version.getAsInt());
+                ConfigMigration.upgradeProfile(root, version.getAsInt());
             }
             return root;
         } catch (IOException | RuntimeException e) {

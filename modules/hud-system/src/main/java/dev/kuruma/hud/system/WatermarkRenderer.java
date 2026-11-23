@@ -5,6 +5,7 @@ import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.WatermarkView;
 import dev.kuruma.api.hud.WatermarkView.Part;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.GuiTexture;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -26,7 +27,6 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     private static final float GAP = 5;
     private static final float ICON = 13;
     private static final float SPLIT_GAP = 5;
-    private static final GuiTexture LOGO = Look.icon("logo");
     private static final Part[] PARTS = {
         Part.ROLE, Part.USER, Part.FPS, Part.PING, Part.MEMORY, Part.CPU, Part.SERVER_IP, Part.TIME};
 
@@ -120,7 +120,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         }
         if (view.shows(Part.ICON)) {
             x += view.shows(Part.CLIENT_NAME) ? 3 : 0;
-            look.icon(LOGO, x, y + 0.5f, ICON, Look.WHITE, 1);
+            look.icon(BrandMark.GUI, x, y + 0.5f, ICON, Look.WHITE, 1);
             x += ICON;
         }
         if (split) {

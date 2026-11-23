@@ -1,6 +1,8 @@
 package dev.kuruma.gui.soup;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
+import dev.kuruma.render.SurfaceLook;
 
 /**
  * The reference's dark palette and the colour arithmetic its menu is drawn with.
@@ -15,6 +17,7 @@ final class SoupColors {
     private static final Palette DARK = new Palette(0xFF1A1A20, 0xFF1E1E24, 0xFF22222A, 0xFF1C1C22, 0xFF181820,
         0xFFD4D4D8, 0xFF878894, 0xFF3A3A42, 0xFF4ADE80, true);
     private static Palette palette = DARK;
+    private static SurfaceLook look = SurfaceLook.SOUP;
     /** Colour of a key name on a bind tag. */
     static final int BIND_TEXT = 0xFF878894;
     /** The empty part of a slider track. */
@@ -24,8 +27,13 @@ final class SoupColors {
     }
 
     /** The palette of this frame; the menu sets it before it draws. */
-    static void use(Palette current) {
-        palette = current;
+    static void use(ClientTheme theme) {
+        look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.SOUP);
+        palette = look.palette(theme.palette());
+    }
+
+    static SurfaceLook look() {
+        return look;
     }
 
     static int mainGui() {

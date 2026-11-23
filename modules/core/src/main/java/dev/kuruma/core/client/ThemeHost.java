@@ -1,6 +1,7 @@
 package dev.kuruma.core.client;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.client.Themes;
 import java.util.Objects;
@@ -41,6 +42,16 @@ public final class ThemeHost implements ClientTheme, Themes {
     @Override
     public Palette palette() {
         return current.palette();
+    }
+
+    @Override
+    public DesignPreset guiDesign() {
+        return current.guiDesign();
+    }
+
+    @Override
+    public DesignPreset hudDesign() {
+        return current.hudDesign();
     }
 
     @Override

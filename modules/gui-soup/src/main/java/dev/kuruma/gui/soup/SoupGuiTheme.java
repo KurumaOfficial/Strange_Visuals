@@ -17,6 +17,11 @@ final class SoupGuiTheme implements GuiTheme {
     }
 
     @Override
+    public boolean supportsDesign() {
+        return true;
+    }
+
+    @Override
     public String nameKey() {
         return "style.gui.soup.name";
     }

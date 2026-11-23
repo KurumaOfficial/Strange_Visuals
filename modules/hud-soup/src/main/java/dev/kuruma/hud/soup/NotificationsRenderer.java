@@ -41,7 +41,7 @@ final class NotificationsRenderer implements HudRenderer<NotificationsView> {
 
     @Override
     public void draw(GuiGraphics graphics, NotificationsView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         view.refresh(now);
         if (view.size() == 0) {

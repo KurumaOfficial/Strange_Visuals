@@ -105,6 +105,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Знак Strange 2.0
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `assets/kuruma/textures/branding/strange.png` | `origin/codex/references`, снимок `0f4becbc`, `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/logo.png` | MIT, © 2026 StrangeVisuals Team & Contributors. Копия лицензии есть в `META-INF/licenses/strange-visuals-logo.txt` модуля `render` | Владелец попросил использовать этот знак во всех стилях. ADR-0073 |
+
 ## Частицы System
 
 | Что | Источник | Права | Основание |

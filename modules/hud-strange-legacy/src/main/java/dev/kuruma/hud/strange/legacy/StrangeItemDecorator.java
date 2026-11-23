@@ -34,7 +34,8 @@ final class StrangeItemDecorator implements ItemDecorator {
         int[] colors = view.barColors();
         int color;
         if (colors.length == 0) {
-            color = kit.theme().accent() | 0xFF000000;
+            kit.update();
+            color = kit.accent() | 0xFF000000;
         } else if (view.barColorFlow() == ItemOverlayView.ColorFlow.WAVE) {
             color = ColorCycles.wave(colors, System.currentTimeMillis()) | 0xFF000000;
         } else {
@@ -61,8 +62,8 @@ final class StrangeItemDecorator implements ItemDecorator {
         kit.update();
         int color = view.countColor() != 0 ? view.countColor() : kit.text(255, 1);
         if (view.countFont()) {
-            float width = Kit.width(COUNT_SIZE, shown);
-            Kit.text(graphics, COUNT_SIZE, shown, x + 17 - width, y + 16.5f, color);
+            float width = kit.width(COUNT_SIZE, shown);
+            kit.text(graphics, COUNT_SIZE, shown, x + 17 - width, y + 16.5f, color);
         } else {
             graphics.drawString(font, shown, x + 17 - font.width(shown), y + 9, color, true);
         }
@@ -74,7 +75,8 @@ final class StrangeItemDecorator implements ItemDecorator {
         if (!view.customCooldown() || progress <= 0) {
             return false;
         }
-        int base = view.cooldownColorMode() == ItemOverlayView.ColorMode.CUSTOM ? view.cooldownColor() : kit.theme().accent();
+        kit.update();
+        int base = view.cooldownColorMode() == ItemOverlayView.ColorMode.CUSTOM ? view.cooldownColor() : kit.accent();
         int color = base & 0x00FFFFFF | Math.round(Math.clamp(view.cooldownAlpha(), 0, 1) * 255) << 24;
         if (progress >= 0.01f) {
             if (view.cooldownStyle() == ItemOverlayView.CooldownStyle.RING) {
@@ -85,9 +87,8 @@ final class StrangeItemDecorator implements ItemDecorator {
             }
         }
         if (view.cooldownNumber()) {
-            kit.update();
             String number = String.format(Locale.ROOT, "%.1f", progress);
-            Kit.text(graphics, NUMBER_SIZE, number, x + 8 - Kit.width(NUMBER_SIZE, number) / 2, y + 10.5f, kit.text(255, 1));
+            kit.text(graphics, NUMBER_SIZE, number, x + 8 - kit.width(NUMBER_SIZE, number) / 2, y + 10.5f, kit.text(255, 1));
         }
         return true;
     }

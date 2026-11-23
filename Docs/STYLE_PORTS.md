@@ -7,9 +7,17 @@
 1. Перенести SOUP (функции, HUD, GUI) — выполнено.
 2. Перенести стили из клиентов ниже, по одному: сначала GUI, потом HUD того же клиента.
 
-В Strange Beta страница «Темы» переключает GUI и HUD независимо.
-Она показывает только стили из установленных модулей.
 3. Для каждого клиента сверить его пул функций с нашим (см. «Слияние функций»).
+
+В Strange Beta страница «Темы» переключает раскладки GUI и HUD независимо.
+В настройках функции «Тема» отдельно выбирается дизайн поддерживаемой
+раскладки. Пресеты доступны в меню SOUP, Classic и Strange Beta, а также
+в HUD SOUP, Strange Legacy, Strange 2.0 и Strange Classic.
+Следующие шаги описаны в [ADR-0072](ADR/0072-layout-and-design.md).
+
+Знак клиента берётся из Strange 2.0. Меню, водяные знаки и режим частиц
+«Логотип» используют одну текстуру. Размер, цвет и эффекты задаёт
+отрисовка каждой поверхности. Название клиента выбирается отдельно.
 
 ## Стили
 
@@ -20,8 +28,8 @@
 | System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-system` (ADR-0027); LiquidGlass перенесён; сверка функций — `Docs/FEATURE_POOL/system.md` |
 | System HUD | `hud-style` | тот же архив | перенесён: модуль `hud-system` (ADR-0028) — элементы эталона по его раскладке, остальные в языке System; сверка ADR-0026 без пробелов |
 | Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | модуль `gui-strange-beta`, раскладка Beta и общие настройки Kuruma ([ADR-0069](ADR/0069-strange-beta-gui.md)) |
-| Strange 2.0 HUD | `hud-style` | тот же снимок | [сверка зарегистрированных элементов](FEATURE_POOL/strange-2.md#hud), предстоит проверка отрисовки |
-| Strange Classic HUD | `hud-style` | HUD из снимка Strange 2.0 | самостоятельное оформление в духе Classic GUI |
+| Strange 2.0 HUD | `hud-style` | тот же снимок | капсулы эффектов, хотбар с подвижным индикатором, водяной знак и панель биндов. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
+| Strange Classic HUD | `hud-style` | HUD из снимка Strange 2.0 | компактное оформление в духе Classic GUI. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
 | Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | исходники доступны, предстоит сверка GUI |
 | Linken HUD | `hud-style` | тот же снимок | исходники доступны, предстоит сверка HUD |
 | Pulse GUI | `gui-style` | ожидается референс GUI | заглушка |

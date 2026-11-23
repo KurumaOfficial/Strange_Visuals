@@ -17,6 +17,7 @@ import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.SelectOption;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.Field;
@@ -157,7 +158,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
         pointerX = localX(mouseX);
         pointerY = localY(mouseY);
         paint.graphics(graphics);
-        paint.update(context.theme().palette(), System.currentTimeMillis());
+        paint.update(context.theme(), System.currentTimeMillis());
         if (context.theme().menuBlur() == MenuBlur.ENABLED) {
             Draw.blurred(graphics, 0, 0, width, height, 8);
         }
@@ -180,7 +181,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
         paint.line(8, 35, 452, 35, paint.cardBorder());
         paint.line(454, 9, 454, HEIGHT - 9, paint.cardBorder());
         paint.line(195, 39, 195, HEIGHT - 10, paint.cardBorder());
-        paint.rect(9, 13, 3, 12, 1.5f, context.theme().accent());
+        paint.rect(9, 13, 3, 12, 1.5f, paint.accent());
         paint.fittedText(11, clientName(), 17, 23, navX(0) - 25, paint.text());
     }
 
@@ -191,7 +192,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
             boolean active = page == target || page == Page.ITEMS && target == Page.FEATURES;
             int fill = active ? paint.main() : MenuPaint.alpha(paint.main(), hover(x, 9, 62, 21) ? 190 : 85);
             paint.panel(x, 9, 62, 21, 5, fill);
-            centered(7, widgetText(target.key), x + 31, 22, active ? context.theme().accent() : paint.text());
+            centered(7, widgetText(target.key), x + 31, 22, active ? paint.accent() : paint.text());
         }
         paint.panel(386, 9, 62, 21, 5, MenuPaint.alpha(paint.main(), hover(386, 9, 62, 21) ? 190 : 85));
         centered(7, widgetText("hud"), 417, 22, paint.text());
@@ -202,9 +203,8 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
     }
 
     private void drawRail() {
-        paint.rect(467, 12, 14, 14, 4, context.theme().accent());
-        String name = clientName();
-        centered(9, name.substring(0, Character.charCount(name.codePointAt(0))), 474, 22, paint.bg());
+        paint.rect(467, 12, 14, 14, 4, paint.accent());
+        Draw.sprite(paint.graphics(), BrandMark.GUI, 468, 13, 12, 12, paint.bg() | 0xFF000000);
         for (int i = 0; i < categories.size(); i++) {
             FeatureCategory kind = categories.get(i);
             int y = RAIL_TOP + i * RAIL_STEP;
@@ -212,7 +212,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
             boolean over = hover(RAIL_X, y, RAIL_WIDTH, 22);
             paint.panel(RAIL_X, y, RAIL_WIDTH, 22, 5, MenuPaint.alpha(paint.main(), active || over ? 228 : 114));
             centered(8, RAIL_MARKS.get(kind.ordinal()), RAIL_X + RAIL_WIDTH / 2f, y + 14,
-                active ? context.theme().accent() : paint.text());
+                active ? paint.accent() : paint.text());
         }
     }
 
@@ -243,7 +243,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
         int fill = MenuPaint.alpha(paint.main(), current ? 235 : over ? 180 : 117);
         paint.panel(FEATURE_LIST.x(), y, FEATURE_LIST.width(), CARD_HEIGHT, 5, fill);
         if (current) {
-            paint.rect(FEATURE_LIST.x() + 2, y + 5, 2, 12, 1, context.theme().accent());
+            paint.rect(FEATURE_LIST.x() + 2, y + 5, 2, 12, 1, paint.accent());
         }
         String name = feature == binding ? widgetText("press") : cardNames.get(feature);
         if (name == null) {
@@ -252,7 +252,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
         }
         paint.text(8, name, FEATURE_LIST.x() + 8, y + 14, paint.text());
         int switchX = FEATURE_LIST.right() - 26;
-        paint.rect(switchX, y + 6, 18, 10, 5, enabled ? context.theme().accent() : paint.control());
+        paint.rect(switchX, y + 6, 18, 10, 5, enabled ? paint.accent() : paint.control());
         paint.rect(switchX + (enabled ? 10 : 2), y + 8, 6, 6, 3, enabled ? paint.bg() : paint.text());
     }
 
@@ -323,7 +323,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
     private void drawThemeChoice(int x, float y, String label, boolean active) {
         boolean over = hover(x, y, 211, CARD_HEIGHT);
         paint.panel(x, y, 211, CARD_HEIGHT, 5, MenuPaint.alpha(paint.main(), active || over ? 215 : 120));
-        paint.text(8, label, x + 22, y + 14, active ? context.theme().accent() : paint.text());
+        paint.text(8, label, x + 22, y + 14, active ? paint.accent() : paint.text());
     }
 
     private void drawStyles(int x, float top, String label, List<SelectOption> options, String active) {
@@ -600,10 +600,10 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
     private String cardName(Feature feature) {
         String name = lang(feature.nameKey());
         int end = name.length();
-        if (MenuPaint.width(8, name) <= 139) {
+        if (paint.measure(8, name) <= 139) {
             return name;
         }
-        while (end > 0 && MenuPaint.width(8, name.substring(0, end) + "...") > 139) {
+        while (end > 0 && paint.measure(8, name.substring(0, end) + "...") > 139) {
             end = name.offsetByCodePoints(end, -1);
         }
         return name.substring(0, end) + "...";
@@ -680,7 +680,7 @@ final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, Me
     }
 
     private void centered(float size, String text, float x, float baseline, int color) {
-        paint.text(size, text, x - MenuPaint.width(size, text) / 2, baseline, color);
+        paint.text(size, text, x - paint.measure(size, text) / 2, baseline, color);
     }
 
     @Override

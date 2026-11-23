@@ -12,6 +12,9 @@ final class LegacyHotBarPaint implements HotBarRenderer.Paint {
 
     private static final float SLOT = 20;
     private final Kit kit;
+    private final Kit.Clock clock = new Kit.Clock();
+    private final float[] focus = new float[9];
+    private float marker = Float.NaN;
 
     LegacyHotBarPaint(Kit kit) {
         this.kit = kit;
@@ -27,17 +30,38 @@ final class LegacyHotBarPaint implements HotBarRenderer.Paint {
         float x = box.x();
         float y = box.y();
         kit.clientRect(graphics, x, y, box.width(), box.height(), opacity);
-        float selectedX = x + 1 + view.selectedSlot() * SLOT;
-        Kit.round(graphics, selectedX - 1, y, SLOT + 2, 22, 3, Kit.fade(0xD8FFFFFF, opacity));
-        Kit.round(graphics, selectedX - 0.5f, y + 0.5f, SLOT + 1, SLOT + 1, 2.5f, kit.main(185, opacity));
-        Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
+        int selected = view.selectedSlot();
+        StrangeHudLayout layout = kit.layout();
+        float frames = layout == StrangeHudLayout.MODERN ? clock.frames() : 0;
+        if (layout == StrangeHudLayout.LEGACY) {
+            float selectedX = x + 1 + selected * SLOT;
+            Kit.round(graphics, selectedX - 1, y, SLOT + 2, 22, 3, Kit.fade(0xD8FFFFFF, opacity));
+            Kit.round(graphics, selectedX - 0.5f, y + 0.5f, SLOT + 1, SLOT + 1, 2.5f, kit.main(185, opacity));
+            Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
+        } else if (layout == StrangeHudLayout.MODERN) {
+            marker = Float.isNaN(marker) ? selected : Kit.lerp(marker, selected, 0.42f, frames);
+            float indicator = x + 1 + (marker + 0.5f) * SLOT;
+            Kit.round(graphics, indicator - 8.5f, y + 2, 17, box.height() - 4, 3, kit.text(33, opacity));
+            Kit.round(graphics, indicator - 5, y + box.height() - 3, 10, 1, 0.5f, Kit.with(kit.accent(), 235, opacity));
+        } else {
+            float selectedX = x + 1 + selected * SLOT;
+            Kit.round(graphics, selectedX + 1, y + 2, SLOT - 2, box.height() - 4, 1.5f, kit.main(180, opacity));
+            Kit.border(graphics, selectedX + 1, y + 2, SLOT - 2, box.height() - 4, 1.5f, 0.65f, kit.text(126, opacity));
+        }
         for (int i = 0; i < 9; i++) {
-            Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19);
+            int lift = 0;
+            if (layout == StrangeHudLayout.MODERN) {
+                focus[i] = Kit.lerp(focus[i], i == selected ? 1 : 0, 0.43f, frames);
+                lift = Math.round(focus[i] * 4);
+            } else if (layout == StrangeHudLayout.CLASSIC && i > 0) {
+                Kit.round(graphics, x + 1 + i * SLOT, y + 4, 0.65f, box.height() - 8, 0, kit.text(36, opacity));
+            }
+            Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19 - lift);
             if (view.showBinds()) {
                 // The slot's key in the corner, as the hot bar element asks (ADR-0026).
                 String bind = view.bind(i);
                 if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
-                    Kit.text(graphics, 4, bind.toUpperCase(java.util.Locale.ROOT), centerX - 90 + i * 20 + 2, y + 5.5f,
+                    kit.text(graphics, 4, bind.toUpperCase(java.util.Locale.ROOT), centerX - 90 + i * 20 + 2, y + 5.5f,
                         kit.text(190, opacity));
                 }
             }
@@ -70,6 +94,6 @@ final class LegacyHotBarPaint implements HotBarRenderer.Paint {
 
     @Override
     public void statusValue(GuiGraphics graphics, String text, float centerX, float baseline, float opacity) {
-        Kit.text(graphics, 5, text, centerX - Kit.width(5, text) / 2, baseline, kit.text(230, opacity));
+        kit.text(graphics, 5, text, centerX - kit.width(5, text) / 2, baseline, kit.text(230, opacity));
     }
 }

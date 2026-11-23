@@ -132,7 +132,7 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
 
     @Override
     public void draw(GuiGraphics graphics, PlayerInfoView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         float eased = 1 - (1 - shown) * (1 - shown);
         float opacity = box.opacity() * eased;
@@ -175,9 +175,9 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
         if (!view.coloredSeparators()) {
             separator = SoupPalette.outline(0.75f, 0.5f);
         } else if (view.separatorGradient()) {
-            separator = HudKit.fade(theme.accent(), now, 8);
+            separator = HudKit.fade(SoupPalette.accent(theme), now, 8);
         } else {
-            separator = theme.accent();
+            separator = SoupPalette.accent(theme);
         }
         for (List<Integer> row : rows(view, SEPARATOR_GAP)) {
             float content = 0;

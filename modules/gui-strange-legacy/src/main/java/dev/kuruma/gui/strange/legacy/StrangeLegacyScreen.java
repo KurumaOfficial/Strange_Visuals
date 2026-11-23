@@ -9,6 +9,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.menu.BrandedMenuScreen;
@@ -61,7 +62,6 @@ final class StrangeLegacyScreen extends BrandedMenuScreen implements MenuStateCa
 
     /** What the list shows. */
     private enum Page { FEATURES, THEMES, FRIENDS, CONFIGS, ITEMS }
-    private static final GuiTexture LOGO = Paint.texture("logo");
     private static final Map<FeatureCategory, GuiTexture> ICONS = new EnumMap<>(FeatureCategory.class);
     private static final String[] STRANGE_THEMES = {
         "white", "black", "transparent_white", "transparent_black", "pink", "purple"};
@@ -225,7 +225,7 @@ final class StrangeLegacyScreen extends BrandedMenuScreen implements MenuStateCa
         lastFrame = now;
         ClientTheme theme = context.theme();
         paint.graphics(graphics);
-        paint.update(theme.palette(), System.currentTimeMillis());
+        paint.update(theme, System.currentTimeMillis());
         x = width / 2f - WIDTH / 2f;
         y = height / 2f - HEIGHT / 2f;
         drawWindow();
@@ -255,7 +255,7 @@ final class StrangeLegacyScreen extends BrandedMenuScreen implements MenuStateCa
         }
         paint.rect(x, y, WIDTH, HEIGHT, 8, paint.seeThrough() ? Paint.alpha(paint.bg(), 127) : paint.bg());
         int mark = Paint.alpha(paint.text(), 204);
-        paint.image(LOGO, x + 8, y + 8, 16, 16, mark);
+        paint.image(BrandMark.GUI, x + 8, y + 8, 16, 16, mark);
         paint.fittedText(8, clientName(), x + 28, y + 15, SEARCH_X - 33, mark);
         paint.text(5, lang("gui.strange_legacy.edition"), x + 28, y + 22, Paint.alpha(paint.text(), 127));
     }

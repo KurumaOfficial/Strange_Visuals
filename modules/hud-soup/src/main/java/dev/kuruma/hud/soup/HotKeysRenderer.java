@@ -53,7 +53,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
 
     @Override
     public void draw(GuiGraphics graphics, HotKeysView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         float x = box.x();
         float y = box.y();

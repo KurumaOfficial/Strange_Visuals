@@ -1,6 +1,7 @@
 package dev.kuruma.hud.strange.legacy;
 
 import dev.kuruma.api.hud.HudBox;
+import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.PotionsView;
 import net.minecraft.client.gui.GuiGraphics;
@@ -46,6 +47,10 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
     }
 
     private final Kit kit;
+    private final float cardWidth;
+    private final float cardHeight;
+    private final float gap;
+    private final int columns;
     private final java.util.Map<Identifier, Identifier> textures = new java.util.HashMap<>();
     private int[] order = new int[8];
     private int count;
@@ -54,12 +59,21 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
 
     PotionsRenderer(Kit kit) {
         this.kit = kit;
+        cardWidth = kit.layout() == StrangeHudLayout.LEGACY ? CARD_WIDTH : 22;
+        cardHeight = switch (kit.layout()) {
+            case LEGACY -> CARD_HEIGHT;
+            case MODERN -> 58;
+            case CLASSIC -> 39;
+        };
+        gap = kit.layout() == StrangeHudLayout.MODERN ? 5 : GAP;
+        columns = kit.layout() == StrangeHudLayout.LEGACY ? Integer.MAX_VALUE : 6;
     }
 
     @Override
     public void measure(PotionsView view, HudBox box) {
         boolean separate = view.arrangement() == PotionsView.Arrangement.SEPARATE;
-        list = separate || view.arrangement() == PotionsView.Arrangement.LIST;
+        list = view.arrangement() == PotionsView.Arrangement.LIST
+            || separate && kit.layout() == StrangeHudLayout.LEGACY;
         preview = view.size() == 0 && box.editing();
         count = preview ? (separate ? 1 : PREVIEW_EFFECTS.length) : view.size();
         if (order.length < count) {
@@ -86,7 +100,9 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         } else if (list) {
             box.size(listWidth(view), (view.showHeader() ? HEADER : 0) + PAD_Y + count * ROW + PAD_Y);
         } else {
-            box.size(count * CARD_WIDTH + (count - 1) * GAP, CARD_HEIGHT);
+            int across = Math.min(count, columns);
+            int rows = 1 + (count - 1) / columns;
+            box.size(across * cardWidth + (across - 1) * gap, rows * cardHeight + (rows - 1) * gap);
         }
     }
 
@@ -114,6 +130,9 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         if (preview) {
             return PREVIEW_PROGRESS[row];
         }
+        if (kit.layout() != StrangeHudLayout.LEGACY) {
+            return view.durationProgress(order[row]);
+        }
         int ticks = view.ticksLeft(order[row]);
         return ticks < 0 ? 1 : Math.min(1, Math.max(0, ticks / 20f / 90f));
     }
@@ -133,11 +152,11 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float names = 0;
         float times = 0;
         for (int row = 0; row < count; row++) {
-            names = Math.max(names, Kit.width(SIZE, name(view, row)));
-            times = Math.max(times, Kit.width(SIZE, time(view, row)));
+            names = Math.max(names, kit.width(SIZE, name(view, row)));
+            times = Math.max(times, kit.width(SIZE, time(view, row)));
         }
         float rows = PAD_X + names + NAME_ICON_GAP + ICON + ICON_TIME_GAP + times + PAD_X;
-        float header = view.showHeader() ? PAD_X + Kit.width(HEADER_SIZE, kit.tr("potions")) + 8 + HEADER_ICON + PAD_X : 0;
+        float header = view.showHeader() ? PAD_X + kit.width(HEADER_SIZE, kit.tr("potions")) + 8 + HEADER_ICON + PAD_X : 0;
         return Math.max(MIN_LIST_WIDTH, Math.max(rows, header));
     }
 
@@ -152,10 +171,42 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             drawList(graphics, view, box, opacity);
             return;
         }
+        long now = System.currentTimeMillis();
         for (int row = 0; row < count; row++) {
-            card(graphics, box.x() + row * (CARD_WIDTH + GAP), box.y(), texture(view, row), time(view, row),
-                progress(view, row), opacity);
+            float x = box.x() + row % columns * (cardWidth + gap);
+            float y = box.y() + row / columns * (cardHeight + gap);
+            if (kit.layout() == StrangeHudLayout.LEGACY) {
+                card(graphics, x, y, texture(view, row), time(view, row), progress(view, row), opacity);
+            } else {
+                float appear = preview ? 1 : view.appear(order[row], now);
+                capsule(graphics, view, row, x, y, opacity * appear);
+            }
         }
+    }
+
+    private void capsule(GuiGraphics graphics, PotionsView view, int row, float x, float y, float opacity) {
+        if (opacity <= 0.01f) {
+            return;
+        }
+        kit.clientRect(graphics, x, y, cardWidth, cardHeight, opacity);
+        HudIconStyle icons = view.icons();
+        if (icons == null || icons.visible()) {
+            effect(graphics, texture(view, row), x + cardWidth * 0.5f - 6, y + 5, 13, opacity);
+        }
+        float trackHeight = cardHeight - 31;
+        float barX = x + (cardWidth - 2) * 0.5f;
+        float barY = y + 20;
+        Kit.round(graphics, barX, barY, 2, trackHeight, 1, kit.text(54, opacity));
+        float filled = trackHeight * progress(view, row);
+        boolean harmful = !preview && !view.beneficial(order[row]);
+        int tint = view.coloredEffects() && harmful ? 0xFFFF5C5C : kit.accent();
+        if (filled > 0) {
+            Kit.round(graphics, barX, barY + trackHeight - filled, 2, filled, 1, Kit.with(tint, 224, opacity));
+        }
+        String time = time(view, row);
+        int size = kit.layout() == StrangeHudLayout.MODERN ? 6 : 5;
+        kit.text(graphics, size, time, x + (cardWidth - kit.width(size, time)) * 0.5f, y + cardHeight - 5,
+            kit.text(218, opacity));
     }
 
     private void card(GuiGraphics graphics, float x, float y, Identifier texture, String time, float progress,
@@ -167,7 +218,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         Kit.round(graphics, barX, barY, 3, 20, 1, kit.text(55, opacity));
         float fill = 20 * progress;
         Kit.round(graphics, barX, barY + (20 - fill), 3, fill, 1, kit.text(225, opacity));
-        Kit.text(graphics, 4, time, x + CARD_WIDTH / 2 - Kit.width(4, time) / 2, y + 42.5f, kit.text(215, opacity));
+        kit.text(graphics, 4, time, x + CARD_WIDTH / 2 - kit.width(4, time) / 2, y + 42.5f, kit.text(215, opacity));
     }
 
     private void drawList(GuiGraphics graphics, PotionsView view, HudBox box, float opacity) {
@@ -182,16 +233,16 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         for (int row = 0; row < count; row++) {
             String time = time(view, row);
             float textY = rowY + ROW / 2 + 2.5f;
-            float timeX = x + width - PAD_X - Kit.width(SIZE, time);
+            float timeX = x + width - PAD_X - kit.width(SIZE, time);
             float maxName = Math.max(10, timeX - (x + PAD_X) - ICON - NAME_ICON_GAP - ICON_TIME_GAP);
-            String name = Kit.trim(name(view, row), maxName, SIZE);
+            String name = kit.trim(name(view, row), maxName, SIZE);
             // Coloured effects: green for good ones, red for bad ones, as the element asks (ADR-0026).
             int nameColor = !preview && view.coloredEffects()
                 ? Kit.with(view.beneficial(order[row]) ? 0x55FF55 : 0xFF5555, 220, opacity) : kit.text(220, opacity);
-            Kit.text(graphics, SIZE, name, x + PAD_X, textY, nameColor);
-            float iconX = Math.min(x + PAD_X + Kit.width(SIZE, name) + NAME_ICON_GAP, timeX - ICON_TIME_GAP - ICON);
+            kit.text(graphics, SIZE, name, x + PAD_X, textY, nameColor);
+            float iconX = Math.min(x + PAD_X + kit.width(SIZE, name) + NAME_ICON_GAP, timeX - ICON_TIME_GAP - ICON);
             effect(graphics, texture(view, row), iconX, rowY + ROW / 2 - ICON / 2f, ICON, opacity);
-            Kit.text(graphics, SIZE, time, timeX, textY, kit.text(170, opacity));
+            kit.text(graphics, SIZE, time, timeX, textY, kit.text(170, opacity));
             rowY += ROW;
         }
     }

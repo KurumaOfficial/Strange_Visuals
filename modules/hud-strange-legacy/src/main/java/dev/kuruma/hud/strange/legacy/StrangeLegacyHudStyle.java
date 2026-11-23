@@ -1,5 +1,6 @@
 package dev.kuruma.hud.strange.legacy;
 
+import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudElementType;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudRenderer;
@@ -11,13 +12,10 @@ import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * The Strange Legacy HUD style. It draws the elements Strange Visuals 1.6.0 has as the reference
- * does, and every other element - GPS, notifications, consumables, the item overlay - in the
- * reference's language (ADR-0026); the crosshair is the shared one, its look being its own setting.
+ * A complete layout of the Strange HUD family. The crosshair uses its own settings and the
+ * other elements draw through the layout's paint kit.
  */
 final class StrangeLegacyHudStyle implements HudStyle {
-
-    static final String ID = "strange_legacy";
 
     private final Map<HudElementType<?>, HudRenderer<?>> renderers;
     private final Kit kit;
@@ -47,9 +45,9 @@ final class StrangeLegacyHudStyle implements HudStyle {
         this.itemDecorator = new StrangeItemDecorator(kit);
     }
 
-    private static <V extends HudView> void put(
+    private <V extends HudView> void put(
         Map<HudElementType<?>, HudRenderer<?>> map, HudElementType<V> type, HudRenderer<V> renderer) {
-        map.put(type, renderer);
+        map.put(type, new DesignedRenderer<>(kit, renderer));
     }
 
     @Override
@@ -59,12 +57,17 @@ final class StrangeLegacyHudStyle implements HudStyle {
 
     @Override
     public String id() {
-        return ID;
+        return kit.layout().id();
+    }
+
+    @Override
+    public boolean supportsDesign() {
+        return true;
     }
 
     @Override
     public String nameKey() {
-        return "style.hud.strange_legacy.name";
+        return "style.hud." + id() + ".name";
     }
 
     // The map is keyed by element type and every value was put in under the type of its own view.
@@ -79,5 +82,18 @@ final class StrangeLegacyHudStyle implements HudStyle {
     public void drawGuide(GuiGraphics graphics, float x, float y, float width, float height) {
         kit.update();
         dev.kuruma.render.Draw.rect(graphics, x, y, width, height, kit.text(200, 1));
+    }
+
+    private record DesignedRenderer<V extends HudView>(Kit kit, HudRenderer<V> renderer) implements HudRenderer<V> {
+        @Override
+        public void measure(V view, HudBox box) {
+            kit.update();
+            renderer.measure(view, box);
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, V view, HudBox box) {
+            renderer.draw(graphics, view, box);
+        }
     }
 }

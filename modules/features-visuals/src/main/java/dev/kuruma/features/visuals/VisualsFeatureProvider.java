@@ -18,6 +18,7 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new FriendsTargetRenderFeature());
         registry.register(new TrailsFeature());
         registry.register(new HitParticlesFeature());
+        registry.register(new HitColorFeature());
         registry.register(new TotemParticlesFeature());
         registry.register(new HitBubblesFeature());
         registry.register(new AmbientParticlesFeature());

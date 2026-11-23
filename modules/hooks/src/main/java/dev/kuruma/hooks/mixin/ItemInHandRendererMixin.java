@@ -77,7 +77,7 @@ abstract class ItemInHandRendererMixin {
         HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
         boolean whacks = stack.getSwingAnimation().type() == net.minecraft.world.item.SwingAnimationType.WHACK;
         if (transform != null && whacks
-            && transform.swing(pose, hand, swingProgress, arm == HumanoidArm.RIGHT ? 1 : -1, arm)) {
+            && transform.swing(pose, hand, swingProgress, equipProgress, arm == HumanoidArm.RIGHT ? 1 : -1, arm)) {
             kuruma$swingReplaced = true;
             return;
         }
@@ -98,19 +98,16 @@ abstract class ItemInHandRendererMixin {
 
     @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
-    private void kuruma$scale(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack, ItemDisplayContext context,
-                              PoseStack pose, SubmitNodeCollector collector, int light, Operation<Void> original,
-                              @Local(argsOnly = true) InteractionHand hand) {
+    private void kuruma$itemPose(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack, ItemDisplayContext context,
+                                 PoseStack pose, SubmitNodeCollector collector, int light, Operation<Void> original,
+                                 @Local(argsOnly = true) InteractionHand hand) {
         HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
-        float scale = transform == null ? 1 : transform.scale(hand);
-        if (scale == 1) {
-            original.call(renderer, entity, stack, context, pose, collector, light);
-            return;
+        if (transform != null) {
+            HumanoidArm arm = context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
+            // Both item paths go directly to the end of vanilla's per-hand pose scope after this draw.
+            transform.itemPose(pose, hand, stack, arm, entity.getUseItem());
         }
-        pose.pushPose();
-        pose.scale(scale, scale, scale);
         original.call(renderer, entity, stack, context, pose, collector, light);
-        pose.popPose();
     }
 
     /** Sways each hand with the view sway, if one is set (SmoothCamera). */

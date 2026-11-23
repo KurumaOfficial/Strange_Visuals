@@ -33,7 +33,7 @@ final class BossBarsRenderer implements HudRenderer<BossBarsView> {
 
     @Override
     public void draw(GuiGraphics graphics, BossBarsView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         float opacity = box.opacity();
         float centerX = box.x() + WIDTH / 2;
         float y = box.y();

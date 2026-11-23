@@ -141,7 +141,7 @@ public final class SettingRows {
 
         @Override
         public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
-            paint.text(TEXT, fittedName(80), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 80), x + 6, y + 11, paint.text());
             paint.rect(x + 88, y + 4, 10, 10, 1.5f, paint.control());
             if (value.get()) {
                 paint.rect(x + 90, y + 6, 6, 6, 1, paint.text());
@@ -174,7 +174,7 @@ public final class SettingRows {
 
         @Override
         public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
-            paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
             paint.icon(GEAR, x + 88, y + 4, 10, 10, paint.text());
             paint.text(TEXT, cut(label, VALUE_CHARS), x + 61, y + 11, paint.text());
@@ -224,7 +224,7 @@ public final class SettingRows {
             float target = (current - min) / (max - min) * SIZE;
             shown = Float.isNaN(shown) ? target : screen.ease(shown, target, 0.3f);
             String number = whole ? Integer.toString(Math.round(current)) : format(current);
-            paint.text(TEXT, fittedName(84 - MenuPaint.width(TEXT, number)), x + 5, y + 8, paint.text());
+            paint.text(TEXT, fittedName(paint, 84 - paint.measure(TEXT, number)), x + 5, y + 8, paint.text());
             paint.text(TEXT, number, x + 90, y + 8, paint.text());
             paint.rect(x + 4, y + 12, SIZE, 6, 1.5f, paint.control());
             paint.rect(x + 5, y + 13, shown - 2, 4, 1, paint.text());
@@ -255,7 +255,7 @@ public final class SettingRows {
         private final Supplier<List<String>> labels;
         private final Supplier<Integer> selected;
         private final java.util.function.IntConsumer select;
-        private final boolean dynamic;
+        private final boolean wideOptions;
         private boolean opened;
 
         Mode(Setting<?> setting, Supplier<List<String>> labels, Supplier<Integer> selected,
@@ -264,11 +264,12 @@ public final class SettingRows {
             this.labels = labels;
             this.selected = selected;
             this.select = select;
-            this.dynamic = setting instanceof DynamicSelectSetting;
+            this.wideOptions = setting instanceof DynamicSelectSetting
+                || setting.defaultValue() instanceof dev.kuruma.api.client.DesignPreset;
         }
 
         private int lineHeight() {
-            return dynamic ? 11 : 6;
+            return wideOptions ? 11 : 6;
         }
 
         @Override
@@ -280,22 +281,22 @@ public final class SettingRows {
         public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             List<String> options = labels.get();
             int current = selected.get();
-            paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 50), x + 6, y + 11, paint.text());
             float listHeight = options.size() * lineHeight();
-            paint.rect(x + 58, y + 4, 40, 10 + (opened && !dynamic ? listHeight + 5 : 0), 1.5f, paint.control());
+            paint.rect(x + 58, y + 4, 40, 10 + (opened && !wideOptions ? listHeight + 5 : 0), 1.5f, paint.control());
             paint.icon(DROPDOWN, x + 87, y + 3, 12, 12, paint.text());
             String shown = current >= 0 && current < options.size() ? options.get(current) : "";
-            if (dynamic) {
+            if (wideOptions) {
                 paint.fittedText(TEXT, shown, x + 61, y + 11, 26, paint.text());
             } else {
                 paint.text(TEXT, cut(shown, VALUE_CHARS), x + 61, y + 11, paint.text());
             }
             if (opened) {
-                if (dynamic) {
+                if (wideOptions) {
                     paint.rect(x + 5, y + 16, 93, listHeight + 1, 2, paint.control());
                 }
                 for (int i = 0; i < options.size(); i++) {
-                    if (dynamic) {
+                    if (wideOptions) {
                         float top = y + 16 + i * lineHeight();
                         if (i == current || inside(mouseX, mouseY, x + 5, top, 93, lineHeight())) {
                             paint.rect(x + 6, top + 1, 91, lineHeight() - 1, 2, paint.main());
@@ -311,7 +312,7 @@ public final class SettingRows {
 
         @Override
         public void click(double mouseX, double mouseY, float x, float y, int button) {
-            if (dynamic && button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            if (wideOptions && button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 return;
             }
             if (inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
@@ -320,10 +321,10 @@ public final class SettingRows {
             if (opened) {
                 int count = labels.get().size();
                 for (int i = 0; i < count; i++) {
-                    if (inside(mouseX, mouseY, x + (dynamic ? 5 : 58), y + 16 + i * lineHeight(),
-                        dynamic ? 93 : 40, lineHeight())) {
+                    if (inside(mouseX, mouseY, x + (wideOptions ? 5 : 58), y + 16 + i * lineHeight(),
+                        wideOptions ? 93 : 40, lineHeight())) {
                         select.accept(i);
-                        if (dynamic) {
+                        if (wideOptions) {
                             opened = false;
                         }
                         return;
@@ -357,7 +358,7 @@ public final class SettingRows {
         @Override
         public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
             List<String> options = labels.get();
-            paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10 + (opened ? options.size() * 6 + 5 : 0), 1.5f, paint.control());
             paint.text(TEXT, screen.widgetText("choose"), x + 63, y + 11, paint.text());
             paint.rect(x + 60, y + 6, 2, 6, 1, paint.text());
@@ -400,7 +401,7 @@ public final class SettingRows {
 
         @Override
         public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
-            paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
             paint.icon(BIND, x + 89, y + 5, 8, 8, paint.text());
             String shown = active ? screen.widgetText("press")
@@ -448,7 +449,7 @@ public final class SettingRows {
 
         @Override
         public void draw(MenuPaint paint, float x, float y, double mouseX, double mouseY) {
-            paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 50), x + 6, y + 11, paint.text());
             paint.rect(x + 58, y + 4, 40, 10, 1.5f, paint.control());
             paint.icon(STRING, x + 89, y + 5, 8, 8, paint.text());
             String value = text.value();
@@ -549,7 +550,7 @@ public final class SettingRows {
             }
             float target = hsb[0] * SIZE;
             shownHue = Float.isNaN(shownHue) ? target : screen.ease(shownHue, target, 0.15f);
-            paint.text(TEXT, fittedName(80), x + 6, y + 11, paint.text());
+            paint.text(TEXT, fittedName(paint, 80), x + 6, y + 11, paint.text());
             paint.rect(x + 88, y + 4, 10, 10, 1.5f, paint.control());
             paint.rect(x + 90, y + 6, 6, 6, 1, 0xFF000000 | value.get());
             if (opened) {

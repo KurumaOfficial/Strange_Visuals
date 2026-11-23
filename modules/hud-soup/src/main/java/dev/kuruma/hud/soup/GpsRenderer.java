@@ -74,7 +74,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         float middleW = window.getGuiScaledWidth() / 2f;
         float middleH = window.getGuiScaledHeight() / 2f;
         float opacity = box.opacity();
-        int top = dev.kuruma.render.Argb.fade(theme.accent() | 0xFF000000, opacity);
+        int top = dev.kuruma.render.Argb.fade(SoupPalette.accent(theme) | 0xFF000000, opacity);
         int bottom = dev.kuruma.api.anim.ColorCycles.fade(dark(top, 0.4f), 0.5f);
         String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
         int textColor = dev.kuruma.render.Argb.fade(view.distanceColor(), opacity);

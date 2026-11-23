@@ -4,15 +4,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
+import dev.kuruma.api.setting.Settings;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.core.feature.FeatureManager;
 import dev.kuruma.core.service.DefaultServiceRegistry;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
@@ -20,6 +25,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Profiles switch the features' settings, follow the active one and survive a restart. */
 class ConfigProfilesTest {
+
+    private enum Mode { DEFAULT, SYSTEM, LINKEN }
+    private enum KillVariant { SOUP, STRANGE, SHATTER }
 
     @TempDir
     Path directory;
@@ -34,6 +42,16 @@ class ConfigProfilesTest {
         }
     }
 
+    private static final class ProfileFeature extends Feature {
+        ProfileFeature(String id) {
+            super(id, FeatureCategory.WORLD);
+        }
+
+        Settings controls() {
+            return settings();
+        }
+    }
+
     private record Session(FeatureManager features, ConfigService config, ConfigProfilesImpl profiles, Probe probe) {
         void flush(AtomicLong clock) {
             clock.addAndGet(10_000);
@@ -41,10 +59,13 @@ class ConfigProfilesTest {
         }
     }
 
-    private Session start() {
+    private Session start(Feature... extraFeatures) {
         FeatureManager features = new FeatureManager(new DefaultServiceRegistry());
         Probe probe = new Probe();
         features.register(probe);
+        for (Feature feature : extraFeatures) {
+            features.register(feature);
+        }
         ConfigService config = new ConfigService(
             directory.resolve("client.json"), features, Map.<String, StyleSelection<?>>of(), Runnable::run, clock::get);
         ConfigProfilesImpl profiles = new ConfigProfilesImpl(config, features, Runnable::run);
@@ -79,6 +100,154 @@ class ConfigProfilesTest {
         assertTrue(session.profiles.load("pvp"));
         assertEquals(1.5f, session.probe.level.get());
         assertEquals("PvP", session.profiles.active());
+    }
+
+    @Test
+    void aLegacyProfileRestoresDefaultsForSettingsAndFeaturesAddedInVersionFour() throws IOException {
+        writeProfile("Old", 3, """
+            {
+              "zoom": {"enabled":true,"settings":{"fov":35}},
+              "handtweaks":{"enabled":true,"settings":{"systemviewmodel":true}},
+              "killeffect":{"enabled":true,"settings":{"variant":"STRANGE"}}
+            }
+            """);
+        var zoom = new ProfileFeature("zoom");
+        var zoomMode = zoom.controls().enumValue("mode", Mode.class, Mode.SYSTEM);
+        var fov = zoom.controls().integer("fov", 30, 7, 70);
+        var wheelStep = zoom.controls().integer("wheelstep", 5, 1, 20);
+        var strength = zoom.controls().steppedFloat("linkenstrength", 0.80f, 0.05f, 1f, 0.01f);
+        var hands = new ProfileFeature("handtweaks");
+        var handMode = hands.controls().enumValue("viewmodelmode", Mode.class, Mode.DEFAULT);
+        var system = hands.controls().bool("systemviewmodel", false);
+        var scale = hands.controls().steppedFloat("linkenmainscalex", 1f, 0f, 3f, 0.05f);
+        var aspect = new ProfileFeature("aspectratio");
+        var ratio = aspect.controls().steppedFloat("linkenratio", 1.75f, 0.1f, 5f, 0.05f);
+        var sky = new ProfileFeature("skycolor");
+        var skyColor = sky.controls().color("linkencolor", 0xB4783CC8);
+        var theme = new ProfileFeature("theme");
+        var guiDesign = theme.controls().enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE);
+        var hudDesign = theme.controls().enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE);
+        var smooth = new ProfileFeature("smoothinterface");
+        var inventory = smooth.controls().bool("smoothinventory", false);
+        var killEffect = new ProfileFeature("killeffect");
+        var killVariant = killEffect.controls().enumValue("variant", KillVariant.class, KillVariant.SOUP);
+        var shatterColor = killEffect.controls().color("shattercolor", 0xFFAFC6FF);
+        var shatterSize = killEffect.controls().steppedFloat("shattersize", 1f, 0.5f, 3f, 0.05f);
+        var shatterDuration = killEffect.controls().floating("shatterduration", 4.5f, 1.5f, 8f, 1);
+        var hitColor = new ProfileFeature("hitcolor");
+        var opacity = hitColor.controls().integer("opacity", 140, 0, 1000);
+        var armor = new ProfileFeature("lowarmornotify");
+        var threshold = armor.controls().integer("threshold", 50, 1, 70);
+
+        Session session = start(zoom, hands, aspect, sky, theme, smooth, killEffect, hitColor, armor);
+        assertTrue(session.profiles.create("Linken"));
+        zoomMode.set(Mode.LINKEN);
+        fov.set(55);
+        wheelStep.set(9);
+        strength.set(0.45f);
+        handMode.set(Mode.LINKEN);
+        scale.set(1.5f);
+        ratio.set(2.5f);
+        skyColor.set(0x77432100);
+        guiDesign.set(DesignPreset.STRANGE);
+        hudDesign.set(DesignPreset.SYSTEM);
+        inventory.set(true);
+        killVariant.set(KillVariant.SHATTER);
+        shatterColor.set(0xFF123456);
+        shatterSize.set(2.25f);
+        shatterDuration.set(7f);
+        opacity.set(500);
+        threshold.set(65);
+        session.features.setEnabled("hitcolor", true);
+        session.features.setEnabled("lowarmornotify", true);
+        session.features.setBind("lowarmornotify", 67);
+
+        assertTrue(session.profiles.load("Old"));
+        assertEquals(Mode.SYSTEM, zoomMode.value());
+        assertEquals(35, fov.get());
+        assertEquals(9, wheelStep.get());
+        assertEquals(0.80f, strength.get());
+        assertEquals(Mode.DEFAULT, handMode.value());
+        assertTrue(system.get());
+        assertEquals(1f, scale.get());
+        assertEquals(1.75f, ratio.get());
+        assertEquals(0xB4783CC8, skyColor.get());
+        assertEquals(DesignPreset.NATIVE, guiDesign.value());
+        assertEquals(DesignPreset.NATIVE, hudDesign.value());
+        assertFalse(inventory.get());
+        assertEquals(KillVariant.STRANGE, killVariant.value());
+        assertEquals(0xFFAFC6FF, shatterColor.get());
+        assertEquals(1.0f, shatterSize.get());
+        assertEquals(4.5f, shatterDuration.get());
+        assertFalse(session.features.isEnabled("hitcolor"));
+        assertEquals(140, opacity.get());
+        assertFalse(session.features.isEnabled("lowarmornotify"));
+        assertEquals(KeyBindSetting.UNBOUND, session.features.bind("lowarmornotify"));
+        assertEquals(50, threshold.get());
+        session.flush(clock);
+
+        assertTrue(session.profiles.load("Linken"));
+        assertEquals(Mode.LINKEN, zoomMode.value());
+        assertEquals(55, fov.get());
+        assertEquals(0.45f, strength.get());
+        assertEquals(Mode.LINKEN, handMode.value());
+        assertFalse(system.get());
+        assertEquals(1.5f, scale.get());
+        assertEquals(2.5f, ratio.get());
+        assertEquals(0x77432100, skyColor.get());
+        assertEquals(DesignPreset.STRANGE, guiDesign.value());
+        assertEquals(DesignPreset.SYSTEM, hudDesign.value());
+        assertTrue(inventory.get());
+        assertEquals(KillVariant.SHATTER, killVariant.value());
+        assertEquals(0xFF123456, shatterColor.get());
+        assertEquals(2.25f, shatterSize.get());
+        assertEquals(7f, shatterDuration.get());
+        assertTrue(session.features.isEnabled("hitcolor"));
+        assertEquals(500, opacity.get());
+        assertTrue(session.features.isEnabled("lowarmornotify"));
+        assertEquals(67, session.features.bind("lowarmornotify"));
+        assertEquals(65, threshold.get());
+
+        assertTrue(session.profiles.load("Old"));
+        assertEquals(Mode.SYSTEM, zoomMode.value());
+        assertEquals(Mode.DEFAULT, handMode.value());
+        assertFalse(session.features.isEnabled("hitcolor"));
+        assertFalse(session.features.isEnabled("lowarmornotify"));
+    }
+
+    @Test
+    void explicitLegacyValuesAndTheOverlayOfACurrentPartialProfileSurvive() throws IOException {
+        writeProfile("Earlier", 3, """
+            {"zoom":{"settings":{"mode":"LINKEN","linkenstrength":0.45}}}
+            """);
+        writeProfile("Partial", ConfigService.SCHEMA_VERSION, """
+            {"zoom":{"settings":{"fov":45}}}
+            """);
+        var zoom = new ProfileFeature("zoom");
+        var mode = zoom.controls().enumValue("mode", Mode.class, Mode.SYSTEM);
+        var fov = zoom.controls().integer("fov", 30, 7, 70);
+        var strength = zoom.controls().steppedFloat("linkenstrength", 0.80f, 0.05f, 1f, 0.01f);
+        var hitColor = new ProfileFeature("hitcolor");
+        Session session = start(zoom, hitColor);
+
+        assertTrue(session.profiles.load("Earlier"));
+        assertEquals(Mode.LINKEN, mode.value());
+        assertEquals(0.45f, strength.get());
+        session.features.setEnabled("hitcolor", true);
+
+        assertTrue(session.profiles.load("Partial"));
+        assertEquals(45, fov.get());
+        assertEquals(Mode.LINKEN, mode.value());
+        assertEquals(0.45f, strength.get());
+        assertTrue(session.features.isEnabled("hitcolor"));
+    }
+
+    private void writeProfile(String name, int schema, String features) throws IOException {
+        Path profiles = Files.createDirectories(directory.resolve("profiles"));
+        Files.writeString(profiles.resolve(name.toLowerCase(Locale.ROOT) + ".json"),
+            """
+            {"name":"%s","schemaVersion":%d,"features":%s}
+            """.formatted(name, schema, features));
     }
 
     @Test

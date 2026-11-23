@@ -81,7 +81,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
 
     @Override
     public void draw(GuiGraphics graphics, PotionsView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         float x = box.x();
         float y = box.y();
@@ -182,8 +182,8 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
                     Argb.fade(view.beneficial(index) ? GOOD : BAD, opacity));
             } else {
                 Draw.gradientRect(graphics, barX, fillY, 3, fill, 1,
-                    Argb.fade(theme.accent(index * 40), opacity), Argb.fade(theme.accent(index * 40 + 90), opacity),
-                    Argb.fade(theme.accent(index * 40 + 180), opacity), Argb.fade(theme.accent(index * 40 + 270), opacity));
+                    Argb.fade(SoupPalette.accent(theme, index * 40), opacity), Argb.fade(SoupPalette.accent(theme, index * 40 + 90), opacity),
+                    Argb.fade(SoupPalette.accent(theme, index * 40 + 180), opacity), Argb.fade(SoupPalette.accent(theme, index * 40 + 270), opacity));
             }
         }
         String time = view.duration(index);

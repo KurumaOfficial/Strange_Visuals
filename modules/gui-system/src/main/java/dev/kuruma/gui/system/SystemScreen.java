@@ -13,6 +13,7 @@ import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.MenuMemory;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.SystemLook;
@@ -52,7 +53,6 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
     private static final float COLUMN = 296;
     private static final float ROW = 212;
     private static final long FADE_MILLIS = 200;
-    private static final GuiTexture LOGO = Ui.icon("logo");
     private static final GuiTexture SEARCH = Ui.icon("search");
     private static final Map<FeatureCategory, GuiTexture> ICONS = new EnumMap<>(FeatureCategory.class);
     /** The order of the categories: particles sit under visuals, as the reference's sub-category. */
@@ -326,7 +326,7 @@ final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
     /** The client name above the player and server in the identity panel. */
     private void drawProfile() {
         ui.panel(10, 10, 180, 40, 8, alpha);
-        ui.icon(LOGO, 15, 15, 27, Ui.WHITE, alpha);
+        ui.icon(BrandMark.GUI, 15, 15, 27, Ui.WHITE, alpha);
         String name = clientName();
         ui.text(Fonts.fitSize(12, Ui.width(12, name), 135), name, 50, 14, Ui.WHITE, alpha);
         ui.text(10, fit(context.client().getUser().getName(), 10, 135), 50, 27, Ui.WHITE, alpha);

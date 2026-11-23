@@ -8,13 +8,18 @@ import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
 import java.util.List;
 
-/** Contributes the Strange Legacy HUD style. */
+/** Contributes the Strange HUD layouts. */
 public final class StrangeLegacyHudProvider implements HudStyleProvider {
 
     @Override
     public List<HudStyle> provideStyles(ServiceRegistry services) {
-        return List.of(new StrangeLegacyHudStyle(
-            new Kit(services.require(ClientTheme.class), services.require(LocalizationService.class),
-                services.require(Overrides.class))));
+        ClientTheme theme = services.require(ClientTheme.class);
+        LocalizationService localization = services.require(LocalizationService.class);
+        Overrides overrides = services.require(Overrides.class);
+        return List.of(
+            new StrangeLegacyHudStyle(new Kit(StrangeHudLayout.LEGACY, theme, localization, overrides)),
+            new StrangeLegacyHudStyle(new Kit(StrangeHudLayout.MODERN, theme, localization, overrides)),
+            new StrangeLegacyHudStyle(new Kit(StrangeHudLayout.CLASSIC, theme, localization, overrides))
+        );
     }
 }

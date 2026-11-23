@@ -18,6 +18,7 @@ import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.api.hud.HudStyleProvider;
 import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.runtime.McpIntegration;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.style.StyleService;
 import dev.kuruma.core.config.ConfigService;
@@ -30,7 +31,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -124,8 +127,37 @@ class CompositionRootTest {
         assertTrue(services.isRegistered(ClientTick.class));
         assertTrue(services.isRegistered(ClientInput.class));
         assertTrue(services.isRegistered(StyleService.class));
-        assertEquals(List.of(GuiThemeProvider.ENTRYPOINT, HudStyleProvider.ENTRYPOINT, FeatureProvider.ENTRYPOINT),
-            modules.requestedKeys);
+        assertEquals(List.of(GuiThemeProvider.ENTRYPOINT, HudStyleProvider.ENTRYPOINT, FeatureProvider.ENTRYPOINT,
+            McpIntegration.ENTRYPOINT), modules.requestedKeys);
+    }
+
+    @Test
+    void mcpReceivesReadyFeaturesAndConfigStatusAndClosesBeforeTheyAreDisabled() throws IOException {
+        Files.writeString(directory.resolve(CompositionRoot.CONFIG_FILE), "{\"schemaVersion\":999}");
+        Probe feature = new Probe("sample", true);
+        AtomicBoolean closed = new AtomicBoolean();
+        modules.add(FeatureProvider.class, "kuruma_features_test", registry -> registry.register(feature));
+        modules.add(McpIntegration.class, "kuruma_features_test", new McpIntegration() {
+            @Override
+            public void start(FeatureCatalog features, BooleanSupplier writableConfig) {
+                assertTrue(KurumaRuntime.isReady());
+                assertTrue(features.isEnabled(feature.id()));
+                assertFalse(writableConfig.getAsBoolean());
+            }
+
+            @Override
+            public void close() {
+                assertTrue(feature.on);
+                assertFalse(closed.getAndSet(true));
+            }
+        });
+
+        CompositionRoot root = start();
+        assertFalse(closed.get());
+        root.shutdown();
+        root.shutdown();
+        assertTrue(closed.get());
+        assertFalse(feature.on);
     }
 
     @Test

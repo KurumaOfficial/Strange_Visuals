@@ -2,6 +2,8 @@ package dev.kuruma.core.config;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import dev.kuruma.api.setting.KeyBindSetting;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +22,96 @@ final class ConfigMigration {
             styleArrangement(root);
         }
         root.addProperty(ConfigService.KEY_SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
+    }
+
+    /** Legacy profiles overlay live settings, so supply defaults for keys added in version 4. */
+    static void upgradeProfile(JsonObject root, int fromVersion) {
+        upgrade(root, fromVersion);
+        if (fromVersion < 4 && root.get(ConfigService.KEY_FEATURES) instanceof JsonObject features) {
+            addVersion4ProfileDefaults(features);
+        }
+    }
+
+    private static void addVersion4ProfileDefaults(JsonObject features) {
+        JsonObject zoom = settingsFor(features, "zoom");
+        if (zoom != null) {
+            zoom.asMap().putIfAbsent("mode", new JsonPrimitive("SYSTEM"));
+            zoom.asMap().putIfAbsent("linkenstrength", new JsonPrimitive(0.80f));
+            zoom.asMap().putIfAbsent("linkensmoothness", new JsonPrimitive(0.89f));
+        }
+        JsonObject hands = settingsFor(features, "handtweaks");
+        if (hands != null) {
+            hands.asMap().putIfAbsent("viewmodelmode", new JsonPrimitive("DEFAULT"));
+            hands.asMap().putIfAbsent("linkenpower", new JsonPrimitive(5f));
+            for (String hand : List.of("linkenmain", "linkenoff")) {
+                for (String axis : List.of("x", "y", "z")) {
+                    hands.asMap().putIfAbsent(hand + axis, new JsonPrimitive(0f));
+                    hands.asMap().putIfAbsent(hand + "scale" + axis, new JsonPrimitive(1f));
+                }
+            }
+        }
+        JsonObject aspect = settingsFor(features, "aspectratio");
+        if (aspect != null) {
+            aspect.asMap().putIfAbsent("linkenratio", new JsonPrimitive(1.75f));
+        }
+        JsonObject sky = settingsFor(features, "skycolor");
+        if (sky != null) {
+            sky.asMap().putIfAbsent("linkencolor", new JsonPrimitive(0xB4783CC8));
+        }
+        JsonObject theme = settingsFor(features, "theme");
+        if (theme != null) {
+            theme.asMap().putIfAbsent("guidesign", new JsonPrimitive("NATIVE"));
+            theme.asMap().putIfAbsent("huddesign", new JsonPrimitive("NATIVE"));
+        }
+        JsonObject smoothInterface = settingsFor(features, "smoothinterface");
+        if (smoothInterface != null) {
+            smoothInterface.asMap().putIfAbsent("smoothinventory", new JsonPrimitive(false));
+        }
+        JsonObject killEffect = settingsFor(features, "killeffect");
+        if (killEffect != null) {
+            killEffect.asMap().putIfAbsent("shattercolor", new JsonPrimitive(0xFFAFC6FF));
+            killEffect.asMap().putIfAbsent("shattersize", new JsonPrimitive(1.0f));
+            killEffect.asMap().putIfAbsent("shatterduration", new JsonPrimitive(4.5f));
+        }
+        JsonObject hitColor = newFeatureSettingsFor(features, "hitcolor");
+        if (hitColor != null) {
+            hitColor.asMap().putIfAbsent("color", new JsonPrimitive(0xFF5FDA8B));
+            hitColor.asMap().putIfAbsent("opacity", new JsonPrimitive(140));
+        }
+        JsonObject armor = newFeatureSettingsFor(features, "lowarmornotify");
+        if (armor != null) {
+            armor.asMap().putIfAbsent("threshold", new JsonPrimitive(50));
+            armor.asMap().putIfAbsent("interval", new JsonPrimitive(15));
+            armor.asMap().putIfAbsent("showonce", new JsonPrimitive(false));
+            for (String slot : List.of("helmet", "chestplate", "leggings", "boots", "shield")) {
+                armor.asMap().putIfAbsent(slot, new JsonPrimitive(true));
+            }
+        }
+    }
+
+    private static JsonObject settingsFor(JsonObject features, String id) {
+        JsonObject section = objectIfAbsent(features, id);
+        return section == null ? null : objectIfAbsent(section, ConfigService.KEY_SETTINGS);
+    }
+
+    private static JsonObject newFeatureSettingsFor(JsonObject features, String id) {
+        JsonObject section = objectIfAbsent(features, id);
+        if (section == null) {
+            return null;
+        }
+        section.asMap().putIfAbsent(ConfigService.KEY_ENABLED, new JsonPrimitive(false));
+        section.asMap().putIfAbsent(ConfigService.KEY_BIND, new JsonPrimitive(KeyBindSetting.UNBOUND));
+        return objectIfAbsent(section, ConfigService.KEY_SETTINGS);
+    }
+
+    /** Returns the existing object or creates it for a missing key. */
+    private static JsonObject objectIfAbsent(JsonObject parent, String key) {
+        if (parent.has(key)) {
+            return parent.get(key) instanceof JsonObject object ? object : null;
+        }
+        JsonObject object = new JsonObject();
+        parent.add(key, object);
+        return object;
     }
 
     /**

@@ -1,5 +1,6 @@
 package dev.kuruma.render.menu;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.gui.ChatBarView;
 import dev.kuruma.api.gui.CosmeticsView;
@@ -49,7 +50,7 @@ public final class MenuOverlays implements GuiOverlayRenderer {
     @Override
     public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
         paint.graphics(graphics);
-        paint.update(context.theme().palette(), System.currentTimeMillis());
+        paint.update(context.theme(), System.currentTimeMillis());
         CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
             int fill = switch (kind) {
                 case PANEL -> MenuPaint.alpha(paint.bg(), 250);
@@ -76,9 +77,8 @@ public final class MenuOverlays implements GuiOverlayRenderer {
     public void drawChatBar(GuiGraphics graphics, ChatBarView view, int mouseX, int mouseY, int width, int height,
         GuiThemeContext context) {
         paint.graphics(graphics);
-        paint.update(context.theme().palette(), System.currentTimeMillis());
-        bar.layout(view, text -> MenuPaint.width(TEXT, text),
-            text -> dev.kuruma.render.Fonts.covers(dev.kuruma.render.FontFamily.INTER_MEDIUM, text), 4, 2, CHIP, 2, height - 14 - 2);
+        paint.update(context.theme(), System.currentTimeMillis());
+        bar.layout(view, text -> paint.measure(TEXT, text), paint::covers, 4, 2, CHIP, 2, height - 14 - 2);
         for (ChatBarView.Chip chip : ChatBarView.Chip.values()) {
             float chipX = bar.chipX(chip);
             float chipWidth = bar.chipWidth(chip);
@@ -140,7 +140,7 @@ public final class MenuOverlays implements GuiOverlayRenderer {
             placed = false;
             return;
         }
-        drawPreview(graphics, minecraft.font, context.theme().palette());
+        drawPreview(graphics, minecraft.font, context.theme());
     }
 
     /** Where the panel heads this frame: by the mouse over a shulker box, otherwise away. */
@@ -180,7 +180,8 @@ public final class MenuOverlays implements GuiOverlayRenderer {
         }
     }
 
-    private void drawPreview(GuiGraphics graphics, Font font, Palette palette) {
+    private void drawPreview(GuiGraphics graphics, Font font, ClientTheme theme) {
+        Palette palette = theme.palette();
         int left = Math.round(x);
         int top = Math.round(y);
         int panelWidth = Math.round(width);
@@ -195,9 +196,9 @@ public final class MenuOverlays implements GuiOverlayRenderer {
         graphics.pose().translate(-centerX, -centerY);
         if (previewBackground == null) {
             paint.graphics(graphics);
-            paint.update(palette, System.currentTimeMillis());
-            paint.rect(left, top, panelWidth, panelHeight, 5, with(palette.mainGui(), 245));
-            paint.border(left, top, panelWidth, panelHeight, 5, 0.7f, with(palette.text(), 56));
+            paint.update(theme, System.currentTimeMillis());
+            paint.rect(left, top, panelWidth, panelHeight, 5, with(paint.bg(), 245));
+            paint.border(left, top, panelWidth, panelHeight, 5, 0.7f, with(paint.text(), 56));
         } else {
             Draw.sprite(graphics, previewBackground, left, top, panelWidth, panelHeight, with(0xFFFFFF, 255));
         }

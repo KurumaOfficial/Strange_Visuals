@@ -73,7 +73,7 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             if (view.darkenHeader()) {
                 kit.darkBand(graphics, box.x(), top, WIDTH, HEADER, opacity);
             }
-            Kit.text(graphics, 6, kit.tr("cooldowns"), box.x() + 8, top + 13, kit.text(215, opacity));
+            kit.text(graphics, 6, kit.tr("cooldowns"), box.x() + 8, top + 13, kit.text(215, opacity));
             var icons = view.icons();
             if (icons == null || icons.visible()) {
                 Kit.image(graphics, CLOCK, box.x() + WIDTH - 8 - 10, top + 5, 10, 10,
@@ -108,7 +108,7 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
         kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
         Kit.item(graphics, stack, x + 5, y + 3, 0.62f);
         Kit.round(graphics, x + 16, y + 4, 1.2f, 12, 0.6f, kit.text(45, opacity));
-        Kit.text(graphics, 4, time, x + 22, y + 8.3f, kit.text(230, opacity));
+        kit.text(graphics, 4, time, x + 22, y + 8.3f, kit.text(230, opacity));
         float barX = x + 22;
         float barY = y + 14.2f;
         float barWidth = WIDTH - 28;

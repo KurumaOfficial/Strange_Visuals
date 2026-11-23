@@ -19,12 +19,14 @@ import java.util.function.Consumer;
  *
  * <p>Strange Visuals' named times are presets on top, with its tick values (its "midnight" is
  * 13000, as there); "By hours" keeps the slider. System can pin an exact day-time tick.
+ * Linken shares the sunrise and day presets and adds its own sunset and night times.
  */
 public final class TimeFeature extends Feature {
 
-    /** The SOUP hours slider, Strange's named times or System's tick slider. */
+    /** The SOUP hours slider, Strange and Linken's named times or System's tick slider. */
     public enum Preset {
-        HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000), SYSTEM(-1);
+        HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000), SYSTEM(-1),
+        LINKEN_SUNSET(13_000), LINKEN_NIGHT(14_000);
 
         private final long ticks;
 

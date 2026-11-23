@@ -15,11 +15,12 @@ public final class HudElements {
         new HudElementType<>("watermark", WatermarkView.class, 10, 10);
     public static final HudElementType<PotionsView> POTIONS =
         new HudElementType<>("potions", PotionsView.class, 210, 10);
+    /** Initial positions leave enough room for the tall Strange 2.0 capsules. */
     public static final List<HudElementType<PotionsView>> POTION_SLOTS = List.of(
         POTIONS.placedAs("potions_slot_1", 10, 40),
-        POTIONS.placedAs("potions_slot_2", 10, 70),
-        POTIONS.placedAs("potions_slot_3", 10, 100),
-        POTIONS.placedAs("potions_slot_4", 10, 130));
+        POTIONS.placedAs("potions_slot_2", 122, 40),
+        POTIONS.placedAs("potions_slot_3", 10, 102),
+        POTIONS.placedAs("potions_slot_4", 122, 102));
     /** Placed by its renderer beside the hotbar. */
     public static final HudElementType<ArmorView> ARMOR =
         new HudElementType<>("armor", ArmorView.class, 0, 0);

@@ -41,6 +41,8 @@
     "LevelRendererMixin",
     "LightTextureMixin",
     "LivingEntityMixin",
+    "LivingEntityRendererMixin",
+    "LivingEntityRenderStateMixin",
     "MinecraftMixin",
     "ModelFeatureRendererMixin",
     "MouseHandlerMixin",

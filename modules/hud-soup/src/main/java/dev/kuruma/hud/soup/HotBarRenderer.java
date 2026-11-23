@@ -50,7 +50,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
 
     @Override
     public void draw(GuiGraphics graphics, HotBarView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.nanoTime();
         float frameTicks = lastFrame == 0 ? 1 : Math.min(20, (now - lastFrame) / 50_000_000f);
         lastFrame = now;
@@ -62,7 +62,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             selected = Float.isNaN(selected) ? target : selected + (target - selected) * Math.min(1, frameTicks);
 
             HudKit.panel(graphics, x - 0.5f, y - 0.5f, WIDTH + 1, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
-            Draw.bordered(graphics, x + selected + 1, y + 1, 20, 20, 2.25f, 3, 0, 0, theme.accent());
+            Draw.bordered(graphics, x + selected + 1, y + 1, 20, 20, 2.25f, 3, 0, 0, SoupPalette.accent(theme));
             for (int i = 0; i < 9; i++) {
                 float slotX = x + i * 20 + 2;
                 HudKit.item(graphics, view.slot(i), slotX, y + 2, 1, true);

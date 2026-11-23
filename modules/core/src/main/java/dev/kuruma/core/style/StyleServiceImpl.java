@@ -73,6 +73,16 @@ public final class StyleServiceImpl implements StyleService {
     }
 
     @Override
+    public boolean activeGuiSupportsDesign() {
+        return gui.active().filter(Style::supportsDesign).isPresent();
+    }
+
+    @Override
+    public boolean activeHudSupportsDesign() {
+        return hud.active().filter(Style::supportsDesign).isPresent();
+    }
+
+    @Override
     public String defaultGuiTheme() {
         return defaultGui;
     }

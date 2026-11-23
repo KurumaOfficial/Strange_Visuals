@@ -52,7 +52,7 @@ public final class GuiParticles {
         TEXTURES.put(ParticleKind.FLAME, texture("flame"));
         TEXTURES.put(ParticleKind.GEOMETRIC, texture("geometric"));
         TEXTURES.put(ParticleKind.SNOWFLAKE, texture("snowflake"));
-        TEXTURES.put(ParticleKind.LOGO, texture("soupapi_3"));
+        TEXTURES.put(ParticleKind.LOGO, BrandMark.GUI);
         TEXTURES.put(ParticleKind.VIRUS, texture("virus"));
         TEXTURES.put(ParticleKind.SOUPAPI_OLD, texture("soupapi_old"));
         TEXTURES.put(ParticleKind.SWORD, texture("sword"));

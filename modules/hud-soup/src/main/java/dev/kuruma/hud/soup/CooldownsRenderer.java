@@ -46,7 +46,7 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
 
     @Override
     public void draw(GuiGraphics graphics, CooldownsView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         float x = box.x();
         float width = box.width();

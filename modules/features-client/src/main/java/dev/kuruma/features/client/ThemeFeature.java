@@ -2,6 +2,7 @@ package dev.kuruma.features.client;
 
 import dev.kuruma.api.client.ClientBranding;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.client.PanelTheme;
 import dev.kuruma.api.client.Themes;
@@ -17,6 +18,7 @@ import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.api.setting.Settings;
+import dev.kuruma.api.style.StyleService;
 import java.util.List;
 
 /**
@@ -72,8 +74,15 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private static final int CUSTOM_FRIEND = 0xFF4ADE80;
 
     private ClientBranding branding;
+    private StyleService styles;
     private final DynamicSelectSetting clientName = settings().unpersisted().when(() -> branding != null)
         .dynamicSelect("clientname", ClientBranding.DEFAULT_ID, () -> branding == null ? List.of() : branding.options());
+    private final EnumSetting<DesignPreset> guiDesign = settings()
+        .when(() -> styles != null && styles.activeGuiSupportsDesign())
+        .enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE);
+    private final EnumSetting<DesignPreset> hudDesign = settings()
+        .when(() -> styles != null && styles.activeHudSupportsDesign())
+        .enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE);
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -177,6 +186,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public void onInstalled(ServiceRegistry services) {
         branding = services.require(ClientBranding.class);
+        styles = services.require(StyleService.class);
         clientName.set(branding.selectedId());
         clientName.addListener(branding::select);
     }
@@ -185,6 +195,16 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     public void onEnable(ServiceRegistry services) {
         system.refresh(System.currentTimeMillis());
         services.require(Themes.class).use(this);
+    }
+
+    @Override
+    public DesignPreset guiDesign() {
+        return guiDesign.value();
+    }
+
+    @Override
+    public DesignPreset hudDesign() {
+        return hudDesign.value();
     }
 
     @Override

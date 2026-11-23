@@ -7,31 +7,44 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
-/** System's optical zoom with a held binding and temporary wheel adjustment. */
+/** Held optical zoom with System and Linken transitions. */
 public final class ZoomFeature extends Feature implements ZoomCamera {
+    enum Mode { SYSTEM, LINKEN }
 
     private final KeyBindSetting key = settings().keyBind("key", GLFW.GLFW_KEY_C);
-    private final IntSetting fov = settings().integer("fov", 30, ZoomMotion.MIN_FOV, ZoomMotion.UNZOOMED_FOV);
-    private final FloatSetting speed = settings().steppedFloat("speed", 4.0f, 1.0f, 15.0f, 0.5f);
-    private final BooleanSetting wheel = settings().bool("wheel", true);
-    private final IntSetting wheelStep = settings().when(wheel::get).integer("wheelstep", 5, 1, 20);
+    private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.SYSTEM);
+    private final IntSetting fov = settings().when(this::systemMode)
+        .integer("fov", 30, ZoomMotion.MIN_FOV, ZoomMotion.UNZOOMED_FOV);
+    private final FloatSetting speed = settings().when(this::systemMode)
+        .steppedFloat("speed", 4.0f, 1.0f, 15.0f, 0.5f);
+    private final BooleanSetting wheel = settings().when(this::systemMode).bool("wheel", true);
+    private final IntSetting wheelStep = settings().when(() -> systemMode() && wheel.get())
+        .integer("wheelstep", 5, 1, 20);
+    private final FloatSetting strength = settings().when(() -> !systemMode())
+        .steppedFloat("linkenstrength", 0.80f, LinkenZoomMotion.MIN_STRENGTH, LinkenZoomMotion.MAX_STRENGTH, 0.01f);
+    private final FloatSetting smoothness = settings().when(() -> !systemMode())
+        .steppedFloat("linkensmoothness", 0.89f, LinkenZoomMotion.MIN_SMOOTHNESS, LinkenZoomMotion.MAX_SMOOTHNESS, 0.01f);
     private final ZoomMotion motion = new ZoomMotion();
+    private final LinkenZoomMotion linken = new LinkenZoomMotion();
+    private float linkenFactor = 1.0f;
 
     public ZoomFeature() {
         super("zoom", FeatureCategory.VISUALS);
         fov.addListener(motion::target);
         wheel.addListener(ignored -> motion.target(fov.get()));
+        mode.addListener(ignored -> resetMotion());
     }
 
     @Override
     public void onEnable(ServiceRegistry services) {
-        motion.reset(fov.get());
+        resetMotion();
         services.require(Overrides.class).set(OverrideSlots.ZOOM_CAMERA, this);
     }
 
@@ -39,6 +52,20 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.ZOOM_CAMERA);
         motion.clearTransition();
+        resetLinken();
+    }
+
+    @Override
+    public void onTick(ServiceRegistry services) {
+        if (systemMode()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (canZoom(minecraft)) {
+            linken.advance(held(minecraft), smoothness.get());
+        } else {
+            resetLinken();
+        }
     }
 
     @Override
@@ -46,19 +73,25 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         Minecraft minecraft = Minecraft.getInstance();
         if (!canZoom(minecraft)) {
             motion.clearTransition();
+            resetLinken();
             return;
         }
-        motion.advance(System.nanoTime(), held(minecraft), speed.get());
+        if (systemMode()) {
+            motion.advance(System.nanoTime(), held(minecraft), speed.get());
+        } else {
+            float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+            linkenFactor = linken.factor(partialTick, strength.get());
+        }
     }
 
     @Override
     public float factor() {
-        return motion.factor();
+        return systemMode() ? motion.factor() : linkenFactor;
     }
 
     @Override
     public boolean scroll(double delta) {
-        if (!wheel.get() || delta == 0.0 || !Double.isFinite(delta)) {
+        if (!systemMode() || !wheel.get() || delta == 0.0 || !Double.isFinite(delta)) {
             return false;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -71,6 +104,20 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
 
     private static boolean canZoom(Minecraft minecraft) {
         return minecraft.player != null && minecraft.level != null && !minecraft.player.isScoping();
+    }
+
+    private boolean systemMode() {
+        return mode.value() == Mode.SYSTEM;
+    }
+
+    private void resetMotion() {
+        motion.reset(fov.get());
+        resetLinken();
+    }
+
+    private void resetLinken() {
+        linken.reset();
+        linkenFactor = 1.0f;
     }
 
     private boolean held(Minecraft minecraft) {

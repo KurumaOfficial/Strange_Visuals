@@ -1,6 +1,7 @@
 package dev.kuruma.hud.strange.legacy;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.Palette;
@@ -10,6 +11,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,7 +32,6 @@ final class Kit {
     private static final float CHANGE_MILLIS = 1000f / 60f / 0.08f;
     private static final String TEXTURES = "/assets/kuruma/textures/hud/strange_legacy/";
 
-    static final GuiTexture LOGO = texture("logo");
     static final GuiTexture COORD = texture("coord");
     static final GuiTexture INVENTORY = texture("invent");
     static final GuiTexture KEYBOARD = texture("keyboard");
@@ -42,10 +43,13 @@ final class Kit {
     private static final GuiTexture INTERFACE = texture("interface");
 
     private final ClientTheme theme;
+    private final StrangeHudLayout layout;
     private final LocalizationService lang;
     private final Overrides overrides;
     private Palette current;
     private Palette previous;
+    private SurfaceLook look;
+    private FontFamily font = FontFamily.RUBIK_MEDIUM;
     private long changedAt;
     private long frame = Long.MIN_VALUE;
     private int text;
@@ -55,10 +59,15 @@ final class Kit {
     private boolean blurBehind;
     private boolean neon;
 
-    Kit(ClientTheme theme, LocalizationService lang, Overrides overrides) {
+    Kit(StrangeHudLayout layout, ClientTheme theme, LocalizationService lang, Overrides overrides) {
+        this.layout = layout;
         this.theme = theme;
         this.lang = lang;
         this.overrides = overrides;
+    }
+
+    StrangeHudLayout layout() {
+        return layout;
     }
 
     /** The style's text for {@code key} ({@code hud.strange_legacy.<key>}). */
@@ -73,7 +82,11 @@ final class Kit {
             return;
         }
         frame = now;
-        Palette palette = theme.palette();
+        DesignPreset design = theme.hudDesign();
+        look = SurfaceLook.resolve(design, layout == StrangeHudLayout.MODERN ? SurfaceLook.STRANGE : null);
+        font = look == null && layout == StrangeHudLayout.LEGACY ? FontFamily.RUBIK_MEDIUM
+            : look == SurfaceLook.SOUP ? FontFamily.INTER_BOLD : FontFamily.INTER_MEDIUM;
+        Palette palette = look == null ? theme.palette() : look.palette(theme.palette());
         if (current == null) {
             current = palette;
             previous = palette;
@@ -87,6 +100,12 @@ final class Kit {
         text = mix(previous.text(), current.text(), t);
         main = mix(previous.guiRect() | 0xFF000000, current.guiRect() | 0xFF000000, t);
         background = mix(previous.mainGui(), current.mainGui(), t);
+        if (look != null || layout == StrangeHudLayout.CLASSIC) {
+            neon = false;
+            int fill = look == null ? current.rect() | 0xFF000000 : current.rect();
+            rect(fill, look == SurfaceLook.STRANGE);
+            return;
+        }
         String chosen = theme.chosen();
         neon = "neon".equals(chosen);
         // The reference's client rect has its own colour per theme, switched at once.
@@ -121,6 +140,10 @@ final class Kit {
         return theme;
     }
 
+    int accent() {
+        return look == null ? theme.accent() : look.accent(theme);
+    }
+
     /**
      * An icon's colour under the HUD's icon choice: {@code plain} as the reference draws it, or the
      * accent - still or pulsing - when icons are to be coloured (ADR-0026).
@@ -129,7 +152,7 @@ final class Kit {
         if (icons == null || !icons.colored()) {
             return plain;
         }
-        int accent = theme.accent();
+        int accent = accent();
         int color = icons.gradient() ? dev.kuruma.api.anim.ColorCycles.accentFade(accent, 8, nowMillis) : accent;
         return plain & 0xFF000000 | color & 0xFFFFFF;
     }
@@ -148,9 +171,11 @@ final class Kit {
         if (darken) {
             darkBand(graphics, x, y, width, height + 1, opacity);
         }
-        text(graphics, 6, title, x + 8, y + 5 + 10.8f, text(215, opacity));
+        float baseline = layout == StrangeHudLayout.LEGACY ? 15.8f : height * 0.5f + 2.3f;
+        text(graphics, 6, title, x + 8, y + baseline, text(215, opacity));
         if (icon != null && (icons == null || icons.visible())) {
-            image(graphics, icon, x + width - 8 - 10, y + 5 + 2, 10, 10, iconTint(icons, iconPlain, opacity,
+            float iconY = layout == StrangeHudLayout.LEGACY ? y + 7 : y + (height - 10) * 0.5f;
+            image(graphics, icon, x + width - 8 - 10, iconY, 10, 10, iconTint(icons, iconPlain, opacity,
                 System.currentTimeMillis()));
         }
         round(graphics, x + 8, y + height, width - 16, 0.9f, 0.4f, text(78, opacity));
@@ -213,13 +238,24 @@ final class Kit {
 
     /** The reference's client rect: the backing of every element. */
     void clientRect(GuiGraphics graphics, float x, float y, float width, float height, float opacity) {
-        if (noBacking()) {
+        if (width <= 0 || height <= 0 || opacity <= 0.01f || noBacking()) {
             return;
         }
+        float radius = layout == StrangeHudLayout.CLASSIC ? 2 : layout == StrangeHudLayout.MODERN ? 5 : 3;
         if (blurBehind) {
-            Draw.blurred(graphics, x, y, width, height, 3, opacity);
+            Draw.blurred(graphics, x, y, width, height, radius, opacity);
         }
-        Draw.insetRect(graphics, x, y, width, height, 3, 1, fade(clientRect, opacity));
+        int fill = fade(clientRect, opacity);
+        if (look == null) {
+            Draw.insetRect(graphics, x, y, width, height, radius, 1, fill);
+            if (layout == StrangeHudLayout.CLASSIC) {
+                border(graphics, x, y, width, height, radius, 0.6f, fade(current.outline(), opacity));
+            }
+        } else {
+            int edge = layout == StrangeHudLayout.MODERN && look == SurfaceLook.STRANGE
+                ? with(accent(), 112, opacity) : fade(current.outline(), opacity);
+            look.panel(graphics, x, y, width, height, radius, fill, edge);
+        }
     }
 
     /** A filled box, as the reference's rounded rectangle. */
@@ -237,18 +273,22 @@ final class Kit {
         Draw.sprite(graphics, texture, x, y, width, height, color);
     }
 
-    /** Text standing on {@code y}, in Rubik Medium of em size {@code size}. */
-    static void text(GuiGraphics graphics, int size, CharSequence value, float x, float y, int color) {
-        Draw.baselineText(graphics, FontFamily.RUBIK_MEDIUM, size, value, x, y, color);
+    /** Text standing on {@code y}, in the selected design font. */
+    void text(GuiGraphics graphics, int size, CharSequence value, float x, float y, int color) {
+        if (look == null) {
+            Draw.baselineText(graphics, font, size, value, x, y, color);
+        } else {
+            look.baselineText(graphics, font, size, value, x, y, color);
+        }
     }
 
     /** The ink width of {@code value}, as the reference measures text. */
-    static float width(int size, CharSequence value) {
-        return Fonts.inkWidth(FontFamily.RUBIK_MEDIUM, size, value);
+    float width(int size, CharSequence value) {
+        return look == null ? Fonts.inkWidth(font, size, value) : look.width(font, size, value);
     }
 
     /** {@code value} cut with "..." to fit {@code maxWidth}, as the reference's trimToWidth. */
-    static String trim(String value, float maxWidth, int size) {
+    String trim(String value, float maxWidth, int size) {
         if (value == null) {
             return "";
         }

@@ -19,6 +19,11 @@ final class StrangeLegacyGuiTheme implements GuiTheme {
     }
 
     @Override
+    public boolean supportsDesign() {
+        return true;
+    }
+
+    @Override
     public String nameKey() {
         return "style.gui.strange_legacy.name";
     }

@@ -35,8 +35,8 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
         this.kit = kit;
     }
 
-    private static float panelWidth(String text) {
-        return Math.max(MIN_WIDTH, Kit.width(SIZE, text) + ICON_SPACE + 8);
+    private float panelWidth(String text) {
+        return Math.max(MIN_WIDTH, kit.width(SIZE, text) + ICON_SPACE + 8);
     }
 
     @Override
@@ -113,10 +113,10 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
             Kit.round(graphics, separator, y + 3.5f, 1, 11, 0.5f, separator(view, opacity, now, index, 45));
             textStart = separator + 4;
         }
-        float textWidth = Kit.width(SIZE, text);
+        float textWidth = kit.width(SIZE, text);
         float areaX = textStart;
         float areaWidth = width - (areaX - x) - 4;
-        Kit.text(graphics, SIZE, text, areaX + (areaWidth - textWidth) / 2, y + 11.2f, kit.text(230, opacity));
+        kit.text(graphics, SIZE, text, areaX + (areaWidth - textWidth) / 2, y + 11.2f, kit.text(230, opacity));
     }
 
     /** A bar: the text colour at {@code alpha} as the reference, or the accent - still or pulsing. */
@@ -124,7 +124,7 @@ final class PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
         if (!view.coloredSeparators()) {
             return kit.text(alpha, opacity);
         }
-        int accent = kit.theme().accent();
+        int accent = kit.accent();
         int color = view.separatorGradient() ? dev.kuruma.api.anim.ColorCycles.accentFade(accent, index * 30, now) : accent;
         return Kit.with(color, 200, opacity);
     }

@@ -264,6 +264,14 @@ public final class SystemLook {
         run(graphics, size, text, x, y, color, shaded, alpha, TEXT_SMOOTHNESS);
     }
 
+    /** The System face on another layout, without dependence on the active System panel theme. */
+    static void designText(GuiGraphics graphics, float size, CharSequence text, float x, float y, int color) {
+        text = Fonts.filtered(text);
+        if (!text.isEmpty() && color >>> 24 != 0) {
+            run(graphics, size, text, x, y, color, (color & 0xFFFFFF) == 0xFFFFFF, 1, TEXT_SMOOTHNESS);
+        }
+    }
+
     /**
      * One pass of the text, placed as the reference places it: each glyph's box starts at the pen
      * (the reference does not move it by the box's left edge), its top at the baseline less the

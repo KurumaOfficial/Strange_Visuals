@@ -48,8 +48,8 @@ final class SoupOverlays implements GuiOverlayRenderer {
     private void begin(GuiGraphics graphics, GuiThemeContext context) {
         ui.graphics = graphics;
         ui.pixel = (float) (1.0 / Minecraft.getInstance().getWindow().getGuiScale());
-        ui.accent = context.theme().accent();
-        SoupColors.use(context.theme().palette());
+        SoupColors.use(context.theme());
+        ui.accent = SoupColors.look().accent(context.theme());
     }
 
     @Override

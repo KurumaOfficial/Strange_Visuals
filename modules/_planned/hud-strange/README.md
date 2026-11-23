@@ -1,8 +1,5 @@
-# Strange 2.0 HUD и Classic HUD — план
+# Strange 2.0 HUD и Classic HUD
 
-Будущий модуль стиля `hud-strange` (hud-style).
-
-- Источник: снимок Strange 2.0 в `origin/codex/references`.
-- Общие данные и поведение берутся из эталона 2.0. Classic HUD получает оформление в духе Classic GUI.
-- План и правила: `Docs/STYLE_PORTS.md`.
-- В `modules.json` модуль добавляется, когда стиль рисует всё своё, чтобы в выборе стилей не было пустого пункта.
+Две раскладки зарегистрированы общим провайдером в
+[`hud-strange-legacy`](../../hud-strange-legacy). Источник визуальной
+сверки и принятые решения описаны в [ADR-0075](../../../Docs/ADR/0075-strange-hud-layouts.md).

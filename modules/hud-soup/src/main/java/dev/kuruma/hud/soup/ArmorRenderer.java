@@ -38,7 +38,7 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         int x = (int) box.x();
         int y = (int) box.y();
         if (view.styledHotbar()) {
-            SoupPalette.use(theme.palette());
+            SoupPalette.use(theme);
             HudKit.panel(graphics, x - 0.5f, y - 0.5f, 83, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), box.opacity());
             Minecraft minecraft = Minecraft.getInstance();
             for (int i = 0; i < ArmorView.SLOTS; i++) {

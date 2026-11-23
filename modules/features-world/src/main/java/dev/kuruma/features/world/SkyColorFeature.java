@@ -11,14 +11,14 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 
 /**
- * Strange Visuals' Sky Color: moves the sky's colour - and the fog that blends into it at the
- * horizon - towards a preset or a chosen colour, optionally darkened by rain and thunder.
+ * Moves the sky and the fog that blends into it towards a chosen colour.
  */
 public final class SkyColorFeature extends Feature {
 
-    /** The reference's presets; {@code CUSTOM} takes the colour setting. */
+    /** Strange's presets and Linken's alpha-driven mode. */
     public enum Preset {
-        CUSTOM(0), RED(0xDC5050), BLUE(0x5078DC), GREEN(0x50C850), PURPLE(0xA050C8), ORANGE(0xDC8C32), PINK(0xDC64A0);
+        CUSTOM(0), RED(0xDC5050), BLUE(0x5078DC), GREEN(0x50C850), PURPLE(0xA050C8), ORANGE(0xDC8C32), PINK(0xDC64A0),
+        LINKEN(0);
 
         private final int rgb;
 
@@ -29,8 +29,11 @@ public final class SkyColorFeature extends Feature {
 
     private final EnumSetting<Preset> preset = settings().enumValue("preset", Preset.class, Preset.CUSTOM);
     private final ColorSetting color = settings().when(() -> preset.value() == Preset.CUSTOM).color("skycolor", 0xFF87CEEB);
-    private final FloatSetting blend = settings().floating("blend", 1.0f, 0.0f, 1.0f);
-    private final BooleanSetting weather = settings().bool("weather", false);
+    private final FloatSetting blend = settings().when(() -> preset.value() != Preset.LINKEN)
+        .floating("blend", 1.0f, 0.0f, 1.0f);
+    private final BooleanSetting weather = settings().when(() -> preset.value() != Preset.LINKEN).bool("weather", false);
+    private final ColorSetting linkenColor = settings().when(() -> preset.value() == Preset.LINKEN)
+        .color("linkencolor", 0xB4783CC8);
     private Overrides overrides;
 
     public SkyColorFeature() {
@@ -60,10 +63,23 @@ public final class SkyColorFeature extends Feature {
         if (overrides == null) {
             return;
         }
-        int rgb = preset.value() == Preset.CUSTOM ? color.get() & 0xFFFFFF : preset.value().rgb;
-        OverrideSlots.SkyColorValue value = new OverrideSlots.SkyColorValue(rgb, blend.get(), weather.get());
-        if (!value.equals(overrides.get(OverrideSlots.SKY_COLOR))) {
-            overrides.set(OverrideSlots.SKY_COLOR, value);
+        Preset mode = preset.value();
+        int rgb;
+        float amount;
+        boolean useWeather;
+        if (mode == Preset.LINKEN) {
+            int argb = linkenColor.get();
+            rgb = argb & 0xFFFFFF;
+            amount = (argb >>> 24) / 255f;
+            useWeather = false;
+        } else {
+            rgb = mode == Preset.CUSTOM ? color.get() & 0xFFFFFF : mode.rgb;
+            amount = blend.get();
+            useWeather = weather.get();
+        }
+        OverrideSlots.SkyColorValue current = overrides.get(OverrideSlots.SKY_COLOR);
+        if (current == null || current.rgb() != rgb || current.blend() != amount || current.weather() != useWeather) {
+            overrides.set(OverrideSlots.SKY_COLOR, new OverrideSlots.SkyColorValue(rgb, amount, useWeather));
         }
     }
 }

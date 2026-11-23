@@ -85,7 +85,7 @@ public abstract class NamesPage {
         List<String> entries = entries();
         if (entries.isEmpty()) {
             String text = emptyText();
-            paint.text(Row.TEXT, text, x + CARD_WIDTH / 2 - MenuPaint.width(Row.TEXT, text) / 2, top + down + 12,
+            paint.text(Row.TEXT, text, x + CARD_WIDTH / 2 - paint.measure(Row.TEXT, text) / 2, top + down + 12,
                 MenuPaint.alpha(paint.text(), 127));
             return down + 20;
         }
@@ -101,7 +101,7 @@ public abstract class NamesPage {
             }
             String badge = badge(entry);
             if (badge != null) {
-                float badgeWidth = MenuPaint.width(4, badge);
+                float badgeWidth = paint.measure(4, badge);
                 boolean good = good(entry);
                 paint.rect(x + 23, cardY + 14.5f, badgeWidth + 5.5f, 7, 3, good ? 0x3300FF3A : 0x33FF0010);
                 paint.text(4, badge, x + 26, cardY + 19.5f, good ? 0xFF66E2CE : 0xFF920009);

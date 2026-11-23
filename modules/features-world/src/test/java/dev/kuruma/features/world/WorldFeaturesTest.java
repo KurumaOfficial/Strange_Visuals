@@ -3,6 +3,7 @@ package dev.kuruma.features.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.OverrideSlots;
@@ -149,6 +150,36 @@ class WorldFeaturesTest {
         assertEquals(0xDC5050, overrides.get(OverrideSlots.SKY_COLOR).rgb());
         sky.onDisable(services);
         assertNull(overrides.get(OverrideSlots.SKY_COLOR));
+    }
+
+    @Test
+    void linkenSkyUsesColourOpacityAndKeepsTheOtherModesSettings() {
+        SkyColorFeature sky = new SkyColorFeature();
+        Setting<Integer> linken = setting(sky, "linkencolor");
+        Setting<Float> blend = setting(sky, "blend");
+        Setting<Boolean> weather = setting(sky, "weather");
+        Setting<SkyColorFeature.Preset> mode = setting(sky, "preset");
+        blend.set(0.4f);
+        weather.set(true);
+        assertFalse(linken.isVisible());
+
+        mode.set(SkyColorFeature.Preset.LINKEN);
+        sky.onEnable(services);
+        assertEquals(new OverrideSlots.SkyColorValue(0x783CC8, 180 / 255f, false), overrides.get(OverrideSlots.SKY_COLOR));
+        assertTrue(linken.isVisible());
+        assertFalse(blend.isVisible());
+        assertFalse(weather.isVisible());
+
+        linken.set(0x00123456);
+        sky.onTick(services);
+        assertEquals(new OverrideSlots.SkyColorValue(0x123456, 0f, false), overrides.get(OverrideSlots.SKY_COLOR));
+        linken.set(0xFF123456);
+        sky.onTick(services);
+        assertEquals(new OverrideSlots.SkyColorValue(0x123456, 1f, false), overrides.get(OverrideSlots.SKY_COLOR));
+
+        mode.set(SkyColorFeature.Preset.CUSTOM);
+        sky.onTick(services);
+        assertEquals(new OverrideSlots.SkyColorValue(0x87CEEB, 0.4f, true), overrides.get(OverrideSlots.SKY_COLOR));
     }
 
     @Test

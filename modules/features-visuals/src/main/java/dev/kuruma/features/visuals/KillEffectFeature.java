@@ -3,6 +3,8 @@ package dev.kuruma.features.visuals;
 import dev.kuruma.api.anim.StrangeShaderTheme;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.Sounds;
 import dev.kuruma.api.client.TotemPops;
 import dev.kuruma.api.client.WorldRender;
@@ -71,8 +73,8 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     /** Client-only lightning takes ids no server hands out, so it never stands in for a real entity. */
     private static int nextBoltId = Integer.MIN_VALUE / 2;
 
-    /** SOUP's effects, or Strange Visuals' Kill Effect. */
-    public enum Variant { SOUP, STRANGE }
+    /** SOUP's effects, Strange Legacy, or the Shatter style from Strange 2.0. */
+    public enum Variant { SOUP, STRANGE, SHATTER }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final GroupSetting strangeGroup = settings().when(this::strange).group("strange");
@@ -110,6 +112,15 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final StrangeKillEffect strangeEffect = new StrangeKillEffect();
     private final TotemPops.Listener popListener = this::popped;
     private TotemPops pops;
+
+    private final GroupSetting shatterGroup = settings().when(this::shatter).group("shatter");
+    private final ColorSetting shatterColor = settings().in(shatterGroup).color("shattercolor", 0xFFAFC6FF);
+    private final FloatSetting shatterSize = settings().in(shatterGroup)
+        .steppedFloat("shattersize", 1.0f, 0.5f, 3.0f, 0.05f);
+    private final FloatSetting shatterDuration = settings().in(shatterGroup)
+        .floating("shatterduration", 4.5f, 1.5f, 8.0f, 1);
+    private final ShatterDeathEffect shatterEffect = new ShatterDeathEffect(shatterColor, shatterSize, shatterDuration);
+    private Overrides overrides;
 
     private final GroupSetting effect = settings().when(this::soup).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
@@ -156,6 +167,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     public KillEffectFeature() {
         super("killeffect", FeatureCategory.OTHER);
+        variant.addListener(ignored -> updateShatterModel());
     }
 
     private boolean soup() {
@@ -164,6 +176,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     private boolean strange() {
         return variant.value() == Variant.STRANGE;
+    }
+
+    private boolean shatter() {
+        return variant.value() == Variant.SHATTER;
     }
 
     /** Whether the kill or the totem mode is one of {@code modes}. */
@@ -225,6 +241,8 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
         pops = services.require(TotemPops.class);
+        overrides = services.require(Overrides.class);
+        updateShatterModel();
         world.addListener(this);
         attacks.addListener(this);
         pops.addListener(popListener);
@@ -244,6 +262,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         world = null;
         attacks = null;
         pops = null;
+        if (overrides != null) {
+            overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
+        }
+        overrides = null;
+        shatterEffect.clear();
         system.clear();
         strangeEffect.clear();
         attacked.clear();
@@ -251,9 +274,33 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         tracked.clear();
     }
 
+    private void updateShatterModel() {
+        if (overrides == null) {
+            return;
+        }
+        if (shatter()) {
+            system.clear();
+            strangeEffect.clear();
+            attacked.clear();
+            attackedByFriends.clear();
+            tracked.clear();
+            overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, shatterEffect);
+        } else {
+            overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
+            shatterEffect.clear();
+        }
+    }
+
+    @Override
+    public void beforeAttack(Entity target) {
+        if (shatter() && target instanceof LivingEntity living) {
+            shatterEffect.watch(Minecraft.getInstance(), living);
+        }
+    }
+
     @Override
     public void afterAttack(Entity target) {
-        if (target instanceof LivingEntity) {
+        if (!shatter() && target instanceof LivingEntity) {
             attacked.put(target, System.currentTimeMillis());
         }
     }
@@ -261,6 +308,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (shatter()) {
+            shatterEffect.tick(minecraft);
+            return;
+        }
         ClientLevel level = minecraft.level;
         if (minecraft.player == null || level == null) {
             strangeEffect.clear();
@@ -375,6 +426,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     @Override
     public void render(WorldRender.Context context) {
+        if (shatter()) {
+            shatterEffect.render(context);
+            return;
+        }
         if (!strangeEffect.isEmpty()) {
             strangeEffect.render(context, look());
         }

@@ -1,8 +1,12 @@
 package dev.kuruma.gui.strange.legacy;
 
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.menu.MenuPaint;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,10 +24,19 @@ final class Paint extends MenuPaint {
     private final Map<String, GuiTexture> icons = new HashMap<>();
     private Palette current;
     private Palette previous;
+    private DesignPreset design = DesignPreset.NATIVE;
+    private SurfaceLook look = SurfaceLook.SOUP;
     private long changedAt;
     private int bg;
     private int main;
     private int text;
+
+    @Override
+    public void update(ClientTheme theme, long now) {
+        design = theme.guiDesign();
+        look = SurfaceLook.resolve(design, SurfaceLook.SOUP);
+        update(look.palette(theme.palette()), now);
+    }
 
     /** Takes this frame's palette; a new one starts the ease from the colours shown before. */
     @Override
@@ -88,7 +101,28 @@ final class Paint extends MenuPaint {
     /** The outline of cards: faint white on black, faint black otherwise. */
     @Override
     public int cardBorder() {
+        if (design != DesignPreset.NATIVE) {
+            return current.outline();
+        }
         return black() ? alpha(0xFFFFFF, 80) : alpha(0x000000, seeThrough() ? 40 : 80);
+    }
+
+    @Override
+    public void text(float size, String value, float x, float y, int color) {
+        if (design == DesignPreset.NATIVE) {
+            super.text(size, value, x, y, color);
+        } else {
+            look.baselineText(graphics, designFont(), size, value, x, y, color);
+        }
+    }
+
+    @Override
+    public float measure(float size, String value) {
+        return design == DesignPreset.NATIVE ? super.measure(size, value) : look.width(designFont(), size, value);
+    }
+
+    private FontFamily designFont() {
+        return look == SurfaceLook.SOUP ? FontFamily.INTER_BOLD : FontFamily.INTER_MEDIUM;
     }
 
     static int mix(int from, int to, float t) {
@@ -107,6 +141,10 @@ final class Paint extends MenuPaint {
 
     @Override
     public void rect(float x, float y, float width, float height, float radius, int color) {
+        if (look == SurfaceLook.SYSTEM && width >= 20 && height >= 10) {
+            look.surface(graphics, x, y, width, height, radius, radius, radius, radius, color);
+            return;
+        }
         Draw.insetRect(graphics, x, y, width, height, radius, 1, color);
     }
 

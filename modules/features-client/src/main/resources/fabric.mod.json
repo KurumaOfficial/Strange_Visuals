@@ -7,6 +7,9 @@
   "environment": "client",
   "license": "All-Rights-Reserved",
   "entrypoints": {
+    "kuruma:mcp": [
+      "dev.kuruma.features.client.mcp.KurumaMcp"
+    ],
     "kuruma:features": [
       "dev.kuruma.features.client.ClientFeatureProvider"
     ]

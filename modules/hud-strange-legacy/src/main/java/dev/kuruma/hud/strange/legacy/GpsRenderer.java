@@ -78,7 +78,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         float middleW = window.getGuiScaledWidth() / 2f;
         float middleH = window.getGuiScaledHeight() / 2f;
         float opacity = box.opacity();
-        int top = Kit.fade(kit.theme().accent() | 0xFF000000, opacity);
+        int top = Kit.fade(kit.accent() | 0xFF000000, opacity);
         int bottom = ColorCycles.fade(dark(top, 0.4f), 0.5f);
         String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
         if (view.arrowShown()) {
@@ -133,20 +133,20 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             int bottom = point.shaded() ? dark(top, 0.38f) : top;
             Draw.rotatedGradientSprite(graphics, FILL, x, y, 11, angle, top, bottom);
             String label = point.label();
-            float width = Kit.width(LABEL_SIZE, label) + 8;
+            float width = kit.width(LABEL_SIZE, label) + 8;
             float left = Draw.compassLabelLeft(x, middleX, width);
             float labelY = Math.abs(x - middleX) < 5.0f ? y + 7 : y - PILL_HEIGHT / 2;
             kit.clientRect(graphics, left, labelY, width, PILL_HEIGHT, opacity);
-            Kit.text(graphics, LABEL_SIZE, label, left + 4, labelY + 8, Argb.fade(point.textColor(), opacity));
+            kit.text(graphics, LABEL_SIZE, label, left + 4, labelY + 8, Argb.fade(point.textColor(), opacity));
         }
     }
 
     /** The distance on a client rect centred on {@code centerX}, its top at {@code y}. */
     private void pill(GuiGraphics graphics, GpsView view, String text, float centerX, float y, float opacity) {
-        float width = Kit.width(SIZE, text) + PILL_PAD * 2;
+        float width = kit.width(SIZE, text) + PILL_PAD * 2;
         float x = centerX - width / 2;
         kit.clientRect(graphics, x, y, width, PILL_HEIGHT, opacity);
-        Kit.text(graphics, SIZE, text, x + PILL_PAD, y + PILL_HEIGHT / 2 + 2, Kit.fade(view.distanceColor(), opacity));
+        kit.text(graphics, SIZE, text, x + PILL_PAD, y + PILL_HEIGHT / 2 + 2, Kit.fade(view.distanceColor(), opacity));
     }
 
     private void drawStrange(GuiGraphics graphics, GpsView.StrangeMarker marker, float opacity) {
@@ -154,7 +154,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         float width = window.getGuiScaledWidth();
         float height = window.getGuiScaledHeight();
         String label = marker.label();
-        float textWidth = Kit.width(LABEL_SIZE, label);
+        float textWidth = kit.width(LABEL_SIZE, label);
         if (marker.edge()) {
             float cardWidth = Math.max(CARD_MIN_WIDTH, textWidth + ICON_AREA + 8);
             float cardX = Math.clamp(marker.x() - cardWidth / 2, CARD_MARGIN, width - cardWidth - CARD_MARGIN);
@@ -166,7 +166,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             Kit.round(graphics, dividerX, cardY + 3.5f, 1, 11, 0.5f, Kit.with(marker.color(), 72, opacity));
             float areaX = dividerX + 4;
             float areaWidth = cardWidth - (areaX - cardX) - 4;
-            Kit.text(graphics, LABEL_SIZE, label, areaX + (areaWidth - textWidth) / 2, cardY + 11.2f, kit.text(230, opacity));
+            kit.text(graphics, LABEL_SIZE, label, areaX + (areaWidth - textWidth) / 2, cardY + 11.2f, kit.text(230, opacity));
             return;
         }
         float size = marker.size();
@@ -185,8 +185,8 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         // The reference's text shadow: a quarter of the colour at half alpha, one unit down and right.
         int shadow = Math.round(128 * opacity) << 24 | (text >> 16 & 0xFF) / 4 << 16 | (text >> 8 & 0xFF) / 4 << 8
             | (text & 0xFF) / 4;
-        Kit.text(graphics, LABEL_SIZE, label, textX + 1, cardY + 11.2f + 1, shadow);
-        Kit.text(graphics, LABEL_SIZE, label, textX, cardY + 11.2f, text);
+        kit.text(graphics, LABEL_SIZE, label, textX + 1, cardY + 11.2f + 1, shadow);
+        kit.text(graphics, LABEL_SIZE, label, textX, cardY + 11.2f, text);
     }
 
     /**

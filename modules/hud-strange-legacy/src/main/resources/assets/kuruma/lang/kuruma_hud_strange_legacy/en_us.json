@@ -1,5 +1,7 @@
 {
   "style.hud.strange_legacy.name": "Strange Legacy",
+  "style.hud.strange_2.name": "Strange 2.0",
+  "style.hud.strange_classic.name": "Strange Classic",
   "hud.strange_legacy.binds": "Binds",
   "hud.strange_legacy.potions": "Potions",
   "hud.strange_legacy.inventory": "Inventory",

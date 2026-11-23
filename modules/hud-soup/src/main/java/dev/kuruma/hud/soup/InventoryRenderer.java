@@ -29,7 +29,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
 
     @Override
     public void draw(GuiGraphics graphics, InventoryView view, HudBox box) {
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         float x = box.x();
         float y = box.y();
         HudKit.headerPanel(graphics, x, y, WIDTH, box.height(), view.showHeader(), view.darkenHeader(),

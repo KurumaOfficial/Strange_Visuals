@@ -2,6 +2,8 @@ package dev.kuruma.api.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,6 +40,14 @@ public interface WorldRender {
     interface Listener {
 
         void render(Context context);
+    }
+
+    /** Submits effect models in the world's entity pass, after vanilla's entities are queued. */
+    @FunctionalInterface
+    interface EntityEffect {
+
+        /** Uses the current world pose, camera and submission queue. */
+        void submit(PoseStack pose, CameraRenderState camera, SubmitNodeCollector collector);
     }
 
     void addListener(Listener listener);

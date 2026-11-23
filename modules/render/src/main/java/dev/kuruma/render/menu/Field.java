@@ -29,7 +29,7 @@ public final class Field {
             paint.text(Row.TEXT, placeholder, x + 4, baseline, MenuPaint.alpha(paint.text(), 127));
         } else {
             // Long text scrolls so its end stays in view.
-            float textWidth = MenuPaint.width(Row.TEXT, text);
+            float textWidth = paint.measure(Row.TEXT, text);
             float room = width - 12;
             float shift = Math.max(0, textWidth - room);
             paint.text(Row.TEXT, text, x + 4 - shift, baseline, paint.text());

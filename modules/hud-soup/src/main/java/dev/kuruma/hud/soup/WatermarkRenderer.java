@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.WatermarkView;
 import dev.kuruma.api.hud.WatermarkView.Part;
 import dev.kuruma.render.Argb;
+import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
@@ -42,8 +43,6 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     private static final float TEXT_RISE = 3;
     private static final float TEXT_Y = 6.5f;
     private static final float LOGO = 9.6f + 1.2f + 4;
-    private static final GuiTexture LOGO_DARK = GuiTexture.classpath("/assets/kuruma/textures/particles/soupapi_3.png");
-    private static final GuiTexture LOGO_LIGHT = GuiTexture.classpath("/assets/kuruma/textures/particles/soupapi_2.png");
 
     private final ClientTheme theme;
     private final GuiTexture[] icons = new GuiTexture[Part.values().length];
@@ -82,7 +81,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             return LINE_HEIGHT;
         }
         float iconOffset = icons[part.ordinal()] != null && view.icons().visible() ? PART_ICON + 2 : 0;
-        float text = Fonts.width(FontFamily.INTER, FONT_SIZE, view.widestText(part));
+        float text = SoupPalette.look().width(FontFamily.INTER, FONT_SIZE, view.widestText(part));
         return part == Part.FPS ? iconOffset + text - 1 : iconOffset + text;
     }
 
@@ -196,7 +195,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (parts.isEmpty() || box.width() <= 0) {
             return;
         }
-        SoupPalette.use(theme.palette());
+        SoupPalette.use(theme);
         long now = System.currentTimeMillis();
         boolean split = view.layout() == WatermarkView.Layout.SPLIT;
         float opacity = box.opacity();
@@ -286,7 +285,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
                 Argb.fade(HudKit.iconColor(view.icons(), theme, now), opacity));
             offset = PART_ICON + 2;
         }
-        Draw.text(graphics, FontFamily.INTER, FONT_SIZE, view.text(part), x + offset, y + TEXT_Y - TEXT_RISE,
+        SoupPalette.look().text(graphics, FontFamily.INTER, FONT_SIZE, view.text(part), x + offset, y + TEXT_Y - TEXT_RISE,
             Argb.fade(SoupPalette.text(1), opacity));
     }
 
@@ -296,7 +295,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
      * in the name from 0 to 1.
      */
     private void clientName(GuiGraphics graphics, CharSequence name, float x, float y, float opacity, long now) {
-        int accent = theme.accent();
+        int accent = SoupPalette.accent(theme);
         int dark = tenthDarker(accent);
         int light = tenthLighter(accent);
         double seconds = now / 1000.0;
@@ -309,8 +308,8 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             float t = (float) i / Math.max(1, letters - 1);
             float wave = (float) ((Math.sin(t * Math.PI - seconds * 5) + 1) / 2);
             int color = Argb.fade(lerp(dark, light, wave), opacity);
-            Draw.text(graphics, FontFamily.INTER, FONT_SIZE, letter, cursor, y + TEXT_Y - TEXT_RISE, color);
-            cursor += Fonts.width(FontFamily.INTER, FONT_SIZE, letter);
+            SoupPalette.look().text(graphics, FontFamily.INTER, FONT_SIZE, letter, cursor, y + TEXT_Y - TEXT_RISE, color);
+            cursor += SoupPalette.look().width(FontFamily.INTER, FONT_SIZE, letter);
         }
     }
 
@@ -325,11 +324,15 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         int rect = SoupPalette.rect(1);
         double luminance = (0.2126 * (rect >> 16 & 0xFF) + 0.7152 * (rect >> 8 & 0xFF) + 0.0722 * (rect & 0xFF)) / 255;
         boolean dark = luminance < 0.5;
-        int top = dark ? HudKit.fade(theme.accent(), now, 50) | 0xFF000000 : SoupPalette.text(1);
+        int top = dark ? HudKit.fade(SoupPalette.accent(theme), now, 50) | 0xFF000000 : SoupPalette.text(1);
         int bottom = Argb.fade(scaled(top, 0.4f), 0.5f);
         float offset = (LINE_HEIGHT - LOGO) / 2;
-        Draw.gradientSprite(graphics, dark ? LOGO_DARK : LOGO_LIGHT, x + offset, y + offset + 0.5f, LOGO, LOGO,
-            Argb.fade(top, opacity), Argb.fade(bottom, opacity), dark);
+        if (dark) {
+            Draw.gradientSprite(graphics, BrandMark.GUI, x + offset, y + offset, LOGO, LOGO,
+                Argb.fade(top, opacity), Argb.fade(bottom, opacity), true);
+        } else {
+            Draw.sprite(graphics, BrandMark.GUI, x + offset, y + offset, LOGO, LOGO, Argb.fade(top, opacity));
+        }
     }
 
     /** The reference's separator: outline at 75 % and half brightness, the accent, or its swing. */
@@ -337,7 +340,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (!view.coloredSeparators()) {
             return SoupPalette.outline(0.75f, 0.5f);
         }
-        return view.separatorGradient() ? HudKit.fade(theme.accent(), now, 8) : theme.accent();
+        return view.separatorGradient() ? HudKit.fade(SoupPalette.accent(theme), now, 8) : SoupPalette.accent(theme);
     }
 
     /** The reference's {@code darker}: each channel loses a tenth. */
