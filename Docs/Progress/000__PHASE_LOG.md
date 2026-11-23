@@ -7,6 +7,7 @@
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
 | Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 302 теста | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
+| Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
 | Стили GUI: `soup`, `strange_legacy`, `system` | все три работают, паритет под гейтом (ADR-0026) | снимки `evidence/overlays-2026-11-21/`; меню SOUP проверено на Windows (`windows_menu_soup.png`) |
@@ -1669,3 +1670,20 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   [Условия и результаты](../perf/2026-11-23.md#список-отрисованных-карточек-меню-system)
 - `check` зелёный, 302 теста и все четыре гейта. Пробный код
   и файлы тестового запуска убраны из рабочей копии.
+
+## 2026-11-23 — B-02: релизный JAR на чистом Fabric
+
+- Запустили обычный Minecraft 1.21.11 через `KnotClient` из профиля
+  Fabric Loader 0.20.1 на Java 21. В отдельной папке игры в `mods`
+  лежал только собранный `kuruma-0.1.0.jar` из `1fb05b17`. Контрольная
+  сумма SHA-256 — `0b414aeb9b073bbc2ffc03272ce5a6c4f9c74af3cdab7b7e589ac605ed7e7a18`.
+- Loader загрузил `kuruma`, все 14 вложенных модулей и MixinExtras.
+  При `-Dmixin.debug.verbose=true` журнал подтвердил применение
+  `MinecraftMixin` к `class_310` и `KeyboardHandlerMixin` к `class_309`.
+  Рантайм сообщил о 80 функциях из четырёх модулей функций.
+- После запроса закрытия окна Minecraft и Kuruma завершились штатно
+  с кодом `0`. В ранее пустой папке `config/kuruma` появился читаемый
+  `client.json` со схемой 3 и стилями `soup` для GUI и HUD.
+- Первый запуск при нехватке памяти Windows завершился нативной
+  ошибкой OpenGL. Повтор прошёл с `-Xmx600m`, 854×480 и уровнем mipmap 0.
+  В офлайн-профиле сообщения об авторизации Realms возникали при старте.
