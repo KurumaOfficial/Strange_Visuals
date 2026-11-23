@@ -1,0 +1,70 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base.archivesName = project.archives_base_name
+
+repositories {
+    exclusiveContent {
+        forRepository { flatDir { dirs 'libs' } }
+        filter { includeGroup 'kotakbaz.rain.local' }
+    }
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+sourceSets {
+    main {
+        java.setSrcDirs(['src'])
+        resources.setSrcDirs(['resurse'])
+    }
+}
+
+loom {
+    accessWidenerPath = file('resurse/rain.accesswidener')
+    mixin { useLegacyMixinAp = false }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+
+    ['figura:1.0.3',
+     'PlayerAnimationLibFabric:1.1.10+mc.1.21.11',
+     'rain-emote-renderer:1.0.0'].each { dependencyModule ->
+        modImplementation("kotakbaz.rain.local:${dependencyModule}") { transitive = false }
+        include("kotakbaz.rain.local:${dependencyModule}") { transitive = false }
+    }
+
+    implementation('net.raphimc:MinecraftAuth:5.0.2') { transitive = false }
+    include('net.raphimc:MinecraftAuth:5.0.2') { transitive = false }
+    implementation 'net.lenni0451.commons:httpclient:1.9.2'
+    include 'net.lenni0451.commons:httpclient:1.9.2'
+    implementation 'net.lenni0451.commons:gson:1.9.2'
+    include 'net.lenni0451.commons:gson:1.9.2'
+
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand(version: project.version)
+    }
+}

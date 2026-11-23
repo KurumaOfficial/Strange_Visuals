@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "mioclient",
+  "version": "${version}",
+  "name": "Mio recovered",
+  "environment": "client",
+  "accessWidener": "mio.accesswidener",
+  "entrypoints": {
+    "client": [
+      "me.mioclient.portable.ClientEntrypoint"
+    ]
+  },
+  "mixins": [
+    "mio-recovered.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}

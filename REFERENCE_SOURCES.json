@@ -18,6 +18,24 @@
       "filename": "визу34алы.rar",
       "size": 828454415,
       "sha256": "91b491a7cda9c21a48923e6b82a9f77aa64b1df8c815b294e097e201f79eb60c"
+    },
+    {
+      "path": "_pulse_ref/PulseVisuals-1.21.11",
+      "filename": "PulseVisuals-1_21_11-SRC.zip",
+      "size": 97398738,
+      "sha256": "51158e19922dacb47b8faa3aaa201e3173604c7902e3927fe509c390ab8807df"
+    },
+    {
+      "path": "_rain_ref/RainVisuals",
+      "filename": "RainVisuals-java-project.zip",
+      "size": 39643556,
+      "sha256": "29d52847eaf0442793b7631b5036e87e01edb935672719d52888d1b2238a2f8d"
+    },
+    {
+      "path": "_mio_ref/mio-sources",
+      "filename": "mio-sources.rar",
+      "size": 283847299,
+      "sha256": "92f55c5f58b1e74d3dd0eb8af795b74ebf3cd83a37e6e8eb1d3ed08a4e818571"
     }
   ],
   "files_by_directory": {
@@ -25,8 +43,10 @@
     "_dento_ref": 734,
     "_strange_ref": 1585,
     "samples": 7,
-    "_pulse_ref": 43,
-    "_linken_ref": 1193
+    "_pulse_ref": 959,
+    "_linken_ref": 1193,
+    "_rain_ref": 947,
+    "_mio_ref": 1325
   },
-  "reference_bytes": 287688695
+  "reference_bytes": 400399181
 }

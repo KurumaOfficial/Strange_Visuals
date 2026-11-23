@@ -1,0 +1,95 @@
+accessWidener v2 named
+accessible class net/minecraft/entity/PositionInterpolator$Data
+accessible class net/minecraft/world/chunk/PalettedContainer$Data
+accessible class net/minecraft/client/gui/hud/ChatHud$Forwarder
+accessible class net/minecraft/client/gui/hud/ChatHud$Interactable
+accessible class net/minecraft/client/gui/hud/ChatHud$Hud
+accessible class net/minecraft/client/particle/FireworksSparkParticle$Explosion
+accessible field net/minecraft/client/texture/AbstractTexture glTexture Lcom/mojang/blaze3d/textures/GpuTexture;
+accessible field net/minecraft/client/texture/AbstractTexture glTextureView Lcom/mojang/blaze3d/textures/GpuTextureView;
+accessible field net/minecraft/client/texture/AbstractTexture sampler Lnet/minecraft/client/gl/GpuSampler;
+accessible field net/minecraft/entity/PositionInterpolator data Lnet/minecraft/entity/PositionInterpolator$Data;
+accessible field net/minecraft/entity/PositionInterpolator$Data pos Lnet/minecraft/util/math/Vec3d;
+accessible field net/minecraft/client/gl/RenderPipelines FOG_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines ENTITY_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines POSITION_COLOR_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines GUI_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines POSITION_TEX_COLOR_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines TRANSFORMS_AND_PROJECTION_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines GLOBALS_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/gl/RenderPipelines TRANSFORMS_PROJECTION_FOG_LIGHTING_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible field net/minecraft/client/sound/AbstractSoundInstance relative Z
+accessible field net/minecraft/client/sound/AbstractSoundInstance x D
+accessible field net/minecraft/client/sound/AbstractSoundInstance volume F
+accessible field net/minecraft/client/sound/AbstractSoundInstance z D
+accessible field net/minecraft/client/sound/AbstractSoundInstance y D
+accessible field net/minecraft/client/network/ClientPlayerLikeState distanceMoved F
+accessible field net/minecraft/client/network/ClientPlayerLikeState lastDistanceMoved F
+accessible field net/minecraft/client/render/RenderSetup pipeline Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+accessible field net/minecraft/client/render/RenderSetup textures Ljava/util/Map;
+accessible field net/minecraft/client/render/RenderSetup textureTransform Lnet/minecraft/client/render/TextureTransform;
+accessible field net/minecraft/client/render/RenderSetup outputTarget Lnet/minecraft/client/render/OutputTarget;
+accessible field net/minecraft/client/render/RenderSetup useLightmap Z
+accessible field net/minecraft/client/render/RenderSetup useOverlay Z
+accessible field net/minecraft/client/render/RenderSetup translucent Z
+accessible field net/minecraft/client/render/RenderSetup expectedBufferSize I
+accessible field net/minecraft/client/render/RenderSetup layeringTransform Lnet/minecraft/client/render/LayeringTransform;
+accessible field net/minecraft/entity/LivingEntity POTION_SWIRLS Lnet/minecraft/entity/data/TrackedData;
+accessible field net/minecraft/entity/LivingEntity ticksSinceLastAttack I
+accessible field net/minecraft/client/render/RenderLayer renderSetup Lnet/minecraft/client/render/RenderSetup;
+accessible field net/minecraft/network/ClientConnection channel Lio/netty/channel/Channel;
+accessible field net/minecraft/network/ClientConnection packetsSentCounter I
+accessible field net/minecraft/block/entity/BlockEntityType blocks Ljava/util/Set;
+accessible field net/minecraft/client/option/KeyBinding boundKey Lnet/minecraft/client/util/InputUtil$Key;
+accessible field net/minecraft/client/option/KeyBinding KEYS_BY_ID Ljava/util/Map;
+accessible field net/minecraft/client/gui/hud/ChatHud visibleMessages Ljava/util/List;
+accessible field net/minecraft/client/gui/hud/ChatHud$Interactable context Lnet/minecraft/client/gui/DrawContext;
+accessible field net/minecraft/client/gui/hud/ChatHud$Hud context Lnet/minecraft/client/gui/DrawContext;
+accessible field net/minecraft/client/gui/screen/ChatScreen chatField Lnet/minecraft/client/gui/widget/TextFieldWidget;
+accessible field net/minecraft/client/render/Camera cameraY F
+accessible field net/minecraft/client/render/Camera lastCameraY F
+accessible field net/minecraft/client/gui/screen/Screen client Lnet/minecraft/client/MinecraftClient;
+accessible field net/minecraft/client/gui/screen/Screen textRenderer Lnet/minecraft/client/font/TextRenderer;
+accessible field net/minecraft/client/render/VertexConsumerProvider$Immediate layerBuffers Ljava/util/SequencedMap;
+accessible field net/minecraft/client/gui/screen/ingame/CreativeInventoryScreen selectedTab Lnet/minecraft/item/ItemGroup;
+accessible field net/minecraft/client/model/ModelPart children Ljava/util/Map;
+accessible field net/minecraft/client/particle/Particle maxAge I
+accessible field net/minecraft/client/particle/Particle velocityZ D
+accessible field net/minecraft/client/particle/Particle velocityX D
+accessible field net/minecraft/client/particle/Particle velocityY D
+accessible field net/minecraft/client/input/Input movementVector Lnet/minecraft/util/math/Vec2f;
+accessible field net/minecraft/client/render/GameRenderer hudProjectionMatrix Lnet/minecraft/client/render/ProjectionMatrix3;
+accessible field net/minecraft/client/render/GameRenderer fogRenderer Lnet/minecraft/client/render/fog/FogRenderer;
+accessible field net/minecraft/client/gui/screen/ingame/AbstractSignEditScreen messages [Ljava/lang/String;
+accessible field net/minecraft/client/gui/screen/ingame/AbstractSignEditScreen currentRow I
+accessible field net/minecraft/entity/LimbAnimator lastSpeed F
+accessible field net/minecraft/entity/LimbAnimator speed F
+accessible field net/minecraft/entity/LimbAnimator animationProgress F
+accessible field net/minecraft/client/render/entity/EndCrystalEntityRenderer model Lnet/minecraft/client/render/entity/model/EndCrystalEntityModel;
+accessible field net/minecraft/component/type/BundleContentsComponent stacks Ljava/util/List;
+accessible field net/minecraft/component/type/ContainerComponent stacks Lnet/minecraft/util/collection/DefaultedList;
+accessible method net/minecraft/client/texture/NativeImage write (Ljava/nio/channels/WritableByteChannel;)Z
+accessible method net/minecraft/client/sound/MovingSoundInstance <init> (Lnet/minecraft/sound/SoundEvent;Lnet/minecraft/sound/SoundCategory;Lnet/minecraft/util/math/random/Random;)V
+accessible method net/minecraft/client/sound/AbstractSoundInstance <init> (Lnet/minecraft/util/Identifier;Lnet/minecraft/sound/SoundCategory;Lnet/minecraft/util/math/random/Random;)V
+accessible method net/minecraft/client/render/RenderSetup <init> (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Ljava/util/Map;ZZLnet/minecraft/client/render/LayeringTransform;Lnet/minecraft/client/render/OutputTarget;Lnet/minecraft/client/render/TextureTransform;Lnet/minecraft/client/render/RenderSetup$OutlineMode;ZZI)V
+accessible method net/minecraft/entity/Entity findCollisionsForMovement (Lnet/minecraft/entity/Entity;Lnet/minecraft/world/World;Ljava/util/List;Lnet/minecraft/util/math/Box;)Ljava/util/List;
+accessible method net/minecraft/entity/mob/MobEntity <init> (Lnet/minecraft/entity/EntityType;Lnet/minecraft/world/World;)V
+accessible method net/minecraft/entity/LivingEntity <init> (Lnet/minecraft/entity/EntityType;Lnet/minecraft/world/World;)V
+accessible method net/minecraft/entity/passive/WolfEntity getVariant ()Lnet/minecraft/registry/entry/RegistryEntry;
+accessible method net/minecraft/item/CrossbowItem getSpeed (Lnet/minecraft/component/type/ChargedProjectilesComponent;)F
+accessible method net/minecraft/client/render/RenderLayer of (Ljava/lang/String;Lnet/minecraft/client/render/RenderSetup;)Lnet/minecraft/client/render/RenderLayer;
+accessible method net/minecraft/util/hit/HitResult <init> (Lnet/minecraft/util/math/Vec3d;)V
+accessible method net/minecraft/network/packet/c2s/play/PlayerInteractEntityC2SPacket <init> (Lnet/minecraft/network/PacketByteBuf;)V
+accessible method net/minecraft/network/packet/c2s/play/PlayerInteractEntityC2SPacket write (Lnet/minecraft/network/PacketByteBuf;)V
+accessible method net/minecraft/util/Identifier <init> (Ljava/lang/String;Ljava/lang/String;)V
+accessible method net/minecraft/client/gui/screen/Screen <init> (Lnet/minecraft/text/Text;)V
+accessible method net/minecraft/client/gui/screen/Screen addDrawableChild (Lnet/minecraft/client/gui/Element;)Lnet/minecraft/client/gui/Element;
+accessible method net/minecraft/client/gui/screen/Screen setInitialFocus (Lnet/minecraft/client/gui/Element;)V
+accessible method net/minecraft/client/render/VertexConsumerProvider$Immediate <init> (Lnet/minecraft/client/util/BufferAllocator;Ljava/util/SequencedMap;)V
+accessible method net/minecraft/client/network/PlayerListEntry setLatency (I)V
+accessible method net/minecraft/client/network/AbstractClientPlayerEntity addDistanceMoved (F)V
+accessible method net/minecraft/client/render/GameRenderer renderHand (FZLorg/joml/Matrix4f;)V
+accessible method net/minecraft/client/render/GameRenderer getFov (Lnet/minecraft/client/render/Camera;FZ)F
+accessible method net/minecraft/client/render/entity/LivingEntityRenderer getShadowRadius (Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;)F
+extendable class net/minecraft/util/Identifier
+extendable method net/minecraft/util/Identifier <init> (Ljava/lang/String;Ljava/lang/String;)V

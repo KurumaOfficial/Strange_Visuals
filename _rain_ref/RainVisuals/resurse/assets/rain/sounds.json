@@ -1,0 +1,57 @@
+{
+  "bell": {
+    "sounds": [
+      "rain:hit/bell"
+    ]
+  },
+  "bonk": {
+    "sounds": [
+      "rain:hit/bonk"
+    ]
+  },
+  "bubble": {
+    "sounds": [
+      "rain:hit/bubble"
+    ]
+  },
+  "change": {
+    "sounds": [
+      "rain:gui/change"
+    ]
+  },
+  "mic": {
+    "sounds": [
+      "rain:gui/mic"
+    ]
+  },
+  "module_disable": {
+    "sounds": [
+      "rain:gui/module_disable"
+    ]
+  },
+  "module_enable": {
+    "sounds": [
+      "rain:gui/module_enable"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "rain:hit/pop"
+    ]
+  },
+  "slider": {
+    "sounds": [
+      "rain:gui/slider"
+    ]
+  },
+  "uwu": {
+    "sounds": [
+      "rain:hit/uwu"
+    ]
+  },
+  "vk": {
+    "sounds": [
+      "rain:hit/vk"
+    ]
+  }
+}

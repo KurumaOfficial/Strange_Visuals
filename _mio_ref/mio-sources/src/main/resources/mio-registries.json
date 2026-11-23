@@ -1,0 +1,771 @@
+[
+  {
+    "manager": "me/mioclient/ModuleManager",
+    "entries": [
+      {
+        "type": "me/mioclient/AmbienceModule"
+      },
+      {
+        "type": "me/mioclient/AnchorAuraModule"
+      },
+      {
+        "type": "me/mioclient/AnimationsModule"
+      },
+      {
+        "type": "me/mioclient/AnnouncerModule"
+      },
+      {
+        "type": "me/mioclient/AntiAFKModule"
+      },
+      {
+        "type": "me/mioclient/AntiAimModule"
+      },
+      {
+        "type": "me/mioclient/AntiBotModule"
+      },
+      {
+        "type": "me/mioclient/AntiCheatModule"
+      },
+      {
+        "type": "me/mioclient/AntiCyrillicModule"
+      },
+      {
+        "type": "me/mioclient/AntiFeetPlaceModule"
+      },
+      {
+        "type": "me/mioclient/AntiHungerModule"
+      },
+      {
+        "type": "me/mioclient/AntiPearlModule"
+      },
+      {
+        "type": "me/mioclient/AntiPhaseModule"
+      },
+      {
+        "type": "me/mioclient/AntiQuitModule"
+      },
+      {
+        "type": "me/mioclient/AntiSpamModule"
+      },
+      {
+        "type": "me/mioclient/AntiVanishModule"
+      },
+      {
+        "type": "me/mioclient/ArrowsModule"
+      },
+      {
+        "type": "me/mioclient/AuraModule"
+      },
+      {
+        "type": "me/mioclient/AutoArmorModule"
+      },
+      {
+        "type": "me/mioclient/AutoBowReleaseModule"
+      },
+      {
+        "type": "me/mioclient/AutoBreedModule"
+      },
+      {
+        "type": "me/mioclient/AutoClickerModule"
+      },
+      {
+        "type": "me/mioclient/AutoCraftModule"
+      },
+      {
+        "type": "me/mioclient/AutoCrystalModule"
+      },
+      {
+        "type": "me/mioclient/AutoDropModule"
+      },
+      {
+        "type": "me/mioclient/AutoEatModule"
+      },
+      {
+        "type": "me/mioclient/AutoExpModule"
+      },
+      {
+        "type": "me/mioclient/AutoFarmModule"
+      },
+      {
+        "type": "me/mioclient/AutoFishModule"
+      },
+      {
+        "type": "me/mioclient/AutoLogModule"
+      },
+      {
+        "type": "me/mioclient/AutoMaceModule"
+      },
+      {
+        "type": "me/mioclient/AutoMineModule"
+      },
+      {
+        "type": "me/mioclient/AutoMountModule"
+      },
+      {
+        "type": "me/mioclient/AutoNameTagModule"
+      },
+      {
+        "type": "me/mioclient/AutoPotModule"
+      },
+      {
+        "type": "me/mioclient/AutoReconnectModule"
+      },
+      {
+        "type": "me/mioclient/AutoRespawnModule"
+      },
+      {
+        "type": "me/mioclient/AutoSignModule"
+      },
+      {
+        "type": "me/mioclient/AutoTameModule"
+      },
+      {
+        "type": "me/mioclient/AutoTemplateModule"
+      },
+      {
+        "type": "me/mioclient/AutoToolModule"
+      },
+      {
+        "type": "me/mioclient/AutoTradeModule"
+      },
+      {
+        "type": "me/mioclient/AutoTrapModule"
+      },
+      {
+        "type": "me/mioclient/AutoWalkModule"
+      },
+      {
+        "type": "me/mioclient/AvoidModule"
+      },
+      {
+        "type": "me/mioclient/BaritoneModule"
+      },
+      {
+        "type": "me/mioclient/BedAuraModule"
+      },
+      {
+        "type": "me/mioclient/BetterChatModule"
+      },
+      {
+        "type": "me/mioclient/BlockerModule"
+      },
+      {
+        "type": "me/mioclient/BlurModule"
+      },
+      {
+        "type": "me/mioclient/BordersModule"
+      },
+      {
+        "type": "me/mioclient/BowAimModule"
+      },
+      {
+        "type": "me/mioclient/BreakHighlightModule"
+      },
+      {
+        "type": "me/mioclient/ChamsModule"
+      },
+      {
+        "type": "me/mioclient/ChatFilterModule"
+      },
+      {
+        "type": "me/mioclient/ChestSearchBarModule"
+      },
+      {
+        "type": "me/mioclient/ChestStealerModule"
+      },
+      {
+        "type": "me/mioclient/ChorusControlModule"
+      },
+      {
+        "type": "me/mioclient/ColorsModule"
+      },
+      {
+        "type": "me/mioclient/CoordLoggerModule"
+      },
+      {
+        "type": "me/mioclient/CriticalsModule"
+      },
+      {
+        "type": "me/mioclient/CrosshairModule"
+      },
+      {
+        "type": "me/mioclient/CustomDeathTextModule"
+      },
+      {
+        "type": "me/mioclient/DiscordModule"
+      },
+      {
+        "type": "me/mioclient/ESPModule"
+      },
+      {
+        "type": "me/mioclient/ElytraFlyModule"
+      },
+      {
+        "type": "me/mioclient/EntityControlModule"
+      },
+      {
+        "type": "me/mioclient/ExtraScreenshotModule"
+      },
+      {
+        "type": "me/mioclient/ExtraTabModule"
+      },
+      {
+        "type": "me/mioclient/FakeLagModule"
+      },
+      {
+        "type": "me/mioclient/FakeVanillaModule"
+      },
+      {
+        "type": "me/mioclient/FastClimbModule"
+      },
+      {
+        "type": "me/mioclient/FastFallModule"
+      },
+      {
+        "type": "me/mioclient/FastLatencyModule"
+      },
+      {
+        "type": "me/mioclient/FastPlaceModule"
+      },
+      {
+        "type": "me/mioclient/FastStairsModule"
+      },
+      {
+        "type": "me/mioclient/FastSwimModule"
+      },
+      {
+        "type": "me/mioclient/FastWebModule"
+      },
+      {
+        "type": "me/mioclient/FeetPlaceModule"
+      },
+      {
+        "type": "me/mioclient/FireworksModule"
+      },
+      {
+        "type": "me/mioclient/FishTrapModule"
+      },
+      {
+        "type": "me/mioclient/FlightModule"
+      },
+      {
+        "type": "me/mioclient/FontsModule"
+      },
+      {
+        "type": "me/mioclient/FreeLookModule"
+      },
+      {
+        "type": "me/mioclient/FreecamModule"
+      },
+      {
+        "type": "me/mioclient/GlintModule"
+      },
+      {
+        "type": "me/mioclient/HUDModule"
+      },
+      {
+        "type": "me/mioclient/HeavenModule"
+      },
+      {
+        "type": "me/mioclient/HighJumpModule"
+      },
+      {
+        "type": "me/mioclient/HighlightModule"
+      },
+      {
+        "type": "me/mioclient/HitboxDesyncModule"
+      },
+      {
+        "type": "me/mioclient/HitmarkerModule"
+      },
+      {
+        "type": "me/mioclient/HoleESPModule"
+      },
+      {
+        "type": "me/mioclient/HoleFillModule"
+      },
+      {
+        "type": "me/mioclient/HoleSnapModule"
+      },
+      {
+        "type": "me/mioclient/IRCModule"
+      },
+      {
+        "type": "me/mioclient/IllegalDisconnectModule"
+      },
+      {
+        "type": "me/mioclient/InventoryCleanerModule"
+      },
+      {
+        "type": "me/mioclient/InventorySorterModule"
+      },
+      {
+        "type": "me/mioclient/InventoryTweaksModule"
+      },
+      {
+        "type": "me/mioclient/ItemSaverModule"
+      },
+      {
+        "type": "me/mioclient/JesusModule"
+      },
+      {
+        "type": "me/mioclient/KeyPearlModule"
+      },
+      {
+        "type": "me/mioclient/KillEffectsModule"
+      },
+      {
+        "type": "me/mioclient/LogoutSpotsModule"
+      },
+      {
+        "type": "me/mioclient/LongJumpModule"
+      },
+      {
+        "type": "me/mioclient/MainhandModule"
+      },
+      {
+        "type": "me/mioclient/MiddleClickModule"
+      },
+      {
+        "type": "me/mioclient/MultiTaskModule"
+      },
+      {
+        "type": "me/mioclient/NameProtectModule"
+      },
+      {
+        "type": "me/mioclient/NameTagsModule"
+      },
+      {
+        "type": "me/mioclient/NewChunksModule"
+      },
+      {
+        "type": "me/mioclient/NoBobModule"
+      },
+      {
+        "type": "me/mioclient/NoEffectsModule"
+      },
+      {
+        "type": "me/mioclient/NoFallModule"
+      },
+      {
+        "type": "me/mioclient/NoGlitchBlocksModule"
+      },
+      {
+        "type": "me/mioclient/NoHitDelayModule"
+      },
+      {
+        "type": "me/mioclient/NoInteractModule"
+      },
+      {
+        "type": "me/mioclient/NoJumpDelayModule"
+      },
+      {
+        "type": "me/mioclient/NoMineAnimationModule"
+      },
+      {
+        "type": "me/mioclient/NoNarratorModule"
+      },
+      {
+        "type": "me/mioclient/NoPacketKickModule"
+      },
+      {
+        "type": "me/mioclient/NoRenderModule"
+      },
+      {
+        "type": "me/mioclient/NoRotateModule"
+      },
+      {
+        "type": "me/mioclient/NoSlowModule"
+      },
+      {
+        "type": "me/mioclient/NotificationsModule"
+      },
+      {
+        "type": "me/mioclient/NukerModule"
+      },
+      {
+        "type": "me/mioclient/ObstaclePasserModule"
+      },
+      {
+        "type": "me/mioclient/OffhandModule"
+      },
+      {
+        "type": "me/mioclient/ParticlesModule"
+      },
+      {
+        "type": "me/mioclient/PhaseModule"
+      },
+      {
+        "type": "me/mioclient/PhaseESPModule"
+      },
+      {
+        "type": "me/mioclient/PingSpoofModule"
+      },
+      {
+        "type": "me/mioclient/PistonCrystalModule"
+      },
+      {
+        "type": "me/mioclient/PortalGodModeModule"
+      },
+      {
+        "type": "me/mioclient/PusherModule"
+      },
+      {
+        "type": "me/mioclient/RaytraceBypassModule"
+      },
+      {
+        "type": "me/mioclient/ReachModule"
+      },
+      {
+        "type": "me/mioclient/ReplenishModule"
+      },
+      {
+        "type": "me/mioclient/RocketExtenderModule"
+      },
+      {
+        "type": "me/mioclient/RotationLockModule"
+      },
+      {
+        "type": "me/mioclient/SafeWalkModule"
+      },
+      {
+        "type": "me/mioclient/ScaffoldModule"
+      },
+      {
+        "type": "me/mioclient/SearchModule"
+      },
+      {
+        "type": "me/mioclient/SelfFillModule"
+      },
+      {
+        "type": "me/mioclient/SelfTrapModule"
+      },
+      {
+        "type": "me/mioclient/SelfWebModule"
+      },
+      {
+        "type": "me/mioclient/SettingsModule"
+      },
+      {
+        "type": "me/mioclient/ShaderModule"
+      },
+      {
+        "type": "me/mioclient/SkeletonModule"
+      },
+      {
+        "type": "me/mioclient/SkinFlickerModule"
+      },
+      {
+        "type": "me/mioclient/SkyboxModule"
+      },
+      {
+        "type": "me/mioclient/SoundBlockerModule"
+      },
+      {
+        "type": "me/mioclient/SourceFillModule"
+      },
+      {
+        "type": "me/mioclient/SpammerModule"
+      },
+      {
+        "type": "me/mioclient/SpeedModule"
+      },
+      {
+        "type": "me/mioclient/SpeedMineModule"
+      },
+      {
+        "type": "me/mioclient/SprintModule"
+      },
+      {
+        "type": "me/mioclient/StashFinderModule"
+      },
+      {
+        "type": "me/mioclient/StepModule"
+      },
+      {
+        "type": "me/mioclient/SwingModule"
+      },
+      {
+        "type": "me/mioclient/TimerModule"
+      },
+      {
+        "type": "me/mioclient/TooltipsModule"
+      },
+      {
+        "type": "me/mioclient/TracersModule"
+      },
+      {
+        "type": "me/mioclient/TrailsModule"
+      },
+      {
+        "type": "me/mioclient/TrajectoriesModule"
+      },
+      {
+        "type": "me/mioclient/TridentModule"
+      },
+      {
+        "type": "me/mioclient/TunnelsModule"
+      },
+      {
+        "type": "me/mioclient/UIModule"
+      },
+      {
+        "type": "me/mioclient/VelocityModule"
+      },
+      {
+        "type": "me/mioclient/ViewClipModule"
+      },
+      {
+        "type": "me/mioclient/ViewModelModule"
+      },
+      {
+        "type": "me/mioclient/VisualRangeModule"
+      },
+      {
+        "type": "me/mioclient/VoidESPModule"
+      },
+      {
+        "type": "me/mioclient/WarpModule"
+      },
+      {
+        "type": "me/mioclient/WaypointsModule"
+      },
+      {
+        "type": "me/mioclient/WebAuraModule"
+      },
+      {
+        "type": "me/mioclient/WebhookNotifsModule"
+      },
+      {
+        "type": "me/mioclient/XCarryModule"
+      },
+      {
+        "type": "me/mioclient/XrayModule"
+      },
+      {
+        "type": "me/mioclient/ZoomModule"
+      },
+      {
+        "type": "me/mioclient/WatermarkModule"
+      },
+      {
+        "type": "me/mioclient/ModuleListModule"
+      },
+      {
+        "type": "me/mioclient/ArmorModule"
+      },
+      {
+        "type": "me/mioclient/GraphModule"
+      },
+      {
+        "type": "me/mioclient/EffectsModule"
+      },
+      {
+        "type": "me/mioclient/WelcomerModule"
+      },
+      {
+        "type": "me/mioclient/PositionModule"
+      },
+      {
+        "type": "me/mioclient/DirectionModule"
+      },
+      {
+        "type": "me/mioclient/TextRadarModule"
+      },
+      {
+        "type": "me/mioclient/MetricsModule"
+      },
+      {
+        "type": "me/mioclient/TotemsModule"
+      },
+      {
+        "type": "me/mioclient/LagOMeterModule"
+      },
+      {
+        "type": "me/mioclient/InventoryModule"
+      },
+      {
+        "type": "me/mioclient/MusicModule"
+      },
+      {
+        "type": "me/mioclient/PlayerModelModule"
+      },
+      {
+        "type": "me/mioclient/EntityListModule"
+      },
+      {
+        "type": "me/mioclient/ChatModule"
+      },
+      {
+        "type": "me/mioclient/MapModule"
+      },
+      {
+        "type": "me/mioclient/CryptoModule"
+      },
+      {
+        "type": "me/mioclient/IndicatorModule"
+      }
+    ],
+    "root_owner": "me/mioclient/MioClient",
+    "root_field": "m$$jGwXBdHl4gLNXMUb90RBTous4z7OlksYscG5OL7cbsED5Y0CuAC67xqyJSAmVW5kWR0SarvvriQE8w5fw2s70TRSk8i7N30zf"
+  },
+  {
+    "manager": "me/mioclient/MioType1681",
+    "entries": [
+      {
+        "type": "me/mioclient/ActionComponent"
+      },
+      {
+        "type": "me/mioclient/AliasComponent"
+      },
+      {
+        "type": "me/mioclient/AlloffComponent"
+      },
+      {
+        "type": "me/mioclient/AngleComponent"
+      },
+      {
+        "type": "me/mioclient/AutopotComponent"
+      },
+      {
+        "type": "me/mioclient/AutopresetComponent"
+      },
+      {
+        "type": "me/mioclient/BaritoneComponent"
+      },
+      {
+        "type": "me/mioclient/BindComponent"
+      },
+      {
+        "type": "me/mioclient/ChatfilterComponent"
+      },
+      {
+        "type": "me/mioclient/CheststealerComponent"
+      },
+      {
+        "type": "me/mioclient/ClipComponent"
+      },
+      {
+        "type": "me/mioclient/ColorComponent"
+      },
+      {
+        "type": "me/mioclient/CoordsComponent"
+      },
+      {
+        "type": "me/mioclient/DefaultsComponent"
+      },
+      {
+        "type": "me/mioclient/DisconnectComponent"
+      },
+      {
+        "type": "me/mioclient/DrawnComponent"
+      },
+      {
+        "type": "me/mioclient/MioType0450",
+        "enum_argument": {
+          "type": "me/mioclient/MioEnum1439",
+          "name": "ENEMY"
+        }
+      },
+      {
+        "type": "me/mioclient/FakeplayerComponent"
+      },
+      {
+        "type": "me/mioclient/FireworksComponent"
+      },
+      {
+        "type": "me/mioclient/FolderComponent"
+      },
+      {
+        "type": "me/mioclient/MioType0450",
+        "enum_argument": {
+          "type": "me/mioclient/MioEnum1439",
+          "name": "FRIEND"
+        }
+      },
+      {
+        "type": "me/mioclient/GlintComponent"
+      },
+      {
+        "type": "me/mioclient/GlobalComponent"
+      },
+      {
+        "type": "me/mioclient/HelpComponent"
+      },
+      {
+        "type": "me/mioclient/HighlightComponent"
+      },
+      {
+        "type": "me/mioclient/IrcComponent"
+      },
+      {
+        "type": "me/mioclient/KitComponent"
+      },
+      {
+        "type": "me/mioclient/MacroComponent"
+      },
+      {
+        "type": "me/mioclient/NamehistoryComponent"
+      },
+      {
+        "type": "me/mioclient/NbtComponent"
+      },
+      {
+        "type": "me/mioclient/PanicComponent"
+      },
+      {
+        "type": "me/mioclient/PitchComponent"
+      },
+      {
+        "type": "me/mioclient/PlaytimeComponent"
+      },
+      {
+        "type": "me/mioclient/PluginsComponent"
+      },
+      {
+        "type": "me/mioclient/PrefixComponent"
+      },
+      {
+        "type": "me/mioclient/PresetComponent"
+      },
+      {
+        "type": "me/mioclient/PrintComponent"
+      },
+      {
+        "type": "me/mioclient/QueueComponent"
+      },
+      {
+        "type": "me/mioclient/ReloadComponent"
+      },
+      {
+        "type": "me/mioclient/SayComponent"
+      },
+      {
+        "type": "me/mioclient/SeenComponent"
+      },
+      {
+        "type": "me/mioclient/SessionComponent"
+      },
+      {
+        "type": "me/mioclient/ToggleComponent"
+      },
+      {
+        "type": "me/mioclient/TradeComponent"
+      },
+      {
+        "type": "me/mioclient/WaitComponent"
+      },
+      {
+        "type": "me/mioclient/WaypointsComponent"
+      },
+      {
+        "type": "me/mioclient/WebhookComponent"
+      },
+      {
+        "type": "me/mioclient/YawComponent"
+      }
+    ],
+    "root_owner": "me/mioclient/MioClient",
+    "root_field": "m$$ekoFkoxrNbpTPfptwSYFSqrCIi7OGixyjCXEdw2ZXrtdU1FY3yt8ZQVISZrI0VJFwzTbwbuMgVOyMcSRGnyN1yxcRhB1RCrYW"
+  }
+]

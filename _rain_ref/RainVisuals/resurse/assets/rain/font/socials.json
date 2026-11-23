@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "rain:font/socials-logo-glyph.png",
+      "height": 13,
+      "ascent": 10,
+      "chars": [
+        "\uE000"
+      ]
+    }
+  ]
+}

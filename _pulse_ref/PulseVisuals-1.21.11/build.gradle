@@ -1,0 +1,21 @@
+plugins {
+    id 'fabric-loom' version '1.15.5'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.6:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.19.3'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11'
+    compileOnly 'org.projectlombok:lombok:1.18.38'
+    implementation fileTree('src/main/resources/META-INF/jars') { include '*.jar' }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+

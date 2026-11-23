@@ -1,0 +1,10 @@
+accessWidener	v1	named
+accessible	method	net/minecraft/client/render/ProjectionMatrix2	getMatrix	(FF)Lorg/joml/Matrix4f;
+accessible	method	net/minecraft/client/render/GameRenderer	getFov	(Lnet/minecraft/client/render/Camera;FZ)F
+accessible	field	net/minecraft/client/gl/GlGpuBuffer	id	I
+accessible	method	net/minecraft/client/network/PlayerListEntry	texturesSupplier	(Lcom/mojang/authlib/GameProfile;)Ljava/util/function/Supplier;
+accessible	method	net/minecraft/client/gl/RenderPipelines	register	(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+accessible	field	net/minecraft/client/gl/RenderPipelines	RENDERTYPE_LINES_SNIPPET	Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible	field	net/minecraft/client/gl/RenderPipelines	POSITION_COLOR_SNIPPET	Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible	field	net/minecraft/client/gl/RenderPipelines	GUI_SNIPPET	Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible	method	net/minecraft/client/render/RenderLayer	of	(Ljava/lang/String;Lnet/minecraft/client/render/RenderSetup;)Lnet/minecraft/client/render/RenderLayer;

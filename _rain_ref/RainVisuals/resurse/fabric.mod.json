@@ -1,0 +1,32 @@
+{
+  "accessWidener": "rain.accesswidener",
+  "schemaVersion": 1,
+  "id": "rain-visuals",
+  "version": "${version}",
+  "name": "Rain Visuals",
+  "description": "A polished visual mod suite.",
+  "authors": [
+    "ra1nderyy"
+  ],
+  "license": "CC0-1.0",
+  "icon": "assets/rain/icon.jpg",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "kotakbaz.rain.client.RainEntrypoint"
+    ]
+  },
+  "mixins": [
+    "rain.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "figura_model_runtime": ">=1.0.3",
+    "player_animation_library": ">=1.1.10+mc.1.21.11",
+    "rain_emote_renderer": ">=1.0.0"
+  }
+}

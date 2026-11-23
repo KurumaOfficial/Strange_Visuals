@@ -1,0 +1,142 @@
+plugins {
+    id 'fabric-loom' version '1.19.4'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+base.archivesName = project.archives_base_name
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://api.modrinth.com/maven' }
+    maven {
+        url = 'https://maven.meteordev.org/snapshots'
+        content { includeGroup 'meteordevelopment' }
+    }
+}
+
+configurations {
+    recoveryBuildTools {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    recoveryBuildTools project(':build-tools')
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modImplementation 'maven.modrinth:AANobbMI:RB7CDjTS'
+    modImplementation 'maven.modrinth:YL57xq9U:ka9PDlsN'
+    modImplementation 'maven.modrinth:PtjYWJkn:oqoegXMw'
+    modImplementation 'maven.modrinth:Bh37bMuy:5NexXh0N'
+    modImplementation 'maven.modrinth:9eGKb6K1:CN53keBo'
+    implementation project(':runtime-data')
+    implementation 'net.java.dev.jna:jna:5.17.0'
+    implementation 'net.lenni0451:Reflect:1.6.4'
+    implementation 'com.kohlschutter.junixsocket:junixsocket-common:2.10.1'
+    modImplementation('meteordevelopment:baritone:1.21.11-SNAPSHOT') {
+        changing = false
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+
+tasks.named('jar') {
+    dependsOn ':runtime-data:jar', ':runtime-agent:jar'
+}
+
+tasks.register('prepareRuntime', Sync) {
+    dependsOn ':runtime-data:jar', ':runtime-agent:jar'
+    into layout.buildDirectory.dir('runtime')
+    from project(':runtime-data').tasks.named('jar')
+    from project(':runtime-agent').tasks.named('jar')
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/mio.accesswidener')
+    runs {
+        client {
+            vmArg "-javaagent:${layout.buildDirectory.file('runtime/mio-runtime-agent.jar').get().asFile.absolutePath}"
+        }
+    }
+}
+
+tasks.named('runClient') { dependsOn 'prepareRuntime' }
+
+tasks.register('verifyRecoveredSourceCoverage') {
+    group = 'verification'
+    inputs.file 'source-inventory.json'
+    doLast {
+        def inventory = new groovy.json.JsonSlurper().parse(file('source-inventory.json'))
+        def pending = inventory.findAll { row ->
+            !row.source_path || row.source_status != 'IMPLEMENTED' || !file(row.source_path).isFile()
+        }
+        if (!pending.isEmpty()) {
+            throw new GradleException("Source recovery is incomplete: ${pending.size()} class definitions remain unaccepted. See SOURCE_STATUS.md.")
+        }
+    }
+}
+
+tasks.named('compileJava') { dependsOn 'verifyRecoveredSourceCoverage' }
+
+def recoveredClasses = layout.buildDirectory.dir('recovered-classes')
+def restoreInterfaceInitialization = tasks.register('restoreRecoveredInterfaceInitialization', JavaExec) {
+    group = 'build'
+    dependsOn tasks.named('compileJava'), ':build-tools:jar'
+    classpath = configurations.recoveryBuildTools
+    mainClass = 'me.mioclient.build.RestoreInterfaceInitializers'
+    def rawClasses = tasks.named('compileJava').flatMap { it.destinationDirectory }
+    inputs.dir rawClasses
+    inputs.file 'src/bootstrap/interface-initializers.json'
+    inputs.file 'src/bootstrap/enum-seed-initializers.json'
+    inputs.file 'src/bootstrap/method-access.json'
+    inputs.file 'src/bootstrap/field-access.json'
+    inputs.file 'src/bootstrap/callback-types.json'
+    inputs.file 'src/bootstrap/exception-declarations.json'
+    inputs.file 'src/bootstrap/char-operands.json'
+    inputs.file 'src/bootstrap/final-projections.json'
+    inputs.file 'src/bootstrap/class-identities.json'
+    inputs.file 'src/bootstrap/static-field-constants.json'
+    outputs.dir recoveredClasses
+    doFirst {
+        args = [rawClasses.get().asFile.absolutePath,
+                recoveredClasses.get().asFile.absolutePath,
+                file('src/bootstrap/interface-initializers.json').absolutePath,
+                file('src/bootstrap/enum-seed-initializers.json').absolutePath,
+                file('src/bootstrap/method-access.json').absolutePath,
+                file('src/bootstrap/field-access.json').absolutePath,
+                file('src/bootstrap/callback-types.json').absolutePath,
+                file('src/bootstrap/exception-declarations.json').absolutePath,
+                file('src/bootstrap/char-operands.json').absolutePath,
+                file('src/bootstrap/final-projections.json').absolutePath,
+                file('src/bootstrap/class-identities.json').absolutePath,
+                file('src/bootstrap/static-field-constants.json').absolutePath]
+    }
+}
+sourceSets.main.output.classesDirs.setFrom(recoveredClasses)
+sourceSets.main.output.classesDirs.builtBy(restoreInterfaceInitialization)
+tasks.named('jar') { exclude '.mio-generated-classes' }
+tasks.named('sourcesJar') { from('src/bootstrap') { into 'bootstrap' } }
+
+tasks.register('recoveryStatus') {
+    group = 'verification'
+    description = 'Displays the source recovery ledger; this is not a success test.'
+    doLast { println file('SOURCE_STATUS.md').getText('UTF-8') }
+}

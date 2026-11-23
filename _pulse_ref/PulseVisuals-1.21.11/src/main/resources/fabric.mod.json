@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "pulse",
+  "version": "2.0",
+  "name": "§5Pulse §dVisuals",
+  "description": "§7Лучший визуальный лаунчер для игры в Minecraft.\n§d★ §fВизуалы · HUD · утилиты — всё в одном\n§d★ §fГибкая кастомизация и облачные конфиги\n§5» §7pulsevisuals.pro",
+  "authors": [
+    "IIuoneR",
+    "Akvi4",
+    "Dymeth"
+  ],
+  "contributors": [
+    "Flerni — лицо проекта",
+    "Anim4ik — лицо проекта"
+  ],
+  "contact": {
+    "homepage": "https://pulsevisuals.pro/",
+    "issues": "https://pulsevisuals.pro/assets/documents/eula.pdf"
+  },
+  "license": "© ООО «Ал-А-Бер», 2025-2026. Все права защищены.",
+  "icon": "assets/pulse/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "init.AntiPidor"
+    ]
+  },
+  "mixins": [
+    "pulse.mixins.json",
+    {
+      "config": "pulse.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": "\u003e\u003d0.19.2",
+    "fabric-api": "*",
+    "minecraft": "1.21.11",
+    "java": "\u003e\u003d21"
+  },
+  "custom": {
+    "modmenu": {
+      "update_checker": false,
+      "links": {
+        "pulse.link.telegram": "https://t.me/pulsevisuals",
+        "pulse.link.store": "https://pulsevisuals.pro/dashboard/store",
+        "pulse.link.support": "https://help.pulsevisuals.pro"
+      }
+    }
+  },
+  "jars": [
+    {
+      "file": "META-INF/jars/common-image-3.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/common-io-3.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/common-lang-3.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/imageio-core-3.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/imageio-metadata-3.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/imageio-webp-3.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/jlayer-1.0.1.4.jar"
+    },
+    {
+      "file": "META-INF/jars/json-20250517.jar"
+    },
+    {
+      "file": "META-INF/jars/kotlin-stdlib-1.9.22.jar"
+    },
+    {
+      "file": "META-INF/jars/mp3spi-1.9.5.4.jar"
+    },
+    {
+      "file": "META-INF/jars/okhttp-4.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/okhttp-sse-4.12.0.jar"
+    },
+    {
+      "file": "META-INF/jars/okio-jvm-3.6.0.jar"
+    },
+    {
+      "file": "META-INF/jars/tritonus-share-0.3.7.4.jar"
+    },
+    {
+      "file": "META-INF/jars/zero-allocation-hashing-0.16.jar"
+    }
+  ]
+}
