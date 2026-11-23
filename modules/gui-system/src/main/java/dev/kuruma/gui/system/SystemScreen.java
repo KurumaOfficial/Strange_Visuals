@@ -14,7 +14,9 @@ import dev.kuruma.api.gui.MenuMemory;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.Fonts;
 import dev.kuruma.render.SystemLook;
+import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.MenuStylePicker;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -28,8 +30,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -40,7 +40,7 @@ import org.lwjgl.glfw.GLFW;
  * cards three to a row, or the friends' or configs' cards. The menu fades in and out over 200 ms
  * over the blurred, darkened game.
  */
-final class SystemScreen extends Screen implements MenuStateCarrier {
+final class SystemScreen extends BrandedMenuScreen implements MenuStateCarrier {
 
     static final float WIDTH = 1100;
     static final float HEIGHT = 600;
@@ -112,7 +112,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
     private float tooltipLevel;
 
     SystemScreen(GuiThemeContext context) {
-        super(Component.literal("Kuruma"));
+        super(context);
         this.context = context;
         this.catalog = context.features();
         this.memory = context.services().require(MenuMemory.class);
@@ -323,12 +323,13 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
         drawTooltip(hovered, seconds);
     }
 
-    /** The player's card at (10, 10): the logo, the name and the server. */
+    /** The client name above the player and server in the identity panel. */
     private void drawProfile() {
         ui.panel(10, 10, 180, 40, 8, alpha);
         ui.icon(LOGO, 15, 15, 27, Ui.WHITE, alpha);
-        String name = fit(context.client().getUser().getName(), 13, 135);
-        ui.text(13, name, 10 + 5 + 30 + 5, 10 + 5, Ui.WHITE, alpha);
+        String name = clientName();
+        ui.text(Fonts.fitSize(12, Ui.width(12, name), 135), name, 50, 14, Ui.WHITE, alpha);
+        ui.text(10, fit(context.client().getUser().getName(), 10, 135), 50, 27, Ui.WHITE, alpha);
         String server;
         if (context.client().hasSingleplayerServer()) {
             server = "local";
@@ -336,7 +337,7 @@ final class SystemScreen extends Screen implements MenuStateCarrier {
             ServerData data = context.client().getCurrentServer();
             server = data != null ? data.ip : lang("gui.system.profile.offline");
         }
-        ui.text(13, fit(server, 13, 135), 10 + 5 + 30 + 5, 10 + 40 - 5 - 13 - 3, Ui.GREY, alpha);
+        ui.text(10, fit(server, 10, 135), 50, 37, Ui.GREY, alpha);
     }
 
     private static String fit(String text, float size, float room) {

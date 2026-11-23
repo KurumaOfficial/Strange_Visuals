@@ -1,5 +1,6 @@
 package dev.kuruma.features.client;
 
+import dev.kuruma.api.client.ClientBranding;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.client.PanelTheme;
@@ -9,12 +10,14 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.DynamicSelectSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.api.setting.Settings;
+import java.util.List;
 
 /**
  * The client's theme, as the reference's Theme: a dark, light or custom palette, optionally soft,
@@ -68,6 +71,9 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private static final int CUSTOM_OUTLINE = 0xFF3A3A42;
     private static final int CUSTOM_FRIEND = 0xFF4ADE80;
 
+    private ClientBranding branding;
+    private final DynamicSelectSetting clientName = settings().unpersisted().when(() -> branding != null)
+        .dynamicSelect("clientname", ClientBranding.DEFAULT_ID, () -> branding == null ? List.of() : branding.options());
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -166,6 +172,13 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public boolean bindable() {
         return false;
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        branding = services.require(ClientBranding.class);
+        clientName.set(branding.selectedId());
+        clientName.addListener(branding::select);
     }
 
     @Override

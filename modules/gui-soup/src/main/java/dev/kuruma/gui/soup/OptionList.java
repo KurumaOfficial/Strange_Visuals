@@ -44,24 +44,33 @@ final class OptionList {
      */
     void render(Ui ui, float x, float y, float width, String[] labels, java.util.function.IntPredicate chosen,
                 float radius, boolean clipToBox) {
+        render(ui, x, y, width, labels, 0, labels.length, chosen, radius, clipToBox);
+    }
+
+    void render(Ui ui, float x, float y, float width, String[] labels, int first, int count,
+                java.util.function.IntPredicate chosen, float radius, boolean clipToBox) {
         float alpha = opacity.value();
-        float boxHeight = height(labels.length);
+        float boxHeight = height(count);
         ui.box(x, y, width, boxHeight, radius, 2, 0, SoupColors.guiRect(alpha), SoupColors.outline(alpha, 1));
         if (clipToBox) {
             ui.clip(x, y, width, boxHeight);
         }
-        int lines = Math.min(labels.length, Math.max(1, (int) (labels.length * slide.value())));
+        int lines = Math.min(count, Math.max(1, (int) (count * slide.value())));
         float lineY = y;
         for (int i = 0; i < lines; i++) {
             if (!clipToBox && lineY + LINE > y + boxHeight) {
                 break;
             }
-            tints[i].direction(chosen.test(i));
-            if (!tints[i].finished(false)) {
-                int tint = SoupColors.alpha(SoupColors.alpha(ui.accent, tints[i].value()), alpha);
-                drawTint(ui, x, lineY, width, i, labels.length, tint);
+            int option = first + i;
+            Motion tintMotion = tints[option];
+            tintMotion.direction(chosen.test(option));
+            if (!tintMotion.finished(false)) {
+                int tint = SoupColors.alpha(SoupColors.alpha(ui.accent, tintMotion.value()), alpha);
+                drawTint(ui, x, lineY, width, i, count, tint);
             }
-            ui.text(TEXT_SIZE, labels[i], x + 4, lineY + 5, SoupColors.text(alpha));
+            String label = labels[option];
+            float size = dev.kuruma.render.Fonts.fitSize(TEXT_SIZE, Ui.width(TEXT_SIZE, label), width - 8);
+            ui.text(size, label, x + 4, lineY + 5, SoupColors.text(alpha));
             lineY += LINE;
         }
         if (clipToBox) {

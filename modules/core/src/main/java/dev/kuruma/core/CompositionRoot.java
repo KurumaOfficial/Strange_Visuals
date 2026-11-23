@@ -4,6 +4,7 @@ import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ChatMessages;
 import dev.kuruma.api.client.ChatTranslation;
 import dev.kuruma.api.client.ClientCommands;
+import dev.kuruma.api.client.ClientBranding;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.ClientTick;
@@ -72,6 +73,7 @@ import dev.kuruma.core.client.VanillaHudService;
 import dev.kuruma.core.client.WorldProjectionImpl;
 import dev.kuruma.core.client.WorldRenderDispatcher;
 import dev.kuruma.core.config.ConfigProfilesImpl;
+import dev.kuruma.core.config.ClientBrandingConfig;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.config.FeatureTransferImpl;
 import dev.kuruma.core.feature.FeatureManager;
@@ -213,6 +215,9 @@ public final class CompositionRoot {
                     }
                 }));
             services.register(ServerTimeUpdates.class, serverTicks);
+            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory);
+            services.register(ClientBranding.class, branding);
+            config.addSection(branding);
             ThemeHost themeHost = new ThemeHost();
             services.register(ClientTheme.class, themeHost);
             services.register(Themes.class, themeHost);

@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 306 тестов | зелёная | `.\gradlew.bat check` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 309 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -1734,3 +1734,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   здоровье, сытость и заполнение шкалы опыта. В `check` прошли 306 тестов,
   четыре гейта и проверка 15 вложенных модулей.
   [Снимок хотбара](../evidence/2026-11-23/strange-legacy-hotbar.png)
+
+## 2026-11-23 — Общее название клиента
+
+- В «Тема → Название клиента» добавили Kuruma и Strange Visuals.
+  Дополнительные варианты загружаются из `config/kuruma/client-names.json`.
+  Выбор применяется сразу и хранится в `client.json`. Формат описан в ADR-0070.
+- В Minecraft 1.21.11 проверили надпись в SOUP, Strange Beta, Classic и
+  System, а также в водяных знаках трёх установленных HUD. Проверили выбор
+  из списка с шестью вариантами и восстановление «Полярной ночи» после
+  перезапуска. В `build` прошли 309 тестов и четыре гейта.
+  [Beta](../evidence/2026-11-23/client-name/beta-picker.png) ·
+  [Classic](../evidence/2026-11-23/client-name/classic.png)

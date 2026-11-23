@@ -176,7 +176,7 @@ final class Controls {
             case DynamicSelectSetting choice -> controls.add(new Dropdown(choice, name, () -> {
                 List<String> labels = new ArrayList<>();
                 for (SelectOption option : choice.options()) {
-                    labels.add(screen.lang(option.labelKey()));
+                    labels.add(option.displayName(screen::lang));
                 }
                 return labels;
             }, i -> i == index(choice), i -> choice.set(choice.options().get(i).id()), false));

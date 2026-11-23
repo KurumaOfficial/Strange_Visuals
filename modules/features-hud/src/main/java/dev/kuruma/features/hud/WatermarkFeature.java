@@ -1,5 +1,6 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.ClientBranding;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
@@ -18,7 +19,7 @@ import java.util.List;
  *
  * <p>The reference's {@code Watermark} module, setting for setting: layout Mono or Split (Mono);
  * background (on); coloured separators (off, Mono only) and their gradient (off, coloured only);
- * client parts - icon, client name, role, user - none by default; system parts - FPS, server
+ * client parts - icon, client name, role, user - client name by default; system parts - FPS, server
  * address, ping, memory, CPU - FPS by default. The feature samples the values on the tick into
  * {@link WatermarkData}; the HUD style draws them.
  */
@@ -45,11 +46,12 @@ public final class WatermarkFeature extends Feature {
     private final BooleanSetting separatorGradient =
         settings().in(colors).when(() -> coloredSeparators.get()).bool("separatorgradient", false);
     private final MultiSelectSetting<ClientPart> clientParts = settings().multiSelect(
-        "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of());
+        "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of(ClientPart.CLIENT_NAME));
     private final MultiSelectSetting<SystemPart> systemParts = settings().multiSelect(
         "systeminfo", SystemPart.class, List.of(SystemPart.values()), List.of(SystemPart.FPS));
     private final WatermarkData data = new WatermarkData(this);
     private final HudIconStyle icons;
+    private ClientBranding branding;
 
     public WatermarkFeature(HudIconStyle icons) {
         super("watermark", FeatureCategory.HUD);
@@ -60,8 +62,13 @@ public final class WatermarkFeature extends Feature {
         return icons;
     }
 
+    String clientName() {
+        return branding == null ? ClientBranding.DEFAULT_NAME : branding.name();
+    }
+
     @Override
     public void onEnable(ServiceRegistry services) {
+        branding = services.require(ClientBranding.class);
         data.sample();
         services.require(Hud.class).show(HudElements.WATERMARK, data);
     }

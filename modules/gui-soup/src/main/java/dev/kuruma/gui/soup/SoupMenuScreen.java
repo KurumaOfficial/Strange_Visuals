@@ -11,17 +11,17 @@ import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.MenuStylePicker;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -32,7 +32,7 @@ import org.lwjgl.glfw.GLFW;
  * the screen centre. The same screen is reused between openings, so its place, scroll and folded
  * cards are kept for the session.
  */
-final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost {
+final class SoupMenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuHost {
 
     static final float WIDTH = 322;
     static final float HEIGHT = 233;
@@ -111,7 +111,7 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
     private float tooltipWidth;
 
     SoupMenuScreen(GuiThemeContext context) {
-        super(Component.literal("Kuruma"));
+        super(context);
         this.context = context;
         this.guiThemes = context.themes().themes();
         this.memory = context.services().require(dev.kuruma.api.gui.MenuMemory.class);
@@ -258,6 +258,13 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
         float titleWidth = Ui.width(TITLE_SIZE, title);
         ui.box(titleX, menuY + 5, titleWidth + 8, 17, 3, 2, 1, SoupColors.guiRect(0.5f), SoupColors.outline());
         ui.text(TITLE_SIZE, title, titleX + 4, menuY + 12, SoupColors.description());
+        float right = guiThemes.size() > 1 ? styleButtonX() - 8 : menuX + WIDTH - 8;
+        float room = right - (titleX + titleWidth + 14);
+        if (room > 0) {
+            String brand = clientName();
+            float size = Fonts.fitSize(TITLE_SIZE, Ui.width(TITLE_SIZE, brand), room);
+            ui.text(size, brand, right - Ui.width(size, brand), menuY + 12, SoupColors.text());
+        }
     }
 
     private float styleButtonX() {
@@ -688,6 +695,9 @@ final class SoupMenuScreen extends Screen implements MenuStateCarrier, MenuHost 
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (dropdown != null && dropdown.scroll(mouseX, mouseY, scrollY)) {
+            return true;
+        }
         for (int i = windows.size() - 1; i >= 0; i--) {
             if (windows.get(i).scroll(mouseX, mouseY, scrollY)) {
                 return true;

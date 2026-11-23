@@ -16,6 +16,11 @@ import net.minecraft.client.Minecraft;
  */
 public final class Fonts {
 
+    /** Scales a label down to fit its available space without changing its text. */
+    public static float fitSize(float size, float measuredWidth, float availableWidth) {
+        return measuredWidth > availableWidth ? size * availableWidth / measuredWidth : size;
+    }
+
     /** The plain text of a styled one while it is measured; reused, render thread only. */
     private static final StringBuilder PLAIN = new StringBuilder();
 

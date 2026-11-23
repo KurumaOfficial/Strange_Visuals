@@ -21,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphics;
  */
 final class WatermarkRenderer implements HudRenderer<WatermarkView> {
 
-    private static final String TITLE = "Kuruma Visuals";
     private static final float HEIGHT = 20;
     private static final int SIZE = 7;
     private static final float WIDTH_SPEED = 0.18f;
@@ -64,7 +63,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (!logo && !name) {
             return 0;
         }
-        return (logo ? 15 : 4) + (name ? Kit.width(SIZE, TITLE) + 6 : 1);
+        return (logo ? 15 : 4) + (name ? Kit.width(SIZE, view.text(Part.CLIENT_NAME)) + 6 : 1);
     }
 
     private float iconSpace(WatermarkView view, Part part) {
@@ -108,7 +107,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             Kit.image(graphics, Kit.LOGO, x + 4.09f, y + 4, 8.17f, 8, label);
         }
         if (view.shows(Part.CLIENT_NAME)) {
-            Kit.text(graphics, SIZE, TITLE, x + (view.shows(Part.ICON) ? 15 : 4), y + 10.5f, label);
+            Kit.text(graphics, SIZE, view.text(Part.CLIENT_NAME), x + (view.shows(Part.ICON) ? 15 : 4), y + 10.5f, label);
         }
         float cursor = x + head;
         int separatorIndex = 0;

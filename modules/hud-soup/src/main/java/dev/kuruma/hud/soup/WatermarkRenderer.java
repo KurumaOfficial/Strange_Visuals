@@ -300,11 +300,13 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         int dark = tenthDarker(accent);
         int light = tenthLighter(accent);
         double seconds = now / 1000.0;
-        int length = name.length();
+        int letters = Character.codePointCount(name, 0, name.length());
         float cursor = x;
-        for (int i = 0; i < length; i++) {
-            CharSequence letter = name.subSequence(i, i + 1);
-            float t = (float) i / Math.max(1, length - 1);
+        for (int offset = 0, i = 0; offset < name.length(); i++) {
+            int next = offset + Character.charCount(Character.codePointAt(name, offset));
+            CharSequence letter = name.subSequence(offset, next);
+            offset = next;
+            float t = (float) i / Math.max(1, letters - 1);
             float wave = (float) ((Math.sin(t * Math.PI - seconds * 5) + 1) / 2);
             int color = Argb.fade(lerp(dark, light, wave), opacity);
             Draw.text(graphics, FontFamily.INTER, FONT_SIZE, letter, cursor, y + TEXT_Y - TEXT_RISE, color);

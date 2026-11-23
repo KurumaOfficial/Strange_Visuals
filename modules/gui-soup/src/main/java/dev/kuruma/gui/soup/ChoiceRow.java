@@ -4,6 +4,7 @@ import dev.kuruma.api.setting.DynamicSelectSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.setting.Setting;
+import dev.kuruma.render.Fonts;
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -13,40 +14,38 @@ final class ChoiceRow extends SettingRow implements Dropdown {
 
     private static final float BUTTON_TEXT = 12;
 
-    private final String[] keys;
+    private final List<SelectOption> options;
     private final String[] labels;
+    private final int visibleCount;
+    private final boolean dynamic;
     private final IntSupplier chosen;
     private final IntConsumer choose;
     private final OptionList list;
     private boolean open;
+    private int first;
 
-    private ChoiceRow(Setting<?> setting, String[] keys, IntSupplier chosen, IntConsumer choose, MenuHost host) {
+    private ChoiceRow(Setting<?> setting, List<SelectOption> options, IntSupplier chosen, IntConsumer choose, MenuHost host) {
         super(setting, host);
-        this.keys = keys;
-        this.labels = new String[keys.length];
+        this.options = options;
+        this.dynamic = setting instanceof DynamicSelectSetting;
+        this.labels = new String[options.size()];
+        this.visibleCount = dynamic ? Math.min(5, options.size()) : options.size();
         this.chosen = chosen;
         this.choose = choose;
-        this.list = new OptionList(keys.length);
+        this.list = new OptionList(options.size());
     }
 
     static <E extends Enum<E>> ChoiceRow of(EnumSetting<E> setting, MenuHost host) {
         List<E> options = setting.options();
-        String[] keys = new String[options.size()];
-        for (int i = 0; i < keys.length; i++) {
-            keys[i] = setting.optionKey(options.get(i));
-        }
-        return new ChoiceRow(setting, keys, () -> setting.value().ordinal(),
+        List<SelectOption> labels = options.stream().map(option -> new SelectOption(option.name(), setting.optionKey(option))).toList();
+        return new ChoiceRow(setting, labels, () -> setting.value().ordinal(),
             index -> setting.set(options.get(index)), host);
     }
 
     /** The options of a dynamic list are taken when the menu is built. */
     static ChoiceRow of(DynamicSelectSetting setting, MenuHost host) {
         List<SelectOption> options = setting.options();
-        String[] keys = new String[options.size()];
-        for (int i = 0; i < keys.length; i++) {
-            keys[i] = options.get(i).labelKey();
-        }
-        return new ChoiceRow(setting, keys, () -> {
+        return new ChoiceRow(setting, options, () -> {
             for (int i = 0; i < options.size(); i++) {
                 if (options.get(i).id().equals(setting.value())) {
                     return i;
@@ -59,8 +58,8 @@ final class ChoiceRow extends SettingRow implements Dropdown {
     @Override
     void measure(Ui ui) {
         height = nameHeight(ui, 89, 18);
-        for (int i = 0; i < keys.length; i++) {
-            labels[i] = ui.lang.get(keys[i]);
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = options.get(i).displayName(ui.lang::get);
         }
     }
 
@@ -69,7 +68,11 @@ final class ChoiceRow extends SettingRow implements Dropdown {
     }
 
     private float listX() {
-        return x + width - 75 + 2 + 5;
+        return x + width - 7 - listWidth();
+    }
+
+    private float listWidth() {
+        return dynamic ? 106 : 61;
     }
 
     private float listY() {
@@ -83,13 +86,15 @@ final class ChoiceRow extends SettingRow implements Dropdown {
         ui.box(x + width - 75 + 2 + 5, buttonY, 66 - 5, 14, 2, 2, 0, SoupColors.guiRect(1), SoupColors.outline());
         int index = chosen.getAsInt();
         if (index >= 0) {
-            ui.text(BUTTON_TEXT, labels[index], x + width - 75 + 3 + 2 + 5, buttonY + 6, SoupColors.text());
+            String label = labels[index];
+            float size = dynamic ? Fonts.fitSize(BUTTON_TEXT, Ui.width(BUTTON_TEXT, label), 49) : BUTTON_TEXT;
+            ui.text(size, label, x + width - 75 + 3 + 2 + 5, buttonY + 6, SoupColors.text());
         }
         int clear = SoupColors.guiRect(0);
         int solid = SoupColors.guiRect(1);
         dev.kuruma.render.Draw.gradientRect(ui.graphics, x + width - 20 + 2, buttonY + 1, 10, 12, 3, clear, solid, solid, clear);
         if (list.visible()) {
-            list.render(ui, listX(), listY(), 66 - 5, labels, i -> i == chosen.getAsInt(), 3, false);
+            list.render(ui, listX(), listY(), listWidth(), labels, first, visibleCount, i -> i == index, 3, false);
         }
         drawName(ui);
     }
@@ -113,14 +118,18 @@ final class ChoiceRow extends SettingRow implements Dropdown {
             } else {
                 host.openDropdown(this);
                 open = true;
+                first = Math.clamp(chosen.getAsInt() - visibleCount + 1, 0, labels.length - visibleCount);
             }
             return true;
         }
         if (open) {
-            int line = list.lineAt(mouseX, mouseY, listX(), listY(), 66 - 5, keys.length);
+            int line = list.lineAt(mouseX, mouseY, listX(), listY(), listWidth(), visibleCount);
             if (line >= 0) {
                 host.sound("click");
-                choose.accept(line);
+                choose.accept(first + line);
+                if (dynamic) {
+                    host.closeDropdown(this);
+                }
                 return true;
             }
             if (!listHovered(mouseX, mouseY)) {
@@ -135,7 +144,16 @@ final class ChoiceRow extends SettingRow implements Dropdown {
     @Override
     public boolean listHovered(double mouseX, double mouseY) {
         return onButton(mouseX, mouseY)
-            || open && Ui.inside(mouseX, mouseY, listX(), listY() - 16, 66 - 5, list.height(keys.length) + 16);
+            || open && Ui.inside(mouseX, mouseY, listX(), listY() - 16, listWidth(), list.height(visibleCount) + 16);
+    }
+
+    @Override
+    public boolean scroll(double mouseX, double mouseY, double amount) {
+        if (!open || amount == 0 || visibleCount == labels.length || !listHovered(mouseX, mouseY)) {
+            return false;
+        }
+        first = Math.clamp(first + (amount > 0 ? -1 : 1), 0, labels.length - visibleCount);
+        return true;
     }
 
     @Override

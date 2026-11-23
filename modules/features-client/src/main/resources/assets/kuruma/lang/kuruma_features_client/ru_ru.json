@@ -100,6 +100,8 @@
   "setting.camtweaks.rotationdelay.name": "Отклик вращения",
   "setting.camtweaks.rotationdelay.desc": "При 1 камера поворачивается сразу",
   "feature.theme.name": "Тема",
+  "setting.theme.clientname.name": "Название клиента",
+  "setting.theme.clientname.desc": "Имя в меню и на водяном знаке",
   "feature.theme.desc": "Настроить внешний вид и цвета клиента",
   "setting.theme.appearance.name": "Внешний вид",
   "setting.theme.appearance.desc": "Настройки внешнего вида темы",

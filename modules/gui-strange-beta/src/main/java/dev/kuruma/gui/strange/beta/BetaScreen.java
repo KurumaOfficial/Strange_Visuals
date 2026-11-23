@@ -18,6 +18,7 @@ import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.Field;
 import dev.kuruma.render.menu.FriendsPage;
 import dev.kuruma.render.menu.ItemThemesPage;
@@ -33,15 +34,13 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /** Feature list, selected feature settings and category rail for the Beta layout. */
-final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHost {
+final class BetaScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
 
     private static final int WIDTH = 496;
     private static final int HEIGHT = 271;
@@ -106,7 +105,7 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
     private String bindText;
 
     BetaScreen(GuiThemeContext context) {
-        super(Component.literal("Kuruma"));
+        super(context);
         this.context = context;
         this.catalog = context.features();
         this.transfer = context.services().require(FeatureTransfer.class);
@@ -182,7 +181,7 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
         paint.line(454, 9, 454, HEIGHT - 9, paint.cardBorder());
         paint.line(195, 39, 195, HEIGHT - 10, paint.cardBorder());
         paint.rect(9, 13, 3, 12, 1.5f, context.theme().accent());
-        paint.text(11, "Kuruma", 17, 23, paint.text());
+        paint.fittedText(11, clientName(), 17, 23, navX(0) - 25, paint.text());
     }
 
     private void drawHeader() {
@@ -204,7 +203,8 @@ final class BetaScreen extends Screen implements MenuStateCarrier, MenuWidgetHos
 
     private void drawRail() {
         paint.rect(467, 12, 14, 14, 4, context.theme().accent());
-        centered(9, "K", 474, 22, paint.bg());
+        String name = clientName();
+        centered(9, name.substring(0, Character.charCount(name.codePointAt(0))), 474, 22, paint.bg());
         for (int i = 0; i < categories.size(); i++) {
             FeatureCategory kind = categories.get(i);
             int y = RAIL_TOP + i * RAIL_STEP;

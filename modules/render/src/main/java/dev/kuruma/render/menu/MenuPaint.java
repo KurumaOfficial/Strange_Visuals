@@ -44,6 +44,10 @@ public abstract class MenuPaint {
         Draw.baselineText(graphics, FontFamily.INTER_MEDIUM, size, value, x, y, color);
     }
 
+    public final void fittedText(float size, String value, float x, float y, float maxWidth, int color) {
+        text(Fonts.fitSize(size, width(size, value), maxWidth), value, x, y, color);
+    }
+
     public static float width(float size, String value) {
         return Fonts.inkWidth(FontFamily.INTER_MEDIUM, size, value);
     }

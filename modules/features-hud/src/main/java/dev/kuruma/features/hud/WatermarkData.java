@@ -17,8 +17,6 @@ import net.minecraft.client.multiplayer.ServerData;
  */
 final class WatermarkData implements WatermarkView {
 
-    /** The client's name, shown by the client-name part. */
-    static final String CLIENT_NAME = "Kuruma";
     /** The role part's text: the reference's role for anyone not on its lists. */
     static final String ROLE = "USER";
     private static final String SINGLEPLAYER = "Singleplayer";
@@ -40,8 +38,6 @@ final class WatermarkData implements WatermarkView {
             texts[index] = new StringBuilder(32);
             widest[index] = new StringBuilder(32);
         }
-        texts[Part.CLIENT_NAME.ordinal()].append(CLIENT_NAME);
-        widest[Part.CLIENT_NAME.ordinal()].append(CLIENT_NAME);
         // The reference fetched roles from its own server; without one everyone is a user.
         texts[Part.ROLE.ordinal()].append(ROLE);
         widest[Part.ROLE.ordinal()].append(ROLE);
@@ -182,12 +178,12 @@ final class WatermarkData implements WatermarkView {
 
     @Override
     public CharSequence text(Part part) {
-        return texts[part.ordinal()];
+        return part == Part.CLIENT_NAME ? feature.clientName() : texts[part.ordinal()];
     }
 
     @Override
     public CharSequence widestText(Part part) {
-        return widest[part.ordinal()];
+        return part == Part.CLIENT_NAME ? feature.clientName() : widest[part.ordinal()];
     }
 
     @Override

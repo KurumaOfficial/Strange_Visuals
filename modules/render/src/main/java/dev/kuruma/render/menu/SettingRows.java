@@ -103,7 +103,7 @@ public final class SettingRows {
     private static List<String> labels(DynamicSelectSetting choice, MenuWidgetHost screen) {
         List<String> labels = new ArrayList<>();
         for (SelectOption option : choice.options()) {
-            labels.add(screen.lang(option.labelKey()));
+            labels.add(option.displayName(screen::lang));
         }
         return labels;
     }
@@ -255,6 +255,7 @@ public final class SettingRows {
         private final Supplier<List<String>> labels;
         private final Supplier<Integer> selected;
         private final java.util.function.IntConsumer select;
+        private final boolean dynamic;
         private boolean opened;
 
         Mode(Setting<?> setting, Supplier<List<String>> labels, Supplier<Integer> selected,
@@ -263,11 +264,16 @@ public final class SettingRows {
             this.labels = labels;
             this.selected = selected;
             this.select = select;
+            this.dynamic = setting instanceof DynamicSelectSetting;
+        }
+
+        private int lineHeight() {
+            return dynamic ? 11 : 6;
         }
 
         @Override
         float extra() {
-            return opened ? labels.get().size() * 6 : 0;
+            return opened ? labels.get().size() * lineHeight() : 0;
         }
 
         @Override
@@ -275,28 +281,52 @@ public final class SettingRows {
             List<String> options = labels.get();
             int current = selected.get();
             paint.text(TEXT, fittedName(50), x + 6, y + 11, paint.text());
-            paint.rect(x + 58, y + 4, 40, 10 + (opened ? options.size() * 6 + 5 : 0), 1.5f, paint.control());
+            float listHeight = options.size() * lineHeight();
+            paint.rect(x + 58, y + 4, 40, 10 + (opened && !dynamic ? listHeight + 5 : 0), 1.5f, paint.control());
             paint.icon(DROPDOWN, x + 87, y + 3, 12, 12, paint.text());
             String shown = current >= 0 && current < options.size() ? options.get(current) : "";
-            paint.text(TEXT, cut(shown, VALUE_CHARS), x + 61, y + 11, paint.text());
+            if (dynamic) {
+                paint.fittedText(TEXT, shown, x + 61, y + 11, 26, paint.text());
+            } else {
+                paint.text(TEXT, cut(shown, VALUE_CHARS), x + 61, y + 11, paint.text());
+            }
             if (opened) {
+                if (dynamic) {
+                    paint.rect(x + 5, y + 16, 93, listHeight + 1, 2, paint.control());
+                }
                 for (int i = 0; i < options.size(); i++) {
-                    int color = i == current ? paint.text() : MenuPaint.alpha(paint.text(), 90);
-                    paint.text(TEXT, cut(options.get(i), 10), x + 61, y + 21 + i * 6, color);
+                    if (dynamic) {
+                        float top = y + 16 + i * lineHeight();
+                        if (i == current || inside(mouseX, mouseY, x + 5, top, 93, lineHeight())) {
+                            paint.rect(x + 6, top + 1, 91, lineHeight() - 1, 2, paint.main());
+                        }
+                        paint.fittedText(6, options.get(i), x + 9, top + 8, 85, paint.text());
+                    } else {
+                        int color = i == current ? paint.text() : MenuPaint.alpha(paint.text(), 90);
+                        paint.text(TEXT, cut(options.get(i), 10), x + 61, y + 21 + i * 6, color);
+                    }
                 }
             }
         }
 
         @Override
         public void click(double mouseX, double mouseY, float x, float y, int button) {
+            if (dynamic && button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                return;
+            }
             if (inside(mouseX, mouseY, x + 58, y + 4, 40, 10)) {
                 opened = !opened;
             }
             if (opened) {
                 int count = labels.get().size();
                 for (int i = 0; i < count; i++) {
-                    if (inside(mouseX, mouseY, x + 58, y + 16 + i * 6, 40, 6)) {
+                    if (inside(mouseX, mouseY, x + (dynamic ? 5 : 58), y + 16 + i * lineHeight(),
+                        dynamic ? 93 : 40, lineHeight())) {
                         select.accept(i);
+                        if (dynamic) {
+                            opened = false;
+                        }
+                        return;
                     }
                 }
             }

@@ -26,7 +26,6 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     private static final float GAP = 5;
     private static final float ICON = 13;
     private static final float SPLIT_GAP = 5;
-    private static final String NAME = "Kuruma";
     private static final GuiTexture LOGO = Look.icon("logo");
     private static final Part[] PARTS = {
         Part.ROLE, Part.USER, Part.FPS, Part.PING, Part.MEMORY, Part.CPU, Part.SERVER_IP, Part.TIME};
@@ -53,11 +52,6 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         return view.layout() == WatermarkView.Layout.SPLIT;
     }
 
-    private static String name(WatermarkView view) {
-        CharSequence text = view.text(Part.CLIENT_NAME);
-        return text == null || text.isEmpty() ? NAME : text.toString();
-    }
-
     /** The head: the name, then the sparkle 3 after it, as the reference; either may be hidden. */
     private static float head(WatermarkView view) {
         boolean logo = view.shows(Part.ICON);
@@ -65,7 +59,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         if (!logo && !name) {
             return 0;
         }
-        return (name ? Look.width(SIZE, name(view)) : 0) + (logo ? (name ? 3 : 0) + ICON : 0);
+        return (name ? Look.width(SIZE, view.widestText(Part.CLIENT_NAME)) : 0) + (logo ? (name ? 3 : 0) + ICON : 0);
     }
 
     /** A part's full width without the gap before it: its icon and its widest text. */
@@ -120,7 +114,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         float x = GAP;
         float y = 6.5f - 1;
         if (view.shows(Part.CLIENT_NAME)) {
-            String name = name(view);
+            CharSequence name = view.text(Part.CLIENT_NAME);
             look.text(SIZE, name, x, y, Look.WHITE, 1);
             x += Look.width(SIZE, name);
         }

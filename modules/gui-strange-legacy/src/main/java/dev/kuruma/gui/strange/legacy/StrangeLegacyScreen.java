@@ -11,6 +11,7 @@ import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.Field;
 import dev.kuruma.render.menu.FriendsPage;
 import dev.kuruma.render.menu.ItemThemesPage;
@@ -27,11 +28,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -46,7 +45,7 @@ import org.lwjgl.glfw.GLFW;
  * buttons beside it open the friends and the configs pages; open cards are remembered between
  * launches; Ctrl+C over a card copies its feature and Ctrl+V pastes one.
  */
-final class StrangeLegacyScreen extends Screen implements MenuStateCarrier, MenuWidgetHost {
+final class StrangeLegacyScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
 
     static final float WIDTH = 225;
     static final float HEIGHT = 217;
@@ -108,7 +107,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier, Menu
     private float frameScale = 1;
 
     StrangeLegacyScreen(GuiThemeContext context) {
-        super(Component.literal("Kuruma"));
+        super(context);
         this.context = context;
         this.catalog = context.features();
         this.memory = context.services().require(dev.kuruma.api.gui.MenuMemory.class);
@@ -257,7 +256,7 @@ final class StrangeLegacyScreen extends Screen implements MenuStateCarrier, Menu
         paint.rect(x, y, WIDTH, HEIGHT, 8, paint.seeThrough() ? Paint.alpha(paint.bg(), 127) : paint.bg());
         int mark = Paint.alpha(paint.text(), 204);
         paint.image(LOGO, x + 8, y + 8, 16, 16, mark);
-        paint.text(8, "Kuruma", x + 28, y + 15, mark);
+        paint.fittedText(8, clientName(), x + 28, y + 15, SEARCH_X - 33, mark);
         paint.text(5, lang("gui.strange_legacy.edition"), x + 28, y + 22, Paint.alpha(paint.text(), 127));
     }
 
