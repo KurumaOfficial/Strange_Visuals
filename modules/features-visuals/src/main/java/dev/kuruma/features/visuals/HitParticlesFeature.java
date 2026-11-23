@@ -60,7 +60,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { SOUP, STRANGE, SYSTEM, STRANGE_SLASH }
 
     /** Strange's particles coloured by the colour, or by a shader theme. */
     public enum StrangeStyle { CUSTOM, THEME }
@@ -81,6 +81,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
     private final FloatSetting strangeSize = settings().in(strangeGroup).floating("strangesize", 0.5f, 0.0f, 1.0f);
     private final StrangePlayerParticles strangeParticles = new StrangePlayerParticles();
+    private final StrangeSlashEffect slash = new StrangeSlashEffect();
+    private ClientLevel slashLevel;
     private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
     private final ColorSetting systemColor = settings().in(systemGroup).color("systemcolor", 0xFFFF6464);
     private final IntSetting systemCount = settings().in(systemGroup).integer("systemcount", 30, 3, 30);
@@ -130,6 +132,15 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     public HitParticlesFeature() {
         super("hitparticles", FeatureCategory.PARTICLES);
+        variant.addListener(selected -> {
+            resetSlash(null);
+            if (selected == Variant.STRANGE_SLASH) {
+                system.clear();
+                emitters.clear();
+                strangeParticles.clear();
+                resetSystem(null);
+            }
+        });
     }
 
     private StrangePlayerParticles.Look strangeLook() {
@@ -143,7 +154,34 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     public void landed(Attacks.Hit hit) {
         if (variant.value() == Variant.STRANGE) {
             strangeParticles.landed(hit.target(), strangeLook());
+        } else if (variant.value() == Variant.STRANGE_SLASH) {
+            slashHit(hit);
         }
+    }
+
+    private void slashHit(Attacks.Hit hit) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        var target = hit.target();
+        if (player == null || minecraft.level == null || target.level() != minecraft.level
+            || target.isRemoved() || target.isSpectator() || target.isInvisible() || target.isInvisibleTo(player)
+            || !player.hasLineOfSight(target) || EffectLimits.of(overrides).particles(1) == 0) {
+            return;
+        }
+        if (slashLevel != minecraft.level) {
+            resetSlash(minecraft.level);
+        }
+        Vec3 eye = player.getEyePosition();
+        var bounds = target.getBoundingBox();
+        Vec3 point = minecraft.hitResult instanceof EntityHitResult aim && aim.getEntity() == target
+            ? aim.getLocation()
+            : bounds.clip(eye, bounds.getCenter()).orElseGet(bounds::getCenter);
+        slash.add(eye, point, hit.strength(), theme.accent(), System.nanoTime());
+    }
+
+    private void resetSlash(ClientLevel level) {
+        slash.clear();
+        slashLevel = level;
     }
 
     private boolean custom() {
@@ -173,6 +211,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         system.clear();
         emitters.clear();
         strangeParticles.clear();
+        resetSlash(null);
         resetSystem(null);
     }
 
@@ -185,6 +224,9 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void beforeAttack(Entity target) {
+        if (variant.value() == Variant.STRANGE_SLASH) {
+            return;
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getAttackStrengthScale(0.5f) > 0.9f) {
             lastAttackCrit = critical(player);
@@ -193,6 +235,9 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void afterAttack(Entity target) {
+        if (variant.value() == Variant.STRANGE_SLASH) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (target == null || minecraft.player == null) {
             return;
@@ -222,6 +267,12 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        if (variant.value() == Variant.STRANGE_SLASH) {
+            if (slashLevel != minecraft.level) {
+                resetSlash(minecraft.level);
+            }
+            return;
+        }
         if (variant.value() == Variant.SYSTEM) {
             system.clear();
             emitters.clear();
@@ -298,6 +349,18 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (variant.value() == Variant.STRANGE_SLASH) {
+            var level = Minecraft.getInstance().level;
+            if (slashLevel != level) {
+                resetSlash(level);
+            }
+            if (EffectLimits.of(overrides).particles(1) == 0) {
+                slash.clear();
+            } else {
+                slash.render(context, System.nanoTime());
+            }
+            return;
+        }
         if (variant.value() == Variant.SYSTEM) {
             Minecraft minecraft = Minecraft.getInstance();
             if (systemLevel == null || minecraft.level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
