@@ -71,9 +71,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
         float opacity = box.opacity();
         int text = Argb.fade(SoupPalette.text(1), opacity);
         if (view.showHeader()) {
-            int tint = view.darkenHeader() ? SoupPalette.rectDarker(0.9f) : SoupPalette.rect(0.7f);
-            HudKit.panel(graphics, x, y, width, HEADER, 4, 4, 0, 0, tint, opacity);
-            HudKit.panel(graphics, x, y + HEADER, width, height - HEADER, 0, 0, 4, 4, SoupPalette.rect(0.7f), opacity);
+            HudKit.headed(graphics, x, y, width, HEADER, height, view.darkenHeader(), opacity);
             HudKit.text(graphics, TITLE_SIZE, "HotKeys", (int) (x + PADDING), (int) (y + 6.5f), text);
             if (view.icons().visible()) {
                 Draw.sprite(graphics, ICON, x + width - 12, y + 4, 8, 8,

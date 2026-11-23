@@ -114,9 +114,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             return;
         }
         if (view.showHeader()) {
-            int headerTint = view.darkenHeader() ? SoupPalette.rectDarker(0.9f) : SoupPalette.rect(0.7f);
-            HudKit.panel(graphics, x, y, width, HEADER, 4, 4, 0, 0, headerTint, opacity);
-            HudKit.panel(graphics, x, y + HEADER, width, height - HEADER, 0, 0, 4, 4, SoupPalette.rect(0.7f), opacity);
+            HudKit.headed(graphics, x, y, width, HEADER, height, view.darkenHeader(), opacity);
             HudKit.text(graphics, TITLE_SIZE, "Potions", (int) (x + PADDING), (int) (y + 6.5f), text);
             if (view.icons().visible()) {
                 Draw.sprite(graphics, ICON, x + width - 8 - 4, y + 4, 8, 8,

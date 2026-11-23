@@ -11,6 +11,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.LinkenHudPanel;
 import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
@@ -251,6 +252,10 @@ final class Kit {
             if (layout == StrangeHudLayout.CLASSIC) {
                 border(graphics, x, y, width, height, radius, 0.6f, fade(current.outline(), opacity));
             }
+        } else if (look == SurfaceLook.LINKEN) {
+            float shaped = LinkenHudPanel.radius(theme.linkenHudShape(), width, height);
+            LinkenHudPanel.panel(graphics, theme.linkenHudVariant(), x, y, width, height, shaped, shaped, shaped, shaped,
+                clientRect, look.accent(theme), opacity);
         } else {
             int edge = layout == StrangeHudLayout.MODERN && look == SurfaceLook.STRANGE
                 ? with(accent(), 112, opacity) : fade(current.outline(), opacity);

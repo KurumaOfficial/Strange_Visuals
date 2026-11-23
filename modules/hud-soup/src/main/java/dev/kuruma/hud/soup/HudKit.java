@@ -8,6 +8,7 @@ import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.render.LinkenHudPanel;
 import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -27,6 +28,13 @@ final class HudKit {
     static void panel(GuiGraphics graphics, float x, float y, float width, float height,
                       float topLeft, float topRight, float bottomRight, float bottomLeft, int tint, float opacity) {
         SurfaceLook look = SoupPalette.look();
+        if (look == SurfaceLook.LINKEN) {
+            float radius = LinkenHudPanel.radius(SoupPalette.linkenShape(), width, height);
+            LinkenHudPanel.panel(graphics, SoupPalette.linkenVariant(), x, y, width, height,
+                topLeft > 0 ? radius : 0, topRight > 0 ? radius : 0, bottomRight > 0 ? radius : 0,
+                bottomLeft > 0 ? radius : 0, tint, SoupPalette.lookAccent(), opacity);
+            return;
+        }
         if (look != SurfaceLook.SOUP) {
             if (look == SurfaceLook.STRANGE) {
                 Draw.frosted(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
@@ -39,6 +47,24 @@ final class HudKit {
         Draw.frosted(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, Argb.fade(tint, opacity));
         Draw.bordered(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, 2, 1,
             0, 0, 0, 0, Argb.fade(SoupPalette.outline(1, 1), opacity));
+    }
+
+    /**
+     * A panel with a header band {@code header} high over the body, as the reference's titled
+     * lists: two panels, the header darker when {@code darken}. The Linken design draws one panel
+     * with a line under the header instead, so its style's shadow and edge go round the whole element.
+     */
+    static void headed(GuiGraphics graphics, float x, float y, float width, float header, float height,
+                       boolean darken, float opacity) {
+        if (SoupPalette.look() == SurfaceLook.LINKEN) {
+            panel(graphics, x, y, width, height, 4, 4, 4, 4, SoupPalette.rect(0.7f), opacity);
+            Draw.rect(graphics, x + 4, y + header - 0.5f, width - 8, 0.5f,
+                Argb.fade(SoupPalette.outline(1, 1), opacity * 0.6f));
+            return;
+        }
+        int tint = darken ? SoupPalette.rectDarker(0.9f) : SoupPalette.rect(0.7f);
+        panel(graphics, x, y, width, header, 4, 4, 0, 0, tint, opacity);
+        panel(graphics, x, y + header, width, height - header, 0, 0, 4, 4, SoupPalette.rect(0.7f), opacity);
     }
 
     /** Text in the reference's font size {@code size} (twice the GUI size), regular weight. */
@@ -129,9 +155,7 @@ final class HudKit {
             return y + 7;
         }
         float header = 16;
-        int tint = darken ? SoupPalette.rectDarker(0.9f) : SoupPalette.rect(0.7f);
-        panel(graphics, x, y, width, header, 4, 4, 0, 0, tint, opacity);
-        panel(graphics, x, y + header, width, height - header, 0, 0, 4, 4, SoupPalette.rect(0.7f), opacity);
+        headed(graphics, x, y, width, header, height, darken, opacity);
         text(graphics, 15, title, (int) (x + 5), (int) (y + 6.5f), Argb.fade(SoupPalette.text(1), opacity));
         if (icons.visible()) {
             Draw.sprite(graphics, icon, x + width - 12, y + 4, 8, 8, Argb.fade(iconColor(icons, theme, nowMillis), opacity));

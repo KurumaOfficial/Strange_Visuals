@@ -51,6 +51,20 @@ public interface ClientTheme {
         return DesignPreset.NATIVE;
     }
 
+    /** How HUD panels look in the Linken design: Linken's UI module "HUD style". */
+    enum LinkenHudVariant { CARD, MINIMAL, NEON, AURORA, GLASS, SOLID, GRADIENT, OUTLINE }
+
+    /** How round HUD panels are in the Linken design: Linken's UI module "HUD shape". */
+    enum LinkenHudShape { ROUNDED, PILL, SHARP }
+
+    default LinkenHudVariant linkenHudVariant() {
+        return LinkenHudVariant.CARD;
+    }
+
+    default LinkenHudShape linkenHudShape() {
+        return LinkenHudShape.ROUNDED;
+    }
+
     /**
      * A palette the player can pick, as a style's theme picker shows them (the Strange Legacy
      * style has a page of them). {@code nameKey} is a localisation key.

@@ -60,6 +60,16 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public LinkenHudVariant linkenHudVariant() {
+        return current.linkenHudVariant();
+    }
+
+    @Override
+    public LinkenHudShape linkenHudShape() {
+        return current.linkenHudShape();
+    }
+
+    @Override
     public dev.kuruma.api.client.PanelTheme panel() {
         return current.panel();
     }

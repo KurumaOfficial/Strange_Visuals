@@ -8,6 +8,8 @@ import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.LinkenHudPanel;
+import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.SystemPaint;
 import java.util.HashMap;
 import java.util.Map;
@@ -116,7 +118,34 @@ final class Look {
     }
 
     void panel(float x, float y, float width, float height, float radius, float alpha) {
+        if (paint.look() == SurfaceLook.LINKEN) {
+            linkenPanel(x, y, width, height, radius, alpha);
+            return;
+        }
         paint.panel(graphics, x, y, width, height, radius, alpha * opacity);
+    }
+
+    /**
+     * A panel in the Linken design and the Linken HUD style picked in the theme, drawn in GUI units
+     * as that style is sized. Full panels are element panels; the faint ones (the reference's 0.3)
+     * are the slots inside an element, Linken's cells.
+     */
+    private void linkenPanel(float x, float y, float width, float height, float radius, float alpha) {
+        float s = scale();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y).scale(1 / s);
+        float w = width * s;
+        float h = height * s;
+        int accent = paint.accent(0);
+        if (alpha >= 0.99f) {
+            float r = LinkenHudPanel.radius(theme.linkenHudShape(), w, h);
+            LinkenHudPanel.panel(graphics, theme.linkenHudVariant(), 0, 0, w, h, r, r, r, r, paint.fill(), accent,
+                alpha * opacity);
+        } else {
+            LinkenHudPanel.cell(graphics, theme.linkenHudVariant(), 0, 0, w, h, Math.min(radius * s, 4), paint.fill(),
+                accent, opacity);
+        }
+        graphics.pose().popMatrix();
     }
 
     void outline(float x, float y, float width, float height, float radius, float alpha) {

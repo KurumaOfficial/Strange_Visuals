@@ -20,6 +20,9 @@ final class SoupPalette {
         0xFFD4D4D8, 0xFF878894, 0xFF3A3A42, 0xFF4ADE80, true);
     private static Palette palette = DARK;
     private static SurfaceLook look = SurfaceLook.SOUP;
+    private static ClientTheme.LinkenHudVariant linkenVariant = ClientTheme.LinkenHudVariant.CARD;
+    private static ClientTheme.LinkenHudShape linkenShape = ClientTheme.LinkenHudShape.ROUNDED;
+    private static int lookAccent;
 
     private SoupPalette() {
     }
@@ -28,10 +31,27 @@ final class SoupPalette {
     static void use(ClientTheme theme) {
         look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.SOUP);
         palette = look.palette(theme.palette());
+        linkenVariant = theme.linkenHudVariant();
+        linkenShape = theme.linkenHudShape();
+        lookAccent = look.accent(theme);
     }
 
     static SurfaceLook look() {
         return look;
+    }
+
+    /** The Linken HUD style picked in the theme, for panels in the Linken design. */
+    static ClientTheme.LinkenHudVariant linkenVariant() {
+        return linkenVariant;
+    }
+
+    static ClientTheme.LinkenHudShape linkenShape() {
+        return linkenShape;
+    }
+
+    /** The design's accent for this frame, as {@link #use} found it. */
+    static int lookAccent() {
+        return lookAccent;
     }
 
     static int accent(ClientTheme theme, int offset) {

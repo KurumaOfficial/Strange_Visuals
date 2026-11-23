@@ -83,6 +83,12 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final EnumSetting<DesignPreset> hudDesign = settings()
         .when(() -> styles != null && styles.activeHudSupportsDesign())
         .enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE);
+    /** Linken's HUD style and shape, for HUD panels drawn in the Linken design. */
+    private final GroupSetting linkenHud = settings().when(this::linkenHudDesign).group("linkenhud");
+    private final EnumSetting<LinkenHudVariant> linkenHudVariant = settings().in(linkenHud)
+        .enumValue("linkenhudstyle", LinkenHudVariant.class, LinkenHudVariant.CARD);
+    private final EnumSetting<LinkenHudShape> linkenHudShape = settings().in(linkenHud)
+        .enumValue("linkenhudshape", LinkenHudShape.class, LinkenHudShape.ROUNDED);
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -208,6 +214,23 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public DesignPreset hudDesign() {
         return hudDesign.value();
+    }
+
+    @Override
+    public LinkenHudVariant linkenHudVariant() {
+        return linkenHudVariant.value();
+    }
+
+    @Override
+    public LinkenHudShape linkenHudShape() {
+        return linkenHudShape.value();
+    }
+
+    /** Whether the active HUD draws in the Linken design: chosen, or the Linken layout's own. */
+    private boolean linkenHudDesign() {
+        DesignPreset design = hudDesign.value();
+        return design == DesignPreset.LINKEN
+            || design == DesignPreset.NATIVE && styles != null && "linken".equals(styles.activeHudTheme());
     }
 
     @Override

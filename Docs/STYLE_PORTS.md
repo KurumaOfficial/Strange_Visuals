@@ -30,7 +30,7 @@
 | Strange 2.0 HUD | `hud-style` | тот же снимок | капсулы эффектов, хотбар с подвижным индикатором, водяной знак и панель биндов. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
 | Strange Classic HUD | `hud-style` | HUD из снимка Strange 2.0 | компактное оформление в духе Classic GUI. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
 | Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | раскладка `linken` с нижним доком, сеткой карточек и панелью настроек ([ADR-0076](ADR/0076-linken-layouts.md)); раскладка `linken_panel` с колонкой на категорию и настройками внутри колонки ([ADR-0079](ADR/0079-linken-panel-layout.md)) |
-| Linken HUD | `hud-style` | тот же снимок | раскладка `linken` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)) |
+| Linken HUD | `hud-style` | тот же снимок | раскладка `linken` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)); восемь стилей и три формы панелей дизайна Linken во всех раскладках HUD ([ADR-0080](ADR/0080-linken-hud-styles.md)) |
 | Pulse GUI | `gui-style` | ожидается референс GUI | заглушка |
 | Pulse HUD | `hud-style` | ожидается референс HUD | заглушка |
 

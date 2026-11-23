@@ -28,6 +28,16 @@ public final class SystemPaint {
         return look == SurfaceLook.SYSTEM;
     }
 
+    /** The design this frame paints in. */
+    public SurfaceLook look() {
+        return look;
+    }
+
+    /** The panel fill of a shared design, as {@link #panel} paints it; unused in System's own design. */
+    public int fill() {
+        return palette.rect();
+    }
+
     public int ink(int original) {
         if (nativeDesign()) {
             return original;

@@ -48,9 +48,7 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
         float content = content(view);
         int text = Argb.fade(SoupPalette.text(1), opacity);
         if (view.showHeader()) {
-            int tint = view.darkenHeader() ? SoupPalette.rectDarker(0.9f) : SoupPalette.rect(0.7f);
-            HudKit.panel(graphics, x, y, width, HEADER, 4, 4, 0, 0, tint, opacity);
-            HudKit.panel(graphics, x, y + HEADER, width, content, 0, 0, 4, 4, SoupPalette.rect(0.7f), opacity);
+            HudKit.headed(graphics, x, y, width, HEADER, HEADER + content, view.darkenHeader(), opacity);
             float titleWidth = HudKit.styledWidth(TEXT_SIZE, view.title());
             HudKit.styled(graphics, TEXT_SIZE, view.title(), (int) (x + (width - titleWidth) / 2), y + PADDING + 1.5f, text);
         } else {

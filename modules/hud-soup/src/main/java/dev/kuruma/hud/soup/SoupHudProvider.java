@@ -30,6 +30,16 @@ public final class SoupHudProvider implements HudStyleProvider {
         }
 
         @Override
+        public LinkenHudVariant linkenHudVariant() {
+            return source.linkenHudVariant();
+        }
+
+        @Override
+        public LinkenHudShape linkenHudShape() {
+            return source.linkenHudShape();
+        }
+
+        @Override
         public DesignPreset hudDesign() {
             DesignPreset selected = source.hudDesign();
             return selected == DesignPreset.NATIVE ? DesignPreset.LINKEN : selected;
