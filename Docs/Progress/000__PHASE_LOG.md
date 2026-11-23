@@ -1967,3 +1967,11 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Проверено в игре: [меню](../evidence/2026-11-23/pulse-gui/09-sf-pro-menu.png),
   [HUD](../evidence/2026-11-23/pulse-hud/04-sf-pro-hud.png).
 - `gradlew build`: 438 тестов, все гейты зелёные.
+
+## 2026-11-23 — Имена стрел из Pulse (Claude)
+
+- Новая функция «Имена стрел» (`arrownametag`): имя переименованной стрелы, воткнутой в землю,
+  ванильной меткой над стрелой, как у Pulse. У Pulse метка ванильная и видна сквозь стены
+  до 64 блоков; здесь — только с проверкой глубины и не дальше 20 блоков. Тест
+  `ArrowNametagFeatureTest`. [Кадр](../evidence/2026-11-23/pulse-arrow-nametag/)
+- `gradlew build`: 439 тестов, все гейты зелёные.

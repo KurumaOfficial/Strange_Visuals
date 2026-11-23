@@ -22,7 +22,7 @@
 | Pulse | Kuruma | Статус |
 | --- | --- | --- |
 | Animations | `handtweaks`, `playeranimations` | сверить режимы взмаха |
-| ArrowNametag | — | новая: подпись над летящими стрелами, с проверкой глубины |
+| ArrowNametag | `arrownametag` | перенесено: имя переименованной стрелы в земле; метка без прохода сквозь стены, до 20 блоков |
 | AspectRatio | `aspectratio` | есть |
 | Atmosphere, WorldCustomizer | `time`, `fog`, `skycolor`, `worldtint` | сверить параметры |
 | BlockOverlay | `blockhighlight` | сверить |
