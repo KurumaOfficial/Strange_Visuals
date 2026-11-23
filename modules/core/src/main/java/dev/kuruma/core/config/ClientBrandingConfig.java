@@ -39,7 +39,7 @@ public final class ClientBrandingConfig implements ClientBranding, ConfigSection
     public ClientBrandingConfig(Path directory) {
         Map<String, String> entries = new LinkedHashMap<>();
         entries.put(DEFAULT_ID, DEFAULT_NAME);
-        entries.put(STRANGE_ID, "Strange Visuals");
+        entries.put(STRANGE_ID, "Strange");
         Path file = directory.resolve(FILE_NAME);
         try {
             readNames(file, entries);

@@ -24,7 +24,7 @@ class ClientBrandingConfigTest {
         assertEquals("Kuruma", branding.name());
         assertEquals(List.of("kuruma", "strange_visuals"), branding.options().stream().map(SelectOption::id).toList());
         branding.select("strange_visuals");
-        assertEquals("Strange Visuals", branding.name());
+        assertEquals("Strange", branding.name());
     }
 
     @Test
