@@ -63,7 +63,7 @@ final class PunchyMovementTest {
 
         mode.set(HandTweaksFeature.ViewModelMode.LINKEN);
         assertFalse(landing.isVisible());
-        assertTrue(manualX.isVisible());
+        assertFalse(manualX.isVisible());
         assertEquals(0.75f, manualX.value());
         mode.set(HandTweaksFeature.ViewModelMode.DEFAULT);
         assertTrue(system.isVisible());

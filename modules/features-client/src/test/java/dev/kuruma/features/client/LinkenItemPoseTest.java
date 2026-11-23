@@ -91,7 +91,7 @@ final class LinkenItemPoseTest {
         systemX.set(0.55f);
 
         mode.set(ViewModelMode.LINKEN);
-        assertTrue(linkenScale.isVisible());
+        assertFalse(linkenScale.isVisible());
         assertFalse(system.isVisible());
         assertFalse(systemX.isVisible());
         linkenScale.set(0f);
@@ -102,7 +102,7 @@ final class LinkenItemPoseTest {
         mode.set(ViewModelMode.DEFAULT);
         assertFalse(linkenScale.isVisible());
         assertTrue(system.value());
-        assertTrue(systemX.isVisible());
+        assertFalse(systemX.isVisible());
         var pose = new PoseStack();
         feature.offset(pose, InteractionHand.MAIN_HAND, sword, HumanoidArm.RIGHT);
         assertMatrix(new Matrix4f().translation(0.55f, 0f, 0f), pose);

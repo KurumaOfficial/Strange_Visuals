@@ -36,6 +36,7 @@ public final class RuntimeBridge {
 
     private static final NameFilter NAMES = new NameFilter();
     private static final SystemTabView SYSTEM_TAB = new SystemTabView();
+    private static final dev.kuruma.render.menu.HandLayoutEditor HAND_EDITOR = new dev.kuruma.render.menu.HandLayoutEditor();
 
     static {
         dev.kuruma.render.Fonts.textFilter(RuntimeBridge::filterText);
@@ -539,16 +540,26 @@ public final class RuntimeBridge {
      * <p>The button is read from GLFW: vanilla's own left-button flag is only updated while no
      * screen is open, so in the chat screen it never changes (Fix/008).
      */
-    public static void editHud(GuiGraphics graphics, int mouseX, int mouseY) {
+    public static void editHud(GuiGraphics graphics, int mouseX, int mouseY, boolean chatEmpty) {
         if (!KurumaRuntime.isReady()) {
             return;
         }
-        HudSurface hud = KurumaRuntime.services().require(HudSurface.class);
-        long window = Minecraft.getInstance().getWindow().handle();
+        var services = KurumaRuntime.services();
+        HudSurface hud = services.require(HudSurface.class);
+        Minecraft game = Minecraft.getInstance();
+        long window = game.getWindow().handle();
         if (GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
             hud.release();
         }
         hud.renderLayoutEditor(graphics, mouseX, mouseY);
+        var transform = services.require(Overrides.class).get(OverrideSlots.HAND_TRANSFORM);
+        if (chatEmpty && transform != null) {
+            HAND_EDITOR.render(graphics, game, transform,
+                services.require(dev.kuruma.api.localization.LocalizationService.class), mouseX, mouseY, true,
+                services.require(dev.kuruma.api.client.ClientTheme.class).accent());
+        } else {
+            HAND_EDITOR.clear();
+        }
     }
 
     /**
@@ -556,12 +567,20 @@ public final class RuntimeBridge {
      *
      * @return whether a HUD element was grabbed and the chat must ignore the click
      */
-    public static boolean grabHud(double mouseX, double mouseY, int button) {
-        return KurumaRuntime.isReady() && KurumaRuntime.services().require(HudSurface.class).grab(mouseX, mouseY, button);
+    public static boolean grabHud(double mouseX, double mouseY, int button, boolean chatEmpty) {
+        return KurumaRuntime.isReady() && ((chatEmpty && HAND_EDITOR.press(mouseX, mouseY, button, Minecraft.getInstance().hasAltDown()))
+            || KurumaRuntime.services().require(HudSurface.class).grab(mouseX, mouseY, button));
+    }
+
+    /** Gives the current hand handle the vertical wheel before vanilla scrolls chat. */
+    public static boolean scrollHand(double mouseX, double mouseY, double wheel) {
+        Minecraft game = Minecraft.getInstance();
+        return HAND_EDITOR.scroll(mouseX, mouseY, wheel, game.hasShiftDown(), game.hasControlDown(), game.hasAltDown());
     }
 
     /** Ends a drag when the chat screen closes. */
     public static void releaseHud() {
+        HAND_EDITOR.clear();
         if (KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(HudSurface.class).release();
         }

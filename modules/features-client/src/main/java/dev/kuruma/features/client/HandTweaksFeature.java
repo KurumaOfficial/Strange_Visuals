@@ -101,33 +101,47 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final GroupSetting viewModelSettings = settings().when(this::systemModel).group("systemmodel");
     private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::systemModel)
         .bool("systemmirror", true);
-    private final HandModel rightModel = HandModel.create(settings().in(viewModelSettings).when(this::systemModel), "systemright");
+    private final Settings layoutPose = settings().when(() -> false);
+    private final HandModel rightModel = HandModel.create(layoutPose.in(viewModelSettings), "systemright");
     private final HandModel leftModel = HandModel.create(
-        settings().in(viewModelSettings).when(() -> systemModel() && !reflectViewModel.get()), "systemleft");
-    private final GroupSetting linkenMainGroup = settings().when(this::linkenViewModel).group("linkenmainmodel");
-    private final GroupSetting linkenOffGroup = settings().when(this::linkenViewModel).group("linkenoffmodel");
+        layoutPose.in(viewModelSettings), "systemleft");
+    private final GroupSetting linkenMainGroup = layoutPose.group("linkenmainmodel");
+    private final GroupSetting linkenOffGroup = layoutPose.group("linkenoffmodel");
     private final LinkenItemPose linkenMain = LinkenItemPose.create(
-        settings().in(linkenMainGroup).when(this::linkenViewModel), "linkenmain");
+        layoutPose.in(linkenMainGroup), "linkenmain");
     private final LinkenItemPose linkenOff = LinkenItemPose.create(
-        settings().in(linkenOffGroup).when(this::linkenViewModel), "linkenoff");
-    private final GroupSetting mainPosition = settings().when(this::standardModel).group("mainposition");
-    private final FloatSetting mainX = settings().in(mainPosition).floating("mainhandx", 0, -1, 1);
-    private final FloatSetting mainY = settings().in(mainPosition).floating("mainhandy", 0, -1, 1);
-    private final FloatSetting mainZ = settings().in(mainPosition).floating("mainhandz", 0, -2.5f, 2.5f);
-    private final GroupSetting mainRotation = settings().when(this::standardModel).group("mainrotation");
-    private final FloatSetting mainPitch = settings().in(mainRotation).floating("mainhandpitch", 0, -180, 180);
-    private final FloatSetting mainYaw = settings().in(mainRotation).floating("mainhandyaw", 0, -180, 180);
-    private final FloatSetting mainRoll = settings().in(mainRotation).floating("mainhandroll", 0, -180, 180);
-    private final FloatSetting mainScale = settings().when(this::standardModel).floating("mainhandscale", 1, 0.1f, 2);
-    private final GroupSetting offPosition = settings().when(this::standardModel).group("offposition");
-    private final FloatSetting offX = settings().in(offPosition).floating("offhandx", 0, -1, 1);
-    private final FloatSetting offY = settings().in(offPosition).floating("offhandy", 0, -1, 1);
-    private final FloatSetting offZ = settings().in(offPosition).floating("offhandz", 0, -2.5f, 2.5f);
-    private final GroupSetting offRotation = settings().when(this::standardModel).group("offrotation");
-    private final FloatSetting offPitch = settings().in(offRotation).floating("offhandpitch", 0, -180, 180);
-    private final FloatSetting offYaw = settings().in(offRotation).floating("offhandyaw", 0, -180, 180);
-    private final FloatSetting offRoll = settings().in(offRotation).floating("offhandroll", 0, -180, 180);
-    private final FloatSetting offScale = settings().when(this::standardModel).floating("offhandscale", 1, 0.1f, 2);
+        layoutPose.in(linkenOffGroup), "linkenoff");
+    private final GroupSetting mainPosition = layoutPose.group("mainposition");
+    private final FloatSetting mainX = layoutPose.in(mainPosition).floating("mainhandx", 0, -1, 1);
+    private final FloatSetting mainY = layoutPose.in(mainPosition).floating("mainhandy", 0, -1, 1);
+    private final FloatSetting mainZ = layoutPose.in(mainPosition).floating("mainhandz", 0, -2.5f, 2.5f);
+    private final GroupSetting mainRotation = layoutPose.group("mainrotation");
+    private final FloatSetting mainPitch = layoutPose.in(mainRotation).floating("mainhandpitch", 0, -180, 180);
+    private final FloatSetting mainYaw = layoutPose.in(mainRotation).floating("mainhandyaw", 0, -180, 180);
+    private final FloatSetting mainRoll = layoutPose.in(mainRotation).floating("mainhandroll", 0, -180, 180);
+    private final FloatSetting mainScale = layoutPose.floating("mainhandscale", 1, 0.1f, 2);
+    private final GroupSetting offPosition = layoutPose.group("offposition");
+    private final FloatSetting offX = layoutPose.in(offPosition).floating("offhandx", 0, -1, 1);
+    private final FloatSetting offY = layoutPose.in(offPosition).floating("offhandy", 0, -1, 1);
+    private final FloatSetting offZ = layoutPose.in(offPosition).floating("offhandz", 0, -2.5f, 2.5f);
+    private final GroupSetting offRotation = layoutPose.group("offrotation");
+    private final FloatSetting offPitch = layoutPose.in(offRotation).floating("offhandpitch", 0, -180, 180);
+    private final FloatSetting offYaw = layoutPose.in(offRotation).floating("offhandyaw", 0, -180, 180);
+    private final FloatSetting offRoll = layoutPose.in(offRotation).floating("offhandroll", 0, -180, 180);
+    private final FloatSetting offScale = layoutPose.floating("offhandscale", 1, 0.1f, 2);
+    private final HandModel punchyMain = HandModel.create(layoutPose, "punchymain");
+    private final HandModel punchyOff = HandModel.create(layoutPose, "punchyoff");
+    private final EditablePose mainEditor = edit(mainX, mainY, mainZ, mainScale, mainPitch, mainYaw, mainRoll, false);
+    private final EditablePose offEditor = edit(offX, offY, offZ, offScale, offPitch, offYaw, offRoll, false);
+    private final EditablePose rightEditor = rightModel.editor(false);
+    private final EditablePose reflectedEditor = rightModel.editor(true);
+    private final EditablePose leftEditor = leftModel.editor(false);
+    private final EditablePose punchyMainEditor = punchyMain.editor(false);
+    private final EditablePose punchyOffEditor = punchyOff.editor(false);
+    private final EditablePose linkenMainRight = linkenMain.editor(-1);
+    private final EditablePose linkenMainLeft = linkenMain.editor(1);
+    private final EditablePose linkenOffRight = linkenOff.editor(-1);
+    private final EditablePose linkenOffLeft = linkenOff.editor(1);
     private final GroupSetting swapGroup = settings().group("swap");
     private final KeyBindSetting swapKey = settings().in(swapGroup).keyBind("swaphandkey", KeyBindSetting.UNBOUND);
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
@@ -337,6 +351,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             yaw.reset();
             roll.reset();
         }
+
+        EditablePose editor(boolean reflected) {
+            return edit(x, y, z, size, pitch, yaw, roll, reflected);
+        }
     }
 
     private record LinkenItemPose(FloatSetting x, FloatSetting y, FloatSetting z, FloatSetting scaleX,
@@ -369,6 +387,33 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
                 pose.scale(sizeX, sizeY, sizeZ);
             }
         }
+
+        EditablePose editor(int sign) {
+            return new HandEditorPose(x, y, z, new FloatSetting[] {scaleX, scaleY, scaleZ},
+                new FloatSetting[0], sign, 0.05f);
+        }
+    }
+
+    private static EditablePose edit(FloatSetting x, FloatSetting y, FloatSetting z, FloatSetting size,
+                                     FloatSetting pitch, FloatSetting yaw, FloatSetting roll, boolean reflected) {
+        return new HandEditorPose(x, y, z, new FloatSetting[] {size}, new FloatSetting[] {pitch, yaw, roll},
+            reflected ? -1 : 1, 0);
+    }
+
+    @Override
+    public EditablePose editablePose(InteractionHand hand, HumanoidArm renderedArm) {
+        boolean main = hand == InteractionHand.MAIN_HAND;
+        boolean right = renderedArm == HumanoidArm.RIGHT;
+        if (linkenViewModel()) {
+            return main ? (right ? linkenMainRight : linkenMainLeft) : (right ? linkenOffRight : linkenOffLeft);
+        }
+        if (punchyViewModel()) {
+            return main ? punchyMainEditor : punchyOffEditor;
+        }
+        if (systemModel()) {
+            return right ? rightEditor : reflectViewModel.get() ? reflectedEditor : leftEditor;
+        }
+        return main ? mainEditor : offEditor;
     }
 
     private static boolean firstPerson(Minecraft minecraft) {
@@ -422,6 +467,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     @Override
     public void offset(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm, float equipProgress) {
         if (punchyViewModel() && !stack.is(Items.FILLED_MAP)) {
+            HandModel model = hand == InteractionHand.MAIN_HAND ? punchyMain : punchyOff;
+            model.apply(pose, false);
             if (punchyLanding.get() && !stack.has(DataComponents.MAP_ID)) {
                 landingMotion.apply(pose, equipProgress);
             }

@@ -8,13 +8,23 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.setting.ActionSetting;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.Setting;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class HandTweaksFeatureTest {
+
+    @BeforeAll
+    static void bootstrapItems() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @Test
     void swapsTheRenderedSideForEitherVanillaPreferenceAndClearsOnDisable() {
@@ -56,7 +66,7 @@ class HandTweaksFeatureTest {
         assertFalse(leftX.isVisible());
 
         mirror.set(false);
-        assertTrue(leftX.isVisible());
+        assertFalse(leftX.isVisible());
         left = new PoseStack();
         feature.offset(left, InteractionHand.MAIN_HAND, ItemStack.EMPTY, HumanoidArm.LEFT);
         assertEquals(0.7f, left.last().pose().m30(), 1e-6f);
@@ -71,5 +81,54 @@ class HandTweaksFeatureTest {
         assertEquals(0f, leftX.get());
         assertEquals(1f, rightSize.get());
         assertFalse(mirror.get());
+    }
+
+    @Test
+    void editorWritesTheActivePoseAndPreservesMirroredSemantics() {
+        var feature = new HandTweaksFeature();
+        var ordinary = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
+        ordinary.place(0.38f, 0.20f);
+        ordinary.depth(2);
+        ordinary.resize(2, -1);
+        ordinary.rotate(15, 30);
+        assertEquals(0.38f, feature.setting("mainhandx").orElseThrow().value());
+        assertEquals(0.03f, ordinary.z(), 1e-6f);
+        assertTrue(feature.scale(InteractionHand.MAIN_HAND) > 1);
+        assertEquals(30f, feature.setting("mainhandyaw").orElseThrow().value());
+        assertFalse(feature.setting("mainhandx").orElseThrow().isVisible());
+
+        ((BooleanSetting) feature.setting("systemviewmodel").orElseThrow()).set(true);
+        var left = feature.editablePose(InteractionHand.OFF_HAND, HumanoidArm.LEFT);
+        var right = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
+        left.place(-0.4f, 0.2f);
+        left.rotate(16, -24);
+        assertEquals(0.4f, right.x());
+        assertEquals(24f, right.yaw());
+        left.reset();
+        assertEquals(0f, right.x());
+        assertEquals(0.38f, ordinary.x());
+    }
+
+    @Test
+    void linkenEditorRestoresCollapsedAxisAndPunchyKeepsItsOwnPose() {
+        var feature = new HandTweaksFeature();
+        @SuppressWarnings("unchecked")
+        var mode = (Setting<HandTweaksFeature.ViewModelMode>) feature.setting("viewmodelmode").orElseThrow();
+        mode.set(HandTweaksFeature.ViewModelMode.LINKEN);
+        var pose = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
+        ((FloatSetting) feature.setting("linkenmainscalex").orElseThrow()).set(0);
+        pose.resize(1, 0);
+        pose.depth(1);
+        pose.place(0.2f, 0.35f);
+        assertEquals(0.05f, pose.size());
+        assertEquals(0.05f, pose.z());
+        assertEquals(-0.2f, feature.setting("linkenmainx").orElseThrow().value());
+        assertEquals(1f, feature.setting("linkenmainscaley").orElseThrow().value());
+        mode.set(HandTweaksFeature.ViewModelMode.PUNCHY);
+        var punchy = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
+        assertEquals(0f, punchy.x());
+        punchy.place(0.1f, 0.3f);
+        assertEquals(0.1f, feature.setting("punchymainx").orElseThrow().value());
+        assertEquals(0.2f, pose.x());
     }
 }

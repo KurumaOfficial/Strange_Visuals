@@ -12,6 +12,29 @@ import net.minecraft.world.item.ItemStack;
  */
 public interface HandTransform {
 
+    /** The active mode's saved first-person pose, expressed in the rendered hand's frame. */
+    interface EditablePose {
+        float x();
+        float y();
+        float z();
+        float size();
+        void place(float x, float y);
+        void depth(double wheel);
+        void resize(double wheel, int axis);
+        default boolean axisScale() { return false; }
+        default boolean rotating() { return false; }
+        default float pitch() { return 0; }
+        default float yaw() { return 0; }
+        default void rotate(float pitch, float yaw) { }
+        default void roll(double wheel) { }
+        void reset();
+    }
+
+    /** Returns controls for a hand, or null when this transform has no editable model. */
+    default EditablePose editablePose(InteractionHand hand, HumanoidArm renderedArm) {
+        return null;
+    }
+
     /** Samples any motion that needs to be shared by both first-person hands this frame. */
     default void beginFrame(LocalPlayer player) {
     }

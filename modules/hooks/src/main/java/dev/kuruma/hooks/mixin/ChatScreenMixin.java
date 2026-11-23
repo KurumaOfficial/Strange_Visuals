@@ -61,12 +61,20 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "render", at = @At("HEAD"))
     private void kuruma$editHud(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callbackInfo) {
-        RuntimeBridge.editHud(graphics, mouseX, mouseY);
+        RuntimeBridge.editHud(graphics, mouseX, mouseY, input.getValue().isEmpty());
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void kuruma$grabHud(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
-        if (RuntimeBridge.grabHud(event.x(), event.y(), event.button())) {
+        if (RuntimeBridge.grabHud(event.x(), event.y(), event.button(), input.getValue().isEmpty())) {
+            callbackInfo.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
+    private void kuruma$handWheel(double x, double y, double horizontal, double vertical,
+                                  CallbackInfoReturnable<Boolean> callbackInfo) {
+        if (input.getValue().isEmpty() && RuntimeBridge.scrollHand(x, y, vertical)) {
             callbackInfo.setReturnValue(true);
         }
     }
