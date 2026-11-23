@@ -37,6 +37,42 @@ final class ConfigMigration {
                     time.asMap().putIfAbsent("weather", new JsonPrimitive("SERVER"));
                 }
             }
+            if (fromVersion < 6) {
+                addVersion6ProfileDefaults(features);
+            }
+        }
+    }
+
+    private static void addVersion6ProfileDefaults(JsonObject features) {
+        JsonObject filters = settingsFor(features, "screenfilters");
+        if (filters != null) {
+            filters.asMap().putIfAbsent("motionblur", new JsonPrimitive(false));
+            filters.asMap().putIfAbsent("motionblurintensity", new JsonPrimitive(50f));
+        }
+        JsonObject noRender = settingsFor(features, "nofire");
+        if (noRender != null) {
+            noRender.asMap().putIfAbsent("hidetotemanimation", new JsonPrimitive(false));
+        }
+        JsonObject numbers = newFeatureSettingsFor(features, "damagenumbers");
+        if (numbers != null) {
+            numbers.asMap().putIfAbsent("size", new JsonPrimitive(0.032f));
+            numbers.asMap().putIfAbsent("duration", new JsonPrimitive(850f));
+            numbers.asMap().putIfAbsent("rise", new JsonPrimitive(0.42f));
+            numbers.asMap().putIfAbsent("themecolor", new JsonPrimitive(false));
+            numbers.asMap().putIfAbsent("color", new JsonPrimitive(0xFFFFFFFF));
+            numbers.asMap().putIfAbsent("criticalcolor", new JsonPrimitive(true));
+        }
+        JsonObject potions = newFeatureSettingsFor(features, "potiontracker");
+        if (potions != null) {
+            potions.asMap().putIfAbsent("gained", new JsonPrimitive(true));
+            potions.asMap().putIfAbsent("ended", new JsonPrimitive(true));
+        }
+        JsonObject blockHighlight = settingsFor(features, "blockhighlight");
+        if (blockHighlight != null) {
+            blockHighlight.asMap().putIfAbsent("linkenpalette", new JsonPrimitive("AURORA"));
+            blockHighlight.asMap().putIfAbsent("linkenfill", new JsonPrimitive(true));
+            blockHighlight.asMap().putIfAbsent("linkenfillalpha", new JsonPrimitive(70));
+            blockHighlight.asMap().putIfAbsent("linkenoutlinealpha", new JsonPrimitive(255));
         }
     }
 

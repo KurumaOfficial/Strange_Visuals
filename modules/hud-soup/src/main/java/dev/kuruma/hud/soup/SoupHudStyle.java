@@ -11,26 +11,37 @@ import dev.kuruma.render.Draw;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** The Soup HUD style. */
+/** Shared card elements for two independently registered layouts. */
 final class SoupHudStyle implements HudStyle {
 
-    static final String ID = "soup";
+    enum Layout {
+        SOUP("soup"), LINKEN("linken");
+
+        final String id;
+
+        Layout(String id) {
+            this.id = id;
+        }
+    }
 
     private final Map<HudElementType<?>, HudRenderer<?>> renderers;
     private final ClientTheme theme;
+    private final Layout layout;
     private final SoupItemDecorator itemDecorator;
 
-    SoupHudStyle(ClientTheme theme) {
+    SoupHudStyle(ClientTheme theme, Layout layout) {
         this.theme = theme;
+        this.layout = layout;
+        boolean linken = layout == Layout.LINKEN;
         Map<HudElementType<?>, HudRenderer<?>> map = new java.util.HashMap<>();
-        put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
+        put(map, HudElements.WATERMARK, linken ? new LinkenWatermarkRenderer(theme) : new WatermarkRenderer(theme));
         put(map, HudElements.GPS, new GpsRenderer(theme));
-        put(map, HudElements.POTIONS, new PotionsRenderer(theme));
+        put(map, HudElements.POTIONS, new PotionsRenderer(theme, linken));
         put(map, HudElements.ARMOR, new ArmorRenderer(theme));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
         put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
-        put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme));
+        put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, linken));
         put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
         put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
@@ -38,7 +49,7 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
         put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
-        put(map, HudElements.HOT_BAR, new HotBarRenderer(theme));
+        put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, linken));
         put(map, HudElements.SATURATION, new SaturationRenderer());
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new SoupItemDecorator(theme);
@@ -52,7 +63,7 @@ final class SoupHudStyle implements HudStyle {
 
     @Override
     public String id() {
-        return ID;
+        return layout.id;
     }
 
     @Override
@@ -62,7 +73,7 @@ final class SoupHudStyle implements HudStyle {
 
     @Override
     public String nameKey() {
-        return "style.hud.soup.name";
+        return "style.hud." + layout.id + ".name";
     }
 
     // The map is keyed by element type and every value was put in under the type of its own view.

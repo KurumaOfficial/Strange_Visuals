@@ -54,7 +54,8 @@
 | `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
 | `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
 | `gui-strange-beta` | `gui-style` | стиль меню `strange_beta` (Strange 2.0 Beta, ADR-0069) |
-| `hud-soup` | `hud-style` | стиль HUD `soup`: рендереры элементов |
+| `gui-linken` | `gui-style` | Linken ClickGUI с общим каталогом и независимым пресетом (ADR-0076) |
+| `hud-soup` | `hud-style` | раскладки SOUP и Linken с общими представлениями (ADR-0076) |
 | `hud-strange-legacy` | `hud-style` | раскладки HUD `strange_legacy` (ADR-0023), `strange_2` и `strange_classic` (ADR-0075) |
 | `gui-system` | `gui-style` | стиль меню `system` (System DLC by DENTO, ADR-0027) |
 | `hud-system` | `hud-style` | стиль HUD `system` (System DLC by DENTO, ADR-0028) |
@@ -68,7 +69,7 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `gui-*`, `hud-*` для Strange Legacy, Strange, Linken, Pulse | `gui-style`, `hud-style` | заготовки описаны в `modules/_planned/` и `STYLE_PORTS.md` |
+| `gui-pulse`, `hud-pulse` | `gui-style`, `hud-style` | заготовки описаны в `modules/_planned/` и `STYLE_PORTS.md` |
 | `devtools` | `devtools` | Отладочный API, только в debug-бандле |
 
 Функции, которым нужен `render` (рисование в мире), живут в `features-visuals`; остальные — по

@@ -45,12 +45,16 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
     private static final float LOGO = 9.6f + 1.2f + 4;
 
     private final ClientTheme theme;
-    private final GuiTexture[] icons = new GuiTexture[Part.values().length];
+    private final GuiTexture[] icons = partIcons();
     private final List<Part> parts = new ArrayList<>();
     private final float[] widths = new float[Part.values().length];
 
     WatermarkRenderer(ClientTheme theme) {
         this.theme = theme;
+    }
+
+    static GuiTexture[] partIcons() {
+        GuiTexture[] icons = new GuiTexture[Part.values().length];
         icons[Part.ROLE.ordinal()] = icon("role/user");
         icons[Part.USER.ordinal()] = icon("user");
         icons[Part.FPS.ordinal()] = icon("frame");
@@ -58,6 +62,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         icons[Part.PING.ordinal()] = icon("ping");
         icons[Part.MEMORY.ordinal()] = icon("ram");
         icons[Part.CPU.ordinal()] = icon("cpu");
+        return icons;
     }
 
     private static GuiTexture icon(String name) {

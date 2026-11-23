@@ -14,6 +14,8 @@ import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -71,6 +73,13 @@ public abstract class GameRendererMixin {
     private void kuruma$hideHurtTilt(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, CallbackInfo callbackInfo) {
         OverrideSlots.HiddenOverlays hidden = RuntimeBridge.override(OverrideSlots.HIDDEN_OVERLAYS);
         if (hidden != null && hidden.hurtTilt()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    @Inject(method = "displayItemActivation", at = @At("HEAD"), cancellable = true)
+    private void kuruma$hideTotemActivation(ItemStack stack, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.TOTEM_ACTIVATION) && stack.is(Items.TOTEM_OF_UNDYING)) {
             callbackInfo.cancel();
         }
     }

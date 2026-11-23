@@ -40,9 +40,11 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
     private static final float FULL_SECONDS = 90;
 
     private final ClientTheme theme;
+    private final boolean linken;
 
-    PotionsRenderer(ClientTheme theme) {
+    PotionsRenderer(ClientTheme theme, boolean linken) {
         this.theme = theme;
+        this.linken = linken;
     }
 
     private static boolean columns(PotionsView view) {
@@ -53,8 +55,16 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         return box.editing() && view.arrangement() == PotionsView.Arrangement.SEPARATE && view.size() == 0;
     }
 
+    private boolean compactSlot(PotionsView view) {
+        return linken && view.arrangement() == PotionsView.Arrangement.SEPARATE;
+    }
+
     @Override
     public void measure(PotionsView view, HudBox box) {
+        if (compactSlot(view)) {
+            box.size(CARD_WIDTH, CARD_HEIGHT);
+            return;
+        }
         long now = System.currentTimeMillis();
         if (columns(view)) {
             float cards = 0;
@@ -89,6 +99,16 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float height = box.height();
         float opacity = box.opacity();
         int text = Argb.fade(SoupPalette.text(1), opacity);
+        if (compactSlot(view)) {
+            if (view.size() > 0) {
+                card(graphics, view, 0, x, y, opacity * view.appear(0, now), now);
+            } else if (box.editing()) {
+                HudKit.panel(graphics, x, y, width, height, 4, 4, 4, 4, SoupPalette.rect(0.7f), opacity);
+                HudKit.text(graphics, LINE_SIZE, "—", x + (width - HudKit.width(LINE_SIZE, "—")) / 2,
+                    y + height / 2, text);
+            }
+            return;
+        }
         if (columns(view)) {
             drawColumns(graphics, view, x, y, width, opacity, now);
             return;

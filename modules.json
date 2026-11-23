@@ -50,6 +50,10 @@
       "kind": "gui-style"
     },
     {
+      "name": "gui-linken",
+      "kind": "gui-style"
+    },
+    {
       "name": "hud-soup",
       "kind": "hud-style"
     },

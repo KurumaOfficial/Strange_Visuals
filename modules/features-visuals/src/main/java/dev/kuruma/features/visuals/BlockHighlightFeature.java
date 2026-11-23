@@ -38,7 +38,7 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private static final double GROW = 1e-3;
 
     /** The available reference styles for the vanilla block target. */
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { SOUP, STRANGE, SYSTEM, LINKEN }
 
     private enum SystemMode { BOX, CORNERS }
 
@@ -80,6 +80,14 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         .when(() -> systemMode.value() == SystemMode.CORNERS)
         .steppedFloat("systemcorner", 0.3f, 0.1f, 1.0f, 0.05f);
     private final IntSetting systemSpeed = settings().in(systemGroup).integer("systemspeed", 8, 1, 20);
+    private final GroupSetting linkenGroup = settings().when(this::linken).group("linken");
+    private final EnumSetting<LinkenBlockOutline.Palette> linkenPalette = settings().in(linkenGroup).when(this::linken)
+        .enumValue("linkenpalette", LinkenBlockOutline.Palette.class, LinkenBlockOutline.Palette.AURORA);
+    private final BooleanSetting linkenFill = settings().in(linkenGroup).when(this::linken).bool("linkenfill", true);
+    private final IntSetting linkenFillAlpha = settings().in(linkenGroup).when(() -> linken() && linkenFill.get())
+        .integer("linkenfillalpha", 70, 0, 255);
+    private final IntSetting linkenOutlineAlpha = settings().in(linkenGroup).when(this::linken)
+        .integer("linkenoutlinealpha", 255, 0, 255);
     private final StrangeBlockOutline strangeOutline = new StrangeBlockOutline();
     private final SystemBlockOutline systemOutline = new SystemBlockOutline();
 
@@ -94,6 +102,10 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
                 systemOutline.reset();
             }
         });
+    }
+
+    private boolean linken() {
+        return variant.value() == Variant.LINKEN;
     }
 
     @Override
@@ -131,6 +143,11 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
             float corner = systemMode.value() == SystemMode.CORNERS ? systemCorner.get() : 0.0f;
             int fill = systemFill.get() ? systemFillColor.get() : 0;
             systemOutline.render(context, systemLineColor.get(), fill, systemWidth.get() * 0.01, corner, systemSpeed.get());
+            return;
+        }
+        if (linken()) {
+            LinkenBlockOutline.render(context, theme, linkenPalette.value(),
+                linkenFill.get() ? linkenFillAlpha.get() : 0, linkenOutlineAlpha.get());
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

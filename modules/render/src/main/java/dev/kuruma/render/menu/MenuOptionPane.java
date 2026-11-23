@@ -1,14 +1,11 @@
-package dev.kuruma.gui.strange.beta;
+package dev.kuruma.render.menu;
 
 import dev.kuruma.api.feature.Feature;
-import dev.kuruma.render.menu.MenuWidgetHost;
-import dev.kuruma.render.menu.Row;
-import dev.kuruma.render.menu.SettingRows;
 import java.util.ArrayList;
 import java.util.List;
 
 /** The selected feature's settings and the scroll position of their pane. */
-final class BetaSettings {
+final class MenuOptionPane {
 
     private static final int SECOND_COLUMN = 112;
     private static final int TOP_INSET = 2;
@@ -19,7 +16,7 @@ final class BetaSettings {
     private Feature feature;
     private float scroll;
 
-    BetaSettings(MenuWidgetHost host, Panel bounds) {
+    MenuOptionPane(MenuWidgetHost host, Panel bounds) {
         this.host = host;
         this.bounds = bounds;
     }
@@ -42,7 +39,7 @@ final class BetaSettings {
         }
     }
 
-    void draw(BetaPaint paint, double mouseX, double mouseY) {
+    void draw(MenuPaint paint, double mouseX, double mouseY) {
         clampScroll();
         bounds.clip(paint.graphics());
         drawColumn(paint, left, bounds.x(), mouseX, mouseY);
@@ -50,7 +47,7 @@ final class BetaSettings {
         paint.graphics().disableScissor();
     }
 
-    private void drawColumn(BetaPaint paint, List<Row> rows, float x, double mouseX, double mouseY) {
+    private void drawColumn(MenuPaint paint, List<Row> rows, float x, double mouseX, double mouseY) {
         float y = bounds.y() + TOP_INSET - scroll;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);

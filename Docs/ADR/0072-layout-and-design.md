@@ -7,10 +7,10 @@
 редактирование HUD. Дизайн определяет поверхности, рамки, акценты и
 типографику. В теме клиента сохраняются два независимых выбора дизайна,
 для GUI и HUD. Каждый может следовать раскладке или использовать SOUP,
-Strange 2.0 либо System.
+Strange 2.0, System либо Linken.
 
-Пресеты поддерживают меню Strange Beta, Classic, SOUP и System, а также HUD
-SOUP, Strange Legacy, Strange 2.0, Strange Classic и System. Каждая раскладка
+Пресеты поддерживают меню Strange Beta, Classic, SOUP, System и Linken, а также HUD
+SOUP, Strange Legacy, Strange 2.0, Strange Classic, System и Linken. Каждая раскладка
 объявляет поддержку через `Style.supportsDesign()`. Настройки видны
 для текущих раскладок с поддержкой. Пара
 выбранных дизайнов сохраняется и при переходе к другой раскладке.

@@ -211,6 +211,8 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
         HudBox box = dragged.box;
+        boolean moveX = !box.pinnedX();
+        boolean moveY = !box.pinnedYOnly();
         int width = Math.round(box.width());
         int height = Math.round(box.height());
         int wantedX = mouseX + dragOffsetX;
@@ -221,43 +223,48 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             if (other == dragged || !other.appear.forwards() || style == null || other.renderer(style, styles.available()) == null) {
                 continue;
             }
-            Position at = positions.get(other.type.id());
-            int afterX = at.x + Math.round(other.box.width()) + SNAP;
-            int beforeX = at.x - width - SNAP;
-            int belowY = at.y + Math.round(other.box.height()) + SNAP;
-            int aboveY = at.y - height - SNAP;
-            if (Math.abs(afterX - wantedX) <= SNAP) {
+            int otherX = Math.round(other.box.x());
+            int otherY = Math.round(other.box.y());
+            int afterX = otherX + Math.round(other.box.width()) + SNAP;
+            int beforeX = otherX - width - SNAP;
+            int belowY = otherY + Math.round(other.box.height()) + SNAP;
+            int aboveY = otherY - height - SNAP;
+            if (moveX && Math.abs(afterX - wantedX) <= SNAP) {
                 guide(graphics, afterX - 1.5f, 0, 1, screenHeight);
                 x = afterX;
             }
-            if (Math.abs(beforeX - wantedX) <= SNAP) {
+            if (moveX && Math.abs(beforeX - wantedX) <= SNAP) {
                 guide(graphics, beforeX + width + 1, 0, 1, screenHeight);
                 x = beforeX;
             }
-            if (Math.abs(belowY - wantedY) <= SNAP) {
+            if (moveY && Math.abs(belowY - wantedY) <= SNAP) {
                 guide(graphics, 0, belowY - 1.5f, screenWidth, 1);
                 y = belowY;
             }
-            if (Math.abs(aboveY - wantedY) <= SNAP) {
+            if (moveY && Math.abs(aboveY - wantedY) <= SNAP) {
                 guide(graphics, 0, aboveY + height + 1, screenWidth, 1);
                 y = aboveY;
             }
-            if (Math.abs(at.y - wantedY) <= SNAP) {
-                guide(graphics, 0, at.y - 1.5f, screenWidth, 1);
-                y = at.y;
+            if (moveY && Math.abs(otherY - wantedY) <= SNAP) {
+                guide(graphics, 0, otherY - 1.5f, screenWidth, 1);
+                y = otherY;
             }
         }
-        if (Math.abs(wantedX - (screenWidth - width) / 2.0f) <= SNAP) {
+        if (moveX && Math.abs(wantedX - (screenWidth - width) / 2.0f) <= SNAP) {
             guide(graphics, screenWidth / 2.0f - 0.5f, 0, 1, screenHeight);
             x = (screenWidth - width) / 2;
         }
-        if (Math.abs(wantedY - (screenHeight - height) / 2.0f) <= SNAP) {
+        if (moveY && Math.abs(wantedY - (screenHeight - height) / 2.0f) <= SNAP) {
             guide(graphics, 0, screenHeight / 2.0f - 0.5f, screenWidth, 1);
             y = (screenHeight - height) / 2;
         }
         Position position = positions.get(dragged.type.id());
-        position.x = x;
-        position.y = y;
+        if (moveX) {
+            position.x = x;
+        }
+        if (moveY) {
+            position.y = y;
+        }
     }
 
     private void guide(GuiGraphics graphics, float x, float y, float width, float height) {
@@ -277,10 +284,9 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             if (entry.appear.forwards() && entry.renderer(style, styles.available()) != null && !box.pinned()
                 && mouseX >= box.x() && mouseX < box.x() + box.width()
                 && mouseY >= box.y() && mouseY < box.y() + box.height()) {
-                Position position = positions.get(entry.type.id());
                 dragged = entry;
-                dragOffsetX = position.x - (int) mouseX;
-                dragOffsetY = position.y - (int) mouseY;
+                dragOffsetX = Math.round(box.x()) - (int) mouseX;
+                dragOffsetY = Math.round(box.y()) - (int) mouseY;
                 return true;
             }
         }

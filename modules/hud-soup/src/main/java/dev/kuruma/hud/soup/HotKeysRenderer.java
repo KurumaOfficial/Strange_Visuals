@@ -23,9 +23,11 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
     private static final float LINE_SIZE = 13;
 
     private final ClientTheme theme;
+    private final boolean linken;
 
-    HotKeysRenderer(ClientTheme theme) {
+    HotKeysRenderer(ClientTheme theme, boolean linken) {
         this.theme = theme;
+        this.linken = linken;
     }
 
     private static boolean bold(HotKeysView view, int index) {
@@ -39,14 +41,21 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
     @Override
     public void measure(HotKeysView view, HudBox box) {
         long now = System.currentTimeMillis();
+        float lineHeight = linken ? 13 : LINE;
         float width = 80;
         float height = view.showHeader() ? HEADER + 7 : 7;
         for (int i = 0; i < view.size(); i++) {
-            String tail = " - " + view.key(i);
-            float line = bold(view, i) ? HudKit.boldWidth(LINE_SIZE, view.name(i) + tail)
-                : HudKit.width(LINE_SIZE, view.name(i) + tail);
-            width = Math.max(width, (int) (line + 15));
-            height += view.activeOnly() ? LINE * view.appear(i, now) : LINE;
+            if (linken) {
+                float line = nameWidth(view, i) + HudKit.width(LINE_SIZE, view.key(i));
+                width = Math.max(width, (float) Math.ceil(line + 27));
+            } else {
+                String tail = " - " + view.key(i);
+                float line = bold(view, i) ? HudKit.boldWidth(LINE_SIZE, view.name(i) + tail)
+                    : HudKit.width(LINE_SIZE, view.name(i) + tail);
+                width = Math.max(width, (int) (line + 15));
+            }
+            float rowHeight = view.activeOnly() ? lineHeight * view.appear(i, now) : lineHeight;
+            height += linken ? (int) rowHeight : rowHeight;
         }
         box.size(width, (int) height);
     }
@@ -74,6 +83,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             HudKit.panel(graphics, x, y, width, height, 4, 4, 4, 4, SoupPalette.rect(0.7f), opacity);
         }
         float centerX = x + width / 2;
+        float lineHeight = linken ? 13 : LINE;
         float offset = view.showHeader() ? (int) (HEADER + 7) : 7;
         for (int i = 0; i < view.size(); i++) {
             float lineY = y + offset;
@@ -87,9 +97,18 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             } else {
                 HudKit.text(graphics, LINE_SIZE, view.name(i), x + 6, lineY + 1, text);
             }
-            HudKit.text(graphics, LINE_SIZE, " - " + view.key(i), x + 6 + nameWidth(view, i), lineY + 1, text);
+            if (linken) {
+                String key = view.key(i);
+                float keyWidth = HudKit.width(LINE_SIZE, key);
+                float edge = x + width - 6;
+                Draw.roundRect(graphics, edge - keyWidth - 8, lineY - 5, keyWidth + 8, 11, 3,
+                    Argb.fade(SoupPalette.outline(0.6f, 1), opacity));
+                HudKit.text(graphics, LINE_SIZE, key, edge - keyWidth - 4, lineY + 1, text);
+            } else {
+                HudKit.text(graphics, LINE_SIZE, " - " + view.key(i), x + 6 + nameWidth(view, i), lineY + 1, text);
+            }
             graphics.pose().popMatrix();
-            offset += view.activeOnly() ? (int) (scale * LINE) : LINE;
+            offset += view.activeOnly() ? (int) (scale * lineHeight) : lineHeight;
         }
     }
 }

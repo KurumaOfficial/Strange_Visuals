@@ -6,17 +6,17 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 375 тестов | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 392 теста | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
-| Стили GUI: `soup`, `strange_legacy`, `strange_beta`, `system` | независимый выбор дизайна у всех раскладок, общий знак клиента (ADR-0072, 0073) | [снимки SOUP и Strange](../evidence/2026-11-23/layout-design/), [System](../evidence/2026-11-23/system-design-weather/) |
-| Стили HUD: `soup`, `strange_legacy`, `strange_2`, `strange_classic`, `system` | пять раскладок, независимый выбор дизайна у всех раскладок, паритет под гейтом | [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png), [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png), [System](../evidence/2026-11-23/system-design-weather/) |
+| Стили GUI | Пять раскладок, общий знак и независимый выбор дизайна, включая Linken | [Linken](../evidence/2026-11-23/linken/gui-native.png) · [Linken с дизайном System](../evidence/2026-11-23/linken/gui-system-design.png) |
+| Стили HUD | Шесть раскладок с независимым выбором дизайна и общим редактором | [Linken](../evidence/2026-11-23/linken/hud-native.png) · [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png) · [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png) |
 | Локальный MCP | пять инструментов для Minecraft и настроек Kuruma, атомарная запись FPS, VSync и виньетки (ADR-0074) | три изменения и отката побайтно сверены в игре, а сохранение Kuruma и закрытие порта проверены предыдущим прогоном |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в меню паузы трёх стилей | проверка в игре на Windows, ADR-0065–0067 |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
-| Референсы будущих стилей | Сверены реестр и точки входа Strange 2.0. Linken 2.0 доступен для сверки. Для Pulse доступна косметика Halloween | `origin/codex/references`, [сверка Strange 2.0](../FEATURE_POOL/strange-2.md) |
+| Референсы | Сверены реестр и точки входа Strange 2.0 и все 89 записей Linken 2.0. Для Pulse доступна косметика Halloween | [Strange 2.0](../FEATURE_POOL/strange-2.md) · [Linken](../FEATURE_POOL/linken.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -1800,3 +1800,21 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   45–51 мс до изменения и 0,13–0,15 мс после. [Замеры](../perf/2026-11-23.md#фоновый-опрос-cpu-водяного-знака)
 - Сборка прошла 375 тестов и гейты состава, происхождения и
   паритета стилей.
+
+## 2026-11-23 — Раскладки Linken и визуальные функции
+
+- Добавили Linken ClickGUI, Linken HUD и отдельный пресет дизайна.
+  В Minecraft проверили Linken GUI с System и Linken HUD с SOUP,
+  смену имени на Strange Visuals из меню, отдельные слоты зелий,
+  перенос панели биндов и вертикальное перемещение водяного знака.
+  [ADR-0076](../ADR/0076-linken-layouts.md) · [Кадры](../evidence/2026-11-23/linken/)
+- Перенесли MotionBlur, числа урона, геометрическую подсветку блока,
+  уведомления о своих эффектах и скрытие экранной анимации тотема.
+  Обычный удар в релизном клиенте показал число урона. Тотем спас игрока
+  с частицами, а экранная модель была скрыта настройкой.
+  Миграция схемы 6 добавляет умолчания в старые профили.
+  [Сверка функций](../FEATURE_POOL/linken.md) · [Замер MotionBlur](../perf/2026-11-23.md#motionblur-linken)
+- Релизная сборка прошла 392 теста и проверку 16 вложенных модулей.
+  Первый запуск DevRun завершился в драйвере Intel OpenGL при освобождении
+  синхронизации в ванильном `GuiRenderer`. Повторный прогон релизного JAR
+  в том же мире завершился сохранением и штатным выходом.

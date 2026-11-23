@@ -4,6 +4,7 @@ import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeProvider;
+import dev.kuruma.render.menu.CatalogMenuScreen;
 import dev.kuruma.render.menu.MenuOverlays;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,7 +42,7 @@ public final class StrangeBetaGuiProvider implements GuiThemeProvider {
 
         @Override
         public Screen createScreen(GuiThemeContext context) {
-            return new BetaScreen(context);
+            return new CatalogMenuScreen(context, new BetaPaint(), CatalogMenuScreen.Layout.BETA, "gui.strange_beta.");
         }
 
         @Override

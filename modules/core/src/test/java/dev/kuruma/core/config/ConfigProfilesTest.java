@@ -29,6 +29,7 @@ class ConfigProfilesTest {
     private enum Mode { DEFAULT, SYSTEM, LINKEN }
     private enum KillVariant { SOUP, STRANGE, SHATTER }
     private enum Weather { SERVER, CLEAR, RAIN }
+    private enum BlockPalette { AURORA, PLASMA }
 
     @TempDir
     Path directory;
@@ -268,6 +269,94 @@ class ConfigProfilesTest {
         assertEquals(Weather.CLEAR, weather.value());
         assertEquals(9f, hours.get());
         assertEquals(Mode.LINKEN, mode.value());
+    }
+
+    @Test
+    void aVersionFiveProfileDefaultsNewEffectsWhileKeepingItsColourFilters() throws IOException {
+        writeProfile("Old", 5, """
+            {"screenfilters":{"settings":{"saturation":0.6}}}
+            """);
+        writeProfile("Explicit", 5, """
+            {"screenfilters":{"settings":{"motionblur":true,"motionblurintensity":85}},
+             "nofire":{"settings":{"hidetotemanimation":true}}}
+            """);
+        var filters = new ProfileFeature("screenfilters");
+        var saturation = filters.controls().floating("saturation", 1f, 0f, 2.2f);
+        var motion = filters.controls().bool("motionblur", false);
+        var intensity = filters.controls().steppedFloat("motionblurintensity", 50f, 5f, 90f, 5f);
+        var noRender = new ProfileFeature("nofire");
+        var hideTotem = noRender.controls().bool("hidetotemanimation", false);
+        Session session = start(filters, noRender);
+        motion.set(true);
+        intensity.set(65f);
+        hideTotem.set(true);
+
+        assertTrue(session.profiles.load("Old"));
+        assertFalse(motion.get());
+        assertEquals(50f, intensity.get());
+        assertFalse(hideTotem.get());
+        assertEquals(0.6f, saturation.get());
+
+        assertTrue(session.profiles.load("Explicit"));
+        assertTrue(motion.get());
+        assertEquals(85f, intensity.get());
+        assertTrue(hideTotem.get());
+        assertEquals(0.6f, saturation.get());
+    }
+
+    @Test
+    void aVersionFiveProfileDefaultsNewVisualFeaturesAndKeepsExplicitValues() throws IOException {
+        writeProfile("Old", 5, """
+            {"blockhighlight":{"settings":{"variant":"SYSTEM"}}}
+            """);
+        writeProfile("Explicit", 5, """
+            {"damagenumbers":{"enabled":true,"bind":67,"settings":{"duration":1200,"criticalcolor":false}},
+             "potiontracker":{"enabled":true,"bind":68,"settings":{"gained":false,"ended":false}},
+             "blockhighlight":{"settings":{"linkenpalette":"PLASMA","linkenfill":false,
+                "linkenfillalpha":125,"linkenoutlinealpha":200}}}
+            """);
+        var numbers = new ProfileFeature("damagenumbers");
+        var duration = numbers.controls().steppedFloat("duration", 850f, 300f, 1800f, 50f);
+        var criticalColor = numbers.controls().bool("criticalcolor", true);
+        var potions = new ProfileFeature("potiontracker");
+        var gained = potions.controls().bool("gained", true);
+        var ended = potions.controls().bool("ended", true);
+        var block = new ProfileFeature("blockhighlight");
+        var variant = block.controls().enumValue("variant", Mode.class, Mode.DEFAULT);
+        var palette = block.controls().enumValue("linkenpalette", BlockPalette.class, BlockPalette.AURORA);
+        var fill = block.controls().bool("linkenfill", true);
+        var fillAlpha = block.controls().integer("linkenfillalpha", 70, 0, 255);
+        var outlineAlpha = block.controls().integer("linkenoutlinealpha", 255, 0, 255);
+        Session session = start(numbers, potions, block);
+
+        assertTrue(session.profiles.load("Explicit"));
+        assertTrue(session.features.isEnabled("damagenumbers"));
+        assertEquals(67, session.features.bind("damagenumbers"));
+        assertEquals(1200f, duration.get());
+        assertFalse(criticalColor.get());
+        assertTrue(session.features.isEnabled("potiontracker"));
+        assertEquals(68, session.features.bind("potiontracker"));
+        assertFalse(gained.get());
+        assertFalse(ended.get());
+        assertEquals(BlockPalette.PLASMA, palette.value());
+        assertFalse(fill.get());
+        assertEquals(125, fillAlpha.get());
+        assertEquals(200, outlineAlpha.get());
+
+        assertTrue(session.profiles.load("Old"));
+        assertFalse(session.features.isEnabled("damagenumbers"));
+        assertEquals(KeyBindSetting.UNBOUND, session.features.bind("damagenumbers"));
+        assertEquals(850f, duration.get());
+        assertTrue(criticalColor.get());
+        assertFalse(session.features.isEnabled("potiontracker"));
+        assertEquals(KeyBindSetting.UNBOUND, session.features.bind("potiontracker"));
+        assertTrue(gained.get());
+        assertTrue(ended.get());
+        assertEquals(Mode.SYSTEM, variant.value());
+        assertEquals(BlockPalette.AURORA, palette.value());
+        assertTrue(fill.get());
+        assertEquals(70, fillAlpha.get());
+        assertEquals(255, outlineAlpha.get());
     }
 
     private void writeProfile(String name, int schema, String features) throws IOException {

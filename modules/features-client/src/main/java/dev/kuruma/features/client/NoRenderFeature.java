@@ -44,6 +44,7 @@ public final class NoRenderFeature extends Feature {
     private final BooleanSetting pumpkin = settings().when(this::custom).bool("pumpkin", true);
     private final BooleanSetting portal = settings().when(this::custom).bool("portal", true);
     private final BooleanSetting scoreboard = settings().when(this::custom).bool("scoreboard", false);
+    private final BooleanSetting hideTotemAnimation = settings().bool("hidetotemanimation", false);
 
     private final GroupSetting system = settings().when(() -> !custom()).group("system");
     private final BooleanSetting systemFire = settings().in(system).bool("systemfire", true);
@@ -97,12 +98,15 @@ public final class NoRenderFeature extends Feature {
         if (overrides == null) {
             return;
         }
+        EnumSet<OverlayEffect> effects = EnumSet.noneOf(OverlayEffect.class);
+        if (hideTotemAnimation.get()) {
+            effects.add(OverlayEffect.TOTEM_ACTIVATION);
+        }
         if (custom()) {
             overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(hide.get(), offsetY.get(), alpha.get()));
             overrides.set(OverrideSlots.HIDDEN_OVERLAYS, new HiddenOverlays(blockOverlay.get(), hurtTilt.get(), pumpkin.get(),
-                portal.get(), scoreboard.get()));
+                portal.get(), scoreboard.get(), effects));
         } else {
-            EnumSet<OverlayEffect> effects = EnumSet.noneOf(OverlayEffect.class);
             if (systemScoreboard.get()) {
                 effects.add(OverlayEffect.SCOREBOARD);
             }

@@ -29,8 +29,8 @@
 | Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | модуль `gui-strange-beta`, раскладка Beta и общие настройки Kuruma ([ADR-0069](ADR/0069-strange-beta-gui.md)) |
 | Strange 2.0 HUD | `hud-style` | тот же снимок | капсулы эффектов, хотбар с подвижным индикатором, водяной знак и панель биндов. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
 | Strange Classic HUD | `hud-style` | HUD из снимка Strange 2.0 | компактное оформление в духе Classic GUI. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
-| Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | исходники доступны, предстоит сверка GUI |
-| Linken HUD | `hud-style` | тот же снимок | исходники доступны, предстоит сверка HUD |
+| Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | раскладка `linken` с нижним доком, сеткой карточек и панелью настроек ([ADR-0076](ADR/0076-linken-layouts.md)) |
+| Linken HUD | `hud-style` | тот же снимок | раскладка `linken` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)) |
 | Pulse GUI | `gui-style` | ожидается референс GUI | заглушка |
 | Pulse HUD | `hud-style` | ожидается референс HUD | заглушка |
 
@@ -42,7 +42,7 @@ Classic GUI уже есть в Kuruma по уточнению владельца
 Заглушка — каталог `modules/_planned/<модуль>/README.md` с источником и планом. В сборку
 (`modules.json`) модуль попадает только когда стиль рисует хотя бы меню или все элементы HUD,
 чтобы в выборе стилей не было пустого пункта. Имена модулей: `gui-strange-legacy`,
-`hud-strange-legacy`, `gui-strange-beta`, `hud-strange`, `gui-linken`, `hud-linken`, `gui-pulse`,
+`hud-strange-legacy`, `gui-strange-beta`, `hud-strange`, `gui-linken`, `gui-pulse`,
 `hud-pulse`.
 
 Правила те же, что для SOUP: код не копируется, переносятся внешний вид и поведение, своим кодом;
@@ -77,7 +77,7 @@ Classic GUI уже есть в Kuruma по уточнению владельца
   (ESC), в своей категории (B-COSM). Косметика из любого клиента сливается туда же: та, что у
   нас уже есть, получает новые варианты, а не вторую запись.
 
-После SOUP, Strange Legacy и System следующий в очереди Strange 2.0, затем Linken.
+Следующие срезы Linken описаны в [сверке его функций](FEATURE_POOL/linken.md).
 Очередь Pulse зависит от получения референсов GUI и HUD.
 
 Таблицу сверки по каждому клиенту ведём в `Docs/FEATURE_POOL/<клиент>.md`.

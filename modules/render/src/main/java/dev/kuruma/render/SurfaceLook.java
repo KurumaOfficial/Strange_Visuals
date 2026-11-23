@@ -12,7 +12,9 @@ public enum SurfaceLook {
     STRANGE(new Palette(0xDD0E0F14, 0xFF202435, 0xFF272B3B, 0xD20E0F14, 0xEE0A0B0E,
         0xFFF5F6FC, 0xFFBEC4D6, 0x647C92C6, 0xFF84D0A5, true), 0xFFAFC6FF),
     SYSTEM(new Palette(0xFF0D0E10, 0xFF212226, 0xFF292A2D, 0xF40F1012, 0xFA07080A,
-        0xFFFFFFFF, 0xFFB3B5BA, 0x706C7077, 0xFF87CAA0, true), 0xFFC4C9D1);
+        0xFFFFFFFF, 0xFFB3B5BA, 0x706C7077, 0xFF87CAA0, true), 0xFFC4C9D1),
+    LINKEN(new Palette(0xF0162024, 0xFF233439, 0xFF2E4449, 0xE919282C, 0xF0101A1D,
+        0xFFEAF6F4, 0xFFB0C7C7, 0x80527A7A, 0xFFA8E6A1, true), 0xFFC0F494);
 
     private final Palette fixedPalette;
     private final int fixedAccent;
@@ -28,6 +30,7 @@ public enum SurfaceLook {
             case SOUP -> SOUP;
             case STRANGE -> STRANGE;
             case SYSTEM -> SYSTEM;
+            case LINKEN -> LINKEN;
         };
     }
 

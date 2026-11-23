@@ -32,6 +32,10 @@ public abstract class MenuPaint {
 
     public abstract int text();
 
+    public int accent() {
+        return text();
+    }
+
     public abstract boolean seeThrough();
 
     public abstract int control();
@@ -41,6 +45,15 @@ public abstract class MenuPaint {
     public abstract void rect(float x, float y, float width, float height, float radius, int color);
 
     public abstract void border(float x, float y, float width, float height, float radius, float thickness, int color);
+
+    public void panel(float x, float y, float width, float height, float radius, int color) {
+        rect(x, y, width, height, radius, color);
+        border(x, y, width, height, radius, 0.7f, cardBorder());
+    }
+
+    public void line(float x1, float y1, float x2, float y2, int color) {
+        Draw.line(graphics, x1, y1, x2, y2, 1, color);
+    }
 
     /** Draws a widget glyph supplied by this style. */
     public abstract void icon(String id, float x, float y, float width, float height, int color);

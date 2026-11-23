@@ -72,16 +72,35 @@ public final class ScreenFilter {
 
     /** Filters the main target in place; does nothing while every setting is neutral. */
     public static void apply(Params params) {
-        if (!params.visible()) {
+        apply(params, null, 0f);
+    }
+
+    /** Grades the image after optional temporal accumulation, before its presentation to the HUD. */
+    public static void apply(Params params, ScreenMotionBlur motion, float strength) {
+        boolean grade = params.visible();
+        if (!grade && motion == null) {
             return;
         }
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-        if (target.getColorTexture() == null) {
+        if (target.getColorTexture() == null || target.getColorTextureView() == null) {
+            if (motion != null) {
+                motion.close();
+            }
             return;
         }
         GpuDevice device = RenderSystem.getDevice();
         CommandEncoder encoder = device.createCommandEncoder();
-        GpuTextureView sample = copyScene(device, target, encoder);
+        GpuTextureView blurred = motion == null ? null : motion.accumulate(device, encoder, target, strength);
+        if (grade) {
+            GpuTextureView sample = blurred == null ? copyScene(device, target, encoder) : blurred;
+            grade(params, target, device, encoder, sample);
+        } else if (motion != null) {
+            motion.present(encoder, target, blurred);
+        }
+    }
+
+    private static void grade(Params params, RenderTarget target, GpuDevice device, CommandEncoder encoder,
+                              GpuTextureView sample) {
         if (uniform == null) {
             uniform = device.createBuffer(() -> "kuruma screen filter uniforms",
                 GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UNIFORM_SIZE);

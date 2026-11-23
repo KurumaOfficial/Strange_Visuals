@@ -1,4 +1,4 @@
-package dev.kuruma.gui.strange.beta;
+package dev.kuruma.render.menu;
 
 import net.minecraft.client.gui.GuiGraphics;
 

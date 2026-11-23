@@ -29,6 +29,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
     private static final int GREEN = 0xFF00FF00;
 
     private final ClientTheme theme;
+    private final boolean linken;
     private float selected = Float.NaN;
     private long lastFrame;
     private float health = Float.NaN;
@@ -37,8 +38,9 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
     private float food;
     private float air;
 
-    HotBarRenderer(ClientTheme theme) {
+    HotBarRenderer(ClientTheme theme, boolean linken) {
         this.theme = theme;
+        this.linken = linken;
     }
 
     @Override
@@ -61,22 +63,34 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             float target = view.selectedSlot() * 20;
             selected = Float.isNaN(selected) ? target : selected + (target - selected) * Math.min(1, frameTicks);
 
-            HudKit.panel(graphics, x - 0.5f, y - 0.5f, WIDTH + 1, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
-            Draw.bordered(graphics, x + selected + 1, y + 1, 20, 20, 2.25f, 3, 0, 0, SoupPalette.accent(theme));
+            int radius = linken ? 8 : 3;
+            float slotX = x + selected;
+            int accent = SoupPalette.accent(theme);
+            HudKit.panel(graphics, x - 0.5f, y - 0.5f, WIDTH + 1, 23, radius, radius, radius, radius,
+                SoupPalette.rect(0.7f), 1);
+            if (linken) {
+                Draw.roundRect(graphics, slotX + 2, y + 1, 18, 20, 5, Argb.fade(accent, 0.2f));
+            } else {
+                Draw.bordered(graphics, slotX + 1, y + 1, 20, 20, 2.25f, 3, 0, 0, accent);
+            }
             for (int i = 0; i < 9; i++) {
-                float slotX = x + i * 20 + 2;
-                HudKit.item(graphics, view.slot(i), slotX, y + 2, 1, true);
+                float itemX = x + i * 20 + 2;
+                HudKit.item(graphics, view.slot(i), itemX, y + 2, 1, true);
                 if (view.showBinds()) {
                     String bind = view.bind(i);
                     if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
-                        Draw.text(graphics, FontFamily.INTER_BOLD, 6, bind.toUpperCase(Locale.ROOT), slotX + 1, y + 2 + 2 - 3,
+                        Draw.text(graphics, FontFamily.INTER_BOLD, 6, bind.toUpperCase(Locale.ROOT), itemX + 1, y + 2 + 2 - 3,
                             SoupPalette.description());
                     }
                 }
             }
+            if (linken) {
+                Draw.roundRect(graphics, slotX + 6, y + 19, 10, 1.5f, 0.75f, accent);
+            }
             if (!view.offhand().isEmpty()) {
                 float offX = x + (view.rightHanded() ? -28 : 198);
-                HudKit.panel(graphics, offX - 2.5f, y + 2 - 2.5f, 23, 23, 3, 3, 3, 3, SoupPalette.rect(0.7f), 1);
+                HudKit.panel(graphics, offX - 2.5f, y - 0.5f, 23, 23, radius, radius, radius, radius,
+                    SoupPalette.rect(0.7f), 1);
                 HudKit.item(graphics, view.offhand(), offX, y + 2, 1, true);
             }
         }
