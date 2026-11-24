@@ -18,6 +18,13 @@ public interface FeatureCatalog {
     boolean isEnabled(String id);
 
     /**
+     * Whether the client turned the feature off because its code failed, while the user's choice is
+     * still on. {@link #isEnabled} is then {@code false}; what is stored is on, and turning the
+     * feature on or off again ends the suspension.
+     */
+    boolean isSuspended(String id);
+
+    /**
      * Turns a feature on or off.
      *
      * @return whether the feature is in the requested state afterwards; {@code false} when it is

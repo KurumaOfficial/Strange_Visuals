@@ -254,12 +254,78 @@ class FeatureManagerTest {
         assertTrue(manager.isEnabled("flaky"));
         manager.tick();
         assertFalse(manager.isEnabled("flaky"));
-        assertEquals(List.of("flaky=false"), events);
+        // Suspended, not the user's choice: nobody is told it turned off, so the config keeps it on.
+        assertTrue(manager.isSuspended("flaky"));
+        assertTrue(events.isEmpty());
 
         journal.clear();
         manager.tick();
         assertEquals(List.of("steady:tick"), journal);
         assertTrue(manager.isEnabled("steady"));
+    }
+
+    @Test
+    void aSuspendedFeatureIsAnnouncedAndTheUserDecidesAgain() {
+        listen();
+        Probe flaky = probe("flaky");
+        List<String> announced = new ArrayList<>();
+        manager.onSuspended(feature -> announced.add(feature.id()));
+        manager.freeze();
+        manager.setEnabled("flaky", true);
+        events.clear();
+        flaky.failingTicks = FeatureManager.MAX_CONSECUTIVE_TICK_FAILURES;
+        for (int tick = 0; tick < FeatureManager.MAX_CONSECUTIVE_TICK_FAILURES; tick++) {
+            manager.tick();
+        }
+        assertEquals(List.of("flaky"), announced);
+        assertTrue(manager.isSuspended("flaky"));
+
+        assertTrue(manager.toggle("flaky"));
+        assertFalse(manager.isSuspended("flaky"));
+        assertEquals(List.of("flaky=true"), events);
+
+        flaky.failingTicks = FeatureManager.MAX_CONSECUTIVE_TICK_FAILURES;
+        for (int tick = 0; tick < FeatureManager.MAX_CONSECUTIVE_TICK_FAILURES; tick++) {
+            manager.tick();
+        }
+        events.clear();
+        assertTrue(manager.setEnabled("flaky", false));
+        assertFalse(manager.isSuspended("flaky"));
+        assertEquals(List.of("flaky=false"), events);
+    }
+
+    @Test
+    void aFailedListenerSuspendsItsOwnerOnTheNextTick() {
+        listen();
+        List<Feature> owners = new ArrayList<>();
+        Feature drawing = new Feature("drawing", FeatureCategory.VISUALS) {
+            @Override
+            public void onEnable(ServiceRegistry services) {
+                owners.add(manager.running());
+            }
+
+            @Override
+            public void onDisable(ServiceRegistry services) {
+                journal.add(id() + ":disable");
+            }
+        };
+        manager.register(drawing);
+        manager.freeze();
+        manager.setEnabled("drawing", true);
+        assertEquals(List.of(drawing), owners);
+        assertEquals(null, manager.running());
+        events.clear();
+        journal.clear();
+
+        manager.failed(drawing, "world drawing", new IllegalStateException("draw failure under test"));
+        manager.failed(drawing, "world drawing", new IllegalStateException("second failure in the same frame"));
+        manager.failed(null, "world drawing", new IllegalStateException("no owner"));
+        assertTrue(manager.isEnabled("drawing"));
+        manager.tick();
+        assertFalse(manager.isEnabled("drawing"));
+        assertTrue(manager.isSuspended("drawing"));
+        assertEquals(List.of("drawing:disable"), journal);
+        assertTrue(events.isEmpty());
     }
 
     @Test

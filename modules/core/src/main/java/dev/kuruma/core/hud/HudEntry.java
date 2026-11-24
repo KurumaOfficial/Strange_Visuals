@@ -24,6 +24,7 @@ final class HudEntry<V extends HudView> {
     private HudStyle fallbackStyle;
     private HudRenderer<V> renderer;
     private HudStyle reportedStyle;
+    private HudStyle failedStyle;
 
     HudEntry(HudElementType<V> type, V view, HudAppear appear) {
         this.type = type;
@@ -71,6 +72,16 @@ final class HudEntry<V extends HudView> {
     /** Whether the renderer last looked up belongs to another style than the active one. */
     boolean drawnByFallback() {
         return fallbackStyle != null;
+    }
+
+    /** Marks the element as failed in {@code style}: it is not drawn there any more. */
+    void fail(HudStyle style) {
+        failedStyle = style;
+    }
+
+    /** Whether the element failed in {@code style}; a new entry or another style draws it again. */
+    boolean failedIn(HudStyle style) {
+        return failedStyle == style;
     }
 
     void measure(HudRenderer<V> with) {

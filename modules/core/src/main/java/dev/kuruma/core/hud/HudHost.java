@@ -37,6 +37,10 @@ import org.slf4j.LoggerFactory;
  * <p>The core draws nothing itself. An element whose type the active style does not support is
  * drawn by the first installed style that does, and reported once per style; with no HUD style
  * installed nothing is shown, which is reported once at start. The frame path allocates nothing. Client thread only.
+ *
+ * <p>An element whose view or renderer throws is not drawn from then on, until it is shown again or
+ * the HUD style changes; the failure is logged once as a WARN and the game goes on (ADR-0146). The
+ * GUI transform is put back; a scissor the renderer left open lasts to the end of that frame.
  */
 public final class HudHost implements Hud, HudSurface, ConfigSection {
 
@@ -55,6 +59,8 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
     private Runnable changed = () -> { };
     private HudEntry<?> dragged;
     private ItemOverlayView itemOverlay;
+    /** The GUI transform before an element is drawn, put back when it fails. */
+    private final org.joml.Matrix3x2f poseMark = new org.joml.Matrix3x2f();
     private int dragOffsetX;
     private int dragOffsetY;
 
@@ -146,6 +152,11 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
     /** Draws the elements in the order they appeared, those {@linkplain HudElementType#overlay() over the rest} last. */
     @Override
     public void render(GuiGraphics graphics, boolean editing) {
+        render(graphics, graphics.pose(), graphics.guiWidth(), editing);
+    }
+
+    /** {@link #render(GuiGraphics, boolean)} with the transform and width of {@code graphics} given apart, for tests. */
+    void render(GuiGraphics graphics, org.joml.Matrix3x2f pose, int screenWidth, boolean editing) {
         long now = clock.getAsLong();
         for (int index = 0; index < entries.size(); index++) {
             if (entries.get(index).appear.hidden(now)) {
@@ -156,8 +167,19 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             boolean overlays = pass == 1;
             for (int index = 0; index < entries.size(); index++) {
                 HudEntry<?> entry = entries.get(index);
-                if (entry.type.overlay() == overlays && style != null && (editing || entry.view.hasContent())) {
-                    draw(graphics, entry, entry.appear.value(now), graphics.guiWidth(), editing);
+                if (entry.type.overlay() != overlays || style == null || entry.failedIn(style)) {
+                    continue;
+                }
+                poseMark.set(pose);
+                try {
+                    if (editing || entry.view.hasContent()) {
+                        draw(graphics, entry, entry.appear.value(now), screenWidth, editing);
+                    }
+                } catch (RuntimeException e) {
+                    pose.set(poseMark);
+                    entry.fail(style);
+                    LOGGER.warn("HUD element '{}' failed in style '{}'; it is hidden until it is shown again or the"
+                        + " HUD style changes", entry.type.id(), style.id(), e);
                 }
             }
         }
@@ -220,7 +242,8 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         int x = Math.max(0, Math.min(wantedX, screenWidth - width));
         int y = Math.max(0, Math.min(wantedY, screenHeight - height));
         for (HudEntry<?> other : entries) {
-            if (other == dragged || !other.appear.forwards() || style == null || other.renderer(style, styles.available()) == null) {
+            if (other == dragged || !other.appear.forwards() || style == null || other.failedIn(style)
+                || other.renderer(style, styles.available()) == null) {
                 continue;
             }
             int otherX = Math.round(other.box.x());
@@ -281,7 +304,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         for (int index = entries.size() - 1; index >= 0; index--) {
             HudEntry<?> entry = entries.get(index);
             HudBox box = entry.box;
-            if (entry.appear.forwards() && entry.renderer(style, styles.available()) != null && !box.pinned()
+            if (entry.appear.forwards() && !entry.failedIn(style) && entry.renderer(style, styles.available()) != null && !box.pinned()
                 && mouseX >= box.x() && mouseX < box.x() + box.width()
                 && mouseY >= box.y() && mouseY < box.y() + box.height()) {
                 dragged = entry;

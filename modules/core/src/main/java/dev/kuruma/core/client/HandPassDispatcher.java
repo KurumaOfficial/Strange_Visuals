@@ -1,22 +1,24 @@
 package dev.kuruma.core.client;
 
 import dev.kuruma.api.client.HandPass;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.CopyOnWriteArrayList;
+import dev.kuruma.core.feature.FeatureFailures;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Runs the hand pass listeners in order; one that fails is reported and removed. */
+/** Runs the hand pass listeners in order; one that fails is no longer called and its feature is turned off (ADR-0146). */
 public final class HandPassDispatcher implements HandPass {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/hand-pass");
 
-    private final List<Listener> listeners = new CopyOnWriteArrayList<>();
+    private final OwnedListeners<Listener> listeners;
+
+    public HandPassDispatcher(FeatureFailures failures) {
+        this.listeners = new OwnedListeners<>(failures, "hand pass", LOGGER);
+    }
 
     @Override
     public void add(Listener listener) {
-        listeners.add(Objects.requireNonNull(listener, "listener"));
+        listeners.add(listener);
     }
 
     @Override
@@ -31,7 +33,7 @@ public final class HandPassDispatcher implements HandPass {
             try {
                 listener.beforeHand();
             } catch (RuntimeException e) {
-                fail(listener, e);
+                listeners.fail(listener, e);
             }
             dev.kuruma.core.perf.Timings.end("world/hand-before", started);
         }
@@ -44,7 +46,7 @@ public final class HandPassDispatcher implements HandPass {
             try {
                 listener.afterHand();
             } catch (RuntimeException e) {
-                fail(listener, e);
+                listeners.fail(listener, e);
             }
             dev.kuruma.core.perf.Timings.end("world/hand-after", started);
         }
@@ -57,7 +59,7 @@ public final class HandPassDispatcher implements HandPass {
             try {
                 split |= listener.splitHands();
             } catch (RuntimeException e) {
-                fail(listener, e);
+                listeners.fail(listener, e);
             }
         }
         return split;
@@ -70,14 +72,10 @@ public final class HandPassDispatcher implements HandPass {
             try {
                 listener.handDrawn(mainHand, item);
             } catch (RuntimeException e) {
-                fail(listener, e);
+                listeners.fail(listener, e);
             }
             dev.kuruma.core.perf.Timings.end("world/hand-drawn", started);
         }
     }
 
-    private void fail(Listener listener, RuntimeException e) {
-        LOGGER.error("A hand pass listener failed and is removed", e);
-        listeners.remove(listener);
-    }
 }
