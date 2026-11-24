@@ -16,6 +16,9 @@ import dev.kuruma.render.Draw;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -35,8 +38,7 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
         final long born;
         final long life;
 
-        Particle(float x, float y, long now, long life) {
-            ThreadLocalRandom random = ThreadLocalRandom.current();
+        Particle(float x, float y, long now, long life, RandomGenerator random) {
             this.x = x;
             this.y = y;
             this.seed = random.nextFloat();
@@ -61,6 +63,15 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
     private final EnumSetting<Style2ShaderTheme> shaderTheme =
         settings().when(() -> shaderColors.get()).enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
     private final ColorSetting color = settings().color("color", 0xFF8CD2FF);
+
+    /** Test seams (ADR-0133): the clock, the randomness and the dot drawing. */
+    interface Dots {
+        void dot(GuiGraphics graphics, float x, float y, float width, float height, float radius, float smoothness, int color);
+    }
+
+    LongSupplier clock = System::currentTimeMillis;
+    Supplier<RandomGenerator> randomness = ThreadLocalRandom::current;
+    Dots dots = Draw::insetRect;
 
     private final ArrayDeque<Particle> particles = new ArrayDeque<>();
     private Overrides overrides;
@@ -111,7 +122,12 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
         // The exact cursor in GUI units, not rounded to whole units.
         float x = (float) (minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
         float y = (float) (minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
-        long now = System.currentTimeMillis();
+        frame(graphics, x, y);
+    }
+
+    /** One frame with the cursor at {@code x, y} in GUI units. */
+    void frame(GuiGraphics graphics, float x, float y) {
+        long now = clock.getAsLong();
         float dt = lastFrame <= 0 ? 1 / 60f : Math.max(0.001f, Math.min(0.08f, (now - lastFrame) / 1000f));
         lastFrame = now;
         spawn(x, y, now);
@@ -133,7 +149,7 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
             int alpha = Math.max(0, Math.min(255, (int) (255 * fadeIn * fadeOut * fadeOut)));
             float drawSize = size.get() * (0.8f + 0.35f * (1 - progress));
             int rgb = colorOf(now, particle);
-            Draw.insetRect(graphics, particle.x - drawSize / 2, particle.y - drawSize / 2, drawSize, drawSize, drawSize / 2, 1,
+            dots.dot(graphics, particle.x - drawSize / 2, particle.y - drawSize / 2, drawSize, drawSize, drawSize / 2, 1,
                 alpha << 24 | rgb & 0xFFFFFF);
         }
         lastX = x;
@@ -153,7 +169,7 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
         int count = Math.max(1, Math.min(14, (int) Math.floor(distance * spawnRate.get() * 0.18f)));
         for (int i = 0; i < count; i++) {
             float t = (i + 1f) / (count + 1f);
-            particles.addLast(new Particle(lastX + dx * t, lastY + dy * t, now, lifetime.get()));
+            particles.addLast(new Particle(lastX + dx * t, lastY + dy * t, now, lifetime.get(), randomness.get()));
         }
         while (particles.size() > limit.get()) {
             particles.removeFirst();
