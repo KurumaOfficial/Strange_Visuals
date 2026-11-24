@@ -58,6 +58,10 @@
       "kind": "gui-style"
     },
     {
+      "name": "gui-rain",
+      "kind": "gui-style"
+    },
+    {
       "name": "hud-soup",
       "kind": "hud-style"
     },

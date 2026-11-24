@@ -33,20 +33,20 @@
 | Pulse GUI | `gui-style` | `_pulse_ref/PulseVisuals-1.21.11/` | раскладка `pulse`: панель 411×243,5, переносимый док страниц, сетка карточек, настройки во всплывающих окнах; пресет дизайна `PULSE` для всех раскладок ([ADR-0081](ADR/0081-pulse-dock-layout.md)) |
 | Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | раскладка `linken` с нижним доком, сеткой карточек и панелью настроек ([ADR-0076](ADR/0076-linken-layouts.md)); раскладка `linken_panel` с колонкой на категорию и настройками внутри колонки ([ADR-0079](ADR/0079-linken-panel-layout.md)) |
 | Linken HUD | `hud-style` | тот же снимок | раскладка `linken` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)); восемь стилей и три формы панелей дизайна Linken во всех раскладках HUD ([ADR-0080](ADR/0080-linken-hud-styles.md)) |
-| Pulse HUD | `hud-style` | `_pulse_ref/PulseVisuals-1.21.11/` | раскладка `pulse` в `hud-soup`: карточки Hot Keys, Potions, Cooldowns и остров водяного знака Pulse, остальное — общие карточки в дизайне Pulse ([ADR-0082](ADR/0082-pulse-hud-layout.md)) |
-| Pulse GUI | `gui-style` | ожидается референс GUI | заглушка |
-| Pulse HUD | `hud-style` | ожидается референс HUD | заглушка |
+| Rain GUI | `gui-style` | `_rain_ref/RainVisuals/` | раскладка `rain`: окно 425×250 с боковой панелью страниц, карточки модулей в две колонки с настройками внутри; пресет дизайна `RAIN` для всех раскладок ([ADR-0083](ADR/0083-rain-layout.md)) |
+| Rain HUD | `hud-style` | `_rain_ref/RainVisuals/` | в плане |
+| Mio GUI и HUD | `gui-style`, `hud-style` | `_mio_ref/mio-sources/` | в плане, только визуальные части |
 
 Classic GUI уже есть в Kuruma по уточнению владельца.
 Пути Strange 2.0 и Linken относятся к ветке `origin/codex/references`.
 В ней также есть `_pulse_ref/PulseVisuals_Halloween/` с моделями и превью
-косметики. Для сверки интерфейсов Pulse нужны материалы GUI и HUD.
+косметики.
 
 Заглушка — каталог `modules/_planned/<модуль>/README.md` с источником и планом. В сборку
 (`modules.json`) модуль попадает только когда стиль рисует хотя бы меню или все элементы HUD,
 чтобы в выборе стилей не было пустого пункта. Имена модулей: `gui-strange-legacy`,
 `hud-strange-legacy`, `gui-strange-beta`, `hud-strange`, `gui-linken`, `gui-pulse`,
-`hud-pulse`.
+`gui-rain`.
 
 Правила те же, что для SOUP: код не копируется, переносятся внешний вид и поведение, своим кодом;
 ассеты (текстуры, шрифты, звуки) — с записью в `THIRD_PARTY_NOTICES.md`. Лицензии обоих
@@ -81,7 +81,8 @@ Classic GUI уже есть в Kuruma по уточнению владельца
   нас уже есть, получает новые варианты, а не вторую запись.
 
 Следующие срезы Linken описаны в [сверке его функций](FEATURE_POOL/linken.md).
-Очередь Pulse зависит от получения референсов GUI и HUD.
+Остаток Pulse, Rain и Mio — в [Pulse](FEATURE_POOL/pulse.md), [Rain](FEATURE_POOL/rain.md) и
+[Mio](FEATURE_POOL/mio.md).
 
 Таблицу сверки по каждому клиенту ведём в `Docs/FEATURE_POOL/<клиент>.md`.
 

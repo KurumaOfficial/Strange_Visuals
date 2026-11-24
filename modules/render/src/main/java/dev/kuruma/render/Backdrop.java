@@ -44,6 +44,7 @@ public final class Backdrop {
      * at the start of vanilla's GUI draw. Render thread only.
      */
     public static void capture() {
+        RainBlur.capture();
         if (!requested) {
             return;
         }

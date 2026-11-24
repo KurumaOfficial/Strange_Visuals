@@ -174,6 +174,51 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** The Rain style's boxes: plain fills, borders and gradients (rain_rect). */
+    public static final RenderPipeline RAIN_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/rain_rect"))
+        .withVertexShader(id("core/rain_rect"))
+        .withFragmentShader(id("core/rain_rect"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /**
+     * The Rain style's boxes over a texture: the blurred scene of {@link RainBlur} under the box's
+     * colour, or a picture such as its hue bar.
+     */
+    public static final RenderPipeline RAIN_SAMPLED_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/rain_sampled_rect"))
+        .withVertexShader(id("core/rain_rect"))
+        .withFragmentShader(id("core/rain_rect"))
+        .withShaderDefine("RAIN_SAMPLED")
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /** The Rain style's text: glyphs of its MTSDF atlases (rain_text). */
+    public static final RenderPipeline RAIN_TEXT = RenderPipeline.builder()
+        .withLocation(id("pipeline/rain_text"))
+        .withVertexShader(id("core/system_text"))
+        .withFragmentShader(id("core/rain_text"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     private GuiPipelines() {
     }
 

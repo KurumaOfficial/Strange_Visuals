@@ -132,6 +132,19 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_regular.ttf` | Там же, `assets/pulse/font/SFPRODISPLAYREGULAR.ttf`, побайтно | © Apple Inc., лицензия Apple запрещает встраивание в программы | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст Pulse (ADR-0081) |
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` | Там же, `assets/pulse/font/SFProDisplay-Medium-test.ttf`, побайтно (этот файл Pulse берёт для полужирного текста) | © Apple Inc., та же лицензия | То же решение владельца |
 
+## Rain Visuals
+
+В `fabric.mod.json` снимка Rain указана лицензия CC0-1.0; по правилу проекта берутся поведение и
+ассеты с записью здесь, код не переносится.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_regular.{json,png}` | Ветка референсов, `_rain_ref/RainVisuals/resurse/assets/rain/fonts/google_sans/google_sans_regular.{json,png}`, побайтно (атлас MTSDF msdf-atlas-gen) | Атлас — Rain (CC0-1.0); начертание Google Sans — © Google LLC, отдельной лицензии на встраивание в снимке нет | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст раскладки и дизайна Rain, ADR-0083 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_medium.{json,png}` | Там же, `google_sans_medium.{json,png}`, побайтно | То же | То же решение владельца |
+| `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_semi.{json,png}` | Там же, `google_sans_semi.{json,png}`, побайтно | То же | То же решение владельца |
+| `modules/render/src/main/resources/assets/kuruma/fonts/rain/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083 |
+| `modules/render/src/main/resources/assets/kuruma/textures/rain/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
+
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие

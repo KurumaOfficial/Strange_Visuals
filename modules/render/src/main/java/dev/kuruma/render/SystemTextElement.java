@@ -29,6 +29,7 @@ final class SystemTextElement implements GuiElementRenderState {
     private float opacity;
     private int smoothnessBits;
     private TextureSetup texture;
+    private RenderPipeline pipeline = GuiPipelines.SYSTEM_TEXT;
     private ScreenRectangle scissor;
     private ScreenRectangle bounds;
     private float left;
@@ -38,6 +39,13 @@ final class SystemTextElement implements GuiElementRenderState {
 
     void begin(Matrix3x2fc pose, ScreenRectangle scissor, TextureSetup texture, int color, boolean shaded,
         float opacity, float smoothness) {
+        begin(GuiPipelines.SYSTEM_TEXT, pose, scissor, texture, color, shaded, opacity, smoothness);
+    }
+
+    /** {@link #begin}, drawn by {@code pipeline}: the Rain style's text reads the same vertices. */
+    void begin(RenderPipeline pipeline, Matrix3x2fc pose, ScreenRectangle scissor, TextureSetup texture, int color,
+        boolean shaded, float opacity, float smoothness) {
+        this.pipeline = pipeline;
         this.pose.set(pose);
         this.scissor = scissor;
         this.texture = texture;
@@ -114,7 +122,7 @@ final class SystemTextElement implements GuiElementRenderState {
 
     @Override
     public RenderPipeline pipeline() {
-        return GuiPipelines.SYSTEM_TEXT;
+        return pipeline;
     }
 
     @Override

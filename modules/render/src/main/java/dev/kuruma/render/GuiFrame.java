@@ -22,6 +22,9 @@ public final class GuiFrame {
     static final ElementPool<SystemTextElement> SYSTEM_TEXTS =
         new ElementPool<>("system text", SystemTextElement::new, SystemTextElement[]::new);
 
+    static final ElementPool<RainRectElement> RAIN_RECTS =
+        new ElementPool<>("rain rect", RainRectElement::new, RainRectElement[]::new);
+
     private GuiFrame() {
     }
 
@@ -35,6 +38,8 @@ public final class GuiFrame {
         TEXTURED.reset();
         SYSTEM_RECTS.reset();
         SYSTEM_TEXTS.reset();
+        RAIN_RECTS.reset();
+        RainLook.frameFinished();
         GlassBackdrop.frameFinished();
         Fonts.frameFinished();
     }

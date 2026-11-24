@@ -20,7 +20,14 @@ public enum SurfaceLook {
      * edge brightening downwards, lavender-white text and its violet accent (ClickGuiColors).
      */
     PULSE(new Palette(0xFF111117, 0xFF18181F, 0xFF1E1E28, 0xF0111117, 0xF50D0D11,
-        0xFFDFDFF3, 0xFF646482, 0xFF1A1A23, 0xFF28A745, true), 0xFF7353FF);
+        0xFFDFDFF3, 0xFF646482, 0xFF1A1A23, 0xFF28A745, true), 0xFF7353FF),
+    /**
+     * Rain Visuals' click menu in its default theme ("Классика"): a near-black panel (8, 8, 8),
+     * white surfaces at 30 of 255 over it, light grey-blue text (236, 236, 240), grey values
+     * (128, 128, 128), hairlines of the text at 0.055 and a white accent ({@code paletteFor}).
+     */
+    RAIN(new Palette(0xFF080808, 0xFF252525, 0xFF2B2B2B, 0xF0080808, 0xF5050505,
+        0xFFECECF0, 0xFF808080, 0x0EECECF0, 0xFF87CAA0, true), 0xFFFFFFFF);
 
     private final Palette fixedPalette;
     private final int fixedAccent;
@@ -38,6 +45,7 @@ public enum SurfaceLook {
             case SYSTEM -> SYSTEM;
             case LINKEN -> LINKEN;
             case PULSE -> PULSE;
+            case RAIN -> RAIN;
         };
     }
 
