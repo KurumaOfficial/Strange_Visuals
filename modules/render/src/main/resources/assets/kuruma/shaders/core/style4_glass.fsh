@@ -1,11 +1,10 @@
 #version 330
 
-// Kuruma System liquid glass: the reference's "liquidglass" fragment shader with the values its
-// panels pass in the LiquidGlass theme - smoothness 2, corner smoothness 2, distortion 0.5, blur
-// 5.5, shadow 2 down at 0.7 blurred over 2, white colour - and the theme's fresnel power and
-// brightness (theme texels 54 and 55). Sampler0 is the screen as it was just before this panel was
-// drawn (dev.kuruma.render.GlassBackdrop), sampled nearest and clamped as the reference's
-// framebuffer copy; Sampler1 is the System theme texture.
+// Glass panel: the screen behind a rounded box, pulled towards the middle near the rim and
+// softened, with a soft shadow below it. The formulas are written out in Docs/ADR/0110.
+// Sampler0 is the screen as it was just before the panel (dev.kuruma.render.GlassBackdrop), read
+// nearest and clamped; Sampler1 is the theme texture, one float per texel as its bits. Block
+// names the first texel of the nine glass values the vertex picked.
 
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
@@ -26,140 +25,96 @@ flat in int Block;
 
 out vec4 OutColor;
 
-const int FRESNEL = 0;
-const int BRIGHTNESS = 1;
-const int SMOOTHNESS = 2;
-const int CORNER_SMOOTHNESS = 3;
-const int DISTORT = 4;
-const int BLUR = 5;
-const int SHADOW_OFFSET = 6;
-const int SHADOW_STRENGTH = 7;
-const int SHADOW_BLUR = 8;
+// The nine values, in the order they lie in the theme texture.
+struct Glass {
+    float rimPower;   // exponent of the rim weight
+    float gain;       // brightness of the seen screen
+    float feather;    // width of the edge's smoothing
+    float roundness;  // exponent of the corner curve (2: a circle)
+    float bend;       // how far the rim pulls the screen
+    float spread;     // reach of the softening, in screen pixels
+    float drop;       // the shadow's shift down
+    float shade;      // the shadow's strength
+    float haze;       // the shadow's softness
+};
 
-// The reference passes these as uniforms; read at run time they cannot be folded into constants
-// the compiler would round differently.
-float Smoothness;
-float CornerSmoothness;
-float DistortStrength;
-float BlurRadius;
-float ShadowOffset;
-float ShadowStrength;
-float ShadowBlurRadius;
-
-float themeValue(int index) {
-    uvec4 bytes = uvec4(round(texelFetch(Sampler1, ivec2(index, 0), 0) * 255.0));
-    return uintBitsToFloat(bytes.r | bytes.g << 8 | bytes.b << 16 | bytes.a << 24);
+float themeFloat(int texel) {
+    uvec4 b = uvec4(round(texelFetch(Sampler1, ivec2(texel, 0), 0) * 255.0));
+    return uintBitsToFloat(b.x | (b.y << 8) | (b.z << 16) | (b.w << 24));
 }
 
-vec3 blurSample(sampler2D tex, vec2 uv) {
-    vec2 texel = BlurRadius / vec2(textureSize(tex, 0));
-    vec3 sum = texture(tex, uv).rgb;
-    const vec2 dirs[8] = vec2[8](
-        vec2( 1.0,     0.0    ),
-        vec2( 0.7071,  0.7071 ),
-        vec2( 0.0,     1.0    ),
-        vec2(-0.7071,  0.7071 ),
-        vec2(-1.0,     0.0    ),
-        vec2(-0.7071, -0.7071 ),
-        vec2( 0.0,    -1.0    ),
-        vec2( 0.7071, -0.7071 )
-    );
-    for (int d = 0; d < 8; d++) {
-        sum += texture(tex, uv + dirs[d] * texel * 0.333).rgb;
-        sum += texture(tex, uv + dirs[d] * texel * 0.667).rgb;
-        sum += texture(tex, uv + dirs[d] * texel).rgb;
+Glass readGlass(int first) {
+    return Glass(themeFloat(first), themeFloat(first + 1), themeFloat(first + 2), themeFloat(first + 3),
+                 themeFloat(first + 4), themeFloat(first + 5), themeFloat(first + 6), themeFloat(first + 7),
+                 themeFloat(first + 8));
+}
+
+// Signed distance from p (relative to the centre) to a box of half extents e whose corners, of
+// radius r, follow |x|^k + |y|^k = r^k. The same for p and -p.
+float boxDistance(vec2 p, vec2 e, float r, float k) {
+    vec2 d = abs(p) - e + r;
+    vec2 o = max(d, 0.0);
+    return min(max(d.x, d.y), 0.0) + pow(pow(o.x, k) + pow(o.y, k), 1.0 / k) - r;
+}
+
+// The mean of the screen at uv and at a third, two thirds and the whole of the reach along each
+// of eight directions 45 degrees apart, counterclockwise from +x.
+vec3 softened(vec2 uv, float reach) {
+    vec2 unit = reach / vec2(textureSize(Sampler0, 0));
+    vec3 total = texture(Sampler0, uv).rgb;
+    vec2 straight = vec2(1.0, 0.0);
+    vec2 slant = vec2(0.7071, 0.7071);
+    for (int quarter = 0; quarter < 4; quarter++) {
+        for (int side = 0; side < 2; side++) {
+            vec2 arm = (side == 0 ? straight : slant) * unit;
+            total += texture(Sampler0, uv + arm * 0.333).rgb;
+            total += texture(Sampler0, uv + arm * 0.667).rgb;
+            total += texture(Sampler0, uv + arm).rgb;
+        }
+        straight = vec2(-straight.y, straight.x);
+        slant = vec2(-slant.y, slant.x);
     }
-    return sum / 25.0;
-}
-
-float sigmoid(float t) {
-    return 1.0 / (1.0 + exp(-t));
-}
-
-float roundedBoxSDF(vec2 p, vec2 b, vec4 r, float smoothness) {
-    r.xy = (p.x > 0.0) ? r.xy : r.zw;
-    r.x = (p.y > 0.0) ? r.x : r.y;
-    vec2 q = abs(p) - b + r.x;
-    vec2 q_clamped = max(q, 0.0);
-    float len = pow(pow(q_clamped.x, smoothness) + pow(q_clamped.y, smoothness), 1.0/smoothness);
-    return min(max(q.x, q.y), 0.0) + len - r.x;
+    return total / 25.0;
 }
 
 void main() {
-    float FresnelPower = themeValue(Block + FRESNEL);
-    float Brightness = themeValue(Block + BRIGHTNESS);
-    Smoothness = themeValue(Block + SMOOTHNESS);
-    CornerSmoothness = themeValue(Block + CORNER_SMOOTHNESS);
-    DistortStrength = themeValue(Block + DISTORT);
-    BlurRadius = themeValue(Block + BLUR);
-    ShadowOffset = themeValue(Block + SHADOW_OFFSET);
-    ShadowStrength = themeValue(Block + SHADOW_STRENGTH);
-    ShadowBlurRadius = themeValue(Block + SHADOW_BLUR);
-    vec4 Radius = vec4(CornerRadius);
-    vec2 center = Size * 0.5;
-    vec2 box_half_size = center - 1.0;
-    vec2 pos = FragCoord - center;
+    // Screen distance per unit of the panel's normalised position, along each screen axis; taken
+    // before any pixel leaves.
+    vec2 unitPos = FragCoord / Size;
+    float stepX = dFdx(unitPos.x);
+    float stepY = dFdy(unitPos.y);
+    vec2 screenPerX = abs(stepX) > 0.0001 ? dFdx(TexCoord) / stepX : vec2(0.0);
+    vec2 screenPerY = abs(stepY) > 0.0001 ? dFdy(TexCoord) / stepY : vec2(0.0);
 
-    float distance = roundedBoxSDF(-pos, box_half_size, Radius, CornerSmoothness);
-    float alpha = 1.0 - smoothstep(1.0 - Smoothness, 1.0, distance);
+    Glass glass = readGlass(Block);
+    vec2 extent = Size * 0.5 - 1.0;
+    vec2 p = FragCoord - Size * 0.5;
+    float d = boxDistance(p, extent, CornerRadius, glass.roundness);
+    float cover = 1.0 - smoothstep(1.0 - glass.feather, 1.0, d);
 
-    float shadowAlpha = 0.0;
-    if (ShadowStrength > 0.001) {
-        float shadowDist = roundedBoxSDF(-pos + vec2(0.0, ShadowOffset), box_half_size, Radius, CornerSmoothness);
-        float distShadow = clamp(sigmoid(shadowDist / max(ShadowBlurRadius, 0.01)), 0.0, 1.0);
-        if (distance > 0.0) {
-            shadowAlpha = (1.0 - distShadow) * ShadowStrength * GlobalAlpha;
+    float shadow = 0.0;
+    if (glass.shade > 0.001 && d > 0.0) {
+        float below = boxDistance(p - vec2(0.0, glass.drop), extent, CornerRadius, glass.roundness);
+        float light = clamp(1.0 / (1.0 + exp(-(below / max(glass.haze, 0.01)))), 0.0, 1.0);
+        shadow = (1.0 - light) * glass.shade * GlobalAlpha;
+    }
+
+    if (cover < 0.001) {
+        if (shadow < 0.001) {
+            discard;
         }
-    }
-
-    if (alpha < 0.001 && shadowAlpha < 0.001) {
-        discard;
-    }
-
-    if (alpha < 0.001) {
-        OutColor = vec4(0.0, 0.0, 0.0, shadowAlpha) * ColorModulator;
+        OutColor = vec4(0.0, 0.0, 0.0, shadow) * ColorModulator;
         return;
     }
 
-    float distToEdge = abs(roundedBoxSDF(pos, box_half_size, Radius, CornerSmoothness));
+    float nearRim = clamp(1.0 - clamp(abs(d) / min(extent.x, extent.y), 0.0, 1.0), 0.001, 1.0);
+    float rim = glass.rimPower > 20.0 ? exp(glass.rimPower * log(nearRim)) : pow(nearRim, glass.rimPower);
+    rim = clamp(rim, 0.0, 1.0);
 
-    float edgeWidth = min(box_half_size.x, box_half_size.y);
-    float edge_gradient = 1.0 - clamp(distToEdge / edgeWidth, 0.0, 1.0);
+    vec2 offCentre = unitPos - 0.5;
+    vec2 pull = offCentre.x * screenPerX + offCentre.y * screenPerY;
+    vec2 uv = clamp(TexCoord - pull * rim * glass.bend, 0.002, 0.998);
+    vec3 seen = glass.spread > 0.1 ? softened(uv, glass.spread) : texture(Sampler0, uv).rgb;
 
-    float fresnel;
-    if (FresnelPower > 20.0) {
-        fresnel = exp(FresnelPower * log(clamp(edge_gradient, 0.001, 1.0)));
-    } else {
-        fresnel = pow(clamp(edge_gradient, 0.001, 1.0), FresnelPower);
-    }
-    fresnel = clamp(fresnel, 0.0, 1.0);
-
-    vec2 normPos = FragCoord / Size;
-    vec2 fromCenter = normPos - 0.5;
-
-    float dfx = dFdx(normPos.x);
-    float dfy = dFdy(normPos.y);
-    vec2 texPerFragX = abs(dfx) > 0.0001 ? dFdx(TexCoord) / dfx : vec2(0.0);
-    vec2 texPerFragY = abs(dfy) > 0.0001 ? dFdy(TexCoord) / dfy : vec2(0.0);
-
-    vec2 texOffset = fromCenter.x * texPerFragX + fromCenter.y * texPerFragY;
-
-    vec2 distortedTexCoord = TexCoord - texOffset * fresnel * DistortStrength;
-    distortedTexCoord = clamp(distortedTexCoord, 0.002, 0.998);
-
-    vec3 blurred;
-    if (BlurRadius > 0.1) {
-        blurred = blurSample(Sampler0, distortedTexCoord);
-    } else {
-        blurred = texture(Sampler0, distortedTexCoord).rgb;
-    }
-
-    vec4 texColor = vec4(blurred, 1.0);
-
-    texColor.rgb *= Brightness;
-
-    float finalAlpha = max(shadowAlpha, alpha * GlobalAlpha);
-    vec3 finalColor = mix(vec3(0.0), texColor.rgb, alpha);
-
-    OutColor = vec4(finalColor, finalAlpha) * ColorModulator;
+    OutColor = vec4(seen * glass.gain * cover, max(shadow, cover * GlobalAlpha)) * ColorModulator;
 }

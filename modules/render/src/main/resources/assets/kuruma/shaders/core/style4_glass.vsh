@@ -1,8 +1,8 @@
 #version 330
 
-// Kuruma System liquid glass: a System panel drawn as the reference's "liquidglass" shader draws
-// it in its LiquidGlass theme. The vertices are a System panel's (see system_rect.vsh and
-// dev.kuruma.render.SystemRectElement): UV0 the panel-local position (the quad reaching 6 past the
+// Kuruma style 4 liquid glass: a style 4 panel drawn as the reference's "liquidglass" shader draws
+// it in its LiquidGlass theme. The vertices are a style 4 panel's (see style4_rect.vsh and
+// dev.kuruma.render.Style4RectElement): UV0 the panel-local position (the quad reaching 6 past the
 // panel, the reference's offset), Color the corner radius's bits, UV1 and UV2 the width's and
 // height's bits, LineWidth the opacity, Normal.x which set of values the glass takes. As there, the scene coordinate is the clip position mapped
 // to 0..1 at each corner.

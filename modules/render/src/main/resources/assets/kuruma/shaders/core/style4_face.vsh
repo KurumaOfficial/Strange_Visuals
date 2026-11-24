@@ -1,6 +1,6 @@
 #version 330
 
-// Kuruma System face: the reference's "texture" shader as its target HUD draws a face - the quad
+// Kuruma style 4 face: the reference's "texture" shader as its target HUD draws a face - the quad
 // exactly the box, its normalised position and texture coordinates interpolated from the corners
 // as there. The vertices are the shape format's (see dev.kuruma.render.ShapeFormat), the quad
 // sent without a margin:

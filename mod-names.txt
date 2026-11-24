@@ -31,8 +31,6 @@ skip modules/core/src/main/resources/dev/kuruma/core/config/legacy-ids.json the 
 skip modules/core/src/test/resources/dev/kuruma/core/config/legacy-*.json old configs and their expected upgrade, test data of the migration
 skip modules/core/src/test/java/dev/kuruma/core/config/LegacyIdsTest.java tests of the migration spell the old ids it reads
 skip modules/render/src/main/resources/META-INF/licenses/client-mark.txt the MIT licence of the client mark must keep its copyright line verbatim
-skip modules/render/src/main/resources/assets/kuruma/shaders/core/style4_glass.* being rewritten by the provenance agent (2026-11-24); its comments get numbered names with that rewrite
-skip modules/render/src/main/resources/assets/kuruma/shaders/core/style4_face.* being rewritten by the provenance agent (2026-11-24); its comments get numbered names with that rewrite
 
 # Foreign APIs and ordinary words.
 allow System modules/** java.lang.System
