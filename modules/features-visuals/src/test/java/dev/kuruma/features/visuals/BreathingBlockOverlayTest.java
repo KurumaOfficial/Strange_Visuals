@@ -11,22 +11,22 @@ import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.Test;
 
 /** The sixth style's block overlay against the reference's animations and settings. */
-final class PulsingBlockOverlayTest {
+final class BreathingBlockOverlayTest {
 
     @Test
-    void thePulseBreathesOnceASecondAndTheWaveEverySecond() {
-        assertEquals(0.5f, PulsingBlockOverlay.pulse(0), 1e-6f);
-        assertEquals(1.0f, PulsingBlockOverlay.pulse(250), 1e-6f);
-        assertEquals(0.0f, PulsingBlockOverlay.pulse(750), 1e-6f);
-        assertEquals(0.0f, PulsingBlockOverlay.wave(0), 1e-6f);
-        assertEquals(0.5f, PulsingBlockOverlay.wave(250), 1e-6f);
-        assertEquals(1.5f, PulsingBlockOverlay.wave(750), 1e-6f);
-        assertEquals(0.0f, PulsingBlockOverlay.wave(1000), 1e-6f);
+    void theBoxBreathesOnceASecondAndTheWaveEverySecond() {
+        assertEquals(0.5f, BreathingBlockOverlay.breath(0), 1e-6f);
+        assertEquals(1.0f, BreathingBlockOverlay.breath(250), 1e-6f);
+        assertEquals(0.0f, BreathingBlockOverlay.breath(750), 1e-6f);
+        assertEquals(0.0f, BreathingBlockOverlay.wave(0), 1e-6f);
+        assertEquals(0.5f, BreathingBlockOverlay.wave(250), 1e-6f);
+        assertEquals(1.5f, BreathingBlockOverlay.wave(750), 1e-6f);
+        assertEquals(0.0f, BreathingBlockOverlay.wave(1000), 1e-6f);
     }
 
     @Test
     void scalingKeepsTheCentre() {
-        AABB box = PulsingBlockOverlay.scaled(new AABB(0, 0, 0, 1, 2, 1), 1.1);
+        AABB box = BreathingBlockOverlay.scaled(new AABB(0, 0, 0, 1, 2, 1), 1.1);
         assertEquals(-0.05, box.minX, 1e-9);
         assertEquals(1.05, box.maxX, 1e-9);
         assertEquals(-0.1, box.minY, 1e-9);
@@ -56,7 +56,7 @@ final class PulsingBlockOverlayTest {
         assertEquals(0.3f, alpha.get());
         fill.set(false);
         assertFalse(alpha.isVisible());
-        assertEquals(PulsingBlockOverlay.Animation.NONE, feature.setting("style6animation").orElseThrow().value());
+        assertEquals(BreathingBlockOverlay.Animation.NONE, feature.setting("style6animation").orElseThrow().value());
         assertEquals(true, feature.setting("style6clientcolor").orElseThrow().value());
         assertEquals(0xFFFFFFFF, feature.setting("style6color").orElseThrow().value());
     }

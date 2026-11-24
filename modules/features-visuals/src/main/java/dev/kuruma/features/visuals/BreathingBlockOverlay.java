@@ -11,20 +11,20 @@ import net.minecraft.world.phys.AABB;
  * breathe (a one-second sine grows the box by up to a tenth and dims the fill to half) or send a
  * wave (every second an outline grows by up to 0.15 of the box while fading out).
  */
-final class PulsingBlockOverlay {
+final class BreathingBlockOverlay {
 
     /** How far the fill stands out of the box. */
     static final double FILL_GROW = 0.002;
 
     /** The animation over the box. */
-    enum Animation { NONE, PULSE, WAVE }
+    enum Animation { NONE, BREATH, WAVE }
 
     /** What to draw, resolved from the settings. */
     record Look(Animation animation, boolean outline, float lineWidth, boolean fill, float fillAlpha, int rgb) {
     }
 
-    /** The pulse's phase at {@code millis}: a sine of one cycle a second, from 0 to 1. */
-    static float pulse(long millis) {
+    /** The breath's phase at {@code millis}: a sine of one cycle a second, from 0 to 1. */
+    static float breath(long millis) {
         return (float) (Math.sin(millis / 1000.0 * Math.PI * 2.0) * 0.5 + 0.5);
     }
 
@@ -53,8 +53,8 @@ final class PulsingBlockOverlay {
         float fillAlpha = look.fillAlpha();
         AABB wave = null;
         float waveAlpha = 0;
-        if (look.animation() == Animation.PULSE) {
-            float phase = pulse(millis);
+        if (look.animation() == Animation.BREATH) {
+            float phase = breath(millis);
             body = scaled(box, 1.0f + phase * 0.1f);
             fillAlpha *= 0.5f + phase * 0.5f;
         } else if (look.animation() == Animation.WAVE) {

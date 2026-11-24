@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>Or Strange Visuals' Block Outline ({@link StrangeBlockOutline}): a glowing hitbox or a shader
  * theme painted into the block, gliding from block to block (ADR-0025).
  *
- * <p>Or the sixth style's overlay ({@link PulsingBlockOverlay}, ADR-0100): the outline box and its
+ * <p>Or the sixth style's overlay ({@link BreathingBlockOverlay}, ADR-0100): the outline box and its
  * fill over everything, still, breathing or sending out a wave.
  */
 public final class BlockHighlightFeature extends Feature implements WorldRender.Listener {
@@ -103,12 +103,12 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private final BooleanSetting style6Fill = settings().in(style6Group).bool("style6fill", true);
     private final FloatSetting style6FillAlpha = settings().in(style6Group).when(style6Fill::get)
         .steppedFloat("style6fillalpha", 0.3f, 0.1f, 1.0f, 0.05f);
-    private final EnumSetting<PulsingBlockOverlay.Animation> style6Animation = settings().in(style6Group)
-        .enumValue("style6animation", PulsingBlockOverlay.Animation.class, PulsingBlockOverlay.Animation.NONE);
+    private final EnumSetting<BreathingBlockOverlay.Animation> style6Animation = settings().in(style6Group)
+        .enumValue("style6animation", BreathingBlockOverlay.Animation.class, BreathingBlockOverlay.Animation.NONE);
     private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
     private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
         .color("style6color", 0xFFFFFFFF);
-    private final PulsingBlockOverlay pulsingOverlay = new PulsingBlockOverlay();
+    private final BreathingBlockOverlay pulsingOverlay = new BreathingBlockOverlay();
     private final StrangeBlockOutline strangeOutline = new StrangeBlockOutline();
     private final SystemBlockOutline systemOutline = new SystemBlockOutline();
 
@@ -191,7 +191,7 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
             int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
             pulsingOverlay.render(context.buffers(), context.pose().last(),
                 shape.bounds().move(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z),
-                new PulsingBlockOverlay.Look(style6Animation.value(), style6Outline.get(), style6LineWidth.get(),
+                new BreathingBlockOverlay.Look(style6Animation.value(), style6Outline.get(), style6LineWidth.get(),
                     style6Fill.get(), style6FillAlpha.get(), rgb), System.currentTimeMillis());
             return;
         }

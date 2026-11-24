@@ -2376,7 +2376,7 @@
   "setting.blockhighlight.style6animation.name": "Animation",
   "setting.blockhighlight.style6animation.desc": "None, a pulse once a second, or a wave out of the box",
   "setting.blockhighlight.style6animation.option.none": "None",
-  "setting.blockhighlight.style6animation.option.pulse": "Pulse",
+  "setting.blockhighlight.style6animation.option.breath": "Pulsing",
   "setting.blockhighlight.style6animation.option.wave": "Wave",
   "setting.blockhighlight.style6clientcolor.name": "Client colour",
   "setting.blockhighlight.style6clientcolor.desc": "Draw with the client colour",

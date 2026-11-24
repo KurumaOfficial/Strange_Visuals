@@ -2376,7 +2376,7 @@
   "setting.blockhighlight.style6animation.name": "Режим анимации",
   "setting.blockhighlight.style6animation.desc": "Без анимации, пульсация раз в секунду или волна от рамки",
   "setting.blockhighlight.style6animation.option.none": "Нет",
-  "setting.blockhighlight.style6animation.option.pulse": "Пульсация",
+  "setting.blockhighlight.style6animation.option.breath": "Пульсация",
   "setting.blockhighlight.style6animation.option.wave": "Волна",
   "setting.blockhighlight.style6clientcolor.name": "Цвет клиента",
   "setting.blockhighlight.style6clientcolor.desc": "Рисовать цветом клиента",

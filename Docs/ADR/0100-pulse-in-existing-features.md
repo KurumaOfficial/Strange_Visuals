@@ -100,7 +100,7 @@ Pulse: рамка формы блока под прицелом (`getOutlineShap
 
 Было в Kuruma: варианты SOUP, Strange, System, Linken. Добавлено: вариант `STYLE6` («Pulse»),
 группа `style6` (`style6outline`, `style6linewidth`, `style6fill`, `style6fillalpha`,
-`style6animation`, `style6clientcolor`, `style6color`); рисование — `PulsingBlockOverlay`; в
+`style6animation`, `style6clientcolor`, `style6color`); рисование — `BreathingBlockOverlay`; в
 `render` — `WorldPipelines.TRANSLUCENT_TRIANGLES_THROUGH` и `TRANSLUCENT_LINES_THROUGH`. Рисование
 без проверки глубины касается только блока под прицелом и ничего скрытого не открывает.
 
@@ -328,7 +328,7 @@ Pulse: если сущность, которую вы атаковали за п
 ## Проверка
 
 Тесты формул и логики — в модулях функций (`AspectRatioFeatureTest`, `GradientConeHatTest`,
-`CornerHitboxesTest`, `HitColorFeatureTest`, `PulsingBlockOverlayTest`, `CrossHairStyle6Test`,
+`CornerHitboxesTest`, `HitColorFeatureTest`, `BreathingBlockOverlayTest`, `CrossHairStyle6Test`,
 `PlainCrossHairTest`, `ExpandingHitBubblesTest`, `TexturedParticlesTest`, `RippleJumpsTest`,
 `TabListStyle6Test`, `TabLookHooksTest`, `DayTimeGlideTest`); сборка под общей блокировкой.
 
