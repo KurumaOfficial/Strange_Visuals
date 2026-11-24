@@ -27,13 +27,17 @@ import java.util.function.Consumer;
  * Linken shares the sunrise and day presets and adds its own sunset and night times, and its
  * falling line glyphs ({@link LineGlyphs}): a toggle group with the colour, the number of lines
  * (20-400, 120), their width (1-8, 2.5), speed (0.1-3, 1) and a halo, the reference's ranges.
+ * The sixth style's Atmosphere (ADR-0100) adds its sunset (12500) and midnight (22000), thunder
+ * and snow, and the smooth change of {@link DayTimeGlide}.
  */
 public final class TimeFeature extends Feature {
 
     /** The SOUP hours slider, Strange and Linken's named times or System's tick slider. */
     public enum Preset {
         HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000), SYSTEM(-1),
-        LINKEN_SUNSET(13_000), LINKEN_NIGHT(14_000);
+        LINKEN_SUNSET(13_000), LINKEN_NIGHT(14_000),
+        /** The sixth style's sunset and midnight; its day, night and dawn are DAY, NIGHT and SUNRISE. */
+        STYLE6_SUNSET(12_500), STYLE6_MIDNIGHT(22_000);
 
         private final long ticks;
 
@@ -43,7 +47,8 @@ public final class TimeFeature extends Feature {
     }
 
     enum WeatherPreset {
-        SERVER(null), CLEAR(VisualWeather.CLEAR), RAIN(VisualWeather.RAIN);
+        SERVER(null), CLEAR(VisualWeather.CLEAR), RAIN(VisualWeather.RAIN), THUNDER(VisualWeather.THUNDER),
+        SNOW(VisualWeather.SNOW);
 
         private final VisualWeather weather;
 
@@ -59,6 +64,8 @@ public final class TimeFeature extends Feature {
     private final FloatSetting time = settings().when(() -> preset.value() == Preset.HOURS).floating("time", 12.0f, 0.0f, 24.0f);
     private final IntSetting ticks = settings().when(() -> preset.value() == Preset.SYSTEM).integer("systemticks", 0, 0, 24_000);
     private final EnumSetting<WeatherPreset> weather = settings().enumValue("weather", WeatherPreset.class, WeatherPreset.SERVER);
+    private final BooleanSetting smooth = settings().bool("smooth", false);
+    private final DayTimeGlide glide = new DayTimeGlide();
     private final GroupSetting glyphs = settings().group("glyphs", true, false);
     private final ColorSetting glyphsColor = settings().in(glyphs).color("glyphscolor", 0xFF5FDA8B);
     private final IntSetting glyphsVolume = settings().in(glyphs).integer("glyphsvolume", 120, 20, 400);
@@ -72,6 +79,10 @@ public final class TimeFeature extends Feature {
     private final Consumer<Preset> presetListener = value -> apply();
     private final Consumer<Float> applyListener = value -> apply();
     private final Consumer<WeatherPreset> weatherListener = this::applyWeather;
+    private final Consumer<Boolean> smoothListener = value -> {
+        glide.reset();
+        apply();
+    };
     private Overrides overrides;
 
     public TimeFeature() {
@@ -86,6 +97,8 @@ public final class TimeFeature extends Feature {
         ticks.addListener(ticksListener);
         preset.addListener(presetListener);
         weather.addListener(weatherListener);
+        smooth.addListener(smoothListener);
+        glide.reset();
         apply();
         applyWeather(weather.value());
     }
@@ -96,6 +109,8 @@ public final class TimeFeature extends Feature {
         ticks.removeListener(ticksListener);
         preset.removeListener(presetListener);
         weather.removeListener(weatherListener);
+        smooth.removeListener(smoothListener);
+        glide.reset();
         draw(false);
         world = null;
         lines.clear();
@@ -108,6 +123,14 @@ public final class TimeFeature extends Feature {
 
     @Override
     public void onTick(ServiceRegistry services) {
+        if (smooth.get() && overrides != null) {
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null) {
+                overrides.set(OverrideSlots.DAY_TIME, glide.step(target(), level.getDayTime(), System.currentTimeMillis()));
+            }
+        } else {
+            glide.reset();
+        }
         draw(glyphs.get());
         if (!glyphs.get()) {
             lines.clear();
@@ -142,15 +165,18 @@ public final class TimeFeature extends Feature {
         return (long) hours * TICKS_PER_HOUR;
     }
 
+    private long target() {
+        Preset chosen = preset.value();
+        return switch (chosen) {
+            case HOURS -> dayTime(time.get());
+            case SYSTEM -> ticks.get();
+            default -> chosen.ticks;
+        };
+    }
+
     private void apply() {
-        if (overrides != null) {
-            Preset chosen = preset.value();
-            long dayTime = switch (chosen) {
-                case HOURS -> dayTime(time.get());
-                case SYSTEM -> ticks.get();
-                default -> chosen.ticks;
-            };
-            overrides.set(OverrideSlots.DAY_TIME, dayTime);
+        if (overrides != null && !smooth.get()) {
+            overrides.set(OverrideSlots.DAY_TIME, target());
         }
     }
 }

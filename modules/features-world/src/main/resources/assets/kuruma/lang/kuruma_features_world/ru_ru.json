@@ -212,5 +212,11 @@
   "setting.bright.mode.name": "Режим",
   "setting.bright.mode.desc": "Поднять гамму или ночное зрение только у себя",
   "setting.bright.mode.option.gamma": "Гамма",
-  "setting.bright.mode.option.night_vision": "Ночное зрение"
+  "setting.bright.mode.option.night_vision": "Ночное зрение",
+  "setting.time.preset.option.style6_sunset": "Закат Pulse",
+  "setting.time.preset.option.style6_midnight": "Полночь Pulse",
+  "setting.time.weather.option.thunder": "Гроза",
+  "setting.time.weather.option.snow": "Снег",
+  "setting.time.smooth.name": "Плавная смена",
+  "setting.time.smooth.desc": "Каждый тик приближать время к выбранному за 2 с экспоненциального замедления"
 }

@@ -108,6 +108,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<Integer> TAB_FRIEND_BACKGROUND = new OverrideSlot<>("tab_friend_background", Integer.class);
 
     public static final OverrideSlot<TabView> TAB_VIEW = new OverrideSlot<>("tab_view", TabView.class);
+    /** The sixth style's player list: own row, order, heads, latency and decorations; absent leaves vanilla's. */
+    public static final OverrideSlot<TabLook> TAB_LOOK = new OverrideSlot<>("tab_look", TabLook.class);
 
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
@@ -147,24 +149,42 @@ public final class OverrideSlots {
     public record SkyColorValue(int rgb, float blend, boolean weather) {
     }
 
-    /** Local weather presets with vanilla rain and thunder gradients. */
+    /**
+     * Local weather presets with vanilla rain and thunder gradients. Snow, as the sixth style shows
+     * it, leaves the sky clear (no rain gradient) while snow falls in full wherever rain would.
+     */
     public enum VisualWeather {
-        CLEAR(0f, 0f), RAIN(1f, 0f);
+        CLEAR(0f, 0f, 0f, false), RAIN(1f, 0f, 1f, false), THUNDER(1f, 1f, 1f, false), SNOW(0f, 0f, 1f, true);
 
         private final float rain;
         private final float thunder;
+        private final float precipitation;
+        private final boolean snow;
 
-        VisualWeather(float rain, float thunder) {
+        VisualWeather(float rain, float thunder, float precipitation, boolean snow) {
             this.rain = rain;
             this.thunder = thunder;
+            this.precipitation = precipitation;
+            this.snow = snow;
         }
 
+        /** The rain gradient the sky, light and environment see. */
         public float rain() {
             return rain;
         }
 
         public float thunder() {
             return thunder;
+        }
+
+        /** How much precipitation falls on screen. */
+        public float precipitation() {
+            return precipitation;
+        }
+
+        /** Whether rain falls as snow. */
+        public boolean snow() {
+            return snow;
         }
     }
 
@@ -212,6 +232,21 @@ public final class OverrideSlots {
 
     /** System player-list layout. Zero columns or speed selects the automatic layout or disables motion. */
     public record TabView(boolean numericPing, boolean hideDecorations, int columns, float animationSpeed) {
+    }
+
+    /** How the sixth style shows each player's latency. */
+    public enum TabPing { BARS, NUMBERS, HIDDEN }
+
+    /**
+     * The sixth style's player list. Row backgrounds replace vanilla's instead of lying over them.
+     *
+     * @param selfBackground background of the player's own row, ARGB; 0 for vanilla's
+     * @param friendsFirst the player first, then friends, then everyone else, each in vanilla's order
+     * @param heads whether player heads are shown, in singleplayer too
+     * @param ping latency as vanilla's bars, as numbers coloured by how high it is, or not at all
+     */
+    public record TabLook(int selfBackground, boolean friendsFirst, boolean heads, TabPing ping, boolean hideHeader,
+                          boolean hideFooter) {
     }
 
     /**

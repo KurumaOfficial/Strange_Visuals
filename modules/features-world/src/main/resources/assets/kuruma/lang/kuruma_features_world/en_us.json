@@ -212,5 +212,11 @@
   "setting.bright.mode.name": "Mode",
   "setting.bright.mode.desc": "Raise the gamma, or night vision on this client only",
   "setting.bright.mode.option.gamma": "Gamma",
-  "setting.bright.mode.option.night_vision": "Night Vision"
+  "setting.bright.mode.option.night_vision": "Night Vision",
+  "setting.time.preset.option.style6_sunset": "Pulse sunset",
+  "setting.time.preset.option.style6_midnight": "Pulse midnight",
+  "setting.time.weather.option.thunder": "Thunderstorm",
+  "setting.time.weather.option.snow": "Snow",
+  "setting.time.smooth.name": "Smooth change",
+  "setting.time.smooth.desc": "Each tick, ease the time towards the chosen one over 2 s of exponential slowdown"
 }
