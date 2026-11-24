@@ -42,10 +42,10 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.GPS, new GpsRenderer(theme));
         put(map, HudElements.POTIONS, pulse ? new PulsePotionsRenderer(theme)
             : rain ? new RainPotionsRenderer(theme) : new PotionsRenderer(theme, linken));
-        put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+        put(map, HudElements.ARMOR, rain ? new RainArmorRenderer(theme) : new ArmorRenderer(theme));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
-        put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+        put(map, HudElements.NOTIFICATIONS, rain ? new RainNotificationsRenderer(theme) : new NotificationsRenderer(theme));
         put(map, HudElements.HOT_KEYS, pulse ? new PulseHotKeysRenderer(theme)
             : rain ? new RainHotKeysRenderer(theme) : new HotKeysRenderer(theme, linken));
         put(map, HudElements.COOLDOWNS, pulse ? new PulseCooldownsRenderer(theme)
@@ -54,7 +54,7 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
         put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, rain));
-        put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
+        put(map, HudElements.PLAYER_INFO, rain ? new RainPlayerInfoRenderer(theme) : new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, linken));
         put(map, HudElements.SATURATION, new SaturationRenderer());

@@ -219,6 +219,11 @@ final class RainCard {
         return RainTones.withAlpha(color, (color >>> 24) / 255.0f * alpha);
     }
 
+    /** A glyph's full colour for the other Rain elements: {@code plain}, or the client's icon colour. */
+    static int glyphColor(HudIconStyle icons, ClientTheme theme, int plain) {
+        return icons.colored() || icons.gradient() ? HudKit.iconColor(icons, theme, System.currentTimeMillis()) : plain;
+    }
+
     /** Rain's {@code drawElements}. */
     private void drawRows(GuiGraphics graphics, float left, float right, float top, float alpha, HudIconStyle icons) {
         float rowY = top;

@@ -295,7 +295,8 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             RainLook.centeredText(graphics, RainFont.MEDIUM, "?", headX + head / 2, headY, head * 0.65f,
                 RainTones.withAlpha(tones.title, alpha));
         }
-        RainLook.rect(graphics, left, barY, room, barHeight, barHeight * 0.2f, RainTones.withAlpha(tones.header, 0.35f * alpha));
+        RainLook.hudBlurred(graphics, left, barY, room, barHeight, barHeight * 0.2f,
+            RainTones.withAlpha(tones.header, 0.35f * alpha));
         float length = room * Math.clamp(fraction, 0, 1);
         RainLook.hudBlurred(graphics, left, barY, length, barHeight, barHeight * 0.2f,
             RainTones.withAlpha(tones.title, (tones.title >>> 24) / 255.0f * alpha));

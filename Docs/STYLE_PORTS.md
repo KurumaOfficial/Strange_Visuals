@@ -34,7 +34,7 @@
 | Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | раскладка `linken` с нижним доком, сеткой карточек и панелью настроек ([ADR-0076](ADR/0076-linken-layouts.md)); раскладка `linken_panel` с колонкой на категорию и настройками внутри колонки ([ADR-0079](ADR/0079-linken-panel-layout.md)) |
 | Linken HUD | `hud-style` | тот же снимок | раскладка `linken` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)); восемь стилей и три формы панелей дизайна Linken во всех раскладках HUD ([ADR-0080](ADR/0080-linken-hud-styles.md)) |
 | Rain GUI | `gui-style` | `_rain_ref/RainVisuals/` | раскладка `rain`: окно 425×250 с боковой панелью страниц, карточки модулей в две колонки с настройками внутри; пресет дизайна `RAIN` для всех раскладок ([ADR-0083](ADR/0083-rain-layout.md)) |
-| Rain HUD | `hud-style` | `_rain_ref/RainVisuals/` | раскладка `rain` в `hud-soup`: карточка Rain для KeyBinds, Potions и Cooldowns, водяной знак и цель Rain, остальное — общие карточки в дизайне Rain ([ADR-0084](ADR/0084-rain-hud-layout.md)) |
+| Rain HUD | `hud-style` | `_rain_ref/RainVisuals/` | раскладка `rain` в `hud-soup`: карточка Rain для KeyBinds, Potions и Cooldowns, водяной знак, цель, броня, координаты и уведомления Rain, остальное — общие карточки в дизайне Rain ([ADR-0084](ADR/0084-rain-hud-layout.md)) |
 | Mio GUI и HUD | `gui-style`, `hud-style` | `_mio_ref/mio-sources/` | в плане, только визуальные части |
 
 Classic GUI уже есть в Kuruma по уточнению владельца.

@@ -186,7 +186,7 @@ worktree используй штатный инструмент. В обычно
 (`RainLook`, `RainBlur`, `RainFont`, шейдеры `rain_rect`, `rain_text`, `rain_kawase_*`).
 Раскладка HUD Rain (ADR-0084) закрыта для KeyBinds, Potions, Cooldowns (`RainCard`
 в `hud-soup`), водяного знака (`RainWatermarkRenderer`) и цели (`TargetHudRenderer` в режиме
-Rain). Дальше — B-RAIN-HUD (координаты, броня, уведомления, медиа), B-RAIN-PAGES,
+Rain), брони, координат и уведомлений. Дальше — B-RAIN-HUD (медиа — решение по SMTC), B-RAIN-PAGES,
 B-RAIN-THEMES, визуальные функции Rain, затем GUI и HUD Mio.
 
 ## 7. Очередь следующих задач

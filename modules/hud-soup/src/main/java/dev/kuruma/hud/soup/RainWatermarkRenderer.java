@@ -134,7 +134,8 @@ final class RainWatermarkRenderer implements HudRenderer<WatermarkView> {
     public void draw(GuiGraphics graphics, WatermarkView view, HudBox box) {
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.RAIN);
         tones.update(look, look.accent(theme));
-        float alpha = box.opacity();
+        // Rain's watermark multiplies alpha and keeps the colour as it is from 0.999 on.
+        float alpha = box.opacity() >= 0.999f ? 1.0f : box.opacity();
         float x = box.x();
         float y = box.y();
         float width = box.width();
@@ -146,8 +147,8 @@ final class RainWatermarkRenderer implements HudRenderer<WatermarkView> {
         float bandX = split ? x : x + width(groups.subList(0, half)) + MARGIN * 3.0f;
         if (view.background()) {
             RainLook.hudBlurred(graphics, x, y, width, HEIGHT, radius,
-                RainTones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha));
-            int header = RainTones.withAlpha(tones.header, (tones.header >>> 24) / 255.0f * 0.9f * alpha);
+                RainTones.multiplyAlpha(tones.panel, alpha));
+            int header = RainTones.multiplyAlpha(tones.header, 0.9f * alpha);
             if (band <= 0) {
                 // No mark, no band.
             } else if (split) {
@@ -158,23 +159,26 @@ final class RainWatermarkRenderer implements HudRenderer<WatermarkView> {
         }
         if (mark(view)) {
             Draw.sprite(graphics, BrandMark.GUI, bandX + (band - MARK) / 2.0f, y + (HEIGHT - MARK) / 2.0f, MARK, MARK,
-                RainTones.withAlpha(tones.title, alpha));
+                RainTones.multiplyAlpha(tones.title, alpha));
         }
         int divider = view.coloredSeparators()
             ? (view.separatorGradient() ? theme.accent((int) (System.currentTimeMillis() / 20 % 360))
                 : look.accent(theme)) & 0xFFFFFF | 100 << 24
             : 0x64FFFFFF;
         if (split) {
-            row(graphics, groups, x + band + MARGIN * 1.5f, y, alpha, divider);
+            row(graphics, groups, x + band + MARGIN * 1.5f, y, alpha, divider, view.icons());
         } else {
-            row(graphics, groups.subList(0, half), x + MARGIN * 1.5f, y, alpha, divider);
-            row(graphics, groups.subList(half, groups.size()), bandX + band + MARGIN * 1.5f, y, alpha, divider);
+            row(graphics, groups.subList(0, half), x + MARGIN * 1.5f, y, alpha, divider, view.icons());
+            row(graphics, groups.subList(half, groups.size()), bandX + band + MARGIN * 1.5f, y, alpha, divider,
+                view.icons());
         }
     }
 
-    private void row(GuiGraphics graphics, List<Group> groups, float x, float y, float alpha, int divider) {
-        int title = RainTones.withAlpha(tones.title, (tones.title >>> 24) / 255.0f * alpha);
-        int value = RainTones.withAlpha(tones.value, (tones.value >>> 24) / 255.0f * alpha);
+    private void row(GuiGraphics graphics, List<Group> groups, float x, float y, float alpha, int divider,
+                     dev.kuruma.api.hud.HudIconStyle icons) {
+        int title = RainTones.multiplyAlpha(tones.title, alpha);
+        int value = RainTones.multiplyAlpha(tones.value, alpha);
+        int glyph = RainTones.multiplyAlpha(RainCard.glyphColor(icons, theme, tones.title), alpha);
         float textTop = y + (HEIGHT - GOOGLE_LINE * TEXT) * 0.5f;
         float unitTop = y + (HEIGHT - GOOGLE_LINE * UNIT) * 0.5f + 1.0f * S;
         float iconTop = y + (HEIGHT - ICON) * 0.5f;
@@ -184,10 +188,10 @@ final class RainWatermarkRenderer implements HudRenderer<WatermarkView> {
             if (i > 0) {
                 float dividerHeight = HEIGHT / 3.5f;
                 RainLook.hudBlurred(graphics, pen - PART_GAP + DIVIDER_AT, y + HEIGHT / 2.0f - dividerHeight / 2.0f,
-                    1.2f * S, dividerHeight, 0, RainTones.withAlpha(divider, (divider >>> 24) / 255.0f * alpha));
+                    1.2f * S, dividerHeight, 0, RainTones.multiplyAlpha(divider, alpha));
             }
             if (group.glyph() != null) {
-                RainLook.text(graphics, RainFont.ICON, group.glyph(), pen, iconTop, ICON, title);
+                RainLook.text(graphics, RainFont.ICON, group.glyph(), pen, iconTop, ICON, glyph);
                 pen += RainLook.width(RainFont.ICON, group.glyph(), ICON) + ICON_GAP;
             }
             RainLook.text(graphics, RainFont.MEDIUM, group.value(), pen, textTop, TEXT, title);

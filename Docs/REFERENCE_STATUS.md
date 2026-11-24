@@ -44,8 +44,7 @@
 - **Rain Visuals** и **Mio** (2026-11-23). Исходники в ветке референсов, сверка по
   [Rain](FEATURE_POOL/rain.md) и [Mio](FEATURE_POOL/mio.md). Mio — чит-клиент:
   только визуальное, без раскрытия скрытого. Перенесены раскладка GUI и дизайн `RAIN`
-  (ADR-0083), карточки, водяной знак и цель HUD Rain (ADR-0084); координаты, броня, уведомления
-  и медиа HUD Rain, GUI и HUD Mio
+  (ADR-0083), HUD Rain кроме медиа (ADR-0084); медиа HUD Rain, GUI и HUD Mio
   ещё не перенесены.
   [Карта стилей](STYLE_PORTS.md)
 

@@ -74,6 +74,12 @@ public final class RainTones {
         return a << 24 | color & 0xFFFFFF;
     }
 
+    /** Rain's {@code multiplyAlpha}: the colour with its own alpha times {@code factor}, truncated. */
+    public static int multiplyAlpha(int color, float factor) {
+        int a = Math.clamp((int) ((color >>> 24) * Math.clamp(factor, 0.0f, 1.0f)), 0, 255);
+        return a << 24 | color & 0xFFFFFF;
+    }
+
     /** Rain's {@code interpolateColor}: every channel, alpha too, truncated. */
     public static int lerp(int from, int to, float t) {
         float f = Math.clamp(t, 0.0f, 1.0f);

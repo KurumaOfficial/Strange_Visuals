@@ -2017,3 +2017,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   `TargetHudView.hand(int)` — руки с пустыми слотами; остатки паритета для Strange Legacy и System.
 - Проверено в игре на 1920×1080: [кадры 03–05](../evidence/2026-11-24/rain-hud/).
 - `gradlew build`: 445 тестов, все гейты зелёные.
+
+## 2026-11-24 — броня, координаты и уведомления Rain (Claude)
+
+- `RainArmorRenderer` (по `ArmorHUDModule`), `RainPlayerInfoRenderer` (по `CoordinatesHUDModule`,
+  все показания Kuruma карточками Rain), `RainNotificationsRenderer` (по сообщениям `NotifyModule`).
+  [ADR-0084](../ADR/0084-rain-hud-layout.md)
+- `RainTones.multiplyAlpha` — альфа как `multiplyAlpha` Rain; водяной знак на нём; полоса под
+  здоровьем цели размыта, как у Rain. Общий `RainCard.glyphColor` для цветных значков.
+- Проверено в игре: [кадры 06–10](../evidence/2026-11-24/rain-hud/). Остались медиа (SMTC) и
+  свечение панелей.
+- `gradlew build`: 445 тестов, все гейты зелёные.
