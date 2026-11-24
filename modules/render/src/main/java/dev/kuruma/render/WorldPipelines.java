@@ -91,6 +91,15 @@ public final class WorldPipelines {
     public static final RenderType GLOW_WIDE_LINES_THROUGH = RenderType.create("kuruma_world_glow_wide_lines_through",
         RenderSetup.builder(wideLines("glow_wide_lines_through", false)).createRenderSetup());
 
+    /** Coloured, translucent triangles, both sides, no depth writes, drawn over everything. */
+    public static final RenderType TRANSLUCENT_TRIANGLES_THROUGH = RenderType.create("kuruma_world_translucent_triangles_through",
+        RenderSetup.builder(colored("translucent_triangles_through", Blend.TRANSLUCENT, VertexFormat.Mode.TRIANGLES, false, false,
+            false)).createRenderSetup());
+
+    /** Wide coloured lines (vanilla's line shader, width per vertex), blended translucently, drawn over everything. */
+    public static final RenderType TRANSLUCENT_LINES_THROUGH = RenderType.create("kuruma_world_translucent_lines_through",
+        RenderSetup.builder(wideLines("translucent_lines_through", false, Blend.TRANSLUCENT)).createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -125,12 +134,17 @@ public final class WorldPipelines {
 
     /** Vanilla's line pipeline - its shader and uniforms - added onto the scene instead of blended. */
     private static RenderPipeline wideLines(String name, boolean depthTested) {
+        return wideLines(name, depthTested, Blend.ADD);
+    }
+
+    /** Vanilla's line pipeline - its shader and uniforms - with {@code blend}, no depth writes. */
+    private static RenderPipeline wideLines(String name, boolean depthTested, Blend blend) {
         RenderPipeline lines = net.minecraft.client.renderer.RenderPipelines.LINES;
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
             .withVertexShader(lines.getVertexShader())
             .withFragmentShader(lines.getFragmentShader())
-            .withBlend(Blend.ADD.function)
+            .withBlend(blend.function)
             .withCull(false)
             .withDepthWrite(false)
             .withVertexFormat(lines.getVertexFormat(), lines.getVertexFormatMode());

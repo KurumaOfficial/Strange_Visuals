@@ -33,7 +33,8 @@ import org.joml.Quaternionf;
 /**
  * The reference's HitBubbles: each hit leaves a glowing ring where it struck, facing back along
  * the swing, that grows in, holds, fades out and turns meanwhile. Or Strange Visuals' Hit Bubble
- * ({@link StrangeHitBubbles}).
+ * ({@link StrangeHitBubbles}). Or the sixth style's bubble ({@link ExpandingHitBubbles}, ADR-0100),
+ * growing out in front of the eyes on every attack.
  */
 public final class HitBubblesFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -46,7 +47,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     public enum AnimationType { FADE, SCALE, BOTH }
 
     /** SOUP's bubbles, or Strange Visuals' Hit Bubble. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, STYLE6 }
 
     /** How Strange's ring is coloured. */
     public enum StrangeRender { TEXTURE, SHADER }
@@ -64,6 +65,15 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     private final ColorSetting strangeColor = settings().in(strangeGroup)
         .when(() -> strangeRender.value() == StrangeRender.TEXTURE).color("strangecolor", 0xFFFFFFFF);
     private final StrangeHitBubbles strangeBubbles = new StrangeHitBubbles();
+    // The sixth style's bubble, with its defaults.
+    private final GroupSetting style6Group = settings().when(() -> variant.value() == Variant.STYLE6).group("style6");
+    private final FloatSetting style6Lifetime = settings().in(style6Group).steppedFloat("style6lifetime", 40, 10, 150, 5);
+    private final EnumSetting<ExpandingHitBubbles.Texture> style6Texture = settings().in(style6Group)
+        .enumValue("style6texture", ExpandingHitBubbles.Texture.class, ExpandingHitBubbles.Texture.BUBBLE_1);
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
+    private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFFFFFFFF);
+    private final ExpandingHitBubbles expandingBubbles = new ExpandingHitBubbles();
     private final GroupSetting colors = settings().when(soup).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
@@ -124,6 +134,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         attacks = null;
         bubbles.clear();
         strangeBubbles.clear();
+        expandingBubbles.clear();
     }
 
     private static boolean critical(LocalPlayer player) {
@@ -144,6 +155,14 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     public void afterAttack(Entity target) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        if (variant.value() == Variant.STYLE6) {
+            // The sixth style's bubble comes on every attack of another living entity.
+            if (target instanceof net.minecraft.world.entity.LivingEntity && target != player
+                && !EffectLimits.of(overrides).skipModuleParticles()) {
+                expandingBubbles.attacked(minecraft);
+            }
+            return;
+        }
         if (target == null || player == null || onlyCrits.get() && !lastAttackCrit
             || EffectLimits.of(overrides).skipModuleParticles() || variant.value() == Variant.STRANGE) {
             return;
@@ -184,6 +203,11 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
             // As the reference, bubbles already shown go when particles are turned off.
             bubbles.clear();
             strangeBubbles.clear();
+            expandingBubbles.clear();
+        }
+        if (!expandingBubbles.isEmpty()) {
+            int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
+            expandingBubbles.render(context, style6Texture.value(), rgb, (long) (style6Lifetime.get() * 50.0f));
         }
         if (!strangeBubbles.isEmpty()) {
             strangeBubbles.render(context, strangeTexture.value(),
