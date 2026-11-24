@@ -36,14 +36,68 @@ final class GpsRoute {
     private static final double SHORTCUT_CLEARANCE = 0.20;
     private static final int SHORTCUT_LOOK_AHEAD = 8;
 
+    /** Test seam (ADR-0133): what the route reads of the world. */
+    interface Terrain {
+        int minY();
+
+        /** The motion-blocking (no leaves) height of the column. */
+        int height(int x, int z);
+
+        boolean hasChunk(int chunkX, int chunkZ);
+
+        /**
+         * What one stands on in the block: the top of its fluid ({@code 0.875}) when it holds one,
+         * else its collision shape's top; {@code NaN} for air or a block without collision.
+         */
+        double top(int x, int y, int z);
+    }
+
+    /** The client world as {@link Terrain}. */
+    static Terrain of(ClientLevel level) {
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        return new Terrain() {
+            @Override
+            public int minY() {
+                return level.getMinY();
+            }
+
+            @Override
+            public int height(int x, int z) {
+                return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            }
+
+            @Override
+            public boolean hasChunk(int chunkX, int chunkZ) {
+                return level.getChunkSource().hasChunk(chunkX, chunkZ);
+            }
+
+            @Override
+            public double top(int x, int y, int z) {
+                probe.set(x, y, z);
+                BlockState state = level.getBlockState(probe);
+                if (state.isAir()) {
+                    return Double.NaN;
+                }
+                if (!state.getFluidState().isEmpty()) {
+                    return 0.875;
+                }
+                VoxelShape shape = state.getCollisionShape(level, probe);
+                return shape.isEmpty() ? Double.NaN : shape.max(Direction.Axis.Y);
+            }
+        };
+    }
+
     private final java.util.Map<Long, Vec3> grounds = new java.util.HashMap<>(256);
-    private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-    private ClientLevel level;
+    private Terrain level;
 
     /**
      * The route from {@code start} to {@code goal} in {@code level}: at least the two ends.
      */
     List<Vec3> build(ClientLevel level, Vec3 start, Vec3 goal, Mode mode) {
+        return build(of(level), start, goal, mode);
+    }
+
+    List<Vec3> build(Terrain level, Vec3 start, Vec3 goal, Mode mode) {
         this.level = level;
         grounds.clear();
         List<Vec3> route = mode == Mode.BLOCKS ? blocks(start, goal) : optimized(start, goal);
@@ -60,6 +114,10 @@ final class GpsRoute {
 
     /** Where the waypoint's line ends: on the ground at it, never below the waypoint plus the lift. */
     Vec3 goal(ClientLevel level, BlockPos target, boolean anyHeight, double fallbackY) {
+        return goal(of(level), target, anyHeight, fallbackY);
+    }
+
+    Vec3 goal(Terrain level, BlockPos target, boolean anyHeight, double fallbackY) {
         this.level = level;
         grounds.clear();
         double reference = anyHeight ? fallbackY : Math.max(fallbackY, target.getY());
@@ -250,20 +308,12 @@ final class GpsRoute {
         if (!loaded(x, z)) {
             return approximate(x + 0.5, z + 0.5, fallbackY);
         }
-        int bottom = level.getMinY();
-        int top = Math.max(bottom, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1);
+        int bottom = level.minY();
+        int top = Math.max(bottom, level.height(x, z) - 1);
         for (int y = top; y >= Math.max(bottom, top - SCAN_DEPTH); y--) {
-            probe.set(x, y, z);
-            BlockState state = level.getBlockState(probe);
-            if (state.isAir()) {
-                continue;
-            }
-            if (!state.getFluidState().isEmpty()) {
-                return new Vec3(x + 0.5, y + 0.875 + LIFT, z + 0.5);
-            }
-            VoxelShape shape = state.getCollisionShape(level, probe);
-            if (!shape.isEmpty()) {
-                return new Vec3(x + 0.5, y + shape.max(Direction.Axis.Y) + LIFT, z + 0.5);
+            double stand = level.top(x, y, z);
+            if (!Double.isNaN(stand)) {
+                return new Vec3(x + 0.5, y + stand + LIFT, z + 0.5);
             }
         }
         return approximate(x + 0.5, z + 0.5, fallbackY);
@@ -272,13 +322,13 @@ final class GpsRoute {
     private Vec3 approximate(double x, double z, double fallbackY) {
         double y = Double.isFinite(fallbackY) ? fallbackY : 64.0;
         if (level != null) {
-            y = Math.max(level.getMinY() + 1.0, y);
+            y = Math.max(level.minY() + 1.0, y);
         }
         return new Vec3(Mth.floor(x) + 0.5, y, Mth.floor(z) + 0.5);
     }
 
     private boolean loaded(int x, int z) {
-        return level != null && level.getChunkSource().hasChunk(x >> 4, z >> 4);
+        return level != null && level.hasChunk(x >> 4, z >> 4);
     }
 
     private static double flatDistance(double ax, double az, double bx, double bz) {
