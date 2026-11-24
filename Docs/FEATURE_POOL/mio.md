@@ -7,26 +7,48 @@
 разрешённые на серверах, урезанные так, чтобы ничего не было видно сквозь стены и дальше
 обычного. Код только читается, не собирается и не запускается.
 
-## Интерфейс
+**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
+([сводка полноты](../audit/2026-11-24-completeness.md)): **в Kuruma не перенесено ничего** —
+нет ни стиля GUI и HUD Mio, ни одного варианта Mio в функциях. 201 класс `*Module`: нет 59,
+вне объёма 142. Имена настроек в снимке скрыты (`recoveredText$N`), поэтому сверка возможна
+только по назначению модуля; перед переносом каждой строки нужно восстановить её настройки
+по байткоду. Параллельный перенос агента `port-pulse-mio` здесь не учтён.
 
-| Mio | Kuruma | Статус |
+## Нет в Kuruma — интерфейс
+
+| Mio | Что нужно |
+| --- | --- |
+| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | стиль GUI `mio`, выбор шрифта |
+| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | стиль HUD `mio` |
+
+## Нет в Kuruma — визуальные кандидаты
+
+| Mio | База Kuruma | Примечание |
 | --- | --- | --- |
-| ClickGUI (`UIModule`, настройки `ColorsModule`, `FontsModule`) | стиль GUI `mio` | в плане |
-| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | стиль HUD `mio` | в плане |
-
-## Визуальные функции-кандидаты
-
-Ambience (`time`/`fog`), Animations и Swing (`handtweaks`), Blur (`screenfilters`/размытие
-меню), Crosshair, Glint (цвет зачарования — новая), Hitmarker (новая), KillEffects,
-Particles, PlayerModel, Shader (сверить с `handsshader`), Skybox (`skycolor`), Trails,
-ViewModel (`handtweaks`), Tooltips (сверить), NoRender (`nofire`), NoBob (`camtweaks`),
-Zoom, FreeLook, Totems (`totempop`), BetterChat и ExtraTab (сверить), Music (решение по
-медиа), Graph и Metrics (график FPS и пинга — новый HUD-кандидат), BreakHighlight
-(подсветка ломаемого блока своим игроком — сверить с `blockhighlight`).
+| Ambience | `time`, `fog` | — |
+| Animations, Swing, ViewModel | `handtweaks` | — |
+| Blur | размытие меню и инвентаря в `theme` | — |
+| Borders | — | граница мира, новая |
+| BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок |
+| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | — |
+| FreeLook, NoBob, Zoom | `freelook`, `nofire` (`systemwalkbob`), `zoom` | — |
+| Glint | — | цвет зачарования, новая |
+| Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |
+| KillEffects, Particles, Trails, Trajectories | `killeffect`, `ambientparticles`, `trails`, `trajectories` | — |
+| NameTags, NoRender, NoEffects | `nametags`, `nofire` | — |
+| Skybox, Tooltips, Waypoints | `skycolor`, `shulkerpreview`, `gps` | — |
+| BetterChat, AntiSpam, ChatFilter, ExtraTab | `chathelper`, `tablist` | — |
+| AutoRespawn, MiddleClick, NameProtect | `autorespawn`, `addfriend`, `nameprotect` | — |
+| CustomDeathText, ExtraScreenshot, SkinFlicker, SoundBlocker, NoNarrator | — | новые мелкие функции |
+| HUD: Armor, Chat, Effects, Inventory, ModuleList, Position, Totems, Watermark | общие представления HUD | вид Mio |
+| HUD: Direction, Graph, Indicator, LagOMeter, Metrics, PlayerModel, Welcomer | — | новые элементы HUD |
+| HUD: Music | — | решение по медиа |
 
 ## Вне объёма
 
-Всё боевое, движение, пакеты, автоматизация и раскрытие скрытого: Aura, AutoCrystal,
-Criticals, Velocity, Reach, Flight, Speed, Scaffold, Xray, ESP, Chams, Tracers, HoleESP,
-LogoutSpots, NewChunks, StashFinder, VoidESP, PhaseESP, Skeleton, TextRadar, VisualRange,
-Search, Nuker, AutoArmor, InventoryCleaner, ChestStealer и подобные.
+Сквозь стены и раскрытие скрытого: Chams, ESP, HoleESP, LogoutSpots, PhaseESP, Search, Skeleton,
+Tracers, Tunnels, ViewClip, VoidESP, Xray, EntityList, Map, TextRadar, VisualRange, StashFinder.
+Служебное и внешние сервисы: AntiCheat, Baritone, Discord, IRC, Crypto, WebhookNotifs.
+Автоматизация, чат и пакеты: Announcer, AntiAFK, AntiAim, AntiCyrillic, AntiQuit, AutoReconnect,
+AutoSign, ChestSearchBar, CoordLogger, Heaven, NoPacketKick, NoRotate, Spammer. Все модули
+категорий COMBAT (35), MOVEMENT (26), EXPLOIT (19) и PLAYER, кроме NameProtect и NoEffects (26).
