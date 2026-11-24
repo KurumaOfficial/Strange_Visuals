@@ -54,9 +54,10 @@ final class GradientConeHatTest {
         var outline = (BooleanSetting) feature.setting("style6outline").orElseThrow();
         var clientColor = (BooleanSetting) feature.setting("style6clientcolor").orElseThrow();
         var color = (ColorSetting) feature.setting("style6color").orElseThrow();
-        assertFalse(height.isVisible());
+        var group = feature.setting("style6").orElseThrow();
+        assertFalse(group.isVisible());
         variant.set(ChinaHatFeature.Variant.STYLE6);
-        assertTrue(height.isVisible());
+        assertTrue(group.isVisible());
         assertEquals(0.3f, height.get());
         assertEquals(0.5f, alpha.get());
         assertTrue(outline.get());

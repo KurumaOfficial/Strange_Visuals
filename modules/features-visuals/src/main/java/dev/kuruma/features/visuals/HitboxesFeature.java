@@ -32,6 +32,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Or Strange Visuals' Boxes ({@link StrangeBoxes}), shown whether or not the hitbox view is on, as
  * in Strange: boxes and glows round the players and mobs in range that the camera sees (ADR-0025).
+ *
+ * <p>The sixth style ({@link CornerHitboxes}, ADR-0100) replaces the hitbox view with whole boxes or
+ * corner strokes, a faint fill and look arrows, in the client colour or its own.
  */
 public final class HitboxesFeature extends Feature implements WorldRender.Listener, dev.kuruma.api.client.Attacks.Listener, PlayerBones {
 
@@ -41,7 +44,10 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     private static final float LINE_WIDTH = 2;
 
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { SOUP, STRANGE, SYSTEM, STYLE6 }
+
+    /** The sixth style's outline: the whole box, or strokes at its corners. */
+    public enum OutlineMode { NORMAL, CORNERS }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
@@ -93,6 +99,18 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final FloatSetting systemFade = settings().in(systemGroup).when(systemImpact::get)
         .steppedFloat("systemfade", 50f, 20f, 80f, 5f);
     private final SystemHitboxes systemBoxes = new SystemHitboxes();
+    // The sixth style's hitboxes, with its defaults.
+    private final GroupSetting style6Group = settings().when(() -> variant.value() == Variant.STYLE6).group("style6");
+    private final EnumSetting<OutlineMode> style6Mode = settings().in(style6Group)
+        .enumValue("style6mode", OutlineMode.class, OutlineMode.NORMAL);
+    private final FloatSetting style6Corner = settings().in(style6Group).when(() -> style6Mode.value() == OutlineMode.CORNERS)
+        .steppedFloat("style6cornerlength", 0.5f, 0.1f, 1.0f, 0.05f);
+    private final BooleanSetting style6Look = settings().in(style6Group).bool("style6looklines", false);
+    private final BooleanSetting style6Fill = settings().in(style6Group).bool("style6fill", true);
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
+    private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFFFFFFFF);
+    private final CornerHitboxes cornerBoxes = new CornerHitboxes();
     private final PlayerMarkers playerMarkers = new PlayerMarkers(settings(), () -> variant.value() == Variant.SYSTEM);
     private dev.kuruma.api.client.Attacks attacks;
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
@@ -206,6 +224,10 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         if (!debug) {
             return;
         }
+        if (variant.value() == Variant.STYLE6) {
+            renderStyle6(minecraft, context);
+            return;
+        }
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
         Entity cameraEntity = minecraft.getCameraEntity();
         boolean custom = colorMode.value() == ColorMode.CUSTOM;
@@ -246,6 +268,53 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
                 WorldDraw.line(lines, pose, eye.x + width, eye.y, eye.z, eye.x + width, eye.y, eye.z + width, red, LINE_WIDTH);
                 WorldDraw.line(lines, pose, eye.x, eye.y, eye.z, eye.x, eye.y, eye.z + width, red, LINE_WIDTH);
                 WorldDraw.line(lines, pose, eye.x, eye.y, eye.z + width, eye.x + width, eye.y, eye.z + width, red, LINE_WIDTH);
+            }
+        }
+    }
+
+    /** The sixth style: visible entities only, nothing while the player is blind; no reddening. */
+    private void renderStyle6(Minecraft minecraft, WorldRender.Context context) {
+        if (minecraft.player != null && minecraft.player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)) {
+            return;
+        }
+        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+        Entity cameraEntity = minecraft.getCameraEntity();
+        int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
+        int line = 0xFF000000 | rgb;
+        boolean corners = style6Mode.value() == OutlineMode.CORNERS;
+        float stroke = CornerHitboxes.cornerStroke(style6Corner.get());
+        Vec3 camera = context.camera();
+        PoseStack.Pose pose = context.pose().last();
+        float partial = context.partialTick();
+        visible.clear();
+        boxes.clear();
+        for (Entity entity : minecraft.level.entitiesForRendering()) {
+            if (!entity.isInvisible() && shown(entity, cameraEntity, firstPerson)
+                && context.frustum().isVisible(entity.getBoundingBox())) {
+                visible.add(entity);
+                Vec3 offset = entity.getPosition(partial).subtract(entity.position()).subtract(camera);
+                boxes.add(entity.getBoundingBox().move(offset));
+            }
+        }
+        if (style6Fill.get()) {
+            VertexConsumer quads = context.buffers().getBuffer(RenderTypes.debugQuads());
+            for (AABB box : boxes) {
+                WorldDraw.fillBox(quads, pose, box, CornerHitboxes.FILL_ALPHA << 24 | rgb);
+            }
+        }
+        VertexConsumer lines = context.buffers().getBuffer(RenderTypes.lines());
+        for (int i = 0; i < visible.size(); i++) {
+            AABB box = boxes.get(i);
+            if (corners) {
+                cornerBoxes.corners(lines, pose, box, line, stroke);
+            } else {
+                WorldDraw.boxLines(lines, pose, box, line, CornerHitboxes.WIDTH);
+            }
+            if (style6Look.get()) {
+                Entity entity = visible.get(i);
+                Vec3 eye = entity.getPosition(partial).add(0, entity.getEyeHeight(), 0).subtract(camera);
+                Vec3 look = entity.getViewVector(partial).scale(CornerHitboxes.ARROW_LENGTH);
+                cornerBoxes.arrow(lines, pose, eye.x, eye.y, eye.z, eye.x + look.x, eye.y + look.y, eye.z + look.z, line);
             }
         }
     }
