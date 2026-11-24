@@ -181,6 +181,46 @@ public final class RuntimeBridge {
         return () -> consumptions.finished(player, kind, name);
     }
 
+    /** The glint pipeline's colour modulator, multiplied by the Glint colour when one is set. */
+    public static org.joml.Vector4f glintColor(com.mojang.blaze3d.pipeline.RenderPipeline pipeline, org.joml.Vector4f color) {
+        if (pipeline == net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+            if (look != null) {
+                color.mul(look.red(), look.green(), look.blue(), 1.0f);
+            }
+        }
+        return color;
+    }
+
+    /**
+     * Before a glint draw opens its render pass: loads the Glint texture if it is not loaded yet,
+     * since loading uploads to the GPU, which is not allowed while a pass is open.
+     */
+    public static void prepareGlint(com.mojang.blaze3d.pipeline.RenderPipeline pipeline) {
+        if (pipeline == net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+            if (look != null) {
+                Minecraft.getInstance().getTextureManager().getTexture(look.texture());
+            }
+        }
+    }
+
+    /** The texture a glint draw samples: the Glint texture (loaded by {@link #prepareGlint}) when one is set. */
+    public static com.mojang.blaze3d.textures.GpuTextureView glintTexture(com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
+                                                                         com.mojang.blaze3d.textures.GpuTextureView view) {
+        if (pipeline != net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            return view;
+        }
+        dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+        return look == null ? view : Minecraft.getInstance().getTextureManager().getTexture(look.texture()).getTextureView();
+    }
+
+    /** The glint pattern's scale, multiplied by the Glint spread when one is set. */
+    public static float glintScale(float scale) {
+        dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+        return look == null ? scale : scale * look.scale();
+    }
+
     /** Lets the client's decorations draw on one player. */
     public static void decoratePlayer(com.mojang.blaze3d.vertex.PoseStack pose,
                                       net.minecraft.client.renderer.SubmitNodeCollector collector, int light,

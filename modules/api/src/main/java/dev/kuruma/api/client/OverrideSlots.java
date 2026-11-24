@@ -22,6 +22,8 @@ public final class OverrideSlots {
      * air they spin flat.
      */
     public static final OverrideSlot<Float> ITEM_PHYSICS = new OverrideSlot<>("item_physics", Float.class);
+    /** The enchantment glint drawn with another texture, tinted and its pattern scaled (Glint). */
+    public static final OverrideSlot<GlintLook> GLINT = new OverrideSlot<>("glint", GlintLook.class);
     /** How the chat handles repeats, history and local display options (ChatHelper). */
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
@@ -144,6 +146,14 @@ public final class OverrideSlots {
      * @param weather whether rain and thunder darken the target
      */
     public record SkyColorValue(int rgb, float blend, boolean weather) {
+    }
+
+    /**
+     * The enchantment glint's look: every draw of vanilla's glint pipeline samples {@code texture}
+     * instead of its own, its colour multiplied by red, green and blue (0 to 1), and the glint
+     * pattern's scale multiplied by {@code scale}.
+     */
+    public record GlintLook(net.minecraft.resources.Identifier texture, float red, float green, float blue, float scale) {
     }
 
     /** Local weather presets with vanilla rain and thunder gradients. */
