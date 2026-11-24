@@ -761,5 +761,17 @@
   "setting.zoom.style6fov.name": "Starting FOV",
   "setting.zoom.style6fov.desc": "Field of view on the press, no wider than your own; the wheel moves it down to 5°",
   "setting.chathelper.fixlayout.name": "Command layout fix",
-  "setting.chathelper.fixlayout.desc": "A command typed in the Russian layout (/ыуерщьу) is sent as typed in the English one (/sethome)"
+  "setting.chathelper.fixlayout.desc": "A command typed in the Russian layout (/ыуерщьу) is sent as typed in the English one (/sethome)",
+  "setting.nofire.variant.option.style6": "Pulse",
+  "setting.nofire.style6tweaks.name": "Tweaks",
+  "setting.nofire.style6tweaks.desc": "What to hide: weather, shake, fire, totem, scoreboard, boss bar, black hearts, bubbles, glow",
+  "setting.nofire.style6tweaks.option.weather": "Weather",
+  "setting.nofire.style6tweaks.option.hurt_shake": "Hurt shake",
+  "setting.nofire.style6tweaks.option.fire": "Fire overlay",
+  "setting.nofire.style6tweaks.option.totem": "Totem animation",
+  "setting.nofire.style6tweaks.option.scoreboard": "Scoreboard",
+  "setting.nofire.style6tweaks.option.boss_bar": "Boss bar",
+  "setting.nofire.style6tweaks.option.wither_hearts": "Black hearts",
+  "setting.nofire.style6tweaks.option.bubbles": "Air bubbles",
+  "setting.nofire.style6tweaks.option.player_glow": "Player glow"
 }

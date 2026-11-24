@@ -761,5 +761,17 @@
   "setting.zoom.style6fov.name": "Стартовый FOV",
   "setting.zoom.style6fov.desc": "Поле зрения при нажатии, не шире своего; колесо меняет его до 5°",
   "setting.chathelper.fixlayout.name": "Фикс раскладки команд",
-  "setting.chathelper.fixlayout.desc": "Команда, набранная в русской раскладке (/ыуерщьу), отправится как набранная в английской (/sethome)"
+  "setting.chathelper.fixlayout.desc": "Команда, набранная в русской раскладке (/ыуерщьу), отправится как набранная в английской (/sethome)",
+  "setting.nofire.variant.option.style6": "Pulse",
+  "setting.nofire.style6tweaks.name": "Твики",
+  "setting.nofire.style6tweaks.desc": "Что скрыть: погоду, тряску, огонь, тотем, скорборд, боссбар, чёрные сердца, пузырьки, свечение",
+  "setting.nofire.style6tweaks.option.weather": "Погода",
+  "setting.nofire.style6tweaks.option.hurt_shake": "Тряска урона",
+  "setting.nofire.style6tweaks.option.fire": "Оверлей огня",
+  "setting.nofire.style6tweaks.option.totem": "Анимация тотема",
+  "setting.nofire.style6tweaks.option.scoreboard": "Скорборд",
+  "setting.nofire.style6tweaks.option.boss_bar": "Боссбар",
+  "setting.nofire.style6tweaks.option.wither_hearts": "Черные сердца",
+  "setting.nofire.style6tweaks.option.bubbles": "Пузырьки воздуха",
+  "setting.nofire.style6tweaks.option.player_glow": "Свечение игроков"
 }

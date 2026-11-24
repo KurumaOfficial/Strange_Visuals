@@ -12,11 +12,13 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -31,11 +33,16 @@ import java.util.function.Consumer;
  * overlay switches never took effect - their names were compared in a broken encoding; here they
  * do.) Linken's {@code NoRender} adds the world's particles, worn armour and the dimming behind
  * container screens, off by default here so saved settings look as before. The feature keeps its
- * id {@code nofire} so saved settings stay.
+ * id {@code nofire} so saved settings stay. The sixth style's Render Tweaks (ADR-0100) choose from
+ * nine at once: weather, hurt shake, fire, totem, scoreboard, boss bar, withered hearts, underwater
+ * bubbles and player glow.
  */
 public final class NoRenderFeature extends Feature {
 
-    public enum Variant { CUSTOM, SYSTEM }
+    public enum Variant { CUSTOM, SYSTEM, STYLE6 }
+
+    /** The sixth style's Render Tweaks, in its order. */
+    public enum Tweak { WEATHER, HURT_SHAKE, FIRE, TOTEM, SCOREBOARD, BOSS_BAR, WITHER_HEARTS, BUBBLES, PLAYER_GLOW }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.CUSTOM);
     private final BooleanSetting hide = settings().when(this::custom).bool("hidefire", false);
@@ -52,7 +59,10 @@ public final class NoRenderFeature extends Feature {
     private final BooleanSetting containerBackground = settings().bool("containerbackground", false);
     private final BooleanSetting waterOverlay = settings().bool("wateroverlay", false);
 
-    private final GroupSetting system = settings().when(() -> !custom()).group("system");
+    private final MultiSelectSetting<Tweak> tweaks = settings().when(() -> variant.value() == Variant.STYLE6)
+        .multiSelect("style6tweaks", Tweak.class, List.of(Tweak.values()), List.of(Tweak.WEATHER, Tweak.HURT_SHAKE, Tweak.FIRE,
+            Tweak.TOTEM, Tweak.WITHER_HEARTS, Tweak.BUBBLES, Tweak.PLAYER_GLOW));
+    private final GroupSetting system = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
     private final BooleanSetting systemFire = settings().in(system).bool("systemfire", true);
     private final BooleanSetting systemScoreboard = settings().in(system).bool("systemscoreboard", true);
     private final BooleanSetting systemHurt = settings().in(system).bool("systemhurt", true);
@@ -100,6 +110,41 @@ public final class NoRenderFeature extends Feature {
         overrides = null;
     }
 
+    /** The overlays the sixth style's tweaks hide, besides the shared ones in {@code effects}. */
+    static EnumSet<OverlayEffect> style6Effects(Set<Tweak> chosen, EnumSet<OverlayEffect> effects) {
+        if (chosen.contains(Tweak.WEATHER)) {
+            effects.add(OverlayEffect.WEATHER);
+        }
+        if (chosen.contains(Tweak.TOTEM)) {
+            effects.add(OverlayEffect.TOTEM_ACTIVATION);
+        }
+        if (chosen.contains(Tweak.SCOREBOARD)) {
+            effects.add(OverlayEffect.SCOREBOARD);
+        }
+        if (chosen.contains(Tweak.BOSS_BAR)) {
+            effects.add(OverlayEffect.BOSS_BARS);
+        }
+        if (chosen.contains(Tweak.WITHER_HEARTS)) {
+            effects.add(OverlayEffect.WITHER_HEARTS);
+        }
+        if (chosen.contains(Tweak.BUBBLES)) {
+            effects.add(OverlayEffect.UNDERWATER_PARTICLES);
+        }
+        if (chosen.contains(Tweak.PLAYER_GLOW)) {
+            effects.add(OverlayEffect.PLAYER_GLOW);
+        }
+        return effects;
+    }
+
+    private void style6(EnumSet<OverlayEffect> effects) {
+        Set<Tweak> chosen = EnumSet.noneOf(Tweak.class);
+        chosen.addAll(tweaks.value().selected());
+        style6Effects(chosen, effects);
+        overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(chosen.contains(Tweak.FIRE), 0f, 1f));
+        overrides.set(OverrideSlots.HIDDEN_OVERLAYS, new HiddenOverlays(false, chosen.contains(Tweak.HURT_SHAKE), false, false,
+            chosen.contains(Tweak.SCOREBOARD), effects));
+    }
+
     private void apply() {
         if (overrides == null) {
             return;
@@ -119,6 +164,10 @@ public final class NoRenderFeature extends Feature {
         }
         if (waterOverlay.get()) {
             effects.add(OverlayEffect.WATER_OVERLAY);
+        }
+        if (variant.value() == Variant.STYLE6) {
+            style6(effects);
+            return;
         }
         if (custom()) {
             overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(hide.get(), offsetY.get(), alpha.get()));

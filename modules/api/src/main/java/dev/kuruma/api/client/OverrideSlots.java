@@ -275,6 +275,12 @@ public final class OverrideSlots {
         ARMOR,
         /** The dimming behind container screens in the world. */
         CONTAINER_BACKGROUND,
+        /** Weather as if clear: no rain or snow, clear sky, no lightning flash (the sixth style's tweak). */
+        WEATHER,
+        /** The withered hearts of the player's health bar shown as ordinary ones. */
+        WITHER_HEARTS,
+        /** Underwater bubbles, bubble columns, currents and underwater motes not created. */
+        UNDERWATER_PARTICLES,
         /** The water texture over the view while the camera is under water (Pulse's NoFluid overlay). */
         WATER_OVERLAY
     }

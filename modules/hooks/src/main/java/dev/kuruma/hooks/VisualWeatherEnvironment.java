@@ -35,8 +35,14 @@ public final class VisualWeatherEnvironment implements WeatherAccess {
     }
 
     public static VisualWeather active(Level level) {
-        VisualWeather weather = RuntimeBridge.override(OverrideSlots.VISUAL_WEATHER);
+        VisualWeather weather = selected();
         return weather != null && level instanceof ClientLevel && level.canHaveWeather() ? weather : null;
+    }
+
+    /** The local weather chosen: clear while weather is hidden, else the feature's, else none. */
+    public static VisualWeather selected() {
+        return RuntimeBridge.hideVanillaOverlay(OverrideSlots.OverlayEffect.WEATHER)
+            ? VisualWeather.CLEAR : RuntimeBridge.override(OverrideSlots.VISUAL_WEATHER);
     }
 
     public static WeatherAccess weatherAccess(EnvironmentAttributeSystem.Builder builder, WeatherAccess vanilla) {

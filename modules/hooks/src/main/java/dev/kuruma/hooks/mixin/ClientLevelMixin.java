@@ -49,7 +49,7 @@ abstract class ClientLevelMixin implements VisualWeatherEnvironment.Provider {
     @Inject(method = "tick", at = @At("TAIL"))
     private void kuruma$tickWeatherEnvironment(BooleanSupplier hasTime, CallbackInfo callbackInfo) {
         if (kuruma$weatherEnvironment != null) {
-            if (RuntimeBridge.override(OverrideSlots.VISUAL_WEATHER) == null) {
+            if (VisualWeatherEnvironment.selected() == null) {
                 kuruma$weatherEnvironment = null;
             } else {
                 kuruma$weatherEnvironment.invalidateTickCache();
@@ -62,6 +62,13 @@ abstract class ClientLevelMixin implements VisualWeatherEnvironment.Provider {
     private long kuruma$tickStoredDayTime(ClientLevel.ClientLevelData data, Operation<Long> original) {
         return RuntimeBridge.override(OverrideSlots.DAY_TIME) == null
             ? original.call(data) : ((ClientLevelDataAccessor) data).kuruma$storedDayTime();
+    }
+
+    @Inject(method = "setSkyFlashTime", at = @At("HEAD"), cancellable = true)
+    private void kuruma$noSkyFlash(int ticks, CallbackInfo callbackInfo) {
+        if (ticks > 0 && RuntimeBridge.hideVanillaOverlay(OverrideSlots.OverlayEffect.WEATHER)) {
+            callbackInfo.cancel();
+        }
     }
 
     @Inject(method = "removeEntity", at = @At("HEAD"))
