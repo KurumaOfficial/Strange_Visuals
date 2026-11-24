@@ -44,16 +44,16 @@ class HandTweaksFeatureTest {
     @Test
     void mirrorsTheRenderedRightPoseAndResetsBothSidesOnlyOnActivation() {
         var feature = new HandTweaksFeature();
-        ((BooleanSetting) feature.setting("systemviewmodel").orElseThrow()).set(true);
-        var mirror = (BooleanSetting) feature.setting("systemmirror").orElseThrow();
-        var rightX = (FloatSetting) feature.setting("systemrightx").orElseThrow();
-        var leftX = (FloatSetting) feature.setting("systemleftx").orElseThrow();
-        var rightSize = (FloatSetting) feature.setting("systemrightsize").orElseThrow();
+        ((BooleanSetting) feature.setting("style4viewmodel").orElseThrow()).set(true);
+        var mirror = (BooleanSetting) feature.setting("style4mirror").orElseThrow();
+        var rightX = (FloatSetting) feature.setting("style4rightx").orElseThrow();
+        var leftX = (FloatSetting) feature.setting("style4leftx").orElseThrow();
+        var rightSize = (FloatSetting) feature.setting("style4rightsize").orElseThrow();
         rightX.set(0.4f);
         leftX.set(0.7f);
         rightSize.set(2.4f);
-        ((FloatSetting) feature.setting("systemrightyaw").orElseThrow()).set(45f);
-        ((FloatSetting) feature.setting("systemrightroll").orElseThrow()).set(15f);
+        ((FloatSetting) feature.setting("style4rightyaw").orElseThrow()).set(45f);
+        ((FloatSetting) feature.setting("style4rightroll").orElseThrow()).set(15f);
 
         var right = new PoseStack();
         var left = new PoseStack();
@@ -72,7 +72,7 @@ class HandTweaksFeatureTest {
         assertEquals(0.7f, left.last().pose().m30(), 1e-6f);
         assertEquals(1f, left.last().pose().determinant(), 1e-6f);
 
-        var reset = (ActionSetting) feature.setting("systemmodelreset").orElseThrow();
+        var reset = (ActionSetting) feature.setting("style4modelreset").orElseThrow();
         assertFalse(reset.isPersistent());
         reset.reset();
         assertEquals(0.4f, rightX.get());
@@ -97,7 +97,7 @@ class HandTweaksFeatureTest {
         assertEquals(30f, feature.setting("mainhandyaw").orElseThrow().value());
         assertFalse(feature.setting("mainhandx").orElseThrow().isVisible());
 
-        ((BooleanSetting) feature.setting("systemviewmodel").orElseThrow()).set(true);
+        ((BooleanSetting) feature.setting("style4viewmodel").orElseThrow()).set(true);
         var left = feature.editablePose(InteractionHand.OFF_HAND, HumanoidArm.LEFT);
         var right = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
         left.place(-0.4f, 0.2f);
@@ -110,20 +110,20 @@ class HandTweaksFeatureTest {
     }
 
     @Test
-    void linkenEditorRestoresCollapsedAxisAndPunchyKeepsItsOwnPose() {
+    void style5EditorRestoresCollapsedAxisAndPunchyKeepsItsOwnPose() {
         var feature = new HandTweaksFeature();
         @SuppressWarnings("unchecked")
         var mode = (Setting<HandTweaksFeature.ViewModelMode>) feature.setting("viewmodelmode").orElseThrow();
-        mode.set(HandTweaksFeature.ViewModelMode.LINKEN);
+        mode.set(HandTweaksFeature.ViewModelMode.STYLE5);
         var pose = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
-        ((FloatSetting) feature.setting("linkenmainscalex").orElseThrow()).set(0);
+        ((FloatSetting) feature.setting("style5mainscalex").orElseThrow()).set(0);
         pose.resize(1, 0);
         pose.depth(1);
         pose.place(0.2f, 0.35f);
         assertEquals(0.05f, pose.size());
         assertEquals(0.05f, pose.z());
-        assertEquals(-0.2f, feature.setting("linkenmainx").orElseThrow().value());
-        assertEquals(1f, feature.setting("linkenmainscaley").orElseThrow().value());
+        assertEquals(-0.2f, feature.setting("style5mainx").orElseThrow().value());
+        assertEquals(1f, feature.setting("style5mainscaley").orElseThrow().value());
         mode.set(HandTweaksFeature.ViewModelMode.PUNCHY);
         var punchy = feature.editablePose(InteractionHand.MAIN_HAND, HumanoidArm.RIGHT);
         assertEquals(0f, punchy.x());

@@ -10,7 +10,7 @@ import net.minecraft.world.inventory.Slot;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Strange Visuals' item scroller ({@link OverrideSlots#ITEM_SCROLLER}): scrolling over a stack, a
+ * Style 2's item scroller ({@link OverrideSlots#ITEM_SCROLLER}): scrolling over a stack, a
  * shift-click and every new stack under a shift-drag move the stack as a shift-click does, at most
  * once per the chosen delay for scrolls and drags. Client thread.
  */

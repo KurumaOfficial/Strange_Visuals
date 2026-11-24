@@ -30,7 +30,7 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * Strange Visuals' shader themes painted into whatever was just drawn white, as its cosmos
+ * Style 2's shader themes painted into whatever was just drawn white, as its cosmos
  * composite does: the scene is kept, the shape is drawn in {@link #MASK_FILL} (plain white, depth
  * tested, nothing blended), the screen is kept again and put back, the change between the two
  * becomes a soft mask, and the theme is painted through that mask - stars, the theme's field and a
@@ -41,7 +41,7 @@ import org.lwjgl.system.MemoryStack;
  *
  * <p>For the first-person hand, {@link #begin()} before vanilla draws it and {@link #endHand(Look)}
  * or {@link #endGlass(Glass)} after: the mask is also where the hand's depth (vanilla clears it for
- * the hand) is not the cleared one. Glass is Strange's liquid glass: the scene behind blurred by a
+ * the hand) is not the cleared one. Glass is style 2's liquid glass: the scene behind blurred by a
  * dual Kawase blur, its saturation set, tinted, with an edge glow and a slight refraction.
  */
 public final class Cosmos {
@@ -57,7 +57,7 @@ public final class Cosmos {
                        boolean pulseOnly, float maskAlpha) {
     }
 
-    /** Strange's liquid glass: blur offset and levels, saturation, tint and its strength, edge glow, and the glow's colour and strength. */
+    /** Style 2's liquid glass: blur offset and levels, saturation, tint and its strength, edge glow, and the glow's colour and strength. */
     public record Glass(float blurRadius, int blurLevels, float saturation, int tint, float tintStrength, float edgeGlow,
                         int glowColor, float glowStrength) {
     }
@@ -221,7 +221,7 @@ public final class Cosmos {
         }
     }
 
-    /** Strange's liquid glass in place of the hand drawn since {@link #begin()}. */
+    /** Style 2's liquid glass in place of the hand drawn since {@link #begin()}. */
     public static void endGlass(Glass glass) {
         RenderTarget target = mask(true);
         if (target == null) {
@@ -242,7 +242,7 @@ public final class Cosmos {
             device.createCommandEncoder().writeToBuffer(glassUniform.slice(), builder.get());
         }
         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        // As Strange's textures: the nearest texel when shrinking, blended when growing, wrapping.
+        // As style 2's textures: the nearest texel when shrinking, blended when growing, wrapping.
         GpuSampler smooth = RenderSystem.getSamplerCache().getSampler(com.mojang.blaze3d.textures.AddressMode.REPEAT,
             com.mojang.blaze3d.textures.AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
         try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "kuruma glass", target.getColorTextureView(),
@@ -258,7 +258,7 @@ public final class Cosmos {
 
     /**
      * The dual Kawase blur of the kept scene: {@code levels} halvings and back, then up to full size,
-     * each pass reading its source at the offset in the source's own texels. Sampled as Strange's
+     * each pass reading its source at the offset in the source's own texels. Sampled as style 2's
      * textures were: the nearest texel when shrinking, blended when growing, wrapping at the edges.
      */
     private static GpuTextureView blur(RenderTarget target, int levels, float offset) {
@@ -410,18 +410,18 @@ public final class Cosmos {
 
     /**
      * Paints {@code theme} into the shape of {@code shape} (its alpha) over the box at {@code x, y}
-     * of {@code width} by {@code height} GUI units, as Strange's GPS marker, and draws it in its
+     * of {@code width} by {@code height} GUI units, as style 2's GPS marker, and draws it in its
      * place among the GUI: what the GUI draws later lies over it, what it drew before lies under it.
-     * The field is the one Strange paints over the whole screen, seen through the shape, with the
+     * The field is the one style 2 paints over the whole screen, seen through the shape, with the
      * reference's scales for a marker (finer the smaller the marker is on screen). It is painted
-     * now into a texture of the screen pixels the box covers and laid over the GUI as Strange lays
+     * now into a texture of the screen pixels the box covers and laid over the GUI as style 2 lays
      * it over the scene: mixed in by the shape, or, for pulse themes, added on - which is the same
      * but where a pulse theme's half-covered edge pixels would brighten a near-white background past
      * white, there the sum stops at white.
      *
      * @param alpha how much of the shape is painted, 0-1
      */
-    public static void guiMarker(GuiGraphics graphics, dev.kuruma.api.anim.StrangeShaderTheme theme, GuiTexture shape,
+    public static void guiMarker(GuiGraphics graphics, dev.kuruma.api.anim.Style2ShaderTheme theme, GuiTexture shape,
                                  float x, float y, float width, float height, float alpha) {
         GpuTextureView mask = shape.view();
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();

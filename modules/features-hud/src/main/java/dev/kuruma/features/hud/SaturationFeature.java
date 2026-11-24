@@ -11,7 +11,7 @@ import dev.kuruma.api.setting.ColorSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
-/** Strange Visuals' Saturation HUD: the player's saturation as food icons over the food bar. */
+/** Style 2's Saturation HUD: the player's saturation as food icons over the food bar. */
 public final class SaturationFeature extends Feature implements SaturationView {
 
     private final BooleanSetting showNumber = settings().bool("shownumber", true);

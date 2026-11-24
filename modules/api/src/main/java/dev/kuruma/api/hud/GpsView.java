@@ -53,15 +53,15 @@ public interface GpsView extends HudView {
     float distance();
 
     /**
-     * Strange Visuals' marker, when the feature is set to it: then it is all the element draws, with
-     * no arrow and no SOUP marker. {@code null} for SOUP's look.
+     * Style 2's marker, when the feature is set to it: then it is all the element draws, with
+     * no arrow and no style 1 marker. {@code null} for style 1's look.
      */
-    default StrangeMarker strangeMarker() {
+    default Style2Marker style2Marker() {
         return null;
     }
 
     /**
-     * Strange Visuals' GPS marker this frame.
+     * Style 2's GPS marker this frame.
      *
      * @param x the marker's centre in GUI units, already kept inside the screen
      * @param y as {@code x}
@@ -72,8 +72,8 @@ public interface GpsView extends HudView {
      * @param theme the shader theme it is painted with, or {@code null} for the plain colour
      * @param label the distance to show, in whole blocks
      */
-    record StrangeMarker(float x, float y, boolean edge, float size, int color,
-                         dev.kuruma.api.anim.StrangeShaderTheme theme, String label) {
+    record Style2Marker(float x, float y, boolean edge, float size, int color,
+                         dev.kuruma.api.anim.Style2ShaderTheme theme, String label) {
     }
 
     /** Named points visible from the camera, independent of the single GPS target. */

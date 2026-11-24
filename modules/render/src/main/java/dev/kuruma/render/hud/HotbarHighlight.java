@@ -9,7 +9,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 
 /**
- * Linken's {@code ItemHelper}: a square over a hot bar item that matters in a fight, pulsing once
+ * Style 5's {@code ItemHelper}: a square over a hot bar item that matters in a fight, pulsing once
  * a second between clear and 180 of 255 - enchanted golden apples yellow, golden apples white,
  * potions of healing (any kind) red. Every HUD style's hot bar draws it after the item.
  */

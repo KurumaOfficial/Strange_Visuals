@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.Easing;
@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  * The reference's JumpCircles: each jump leaves a glowing ring on the ground that grows in, stays,
  * fades out and turns slowly meanwhile. The ring is one of four textures added onto the scene,
  * coloured by the accent or by custom colours, as one flowing colour or running round its corners.
- * Or Strange Visuals' JumpCircle ({@link StrangeJumpCircles}): a spinning circle and a ground scan, on
+ * Or style 2's JumpCircle ({@link Style2JumpCircles}): a spinning circle and a ground scan, on
  * a jump, a totem pop or a kill.
  */
 public final class JumpCirclesFeature extends Feature implements WorldRender.Listener {
@@ -51,14 +51,14 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public enum AnimationType { FADE, SCALE, BOTH }
 
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { STYLE1, STYLE2, STYLE4 }
 
-    public enum SystemMode { PARTICLES, WAVES }
+    public enum Style4Mode { PARTICLES, WAVES }
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
-    private final BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
-    private final GroupSetting colors = settings().when(soup).group("colors");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
+    private final BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
+    private final GroupSetting colors = settings().when(style1).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -66,74 +66,74 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting appearance = settings().when(soup).group("appearance");
+    private final GroupSetting appearance = settings().when(style1).group("appearance");
     private final EnumSetting<RingTexture> circleStyle = settings().in(appearance).enumValue("circlestyle", RingTexture.class, RingTexture.DEFAULT);
     private final EnumSetting<AnimationType> animationType = settings().in(appearance).enumValue("animationtype", AnimationType.class, AnimationType.BOTH);
-    private final GroupSetting duration = settings().when(soup).group("duration");
+    private final GroupSetting duration = settings().when(style1).group("duration");
     private final FloatSetting appearDuration = settings().in(duration).floating("appearduration", 1.0f, 0.1f, 3.0f);
     private final FloatSetting existDuration = settings().in(duration).floating("existduration", 1.5f, 0.1f, 3.0f);
     private final FloatSetting disappearDuration = settings().in(duration).floating("disappearduration", 1.0f, 0.1f, 3.0f);
-    private final GroupSetting animation = settings().when(soup).group("animation");
+    private final GroupSetting animation = settings().when(style1).group("animation");
     private final EnumSetting<Easing> appearEasing = settings().in(animation).enumValue("appearinterpolation", Easing.class, Easing.BOUNCE);
     private final EnumSetting<Easing> disappearEasing = settings().in(animation).enumValue("disappearinterpolation", Easing.class, Easing.SMOOTH);
     private final FloatSetting rotateSpeed = settings().in(animation).floating("rotatespeed", 2.0f, 0.5f, 5.0f);
     private final FloatSetting circleScale = settings().in(animation).floating("circlescale", 1.0f, 0.5f, 3.0f);
-    // Strange Visuals' JumpCircle, with its defaults.
-    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
-    private final EnumSetting<StrangeJumpCircles.Effect> effect = settings().in(strangeGroup)
-        .enumValue("effect", StrangeJumpCircles.Effect.class, StrangeJumpCircles.Effect.BOTH);
-    private final BooleanSetting jumpTrigger = settings().in(strangeGroup).bool("triggerjump", true);
-    private final BooleanSetting onTotem = settings().in(strangeGroup).bool("triggertotem", true);
-    private final BooleanSetting onKill = settings().in(strangeGroup).bool("triggerkill", false);
-    private final ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
-    private final ColorSetting strangeAccent = settings().in(strangeGroup).color("strangeaccent", 0xFFFFFFFF);
-    private final BooleanSetting shaderColors = settings().in(strangeGroup).bool("shadercolors", false);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaderColors::get)
-        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
-    private final FloatSetting strangeRadius = settings().in(strangeGroup)
-        .when(() -> effect.value() != StrangeJumpCircles.Effect.SCAN).floating("strangeradius", 1.0f, 0.55f, 2.5f);
-    private final BooleanSupplier scanShown = () -> effect.value() != StrangeJumpCircles.Effect.CIRCLE;
-    private final FloatSetting scanRadius = settings().in(strangeGroup).when(scanShown).floating("scanradius", 14, 6, 28);
-    private final FloatSetting scanWidth = settings().in(strangeGroup).when(scanShown).floating("scanwidth", 1.4f, 0.4f, 3.5f);
-    private final FloatSetting scanLifetime = settings().in(strangeGroup).when(scanShown).floating("scanlifetime", 1.2f, 0.5f, 3.0f);
-    private final IntSetting scanSegments = settings().in(strangeGroup).when(scanShown).integer("scansegments", 56, 24, 96);
-    private final FloatSetting scanWave = settings().in(strangeGroup).when(scanShown).floating("scanwave", 0.18f, 0.0f, 0.6f);
-    private final StrangeJumpCircles strangeCircles = new StrangeJumpCircles();
-    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
-    private final EnumSetting<SystemMode> systemMode = settings().in(systemGroup)
-        .enumValue("systemmode", SystemMode.class, SystemMode.PARTICLES);
-    private final BooleanSupplier systemStars = () -> systemMode.value() == SystemMode.PARTICLES;
-    private final BooleanSupplier systemWave = () -> systemMode.value() == SystemMode.WAVES;
-    private final IntSetting systemCount = settings().in(systemGroup).when(systemStars).integer("systemcount", 30, 5, 50);
-    private final FloatSetting systemSize = settings().in(systemGroup).when(systemStars)
-        .floating("systemsize", 0.3f, 0.05f, 0.5f, 2);
-    private final FloatSetting systemLifetime = settings().in(systemGroup).when(systemStars)
-        .floating("systemlifetime", 2f, 0.5f, 5f, 1);
-    private final FloatSetting systemSpeed = settings().in(systemGroup).when(systemStars)
-        .floating("systemspeed", 0.1f, 0.05f, 0.5f, 2);
-    private final BooleanSetting systemRainbow = settings().in(systemGroup).when(systemStars).bool("systemrainbow", false);
-    private final ColorSetting systemStarColor = settings().in(systemGroup).when(systemStars).color("systemstarcolor", 0xFF64C8FF);
-    private final ColorSetting systemWaveColor = settings().in(systemGroup).when(systemWave).color("systemwavecolor", 0xFF55AAFF);
-    private final FloatSetting systemDuration = settings().in(systemGroup).when(systemWave)
-        .steppedFloat("systemduration", 1000f, 300f, 1500f, 100f);
-    private final IntSetting systemRadius = settings().in(systemGroup).when(systemWave).integer("systemradius", 8, 3, 10);
-    private final FloatSetting systemWidth = settings().in(systemGroup).when(systemWave)
-        .steppedFloat("systemwidth", 2f, 0.5f, 3f, 0.5f);
-    private final BooleanSetting systemGlow = settings().in(systemGroup).when(systemWave).bool("systemglow", false);
-    private final FloatSetting systemAppear = settings().in(systemGroup).when(systemWave)
-        .steppedFloat("systemappear", 150f, 50f, 500f, 50f);
-    private final FloatSetting systemDisappear = settings().in(systemGroup).when(systemWave)
-        .steppedFloat("systemdisappear", 300f, 100f, 800f, 50f);
-    private final SystemParticles systemParticles = new SystemParticles();
-    private final SystemJumpWaves systemWaves = new SystemJumpWaves();
-    private ClientLevel systemLevel;
+    // Style 2's JumpCircle, with its defaults.
+    private final GroupSetting style2Group = settings().when(style2).group("style2");
+    private final EnumSetting<Style2JumpCircles.Effect> effect = settings().in(style2Group)
+        .enumValue("effect", Style2JumpCircles.Effect.class, Style2JumpCircles.Effect.BOTH);
+    private final BooleanSetting jumpTrigger = settings().in(style2Group).bool("triggerjump", true);
+    private final BooleanSetting onTotem = settings().in(style2Group).bool("triggertotem", true);
+    private final BooleanSetting onKill = settings().in(style2Group).bool("triggerkill", false);
+    private final ColorSetting style2Color = settings().in(style2Group).color("style2color", 0xFF83A6E8);
+    private final ColorSetting style2Accent = settings().in(style2Group).color("style2accent", 0xFFFFFFFF);
+    private final BooleanSetting shaderColors = settings().in(style2Group).bool("shadercolors", false);
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().in(style2Group).when(shaderColors::get)
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final FloatSetting style2Radius = settings().in(style2Group)
+        .when(() -> effect.value() != Style2JumpCircles.Effect.SCAN).floating("style2radius", 1.0f, 0.55f, 2.5f);
+    private final BooleanSupplier scanShown = () -> effect.value() != Style2JumpCircles.Effect.CIRCLE;
+    private final FloatSetting scanRadius = settings().in(style2Group).when(scanShown).floating("scanradius", 14, 6, 28);
+    private final FloatSetting scanWidth = settings().in(style2Group).when(scanShown).floating("scanwidth", 1.4f, 0.4f, 3.5f);
+    private final FloatSetting scanLifetime = settings().in(style2Group).when(scanShown).floating("scanlifetime", 1.2f, 0.5f, 3.0f);
+    private final IntSetting scanSegments = settings().in(style2Group).when(scanShown).integer("scansegments", 56, 24, 96);
+    private final FloatSetting scanWave = settings().in(style2Group).when(scanShown).floating("scanwave", 0.18f, 0.0f, 0.6f);
+    private final Style2JumpCircles style2Circles = new Style2JumpCircles();
+    private final GroupSetting style4Group = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
+    private final EnumSetting<Style4Mode> style4Mode = settings().in(style4Group)
+        .enumValue("style4mode", Style4Mode.class, Style4Mode.PARTICLES);
+    private final BooleanSupplier style4Stars = () -> style4Mode.value() == Style4Mode.PARTICLES;
+    private final BooleanSupplier style4Wave = () -> style4Mode.value() == Style4Mode.WAVES;
+    private final IntSetting style4Count = settings().in(style4Group).when(style4Stars).integer("style4count", 30, 5, 50);
+    private final FloatSetting style4Size = settings().in(style4Group).when(style4Stars)
+        .floating("style4size", 0.3f, 0.05f, 0.5f, 2);
+    private final FloatSetting style4Lifetime = settings().in(style4Group).when(style4Stars)
+        .floating("style4lifetime", 2f, 0.5f, 5f, 1);
+    private final FloatSetting style4Speed = settings().in(style4Group).when(style4Stars)
+        .floating("style4speed", 0.1f, 0.05f, 0.5f, 2);
+    private final BooleanSetting style4Rainbow = settings().in(style4Group).when(style4Stars).bool("style4rainbow", false);
+    private final ColorSetting style4StarColor = settings().in(style4Group).when(style4Stars).color("style4starcolor", 0xFF64C8FF);
+    private final ColorSetting style4WaveColor = settings().in(style4Group).when(style4Wave).color("style4wavecolor", 0xFF55AAFF);
+    private final FloatSetting style4Duration = settings().in(style4Group).when(style4Wave)
+        .steppedFloat("style4duration", 1000f, 300f, 1500f, 100f);
+    private final IntSetting style4Radius = settings().in(style4Group).when(style4Wave).integer("style4radius", 8, 3, 10);
+    private final FloatSetting style4Width = settings().in(style4Group).when(style4Wave)
+        .steppedFloat("style4width", 2f, 0.5f, 3f, 0.5f);
+    private final BooleanSetting style4Glow = settings().in(style4Group).when(style4Wave).bool("style4glow", false);
+    private final FloatSetting style4Appear = settings().in(style4Group).when(style4Wave)
+        .steppedFloat("style4appear", 150f, 50f, 500f, 50f);
+    private final FloatSetting style4Disappear = settings().in(style4Group).when(style4Wave)
+        .steppedFloat("style4disappear", 300f, 100f, 800f, 50f);
+    private final Style4Particles style4Particles = new Style4Particles();
+    private final Style4JumpWaves style4Waves = new Style4JumpWaves();
+    private ClientLevel style4Level;
     private Overrides overrides;
     private final TotemPops.Listener popListener = this::popped;
     private final Attacks.Listener killListener = new Attacks.Listener() {
         @Override
         public void landed(Attacks.Hit hit) {
-            if (variant.value() == Variant.STRANGE && onKill.get() && hit.killed()) {
-                strangeCircles.spawn(hit.target().position().add(0.0, 0.04, 0.0), look());
+            if (variant.value() == Variant.STYLE2 && onKill.get() && hit.killed()) {
+                style2Circles.spawn(hit.target().position().add(0.0, 0.04, 0.0), look());
             }
         }
     };
@@ -189,19 +189,19 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         pops = null;
         attacks = null;
         circles.clear();
-        strangeCircles.clear();
-        resetSystem(null);
+        style2Circles.clear();
+        resetStyle4(null);
     }
 
-    private StrangeJumpCircles.Look look() {
-        return new StrangeJumpCircles.Look(effect.value(), strangeColor.get(), strangeAccent.get(),
-            shaderColors.get() ? shaderTheme.value() : null, strangeRadius.get(), scanRadius.get(), scanWidth.get(),
+    private Style2JumpCircles.Look look() {
+        return new Style2JumpCircles.Look(effect.value(), style2Color.get(), style2Accent.get(),
+            shaderColors.get() ? shaderTheme.value() : null, style2Radius.get(), scanRadius.get(), scanWidth.get(),
             scanLifetime.get(), scanSegments.get(), scanWave.get());
     }
 
     private boolean popped(Entity entity) {
-        if (variant.value() == Variant.STRANGE && onTotem.get() && entity != null) {
-            strangeCircles.spawn(entity.position().add(0.0, 0.04, 0.0), look());
+        if (variant.value() == Variant.STYLE2 && onTotem.get() && entity != null) {
+            style2Circles.spawn(entity.position().add(0.0, 0.04, 0.0), look());
         }
         return false;
     }
@@ -209,27 +209,27 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     private void jumped() {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (variant.value() == Variant.SYSTEM) {
+        if (variant.value() == Variant.STYLE4) {
             if (player == null || minecraft.level == null || player.isSpectator()) {
                 return;
             }
-            if (systemLevel != minecraft.level) {
-                resetSystem(minecraft.level);
+            if (style4Level != minecraft.level) {
+                resetStyle4(minecraft.level);
             }
-            int amount = EffectLimits.of(overrides).particles(systemCount.get());
+            int amount = EffectLimits.of(overrides).particles(style4Count.get());
             if (amount > 0) {
-                if (systemStars.getAsBoolean()) {
-                    systemParticles.launchRing(player.getX(), player.getY(), player.getZ(), amount, systemSpeed.get());
+                if (style4Stars.getAsBoolean()) {
+                    style4Particles.launchRing(player.getX(), player.getY(), player.getZ(), amount, style4Speed.get());
                 } else {
                     BlockPos ground = BlockPos.containing(player.getX(), player.getY() - 0.1, player.getZ());
-                    systemWaves.start(systemLevel, ground);
+                    style4Waves.start(style4Level, ground);
                 }
             }
             return;
         }
-        if (variant.value() == Variant.STRANGE) {
+        if (variant.value() == Variant.STYLE2) {
             if (player != null && jumpTrigger.get()) {
-                strangeCircles.spawn(player.position().add(0.0, 0.05, 0.0), look());
+                style2Circles.spawn(player.position().add(0.0, 0.05, 0.0), look());
             }
             return;
         }
@@ -241,54 +241,54 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (variant.value() != Variant.SYSTEM) {
-            if (systemLevel != null) {
-                resetSystem(null);
+        if (variant.value() != Variant.STYLE4) {
+            if (style4Level != null) {
+                resetStyle4(null);
             }
             return;
         }
         circles.clear();
-        strangeCircles.clear();
+        style2Circles.clear();
         ClientLevel level = Minecraft.getInstance().level;
-        if (level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
-            resetSystem(level);
+        if (level != style4Level || EffectLimits.of(overrides).particles(1) == 0) {
+            resetStyle4(level);
         }
-        if (systemStars.getAsBoolean()) {
-            systemWaves.clear();
+        if (style4Stars.getAsBoolean()) {
+            style4Waves.clear();
         } else {
-            systemParticles.clear();
+            style4Particles.clear();
             if (level != null) {
-                systemWaves.tick(level, systemDuration.get());
+                style4Waves.tick(level, style4Duration.get());
             }
         }
     }
 
-    private void resetSystem(ClientLevel level) {
-        systemLevel = level;
-        systemParticles.clear();
-        systemWaves.clear();
+    private void resetStyle4(ClientLevel level) {
+        style4Level = level;
+        style4Particles.clear();
+        style4Waves.clear();
     }
 
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (variant.value() == Variant.SYSTEM) {
-            if (systemLevel == null || minecraft.level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
+        if (variant.value() == Variant.STYLE4) {
+            if (style4Level == null || minecraft.level != style4Level || EffectLimits.of(overrides).particles(1) == 0) {
                 return;
             }
-            if (systemStars.getAsBoolean()) {
-                systemParticles.render(context, minecraft.gameRenderer.getMainCamera(), systemLifetime.get(), systemSize.get(),
-                    1f, systemStarColor.get(), systemRainbow.get(), false);
+            if (style4Stars.getAsBoolean()) {
+                style4Particles.render(context, minecraft.gameRenderer.getMainCamera(), style4Lifetime.get(), style4Size.get(),
+                    1f, style4StarColor.get(), style4Rainbow.get(), false);
             } else {
-                systemWaves.render(context, systemRadius.get(), systemDuration.get(), systemAppear.get(), systemDisappear.get(),
-                    systemWidth.get(), systemWaveColor.get(), systemGlow.get());
+                style4Waves.render(context, style4Radius.get(), style4Duration.get(), style4Appear.get(), style4Disappear.get(),
+                    style4Width.get(), style4WaveColor.get(), style4Glow.get());
             }
             return;
         }
         if (minecraft.level == null || minecraft.player == null) {
-            strangeCircles.clear();
-        } else if (!strangeCircles.isEmpty()) {
-            strangeCircles.render(context, look());
+            style2Circles.clear();
+        } else if (!style2Circles.isEmpty()) {
+            style2Circles.render(context, look());
         }
         if (circles.isEmpty()) {
             return;

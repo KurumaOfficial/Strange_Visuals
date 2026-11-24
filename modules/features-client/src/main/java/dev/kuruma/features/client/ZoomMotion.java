@@ -1,6 +1,6 @@
 package dev.kuruma.features.client;
 
-import dev.kuruma.api.anim.SystemCurves;
+import dev.kuruma.api.anim.Style4Curves;
 import net.minecraft.util.Mth;
 
 /** The eased hold transition and frame-rate-independent change of wheel magnification. */
@@ -50,7 +50,7 @@ final class ZoomMotion {
             float next = Mth.lerp((float) -Math.expm1(-2.0f * step), angle, target);
             angle = Math.abs(target - next) <= 0.01f ? target : next;
         }
-        factor = Mth.lerp(SystemCurves.easeInOutCubic(progress), 1.0f, angle / UNZOOMED_FOV);
+        factor = Mth.lerp(Style4Curves.easeInOutCubic(progress), 1.0f, angle / UNZOOMED_FOV);
     }
 
     float factor() {

@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * frosted panel was submitted. The textures theme-painted GUI markers ({@link Cosmos#guiMarker})
  * were painted into this frame are handed back for the next frame to reuse.
  *
- * <p>The System style's liquid glass shows the screen as it is just before each glass panel, as its
+ * <p>The style 4 style's liquid glass shows the screen as it is just before each glass panel, as its
  * reference does. A range of vanilla's GUI draws that holds glass is drawn in pieces: up to each
  * batch of glass, then the screen is copied ({@link GlassBackdrop#copy}), then on. Ranges without
  * glass are drawn by vanilla untouched.

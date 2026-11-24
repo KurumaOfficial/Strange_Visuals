@@ -18,7 +18,7 @@ import java.util.function.BooleanSupplier;
 final class KurumaFeatureSettings implements McpTools.FeatureSettings {
 
     private static final List<AllowedFeature> ALLOWED = List.of(
-        new AllowedFeature("aspectratio", List.of("usepreset", "preset", "factor", "customratio", "stretchstrength", "linkenratio")),
+        new AllowedFeature("aspectratio", List.of("usepreset", "preset", "factor", "customratio", "stretchstrength", "style5ratio")),
         new AllowedFeature("optimization", List.of("automin", "fastgraphics", "ambientocclusion", "mipmap", "biomeblend",
             "distortion", "foveffects", "darkness", "damagetilt", "nearbychunks", "particles", "clouds", "entities",
             "viewdistance", "simulation", "shadows", "vsync", "hudblur", "screenshaders", "handshaders", "moduleparticles",

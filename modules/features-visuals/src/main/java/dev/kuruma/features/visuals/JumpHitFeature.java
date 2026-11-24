@@ -30,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 
 /**
- * Strange Visuals' JumpHit: when the player jumps (or, if chosen, lands), the outlines of the
+ * Style 2's JumpHit: when the player jumps (or, if chosen, lands), the outlines of the
  * blocks around it light up in a pattern spreading from its feet - a wave, a pulse, three rings or
  * a spiky burst - and fade.
  *

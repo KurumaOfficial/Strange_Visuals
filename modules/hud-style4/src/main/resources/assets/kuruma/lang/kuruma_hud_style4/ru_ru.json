@@ -1,0 +1,10 @@
+{
+  "style.hud.style4.name": "System",
+  "hud.style4.sampleplayer": "SystemPlayer",
+  "hud.style4.binds": "Бинды",
+  "hud.style4.potions": "Эффекты",
+  "hud.style4.cooldowns": "Кулдауны",
+  "hud.style4.seconds": "%s сек",
+  "hud.style4.inventory": "Инвентарь",
+  "hud.style4.empty": "Пусто"
+}

@@ -120,11 +120,11 @@ public final class OverrideSlots {
      * @param start where the spherical fog starts, in blocks
      * @param distance where the fog becomes opaque, in blocks
      * @param color ARGB
-     * @param system whether to animate the fog and keep the vanilla visibility limits
+     * @param style4 whether to animate the fog and keep the vanilla visibility limits
      */
-    public record FogValue(float start, float distance, int color, boolean system) {
+    public record FogValue(float start, float distance, int color, boolean style4) {
 
-        /** SOUP starts fog at two blocks and uses the specified colour for the entire fog. */
+        /** Style 1 starts fog at two blocks and uses the specified colour for the entire fog. */
         public FogValue(float distance, int color) {
             this(2.0f, distance, color, false);
         }
@@ -197,7 +197,7 @@ public final class OverrideSlots {
     public record FireValue(boolean hidden, float offsetY, float alpha) {
     }
 
-    /** System player-list layout. Zero columns or speed selects the automatic layout or disables motion. */
+    /** Style 4 player-list layout. Zero columns or speed selects the automatic layout or disables motion. */
     public record TabView(boolean numericPing, boolean hideDecorations, int columns, float animationSpeed) {
     }
 
@@ -206,14 +206,17 @@ public final class OverrideSlots {
      *
      * @param ownName the local nickname, or an empty string if its alias is disabled
      * @param replacement the alias for the local player
-     * @param friends the names to hide as "SystemFriend"
+     * @param friends the names to hide behind {@code friendAlias}
+     * @param friendAlias the localised alias shown in place of every friend's name
      * @param maskAuth whether to mask auth arguments in the chat field
      */
-    public record NameProtectValue(String ownName, String replacement, java.util.List<String> friends, boolean maskAuth) {
+    public record NameProtectValue(String ownName, String replacement, java.util.List<String> friends,
+                                   String friendAlias, boolean maskAuth) {
 
         public NameProtectValue {
             java.util.Objects.requireNonNull(ownName, "ownName");
             java.util.Objects.requireNonNull(replacement, "replacement");
+            java.util.Objects.requireNonNull(friendAlias, "friendAlias");
             friends = java.util.List.copyOf(friends);
         }
     }
@@ -227,7 +230,7 @@ public final class OverrideSlots {
         ARMOR,
         /** The dimming behind container screens in the world. */
         CONTAINER_BACKGROUND,
-        /** The water texture over the view while the camera is under water (Pulse's NoFluid overlay). */
+        /** The water texture over the view while the camera is under water (style 6's NoFluid overlay). */
         WATER_OVERLAY
     }
 
@@ -279,7 +282,7 @@ public final class OverrideSlots {
     /**
      * Limits on the client's own effects, as the effects read them each frame.
      *
-     * @param skipHudBlur the Strange Legacy HUD draws its elements without their backing boxes
+     * @param skipHudBlur the style 2 HUD draws its elements without their backing boxes
      * @param skipScreenFilters screen filters are not applied
      * @param skipHandShaders hand shaders are not applied
      * @param skipModuleParticles hit bubbles, hit particles and ambient particles are not made

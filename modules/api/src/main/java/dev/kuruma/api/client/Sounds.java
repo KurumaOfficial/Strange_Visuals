@@ -33,7 +33,7 @@ public interface Sounds {
 
     /**
      * One of the client's WAV sounds ({@code assets/kuruma/wav/<name>.wav}) straight to the system's
-     * audio, as Strange Visuals plays its sounds: sample for sample, not through the game's mixer
+     * audio, as style 2 plays its sounds: sample for sample, not through the game's mixer
      * or volume. Plays in the background; at most eight at once, the oldest waiting ones dropped.
      *
      * @param volumePercent 0-100, as a gain of 20·log10(volume/100) dB; 0 is silent

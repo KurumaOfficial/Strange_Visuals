@@ -31,20 +31,20 @@ import java.util.List;
 public final class ThemeFeature extends Feature implements ClientTheme {
 
     /**
-     * SOUP's modes, then the six themes of the Strange Legacy style (their names as there: its
+     * Style 1's modes, then the six themes of the style 2 style (their names as there: its
      * "pink" is lavender and its "purple" pink). New modes go at the end, so configs keep working.
      */
-    public enum Mode { SYSTEM, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE, NEON }
+    public enum Mode { OS, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE, NEON }
 
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
 
-    /** The System style's panel themes: its own ("Стандарт"), silver ("Сильвер") and custom. */
+    /** The style 4 style's panel themes: its own ("Стандарт"), silver ("Сильвер") and custom. */
     public enum PanelPreset { STANDARD, SILVER, CUSTOM }
 
-    /** How the System style draws its panels: shaded ("Обычный") or as liquid glass ("LiquidGlass"). */
+    /** How the style 4 style draws its panels: shaded ("Обычный") or as liquid glass ("LiquidGlass"). */
     public enum PanelRender { NORMAL, LIQUID_GLASS }
 
-    /** System's silver theme: fill, border, then the colours of its light controls. */
+    /** Style 4's silver theme: fill, border, then the colours of its light controls. */
     static final float[] SILVER_PANELS = PanelTheme.rgba(
         0xFFABADB0, 0xFF767673, 0xFF434445, 0xFF212121,
         0xFFACAEB0, 0xFFBCBDBB, 0x00FFFFFF, 0x00FFFFFF,
@@ -58,18 +58,18 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         0xFF98968E, 0xFF98968E, 0xFF41413E, 0xFF4ADE80, true);
     static final Palette SOFT_LIGHT = new Palette(0xFFFAF9F5, 0xFFFFFFFF, 0xFFF0EEE6, 0xFFDAD9D4, 0xFFDAD9D4,
         0xFF30302F, 0xFF615F57, 0xFFDAD9D4, 0xFF22C55E, false);
-    // Strange Legacy themes: the window and card colour is mainGui, the bar and control colour is
+    // Style 2 themes: the window and card colour is mainGui, the bar and control colour is
     // guiRect, each with the reference's alpha; the style reads those two and the text.
-    static final Palette STRANGE_WHITE = strange(0xFFFFFFFF, 0xFFF7F8FA, 0xFF000000, false);
-    static final Palette STRANGE_BLACK = strange(0xFF171717, 0xFF141414, 0xFFFFFFFF, true);
-    static final Palette STRANGE_TRANSPARENT_WHITE = strange(0xFFFFFFFF, 0x80F7F8FA, 0xFF000000, false);
-    static final Palette STRANGE_TRANSPARENT_BLACK = strange(0xFF171717, 0x80141414, 0xFFFFFFFF, true);
-    // Strange Legacy's menu swapped the colours of pink and purple against their names and preview
-    // images; Strange Visuals 1.6.0 corrected it, and so do these.
-    static final Palette STRANGE_PINK = strange(0x80FFD9E9, 0xFFFFCCE2, 0xFF000000, false);
-    static final Palette STRANGE_PURPLE = strange(0x80C6BCFF, 0xFFB2A4FF, 0xFF000000, false);
-    /** Strange Visuals 1.6.0's neon theme. */
-    static final Palette STRANGE_NEON = strange(0xFF0D0018, 0xFF2A0040, 0xFFD090FF, true);
+    static final Palette STYLE2_WHITE = style2(0xFFFFFFFF, 0xFFF7F8FA, 0xFF000000, false);
+    static final Palette STYLE2_BLACK = style2(0xFF171717, 0xFF141414, 0xFFFFFFFF, true);
+    static final Palette STYLE2_TRANSPARENT_WHITE = style2(0xFFFFFFFF, 0x80F7F8FA, 0xFF000000, false);
+    static final Palette STYLE2_TRANSPARENT_BLACK = style2(0xFF171717, 0x80141414, 0xFFFFFFFF, true);
+    // Style 2's menu swapped the colours of pink and purple against their names and preview
+    // images; style 2 corrected it, and so do these.
+    static final Palette STYLE2_PINK = style2(0x80FFD9E9, 0xFFFFCCE2, 0xFF000000, false);
+    static final Palette STYLE2_PURPLE = style2(0x80C6BCFF, 0xFFB2A4FF, 0xFF000000, false);
+    /** Style 2's neon theme. */
+    static final Palette STYLE2_NEON = style2(0xFF0D0018, 0xFF2A0040, 0xFFD090FF, true);
     private static final int CUSTOM_OUTLINE = 0xFF3A3A42;
     private static final int CUSTOM_FRIEND = 0xFF4ADE80;
 
@@ -83,12 +83,12 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final EnumSetting<DesignPreset> hudDesign = settings()
         .when(() -> styles != null && styles.activeHudSupportsDesign())
         .enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE);
-    /** Linken's HUD style and shape, for HUD panels drawn in the Linken design. */
-    private final GroupSetting linkenHud = settings().when(this::linkenHudDesign).group("linkenhud");
-    private final EnumSetting<LinkenHudVariant> linkenHudVariant = settings().in(linkenHud)
-        .enumValue("linkenhudstyle", LinkenHudVariant.class, LinkenHudVariant.CARD);
-    private final EnumSetting<LinkenHudShape> linkenHudShape = settings().in(linkenHud)
-        .enumValue("linkenhudshape", LinkenHudShape.class, LinkenHudShape.ROUNDED);
+    /** Style 5's HUD style and shape, for HUD panels drawn in the style 5 design. */
+    private final GroupSetting style5Hud = settings().when(this::style5HudDesign).group("style5hud");
+    private final EnumSetting<Style5HudVariant> style5HudVariant = settings().in(style5Hud)
+        .enumValue("style5hudstyle", Style5HudVariant.class, Style5HudVariant.CARD);
+    private final EnumSetting<Style5HudShape> style5HudShape = settings().in(style5Hud)
+        .enumValue("style5hudshape", Style5HudShape.class, Style5HudShape.ROUNDED);
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -96,8 +96,8 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final EnumSetting<MenuBlur> menuBlur = settings().in(appearance)
         .enumValue("menublur", MenuBlur.class, MenuBlur.STYLE);
     private final EnumSetting<MenuClose> menuClose = settings().in(appearance)
-        .when(() -> styles != null && "strange_beta".equals(styles.activeGuiTheme()))
-        .enumValue("betamenuclose", MenuClose.class, MenuClose.ZOOM_OUT);
+        .when(() -> styles != null && "style3".equals(styles.activeGuiTheme()))
+        .enumValue("style3menuclose", MenuClose.class, MenuClose.ZOOM_OUT);
     private final BooleanSetting inventoryBlur = settings().in(appearance).bool("inventoryblur", false);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
@@ -115,7 +115,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final ColorSetting text = settings().in(custom).color("textcolor", DARK.text());
     private final ColorSetting description = settings().in(custom).color("descriptioncolor", DARK.description());
 
-    private final GroupSetting panels = settings().group("systempanels");
+    private final GroupSetting panels = settings().group("style4panels");
     private final EnumSetting<PanelRender> panelRender =
         settings().in(panels).enumValue("panelrender", PanelRender.class, PanelRender.NORMAL);
     /** Shaded panels only: the reference hides the colours, gradient and grain in LiquidGlass. */
@@ -135,7 +135,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final FloatSetting panelBrightness = glass.floating("panelbrightness", PanelTheme.BRIGHTNESS, 0.1f, 3.0f);
     private final GroupSetting panelCustom = settings()
         .when(() -> panelRender.value() == PanelRender.NORMAL && panelPreset.value() == PanelPreset.CUSTOM)
-        .group("systempanelcustom");
+        .group("style4panelcustom");
     private final ColorSetting[] panelColors = {
         settings().in(panelCustom).color("panelfill1", 0xFF2B2E32),
         settings().in(panelCustom).color("panelfill2", 0xFF191A1D),
@@ -152,7 +152,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private PanelTheme panelTheme = PanelTheme.STANDARD;
     private long panelMillis = Long.MIN_VALUE;
 
-    private final SystemDarkMode system = new SystemDarkMode();
+    private final OsDarkMode os = new OsDarkMode();
     private final int[] cycle = new int[MultiColor.SLOTS];
     private Palette customPalette;
 
@@ -171,7 +171,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         customPanels.action("panelresetborder", () -> resetPanelColors(PanelTheme.BORDER, panelColors.length));
         glass.action("panelresetglass", () -> {
             panelFresnel.reset();
-            // The System reset uses 0.7, while the initial brightness is 0.8.
+            // The style 4 reset uses 0.7, while the initial brightness is 0.8.
             panelBrightness.set(0.7f);
         });
     }
@@ -202,7 +202,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
 
     @Override
     public void onEnable(ServiceRegistry services) {
-        system.refresh(System.currentTimeMillis());
+        os.refresh(System.currentTimeMillis());
         services.require(Themes.class).use(this);
     }
 
@@ -217,26 +217,26 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     }
 
     @Override
-    public LinkenHudVariant linkenHudVariant() {
-        return linkenHudVariant.value();
+    public Style5HudVariant style5HudVariant() {
+        return style5HudVariant.value();
     }
 
     @Override
-    public LinkenHudShape linkenHudShape() {
-        return linkenHudShape.value();
+    public Style5HudShape style5HudShape() {
+        return style5HudShape.value();
     }
 
-    /** Whether the active HUD draws in the Linken design: chosen, or the Linken layout's own. */
-    private boolean linkenHudDesign() {
+    /** Whether the active HUD draws in the style 5 design: chosen, or the style 5 layout's own. */
+    private boolean style5HudDesign() {
         DesignPreset design = hudDesign.value();
-        return design == DesignPreset.LINKEN
-            || design == DesignPreset.NATIVE && styles != null && "linken".equals(styles.activeHudTheme());
+        return design == DesignPreset.STYLE5
+            || design == DesignPreset.NATIVE && styles != null && "style5".equals(styles.activeHudTheme());
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (mode.value() == Mode.SYSTEM) {
-            system.refresh(System.currentTimeMillis());
+        if (mode.value() == Mode.OS) {
+            os.refresh(System.currentTimeMillis());
         }
     }
 
@@ -261,15 +261,15 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         return switch (mode.value()) {
             case DARK -> soft ? SOFT_DARK : DARK;
             case LIGHT -> soft ? SOFT_LIGHT : LIGHT;
-            case SYSTEM -> system.dark() ? (soft ? SOFT_DARK : DARK) : (soft ? SOFT_LIGHT : LIGHT);
+            case OS -> os.dark() ? (soft ? SOFT_DARK : DARK) : (soft ? SOFT_LIGHT : LIGHT);
             case CUSTOM -> custom();
-            case WHITE -> STRANGE_WHITE;
-            case BLACK -> STRANGE_BLACK;
-            case TRANSPARENT_WHITE -> STRANGE_TRANSPARENT_WHITE;
-            case TRANSPARENT_BLACK -> STRANGE_TRANSPARENT_BLACK;
-            case PINK -> STRANGE_PINK;
-            case PURPLE -> STRANGE_PURPLE;
-            case NEON -> STRANGE_NEON;
+            case WHITE -> STYLE2_WHITE;
+            case BLACK -> STYLE2_BLACK;
+            case TRANSPARENT_WHITE -> STYLE2_TRANSPARENT_WHITE;
+            case TRANSPARENT_BLACK -> STYLE2_TRANSPARENT_BLACK;
+            case PINK -> STYLE2_PINK;
+            case PURPLE -> STYLE2_PURPLE;
+            case NEON -> STYLE2_NEON;
         };
     }
 
@@ -334,8 +334,8 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         colors[slot * 4 + 3] = (argb >>> 24) / 255.0f;
     }
 
-    /** A Strange Legacy palette: the other roles take the bar colour, made opaque. */
-    private static Palette strange(int window, int bar, int text, boolean dark) {
+    /** A style 2 palette: the other roles take the bar colour, made opaque. */
+    private static Palette style2(int window, int bar, int text, boolean dark) {
         int opaqueBar = bar | 0xFF000000;
         int description = text & 0xFFFFFF | 0x80000000;
         int outline = dark ? 0x50FFFFFF : 0x50000000;
@@ -347,7 +347,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     public java.util.List<Choice> choices() {
         java.util.List<Choice> choices = new java.util.ArrayList<>();
         for (Mode choice : Mode.values()) {
-            if (choice != Mode.SYSTEM && choice != Mode.CUSTOM) {
+            if (choice != Mode.OS && choice != Mode.CUSTOM) {
                 String key = "setting.theme.thememode.option." + choice.name().toLowerCase(java.util.Locale.ROOT);
                 choices.add(new Choice(choice.name().toLowerCase(java.util.Locale.ROOT), key, paletteOf(choice)));
             }
@@ -363,13 +363,13 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         return switch (choice) {
             case DARK -> DARK;
             case LIGHT -> LIGHT;
-            case WHITE -> STRANGE_WHITE;
-            case BLACK -> STRANGE_BLACK;
-            case TRANSPARENT_WHITE -> STRANGE_TRANSPARENT_WHITE;
-            case TRANSPARENT_BLACK -> STRANGE_TRANSPARENT_BLACK;
-            case PINK -> STRANGE_PINK;
-            case PURPLE -> STRANGE_PURPLE;
-            case NEON -> STRANGE_NEON;
+            case WHITE -> STYLE2_WHITE;
+            case BLACK -> STYLE2_BLACK;
+            case TRANSPARENT_WHITE -> STYLE2_TRANSPARENT_WHITE;
+            case TRANSPARENT_BLACK -> STYLE2_TRANSPARENT_BLACK;
+            case PINK -> STYLE2_PINK;
+            case PURPLE -> STYLE2_PURPLE;
+            case NEON -> STYLE2_NEON;
             default -> palette();
         };
     }

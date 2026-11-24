@@ -17,7 +17,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
 
-/** System's display-only scale for remote player models. */
+/** Style 4's display-only scale for remote player models. */
 public final class PlayerScalerFeature extends Feature implements AvatarScale {
 
     private final BooleanSetting proportional = settings().bool("proportional", true);

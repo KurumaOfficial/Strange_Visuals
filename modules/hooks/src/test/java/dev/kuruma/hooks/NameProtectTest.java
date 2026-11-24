@@ -18,11 +18,11 @@ class NameProtectTest {
     @Test
     void aliasesFriendsAndTheLocalNameInOnePass() {
         var filter = new NameFilter();
-        var protection = new NameProtectValue("Alice", "Bob", List.of("Bob", "[Fake]", "alice"), true);
-        assertEquals("§aBob, ⏏SystemFriend! SystemFriend§r", filter.apply("§aALICE, ⏏bOb! [Fake]§r", protection));
+        var protection = new NameProtectValue("Alice", "Bob", List.of("Bob", "[Fake]", "alice"), "Pal", true);
+        assertEquals("§aBob, ⏏Pal! Pal§r", filter.apply("§aALICE, ⏏bOb! [Fake]§r", protection));
         String unchanged = "Alicebob Bob_2 [Fake]Account";
         assertSame(unchanged, filter.apply(unchanged, protection));
-        assertEquals("SystemFriend Alice", filter.apply("Bob Alice", new NameProtectValue("", "", List.of("Bob"), false)));
+        assertEquals("Pal Alice", filter.apply("Bob Alice", new NameProtectValue("", "", List.of("Bob"), "Pal", false)));
         assertSame(unchanged, filter.apply(unchanged, null));
     }
 
@@ -40,12 +40,12 @@ class NameProtectTest {
         assertSame(text, filter.apply(text, null));
         var chars = new StringBuilder();
         var styles = new ArrayList<Style>();
-        filter.apply(text, new NameProtectValue("Alice", "Me", List.of("Bob"), true)).accept((index, style, codePoint) -> {
+        filter.apply(text, new NameProtectValue("Alice", "Me", List.of("Bob"), "Pal", true)).accept((index, style, codePoint) -> {
             chars.appendCodePoint(codePoint);
             styles.add(style);
             return true;
         });
-        assertEquals("🚀Me SystemFriend!", chars.toString());
+        assertEquals("🚀Me Pal!", chars.toString());
         assertEquals(List.of(green, yellow, yellow, green), styles.subList(0, 4));
         assertTrue(styles.subList(4, styles.size()).stream().allMatch(red::equals));
         assertSame(text, filter.apply(text, null));

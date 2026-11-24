@@ -2,7 +2,7 @@ package dev.kuruma.features.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.client.ChatMessages;
 import dev.kuruma.api.client.ClientCommands;
 import dev.kuruma.api.client.ClientTheme;
@@ -41,19 +41,19 @@ import org.joml.Vector3f;
  * it is, with the distance if wanted, and it can clear itself once reached. The arrow and marker
  * are drawn by the HUD style.
  *
- * <p>The Strange variant is Strange Visuals' GPS look: one marker over the waypoint - its pin in a
+ * <p>The style 2 variant is style 2's GPS look: one marker over the waypoint - its pin in a
  * colour of choice or painted with a shader theme - with the distance under it, and a small card
  * with the distance on the screen's edge while the waypoint is out of view (also drawn by the HUD
  * style). In both variants a line can be laid over the ground to the waypoint
  * ({@link GpsRoute}), and "Auto GPS" sets the waypoint - turning the GPS on - from a server message
- * that tells where something appeared, as Strange's does.
+ * that tells where something appeared, as style 2's does.
  */
 public final class GpsFeature extends Feature implements GpsView {
 
     public enum ArrowType { FILL, OUTLINE }
 
-    /** SOUP's arrow and marker, or Strange Visuals' marker. */
-    public enum Variant { SOUP, STRANGE }
+    /** Style 1's arrow and marker, or style 2's marker. */
+    public enum Variant { STYLE1, STYLE2 }
 
     public enum MarkerColor { NORMAL, SHADER }
 
@@ -64,7 +64,7 @@ public final class GpsFeature extends Feature implements GpsView {
     private static final double REBUILD_DISTANCE_SQ = 25.0;
     private static final long REBUILD_MILLIS = 350;
     private static final int LINE_ALPHA = 235;
-    /** Strange's pattern for "appeared at the coordinates x y z" in server messages. */
+    /** Style 2's pattern for "appeared at the coordinates x y z" in server messages. */
     private static final Pattern APPEARED = Pattern.compile(
         "(?:Появил(?:ся|ась)|спавн)\\S*\\s+(?:на\\s+)?координат\\S*\\s*:?\\s*[\\[({]?\\s*(-?\\d+)[,\\s]+(-?\\d+)[,\\s]+(-?\\d+)\\s*[\\])}]?",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
@@ -72,18 +72,18 @@ public final class GpsFeature extends Feature implements GpsView {
     private static final long SWELL_MILLIS = 150;
     private static final float SWELL = 12;
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
-    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
-    private final EnumSetting<Anchor> anchor = settings().when(soup).enumValue("anchor", Anchor.class, Anchor.POINT);
-    private final GroupSetting arrowGroup = settings().when(soup).group("arrow");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
+    private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
+    private final EnumSetting<Anchor> anchor = settings().when(style1).enumValue("anchor", Anchor.class, Anchor.POINT);
+    private final GroupSetting arrowGroup = settings().when(style1).group("arrow");
     private final EnumSetting<ArrowType> arrowType = settings().in(arrowGroup).enumValue("arrowtype", ArrowType.class, ArrowType.FILL);
     private final FloatSetting arrowSize = settings().in(arrowGroup).floating("arrowsize", 16, 8, 32);
     private final FloatSetting radius = settings().in(arrowGroup).floating("arrowradius", 50, 30, 100);
-    private final GroupSetting markerGroup = settings().when(soup).group("marker");
+    private final GroupSetting markerGroup = settings().when(style1).group("marker");
     private final BooleanSetting showMarker = settings().in(markerGroup).bool("showbeam", true);
     private final FloatSetting markerSize = settings().in(markerGroup).floating("markersize", 16, 8, 32);
-    private final GroupSetting distanceGroup = settings().when(soup).group("distance");
+    private final GroupSetting distanceGroup = settings().when(style1).group("distance");
     private final BooleanSetting showDistance = settings().in(distanceGroup).bool("showdistance", false);
     private final EnumSetting<DistanceAt> distanceAt = settings().in(distanceGroup)
         .enumValue("distanceposition", DistanceAt.class, DistanceAt.ARROW);
@@ -91,15 +91,15 @@ public final class GpsFeature extends Feature implements GpsView {
         .when(() -> showDistance.get() && distanceAt.value() == DistanceAt.ARROW && anchor.value() == Anchor.POINT)
         .enumValue("distancetextposition", TextPlace.class, TextPlace.BOTTOM);
     private final ColorSetting distanceColor = settings().in(distanceGroup).color("distancecolor", 0xFFFFFFFF);
-    // Strange Visuals' GPS, with its defaults.
-    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
-    private final ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFFFFFFFF);
-    private final FloatSetting strangeSize = settings().in(strangeGroup).floating("strangemarkersize", 1.0f, 0.5f, 2.5f);
-    private final EnumSetting<MarkerColor> markerColor = settings().in(strangeGroup)
+    // Style 2's GPS, with its defaults.
+    private final GroupSetting style2Group = settings().when(style2).group("style2");
+    private final ColorSetting style2Color = settings().in(style2Group).color("style2color", 0xFFFFFFFF);
+    private final FloatSetting style2Size = settings().in(style2Group).floating("style2markersize", 1.0f, 0.5f, 2.5f);
+    private final EnumSetting<MarkerColor> markerColor = settings().in(style2Group)
         .enumValue("markercolormode", MarkerColor.class, MarkerColor.NORMAL);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup)
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().in(style2Group)
         .when(() -> markerColor.value() == MarkerColor.SHADER)
-        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
     private final BooleanSetting autoGps = settings().bool("autogps", false);
     private final GroupSetting routeGroup = settings().group("route");
     private final BooleanSetting line = settings().in(routeGroup).bool("line", false);
@@ -180,7 +180,7 @@ public final class GpsFeature extends Feature implements GpsView {
     }
 
     /**
-     * Strange's Auto GPS: a message from the server (unsigned, marked by the game, or naming loot
+     * Style 2's Auto GPS: a message from the server (unsigned, marked by the game, or naming loot
      * level or coordinates) saying something appeared at x y z sets the waypoint there.
      */
     private void chatMessage(Component message, boolean signed, boolean tagged) {
@@ -269,7 +269,7 @@ public final class GpsFeature extends Feature implements GpsView {
     }
 
     /**
-     * Lays the line again, as Strange does, at most every 350 ms and only when it is new, its mode
+     * Lays the line again, as style 2 does, at most every 350 ms and only when it is new, its mode
      * changed, or the player has moved five blocks from where it was laid.
      */
     private void updateRoute(LocalPlayer player) {
@@ -301,7 +301,7 @@ public final class GpsFeature extends Feature implements GpsView {
         route = routes.build(level, start, goal, routeMode);
     }
 
-    /** The line, in the Strange colour (SOUP's accent in SOUP), seen through nothing, skipping what is far off. */
+    /** The line, in the style 2 colour (style 1's accent in style 1), seen through nothing, skipping what is far off. */
     private void drawRoute(WorldRender.Context context) {
         List<Vec3> points = route;
         if (target == null || !line.get() || points.size() < 2) {
@@ -311,7 +311,7 @@ public final class GpsFeature extends Feature implements GpsView {
         Minecraft minecraft = Minecraft.getInstance();
         double reach = minecraft.options.getEffectiveRenderDistance() * 16.0 + 96.0;
         double reachSq = reach * reach;
-        int rgb = variant.value() == Variant.STRANGE ? strangeColor.value() : theme.accent();
+        int rgb = variant.value() == Variant.STYLE2 ? style2Color.value() : theme.accent();
         int color = LINE_ALPHA << 24 | rgb & 0xFFFFFF;
         float width = lineWidth.get();
         VertexConsumer lines = context.buffers().getBuffer(RenderTypes.linesTranslucent());
@@ -352,13 +352,13 @@ public final class GpsFeature extends Feature implements GpsView {
     }
 
     /**
-     * Strange's marker: over the waypoint where it shows on screen, kept 12 units inside the edges;
+     * Style 2's marker: over the waypoint where it shows on screen, kept 12 units inside the edges;
      * else on the edge 18 units in, the way the reference points there - the waypoint's bearing
      * from the view direction, tipped up or down by how far above or below it is.
      */
     @Override
-    public StrangeMarker strangeMarker() {
-        if (variant.value() != Variant.STRANGE || target == null) {
+    public Style2Marker style2Marker() {
+        if (variant.value() != Variant.STYLE2 || target == null) {
             return null;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -377,12 +377,12 @@ public final class GpsFeature extends Feature implements GpsView {
         double dy = anyHeight ? 0 : target.getY() + 0.5 - player.getY();
         double dz = markerZ - player.getZ();
         String label = String.valueOf(Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz)));
-        int color = strangeColor.value();
-        StrangeShaderTheme painted = markerColor.value() == MarkerColor.SHADER ? shaderTheme.value() : null;
-        float size = MARKER_SIZE * Math.clamp(strangeSize.get(), 0.5f, 2.5f);
+        int color = style2Color.value();
+        Style2ShaderTheme painted = markerColor.value() == MarkerColor.SHADER ? shaderTheme.value() : null;
+        float size = MARKER_SIZE * Math.clamp(style2Size.get(), 0.5f, 2.5f);
         if (projection.project(markerX, markerY, markerZ, screen) && screen.x >= 0 && screen.x <= width
             && screen.y >= 0 && screen.y <= height) {
-            return new StrangeMarker(Math.clamp(screen.x, CLAMP_MARGIN, width - CLAMP_MARGIN),
+            return new Style2Marker(Math.clamp(screen.x, CLAMP_MARGIN, width - CLAMP_MARGIN),
                 Math.clamp(screen.y, CLAMP_MARGIN, height - CLAMP_MARGIN), false, size, color, painted, label);
         }
         Camera camera = minecraft.gameRenderer.getMainCamera();
@@ -415,7 +415,7 @@ public final class GpsFeature extends Feature implements GpsView {
         }
         float x = Math.clamp(centreX + dirX * scale, EDGE_MARGIN, width - EDGE_MARGIN);
         float y = Math.clamp(centreY + dirY * scale, EDGE_MARGIN, height - EDGE_MARGIN);
-        return new StrangeMarker(x, y, true, size, color, painted, label);
+        return new Style2Marker(x, y, true, size, color, painted, label);
     }
 
     @Override

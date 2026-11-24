@@ -105,7 +105,7 @@ final class NameFilter {
         Map<String, String> names = new HashMap<>();
         for (String friend : value.friends()) {
             if (!friend.isEmpty()) {
-                names.put(friend.toLowerCase(Locale.ROOT), "SystemFriend");
+                names.put(friend.toLowerCase(Locale.ROOT), value.friendAlias());
             }
         }
         if (!value.ownName().isEmpty()) {

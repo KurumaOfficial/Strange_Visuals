@@ -9,7 +9,7 @@ import dev.kuruma.api.setting.IntSetting;
 import java.util.function.Consumer;
 
 /**
- * Strange Visuals' Item Scroller: in container screens, scrolling over a stack or dragging over
+ * Style 2's Item Scroller: in container screens, scrolling over a stack or dragging over
  * stacks with shift held moves them as a shift-click does. Speed 1 waits 210 ms between moves,
  * each step 20 ms less, never under 15 ms.
  */

@@ -74,19 +74,19 @@ class WorldFeaturesTest {
     }
 
     @Test
-    void systemFogScalesItsOwnRangesAndPreservesSoupSettings() {
+    void style4FogScalesItsOwnRangesAndPreservesStyle1Settings() {
         FogFeature fog = new FogFeature();
         setting(fog, "fogdistance").set(40.0f);
-        setting(fog, "variant").set(FogFeature.Variant.SYSTEM);
+        setting(fog, "variant").set(FogFeature.Variant.STYLE4);
         fog.onEnable(services);
         assertEquals(new FogValue(0.0f, 29.0f / (1.0f / 2.4f), 0xFFFFFFFF, true), overrides.get(OverrideSlots.FOG));
 
-        setting(fog, "systemdensity").set(0.01f);
-        setting(fog, "systemstart").set(50);
+        setting(fog, "style4density").set(0.01f);
+        setting(fog, "style4start").set(50);
         fog.onTick(services);
         assertEquals(new FogValue(29.0f, 29.0f, 0xFFFFFFFF, true), overrides.get(OverrideSlots.FOG));
 
-        setting(fog, "variant").set(FogFeature.Variant.SOUP);
+        setting(fog, "variant").set(FogFeature.Variant.STYLE1);
         fog.onTick(services);
         assertEquals(new FogValue(40.0f, ACCENT), overrides.get(OverrideSlots.FOG));
     }
@@ -119,17 +119,17 @@ class WorldFeaturesTest {
     }
 
     @Test
-    void systemTimePinsAnExactTickAndKeepsTheOlderPresets() {
+    void style4TimePinsAnExactTickAndKeepsTheOlderPresets() {
         TimeFeature feature = new TimeFeature();
         setting(feature, "time").set(7.5f);
         feature.onEnable(services);
         assertEquals(7_000L, overrides.get(OverrideSlots.DAY_TIME));
 
-        setting(feature, "preset").set(TimeFeature.Preset.SYSTEM);
+        setting(feature, "preset").set(TimeFeature.Preset.STYLE4);
         assertEquals(0L, overrides.get(OverrideSlots.DAY_TIME));
-        setting(feature, "systemticks").set(6_007);
+        setting(feature, "style4ticks").set(6_007);
         assertEquals(6_007L, overrides.get(OverrideSlots.DAY_TIME));
-        setting(feature, "systemticks").set(24_010);
+        setting(feature, "style4ticks").set(24_010);
         assertEquals(24_000L, overrides.get(OverrideSlots.DAY_TIME));
 
         setting(feature, "preset").set(TimeFeature.Preset.NIGHT);
@@ -153,27 +153,27 @@ class WorldFeaturesTest {
     }
 
     @Test
-    void linkenSkyUsesColourOpacityAndKeepsTheOtherModesSettings() {
+    void style5SkyUsesColourOpacityAndKeepsTheOtherModesSettings() {
         SkyColorFeature sky = new SkyColorFeature();
-        Setting<Integer> linken = setting(sky, "linkencolor");
+        Setting<Integer> style5 = setting(sky, "style5color");
         Setting<Float> blend = setting(sky, "blend");
         Setting<Boolean> weather = setting(sky, "weather");
         Setting<SkyColorFeature.Preset> mode = setting(sky, "preset");
         blend.set(0.4f);
         weather.set(true);
-        assertFalse(linken.isVisible());
+        assertFalse(style5.isVisible());
 
-        mode.set(SkyColorFeature.Preset.LINKEN);
+        mode.set(SkyColorFeature.Preset.STYLE5);
         sky.onEnable(services);
         assertEquals(new OverrideSlots.SkyColorValue(0x783CC8, 180 / 255f, false), overrides.get(OverrideSlots.SKY_COLOR));
-        assertTrue(linken.isVisible());
+        assertTrue(style5.isVisible());
         assertFalse(blend.isVisible());
         assertFalse(weather.isVisible());
 
-        linken.set(0x00123456);
+        style5.set(0x00123456);
         sky.onTick(services);
         assertEquals(new OverrideSlots.SkyColorValue(0x123456, 0f, false), overrides.get(OverrideSlots.SKY_COLOR));
-        linken.set(0xFF123456);
+        style5.set(0xFF123456);
         sky.onTick(services);
         assertEquals(new OverrideSlots.SkyColorValue(0x123456, 1f, false), overrides.get(OverrideSlots.SKY_COLOR));
 

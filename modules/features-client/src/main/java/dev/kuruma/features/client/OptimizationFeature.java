@@ -23,7 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Strange Visuals' Optimization ("Оптимизация"): lowers the game's graphics options while on, and
+ * Style 2's Optimization ("Оптимизация"): lowers the game's graphics options while on, and
  * the client's own effects.
  *
  * <p>Each option is lowered when its toggle turns on, its old value kept, and put back when the

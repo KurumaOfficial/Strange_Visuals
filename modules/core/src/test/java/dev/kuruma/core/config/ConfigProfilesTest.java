@@ -26,8 +26,8 @@ import org.junit.jupiter.api.io.TempDir;
 /** Profiles switch the features' settings, follow the active one and survive a restart. */
 class ConfigProfilesTest {
 
-    private enum Mode { DEFAULT, SYSTEM, LINKEN }
-    private enum KillVariant { SOUP, STRANGE, SHATTER }
+    private enum Mode { DEFAULT, STYLE4, STYLE5 }
+    private enum KillVariant { STYLE1, STYLE2, SHATTER }
     private enum Weather { SERVER, CLEAR, RAIN }
     private enum BlockPalette { AURORA, PLASMA }
 
@@ -109,30 +109,30 @@ class ConfigProfilesTest {
         writeProfile("Old", 3, """
             {
               "zoom": {"enabled":true,"settings":{"fov":35}},
-              "handtweaks":{"enabled":true,"settings":{"systemviewmodel":true}},
-              "killeffect":{"enabled":true,"settings":{"variant":"STRANGE"}}
+              "handtweaks":{"enabled":true,"settings":{"style4viewmodel":true}},
+              "killeffect":{"enabled":true,"settings":{"variant":"STYLE2"}}
             }
             """);
         var zoom = new ProfileFeature("zoom");
-        var zoomMode = zoom.controls().enumValue("mode", Mode.class, Mode.SYSTEM);
+        var zoomMode = zoom.controls().enumValue("mode", Mode.class, Mode.STYLE4);
         var fov = zoom.controls().integer("fov", 30, 7, 70);
         var wheelStep = zoom.controls().integer("wheelstep", 5, 1, 20);
-        var strength = zoom.controls().steppedFloat("linkenstrength", 0.80f, 0.05f, 1f, 0.01f);
+        var strength = zoom.controls().steppedFloat("style5strength", 0.80f, 0.05f, 1f, 0.01f);
         var hands = new ProfileFeature("handtweaks");
         var handMode = hands.controls().enumValue("viewmodelmode", Mode.class, Mode.DEFAULT);
-        var system = hands.controls().bool("systemviewmodel", false);
-        var scale = hands.controls().steppedFloat("linkenmainscalex", 1f, 0f, 3f, 0.05f);
+        var style4 = hands.controls().bool("style4viewmodel", false);
+        var scale = hands.controls().steppedFloat("style5mainscalex", 1f, 0f, 3f, 0.05f);
         var aspect = new ProfileFeature("aspectratio");
-        var ratio = aspect.controls().steppedFloat("linkenratio", 1.75f, 0.1f, 5f, 0.05f);
+        var ratio = aspect.controls().steppedFloat("style5ratio", 1.75f, 0.1f, 5f, 0.05f);
         var sky = new ProfileFeature("skycolor");
-        var skyColor = sky.controls().color("linkencolor", 0xB4783CC8);
+        var skyColor = sky.controls().color("style5color", 0xB4783CC8);
         var theme = new ProfileFeature("theme");
         var guiDesign = theme.controls().enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE);
         var hudDesign = theme.controls().enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE);
         var smooth = new ProfileFeature("smoothinterface");
         var inventory = smooth.controls().bool("smoothinventory", false);
         var killEffect = new ProfileFeature("killeffect");
-        var killVariant = killEffect.controls().enumValue("variant", KillVariant.class, KillVariant.SOUP);
+        var killVariant = killEffect.controls().enumValue("variant", KillVariant.class, KillVariant.STYLE1);
         var shatterColor = killEffect.controls().color("shattercolor", 0xFFAFC6FF);
         var shatterSize = killEffect.controls().steppedFloat("shattersize", 1f, 0.5f, 3f, 0.05f);
         var shatterDuration = killEffect.controls().floating("shatterduration", 4.5f, 1.5f, 8f, 1);
@@ -142,17 +142,17 @@ class ConfigProfilesTest {
         var threshold = armor.controls().integer("threshold", 50, 1, 70);
 
         Session session = start(zoom, hands, aspect, sky, theme, smooth, killEffect, hitColor, armor);
-        assertTrue(session.profiles.create("Linken"));
-        zoomMode.set(Mode.LINKEN);
+        assertTrue(session.profiles.create("Style5"));
+        zoomMode.set(Mode.STYLE5);
         fov.set(55);
         wheelStep.set(9);
         strength.set(0.45f);
-        handMode.set(Mode.LINKEN);
+        handMode.set(Mode.STYLE5);
         scale.set(1.5f);
         ratio.set(2.5f);
         skyColor.set(0x77432100);
-        guiDesign.set(DesignPreset.STRANGE);
-        hudDesign.set(DesignPreset.SYSTEM);
+        guiDesign.set(DesignPreset.STYLE2);
+        hudDesign.set(DesignPreset.STYLE4);
         inventory.set(true);
         killVariant.set(KillVariant.SHATTER);
         shatterColor.set(0xFF123456);
@@ -165,19 +165,19 @@ class ConfigProfilesTest {
         session.features.setBind("lowarmornotify", 67);
 
         assertTrue(session.profiles.load("Old"));
-        assertEquals(Mode.SYSTEM, zoomMode.value());
+        assertEquals(Mode.STYLE4, zoomMode.value());
         assertEquals(35, fov.get());
         assertEquals(9, wheelStep.get());
         assertEquals(0.80f, strength.get());
         assertEquals(Mode.DEFAULT, handMode.value());
-        assertTrue(system.get());
+        assertTrue(style4.get());
         assertEquals(1f, scale.get());
         assertEquals(1.75f, ratio.get());
         assertEquals(0xB4783CC8, skyColor.get());
         assertEquals(DesignPreset.NATIVE, guiDesign.value());
         assertEquals(DesignPreset.NATIVE, hudDesign.value());
         assertFalse(inventory.get());
-        assertEquals(KillVariant.STRANGE, killVariant.value());
+        assertEquals(KillVariant.STYLE2, killVariant.value());
         assertEquals(0xFFAFC6FF, shatterColor.get());
         assertEquals(1.0f, shatterSize.get());
         assertEquals(4.5f, shatterDuration.get());
@@ -188,17 +188,17 @@ class ConfigProfilesTest {
         assertEquals(50, threshold.get());
         session.flush(clock);
 
-        assertTrue(session.profiles.load("Linken"));
-        assertEquals(Mode.LINKEN, zoomMode.value());
+        assertTrue(session.profiles.load("Style5"));
+        assertEquals(Mode.STYLE5, zoomMode.value());
         assertEquals(55, fov.get());
         assertEquals(0.45f, strength.get());
-        assertEquals(Mode.LINKEN, handMode.value());
-        assertFalse(system.get());
+        assertEquals(Mode.STYLE5, handMode.value());
+        assertFalse(style4.get());
         assertEquals(1.5f, scale.get());
         assertEquals(2.5f, ratio.get());
         assertEquals(0x77432100, skyColor.get());
-        assertEquals(DesignPreset.STRANGE, guiDesign.value());
-        assertEquals(DesignPreset.SYSTEM, hudDesign.value());
+        assertEquals(DesignPreset.STYLE2, guiDesign.value());
+        assertEquals(DesignPreset.STYLE4, hudDesign.value());
         assertTrue(inventory.get());
         assertEquals(KillVariant.SHATTER, killVariant.value());
         assertEquals(0xFF123456, shatterColor.get());
@@ -211,7 +211,7 @@ class ConfigProfilesTest {
         assertEquals(65, threshold.get());
 
         assertTrue(session.profiles.load("Old"));
-        assertEquals(Mode.SYSTEM, zoomMode.value());
+        assertEquals(Mode.STYLE4, zoomMode.value());
         assertEquals(Mode.DEFAULT, handMode.value());
         assertFalse(session.features.isEnabled("hitcolor"));
         assertFalse(session.features.isEnabled("lowarmornotify"));
@@ -220,26 +220,26 @@ class ConfigProfilesTest {
     @Test
     void explicitLegacyValuesAndTheOverlayOfACurrentPartialProfileSurvive() throws IOException {
         writeProfile("Earlier", 3, """
-            {"zoom":{"settings":{"mode":"LINKEN","linkenstrength":0.45}}}
+            {"zoom":{"settings":{"mode":"STYLE5","style5strength":0.45}}}
             """);
         writeProfile("Partial", ConfigService.SCHEMA_VERSION, """
             {"zoom":{"settings":{"fov":45}}}
             """);
         var zoom = new ProfileFeature("zoom");
-        var mode = zoom.controls().enumValue("mode", Mode.class, Mode.SYSTEM);
+        var mode = zoom.controls().enumValue("mode", Mode.class, Mode.STYLE4);
         var fov = zoom.controls().integer("fov", 30, 7, 70);
-        var strength = zoom.controls().steppedFloat("linkenstrength", 0.80f, 0.05f, 1f, 0.01f);
+        var strength = zoom.controls().steppedFloat("style5strength", 0.80f, 0.05f, 1f, 0.01f);
         var hitColor = new ProfileFeature("hitcolor");
         Session session = start(zoom, hitColor);
 
         assertTrue(session.profiles.load("Earlier"));
-        assertEquals(Mode.LINKEN, mode.value());
+        assertEquals(Mode.STYLE5, mode.value());
         assertEquals(0.45f, strength.get());
         session.features.setEnabled("hitcolor", true);
 
         assertTrue(session.profiles.load("Partial"));
         assertEquals(45, fov.get());
-        assertEquals(Mode.LINKEN, mode.value());
+        assertEquals(Mode.STYLE5, mode.value());
         assertEquals(0.45f, strength.get());
         assertTrue(session.features.isEnabled("hitcolor"));
     }
@@ -247,7 +247,7 @@ class ConfigProfilesTest {
     @Test
     void aVersionFourProfileDefaultsMissingWeatherAndKeepsItsOtherSettings() throws IOException {
         writeProfile("Old", 4, """
-            {"time":{"settings":{"time":9.0}},"zoom":{"settings":{"mode":"LINKEN"}}}
+            {"time":{"settings":{"time":9.0}},"zoom":{"settings":{"mode":"STYLE5"}}}
             """);
         writeProfile("Explicit", 4, """
             {"time":{"settings":{"weather":"CLEAR"}}}
@@ -256,19 +256,19 @@ class ConfigProfilesTest {
         var weather = time.controls().enumValue("weather", Weather.class, Weather.SERVER);
         var hours = time.controls().floating("time", 12f, 0f, 24f);
         var zoom = new ProfileFeature("zoom");
-        var mode = zoom.controls().enumValue("mode", Mode.class, Mode.SYSTEM);
+        var mode = zoom.controls().enumValue("mode", Mode.class, Mode.STYLE4);
         Session session = start(time, zoom);
         weather.set(Weather.RAIN);
 
         assertTrue(session.profiles.load("Old"));
         assertEquals(Weather.SERVER, weather.value());
         assertEquals(9f, hours.get());
-        assertEquals(Mode.LINKEN, mode.value());
+        assertEquals(Mode.STYLE5, mode.value());
 
         assertTrue(session.profiles.load("Explicit"));
         assertEquals(Weather.CLEAR, weather.value());
         assertEquals(9f, hours.get());
-        assertEquals(Mode.LINKEN, mode.value());
+        assertEquals(Mode.STYLE5, mode.value());
     }
 
     @Test
@@ -307,13 +307,13 @@ class ConfigProfilesTest {
     @Test
     void aVersionFiveProfileDefaultsNewVisualFeaturesAndKeepsExplicitValues() throws IOException {
         writeProfile("Old", 5, """
-            {"blockhighlight":{"settings":{"variant":"SYSTEM"}}}
+            {"blockhighlight":{"settings":{"variant":"STYLE4"}}}
             """);
         writeProfile("Explicit", 5, """
             {"damagenumbers":{"enabled":true,"bind":67,"settings":{"duration":1200,"criticalcolor":false}},
              "potiontracker":{"enabled":true,"bind":68,"settings":{"gained":false,"ended":false}},
-             "blockhighlight":{"settings":{"linkenpalette":"PLASMA","linkenfill":false,
-                "linkenfillalpha":125,"linkenoutlinealpha":200}}}
+             "blockhighlight":{"settings":{"style5palette":"PLASMA","style5fill":false,
+                "style5fillalpha":125,"style5outlinealpha":200}}}
             """);
         var numbers = new ProfileFeature("damagenumbers");
         var duration = numbers.controls().steppedFloat("duration", 850f, 300f, 1800f, 50f);
@@ -323,10 +323,10 @@ class ConfigProfilesTest {
         var ended = potions.controls().bool("ended", true);
         var block = new ProfileFeature("blockhighlight");
         var variant = block.controls().enumValue("variant", Mode.class, Mode.DEFAULT);
-        var palette = block.controls().enumValue("linkenpalette", BlockPalette.class, BlockPalette.AURORA);
-        var fill = block.controls().bool("linkenfill", true);
-        var fillAlpha = block.controls().integer("linkenfillalpha", 70, 0, 255);
-        var outlineAlpha = block.controls().integer("linkenoutlinealpha", 255, 0, 255);
+        var palette = block.controls().enumValue("style5palette", BlockPalette.class, BlockPalette.AURORA);
+        var fill = block.controls().bool("style5fill", true);
+        var fillAlpha = block.controls().integer("style5fillalpha", 70, 0, 255);
+        var outlineAlpha = block.controls().integer("style5outlinealpha", 255, 0, 255);
         Session session = start(numbers, potions, block);
 
         assertTrue(session.profiles.load("Explicit"));
@@ -352,7 +352,7 @@ class ConfigProfilesTest {
         assertEquals(KeyBindSetting.UNBOUND, session.features.bind("potiontracker"));
         assertTrue(gained.get());
         assertTrue(ended.get());
-        assertEquals(Mode.SYSTEM, variant.value());
+        assertEquals(Mode.STYLE4, variant.value());
         assertEquals(BlockPalette.AURORA, palette.value());
         assertTrue(fill.get());
         assertEquals(70, fillAlpha.get());
@@ -360,7 +360,7 @@ class ConfigProfilesTest {
     }
 
     @Test
-    void aVersionSixProfileRestoresDefaultsForLinkenFogChatAndHands() throws IOException {
+    void aVersionSixProfileRestoresDefaultsForStyle5FogChatAndHands() throws IOException {
         writeProfile("Old", 6, """
             {"chathelper":{"settings":{"history":400}}}
             """);
@@ -404,17 +404,17 @@ class ConfigProfilesTest {
     @Test
     void aVersionSevenProfileRestoresBlockNameAndShulkerDefaults() throws IOException {
         writeProfile("Old", 7, """
-            {"blockhighlight":{"settings":{"variant":"SYSTEM"}}}
+            {"blockhighlight":{"settings":{"variant":"STYLE4"}}}
             """);
         writeProfile("Explicit", 7, """
-            {"blockhighlight":{"settings":{"linkenshader":true,"linkenshaderspeed":2.5}},
+            {"blockhighlight":{"settings":{"style5shader":true,"style5shaderspeed":2.5}},
              "nametags":{"settings":{"showself":true}},
              "shulkerpreview":{"settings":{"previewmode":"HOLD","previewkey":72}}}
             """);
         var block = new ProfileFeature("blockhighlight");
         var variant = block.controls().enumValue("variant", Mode.class, Mode.DEFAULT);
-        var shader = block.controls().bool("linkenshader", false);
-        var speed = block.controls().steppedFloat("linkenshaderspeed", 1, 0.1f, 5, 0.1f);
+        var shader = block.controls().bool("style5shader", false);
+        var speed = block.controls().steppedFloat("style5shaderspeed", 1, 0.1f, 5, 0.1f);
         var names = new ProfileFeature("nametags");
         var self = names.controls().bool("showself", false);
         var shulker = new ProfileFeature("shulkerpreview");
@@ -430,7 +430,7 @@ class ConfigProfilesTest {
         assertEquals(72, previewKey.get());
 
         assertTrue(session.profiles.load("Old"));
-        assertEquals(Mode.SYSTEM, variant.value());
+        assertEquals(Mode.STYLE4, variant.value());
         assertFalse(shader.get());
         assertEquals(1f, speed.get());
         assertFalse(self.get());

@@ -21,6 +21,9 @@ final class ConfigMigration {
         if (fromVersion < 3) {
             styleArrangement(root);
         }
+        if (fromVersion < 10) {
+            LegacyIds.get().upgrade(root);
+        }
         root.addProperty(ConfigService.KEY_SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
     }
 
@@ -55,7 +58,7 @@ final class ConfigMigration {
     private static void addVersion9ProfileDefaults(JsonObject features) {
         JsonObject theme = settingsFor(features, "theme");
         if (theme != null) {
-            theme.asMap().putIfAbsent("betamenuclose", new JsonPrimitive("ZOOM_OUT"));
+            theme.asMap().putIfAbsent("style3menuclose", new JsonPrimitive("ZOOM_OUT"));
         }
         JsonObject hitColor = settingsFor(features, "hitcolor");
         if (hitColor != null) {
@@ -75,8 +78,8 @@ final class ConfigMigration {
     private static void addVersion8ProfileDefaults(JsonObject features) {
         JsonObject block = settingsFor(features, "blockhighlight");
         if (block != null) {
-            block.asMap().putIfAbsent("linkenshader", new JsonPrimitive(false));
-            block.asMap().putIfAbsent("linkenshaderspeed", new JsonPrimitive(1));
+            block.asMap().putIfAbsent("style5shader", new JsonPrimitive(false));
+            block.asMap().putIfAbsent("style5shaderspeed", new JsonPrimitive(1));
         }
         JsonObject names = settingsFor(features, "nametags");
         if (names != null) {
@@ -138,25 +141,25 @@ final class ConfigMigration {
         }
         JsonObject blockHighlight = settingsFor(features, "blockhighlight");
         if (blockHighlight != null) {
-            blockHighlight.asMap().putIfAbsent("linkenpalette", new JsonPrimitive("AURORA"));
-            blockHighlight.asMap().putIfAbsent("linkenfill", new JsonPrimitive(true));
-            blockHighlight.asMap().putIfAbsent("linkenfillalpha", new JsonPrimitive(70));
-            blockHighlight.asMap().putIfAbsent("linkenoutlinealpha", new JsonPrimitive(255));
+            blockHighlight.asMap().putIfAbsent("style5palette", new JsonPrimitive("AURORA"));
+            blockHighlight.asMap().putIfAbsent("style5fill", new JsonPrimitive(true));
+            blockHighlight.asMap().putIfAbsent("style5fillalpha", new JsonPrimitive(70));
+            blockHighlight.asMap().putIfAbsent("style5outlinealpha", new JsonPrimitive(255));
         }
     }
 
     private static void addVersion4ProfileDefaults(JsonObject features) {
         JsonObject zoom = settingsFor(features, "zoom");
         if (zoom != null) {
-            zoom.asMap().putIfAbsent("mode", new JsonPrimitive("SYSTEM"));
-            zoom.asMap().putIfAbsent("linkenstrength", new JsonPrimitive(0.80f));
-            zoom.asMap().putIfAbsent("linkensmoothness", new JsonPrimitive(0.89f));
+            zoom.asMap().putIfAbsent("mode", new JsonPrimitive("STYLE4"));
+            zoom.asMap().putIfAbsent("style5strength", new JsonPrimitive(0.80f));
+            zoom.asMap().putIfAbsent("style5smoothness", new JsonPrimitive(0.89f));
         }
         JsonObject hands = settingsFor(features, "handtweaks");
         if (hands != null) {
             hands.asMap().putIfAbsent("viewmodelmode", new JsonPrimitive("DEFAULT"));
-            hands.asMap().putIfAbsent("linkenpower", new JsonPrimitive(5f));
-            for (String hand : List.of("linkenmain", "linkenoff")) {
+            hands.asMap().putIfAbsent("style5power", new JsonPrimitive(5f));
+            for (String hand : List.of("style5main", "style5off")) {
                 for (String axis : List.of("x", "y", "z")) {
                     hands.asMap().putIfAbsent(hand + axis, new JsonPrimitive(0f));
                     hands.asMap().putIfAbsent(hand + "scale" + axis, new JsonPrimitive(1f));
@@ -165,11 +168,11 @@ final class ConfigMigration {
         }
         JsonObject aspect = settingsFor(features, "aspectratio");
         if (aspect != null) {
-            aspect.asMap().putIfAbsent("linkenratio", new JsonPrimitive(1.75f));
+            aspect.asMap().putIfAbsent("style5ratio", new JsonPrimitive(1.75f));
         }
         JsonObject sky = settingsFor(features, "skycolor");
         if (sky != null) {
-            sky.asMap().putIfAbsent("linkencolor", new JsonPrimitive(0xB4783CC8));
+            sky.asMap().putIfAbsent("style5color", new JsonPrimitive(0xB4783CC8));
         }
         JsonObject theme = settingsFor(features, "theme");
         if (theme != null) {
@@ -229,8 +232,8 @@ final class ConfigMigration {
 
     /**
      * Version 3 adds the potions arrangement "each style's own" and makes it the default. Until then
-     * the default was columns, which only Strange Legacy read; a stored "COLUMNS" therefore becomes
-     * "STYLE" - columns there still, and SOUP keeps its list instead of taking columns it never showed.
+     * the default was columns, which only style 2 read; a stored "COLUMNS" therefore becomes
+     * "STYLE" - columns there still, and style 1 keeps its list instead of taking columns it never showed.
      */
     private static void styleArrangement(JsonObject root) {
         if (root.get(ConfigService.KEY_FEATURES) instanceof JsonObject sections

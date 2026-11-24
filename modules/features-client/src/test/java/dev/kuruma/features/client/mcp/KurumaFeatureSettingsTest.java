@@ -39,7 +39,7 @@ final class KurumaFeatureSettingsTest {
         assertTrue(options.getAsJsonObject("factor").get("writable").getAsBoolean());
         assertFalse(options.getAsJsonObject("preset").get("visible").getAsBoolean());
         assertFalse(options.getAsJsonObject("preset").get("writable").getAsBoolean());
-        assertEquals("LINKEN", options.getAsJsonObject("preset").getAsJsonObject("schema")
+        assertEquals("STYLE5", options.getAsJsonObject("preset").getAsJsonObject("schema")
             .getAsJsonArray("enum").get(1).getAsString());
         assertFalse(options.has("unlisted"));
         assertFalse(options.has("stretchstrength"));
@@ -49,18 +49,18 @@ final class KurumaFeatureSettingsTest {
     @Test
     void appliesTypedValuesAndReportsWhatTheSettingActuallyStored() {
         AtomicInteger changes = new AtomicInteger();
-        feature.linken.addListener(value -> changes.incrementAndGet());
+        feature.style5.addListener(value -> changes.incrementAndGet());
         JsonObject booleanWrite = write("usepreset", new JsonPrimitive(true));
         assertFalse(booleanWrite.get("previous_value").getAsBoolean());
         assertTrue(booleanWrite.get("value").getAsBoolean());
         assertEquals("scheduled", booleanWrite.get("persistence").getAsString());
-        assertEquals("LINKEN", write("preset", new JsonPrimitive("LINKEN")).get("value").getAsString());
+        assertEquals("STYLE5", write("preset", new JsonPrimitive("STYLE5")).get("value").getAsString());
 
-        JsonObject decimalWrite = write("linkenratio", new JsonPrimitive(1.78));
+        JsonObject decimalWrite = write("style5ratio", new JsonPrimitive(1.78));
         assertEquals(1.75f, decimalWrite.get("previous_value").getAsFloat());
         assertEquals(1.80f, decimalWrite.get("value").getAsFloat());
         assertEquals("scheduled", decimalWrite.get("persistence").getAsString());
-        JsonObject repeated = write("linkenratio", new JsonPrimitive(1.78));
+        JsonObject repeated = write("style5ratio", new JsonPrimitive(1.78));
         assertFalse(repeated.get("changed").getAsBoolean());
         assertEquals("unchanged", repeated.get("persistence").getAsString());
         assertEquals(1, changes.get());
@@ -69,7 +69,7 @@ final class KurumaFeatureSettingsTest {
     @Test
     void validationRejectsChangesWithoutCoercingResettingOrRunningActions() {
         assertThrows(IllegalArgumentException.class, () -> write("usepreset", new JsonPrimitive("true")));
-        assertThrows(IllegalArgumentException.class, () -> write("preset", new JsonPrimitive("LINKEN")));
+        assertThrows(IllegalArgumentException.class, () -> write("preset", new JsonPrimitive("STYLE5")));
         assertThrows(IllegalArgumentException.class, () -> write("unlisted", new JsonPrimitive(true)));
         assertThrows(IllegalArgumentException.class, () -> write("stretchstrength", new JsonPrimitive(1.0)));
         assertThrows(IllegalArgumentException.class, () -> write("customratio", new JsonPrimitive(true)));
@@ -79,7 +79,7 @@ final class KurumaFeatureSettingsTest {
         assertEquals(1.0f, feature.factor.get());
         assertEquals(0, feature.actions.get());
         write("usepreset", new JsonPrimitive(true));
-        assertThrows(IllegalArgumentException.class, () -> write("preset", new JsonPrimitive("linken")));
+        assertThrows(IllegalArgumentException.class, () -> write("preset", new JsonPrimitive("style5")));
         assertEquals(Aspect.NATIVE, feature.aspect.value());
     }
 
@@ -106,15 +106,15 @@ final class KurumaFeatureSettingsTest {
         return settings.writeOnClient("aspectratio", id, value);
     }
 
-    private enum Aspect { NATIVE, LINKEN }
+    private enum Aspect { NATIVE, STYLE5 }
 
     private static final class TestFeature extends Feature {
         private final AtomicInteger actions = new AtomicInteger();
         private final BooleanSetting preset = settings().bool("usepreset", false);
         private final EnumSetting<Aspect> aspect = settings().when(preset::get).enumValue("preset", Aspect.class, Aspect.NATIVE);
         private final FloatSetting factor = settings().when(() -> !preset.get()).floating("factor", 1f, 0.5f, 1.5f);
-        private final FloatSetting linken = settings().when(() -> preset.get() && aspect.value() == Aspect.LINKEN)
-            .steppedFloat("linkenratio", 1.75f, 0.1f, 5f, 0.05f);
+        private final FloatSetting style5 = settings().when(() -> preset.get() && aspect.value() == Aspect.STYLE5)
+            .steppedFloat("style5ratio", 1.75f, 0.1f, 5f, 0.05f);
 
         private TestFeature() {
             super("aspectratio", FeatureCategory.OTHER);

@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Strange Visuals' Animations ("Анимации"), an easter egg: while the key is held and the camera is
+ * Style 2's Animations ("Анимации"), an easter egg: while the key is held and the camera is
  * behind or in front of the player, the player's own arms play an animation for the camera.
  *
  * <ul>

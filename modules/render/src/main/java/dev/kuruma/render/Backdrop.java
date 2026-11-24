@@ -44,7 +44,7 @@ public final class Backdrop {
      * at the start of vanilla's GUI draw. Render thread only.
      */
     public static void capture() {
-        RainBlur.capture();
+        Style7Blur.capture();
         if (!requested) {
             return;
         }

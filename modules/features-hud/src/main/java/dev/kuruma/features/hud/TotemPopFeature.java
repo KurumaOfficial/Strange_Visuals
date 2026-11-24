@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
  * The reference's TotemPop: a smaller pop-up totem, a quieter totem sound, and a key that plays a
  * pretend totem pop on the player to preview them (the press is not passed on to vanilla). The reference also faded the pop-up totem;
  * 1.21.11 submits it through the item renderer, which has no opacity, so that setting is not
- * ported. With it, Strange Visuals' Totem Pop Counter: a chat line for each pop with the count.
+ * ported. With it, style 2's Totem Pop Counter: a chat line for each pop with the count.
  */
 public final class TotemPopFeature extends Feature {
 
@@ -93,7 +93,7 @@ public final class TotemPopFeature extends Feature {
     }
 
     /**
-     * Strange Visuals' Totem Pop Counter: counts each living thing's pops while the feature is on and
+     * Style 2's Totem Pop Counter: counts each living thing's pops while the feature is on and
      * says so in the chat, "Name lost a totem (N)" in red, yellow and gold. Vanilla's particles stay.
      */
     private boolean popped(Entity entity) {

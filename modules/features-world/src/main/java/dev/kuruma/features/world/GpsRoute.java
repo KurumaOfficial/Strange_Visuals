@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Strange Visuals' GPS route: a line over the ground from the player to the waypoint, laid by its
+ * Style 2's GPS route: a line over the ground from the player to the waypoint, laid by its
  * rules. "Optimized" samples the straight way every 2.25-5.5 blocks, at each sample picks the best
  * standing point within two blocks (close to the straight way, little climbing, less falling, not
  * backwards, loaded), softens drops to 3.25 blocks a step and then cuts corners where the line

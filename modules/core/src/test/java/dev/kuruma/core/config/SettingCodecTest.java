@@ -33,7 +33,7 @@ class SettingCodecTest {
 
     private static final MultiColor COLORS = new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B);
     private static final List<SelectOption> STYLES =
-        List.of(new SelectOption("soup", "gui.style.soup.name"), new SelectOption("neon", "gui.style.neon.name"));
+        List.of(new SelectOption("style1", "gui.style.style1.name"), new SelectOption("neon", "gui.style.neon.name"));
 
     private final Settings settings = Settings.of("test");
     private final BooleanSetting flag = settings.bool("flag", true);
@@ -46,9 +46,9 @@ class SettingCodecTest {
     private final MultiColorSetting colors = settings.multiColor("colors", COLORS);
     private final MultiSelectSetting<Info> info =
         settings.multiSelect("info", Info.class, List.of(Info.FPS, Info.PING), List.of(Info.FPS));
-    private final DynamicSelectSetting style = settings.dynamicSelect("style", "soup", () -> STYLES);
+    private final DynamicSelectSetting style = settings.dynamicSelect("style", "style1", () -> STYLES);
     private final ItemThemesSetting items = settings.itemThemes("items", ItemThemes.of(java.util.Map.of(
-        "minecraft:diamond_sword", new ItemTheme(dev.kuruma.api.anim.StrangeShaderTheme.COSMOS, 0x8473FF, 0.18f, null, null))));
+        "minecraft:diamond_sword", new ItemTheme(dev.kuruma.api.anim.Style2ShaderTheme.COSMOS, 0x8473FF, 0.18f, null, null))));
 
     private static JsonElement json(String text) {
         return JsonParser.parseString(text);
@@ -73,7 +73,7 @@ class SettingCodecTest {
         colors.set(1, 0x00000000);
         info.toggle(Info.PING);
         style.set("neon");
-        items.set(items.value().withTheme("totem_of_undying", dev.kuruma.api.anim.StrangeShaderTheme.PLASMA)
+        items.set(items.value().withTheme("totem_of_undying", dev.kuruma.api.anim.Style2ShaderTheme.PLASMA)
             .without("minecraft:diamond_sword"));
 
         for (Setting<?> setting : settings.list()) {
@@ -94,9 +94,9 @@ class SettingCodecTest {
                 + "\"not an id\":{\"theme\":\"COSMOS\"},\"minecraft:apple\":{\"theme\":\"NOPE\"},"
                 + "\"minecraft:bow\":{\"theme\":\"VOID\",\"tintColor\":\"red\",\"tintMix\":3}}")));
         assertEquals(java.util.List.of("minecraft:stick", "minecraft:bow"), java.util.List.copyOf(items.value().asMap().keySet()));
-        assertEquals(new ItemTheme(dev.kuruma.api.anim.StrangeShaderTheme.AURORA, null, null, 0.85f, true),
+        assertEquals(new ItemTheme(dev.kuruma.api.anim.Style2ShaderTheme.AURORA, null, null, 0.85f, true),
             items.value().get("stick"));
-        assertEquals(new ItemTheme(dev.kuruma.api.anim.StrangeShaderTheme.VOID, null, 1.0f, null, null),
+        assertEquals(new ItemTheme(dev.kuruma.api.anim.Style2ShaderTheme.VOID, null, 1.0f, null, null),
             items.value().get("minecraft:bow"));
         assertRejected(items, "[]", "\"x\"", "3");
     }
@@ -112,7 +112,7 @@ class SettingCodecTest {
         assertEquals("-1439773583", SettingCodec.encode(color).toString());
         assertEquals("[-1499549,-13273872,-6596170,-409301]", SettingCodec.encode(colors).toString());
         assertEquals("[\"FPS\"]", SettingCodec.encode(info).toString());
-        assertEquals("\"soup\"", SettingCodec.encode(style).toString());
+        assertEquals("\"style1\"", SettingCodec.encode(style).toString());
     }
 
     @Test

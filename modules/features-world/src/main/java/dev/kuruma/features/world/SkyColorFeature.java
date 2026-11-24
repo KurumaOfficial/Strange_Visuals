@@ -15,10 +15,10 @@ import dev.kuruma.api.setting.FloatSetting;
  */
 public final class SkyColorFeature extends Feature {
 
-    /** Strange's presets and Linken's alpha-driven mode. */
+    /** Style 2's presets and style 5's alpha-driven mode. */
     public enum Preset {
         CUSTOM(0), RED(0xDC5050), BLUE(0x5078DC), GREEN(0x50C850), PURPLE(0xA050C8), ORANGE(0xDC8C32), PINK(0xDC64A0),
-        LINKEN(0);
+        STYLE5(0);
 
         private final int rgb;
 
@@ -29,11 +29,11 @@ public final class SkyColorFeature extends Feature {
 
     private final EnumSetting<Preset> preset = settings().enumValue("preset", Preset.class, Preset.CUSTOM);
     private final ColorSetting color = settings().when(() -> preset.value() == Preset.CUSTOM).color("skycolor", 0xFF87CEEB);
-    private final FloatSetting blend = settings().when(() -> preset.value() != Preset.LINKEN)
+    private final FloatSetting blend = settings().when(() -> preset.value() != Preset.STYLE5)
         .floating("blend", 1.0f, 0.0f, 1.0f);
-    private final BooleanSetting weather = settings().when(() -> preset.value() != Preset.LINKEN).bool("weather", false);
-    private final ColorSetting linkenColor = settings().when(() -> preset.value() == Preset.LINKEN)
-        .color("linkencolor", 0xB4783CC8);
+    private final BooleanSetting weather = settings().when(() -> preset.value() != Preset.STYLE5).bool("weather", false);
+    private final ColorSetting style5Color = settings().when(() -> preset.value() == Preset.STYLE5)
+        .color("style5color", 0xB4783CC8);
     private Overrides overrides;
 
     public SkyColorFeature() {
@@ -67,8 +67,8 @@ public final class SkyColorFeature extends Feature {
         int rgb;
         float amount;
         boolean useWeather;
-        if (mode == Preset.LINKEN) {
-            int argb = linkenColor.get();
+        if (mode == Preset.STYLE5) {
+            int argb = style5Color.get();
             rgb = argb & 0xFFFFFF;
             amount = (argb >>> 24) / 255f;
             useWeather = false;

@@ -15,7 +15,7 @@ import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
 
 /**
- * The screen as it is just before a liquid glass panel is drawn: what the System style's glass
+ * The screen as it is just before a liquid glass panel is drawn: what the style 4 style's glass
  * refracts.
  *
  * <p>The reference copies its framebuffer as each glass panel is drawn, so a panel shows whatever
@@ -87,7 +87,7 @@ public final class GlassBackdrop {
     }
 
     private static boolean isGlass(RenderPipeline pipeline) {
-        return pipeline == GuiPipelines.SYSTEM_GLASS;
+        return pipeline == GuiPipelines.STYLE4_GLASS;
     }
 
     /** Copies what {@code target} holds now into the glass texture; between vanilla's render passes. */

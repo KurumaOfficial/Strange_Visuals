@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The reference's BlockHighLight: the looked-at block's shape outlined in the accent, two pixels
  * wide, over a faint fill of its boxes, in place of vanilla's black outline.
  *
- * <p>Or Strange Visuals' Block Outline ({@link StrangeBlockOutline}): a glowing hitbox or a shader
+ * <p>Or style 2's Block Outline ({@link Style2BlockOutline}): a glowing hitbox or a shader
  * theme painted into the block, gliding from block to block (ADR-0025).
  */
 public final class BlockHighlightFeature extends Feature implements WorldRender.Listener {
@@ -38,62 +38,62 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private static final double GROW = 1e-3;
 
     /** The available reference styles for the vanilla block target. */
-    public enum Variant { SOUP, STRANGE, SYSTEM, LINKEN }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE5 }
 
-    private enum SystemMode { BOX, CORNERS }
+    private enum Style4Mode { BOX, CORNERS }
 
     private final dev.kuruma.api.setting.EnumSetting<Variant> variant =
-        settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
-    private final dev.kuruma.api.setting.GroupSetting strangeGroup = settings().when(strange).group("strange");
-    private final dev.kuruma.api.setting.EnumSetting<StrangeBlockOutline.Mode> mode = settings().in(strangeGroup)
-        .enumValue("mode", StrangeBlockOutline.Mode.class, StrangeBlockOutline.Mode.HITBOX);
-    private final java.util.function.BooleanSupplier shader = () -> mode.value() == StrangeBlockOutline.Mode.SHADER;
-    private final dev.kuruma.api.setting.FloatSetting speed = settings().in(strangeGroup).when(shader)
+        settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
+    private final dev.kuruma.api.setting.GroupSetting style2Group = settings().when(style2).group("style2");
+    private final dev.kuruma.api.setting.EnumSetting<Style2BlockOutline.Mode> mode = settings().in(style2Group)
+        .enumValue("mode", Style2BlockOutline.Mode.class, Style2BlockOutline.Mode.HITBOX);
+    private final java.util.function.BooleanSupplier shader = () -> mode.value() == Style2BlockOutline.Mode.SHADER;
+    private final dev.kuruma.api.setting.FloatSetting speed = settings().in(style2Group).when(shader)
         .floating("speed", 1.0f, 0.2f, 3.0f);
-    private final dev.kuruma.api.setting.FloatSetting switchTime = settings().in(strangeGroup)
+    private final dev.kuruma.api.setting.FloatSetting switchTime = settings().in(style2Group)
         .floating("switchtime", 0.10f, 0.03f, 0.40f);
-    private final dev.kuruma.api.setting.FloatSetting fillAlpha = settings().in(strangeGroup)
+    private final dev.kuruma.api.setting.FloatSetting fillAlpha = settings().in(style2Group)
         .floating("fillalpha", 92, 20, 200);
-    private final dev.kuruma.api.setting.FloatSetting lineAlpha = settings().in(strangeGroup)
+    private final dev.kuruma.api.setting.FloatSetting lineAlpha = settings().in(style2Group)
         .floating("linealpha", 255, 100, 255);
-    private final dev.kuruma.api.setting.ColorSetting hitboxColor = settings().in(strangeGroup)
+    private final dev.kuruma.api.setting.ColorSetting hitboxColor = settings().in(style2Group)
         .when(() -> !shader.getAsBoolean()).color("hitboxcolor", 0xFFFFFFFF);
-    private final dev.kuruma.api.setting.ColorSetting shaderColor = settings().in(strangeGroup).when(shader)
+    private final dev.kuruma.api.setting.ColorSetting shaderColor = settings().in(style2Group).when(shader)
         .color("shadercolor", 0xFF591CC7);
-    private final dev.kuruma.api.setting.FloatSetting starAmount = settings().in(strangeGroup).when(shader)
+    private final dev.kuruma.api.setting.FloatSetting starAmount = settings().in(style2Group).when(shader)
         .floating("staramount", 120, 30, 300);
-    private final dev.kuruma.api.setting.EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup)
-        .when(shader).enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
-    private final dev.kuruma.api.setting.FloatSetting pulseAlpha = settings().in(strangeGroup)
+    private final dev.kuruma.api.setting.EnumSetting<Style2ShaderTheme> shaderTheme = settings().in(style2Group)
+        .when(shader).enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final dev.kuruma.api.setting.FloatSetting pulseAlpha = settings().in(style2Group)
         .when(() -> shader.getAsBoolean() && shaderTheme.value().pulse()).floating("pulsealpha", 0.75f, 0.05f, 1.5f);
-    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
-    private final EnumSetting<SystemMode> systemMode = settings().in(systemGroup)
-        .enumValue("systemmode", SystemMode.class, SystemMode.BOX);
-    private final ColorSetting systemLineColor = settings().in(systemGroup).color("systemlinecolor", 0xC864C8FF);
-    private final BooleanSetting systemFill = settings().in(systemGroup).bool("systemfill", false);
-    private final ColorSetting systemFillColor = settings().in(systemGroup)
-        .when(systemFill::get).color("systemfillcolor", 0x3264C8FF);
-    private final FloatSetting systemWidth = settings().in(systemGroup)
-        .steppedFloat("systemwidth", 2.5f, 0.5f, 10.0f, 0.5f);
-    private final FloatSetting systemCorner = settings().in(systemGroup)
-        .when(() -> systemMode.value() == SystemMode.CORNERS)
-        .steppedFloat("systemcorner", 0.3f, 0.1f, 1.0f, 0.05f);
-    private final IntSetting systemSpeed = settings().in(systemGroup).integer("systemspeed", 8, 1, 20);
-    private final GroupSetting linkenGroup = settings().when(this::linken).group("linken");
-    private final EnumSetting<LinkenBlockOutline.Palette> linkenPalette = settings().in(linkenGroup).when(this::linken)
-        .enumValue("linkenpalette", LinkenBlockOutline.Palette.class, LinkenBlockOutline.Palette.AURORA);
-    private final BooleanSetting linkenFill = settings().in(linkenGroup).when(this::linken).bool("linkenfill", true);
-    private final BooleanSetting linkenShader = settings().in(linkenGroup).when(this::linkenFilling)
-        .bool("linkenshader", false);
-    private final FloatSetting linkenShaderSpeed = settings().in(linkenGroup).when(() -> linkenFilling() && linkenShader.get())
-        .steppedFloat("linkenshaderspeed", 1f, 0.1f, 5f, 0.1f);
-    private final IntSetting linkenFillAlpha = settings().in(linkenGroup).when(() -> linken() && linkenFill.get())
-        .integer("linkenfillalpha", 70, 0, 255);
-    private final IntSetting linkenOutlineAlpha = settings().in(linkenGroup).when(this::linken)
-        .integer("linkenoutlinealpha", 255, 0, 255);
-    private final StrangeBlockOutline strangeOutline = new StrangeBlockOutline();
-    private final SystemBlockOutline systemOutline = new SystemBlockOutline();
+    private final GroupSetting style4Group = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
+    private final EnumSetting<Style4Mode> style4Mode = settings().in(style4Group)
+        .enumValue("style4mode", Style4Mode.class, Style4Mode.BOX);
+    private final ColorSetting style4LineColor = settings().in(style4Group).color("style4linecolor", 0xC864C8FF);
+    private final BooleanSetting style4Fill = settings().in(style4Group).bool("style4fill", false);
+    private final ColorSetting style4FillColor = settings().in(style4Group)
+        .when(style4Fill::get).color("style4fillcolor", 0x3264C8FF);
+    private final FloatSetting style4Width = settings().in(style4Group)
+        .steppedFloat("style4width", 2.5f, 0.5f, 10.0f, 0.5f);
+    private final FloatSetting style4Corner = settings().in(style4Group)
+        .when(() -> style4Mode.value() == Style4Mode.CORNERS)
+        .steppedFloat("style4corner", 0.3f, 0.1f, 1.0f, 0.05f);
+    private final IntSetting style4Speed = settings().in(style4Group).integer("style4speed", 8, 1, 20);
+    private final GroupSetting style5Group = settings().when(this::style5).group("style5");
+    private final EnumSetting<Style5BlockOutline.Palette> style5Palette = settings().in(style5Group).when(this::style5)
+        .enumValue("style5palette", Style5BlockOutline.Palette.class, Style5BlockOutline.Palette.AURORA);
+    private final BooleanSetting style5Fill = settings().in(style5Group).when(this::style5).bool("style5fill", true);
+    private final BooleanSetting style5Shader = settings().in(style5Group).when(this::style5Filling)
+        .bool("style5shader", false);
+    private final FloatSetting style5ShaderSpeed = settings().in(style5Group).when(() -> style5Filling() && style5Shader.get())
+        .steppedFloat("style5shaderspeed", 1f, 0.1f, 5f, 0.1f);
+    private final IntSetting style5FillAlpha = settings().in(style5Group).when(() -> style5() && style5Fill.get())
+        .integer("style5fillalpha", 70, 0, 255);
+    private final IntSetting style5OutlineAlpha = settings().in(style5Group).when(this::style5)
+        .integer("style5outlinealpha", 255, 0, 255);
+    private final Style2BlockOutline style2Outline = new Style2BlockOutline();
+    private final Style4BlockOutline style4Outline = new Style4BlockOutline();
 
     private Overrides overrides;
     private WorldRender world;
@@ -102,18 +102,18 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     public BlockHighlightFeature() {
         super("blockhighlight", FeatureCategory.VISUALS);
         variant.addListener(value -> {
-            if (value != Variant.SYSTEM) {
-                systemOutline.reset();
+            if (value != Variant.STYLE4) {
+                style4Outline.reset();
             }
         });
     }
 
-    private boolean linken() {
-        return variant.value() == Variant.LINKEN;
+    private boolean style5() {
+        return variant.value() == Variant.STYLE5;
     }
 
-    private boolean linkenFilling() {
-        return linken() && linkenFill.get();
+    private boolean style5Filling() {
+        return style5() && style5Fill.get();
     }
 
     @Override
@@ -135,28 +135,28 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         }
         world = null;
         overrides = null;
-        strangeOutline.reset();
-        systemOutline.reset();
+        style2Outline.reset();
+        style4Outline.reset();
     }
 
     @Override
     public void render(WorldRender.Context context) {
-        if (strange.getAsBoolean()) {
-            strangeOutline.render(context, new StrangeBlockOutline.Look(mode.value(), speed.get(), switchTime.get(),
+        if (style2.getAsBoolean()) {
+            style2Outline.render(context, new Style2BlockOutline.Look(mode.value(), speed.get(), switchTime.get(),
                 fillAlpha.get(), lineAlpha.get(), hitboxColor.get(), shaderColor.get(), starAmount.get(), shaderTheme.value(),
                 pulseAlpha.get()));
             return;
         }
-        if (variant.value() == Variant.SYSTEM) {
-            float corner = systemMode.value() == SystemMode.CORNERS ? systemCorner.get() : 0.0f;
-            int fill = systemFill.get() ? systemFillColor.get() : 0;
-            systemOutline.render(context, systemLineColor.get(), fill, systemWidth.get() * 0.01, corner, systemSpeed.get());
+        if (variant.value() == Variant.STYLE4) {
+            float corner = style4Mode.value() == Style4Mode.CORNERS ? style4Corner.get() : 0.0f;
+            int fill = style4Fill.get() ? style4FillColor.get() : 0;
+            style4Outline.render(context, style4LineColor.get(), fill, style4Width.get() * 0.01, corner, style4Speed.get());
             return;
         }
-        if (linken()) {
-            LinkenBlockOutline.render(context, theme, linkenPalette.value(),
-                linkenFill.get() ? linkenFillAlpha.get() : 0, linkenOutlineAlpha.get(),
-                linkenShader.get(), linkenShaderSpeed.get());
+        if (style5()) {
+            Style5BlockOutline.render(context, theme, style5Palette.value(),
+                style5Fill.get() ? style5FillAlpha.get() : 0, style5OutlineAlpha.get(),
+                style5Shader.get(), style5ShaderSpeed.get());
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

@@ -1,10 +1,10 @@
 package dev.kuruma.render;
 
-import dev.kuruma.api.anim.SystemCurves;
+import dev.kuruma.api.anim.Style4Curves;
 import dev.kuruma.api.client.OverrideSlots.FogValue;
 import org.joml.Vector4f;
 
-/** Fades System's atmospheric fog in and out over the live vanilla fog. */
+/** Fades style 4's atmospheric fog in and out over the live vanilla fog. */
 public final class AtmosphericFogBlend {
 
     private static final float TRANSITION_NANOS = 800_000_000.0f;
@@ -47,7 +47,7 @@ public final class AtmosphericFogBlend {
             return false;
         }
 
-        float mix = SystemCurves.easeInOutCubic(progress);
+        float mix = Style4Curves.easeInOutCubic(progress);
         float baseEnd = Math.min(environmentalEnd, renderEnd);
         float baseStart = Math.min(Math.min(environmentalStart, renderStart), baseEnd);
         float targetEnd = Math.min(baseEnd, target.distance());

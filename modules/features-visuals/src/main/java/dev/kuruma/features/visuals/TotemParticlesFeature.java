@@ -68,7 +68,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
     private final FloatSetting linkDistance = settings().when(() -> looks.contains(ParticleLook.NETWORK))
         .floating("linkdistance", 1.0f, 0.5f, 2.0f);
 
-    private final ParticleSystem system = new ParticleSystem();
+    private final ParticleSystem style4 = new ParticleSystem();
     private final List<Emitter> emitters = new ArrayList<>();
     private WorldRender world;
     private TotemPops pops;
@@ -101,7 +101,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
         }
         world = null;
         pops = null;
-        system.clear();
+        style4.clear();
         emitters.clear();
     }
 
@@ -124,7 +124,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
             emitter.ticksLeft--;
         }
         emitters.removeIf(emitter -> emitter.ticksLeft <= 0 || emitter.entity.isRemoved());
-        system.tick();
+        style4.tick();
     }
 
     /** The totem's own colours: a quarter yellowish, the rest green. */
@@ -148,7 +148,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
         if (colorMode.value() == ColorMode.VANILLA) {
             particle.base(vanillaColor(random));
         }
-        system.add(particle);
+        style4.add(particle);
     }
 
     private int[] palette() {
@@ -165,11 +165,11 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
 
     @Override
     public void render(WorldRender.Context context) {
-        if (system.isEmpty()) {
+        if (style4.isEmpty()) {
             return;
         }
-        system.linkDistance(linkDistance.get());
-        system.render(context, new ParticleColors(theme.accent(), palette(), colorAnimation.value() == ColorAnimation.VERTEX,
+        style4.linkDistance(linkDistance.get());
+        style4.render(context, new ParticleColors(theme.accent(), palette(), colorAnimation.value() == ColorAnimation.VERTEX,
             colorMode.value() == ColorMode.VANILLA, System.currentTimeMillis()));
     }
 
