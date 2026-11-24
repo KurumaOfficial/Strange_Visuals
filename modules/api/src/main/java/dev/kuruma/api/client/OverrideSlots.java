@@ -291,7 +291,13 @@ public final class OverrideSlots {
         /** Underwater bubbles, bubble columns, currents and underwater motes not created. */
         UNDERWATER_PARTICLES,
         /** The water texture over the view while the camera is under water (style 6's NoFluid overlay). */
-        WATER_OVERLAY
+        WATER_OVERLAY,
+        /** The first-person hands' lag behind the view when it turns (the seventh style's tweak). */
+        HAND_SWAY,
+        /** Mobs (every entity with its own mind: animals, monsters, villagers) not drawn. */
+        MOBS,
+        /** The glowing outline of every entity, not only players. */
+        ENTITY_GLOW
     }
 
     /**

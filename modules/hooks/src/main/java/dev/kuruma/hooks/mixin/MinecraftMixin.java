@@ -33,7 +33,8 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void kuruma$playerGlow(Entity entity, CallbackInfoReturnable<Boolean> callbackInfo) {
-        if (entity instanceof Player && RuntimeBridge.hideVanillaOverlay(OverlayEffect.PLAYER_GLOW)) {
+        if (entity instanceof Player && RuntimeBridge.hideVanillaOverlay(OverlayEffect.PLAYER_GLOW)
+            || RuntimeBridge.hideVanillaOverlay(OverlayEffect.ENTITY_GLOW)) {
             callbackInfo.setReturnValue(false);
         }
     }
