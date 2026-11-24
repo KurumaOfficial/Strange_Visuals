@@ -40,4 +40,28 @@ final class HitColorFeatureTest {
         assertEquals(0, opacity.min());
         assertEquals(1_000, opacity.max());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theSixthStyleFlattensEveryHurtEntityInItsColour() {
+        HitColorFeature feature = new HitColorFeature();
+        var variant = (dev.kuruma.api.setting.EnumSetting<HitColorFeature.Variant>) feature.setting("variant").orElseThrow();
+        var group = feature.setting("style6").orElseThrow();
+        assertEquals(HitColorFeature.Variant.STANDARD, variant.value());
+        assertEquals(false, group.isVisible());
+        assertEquals(true, feature.setting("color").orElseThrow().isVisible());
+        variant.set(HitColorFeature.Variant.STYLE6);
+        assertEquals(true, group.isVisible());
+        assertEquals(false, feature.setting("color").orElseThrow().isVisible());
+        assertEquals(HitColorFeature.Style6Mode.WHOLE, feature.setting("style6mode").orElseThrow().value());
+        assertEquals(true, feature.setting("style6clientcolor").orElseThrow().value());
+        var custom = feature.setting("style6color").orElseThrow();
+        assertEquals(false, custom.isVisible());
+        assertEquals(0xFFFF0000, custom.value());
+        assertEquals(true, HitColorFeature.hurtFlash(10, 0));
+        assertEquals(true, HitColorFeature.hurtFlash(0, 3));
+        assertEquals(false, HitColorFeature.hurtFlash(0, 0));
+        assertEquals(0xFF123456, HitColorFeature.silhouetteColor(0x00123456));
+        assertEquals(0xFF123456, HitColorFeature.silhouetteColor(0x80123456));
+    }
 }

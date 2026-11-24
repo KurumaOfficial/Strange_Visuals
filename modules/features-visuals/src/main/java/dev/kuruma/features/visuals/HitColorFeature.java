@@ -16,8 +16,20 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Changes the model colour of visible living targets hit by the local player. */
+/**
+ * Changes the model colour of visible living targets hit by the local player.
+ *
+ * <p>The sixth style's variant (ADR-0100) follows vanilla's hurt flash instead: every living entity
+ * flashing red is drawn as a flat silhouette in the client colour or its own, its armor too in the
+ * "whole" mode, under vanilla's red hurt overlay.
+ */
 public final class HitColorFeature extends Feature implements HitColor, Attacks.Listener {
+
+    /** The fading tint after one's own hits, or the sixth style's flat silhouette while hurt. */
+    public enum Variant { STANDARD, STYLE6 }
+
+    /** What the sixth style flattens: the body and its armor, or the body only. */
+    public enum Style6Mode { WHOLE, SKIN }
 
     private static final int MAX_RECENT_HITS = 8;
     private static final long HOLD_NANOS = 250_000_000L;
@@ -25,9 +37,21 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
     private static final double FRAMES_PER_NANOSECOND = 60.0e-9;
     private static final float MINIMUM_TINT = 0.001f;
 
-    private final ColorSetting color = settings().color("color", 0xFF5FDA8B);
-    private final IntSetting opacity = settings().integer("opacity", 140, 0, 1000);
-    private final BooleanSetting colorArmor = settings().bool("colorarmor", false);
+    private final dev.kuruma.api.setting.EnumSetting<Variant> variant =
+        settings().enumValue("variant", Variant.class, Variant.STANDARD);
+    private final java.util.function.BooleanSupplier standard = () -> variant.value() == Variant.STANDARD;
+    private final ColorSetting color = settings().when(standard).color("color", 0xFF5FDA8B);
+    private final IntSetting opacity = settings().when(standard).integer("opacity", 140, 0, 1000);
+    private final BooleanSetting colorArmor = settings().when(standard).bool("colorarmor", false);
+    private final dev.kuruma.api.setting.GroupSetting style6Group = settings().when(() -> variant.value() == Variant.STYLE6)
+        .group("style6");
+    private final dev.kuruma.api.setting.EnumSetting<Style6Mode> style6Mode = settings().in(style6Group)
+        .enumValue("style6mode", Style6Mode.class, Style6Mode.WHOLE);
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
+    private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFFFF0000);
+    private final Flash silhouette = new Silhouette();
+    private dev.kuruma.api.client.ClientTheme theme;
     private final TargetFlash[] hits = new TargetFlash[MAX_RECENT_HITS];
     private int hitCount;
     private ClientLevel level;
@@ -39,6 +63,7 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
 
     @Override
     public void onEnable(ServiceRegistry services) {
+        theme = services.require(dev.kuruma.api.client.ClientTheme.class);
         attacks = services.require(Attacks.class);
         attacks.addListener(this);
         services.require(Overrides.class).set(OverrideSlots.HIT_COLOR, this);
@@ -125,6 +150,9 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
 
     @Override
     public Flash forEntity(LivingEntity entity) {
+        if (variant.value() == Variant.STYLE6) {
+            return hurtFlash(entity.hurtTime, entity.deathTime) ? silhouette : null;
+        }
         if (hitCount == 0 || entity.level() != level) {
             return null;
         }
@@ -135,6 +163,16 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
             }
         }
         return null;
+    }
+
+    /** Vanilla's red hurt overlay: while the hurt timer runs or the entity is dying. */
+    static boolean hurtFlash(int hurtTime, int deathTime) {
+        return hurtTime > 0 || deathTime > 0;
+    }
+
+    /** The sixth style's silhouette colour: the chosen RGB, fully opaque. */
+    static int silhouetteColor(int rgb) {
+        return 0xFF000000 | rgb & 0xFFFFFF;
     }
 
     /** Reference rise and decay per 60 Hz sample, evaluated at the elapsed on-screen time. */
@@ -159,6 +197,28 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
         }
         int colorWithOriginalAlpha = original & 0xFF000000 | selected & 0xFFFFFF;
         return Argb.mix(original, colorWithOriginalAlpha, amount);
+    }
+
+    private final class Silhouette implements Flash {
+
+        private int color() {
+            return silhouetteColor(style6ClientColor.get() && theme != null ? theme.accent() : style6Color.get());
+        }
+
+        @Override
+        public int tint(int argb) {
+            return color();
+        }
+
+        @Override
+        public int tintArmor(int argb) {
+            return style6Mode.value() == Style6Mode.WHOLE ? color() : argb;
+        }
+
+        @Override
+        public boolean solid() {
+            return true;
+        }
     }
 
     private final class TargetFlash implements Flash {

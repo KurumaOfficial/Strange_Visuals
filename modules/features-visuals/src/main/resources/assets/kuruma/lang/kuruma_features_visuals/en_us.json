@@ -2347,5 +2347,19 @@
   "setting.hitboxes.style6clientcolor.name": "Client colour",
   "setting.hitboxes.style6clientcolor.desc": "Draw with the client colour",
   "setting.hitboxes.style6color.name": "Custom colour",
-  "setting.hitboxes.style6color.desc": "Colour of the outline and the fill"
+  "setting.hitboxes.style6color.desc": "Colour of the outline and the fill",
+  "setting.hitcolor.variant.name": "Variant",
+  "setting.hitcolor.variant.desc": "A fading flash after your own hits, or Pulse's silhouette during vanilla's hurt flash",
+  "setting.hitcolor.variant.option.standard": "Standard",
+  "setting.hitcolor.variant.option.style6": "Pulse",
+  "setting.hitcolor.style6.name": "Pulse",
+  "setting.hitcolor.style6.desc": "Hit colour from Pulse Visuals: any entity in vanilla's hurt flash is drawn in a flat colour",
+  "setting.hitcolor.style6mode.name": "Mode",
+  "setting.hitcolor.style6mode.desc": "Colour the body with its armor, or the body only",
+  "setting.hitcolor.style6mode.option.whole": "Whole",
+  "setting.hitcolor.style6mode.option.skin": "Skin",
+  "setting.hitcolor.style6clientcolor.name": "Client colour",
+  "setting.hitcolor.style6clientcolor.desc": "Use the client colour",
+  "setting.hitcolor.style6color.name": "Custom colour",
+  "setting.hitcolor.style6color.desc": "Colour of the silhouette"
 }

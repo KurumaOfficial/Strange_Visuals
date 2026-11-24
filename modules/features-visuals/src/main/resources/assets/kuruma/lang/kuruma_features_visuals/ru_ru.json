@@ -2347,5 +2347,19 @@
   "setting.hitboxes.style6clientcolor.name": "Цвет клиента",
   "setting.hitboxes.style6clientcolor.desc": "Рисовать цветом клиента",
   "setting.hitboxes.style6color.name": "Кастомный цвет",
-  "setting.hitboxes.style6color.desc": "Цвет обводки и заливки"
+  "setting.hitboxes.style6color.desc": "Цвет обводки и заливки",
+  "setting.hitcolor.variant.name": "Вариант",
+  "setting.hitcolor.variant.desc": "Затухающая вспышка после своих ударов или силуэт Pulse при ванильной вспышке урона",
+  "setting.hitcolor.variant.option.standard": "Стандарт",
+  "setting.hitcolor.variant.option.style6": "Pulse",
+  "setting.hitcolor.style6.name": "Pulse",
+  "setting.hitcolor.style6.desc": "Цвет удара из Pulse Visuals: любая сущность во время ванильной вспышки урона рисуется сплошным цветом",
+  "setting.hitcolor.style6mode.name": "Режим",
+  "setting.hitcolor.style6mode.desc": "Красить тело вместе с бронёй или только тело",
+  "setting.hitcolor.style6mode.option.whole": "Полностью",
+  "setting.hitcolor.style6mode.option.skin": "Скин",
+  "setting.hitcolor.style6clientcolor.name": "Цвет клиента",
+  "setting.hitcolor.style6clientcolor.desc": "Красить цветом клиента",
+  "setting.hitcolor.style6color.name": "Кастомный цвет",
+  "setting.hitcolor.style6color.desc": "Цвет силуэта"
 }
