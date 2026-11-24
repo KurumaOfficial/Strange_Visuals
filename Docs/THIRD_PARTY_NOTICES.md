@@ -206,3 +206,13 @@ Mio — чит-клиент; снимок восстановлен декомп�
 Visuals (`kawase/upscale.fsh`, `downscale.fsh`, `include/math_utils.glsl`); лицензия Rain — CC0-1.0,
 она перенос разрешает. `glass_up.fsh` и `glass_down.fsh` — опубликованный двойной фильтр Kawase
 (M. Bjørge, «Bandwidth-Efficient Rendering», ARM, SIGGRAPH 2015), который так же приводит и Strange.
+
+## Долг происхождения закрыт (ADR-0130–0134), 2026-11-24
+
+Копии, записанные выше долгом, переписаны своим кодом по записи поведения в ADR-0130–0134; вывод
+совпадает с прежним побайтно (офскрин-сравнение шейдера, тесты-оракулы классов). Из Strange
+Legacy остались только поведение, формулы и ассеты; из ветки `limbo` — ничего.
+
+| Файл | Был близок к | ADR | Доказательство |
+|---|---|---|---|
+| `modules/render/.../shaders/core/cosmos.fsh` | Strange Legacy `cosmos_composite.fsh` (1178 посл., 65 строк) | ADR-0130 | `tools/verify/cosmos_rewrite_check.py`: ALL IDENTICAL; теперь 0 посл., 10 строк |
