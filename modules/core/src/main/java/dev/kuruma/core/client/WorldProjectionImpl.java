@@ -24,6 +24,16 @@ public final class WorldProjectionImpl implements WorldProjection {
     }
 
     @Override
+    public boolean lastFrame(Matrix4f viewProjection, org.joml.Vector3d cameraOut) {
+        if (camera == null) {
+            return false;
+        }
+        viewProjection.set(combined);
+        cameraOut.set(camera.x, camera.y, camera.z);
+        return true;
+    }
+
+    @Override
     public boolean project(double x, double y, double z, Vector3f out) {
         if (camera == null) {
             return false;

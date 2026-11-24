@@ -10,6 +10,7 @@
 | `Draw` | `rect`, `roundRect` (один радиус или четыре), `gradientRect`, `outline`, `shadow`, `frosted`, общий `shape`; `text`, `centeredText`; `sprite`, `glowSprite` (сложение), `screenSprite` (экранное смешивание, ADR-0019), `line`; фигуры Strange `insetRect`, `insetBorder`, `outerShadow`, `blurred` (с непрозрачностью), `baselineText` (ADR-0022) |
 | `HandEffects` | эффекты на руке от первого лица: проходы на весь экран по маске глубины руки, один эффект или два со смешиванием (ADR-0020) |
 | `ScreenFilter` | фильтры экрана Strange поверх кадра мира до GUI: копия кадра и проход `screen_filter.fsh`; нейтральные настройки — без прохода (ADR-0024) |
+| `CameraMotionBlur` | размытие движения по камере (вид `CAMERA` в `screenfilters`): до руки, копия кадра и проход `camera_motion_blur.fsh` с глубиной мира и репроекцией прошлого кадра (ADR-0090) |
 | `GuiParticles` | плоские частицы GUI с шагом, заданным владельцем: текстуры, каркасы куба и пирамиды, сеть со связями (ADR-0019) |
 | `Fonts` | `width`, `lineHeight`, `ascent` — измерение без отрисовки, с любого потока; `inkWidth` — ширина по краям глифов, как меряет Strange (только поток отрисовки) |
 | `FontFamily` | `INTER`, `INTER_BOLD` — TrueType-файлы SOUP (ширины SOUP: округление до 0,5, без кернинга); `INTER_MEDIUM`, `RUBIK_MEDIUM` — из Strange (точные продвижения и парный кернинг HarfBuzz из `*.kern`, ADR-0023) |
