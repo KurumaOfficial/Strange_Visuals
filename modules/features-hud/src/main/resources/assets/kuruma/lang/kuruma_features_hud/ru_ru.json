@@ -611,5 +611,11 @@
   "setting.tablist.style6hideheader.name": "Скрыть шапку",
   "setting.tablist.style6hideheader.desc": "Не показывать текст над списком",
   "setting.tablist.style6hidefooter.name": "Скрыть подвал",
-  "setting.tablist.style6hidefooter.desc": "Не показывать текст под списком"
+  "setting.tablist.style6hidefooter.desc": "Не показывать текст под списком",
+  "feature.totempop.style6lost": "потерял тотем.",
+  "feature.totempop.style6talisman": "Талик:",
+  "setting.totempop.messagestyle.name": "Вид сообщения",
+  "setting.totempop.messagestyle.desc": "Счётчик сносов у всех или, как в Pulse, только у тех, кого вы атаковали за 5 с, с отметкой зачарованного тотема",
+  "setting.totempop.messagestyle.option.counter": "Счётчик",
+  "setting.totempop.messagestyle.option.style6": "Pulse"
 }

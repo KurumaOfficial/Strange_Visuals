@@ -611,5 +611,11 @@
   "setting.tablist.style6hideheader.name": "Hide header",
   "setting.tablist.style6hideheader.desc": "Hide the text above the list",
   "setting.tablist.style6hidefooter.name": "Hide footer",
-  "setting.tablist.style6hidefooter.desc": "Hide the text below the list"
+  "setting.tablist.style6hidefooter.desc": "Hide the text below the list",
+  "feature.totempop.style6lost": "lost a totem.",
+  "feature.totempop.style6talisman": "Talisman:",
+  "setting.totempop.messagestyle.name": "Message style",
+  "setting.totempop.messagestyle.desc": "A pop counter for everyone or, as in Pulse, only for those you attacked in the last 5 s, marking an enchanted totem",
+  "setting.totempop.messagestyle.option.counter": "Counter",
+  "setting.totempop.messagestyle.option.style6": "Pulse"
 }
