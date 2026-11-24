@@ -1,6 +1,6 @@
 #version 330
 
-// Kuruma style 4 face: the reference's "texture" fragment shader with its target HUD's smoothness
+// Kuruma System face: the reference's "texture" fragment shader with its target HUD's smoothness
 // of 1 - the box drawn in by 1, its edge smoothed over the unit outside that, the texel times the
 // colour; a pixel left fully clear is discarded, as there.
 

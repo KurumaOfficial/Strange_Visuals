@@ -56,6 +56,15 @@ class BundlePlugin : Plugin<Project> {
             residualsFile.set(project.layout.projectDirectory.file("style-parity.txt"))
         }
         project.tasks.named("check") { dependsOn(verifyStyleParity) }
+        val verifyModNames = project.tasks.register("verifyModNames", VerifyModNamesTask::class.java) {
+            group = "verification"
+            description = "Fails when the code names another mod or client instead of a style number (ADR-0085)."
+            repositoryRoot.set(project.layout.projectDirectory)
+            files.from(project.fileTree("modules") { include("*/src/**", "*/build.gradle.kts") })
+            files.from(project.files(FabricModulePlugin.CATALOG_FILE, "style-parity.txt"))
+            rulesFile.set(project.layout.projectDirectory.file("mod-names.txt"))
+        }
+        project.tasks.named("check") { dependsOn(verifyModNames) }
 
         registerBundle(project, "bundle", classifier = null, modules = selected.filterNot { it.kind.debugOnly })
         if (selected.any { it.kind.debugOnly }) {

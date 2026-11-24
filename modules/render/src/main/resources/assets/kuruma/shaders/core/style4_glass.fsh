@@ -1,11 +1,11 @@
 #version 330
 
-// Kuruma style 4 liquid glass: the reference's "liquidglass" fragment shader with the values its
+// Kuruma System liquid glass: the reference's "liquidglass" fragment shader with the values its
 // panels pass in the LiquidGlass theme - smoothness 2, corner smoothness 2, distortion 0.5, blur
 // 5.5, shadow 2 down at 0.7 blurred over 2, white colour - and the theme's fresnel power and
 // brightness (theme texels 54 and 55). Sampler0 is the screen as it was just before this panel was
 // drawn (dev.kuruma.render.GlassBackdrop), sampled nearest and clamped as the reference's
-// framebuffer copy; Sampler1 is the style 4 theme texture.
+// framebuffer copy; Sampler1 is the System theme texture.
 
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;

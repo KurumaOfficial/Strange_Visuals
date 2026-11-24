@@ -1,0 +1,111 @@
+# Names of other mods and clients that the code must not use (ADR-0085), checked by
+# `gradlew verifyModNames` (part of `check`). Styles are numbered in code; the names stay in the
+# display values of the lang files and in Docs/ (STYLE_PORTS, THIRD_PARTY_NOTICES, ADR-0085).
+#
+#     forbid <word>                          found anywhere inside an identifier, any letter case
+#     allow <identifier> <path glob> <reason>  exactly this identifier, in these files
+#     skip <path glob> <reason>                the file's text is not checked, its path still is
+#
+# An allow that matches nothing any more fails the build too.
+
+forbid soup
+forbid strange
+forbid linken
+forbid pulse
+forbid rain
+forbid system
+forbid mio
+forbid dento
+forbid holo
+
+# Ordinary words that contain a forbidden one; taken out of an identifier before it is checked.
+word rainbow rainbow colours
+word grain film grain of the screen filters
+word train training, constrain
+word terrain terrain
+word drain drains
+word independent independent
+
+# The code and its tests copy the old ids on purpose, or carry text whose words are not ours.
+skip modules/core/src/main/resources/dev/kuruma/core/config/legacy-ids.json the table of ids written before ADR-0085: config migration must know the old ids
+skip modules/core/src/test/resources/dev/kuruma/core/config/legacy-*.json old configs and their expected upgrade, test data of the migration
+skip modules/core/src/test/java/dev/kuruma/core/config/LegacyIdsTest.java tests of the migration spell the old ids it reads
+skip modules/render/src/main/resources/META-INF/licenses/client-mark.txt the MIT licence of the client mark must keep its copyright line verbatim
+skip modules/render/src/main/resources/assets/kuruma/shaders/core/style4_glass.* being rewritten by the provenance agent (2026-11-24); its comments get numbered names with that rewrite
+skip modules/render/src/main/resources/assets/kuruma/shaders/core/style4_face.* being rewritten by the provenance agent (2026-11-24); its comments get numbered names with that rewrite
+
+# Foreign APIs and ordinary words.
+allow System modules/** java.lang.System
+allow RenderSystem modules/** Mojang blaze3d API
+allow systems modules/** com.mojang.blaze3d.systems package, or the ordinary word
+allow AudioSystem modules/** javax.sound API
+allow OperatingSystemMXBean modules/features-hud/src/main/java/dev/kuruma/features/hud/WatermarkData.java com.sun.management API
+allow getOperatingSystemMXBean modules/features-hud/src/main/java/dev/kuruma/features/hud/WatermarkData.java java.lang.management API
+allow SystemToast modules/features-client/src/main/java/dev/kuruma/features/client/LowArmorNotifyFeature.java Minecraft class
+allow SystemToastId modules/features-client/src/main/java/dev/kuruma/features/client/LowArmorNotifyFeature.java Minecraft class
+allow systemSinglePlayer modules/hooks/src/test/java/dev/kuruma/hooks/ChatStackingTest.java Minecraft GuiMessageTag API
+allow EnvironmentAttributeSystem modules/hooks/** Minecraft class
+allow EnvironmentAttributeSystemMixin modules/hooks/** mixin named after its Minecraft target (009 §6)
+allow ParticleSystem modules/features-visuals/** our particle engine: "particle system" as ordinary words
+allow filesystems modules/core/src/main/java/dev/kuruma/core/config/AtomicFiles.java ordinary word
+allow systeminfo modules/** watermark setting: FPS, ping, time - system information
+allow system modules/render/src/main/java/dev/kuruma/render/** package org.lwjgl.system
+allow system modules/hooks/src/test/java/dev/kuruma/hooks/Chat*Test.java Minecraft GuiMessageTag.system()
+allow system modules/api/src/main/java/dev/kuruma/api/client/ChatMessages.java ordinary word: a system message
+allow system modules/api/src/main/java/dev/kuruma/api/client/Sounds.java ordinary word: the system's audio
+allow system modules/core/src/main/java/dev/kuruma/core/client/ClientSounds.java ordinary word: the system's audio
+allow system modules/core/src/main/java/dev/kuruma/core/client/WavPlayer.java ordinary word: the system's audio
+allow system modules/features-client/src/main/java/dev/kuruma/features/client/HitSoundsFeature.java ordinary word: the system's audio
+allow system modules/features-client/src/main/java/dev/kuruma/features/client/OsDarkMode.java ordinary word: the operating system
+allow system modules/api/src/main/java/dev/kuruma/api/hud/WatermarkView.java ordinary word: system information
+allow system modules/features-hud/src/main/java/dev/kuruma/features/hud/WatermarkFeature.java ordinary word: system information
+allow system modules/hud-style1/src/main/java/dev/kuruma/hud/style1/WatermarkRenderer.java ordinary word: system information
+allow system modules/hooks/src/main/java/dev/kuruma/hooks/VisualWeatherEnvironment.java ordinary word: the environment attribute system
+
+# Weather.
+allow rain modules/api/src/main/java/dev/kuruma/api/client/OverrideSlots.java weather
+allow RAIN modules/api/src/main/java/dev/kuruma/api/client/OverrideSlots.java weather preset
+allow RAIN modules/features-world/src/main/java/dev/kuruma/features/world/TimeFeature.java weather preset
+allow rain modules/features-world/src/main/resources/assets/kuruma/lang/kuruma_features_world/*.json weather preset
+allow rain modules/features-world/src/test/java/dev/kuruma/features/world/Style5TimePresetsTest.java weather
+allow RAIN modules/features-world/src/test/java/dev/kuruma/features/world/Style5TimePresetsTest.java weather preset
+allow setsVisualRainAndClearIndependentlyOfTimeAndRestoresServerWeather modules/features-world/src/test/java/dev/kuruma/features/world/Style5TimePresetsTest.java test name: weather
+allow RAIN modules/core/src/test/java/dev/kuruma/core/config/ConfigProfilesTest.java weather preset of a test feature
+allow rain modules/features-client/src/main/java/dev/kuruma/features/client/OptimizationFeature.java weather: the rain radius
+allow rain modules/hooks/src/main/java/dev/kuruma/hooks/RuntimeBridge.java weather
+allow rain modules/hooks/src/main/java/dev/kuruma/hooks/VisualWeatherEnvironment.java weather
+allow rainLevel modules/hooks/** Minecraft rain level
+allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/SkyRendererMixin.java weather
+allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
+allow getRainLevel modules/hooks/** Minecraft method
+allow tickRainParticles modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java Minecraft method
+allow visualRain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
+allow rainPresentation modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
+allow RAIN modules/hooks/src/test/java/dev/kuruma/hooks/VisualWeatherEnvironmentTest.java Minecraft WeatherAttributes.RAIN
+allow rainy modules/hooks/src/test/java/dev/kuruma/hooks/VisualWeatherEnvironmentTest.java weather
+allow rain modules/render/src/main/resources/assets/kuruma/shaders/core/cosmos.fsh weather streaks of the storm shader theme
+
+# Pulsing: the ordinary word, for animations and the shader themes that pulse towards white.
+allow pulse modules/** a pulsing animation; a pulse theme of the shader paint
+allow pulses modules/** a pulsing animation
+allow PULSE modules/features-visuals/src/main/java/dev/kuruma/features/visuals/JumpHitFeature.java the jump hit's pulsing pattern
+allow pulse modules/features-visuals/src/main/resources/assets/kuruma/lang/kuruma_features_visuals/*.json the jump hit's pulsing pattern (lang key)
+allow pulseAlpha modules/** strength of a pulse theme
+allow pulsealpha modules/** strength of a pulse theme (setting id)
+allow pulseOnly modules/** a pulse theme without the drawing under it
+allow pulseEffectOnly modules/** a pulse theme without the drawing under it
+allow pulseeffectonly modules/** a pulse theme without the drawing under it (setting id)
+allow pulseStrength modules/** strength of a pulse theme
+allow pulseTheme modules/** whether a pulse theme is chosen
+allow edgePulse modules/** a pulsing edge
+allow HIT_PULSE_MILLIS modules/** how long the hit marker pulses
+allow pulseFbm modules/render/** pulse theme of the shader paint
+allow pulseNebula modules/render/** pulse theme of the shader paint
+allow pulseCobweb modules/render/** pulse theme of the shader paint
+allow pulsePlasma modules/render/** pulse theme of the shader paint
+allow pulseStarfield modules/render/** pulse theme of the shader paint
+allow pulseRandom modules/render/** pulse theme of the shader paint
+allow pulseField modules/render/** pulse theme of the shader paint
+allow pulseNoise modules/render/** pulse theme of the shader paint
+allow dangerAndColourFollowPulse modules/features-visuals/** test name: the TNT timer pulses
+allow pulsesTheReferencesThreeKindsOfItem modules/** test name: hotbar items pulse
