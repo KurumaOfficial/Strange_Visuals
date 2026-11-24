@@ -24,6 +24,7 @@
 |---|---|---|---|
 | Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | сделан: модуль `gui-strange-legacy` (ADR-0022) |
 | Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-strange-legacy` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
+| Strange 1.6.0 GUI «Новый» | `gui-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (`ui/clickgui/newstyle/*`, панели категорий 125×240 с поиском) | не перенесён; найден сверкой полноты 2026-11-24 ([сводка](audit/2026-11-24-completeness.md)) |
 | System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-system` (ADR-0027); LiquidGlass перенесён; сверка функций — `Docs/FEATURE_POOL/system.md` |
 | System HUD | `hud-style` | тот же архив | перенесён: модуль `hud-system` (ADR-0028) — элементы эталона по его раскладке, остальные в языке System; сверка ADR-0026 без пробелов |
 | Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | модуль `gui-strange-beta`, раскладка Beta и общие настройки Kuruma ([ADR-0069](ADR/0069-strange-beta-gui.md)) |

@@ -2,97 +2,87 @@
 
 Снимок `0f4becbc` в ветке `origin/codex/references` содержит Linken 2.0
 для Fabric 1.21.4 в каталоге `_linken_ref/linkenvisuals-2.0/`.
-Лицензия снимка сохраняет все права. По `managers/system/ModuleManager.java`
-сверен список из 89 зарегистрированных модулей. В таблице приведены
-соответствия для ближайших визуальных функций. Поведение и настройки
-каждого варианта проверяются отдельно по месту вызова.
+Лицензия снимка сохраняет все права: переносятся поведение, формулы и ассеты
+(с записью в `THIRD_PARTY_NOTICES.md`), код не копируется.
 
-| Linken | Общая функция Kuruma | Результат сверки |
-| --- | --- | --- |
-| SwingAnimation | `handtweaks` | Перенесены семь пресетов взмаха и настройка силы. Подробности ниже |
-| ViewModel, HandSwap | `handtweaks` | Перенесены ручной режим положения и масштаба по осям и покачивание Punchy при движении. Смена видимой руки доступна в общей функции |
-| Hands | `handsshader` | Есть общий проход шейдеров рук. Для сравнения нужны формулы и параметры каждого эффекта |
-| AspectRatio | `aspectratio` | Перенесён режим Linken с отдельным диапазоном отношения ширины к высоте |
-| Zoom | `zoom` | Перенесён режим Linken с множителем угла обзора и переходом по тикам |
-| CameraSettings, Freelook | `camtweaks`, `freelook` | Соответствуют общим функциям по назначению |
-| SkyChanger | `skycolor` | Перенесён режим Linken. Непрозрачность цвета задаёт долю окраски |
-| TimeChanger | `time` | Четыре именованных времени и локальные режимы ясной погоды и дождя |
-| FogBlur, Fullbright | `fogblur`, `fog`, `bright` | Размытие дальнего плана, параметры обычного тумана и яркости доступны отдельно |
-| BlockOverlay | `blockhighlight` | Девять палитр геометрической и анимированной заливки выбранного блока |
-| CustomHitBox, TargetEsp | `hitboxes`, `targetrender` | Есть общий рендер видимых целей. Варианты Linken требуют сверки |
-| DamageParticles, Particles, JumpCircles, Trails | `hitparticles`, `ambientparticles`, `jumpcircles`, `trails` | Есть общие функции с вариантами из нескольких клиентов |
-| ItemPhysics, ItemRadius, Trajectories | `itemphysics`, `itemradius`, `trajectories` | Есть общий визуал предметов, областей и траектории своего снаряда |
-| HitColor | `hitcolor` | Короткая окраска модели видимой цели после попадания. Окраска брони включается отдельно |
-| MotionBlur | `screenfilters` | Накопление цвета кадров мира и руки до отрисовки HUD |
-| FortniteDamage | `damagenumbers` | Подтверждённое число урона с подъёмом и затуханием в мире |
-| KillEffect | `killeffect` | Есть общие варианты завершения боя. Эффекты Linken требуют отдельной сверки |
-| DeathCoords, WayPoints, ShulkerTooltip, FakePlayer | `autorespawn` → `deathcoords`, `gps` → `waypoints`, `shulkerpreview`, `fakeplayer` | Соответствуют общим локальным функциям по назначению |
-| HitSound, Sounds, StreamerMode, NoRender | `hitsounds`, `modulesounds`, `nameprotect`, `nofire` | Сравниваются события звуков, фильтры приватности и скрываемые элементы |
-| LowArmorNotify | `lowarmornotify` | Предупреждения о прочности своей брони и щита |
-| PotionTracker | `potiontracker` | Получение своего эффекта и завершение полезного эффекта |
-| UseTracker | `usetracker` | Локальные сообщения о завершённом употреблении своих еды и напитков |
-| ChatHelper | `chathelper` | Обработка повторов, размер истории и локальные метки времени |
-| ChinaHat, CosmeticsModule | `chinahat` и косметика Kuruma | Новые допустимые варианты учитываются в существующих функциях и меню паузы |
-| UI, Elements, Crosshair, CustomVitals | Каталог GUI и HUD | Интерфейсы используют общие настройки и представления по [ADR-0026](../ADR/0026-style-parity.md). Оба стиля GUI модуля `UI` перенесены: Link — раскладка `linken`, Panel — раскладка `linken_panel` ([ADR-0079](../ADR/0079-linken-panel-layout.md)) |
+**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
+([сводка полноты](../audit/2026-11-24-completeness.md)). В
+`managers/system/ModuleManager.addModules` 89 модулей: перенесено полностью 20,
+частично 26, нет 8, вне объёма 35. Настройки каждого визуального модуля сверены
+с кодом Kuruma; ниже — что перенесено и чего не хватает.
 
 ## Полный реестр по поведению
 
-В `ModuleManager.addModules` зарегистрировано 89 записей. Для визуальной и звуковой части сверялись
-обработчики `@EventHandler`, пути `api/mixins` и их потребители. Статус указывает, какое поведение
-уже доступно в общем пуле Kuruma. Игровая и попиксельная сверка отмечается в карточке соответствующего
-переноса.
+Для визуальной и звуковой части сверялись обработчики `@EventHandler`, пути `api/mixins`
+и их потребители. Игровая и попиксельная сверка отмечается в разделах ниже.
 
-### Перенесённое поведение
+### Перенесено
 
-| Linken | Доступно в Kuruma |
-| --- | --- |
-| `AspectRatio`, `Zoom` | Режимы Linken в `aspectratio` и `zoom`. Отдельные диапазоны, шаги и переход |
-| `SwingAnimation` | Семь пресетов и настройка силы в `handtweaks` |
-| `SkyChanger` | Смешивание RGBA с ванильным небом в `skycolor` |
-| `LowArmorNotify` | Проверка прочности своей брони и щита по порогу, повтору и слоту в `lowarmornotify` |
-| `PotionTracker` | Локальные сообщения о получении своих эффектов и завершении усилений в `potiontracker` |
-| `FortniteDamage` | `damagenumbers` показывает подтверждённые числа урона над точкой видимого попадания |
-| `UseTracker` | Локальное сообщение о завершении употребления своего предмета в [`usetracker`](linken-use-tracker.md) |
-| `ChatHelper` | Локальные метки `[HH:mm:ss]` вместе с группировкой повторов |
+| Linken | Код Kuruma | Примечание |
+| --- | --- | --- |
+| ~~`AspectRatio`~~ | `AspectRatioFeature` (`linkenratio`) | отдельный диапазон и шаг, раздел «Соотношение сторон» |
+| ~~`Zoom`~~ | `ZoomFeature` (режим `LINKEN`) | множитель угла и переход по тикам |
+| ~~`SwingAnimation`~~ | `HandTweaksFeature` (`LINKEN_*`, `linkenpower`), `LinkenHandSwing` | семь пресетов и сила |
+| ~~`SkyChanger`~~ | `SkyColorFeature` (`linkencolor`) | смешивание RGBA с ванильным небом |
+| ~~`TimeChanger`~~ | `TimeFeature` (пресеты `LINKEN_*`, `weather`, группа `glyphs`), `LineGlyphs` | время, локальная погода, глифы с глубиной; [кадр](../evidence/2026-11-23/linken-glyphs/README.md) |
+| ~~`BlockOverlay`~~ | `BlockHighlightFeature` (`LINKEN`), `LinkenBlockOutline` | девять палитр, заливка, шейдер, скорость, прозрачности (ADR-0078) |
+| ~~`HitColor`~~ | `HitColorFeature` | цвет, прозрачность, окраска брони |
+| ~~`FortniteDamage`~~ | `DamageNumbersFeature` | размер, время, подъём, цвет темы, цвет, цвет крита (у эталона один стиль) |
+| ~~`MotionBlur`~~ | `ScreenFiltersFeature` (`motionblur`, `motionblurintensity`) | кадр ещё не сверен |
+| ~~`NoRender`~~ | `NoRenderFeature` (`hurttilt`, `hidefire`, `hidetotemanimation`, `scoreboard`, `particles`, `armor`, `containerbackground`; боссбар — в варианте System) | все восемь переключателей; [кадры](../evidence/2026-11-23/linken-norender/README.md) |
+| ~~`LowArmorNotify`~~ | `LowArmorNotifyFeature` | порог, интервал, один раз, пять слотов |
+| ~~`PotionTracker`~~ | `PotionTrackerFeature` | получение и завершение своих эффектов |
+| ~~`UseTracker`~~ | `UseTrackerFeature` | [карточка](linken-use-tracker.md) |
+| ~~`ChatHelper`~~ | `ChatHelperFeature` (`showtime`) | история, антиспам, метки `[HH:mm:ss]` |
+| ~~`DeathCoords`~~ | `AutoRespawnFeature` (`deathcoords`) | — |
+| ~~`SelfNametags`~~ | `NameTagsFeature` (`showself`) | [карточка](linken-self-nametags.md) |
+| ~~`ShulkerTooltip`~~ | `ShulkerPreviewFeature` (`previewmode`) | всегда или по клавише |
+| ~~`ItemHelper`~~ | `render/hud/HotbarHighlight`, `HotBarFeature` (`highlightitems`) | пульс над яблоками и зельем исцеления во всех раскладках; [кадры](../evidence/2026-11-23/linken-item-helper/README.md) |
+| ~~`CameraSettings`~~ | `CameraTweaksFeature` (`smoothtransition`) | — |
+| ~~`Fullbright`~~ | `BrightFeature` | Linken очищает световую карту, Kuruma даёт ту же сцену ночным зрением; кадры не сравнивались |
 
-### Частичное покрытие
+### Перенесено частично
 
-| Linken | Что есть и чего требует сверка |
-| --- | --- |
-| `Trajectories`, `ItemRadius`, `ItemPhysics` | `trajectories`, `itemradius` и `itemphysics` покрывают траекторию своего снаряда, области предметов и физику выпавших предметов. Примитивы, типы предметов и параметры Linken требуют сверки |
-| `ChinaHat`, `CosmeticsModule` | `chinahat` и меню своей косметики. Формы шляпы и набор украшений Linken сравниваются отдельно |
-| `UI`, `Elements`, `Crosshair`, `CustomVitals` | Общие GUI и HUD содержат каталог функций, прицел и параметры игровых полос. Обе раскладки меню `UI` (Link и Panel) перенесены, ADR-0076 и ADR-0079. Стили и формы HUD Link перенесены (ADR-0080). Свои таблица счёта и список игроков сверяются отдельно |
-| `NoRender` | В `nofire` есть огонь, наклон от урона, боковой счёт, боссбары и анимация тотема. Частицы мира, надетая броня и затемнение за контейнерами Linken — переключатели `particles`, `armor`, `containerbackground` в обоих вариантах, по умолчанию выключены. [Кадры](../evidence/2026-11-23/linken-norender/README.md) |
-| `TargetEsp`, `CustomHitBox` | `targetrender` и `hitboxes` покрывают соответствующие виды. Варианты Linken проверяются с глубиной и видимостью цели |
-| `BlockOverlay` | Контур и геометрическая заливка дополнены девятью оригинальными шейдерными узорами Linken |
-| `SelfNametags` | В [`nametags`](linken-self-nametags.md) есть подпись своего игрока от третьего лица с ванильным именем и проверкой глубины |
-| `HandSwap`, `ViewModel` | В `handtweaks` есть видимая сторона, ручная поза по осям и покачивание Punchy. Привязка переключения и клипы рига остаются отдельными |
-| `Hands` | `handsshader` имеет собственный захват и эффекты руки. Параметры отдельных шейдеров Linken ещё предстоит сопоставить |
-| `ItemHelper` | Перенесено: «Подсветка предметов» элемента HotBar — квадрат с пульсом раз в секунду (0–180 из 255) над зачарованным и золотым яблоком и зельем исцеления, во всех раскладках HUD (`render/hud/HotbarHighlight`). На ванильном хотбаре без элемента HotBar подсветки нет. [Кадры](../evidence/2026-11-23/linken-item-helper/README.md) |
-| `DamageParticles`, `Particles`, `Trails`, `JumpCircles` | `hitparticles`, `ambientparticles`, `trails` и `jumpcircles` покрывают события и общие виды. Распределения, режимы и текстуры Linken сверяются отдельно |
-| `MotionBlur` | Подключён проход накопления истории после руки в `screenfilters`. Верификация ведётся отдельным срезом |
-| `TimeChanger` | Именованные времена и локальная погода в `time`. Падающие глифы-линии — группа `glyphs` в `time` с цветом, количеством, толщиной, скоростью и свечением эталона; линии проверяют глубину. [Кадр](../evidence/2026-11-23/linken-glyphs/README.md) |
-| `Fullbright` | Светлая сцена через `bright`. Linken очищает буфер световой карты в `LightmapTextureManagerMixin`, что требует отдельного сравнения |
-| `Freelook`, `CameraSettings` | `freelook` и `camtweaks` покрывают раздельный угол осмотра и настройки камеры. Модификаторы и пересечения с привязками сверяются по точкам ввода |
-| `Optimization` | `optimization` управляет ванильными параметрами и затратами эффектов. Linken использует свои уровни качества, правила отсечения сущностей и ограничение дальности |
-| `DeathCoords`, `WayPoints` | Координаты смерти в `autorespawn` и точки в `gps`. Условия показа, размещение и клавиши Linken сверяются отдельно |
-| `FogBlur` | Два прохода размытия с маской глубины при обычной прозрачности. Облака, погода и поздние частицы требуют отдельной точки подключения |
-| `HitSound`, `KillEffect` | Есть `hitsounds` и `killeffect`. Варианты звука и эффекты Linken сверяются вместе с условиями подтверждённого попадания и смерти |
-| `ScoreboardHealth` | `targethud` показывает здоровье; Linken дополнительно читает публичный счёт под именем цели через `Server.getHealth` |
-| `StreamerMode` | `nameprotect` скрывает имена локально. Отдельные правила Linken для серверных показателей и подмены данных вне среза |
-| `TotemTracker`, `TotemCounter` | `totempop` считает замеченные срабатывания, `consumable` показывает количество своих тотемов. Отдельный таймер и оформление Linken требуют сверки |
-| `ShulkerTooltip` | `shulkerpreview` поддерживает превью при наведении и при удержании назначенной клавиши или кнопки мыши |
-| `HitColor` | В `hitcolor` есть цвет модели видимой цели и настройка окраски брони |
-| `FakePlayer` | `fakeplayer` создаёт локальный манекен. Варианты экипировки, тотема и длительность Linken сверяются отдельно |
+| Linken | Есть в Kuruma | Чего нет |
+| --- | --- | --- |
+| `ViewModel` | `HandTweaksFeature`: поза и масштаб по осям, покачивание Punchy | полный риг Punchy с клипами использования и смены экипировки, `PunchyConfigScreen` |
+| `HandSwap` | `HandTweaksFeature` (`swaphandkey`, `swapafterattack`) | уведомление о смене руки |
+| `Freelook` | `FreeLookFeature` | выбор «удержание / переключение» |
+| `FogBlur` | `FogBlurFeature`, все восемь настроек | точка при Improved Transparency, облака, осадки, поздние частицы ([ADR-0077](../ADR/0077-linken-fog-blur.md)) |
+| `Optimization` | `OptimizationFeature` | уровни Low/Medium/Ultra, отсечение сущностей, предел дальности |
+| `ItemPhysics` | `ItemPhysicsFeature` (`itemscale`) | скорость вращения |
+| `ItemRadius` | `ItemRadiusFeature` | набор Linken: глаз эндера, сахар, незеритовый лом, драконья ловушка, сушёная ламинария, снежок, взрывное зелье с радиусом; цвет на предмет и цвет близости |
+| `Trajectories` | `TrajectoriesFeature` | круг взрыва |
+| `WayPoints` | `GpsFeature` (точки) | быстрая клавиша, авто-метка места смерти (авто-метки ивентов FunTime — вне объёма) |
+| `ChinaHat` | `ChinaHatFeature` (показ на друзьях) | стили Layered и Halo, радуга |
+| `Crosshair` | `CrossHairFeature`: Cross/Circle/Dot, размер, отступ, толщина, динамика, цвет цели | «target range», «hide vanilla», вид Linken |
+| `CustomHitBox` | `HitboxesFeature` | заливка с прозрачностью, бокс своего игрока, боксы предметов |
+| `CustomVitals` | `HotBarFeature` (`statusbarsmode` DEFAULT/BARS) | стили Stack и Segments, число сегментов, ряд брони |
+| `HitSound` | `HitSoundsFeature` (`BELL`, только криты) | звуки CRIME, NYA, UWU |
+| `KillEffect` | `KillEffectFeature` (молния, ударная волна) | Storm, Spiral, Burst, Ascension |
+| `JumpCircles` | `JumpCirclesFeature` (размер, время) | вид Linken |
+| `Particles` | `AmbientParticlesFeature` (Bloom, Star, Snow, Firefly, Dollar, Cube) | свечение с размером, скорость вращения |
+| `DamageParticles` | `HitParticlesFeature` (Strange: атака, бросок, тип, размер) | вид и цвет Linken, `LegacyImpactParticlesFeature` |
+| `Trails` | `TrailsFeature` (длина, первое лицо) | вид Linken |
+| `Hands` | `HandsShaderFeature` (сплошной и градиентный цвет) | режимы Linken, синхронизация с темой, сила размытия |
+| `FakePlayer` | `FakePlayerFeature` (копия экипировки, тотем) | имя, длительность, клавиша переноса |
+| `StreamerMode` | `NameProtectFeature` | скрытие анархии, доната, монет, ников друзей |
+| `TotemCounter`, `TotemTracker` | `ConsumableFeature`, `TotemPopFeature` | оформление и таймер Linken |
+| `UI` | раскладки `linken` и `linken_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | Boost FPS; пользовательские радиус, фон, прозрачность и масштаб не сверены |
+| `Elements` | раскладка HUD `linken` | DynamicIsland |
 
-### Визуального или звукового аналога в пуле пока нет
+### Нет в Kuruma
 
-| Linken | Фактический путь |
-| --- | --- |
-| `AllSkins` | Локальная замена текстуры игрока в `PlayerEntityRendererMixin`, также читается изображением цели |
-| `HitRange` | Кольцо вокруг локального игрока в `EventRender3D.Game`. Для допустимого варианта нужно учитывать обычную дальность и прямую видимость |
-| `Sounds`, `KillStreak` | Звуки боевых событий из `Sounds.onTick` и `onTotem`, серия и плашка из `KillStreak.onRender2D`. Общие звуки переключения модулей покрывают отдельное событие |
-| `Drochka` | Отдельные поза и анимация модели в `LivingEntityRendererMixin` |
+| Linken | Фактический путь | База для переноса |
+| --- | --- | --- |
+| `TargetEsp` | режимы Original, Ghosts, Circles, Crystals | `TargetRenderFeature` |
+| `CosmeticsModule` | `cosmetic/CosmeticEffects` (44 настройки: сферы, нимб, питомец, «Наруто», скины) | меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
+| `Sounds`, `KillStreak` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`); серия и плашка с голосом (`KillStreak.onRender2D`) | новая функция |
+| `ScoreboardHealth` | публичный счёт под именем цели (`Server.getHealth`) | `TargetHudFeature` |
+| `AllSkins` | замена текстуры игрока в `PlayerEntityRendererMixin` | ждёт решения владельца |
+| `HitRange` | кольцо вокруг игрока в `EventRender3D.Game` | ждёт решения владельца (боевая подсказка; только обычная дальность и прямая видимость) |
+| `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
+| Стартовые экраны | главное меню, пауза, загрузка, список серверов, отключение, хаб настроек, паки | B-START |
 
 ### За пределами визуального переноса
 
@@ -102,6 +92,7 @@
 | Служебные функции и диагностика | `DiscordRPC`, `Profiler` |
 | Серверные сценарии, автоматизация или изменение игровых действий | `AutoSwap`, `CrystalOptimizer`, `ShiftTap`, `ElytraSwap`, `FtHelper`, `RwHelper`, `AutoNear`, `AutoRelist`, `AutoResell`, `AutoDuel`, `AuctionHelper`, `AutoSpec`, `CoordInvite`, `ClickPearl`, `CMDDelay`, `ItemPickup`, `LockSlot`, `MineHelper`, `PvpSave`, `PartyModule`, `AutoAccept`, `HwHelper`, `FastExp` |
 | Подмена предметов и показаний, нарушение работы соединения | `FakeCosmetic`, `Crasher` |
+| Аккаунты | `AccountSwitcherScreen` |
 
 ### Анимация своего тотема
 
