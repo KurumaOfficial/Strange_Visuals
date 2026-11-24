@@ -7,6 +7,10 @@ import dev.kuruma.render.WorldPipelines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
@@ -59,61 +63,147 @@ final class Style2KillEffect {
 
     private static final long PARTICLE_LIFE = 1200L;
 
+    /** Test seams (ADR-0133): clocks, randomness, the game's lightning and particles, the particle system. */
+    interface World {
+        void thunder(Vec3 at);
+
+        /** Whether the game's particles can be added now. */
+        boolean particlesAvailable();
+
+        void particle(ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz);
+    }
+
+    interface ParticleSystem {
+        void update(List<Style2Particles.Particle> particles, long fadeIn, long fadeOut, double seconds);
+
+        void render(WorldRender.Context context, List<Style2Particles.Particle> particles);
+
+        /** The glowing lines the bolts and shockwaves are drawn in. */
+        default RenderType lines() {
+            return WorldPipelines.GLOW_LINES;
+        }
+    }
+
+    /** What is read of the entity that died. */
+    record Victim(int id, Vec3 position, float height, double x, double y, double z) {
+        static Victim of(Entity entity) {
+            return new Victim(entity.getId(), entity.position(), entity.getBbHeight(), entity.getX(), entity.getY(), entity.getZ());
+        }
+    }
+
+    private static final World GAME = new World() {
+        @Override
+        public void thunder(Vec3 at) {
+            KillEffectFeature.thunder(at);
+        }
+
+        @Override
+        public boolean particlesAvailable() {
+            return Minecraft.getInstance().level != null;
+        }
+
+        @Override
+        public void particle(ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz) {
+            ClientLevel level = Minecraft.getInstance().level;
+            level.addParticle(particle, x, y, z, vx, vy, vz);
+        }
+    };
+
+    private static final ParticleSystem PARTICLES = new ParticleSystem() {
+        @Override
+        public void update(List<Style2Particles.Particle> particles, long fadeIn, long fadeOut, double seconds) {
+            Style2Particles.update(particles, fadeIn, fadeOut, seconds);
+        }
+
+        @Override
+        public void render(WorldRender.Context context, List<Style2Particles.Particle> particles) {
+            Style2Particles.render(context, particles);
+        }
+    };
+
+    private final LongSupplier nanos;
+    private final LongSupplier millis;
+    private final Supplier<RandomGenerator> randomness;
+    private final World world;
+    private final ParticleSystem system;
     private final List<Style2Particles.Particle> particles = new ArrayList<>();
     private final List<Bolt> bolts = new ArrayList<>();
     private final List<Shockwave> shockwaves = new ArrayList<>();
-    private long lastUpdate = System.nanoTime();
+    private long lastUpdate;
+
+    Style2KillEffect() {
+        this(System::nanoTime, System::currentTimeMillis, ThreadLocalRandom::current, GAME, PARTICLES);
+    }
+
+    Style2KillEffect(LongSupplier nanos, LongSupplier millis, Supplier<RandomGenerator> randomness, World world,
+                     ParticleSystem system) {
+        this.nanos = nanos;
+        this.millis = millis;
+        this.randomness = randomness;
+        this.world = world;
+        this.system = system;
+        lastUpdate = nanos.getAsLong();
+    }
+
+    /** The particles now, for tests. */
+    List<Style2Particles.Particle> particles() {
+        return particles;
+    }
 
     void clear() {
         particles.clear();
         bolts.clear();
         shockwaves.clear();
-        lastUpdate = System.nanoTime();
+        lastUpdate = nanos.getAsLong();
     }
 
     void play(Mode mode, Entity entity, Look look) {
         if (entity == null || mode == Mode.NONE) {
             return;
         }
-        Vec3 at = entity.position().add(0.0, entity.getBbHeight() * 0.45, 0.0);
-        long now = System.currentTimeMillis();
+        play(mode, Victim.of(entity), look);
+    }
+
+    void play(Mode mode, Victim entity, Look look) {
+        Vec3 at = entity.position().add(0.0, entity.height() * 0.45, 0.0);
+        long now = millis.getAsLong();
         int color = base(look, entity, now * 0.0015, now);
         int accent = accent(look, entity, now * 0.0021 + 0.8, now);
-        lastUpdate = System.nanoTime();
+        lastUpdate = nanos.getAsLong();
         switch (mode) {
             case LIGHTNING -> lightning(at, color, accent, look);
             case PARTICLES -> particles(at, particleType(look), color, 0.95, look);
             case FLASH -> {
                 particles(at, highlight(look), accent, 1.18, look);
-                vanilla(at, ParticleTypes.END_ROD, 0.07, 0.85f, look);
+                vanilla(world, randomness, at, ParticleTypes.END_ROD, 0.07, 0.85f, look);
             }
             case SHOCKWAVE -> {
                 shockwaves.add(new Shockwave(at, color, accent, now));
                 particles(at, highlight(look), accent, 1.05, look);
             }
-            case VANILLA -> vanilla(at, look.vanilla().particle, 0.08, 1.0f, look);
+            case VANILLA -> vanilla(world, randomness, at, look.vanilla().particle, 0.08, 1.0f, look);
             case COMBO -> {
                 lightning(at, color, accent, look);
                 shockwaves.add(new Shockwave(at, color, accent, now));
                 particles(at, particleType(look), color, 1.00, look);
                 particles(at, highlight(look), accent, 1.24, look);
-                vanilla(at, ParticleTypes.END_ROD, 0.10, 1.15f, look);
+                vanilla(world, randomness, at, ParticleTypes.END_ROD, 0.10, 1.15f, look);
             }
             default -> {
             }
         }
     }
 
-    private static int base(Look look, Entity entity, double phase, long now) {
+    private static int base(Look look, Victim entity, double phase, long now) {
         if (look.theme() != null) {
-            return look.theme().color(now, phase + entity.getId() * 0.37 + entity.getX() * 0.09 + entity.getZ() * 0.13);
+            return look.theme().color(now, phase + entity.id() * 0.37 + entity.x() * 0.09 + entity.z() * 0.13);
         }
         return look.color();
     }
 
-    private static int accent(Look look, Entity entity, double phase, long now) {
+    private static int accent(Look look, Victim entity, double phase, long now) {
         if (look.theme() != null) {
-            return look.theme().color(now, phase + entity.getId() * 0.21 + entity.getX() * 0.07 + entity.getY() * 0.17 + Math.PI * 0.5);
+            return look.theme().color(now, phase + entity.id() * 0.21 + entity.x() * 0.07 + entity.y() * 0.17 + Math.PI * 0.5);
         }
         return mix(look.color(), 0xFFFFFFFF, 0.35f);
     }
@@ -128,43 +218,43 @@ final class Style2KillEffect {
 
     private void lightning(Vec3 at, int color, int accent, Look look) {
         if (look.lightning() == Lightning.VANILLA) {
-            KillEffectFeature.thunder(at);
+            world.thunder(at);
             return;
         }
-        bolts.add(new Bolt(at, color, accent, System.currentTimeMillis()));
+        bolts.add(new Bolt(at, color, accent, millis.getAsLong(), randomness.get()));
     }
 
     private void particles(Vec3 at, Style2Particles.Type type, int color, double speed, Look look) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
+        RandomGenerator random = randomness.get();
         for (int i = 0; i < look.amount(); i++) {
             Vec3 velocity = new Vec3(random.nextDouble(-1.35, 1.35), random.nextDouble(0.2, 1.8), random.nextDouble(-1.35, 1.35));
             particles.add(new Style2Particles.Particle(type, at, velocity, color, look.size(), speed));
         }
     }
 
-    private static void vanilla(Vec3 at, ParticleOptions particle, double speed, float yBoost, Look look) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) {
+    private static void vanilla(World level, Supplier<RandomGenerator> randomness, Vec3 at, ParticleOptions particle, double speed,
+                                float yBoost, Look look) {
+        if (!level.particlesAvailable()) {
             return;
         }
-        ThreadLocalRandom random = ThreadLocalRandom.current();
+        RandomGenerator random = randomness.get();
         for (int i = 0; i < look.amount(); i++) {
             double vx = random.nextDouble(-speed, speed);
             double vy = random.nextDouble(speed * 0.35, speed * yBoost);
             double vz = random.nextDouble(-speed, speed);
-            level.addParticle(particle, at.x + random.nextDouble(-0.35, 0.35), at.y + random.nextDouble(-0.15, 0.55),
+            level.particle(particle, at.x + random.nextDouble(-0.35, 0.35), at.y + random.nextDouble(-0.15, 0.55),
                 at.z + random.nextDouble(-0.35, 0.35), vx, vy, vz);
         }
     }
 
     void tick() {
-        long now = System.nanoTime();
+        long now = nanos.getAsLong();
         double seconds = (now - lastUpdate) / 1_000_000_000.0;
         lastUpdate = now;
         if (!particles.isEmpty()) {
-            Style2Particles.update(particles, 300, 850, seconds);
-            long millis = System.currentTimeMillis();
-            particles.removeIf(particle -> particle.older(millis, PARTICLE_LIFE));
+            system.update(particles, 300, 850, seconds);
+            long time = millis.getAsLong();
+            particles.removeIf(particle -> particle.older(time, PARTICLE_LIFE));
         }
     }
 
@@ -173,14 +263,14 @@ final class Style2KillEffect {
     }
 
     void render(WorldRender.Context context, Look look) {
-        Style2Particles.render(context, particles);
-        long now = System.currentTimeMillis();
+        system.render(context, particles);
+        long now = millis.getAsLong();
         bolts.removeIf(bolt -> now - bolt.born >= Bolt.LIFE);
         shockwaves.removeIf(wave -> now - wave.born >= Shockwave.LIFE);
         if (bolts.isEmpty() && shockwaves.isEmpty()) {
             return;
         }
-        VertexConsumer lines = context.buffers().getBuffer(WorldPipelines.GLOW_LINES);
+        VertexConsumer lines = context.buffers().getBuffer(system.lines());
         Matrix4f matrix = context.pose().last().pose();
         Vec3 camera = context.camera();
         for (Bolt bolt : bolts) {
@@ -202,11 +292,10 @@ final class Style2KillEffect {
         final int accent;
         final long born;
 
-        Bolt(Vec3 origin, int color, int accent, long born) {
+        Bolt(Vec3 origin, int color, int accent, long born, RandomGenerator random) {
             this.color = color;
             this.accent = accent;
             this.born = born;
-            ThreadLocalRandom random = ThreadLocalRandom.current();
             double height = random.nextDouble(2.1, 3.4);
             int count = 7;
             Vec3 current = origin;
