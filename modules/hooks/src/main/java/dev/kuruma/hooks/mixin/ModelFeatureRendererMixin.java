@@ -22,7 +22,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Reuses the current animated avatar model for the then-visible parts of its outline. */
+/**
+ * Reuses the current animated avatar model for the then-visible parts of its outline, and a marked
+ * target's models for the target rings' mask.
+ */
 @Mixin(ModelFeatureRenderer.class)
 abstract class ModelFeatureRendererMixin {
 
@@ -33,7 +36,13 @@ abstract class ModelFeatureRendererMixin {
         ordinal = 0, shift = At.Shift.AFTER))
     private <S> void kuruma$outline(SubmitNodeStorage.ModelSubmit<S> submit, RenderType type, VertexConsumer vertices,
                                    OutlineBufferSource outlines, MultiBufferSource.BufferSource crumbling, CallbackInfo ci) {
-        if (!(submit.state() instanceof AvatarRenderState avatar) || !type.pipeline().isWriteDepth()) {
+        if (!type.pipeline().isWriteDepth()) {
+            return;
+        }
+        if (submit.state() instanceof dev.kuruma.hooks.TargetRingsRenderState marked && marked.kuruma$ringMask()) {
+            dev.kuruma.render.TargetRingsEffect.capture(submit, type, poseStack);
+        }
+        if (!(submit.state() instanceof AvatarRenderState avatar)) {
             return;
         }
         PlayerOutlines effect = RuntimeBridge.override(OverrideSlots.PLAYER_OUTLINES);

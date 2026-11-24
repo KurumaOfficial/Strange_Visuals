@@ -78,7 +78,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
 
     private static final WorldTexture FIREFLY = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
 
-    public enum Variant { STYLE1, STYLE2, STYLE4 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
 
     public enum Style4Mode { CUBES, TRIANGLES, ORBS, COMETS }
 
@@ -86,6 +86,8 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
     public enum Style2Style { CUSTOM, THEME }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final Style6WorldParticles style6 = new Style6WorldParticles(settings(), () -> variant.value() == Variant.STYLE6,
+        () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final GroupSetting worldGroup = settings().when(() -> variant.value() == Variant.STYLE2).group("style2world");
     private final BooleanSetting worldOn = settings().in(worldGroup).bool("worldparticles", true);
@@ -260,6 +262,11 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             style4Particles.clear();
             return;
         }
+        if (variant.value() == Variant.STYLE6 && EffectLimits.of(overrides).particles(1) > 0) {
+            style6.tick(minecraft);
+        } else {
+            style6.clear();
+        }
         updateFireflies();
         style2Fireflies.tick(fireflyLook());
         EffectLimits style2Limits = EffectLimits.of(overrides);
@@ -357,6 +364,10 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             return;
         }
         style2World.render(context);
+        if (variant.value() == Variant.STYLE6) {
+            EffectLimits limits = EffectLimits.of(overrides);
+            style6.render(context, Minecraft.getInstance(), limits.particles(1) > 0 ? limits.particleMultiplier() : 0.0f);
+        }
         if (style2Fireflies.showing()) {
             style2Fireflies.render(context, fireflyLook());
         }

@@ -11,3 +11,7 @@ dependencies {
     implementation(project(path = ":modules:api", configuration = "namedElements"))
     implementation(project(path = ":modules:render", configuration = "namedElements"))
 }
+
+loom {
+    accessWidenerPath.set(file("src/main/resources/kuruma_features_visuals.accesswidener"))
+}

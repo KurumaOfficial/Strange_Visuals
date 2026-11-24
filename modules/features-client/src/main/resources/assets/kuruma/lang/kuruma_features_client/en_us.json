@@ -770,5 +770,18 @@
   "setting.nofire.style6tweaks.option.boss_bar": "Boss bar",
   "setting.nofire.style6tweaks.option.wither_hearts": "Black hearts",
   "setting.nofire.style6tweaks.option.bubbles": "Air bubbles",
-  "setting.nofire.style6tweaks.option.player_glow": "Player glow"
+  "setting.nofire.style6tweaks.option.player_glow": "Player glow",
+  "setting.hitsounds.soundtype.option.style6_bell": "Bell (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_uwu": "UwU (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_bonk": "Bonk (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_bubble": "Bubble (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_pop": "Pop (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_moan": "Moan (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_hit_1": "Hit1 (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_hit_2": "Hit2 (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_hit_3": "Hit3 (Pulse)",
+  "setting.hitsounds.style6volume.name": "Hit volume",
+  "setting.hitsounds.style6volume.desc": "Volume of Pulse's hit sound",
+  "setting.nofire.fluidfog.name": "No fluid fog",
+  "setting.nofire.fluidfog.desc": "Under water and in lava the fog is as in the open air (No Fluid from Pulse)"
 }

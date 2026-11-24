@@ -141,6 +141,30 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble2.png` | Там же, `assets/pulse/textures/bubble_2.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 2», ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/style6_particles/star.png`, `circle.png`, `twirl.png`, `flare.png` | Там же, `assets/pulse/textures/particle/{star,circle,twirl,flare}.png`, побайтно | Не указаны | Частицы Pulse (удар, тотем, прыжок), ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style6_jump.png` | Там же, `assets/pulse/textures/jump.png`, побайтно | Не указаны | Круг прыжка Pulse, ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style6_target.png` | Там же, `assets/pulse/textures/target.png`, побайтно | Не указаны | Target ESP Pulse, режим «Квадратик», ADR-0120 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style6_bloom.png` | Там же, `assets/pulse/textures/bloom.png`, побайтно | Не указаны | Светящиеся точки Target ESP Pulse («Призраки», свечение «Орбиты»), ADR-0120 |
+
+### Шейдеры Pulse (решение владельца 2026-11-24)
+
+Владелец: «Переносим все шейдеры и заливки и отдельно указываем лицензию в блоке всех лицензий».
+Шейдеры ниже взяты как ассеты: текст GLSL из снимка Pulse, в начало добавлена одна строка
+комментария со ссылкой сюда. Java-код Pulse по-прежнему не переносится. В `provenance.txt` у
+каждого — строка `allow` с этой причиной. Ограничения лицензий соблюдает тот, кто распространяет
+сборку: шейдер с пометкой NC (NonCommercial) нельзя распространять в коммерческих целях.
+
+| Что | Источник | Автор и права | Ограничения |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/world_overlay.vsh` | `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/block_overlay.vsh`, побайтно + строка комментария | Pulse Visuals, права не указаны (повторяет ванильный `position_tex_color.vsh` Mojang) | Нет известных |
+| `.../shaders/core/world_texture_cutoff.fsh` | Там же, `core/bubble.fsh`, побайтно + строка комментария | Pulse Visuals, права не указаны | Нет известных |
+| `.../shaders/core/target_rings_seed.fsh`, `target_rings_jump.fsh`, `target_rings.fsh` | Там же, `post/jfa_init.fsh`, `post/jfa_step.fsh`, `post/jfa_rings.fsh`, побайтно + строка комментария | Pulse Visuals, права не указаны; алгоритм jump flooding — G. Rong, T.-S. Tan, «Jump Flooding in GPU», I3D 2006 | Нет известных |
+| `.../shaders/core/world_fill_nebula.fsh` | Там же, `core/block_nebula.fsh`, побайтно + строка комментария | Pulse Visuals, права не указаны (доменные искажения fBm в духе статьи I. Quilez «Domain warping») | Нет известных |
+| `.../shaders/core/world_fill_stars.fsh` | Там же, `core/block_starfield.fsh`, побайтно + строка комментария | Объёмный фрактал «Star Nest» Pablo Roman Andrioli (Kali), Shadertoy `XlfGRj` (в заголовке оригинала указана лицензия MIT); функция `field` — из «Simplicity» JoshP, Shadertoy `lslGWr` (лицензия Shadertoy по умолчанию — CC BY-NC-SA 3.0). Сведение двух шейдеров и комментарии авторов в снимке Pulse удалены | **NC**: CC BY-NC-SA 3.0 — только некоммерческое распространение, с указанием авторов и под той же лицензией |
+| `.../shaders/core/world_fill_web.fsh` | Там же, `core/block_cobweb.fsh`, побайтно + строка комментария | Шейдер Shadertoy, автор не установлен (в снимке Pulse без заголовка); лицензия Shadertoy по умолчанию — CC BY-NC-SA 3.0 | **NC**, как выше, пока автор не найден |
+| `.../shaders/core/world_fill_plasma.fsh` | Там же, `core/block_plasma.fsh`; переменная `pulse` переименована в `beat` (правило имён в коде), остальное побайтно + строка комментария | Pulse Visuals, права не указаны (классическая «плазма» из суммы синусов) | Нет известных |
+| `.../shaders/core/world_kill_lightning.fsh`, `world_kill_impact.fsh`, `world_kill_shockwave.fsh` | Там же, `core/kill_lightning.fsh`, `core/kill_impact.fsh`, `core/kill_shockwave.fsh`; из комментария в начале убраны слова с названием мода (правило имён), остальное побайтно + строка комментария | Pulse Visuals, права не указаны | Нет известных |
+| `.../shaders/core/world_jump_wave.fsh` | Там же, `post/jump_shockwave.fsh`, побайтно + строка комментария | Pulse Visuals, права не указаны | Нет известных |
+| `modules/render/src/main/resources/assets/kuruma/textures/style6/glow.png` | Там же, `assets/pulse/textures/glow.png`, побайтно | Pulse Visuals, права не указаны | Нет известных (Body Glow, ADR-0122) |
+| `modules/core/src/main/resources/assets/kuruma/wav/style6_{bell,uwu,bonk,bubble,pop,moan1,moan2,moan3,moan4,hit1,hit2,hit3}.wav` | Там же, `assets/pulse/sounds/<имя>.wav`, побайтно | Pulse Visuals, права не указаны | Нет известных (звуки удара Custom Sounds, ADR-0127) |
 
 ## Rain Visuals
 

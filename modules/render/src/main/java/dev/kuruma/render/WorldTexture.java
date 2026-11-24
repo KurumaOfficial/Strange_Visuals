@@ -29,6 +29,7 @@ public final class WorldTexture {
     private final String resource;
     private final Identifier id;
     private final RenderType[] types = new RenderType[WorldPipelines.Blend.values().length * 2];
+    private final RenderType[] cutoffTypes = new RenderType[WorldPipelines.Blend.values().length * 2];
     private boolean loaded;
     private boolean failed;
 
@@ -77,6 +78,24 @@ public final class WorldTexture {
             type = WorldPipelines.texture(id, blend, depthTested,
                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             types[index] = type;
+        }
+        return type;
+    }
+
+    /**
+     * Like {@link #type}, with the sixth style's texel cut-off ({@link WorldPipelines#textureCutoff});
+     * {@code null} when the texture cannot be loaded. Render thread only.
+     */
+    public RenderType cutoff(WorldPipelines.Blend blend, boolean depthTested) {
+        if (!loaded && (failed || !(loaded = load()))) {
+            return null;
+        }
+        int index = blend.ordinal() * 2 + (depthTested ? 1 : 0);
+        RenderType type = cutoffTypes[index];
+        if (type == null) {
+            type = WorldPipelines.textureCutoff(id, blend, depthTested,
+                () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            cutoffTypes[index] = type;
         }
         return type;
     }

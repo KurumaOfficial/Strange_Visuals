@@ -48,6 +48,10 @@ public final class OverrideSlots {
         new OverrideSlot<>("player_nameplates", PlayerNameplates.class);
     /** Glow from visible player silhouettes. */
     public static final OverrideSlot<PlayerOutlines> PLAYER_OUTLINES = new OverrideSlot<>("player_outlines", PlayerOutlines.class);
+    /** Rings round the marked target's visible silhouette (Target Render). */
+    public static final OverrideSlot<TargetRings> TARGET_RINGS = new OverrideSlot<>("target_rings", TargetRings.class);
+    /** Glow on the parts of living entities' models (Player Outlines, sixth style). */
+    public static final OverrideSlot<BodyGlow> BODY_GLOW = new OverrideSlot<>("body_glow", BodyGlow.class);
     /** Player markers for Hitboxes' depth-tested skeleton. */
     public static final OverrideSlot<PlayerBones> PLAYER_BONES = new OverrideSlot<>("player_bones", PlayerBones.class);
     /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
@@ -120,12 +124,29 @@ public final class OverrideSlots {
      * @param distance where the fog becomes opaque, in blocks
      * @param color ARGB
      * @param style4 whether to animate the fog and keep the vanilla visibility limits
+     * @param style6 the sixth style's fog, or {@link Style6#NONE}; with it a colour of alpha 0 keeps vanilla's
      */
-    public record FogValue(float start, float distance, int color, boolean style4) {
+    public record FogValue(float start, float distance, int color, boolean style4, Style6 style6) {
+
+        /**
+         * The sixth style's fog (ADR-0124): vanilla's distances in the chosen colour; its own range
+         * (from 0 to {@code distance}, the sky and clouds ending there too, the render-distance fog
+         * kept); or no fog at all.
+         */
+        public enum Style6 { NONE, VANILLA, RANGE, CLEAR }
+
+        public FogValue(float start, float distance, int color, boolean style4) {
+            this(start, distance, color, style4, Style6.NONE);
+        }
 
         /** Style 1 starts fog at two blocks and uses the specified colour for the entire fog. */
         public FogValue(float distance, int color) {
             this(2.0f, distance, color, false);
+        }
+
+        /** The sixth style's fog: {@code mode}, ending at {@code distance} for its own range. */
+        public static FogValue style6(Style6 mode, float distance, int color) {
+            return new FogValue(0.0f, distance, color, false, mode);
         }
     }
 
@@ -289,7 +310,9 @@ public final class OverrideSlots {
         /** Underwater bubbles, bubble columns, currents and underwater motes not created. */
         UNDERWATER_PARTICLES,
         /** The water texture over the view while the camera is under water (style 6's NoFluid overlay). */
-        WATER_OVERLAY
+        WATER_OVERLAY,
+        /** The fog of water and lava: with the camera in them the fog is the open air's (style 6's No Fluid). */
+        FLUID_FOG
     }
 
     /**

@@ -218,6 +218,39 @@ public final class WorldPipelines {
         });
     }
 
+    private static RenderPipeline cutoffPipeline(Blend blend, boolean depthTested) {
+        String name = "world_texture_cutoff_" + blend.name().toLowerCase(java.util.Locale.ROOT) + (depthTested ? "" : "_through");
+        return TEXTURE_PIPELINES.computeIfAbsent(name, key -> {
+            RenderPipeline.Builder builder = RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/" + key))
+                .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+                .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+                .withVertexShader(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "core/world_overlay"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "core/world_texture_cutoff"))
+                .withSampler("Sampler0")
+                .withBlend(blend.function)
+                .withCull(false)
+                .withDepthWrite(false)
+                .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS);
+            if (!depthTested) {
+                builder.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
+            }
+            return builder.build();
+        });
+    }
+
+    /**
+     * Textured quads like {@link #texture}, but a texel whose own alpha is under 0.01 is left out
+     * before the vertex colour is applied, and the colour modulator is not used: the sixth style's
+     * billboards (ADR-0120). One render type per texture and kind, made once.
+     */
+    public static RenderType textureCutoff(Identifier texture, Blend blend, boolean depthTested, Supplier<GpuSampler> sampler) {
+        String key = "cutoff|" + texture + "|" + blend + "|" + depthTested;
+        return TEXTURES.computeIfAbsent(key, k -> RenderType.create("kuruma_world_texture_cutoff",
+            RenderSetup.builder(cutoffPipeline(blend, depthTested)).withTexture("Sampler0", texture, sampler)
+                .createRenderSetup()));
+    }
+
     /**
      * Textured quads (position, uv, colour), both sides shown, blended by {@code blend}; drawn over
      * everything when not {@code depthTested}. One render type per texture and kind, made once.

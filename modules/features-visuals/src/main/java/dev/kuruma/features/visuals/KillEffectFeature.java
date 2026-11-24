@@ -126,7 +126,15 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final MultiSelectSetting<SpiritKillEffect.Target> spiritTargets = settings().in(spiritGroup).multiSelect(
         "spirittargets", SpiritKillEffect.Target.class, List.of(SpiritKillEffect.Target.values()),
         List.of(SpiritKillEffect.Target.PLAYERS));
+    private final EnumSetting<Style6KillEffect.Effect> spiritKind = settings().in(spiritGroup)
+        .enumValue("spiriteffect", Style6KillEffect.Effect.class, Style6KillEffect.Effect.SPIRIT);
+    private final ColorSetting spiritColor = settings().in(spiritGroup).when(() -> spiritKind.value() != Style6KillEffect.Effect.SPIRIT)
+        .color("spiritcolor", 0xFF50A0FF);
+    private final BooleanSetting spiritVolley = settings().in(spiritGroup).bool("spiritvolley", false);
+    private final ColorSetting spiritVolleyColor = settings().in(spiritGroup).when(spiritVolley::get)
+        .color("spiritvolleycolor", 0xFFFFAACC);
     private final SpiritKillEffect spiritEffect = new SpiritKillEffect(spiritTargets);
+    private final Style6KillEffect style6Effect = new Style6KillEffect(spiritTargets, spiritEffect);
     private final GroupSetting effect = settings().when(this::style1).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
     private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
@@ -277,6 +285,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         overrides = null;
         shatterEffect.clear();
         spiritEffect.clear();
+        style6Effect.clear();
         style4.clear();
         style2Effect.clear();
         attacked.clear();
@@ -303,6 +312,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
         if (!spirit()) {
             spiritEffect.clear();
+            style6Effect.clear();
         }
     }
 
@@ -316,7 +326,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     @Override
     public void afterAttack(Entity target) {
         if (spirit()) {
-            spiritEffect.attacked(target);
+            style6Effect.attacked(target);
         } else if (!shatter() && target instanceof LivingEntity) {
             attacked.put(target, System.currentTimeMillis());
         }
@@ -330,7 +340,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         if (spirit()) {
-            spiritEffect.tick(minecraft);
+            style6Effect.tick(minecraft, spiritKind.value(), spiritVolley.get(), spiritVolleyColor.get());
             return;
         }
         ClientLevel level = minecraft.level;
@@ -452,6 +462,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         if (spirit()) {
+            style6Effect.render(context, spiritColor.get(), Minecraft.getInstance().gameRenderer.getMainCamera().yRot());
             return;
         }
         if (!style2Effect.isEmpty()) {

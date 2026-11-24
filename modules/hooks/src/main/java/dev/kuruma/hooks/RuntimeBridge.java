@@ -35,6 +35,8 @@ import org.joml.Matrix4f;
 public final class RuntimeBridge {
 
     private static final NameFilter NAMES = new NameFilter();
+    /** Set while the world's own frame is drawn: from its matrices to the first-person hand. */
+    private static boolean worldFrame;
     private static final Style4TabView STYLE4_TAB = new Style4TabView();
     private static final dev.kuruma.render.menu.HandLayoutEditor HAND_EDITOR = new dev.kuruma.render.menu.HandLayoutEditor();
 
@@ -91,7 +93,11 @@ public final class RuntimeBridge {
     /** Hands the projection service the matrices the world is about to be drawn with. */
     public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
         if (KurumaRuntime.isReady()) {
+            worldFrame = true;
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
+            dev.kuruma.render.JumpWaveEffect.matrices(view, projection);
+            dev.kuruma.render.TargetRingsEffect.beginFrame(view, projection,
+                net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
             dev.kuruma.render.PlayerBoneEffect.worldFrame(true);
             KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
                 .frame(view, projection, net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
@@ -720,12 +726,21 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Whether the world's own frame is being drawn now: between its matrices and the first-person hand. */
+    public static boolean worldFrame() {
+        return worldFrame;
+    }
+
     /** Vanilla is about to draw the first-person hand (ADR-0020). */
     public static void beforeHand() {
+        worldFrame = false;
         if (KurumaRuntime.isReady()) {
             dev.kuruma.render.PlayerBoneEffect.worldFrame(false);
             var outline = override(OverrideSlots.PLAYER_OUTLINES);
             dev.kuruma.render.PlayerOutlineEffect.composite(outline == null ? null : outline.look());
+            var rings = override(OverrideSlots.TARGET_RINGS);
+            dev.kuruma.render.TargetRingsEffect.composite(rings == null ? null : rings.look());
+            dev.kuruma.render.JumpWaveEffect.apply();
             var tint = override(OverrideSlots.WORLD_TINT);
             if (tint != null) {
                 dev.kuruma.render.WorldTint.apply(tint);

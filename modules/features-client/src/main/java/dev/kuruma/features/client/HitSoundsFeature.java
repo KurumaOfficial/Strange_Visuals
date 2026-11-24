@@ -42,7 +42,11 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         MAGIC_POK("magic_pok"), OFF("off"), ON("on"), SQUISH("squish"),
         // Style 2's sounds: WAV, straight to the system's audio.
         STYLE2_RANDOM(null), STYLE2_FILE(null), STYLE2_HIT_1("hit1"), STYLE2_HIT_2("hit2"), STYLE2_HIT_3("hit3"),
-        STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5");
+        STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5"),
+        // The sixth style's sounds (ADR-0127): WAV as well, its own files; Moan is one of four at random.
+        STYLE6_BELL("style6_bell"), STYLE6_UWU("style6_uwu"), STYLE6_BONK("style6_bonk"), STYLE6_BUBBLE("style6_bubble"),
+        STYLE6_POP("style6_pop"), STYLE6_MOAN(null), STYLE6_HIT_1("style6_hit1"), STYLE6_HIT_2("style6_hit2"),
+        STYLE6_HIT_3("style6_hit3");
 
         final String sound;
 
@@ -50,8 +54,13 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
             this.sound = sound;
         }
 
+        /** Whether the sound is a WAV played straight to the system's audio (style 2's and style 6's). */
         boolean style2() {
             return ordinal() >= STYLE2_RANDOM.ordinal();
+        }
+
+        boolean style6() {
+            return ordinal() >= STYLE6_BELL.ordinal();
         }
     }
 
@@ -68,8 +77,11 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         .floating("volume", 1, 0.1f, 2);
     private final FloatSetting pitch = settings().in(custom).when(() -> enabled.get() && !type.value().style2())
         .floating("pitch", 1, 0.5f, 2);
-    private final IntSetting wavVolume = settings().in(custom).when(() -> enabled.get() && type.value().style2())
+    private final IntSetting wavVolume = settings().in(custom).when(() -> enabled.get() && type.value().style2()
+            && !type.value().style6())
         .integer("wavvolume", 35, 0, 100);
+    private final FloatSetting style6Volume = settings().in(custom).when(() -> enabled.get() && type.value().style6())
+        .steppedFloat("style6volume", 1.0f, 0.1f, 2.0f, 0.1f);
     private final BooleanSetting onlyCrits = settings().in(custom).when(() -> enabled.get()).bool("onlycrits", false);
     private final GroupSetting vanilla = settings().group("vanilla");
     private final FloatSetting sweep = settings().in(vanilla).floating("sweepvolume", 1, 0, 2);
@@ -158,6 +170,12 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
             if (!name.isEmpty() && chosen.startsWith(folder)) {
                 sounds.playWavFile(chosen, wavVolume.get());
             }
+            return;
+        }
+        if (type.value().style6()) {
+            String sound = type.value() == HitSound.STYLE6_MOAN
+                ? "style6_moan" + (ThreadLocalRandom.current().nextInt(4) + 1) : type.value().sound;
+            sounds.playWav(sound, style6Volume.get() * 100.0f);
             return;
         }
         String sound = type.value() == HitSound.STYLE2_RANDOM

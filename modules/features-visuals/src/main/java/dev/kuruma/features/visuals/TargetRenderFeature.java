@@ -40,12 +40,17 @@ import org.joml.Vector3f;
  * <p>Or style 2's Target ESP ({@link Style2TargetEsp}): a spinning picture, ghosts in three
  * paths or cubes, in its own colour or a shader theme, seen through walls (ADR-0025). The behaviour
  * settings - how long a lost target stays marked, how far - work for both.
+ *
+ * <p>Or style 6's Target ESP ({@link Style6TargetEsp}, ADR-0120): ghosts, a running circle, a
+ * spinning picture, an orbit of solids, rings out of the silhouette or ribbons, within 20 blocks and
+ * in sight only.
  */
-public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look, Attacks.Listener {
+public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look, Attacks.Listener,
+    dev.kuruma.api.client.TargetRings {
 
     private static final long FADE_MILLIS = 500;
 
-    public enum Variant { STYLE1, STYLE2, STYLE4 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
@@ -126,13 +131,89 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         .steppedFloat("style4fadestart", 50, 20, 80, 5);
     private final Style4TargetEsp style4Esp = new Style4TargetEsp();
 
-    private final GroupSetting behavior = settings().when(() -> !style4()).group("behavior");
+    private final GroupSetting style6Group = settings().when(this::style6).group("style6");
+    private final EnumSetting<Style6TargetEsp.Mode> style6Mode = settings().in(style6Group)
+        .enumValue("style6mode", Style6TargetEsp.Mode.class, Style6TargetEsp.Mode.ORBIT);
+    private final java.util.function.BooleanSupplier style6Rings = () -> style6Mode.value() == Style6TargetEsp.Mode.RINGS;
+    private final java.util.function.BooleanSupplier style6Ghosts = () -> style6Mode.value() == Style6TargetEsp.Mode.GHOSTS;
+    private final java.util.function.BooleanSupplier style6Circle = () -> style6Mode.value() == Style6TargetEsp.Mode.CIRCLE;
+    private final java.util.function.BooleanSupplier style6Square = () -> style6Mode.value() == Style6TargetEsp.Mode.SQUARE;
+    private final java.util.function.BooleanSupplier style6Orbit = () -> style6Mode.value() == Style6TargetEsp.Mode.ORBIT;
+    private final java.util.function.BooleanSupplier style6Ribbons = () -> style6Mode.value() == Style6TargetEsp.Mode.RIBBONS;
+    private final FloatSetting style6RingRange = settings().in(style6Group).when(style6Rings)
+        .steppedFloat("style6ringrange", 64, 16, 160, 4);
+    private final FloatSetting style6RingStep = settings().in(style6Group).when(style6Rings)
+        .steppedFloat("style6ringstep", 12, 4, 32, 1);
+    private final FloatSetting style6RingWidth = settings().in(style6Group).when(style6Rings)
+        .steppedFloat("style6ringwidth", 5, 1, 12, 0.5f);
+    private final FloatSetting style6RingSpeed = settings().in(style6Group).when(style6Rings)
+        .steppedFloat("style6ringspeed", 24, 4, 64, 1);
+    private final FloatSetting style6GhostSpeed = settings().in(style6Group).when(style6Ghosts)
+        .steppedFloat("style6ghostspeed", 1.5f, 0.5f, 5.0f, 0.1f);
+    private final FloatSetting style6GhostSize = settings().in(style6Group).when(style6Ghosts)
+        .steppedFloat("style6ghostsize", 0.25f, 0.05f, 0.5f, 0.01f);
+    private final IntSetting style6GhostCount = settings().in(style6Group).when(style6Ghosts)
+        .integer("style6ghostcount", 4, 2, 6);
+    private final FloatSetting style6CircleSpeed = settings().in(style6Group).when(style6Circle)
+        .steppedFloat("style6circlespeed", 1.5f, 0.5f, 5.0f, 0.1f);
+    private final FloatSetting style6SquareSpeed = settings().in(style6Group).when(style6Square)
+        .steppedFloat("style6squarespeed", 2.5f, 0.5f, 5.0f, 0.1f);
+    private final FloatSetting style6SquareSize = settings().in(style6Group).when(style6Square)
+        .steppedFloat("style6squaresize", 1.4f, 0.5f, 2.0f, 0.1f);
+    private final EnumSetting<Style6TargetEsp.Shape> style6Shape = settings().in(style6Group).when(style6Orbit)
+        .enumValue("style6shape", Style6TargetEsp.Shape.class, Style6TargetEsp.Shape.ARROWS);
+    private final FloatSetting style6OrbitSpeed = settings().in(style6Group).when(style6Orbit)
+        .steppedFloat("style6orbitspeed", 1.5f, 0.5f, 5.0f, 0.1f);
+    private final IntSetting style6OrbitCount = settings().in(style6Group).when(style6Orbit)
+        .integer("style6orbitcount", 3, 2, 8);
+    private final IntSetting style6OrbitLayers = settings().in(style6Group).when(style6Orbit)
+        .integer("style6orbitlayers", 3, 2, 5);
+    private final FloatSetting style6OrbitSpacing = settings().in(style6Group).when(style6Orbit)
+        .steppedFloat("style6orbitspacing", 1.0f, 0.3f, 2.0f, 0.05f);
+    private final FloatSetting style6OrbitDistance = settings().in(style6Group).when(style6Orbit)
+        .steppedFloat("style6orbitdistance", 0.9f, 0.5f, 2.0f, 0.05f);
+    private final FloatSetting style6OrbitSize = settings().in(style6Group).when(style6Orbit)
+        .steppedFloat("style6orbitsize", 0.2f, 0.08f, 0.4f, 0.01f);
+    private final BooleanSetting style6OrbitSpin = settings().in(style6Group).when(style6Orbit).bool("style6orbitspin", true);
+    private final BooleanSetting style6OrbitGlow = settings().in(style6Group).when(style6Orbit).bool("style6orbitglow", true);
+    private final FloatSetting style6OrbitGlowSize = settings().in(style6Group)
+        .when(() -> style6Orbit.getAsBoolean() && style6OrbitGlow.get()).steppedFloat("style6orbitglowsize", 0.85f, 0.1f, 1.0f, 0.05f);
+    private final FloatSetting style6OrbitGlowAlpha = settings().in(style6Group)
+        .when(() -> style6Orbit.getAsBoolean() && style6OrbitGlow.get()).steppedFloat("style6orbitglowalpha", 0.25f, 0.1f, 1.0f, 0.05f);
+    private final IntSetting style6RibbonCount = settings().in(style6Group).when(style6Ribbons)
+        .integer("style6ribboncount", 3, 1, 4);
+    private final FloatSetting style6RibbonLength = settings().in(style6Group).when(style6Ribbons)
+        .steppedFloat("style6ribbonlength", 0.6f, 0.2f, 1.2f, 0.05f);
+    private final FloatSetting style6RibbonSpeed = settings().in(style6Group).when(style6Ribbons)
+        .steppedFloat("style6ribbonspeed", 1.0f, 0.2f, 3.0f, 0.1f);
+    private final FloatSetting style6RibbonSize = settings().in(style6Group).when(style6Ribbons)
+        .steppedFloat("style6ribbonsize", 0.3f, 0.1f, 0.8f, 0.05f);
+    private final FloatSetting style6RibbonGlow = settings().in(style6Group).when(style6Ribbons)
+        .steppedFloat("style6ribbonglow", 40, 0, 100, 5);
+    private final BooleanSetting style6RibbonTrail = settings().in(style6Group).when(style6Ribbons).bool("style6ribbontrail", true);
+    private final FloatSetting style6Lifetime = settings().in(style6Group).steppedFloat("style6lifetime", 1.0f, 0.0f, 2.0f, 0.1f);
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
+    private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFFFFFFFF);
+    private final BooleanSetting style6Hit = settings().in(style6Group).bool("style6hit", true);
+    private final BooleanSetting style6HitTint = settings().in(style6Group).when(style6Hit::get).bool("style6hittint", true);
+    private final ColorSetting style6HitColor = settings().in(style6Group).when(() -> style6Hit.get() && style6HitTint.get())
+        .color("style6hitcolor", 0xFFFF3232);
+    private final BooleanSetting style6HitSpeedUp = settings().in(style6Group).when(style6Hit::get).bool("style6hitspeedup", true);
+    private final FloatSetting style6HitMultiplier = settings().in(style6Group).when(() -> style6Hit.get() && style6HitSpeedUp.get())
+        .steppedFloat("style6hitmultiplier", 3.0f, 1.2f, 5.0f, 0.1f);
+    private final FloatSetting style6HitDuration = settings().in(style6Group).when(() -> style6Hit.get() && style6HitSpeedUp.get())
+        .steppedFloat("style6hitduration", 0.8f, 0.3f, 2.0f, 0.1f);
+    private final Style6TargetEsp style6Esp = new Style6TargetEsp();
+
+    private final GroupSetting behavior = settings().when(() -> !style4() && !style6()).group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
     private final FloatSetting maxDistance = settings().in(behavior).floating("maxdistance", 64, 16, 128);
 
     private WorldRender world;
     private Attacks attacks;
+    private dev.kuruma.api.client.Overrides overrides;
     private ClientTheme theme;
 
     private LivingEntity target;
@@ -146,11 +227,18 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     public TargetRenderFeature() {
         super("targetrender", FeatureCategory.VISUALS);
-        variant.addListener(ignored -> style4Esp.clear());
+        variant.addListener(ignored -> {
+            style4Esp.clear();
+            style6Esp.clear();
+        });
     }
 
     private boolean style4() {
         return variant.value() == Variant.STYLE4;
+    }
+
+    private boolean style6() {
+        return variant.value() == Variant.STYLE6;
     }
 
     private boolean custom() {
@@ -166,6 +254,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         world.addListener(this);
         attacks = services.require(Attacks.class);
         attacks.addListener(this);
+        overrides = services.require(dev.kuruma.api.client.Overrides.class);
+        overrides.set(dev.kuruma.api.client.OverrideSlots.TARGET_RINGS, this);
     }
 
     @Override
@@ -179,6 +269,11 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         }
         attacks = null;
         style4Esp.clear();
+        style6Esp.clear();
+        if (overrides != null) {
+            overrides.clear(dev.kuruma.api.client.OverrideSlots.TARGET_RINGS);
+        }
+        overrides = null;
         target = null;
         lastTarget = null;
         lastTargetTime = 0;
@@ -197,6 +292,16 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
                 style4Esp.clear();
             } else {
                 style4Esp.tick(minecraft.player, System.currentTimeMillis(), style4Speed.get());
+            }
+            return;
+        }
+        if (style6()) {
+            target = null;
+            lastTarget = null;
+            if (minecraft.player == null) {
+                style6Esp.clear();
+            } else {
+                style6Esp.tick(minecraft.player, minecraft.hitResult, style6Lifetime.get(), System.currentTimeMillis());
             }
             return;
         }
@@ -239,6 +344,12 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             }
             return;
         }
+        if (style6()) {
+            if (minecraft.player != null) {
+                style6Esp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, style6Look());
+            }
+            return;
+        }
         long nanos = System.nanoTime();
         float frame = lastFrame == 0 ? 0 : (nanos - lastFrame) / 1e6f / FADE_MILLIS;
         lastFrame = nanos;
@@ -273,6 +384,31 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             imageSize.get(), cubeSize.get(), cubeCount.get(), risingSize.get(), spawnRate.get(), style2GhostCount.get(),
             ghostRadius.get(), ghostSpeed.get(), ghostPath.get(), style2Color.get(),
             shaderColors.get() ? shaderTheme.value() : null);
+    }
+
+    private Style6TargetEsp.Look style6Look() {
+        int base = style6ClientColor.get() ? theme.accent() : style6Color.get();
+        return new Style6TargetEsp.Look(style6Mode.value(), style6GhostSpeed.get(), style6GhostSize.get(),
+            style6GhostCount.get(), style6CircleSpeed.get(), style6SquareSpeed.get(), style6SquareSize.get(),
+            style6Shape.value(), style6OrbitSpeed.get(), style6OrbitCount.get(), style6OrbitLayers.get(),
+            style6OrbitSpacing.get(), style6OrbitDistance.get(), style6OrbitSize.get(), style6OrbitSpin.get(),
+            style6OrbitGlow.get(), style6OrbitGlowSize.get(), style6OrbitGlowAlpha.get(), style6RibbonCount.get(),
+            style6RibbonLength.get(), style6RibbonSpeed.get(), style6RibbonSize.get(), style6RibbonGlow.get(),
+            style6RibbonTrail.get(), style6RingStep.get(), style6RingWidth.get(), style6RingRange.get(),
+            style6RingSpeed.get(), base, style6Hit.get(), style6HitTint.get(), style6HitColor.get() | 0xFF000000,
+            style6HitSpeedUp.get(), style6HitMultiplier.get(), style6HitDuration.get());
+    }
+
+    @Override
+    public boolean marks(net.minecraft.world.entity.Entity entity) {
+        var player = Minecraft.getInstance().player;
+        return style6() && style6Rings.getAsBoolean() && player != null && entity instanceof LivingEntity living
+            && style6Esp.ringMarked(player, living);
+    }
+
+    @Override
+    public dev.kuruma.api.client.TargetRings.Look look() {
+        return style6() ? style6Esp.rings(Minecraft.getInstance().player) : null;
     }
 
     /** The entity under the crosshair this tick, for FriendsTargetRender's priority. */

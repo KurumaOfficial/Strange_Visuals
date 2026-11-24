@@ -129,7 +129,8 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
         count = kept;
     }
 
-    private void start(LivingEntity entity) {
+    /** Raises {@code entity}'s spirit now (also from the sixth style's kill effect). */
+    void start(LivingEntity entity) {
         level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SOUL_ESCAPE.value(),
             SoundSource.PLAYERS, 2.0f, 0.7f, false);
         Spirit spirit;

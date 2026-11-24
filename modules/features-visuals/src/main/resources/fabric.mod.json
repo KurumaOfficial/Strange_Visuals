@@ -5,6 +5,7 @@
   "name": "${module_name}",
   "description": "${module_description}",
   "environment": "client",
+  "accessWidener": "kuruma_features_visuals.accesswidener",
   "license": "All-Rights-Reserved",
   "entrypoints": {
     "kuruma:features": [

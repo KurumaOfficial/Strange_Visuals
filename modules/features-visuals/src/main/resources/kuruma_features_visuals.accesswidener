@@ -1,0 +1,5 @@
+accessWidener v2 named
+
+# World Particles' stars trail flying projectiles but not arrows stuck in the ground (ADR-0126);
+# whether an arrow is in the ground has no public getter.
+accessible method net/minecraft/world/entity/projectile/arrow/AbstractArrow isInGround ()Z

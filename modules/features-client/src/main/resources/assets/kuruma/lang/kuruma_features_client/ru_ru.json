@@ -770,5 +770,18 @@
   "setting.nofire.style6tweaks.option.boss_bar": "Боссбар",
   "setting.nofire.style6tweaks.option.wither_hearts": "Черные сердца",
   "setting.nofire.style6tweaks.option.bubbles": "Пузырьки воздуха",
-  "setting.nofire.style6tweaks.option.player_glow": "Свечение игроков"
+  "setting.nofire.style6tweaks.option.player_glow": "Свечение игроков",
+  "setting.hitsounds.soundtype.option.style6_bell": "Bell (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_uwu": "UwU (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_bonk": "Bonk (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_bubble": "Bubble (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_pop": "Pop (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_moan": "Moan (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_hit_1": "Hit1 (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_hit_2": "Hit2 (Pulse)",
+  "setting.hitsounds.soundtype.option.style6_hit_3": "Hit3 (Pulse)",
+  "setting.hitsounds.style6volume.name": "Громкость удара",
+  "setting.hitsounds.style6volume.desc": "Громкость звука удара Pulse",
+  "setting.nofire.fluidfog.name": "Без тумана жидкостей",
+  "setting.nofire.fluidfog.desc": "Под водой и в лаве туман как на воздухе (No Fluid из Pulse)"
 }

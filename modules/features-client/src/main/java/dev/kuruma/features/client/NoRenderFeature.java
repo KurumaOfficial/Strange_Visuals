@@ -58,6 +58,7 @@ public final class NoRenderFeature extends Feature {
     private final BooleanSetting armor = settings().bool("armor", false);
     private final BooleanSetting containerBackground = settings().bool("containerbackground", false);
     private final BooleanSetting waterOverlay = settings().bool("wateroverlay", false);
+    private final BooleanSetting fluidFog = settings().bool("fluidfog", false);
 
     private final MultiSelectSetting<Tweak> tweaks = settings().when(() -> variant.value() == Variant.STYLE6)
         .multiSelect("style6tweaks", Tweak.class, List.of(Tweak.values()), List.of(Tweak.WEATHER, Tweak.HURT_SHAKE, Tweak.FIRE,
@@ -164,6 +165,9 @@ public final class NoRenderFeature extends Feature {
         }
         if (waterOverlay.get()) {
             effects.add(OverlayEffect.WATER_OVERLAY);
+        }
+        if (fluidFog.get()) {
+            effects.add(OverlayEffect.FLUID_FOG);
         }
         if (variant.value() == Variant.STYLE6) {
             style6(effects);
