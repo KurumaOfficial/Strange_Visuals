@@ -68,8 +68,9 @@ public final class OverrideSlots {
 
     public static final OverrideSlot<InterfaceSounds> INTERFACE_SOUNDS =
         new OverrideSlot<>("interface_sounds", InterfaceSounds.class);
-    /** Aspect ratio of the world projection. */
-    public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
+    /** Aspect ratio of the world projection, asked for every projection. */
+    public static final OverrideSlot<ProjectionRatio> ASPECT_RATIO =
+        new OverrideSlot<>("aspect_ratio", ProjectionRatio.class);
     /** Colour multipliers of the finished world, before hand effects capture it. */
     public static final OverrideSlot<WorldTintValue> WORLD_TINT = new OverrideSlot<>("world_tint", WorldTintValue.class);
     /** Colour of block and sky light, RGB. */
@@ -195,6 +196,18 @@ public final class OverrideSlots {
      * @param alpha opacity of the flames
      */
     public record FireValue(boolean hidden, float offsetY, float alpha) {
+    }
+
+    /** Width divided by height of the world projection, which may move between two values over time. */
+    @FunctionalInterface
+    public interface ProjectionRatio {
+
+        /**
+         * The ratio for the projection being built now.
+         *
+         * @param window the window's own width divided by its height, where a transition may start
+         */
+        float ratio(float window);
     }
 
     /** System player-list layout. Zero columns or speed selects the automatic layout or disables motion. */

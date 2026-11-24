@@ -19,7 +19,9 @@ public enum AspectPreset {
     /** The absolute ratio of the System stretch setting. */
     SYSTEM(Float.NaN),
     /** The absolute ratio of the Linken setting. */
-    LINKEN(Float.NaN);
+    LINKEN(Float.NaN),
+    /** The absolute ratio of the sixth style's setting. */
+    STYLE6(Float.NaN);
 
     private final float ratio;
 

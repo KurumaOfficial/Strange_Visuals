@@ -739,5 +739,10 @@
   "message.lowarmornotify.chestplate": "Chestplate",
   "message.lowarmornotify.leggings": "Leggings",
   "message.lowarmornotify.boots": "Boots",
-  "message.lowarmornotify.shield": "Shield"
+  "message.lowarmornotify.shield": "Shield",
+  "setting.aspectratio.preset.option.style6": "Pulse",
+  "setting.aspectratio.style6ratio.name": "Pulse ratio",
+  "setting.aspectratio.style6ratio.desc": "Width divided by height, 0.5 to 3.0 in steps of 0.01",
+  "setting.aspectratio.smooth.name": "Smooth change",
+  "setting.aspectratio.smooth.desc": "Glide to a new ratio over 0.25 s, from the window's ratio when turned on"
 }
