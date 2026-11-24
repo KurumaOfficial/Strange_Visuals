@@ -2040,3 +2040,19 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - [ADR-0112](../ADR/0112-owner-decisions-quality-audit.md): Item Scroller удалён; хитбоксы Strange ≤20 блоков
   всегда; клиентские команды только с точкой (`.friend`), `/friend` уходит на сервер.
 - `gradlew build`: зелёная.
+
+## 2026-11-24 — слияние веток агентов (координатор)
+
+- Влиты: rename ([ADR-0085](../ADR/0085-numbered-style-names.md) — стили в коде по номерам, схема
+  конфига 10 с миграцией, гейт `verifyModNames`), pulse-style ([ADR-0105](../ADR/0105-dock-text-editing-cursor-dividers.md)),
+  provenance ([ADR-0110](../ADR/0110-glass-and-face-shaders-rewrite.md), [ADR-0111](../ADR/0111-code-provenance-gate.md):
+  шейдеры стиля 4 переписаны, вывод совпадает на 23,6 млн пикселей), pulse-features
+  ([ADR-0100](../ADR/0100-pulse-in-existing-features.md): поведение Pulse в 19 функциях), port-pulse-mio
+  (ADR-0090–0094: размытие камеры, нимб, glint, цветокоррекция, «Дух»).
+- Ветки до переименования перенесены на новые имена правилами rename; погода `rain`, слово `system`
+  и притяжательные формы проверены вручную. Вершинный шейдер линий с ореолом записан в
+  `provenance.txt` как ванильное расширение линий (`rendertype_lines.vsh`).
+- Решения владельца: масштаб стиля 6 — настройка (по умолчанию как в Pulse); модуль стартовых
+  экранов — делать; движок Bedrock-моделей косметики — делать; шейдеры и заливки Pulse — переносить
+  с указанием лицензий в NOTICES.
+- `gradlew build`: зелёная после каждого слияния.
