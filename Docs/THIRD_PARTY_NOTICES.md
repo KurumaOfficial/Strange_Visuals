@@ -156,6 +156,7 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/textures/style7/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/footprints/print.png` | Там же, `textures/world/traces/trail.png`, побайтно | Rain (CC0-1.0) | След функции «Следы», ADR-0086 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/style2/glow.png`) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов другого стиля |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style7/{marker,diamond,modern,ghosts}.png` | Там же, `textures/world/target_esp/{marker,diamond,modern,ghosts}.png`, побайтно | Rain (CC0-1.0) | Метки варианта Rain функции `targetrender` (кругляшок, квадрат, современный, призраки), ADR-0088 |
 
 ## Mio
 
