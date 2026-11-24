@@ -1,6 +1,11 @@
 #version 330
 
-#moj_import <minecraft:dynamictransforms.glsl>
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
 
 // A solid core of the line's width with a quarter-strength halo falling off exponentially.
 in vec4 vertexColor;
