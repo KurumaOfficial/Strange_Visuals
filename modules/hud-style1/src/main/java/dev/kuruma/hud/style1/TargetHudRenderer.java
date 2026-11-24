@@ -46,25 +46,37 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     private long barSince;
     private int hits = -1;
 
+    /** Which card the layout draws: the shared ones, or a style's own. */
+    enum Card { SHARED, STYLE6, STYLE7 }
+
+    private static final float STYLE6_WIDTH = 130;
+    private static final float STYLE6_HEIGHT = 42;
+
     /** Style 7's card ({@code TargetHUDModule}) instead of the reference's, in the style 7 layout. */
     private final boolean style7;
+    private final boolean style6;
     private final Style7Tones tones = new Style7Tones();
+    private final Style6Card style6Card;
+    /** The health bar's eased fraction before the shared cards' 2-unit floor. */
+    private float barFraction;
 
     TargetHudRenderer(ClientTheme theme) {
-        this(theme, false);
+        this(theme, Card.SHARED);
     }
 
-    TargetHudRenderer(ClientTheme theme, boolean style7) {
+    TargetHudRenderer(ClientTheme theme, Card card) {
         this.theme = theme;
-        this.style7 = style7;
+        this.style7 = card == Card.STYLE7;
+        this.style6 = card == Card.STYLE6;
+        this.style6Card = new Style6Card(theme);
     }
 
     private float width(TargetHudView view) {
-        return style7 ? STYLE7_WIDTH : view.style() == TargetHudView.Style.ROUND ? 120 : 100;
+        return style7 ? STYLE7_WIDTH : style6 ? STYLE6_WIDTH : view.style() == TargetHudView.Style.ROUND ? 120 : 100;
     }
 
     private float height(TargetHudView view) {
-        return style7 ? STYLE7_HEIGHT : view.style() == TargetHudView.Style.ROUND ? 46 : 36;
+        return style7 ? STYLE7_HEIGHT : style6 ? STYLE6_HEIGHT : view.style() == TargetHudView.Style.ROUND ? 46 : 36;
     }
 
     @Override
@@ -93,6 +105,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             barTo = target;
             barSince = now;
         }
+        barFraction = Math.clamp(current / BAR_UNITS, 0, 1);
         return target > 0 ? Math.clamp(current, 2, BAR_UNITS) : current;
     }
 
@@ -135,6 +148,8 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             usingItem(graphics, view, height, alpha);
             if (style7) {
                 style7(graphics, view, bar / BAR_UNITS, alpha);
+            } else if (style6) {
+                style6(graphics, view, alpha);
             } else if (view.style() == TargetHudView.Style.ROUND) {
                 round(graphics, view, width, height, bar, alpha);
             } else {
@@ -254,6 +269,86 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         for (int i = 0; i < items.size(); i++) {
             HudKit.item(graphics, items.get(i), x + 0.5f + i * 11, y + 0.5f, 0.5f, true);
         }
+    }
+
+    /**
+     * Style 6's target card ({@code TargetHudComponent}): a panel 130 by 42, radius 8, from
+     * (13, 13, 17) at the top to (17, 17, 23); the face 22 across at (7, 6), radius 4, on a frame
+     * half a unit wider from (23, 23, 30) to (18, 18, 24), reddened by the hurt time; beside it at
+     * 34 the name (medium 8, white, faded out over its last 12 units when too long) and under it
+     * "HP / 20,0" (regular 6.5), the two centred on the face; the bar 116 by 3.5 at 6.5 from the
+     * bottom, radius 2, over a track from (14, 14, 18) to (16, 16, 22) and a shadow 1 lower from
+     * (19, 19, 25) to (19, 19, 26), filled from (115, 83, 255) to (70, 46, 174) with a glow of
+     * (76, 46, 212, 52) 5 wide. In another design the card takes that design's colours.
+     */
+    private void style6(GuiGraphics graphics, TargetHudView view, float alpha) {
+        Style6Card card = style6Card;
+        card.use(1);
+        boolean nativeLook = dev.kuruma.render.SurfaceLook.resolve(theme.hudDesign(),
+            dev.kuruma.render.SurfaceLook.STYLE6) == dev.kuruma.render.SurfaceLook.STYLE6;
+        float back = alpha * Math.min(1, view.backAlpha() * 2);
+        Draw.gradientRect(graphics, 0, 0, STYLE6_WIDTH, STYLE6_HEIGHT, 8, Argb.fade(card.top, back),
+            Argb.fade(card.top, back), Argb.fade(card.bottom, back), Argb.fade(card.bottom, back));
+        float headX = 7;
+        float headY = 6;
+        float head = 22;
+        int frameTop = nativeLook ? 0xFF17171E : card.badgeTop;
+        int frameBottom = nativeLook ? 0xFF121218 : card.badgeBottom;
+        Draw.gradientRect(graphics, headX - 0.5f, headY - 0.5f, head + 1, head + 1, 4, Argb.fade(frameTop, alpha),
+            Argb.fade(frameTop, alpha), Argb.fade(frameBottom, alpha), Argb.fade(frameBottom, alpha));
+        if (view.skin() != null) {
+            Draw.face(graphics, view.skin(), headX, headY, head, 4, Argb.fade(0xFFFFFFFF, alpha), true);
+            if (view.hurtTime() > 0) {
+                float hurt = view.hurtTime() / 10f * 0.5f * alpha;
+                Draw.roundRect(graphics, headX, headY, head, head, 4, (int) (hurt * 155) << 24 | 0xFF0000);
+            }
+        } else {
+            Draw.roundRect(graphics, headX, headY, head, head, 4, Argb.fade(card.bottom, alpha));
+        }
+        String hp = "HP / " + String.format(Locale.ROOT, "%.1f", view.health()).replace('.', ',');
+        float nameLine = dev.kuruma.render.Fonts.lineHeight(card.medium, 8);
+        float hpLine = dev.kuruma.render.Fonts.lineHeight(card.regular, 6.5f);
+        float textTop = headY + head / 2 - (nameLine + 2 + hpLine) / 2;
+        float textX = headX + head + 5;
+        float room = STYLE6_WIDTH - 7 - textX;
+        float nameWidth = dev.kuruma.render.Fonts.width(card.medium, 8, view.name());
+        int white = Argb.fade(nativeLook ? 0xFFFFFFFF : card.title, alpha);
+        if (nameWidth > room) {
+            graphics.enableScissor((int) Math.floor(textX), (int) Math.floor(textTop - 1),
+                (int) Math.ceil(textX + room), (int) Math.ceil(textTop + nameLine + 1));
+            Draw.text(graphics, card.medium, 8, view.name(), textX, textTop, white);
+            graphics.disableScissor();
+            int under = Argb.mix(card.top, card.bottom, Math.clamp(textTop / STYLE6_HEIGHT, 0, 1));
+            Draw.gradientRect(graphics, textX + room - 12, textTop - 1, 12, 10, 0, Argb.fade(under & 0xFFFFFF, back),
+                Argb.fade(under, back), Argb.fade(under, back), Argb.fade(under & 0xFFFFFF, back));
+        } else {
+            Draw.text(graphics, card.medium, 8, view.name(), textX, textTop, white);
+        }
+        Draw.text(graphics, card.regular, 6.5f, hp, textX, textTop + nameLine + 2, Argb.fade(card.text, alpha));
+        float barX = headX;
+        float barWidth = STYLE6_WIDTH - 14;
+        float barHeight = 3.5f;
+        float barY = STYLE6_HEIGHT - 6 - barHeight;
+        int shadowTop = nativeLook ? 0xFF131319 : Argb.mix(card.top, 0xFFFFFFFF, 0.02f);
+        int shadowBottom = nativeLook ? 0xFF13131A : Argb.mix(card.bottom, 0xFFFFFFFF, 0.02f);
+        Draw.gradientRect(graphics, barX + 1, barY + 1, barWidth - 0.5f, barHeight - 0.5f, 2, Argb.fade(shadowTop, alpha),
+            Argb.fade(shadowTop, alpha), Argb.fade(shadowBottom, alpha), Argb.fade(shadowBottom, alpha));
+        int trackTop = nativeLook ? 0xFF0E0E12 : Argb.mix(card.top, 0xFF000000, 0.1f);
+        int trackBottom = nativeLook ? 0xFF101016 : card.top;
+        Draw.gradientRect(graphics, barX, barY, barWidth, barHeight, 2, Argb.fade(trackTop, alpha),
+            Argb.fade(trackTop, alpha), Argb.fade(trackBottom, alpha), Argb.fade(trackBottom, alpha));
+        float filled = barWidth * barFraction;
+        if (filled > 1) {
+            int accent = card.accentTop;
+            int accentBottom = nativeLook ? 0xFF462EAE : Argb.mix(accent, 0xFF000000, 0.39f);
+            int glow = nativeLook ? 0x344C2ED4 : 0x34000000 | Argb.mix(accent, accentBottom, 0.6f) & 0xFFFFFF;
+            Draw.glow(graphics, barX, barY, filled, barHeight, 2, 5, Argb.fade(glow, alpha), Argb.fade(glow, alpha),
+                Argb.fade(glow, alpha), Argb.fade(glow, alpha));
+            Draw.gradientRect(graphics, barX, barY, filled, barHeight, 2, Argb.fade(accent, alpha),
+                Argb.fade(accent, alpha), Argb.fade(accentBottom, alpha), Argb.fade(accentBottom, alpha));
+            absorption(graphics, view, barX, barY, filled, barHeight, 2, alpha);
+        }
+        equipment(graphics, view.equipment(), STYLE6_WIDTH, alpha, view.backAlpha());
     }
 
     /**
