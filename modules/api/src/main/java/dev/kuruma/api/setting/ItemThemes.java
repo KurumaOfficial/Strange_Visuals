@@ -64,7 +64,7 @@ public final class ItemThemes {
     }
 
     /** This with {@code itemId} painted with {@code theme}, its other values kept if it had any. */
-    public ItemThemes withTheme(String itemId, dev.kuruma.api.anim.StrangeShaderTheme theme) {
+    public ItemThemes withTheme(String itemId, dev.kuruma.api.anim.Style2ShaderTheme theme) {
         String id = Objects.requireNonNull(normalise(itemId), "itemId");
         ItemTheme old = themes.get(id);
         Map<String, ItemTheme> next = new LinkedHashMap<>(themes);

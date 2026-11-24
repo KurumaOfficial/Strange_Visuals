@@ -30,22 +30,42 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 
 ## Пул функций
 
-| Strange 2.0 | Kuruma | Разница, которую предстоит сверить |
+**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
+([сводка полноты](../audit/2026-11-24-completeness.md)): из 15 объектов
+`ModuleInfo` перенесено полностью 3, частично 8, нет 4.
+
+### Перенесено
+
+| Strange 2.0 | Код Kuruma | Примечание |
 | --- | --- | --- |
-| ClickGUI | Выбор стилей, `theme`, стили GUI | Beta, два способа закрытия, скругление, акцент и переключатели окраски элементов HUD |
-| Media Player | Новые представления HUD после решения по источникам данных | Обложка, панель медиаплеера и 3D-текст. В [Strange Legacy](strange-legacy.md) музыкальная панель уже отложена до решения о SMTC. Для 2.0 отдельно согласовать внешние источники обложек и текста |
-| Better Animations | `smoothinterface`, `camtweaks` | Добавлено масштабирование слотов и предмета на курсоре. Пружина открытия и закрытия контейнера и свечение слота остаются в плане переноса |
-| Cosmetics | `Cosmetics`, меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) | Варианты украшений головы, спины и ауры с цветом, размером и скоростью. Для выбранного предмета сверить вид в мире и на кукле |
-| Better Hands | `handsshader`, `handtweaks` | Поза и масштаб правятся в общем редакторе HUD. Остаются след движения, дым и сверка порядка проходов |
-| Hit Effect | `hitparticles`, `hitbubbles` | В `hitparticles` добавлен вариант `STRANGE_SLASH`. Остаются Impact, Shock и отдельный экранный Bubble |
-| Kill Effect | `killeffect`, вариант Shatter | Shatter доступен в общем каталоге. Soul, Portal и Tornado ещё предстоит сверить и перенести |
-| Name Tags | `nametags` | Сверить масштаб и показ предмета. Использовать штатную видимость и уже имеющиеся проверки глубины и прямой видимости |
-| Target ESP | `targetrender` | Сверить Orbit, Cubes и Sweep, реакцию на удар и время удержания. Проверить показ только видимой цели |
-| Fake Player | `fakeplayer` | Сверить локальный манекен, режим урона, здоровье, повторное появление и подпись |
-| Shaders | `skycolor` и рендер мира | `skycolor` меняет цвет, допустимый новый объём — процедурное небо и экранный дождь. Нужна проверка совместимости с туманом, погодой и проходами Minecraft |
-| Ambience | `time`, `fog`, `screenfilters`, `worldtint` | Время и туман сопоставить с настройками одноимённых функций. Пресеты цветокоррекции и bloom сверить в рендере, сохранив порядок проходов |
-| Filters | `screenfilters` | В Kuruma уже есть все десять настроек. Отличается диапазон и начальное значение насыщенности (Kuruma 0–2,2 и 1,0, Strange 2.0 — 0–2,5 и 1,2). Перед изменением сверить формулу и не менять значения старых конфигов |
-| Config | `ConfigProfiles`, сохранение конфига в ядре | Профиль работает через общий сервис. Отдельно сверить назначение автосохранения |
+| ~~Name Tags~~ | `NameTagsFeature` (`size`, `showhands`) | штатная видимость, проверка глубины |
+| ~~Filters~~ | `ScreenFiltersFeature`, все десять настроек | насыщенность Kuruma 0–2,2 и 1,0, Strange 0–2,5 и 1,2 — сознательно не менялась ради старых конфигов |
+| ~~Config~~ | профили конфига ядра (`ConfigProfiles`) | — |
+
+### Перенесено частично
+
+| Strange 2.0 | Есть в Kuruma | Чего нет |
+| --- | --- | --- |
+| ClickGUI | Classic и Beta (`gui-strange-beta`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`) | Corner Rounding, Accent Colour, переключатели Colour Watermark/Hotbar/Potions/Keybinds |
+| Better Animations | `SmoothInterfaceFeature`: чат, таб, камера, масштаб слотов и предмета на курсоре (`smoothinventory`) | пружина открытия и закрытия контейнера, свечение слота |
+| Better Hands | поза и масштаб в общем редакторе HUD | контуры Line/Glow/Aura/Energy, следы Soft/Long/Smoke, силы контура и следа |
+| Hit Effect | `HitParticlesFeature`, вариант `STRANGE_SLASH` | Impact, Shock, экранный Bubble |
+| Kill Effect | `KillEffectFeature`, вариант `SHATTER` (раздел ниже) | Soul, Portal, Tornado |
+| Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
+| Ambience | `TimeFeature`, `FogFeature`, `ScreenFiltersFeature` | пресеты Look (Natural, Cinematic, Cold Night, Golden Hour, Dream), Bloom; тики пресетов времени 2.0 не сверены |
+| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions` | свои экраны загрузки, списка серверов, настроек, паузы и главного меню (B-START) |
+
+### Нет в Kuruma
+
+| Strange 2.0 | Что нужно | База для переноса |
+| --- | --- | --- |
+| Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
+| Cosmetics | Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость | `Cosmetics`, меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
+| Target ESP | стили Orbit, Cubes, Sweep, React To Hits, Hold; только видимая цель | `TargetRenderFeature` (у варианта `STRANGE` сейчас режимы Legacy) |
+| Shaders | 11 процедурных небес (Veil…Corona), скорость, звёзды, масштаб узора, дождь Fast/Quality | `SkyColorFeature`; проверить совместимость с туманом, погодой и проходами Minecraft |
+
+Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)
+вне объёма.
 
 `Custom Screens` создаётся в `ModuleRegistry`, но отсутствует в `MODULES`.
 Его переключатели охватывают главное меню, загрузку, список серверов,

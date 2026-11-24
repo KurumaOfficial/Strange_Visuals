@@ -1,6 +1,6 @@
 package dev.kuruma.render.menu;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.gui.ItemCatalog;
 import dev.kuruma.api.setting.ItemTheme;
 import dev.kuruma.api.setting.ItemThemesSetting;
@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The page of a theme-per-item setting (Strange Visuals' item shader editor, in this style's
+ * The page of a theme-per-item setting (style 2's item shader editor, in this style's
  * cards): a card with the search and a cross back to the features; under it the chosen item's card
  * with every theme to give it - a swatch of the theme's two colours and its name - and "Global"
  * to take its own theme away; then a card per item, those with a theme of their own first, each
@@ -55,7 +55,7 @@ public final class ItemThemesPage {
         if (selected == null) {
             return 0;
         }
-        int cells = StrangeShaderTheme.values().length + 1;
+        int cells = Style2ShaderTheme.values().length + 1;
         int rows = (cells + COLUMNS - 1) / COLUMNS;
         return 26 + rows * CHIP_STEP_Y + 4;
     }
@@ -118,7 +118,7 @@ public final class ItemThemesPage {
         float stateWidth = paint.measure(4, state);
         paint.rect(x + CARD_WIDTH - 8 - stateWidth - 5.5f, y + 8, stateWidth + 5.5f, 7, 3, own == null ? 0x33FFFFFF : 0x3300FF3A);
         paint.text(4, state, x + CARD_WIDTH - 8 - stateWidth - 2.75f, y + 13, own == null ? MenuPaint.alpha(paint.text(), 180) : 0xFF66E2CE);
-        StrangeShaderTheme[] themes = StrangeShaderTheme.values();
+        Style2ShaderTheme[] themes = Style2ShaderTheme.values();
         for (int i = 0; i <= themes.length; i++) {
             float chipX = x + 7 + (i % COLUMNS) * CHIP_STEP_X;
             float chipY = y + 26 + (i / COLUMNS) * CHIP_STEP_Y;
@@ -130,7 +130,7 @@ public final class ItemThemesPage {
             }
             String name;
             if (i < themes.length) {
-                StrangeShaderTheme theme = themes[i];
+                Style2ShaderTheme theme = themes[i];
                 Draw.gradientRect(paint.graphics(), chipX + 3, chipY + 3, 8, 8, 2, theme.primary(), theme.accent(), theme.accent(),
                     theme.primary());
                 name = screen.lang(setting.themeKey(theme));
@@ -152,7 +152,7 @@ public final class ItemThemesPage {
         }
         float down = STEP;
         if (selected != null) {
-            StrangeShaderTheme[] themes = StrangeShaderTheme.values();
+            Style2ShaderTheme[] themes = Style2ShaderTheme.values();
             for (int i = 0; i <= themes.length; i++) {
                 float chipX = x + 7 + (i % COLUMNS) * CHIP_STEP_X;
                 float chipY = top + down + 26 + (i / COLUMNS) * CHIP_STEP_Y;

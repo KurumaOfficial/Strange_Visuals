@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Places, animates, persists and drags HUD elements, and has the active HUD style draw them.
  *
- * <p>The behaviour is SOUP's: elements sit at whole GUI coordinates; they appear and disappear over
+ * <p>The behaviour is style 1's: elements sit at whole GUI coordinates; they appear and disappear over
  * 200 ms; in the chat screen the left button drags one, clamped to the screen, snapping within
  * {@value #SNAP} units to the edges of the other elements and to the screen centre, with the line
  * it snapped to drawn as a guide; the layout is saved when the drag ends.

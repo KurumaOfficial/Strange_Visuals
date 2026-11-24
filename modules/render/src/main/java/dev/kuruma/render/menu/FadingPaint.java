@@ -6,7 +6,7 @@ import dev.kuruma.render.SurfaceLook;
 
 /**
  * A style's paint seen through one opacity: every colour it draws has its alpha scaled by
- * {@link #fade}. The dock layout fades in and out as a whole, as Pulse Visuals fades its menu.
+ * {@link #fade}. The dock layout fades in and out as a whole, as style 6 fades its menu.
  */
 final class FadingPaint extends MenuPaint {
 

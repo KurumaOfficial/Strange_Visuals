@@ -1,6 +1,6 @@
 package dev.kuruma.features.client;
 
-import dev.kuruma.api.anim.SystemCurves;
+import dev.kuruma.api.anim.Style4Curves;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.kuruma.api.client.PanelTheme;
 import org.junit.jupiter.api.Test;
 
-/** The System panel themes blend as the reference blends them. */
+/** The style 4 panel themes blend as the reference blends them. */
 class PanelBlendTest {
 
     private static final float[] STANDARD = PanelTheme.STANDARD.colors();
@@ -48,9 +48,9 @@ class PanelBlendTest {
 
     @Test
     void easingIsTheReferenceCurve() {
-        assertEquals(0.0f, SystemCurves.easeInOutCubic(0.0f));
-        assertEquals(0.5f, SystemCurves.easeInOutCubic(0.5f), 1e-6);
-        assertEquals(1.0f, SystemCurves.easeInOutCubic(1.0f), 1e-6);
-        assertEquals(4.0f * 0.25f * 0.25f * 0.25f, SystemCurves.easeInOutCubic(0.25f), 1e-6);
+        assertEquals(0.0f, Style4Curves.easeInOutCubic(0.0f));
+        assertEquals(0.5f, Style4Curves.easeInOutCubic(0.5f), 1e-6);
+        assertEquals(1.0f, Style4Curves.easeInOutCubic(1.0f), 1e-6);
+        assertEquals(4.0f * 0.25f * 0.25f * 0.25f, Style4Curves.easeInOutCubic(0.25f), 1e-6);
     }
 }

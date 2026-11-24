@@ -12,8 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
- * The distance-field atlas of the System style's typeface (built by
- * {@code tools/fonts/system_sdf_atlas.py}): per character its advance and, if it has ink, its box
+ * The distance-field atlas of the style 4 style's typeface (built by
+ * {@code tools/fonts/style4_sdf_atlas.py}): per character its advance and, if it has ink, its box
  * in em (left, bottom, right, top) and where it lies on one of two pages. Page 0 is the reference's
  * own atlas (ASCII), its texture coordinates computed from its bounds as the reference computes
  * them; page 1 holds the rest, each cell's edge texels on the box's edges.

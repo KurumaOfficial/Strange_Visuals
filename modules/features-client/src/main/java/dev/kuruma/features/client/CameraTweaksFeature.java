@@ -16,7 +16,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.joml.Vector3f;
 
-/** System's adjustable third-person view with time-based settling. */
+/** Style 4's adjustable third-person view with time-based settling. */
 public final class CameraTweaksFeature extends Feature implements CameraPlacement {
 
     private static final float VANILLA_DISTANCE = 4.0f;

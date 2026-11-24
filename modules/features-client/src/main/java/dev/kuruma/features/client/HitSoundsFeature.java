@@ -28,9 +28,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The reference's HitSounds: a sound of the client's own on each hit (or each critical hit), and
- * the volume of vanilla's sweep, critical and knockback sounds. Strange Visuals' hit sounds are
+ * the volume of vanilla's sweep, critical and knockback sounds. Style 2's hit sounds are
  * among the sounds: its five, one of them at random, or a WAV file of the player's own from
- * {@code config/kuruma/hitsounds}; played as Strange plays them, at its volume in percent, and with
+ * {@code config/kuruma/hitsounds}; played as style 2 plays them, at its volume in percent, and with
  * only-crits on a critical hit that landed.
  */
 public final class HitSoundsFeature extends Feature implements Attacks.Listener {
@@ -40,9 +40,9 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         HIT("trinket_hit"), EIGHT_BIT("8bit"), GLASS("glass"), DRUM_BASS("drum_bass"), AIMBOOSTER("aimbooster_hit"),
         PLASTIC("plastic_ball"), BLIP("blip"), POP("pop"), BELL("bell"), BONK("bonk"), BUBBLE("bubble"), GET("get"),
         MAGIC_POK("magic_pok"), OFF("off"), ON("on"), SQUISH("squish"),
-        // Strange Visuals' sounds: WAV, straight to the system's audio.
-        STRANGE_RANDOM(null), STRANGE_FILE(null), STRANGE_HIT_1("hit1"), STRANGE_HIT_2("hit2"), STRANGE_HIT_3("hit3"),
-        STRANGE_HIT_4("hit4"), STRANGE_HIT_5("hit5");
+        // Style 2's sounds: WAV, straight to the system's audio.
+        STYLE2_RANDOM(null), STYLE2_FILE(null), STYLE2_HIT_1("hit1"), STYLE2_HIT_2("hit2"), STYLE2_HIT_3("hit3"),
+        STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5");
 
         final String sound;
 
@@ -50,25 +50,25 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
             this.sound = sound;
         }
 
-        boolean strange() {
-            return ordinal() >= STRANGE_RANDOM.ordinal();
+        boolean style2() {
+            return ordinal() >= STYLE2_RANDOM.ordinal();
         }
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/hitsounds");
-    private static final String[] STRANGE_SOUNDS = {"hit1", "hit2", "hit3", "hit4", "hit5"};
+    private static final String[] STYLE2_SOUNDS = {"hit1", "hit2", "hit3", "hit4", "hit5"};
 
     private final GroupSetting custom = settings().group("customsound");
     private final BooleanSetting enabled = settings().in(custom).bool("enablecustomsound", false);
     private final EnumSetting<HitSound> type =
         settings().in(custom).when(() -> enabled.get()).enumValue("soundtype", HitSound.class, HitSound.HIT);
     private final StringSetting file = settings().in(custom)
-        .when(() -> enabled.get() && type.value() == HitSound.STRANGE_FILE).string("soundfile", "", 128);
-    private final FloatSetting volume = settings().in(custom).when(() -> enabled.get() && !type.value().strange())
+        .when(() -> enabled.get() && type.value() == HitSound.STYLE2_FILE).string("soundfile", "", 128);
+    private final FloatSetting volume = settings().in(custom).when(() -> enabled.get() && !type.value().style2())
         .floating("volume", 1, 0.1f, 2);
-    private final FloatSetting pitch = settings().in(custom).when(() -> enabled.get() && !type.value().strange())
+    private final FloatSetting pitch = settings().in(custom).when(() -> enabled.get() && !type.value().style2())
         .floating("pitch", 1, 0.5f, 2);
-    private final IntSetting wavVolume = settings().in(custom).when(() -> enabled.get() && type.value().strange())
+    private final IntSetting wavVolume = settings().in(custom).when(() -> enabled.get() && type.value().style2())
         .integer("wavvolume", 35, 0, 100);
     private final BooleanSetting onlyCrits = settings().in(custom).when(() -> enabled.get()).bool("onlycrits", false);
     private final GroupSetting vanilla = settings().group("vanilla");
@@ -129,10 +129,10 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         if (!enabled.get() || target == null) {
             return;
         }
-        if (type.value().strange()) {
+        if (type.value().style2()) {
             // The reference plays on any attack on a living thing; only-crits waits for the hit.
             if (target instanceof LivingEntity && !onlyCrits.get()) {
-                playStrange();
+                playStyle2();
             }
             return;
         }
@@ -144,13 +144,13 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
 
     @Override
     public void landed(Attacks.Hit hit) {
-        if (enabled.get() && type.value().strange() && onlyCrits.get() && hit.critical() && hit.damaging()) {
-            playStrange();
+        if (enabled.get() && type.value().style2() && onlyCrits.get() && hit.critical() && hit.damaging()) {
+            playStyle2();
         }
     }
 
-    private void playStrange() {
-        if (type.value() == HitSound.STRANGE_FILE) {
+    private void playStyle2() {
+        if (type.value() == HitSound.STYLE2_FILE) {
             String name = file.value().trim();
             Path folder = folder();
             Path chosen = folder.resolve(name).normalize();
@@ -160,8 +160,8 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
             }
             return;
         }
-        String sound = type.value() == HitSound.STRANGE_RANDOM
-            ? STRANGE_SOUNDS[ThreadLocalRandom.current().nextInt(STRANGE_SOUNDS.length)] : type.value().sound;
+        String sound = type.value() == HitSound.STYLE2_RANDOM
+            ? STYLE2_SOUNDS[ThreadLocalRandom.current().nextInt(STYLE2_SOUNDS.length)] : type.value().sound;
         sounds.playWav(sound, wavVolume.get());
     }
 

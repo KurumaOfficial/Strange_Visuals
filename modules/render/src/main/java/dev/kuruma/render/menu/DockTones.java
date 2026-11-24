@@ -4,7 +4,7 @@ import dev.kuruma.render.Argb;
 import dev.kuruma.render.SurfaceLook;
 
 /**
- * The colours of the dock layout (Pulse Visuals' click menu). In the Pulse design they are that
+ * The colours of the dock layout (style 6's click menu). In the style 6 design they are that
  * client's own ({@code ClickGuiColors}); in any other design they are drawn from the design's
  * palette in the same roles, so the layout keeps its light and depth.
  */
@@ -50,9 +50,13 @@ final class DockTones {
     int shadow;
     /** Light pooled at the top of the panel (y at 25 of 255). */
     int topLight;
+    /** The lines of a group's divider row, (20, 20, 28) in the native colours. */
+    int divider;
+    /** Selected text in a field: the accent at 100 of 255 (A). */
+    int selection;
 
     void update(MenuPaint paint) {
-        if (paint.look() == SurfaceLook.PULSE) {
+        if (paint.look() == SurfaceLook.STYLE6) {
             surfaceTop = 0xFF111117;
             surfaceBottom = 0xFF0D0D11;
             edgeTop = 0xFF151517;
@@ -82,6 +86,8 @@ final class DockTones {
             shadow = 0x7D000000;
             option = 0xFF8C8CAA;
             topLight = 0x197353FF;
+            divider = 0xFF14141C;
+            selection = 0x647353FF;
             return;
         }
         int bg = paint.bg() | 0xFF000000;
@@ -116,6 +122,8 @@ final class DockTones {
         shadow = 0x7D000000;
         option = Argb.mix(ink, bg, 0.35f);
         topLight = 0x19000000 | accent & 0xFFFFFF;
+        divider = Argb.mix(bg, 0xFFFFFFFF, 0.015f);
+        selection = 0x64000000 | accent & 0xFFFFFF;
     }
 
     /** {@code color} with its alpha scaled by {@code opacity}. */
@@ -124,12 +132,12 @@ final class DockTones {
         return alpha << 24 | color & 0xFFFFFF;
     }
 
-    /** Pulse's colour lerp, alpha included. */
+    /** Style 6's colour lerp, alpha included. */
     static int mix(int from, int to, float t) {
         return Argb.mix(from, to, Math.max(0, Math.min(1, t)));
     }
 
-    /** Pulse's {@code brighter}: every channel raised by {@code amount}, capped. */
+    /** Style 6's {@code brighter}: every channel raised by {@code amount}, capped. */
     static int lift(int color, int amount) {
         if (amount == 0) {
             return color;

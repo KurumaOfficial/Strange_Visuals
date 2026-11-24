@@ -5,7 +5,7 @@ import java.util.Arrays;
 /**
  * The characters every glyph atlas holds: Latin with Latin-1, Cyrillic and common punctuation -
  * everything the English and Russian localisations and typical player names need - and the
- * private-use glyphs of the Pulse icon face.
+ * private-use glyphs of the style 6 icon face.
  *
  * <p>Each character has a dense slot number, so per-character tables are flat arrays and a lookup is
  * one array read. A character outside the set draws as {@link #FALLBACK}.

@@ -50,17 +50,20 @@
 | `features-client` | `features` | Client и Other без рендера: keybind, language, theme, aspectratio, nofire, nameprotect, hitsounds, handtweaks, fakeplayer |
 | `features-world` | `features` | fog, time, light, bright, gps |
 | `features-hud` | `features` | функции категории HUD — только данные элементов; не зависит от `render` |
-| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020), hitwaves и footprints (ADR-0086); движок частиц `particles/` (ADR-0016) |
-| `gui-soup` | `gui-style` | стиль клик-GUI `soup` (паритет с SOUP — B-16) |
-| `gui-strange-legacy` | `gui-style` | стиль меню `strange_legacy` (Strange Legacy GUI, ADR-0022) |
-| `gui-strange-beta` | `gui-style` | стиль меню `strange_beta` (Strange 2.0 Beta, ADR-0069) |
-| `gui-linken` | `gui-style` | Linken ClickGUI с общим каталогом и независимым пресетом (ADR-0076) |
-| `gui-pulse` | `gui-style` | меню Pulse Visuals: общий экран дока `DockMenuScreen` и строки `DockRows` в `render` (ADR-0081) |
-| `gui-rain` | `gui-style` | меню Rain Visuals: общий экран `RainMenuScreen` и строки `RainRows` в `render`, рисование Rain (`RainLook`, `RainBlur`, `RainFont`) там же (ADR-0083) |
-| `hud-soup` | `hud-style` | раскладки SOUP, Linken, Pulse и Rain с общими представлениями (ADR-0076, ADR-0082, ADR-0084) |
-| `hud-strange-legacy` | `hud-style` | раскладки HUD `strange_legacy` (ADR-0023), `strange_2` и `strange_classic` (ADR-0075) |
-| `gui-system` | `gui-style` | стиль меню `system` (System DLC by DENTO, ADR-0027) |
-| `hud-system` | `hud-style` | стиль HUD `system` (System DLC by DENTO, ADR-0028) |
+| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, halo (ADR-0091), glint (ADR-0092), jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020), hitwaves и footprints (ADR-0086); движок частиц `particles/` (ADR-0016) |
+| `gui-style1` | `gui-style` | стиль клик-GUI 1 (`style1`; источник — SOUP, паритет B-16) |
+| `gui-style2` | `gui-style` | стиль меню 2 (`style2`; Strange Legacy, ADR-0022) |
+| `gui-style3` | `gui-style` | стиль меню 3 (`style3`; Strange 2.0 Beta, ADR-0069) |
+| `gui-style4` | `gui-style` | стиль меню 4 (`style4`; System DLC, ADR-0027) |
+| `gui-style5` | `gui-style` | стиль меню 5: раскладки `style5` (общий каталог) и `style5_panel` (Linken, ADR-0076, ADR-0079) |
+| `gui-style6` | `gui-style` | стиль меню 6 (`style6`; Pulse): общий экран дока `DockMenuScreen` и строки `DockRows` в `render` (ADR-0081) |
+| `gui-style7` | `gui-style` | стиль меню 7 (`style7`; Rain): экран `Style7MenuScreen` и строки `Style7Rows` в `render`, рисование стиля 7 (`Style7Look`, `Style7Blur`, `Style7Font`) там же (ADR-0083) |
+| `hud-style1` | `hud-style` | раскладки HUD 1, 5, 6 и 7 на общих карточных рендерерах стиля 1 (ADR-0076, ADR-0082, ADR-0084); имя — по базовому стилю (ADR-0085) |
+| `hud-style2` | `hud-style` | раскладки HUD `style2` (ADR-0023), `style8` и `style8_classic` (ADR-0075) |
+| `hud-style4` | `hud-style` | стиль HUD 4 (`style4`; System DLC, ADR-0028) |
+
+Номера стилей и их источники — `STYLE_PORTS.md` и ADR-0085. В коде стили называются только по
+номеру; названия источников живут в отображаемых строках локализации и в `Docs/`.
 
 Точки обнаружения и порядок запуска — `006__RUNTIME.md`.
 
@@ -71,7 +74,7 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `gui-pulse`, `hud-pulse` | `gui-style`, `hud-style` | заготовки описаны в `modules/_planned/` и `STYLE_PORTS.md` |
+| HUD стиля 8 как отдельный модуль, стиль 9 | `hud-style`, `gui-style` | заметки в `modules/_planned/` и `STYLE_PORTS.md` |
 | `devtools` | `devtools` | Отладочный API, только в debug-бандле |
 
 Функции, которым нужен `render` (рисование в мире), живут в `features-visuals`; остальные — по
@@ -118,8 +121,9 @@
 | `verifyModule` | `ModuleGate.kt` | Три плоскости зависимостей согласованы: Gradle, `fabric.mod.json`, импорты — отдельно плоскость компиляции (`api`, `implementation`, `compileOnly`) и отдельно рантайма (`runtimeOnly`). Плюс запрещённые конструкции в исходниках |
 | `kuruma.bundle` | `BundlePlugin.kt` | Собирает бандл из модулей `modules.json`, генерирует корневой `fabric.mod.json` |
 | `verifyBundle` | `BundleVerifier.kt` | Корневые метаданные; список `jars` совпадает с содержимым; нет дублей классов и ресурсов между модулями; у каждого вложенного JAR есть `fabric.mod.json` и его mixin-конфиги; зависимости `kuruma_*` закрываются внутри бандла; посторонние зависимости запрещены |
-| `verifyProvenance` | `VerifyProvenanceTask.kt` | Ни один файл модуля не копия файла веток `limbo`/`legacy` (Docs/009 §2) |
+| `verifyProvenance` | `VerifyProvenanceTask.kt`, `CodeProvenance.kt` | Ни один файл модуля не копия файла веток `limbo`/`legacy` (Docs/009 §2); код и шейдеры модулей не совпадают с кодом запрещённых референсов по нормализованным строкам и структуре токенов — порог, проекты и исключения с причинами в `provenance.txt` (ADR-0111) |
 | `verifyStyleParity` | `StyleParity.kt` | Паритет стилей (ADR-0026): каждый стиль HUD читает каждый метод каждого `*View`, каждый стиль GUI знает каждый тип настройки; сознательные остатки — с причиной в `style-parity.txt`, устаревшая строка там тоже роняет сборку |
+| `verifyModNames` | `ModNames.kt` | Правило имён (ADR-0085): в `modules/*/src/**`, `modules/*/build.gradle.kts`, `modules.json` и `style-parity.txt` нет названий других модов и клиентов — ни в путях, ни в тексте, а в файлах lang — в ключах. Слова и исключения с причинами — в `mod-names.txt`; исключение, которое больше ничего не покрывает, тоже роняет сборку |
 | `buildLogicTest` | `buildSrc/src/test` | Тесты самих гейтов |
 
 `gradlew build` запускает всё перечисленное. Debug-бандл (`kuruma-<version>-debug.jar`) и

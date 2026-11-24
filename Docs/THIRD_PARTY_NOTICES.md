@@ -1,8 +1,14 @@
 # Сторонние ассеты
 
-Мод не содержит кода сторонних проектов. Ниже — всё, что перенесено или получено извне, с
+Мод не должен содержать кода сторонних проектов; известные остатки, ещё не переписанные, перечислены
+в `provenance.txt` (строки `debt`) и в «Исправлении записи 2026-11-24» ниже. Ниже — всё, что перенесено или получено извне, с
 основанием и лицензией. Решение владельца о переносе ассетов SOUP — 2026-11-15
 (`000__PROJECT_RULES.md` §2).
+
+Пути ассетов в модулях называют стиль номером (ADR-0085): `textures/gui/style2/` — ассеты стиля 2
+(Strange Legacy), `fonts/style7/` — стиля 7 (Rain) и т. д.; номера — `STYLE_PORTS.md`. Пути в
+источниках (`_soup_ref/…`, `assets/strange/…`) записаны как есть. Байты ассетов при переименовании
+не менялись.
 
 ## Шрифты
 
@@ -15,22 +21,22 @@
 | `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium_sdf.{png,json}` | Поле расстояний, построенное `tools/fonts/system_sdf_atlas.py` из Unbounded Medium 1.701 (производное от шрифта) | SIL Open Font License 1.1 | Текст стиля System (ADR-0027), 2026-11-21 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium_msdf_ascii.png` | System DLC `assets/ddnt/fonts/unbounded-medium-atlas.png` (побайтно): атлас MSDF гарнитуры Unbounded Medium (производное от шрифта); его метрики — в `unbounded_medium_sdf.json` | SIL Open Font License 1.1 (как производное от шрифта); перенос как ассета эталона по решению владельца | Текст ASCII стиля System — как у эталона (ADR-0027), 2026-11-21 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/*.kern` | Таблицы парного кернинга, выведенные HarfBuzz (`tools/fonts/make_kerning.py`) из файлов шрифтов выше | производные шрифтов, SIL OFL 1.1 | ADR-0023, 2026-11-16 |
-| Иконки HUD `modules/hud-strange-legacy/src/main/resources/assets/kuruma/textures/hud/strange_legacy/**` (12 файлов) | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца, как с SOUP | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
-| `modules/gui-strange-legacy/src/main/resources/assets/kuruma/textures/gui/strange_legacy/shulker_background.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/shulker_box_tooltip.png` (переведена в RGBA) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Просмотр шалкеров (ADR-0024), 2026-11-16; с 2026-11-21 ассет стиля Strange (рисует его только `StrangeLegacyOverlays`) |
+| Иконки HUD `modules/hud-style2/src/main/resources/assets/kuruma/textures/hud/style2/**` (12 файлов) | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца, как с SOUP | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
+| `modules/gui-style2/src/main/resources/assets/kuruma/textures/gui/style2/shulker_background.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/shulker_box_tooltip.png` (переведена в RGBA) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Просмотр шалкеров (ADR-0024), 2026-11-16; с 2026-11-21 ассет стиля Strange (рисует его только `StrangeLegacyOverlays`) |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/cubes/dashbloom.png`, `dashbloomsample.png` | Strange Visuals 1.6.0 `assets/strange/textures/world/` (переведены в RGBA) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Кубики (ADR-0024), 2026-11-16 |
-| `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/strange/{targetn,glow}.png` | Strange Visuals 1.6.0 `assets/strange/textures/world/` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Таргет рендер, вариант Strange (ADR-0025), 2026-11-16 |
-| `modules/features-visuals/src/main/resources/assets/kuruma/textures/trails/strange/**` (135 файлов: `dashcubic1`–`21`, `group1`–`group5`) | Strange Visuals 1.6.0 `assets/strange/textures/world/dash_cubes/` (переведены из RGB в RGBA, цвет побайтно тот же) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Шлейф, вариант Strange (ADR-0025), 2026-11-16 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style2/{targetn,glow}.png` | Strange Visuals 1.6.0 `assets/strange/textures/world/` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Таргет рендер, вариант Strange (ADR-0025), 2026-11-16 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/trails/style2/**` (135 файлов: `dashcubic1`–`21`, `group1`–`group5`) | Strange Visuals 1.6.0 `assets/strange/textures/world/dash_cubes/` (переведены из RGB в RGBA, цвет побайтно тот же) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Шлейф, вариант Strange (ADR-0025), 2026-11-16 |
 | Звуки `modules/core/src/main/resources/assets/kuruma/wav/*.wav` (9 файлов: `hit1`–`hit5`, `on`, `off`, `function_on`, `function_off`) | Strange Visuals 1.6.0 `assets/strange/sounds/wav/` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Хит Саунд и Module Sounds (ADR-0025), 2026-11-16 |
 | Звуки `modules/core/src/main/resources/assets/kuruma/wav/friend_add.wav`, `friend_remove.wav` | Strange Visuals 1.6.0 `assets/strange/sounds/wav/add.wav`, `remove.wav` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Добавить друга (ADR-0025), 2026-11-16 |
-| Метка GPS `modules/hud-strange-legacy/src/main/resources/assets/kuruma/textures/hud/strange_legacy/gps/marker.png` | Strange Visuals 1.6.0 `assets/strange/textures/world/gps_marker.png` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | GPS Strange и метка GPS стиля Strange Legacy (ADR-0025, ADR-0026), 2026-11-17 |
-| Значок `modules/gui-strange-legacy/src/main/resources/assets/kuruma/textures/gui/strange_legacy/settings.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/settings.png` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | кнопка настройки и страница «Свои профили» меню Strange Legacy (ADR-0025, ADR-0026), 2026-11-20 |
-| `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/strange.png`, `hitbubbles/strange_bubble1.png`, `hitbubbles/strange_bubble2.png`, `strange_particles/*.png` (9 файлов) | Strange Visuals 1.6.0 `assets/strange/textures/world/` (`jump`, `bubble1`, `bubble2`, `heart`, `star`, `snowflake`, `firefly`, `dollar`, `triangle`, `sakura`, `genshin`, `rhombus`; переведены в RGBA без изменения пикселей) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | JumpCircle, Хит бабл, частицы Strange (ADR-0025), 2026-11-16 |
-| Знак, иконки категорий и контролов, превью тем `modules/gui-strange-legacy/src/main/resources/assets/kuruma/textures/gui/strange_legacy/**` (17 файлов) | Strange Legacy GUI `assets/strange/icons/gui/*.png`, `assets/strange/textures/theme/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца, как с SOUP | Стиль меню Strange Legacy (ADR-0022), 2026-11-16 |
-| `modules/hud-soup/src/main/resources/assets/kuruma/textures/hud/{frame,ping,ram,cpu,server,user}.png` | SOUP `assets/minecraft/textures/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Иконки частей водяного знака, перенесены 2026-11-16 |
+| Метка GPS `modules/hud-style2/src/main/resources/assets/kuruma/textures/hud/style2/gps/marker.png` | Strange Visuals 1.6.0 `assets/strange/textures/world/gps_marker.png` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | GPS Strange и метка GPS стиля Strange Legacy (ADR-0025, ADR-0026), 2026-11-17 |
+| Значок `modules/gui-style2/src/main/resources/assets/kuruma/textures/gui/style2/settings.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/settings.png` (побайтно) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | кнопка настройки и страница «Свои профили» меню Strange Legacy (ADR-0025, ADR-0026), 2026-11-20 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style2.png`, `hitbubbles/style2_bubble1.png`, `hitbubbles/style2_bubble2.png`, `style2_particles/*.png` (9 файлов) | Strange Visuals 1.6.0 `assets/strange/textures/world/` (`jump`, `bubble1`, `bubble2`, `heart`, `star`, `snowflake`, `firefly`, `dollar`, `triangle`, `sakura`, `genshin`, `rhombus`; переведены в RGBA без изменения пикселей) | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | JumpCircle, Хит бабл, частицы Strange (ADR-0025), 2026-11-16 |
+| Знак, иконки категорий и контролов, превью тем `modules/gui-style2/src/main/resources/assets/kuruma/textures/gui/style2/**` (17 файлов) | Strange Legacy GUI `assets/strange/icons/gui/*.png`, `assets/strange/textures/theme/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца, как с SOUP | Стиль меню Strange Legacy (ADR-0022), 2026-11-16 |
+| `modules/hud-style1/src/main/resources/assets/kuruma/textures/hud/{frame,ping,ram,cpu,server,user}.png` | SOUP `assets/minecraft/textures/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Иконки частей водяного знака, перенесены 2026-11-16 |
 | Иконки категорий `assets/kuruma/textures/gui/icons/{visuals,world,particles,client,other,hud,mctiers}.png` (7 файлов) | `_soup_ref/.../assets/minecraft/textures/modules/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Иконки первого стиля GUI (Theme 1, `ADR/0008`), перенесены в сессии 2026-11-15 |
 | Иконка поиска `assets/kuruma/textures/gui/icons/search.png` | `_soup_ref/.../assets/minecraft/textures/search.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Поиск первого стиля GUI (Theme 1), перенесена в сессии 2026-11-15 |
 | Стрелка, галочка, значок сброса и шестерёнка групп `assets/kuruma/textures/gui/{arrow,check,reset,settings}.png` (4 файла) | `_soup_ref/.../assets/minecraft/textures/{modules/arrow,check,reset,settings}.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Карточки функций и строки настроек стиля `soup` (B-16), перенесены в сессии 2026-11-16 |
-| Значки «Домой», «Изменить», «Удалить» `modules/gui-soup/src/main/resources/assets/kuruma/textures/gui/{home,edit,trash}.png` | `_soup_ref/.../assets/minecraft/textures/{home,edit,trash}.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Домашняя страница меню, сессия 2026-11-16 |
+| Значки «Домой», «Изменить», «Удалить» `modules/gui-style1/src/main/resources/assets/kuruma/textures/gui/{home,edit,trash}.png` | `_soup_ref/.../assets/minecraft/textures/{home,edit,trash}.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Домашняя страница меню, сессия 2026-11-16 |
 | Полосы оттенка и прозрачности палитры `assets/kuruma/textures/gui/{hue,alpha}.png` | `_soup_ref/.../assets/minecraft/textures/color_picker/{hue,alpha}.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Палитра стиля `soup`, перенесены в сессии 2026-11-16 |
 | Иконка зелий `assets/kuruma/textures/hud/potion.png` | `_soup_ref/.../textures/potion.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Элемент HUD Potions, сессия 2026-11-16 |
 | `assets/kuruma/textures/hud/bell.png` | `_soup_ref/.../textures/bell.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Элементы HUD, сессия 2026-11-16 |
@@ -40,18 +46,18 @@
 | Значки полос `assets/kuruma/textures/hud/hotbar/{hp,armor,food,air}.png` | `_soup_ref/.../textures/hotbar/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | HotBar, сессия 2026-11-16 |
 | Значки показаний \`assets/kuruma/textures/hud/{bps,tps,xyz}.png\` | \`_soup_ref/.../textures/{bps,tps,xyz}.png\` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | PlayerInfo, сессия 2026-11-16 |
 | Общие текстуры частиц (модуль render, ими пользуются TargetHud, TargetRender, Trails и частицы) `modules/render/src/main/resources/assets/kuruma/textures/particles/**` (star, heart, firefly, blink, coron, dollar, flame, geometric, snowflake, soupapi_3, virus, bloom_small, soupapi_old, sword, glyph/*, glyph_alt/*) | `_soup_ref/.../textures/particles/**`, `.../textures/vanilla/{soupapi_old,sword}.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | TargetHud, сессия 2026-11-16 |
-| Логотип для светлой темы `assets/kuruma/textures/particles/soupapi_2.png`, значок роли `assets/kuruma/textures/hud/role/user.png` | `_soup_ref/.../textures/particles/soupapi_2.png`, `.../textures/role/user.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Watermark, сессия 2026-11-16 |
+| Логотип для светлой темы `assets/kuruma/textures/particles/style1_2.png`, значок роли `assets/kuruma/textures/hud/role/user.png` | `_soup_ref/.../textures/particles/soupapi_2.png`, `.../textures/role/user.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Watermark, сессия 2026-11-16 |
 | Звуки `modules/hooks/src/main/resources/assets/kuruma/sounds/**.ogg` (меню, удары, kill_sounds) и `sounds.json` (переписан под пространство `kuruma`) | `_soup_ref/.../assets/minecraft/sounds/**`, `sounds.json` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | HitSounds и звуки меню, сессия 2026-11-16 |
-| Кольца JumpCircles `modules/features-visuals/src/main/resources/assets/kuruma/textures/circles/{circle,circle_bold,portal,soup}.png` | `_soup_ref/.../textures/circles/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | JumpCircles, сессия 2026-11-16 |
+| Кольца JumpCircles `modules/features-visuals/src/main/resources/assets/kuruma/textures/circles/{circle,circle_bold,portal,style1}.png` | `_soup_ref/.../textures/circles/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | JumpCircles, сессия 2026-11-16 |
 | Метки и свечение TargetRender `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/legacy/*.png`, `modules/render/src/main/resources/assets/kuruma/textures/particles/{bloom,bloom_soft}.png` | `_soup_ref/.../textures/legacy/*.png`, `.../textures/particles/bloom/{bloom,bloom_soft}.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | TargetRender, сессия 2026-11-16 |
 | Текстура кристалла EndCrystal `modules/features-visuals/src/main/resources/assets/kuruma/textures/endcrystal/alt_crystal.png` | `_soup_ref/.../textures/entity/alt_crystal.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | EndCrystal, сессия 2026-11-16 |
 | Иконки Trinket `modules/features-visuals/src/main/resources/assets/kuruma/textures/trinket/{atom,ball,banana,cat,donut,flame,flower,gem,ghost,mctiers}.png` | `_soup_ref/.../textures/trinket/*.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Trinket, сессия 2026-11-16 |
-| Стрелки и метка GPS `modules/hud-soup/src/main/resources/assets/kuruma/textures/hud/gps/{arrow_fill,arrow_outline,loc}.png` | `_soup_ref/.../textures/arrows/*.png`, `.../textures/loc.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Gps, сессия 2026-11-16 |
-| Иконки меню `modules/gui-strange-legacy/src/main/resources/assets/kuruma/textures/gui/strange_legacy/{person,menu,plus,close}.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Друзья и конфиги в меню Strange Legacy (ADR-0026), 2026-11-16 |
+| Стрелки и метка GPS `modules/hud-style1/src/main/resources/assets/kuruma/textures/hud/gps/{arrow_fill,arrow_outline,loc}.png` | `_soup_ref/.../textures/arrows/*.png`, `.../textures/loc.png` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Gps, сессия 2026-11-16 |
+| Иконки меню `modules/gui-style2/src/main/resources/assets/kuruma/textures/gui/style2/{person,menu,plus,close}.png` | Strange Visuals 1.6.0 `assets/strange/icons/gui/*.png` | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Друзья и конфиги в меню Strange Legacy (ADR-0026), 2026-11-16 |
 | Не сторонние: иконки HUD Strange Legacy `.../textures/hud/strange_legacy/{bell,clock,cpu,fps,ping,ram,server,role,coord}.png`, `.../gps/{arrow_fill,arrow_outline}.png` | Нарисованы скриптом `tools/icons/strange_hud_icons.py` | Свои | Единый стиль иконок Strange Legacy (ADR-0026); `coord.png` эталона заменён своей — эталонная была блёклой 16-пиксельной картинкой не в стиле набора |
-| Значки меню System `modules/gui-system/src/main/resources/assets/kuruma/textures/gui/system/icons/*.png` (кроме `left.png`, `right.png`) | Нарисованы скриптом `tools/icons/system_icons.py` из SVG набора **Lucide** (`lucide-static` 1.77.0, Lucide Icons and Contributors) | ISC License | Стиль меню System (ADR-0027), 2026-11-21 |
+| Значки меню System `modules/gui-style4/src/main/resources/assets/kuruma/textures/gui/style4/icons/*.png` (кроме `left.png`, `right.png`) | Нарисованы скриптом `tools/icons/system_icons.py` из SVG набора **Lucide** (`lucide-static` 1.77.0, Lucide Icons and Contributors) | ISC License | Стиль меню System (ADR-0027), 2026-11-21 |
 | Не сторонние: треугольники ползунка System `.../textures/gui/system/icons/{left,right}.png` | Нарисованы скриптом `tools/icons/system_icons.py` по размеру чернил глифов эталона | Свои | Стиль меню System (ADR-0027) |
-| Значки HUD System `modules/hud-system/src/main/resources/assets/kuruma/textures/hud/system/icons/*.png` | Нарисованы скриптом `tools/icons/system_icons.py ... hud` из SVG набора **Lucide** (`lucide-static` 1.77.0, Lucide Icons and Contributors) | ISC License | Стиль HUD System (ADR-0028), 2026-11-21 |
+| Значки HUD System `modules/hud-style4/src/main/resources/assets/kuruma/textures/hud/style4/icons/*.png` | Нарисованы скриптом `tools/icons/system_icons.py ... hud` из SVG набора **Lucide** (`lucide-static` 1.77.0, Lucide Icons and Contributors) | ISC License | Стиль HUD System (ADR-0028), 2026-11-21 |
 | Тексты интерфейса: названия и описания функций, настроек, групп, вариантов, категорий (`assets/kuruma/lang/<модуль>/{en_us,ru_ru}.json`) | `_soup_ref/.../lang/{en_us,ru_ru}.ini` | Ассеты SOUP Visuals 3.0.0-beta; решение владельца о переносе ассетов, 2026-11-15 | Перенесены строки для функций, которые есть в Kuruma; ключи — свои (`feature.*`, `setting.*`) |
 | 33 цвета готовых образцов палитры (`ColorPicker.SWATCHES`) | `_soup_ref/.../ColorSetting.java`, `DEFAULT_PRESETS` | Значения цветов SOUP; решение владельца о переносе ассетов | Данные, не код: перечень цветов |
 
@@ -109,14 +115,14 @@ SOFTWARE.
 
 | Что | Источник | Права | Основание |
 |---|---|---|---|
-| `assets/kuruma/textures/branding/strange.png` | `origin/codex/references`, снимок `0f4becbc`, `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/logo.png` | MIT, © 2026 StrangeVisuals Team & Contributors. Копия лицензии есть в `META-INF/licenses/strange-visuals-logo.txt` модуля `render` | Владелец попросил использовать этот знак во всех стилях. ADR-0073 |
+| `assets/kuruma/textures/branding/client_mark.png` | `origin/codex/references`, снимок `0f4becbc`, `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/logo.png` | MIT, © 2026 StrangeVisuals Team & Contributors. Копия лицензии есть в `META-INF/licenses/client-mark.txt` модуля `render` | Владелец попросил использовать этот знак во всех стилях. ADR-0073 |
 
 ## Частицы System
 
 | Что | Источник | Права | Основание |
 |---|---|---|---|
-| `modules/render/src/main/resources/assets/kuruma/textures/particles/system/glow_star.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_star.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Частицы удара System (ADR-0038), 2026-11-21 |
-| `modules/render/src/main/resources/assets/kuruma/textures/particles/system/glow_line.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_line.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Свечение волн прыжка System (ADR-0039), 2026-11-21 |
+| `modules/render/src/main/resources/assets/kuruma/textures/particles/style4/glow_star.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_star.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Частицы удара System (ADR-0038), 2026-11-21 |
+| `modules/render/src/main/resources/assets/kuruma/textures/particles/style4/glow_line.png` | Архив владельца System DLC, `ddnt/src/main/resources/assets/minecraft/textures/glow_line.png`, побайтно | Владелец подтвердил наличие прав и отдельно разрешил включение в Kuruma | Свечение волн прыжка System (ADR-0039), 2026-11-21 |
 
 ## Pulse Visuals
 
@@ -125,12 +131,16 @@ SOFTWARE.
 
 | Что | Источник | Права | Основание |
 |---|---|---|---|
-| `modules/render/src/main/resources/assets/kuruma/fonts/pulse_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081 |
-| `modules/render/src/main/resources/assets/kuruma/textures/pulse/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
-| `modules/render/src/main/resources/assets/kuruma/textures/pulse/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style6_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/textures/style6/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/textures/style6/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081 |
 
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_regular.ttf` | Там же, `assets/pulse/font/SFPRODISPLAYREGULAR.ttf`, побайтно | © Apple Inc., лицензия Apple запрещает встраивание в программы | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст Pulse (ADR-0081) |
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` | Там же, `assets/pulse/font/SFProDisplay-Medium-test.ttf`, побайтно (этот файл Pulse берёт для полужирного текста) | © Apple Inc., та же лицензия | То же решение владельца |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble1.png` | Там же, `assets/pulse/textures/bubble_1.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 1», ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble2.png` | Там же, `assets/pulse/textures/bubble_2.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 2», ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/style6_particles/star.png`, `circle.png`, `twirl.png`, `flare.png` | Там же, `assets/pulse/textures/particle/{star,circle,twirl,flare}.png`, побайтно | Не указаны | Частицы Pulse (удар, тотем, прыжок), ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style6_jump.png` | Там же, `assets/pulse/textures/jump.png`, побайтно | Не указаны | Круг прыжка Pulse, ADR-0100 |
 
 ## Rain Visuals
 
@@ -139,25 +149,62 @@ SOFTWARE.
 
 | Что | Источник | Права | Основание |
 |---|---|---|---|
-| `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_regular.{json,png}` | Ветка референсов, `_rain_ref/RainVisuals/resurse/assets/rain/fonts/google_sans/google_sans_regular.{json,png}`, побайтно (атлас MTSDF msdf-atlas-gen) | Атлас — Rain (CC0-1.0); начертание Google Sans — © Google LLC, отдельной лицензии на встраивание в снимке нет | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст раскладки и дизайна Rain, ADR-0083 |
-| `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_medium.{json,png}` | Там же, `google_sans_medium.{json,png}`, побайтно | То же | То же решение владельца |
-| `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_semi.{json,png}` | Там же, `google_sans_semi.{json,png}`, побайтно | То же | То же решение владельца |
-| `modules/render/src/main/resources/assets/kuruma/fonts/rain/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083 |
-| `modules/render/src/main/resources/assets/kuruma/textures/rain/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style7/google_sans_regular.{json,png}` | Ветка референсов, `_rain_ref/RainVisuals/resurse/assets/rain/fonts/google_sans/google_sans_regular.{json,png}`, побайтно (атлас MTSDF msdf-atlas-gen) | Атлас — Rain (CC0-1.0); начертание Google Sans — © Google LLC, отдельной лицензии на встраивание в снимке нет | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст раскладки и дизайна Rain, ADR-0083 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style7/google_sans_medium.{json,png}` | Там же, `google_sans_medium.{json,png}`, побайтно | То же | То же решение владельца |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style7/google_sans_semi.{json,png}` | Там же, `google_sans_semi.{json,png}`, побайтно | То же | То же решение владельца |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style7/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083 |
+| `modules/render/src/main/resources/assets/kuruma/textures/style7/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/footprints/print.png` | Там же, `textures/world/traces/trail.png`, побайтно | Rain (CC0-1.0) | След функции «Следы», ADR-0086 |
-| `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/strange/glow.png` Strange) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов Strange |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/style2/glow.png`) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов другого стиля |
+
+## Mio
+
+Mio — чит-клиент; снимок восстановлен декомпиляцией, права не указаны. По решению владельца
+берутся только визуальные функции, разрешённые на серверах, — поведение и ассеты с записью
+здесь; код не переносится, не собирается и не запускается.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
 
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие
   файлы получат строку в первой таблице с путём в SOUP и ссылкой на решение владельца.
 - Кода SOUP, Holo RECODE и `limbo`: он не переносится по правилам проекта.
-- Кода, шейдеров и прочих ассетов System DLC by DENTO: стиль System перенесён по виду и формулам
-  своим кодом (ADR-0027); из ассетов взяты атлас шрифта, текстуры звезды и светящейся линии по отдельным разрешениям выше. Атлас значков в сборку не входит.
-  Шейдеры эталона читаются инструментами проверки `tools/verify/`.
+- Кода и прочих ассетов System DLC by DENTO, кроме перечисленного ниже в «Исправлении записи
+  2026-11-24»: из ассетов взяты атлас шрифта, текстуры звезды и светящейся линии по отдельным
+  разрешениям выше. Атлас значков в сборку не входит. Шейдеры эталона читаются инструментами
+  проверки `tools/verify/`.
 
 ## Исправление записи 2026-11-16
 
 Прежняя строка этого файла называла атласы `inter*_*.{png,json}` растеризацией, полученной в
 проекте 2026-11-14. Это неверно: 44 файла атласов побайтно совпадали с атласами ветки `limbo`
 (`Fix/007`). Они удалены вместе со старым модулем `render`.
+
+## Исправление записи 2026-11-24
+
+Прежняя строка «Чего здесь нет» утверждала, что стиль System перенесён «по виду и формулам своим
+кодом». Для двух шейдеров это было неверно: `modules/render/.../shaders/core/system_glass.fsh` (с
+2026-11-21, коммит `b149fffc`) и `system_face.fsh` были текстом шейдеров DENTO `liquidglass.fsh` и
+`texture.fsh` с теми же функциями, именами и порядком строк (58 из 113 и 17 из 27 строк дословно,
+находка F-01 аудита `audit/2026-11-24-arch-styles.md`). Оба шейдера переписаны с нуля по описанию
+формул в ветке `agent/provenance` (ADR-0110); вывод совпадает с прежним во всех байтах
+(`tools/verify/shader_rewrite_check.py`).
+
+Так же был близок к DENTO и `system_rect.fsh` (функции `rectangle.fsh` и `corner_bracket.fsh`
+с их именами); он переписан тем же способом и с тем же доказательством.
+
+Гейт `verifyProvenance` теперь сравнивает код модулей с референсами (ADR-0111). Он нашёл ещё
+копии, не переписанные на эту дату, — они записаны долгом в `provenance.txt`:
+шейдер `cosmos.fsh` (Strange Legacy `cosmos_composite.fsh`); Java-классы, перенесённые из Strange Legacy слишком близко к
+тексту (`StrangeFireflies`, `StrangeTrails`, `CursorParticlesFeature`, `StrangeKillEffect`,
+`GhostFeature`, `GpsRoute`, оба `GpsRenderer`, `WavPlayer`, `StrangeBlockOutline`,
+`SmoothCameraFeature`, часть `HandTweaksFeature`), и `HandTweaksFeature`, сохранивший структуру
+класса ветки `limbo`.
+
+Шейдеры размытия Rain (`rain_kawase_up/down.fsh`) и часть `rain_rect.fsh` близки к шейдерам Rain
+Visuals (`kawase/upscale.fsh`, `downscale.fsh`, `include/math_utils.glsl`); лицензия Rain — CC0-1.0,
+она перенос разрешает. `glass_up.fsh` и `glass_down.fsh` — опубликованный двойной фильтр Kawase
+(M. Bjørge, «Bandwidth-Efficient Rendering», ARM, SIGGRAPH 2015), который так же приводит и Strange.

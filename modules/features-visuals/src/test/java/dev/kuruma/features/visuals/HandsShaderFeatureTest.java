@@ -12,24 +12,24 @@ import org.junit.jupiter.api.Test;
 class HandsShaderFeatureTest {
 
     @Test
-    void systemControlsFollowTheEffectAndDualSwitch() {
+    void style4ControlsFollowTheEffectAndDualSwitch() {
         HandsShaderFeature feature = new HandsShaderFeature();
         @SuppressWarnings("unchecked")
         Setting<HandsShaderFeature.Variant> variant =
             (Setting<HandsShaderFeature.Variant>) feature.setting("variant").orElseThrow();
         @SuppressWarnings("unchecked")
-        Setting<HandEffects.SystemEffect> effect =
-            (Setting<HandEffects.SystemEffect>) feature.setting("systemeffect").orElseThrow();
-        BooleanSetting dual = (BooleanSetting) feature.setting("systemdual").orElseThrow();
-        Setting<?> mix = feature.setting("systemmix").orElseThrow();
-        Setting<?> color = feature.setting("systemcolor1").orElseThrow();
-        Setting<?> blur = feature.setting("systemblur").orElseThrow();
+        Setting<HandEffects.Style4Effect> effect =
+            (Setting<HandEffects.Style4Effect>) feature.setting("style4effect").orElseThrow();
+        BooleanSetting dual = (BooleanSetting) feature.setting("style4dual").orElseThrow();
+        Setting<?> mix = feature.setting("style4mix").orElseThrow();
+        Setting<?> color = feature.setting("style4color1").orElseThrow();
+        Setting<?> blur = feature.setting("style4blur").orElseThrow();
         Setting<?> group = effect.group().orElseThrow();
-        assertEquals(HandsShaderFeature.Variant.SOUP, variant.value());
+        assertEquals(HandsShaderFeature.Variant.STYLE1, variant.value());
         assertFalse(group.isVisible());
 
-        variant.set(HandsShaderFeature.Variant.SYSTEM);
-        assertEquals(HandEffects.SystemEffect.LIQUID_GLASS, effect.value());
+        variant.set(HandsShaderFeature.Variant.STYLE4);
+        assertEquals(HandEffects.Style4Effect.LIQUID_GLASS, effect.value());
         assertTrue(group.isVisible());
         assertTrue(blur.isVisible());
         assertTrue(dual.isVisible());
@@ -38,7 +38,7 @@ class HandsShaderFeatureTest {
         assertTrue(mix.isVisible());
         assertTrue(color.isVisible());
 
-        effect.set(HandEffects.SystemEffect.SOLID);
+        effect.set(HandEffects.Style4Effect.SOLID);
         assertFalse(dual.isVisible());
         assertFalse(mix.isVisible());
         assertFalse(blur.isVisible());

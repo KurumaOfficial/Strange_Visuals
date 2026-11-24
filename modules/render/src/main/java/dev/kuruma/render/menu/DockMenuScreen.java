@@ -1,5 +1,6 @@
 package dev.kuruma.render.menu;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.kuruma.api.client.ClientTheme.MenuBlur;
 import dev.kuruma.api.client.ConfigProfiles;
 import dev.kuruma.api.client.DesignPreset;
@@ -35,21 +36,21 @@ import net.minecraft.client.input.MouseButtonEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The dock layout: Pulse Visuals' click menu ({@code ClickGuiScreen}). One panel 411 by 243.5,
+ * The dock layout: style 6's click menu ({@code ClickGuiScreen}). One panel 411 by 243.5,
  * radius 9.5, centred on the screen, the client's mark 12 above it and a dock of page buttons 12
  * under it - a bar 34 thick holding buttons 22 across, 28 apart, that can be dragged to either
  * side of the panel. The features page shows the categories as tabs over a two-column grid of
  * cards 26 high, 34 apart, each with its name, a switch and, on hover, a key button; a card's
  * settings open in a popover 150 wide beside the panel with an arrow at the card, several at
  * once; the key button opens a popover with the feature's key over it. Pages slide past one
- * another over 350 ms (out-quart); the menu fades in and out over 200 ms (out-expo) over Pulse's
+ * another over 350 ms (out-quart); the menu fades in and out over 200 ms (out-expo) over style 6's
  * dark backdrop.
  *
- * <p>Departures, each for parity or quality: Pulse's pages are modules, markers, friends, events
- * and configs; Kuruma has no markers or events (B-PULSE-PAGES) but has themes and a HUD editor,
- * which take their places, so every Kuruma layout shows the same pages (ADR-0026). Pulse's colour
+ * <p>Departures, each for parity or quality: style 6's pages are modules, markers, friends, events
+ * and configs; Kuruma has no markers or events (B-STYLE6-PAGES) but has themes and a HUD editor,
+ * which take their places, so every Kuruma layout shows the same pages (ADR-0026). Style 6's colour
  * button sets its client colour; here it opens the themes, where the client's colours are chosen.
- * Pulse draws the menu into a layer and fades the layer; here every colour fades by the same
+ * Style 6 draws the menu into a layer and fades the layer; here every colour fades by the same
  * amount, which differs only where translucent parts overlap during the 200 ms fade.
  */
 public final class DockMenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
@@ -77,8 +78,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private static final float ARROW_WIDTH = 6.5f;
     private static final float ARROW_HEIGHT = 10.5f;
     private static final float TEXT = 7;
-    private static final GuiTexture BACKDROP = GuiTexture.classpath("/assets/kuruma/textures/pulse/backdrop.png");
-    private static final GuiTexture ARROW = GuiTexture.classpath("/assets/kuruma/textures/pulse/arrow.png");
+    private static final GuiTexture BACKDROP = GuiTexture.classpath("/assets/kuruma/textures/style6/backdrop.png");
+    private static final GuiTexture ARROW = GuiTexture.classpath("/assets/kuruma/textures/style6/arrow.png");
     private static final String SEARCH_GLYPH = "";
     private static final String KEY_GLYPH = "";
 
@@ -260,7 +261,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
                 return false;
             }
             y = cardMiddle - arrowOffset();
-            // Pulse lets a popover cover a dock on its side; here it stands clear of the dock.
+            // Style 6 lets a popover cover a dock on its side; here it stands clear of the dock.
             float clear = side == (leftSide ? Side.LEFT : Side.RIGHT) && !dockDragging ? DOCK_THICKNESS + DOCK_GAP : 0;
             x = leftSide ? panelX - POPOVER_GAP - ARROW_WIDTH - WIDTH - clear
                 : panelX + DockMenuScreen.WIDTH + POPOVER_GAP + ARROW_WIDTH + clear;
@@ -410,6 +411,21 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             }
         }
 
+        /** Whether a row of this window takes a press at the pointer or is being worked. */
+        boolean points() {
+            if (closing || scale.get() < 0.5f) {
+                return false;
+            }
+            double mx = localX(pointerX);
+            double my = localY(pointerY);
+            for (DockRow row : rows) {
+                if (row.shown() && row.points(mx, my)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         boolean click(double px, double py, int button) {
             double mx = localX(px);
             double my = localY(py);
@@ -463,7 +479,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private final FadingPaint paint;
     private final DockTones tones = new DockTones();
     private final String widgetPrefix;
-    private final Field search = new Field(ignored -> true, 48);
+    /** Whether the pointer is over something a press acts on this frame: the hand cursor shows. */
+    private boolean pointing;
+    private final TextEdit search = new TextEdit(ignored -> true, 48);
+    private final DockRows.EditMarks searchMarks = new DockRows.EditMarks();
+    private final DockRows.Caret searchCaret = new DockRows.Caret();
     private final NamesPage friends;
     private final NamesPage profiles;
     private final ThemesPage themes;
@@ -478,7 +498,6 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private final DockAnim listScroll = new DockAnim(0);
     private final DockAnim searchHover = new DockAnim(0);
     private final DockAnim searchFocus = new DockAnim(0);
-    private final DockAnim caret = new DockAnim(1);
     private final DockAnim scrollHover = new DockAnim(0);
     private final DockAnim colourHover = new DockAnim(0);
     private final DockAnim dockX = new DockAnim();
@@ -501,7 +520,6 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private double pointerY;
     private long lastTransfer;
     private boolean closing;
-    private boolean caretUp = true;
     private boolean searchHovered;
     private boolean colourHovered;
     private boolean scrollHovered;
@@ -635,6 +653,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return;
         }
         paint.fade = shown;
+        pointing = false;
         place();
         pointerX = (mouseX - width / 2f) / scale;
         pointerY = (mouseY - height / 2f) / scale;
@@ -664,7 +683,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             drawPanel(page, 0, 0, false);
         }
         boolean overlaysBlock = dockDragging;
-        // As Pulse: the dock under the popovers.
+        // As style 6: the dock under the popovers.
         drawDock();
         if (page == Page.FEATURES && !sliding) {
             Iterator<Popover> it = popovers.iterator();
@@ -683,8 +702,16 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             for (Popover popover : popovers) {
                 popover.drawOver(1);
             }
+            for (Popover popover : popovers) {
+                if (!overlaysBlock && (top == null || top == popover) && popover.points()) {
+                    pointing = true;
+                }
+            }
         }
         graphics.pose().popMatrix();
+        if (pointing && !closing) {
+            graphics.requestCursor(CursorTypes.POINTING_HAND);
+        }
     }
 
     private void drawHeader() {
@@ -771,6 +798,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             Tab category = tabs.get(i);
             boolean active = category == tab;
             boolean over = several && !active && Row.inside(mx, my, tabX, top, category.width, TEXT);
+            if (over) {
+                pointing = true;
+            }
             if (over != category.hovered) {
                 category.hover.to(over ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
                 category.hovered = over;
@@ -808,7 +838,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         paint.gradient(x, y, SEARCH_WIDTH, SEARCH_HEIGHT, 8.5f, DockTones.lift(tones.fieldTop, lift),
             DockTones.lift(tones.fieldBottom, lift));
         float glyphSize = 6;
-        float glyphWidth = Fonts.width(FontFamily.PULSE_ICONS, glyphSize, SEARCH_GLYPH);
+        float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, glyphSize, SEARCH_GLYPH);
         int iconColor = DockTones.mix(DockTones.mix(tones.dim, tones.text, searchHover.get()), tones.text,
             searchFocus.get());
         float lineHeight = paint.lineHeight(TEXT);
@@ -819,40 +849,45 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float room = SEARCH_WIDTH - 30;
         clip(textX - 2, y, room + 4, SEARCH_HEIGHT);
         String text = search.text();
-        if (search.typing()) {
-            if (caret.done()) {
-                caretUp = !caretUp;
-                caret.restart(caretUp ? 1 : 0.3, 0.5, DockAnim.IN_OUT_QUAD);
-            }
-        } else {
-            caret.set(1);
-            caretUp = true;
-        }
+        float caretAlpha = searchCaret.update(search);
         if (text.isEmpty() && !search.typing()) {
             DockRows.labelMedium(paint, TEXT, widgetText("search"), textX, textTop, tones.dim);
+        } else if (text.isEmpty()) {
+            // An empty field being edited shows a bar glyph pulsing with the caret.
+            DockRows.labelMedium(paint, TEXT, "|", textX, textTop - 0.5f, DockTones.fade(tones.text, caretAlpha));
         } else {
-            float textWidth = paint.measure(TEXT, text);
-            float shift = Math.max(0, textWidth - room + 2);
-            DockRows.labelMedium(paint, TEXT, text, textX - shift, textTop, tones.text);
-            if (search.typing() && caret.get() > 0.3f) {
-                paint.rect(textX - shift + textWidth, y + 5, 1, SEARCH_HEIGHT - 10, 0,
-                    DockTones.fade(tones.text, caret.get()));
+            searchMarks.update(paint, TEXT, search, true);
+            float shift = searchMarks.shift(room);
+            if (search.typing() && search.hasSelection()) {
+                paint.rect(textX - shift + searchMarks.startX, y + 4, searchMarks.endX - searchMarks.startX,
+                    SEARCH_HEIGHT - 8, 2, tones.selection);
             }
+            DockRows.labelMedium(paint, TEXT, text, textX - shift, textTop, tones.text);
+            if (search.typing() && !search.hasSelection() && caretAlpha > 0.3f) {
+                paint.rect(textX - shift + searchMarks.caretX, y + 5, 1, SEARCH_HEIGHT - 10, 0,
+                    DockTones.fade(tones.text, caretAlpha));
+            }
+        }
+        if (over || search.typing()) {
+            pointing = true;
         }
         paint.graphics().disableScissor();
     }
 
-    /** Pulse's colour button: its eyedropper glyph, 8 high, brightening by 40 under the pointer. */
+    /** Style 6's colour button: its eyedropper glyph, 8 high, brightening by 40 under the pointer. */
     private void drawColourButton(float x, float y, double mx, double my) {
         boolean over = Row.inside(mx, my, x, y, 15, 15);
+        if (over) {
+            pointing = true;
+        }
         if (over != colourHovered) {
             colourHover.to(over ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
             colourHovered = over;
         }
         String eyedropper = "\ue926";
         float size = 8;
-        float glyphWidth = Fonts.width(FontFamily.PULSE_ICONS, size, eyedropper);
-        glyph(eyedropper, size, x + (15 - glyphWidth) / 2, y + 11.5f - Fonts.lineHeight(FontFamily.PULSE_ICONS, size),
+        float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, size, eyedropper);
+        glyph(eyedropper, size, x + (15 - glyphWidth) / 2, y + 11.5f - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size),
             DockTones.lift(tones.dim, Math.round(colourHover.get() * 40)));
     }
 
@@ -889,6 +924,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             card.keyHover.to(overKey ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
             card.overKey = overKey;
         }
+        if (over) {
+            pointing = true;
+        }
         float hover = card.hover.get();
         int lift = Math.round(hover * 10);
         paint.gradient(x - 0.5f, y - 0.5f, CARD_WIDTH + 1, CARD_HEIGHT + 1, RADIUS,
@@ -902,14 +940,14 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float keyShown = card.keyShown.get();
         if (bindable && keyShown > 0.01f) {
             int color = DockTones.fade(DockTones.mix(tones.dim, tones.hover, card.keyHover.get()), keyShown);
-            glyph(KEY_GLYPH, 12, keyX, keyY + 6 - Fonts.lineHeight(FontFamily.PULSE_ICONS, 12) / 2, color);
+            glyph(KEY_GLYPH, 12, keyX, keyY + 6 - Fonts.lineHeight(FontFamily.STYLE6_ICONS, 12) / 2, color);
         }
         DockRows.toggleSwitch(paint, tones, switchX, switchY, on, 1);
     }
 
-    /** A Pulse icon glyph with the top of its line at {@code top}. */
+    /** A style 6 icon glyph with the top of its line at {@code top}. */
     private void glyph(String value, float size, float x, float top, int color) {
-        Draw.text(paint.graphics(), FontFamily.PULSE_ICONS, size, value, x, top, DockTones.fade(color, paint.fade));
+        Draw.text(paint.graphics(), FontFamily.STYLE6_ICONS, size, value, x, top, DockTones.fade(color, paint.fade));
     }
 
     private void scrollbar(float x, float y, float trackHeight, float content, float view, float scrolled,
@@ -992,6 +1030,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             button.selected.to(active ? 1 : 0, 0.25, DockAnim.OUT_QUAD);
             boolean over = !blocked && !active && popoverAt(pointerX, pointerY) == null
                 && Row.inside(pointerX, pointerY, bx, by, BUTTON, BUTTON);
+            if (over) {
+                pointing = true;
+            }
             if (over != button.hovered) {
                 button.hover.to(over ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
                 button.hovered = over;
@@ -1014,8 +1055,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             DockTones.mix(DockTones.lift(tones.surfaceTop, lift), tones.accentBottom, sel));
         int color = DockTones.mix(DockTones.mix(tones.dim, tones.dimHover, hover * (1 - sel)), tones.text, sel);
         float size = 12;
-        float glyphWidth = Fonts.width(FontFamily.PULSE_ICONS, size, button.page.glyph);
-        glyph(button.page.glyph, size, x + 11 - glyphWidth / 2, y + 11 - Fonts.lineHeight(FontFamily.PULSE_ICONS, size) / 2,
+        float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, size, button.page.glyph);
+        glyph(button.page.glyph, size, x + 11 - glyphWidth / 2, y + 11 - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size) / 2,
             color);
     }
 
@@ -1106,7 +1147,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     }
 
     /**
-     * Opens or closes a card's settings beside the panel. As Pulse: the arrow goes to the middle,
+     * Opens or closes a card's settings beside the panel. As style 6: the arrow goes to the middle,
      * or to the top or bottom of the popover when the middle would cover another on that side;
      * when every place does, the popovers in the way close.
      */
@@ -1275,9 +1316,13 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private void pressFeatures(double x, double y, int button) {
         float searchX = X0 + WIDTH - INSET - 15 - 4 - SEARCH_WIDTH;
         float searchY = Y0 + INSET - 3;
-        if (search.click(x, y, searchX, searchY, SEARCH_WIDTH, SEARCH_HEIGHT)) {
+        if (Row.inside(x, y, searchX, searchY, SEARCH_WIDTH, SEARCH_HEIGHT)) {
+            float room = SEARCH_WIDTH - 30;
+            searchMarks.update(paint, TEXT, search, true);
+            search.pressAt(searchMarks.indexAt((float) x - (searchX + 20) + searchMarks.shift(room)));
             return;
         }
+        search.focus(false);
         if (Row.inside(x, y, X0 + WIDTH - INSET - 15, searchY, 15, 15)) {
             show(Page.THEMES);
             return;
@@ -1430,19 +1475,14 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return true;
         }
         int key = event.key();
-        if (search.typing() && event.hasControlDown() && key == GLFW.GLFW_KEY_V) {
-            search.insert(context.client().keyboardHandler.getClipboard());
-            refresh();
-            return true;
-        }
-        if (search.key(key, null, null)) {
+        if (search.key(key, event.hasShiftDown(), event.hasControlDown(), DockRows.CLIPBOARD)) {
             refresh();
             return true;
         }
         for (Popover popover : popovers) {
             if (!popover.closing) {
                 for (DockRow row : popover.rows) {
-                    if (row.shown() && row.listening() && row.key(key)) {
+                    if (row.shown() && row.listening() && row.key(event)) {
                         return true;
                     }
                 }
@@ -1486,7 +1526,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         return super.keyPressed(event);
     }
 
-    /** As Pulse's arrow keys: the next or previous page of the dock, wrapping round. */
+    /** As style 6's arrow keys: the next or previous page of the dock, wrapping round. */
     private void step(int direction) {
         int count = Page.DOCK.length - 1;
         int index = 0;

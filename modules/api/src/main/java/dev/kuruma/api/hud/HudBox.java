@@ -44,7 +44,7 @@ public final class HudBox {
 
     /**
      * Whether the HUD layout is being edited this frame. A style that shows sample content for an
-     * empty element, as the Strange Legacy HUD does, shows it only then.
+     * empty element, as the style 2 HUD does, shows it only then.
      */
     public boolean editing() {
         return editing;

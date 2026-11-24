@@ -1,8 +1,8 @@
 package dev.kuruma.core.hud;
 
 /**
- * The show and hide animation of a HUD element: SOUP's 200 ms decelerating scale-in, used as
- * opacity. Turning around restarts the curve from its end, exactly as SOUP's animation does.
+ * The show and hide animation of a HUD element: style 1's 200 ms decelerating scale-in, used as
+ * opacity. Turning around restarts the curve from its end, exactly as style 1's animation does.
  */
 final class HudAppear {
 

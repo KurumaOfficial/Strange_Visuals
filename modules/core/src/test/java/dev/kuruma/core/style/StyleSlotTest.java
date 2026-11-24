@@ -20,28 +20,28 @@ class StyleSlotTest {
         }
     }
 
-    private static final Look SOUP = new Look("soup");
+    private static final Look STYLE1 = new Look("style1");
     private static final Look NEON = new Look("neon");
     private static final Look MINIMAL = new Look("minimal");
 
-    private final StyleSlot<Look> slot = new StyleSlot<>("gui", "soup");
+    private final StyleSlot<Look> slot = new StyleSlot<>("gui", "style1");
 
     @Test
     void emptySlotHasNoActiveStyleAndRejectsSelection() {
         assertEquals(Optional.empty(), slot.active());
         assertTrue(slot.available().isEmpty());
         assertTrue(slot.options().isEmpty());
-        assertFalse(slot.select("soup"));
+        assertFalse(slot.select("style1"));
     }
 
     @Test
     void preferredDefaultWinsOverRegistrationOrderAndFirstRegisteredIsTheFallback() {
         slot.register(NEON);
         assertEquals(Optional.of(NEON), slot.active());
-        slot.register(SOUP);
-        assertEquals(Optional.of(SOUP), slot.active());
+        slot.register(STYLE1);
+        assertEquals(Optional.of(STYLE1), slot.active());
 
-        StyleSlot<Look> withoutPreferred = new StyleSlot<>("gui", "soup");
+        StyleSlot<Look> withoutPreferred = new StyleSlot<>("gui", "style1");
         withoutPreferred.register(MINIMAL);
         withoutPreferred.register(NEON);
         assertEquals(Optional.of(MINIMAL), withoutPreferred.active());
@@ -50,11 +50,11 @@ class StyleSlotTest {
     @Test
     void availableStylesAndOptionsFollowRegistrationOrderAndAreReadOnly() {
         slot.register(NEON);
-        slot.register(SOUP);
+        slot.register(STYLE1);
 
-        assertEquals(List.of(NEON, SOUP), slot.available());
+        assertEquals(List.of(NEON, STYLE1), slot.available());
         assertEquals(
-            List.of(new SelectOption("neon", "gui.style.neon.name"), new SelectOption("soup", "gui.style.soup.name")),
+            List.of(new SelectOption("neon", "gui.style.neon.name"), new SelectOption("style1", "gui.style.style1.name")),
             slot.options());
         assertThrows(UnsupportedOperationException.class, () -> slot.available().clear());
         assertThrows(UnsupportedOperationException.class, () -> slot.options().clear());
@@ -62,22 +62,22 @@ class StyleSlotTest {
 
     @Test
     void registrationRejectsDuplicatesMalformedIdsAndLateStyles() {
-        slot.register(SOUP);
+        slot.register(STYLE1);
 
-        assertThrows(IllegalArgumentException.class, () -> slot.register(new Look("soup", "other.key")));
+        assertThrows(IllegalArgumentException.class, () -> slot.register(new Look("style1", "other.key")));
         assertThrows(IllegalArgumentException.class, () -> slot.register(new Look("Theme 1")));
         assertThrows(IllegalArgumentException.class, () -> slot.register(new Look("")));
         slot.freeze();
         assertTrue(slot.isFrozen());
         assertThrows(IllegalStateException.class, () -> slot.register(NEON));
-        assertEquals(List.of(SOUP), slot.available());
+        assertEquals(List.of(STYLE1), slot.available());
     }
 
     @Test
     void selectionBeforeFreezeIsSilentAndAfterFreezeNotifiesOncePerChange() {
         List<String> heard = new ArrayList<>();
         slot.addListener(style -> heard.add(style.id()));
-        slot.register(SOUP);
+        slot.register(STYLE1);
         slot.register(NEON);
 
         assertTrue(slot.select("neon"));
@@ -86,16 +86,16 @@ class StyleSlotTest {
 
         slot.freeze();
         assertTrue(slot.select("neon"));
-        assertTrue(slot.select("soup"));
-        assertTrue(slot.select("soup"));
+        assertTrue(slot.select("style1"));
+        assertTrue(slot.select("style1"));
         assertTrue(slot.select("neon"));
 
-        assertEquals(List.of("soup", "neon"), heard);
+        assertEquals(List.of("style1", "neon"), heard);
     }
 
     @Test
     void unknownIdKeepsTheActiveStyle() {
-        slot.register(SOUP);
+        slot.register(STYLE1);
         slot.register(NEON);
         slot.select("neon");
         slot.freeze();
@@ -112,15 +112,15 @@ class StyleSlotTest {
             throw new IllegalStateException("listener under test");
         });
         slot.addListener(recorder);
-        slot.register(SOUP);
+        slot.register(STYLE1);
         slot.register(NEON);
         slot.freeze();
 
         slot.select("neon");
         slot.removeListener(recorder);
-        slot.select("soup");
+        slot.select("style1");
 
         assertEquals(List.of("neon"), heard);
-        assertEquals(Optional.of(SOUP), slot.active());
+        assertEquals(Optional.of(STYLE1), slot.active());
     }
 }

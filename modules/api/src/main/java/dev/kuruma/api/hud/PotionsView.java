@@ -10,8 +10,8 @@ import net.minecraft.world.effect.MobEffect;
 public interface PotionsView extends HudView {
 
     /**
-     * How the effects are laid out: each style's own way ({@code STYLE}: columns in Strange Legacy, the
-     * list in SOUP, as their references), columns, a list, or separate movable slots.
+     * How the effects are laid out: each style's own way ({@code STYLE}: columns in style 2, the
+     * list in style 1, as their references), columns, a list, or separate movable slots.
      */
     enum Arrangement { STYLE, COLUMNS, LIST, SEPARATE }
 

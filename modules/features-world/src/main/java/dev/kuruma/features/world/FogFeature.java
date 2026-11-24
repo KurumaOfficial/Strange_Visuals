@@ -20,23 +20,23 @@ import dev.kuruma.api.setting.IntSetting;
  * <p>Settings and behaviour are the reference's {@code Fog} module: distance 20-200 blocks
  * (default 100); the colour is the accent unless {@code customfogcolor} is on. The value is kept in
  * the {@link OverrideSlots#FOG} slot and refreshed on the tick, so a theme change reaches the fog
- * too; a new value object is made only when something changed. The System variant uses separate
+ * too; a new value object is made only when something changed. The style 4 variant uses separate
  * distances and a common density factor.
  */
 public final class FogFeature extends Feature {
 
-    enum Variant { SOUP, SYSTEM }
+    enum Variant { STYLE1, STYLE4 }
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final GroupSetting group = settings().when(() -> variant.value() == Variant.SOUP).group("fog");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final GroupSetting group = settings().when(() -> variant.value() == Variant.STYLE1).group("fog");
     private final FloatSetting distance = settings().in(group).floating("fogdistance", 100.0f, 20.0f, 200.0f);
     private final BooleanSetting customColor = settings().in(group).bool("customfogcolor", false);
     private final ColorSetting color = settings().in(group).when(customColor::get).color("fogcolor", 0xFFD97757);
-    private final GroupSetting system = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
-    private final ColorSetting systemColor = settings().in(system).color("systemcolor", 0xFFFFFFFF);
-    private final IntSetting systemStart = settings().in(system).integer("systemstart", 0, 0, 200);
-    private final IntSetting systemEnd = settings().in(system).integer("systemend", 29, 5, 500);
-    private final FloatSetting systemDensity = settings().in(system).floating("systemdensity", 2.4f, -1.0f, 10.0f, 2);
+    private final GroupSetting style4 = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
+    private final ColorSetting style4Color = settings().in(style4).color("style4color", 0xFFFFFFFF);
+    private final IntSetting style4Start = settings().in(style4).integer("style4start", 0, 0, 200);
+    private final IntSetting style4End = settings().in(style4).integer("style4end", 29, 5, 500);
+    private final FloatSetting style4Density = settings().in(style4).floating("style4density", 2.4f, -1.0f, 10.0f, 2);
 
     private Overrides overrides;
     private ClientTheme theme;
@@ -70,16 +70,16 @@ public final class FogFeature extends Feature {
     }
 
     private void refresh() {
-        boolean useSystem = variant.value() == Variant.SYSTEM;
-        float density = systemDensity.get();
-        float divisor = useSystem && density > 0.01f ? 1.0f / density : 1.0f;
-        float end = useSystem ? systemEnd.get() / divisor : distance.get();
-        float start = useSystem ? Math.min(end, systemStart.get() / divisor) : 2.0f;
-        int rgb = useSystem ? systemColor.get() : customColor.get() ? color.get() : theme.accent();
+        boolean useStyle4 = variant.value() == Variant.STYLE4;
+        float density = style4Density.get();
+        float divisor = useStyle4 && density > 0.01f ? 1.0f / density : 1.0f;
+        float end = useStyle4 ? style4End.get() / divisor : distance.get();
+        float start = useStyle4 ? Math.min(end, style4Start.get() / divisor) : 2.0f;
+        int rgb = useStyle4 ? style4Color.get() : customColor.get() ? color.get() : theme.accent();
 
         if (applied == null || applied.start() != start || applied.distance() != end
-            || applied.color() != rgb || applied.system() != useSystem) {
-            applied = useSystem ? new FogValue(start, end, rgb, true) : new FogValue(end, rgb);
+            || applied.color() != rgb || applied.style4() != useStyle4) {
+            applied = useStyle4 ? new FogValue(start, end, rgb, true) : new FogValue(end, rgb);
             overrides.set(OverrideSlots.FOG, applied);
         }
     }

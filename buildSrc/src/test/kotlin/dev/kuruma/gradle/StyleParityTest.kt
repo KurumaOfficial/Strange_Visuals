@@ -92,10 +92,10 @@ class StyleParityTest {
     }
 
     @Test
-    fun `the Rain rows count only for styles that open the Rain screen`() {
+    fun `the Style7 rows count only for styles that open the Style7 screen`() {
         val styles = mapOf(
-            "gui-r" to listOf("return new RainMenuScreen(context, paint, prefix);"),
-            "gui-s" to listOf("import dev.kuruma.render.menu.RainMenuScreen;"),
+            "gui-r" to listOf("return new Style7MenuScreen(context, paint, prefix);"),
+            "gui-s" to listOf("import dev.kuruma.render.menu.Style7MenuScreen;"),
         )
         val gaps = StyleParity.guiGaps(setOf("ColorSetting", "IntSetting"), styles, null, null,
             "case ColorSetting color -> swatch(color); case IntSetting n -> slider(n);")

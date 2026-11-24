@@ -21,7 +21,7 @@ import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** One cropped GPU capture, broken into world-space fragments when Strange Beta closes. */
+/** One cropped GPU capture, broken into world-space fragments when style 3 closes. */
 public final class MenuShatter implements WorldRender.Listener {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/menu-shatter");
@@ -78,7 +78,7 @@ public final class MenuShatter implements WorldRender.Listener {
                 }
             } catch (RuntimeException failure) {
                 EFFECT.finish(game);
-                LOGGER.warn("Could not capture the closing Beta menu", failure);
+                LOGGER.warn("Could not capture the closing style 3 menu", failure);
             }
         }
     }
@@ -236,7 +236,7 @@ public final class MenuShatter implements WorldRender.Listener {
     private static final class Snapshot extends AbstractTexture {
         Snapshot(GpuTexture source, Crop area, int targetHeight) {
             var device = RenderSystem.getDevice();
-            texture = device.createTexture(() -> "kuruma Beta menu snapshot",
+            texture = device.createTexture(() -> "kuruma style 3 menu snapshot",
                 GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, source.getFormat(),
                 area.width(), area.height(), 1, 1);
             try {

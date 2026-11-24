@@ -78,14 +78,14 @@ public final class GuiPipelines {
         .build();
 
     /**
-     * The System style's panels in its LiquidGlass theme: the screen behind refracted and blurred
-     * (system_glass). Sampler0 is the screen just before the panel ({@link GlassBackdrop}),
+     * The style 4 style's panels in its LiquidGlass theme: the screen behind refracted and blurred
+     * (style4_glass). Sampler0 is the screen just before the panel ({@link GlassBackdrop}),
      * Sampler1 the theme texture.
      */
-    public static final RenderPipeline SYSTEM_GLASS = RenderPipeline.builder()
-        .withLocation(id("pipeline/system_glass"))
-        .withVertexShader(id("core/system_glass"))
-        .withFragmentShader(id("core/system_glass"))
+    public static final RenderPipeline STYLE4_GLASS = RenderPipeline.builder()
+        .withLocation(id("pipeline/style4_glass"))
+        .withVertexShader(id("core/style4_glass"))
+        .withFragmentShader(id("core/style4_glass"))
         .withSampler("Sampler0")
         .withSampler("Sampler1")
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
@@ -96,11 +96,11 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
-    /** System's face: the bare front of a player's head as its target HUD draws it (system_face). */
-    public static final RenderPipeline SYSTEM_FACE = RenderPipeline.builder()
-        .withLocation(id("pipeline/system_face"))
-        .withVertexShader(id("core/system_face"))
-        .withFragmentShader(id("core/system_face"))
+    /** Style 4's face: the bare front of a player's head as its target HUD draws it (style4_face). */
+    public static final RenderPipeline STYLE4_FACE = RenderPipeline.builder()
+        .withLocation(id("pipeline/style4_face"))
+        .withVertexShader(id("core/style4_face"))
+        .withFragmentShader(id("core/style4_face"))
         .withSampler("Sampler0")
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -141,13 +141,13 @@ public final class GuiPipelines {
         .build();
 
     /**
-     * The System style's panels and light controls: the shape vertex layout carrying each panel's
+     * The style 4 style's panels and light controls: the shape vertex layout carrying each panel's
      * size, radius and opacity as exact floats, the theme read from a small texture.
      */
-    public static final RenderPipeline SYSTEM_RECT = RenderPipeline.builder()
-        .withLocation(id("pipeline/system_rect"))
-        .withVertexShader(id("core/system_rect"))
-        .withFragmentShader(id("core/system_rect"))
+    public static final RenderPipeline STYLE4_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/style4_rect"))
+        .withVertexShader(id("core/style4_rect"))
+        .withFragmentShader(id("core/style4_rect"))
         .withSampler("Sampler0")
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -158,13 +158,13 @@ public final class GuiPipelines {
         .build();
 
     /**
-     * The System style's text: glyphs of a font atlas, white text shaded from dark at the foot of
+     * The style 4 style's text: glyphs of a font atlas, white text shaded from dark at the foot of
      * each glyph to white, as its reference's text shader does.
      */
-    public static final RenderPipeline SYSTEM_TEXT = RenderPipeline.builder()
-        .withLocation(id("pipeline/system_text"))
-        .withVertexShader(id("core/system_text"))
-        .withFragmentShader(id("core/system_text"))
+    public static final RenderPipeline STYLE4_TEXT = RenderPipeline.builder()
+        .withLocation(id("pipeline/style4_text"))
+        .withVertexShader(id("core/style4_text"))
+        .withFragmentShader(id("core/style4_text"))
         .withSampler("Sampler0")
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -174,11 +174,11 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
-    /** The Rain style's boxes: plain fills, borders and gradients (rain_rect). */
-    public static final RenderPipeline RAIN_RECT = RenderPipeline.builder()
-        .withLocation(id("pipeline/rain_rect"))
-        .withVertexShader(id("core/rain_rect"))
-        .withFragmentShader(id("core/rain_rect"))
+    /** The style 7 style's boxes: plain fills, borders and gradients (style7_rect). */
+    public static final RenderPipeline STYLE7_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/style7_rect"))
+        .withVertexShader(id("core/style7_rect"))
+        .withFragmentShader(id("core/style7_rect"))
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
         .withBlend(BlendFunction.TRANSLUCENT)
@@ -188,14 +188,14 @@ public final class GuiPipelines {
         .build();
 
     /**
-     * The Rain style's boxes over a texture: the blurred scene of {@link RainBlur} under the box's
+     * The style 7 style's boxes over a texture: the blurred scene of {@link Style7Blur} under the box's
      * colour, or a picture such as its hue bar.
      */
-    public static final RenderPipeline RAIN_SAMPLED_RECT = RenderPipeline.builder()
-        .withLocation(id("pipeline/rain_sampled_rect"))
-        .withVertexShader(id("core/rain_rect"))
-        .withFragmentShader(id("core/rain_rect"))
-        .withShaderDefine("RAIN_SAMPLED")
+    public static final RenderPipeline STYLE7_SAMPLED_RECT = RenderPipeline.builder()
+        .withLocation(id("pipeline/style7_sampled_rect"))
+        .withVertexShader(id("core/style7_rect"))
+        .withFragmentShader(id("core/style7_rect"))
+        .withShaderDefine("STYLE7_SAMPLED")
         .withSampler("Sampler0")
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -205,11 +205,11 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
-    /** The Rain style's text: glyphs of its MTSDF atlases (rain_text). */
-    public static final RenderPipeline RAIN_TEXT = RenderPipeline.builder()
-        .withLocation(id("pipeline/rain_text"))
-        .withVertexShader(id("core/system_text"))
-        .withFragmentShader(id("core/rain_text"))
+    /** The style 7 style's text: glyphs of its MTSDF atlases (style7_text). */
+    public static final RenderPipeline STYLE7_TEXT = RenderPipeline.builder()
+        .withLocation(id("pipeline/style7_text"))
+        .withVertexShader(id("core/style4_text"))
+        .withFragmentShader(id("core/style7_text"))
         .withSampler("Sampler0")
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)

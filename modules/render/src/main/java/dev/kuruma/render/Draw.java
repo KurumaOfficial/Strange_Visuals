@@ -16,9 +16,9 @@ import net.minecraft.client.gui.render.TextureSetup;
  * state. Consecutive shapes - and consecutive text and sprites sharing a texture - reach the GPU
  * as one draw call, because vanilla batches elements with equal pipeline and texture.
  *
- * <p>Corners are always named explicitly: top-left, top-right, bottom-right, bottom-left. SOUP's
+ * <p>Corners are always named explicitly: top-left, top-right, bottom-right, bottom-left. Style 1's
  * {@code round} vector is (top-right, bottom-right, top-left, bottom-left) and its gradient vector
- * (bottom-left, top-left, bottom-right, top-right); styles that reproduce SOUP map them when calling.
+ * (bottom-left, top-left, bottom-right, top-right); styles that reproduce style 1 map them when calling.
  */
 public final class Draw {
 
@@ -153,7 +153,7 @@ public final class Draw {
     }
 
     /**
-     * A box showing the blurred scene behind it, tinted with {@code tint}: SOUP's panel background.
+     * A box showing the blurred scene behind it, tinted with {@code tint}: style 1's panel background.
      * The tint's alpha sets how much of the scene shows through.
      */
     public static void frosted(
@@ -399,38 +399,38 @@ public final class Draw {
         }
     }
 
-    // --- Strange Legacy edges -----------------------------------------------------------------
+    // --- style 2 edges -----------------------------------------------------------------
 
     /**
-     * A box as the Strange Legacy style fills one: everything is measured from the box shrunk by
+     * A box as the style 2 style fills one: everything is measured from the box shrunk by
      * one GUI unit, and the last {@code smoothness} units before that edge fade out (that style
      * uses 1). The radius is not limited to the box.
      */
     public static void insetRect(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                                  float smoothness, int color) {
-        strange(graphics, x, y, width, height, radius, smoothness, 0, 0, ShapeFormat.MODE_INSET_FILL, color);
+        style2(graphics, x, y, width, height, radius, smoothness, 0, 0, ShapeFormat.MODE_INSET_FILL, color);
     }
 
     /**
-     * A box outline as the Strange Legacy style draws one: a line {@code thickness} wide on the
+     * A box outline as the style 2 style draws one: a line {@code thickness} wide on the
      * box shrunk by one GUI unit, fading one unit to either side.
      */
     public static void insetBorder(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                                    float thickness, int color) {
-        strange(graphics, x, y, width, height, radius, 0, thickness, 0, ShapeFormat.MODE_INSET_BORDER, color);
+        style2(graphics, x, y, width, height, radius, 0, thickness, 0, ShapeFormat.MODE_INSET_BORDER, color);
     }
 
     /**
-     * A shadow as the Strange Legacy style draws one: only outside the box shrunk by one GUI unit,
+     * A shadow as the style 2 style draws one: only outside the box shrunk by one GUI unit,
      * fading out over {@code blur} units.
      */
     public static void outerShadow(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                                    float blur, int color) {
-        strange(graphics, x, y, width, height, radius, 1, blur, blur, ShapeFormat.MODE_OUTER_SHADOW, color);
+        style2(graphics, x, y, width, height, radius, 1, blur, blur, ShapeFormat.MODE_OUTER_SHADOW, color);
     }
 
     /**
-     * A glow as the Pulse style draws its shadows and lights: the box filled, then fading to
+     * A glow as the style 6 style draws its shadows and lights: the box filled, then fading to
      * nothing over {@code blur} units outside it (smoothstep), corner colours blended as a
      * gradient.
      */
@@ -449,7 +449,7 @@ public final class Draw {
     }
 
     /**
-     * The Pulse style's soft light of radius {@code radius} round a point: a dot half a unit
+     * The style 6 style's soft light of radius {@code radius} round a point: a dot half a unit
      * wide whose glow fades over twice the radius, as that style draws its circle lights.
      */
     public static void glowDot(GuiGraphics graphics, float centerX, float centerY, float radius, int color) {
@@ -477,7 +477,7 @@ public final class Draw {
         }
     }
 
-    private static void strange(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+    private static void style2(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                                 float softness, float stroke, float margin, int mode, int color) {
         if (width <= 0 || height <= 0 || color >>> 24 == 0) {
             return;
@@ -491,7 +491,7 @@ public final class Draw {
     }
 
     /**
-     * Text placed by its baseline, as the Strange Legacy style places it: {@code y} is where the
+     * Text placed by its baseline, as the style 2 style places it: {@code y} is where the
      * letters stand.
      */
     public static void baselineText(GuiGraphics graphics, FontFamily family, float size, CharSequence text,
@@ -510,7 +510,7 @@ public final class Draw {
     }
 
     /**
-     * {@link #face}, with the hat layer only when {@code hat}. Without it this is System's face:
+     * {@link #face}, with the hat layer only when {@code hat}. Without it this is style 4's face:
      * the reference's own texture shader on the bare face, its edge smoothed over the outer unit.
      */
     public static void face(
@@ -524,7 +524,7 @@ public final class Draw {
         TextureSetup setup = TextureSetup.singleTexture(texture.getTextureView(),
             com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST));
         ShapeElement element = GuiFrame.SHAPES.next();
-        if (element.set(hat ? GuiPipelines.FACE : GuiPipelines.SYSTEM_FACE, setup, graphics.pose(),
+        if (element.set(hat ? GuiPipelines.FACE : GuiPipelines.STYLE4_FACE, setup, graphics.pose(),
             GuiFrame.scissor(graphics), x, y, size, size, radius, radius, radius, radius, 0, 0, hat ? 1.0f : 0.0f,
             tint, tint, tint, tint)) {
             GuiFrame.submit(graphics, element);
@@ -565,7 +565,7 @@ public final class Draw {
     /**
      * A progress arc: a band from {@code inner} to {@code outer} round the centre, filled from the left
      * edge down through the bottom for {@code progress} of a turn, its colour going from {@code from} to
-     * {@code to} and back over the turn (the SOUP reference's).
+     * {@code to} and back over the turn (the style 1 reference's).
      */
     public static void progressArc(GuiGraphics graphics, float cx, float cy, float inner, float outer, float progress, int from, int to) {
         int segments = 64;

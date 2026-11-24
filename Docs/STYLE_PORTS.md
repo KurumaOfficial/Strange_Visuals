@@ -18,23 +18,47 @@
 «Логотип» используют одну текстуру. Размер, цвет и эффекты задаёт
 отрисовка каждой поверхности. Название клиента выбирается отдельно.
 
+## Номера стилей (ADR-0085)
+
+В коде стиль называется только номером; название источника видит пользователь в выборе стиля
+(строки lang) и читает здесь. Номер — постоянный машинный id: он хранится в конфигах и не
+переиспользуется.
+
+| № | Источник | id GUI | id HUD | Модули |
+|---|---|---|---|---|
+| 1 | SOUP 3.0.0-beta | `style1` | `style1` | `gui-style1`, `hud-style1` |
+| 2 | Strange Visuals 1.6.0 (Strange Legacy) | `style2` | `style2` | `gui-style2`, `hud-style2` |
+| 3 | Strange 2.0 Beta (меню) | `style3` | — | `gui-style3` |
+| 4 | System DLC by DENTO | `style4` | `style4` | `gui-style4`, `hud-style4` |
+| 5 | Linken Visuals 2.0 | `style5`, `style5_panel` | `style5` | `gui-style5`; HUD — раскладка в `hud-style1` |
+| 6 | Pulse Visuals | `style6` | `style6` | `gui-style6`; HUD — раскладка в `hud-style1` |
+| 7 | Rain Visuals | `style7` | `style7` | `gui-style7`; HUD — раскладка в `hud-style1` |
+| 8 | Strange 2.0 (HUD) | — | `style8`, `style8_classic` | раскладки в `hud-style2` |
+| 9 | Mio | — | — | ещё нет |
+
+Варианты внутри функций называются так же: `Variant.STYLE2` — вид функции по стилю 2,
+`Style4Hitboxes` — хитбоксы по стилю 4, пресет оформления `DesignPreset.STYLE7` — оформление
+стиля 7. Общий для нескольких стилей код называется по смыслу (`DockMenuScreen`, `GlowPanel`).
+
 ## Стили
 
 | Стиль | Вид | Источник | Состояние |
 |---|---|---|---|
-| Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | сделан: модуль `gui-strange-legacy` (ADR-0022) |
-| Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-strange-legacy` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
-| System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-system` (ADR-0027); LiquidGlass перенесён; сверка функций — `Docs/FEATURE_POOL/system.md` |
-| System HUD | `hud-style` | тот же архив | перенесён: модуль `hud-system` (ADR-0028) — элементы эталона по его раскладке, остальные в языке System; сверка ADR-0026 без пробелов |
-| Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | модуль `gui-strange-beta`, раскладка Beta и общие настройки Kuruma ([ADR-0069](ADR/0069-strange-beta-gui.md)) |
+| Strange Legacy GUI | `gui-style` | <https://github.com/strangemap/1.21.8-Strange-Visuals> (1.21.8, 246 файлов Java, `main` 44cd517) | сделан: модуль `gui-style2` (ADR-0022) |
+| Strange Legacy HUD | `hud-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (1.21.8, 394 файла Java, Strange Visuals 1.6.0) | сделан: модуль `hud-style2` (ADR-0023); сверка функций — `Docs/FEATURE_POOL/strange-legacy.md` |
+| Strange 1.6.0 GUI «Новый» | `gui-style` | <https://github.com/KurumaOfficial/Strange-Visuals> (`ui/clickgui/newstyle/*`, панели категорий 125×240 с поиском) | не перенесён; найден сверкой полноты 2026-11-24 ([сводка](audit/2026-11-24-completeness.md)) |
+| System GUI | `gui-style` | архив владельца `systemdlc-by-DENTO.rar` (System DLC by DENTO, Fabric 1.21.4, 2026-11-20) | перенесён: модуль `gui-style4` (ADR-0027); LiquidGlass перенесён; сверка функций — `Docs/FEATURE_POOL/system.md` |
+| System HUD | `hud-style` | тот же архив | перенесён: модуль `hud-style4` (ADR-0028) — элементы эталона по его раскладке, остальные в языке System; сверка ADR-0026 без пробелов |
+| Strange 2.0 Beta GUI | `gui-style` | `_strange_ref/2.0/StrangeVisuals-1.21.11/` | модуль `gui-style3`, раскладка Beta и общие настройки Kuruma ([ADR-0069](ADR/0069-strange-beta-gui.md)) |
 | Strange 2.0 HUD | `hud-style` | тот же снимок | капсулы эффектов, хотбар с подвижным индикатором, водяной знак и панель биндов. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
 | Strange Classic HUD | `hud-style` | HUD из снимка Strange 2.0 | компактное оформление в духе Classic GUI. [ADR-0075](ADR/0075-strange-hud-layouts.md) |
-| Pulse HUD | `hud-style` | `_pulse_ref/PulseVisuals-1.21.11/` | раскладка `pulse` в `hud-soup`: карточки Hot Keys, Potions, Cooldowns и остров водяного знака Pulse, остальное — общие карточки в дизайне Pulse ([ADR-0082](ADR/0082-pulse-hud-layout.md)) |
-| Pulse GUI | `gui-style` | `_pulse_ref/PulseVisuals-1.21.11/` | раскладка `pulse`: панель 411×243,5, переносимый док страниц, сетка карточек, настройки во всплывающих окнах; пресет дизайна `PULSE` для всех раскладок ([ADR-0081](ADR/0081-pulse-dock-layout.md)) |
-| Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | раскладка `linken` с нижним доком, сеткой карточек и панелью настроек ([ADR-0076](ADR/0076-linken-layouts.md)); раскладка `linken_panel` с колонкой на категорию и настройками внутри колонки ([ADR-0079](ADR/0079-linken-panel-layout.md)) |
-| Linken HUD | `hud-style` | тот же снимок | раскладка `linken` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)); восемь стилей и три формы панелей дизайна Linken во всех раскладках HUD ([ADR-0080](ADR/0080-linken-hud-styles.md)) |
-| Rain GUI | `gui-style` | `_rain_ref/RainVisuals/` | раскладка `rain`: окно 425×250 с боковой панелью страниц, карточки модулей в две колонки с настройками внутри; пресет дизайна `RAIN` для всех раскладок ([ADR-0083](ADR/0083-rain-layout.md)) |
-| Rain HUD | `hud-style` | `_rain_ref/RainVisuals/` | раскладка `rain` в `hud-soup`: карточка Rain для KeyBinds, Potions и Cooldowns, водяной знак, цель, броня, координаты и уведомления Rain, остальное — общие карточки в дизайне Rain ([ADR-0084](ADR/0084-rain-hud-layout.md)) |
+| Pulse HUD | `hud-style` | `_pulse_ref/PulseVisuals-1.21.11/` | раскладка `style6` в `hud-style1`: карточки Hot Keys, Potions, Cooldowns и остров водяного знака Pulse, остальное — общие карточки в дизайне Pulse ([ADR-0082](ADR/0082-pulse-hud-layout.md)) |
+| Pulse функции | варианты существующих функций | `_pulse_ref/PulseVisuals-1.21.11/` | вариант или режим `STYLE6` («Pulse») в 19 функциях Kuruma: соотношение сторон, шляпа, хитбоксы, цвет удара, обводка блока, прицел, пузыри, частицы, круги прыжка, след, таб, время и погода, свободный взгляд, броня, зум, чат, твики, тотемы ([ADR-0100](ADR/0100-pulse-in-existing-features.md)) |
+| Pulse GUI | `gui-style` | `_pulse_ref/PulseVisuals-1.21.11/` | раскладка `style6`: панель 411×243,5, переносимый док страниц, сетка карточек, настройки во всплывающих окнах; пресет дизайна `STYLE6` для всех раскладок ([ADR-0081](ADR/0081-pulse-dock-layout.md)) |
+| Linken GUI | `gui-style` | `_linken_ref/linkenvisuals-2.0/` | раскладка `style5` с нижним доком, сеткой карточек и панелью настроек ([ADR-0076](ADR/0076-linken-layouts.md)); раскладка `style5_panel` с колонкой на категорию и настройками внутри колонки ([ADR-0079](ADR/0079-linken-panel-layout.md)) |
+| Linken HUD | `hud-style` | тот же снимок | раскладка `style5` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)); восемь стилей и три формы панелей дизайна Linken во всех раскладках HUD ([ADR-0080](ADR/0080-linken-hud-styles.md)) |
+| Rain GUI | `gui-style` | `_rain_ref/RainVisuals/` | раскладка `style7`: окно 425×250 с боковой панелью страниц, карточки модулей в две колонки с настройками внутри; пресет дизайна `STYLE7` для всех раскладок ([ADR-0083](ADR/0083-rain-layout.md)) |
+| Rain HUD | `hud-style` | `_rain_ref/RainVisuals/` | раскладка `style7` в `hud-style1`: карточка Rain для KeyBinds, Potions и Cooldowns, водяной знак, цель, броня, координаты и уведомления Rain, остальное — общие карточки в дизайне Rain ([ADR-0084](ADR/0084-rain-hud-layout.md)) |
 | Mio GUI и HUD | `gui-style`, `hud-style` | `_mio_ref/mio-sources/` | в плане, только визуальные части |
 
 Classic GUI уже есть в Kuruma по уточнению владельца.
@@ -44,9 +68,8 @@ Classic GUI уже есть в Kuruma по уточнению владельца
 
 Заглушка — каталог `modules/_planned/<модуль>/README.md` с источником и планом. В сборку
 (`modules.json`) модуль попадает только когда стиль рисует хотя бы меню или все элементы HUD,
-чтобы в выборе стилей не было пустого пункта. Имена модулей: `gui-strange-legacy`,
-`hud-strange-legacy`, `gui-strange-beta`, `hud-strange`, `gui-linken`, `gui-pulse`,
-`gui-rain`.
+чтобы в выборе стилей не было пустого пункта. Имена модулей — по номеру стиля
+(`gui-style<N>`, `hud-style<N>`, ADR-0085); таблица «номер → источник → модуль» — ниже.
 
 Правила те же, что для SOUP: код не копируется, переносятся внешний вид и поведение, своим кодом;
 ассеты (текстуры, шрифты, звуки) — с записью в `THIRD_PARTY_NOTICES.md`. Лицензии обоих

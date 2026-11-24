@@ -1,0 +1,55 @@
+# Code provenance (Docs/009 §2, ADR-0111), checked by `gradlew verifyProvenance` (part of `check`).
+#
+# Module code (Java, Kotlin, GLSL) is compared with the reference projects below, by normalised
+# lines and by token structure with identifiers replaced (dev.kuruma.gradle.CodeProvenance).
+# The references are read from ../refs, ../Kuruma_References or -Pkuruma.references=<dir>, else
+# from the git ref codex/references; the forbidden branches from git. What is not on the machine
+# is reported once as not checked.
+
+# reference <name> <dir:path in the references tree | git:branch> <forbid|allow> <why>
+reference soup     dir:_soup_ref     forbid SOUP-1.0 licence, view only; owner: no SOUP code
+reference dento    dir:_dento_ref    forbid System DLC by DENTO, all rights reserved (placeholder licence); owner: behaviour and formulas only
+reference strange  dir:_strange_ref  forbid Strange Legacy all rights reserved (2.0 snapshot says MIT); owner: behaviour, formulas and assets only
+reference linken   dir:_linken_ref   forbid All-Rights-Reserved in its fabric.mod.json
+reference pulse    dir:_pulse_ref    forbid all rights reserved in its fabric.mod.json
+reference mio      dir:_mio_ref      forbid decompiled cheat client; owner: read only
+reference rain     dir:_rain_ref     allow  CC0-1.0 in its fabric.mod.json; counted for boilerplate, never a violation
+reference legacy   git:legacy        forbid Holo RECODE; owner: no code
+reference limbo    git:limbo         forbid the failed 1.21.11 attempt; owner: no code
+
+# Runs of `gram` tokens; a stretch is `stretch` tokens or more of consecutive runs found in one
+# reference file. A module file copies a reference file when `structure` distinct runs lie in
+# such stretches, or when `lines` of its lines (and `lineshare` of them) occur there verbatim.
+# Runs and lines found in `commonprojects` projects or more are boilerplate.
+threshold gram 24
+threshold stretch 60
+threshold structure 100
+threshold lines 15
+threshold lineshare 0.25
+threshold commonprojects 3
+
+# allow <module file> <project:reference file> <why it is not a copy of their code>
+# debt  <module file> <project:reference file> <what is still to be rewritten>   (warned on every build)
+
+# The dual Kawase upsample as published (M. Bjørge, "Bandwidth-Efficient Rendering", ARM,
+# SIGGRAPH 2015): eight taps, sides at twice the offset, diagonals weighted 2, over 12. The
+# reference prints the same published sample; there is no shorter way to write the taps.
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/glass_up.fsh strange:_strange_ref/legacy-hud/src/client/resources/assets/strange/shaders/core/kawase_up.fsh the published dual Kawase upsample (Bjørge, ARM 2015), not the reference's code
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/world_glow_line.vsh pulse:_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/glow_line.vsh both widen lines as vanilla rendertype_lines.vsh (Mojang) does, plus a halo margin; 1 of 42 lines alike
+
+# Copies found on 2026-11-24 (ADR-0111), still to be rewritten from the behaviour with proof that
+# the result is unchanged. Each build warns about every line here.
+debt modules/core/src/main/java/dev/kuruma/core/client/WavPlayer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/utils/other/SoundPlayer.java follows SoundPlayer line for line (Clip, gain, close on STOP)
+debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java limbo:modules/features-client/src/main/java/dev/kuruma/features/client/handtweaks/HandTweaksFeature.java structure of the limbo class kept
+debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/interfaces/SwingAnimation.java swing transforms in the reference's order and form
+debt modules/features-client/src/main/java/dev/kuruma/features/client/SmoothCameraFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/other/SmoothCamera.java the reference's fields and update steps
+debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/CursorParticlesFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/interfaces/CursorParticles.java particle update and drawing as in the reference
+debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/GhostFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/Ghost.java the reference's ghost loop
+debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2BlockOutline.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/BlockOutline.java the reference's outline drawing
+debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Fireflies.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/FireFly.java the reference's firefly class with its fields and steps
+debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2KillEffect.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/KillEffect.java the reference's kill effect
+debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Trails.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/Trails.java the reference's trail building
+debt modules/features-world/src/main/java/dev/kuruma/features/world/GpsRoute.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's route steps
+debt modules/hud-style1/src/main/java/dev/kuruma/hud/style1/GpsRenderer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's arrow drawing
+debt modules/hud-style2/src/main/java/dev/kuruma/hud/style2/GpsRenderer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's arrow drawing
+debt modules/render/src/main/resources/assets/kuruma/shaders/core/cosmos.fsh strange:_strange_ref/legacy-hud/src/client/resources/assets/strange/shaders/core/cosmos_composite.fsh the reference's cosmos shader with renamed functions

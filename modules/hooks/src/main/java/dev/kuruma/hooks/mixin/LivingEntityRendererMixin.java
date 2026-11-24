@@ -10,13 +10,14 @@ import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Binds a known hit to its render snapshot and colours the base model's submission, or fades it (souls). */
+/** Binds a known hit to its render snapshot and colours, flattens or fades (souls) the base model's submission. */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
 
@@ -26,9 +27,17 @@ abstract class LivingEntityRendererMixin {
         HitColor tint = RuntimeBridge.override(OverrideSlots.HIT_COLOR);
         HitColor.Flash flash = tint == null || state.isInvisible || state.isInvisibleToPlayer ? null : tint.forEntity(entity);
         ((HitColorRenderState) state).kuruma$hitColor(flash);
-        if (flash != null && state instanceof AvatarRenderState) {
+        if (flash != null && !flash.solid() && state instanceof AvatarRenderState) {
             state.hasRedOverlay = false;
         }
+    }
+
+    @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getRenderType(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;ZZZ)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+    private RenderType kuruma$solidBody(RenderType type, @Local(argsOnly = true) LivingEntityRenderState state) {
+        HitColor.Flash flash = ((HitColorRenderState) state).kuruma$hitColor();
+        return type == null || flash == null || !flash.solid() || state.isInvisible || state.isInvisibleToPlayer
+            ? type : HitColorRenderState.solidBody();
     }
 
     @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",

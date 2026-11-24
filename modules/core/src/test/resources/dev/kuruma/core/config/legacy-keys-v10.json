@@ -1,0 +1,305 @@
+{
+ "schemaVersion": 10,
+ "styles": {},
+ "features": {
+  "ambientparticles": {
+   "settings": {
+    "style2firefly": 0,
+    "style2world": 1,
+    "style4": 2,
+    "style4color": 3,
+    "style4count": 4,
+    "style4glowalpha": 5,
+    "style4glowsize": 6,
+    "style4lifetime": 7,
+    "style4mode": 8,
+    "style4radius": 9,
+    "style4size": 10
+   }
+  },
+  "aspectratio": {
+   "settings": {
+    "style5ratio": 0
+   }
+  },
+  "blockhighlight": {
+   "settings": {
+    "style5": 0,
+    "style5fill": 1,
+    "style5fillalpha": 2,
+    "style5outlinealpha": 3,
+    "style5palette": 4,
+    "style5shader": 5,
+    "style5shaderspeed": 6,
+    "style2": 7,
+    "style4": 8,
+    "style4corner": 9,
+    "style4fill": 10,
+    "style4fillcolor": 11,
+    "style4linecolor": 12,
+    "style4mode": 13,
+    "style4speed": 14,
+    "style4width": 15
+   }
+  },
+  "chinahat": {
+   "settings": {
+    "style2": 0,
+    "style2alpha": 1,
+    "style2colormode": 2,
+    "style2rotationspeed": 3
+   }
+  },
+  "crosshair": {
+   "settings": {
+    "style2shape": 0
+   }
+  },
+  "fog": {
+   "settings": {
+    "style4": 0,
+    "style4color": 1,
+    "style4density": 2,
+    "style4end": 3,
+    "style4start": 4
+   }
+  },
+  "gps": {
+   "settings": {
+    "style2": 0,
+    "style2color": 1,
+    "style2markersize": 2
+   }
+  },
+  "handsshader": {
+   "settings": {
+    "style2": 0,
+    "style2mode": 1,
+    "style4": 2,
+    "style4animate": 3,
+    "style4blendamount": 4,
+    "style4blur": 5,
+    "style4brightness": 6,
+    "style4color1": 7,
+    "style4color2": 8,
+    "style4distortion": 9,
+    "style4dual": 10,
+    "style4edgeradius": 11,
+    "style4effect": 12,
+    "style4hidehand": 13,
+    "style4liquidstrength": 14,
+    "style4mix": 15,
+    "style4position": 16,
+    "style4solidstrength": 17,
+    "style4speed": 18
+   }
+  },
+  "handtweaks": {
+   "settings": {
+    "style5mainmodel": 0,
+    "style5mainscalex": 1,
+    "style5mainscaley": 2,
+    "style5mainscalez": 3,
+    "style5mainx": 4,
+    "style5mainy": 5,
+    "style5mainz": 6,
+    "style5offmodel": 7,
+    "style5offscalex": 8,
+    "style5offscaley": 9,
+    "style5offscalez": 10,
+    "style5offx": 11,
+    "style5offy": 12,
+    "style5offz": 13,
+    "style5power": 14,
+    "style2size": 15,
+    "style2speed": 16,
+    "style4leftpitch": 17,
+    "style4leftroll": 18,
+    "style4leftsize": 19,
+    "style4leftx": 20,
+    "style4lefty": 21,
+    "style4leftyaw": 22,
+    "style4leftz": 23,
+    "style4mainonly": 24,
+    "style4mirror": 25,
+    "style4model": 26,
+    "style4modelreset": 27,
+    "style4rightpitch": 28,
+    "style4rightroll": 29,
+    "style4rightsize": 30,
+    "style4rightx": 31,
+    "style4righty": 32,
+    "style4rightyaw": 33,
+    "style4rightz": 34,
+    "style4smoothing": 35,
+    "style4strength": 36,
+    "style4viewmodel": 37
+   }
+  },
+  "hitboxes": {
+   "settings": {
+    "style2": 0,
+    "style2color": 1,
+    "style2mode": 2,
+    "style4": 3,
+    "style4duration": 4,
+    "style4fade": 5,
+    "style4friend": 6,
+    "style4hover": 7,
+    "style4hovercolor": 8,
+    "style4impact": 9,
+    "style4impactcolor": 10,
+    "style4player": 11
+   }
+  },
+  "hitbubbles": {
+   "settings": {
+    "style2": 0,
+    "style2color": 1,
+    "style2render": 2,
+    "style2texture": 3
+   }
+  },
+  "hitparticles": {
+   "settings": {
+    "style2": 0,
+    "style2attack": 1,
+    "style2color": 2,
+    "style2size": 3,
+    "style2style": 4,
+    "style2throw": 5,
+    "style2type": 6,
+    "style4": 7,
+    "style4color": 8,
+    "style4count": 9,
+    "style4fade": 10,
+    "style4gravity": 11,
+    "style4lifetime": 12,
+    "style4rainbow": 13,
+    "style4size": 14,
+    "style4spread": 15
+   }
+  },
+  "jumpcircles": {
+   "settings": {
+    "style2": 0,
+    "style2accent": 1,
+    "style2color": 2,
+    "style2radius": 3,
+    "style4": 4,
+    "style4appear": 5,
+    "style4count": 6,
+    "style4disappear": 7,
+    "style4duration": 8,
+    "style4glow": 9,
+    "style4lifetime": 10,
+    "style4mode": 11,
+    "style4radius": 12,
+    "style4rainbow": 13,
+    "style4size": 14,
+    "style4speed": 15,
+    "style4starcolor": 16,
+    "style4wavecolor": 17,
+    "style4width": 18
+   }
+  },
+  "killeffect": {
+   "settings": {
+    "style2": 0,
+    "style2amount": 1,
+    "style2color": 2,
+    "style2size": 3
+   }
+  },
+  "nofire": {
+   "settings": {
+    "style4": 0,
+    "style4attackindicator": 1,
+    "style4bossbars": 2,
+    "style4bubbles": 3,
+    "style4cleanhud": 4,
+    "style4effects": 5,
+    "style4fire": 6,
+    "style4hurt": 7,
+    "style4nausea": 8,
+    "style4playerglow": 9,
+    "style4precipitation": 10,
+    "style4scoreboard": 11,
+    "style4vignette": 12,
+    "style4walkbob": 13
+   }
+  },
+  "skycolor": {
+   "settings": {
+    "style5color": 0
+   }
+  },
+  "tablist": {
+   "settings": {
+    "style4animation": 0,
+    "style4animationspeed": 1,
+    "style4highlight": 2
+   }
+  },
+  "targetrender": {
+   "settings": {
+    "style2": 0,
+    "style2color": 1,
+    "style2cubes": 2,
+    "style2ghostcount": 3,
+    "style2ghosts": 4,
+    "style2mode": 5,
+    "style4color": 6,
+    "style4fadestart": 7,
+    "style4ghosts": 8,
+    "style4ghostspeed": 9,
+    "style4hitcolor": 10,
+    "style4hitduration": 11,
+    "style4hitflash": 12,
+    "style4rainbow": 13,
+    "style4texture": 14
+   }
+  },
+  "theme": {
+   "settings": {
+    "style3menuclose": 0,
+    "style5hud": 1,
+    "style5hudshape": 2,
+    "style5hudstyle": 3,
+    "style4panelcustom": 4,
+    "style4panels": 5
+   }
+  },
+  "time": {
+   "settings": {
+    "style4ticks": 0
+   }
+  },
+  "trails": {
+   "settings": {
+    "style2": 0,
+    "style2color": 1,
+    "style2colors": 2,
+    "style2mode": 3,
+    "style4color": 4,
+    "style4fadespeed": 5,
+    "style4gravity": 6,
+    "style4height": 7,
+    "style4lifetime": 8,
+    "style4minspeed": 9,
+    "style4pearls": 10,
+    "style4rainbow": 11,
+    "style4size": 12,
+    "style4spawnrate": 13,
+    "style4spread": 14,
+    "style4trail": 15
+   }
+  },
+  "zoom": {
+   "settings": {
+    "style5smoothness": 0,
+    "style5strength": 1
+   }
+  }
+ }
+}

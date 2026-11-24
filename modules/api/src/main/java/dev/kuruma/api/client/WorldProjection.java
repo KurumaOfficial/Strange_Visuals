@@ -24,6 +24,16 @@ public interface WorldProjection {
         return false;
     }
 
+    /**
+     * Copies the last world frame's camera-relative view-projection matrix (projection times view)
+     * and the camera position it was drawn from, for screen effects that reproject pixels.
+     *
+     * @return {@code false}, leaving both untouched, before a world frame has been drawn
+     */
+    default boolean lastFrame(org.joml.Matrix4f viewProjection, org.joml.Vector3d camera) {
+        return false;
+    }
+
     /** Called by the hooks module as the world starts drawing, with that frame's matrices. */
     void frame(org.joml.Matrix4f view, org.joml.Matrix4f projection, net.minecraft.world.phys.Vec3 camera);
 }

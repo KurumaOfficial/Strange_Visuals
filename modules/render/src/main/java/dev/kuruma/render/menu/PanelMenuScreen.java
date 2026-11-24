@@ -32,7 +32,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The panel layout of Linken's click menu (its {@code UI} module, GUI style {@code Panel}): a
+ * The panel layout of style 5's click menu (its {@code UI} module, GUI style {@code Panel}): a
  * column per category, 120 wide and 4 apart, centred on the screen with its top 125 above the
  * centre; a category's features as rows 20 high under a header 20 high in a column 250 high; the
  * feature's settings slide in over the list in the same column, under a "&lt; name" back label;

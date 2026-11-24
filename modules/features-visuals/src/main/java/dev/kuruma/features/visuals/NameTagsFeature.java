@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
 
-/** System's nameplate appearance, using visible players and equipment already in the render state. */
+/** Style 4's nameplate appearance, using visible players and equipment already in the render state. */
 public final class NameTagsFeature extends Feature implements PlayerNameplates {
 
     private static final double MAX_DISTANCE_SQ = 64.0 * 64.0;

@@ -32,7 +32,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.lwjgl.glfw.GLFW;
 
-/** Shared catalog, inspector and utility pages for the Beta and Linken layouts. */
+/** Shared catalog, inspector and utility pages for the style 3 and style 5 layouts. */
 public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
 
     private static final int STEP = 26;
@@ -44,9 +44,9 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     private static final List<Page> NAVIGATION = List.of(Page.FEATURES, Page.THEMES, Page.FRIENDS, Page.CONFIGS);
 
     public enum Layout {
-        BETA(496, 271, 122, 1, 181, 22, 4, new Panel(8, 44, 181, 193), new Panel(8, 243, 181, 20),
+        STYLE3(496, 271, 122, 1, 181, 22, 4, new Panel(8, 44, 181, 193), new Panel(8, 243, 181, 20),
             new Panel(207, 49, 226, 209), new Panel(201, 40, 247, 223)),
-        LINKEN(552, 298, 210, 2, 138, 36, 7, new Panel(12, 70, 283, 176), new Panel(12, 39, 283, 20),
+        STYLE5(552, 298, 210, 2, 138, 36, 7, new Panel(12, 70, 283, 176), new Panel(12, 39, 283, 20),
             new Panel(312, 49, 225, 197), new Panel(305, 39, 235, 207));
 
         final int width;
@@ -223,7 +223,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             Draw.blurred(graphics, 0, 0, layout.width, layout.height, 8);
         }
         paint.panel(0, 0, layout.width, layout.height, 10, paint.bg());
-        if (layout == Layout.LINKEN) {
+        if (layout == Layout.STYLE5) {
             paint.rect(12, 9, 25, 21, 6, paint.accent());
             Draw.sprite(graphics, BrandMark.GUI, 17, 12, 15, 15, paint.bg() | 0xFF000000);
             paint.fittedText(12, clientName(), 45, 23, navX(0) - 59, paint.text());
@@ -255,7 +255,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     }
 
     private void drawCategories() {
-        if (layout == Layout.BETA) {
+        if (layout == Layout.STYLE3) {
             paint.rect(467, 12, 14, 14, 4, paint.accent());
             Draw.sprite(paint.graphics(), BrandMark.GUI, 468, 13, 12, 12, paint.bg() | 0xFF000000);
         } else {
@@ -269,22 +269,22 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             boolean active = kind == category && search.text().isBlank();
             boolean over = hover(x, y, chipWidth, 22);
             paint.panel(x, y, chipWidth, 22, 5, MenuPaint.alpha(paint.main(), active || over ? 228 : 114));
-            String label = layout == Layout.BETA ? RAIL_MARKS.get(kind.ordinal()) : lang(kind.nameKey());
+            String label = layout == Layout.STYLE3 ? RAIL_MARKS.get(kind.ordinal()) : lang(kind.nameKey());
             float size = dev.kuruma.render.Fonts.fitSize(8, paint.measure(8, label), chipWidth - 8);
             centered(size, label, x + chipWidth / 2f, y + 14, active ? paint.accent() : paint.text());
         }
     }
 
     private int categoryX(int index) {
-        return layout == Layout.BETA ? RAIL_X : 17 + index * (categoryWidth() + 4);
+        return layout == Layout.STYLE3 ? RAIL_X : 17 + index * (categoryWidth() + 4);
     }
 
     private int categoryY(int index) {
-        return layout == Layout.BETA ? RAIL_TOP + index * RAIL_STEP : 259;
+        return layout == Layout.STYLE3 ? RAIL_TOP + index * RAIL_STEP : 259;
     }
 
     private int categoryWidth() {
-        return layout == Layout.BETA ? RAIL_WIDTH : (layout.width - 30) / Math.max(1, categories.size()) - 4;
+        return layout == Layout.STYLE3 ? RAIL_WIDTH : (layout.width - 30) / Math.max(1, categories.size()) - 4;
     }
 
     private void drawFeatures() {
@@ -327,7 +327,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             cardNames.put(feature, name);
         }
         paint.text(8, name, x + 8, y + 14, paint.text());
-        if (layout == Layout.LINKEN && feature.bindable()) {
+        if (layout == Layout.STYLE5 && feature.bindable()) {
             int bind = catalog.bind(feature.id());
             if (bind != KeyBindSetting.UNBOUND) {
                 paint.fittedText(6, SettingRows.keyName(bind), x + 8, y + 27, layout.cardWidth - 16,
@@ -725,7 +725,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     public void onClose() {
         if (closingAt == 0) {
             closingAt = System.nanoTime();
-            shatterClose = layout == Layout.BETA && context.theme().menuClose() == MenuClose.SHATTER;
+            shatterClose = layout == Layout.STYLE3 && context.theme().menuClose() == MenuClose.SHATTER;
             settings.release();
         }
     }

@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.ScreenOverlay;
@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Strange Visuals' Cursor Particles: in every screen, moving the mouse leaves round dots along its
+ * Style 2's Cursor Particles: in every screen, moving the mouse leaves round dots along its
  * path that drift, fade in quickly and out slowly, and shrink. Their colour is the chosen one, a
  * rainbow, or - by default - a shader theme's two colours waving over time and place.
  */
@@ -58,8 +58,8 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
     private final FloatSetting speed = settings().floating("speed", 1.0f, 0.3f, 3.0f);
     private final BooleanSetting rainbow = settings().bool("rainbow", false);
     private final BooleanSetting shaderColors = settings().bool("shadercolors", true);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme =
-        settings().when(() -> shaderColors.get()).enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final EnumSetting<Style2ShaderTheme> shaderTheme =
+        settings().when(() -> shaderColors.get()).enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
     private final ColorSetting color = settings().color("color", 0xFF8CD2FF);
 
     private final ArrayDeque<Particle> particles = new ArrayDeque<>();

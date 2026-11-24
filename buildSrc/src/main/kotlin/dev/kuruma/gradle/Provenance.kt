@@ -8,7 +8,7 @@ import java.security.MessageDigest
  * forbidden branches `limbo` and `legacy`.
  *
  * Files are compared by their git blob id, computed here so that uncommitted changes are checked
- * too. Binary assets transferred from SOUP (images, fonts, sounds) are recorded in
+ * too. Binary assets transferred from style 1 (images, fonts, sounds) are recorded in
  * `Docs/THIRD_PARTY_NOTICES.md` and reviewed there; every other file - code, shaders, metadata,
  * build scripts - must be original.
  */

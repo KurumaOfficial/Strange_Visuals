@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.ColorCycles;
@@ -40,7 +40,7 @@ import org.joml.Vector3f;
  * dropped the fraction, so 1.5 s lasted 1 s), and each point is where the player was, not slid
  * along its piece by the frame's partial tick, which made the whole ribbon shimmer.
  *
- * <p>Or Strange Visuals' Trails for the player ({@link StrangeTrails}): cube pictures with blooms, or a
+ * <p>Or style 2's Trails for the player ({@link Style2Trails}): cube pictures with blooms, or a
  * glowing strip along the path (ADR-0025).
  */
 public final class TrailsFeature extends Feature implements WorldRender.Listener {
@@ -55,16 +55,18 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Style { SOLID, FADED, INVERT }
 
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
 
     private static final WorldTexture SPARK = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final float SPARK_HALF = 0.6f;
     private static final double MAX_DISTANCE_SQR = 64 * 64;
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
-    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
-    private final GroupSetting colors = settings().when(soup).group("colors");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final WalkTrail walkTrail = new WalkTrail(settings(), () -> variant.value() == Variant.STYLE6,
+        () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
+    private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
+    private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
+    private final GroupSetting colors = settings().when(style1).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", ColorCount.class, ColorCount.SOLO);
@@ -72,62 +74,62 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
     private final EnumSetting<ColorAnimation> colorAnimation = settings().in(colors).when(this::custom)
         .enumValue("coloranimation", ColorAnimation.class, ColorAnimation.WAVE);
-    private final GroupSetting render = settings().when(soup).group("render");
+    private final GroupSetting render = settings().when(style1).group("render");
     private final EnumSetting<Players> players = settings().in(render).enumValue("players", Players.class, Players.TRAIL);
     private final BooleanSetting friendTrails = settings().in(render).when(() -> players.value() != Players.NONE)
         .bool("friends", false);
     private final BooleanSetting onlyF5 = settings().in(render).when(this::ribbon).bool("onlyf5", false);
-    private final GroupSetting styleGroup = settings().when(() -> soup.getAsBoolean() && ribbon()).group("stylegroup");
+    private final GroupSetting styleGroup = settings().when(() -> style1.getAsBoolean() && ribbon()).group("stylegroup");
     private final EnumSetting<Style> style = settings().in(styleGroup).enumValue("style", Style.class, Style.SOLID);
     private final BooleanSetting renderHalf = settings().in(styleGroup).bool("renderhalf", false);
     private final FloatSetting alphaFactor = settings().in(styleGroup).when(() -> style.value() == Style.INVERT)
         .floating("alphafactor", 50, 0, 100);
     private final FloatSetting trailAlpha = settings().in(styleGroup).floating("alpha", 100, 0, 100);
-    private final GroupSetting dimensions = settings().when(() -> soup.getAsBoolean() && ribbon()).group("dimensions");
+    private final GroupSetting dimensions = settings().when(() -> style1.getAsBoolean() && ribbon()).group("dimensions");
     private final FloatSetting down = settings().in(dimensions).floating("down", 0, -1, 1);
     private final FloatSetting height = settings().in(dimensions).floating("height", 100, 10, 100);
     private final FloatSetting duration = settings().in(dimensions).floating("duration", 1.5f, 1, 4);
     private final BooleanSetting debugLines = settings().in(dimensions).bool("debuglines", false);
     private final FloatSetting lineWidth = settings().in(dimensions).when(debugLines::get).floating("linewidth", 3, 1.5f, 5);
-    // Strange Visuals' Trails, with its defaults.
-    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
-    private final EnumSetting<StrangeTrails.Mode> strangeMode = settings().in(strangeGroup)
-        .enumValue("strangemode", StrangeTrails.Mode.class, StrangeTrails.Mode.PARTICLES);
-    private final java.util.function.BooleanSupplier strangeParticles = () -> strangeMode.value() == StrangeTrails.Mode.PARTICLES;
-    private final java.util.function.BooleanSupplier strangeStrip = () -> strangeMode.value() == StrangeTrails.Mode.STRIP;
-    private final dev.kuruma.api.setting.ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
-    private final EnumSetting<StrangeTrails.Colors> strangeColors = settings().in(strangeGroup)
-        .enumValue("strangecolors", StrangeTrails.Colors.class, StrangeTrails.Colors.CLIENT);
-    private final BooleanSetting shaderColors = settings().in(strangeGroup).bool("shadercolors", false);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaderColors::get)
-        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
-    private final FloatSetting dashLength = settings().in(strangeGroup).when(strangeParticles).floating("dashlength", 0.75f, 0.5f, 1.5f);
-    private final FloatSetting dashSize = settings().in(strangeGroup).when(strangeParticles).floating("dashsize", 8.0f, 5.0f, 10.0f);
-    private final FloatSetting smoothing = settings().in(strangeGroup).floating("smoothing", 0.2f, 0.1f, 0.5f);
-    private final BooleanSetting lighting = settings().in(strangeGroup).when(strangeParticles).bool("lighting", true);
-    private final BooleanSetting firstPerson = settings().in(strangeGroup).bool("firstperson", true);
-    private final FloatSetting stripHeight = settings().in(strangeGroup).when(strangeStrip).floating("stripheight", 1.0f, 0.6f, 1.3f);
-    private final FloatSetting stripLength = settings().in(strangeGroup).when(strangeStrip).floating("striplength", 12.0f, 3.0f, 40.0f);
-    private final FloatSetting stripAlpha = settings().in(strangeGroup).when(strangeStrip).floating("stripalpha", 80, 10, 100);
-    private final FloatSetting stripLifetime = settings().in(strangeGroup).when(strangeStrip).floating("striplifetime", 3.5f, 1.0f, 10.0f);
-    private final BooleanSetting stripOutline = settings().in(strangeGroup).when(strangeStrip).bool("stripoutline", true);
-    private final StrangeTrails strangeTrails = new StrangeTrails();
-    private final GroupSetting systemGroup = settings().when(this::system).group("systemtrail");
-    private final BooleanSetting systemRainbow = settings().in(systemGroup).bool("systemrainbow", false);
-    private final ColorSetting systemColor = settings().in(systemGroup).when(() -> !systemRainbow.get())
-        .color("systemcolor", 0xFF78B3FF);
-    private final IntSetting spawnRate = settings().in(systemGroup).integer("systemspawnrate", 5, 1, 15);
-    private final FloatSetting particleSize = settings().in(systemGroup).floating("systemsize", 0.25f, 0.05f, 0.5f, 2);
-    private final FloatSetting lifetime = settings().in(systemGroup).floating("systemlifetime", 1f, 0.5f, 3f, 1);
-    private final FloatSetting spread = settings().in(systemGroup).floating("systemspread", 0.15f, 0.01f, 0.3f, 2);
-    private final FloatSetting gravity = settings().in(systemGroup).floating("systemgravity", 0.01f, 0f, 0.03f, 3);
-    private final FloatSetting fadeSpeed = settings().in(systemGroup).floating("systemfadespeed", 1.5f, 0.3f, 2f, 1);
-    private final FloatSetting minSpeed = settings().in(systemGroup).floating("systemminspeed", 0.05f, 0f, 0.3f, 2);
-    private final FloatSetting spawnHeight = settings().in(systemGroup).floating("systemheight", 0.3f, 0f, 2f, 1);
+    // Style 2's Trails, with its defaults.
+    private final GroupSetting style2Group = settings().when(style2).group("style2");
+    private final EnumSetting<Style2Trails.Mode> style2Mode = settings().in(style2Group)
+        .enumValue("style2mode", Style2Trails.Mode.class, Style2Trails.Mode.PARTICLES);
+    private final java.util.function.BooleanSupplier style2Particles = () -> style2Mode.value() == Style2Trails.Mode.PARTICLES;
+    private final java.util.function.BooleanSupplier style2Strip = () -> style2Mode.value() == Style2Trails.Mode.STRIP;
+    private final dev.kuruma.api.setting.ColorSetting style2Color = settings().in(style2Group).color("style2color", 0xFF83A6E8);
+    private final EnumSetting<Style2Trails.Colors> style2Colors = settings().in(style2Group)
+        .enumValue("style2colors", Style2Trails.Colors.class, Style2Trails.Colors.CLIENT);
+    private final BooleanSetting shaderColors = settings().in(style2Group).bool("shadercolors", false);
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().in(style2Group).when(shaderColors::get)
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final FloatSetting dashLength = settings().in(style2Group).when(style2Particles).floating("dashlength", 0.75f, 0.5f, 1.5f);
+    private final FloatSetting dashSize = settings().in(style2Group).when(style2Particles).floating("dashsize", 8.0f, 5.0f, 10.0f);
+    private final FloatSetting smoothing = settings().in(style2Group).floating("smoothing", 0.2f, 0.1f, 0.5f);
+    private final BooleanSetting lighting = settings().in(style2Group).when(style2Particles).bool("lighting", true);
+    private final BooleanSetting firstPerson = settings().in(style2Group).bool("firstperson", true);
+    private final FloatSetting stripHeight = settings().in(style2Group).when(style2Strip).floating("stripheight", 1.0f, 0.6f, 1.3f);
+    private final FloatSetting stripLength = settings().in(style2Group).when(style2Strip).floating("striplength", 12.0f, 3.0f, 40.0f);
+    private final FloatSetting stripAlpha = settings().in(style2Group).when(style2Strip).floating("stripalpha", 80, 10, 100);
+    private final FloatSetting stripLifetime = settings().in(style2Group).when(style2Strip).floating("striplifetime", 3.5f, 1.0f, 10.0f);
+    private final BooleanSetting stripOutline = settings().in(style2Group).when(style2Strip).bool("stripoutline", true);
+    private final Style2Trails style2Trails = new Style2Trails();
+    private final GroupSetting style4Group = settings().when(this::style4).group("style4trail");
+    private final BooleanSetting style4Rainbow = settings().in(style4Group).bool("style4rainbow", false);
+    private final ColorSetting style4Color = settings().in(style4Group).when(() -> !style4Rainbow.get())
+        .color("style4color", 0xFF78B3FF);
+    private final IntSetting spawnRate = settings().in(style4Group).integer("style4spawnrate", 5, 1, 15);
+    private final FloatSetting particleSize = settings().in(style4Group).floating("style4size", 0.25f, 0.05f, 0.5f, 2);
+    private final FloatSetting lifetime = settings().in(style4Group).floating("style4lifetime", 1f, 0.5f, 3f, 1);
+    private final FloatSetting spread = settings().in(style4Group).floating("style4spread", 0.15f, 0.01f, 0.3f, 2);
+    private final FloatSetting gravity = settings().in(style4Group).floating("style4gravity", 0.01f, 0f, 0.03f, 3);
+    private final FloatSetting fadeSpeed = settings().in(style4Group).floating("style4fadespeed", 1.5f, 0.3f, 2f, 1);
+    private final FloatSetting minSpeed = settings().in(style4Group).floating("style4minspeed", 0.05f, 0f, 0.3f, 2);
+    private final FloatSetting spawnHeight = settings().in(style4Group).floating("style4height", 0.3f, 0f, 2f, 1);
     private final PearlTrail pearls = new PearlTrail(settings());
-    private final SystemParticles systemTrail = new SystemParticles(1500);
-    private LocalPlayer systemPlayer;
-    private ClientLevel systemLevel;
+    private final Style4Particles style4Trail = new Style4Particles(1500);
+    private LocalPlayer style4Player;
+    private ClientLevel style4Level;
     private Vec3 priorPosition;
     private dev.kuruma.api.client.Overrides overrides;
 
@@ -144,17 +146,17 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public TrailsFeature() {
         super("trails", FeatureCategory.VISUALS);
-        variant.addListener(ignored -> clearSystemTrail());
+        variant.addListener(ignored -> clearStyle4Trail());
     }
 
-    private boolean system() {
-        return variant.value() == Variant.SYSTEM;
+    private boolean style4() {
+        return variant.value() == Variant.STYLE4;
     }
 
-    private void clearSystemTrail() {
-        systemTrail.clear();
-        systemPlayer = null;
-        systemLevel = null;
+    private void clearStyle4Trail() {
+        style4Trail.clear();
+        style4Player = null;
+        style4Level = null;
         priorPosition = null;
     }
 
@@ -182,9 +184,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         }
         world = null;
         trails.clear();
-        strangeTrails.reset();
-        clearSystemTrail();
+        style2Trails.reset();
+        clearStyle4Trail();
         pearls.clear();
+        walkTrail.clear();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -212,19 +215,26 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.tick(minecraft, limits);
-        if (system()) {
-            tickSystemTrail(minecraft.player, minecraft.level, limits);
+        walkTrail.tick(overrides);
+        if (variant.value() == Variant.STYLE6) {
+            trails.clear();
+            style2Trails.reset();
+            clearStyle4Trail();
+            return;
+        }
+        if (style4()) {
+            tickStyle4Trail(minecraft.player, minecraft.level, limits);
             return;
         }
         if (minecraft.player == null || minecraft.level == null) {
             return;
         }
-        if (strange.getAsBoolean()) {
+        if (style2.getAsBoolean()) {
             trails.clear();
-            strangeTrails.tick(strangeLook());
+            style2Trails.tick(style2Look());
             return;
         }
-        strangeTrails.reset();
+        style2Trails.reset();
         long now = System.currentTimeMillis();
         java.util.List<net.minecraft.world.entity.player.Player> trailed = trailed(minecraft);
         if (players.value() == Players.TAIL) {
@@ -240,21 +250,21 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         forget(trailed);
     }
 
-    private void tickSystemTrail(LocalPlayer player, ClientLevel level, EffectLimits limits) {
-        if (player != systemPlayer || level != systemLevel) {
-            clearSystemTrail();
-            systemPlayer = player;
-            systemLevel = level;
+    private void tickStyle4Trail(LocalPlayer player, ClientLevel level, EffectLimits limits) {
+        if (player != style4Player || level != style4Level) {
+            clearStyle4Trail();
+            style4Player = player;
+            style4Level = level;
         }
         int count = limits.particles(spawnRate.get());
         if (player == null || count == 0) {
-            systemTrail.clear();
+            style4Trail.clear();
             priorPosition = null;
             return;
         }
         Vec3 position = player.position();
         if (priorPosition != null && movedHorizontally(priorPosition, position, minSpeed.get())) {
-            systemTrail.leaveTrail(position, count, spread.get(), gravity.get(), spawnHeight.get());
+            style4Trail.leaveTrail(position, count, spread.get(), gravity.get(), spawnHeight.get());
         }
         priorPosition = position;
     }
@@ -302,15 +312,19 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.render(minecraft, context, limits);
-        if (system()) {
-            if (minecraft.player != null && minecraft.player == systemPlayer && minecraft.level == systemLevel) {
-                systemTrail.render(context, minecraft.gameRenderer.getMainCamera(), lifetime.get(), particleSize.get(),
-                    fadeSpeed.get(), systemColor.get(), systemRainbow.get(), !limits.skipTrailBloom());
+        if (variant.value() == Variant.STYLE6) {
+            walkTrail.render(context);
+            return;
+        }
+        if (style4()) {
+            if (minecraft.player != null && minecraft.player == style4Player && minecraft.level == style4Level) {
+                style4Trail.render(context, minecraft.gameRenderer.getMainCamera(), lifetime.get(), particleSize.get(),
+                    fadeSpeed.get(), style4Color.get(), style4Rainbow.get(), !limits.skipTrailBloom());
             }
             return;
         }
-        if (strange.getAsBoolean()) {
-            strangeTrails.render(context, strangeLook());
+        if (style2.getAsBoolean()) {
+            style2Trails.render(context, style2Look());
             return;
         }
         if (minecraft.player == null || minecraft.level == null || players.value() == Players.NONE) {
@@ -337,9 +351,9 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         }
     }
 
-    private StrangeTrails.Look strangeLook() {
+    private Style2Trails.Look style2Look() {
         var limits = dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides);
-        return new StrangeTrails.Look(strangeMode.value(), strangeColor.get(), strangeColors.value(),
+        return new Style2Trails.Look(style2Mode.value(), style2Color.get(), style2Colors.value(),
             shaderColors.get() ? shaderTheme.value() : null, dashLength.get(), dashSize.get(), smoothing.get(), lighting.get(),
             firstPerson.get(), stripHeight.get(), stripLength.get(), stripAlpha.get(), stripLifetime.get(), stripOutline.get(),
             limits.limitWorldEffects(), limits.skipTrailBloom());

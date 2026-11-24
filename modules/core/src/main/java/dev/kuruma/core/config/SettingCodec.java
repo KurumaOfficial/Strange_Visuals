@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.setting.ActionSetting;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
@@ -281,8 +281,8 @@ public final class SettingCodec {
                 continue;
             }
             repaired |= !id.equals(entry.getKey());
-            StrangeShaderTheme theme = one.get("theme") instanceof JsonPrimitive name && name.isString()
-                ? byName(List.of(StrangeShaderTheme.values()), name.getAsString())
+            Style2ShaderTheme theme = one.get("theme") instanceof JsonPrimitive name && name.isString()
+                ? byName(List.of(Style2ShaderTheme.values()), name.getAsString())
                 : null;
             if (theme == null) {
                 repaired = true;

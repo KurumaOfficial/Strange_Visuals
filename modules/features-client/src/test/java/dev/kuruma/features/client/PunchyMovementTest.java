@@ -43,31 +43,31 @@ final class PunchyMovementTest {
         var feature = new HandTweaksFeature();
         Setting<HandTweaksFeature.ViewModelMode> mode = setting(feature, "viewmodelmode");
         Setting<Boolean> landing = setting(feature, "punchylanding");
-        Setting<Boolean> system = setting(feature, "systemviewmodel");
-        Setting<Float> manualX = setting(feature, "linkenmainx");
+        Setting<Boolean> style4 = setting(feature, "style4viewmodel");
+        Setting<Float> manualX = setting(feature, "style5mainx");
         Setting<HandTweaksFeature.SwingType> swing = setting(feature, "swingtype");
         assertEquals(HandTweaksFeature.ViewModelMode.DEFAULT, mode.value());
         assertFalse(landing.value());
         assertFalse(landing.isVisible());
-        system.set(true);
+        style4.set(true);
         manualX.set(0.75f);
-        swing.set(HandTweaksFeature.SwingType.LINKEN_CLASSIC);
+        swing.set(HandTweaksFeature.SwingType.STYLE5_CLASSIC);
 
         mode.set(HandTweaksFeature.ViewModelMode.PUNCHY);
         assertTrue(landing.isVisible());
         landing.set(true);
-        assertFalse(system.isVisible());
+        assertFalse(style4.isVisible());
         assertFalse(manualX.isVisible());
         assertEquals(1.0f, feature.scale(net.minecraft.world.InteractionHand.MAIN_HAND));
-        assertEquals(HandTweaksFeature.SwingType.LINKEN_CLASSIC, swing.value());
+        assertEquals(HandTweaksFeature.SwingType.STYLE5_CLASSIC, swing.value());
 
-        mode.set(HandTweaksFeature.ViewModelMode.LINKEN);
+        mode.set(HandTweaksFeature.ViewModelMode.STYLE5);
         assertFalse(landing.isVisible());
         assertFalse(manualX.isVisible());
         assertEquals(0.75f, manualX.value());
         mode.set(HandTweaksFeature.ViewModelMode.DEFAULT);
-        assertTrue(system.isVisible());
-        assertTrue(system.value());
+        assertTrue(style4.isVisible());
+        assertTrue(style4.value());
         assertTrue(landing.value());
     }
 

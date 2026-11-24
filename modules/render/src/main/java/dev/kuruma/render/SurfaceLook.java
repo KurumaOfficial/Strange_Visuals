@@ -8,25 +8,25 @@ import net.minecraft.client.gui.GuiGraphics;
 /** Shared drawing choices for layouts that can be styled independently. */
 public enum SurfaceLook {
 
-    SOUP(null, 0),
-    STRANGE(new Palette(0xDD0E0F14, 0xFF202435, 0xFF272B3B, 0xD20E0F14, 0xEE0A0B0E,
+    STYLE1(null, 0),
+    STYLE2(new Palette(0xDD0E0F14, 0xFF202435, 0xFF272B3B, 0xD20E0F14, 0xEE0A0B0E,
         0xFFF5F6FC, 0xFFBEC4D6, 0x647C92C6, 0xFF84D0A5, true), 0xFFAFC6FF),
-    SYSTEM(new Palette(0xFF0D0E10, 0xFF212226, 0xFF292A2D, 0xF40F1012, 0xFA07080A,
+    STYLE4(new Palette(0xFF0D0E10, 0xFF212226, 0xFF292A2D, 0xF40F1012, 0xFA07080A,
         0xFFFFFFFF, 0xFFB3B5BA, 0x706C7077, 0xFF87CAA0, true), 0xFFC4C9D1),
-    LINKEN(new Palette(0xF0162024, 0xFF233439, 0xFF2E4449, 0xE919282C, 0xF0101A1D,
+    STYLE5(new Palette(0xF0162024, 0xFF233439, 0xFF2E4449, 0xE919282C, 0xF0101A1D,
         0xFFEAF6F4, 0xFFB0C7C7, 0x80527A7A, 0xFFA8E6A1, true), 0xFFC0F494),
     /**
-     * Pulse Visuals' click menu: near-black violet surfaces that darken downwards, a hairline
+     * Style 6's click menu: near-black violet surfaces that darken downwards, a hairline
      * edge brightening downwards, lavender-white text and its violet accent (ClickGuiColors).
      */
-    PULSE(new Palette(0xFF111117, 0xFF18181F, 0xFF1E1E28, 0xF0111117, 0xF50D0D11,
+    STYLE6(new Palette(0xFF111117, 0xFF18181F, 0xFF1E1E28, 0xF0111117, 0xF50D0D11,
         0xFFDFDFF3, 0xFF646482, 0xFF1A1A23, 0xFF28A745, true), 0xFF7353FF),
     /**
-     * Rain Visuals' click menu in its default theme ("Классика"): a near-black panel (8, 8, 8),
+     * Style 7's click menu in its default theme ("Классика"): a near-black panel (8, 8, 8),
      * white surfaces at 30 of 255 over it, light grey-blue text (236, 236, 240), grey values
      * (128, 128, 128), hairlines of the text at 0.055 and a white accent ({@code paletteFor}).
      */
-    RAIN(new Palette(0xFF080808, 0xFF252525, 0xFF2B2B2B, 0xF0080808, 0xF5050505,
+    STYLE7(new Palette(0xFF080808, 0xFF252525, 0xFF2B2B2B, 0xF0080808, 0xF5050505,
         0xFFECECF0, 0xFF808080, 0x0EECECF0, 0xFF87CAA0, true), 0xFFFFFFFF);
 
     private final Palette fixedPalette;
@@ -40,12 +40,12 @@ public enum SurfaceLook {
     public static SurfaceLook resolve(DesignPreset chosen, SurfaceLook nativeLook) {
         return switch (chosen) {
             case NATIVE -> nativeLook;
-            case SOUP -> SOUP;
-            case STRANGE -> STRANGE;
-            case SYSTEM -> SYSTEM;
-            case LINKEN -> LINKEN;
-            case PULSE -> PULSE;
-            case RAIN -> RAIN;
+            case STYLE1 -> STYLE1;
+            case STYLE2 -> STYLE2;
+            case STYLE4 -> STYLE4;
+            case STYLE5 -> STYLE5;
+            case STYLE6 -> STYLE6;
+            case STYLE7 -> STYLE7;
         };
     }
 
@@ -62,22 +62,22 @@ public enum SurfaceLook {
     }
 
     public FontFamily font(FontFamily nativeFont) {
-        if (this == PULSE) {
-            // Pulse sets everything in SF Pro Display: its regular face for regular text, medium otherwise.
+        if (this == STYLE6) {
+            // Style 6 sets everything in SF Pro Display: its regular face for regular text, medium otherwise.
             return nativeFont == FontFamily.INTER ? FontFamily.SF_PRO_REGULAR
-                : nativeFont == FontFamily.PULSE_ICONS ? nativeFont : FontFamily.SF_PRO_MEDIUM;
+                : nativeFont == FontFamily.STYLE6_ICONS ? nativeFont : FontFamily.SF_PRO_MEDIUM;
         }
-        return this == STRANGE && nativeFont == FontFamily.INTER ? FontFamily.INTER_MEDIUM : nativeFont;
+        return this == STYLE2 && nativeFont == FontFamily.INTER ? FontFamily.INTER_MEDIUM : nativeFont;
     }
 
     public float width(FontFamily nativeFont, float size, CharSequence text) {
-        return usesSystemFont(text) ? SystemLook.textWidth(size, text) : Fonts.width(font(nativeFont), size, text);
+        return usesStyle4Font(text) ? Style4Look.textWidth(size, text) : Fonts.width(font(nativeFont), size, text);
     }
 
     public void baselineText(GuiGraphics graphics, FontFamily nativeFont, float size, CharSequence text,
                              float x, float y, int color) {
-        if (usesSystemFont(text)) {
-            SystemLook.designText(graphics, size, text, x, y - SdfFont.UNBOUNDED_MEDIUM.ascender * size, color);
+        if (usesStyle4Font(text)) {
+            Style4Look.designText(graphics, size, text, x, y - SdfFont.UNBOUNDED_MEDIUM.ascender * size, color);
         } else {
             Draw.baselineText(graphics, font(nativeFont), size, text, x, y, color);
         }
@@ -85,15 +85,15 @@ public enum SurfaceLook {
 
     public void text(GuiGraphics graphics, FontFamily nativeFont, float size, CharSequence text,
                      float x, float y, int color) {
-        if (usesSystemFont(text)) {
-            SystemLook.designText(graphics, size, text, x, y, color);
+        if (usesStyle4Font(text)) {
+            Style4Look.designText(graphics, size, text, x, y, color);
         } else {
             Draw.text(graphics, font(nativeFont), size, text, x, y, color);
         }
     }
 
-    public boolean usesSystemFont(CharSequence text) {
-        return this == SYSTEM && SystemLook.covers(text);
+    public boolean usesStyle4Font(CharSequence text) {
+        return this == STYLE4 && Style4Look.covers(text);
     }
 
     public void panel(GuiGraphics graphics, float x, float y, float width, float height, float radius,
@@ -103,14 +103,14 @@ public enum SurfaceLook {
 
     public void panel(GuiGraphics graphics, float x, float y, float width, float height,
                       float topLeft, float topRight, float bottomRight, float bottomLeft, int fill, int outline) {
-        if (this == RAIN) {
-            // Rain's boxes: the blurred scene under the colour, a band of the outline inside the edge.
-            RainLook.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill, 1.0f,
+        if (this == STYLE7) {
+            // Style 7's boxes: the blurred scene under the colour, a band of the outline inside the edge.
+            Style7Look.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill, 1.0f,
                 outline, false);
             return;
         }
-        if (this == PULSE) {
-            // Pulse's edge is a half-unit band just outside the box, darker at the top.
+        if (this == STYLE6) {
+            // Style 6's edge is a half-unit band just outside the box, darker at the top.
             int upper = Argb.mix(outline, 0xFF000000, 0.2f) & 0xFFFFFF | outline & 0xFF000000;
             Draw.shape(graphics, x - 0.5f, y - 0.5f, width + 1, height + 1, grow(topLeft), grow(topRight),
                 grow(bottomRight), grow(bottomLeft), 0, 0.5f, upper, upper, outline, outline);
@@ -124,15 +124,15 @@ public enum SurfaceLook {
 
     public void surface(GuiGraphics graphics, float x, float y, float width, float height,
                         float topLeft, float topRight, float bottomRight, float bottomLeft, int fill) {
-        if (this == PULSE) {
-            // Pulse's surfaces fall from (17, 17, 23) at the top to (13, 13, 17) at the bottom.
+        if (this == STYLE6) {
+            // Style 6's surfaces fall from (17, 17, 23) at the top to (13, 13, 17) at the bottom.
             int lower = Argb.mix(fill, 0xFF000000, 0.235f) & 0xFFFFFF | fill & 0xFF000000;
             Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
                 0, 0, fill, fill, lower, lower);
-        } else if (this == RAIN) {
-            RainLook.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill, 0, 0,
+        } else if (this == STYLE7) {
+            Style7Look.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill, 0, 0,
                 false);
-        } else if (this == SYSTEM) {
+        } else if (this == STYLE4) {
             int upper = Argb.mix(fill, 0xFF4D4F54, 0.39f) & 0xFFFFFF | fill & 0xFF000000;
             int lower = Argb.mix(fill, 0xFF030405, 0.45f) & 0xFFFFFF | fill & 0xFF000000;
             Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,

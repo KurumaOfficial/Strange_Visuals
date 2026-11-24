@@ -23,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Linken's rising damage labels for confirmed hits on visible living targets. */
+/** Style 5's rising damage labels for confirmed hits on visible living targets. */
 public final class DamageNumbersFeature extends Feature implements Attacks.Listener, WorldRender.Listener {
 
     private static final long CONFIRMATION_NANOS = 350_000_000L;

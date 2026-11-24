@@ -7,41 +7,72 @@
 `module/modules/{hud,player,render}`, ClickGUI `ui/menu/ClickGuiScreen*`, HUD `ui/hud`,
 главное меню `ui/mainmenu`, эмоции `emote`, точки пути `waypoint`.
 
-## Интерфейс
+**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
+([сводка полноты](../audit/2026-11-24-completeness.md)). В `module/ModuleCatalog` 79 модулей:
+перенесено полностью 24, частично 26, нет 14, вне объёма 15. Вариантов Rain в функциях Kuruma
+пока нет: перенесены раскладки GUI и HUD; остальные строки сопоставлены с общими функциями
+по настройкам. Параллельный перенос агента `port-rain` здесь не учтён.
 
-| Rain | Kuruma | Статус |
+## Перенесено
+
+| Rain | Код Kuruma | Примечание |
 | --- | --- | --- |
-| `ClickGuiScreen` с выпадающими категориями, аватаром и облачными конфигами | стиль GUI `rain` | сделано: раскладка `rain` и дизайн `RAIN` ([ADR-0083](../ADR/0083-rain-layout.md)); облачные конфиги и аккаунты вне объёма; страницы конфигов и друзей Rain — B-RAIN-PAGES, темы Rain — B-RAIN-THEMES |
-| HUD (`HudStyle`, `HudEntry`, анимации интерфейса) | стиль HUD `rain` | сделано для KeyBinds, Potions и Cooldowns ([ADR-0084](../ADR/0084-rain-hud-layout.md)); остальные элементы — B-RAIN-HUD |
-| Главное меню с карточками аккаунтов | стартовые экраны | в плане отдельно, без аккаунтов |
+| ~~`ClickGuiScreen`~~ (окно, боковая панель, карточки в две колонки) | `gui-rain`, пресет дизайна `RAIN` ([ADR-0083](../ADR/0083-rain-layout.md)) | страницы конфигов и друзей — ниже; облачные конфиги и аккаунты вне объёма |
+| ~~HUD: Keybinds, PotionEffects, ItemCooldowns, Watermark, TargetHUD, CoordinatesHUD, Notify~~ | раскладка `rain` в `hud-soup` ([ADR-0084](../ADR/0084-rain-hud-layout.md)); координаты — через `PlayerInfoFeature` | медиа — ниже |
+| ~~AspectRatio, Fullbright, ItemPhysic, ColorSaturation, CustomFog~~ | `AspectRatioFeature`, `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature`, `FogFeature` (дальность, плотность, цвет) | — |
+| ~~BlockOverlay, BodyGlow, ThirdName~~ | `BlockHighlightFeature` (System: цвет, толщина, заливка, переход), `PlayerOutlinesFeature`, `NameTagsFeature` (`showself`) | по настройкам; вид Rain не сверен кадрами |
+| ~~AutoRespawn, ChangeHand, ChatHistory, ChatTranslation, Cooldowns~~ | `AutoRespawnFeature`, `HandTweaksFeature` (`swaphandkey`, `swapafterattack`), `ChatHelperFeature`, `core/client/ChatTranslator` (входящие и отправка), `ItemOverlayFeature` | — |
+| ~~NameProtect, ShulkerHelper, TotemTracker~~ | `NameProtectFeature`, `ShulkerPreviewFeature`, `TotemPopFeature` | ItemScroller удалён решением владельца (автоматизация инвентаря), [ADR-0112](../ADR/0112-owner-decisions-quality-audit.md) |
 
-## Визуальные функции (`render`)
+## Перенесено частично
 
-Есть или сверить: AspectRatio, BlockOverlay (`blockhighlight`), BodyGlow (`playeroutlines`),
-ColorSaturation (`screenfilters`), CustomFog (`fog`), CustomHitBox (`hitboxes`), CustomSky
-(`skycolor`), Fullbright (`bright`), HitBubbles, HitColor, HitParticles, ItemHighliter
-(подсветка хотбара), ItemPhysic, ItemViewModel (`handtweaks`), JumpCircle, NameTags,
-Perspective (`camtweaks`), Predicts (`trajectories`), RenderTweaks (`nofire`/`optimization`),
-ScoreBoard (`scoreboard`), SwingAnimation (`handtweaks`), TargetESP (`targetrender`),
-TimeChanger (`time`), Trails, WorldParticles (`ambientparticles`), Zoom.
+| Rain | Есть в Kuruma | Чего нет |
+| --- | --- | --- |
+| GUI Rain | раскладка `rain` | страницы конфигов и друзей (B-RAIN-PAGES), темы Rain (B-RAIN-THEMES) |
+| ArmorHUD | `ArmorFeature` | переключатель «Отображать прочность» |
+| Saturation | `SaturationFeature` | «Отображать пустоту» |
+| InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь) | анимация хотбара |
+| Interface | `ThemeFeature` | темы Rain |
+| FakePlayer | `FakePlayerFeature` | никнейм |
+| HitSounds | `HitSoundsFeature` (только криты, громкость) | звуки Rain не сверены |
+| Blink («визуальные слепки игрока») | `GhostFeature` | заливка, пунктир, время жизни Rain |
+| CustomHitBox | `HitboxesFeature` | заливка, пунктирная обводка, разрыв, эффект урона, «только игроки» |
+| HitBubbles | `HitBubblesFeature` | вид Rain |
+| HitParticles | `HitParticlesFeature` | режимы «Взрыв/Отскоки», 9 типов Rain, гравитация |
+| HitColor | `HitColorFeature` | «Плавность» |
+| ItemHighliter | `HotBarFeature` (`highlightitems`) | скорость пульсации, прозрачность |
+| ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
+| JumpCircle | `JumpCirclesFeature` (размер, время, появление, уход) | вид Rain |
+| NameTags | `NameTagsFeature` | тени текста |
+| NoFluid | `NoRenderFeature` (`wateroverlay`) | «Под лавой»; снятие подводного тумана вне объёма |
+| Perspective | `CameraTweaksFeature`, `FreeLookFeature` | режим удержания |
+| Predicts | `TrajectoriesFeature` | выбор оружия (арбалет, лук, перл, трезубец) |
+| RenderTweaks | `NoRenderFeature` | тряска рук, «Убрать мобов», «Чёрные сердца» |
+| ScoreBoard | `ScoreboardFeature`, `NoRenderFeature` | «Убрать числа», размер |
+| SwingAnimation | `HandTweaksFeature` | пресет и сила Rain |
+| TimeChanger | `TimeFeature` | тики Dawn и Dusk не сверены |
+| Trails | `TrailsFeature` | стили «Линия» и «Новый» |
+| WorldParticles | `AmbientParticlesFeature` | «Кубы 3D», типы Rain |
+| WayPoint | `GpsFeature` (точки) | размер, клавиши создания и удаления, затухание, метка смерти; авто-метки FunTime вне объёма |
+| Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
 
-Новые-кандидаты: HitWaves (волны от удара), Souls (души из убитых), Menu3D (трёхмерный
-фон меню), Traces, ThirdName (вторая подпись), NoFluid (скрыть жидкость), WayPoint
-(локальные точки пути на экране с проверкой видимости и предела дальности).
-FrameSync — ограничитель кадров, сверить с `optimization`. Blink — проверить: в чит-клиентах
-так называют задержку пакетов, такой вариант вне объёма.
+## Нет в Kuruma
 
-## HUD (`hud`)
+| Rain | Что это | База для переноса |
+| --- | --- | --- |
+| TargetESP | 5 стилей: Кругляшок, Квадрат, Кольцо, Современный, Призраки | `TargetRenderFeature` |
+| HitWaves | волны от удара | `HitBubblesFeature` или новая |
+| Souls | души при смерти и тотеме | `KillEffectFeature` |
+| Traces | визуальные следы ходьбы | `TrailsFeature` |
+| Menu3D | закрытое меню остаётся в мире и гаснет | новая |
+| CustomSky | шейдерное небо: sky, cinematic, nightfall, themed | `SkyColorFeature` |
+| FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
+| MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
+| CommandFix, CrosshairHp, FriendsColor, PickUpLogger, PingInChat, SoundsController | раскладка команд; здоровье у прицела; друзья в цветной броне; журнал подобранного; звук упоминания; громкость отдельных звуков | `chathelper`, `crosshair`, `hitboxes`, `notifications`, `modulesounds` |
+| Главное меню с карточками аккаунтов, эмоции | стартовый экран | B-START без аккаунтов |
 
-Armor, Coordinates, ItemCooldowns, Keybinds, MediaPlayerInfo (решение по медиа), Notify,
-PotionEffects, Saturation, TargetHUD, Watermark — представления Kuruma есть или близки;
-Coordinates — новый элемент. InterfaceAnimation — анимации появления элементов HUD.
-В раскладке `rain` (ADR-0084) по Rain нарисованы Keybinds, PotionEffects, ItemCooldowns, Watermark,
-TargetHUD, Armor, Coordinates (через PlayerInfo) и Notify; медиа ждёт решения по SMTC (B-RAIN-HUD).
+## Вне объёма
 
-## Игрок (`player`)
-
-Почти всё — автоматизация (AutoEat, AutoInvest, AutoResale, ElytraSwap, ItemSwap, FastExp,
-BurHelper, серверные помощники) и вне объёма. Есть в Kuruma или кандидаты: ChatTranslation
-(переводчик чата), ChatHistory, HitSounds, NameProtect, PickUpLogger, PingInChat, ShulkerHelper,
-TotemTracker, FriendsColor, CrosshairHp, SoundsController, ItemScroller, FakePlayer.
+Облачные конфиги и аккаунты; автоматизация и серверные помощники: AutoEat, AutoInvest,
+AutoRecconect, AutoResale, AutoSprint, BurHelper, ElytraSwap, FastExp, FuntimeHelper,
+HwAnarchyHelper, ItemSwap, LockSlot, SearchHelper, ShiftTap, TapeMouse.

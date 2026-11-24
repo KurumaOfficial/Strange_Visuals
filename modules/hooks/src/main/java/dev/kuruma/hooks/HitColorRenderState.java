@@ -2,16 +2,27 @@ package dev.kuruma.hooks;
 
 import dev.kuruma.api.client.HitColor;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.resources.model.EquipmentClientInfo.LayerType;
 
 /** The optional hit colour attached to the entity's render snapshot. */
 public interface HitColorRenderState {
+
+    /** A plain white texture; tinted, it draws a model as one flat colour. */
+    Identifier WHITE = Identifier.fromNamespaceAndPath("kuruma", "textures/misc/white.png");
 
     /** The flash captured when Minecraft extracted this state, or null. */
     HitColor.Flash kuruma$hitColor();
 
     /** Attaches the flash for the living entity represented by this state. */
     void kuruma$hitColor(HitColor.Flash flash);
+
+    /** Translucent entity drawing over the white texture, for a flash that flattens the body. */
+    static RenderType solidBody() {
+        return RenderTypes.entityTranslucent(WHITE);
+    }
 
     /** Uses the exact humanoid snapshot supplied to the visible armor model. */
     static int tintArmor(LayerType layer, Object modelState, int argb) {

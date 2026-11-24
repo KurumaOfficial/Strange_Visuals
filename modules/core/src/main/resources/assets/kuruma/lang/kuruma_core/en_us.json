@@ -1,4 +1,5 @@
 {
+  "client.name.alternate": "Strange",
   "cosmetics.title": "Cosmetics",
   "cosmetics.turn": "Rotate",
   "cosmetics.category.hats": "Hats",
@@ -18,7 +19,7 @@
   "category.mctiers": "MC Tiers",
   "notification.module.enabled": "Module %s - enabled!",
   "notification.module.disabled": "Module %s - disabled!",
-  "message.friend.usage": "Usage: /friend add <name>, /friend remove <name>, /friend list, /friend clear",
+  "message.friend.usage": "Usage: .friend add <name>, .friend remove <name>, .friend list, .friend clear",
   "message.friend.added": "%s is now a friend",
   "message.friend.already": "%s is already a friend or not a name",
   "message.friend.removed": "%s is no longer a friend",
