@@ -27,12 +27,18 @@ final class RainRectElement implements GuiElementRenderState {
     static final int BORDER = 4;
     static final int ACROSS = 8;
     static final int TO_BLACK = 16;
+    /** Rain's HUD mix of the blur, 0.9 ({@code ClickGuiSettings.hudBlurMix}). */
+    static final int MIX_HUD = 32;
+    /** A full mix: the colour alone, the blur only under its transparency. */
+    static final int MIX_FULL = 64;
 
     static final int TOP_LEFT = 1;
     static final int TOP_RIGHT = 2;
     static final int BOTTOM_RIGHT = 4;
     static final int BOTTOM_LEFT = 8;
     static final int ALL = 15;
+    /** With the corners: the corners left out take a second radius, given as the second value. */
+    static final int SECOND_RADIUS = 16;
 
     private static final Matrix3x2fc IDENTITY = new Matrix3x2f();
 

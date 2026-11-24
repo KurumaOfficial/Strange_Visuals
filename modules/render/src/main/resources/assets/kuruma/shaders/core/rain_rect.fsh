@@ -5,8 +5,9 @@
 // its own corner radius; the fill fades out over 0.2 to 1 unit past that edge, a border blends in
 // within its width of the edge (1 - smoothstep(width - 1, width, |d|)). The colour is the four
 // corners mixed across then down. A blurred box mixes the blurred scene (dev.kuruma.render.RainBlur)
-// under its colour by Rain's mix, 0.95, its alpha times the colour's; a textured box shows its
-// texture by the given opacity. Rain draws no other kinds in its click menu.
+// under its colour by Rain's mix (0.95 in its menu, 0.9 in its HUD, 1 for its dots), its alpha
+// times the colour's; a textured box shows its
+// texture by the given opacity. Rain draws no other kinds in its click menu and HUD.
 
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
@@ -27,14 +28,12 @@ flat in vec4 rectFirst;
 flat in vec4 rectSecond;
 flat in float rectSecondFloat;
 flat in float rectBorderWidth;
+flat in float rectMix;
 flat in int rectKind;
 flat in int rectBorder;
 flat in int rectGradient;
 
 out vec4 fragColor;
-
-// Rain's ClickGuiSettings.guiBlurMix() at its default transparency of 0.
-const float BLUR_MIX = 0.95;
 
 float selectRadius(vec2 pos, vec4 radius) {
     return (pos.x > 0.0)
@@ -87,7 +86,7 @@ void main() {
 #ifdef RAIN_SAMPLED
     if (rectKind == 1) {
         vec4 texColor = texture(Sampler0, rectScreen);
-        vec4 baseColor = mix(texColor, gradientColor, BLUR_MIX);
+        vec4 baseColor = mix(texColor, gradientColor, rectMix);
         baseColor.a *= topRight.a;
         fragColor = sd_render(baseColor, borderColor, dist, borderWidth);
     } else {

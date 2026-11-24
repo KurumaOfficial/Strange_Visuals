@@ -9,7 +9,7 @@ import dev.kuruma.api.hud.HudStyleProvider;
 import dev.kuruma.api.service.ServiceRegistry;
 import java.util.List;
 
-/** Contributes the SOUP, Linken and Pulse card HUD layouts. */
+/** Contributes the SOUP, Linken, Pulse and Rain card HUD layouts. */
 public final class SoupHudProvider implements HudStyleProvider {
 
     @Override
@@ -17,7 +17,8 @@ public final class SoupHudProvider implements HudStyleProvider {
         ClientTheme theme = services.require(ClientTheme.class);
         return List.of(new SoupHudStyle(theme, SoupHudStyle.Layout.SOUP),
             new SoupHudStyle(new LinkenTheme(theme), SoupHudStyle.Layout.LINKEN),
-            new SoupHudStyle(new NativeDesign(theme, DesignPreset.PULSE), SoupHudStyle.Layout.PULSE));
+            new SoupHudStyle(new NativeDesign(theme, DesignPreset.PULSE), SoupHudStyle.Layout.PULSE),
+            new SoupHudStyle(new NativeDesign(theme, DesignPreset.RAIN), SoupHudStyle.Layout.RAIN));
     }
 
     /** The theme with {@code native} as the design when the user keeps the layout's own. */

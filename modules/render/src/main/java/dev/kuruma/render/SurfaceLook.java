@@ -103,6 +103,12 @@ public enum SurfaceLook {
 
     public void panel(GuiGraphics graphics, float x, float y, float width, float height,
                       float topLeft, float topRight, float bottomRight, float bottomLeft, int fill, int outline) {
+        if (this == RAIN) {
+            // Rain's boxes: the blurred scene under the colour, a band of the outline inside the edge.
+            RainLook.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill, 1.0f,
+                outline, false);
+            return;
+        }
         if (this == PULSE) {
             // Pulse's edge is a half-unit band just outside the box, darker at the top.
             int upper = Argb.mix(outline, 0xFF000000, 0.2f) & 0xFFFFFF | outline & 0xFF000000;
@@ -123,6 +129,9 @@ public enum SurfaceLook {
             int lower = Argb.mix(fill, 0xFF000000, 0.235f) & 0xFFFFFF | fill & 0xFF000000;
             Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
                 0, 0, fill, fill, lower, lower);
+        } else if (this == RAIN) {
+            RainLook.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, fill, 0, 0,
+                false);
         } else if (this == SYSTEM) {
             int upper = Argb.mix(fill, 0xFF4D4F54, 0.39f) & 0xFFFFFF | fill & 0xFF000000;
             int lower = Argb.mix(fill, 0xFF030405, 0.45f) & 0xFFFFFF | fill & 0xFF000000;

@@ -12,7 +12,7 @@
 | Rain | Kuruma | Статус |
 | --- | --- | --- |
 | `ClickGuiScreen` с выпадающими категориями, аватаром и облачными конфигами | стиль GUI `rain` | сделано: раскладка `rain` и дизайн `RAIN` ([ADR-0083](../ADR/0083-rain-layout.md)); облачные конфиги и аккаунты вне объёма; страницы конфигов и друзей Rain — B-RAIN-PAGES, темы Rain — B-RAIN-THEMES |
-| HUD (`HudStyle`, `HudEntry`, анимации интерфейса) | стиль HUD `rain` | в плане |
+| HUD (`HudStyle`, `HudEntry`, анимации интерфейса) | стиль HUD `rain` | сделано для KeyBinds, Potions и Cooldowns ([ADR-0084](../ADR/0084-rain-hud-layout.md)); остальные элементы — B-RAIN-HUD |
 | Главное меню с карточками аккаунтов | стартовые экраны | в плане отдельно, без аккаунтов |
 
 ## Визуальные функции (`render`)

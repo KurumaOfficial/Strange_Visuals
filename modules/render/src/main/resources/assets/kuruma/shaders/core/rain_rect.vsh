@@ -10,9 +10,10 @@
 //              opacity's bits
 //   UV2        the corner radius's bits
 //   Normal.x   the kind in 127ths: 0 plain, 1 blurred, 2 textured; plus 4 for a border; plus 8 for
-//              a gradient to the second colour across, 16 for a gradient falling to black
-//   Normal.y   the corners that are round in 127ths: 1 top-left, 2 top-right, 4 bottom-right,
-//              8 bottom-left
+//              a gradient to the second colour across, 16 for a gradient falling to black; plus
+//              32 for Rain's HUD mix of the blur (0.9), 64 for a full mix (1)
+//   Normal.y   the corners that take the radius in 127ths: 1 top-left, 2 top-right, 4 bottom-right,
+//              8 bottom-left; plus 16 when the others take a second radius, the second colour's bits
 //   Normal.z   the border width in 127ths of 12.7 units
 
 layout(std140) uniform DynamicTransforms {
@@ -41,6 +42,7 @@ flat out vec4 rectFirst;
 flat out vec4 rectSecond;
 flat out float rectSecondFloat;
 flat out float rectBorderWidth;
+flat out float rectMix;
 flat out int rectKind;
 flat out int rectBorder;
 flat out int rectGradient;
@@ -56,11 +58,12 @@ void main() {
     rectSize = vec2(Position.z, LineWidth);
     float radius = uintBitsToFloat(bitsOf(UV2));
     int corners = int(round(Normal.y * 127.0));
-    // Rain's corner order: x the top-left, y the bottom-left, z the top-right, w the bottom-right.
-    rectRadius = vec4((corners & 1) != 0 ? radius : 0.0, (corners & 8) != 0 ? radius : 0.0,
-        (corners & 2) != 0 ? radius : 0.0, (corners & 4) != 0 ? radius : 0.0);
-    rectFirst = Color;
     uint second = bitsOf(UV1);
+    float other = (corners & 16) != 0 ? uintBitsToFloat(second) : 0.0;
+    // Rain's corner order: x the top-left, y the bottom-left, z the top-right, w the bottom-right.
+    rectRadius = vec4((corners & 1) != 0 ? radius : other, (corners & 8) != 0 ? radius : other,
+        (corners & 2) != 0 ? radius : other, (corners & 4) != 0 ? radius : other);
+    rectFirst = Color;
     rectSecond = vec4(float((second >> 16) & 0xFFu), float((second >> 8) & 0xFFu), float(second & 0xFFu),
         float(second >> 24)) / 255.0;
     rectSecondFloat = uintBitsToFloat(second);
@@ -68,5 +71,7 @@ void main() {
     rectKind = flags & 3;
     rectBorder = (flags & 4) != 0 ? 1 : 0;
     rectGradient = (flags & 8) != 0 ? 1 : (flags & 16) != 0 ? 2 : 0;
+    int mixKind = (flags >> 5) & 3;
+    rectMix = mixKind == 1 ? 0.9 : mixKind == 2 ? 1.0 : 0.95;
     rectBorderWidth = round(Normal.z * 127.0) * 0.1;
 }

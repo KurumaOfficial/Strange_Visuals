@@ -9,6 +9,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.LinkenHudPanel;
+import dev.kuruma.render.RainLook;
 import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -33,6 +34,12 @@ final class HudKit {
             LinkenHudPanel.panel(graphics, SoupPalette.linkenVariant(), x, y, width, height,
                 topLeft > 0 ? radius : 0, topRight > 0 ? radius : 0, bottomRight > 0 ? radius : 0,
                 bottomLeft > 0 ? radius : 0, tint, SoupPalette.lookAccent(), opacity);
+            return;
+        }
+        if (look == SurfaceLook.RAIN) {
+            // Rain's HUD panels: its colour over the blurred scene at its HUD mix, no border.
+            RainLook.blurred(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,
+                Argb.fade(tint, opacity), 0, 0, true);
             return;
         }
         if (look != SurfaceLook.SOUP) {

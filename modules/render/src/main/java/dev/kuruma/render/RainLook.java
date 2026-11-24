@@ -57,6 +57,64 @@ public final class RainLook {
             RainRectElement.BLURRED | RainRectElement.BORDER, color, border, borderWidth);
     }
 
+    /** {@code BLURRED_RECT} at Rain's HUD mix (0.9). */
+    public static void hudBlurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                  int color) {
+        submit(graphics, RainBlur.request(), x, y, width, height, radius, ALL_CORNERS,
+            RainRectElement.BLURRED | RainRectElement.MIX_HUD, color, 0, 0);
+    }
+
+    /** {@code BLURRED_RECT.drawWithBorder} at Rain's HUD mix (0.9). */
+    public static void hudBlurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                  int color, float borderWidth, int border) {
+        submit(graphics, RainBlur.request(), x, y, width, height, radius, ALL_CORNERS,
+            RainRectElement.BLURRED | RainRectElement.MIX_HUD | RainRectElement.BORDER, color, border, borderWidth);
+    }
+
+    /** {@code BLURRED_RECT} at Rain's HUD mix, its top corners {@code top} round and its bottom ones {@code bottom}. */
+    public static void hudBlurred(GuiGraphics graphics, float x, float y, float width, float height, float top,
+                                  float bottom, int color) {
+        submit(graphics, RainBlur.request(), x, y, width, height, top,
+            RainRectElement.TOP_LEFT | RainRectElement.TOP_RIGHT | RainRectElement.SECOND_RADIUS,
+            RainRectElement.BLURRED | RainRectElement.MIX_HUD, color, Float.floatToRawIntBits(bottom), 0);
+    }
+
+    /** {@code BLURRED_RECT} at a full mix: Rain's dots, the colour alone. */
+    public static void fullBlurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                   int color) {
+        submit(graphics, RainBlur.request(), x, y, width, height, radius, ALL_CORNERS,
+            RainRectElement.BLURRED | RainRectElement.MIX_FULL, color, 0, 0);
+    }
+
+    /**
+     * {@code BLURRED_RECT} with a radius for each corner (Rain's per-corner {@code Vector4f}) as
+     * other designs give them: the corners of the larger radius take it and the rest the smaller
+     * one, so one or two radii come through exactly. {@code hud} takes Rain's HUD mix (0.9), its
+     * menu's (0.95) otherwise; a {@code borderWidth} above 0 draws Rain's border band, unless the box
+     * has two radii (Rain has no such box).
+     */
+    public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float topLeft,
+                               float topRight, float bottomRight, float bottomLeft, int color, float borderWidth,
+                               int border, boolean hud) {
+        float large = Math.max(Math.max(topLeft, topRight), Math.max(bottomRight, bottomLeft));
+        float small = Math.min(Math.min(topLeft, topRight), Math.min(bottomRight, bottomLeft));
+        int corners = (topLeft == large ? RainRectElement.TOP_LEFT : 0) | (topRight == large ? RainRectElement.TOP_RIGHT : 0)
+            | (bottomRight == large ? RainRectElement.BOTTOM_RIGHT : 0)
+            | (bottomLeft == large ? RainRectElement.BOTTOM_LEFT : 0);
+        int kind = RainRectElement.BLURRED | (hud ? RainRectElement.MIX_HUD : 0);
+        int second = 0;
+        if (small > 0 && small < large) {
+            corners |= RainRectElement.SECOND_RADIUS;
+            // The second radius takes the place of the border colour, so such a box has no band.
+            second = Float.floatToRawIntBits(small);
+        }
+        if (borderWidth > 0 && (corners & RainRectElement.SECOND_RADIUS) == 0) {
+            kind |= RainRectElement.BORDER;
+            second = border;
+        }
+        submit(graphics, RainBlur.request(), x, y, width, height, large, corners, kind, color, second, borderWidth);
+    }
+
     /** {@code BASIC_RECT} with its left corners {@code left} and its right ones {@code right}. */
     public static void across(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                               int left, int right) {

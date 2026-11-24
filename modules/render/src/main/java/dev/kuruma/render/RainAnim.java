@@ -1,4 +1,4 @@
-package dev.kuruma.render.menu;
+package dev.kuruma.render;
 
 /**
  * Rain Visuals' {@code AnimationUtil}: a value that eases towards a target over a duration in
@@ -6,22 +6,22 @@ package dev.kuruma.render.menu;
  * against the wall clock. The easings are Rain's cubic Bézier curves ({@code Easings}), solved as
  * Rain solves them.
  */
-final class RainAnim {
+public final class RainAnim {
 
     /** An easing curve on {@code [0, 1]}. */
-    interface Easing {
+    public interface Easing {
         float apply(float t);
     }
 
-    static final Easing LINEAR = t -> Math.clamp(t, 0.0f, 1.0f);
+    public static final Easing LINEAR = t -> Math.clamp(t, 0.0f, 1.0f);
     /** Rain's {@code standard} (0.2, 0, 0, 1). */
-    static final Easing STANDARD = t -> cubicBezier(t, 0.2f, 0.0f, 0.0f, 1.0f);
+    public static final Easing STANDARD = t -> cubicBezier(t, 0.2f, 0.0f, 0.0f, 1.0f);
     /** Rain's {@code standardDecelerate} (0, 0, 0, 1). */
-    static final Easing STANDARD_DECELERATE = t -> cubicBezier(t, 0.0f, 0.0f, 0.0f, 1.0f);
+    public static final Easing STANDARD_DECELERATE = t -> cubicBezier(t, 0.0f, 0.0f, 0.0f, 1.0f);
     /** Rain's {@code standardAccelerate} (0.3, 0, 1, 1). */
-    static final Easing STANDARD_ACCELERATE = t -> cubicBezier(t, 0.3f, 0.0f, 1.0f, 1.0f);
+    public static final Easing STANDARD_ACCELERATE = t -> cubicBezier(t, 0.3f, 0.0f, 1.0f, 1.0f);
     /** Rain's {@code emphasizedDecelerate} (0.05, 0.7, 0.1, 1). */
-    static final Easing EMPHASIZED_DECELERATE = t -> cubicBezier(t, 0.05f, 0.7f, 0.1f, 1.0f);
+    public static final Easing EMPHASIZED_DECELERATE = t -> cubicBezier(t, 0.05f, 0.7f, 0.1f, 1.0f);
 
     private float startValue;
     private float targetValue;
@@ -29,17 +29,17 @@ final class RainAnim {
     private float durationMs;
     private long startTimeMs;
 
-    RainAnim(float value) {
+    public RainAnim(float value) {
         currentValue = value;
         startValue = value;
         targetValue = value;
     }
 
-    RainAnim() {
+    public RainAnim() {
         this(0.0f);
     }
 
-    float animate(float target, float duration, Easing easing) {
+    public float animate(float target, float duration, Easing easing) {
         long now = System.currentTimeMillis();
         if (target != targetValue || duration != durationMs) {
             startValue = currentValue;
@@ -57,15 +57,15 @@ final class RainAnim {
     }
 
     /** {@code animate(target, 0)}: jumps there. */
-    float snap(float target) {
+    public float snap(float target) {
         return animate(target, 0.0f, LINEAR);
     }
 
-    float current() {
+    public float current() {
         return currentValue;
     }
 
-    static float cubicBezier(float t, float x1, float y1, float x2, float y2) {
+    public static float cubicBezier(float t, float x1, float y1, float x2, float y2) {
         float x = Math.clamp(t, 0.0f, 1.0f);
         float solved = solveCurveX(x, x1, x2);
         return Math.clamp(sampleCurve(solved, y1, y2), 0.0f, 1.0f);

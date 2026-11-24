@@ -40,7 +40,6 @@ hud-strange-legacy CooldownsView.secondsLeft whole seconds counted from ticksLef
 
 # Data the reference's look does not show.
 hud-soup ScoreboardView.score the reference hides the scores (draggables/ScoreBoard draws the names only)
-hud-soup HotKeysView.category the reference's key binds have no category icons
 hud-soup ModulesListView.category the reference's list has no category icons
 hud-strange-legacy BossBarsView.color the reference fills every bar with the theme's main colour
 hud-strange-legacy CooldownsView.name the reference shows the item, not its name

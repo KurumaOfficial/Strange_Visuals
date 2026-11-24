@@ -16,8 +16,11 @@ import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.RainAnim;
 import dev.kuruma.render.RainFont;
+import dev.kuruma.render.RainIcons;
 import dev.kuruma.render.RainLook;
+import dev.kuruma.render.RainTones;
 import dev.kuruma.render.menu.RainRows.RainRow;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -263,7 +266,7 @@ public final class RainMenuScreen extends BrandedMenuScreen implements MenuState
         this.themes = new ThemesPage(this, context, this);
         List<Entry> featurePages = new ArrayList<>();
         for (FeatureCategory kind : FeatureCategory.values()) {
-            Entry entry = new Entry(Kind.FEATURES, kind, glyph(kind), font(kind));
+            Entry entry = new Entry(Kind.FEATURES, kind, RainIcons.glyph(kind), RainIcons.font(kind));
             for (Feature feature : catalog.all()) {
                 if (feature.visibleInMenu() && feature.category() == kind) {
                     entry.cards.add(new Card(feature));
@@ -291,26 +294,6 @@ public final class RainMenuScreen extends BrandedMenuScreen implements MenuState
         names();
     }
 
-    /** Rain's category icons for Kuruma's categories, from its two icon fonts. */
-    private static String glyph(FeatureCategory category) {
-        return switch (category) {
-            case VISUALS -> "b";
-            case WORLD -> "v";
-            case PARTICLES -> "Y";
-            case CLIENT -> "P";
-            case OTHER -> "G";
-            case HUD -> "d";
-            case MCTIERS -> "x";
-        };
-    }
-
-    private static RainFont font(FeatureCategory category) {
-        return switch (category) {
-            case PARTICLES, CLIENT, MCTIERS -> RainFont.ICON2;
-            default -> RainFont.ICON;
-        };
-    }
-
     // --- geometry --------------------------------------------------------------------------------
 
     /** Rain's {@code fitMenuScale}: its size, at most what leaves 8 at each side of the screen. */
@@ -330,7 +313,7 @@ public final class RainMenuScreen extends BrandedMenuScreen implements MenuState
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         paint.graphics(graphics);
         paint.update(context.theme(), System.currentTimeMillis());
-        tones.update(paint);
+        tones.update(paint.look(), paint.accent());
         String currentLanguage = context.localization().language();
         if (!currentLanguage.equals(language) || design != context.theme().guiDesign()) {
             language = currentLanguage;

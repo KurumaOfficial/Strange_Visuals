@@ -1994,3 +1994,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   совпадают с расчётом. [Кадры](../evidence/2026-11-24/rain-gui/)
 - Гейт паритета знает `RainMenuScreen` → `RainRows`. Открыты B-RAIN-PAGES и B-RAIN-THEMES.
 - `gradlew build`: 445 тестов, все гейты зелёные.
+
+## 2026-11-24 — HUD Rain (Claude)
+
+- Раскладка HUD `rain` в `hud-soup` (родной дизайн `RAIN`): карточка Rain (`RainCard`, по
+  `HudModule.renderContainer` при 120 %) для KeyBinds, Potions и Cooldowns — панель над
+  размытием с примесью HUD 0,9, полоса заголовка со значком и именем, белая точка, строки с
+  ведущим значком, чертой и значением в рамке; строки по тексту с появлением Rain за 80 мс.
+  [ADR-0084](../ADR/0084-rain-hud-layout.md)
+- Общие карточки HUD и поверхности меню в дизайне Rain рисуются прямоугольником Rain.
+- Прямоугольник Rain: примесь HUD и полная, второй радиус углов; шейдерная проверка дополнена.
+- Проверено в игре: [кадры](../evidence/2026-11-24/rain-hud/). Открыт B-RAIN-HUD.
+- `gradlew build`: 445 тестов, все гейты зелёные.

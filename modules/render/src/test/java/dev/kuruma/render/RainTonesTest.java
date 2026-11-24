@@ -1,4 +1,4 @@
-package dev.kuruma.render.menu;
+package dev.kuruma.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

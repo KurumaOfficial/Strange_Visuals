@@ -85,7 +85,7 @@ def rain_rect(shader_dir, case, texture):
     radius = (r[0], r[2], r[1], r[3])
     kind = case["kind"]
     rtype = 1 if kind in ("blur", "texture") else 0
-    mix = 0.95 if kind == "blur" else 0.0
+    mix = case.get("mix", 0.95) if kind == "blur" else 0.0
     alpha = case.get("opacity", unit(tr)[3])
     if kind == "blur":
         alpha = unit(tr)[3]
@@ -142,9 +142,19 @@ def client_rect(shader_dir, case, texture):
         second = tr
     if kind == "texture":
         second = float_bits(case["opacity"])
+    if case.get("mix", 0.95) == 0.9:
+        flags |= 32
+    elif case.get("mix", 0.95) == 1.0:
+        flags |= 64
     r = case["radius"]
-    radius = max(r)
-    corners = (1 if r[0] else 0) | (2 if r[1] else 0) | (8 if r[2] else 0) | (4 if r[3] else 0)
+    if r[0] and r[2] and r[0] != r[2]:
+        # Two radii: the top corners take the first, the others the second (its bits in place of a colour).
+        radius = r[0]
+        corners = 1 | 2 | 16
+        second = float_bits(r[2])
+    else:
+        radius = max(r)
+        corners = (1 if r[0] else 0) | (2 if r[1] else 0) | (8 if r[2] else 0) | (4 if r[3] else 0)
     normal = (flags / 127.0, corners / 127.0, round(case.get("border", 0.0) * 10) / 127.0)
     rb = float_bits(radius)
     rows = []
@@ -195,6 +205,14 @@ def rect_cases():
              corners=(0xFFFFFFFF, 0xFF00FF55, 0xFF000000, 0xFF000000)),
         dict(label="colour field half shown", kind="plain", x=8.6, y=60.3, w=140.6, h=34, radius=(2, 2, 2, 2),
              corners=(0x80FFFFFF, 0x8000FF55, 0x80000000, 0x80000000)),
+        dict(label="HUD panel", kind="blur", mix=0.9, x=12.3, y=6.1, w=118.8, h=60.72, radius=(7.2,) * 4,
+             corners=(0xFF080808,) * 4),
+        dict(label="HUD header, two radii", kind="blur", mix=0.9, x=12.3, y=6.1, w=118.8, h=26.64,
+             radius=(6.6, 6.6, 7.2, 7.2), corners=(s(25 / 255) | 0xFFFFFF,) * 4),
+        dict(label="HUD value badge", kind="blur", mix=0.9, x=90.4, y=40.3, w=21.5, h=15.6, radius=(3.6,) * 4,
+             corners=(s(0.2) | 0xFFFFFF,) * 4, border=1.2, border_color=s(0.1) | 0xFFFFFF),
+        dict(label="HUD dot", kind="blur", mix=1.0, x=120.3, y=13.3, w=3, h=3, radius=(0.9,) * 4,
+             corners=(0xFFFFFFFF,) * 4),
         dict(label="hue bar", kind="texture", x=8.6, y=100.2, w=140.6, h=5, radius=(1.4,) * 4, corners=(white,) * 4,
              opacity=0.7310000),
     ]

@@ -1,6 +1,4 @@
-package dev.kuruma.render.menu;
-
-import dev.kuruma.render.SurfaceLook;
+package dev.kuruma.render;
 
 /**
  * The colours of the Rain layout (Rain Visuals' {@code ClientTheme.paletteFor} and
@@ -9,20 +7,21 @@ import dev.kuruma.render.SurfaceLook;
  * the layout takes its tint. Alphas are set as Rain sets them - replaced, not multiplied, the
  * fraction times 255 truncated - and colours mixed as Rain mixes them, each channel truncated.
  */
-final class RainTones {
+public final class RainTones {
 
     private int display = 0xFFFFFFFF;
     /** Rain's palette: accent, panel, header (surface), title, value, icon, shadow. */
-    int accentBase;
-    int panel;
-    int header;
-    int title;
-    int value;
-    int icon;
-    int shadow;
+    public int accentBase;
+    public int panel;
+    public int header;
+    public int title;
+    public int value;
+    public int icon;
+    public int shadow;
 
-    void update(MenuPaint paint) {
-        int theme = paint.look() == SurfaceLook.RAIN ? 0xFFFFFFFF : paint.accent() | 0xFF000000;
+    /** Rain's theme colour for {@code look}: its own white in the Rain design, the design's accent otherwise. */
+    public void update(SurfaceLook look, int designAccent) {
+        int theme = look == SurfaceLook.RAIN ? 0xFFFFFFFF : designAccent | 0xFF000000;
         if (theme == display && accentBase != 0) {
             return;
         }
@@ -40,43 +39,43 @@ final class RainTones {
     }
 
     /** {@code ThemeColors.accent}: the theme colour lifted 18 % towards white. */
-    int accent(float alpha) {
+    public int accent(float alpha) {
         return withAlpha(lerp(display, 0xFFFFFFFF, 0.18f), alpha);
     }
 
-    int panel(float alpha) {
+    public int panel(float alpha) {
         return withAlpha(panel, alpha);
     }
 
-    int surface(float alpha) {
+    public int surface(float alpha) {
         return withAlpha(header, alpha);
     }
 
-    int title(float alpha) {
+    public int title(float alpha) {
         return withAlpha(title, alpha);
     }
 
-    int value(float alpha) {
+    public int value(float alpha) {
         return withAlpha(value, alpha);
     }
 
-    int icon(float alpha) {
+    public int icon(float alpha) {
         return withAlpha(icon, alpha);
     }
 
     /** {@code ThemeColors.surface()} with its default: the header's own alpha plus 5, over 255. */
-    float surfaceDefault() {
+    public float surfaceDefault() {
         return ((header >>> 24) + 5.0f) / 255.0f;
     }
 
     /** Rain's {@code setAlpha}: the colour with its alpha replaced by {@code alpha * 255}, truncated. */
-    static int withAlpha(int color, float alpha) {
+    public static int withAlpha(int color, float alpha) {
         int a = Math.clamp((int) (Math.clamp(alpha, 0.0f, 1.0f) * 255.0f), 0, 255);
         return a << 24 | color & 0xFFFFFF;
     }
 
     /** Rain's {@code interpolateColor}: every channel, alpha too, truncated. */
-    static int lerp(int from, int to, float t) {
+    public static int lerp(int from, int to, float t) {
         float f = Math.clamp(t, 0.0f, 1.0f);
         int a = channel(from >>> 24, to >>> 24, f);
         int r = channel(from >> 16 & 0xFF, to >> 16 & 0xFF, f);
