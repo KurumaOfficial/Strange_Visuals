@@ -97,6 +97,7 @@ final class DeathBursts implements WorldRender.EntityEffect {
 
     void watch(Minecraft minecraft, LivingEntity target) {
         LocalPlayer player = minecraft.player;
+        LOGGER.info("DBG watch {} alive={} visible={}", target, target.isAlive(), player != null && visible(player, target));
         if (player == null || !target.isAlive() || !visible(player, target)) {
             return;
         }
@@ -142,6 +143,8 @@ final class DeathBursts implements WorldRender.EntityEffect {
             if (target == null) {
                 continue;
             }
+            LOGGER.info("DBG tick {} alive={} removed={} same={}", target, target.isAlive(), target.isRemoved(),
+                level.getEntity(target.getId()) == target);
             if (now - attackedAt[i] > WATCH_NANOS || target.isRemoved() || level.getEntity(target.getId()) != target) {
                 targets[i] = null;
             } else if (!target.isAlive()) {
@@ -169,6 +172,7 @@ final class DeathBursts implements WorldRender.EntityEffect {
 
     private void start(Minecraft minecraft, LivingEntity target, long now) {
         Style chosen = style.get();
+        LOGGER.info("DBG start {} {}", chosen, target);
         Vec3 position = target.position();
         float height = Math.max(0.7f, target.getBbHeight());
         float width = Math.max(0.3f, target.getBbWidth());
