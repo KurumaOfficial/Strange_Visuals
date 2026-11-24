@@ -16,10 +16,11 @@ import dev.kuruma.render.WorldPipelines;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Camera;
+import java.util.function.LongSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -50,6 +51,95 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     private final ColorSetting color = settings().color("color", 0xFF50FF78);
     private final BooleanSetting rainbow = settings().bool("rainbow", false);
     private final BooleanSetting onlyMoving = settings().bool("onlymoving", true);
+
+    /** Test seams (ADR-0133): the clock and what is read of the player and the camera. */
+    interface Viewer {
+        /** Whether there is a player in a world. */
+        boolean present();
+
+        Vec3 motion();
+
+        Vec3 position();
+
+        AABB box();
+
+        int ticks();
+
+        float cameraYaw();
+
+        float cameraPitch();
+
+        RenderType skin();
+    }
+
+    private static final Viewer GAME = new Viewer() {
+        private static LocalPlayer player() {
+            return Minecraft.getInstance().player;
+        }
+
+        @Override
+        public boolean present() {
+            return player() != null && Minecraft.getInstance().level != null;
+        }
+
+        @Override
+        public Vec3 motion() {
+            return player().getDeltaMovement();
+        }
+
+        @Override
+        public Vec3 position() {
+            return player().position();
+        }
+
+        @Override
+        public AABB box() {
+            return player().getBoundingBox();
+        }
+
+        @Override
+        public int ticks() {
+            return player().tickCount;
+        }
+
+        @Override
+        public float cameraYaw() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().yRot();
+        }
+
+        @Override
+        public float cameraPitch() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().xRot();
+        }
+
+        @Override
+        public RenderType skin() {
+            return RenderTypes.entityTranslucent(player().getSkin().body().texturePath());
+        }
+    };
+
+    /** Test seam (ADR-0133): the render types drawn into. */
+    interface Layers {
+        RenderType quads();
+
+        RenderType lines();
+    }
+
+    private static final Layers GLOW = new Layers() {
+        @Override
+        public RenderType quads() {
+            return WorldPipelines.GLOW_QUADS;
+        }
+
+        @Override
+        public RenderType lines() {
+            return WorldPipelines.GLOW_LINES;
+        }
+    };
+
+    LongSupplier clock = System::currentTimeMillis;
+    Viewer viewer = GAME;
+    Layers layers = GLOW;
 
     private final List<Copy> copies = new ArrayList<>();
     private WorldRender world;
@@ -86,19 +176,18 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
 
     @Override
     public void render(WorldRender.Context context) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null) {
+        Viewer player = viewer;
+        if (!player.present()) {
             return;
         }
-        long now = System.currentTimeMillis();
+        long now = clock.getAsLong();
         spawn(player, now);
         if (copies.isEmpty()) {
             return;
         }
-        Camera camera = minecraft.gameRenderer.getMainCamera();
+        Viewer camera = player;
         Vec3 view = context.camera();
-        float clock = (player.tickCount + context.partialTick()) * 0.05f;
+        float clock = (player.ticks() + context.partialTick()) * 0.05f;
         for (int i = 0; i < copies.size(); i++) {
             Copy copy = copies.get(i);
             float progress = copy.progress(now);
@@ -111,10 +200,10 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     }
 
     /** The reference leaves copies as it draws, each frame. */
-    private void spawn(LocalPlayer player, long now) {
+    private void spawn(Viewer player, long now) {
         copies.removeIf(copy -> copy.progress(now) >= 1.0f);
         if (onlyMoving.get()) {
-            Vec3 motion = player.getDeltaMovement();
+            Vec3 motion = player.motion();
             if (motion.x * motion.x + motion.z * motion.z < 0.0025) {
                 return;
             }
@@ -126,12 +215,12 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         if (now - lastSpawn < delay || lastSpawnPos != null && position.distanceTo(lastSpawnPos) < distance) {
             return;
         }
-        copies.add(new Copy(player.getBoundingBox(), time.get(), now));
+        copies.add(new Copy(player.box(), time.get(), now));
         lastSpawn = now;
         lastSpawnPos = position;
     }
 
-    private void draw(WorldRender.Context context, Camera camera, Vec3 view, LocalPlayer player, Copy copy, float progress,
+    private void draw(WorldRender.Context context, Viewer camera, Vec3 view, Viewer player, Copy copy, float progress,
                       float clock, long now) {
         float fadeIn = Math.min(progress / 0.18f, 1.0f);
         float fadeOut = (1.0f - progress) * (1.0f - progress);
@@ -160,10 +249,10 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         AABB box = scaled.move(-view.x, -view.y, -view.z);
         Matrix4f matrix = context.pose().last().pose();
         if (fillA > 0) {
-            fill(context.buffers().getBuffer(WorldPipelines.GLOW_QUADS), matrix, box, rgb, fillA);
+            fill(context.buffers().getBuffer(layers.quads()), matrix, box, rgb, fillA);
         }
         // Both outlines are one pixel wide, as the game draws the reference's wider ones.
-        VertexConsumer lines = context.buffers().getBuffer(WorldPipelines.GLOW_LINES);
+        VertexConsumer lines = context.buffers().getBuffer(layers.lines());
         if (lineA > 0) {
             outline(lines, matrix, box, rgb, lineA);
         }
@@ -189,7 +278,7 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     }
 
     /** The player's whole skin texture on a card turned to the camera, tinted. */
-    private static void card(WorldRender.Context context, Camera camera, Vec3 view, LocalPlayer player, AABB scaled, int rgb,
+    private static void card(WorldRender.Context context, Viewer camera, Vec3 view, Viewer player, AABB scaled, int rgb,
                              float alphaCurve) {
         int alpha = (int) (210.0f * alphaCurve);
         if (alpha <= 4) {
@@ -198,11 +287,11 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         PoseStack pose = context.pose();
         pose.pushPose();
         pose.translate((scaled.minX + scaled.maxX) * 0.5 - view.x, scaled.minY - view.y, (scaled.minZ + scaled.maxZ) * 0.5 - view.z);
-        pose.mulPose(Axis.YP.rotationDegrees(-camera.yRot()));
-        pose.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
+        pose.mulPose(Axis.YP.rotationDegrees(-camera.cameraYaw()));
+        pose.mulPose(Axis.XP.rotationDegrees(camera.cameraPitch()));
         pose.scale((float) ((scaled.maxX - scaled.minX) * 1.22f), (float) ((scaled.maxY - scaled.minY) * 1.06f), 1.0f);
         Matrix4f matrix = pose.last().pose();
-        VertexConsumer skin = context.buffers().getBuffer(RenderTypes.entityTranslucent(player.getSkin().body().texturePath()));
+        VertexConsumer skin = context.buffers().getBuffer(player.skin());
         int r = rgb >> 16 & 0xFF;
         int g = rgb >> 8 & 0xFF;
         int b = rgb & 0xFF;
