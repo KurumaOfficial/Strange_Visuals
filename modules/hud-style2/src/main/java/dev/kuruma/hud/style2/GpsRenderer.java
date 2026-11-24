@@ -1,6 +1,7 @@
 package dev.kuruma.hud.style2;
 
 import dev.kuruma.api.anim.ColorCycles;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.hud.GpsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
@@ -11,6 +12,7 @@ import dev.kuruma.render.GuiTexture;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix3x2fStack;
 
 /**
  * The way to a waypoint in this style. Style 1's look, which style 2's HUD did not draw
@@ -44,10 +46,139 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     private static final float PILL_PAD = 4;
     private static final float MARGIN = 100;
 
+    /** Test seam (ADR-0133): the style's kit, the drawing and what the element reads of the game. */
+    interface Canvas {
+        float width();
+
+        float height();
+
+        float cameraYaw();
+
+        boolean screenOpen();
+
+        long millis();
+
+        Matrix3x2fStack pose();
+
+        void update();
+
+        int accent();
+
+        float textWidth(int size, CharSequence value);
+
+        int text(int alpha, float opacity);
+
+        void text(int size, CharSequence value, float x, float y, int color);
+
+        void clientRect(float x, float y, float width, float height, float opacity);
+
+        void round(float x, float y, float width, float height, float radius, int color);
+
+        void image(GuiTexture texture, float x, float y, float width, float height, int color);
+
+        void gradientSprite(GuiTexture texture, float x, float y, float width, float height, int top, int bottom, boolean glow);
+
+        void rotatedGradientSprite(GuiTexture texture, float x, float y, float size, float radians, int top, int bottom);
+
+        void marker(Style2ShaderTheme theme, GuiTexture shape, float x, float y, float width, float height, float alpha);
+    }
+
     private final Kit kit;
 
     GpsRenderer(Kit kit) {
         this.kit = kit;
+    }
+
+    private Canvas canvas(GuiGraphics graphics) {
+        return new Canvas() {
+            @Override
+            public float width() {
+                return Minecraft.getInstance().getWindow().getGuiScaledWidth();
+            }
+
+            @Override
+            public float height() {
+                return Minecraft.getInstance().getWindow().getGuiScaledHeight();
+            }
+
+            @Override
+            public float cameraYaw() {
+                return Minecraft.getInstance().gameRenderer.getMainCamera().yRot();
+            }
+
+            @Override
+            public boolean screenOpen() {
+                return Minecraft.getInstance().screen != null;
+            }
+
+            @Override
+            public long millis() {
+                return System.currentTimeMillis();
+            }
+
+            @Override
+            public Matrix3x2fStack pose() {
+                return graphics.pose();
+            }
+
+            @Override
+            public void update() {
+                kit.update();
+            }
+
+            @Override
+            public int accent() {
+                return kit.accent();
+            }
+
+            @Override
+            public float textWidth(int size, CharSequence value) {
+                return kit.width(size, value);
+            }
+
+            @Override
+            public int text(int alpha, float opacity) {
+                return kit.text(alpha, opacity);
+            }
+
+            @Override
+            public void text(int size, CharSequence value, float x, float y, int color) {
+                kit.text(graphics, size, value, x, y, color);
+            }
+
+            @Override
+            public void clientRect(float x, float y, float width, float height, float opacity) {
+                kit.clientRect(graphics, x, y, width, height, opacity);
+            }
+
+            @Override
+            public void round(float x, float y, float width, float height, float radius, int color) {
+                Kit.round(graphics, x, y, width, height, radius, color);
+            }
+
+            @Override
+            public void image(GuiTexture texture, float x, float y, float width, float height, int color) {
+                Kit.image(graphics, texture, x, y, width, height, color);
+            }
+
+            @Override
+            public void gradientSprite(GuiTexture texture, float x, float y, float width, float height, int top, int bottom,
+                                       boolean glow) {
+                Draw.gradientSprite(graphics, texture, x, y, width, height, top, bottom, glow);
+            }
+
+            @Override
+            public void rotatedGradientSprite(GuiTexture texture, float x, float y, float size, float radians, int top,
+                                              int bottom) {
+                Draw.rotatedGradientSprite(graphics, texture, x, y, size, radians, top, bottom);
+            }
+
+            @Override
+            public void marker(Style2ShaderTheme theme, GuiTexture shape, float x, float y, float width, float height,
+                               float alpha) {
+                Cosmos.guiMarker(graphics, theme, shape, x, y, width, height, alpha);
+            }
+        };
     }
 
     @Override
@@ -64,7 +195,11 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
-        kit.update();
+        draw(canvas(graphics), view, box);
+    }
+
+    void draw(Canvas graphics, GpsView view, HudBox box) {
+        graphics.update();
         drawWaypoints(graphics, view, box.opacity());
         if (!view.active()) {
             return;
@@ -74,11 +209,10 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             drawStyle2(graphics, style2, box.opacity());
             return;
         }
-        var window = Minecraft.getInstance().getWindow();
-        float middleW = window.getGuiScaledWidth() / 2f;
-        float middleH = window.getGuiScaledHeight() / 2f;
+        float middleW = graphics.width() / 2f;
+        float middleH = graphics.height() / 2f;
         float opacity = box.opacity();
-        int top = Kit.fade(kit.accent() | 0xFF000000, opacity);
+        int top = Kit.fade(graphics.accent() | 0xFF000000, opacity);
         int bottom = ColorCycles.fade(dark(top, 0.4f), 0.5f);
         String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
         if (view.arrowShown()) {
@@ -91,7 +225,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             graphics.pose().translate(middleW, anchorY);
             graphics.pose().rotate((float) Math.toRadians(view.arrowAngle()));
             graphics.pose().translate(-middleW, -anchorY);
-            Draw.gradientSprite(graphics, view.outlineArrow() ? OUTLINE : FILL, middleW - size / 2f, posY, size, size,
+            graphics.gradientSprite(view.outlineArrow() ? OUTLINE : FILL, middleW - size / 2f, posY, size, size,
                 top, bottom, false);
             if (onArrow && (!point || view.textPlace() != GpsView.TextPlace.BOTTOM)) {
                 float pillY = point && view.textPlace() == GpsView.TextPlace.ABOVE ? posY - PILL_HEIGHT - 3 : posY + size + 3;
@@ -104,26 +238,24 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         }
         float x = view.markerX();
         float y = view.markerY();
-        if (view.markerShown() && !Float.isNaN(x) && x >= -MARGIN && x <= window.getGuiScaledWidth() + MARGIN
-            && y >= -MARGIN && y <= window.getGuiScaledHeight() + MARGIN) {
+        if (view.markerShown() && !Float.isNaN(x) && x >= -MARGIN && x <= graphics.width() + MARGIN
+            && y >= -MARGIN && y <= graphics.height() + MARGIN) {
             float size = view.markerSize();
-            Draw.gradientSprite(graphics, MARKER, x - size / 2f, y, size, size, top, bottom, false);
+            graphics.gradientSprite(MARKER, x - size / 2f, y, size, size, top, bottom, false);
             if (view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.LOCATION_ICON) {
                 pill(graphics, view, distance, x, y + size + 3, opacity);
             }
         }
     }
 
-    private void drawWaypoints(GuiGraphics graphics, GpsView view, float opacity) {
+    private void drawWaypoints(Canvas graphics, GpsView view, float opacity) {
         var points = view.waypoints();
         if (points.isEmpty()) {
             return;
         }
-        var minecraft = Minecraft.getInstance();
-        var window = minecraft.getWindow();
-        float middleX = window.getGuiScaledWidth() / 2.0f;
-        float middleY = window.getGuiScaledHeight() / 2.0f;
-        float yaw = (float) Math.toRadians(minecraft.gameRenderer.getMainCamera().yRot());
+        float middleX = graphics.width() / 2.0f;
+        float middleY = graphics.height() / 2.0f;
+        float yaw = (float) Math.toRadians(graphics.cameraYaw());
         for (int i = 0; i < points.size(); i++) {
             var point = points.get(i);
             float angle = point.heading() - yaw;
@@ -131,42 +263,41 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             float y = middleY - (float) Math.cos(angle) * point.radius();
             int top = Argb.fade(point.arrowColor(), opacity);
             int bottom = point.shaded() ? dark(top, 0.38f) : top;
-            Draw.rotatedGradientSprite(graphics, FILL, x, y, 11, angle, top, bottom);
+            graphics.rotatedGradientSprite(FILL, x, y, 11, angle, top, bottom);
             String label = point.label();
-            float width = kit.width(LABEL_SIZE, label) + 8;
+            float width = graphics.textWidth(LABEL_SIZE, label) + 8;
             float left = Draw.compassLabelLeft(x, middleX, width);
             float labelY = Math.abs(x - middleX) < 5.0f ? y + 7 : y - PILL_HEIGHT / 2;
-            kit.clientRect(graphics, left, labelY, width, PILL_HEIGHT, opacity);
-            kit.text(graphics, LABEL_SIZE, label, left + 4, labelY + 8, Argb.fade(point.textColor(), opacity));
+            graphics.clientRect(left, labelY, width, PILL_HEIGHT, opacity);
+            graphics.text(LABEL_SIZE, label, left + 4, labelY + 8, Argb.fade(point.textColor(), opacity));
         }
     }
 
     /** The distance on a client rect centred on {@code centerX}, its top at {@code y}. */
-    private void pill(GuiGraphics graphics, GpsView view, String text, float centerX, float y, float opacity) {
-        float width = kit.width(SIZE, text) + PILL_PAD * 2;
+    private void pill(Canvas graphics, GpsView view, String text, float centerX, float y, float opacity) {
+        float width = graphics.textWidth(SIZE, text) + PILL_PAD * 2;
         float x = centerX - width / 2;
-        kit.clientRect(graphics, x, y, width, PILL_HEIGHT, opacity);
-        kit.text(graphics, SIZE, text, x + PILL_PAD, y + PILL_HEIGHT / 2 + 2, Kit.fade(view.distanceColor(), opacity));
+        graphics.clientRect(x, y, width, PILL_HEIGHT, opacity);
+        graphics.text(SIZE, text, x + PILL_PAD, y + PILL_HEIGHT / 2 + 2, Kit.fade(view.distanceColor(), opacity));
     }
 
-    private void drawStyle2(GuiGraphics graphics, GpsView.Style2Marker marker, float opacity) {
-        var window = Minecraft.getInstance().getWindow();
-        float width = window.getGuiScaledWidth();
-        float height = window.getGuiScaledHeight();
+    private void drawStyle2(Canvas graphics, GpsView.Style2Marker marker, float opacity) {
+        float width = graphics.width();
+        float height = graphics.height();
         String label = marker.label();
-        float textWidth = kit.width(LABEL_SIZE, label);
+        float textWidth = graphics.textWidth(LABEL_SIZE, label);
         if (marker.edge()) {
             float cardWidth = Math.max(CARD_MIN_WIDTH, textWidth + ICON_AREA + 8);
             float cardX = Math.clamp(marker.x() - cardWidth / 2, CARD_MARGIN, width - cardWidth - CARD_MARGIN);
             float cardY = Math.clamp(marker.y() - CARD_HEIGHT / 2, CARD_MARGIN, height - CARD_HEIGHT - CARD_MARGIN);
-            kit.clientRect(graphics, cardX, cardY, cardWidth, CARD_HEIGHT, opacity);
+            graphics.clientRect(cardX, cardY, cardWidth, CARD_HEIGHT, opacity);
             pin(graphics, marker, cardX + (ICON_AREA - ICON_SIZE) / 2 + 1, cardY + (CARD_HEIGHT - ICON_SIZE) / 2, ICON_SIZE,
                 220, opacity);
             float dividerX = cardX + ICON_AREA - 5;
-            Kit.round(graphics, dividerX, cardY + 3.5f, 1, 11, 0.5f, Kit.with(marker.color(), 72, opacity));
+            graphics.round(dividerX, cardY + 3.5f, 1, 11, 0.5f, Kit.with(marker.color(), 72, opacity));
             float areaX = dividerX + 4;
             float areaWidth = cardWidth - (areaX - cardX) - 4;
-            kit.text(graphics, LABEL_SIZE, label, areaX + (areaWidth - textWidth) / 2, cardY + 11.2f, kit.text(230, opacity));
+            graphics.text(LABEL_SIZE, label, areaX + (areaWidth - textWidth) / 2, cardY + 11.2f, graphics.text(230, opacity));
             return;
         }
         float size = marker.size();
@@ -179,14 +310,14 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         if (cardY > height - CARD_HEIGHT - CARD_MARGIN) {
             cardY = drawY - LABEL_GAP - CARD_HEIGHT;
         }
-        kit.clientRect(graphics, cardX, cardY, cardWidth, CARD_HEIGHT, opacity);
+        graphics.clientRect(cardX, cardY, cardWidth, CARD_HEIGHT, opacity);
         float textX = cardX + (cardWidth - textWidth) / 2;
-        int text = kit.text(230, opacity);
+        int text = graphics.text(230, opacity);
         // The reference's text shadow: a quarter of the colour at half alpha, one unit down and right.
         int shadow = Math.round(128 * opacity) << 24 | (text >> 16 & 0xFF) / 4 << 16 | (text >> 8 & 0xFF) / 4 << 8
             | (text & 0xFF) / 4;
-        kit.text(graphics, LABEL_SIZE, label, textX + 1, cardY + 11.2f + 1, shadow);
-        kit.text(graphics, LABEL_SIZE, label, textX, cardY + 11.2f, text);
+        graphics.text(LABEL_SIZE, label, textX + 1, cardY + 11.2f + 1, shadow);
+        graphics.text(LABEL_SIZE, label, textX, cardY + 11.2f, text);
     }
 
     /**
@@ -194,20 +325,20 @@ final class GpsRenderer implements HudRenderer<GpsView> {
      *
      * @param alpha the alpha the pin is drawn at (0-255), or -1 for the colour's own
      */
-    private static void pin(GuiGraphics graphics, GpsView.Style2Marker marker, float x, float y, float size, int alpha,
+    private static void pin(Canvas graphics, GpsView.Style2Marker marker, float x, float y, float size, int alpha,
                             float opacity) {
         if (marker.theme() == null) {
             int color = alpha < 0 ? Kit.fade(marker.color(), opacity) : Kit.with(marker.color(), alpha, opacity);
-            Kit.image(graphics, MARKER, x, y, size, size, color);
+            graphics.image(MARKER, x, y, size, size, color);
             return;
         }
         int painted = alpha < 0 ? 255 : alpha;
-        if (Minecraft.getInstance().screen != null) {
-            long now = System.currentTimeMillis();
+        if (graphics.screenOpen()) {
+            long now = graphics.millis();
             int moving = marker.theme().color(now, now * 0.0022 + x * 0.08 + y * 0.06);
-            Kit.image(graphics, MARKER, x, y, size, size, Kit.with(moving, painted, opacity));
+            graphics.image(MARKER, x, y, size, size, Kit.with(moving, painted, opacity));
             return;
         }
-        Cosmos.guiMarker(graphics, marker.theme(), MARKER, x, y, size, size, painted / 255f * opacity);
+        graphics.marker(marker.theme(), MARKER, x, y, size, size, painted / 255f * opacity);
     }
 }
