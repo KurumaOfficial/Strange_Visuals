@@ -12,6 +12,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.render.CameraMotionBlur;
+import dev.kuruma.render.ColorGrade;
 import dev.kuruma.render.ScreenFilter;
 import dev.kuruma.render.ScreenMotionBlur;
 import java.util.function.Consumer;
@@ -27,6 +28,9 @@ import org.joml.Vector3d;
  * <p>Motion blur has two kinds: {@link MotionBlurKind#FRAMES} blends the world and hand with the
  * frames before them after the hand is drawn; {@link MotionBlurKind#CAMERA} smears the world alone,
  * before the hand, along the path each pixel took as the camera moved (ADR-0090).
+ *
+ * <p>Colour grading ({@code grading}) runs after the filters: exposure in stops, vibrance and a
+ * multiplied tint (ADR-0093).
  *
  * <p>The reference's "Убавление цветов" and "Повышение контраста" only held settings that nothing
  * read; their saturation, brightness, contrast and gamma are all here.
@@ -46,6 +50,12 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
     private final BooleanSetting tint = settings().bool("tint", false);
     private final ColorSetting tintColor = settings().when(() -> tint.get()).color("tintcolor", 0xFFFFEBD2);
     private final FloatSetting tintStrength = settings().when(() -> tint.get()).floating("tintstrength", 0.12f, 0.0f, 1.0f);
+
+    private final BooleanSetting grading = settings().bool("grading", false);
+    private final ColorSetting gradingTint = settings().when(grading::get).color("gradingtint", 0xFFFFFFFF);
+    private final FloatSetting vibrance = settings().when(grading::get).steppedFloat("vibrance", 0.0f, -1.0f, 1.0f, 0.01f);
+    private final FloatSetting gradingExposure = settings().when(grading::get)
+        .steppedFloat("gradingexposure", 0.0f, -2.0f, 2.0f, 0.05f);
 
     private final BooleanSetting motionBlur = settings().bool("motionblur", false);
     private final EnumSetting<MotionBlurKind> motionKind = settings().when(motionBlur::get)
@@ -159,6 +169,9 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
             ScreenFilter.apply(params, motion, motionIntensity.get() / 100f);
         } else {
             ScreenFilter.apply(params);
+        }
+        if (grading.get()) {
+            ColorGrade.apply(gradingTint.get(), vibrance.get(), gradingExposure.get());
         }
     }
 }
