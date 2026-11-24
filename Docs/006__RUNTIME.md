@@ -66,7 +66,7 @@
 | `Jumps`, `TotemPops` | диспетчеры | Прыжки игрока; поп тотема с возможностью заменить ванильные частицы (ADR-0016) |
 | `ChatTranslation` | `ChatTranslator` | Переводчик чата: полоса над строкой чата (вкл/выкл, свой язык или «Авто», ↔, язык отправки, перевод чужих), Ctrl+T; полосу рисует активный стиль GUI (`ChatBarView`, `GuiOverlays`), ядро держит только данные; при включённом отправляемое сообщение (не команда) переводится сервисом MyMemory и уходит переведённым, при ошибке не уходит; чужие строки вида «<ник> текст» / «ник: текст» получают перевод серой строкой под собой. Свой блок конфига `chattranslator` |
 | `ChatMessages` | `ChatDispatcher` | Сообщения, приходящие в чат, до показа и склейки повторов (подписан ли игроком, помечен ли игрой); пользуется авто GPS |
-| `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017); пользуются Gps и TargetHud в режиме 3D (ADR-0014) |
+| `WorldProjection` | `WorldProjectionImpl` | Точка мира → координаты GUI по матрицам кадра (ADR-0017); пользуются Gps и TargetHud в режиме 3D (ADR-0014); матрицы последнего кадра (`lastFrame`) — размытие по камере (ADR-0090) |
 | `ClientCommands` | `ClientCommandDispatcher` | Свои команды клиента `/имя …` (ADR-0017) |
 | `Friends` | `FriendList` | Друзья по нику, блок `friends` конфига, команда `.friend` (ADR-0018; `/friend` уходит на сервер) |
 
@@ -112,6 +112,8 @@
 | `FontMixin` | раскладка текста | псевдонимы NameProtect с сохранением стилей |
 | `EditBoxMixin`, `ChatScreenMixin` | текст, озвучивание и подсказки поля чата | маска аргументов команд входа |
 | `ShaderManagerMixin` | шейдеры | шейдеры модуля render (ADR-0009) |
+| `RenderTypeMixin` | `RenderType.draw`: `HEAD`, аргумент модулятора цвета `DynamicUniforms.writeTransform`, `TextureAndSampler.textureView()` | блеск зачарования `OverrideSlots.GLINT`: загрузка текстуры до прохода, цвет и текстура конвейера `GLINT` (ADR-0092) |
+| `TextureTransformMixin` | `setupGlintTexturing`: аргумент `Matrix4f.scale` | масштаб узора блеска `OverrideSlots.GLINT` (ADR-0092) |
 | `GameRendererMixin` (проход руки) | `renderLevel`: `clearDepthTexture`; после первого `endBatch` | `HandPass` (ADR-0020) |
 | `InventoryScreenMixin` | `render` `HEAD`/`TAIL`; `mouseReleased` `HEAD` | `InventoryOverlays`: начало кадра, рисование, отпускание (ADR-0019) |
 | `AbstractRecipeBookScreenMixin` | `mouseClicked`, `mouseDragged` `HEAD` | нажатие и перетаскивание для `InventoryOverlays` (ADR-0019) |

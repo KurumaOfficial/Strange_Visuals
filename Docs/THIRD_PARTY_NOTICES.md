@@ -155,6 +155,16 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/fonts/style7/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style7/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
 
+## Mio
+
+Mio — чит-клиент; снимок восстановлен декомпиляцией, права не указаны. По решению владельца
+берутся только визуальные функции, разрешённые на серверах, — поведение и ассеты с записью
+здесь; код не переносится, не собирается и не запускается.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
+
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие

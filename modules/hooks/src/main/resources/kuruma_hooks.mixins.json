@@ -56,11 +56,13 @@
     "PauseScreenMixin",
     "PlayerTabOverlayMixin",
     "RecipeBookComponentAccessor",
+    "RenderTypeMixin",
     "ScreenEffectRendererMixin",
     "ScreenMixin",
     "ShaderManagerMixin",
     "ShulkerBoxRendererMixin",
     "SkyRendererMixin",
+    "TextureTransformMixin",
     "WeatherEffectRendererMixin"
   ],
   "injectors": {

@@ -53,6 +53,15 @@ public final class WorldPipelines {
         RenderSetup.builder(colored("translucent_triangles", Blend.TRANSLUCENT, VertexFormat.Mode.TRIANGLES, false))
             .createRenderSetup());
 
+    /**
+     * Coloured, translucent triangles, both sides, depth tested without writing depth, sorted back
+     * to front: thin see-through solids whose faces overlap, such as a ring with walls.
+     */
+    public static final RenderType SORTED_TRANSLUCENT_TRIANGLES = RenderType.create(
+        "kuruma_world_sorted_translucent_triangles",
+        RenderSetup.builder(colored("sorted_translucent_triangles", Blend.TRANSLUCENT, VertexFormat.Mode.TRIANGLES, false))
+            .sortOnUpload().createRenderSetup());
+
     /** Coloured, translucent quads, both sides, depth tested, sorted back to front: ribbons and sheets. */
     public static final RenderType TRANSLUCENT_QUADS = RenderType.create("kuruma_world_translucent_quads",
         RenderSetup.builder(colored("translucent_quads", Blend.TRANSLUCENT, VertexFormat.Mode.QUADS, false))
@@ -120,6 +129,13 @@ public final class WorldPipelines {
                 net.minecraft.client.renderer.RenderPipelines.LINES.getVertexFormatMode())
             .build()).createRenderSetup());
 
+    /**
+     * Wide coloured lines (vanilla's line shader, width per vertex) blended over the scene, depth
+     * tested without writing depth, sorted back to front: the edges of a see-through solid.
+     */
+    public static final RenderType TRANSLUCENT_WIDE_LINES = RenderType.create("kuruma_world_translucent_wide_lines",
+        RenderSetup.builder(wideLines("translucent_wide_lines", true, Blend.TRANSLUCENT)).sortOnUpload().createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -157,7 +173,7 @@ public final class WorldPipelines {
         return wideLines(name, depthTested, Blend.ADD);
     }
 
-    /** Vanilla's line pipeline - its shader and uniforms - with {@code blend}, no depth writes. */
+    /** Vanilla's line pipeline - its shader and uniforms - with {@code blend}, never writing depth. */
     private static RenderPipeline wideLines(String name, boolean depthTested, Blend blend) {
         RenderPipeline lines = net.minecraft.client.renderer.RenderPipelines.LINES;
         RenderPipeline.Builder builder = RenderPipeline.builder()
