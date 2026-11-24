@@ -2253,7 +2253,7 @@
   "setting.handsshader.shadertheme.option.monsoon": "Муссон",
   "setting.handsshader.shadertheme.option.bloom": "Блум",
   "setting.chinahat.variant.name": "Вариант",
-  "setting.chinahat.variant.desc": "Шляпа SOUP на голове или шляпа Strange",
+  "setting.chinahat.variant.desc": "Шляпа SOUP на голове, шляпа Strange или шляпа Pulse",
   "setting.chinahat.strange.name": "Strange",
   "setting.chinahat.strange.desc": "Китайская шляпа из Strange Visuals",
   "setting.chinahat.strangecolormode.name": "Цвет",
@@ -2317,5 +2317,18 @@
   "setting.handsshader.itemthemes.option.solaris": "Солярис",
   "setting.handsshader.itemthemes.option.fractal": "Фрактал",
   "setting.handsshader.itemthemes.option.monsoon": "Муссон",
-  "setting.handsshader.itemthemes.option.bloom": "Блум"
+  "setting.handsshader.itemthemes.option.bloom": "Блум",
+  "setting.chinahat.variant.option.style6": "Pulse",
+  "setting.chinahat.style6.name": "Pulse",
+  "setting.chinahat.style6.desc": "Китайская шляпа из Pulse Visuals",
+  "setting.chinahat.style6height.name": "Высота",
+  "setting.chinahat.style6height.desc": "Высота верхушки над полями",
+  "setting.chinahat.style6alpha.name": "Прозрачность",
+  "setting.chinahat.style6alpha.desc": "Непрозрачность верхушки; поля вдвое прозрачнее",
+  "setting.chinahat.style6outline.name": "Обводка",
+  "setting.chinahat.style6outline.desc": "Линия по краю полей",
+  "setting.chinahat.style6clientcolor.name": "Цвет клиента",
+  "setting.chinahat.style6clientcolor.desc": "Красить шляпу цветом клиента",
+  "setting.chinahat.style6color.name": "Кастомный цвет",
+  "setting.chinahat.style6color.desc": "Цвет шляпы, оттенок плавно смещается по краю"
 }

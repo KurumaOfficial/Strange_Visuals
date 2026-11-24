@@ -33,11 +33,14 @@ import org.joml.Vector3f;
  * <p>The Strange variant is Strange Visuals' hat ({@link StrangeHat}): an upright cone standing on
  * the head in the world, in one colour, two alternating colours (turning if wanted) or a shader
  * theme, with an outline; hidden on oneself in first person, as there.
+ *
+ * <p>The sixth style's hat ({@link GradientConeHat}, ADR-0100): a cone as wide as the player's box
+ * whose hue swings along the brim, translucent towards the brim, with an optional outline.
  */
 public final class ChinaHatFeature extends Feature {
 
     /** SOUP's hat on the head model, or Strange Visuals' hat. */
-    public enum Variant { SOUP, STRANGE }
+    public enum Variant { SOUP, STRANGE, STYLE6 }
 
     /** Degrees a second the two-colour Strange hat turns at speed 1: the reference's per-frame step at 60 frames a second. */
     private static final float SPIN_PER_SECOND = 15.0f;
@@ -98,6 +101,16 @@ public final class ChinaHatFeature extends Feature {
     private final FloatSetting spinSpeed = settings().in(strangeGroup).when(() -> twoColors.getAsBoolean() && rotate.get())
         .floating("strangerotationspeed", 1.0f, 0.1f, 5.0f);
     private final StrangeHat strangeHat = new StrangeHat();
+    // The sixth style's hat, with its defaults.
+    private final GroupSetting style6Group = settings().when(() -> variant.value() == Variant.STYLE6).group("style6");
+    private final FloatSetting style6Height = settings().in(style6Group).steppedFloat("style6height", 0.3f, 0.1f, 0.6f, 0.05f);
+    private final FloatSetting style6Alpha = settings().in(style6Group).steppedFloat("style6alpha", 0.5f, 0.1f, 1.0f, 0.05f);
+    private final dev.kuruma.api.setting.BooleanSetting style6Outline = settings().in(style6Group).bool("style6outline", true);
+    private final dev.kuruma.api.setting.BooleanSetting style6ClientColor = settings().in(style6Group)
+        .bool("style6clientcolor", true);
+    private final dev.kuruma.api.setting.ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFF64B4FF);
+    private final GradientConeHat coneHat = new GradientConeHat();
     private final dev.kuruma.api.client.WorldRender.Listener strangeDrawer = this::drawStrange;
     private dev.kuruma.api.client.WorldRender worldRender;
     private float spin;
@@ -228,11 +241,20 @@ public final class ChinaHatFeature extends Feature {
 
     private void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (variant.value() != Variant.SOUP || minecraft.player == null || minecraft.level == null) {
+        if (strange.getAsBoolean() || minecraft.player == null || minecraft.level == null) {
             return;
         }
         if (state.id != minecraft.player.getId()
             && !(onFriends.get() && friends.isFriend(minecraft.level.getEntity(state.id)))) {
+            return;
+        }
+        if (variant.value() == Variant.STYLE6) {
+            if (state.isBaby) {
+                return;
+            }
+            model.head.translateAndRotate(pose);
+            int color = style6ClientColor.get() ? theme.accent() : style6Color.get();
+            coneHat.submit(pose, collector, state, color, style6Height.get(), style6Alpha.get(), style6Outline.get());
             return;
         }
         model.head.translateAndRotate(pose);

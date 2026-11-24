@@ -2253,7 +2253,7 @@
   "setting.handsshader.shadertheme.option.monsoon": "Monsoon",
   "setting.handsshader.shadertheme.option.bloom": "Bloom",
   "setting.chinahat.variant.name": "Variant",
-  "setting.chinahat.variant.desc": "SOUP's hat on the head, or Strange's hat",
+  "setting.chinahat.variant.desc": "SOUP's hat on the head, Strange's hat or Pulse's hat",
   "setting.chinahat.strange.name": "Strange",
   "setting.chinahat.strange.desc": "China Hat from Strange Visuals",
   "setting.chinahat.strangecolormode.name": "Color",
@@ -2317,5 +2317,18 @@
   "setting.handsshader.itemthemes.option.solaris": "Solaris",
   "setting.handsshader.itemthemes.option.fractal": "Fractal",
   "setting.handsshader.itemthemes.option.monsoon": "Monsoon",
-  "setting.handsshader.itemthemes.option.bloom": "Bloom"
+  "setting.handsshader.itemthemes.option.bloom": "Bloom",
+  "setting.chinahat.variant.option.style6": "Pulse",
+  "setting.chinahat.style6.name": "Pulse",
+  "setting.chinahat.style6.desc": "China hat from Pulse Visuals",
+  "setting.chinahat.style6height.name": "Height",
+  "setting.chinahat.style6height.desc": "Height of the tip above the brim",
+  "setting.chinahat.style6alpha.name": "Opacity",
+  "setting.chinahat.style6alpha.desc": "Opacity of the tip; the brim has half of it",
+  "setting.chinahat.style6outline.name": "Outline",
+  "setting.chinahat.style6outline.desc": "A line along the brim",
+  "setting.chinahat.style6clientcolor.name": "Client colour",
+  "setting.chinahat.style6clientcolor.desc": "Colour the hat with the client colour",
+  "setting.chinahat.style6color.name": "Custom colour",
+  "setting.chinahat.style6color.desc": "Hat colour; its hue shifts along the brim"
 }
