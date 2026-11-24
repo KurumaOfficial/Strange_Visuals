@@ -99,6 +99,9 @@ public interface TargetHudView extends HudView {
     /** The target's armour piece in slot {@code slot}, 0 head to 3 feet; empty when it wears none. */
     ItemStack armor(int slot);
 
+    /** The target's item in hand {@code hand}, 0 main and 1 off; empty when it holds none. */
+    ItemStack hand(int hand);
+
     /** The target's health without absorption, unclamped. */
     float baseHealth();
 

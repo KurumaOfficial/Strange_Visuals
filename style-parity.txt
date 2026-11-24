@@ -35,7 +35,8 @@ hud-system ArmorView.styledHotbar SOUP's hotbar layout; this style places the ar
 hud-soup TargetHudView.baseHealth SOUP shows health(), health with absorption up to the maximum
 hud-strange-legacy TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
 hud-system TargetHudView.health shows baseHealth() + absorption(), as the reference counts it
-hud-soup TargetHudView.armor SOUP shows the target's items through equipment()
+hud-strange-legacy TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-system TargetHudView.hand shows the held items through equipment(), empty hands left out
 hud-strange-legacy CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
 
 # Data the reference's look does not show.

@@ -313,6 +313,12 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
     }
 
     @Override
+    public ItemStack hand(int hand) {
+        return shown == null ? ItemStack.EMPTY
+            : shown.getItemBySlot(hand == 0 ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+    }
+
+    @Override
     public float baseHealth() {
         return shown == null ? 0 : shown.getHealth();
     }

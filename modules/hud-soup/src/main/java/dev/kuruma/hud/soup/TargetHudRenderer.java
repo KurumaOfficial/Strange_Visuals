@@ -6,6 +6,9 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.TargetHudView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.RainFont;
+import dev.kuruma.render.RainLook;
+import dev.kuruma.render.RainTones;
 import dev.kuruma.render.TargetHudParticles;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +29,11 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     private static final int ABSORPTION = 0xFFFFC93C;
 
     private static final float BAR_UNITS = 61;
+    private static final float S = RainCard.SCALE;
+    private static final float RAIN_MARGIN = RainCard.MARGIN;
+    private static final float RAIN_HEAD = 27.0f * S;
+    private static final float RAIN_WIDTH = 115.0f * S;
+    private static final float RAIN_HEIGHT = RAIN_HEAD + RAIN_MARGIN * 1.5f;
 
     private final ClientTheme theme;
     private final TargetHudParticles particles = new TargetHudParticles();
@@ -38,16 +46,25 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     private long barSince;
     private int hits = -1;
 
+    /** Rain's card ({@code TargetHUDModule}) instead of the reference's, in the Rain layout. */
+    private final boolean rain;
+    private final RainTones tones = new RainTones();
+
     TargetHudRenderer(ClientTheme theme) {
+        this(theme, false);
+    }
+
+    TargetHudRenderer(ClientTheme theme, boolean rain) {
         this.theme = theme;
+        this.rain = rain;
     }
 
-    private static float width(TargetHudView view) {
-        return view.style() == TargetHudView.Style.ROUND ? 120 : 100;
+    private float width(TargetHudView view) {
+        return rain ? RAIN_WIDTH : view.style() == TargetHudView.Style.ROUND ? 120 : 100;
     }
 
-    private static float height(TargetHudView view) {
-        return view.style() == TargetHudView.Style.ROUND ? 46 : 36;
+    private float height(TargetHudView view) {
+        return rain ? RAIN_HEIGHT : view.style() == TargetHudView.Style.ROUND ? 46 : 36;
     }
 
     @Override
@@ -116,7 +133,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             graphics.pose().scale(scale, scale);
             graphics.pose().translate(-width / 2, -height / 2);
             usingItem(graphics, view, height, alpha);
-            if (view.style() == TargetHudView.Style.ROUND) {
+            if (rain) {
+                rain(graphics, view, bar / BAR_UNITS, alpha);
+            } else if (view.style() == TargetHudView.Style.ROUND) {
                 round(graphics, view, width, height, bar, alpha);
             } else {
                 standard(graphics, view, width, height, bar, alpha);
@@ -137,7 +156,13 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         boolean round = view.style() == TargetHudView.Style.ROUND;
         float x;
         float y;
-        if (view.spawnAt() == TargetHudView.SpawnAt.HP_BAR) {
+        if (rain) {
+            float left = RAIN_HEIGHT + RAIN_MARGIN * 0.9f;
+            float barWidth = RAIN_WIDTH - RAIN_HEIGHT - RAIN_MARGIN * 1.8f;
+            boolean atBar = view.spawnAt() == TargetHudView.SpawnAt.HP_BAR;
+            x = atBar ? left + barWidth * bar / BAR_UNITS : RAIN_MARGIN / 1.2f + RAIN_HEAD / 2;
+            y = atBar ? RAIN_MARGIN * 0.9f + 7.0f * S + RAIN_MARGIN * 0.6f : RAIN_HEIGHT / 2;
+        } else if (view.spawnAt() == TargetHudView.SpawnAt.HP_BAR) {
             x = round ? 48 + bar * 68 / BAR_UNITS : 34 + bar;
             y = round ? 36.5f : 28;
         } else {
@@ -228,6 +253,84 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         HudKit.panel(graphics, x, y, items.size() * 11, 11, 2.5f, 2.5f, 2.5f, 2.5f, SoupPalette.rect(backAlpha), alpha);
         for (int i = 0; i < items.size(); i++) {
             HudKit.item(graphics, items.get(i), x + 0.5f + i * 11, y + 0.5f, 0.5f, true);
+        }
+    }
+
+    /**
+     * Rain's target card at its HUD size (120 %): a panel 138 by 43.2 of Rain's colour, radius 10.8,
+     * with a side band of the header colour holding the face 32.4 across (radius 6.48, hat over it);
+     * beside it the name (8.4), the health with "hp" in the value colour at the right, the bar 3.6
+     * high (the header at 35 % under the title colour, gold absorption at its end as the shared cards
+     * show it) and the equipment 12 across, centred under the bar.
+     */
+    private void rain(GuiGraphics graphics, TargetHudView view, float fraction, float alpha) {
+        dev.kuruma.render.SurfaceLook look = dev.kuruma.render.SurfaceLook.resolve(theme.hudDesign(),
+            dev.kuruma.render.SurfaceLook.RAIN);
+        tones.update(look, look.accent(theme));
+        float m = RAIN_MARGIN;
+        float side = RAIN_HEIGHT;
+        float radius = side * 0.25f;
+        float inset = m * 0.9f;
+        float barHeight = 3.0f * S;
+        float left = side + inset;
+        float room = RAIN_WIDTH - side - inset * 2.0f;
+        float text = 7.0f * S;
+        float unit = text * 0.7f;
+        float nameY = inset;
+        float barY = nameY + text + m * 0.6f;
+        int panel = RainTones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha * view.backAlpha() * 2.0f);
+        RainLook.hudBlurred(graphics, 0, 0, RAIN_WIDTH, RAIN_HEIGHT, radius, panel);
+        RainLook.blurred(graphics, 0, 0, side, RAIN_HEIGHT, radius, 0, 0, radius,
+            RainTones.withAlpha(tones.header, (tones.header >>> 24) / 255.0f * alpha), 0, 0, true);
+        float head = RAIN_HEAD;
+        float headX = m / 1.2f;
+        float headY = (RAIN_HEIGHT - head) / 2.0f;
+        if (view.skin() != null) {
+            float scale = hurtScale(view.hurtTime());
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(headX + head / 2, headY + head / 2).scale(scale, scale);
+            Draw.face(graphics, view.skin(), -head / 2, -head / 2, head, head * 0.2f, hurtTint(view.hurtTime(), alpha));
+            graphics.pose().popMatrix();
+        } else {
+            RainLook.centeredText(graphics, RainFont.MEDIUM, "?", headX + head / 2, headY, head * 0.65f,
+                RainTones.withAlpha(tones.title, alpha));
+        }
+        RainLook.rect(graphics, left, barY, room, barHeight, barHeight * 0.2f, RainTones.withAlpha(tones.header, 0.35f * alpha));
+        float length = room * Math.clamp(fraction, 0, 1);
+        RainLook.hudBlurred(graphics, left, barY, length, barHeight, barHeight * 0.2f,
+            RainTones.withAlpha(tones.title, (tones.title >>> 24) / 255.0f * alpha));
+        absorption(graphics, view, left, barY, length, barHeight, barHeight * 0.2f, alpha);
+        String hp = String.format(Locale.US, "%.1f", view.health());
+        float hpWidth = RainLook.width(RainFont.MEDIUM, hp, text);
+        float unitWidth = RainLook.width(RainFont.REGULAR, "hp", unit);
+        float block = hpWidth + 1.0f * S + unitWidth;
+        float hpX = left + room - block - 1.0f * S;
+        float nameRoom = Math.max(room - block - m * 0.5f, 0);
+        RainLook.pushClip(graphics, left, 0, nameRoom, RAIN_HEIGHT);
+        RainLook.text(graphics, RainFont.MEDIUM, view.name(), left, nameY, text, RainTones.withAlpha(tones.title, alpha));
+        RainLook.popClip();
+        RainLook.text(graphics, RainFont.REGULAR, hp, hpX + 1.0f * S, nameY, text, RainTones.withAlpha(tones.title, alpha));
+        RainLook.text(graphics, RainFont.REGULAR, "hp", hpX + hpWidth + 1.0f * S, nameY + (text - unit), unit,
+            RainTones.withAlpha(tones.value, alpha));
+        // Rain's six slots, empty ones included: hands, then armour from the head down.
+        List<ItemStack> items = List.of(view.hand(0), view.hand(1), view.armor(0), view.armor(1), view.armor(2),
+            view.armor(3));
+        float item = 10.0f * S;
+        float gap = 1.0f * S;
+        float itemsWidth = items.size() * item + Math.max(items.size() - 1, 0) * gap;
+        float itemX = left + Math.max(room - itemsWidth, 0) * 0.5f;
+        float itemY = barY + barHeight + m * 0.45f;
+        for (int i = 0; i < items.size(); i++) {
+            float x = itemX + i * (item + gap);
+            if (items.get(i).isEmpty()) {
+                RainLook.centeredText(graphics, RainFont.ICON, "i", x + item * 0.5f, itemY + (item - item * 0.7f) / 2,
+                    item * 0.7f, RainTones.withAlpha(tones.value, alpha));
+                continue;
+            }
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, itemY).scale(item / 16.0f, item / 16.0f);
+            graphics.renderItem(items.get(i), 0, 0);
+            graphics.pose().popMatrix();
         }
     }
 

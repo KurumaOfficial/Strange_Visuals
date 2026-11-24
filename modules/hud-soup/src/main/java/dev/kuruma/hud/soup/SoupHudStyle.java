@@ -37,7 +37,8 @@ final class SoupHudStyle implements HudStyle {
         boolean rain = layout == Layout.RAIN;
         Map<HudElementType<?>, HudRenderer<?>> map = new java.util.HashMap<>();
         put(map, HudElements.WATERMARK, linken ? new LinkenWatermarkRenderer(theme)
-            : pulse ? new PulseWatermarkRenderer(theme) : new WatermarkRenderer(theme));
+            : pulse ? new PulseWatermarkRenderer(theme)
+            : rain ? new RainWatermarkRenderer(theme) : new WatermarkRenderer(theme));
         put(map, HudElements.GPS, new GpsRenderer(theme));
         put(map, HudElements.POTIONS, pulse ? new PulsePotionsRenderer(theme)
             : rain ? new RainPotionsRenderer(theme) : new PotionsRenderer(theme, linken));
@@ -52,7 +53,7 @@ final class SoupHudStyle implements HudStyle {
         put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
-        put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
+        put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, rain));
         put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, linken));

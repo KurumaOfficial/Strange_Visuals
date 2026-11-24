@@ -184,10 +184,10 @@ worktree используй штатный инструмент. В обычно
 2026-11-23. Раскладка и дизайн Rain закрыты 2026-11-24 (ADR-0083): общий экран
 `render/menu/RainMenuScreen`, строки `RainRows`, рисование Rain в `render`
 (`RainLook`, `RainBlur`, `RainFont`, шейдеры `rain_rect`, `rain_text`, `rain_kawase_*`).
-Раскладка HUD Rain (ADR-0084) закрыта для KeyBinds, Potions и Cooldowns (`RainCard`
-в `hud-soup`). Дальше — B-RAIN-HUD (водяной знак `WatermarkModule` и цель
-`TargetHUDModule` Rain первыми), B-RAIN-PAGES, B-RAIN-THEMES, визуальные функции Rain,
-затем GUI и HUD Mio.
+Раскладка HUD Rain (ADR-0084) закрыта для KeyBinds, Potions, Cooldowns (`RainCard`
+в `hud-soup`), водяного знака (`RainWatermarkRenderer`) и цели (`TargetHudRenderer` в режиме
+Rain). Дальше — B-RAIN-HUD (координаты, броня, уведомления, медиа), B-RAIN-PAGES,
+B-RAIN-THEMES, визуальные функции Rain, затем GUI и HUD Mio.
 
 ## 7. Очередь следующих задач
 

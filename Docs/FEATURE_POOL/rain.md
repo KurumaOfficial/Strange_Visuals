@@ -36,6 +36,8 @@ FrameSync — ограничитель кадров, сверить с `optimiza
 Armor, Coordinates, ItemCooldowns, Keybinds, MediaPlayerInfo (решение по медиа), Notify,
 PotionEffects, Saturation, TargetHUD, Watermark — представления Kuruma есть или близки;
 Coordinates — новый элемент. InterfaceAnimation — анимации появления элементов HUD.
+В раскладке `rain` (ADR-0084) по Rain нарисованы Keybinds, PotionEffects, ItemCooldowns, Watermark
+и TargetHUD; Armor, Coordinates, Notify и медиа — общие карточки в дизайне Rain (B-RAIN-HUD).
 
 ## Игрок (`player`)
 
