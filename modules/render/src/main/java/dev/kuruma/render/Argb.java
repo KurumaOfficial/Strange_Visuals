@@ -24,7 +24,7 @@ public final class Argb {
     }
 
     /**
-     * Blend with every channel truncated towards {@code from}; {@code t} clamped to 0..1. The SOUP
+     * Blend with every channel truncated towards {@code from}; {@code t} clamped to 0..1. The style 1
      * reference's blend: it floors where {@link #mix} rounds.
      */
     public static int mixFloor(int from, int to, float t) {

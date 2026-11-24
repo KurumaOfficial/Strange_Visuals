@@ -35,7 +35,7 @@ import org.joml.Matrix4f;
 public final class RuntimeBridge {
 
     private static final NameFilter NAMES = new NameFilter();
-    private static final SystemTabView SYSTEM_TAB = new SystemTabView();
+    private static final Style4TabView STYLE4_TAB = new Style4TabView();
     private static final dev.kuruma.render.menu.HandLayoutEditor HAND_EDITOR = new dev.kuruma.render.menu.HandLayoutEditor();
 
     static {
@@ -179,6 +179,46 @@ public final class RuntimeBridge {
         }
         var name = stack.getHoverName();
         return () -> consumptions.finished(player, kind, name);
+    }
+
+    /** The glint pipeline's colour modulator, multiplied by the Glint colour when one is set. */
+    public static org.joml.Vector4f glintColor(com.mojang.blaze3d.pipeline.RenderPipeline pipeline, org.joml.Vector4f color) {
+        if (pipeline == net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+            if (look != null) {
+                color.mul(look.red(), look.green(), look.blue(), 1.0f);
+            }
+        }
+        return color;
+    }
+
+    /**
+     * Before a glint draw opens its render pass: loads the Glint texture if it is not loaded yet,
+     * since loading uploads to the GPU, which is not allowed while a pass is open.
+     */
+    public static void prepareGlint(com.mojang.blaze3d.pipeline.RenderPipeline pipeline) {
+        if (pipeline == net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+            if (look != null) {
+                Minecraft.getInstance().getTextureManager().getTexture(look.texture());
+            }
+        }
+    }
+
+    /** The texture a glint draw samples: the Glint texture (loaded by {@link #prepareGlint}) when one is set. */
+    public static com.mojang.blaze3d.textures.GpuTextureView glintTexture(com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
+                                                                         com.mojang.blaze3d.textures.GpuTextureView view) {
+        if (pipeline != net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            return view;
+        }
+        dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+        return look == null ? view : Minecraft.getInstance().getTextureManager().getTexture(look.texture()).getTextureView();
+    }
+
+    /** The glint pattern's scale, multiplied by the Glint spread when one is set. */
+    public static float glintScale(float scale) {
+        dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
+        return look == null ? scale : scale * look.scale();
     }
 
     /** Lets the client's decorations draw on one player. */
@@ -387,8 +427,8 @@ public final class RuntimeBridge {
     }
 
     public static void updateTab(boolean visible) {
-        var system = override(OverrideSlots.TAB_VIEW);
-        SYSTEM_TAB.update(visible, system == null ? 0 : system.animationSpeed(), system == null ? 0 : System.nanoTime());
+        var style4 = override(OverrideSlots.TAB_VIEW);
+        STYLE4_TAB.update(visible, style4 == null ? 0 : style4.animationSpeed(), style4 == null ? 0 : System.nanoTime());
     }
 
     public static int tabPingWidth(List<PlayerInfo> players, boolean numeric) {
@@ -396,34 +436,34 @@ public final class RuntimeBridge {
         if (numeric) {
             Font font = Minecraft.getInstance().font;
             for (PlayerInfo player : players) {
-                width = Math.max(width, font.width(SystemTabView.ping(player.getLatency())) + 4);
+                width = Math.max(width, font.width(Style4TabView.ping(player.getLatency())) + 4);
             }
         }
         return width;
     }
 
     public static int tabColumnCount(int requested, int entries, int screenWidth, int cellWidth) {
-        return SystemTabView.columnCount(requested, entries, screenWidth - 50, cellWidth);
+        return Style4TabView.columnCount(requested, entries, screenWidth - 50, cellWidth);
     }
 
     public static boolean drawNumericPing(GuiGraphics graphics, int cellWidth, int x, int y, PlayerInfo player) {
-        TabView system = override(OverrideSlots.TAB_VIEW);
-        if (system == null || !system.numericPing()) {
+        TabView style4 = override(OverrideSlots.TAB_VIEW);
+        if (style4 == null || !style4.numericPing()) {
             return false;
         }
         Font font = Minecraft.getInstance().font;
         int latency = player.getLatency();
-        String text = SystemTabView.ping(latency);
-        graphics.drawString(font, text, x + cellWidth - font.width(text) - 1, y, SystemTabView.pingColor(latency));
+        String text = Style4TabView.ping(latency);
+        graphics.drawString(font, text, x + cellWidth - font.width(text) - 1, y, Style4TabView.pingColor(latency));
         return true;
     }
 
     /** Applies the selected player-list animation. */
     public static void transformTab(org.joml.Matrix3x2f pose, int screenWidth) {
-        TabView system = override(OverrideSlots.TAB_VIEW);
-        if (system != null) {
-            if (system.animationSpeed() > 0) {
-                pose.translate(0, SYSTEM_TAB.offset());
+        TabView style4 = override(OverrideSlots.TAB_VIEW);
+        if (style4 != null) {
+            if (style4.animationSpeed() > 0) {
+                pose.translate(0, STYLE4_TAB.offset());
             }
             return;
         }
@@ -452,9 +492,9 @@ public final class RuntimeBridge {
         }
     }
 
-    public static boolean systemTabClosing() {
-        TabView system = override(OverrideSlots.TAB_VIEW);
-        return system != null && system.animationSpeed() > 0 && SYSTEM_TAB.closing();
+    public static boolean style4TabClosing() {
+        TabView style4 = override(OverrideSlots.TAB_VIEW);
+        return style4 != null && style4.animationSpeed() > 0 && STYLE4_TAB.closing();
     }
 
     public static void drawActiveTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, GuiGraphics graphics) {

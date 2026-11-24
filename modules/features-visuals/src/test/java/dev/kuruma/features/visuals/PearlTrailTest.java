@@ -14,7 +14,7 @@ final class PearlTrailTest {
     @Test
     void pearlTrailStartsOffAndHasItsOwnAppearanceSettings() {
         var feature = new TrailsFeature();
-        var pearls = (GroupSetting) feature.setting("systempearls").orElseThrow();
+        var pearls = (GroupSetting) feature.setting("style4pearls").orElseThrow();
         var rainbow = (BooleanSetting) feature.setting("pearlrainbow").orElseThrow();
         var color = (ColorSetting) feature.setting("pearlcolor").orElseThrow();
         assertTrue(pearls.hasToggle());

@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** The distance-masked Linken blur, independent of vanilla atmospheric fog. */
+/** The distance-masked style 5 blur, independent of vanilla atmospheric fog. */
 public final class FogBlurFeature extends Feature {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/fogblur");

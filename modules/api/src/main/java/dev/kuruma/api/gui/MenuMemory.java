@@ -11,7 +11,7 @@ public interface MenuMemory {
 
     void setExpanded(String featureId, boolean expanded);
 
-    /** Whether the feature is starred as a favourite (the System style's favourites page). */
+    /** Whether the feature is starred as a favourite (the style 4 style's favourites page). */
     default boolean favourite(String featureId) {
         return false;
     }

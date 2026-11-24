@@ -27,7 +27,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The placement or radius preview of System's recognised items in the local player's hands. */
+/** The placement or radius preview of style 4's recognised items in the local player's hands. */
 public final class ItemRadiusFeature extends Feature implements WorldRender.Listener {
 
     enum ItemKind {

@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Plays WAV sounds on the system's audio lines, as Strange Visuals does: each on a clip of its own,
+ * Plays WAV sounds on the system's audio lines, as style 2 does: each on a clip of its own,
  * its master gain set to 20·log10(volume/100) dB (the line's least gain for 0), on up to eight
  * background threads with 24 waiting, the oldest waiting dropped when more come.
  */

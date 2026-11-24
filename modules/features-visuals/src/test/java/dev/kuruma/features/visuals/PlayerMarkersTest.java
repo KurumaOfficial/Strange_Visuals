@@ -15,10 +15,10 @@ final class PlayerMarkersTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void playerShapesAreOptInAndFollowTheSystemVariant() {
+    void playerShapesAreOptInAndFollowTheStyle4Variant() {
         var settings = Settings.of("hitboxes");
-        var system = new AtomicBoolean(false);
-        var markers = new PlayerMarkers(settings, system::get);
+        var style4 = new AtomicBoolean(false);
+        var markers = new PlayerMarkers(settings, style4::get);
         var group = (GroupSetting) settings.list().getFirst();
         var shape = (EnumSetting<PlayerMarkers.Shape>) group.children().getFirst();
         var bones = (BooleanSetting) group.children().get(4);
@@ -27,7 +27,7 @@ final class PlayerMarkersTest {
         bones.set(true);
         assertFalse(markers.skeleton());
 
-        system.set(true);
+        style4.set(true);
         assertTrue(markers.active());
         assertTrue(markers.skeleton());
         assertEquals(0.2f, markers.cornerLength());

@@ -35,29 +35,29 @@ import net.minecraft.world.item.PotionItem;
  * shorter swing.
  */
 public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
-    enum ViewModelMode { DEFAULT, LINKEN, PUNCHY }
+    enum ViewModelMode { DEFAULT, STYLE5, PUNCHY }
 
     /** First-person swing choices. */
     public enum SwingType {
         VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM,
-        STRANGE_SMOOTH, STRANGE_SWIPE, SWIPE_BACK, SWIPE_D, STRANGE_DOWN, SPIN,
-        SYSTEM_SMOOTH, SYSTEM_PUNCH, SYSTEM_SLIDE, SYSTEM_SWAG, SYSTEM_SELF_BACK,
-        LINKEN_CLASSIC, LINKEN_RIPOSTE, LINKEN_LUNGE, LINKEN_CLEAVE, LINKEN_WHIRL, LINKEN_CASCADE, LINKEN_ORBIT;
+        STYLE2_SMOOTH, STYLE2_SWIPE, SWIPE_BACK, SWIPE_D, STYLE2_DOWN, SPIN,
+        STYLE4_SMOOTH, STYLE4_PUNCH, STYLE4_SLIDE, STYLE4_SWAG, STYLE4_SELF_BACK,
+        STYLE5_CLASSIC, STYLE5_RIPOSTE, STYLE5_LUNGE, STYLE5_CLEAVE, STYLE5_WHIRL, STYLE5_CASCADE, STYLE5_ORBIT;
 
-        boolean strange() {
-            return ordinal() >= STRANGE_SMOOTH.ordinal() && ordinal() < SYSTEM_SMOOTH.ordinal();
+        boolean style2() {
+            return ordinal() >= STYLE2_SMOOTH.ordinal() && ordinal() < STYLE4_SMOOTH.ordinal();
         }
 
-        boolean system() {
-            return ordinal() >= SYSTEM_SMOOTH.ordinal() && ordinal() < LINKEN_CLASSIC.ordinal();
+        boolean style4() {
+            return ordinal() >= STYLE4_SMOOTH.ordinal() && ordinal() < STYLE5_CLASSIC.ordinal();
         }
 
-        boolean linken() {
-            return ordinal() >= LINKEN_CLASSIC.ordinal();
+        boolean style5() {
+            return ordinal() >= STYLE5_CLASSIC.ordinal();
         }
 
         boolean usesSwingSpeed() {
-            return ordinal() < STRANGE_SMOOTH.ordinal();
+            return ordinal() < STYLE2_SMOOTH.ordinal();
         }
     }
 
@@ -67,21 +67,21 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         .enumValue("swingtype", SwingType.class, SwingType.VANILLA);
     private final FloatSetting swingSpeed = settings().in(swingGroup)
         .when(() -> enableSwing.get() && swingType.value().usesSwingSpeed()).floating("swingspeed", 1, 0.5f, 2);
-    private final FloatSetting strangeSpeed = settings().in(swingGroup)
-        .when(() -> enableSwing.get() && swingType.value().strange()).floating("strangespeed", 1, 0.5f, 2);
-    private final FloatSetting strangeSize = settings().in(swingGroup)
-        .when(() -> enableSwing.get() && swingType.value().strange() && swingType.value() != SwingType.SPIN)
-        .floating("strangesize", 1, 0.1f, 3);
-    private final FloatSetting systemStrength = settings().in(swingGroup).when(this::systemSwing)
-        .floating("systemstrength", 1, 0, 15, 1);
-    private final FloatSetting systemSmoothing = settings().in(swingGroup).when(this::systemSwing)
-        .floating("systemsmoothing", 2, 1, 2.5f, 1);
-    private final BooleanSetting systemMainOnly = settings().in(swingGroup).when(this::systemSwing)
-        .bool("systemmainonly", true);
-    private final FloatSetting linkenPower = settings().in(swingGroup)
-        .when(() -> enableSwing.get() && swingType.value().linken())
-        .steppedFloat("linkenpower", 5f, 1f, 10f, 0.05f);
-    private final SystemHandSwing systemMotion = new SystemHandSwing();
+    private final FloatSetting style2Speed = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && swingType.value().style2()).floating("style2speed", 1, 0.5f, 2);
+    private final FloatSetting style2Size = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && swingType.value().style2() && swingType.value() != SwingType.SPIN)
+        .floating("style2size", 1, 0.1f, 3);
+    private final FloatSetting style4Strength = settings().in(swingGroup).when(this::style4Swing)
+        .floating("style4strength", 1, 0, 15, 1);
+    private final FloatSetting style4Smoothing = settings().in(swingGroup).when(this::style4Swing)
+        .floating("style4smoothing", 2, 1, 2.5f, 1);
+    private final BooleanSetting style4MainOnly = settings().in(swingGroup).when(this::style4Swing)
+        .bool("style4mainonly", true);
+    private final FloatSetting style5Power = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && swingType.value().style5())
+        .steppedFloat("style5power", 5f, 1f, 10f, 0.05f);
+    private final Style4HandSwing style4Motion = new Style4HandSwing();
     private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
     private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
     private final FloatSetting translateY = settings().in(translateGroup).floating("customtranslatey", -0.32f, -2, 2);
@@ -97,20 +97,20 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final EnumSetting<ViewModelMode> viewModelMode = settings()
         .enumValue("viewmodelmode", ViewModelMode.class, ViewModelMode.DEFAULT);
     private final BooleanSetting punchyLanding = settings().when(this::punchyViewModel).bool("punchylanding", false);
-    private final BooleanSetting systemViewModel = settings().when(this::defaultViewModel).bool("systemviewmodel", false);
-    private final GroupSetting viewModelSettings = settings().when(this::systemModel).group("systemmodel");
-    private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::systemModel)
-        .bool("systemmirror", true);
+    private final BooleanSetting style4ViewModel = settings().when(this::defaultViewModel).bool("style4viewmodel", false);
+    private final GroupSetting viewModelSettings = settings().when(this::style4Model).group("style4model");
+    private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::style4Model)
+        .bool("style4mirror", true);
     private final Settings layoutPose = settings().when(() -> false);
-    private final HandModel rightModel = HandModel.create(layoutPose.in(viewModelSettings), "systemright");
+    private final HandModel rightModel = HandModel.create(layoutPose.in(viewModelSettings), "style4right");
     private final HandModel leftModel = HandModel.create(
-        layoutPose.in(viewModelSettings), "systemleft");
-    private final GroupSetting linkenMainGroup = layoutPose.group("linkenmainmodel");
-    private final GroupSetting linkenOffGroup = layoutPose.group("linkenoffmodel");
-    private final LinkenItemPose linkenMain = LinkenItemPose.create(
-        layoutPose.in(linkenMainGroup), "linkenmain");
-    private final LinkenItemPose linkenOff = LinkenItemPose.create(
-        layoutPose.in(linkenOffGroup), "linkenoff");
+        layoutPose.in(viewModelSettings), "style4left");
+    private final GroupSetting style5MainGroup = layoutPose.group("style5mainmodel");
+    private final GroupSetting style5OffGroup = layoutPose.group("style5offmodel");
+    private final Style5ItemPose style5Main = Style5ItemPose.create(
+        layoutPose.in(style5MainGroup), "style5main");
+    private final Style5ItemPose style5Off = Style5ItemPose.create(
+        layoutPose.in(style5OffGroup), "style5off");
     private final GroupSetting mainPosition = layoutPose.group("mainposition");
     private final FloatSetting mainX = layoutPose.in(mainPosition).floating("mainhandx", 0, -1, 1);
     private final FloatSetting mainY = layoutPose.in(mainPosition).floating("mainhandy", 0, -1, 1);
@@ -138,10 +138,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final EditablePose leftEditor = leftModel.editor(false);
     private final EditablePose punchyMainEditor = punchyMain.editor(false);
     private final EditablePose punchyOffEditor = punchyOff.editor(false);
-    private final EditablePose linkenMainRight = linkenMain.editor(-1);
-    private final EditablePose linkenMainLeft = linkenMain.editor(1);
-    private final EditablePose linkenOffRight = linkenOff.editor(-1);
-    private final EditablePose linkenOffLeft = linkenOff.editor(1);
+    private final EditablePose style5MainRight = style5Main.editor(-1);
+    private final EditablePose style5MainLeft = style5Main.editor(1);
+    private final EditablePose style5OffRight = style5Off.editor(-1);
+    private final EditablePose style5OffLeft = style5Off.editor(1);
     private final GroupSetting swapGroup = settings().group("swap");
     private final KeyBindSetting swapKey = settings().in(swapGroup).keyBind("swaphandkey", KeyBindSetting.UNBOUND);
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
@@ -157,23 +157,23 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     public HandTweaksFeature() {
         super("handtweaks", FeatureCategory.OTHER);
-        enableSwing.addListener(ignored -> systemMotion.reset());
-        swingType.addListener(ignored -> systemMotion.reset());
-        systemMainOnly.addListener(ignored -> systemMotion.reset());
+        enableSwing.addListener(ignored -> style4Motion.reset());
+        swingType.addListener(ignored -> style4Motion.reset());
+        style4MainOnly.addListener(ignored -> style4Motion.reset());
         viewModelMode.addListener(ignored -> resetMovement());
         punchyLanding.addListener(ignored -> landingMotion.reset());
-        settings().in(viewModelSettings).when(this::systemModel).action("systemmodelreset", () -> {
+        settings().in(viewModelSettings).when(this::style4Model).action("style4modelreset", () -> {
             rightModel.reset();
             leftModel.reset();
         });
     }
 
-    private boolean systemSwing() {
-        return enableSwing.get() && swingType.value().system();
+    private boolean style4Swing() {
+        return enableSwing.get() && swingType.value().style4();
     }
 
-    private boolean linkenViewModel() {
-        return viewModelMode.value() == ViewModelMode.LINKEN;
+    private boolean style5ViewModel() {
+        return viewModelMode.value() == ViewModelMode.STYLE5;
     }
 
     private boolean punchyViewModel() {
@@ -184,12 +184,12 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         return viewModelMode.value() == ViewModelMode.DEFAULT;
     }
 
-    private boolean systemModel() {
-        return defaultViewModel() && systemViewModel.get();
+    private boolean style4Model() {
+        return defaultViewModel() && style4ViewModel.get();
     }
 
     private boolean standardModel() {
-        return defaultViewModel() && !systemViewModel.get();
+        return defaultViewModel() && !style4ViewModel.get();
     }
 
     private boolean custom() {
@@ -219,7 +219,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             attacks.removeListener(this);
         }
         mirroredArm = false;
-        systemMotion.reset();
+        style4Motion.reset();
         resetMovement();
         overrides = null;
         keys = null;
@@ -357,10 +357,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
     }
 
-    private record LinkenItemPose(FloatSetting x, FloatSetting y, FloatSetting z, FloatSetting scaleX,
+    private record Style5ItemPose(FloatSetting x, FloatSetting y, FloatSetting z, FloatSetting scaleX,
                                   FloatSetting scaleY, FloatSetting scaleZ) {
-        static LinkenItemPose create(Settings settings, String hand) {
-            return new LinkenItemPose(
+        static Style5ItemPose create(Settings settings, String hand) {
+            return new Style5ItemPose(
                 settings.steppedFloat(hand + "x", 0f, -2f, 2f, 0.05f),
                 settings.steppedFloat(hand + "y", 0f, -2f, 2f, 0.05f),
                 settings.steppedFloat(hand + "z", 0f, -2f, 2f, 0.05f),
@@ -404,13 +404,13 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     public EditablePose editablePose(InteractionHand hand, HumanoidArm renderedArm) {
         boolean main = hand == InteractionHand.MAIN_HAND;
         boolean right = renderedArm == HumanoidArm.RIGHT;
-        if (linkenViewModel()) {
-            return main ? (right ? linkenMainRight : linkenMainLeft) : (right ? linkenOffRight : linkenOffLeft);
+        if (style5ViewModel()) {
+            return main ? (right ? style5MainRight : style5MainLeft) : (right ? style5OffRight : style5OffLeft);
         }
         if (punchyViewModel()) {
             return main ? punchyMainEditor : punchyOffEditor;
         }
-        if (systemModel()) {
+        if (style4Model()) {
             return right ? rightEditor : reflectViewModel.get() ? reflectedEditor : leftEditor;
         }
         return main ? mainEditor : offEditor;
@@ -455,7 +455,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (!defaultViewModel()) {
             return;
         }
-        if (!systemViewModel.get()) {
+        if (!style4ViewModel.get()) {
             offset(pose, hand, stack);
             return;
         }
@@ -489,11 +489,11 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     @Override
     public void itemPose(PoseStack pose, InteractionHand hand, ItemStack stack, HumanoidArm renderedArm,
                          ItemStack activeItem) {
-        if (!linkenViewModel()) {
+        if (!style5ViewModel()) {
             HandTransform.super.itemPose(pose, hand, stack, renderedArm, activeItem);
             return;
         }
-        LinkenItemPose model = hand == InteractionHand.MAIN_HAND ? linkenMain : linkenOff;
+        Style5ItemPose model = hand == InteractionHand.MAIN_HAND ? style5Main : style5Off;
         var heldItem = stack.getItem();
         boolean consuming = heldItem == activeItem.getItem()
             && (stack.has(DataComponents.FOOD) || heldItem instanceof PotionItem);
@@ -517,23 +517,23 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (!enableSwing.get() || type == SwingType.VANILLA) {
             return false;
         }
-        if (type.system()) {
-            if (systemMainOnly.get() && hand != InteractionHand.MAIN_HAND) {
+        if (type.style4()) {
+            if (style4MainOnly.get() && hand != InteractionHand.MAIN_HAND) {
                 return false;
             }
-            systemMotion.render(pose, type, hand, side, progress, systemStrength.get(),
-                systemSmoothing.get(), System.nanoTime());
+            style4Motion.render(pose, type, hand, side, progress, style4Strength.get(),
+                style4Smoothing.get(), System.nanoTime());
             return true;
         }
-        if (type.strange()) {
-            strangeSwing(pose, progress, side);
+        if (type.style2()) {
+            style2Swing(pose, progress, side);
             return true;
         }
         if (hand != InteractionHand.MAIN_HAND) {
             return false;
         }
-        if (type.linken()) {
-            LinkenHandSwing.apply(pose, type, side, progress, equipProgress, linkenPower.get());
+        if (type.style5()) {
+            Style5HandSwing.apply(pose, type, side, progress, equipProgress, style5Power.get());
             return true;
         }
         float i = side;
@@ -601,19 +601,19 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     }
 
     /**
-     * Strange Visuals' swings, for either hand: the speed reshapes the progress (a power of it), the
+     * Style 2's swings, for either hand: the speed reshapes the progress (a power of it), the
      * size scales the movement; the equip raise is left out, as the reference's.
      */
-    private void strangeSwing(PoseStack pose, float raw, int side) {
-        float speed = strangeSpeed.get();
+    private void style2Swing(PoseStack pose, float raw, int side) {
+        float speed = style2Speed.get();
         float progress = raw <= 0.0f || raw >= 1.0f || Math.abs(speed - 1.0f) < 0.01f ? raw
             : (float) Math.pow(raw, 1.0 / speed);
         float i = side;
-        float sz = strangeSize.get();
+        float sz = style2Size.get();
         float sin1 = (float) Math.sin(progress * Math.PI);
         float sinSqrt = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
         switch (swingType.value()) {
-            case STRANGE_SWIPE, SWIPE_BACK -> {
+            case STYLE2_SWIPE, SWIPE_BACK -> {
                 pose.translate(i * 0.67f, -0.32f, -1f);
                 pose.mulPose(Axis.YP.rotationDegrees(90 * i));
                 pose.mulPose(Axis.ZP.rotationDegrees(-60 * i));
@@ -629,7 +629,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
                 pose.mulPose(Axis.XP.rotationDegrees(-90.0f));
                 pose.mulPose(Axis.YP.rotationDegrees(50.0f * i));
             }
-            case STRANGE_DOWN -> {
+            case STYLE2_DOWN -> {
                 pose.translate(i * 0.67f, -0.32f, -1f);
                 pose.mulPose(Axis.YP.rotationDegrees(80 * i));
                 pose.mulPose(Axis.ZP.rotationDegrees(-30 * i));

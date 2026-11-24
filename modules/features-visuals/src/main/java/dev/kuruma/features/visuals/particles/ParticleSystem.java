@@ -35,11 +35,11 @@ public final class ParticleSystem {
         0, 7, 4, 3, 1, 6, 5, 2};
     /** Tetrahedron: apex 0 towards the viewer, base 1-2-3. */
     private static final int[] PYRAMID_EDGES = {1, 2, 2, 3, 3, 1, 0, 1, 0, 2, 0, 3};
-    private static final float[] SYSTEM_TRIANGLE = {0, 0.35f, 0, 0, -0.35f, 0.5f,
+    private static final float[] STYLE4_TRIANGLE = {0, 0.35f, 0, 0, -0.35f, 0.5f,
         -0.433f, -0.35f, -0.25f, 0.433f, -0.35f, -0.25f};
 
     /** Emits the wire geometry in a supplied model matrix into a position-colour line buffer. */
-    public static void systemWireframe(VertexConsumer lines, org.joml.Matrix4f model, boolean cube, int color) {
+    public static void style4Wireframe(VertexConsumer lines, org.joml.Matrix4f model, boolean cube, int color) {
         if (cube) {
             for (int index : CUBE_EDGES) {
                 lines.addVertex(model, (index & 4) == 0 ? -0.5f : 0.5f, (index & 2) == 0 ? -0.5f : 0.5f,
@@ -48,7 +48,7 @@ public final class ParticleSystem {
         } else {
             for (int index : PYRAMID_EDGES) {
                 int vertex = index * 3;
-                lines.addVertex(model, SYSTEM_TRIANGLE[vertex], SYSTEM_TRIANGLE[vertex + 1], SYSTEM_TRIANGLE[vertex + 2])
+                lines.addVertex(model, STYLE4_TRIANGLE[vertex], STYLE4_TRIANGLE[vertex + 1], STYLE4_TRIANGLE[vertex + 2])
                     .setColor(color);
             }
         }

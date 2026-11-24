@@ -17,13 +17,13 @@ public final class GuiFrame {
         new ElementPool<>("shape", ShapeElement::new, ShapeElement[]::new);
     static final ElementPool<TexturedElement> TEXTURED =
         new ElementPool<>("textured", TexturedElement::new, TexturedElement[]::new);
-    static final ElementPool<SystemRectElement> SYSTEM_RECTS =
-        new ElementPool<>("system rect", SystemRectElement::new, SystemRectElement[]::new);
-    static final ElementPool<SystemTextElement> SYSTEM_TEXTS =
-        new ElementPool<>("system text", SystemTextElement::new, SystemTextElement[]::new);
+    static final ElementPool<Style4RectElement> STYLE4_RECTS =
+        new ElementPool<>("style4 rect", Style4RectElement::new, Style4RectElement[]::new);
+    static final ElementPool<Style4TextElement> STYLE4_TEXTS =
+        new ElementPool<>("style4 text", Style4TextElement::new, Style4TextElement[]::new);
 
-    static final ElementPool<RainRectElement> RAIN_RECTS =
-        new ElementPool<>("rain rect", RainRectElement::new, RainRectElement[]::new);
+    static final ElementPool<Style7RectElement> STYLE7_RECTS =
+        new ElementPool<>("style7 rect", Style7RectElement::new, Style7RectElement[]::new);
 
     private GuiFrame() {
     }
@@ -36,10 +36,10 @@ public final class GuiFrame {
         RenderSystem.assertOnRenderThread();
         SHAPES.reset();
         TEXTURED.reset();
-        SYSTEM_RECTS.reset();
-        SYSTEM_TEXTS.reset();
-        RAIN_RECTS.reset();
-        RainLook.frameFinished();
+        STYLE4_RECTS.reset();
+        STYLE4_TEXTS.reset();
+        STYLE7_RECTS.reset();
+        Style7Look.frameFinished();
         GlassBackdrop.frameFinished();
         Fonts.frameFinished();
     }

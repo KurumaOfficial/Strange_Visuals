@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code handleSetTime} is reached only on the client thread: on the network thread vanilla hands
  * the packet over and leaves early by throwing. The entity event's only particle emitter is the
  * totem's; it is skipped when a feature draws its own particles, the sound and the pop-up totem stay.
+ * Chat lines starting with a dot go to Kuruma's client commands; slash commands are left alone.
  */
 @Mixin(ClientPacketListener.class)
 abstract class ClientPacketListenerMixin {
@@ -28,14 +29,8 @@ abstract class ClientPacketListenerMixin {
 
     @Inject(method = "sendChat", at = @At("HEAD"), cancellable = true)
     private void kuruma$clientChatCommand(String message, CallbackInfo callbackInfo) {
-        if (message.startsWith(".") && RuntimeBridge.clientCommand(message)) {
-            callbackInfo.cancel();
-        }
-    }
-
-    @Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true)
-    private void kuruma$clientCommand(String command, CallbackInfo callbackInfo) {
-        if (RuntimeBridge.clientCommand(command)) {
+        // Client commands take a dot; a slash command always goes to the server (its own /friend).
+        if (message.startsWith(".") && RuntimeBridge.clientCommand(message.substring(1))) {
             callbackInfo.cancel();
         }
     }

@@ -16,7 +16,7 @@ class ModuleGateTest {
         """{ "schemaVersion": 1, "modules": [
             { "name": "api", "kind": "api" }, { "name": "render", "kind": "render" },
             { "name": "core", "kind": "core" }, { "name": "hooks", "kind": "hooks" },
-            { "name": "features-hud", "kind": "features" }, { "name": "gui-soup", "kind": "gui-style" }
+            { "name": "features-hud", "kind": "features" }, { "name": "gui-style1", "kind": "gui-style" }
         ] }"""
     )
 
@@ -115,16 +115,16 @@ class ModuleGateTest {
     fun `imports and packages must stay inside the declared modules`() {
         val leaking = source(
             "Leaking.java",
-            "package dev.kuruma.gui.soup;\nimport dev.kuruma.core.service.DefaultServiceRegistry;\nimport static dev.kuruma.api.setting.MultiColor.SLOTS;\nclass Leaking {}\n",
+            "package dev.kuruma.gui.style1;\nimport dev.kuruma.core.service.DefaultServiceRegistry;\nimport static dev.kuruma.api.setting.MultiColor.SLOTS;\nclass Leaking {}\n",
         )
         val misplaced = source("Misplaced.java", "package dev.kuruma.api.setting;\nclass Misplaced {}\n")
 
-        val problems = check("gui-soup", setOf("api"), metadata("kuruma_gui_soup", "kuruma_api"), leaking, misplaced)
+        val problems = check("gui-style1", setOf("api"), metadata("kuruma_gui_style1", "kuruma_api"), leaking, misplaced)
 
         assertEquals(
             listOf(
                 "Leaking.java:2: imports dev.kuruma.core.service.DefaultServiceRegistry from module 'core', which is not a declared dependency",
-                "Misplaced.java:1: package dev.kuruma.api.setting is outside dev.kuruma.gui.soup",
+                "Misplaced.java:1: package dev.kuruma.api.setting is outside dev.kuruma.gui.style1",
             ),
             problems,
         )

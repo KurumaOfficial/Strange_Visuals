@@ -7,70 +7,79 @@
 граффити `features/graffiti`. Лицензия в снимке не указана: берутся поведение,
 формулы и ассеты с записью в `THIRD_PARTY_NOTICES.md`, код не копируется.
 
-## Интерфейс
+**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
+([сводка полноты](../audit/2026-11-24-completeness.md)). В `features/modules/ModuleRegistry`
+87 модулей: перенесено полностью 22, частично 29, нет 8, вне объёма 28. Вариантов Pulse в
+функциях Kuruma пока нет: перенесены раскладки GUI и HUD, `arrownametag`, `tnttimer` и наложение
+воды; остальные строки сопоставлены с общими функциями по настройкам. Параллельный перенос
+агента `port-pulse-mio` здесь не учтён.
 
-| Pulse | Kuruma | Статус |
+## Перенесено
+
+| Pulse | Код Kuruma | Примечание |
 | --- | --- | --- |
-| `ClickGuiScreen` с вкладками, категориями, поиском и панелью настроек | стиль GUI `pulse`, пресет дизайна `PULSE` | перенесено ([ADR-0081](../ADR/0081-pulse-dock-layout.md)); шрифт SF Pro Display |
-| HUD (`PulseHudRenderer`, компоненты, острова) | раскладка HUD `pulse` | перенесено: Hot Keys, Potions, Cooldowns, остров водяного знака ([ADR-0082](../ADR/0082-pulse-hud-layout.md)); острова медиа и уведомлений — B-STYLES |
-| Менеджер биндов (`keybind/*`) | окно клавиши в раскладке `pulse` | клавиша функции — перенесено; экран клавиатуры — в плане |
-| Менеджер инвентаря (`invmanager/*`) | — | вне объёма: автоматизация инвентаря |
-| Главное меню и пауза (`ui/menu`) | стартовые экраны (B-START) | в плане отдельно |
+| ~~`ClickGuiScreen`~~ (вкладки, категории, поиск, панель настроек) | `gui-pulse`, пресет дизайна `PULSE` ([ADR-0081](../ADR/0081-pulse-dock-layout.md)) | шрифт SF Pro Display |
+| ~~HUD `PulseHudRenderer`, Watermark~~ | раскладка `pulse` в `hud-soup`: Hot Keys, Potions, Cooldowns, остров водяного знака ([ADR-0082](../ADR/0082-pulse-hud-layout.md)) | остальные элементы — общие карточки в дизайне Pulse |
+| ~~ArrowNametag~~ | `ArrowNametagFeature` | без прохода сквозь стены, до 20 блоков |
+| ~~TNTTimer~~ | `TntTimerFeature` | над самим ТНТ, прямая видимость, до 20 блоков |
+| ~~NoFluid~~ | `NoRenderFeature` (`wateroverlay`) | снятие подводного тумана не взято — открывает дальний обзор |
+| ~~AspectRatio, FullBright, ItemPhysic, MotionBlur, SelfNametag~~ | `AspectRatioFeature` (16:9, 4:3, 21:9, 1:1, своё), `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature` (`motionblur`), `NameTagsFeature` (`showself`) | — |
+| ~~Crosshair, BodyGlow, ChinaHat, HitColor~~ | `CrossHairFeature` (Lines: длина, толщина, отступ, обводка, точка, динамика, цвет цели), `PlayerOutlinesFeature`, `ChinaHatFeature` (Strange: высота, прозрачность, обводка), `HitColorFeature` | по настройкам; вид Pulse кадрами не сверен |
+| ~~ArmorNotifier, TotemTracker, Zoom, FakePlayer, AutoRespawn~~ | `LowArmorNotifyFeature`, `TotemPopFeature`, `ZoomFeature` (`fov`), `FakePlayerFeature`, `AutoRespawnFeature` | команда после возрождения — автоматизация, не переносится; ItemScroller удалён решением владельца ([ADR-0112](../ADR/0112-owner-decisions-quality-audit.md)) |
+| ~~EffectNotify, SaturationHud, TargetHUD~~ | `PotionTrackerFeature`, `SaturationFeature`, `TargetHudFeature` (`scale`, `livetime`) | — |
 
-## Визуальные функции (`visuals`)
+## Перенесено частично
 
-| Pulse | Kuruma | Статус |
+| Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| Animations | `handtweaks`, `playeranimations` | сверить режимы взмаха |
-| ArrowNametag | `arrownametag` | перенесено: имя переименованной стрелы в земле; метка без прохода сквозь стены, до 20 блоков |
-| AspectRatio | `aspectratio` | есть |
-| Atmosphere, WorldCustomizer | `time`, `fog`, `skycolor`, `worldtint` | сверить параметры |
-| BlockOverlay | `blockhighlight` | сверить |
-| BodyGlow | `playeroutlines` | сверить |
-| ChinaHat | `chinahat` | есть |
-| Crosshair | `crosshair` | сверить формы |
-| CustomHand | `handsshader`, `handtweaks` | сверить |
-| CustomSounds | `hitsounds`, `modulesounds` | сверить набор звуков |
-| FullBright | `bright` | есть |
-| HitBubble, HitColor, Particles | `hitbubbles`, `hitcolor`, `hitparticles` | сверить варианты |
-| HitboxCustomizer | `hitboxes` | сверить |
-| HitRange | — | решение владельца (боевая подсказка) |
-| ItemPhysic | `itemphysics` | есть |
-| JumpCircles | `jumpcircles` | сверить вид |
-| KillEffect | `killeffect` | сверить варианты |
-| MotionBlur | — | новая |
-| Nimb | `chinahat`/косметика | сверить (нимб над головой) |
-| NoFluid | `nofire` → «Скрыть воду на экране» | перенесено наложение воды; снятие подводного тумана не взято — оно открывает дальний обзор под водой |
-| RenderTweaks | `nofire`, `optimization` | сверить |
-| SeeInvisible | — | вне объёма: раскрывает скрытое |
-| SelfNametag | `nametags` | сверить |
-| TabCustomizer | `tablist` | сверить |
-| TargetESP | `targetrender` | сверить режимы |
-| Trails | `trails` | сверить |
-| WorldParticles | `ambientparticles` | сверить |
+| Animations | `SmoothInterfaceFeature` (таб, чат, камера) | анимация хотбара, длительности Pulse |
+| Atmosphere | `TimeFeature` (время, погода) | погода «Снег» и «Гроза» |
+| BlockOverlay | `BlockHighlightFeature` | шейдеры Небула, Звёзды, Паутина, Плазма; режимы анимации «Пульсация», «Волна» |
+| CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |
+| CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
+| HitBubble | `HitBubblesFeature` | текстуры Pulse |
+| HitboxCustomizer | `HitboxesFeature` (линии взгляда) | режим «Углы», заливка |
+| JumpCircles | `JumpCirclesFeature` | режимы Pulse: частицы, круг + частицы, блоковая и шейдерная волна |
+| KillEffect | `KillEffectFeature` (молния, ударная волна, игроки/мобы) | «Дух», отдельно животные, цвет залпа |
+| Particles | `HitParticlesFeature`, `TotemParticlesFeature` | индивидуальные настройки по условию, масштаб начала/пика/конца |
+| RenderTweaks | `NoRenderFeature` (вариант System) | «Чёрные сердца» |
+| TabCustomizer | `TabListFeature` (друзья, цвет, числовой пинг, шапка и подвал) | подсветка себя и группы, головы, пинг «Полоски/Скрыто», друзья наверху |
+| Trails | `TrailsFeature` | ленты Pulse, частицы «по телу» |
+| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | шейдер неба, Vibrance |
+| WorldParticles | `AmbientParticlesFeature` | стиль «Звёзды», режимы физики, источник «Снаряды» |
+| ArmorHud, CooldownsHud, Hotkeys, InventoryHud, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `InventoryFeature`, `PotionsFeature` | масштаб элемента (в Kuruma нет у этих элементов); ArmorHud — прочность «Полоска/Проценты»; InventoryHud — общий фон и фон слотов. «Донат зелья» — серверное, вне объёма |
+| ClientColor | `ThemeFeature` (цвета клиента) | режимы «Астольфо» и «Радуга» |
+| ChatHelper | `ChatHelperFeature` | «Фикс раскладки команд» |
+| Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
+| FreeLook | `FreeLookFeature` | «Удержание / Переключение» |
+| ItemHighliter | `HotBarFeature` (`highlightitems`, пульс) | положительные и отрицательные зелья с цветами, прозрачность |
+| Optimization | `OptimizationFeature` | динамический FPS, FPS в фоне, лимиты блок-сущностей, предметов, рамок, табличек и частиц Pulse |
+| Predictions | `TrajectoriesFeature` | выбор снарядов, градиент, затухание, свечение, пульсация, след частиц |
+| ShulkerPreview | `ShulkerPreviewFeature` | «Только с Shift», название, смещение, показ в мире |
+| StreamerMode | `NameProtectFeature` | скрытие номера анархии и координат |
 
-## HUD (`hud`)
+## Нет в Kuruma
 
-Armor, Cooldowns, Hotkeys, InventoryHud, Potions, Saturation, TargetHUD, Watermark —
-представления Kuruma есть, нужен вид стиля `pulse`. ClientColor — `theme`.
-EffectNotify — `potiontracker`/`notifications`. Новые элементы-кандидаты: HitCounter
-(счёт ударов по цели), LowHp (предупреждение о низком здоровье), TNTTimer (таймер фитиля
-видимого заряженного динамита — перенесено как `tnttimer` над самим ТНТ, только в прямой видимости и до 20 блоков), TotemBar (запас тотемов). Острова (Music, Notification,
-ModuleToggle, EventStatus) — общее решение по медиа и уведомлениям.
+| Pulse | Что это | База для переноса |
+| --- | --- | --- |
+| TargetESP | 6 режимов: Призраки, Круг, Квадратик, Орбита, Кольца, Ленты | `TargetRenderFeature` |
+| Nimb | нимб над головой | косметика ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
+| HitCounter | счёт ударов по цели | новый элемент HUD |
+| LowHp | предупреждение о низком здоровье | новый элемент HUD |
+| TotemBar | запас тотемов | `ConsumableFeature` или новый элемент |
+| ItemPickupLogger | уведомления о подобранном | `notifications` |
+| SoundController | громкость категорий звуков | новая функция |
+| HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
+| Острова Music, Notification, ModuleToggle | медиа и уведомления островом | медиа — решение по SMTC |
+| Экран клавиатуры биндов (`keybind/*`) | выбор клавиши на клавиатуре | клавиша функции уже есть |
+| Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |
+| Косметика GeckoLib, эмоции BOBJ, граффити; набор Halloween (крылья, питомцы, шапки, граффити, рюкзаки) | косметика и эмоции | `Cosmetics`, `playeranimations`; граффити только локально |
 
-## Утилиты (`utilities`)
+## Вне объёма
 
-Есть в Kuruma: ShulkerPreview, ItemScroller, Zoom, FreeLook, Optimization, ChatHelper,
-AutoRespawn, FakePlayer, StreamerMode (`nameprotect`), TotemTracker (`totempop`),
-ArmorNotifier (`lowarmornotify`), Cooldowns. Вне объёма как автоматизация боя, движения,
-инвентаря или сервера: AutoEat, AutoPotion, AutoDuel, AutoLeave, AutoCommand, AutoInvest,
-AutoReconnect, ElytraSwap, FastSwap, ItemSwap, FastExp, HealingHelper, MaceHelper, TapeMouse,
-Sprint, LockSlot, AucHelper и серверные помощники FT/FC/HW/RW. Кандидаты на сверку:
-ItemPickupLogger (уведомления), SoundController (громкость категорий), Predictions
-(`trajectories`), ItemHighliter (подсветка предметов хотбара).
-
-## Прочее
-
-Косметика на моделях GeckoLib и эмоции BOBJ с музыкой — расширение `Cosmetics`
-и `playeranimations` после отдельной сверки ассетов. Граффити (декали WebP) — новая
-функция, только локальная.
+SeeInvisible (раскрывает скрытое); остров EventStatus и «донат» зелья (серверные данные);
+менеджер инвентаря (`invmanager/*`); автоматизация боя, движения, инвентаря и сервера: AucHelper,
+AutoCommand, AutoDuel, AutoEat, AutoInvest, AutoLeave, AutoPotion, AutoReconnect, CommandSafe,
+ElytraSwap, FCHelper, FTHelper, FastExp, FastSwap, FunTimeRegions, HWHelper, HWJoiner,
+HealingHelper, ItemSwap, LockSlot, MaceHelper, PVPSafe, RWHelper, RWJoiner, ShiftTab, Sprint,
+TapeMouse.

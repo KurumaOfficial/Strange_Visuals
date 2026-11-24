@@ -1,0 +1,10 @@
+{
+  "style.hud.style4.name": "System",
+  "hud.style4.sampleplayer": "SystemPlayer",
+  "hud.style4.binds": "Binds",
+  "hud.style4.potions": "Effects",
+  "hud.style4.cooldowns": "Cooldowns",
+  "hud.style4.seconds": "%ss",
+  "hud.style4.inventory": "Inventory",
+  "hud.style4.empty": "Empty"
+}

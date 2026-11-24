@@ -42,9 +42,15 @@ class BundlePlugin : Plugin<Project> {
         project.tasks.named("check") { dependsOn(buildLogicTest) }
         val verifyProvenance = project.tasks.register("verifyProvenance", VerifyProvenanceTask::class.java) {
             group = "verification"
-            description = "Fails when a module file is a copy of a file of the limbo or legacy branch."
+            description = "Fails when module code is a copy of a forbidden branch or reference project (ADR-0111)."
             repositoryRoot.set(project.layout.projectDirectory)
             forbiddenBranches.set(listOf("limbo", "legacy"))
+            rulesFile.set(project.layout.projectDirectory.file("provenance.txt"))
+            val configured = project.providers.gradleProperty("kuruma.references").orNull
+            val candidates = listOfNotNull(configured?.let { project.file(it) }) +
+                listOf("../refs", "../Kuruma_References").map { project.file(it) }
+            candidates.firstOrNull { it.isDirectory }?.let { referencesDirectory.set(it) }
+            referencesRef.set("codex/references")
         }
         project.tasks.named("check") { dependsOn(verifyProvenance) }
         val verifyStyleParity = project.tasks.register("verifyStyleParity", VerifyStyleParityTask::class.java) {
@@ -56,6 +62,15 @@ class BundlePlugin : Plugin<Project> {
             residualsFile.set(project.layout.projectDirectory.file("style-parity.txt"))
         }
         project.tasks.named("check") { dependsOn(verifyStyleParity) }
+        val verifyModNames = project.tasks.register("verifyModNames", VerifyModNamesTask::class.java) {
+            group = "verification"
+            description = "Fails when the code names another mod or client instead of a style number (ADR-0085)."
+            repositoryRoot.set(project.layout.projectDirectory)
+            files.from(project.fileTree("modules") { include("*/src/**", "*/build.gradle.kts") })
+            files.from(project.files(FabricModulePlugin.CATALOG_FILE, "style-parity.txt"))
+            rulesFile.set(project.layout.projectDirectory.file("mod-names.txt"))
+        }
+        project.tasks.named("check") { dependsOn(verifyModNames) }
 
         registerBundle(project, "bundle", classifier = null, modules = selected.filterNot { it.kind.debugOnly })
         if (selected.any { it.kind.debugOnly }) {

@@ -6,46 +6,46 @@
 # A gap missing from this list fails the build; so does a line here that is no longer a gap.
 
 # Read for every style elsewhere.
-hud-soup CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
-hud-strange-legacy CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
-hud-system CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
-hud-soup SaturationView.shown read through hasContent(); the core decides whether the element is drawn
-hud-strange-legacy SaturationView.shown read through hasContent(); the core decides whether the element is drawn
-hud-system SaturationView.shown read through hasContent(); the core decides whether the element is drawn
-hud-soup ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
-hud-strange-legacy ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
-hud-system ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
-hud-soup ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
-hud-strange-legacy ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
-hud-system ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
+hud-style1 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style4 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style4 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style2 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style4 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style1 ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
+hud-style2 ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
+hud-style4 ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
 
-# SOUP's own dead setting: its renderer reads it and never applies it (the ring is outlineThickness).
-# Kept so SOUP configs load; no style draws it.
-hud-soup CrossHairView.blobThickness dead in SOUP itself, kept for config compatibility
-hud-strange-legacy CrossHairView.blobThickness dead in SOUP itself, kept for config compatibility
-hud-system CrossHairView.blobThickness dead in SOUP itself, kept for config compatibility
+# style 1's own dead setting: its renderer reads it and never applies it (the ring is outlineThickness).
+# Kept so style 1 configs load; no style draws it.
+hud-style1 CrossHairView.blobThickness dead in style 1 itself, kept for config compatibility
+hud-style2 CrossHairView.blobThickness dead in style 1 itself, kept for config compatibility
+hud-style4 CrossHairView.blobThickness dead in style 1 itself, kept for config compatibility
 
-# Layout of SOUP's armour next to its own hotbar; the other styles place the armour freely.
-hud-strange-legacy ArmorView.rightHanded SOUP's hotbar layout; this style places the armour anywhere
-hud-strange-legacy ArmorView.styledHotbar SOUP's hotbar layout; this style places the armour anywhere
-hud-system ArmorView.rightHanded SOUP's hotbar layout; this style places the armour anywhere
-hud-system ArmorView.styledHotbar SOUP's hotbar layout; this style places the armour anywhere
+# Layout of style 1's armour next to its own hotbar; the other styles place the armour freely.
+hud-style2 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
+hud-style2 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
+hud-style4 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
+hud-style4 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
 
 # The same quantity read another way.
-hud-soup TargetHudView.baseHealth SOUP shows health(), health with absorption up to the maximum
-hud-strange-legacy TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
-hud-system TargetHudView.health shows baseHealth() + absorption(), as the reference counts it
-hud-strange-legacy TargetHudView.hand shows the held items through equipment(), empty hands left out
-hud-system TargetHudView.hand shows the held items through equipment(), empty hands left out
-hud-strange-legacy CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
+hud-style1 TargetHudView.baseHealth style 1 shows health(), health with absorption up to the maximum
+hud-style2 TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
+hud-style4 TargetHudView.health shows baseHealth() + absorption(), as the reference counts it
+hud-style2 TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-style4 TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-style2 CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
 
 # Data the reference's look does not show.
-hud-soup ScoreboardView.score the reference hides the scores (draggables/ScoreBoard draws the names only)
-hud-soup ModulesListView.category the reference's list has no category icons
-hud-strange-legacy BossBarsView.color the reference fills every bar with the theme's main colour
-hud-strange-legacy CooldownsView.name the reference shows the item, not its name
-hud-strange-legacy ModulesListView.key the reference's lines do not slide to new places
-hud-strange-legacy PotionsView.ending the reference does not mark ending effects
-hud-strange-legacy WatermarkView.widestText the reference sizes each part by the text it shows now
-hud-soup PotionsView.durationProgress SOUP's duration label uses its elapsed-time formatting and has no duration track.
-hud-system PotionsView.durationProgress System's timer displays the remaining time without a fill track.
+hud-style1 ScoreboardView.score the reference hides the scores (draggables/ScoreBoard draws the names only)
+hud-style1 ModulesListView.category the reference's list has no category icons
+hud-style2 BossBarsView.color the reference fills every bar with the theme's main colour
+hud-style2 CooldownsView.name the reference shows the item, not its name
+hud-style2 ModulesListView.key the reference's lines do not slide to new places
+hud-style2 PotionsView.ending the reference does not mark ending effects
+hud-style2 WatermarkView.widestText the reference sizes each part by the text it shows now
+hud-style1 PotionsView.durationProgress style 1's duration label uses its elapsed-time formatting and has no duration track.
+hud-style4 PotionsView.durationProgress style 4's timer displays the remaining time without a fill track.

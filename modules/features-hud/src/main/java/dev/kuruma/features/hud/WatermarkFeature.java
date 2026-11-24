@@ -30,8 +30,8 @@ public final class WatermarkFeature extends Feature {
         ICON, CLIENT_NAME, ROLE, USER
     }
 
-    /** System information the user can add, in the reference's order. */
-    public enum SystemPart {
+    /** Style 4 information the user can add, in the reference's order. */
+    public enum Style4Part {
         FPS, SERVER_IP, PING, MEMORY, CPU, TIME
     }
 
@@ -47,8 +47,8 @@ public final class WatermarkFeature extends Feature {
         settings().in(colors).when(() -> coloredSeparators.get()).bool("separatorgradient", false);
     private final MultiSelectSetting<ClientPart> clientParts = settings().multiSelect(
         "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of(ClientPart.CLIENT_NAME));
-    private final MultiSelectSetting<SystemPart> systemParts = settings().multiSelect(
-        "systeminfo", SystemPart.class, List.of(SystemPart.values()), List.of(SystemPart.FPS));
+    private final MultiSelectSetting<Style4Part> style4Parts = settings().multiSelect(
+        "systeminfo", Style4Part.class, List.of(Style4Part.values()), List.of(Style4Part.FPS));
     private final WatermarkData data = new WatermarkData(this);
     private final HudIconStyle icons;
     private ClientBranding branding;
@@ -106,12 +106,12 @@ public final class WatermarkFeature extends Feature {
             case CLIENT_NAME -> clientParts.contains(ClientPart.CLIENT_NAME);
             case ROLE -> clientParts.contains(ClientPart.ROLE);
             case USER -> clientParts.contains(ClientPart.USER);
-            case FPS -> systemParts.contains(SystemPart.FPS);
-            case SERVER_IP -> systemParts.contains(SystemPart.SERVER_IP);
-            case PING -> systemParts.contains(SystemPart.PING);
-            case MEMORY -> systemParts.contains(SystemPart.MEMORY);
-            case CPU -> systemParts.contains(SystemPart.CPU);
-            case TIME -> systemParts.contains(SystemPart.TIME);
+            case FPS -> style4Parts.contains(Style4Part.FPS);
+            case SERVER_IP -> style4Parts.contains(Style4Part.SERVER_IP);
+            case PING -> style4Parts.contains(Style4Part.PING);
+            case MEMORY -> style4Parts.contains(Style4Part.MEMORY);
+            case CPU -> style4Parts.contains(Style4Part.CPU);
+            case TIME -> style4Parts.contains(Style4Part.TIME);
         };
     }
 }

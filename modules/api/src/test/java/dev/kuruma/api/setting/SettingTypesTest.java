@@ -222,17 +222,17 @@ class SettingTypesTest {
     @Test
     void dynamicSelectDefersItsSourceAndRejectsUnknownOptions() {
         List<SelectOption> available = new ArrayList<>();
-        DynamicSelectSetting setting = settings.dynamicSelect("guistyle", "soup", () -> available);
+        DynamicSelectSetting setting = settings.dynamicSelect("guistyle", "style1", () -> available);
 
-        assertEquals("soup", setting.value());
+        assertEquals("style1", setting.value());
         assertTrue(setting.options().isEmpty());
 
-        available.add(new SelectOption("soup", "gui.style.soup.name"));
+        available.add(new SelectOption("style1", "gui.style.style1.name"));
         available.add(new SelectOption("minimal", "gui.style.minimal.name"));
         setting.set("minimal");
         assertEquals("minimal", setting.value());
         assertEquals(2, setting.options().size());
-        assertTrue(setting.hasOption("soup"));
+        assertTrue(setting.hasOption("style1"));
 
         setting.set("missing");
         assertEquals("minimal", setting.value());
@@ -242,13 +242,13 @@ class SettingTypesTest {
         assertFalse(setting.hasOption("minimal"));
         assertEquals("minimal", setting.value());
         setting.reset();
-        assertEquals("soup", setting.value());
+        assertEquals("style1", setting.value());
     }
 
     @Test
     void dynamicSelectRejectsDuplicateOptionIdsAndBlankDeclarations() {
-        DynamicSelectSetting setting = settings.dynamicSelect("hudstyle", "soup",
-            () -> List.of(new SelectOption("soup", "a"), new SelectOption("soup", "b")));
+        DynamicSelectSetting setting = settings.dynamicSelect("hudstyle", "style1",
+            () -> List.of(new SelectOption("style1", "a"), new SelectOption("style1", "b")));
 
         assertThrows(IllegalStateException.class, setting::refresh);
         assertThrows(IllegalArgumentException.class, () -> settings.dynamicSelect("blank", " ", List::of));

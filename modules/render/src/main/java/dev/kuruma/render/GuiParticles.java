@@ -25,7 +25,7 @@ public final class GuiParticles {
         "abs", "arrow", "arrow_line", "circle", "cross", "inf", "line", "quad", "star", "triangle", "zigzag"};
     private static final String[] THINGS = {
         "abs", "arrow", "arrow_line", "blink_outline", "circle", "cross", "flower", "inf", "line", "quad",
-        "soupapi", "soupapi_2", "triangle", "zigzag"};
+        "style1", "style1_2", "triangle", "zigzag"};
     private static final Map<ParticleKind, GuiTexture> TEXTURES = new EnumMap<>(ParticleKind.class);
     private static final GuiTexture[] GLYPH_TEXTURES = new GuiTexture[GLYPHS.length];
     private static final GuiTexture[] THING_TEXTURES = new GuiTexture[THINGS.length];
@@ -54,7 +54,7 @@ public final class GuiParticles {
         TEXTURES.put(ParticleKind.SNOWFLAKE, texture("snowflake"));
         TEXTURES.put(ParticleKind.LOGO, BrandMark.GUI);
         TEXTURES.put(ParticleKind.VIRUS, texture("virus"));
-        TEXTURES.put(ParticleKind.SOUPAPI_OLD, texture("soupapi_old"));
+        TEXTURES.put(ParticleKind.STYLE1_OLD, texture("style1_old"));
         TEXTURES.put(ParticleKind.SWORD, texture("sword"));
         for (int i = 0; i < GLYPHS.length; i++) {
             GLYPH_TEXTURES[i] = texture("glyph/" + GLYPHS[i]);

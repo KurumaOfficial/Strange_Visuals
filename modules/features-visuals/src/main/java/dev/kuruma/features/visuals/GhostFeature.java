@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Strange Visuals' Ghost ("Призрак"): while the player moves, copies of its hitbox are left behind
+ * Style 2's Ghost ("Призрак"): while the player moves, copies of its hitbox are left behind
  * and fade - glowing boxes, or the player's skin on a card facing the camera.
  *
  * <p>A copy is left at most every 520-180 ms and 1.15-0.28 blocks, by the chosen trail density;
@@ -44,9 +44,9 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     private final IntSetting time = settings().integer("time", 950, 300, 3000);
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.BOXES);
     private final BooleanSetting shaderFill = settings().when(() -> mode.value() == Mode.BOXES).bool("shaderfill", false);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings()
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings()
         .when(() -> mode.value() == Mode.BOXES && shaderFill.get())
-        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
     private final ColorSetting color = settings().color("color", 0xFF50FF78);
     private final BooleanSetting rainbow = settings().bool("rainbow", false);
     private final BooleanSetting onlyMoving = settings().bool("onlymoving", true);

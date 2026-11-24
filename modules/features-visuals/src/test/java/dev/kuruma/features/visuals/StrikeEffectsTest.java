@@ -19,7 +19,7 @@ final class StrikeEffectsTest {
         var group = feature.setting("strike").orElseThrow();
         var size = (FloatSetting) feature.setting("strikesize").orElseThrow();
         var duration = (FloatSetting) feature.setting("strikeduration").orElseThrow();
-        assertEquals(HitParticlesFeature.Variant.SOUP, variant.value());
+        assertEquals(HitParticlesFeature.Variant.STYLE1, variant.value());
         assertFalse(group.isVisible());
         assertEquals(0xFFAFC6FF, feature.setting("strikecolor").orElseThrow().value());
         assertEquals(1.0f, size.get());
@@ -29,7 +29,7 @@ final class StrikeEffectsTest {
         assertTrue(group.isVisible());
         variant.set(HitParticlesFeature.Variant.SHOCK);
         assertTrue(group.isVisible());
-        variant.set(HitParticlesFeature.Variant.STRANGE_SLASH);
+        variant.set(HitParticlesFeature.Variant.STYLE2_SLASH);
         assertFalse(group.isVisible());
 
         size.set(0.1f);

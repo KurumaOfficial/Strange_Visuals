@@ -15,10 +15,10 @@ import dev.kuruma.api.setting.MultiSelectSetting;
 import java.util.List;
 import java.util.Set;
 
-/** Module toggle sounds and the System profile for interface events. */
+/** Module toggle sounds and the style 4 profile for interface events. */
 public final class ModuleSoundsFeature extends Feature {
 
-    public enum Variant { STANDARD, SYSTEM }
+    public enum Variant { STANDARD, STYLE4 }
 
     /** The sound set. */
     public enum Profile { FUNCTION, CLASSIC, CLIENT }
@@ -26,12 +26,12 @@ public final class ModuleSoundsFeature extends Feature {
     private static final List<InterfaceEvent> CUES = List.of(InterfaceEvent.values());
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STANDARD);
-    private final BooleanSetting toggles = settings().when(() -> !system()).bool("toggles", true);
-    private final EnumSetting<Profile> profile = settings().when(() -> !system() && toggles.get())
+    private final BooleanSetting toggles = settings().when(() -> !style4()).bool("toggles", true);
+    private final EnumSetting<Profile> profile = settings().when(() -> !style4() && toggles.get())
         .enumValue("profile", Profile.class, Profile.FUNCTION);
-    private final FloatSetting volume = settings().when(() -> !system() && toggles.get())
+    private final FloatSetting volume = settings().when(() -> !style4() && toggles.get())
         .floating("volume", 0.65f, 0.0f, 1.0f);
-    private final BooleanSetting interfaceEnabled = settings().when(this::system).bool("interfaceenabled", true);
+    private final BooleanSetting interfaceEnabled = settings().when(this::style4).bool("interfaceenabled", true);
     private final FloatSetting interfaceVolume = settings().when(this::interfaceEnabled)
         .floating("interfacevolume", 20, 0, 100, 0);
     private final MultiSelectSetting<InterfaceEvent> cues = settings().when(this::interfaceEnabled)
@@ -49,12 +49,12 @@ public final class ModuleSoundsFeature extends Feature {
         cues.addListener(ignored -> apply());
     }
 
-    private boolean system() {
-        return variant.value() == Variant.SYSTEM;
+    private boolean style4() {
+        return variant.value() == Variant.STYLE4;
     }
 
     private boolean interfaceEnabled() {
-        return system() && interfaceEnabled.get();
+        return style4() && interfaceEnabled.get();
     }
 
     @Override
@@ -76,7 +76,7 @@ public final class ModuleSoundsFeature extends Feature {
         if (overrides == null) {
             return;
         }
-        if (system()) {
+        if (style4()) {
             overrides.clear(OverrideSlots.TOGGLE_SOUND);
             overrides.set(OverrideSlots.INTERFACE_SOUNDS,
                 new InterfaceSounds(interfaceEnabled.get() ? Set.copyOf(cues.value().selected()) : Set.of(), interfaceVolume.get() / 100f));

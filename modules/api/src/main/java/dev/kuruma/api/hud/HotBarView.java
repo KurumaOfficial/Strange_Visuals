@@ -23,7 +23,7 @@ public interface HotBarView extends HudView {
 
     /**
      * Whether the items that matter in a fight pulse in their slots: enchanted golden apples
-     * yellow, golden apples white, potions of healing red (Linken's {@code ItemHelper}).
+     * yellow, golden apples white, potions of healing red (style 5's {@code ItemHelper}).
      */
     boolean highlightItems();
 

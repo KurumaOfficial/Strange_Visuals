@@ -2,24 +2,40 @@ package dev.kuruma.api.hud;
 
 /**
  * The crosshair drawn in place of vanilla's: a cross, a blob that stretches over entities and
- * squashes on a hit, or a ring filling with the attack strength; or one of Strange Visuals' custom
+ * squashes on a hit, or a ring filling with the attack strength; or one of style 2's custom
  * crosshair shapes - lines, a dot, a circle, brackets - that light up over a target, before a
  * critical hit and on a hit. It shows where vanilla's would.
  */
 public interface CrossHairView extends HudView {
 
-    /** The first three are SOUP's, the rest Strange Visuals'. */
+    /** The first three are style 1's, then style 2', then the sixth style's plain cross. */
     enum Style {
-        CROSS, BLOB, RING, LINES, DOT, CIRCLE, BRACKETS;
+        CROSS, BLOB, RING, LINES, DOT, CIRCLE, BRACKETS, STYLE6;
 
-        /** Whether this is one of Strange Visuals' shapes, drawn by {@link #shape()}. */
-        public boolean strange() {
-            return ordinal() >= LINES.ordinal();
+        /** Whether this is one of style 2's shapes, drawn by {@link #shape()}. */
+        public boolean style2() {
+            return ordinal() >= LINES.ordinal() && this != STYLE6;
         }
     }
 
     /**
-     * A Strange Visuals shape as set: its size (line or bracket length, dot size, circle radius),
+     * The sixth style's cross, in that style's units of two framebuffer pixels: arm length,
+     * thickness and gap from the centre; a black rim half a unit wide, a 2x2 centre dot, red
+     * (255, 64, 64) over a living entity when {@code targetColor}, arms spreading by up to 8 while the
+     * attack recharges when {@code dynamic}; and its colour.
+     */
+    record PlainCross(float length, float thickness, float gap, boolean outline, boolean dot, boolean targetColor,
+                      boolean dynamic, int color) {
+    }
+
+    /** The sixth style's cross; read only for {@link Style#STYLE6}. */
+    PlainCross plainCross();
+
+    /** Whether the entity under the crosshair is a living one, whatever its state. */
+    boolean overLivingEntity();
+
+    /**
+     * A style 2 shape as set: its size (line or bracket length, dot size, circle radius),
      * line thickness, gap from the centre, centre dot, and whether it spreads while the attack
      * recharges; then the opacity (0-255), black rim, the target and hit highlights and the colours.
      */
@@ -27,7 +43,7 @@ public interface CrossHairView extends HudView {
                  boolean targetHighlight, boolean hitMarker, int color, int targetColor, int critColor, int hitColor) {
     }
 
-    /** The Strange Visuals shape's values; read only when {@link Style#strange()}. */
+    /** The style 2 shape's values; read only when {@link Style#style2()}. */
     Shape shape();
 
     /** Whether the crosshair is over a living entity other than the player. */
@@ -36,7 +52,7 @@ public interface CrossHairView extends HudView {
     /** Whether an attack now would be a critical hit on the entity under the crosshair. */
     boolean critReady();
 
-    /** The attack strength as the Strange shapes read it, at half a tick, 0..1. */
+    /** The attack strength as the style 2 shapes read it, at half a tick, 0..1. */
     float attackCharge();
 
     /** When the player's attack last landed, by {@link System#currentTimeMillis()}; 0 before any. */

@@ -22,6 +22,8 @@ public final class OverrideSlots {
      * air they spin flat.
      */
     public static final OverrideSlot<Float> ITEM_PHYSICS = new OverrideSlot<>("item_physics", Float.class);
+    /** The enchantment glint drawn with another texture, tinted and its pattern scaled (Glint). */
+    public static final OverrideSlot<GlintLook> GLINT = new OverrideSlot<>("glint", GlintLook.class);
     /** How the chat handles repeats, history and local display options (ChatHelper). */
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
@@ -33,12 +35,6 @@ public final class OverrideSlots {
         new OverrideSlot<>("camera_placement", CameraPlacement.class);
     /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
     public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
-    /**
-     * Fast item moving in container screens, the least milliseconds between two moves
-     * (ItemScroller): scrolling over a stack, or dragging over stacks with shift held, moves them
-     * as a shift-click does.
-     */
-    public static final OverrideSlot<Long> ITEM_SCROLLER = new OverrideSlot<>("item_scroller", Long.class);
     /** A preview of hovered items in container screens instead of their tooltip (ShulkerPreview). */
     public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
     /** Drawn over every open screen (CursorParticles). */
@@ -68,8 +64,9 @@ public final class OverrideSlots {
 
     public static final OverrideSlot<InterfaceSounds> INTERFACE_SOUNDS =
         new OverrideSlot<>("interface_sounds", InterfaceSounds.class);
-    /** Aspect ratio of the world projection. */
-    public static final OverrideSlot<Float> ASPECT_RATIO = new OverrideSlot<>("aspect_ratio", Float.class);
+    /** Aspect ratio of the world projection, asked for every projection. */
+    public static final OverrideSlot<ProjectionRatio> ASPECT_RATIO =
+        new OverrideSlot<>("aspect_ratio", ProjectionRatio.class);
     /** Colour multipliers of the finished world, before hand effects capture it. */
     public static final OverrideSlot<WorldTintValue> WORLD_TINT = new OverrideSlot<>("world_tint", WorldTintValue.class);
     /** Colour of block and sky light, RGB. */
@@ -107,6 +104,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<Integer> TAB_FRIEND_BACKGROUND = new OverrideSlot<>("tab_friend_background", Integer.class);
 
     public static final OverrideSlot<TabView> TAB_VIEW = new OverrideSlot<>("tab_view", TabView.class);
+    /** The sixth style's player list: own row, order, heads, latency and decorations; absent leaves vanilla's. */
+    public static final OverrideSlot<TabLook> TAB_LOOK = new OverrideSlot<>("tab_look", TabLook.class);
 
     public static final OverrideSlot<NameProtectValue> NAME_PROTECT =
         new OverrideSlot<>("name_protect", NameProtectValue.class);
@@ -120,11 +119,11 @@ public final class OverrideSlots {
      * @param start where the spherical fog starts, in blocks
      * @param distance where the fog becomes opaque, in blocks
      * @param color ARGB
-     * @param system whether to animate the fog and keep the vanilla visibility limits
+     * @param style4 whether to animate the fog and keep the vanilla visibility limits
      */
-    public record FogValue(float start, float distance, int color, boolean system) {
+    public record FogValue(float start, float distance, int color, boolean style4) {
 
-        /** SOUP starts fog at two blocks and uses the specified colour for the entire fog. */
+        /** Style 1 starts fog at two blocks and uses the specified colour for the entire fog. */
         public FogValue(float distance, int color) {
             this(2.0f, distance, color, false);
         }
@@ -146,24 +145,50 @@ public final class OverrideSlots {
     public record SkyColorValue(int rgb, float blend, boolean weather) {
     }
 
-    /** Local weather presets with vanilla rain and thunder gradients. */
+    /**
+     * The enchantment glint's look: every draw of vanilla's glint pipeline samples {@code texture}
+     * instead of its own, its colour multiplied by red, green and blue (0 to 1), and the glint
+     * pattern's scale multiplied by {@code scale}.
+     */
+    public record GlintLook(net.minecraft.resources.Identifier texture, float red, float green, float blue, float scale) {
+    }
+
+    /**
+     * Local weather presets with vanilla rain and thunder gradients. Snow, as the sixth style shows
+     * it, leaves the sky clear (no rain gradient) while snow falls in full wherever rain would.
+     */
     public enum VisualWeather {
-        CLEAR(0f, 0f), RAIN(1f, 0f);
+        CLEAR(0f, 0f, 0f, false), RAIN(1f, 0f, 1f, false), THUNDER(1f, 1f, 1f, false), SNOW(0f, 0f, 1f, true);
 
         private final float rain;
         private final float thunder;
+        private final float precipitation;
+        private final boolean snow;
 
-        VisualWeather(float rain, float thunder) {
+        VisualWeather(float rain, float thunder, float precipitation, boolean snow) {
             this.rain = rain;
             this.thunder = thunder;
+            this.precipitation = precipitation;
+            this.snow = snow;
         }
 
+        /** The rain gradient the sky, light and environment see. */
         public float rain() {
             return rain;
         }
 
         public float thunder() {
             return thunder;
+        }
+
+        /** How much precipitation falls on screen. */
+        public float precipitation() {
+            return precipitation;
+        }
+
+        /** Whether rain falls as snow. */
+        public boolean snow() {
+            return snow;
         }
     }
 
@@ -179,11 +204,11 @@ public final class OverrideSlots {
      * @param showTime show the local arrival time in the chat display
      */
     public record ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
-                            boolean keepMessages, boolean copyMessage, boolean showTime) {
+                            boolean keepMessages, boolean copyMessage, boolean showTime, boolean fixCommandLayout) {
 
         public ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
                          boolean keepMessages, boolean copyMessage) {
-            this(stackRepeats, keepHistory, groupRecent, extendedHistory, keepMessages, copyMessage, false);
+            this(stackRepeats, keepHistory, groupRecent, extendedHistory, keepMessages, copyMessage, false, false);
         }
     }
 
@@ -197,8 +222,35 @@ public final class OverrideSlots {
     public record FireValue(boolean hidden, float offsetY, float alpha) {
     }
 
-    /** System player-list layout. Zero columns or speed selects the automatic layout or disables motion. */
+    /** Width divided by height of the world projection, which may move between two values over time. */
+    @FunctionalInterface
+    public interface ProjectionRatio {
+
+        /**
+         * The ratio for the projection being built now.
+         *
+         * @param window the window's own width divided by its height, where a transition may start
+         */
+        float ratio(float window);
+    }
+
+    /** Style 4 player-list layout. Zero columns or speed selects the automatic layout or disables motion. */
     public record TabView(boolean numericPing, boolean hideDecorations, int columns, float animationSpeed) {
+    }
+
+    /** How the sixth style shows each player's latency. */
+    public enum TabPing { BARS, NUMBERS, HIDDEN }
+
+    /**
+     * The sixth style's player list. Row backgrounds replace vanilla's instead of lying over them.
+     *
+     * @param selfBackground background of the player's own row, ARGB; 0 for vanilla's
+     * @param friendsFirst the player first, then friends, then everyone else, each in vanilla's order
+     * @param heads whether player heads are shown, in singleplayer too
+     * @param ping latency as vanilla's bars, as numbers coloured by how high it is, or not at all
+     */
+    public record TabLook(int selfBackground, boolean friendsFirst, boolean heads, TabPing ping, boolean hideHeader,
+                          boolean hideFooter) {
     }
 
     /**
@@ -206,14 +258,17 @@ public final class OverrideSlots {
      *
      * @param ownName the local nickname, or an empty string if its alias is disabled
      * @param replacement the alias for the local player
-     * @param friends the names to hide as "SystemFriend"
+     * @param friends the names to hide behind {@code friendAlias}
+     * @param friendAlias the localised alias shown in place of every friend's name
      * @param maskAuth whether to mask auth arguments in the chat field
      */
-    public record NameProtectValue(String ownName, String replacement, java.util.List<String> friends, boolean maskAuth) {
+    public record NameProtectValue(String ownName, String replacement, java.util.List<String> friends,
+                                   String friendAlias, boolean maskAuth) {
 
         public NameProtectValue {
             java.util.Objects.requireNonNull(ownName, "ownName");
             java.util.Objects.requireNonNull(replacement, "replacement");
+            java.util.Objects.requireNonNull(friendAlias, "friendAlias");
             friends = java.util.List.copyOf(friends);
         }
     }
@@ -227,7 +282,13 @@ public final class OverrideSlots {
         ARMOR,
         /** The dimming behind container screens in the world. */
         CONTAINER_BACKGROUND,
-        /** The water texture over the view while the camera is under water (Pulse's NoFluid overlay). */
+        /** Weather as if clear: no rain or snow, clear sky, no lightning flash (the sixth style's tweak). */
+        WEATHER,
+        /** The withered hearts of the player's health bar shown as ordinary ones. */
+        WITHER_HEARTS,
+        /** Underwater bubbles, bubble columns, currents and underwater motes not created. */
+        UNDERWATER_PARTICLES,
+        /** The water texture over the view while the camera is under water (style 6's NoFluid overlay). */
         WATER_OVERLAY
     }
 
@@ -279,7 +340,7 @@ public final class OverrideSlots {
     /**
      * Limits on the client's own effects, as the effects read them each frame.
      *
-     * @param skipHudBlur the Strange Legacy HUD draws its elements without their backing boxes
+     * @param skipHudBlur the style 2 HUD draws its elements without their backing boxes
      * @param skipScreenFilters screen filters are not applied
      * @param skipHandShaders hand shaders are not applied
      * @param skipModuleParticles hit bubbles, hit particles and ambient particles are not made

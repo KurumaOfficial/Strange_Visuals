@@ -64,6 +64,7 @@ final class DeathBursts implements WorldRender.EntityEffect {
     private final float[] lensSpots = new float[EFFECT_LIMIT * 4];
     private final float[] lensPhases = new float[EFFECT_LIMIT * 4];
     private final Matrix4f projectView = new Matrix4f();
+    private final org.joml.Vector3d frameCamera = new org.joml.Vector3d();
     private ShatterGeometry shatterGeometry;
     private SoulGeometry soulGeometry;
     private WorldLens lens;
@@ -368,7 +369,7 @@ final class DeathBursts implements WorldRender.EntityEffect {
     }
 
     private void drawLens(WorldProjection projection, float clock, int tint, int count) {
-        if (projection == null || !projection.projectView(projectView)) {
+        if (projection == null || !projection.lastFrame(projectView, frameCamera)) {
             return;
         }
         if (lens == null) {

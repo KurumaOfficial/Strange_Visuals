@@ -25,10 +25,12 @@ public interface WorldProjection {
     }
 
     /**
-     * Copies this frame's projection times view, which takes camera-relative points to clip space,
-     * into {@code out}. Returns false before a world frame has been drawn.
+     * Copies the last world frame's camera-relative view-projection matrix (projection times view)
+     * and the camera position it was drawn from, for screen effects that reproject pixels.
+     *
+     * @return {@code false}, leaving both untouched, before a world frame has been drawn
      */
-    default boolean projectView(org.joml.Matrix4f out) {
+    default boolean lastFrame(org.joml.Matrix4f viewProjection, org.joml.Vector3d camera) {
         return false;
     }
 

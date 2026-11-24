@@ -14,7 +14,7 @@ import java.util.function.Consumer;
  * <p>The reference's {@code Bright} module: setting 0-1 (default 1); the gamma becomes at least ten
  * times the setting, so the default is full bright and 0 leaves vanilla's gamma.
  *
- * <p>Strange Visuals' "Ночное зрение" mode instead gives the player night vision on this client
+ * <p>Style 2's "Ночное зрение" mode instead gives the player night vision on this client
  * only - hidden, no particles, no icon - renewed before it runs out (when 220 ticks or fewer are
  * left, to 260), and takes away on turning off only what it gave: a night vision of the first
  * level with no more than 260 ticks left.
@@ -24,7 +24,7 @@ public final class BrightFeature extends Feature {
     /** The reference multiplies the setting by this to get the gamma floor. */
     static final float GAMMA_PER_STEP = 10.0f;
 
-    /** Raising the gamma, or Strange's client-side night vision. */
+    /** Raising the gamma, or style 2's client-side night vision. */
     public enum Mode { GAMMA, NIGHT_VISION }
 
     private static final int VISION_TICKS = 260;

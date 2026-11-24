@@ -3,7 +3,7 @@ package dev.kuruma.api.client;
 /**
  * The theme colours shared by features and styles.
  *
- * <p>SOUP calls the accent its client colour: features fall back to it (fog, light) and styles
+ * <p>Style 1 calls the accent its client colour: features fall back to it (fog, light) and styles
  * paint highlights with it. With several client colours the accent moves between them over time;
  * {@link #accent(int)} gives the colour at a phase offset, so neighbouring parts of one element
  * can show different points of the same cycle.
@@ -14,7 +14,7 @@ public interface ClientTheme {
 
     enum MenuClose { ZOOM_OUT, SHATTER }
 
-    /** How the Strange Beta menu closes. */
+    /** How the style 3 menu closes. */
     default MenuClose menuClose() {
         return MenuClose.ZOOM_OUT;
     }
@@ -51,29 +51,29 @@ public interface ClientTheme {
         return DesignPreset.NATIVE;
     }
 
-    /** How HUD panels look in the Linken design: Linken's UI module "HUD style". */
-    enum LinkenHudVariant { CARD, MINIMAL, NEON, AURORA, GLASS, SOLID, GRADIENT, OUTLINE }
+    /** How HUD panels look in the style 5 design: style 5's UI module "HUD style". */
+    enum Style5HudVariant { CARD, MINIMAL, NEON, AURORA, GLASS, SOLID, GRADIENT, OUTLINE }
 
-    /** How round HUD panels are in the Linken design: Linken's UI module "HUD shape". */
-    enum LinkenHudShape { ROUNDED, PILL, SHARP }
+    /** How round HUD panels are in the style 5 design: style 5's UI module "HUD shape". */
+    enum Style5HudShape { ROUNDED, PILL, SHARP }
 
-    default LinkenHudVariant linkenHudVariant() {
-        return LinkenHudVariant.CARD;
+    default Style5HudVariant style5HudVariant() {
+        return Style5HudVariant.CARD;
     }
 
-    default LinkenHudShape linkenHudShape() {
-        return LinkenHudShape.ROUNDED;
+    default Style5HudShape style5HudShape() {
+        return Style5HudShape.ROUNDED;
     }
 
     /**
-     * A palette the player can pick, as a style's theme picker shows them (the Strange Legacy
+     * A palette the player can pick, as a style's theme picker shows them (the style 2
      * style has a page of them). {@code nameKey} is a localisation key.
      */
     record Choice(String id, String nameKey, Palette palette) {
     }
 
     /**
-     * The System style's panel look now, blended while a change of theme plays out. Read it once per
+     * The style 4 style's panel look now, blended while a change of theme plays out. Read it once per
      * frame: the blend moves on with each read in a new millisecond, as the reference's does.
      */
     default PanelTheme panel() {

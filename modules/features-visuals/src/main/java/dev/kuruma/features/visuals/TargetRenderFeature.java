@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.ColorCycles;
@@ -37,37 +37,37 @@ import org.joml.Vector3f;
  * band trailing it; Ghosts - glowing orbs orbiting the target in trails. It fades in and out, turns
  * red as the target is hurt and can keep marking a lost target for a while.
  *
- * <p>Or Strange Visuals' Target ESP ({@link StrangeTargetEsp}): a spinning picture, ghosts in three
+ * <p>Or style 2's Target ESP ({@link Style2TargetEsp}): a spinning picture, ghosts in three
  * paths or cubes, in its own colour or a shader theme, seen through walls (ADR-0025). The behaviour
  * settings - how long a lost target stays marked, how far - work for both.
  *
- * <p>Or Strange 2.0's rig ({@link TargetRig}, ADR-0096): a lit ground ring filled by the target's
- * health with orbiting shards, cubes or a sweeping band, depth tested, with its own hold and speed.
+ * <p>Or style 8's rig ({@link TargetRig}, ADR-0096): a lit ground ring filled by the target's health
+ * with orbiting shards, cubes or a sweeping band, depth tested, with its own hold and speed.
  */
 public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look, Attacks.Listener {
 
     private static final long FADE_MILLIS = 500;
 
-    /** SOUP's marks, Strange Legacy's Target ESP, System's ghosts, or Strange 2.0's lit rig. */
-    public enum Variant { SOUP, STRANGE, SYSTEM, RIG }
+    /** The variants; style 8's lit rig is last, so stored names keep their meaning. */
+    public enum Variant { STYLE1, STYLE2, STYLE4, RIG }
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
-    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
-    private final GroupSetting colors = settings().when(soup).group("colors");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
+    private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
+    private final GroupSetting colors = settings().when(style1).group("colors");
     private final EnumSetting<TargetMarks.ColorMode> colorMode = settings().in(colors).enumValue("colormode", TargetMarks.ColorMode.class, TargetMarks.ColorMode.SYNC);
     private final EnumSetting<TargetMarks.ColorCount> colorCount = settings().in(colors).when(this::custom)
         .enumValue("colorcount", TargetMarks.ColorCount.class, TargetMarks.ColorCount.SOLO);
     private final MultiColorSetting customColors = settings().in(colors).when(this::custom)
         .multiColor("gradientcolors", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
-    private final EnumSetting<TargetMarks.RenderKind> kind = settings().when(soup).enumValue("rendertype", TargetMarks.RenderKind.class, TargetMarks.RenderKind.LEGACY);
-    private final GroupSetting legacy = settings().when(() -> soup.getAsBoolean() && kind.value() == TargetMarks.RenderKind.LEGACY).group("legacy");
+    private final EnumSetting<TargetMarks.RenderKind> kind = settings().when(style1).enumValue("rendertype", TargetMarks.RenderKind.class, TargetMarks.RenderKind.LEGACY);
+    private final GroupSetting legacy = settings().when(() -> style1.getAsBoolean() && kind.value() == TargetMarks.RenderKind.LEGACY).group("legacy");
     private final EnumSetting<TargetMarks.LegacyTexture> legacyTexture = settings().in(legacy)
         .enumValue("legacytexture", TargetMarks.LegacyTexture.class, TargetMarks.LegacyTexture.CAPTURE);
     private final BooleanSetting optimalAim = settings().in(legacy).bool("optimalaim", false);
     private final BooleanSetting staticMode = settings().in(legacy).bool("staticmode", false);
     private final FloatSetting legacySize = settings().in(legacy).floating("legacysize", 1.0f, 0.5f, 1.5f);
-    private final GroupSetting ghosts = settings().when(() -> soup.getAsBoolean() && kind.value() == TargetMarks.RenderKind.GHOSTS).group("ghosts");
+    private final GroupSetting ghosts = settings().when(() -> style1.getAsBoolean() && kind.value() == TargetMarks.RenderKind.GHOSTS).group("ghosts");
     private final GroupSetting ghostsVisual = settings().in(ghosts).group("ghostsvisual");
     private final EnumSetting<TargetMarks.GhostTexture> ghostTexture = settings().in(ghostsVisual)
         .enumValue("ghoststexture", TargetMarks.GhostTexture.class, TargetMarks.GhostTexture.SOFT);
@@ -85,50 +85,50 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private final FloatSetting tailSize = settings().in(ghostsSize).floating("ghostsendsize", 0.7f, 0.1f, 1.0f);
     private final IntSetting ghostCount = settings().in(ghostsSize).integer("ghostscount", 4, 1, 8);
     private final IntSetting subdivision = settings().in(ghostsSize).integer("ghostssubdivision", 5, 1, 8);
-    // Strange Visuals' Target ESP, with its defaults.
-    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
-    private final EnumSetting<StrangeTargetEsp.Mode> strangeMode = settings().in(strangeGroup)
-        .enumValue("strangemode", StrangeTargetEsp.Mode.class, StrangeTargetEsp.Mode.IMAGE);
-    private final java.util.function.BooleanSupplier strangeImage = () -> strangeMode.value() == StrangeTargetEsp.Mode.IMAGE;
-    private final java.util.function.BooleanSupplier strangeGhosts = () -> strangeMode.value() == StrangeTargetEsp.Mode.GHOSTS;
-    private final java.util.function.BooleanSupplier strangeCubes = () -> strangeMode.value() == StrangeTargetEsp.Mode.CUBES;
-    private final EnumSetting<StrangeTargetEsp.Ghosts> strangeGhostMode = settings().in(strangeGroup).when(strangeGhosts)
-        .enumValue("strangeghosts", StrangeTargetEsp.Ghosts.class, StrangeTargetEsp.Ghosts.CLASSIC);
-    private final EnumSetting<StrangeTargetEsp.Cubes> strangeCubeMode = settings().in(strangeGroup).when(strangeCubes)
-        .enumValue("strangecubes", StrangeTargetEsp.Cubes.class, StrangeTargetEsp.Cubes.RING);
-    private final FloatSetting imageSize = settings().in(strangeGroup).when(strangeImage).floating("imagesize", 1.5f, 0.5f, 3.0f);
-    private final java.util.function.BooleanSupplier ring = () -> strangeCubes.getAsBoolean()
-        && strangeCubeMode.value() == StrangeTargetEsp.Cubes.RING;
-    private final java.util.function.BooleanSupplier rising = () -> strangeCubes.getAsBoolean()
-        && strangeCubeMode.value() == StrangeTargetEsp.Cubes.RISING;
-    private final FloatSetting cubeSize = settings().in(strangeGroup).when(ring).floating("cubesize", 0.19f, 0.1f, 0.5f);
-    private final IntSetting cubeCount = settings().in(strangeGroup).when(ring).integer("cubecount", 24, 12, 48);
-    private final FloatSetting risingSize = settings().in(strangeGroup).when(rising).floating("risingsize", 0.12f, 0.05f, 0.3f);
-    private final FloatSetting spawnRate = settings().in(strangeGroup).when(rising).floating("spawnrate", 0.02f, 0.01f, 0.1f);
-    private final IntSetting strangeGhostCount = settings().in(strangeGroup).when(strangeGhosts).integer("strangeghostcount", 12, 6, 24);
-    private final FloatSetting ghostRadius = settings().in(strangeGroup).when(strangeGhosts).floating("ghostradius", 1.0f, 0.5f, 2.5f);
-    private final FloatSetting ghostSpeed = settings().in(strangeGroup).when(strangeGhosts).floating("ghostspeed", 1.0f, 0.4f, 2.4f);
-    private final FloatSetting ghostPath = settings().in(strangeGroup).when(strangeGhosts).floating("ghostpath", 1.0f, 0.35f, 2.2f);
-    private final dev.kuruma.api.setting.ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
-    private final BooleanSetting shaderColors = settings().in(strangeGroup).bool("shadercolors", false);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(shaderColors::get)
-        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
-    private final StrangeTargetEsp strangeEsp = new StrangeTargetEsp();
+    // Style 2's Target ESP, with its defaults.
+    private final GroupSetting style2Group = settings().when(style2).group("style2");
+    private final EnumSetting<Style2TargetEsp.Mode> style2Mode = settings().in(style2Group)
+        .enumValue("style2mode", Style2TargetEsp.Mode.class, Style2TargetEsp.Mode.IMAGE);
+    private final java.util.function.BooleanSupplier style2Image = () -> style2Mode.value() == Style2TargetEsp.Mode.IMAGE;
+    private final java.util.function.BooleanSupplier style2Ghosts = () -> style2Mode.value() == Style2TargetEsp.Mode.GHOSTS;
+    private final java.util.function.BooleanSupplier style2Cubes = () -> style2Mode.value() == Style2TargetEsp.Mode.CUBES;
+    private final EnumSetting<Style2TargetEsp.Ghosts> style2GhostMode = settings().in(style2Group).when(style2Ghosts)
+        .enumValue("style2ghosts", Style2TargetEsp.Ghosts.class, Style2TargetEsp.Ghosts.CLASSIC);
+    private final EnumSetting<Style2TargetEsp.Cubes> style2CubeMode = settings().in(style2Group).when(style2Cubes)
+        .enumValue("style2cubes", Style2TargetEsp.Cubes.class, Style2TargetEsp.Cubes.RING);
+    private final FloatSetting imageSize = settings().in(style2Group).when(style2Image).floating("imagesize", 1.5f, 0.5f, 3.0f);
+    private final java.util.function.BooleanSupplier ring = () -> style2Cubes.getAsBoolean()
+        && style2CubeMode.value() == Style2TargetEsp.Cubes.RING;
+    private final java.util.function.BooleanSupplier rising = () -> style2Cubes.getAsBoolean()
+        && style2CubeMode.value() == Style2TargetEsp.Cubes.RISING;
+    private final FloatSetting cubeSize = settings().in(style2Group).when(ring).floating("cubesize", 0.19f, 0.1f, 0.5f);
+    private final IntSetting cubeCount = settings().in(style2Group).when(ring).integer("cubecount", 24, 12, 48);
+    private final FloatSetting risingSize = settings().in(style2Group).when(rising).floating("risingsize", 0.12f, 0.05f, 0.3f);
+    private final FloatSetting spawnRate = settings().in(style2Group).when(rising).floating("spawnrate", 0.02f, 0.01f, 0.1f);
+    private final IntSetting style2GhostCount = settings().in(style2Group).when(style2Ghosts).integer("style2ghostcount", 12, 6, 24);
+    private final FloatSetting ghostRadius = settings().in(style2Group).when(style2Ghosts).floating("ghostradius", 1.0f, 0.5f, 2.5f);
+    private final FloatSetting ghostSpeed = settings().in(style2Group).when(style2Ghosts).floating("ghostspeed", 1.0f, 0.4f, 2.4f);
+    private final FloatSetting ghostPath = settings().in(style2Group).when(style2Ghosts).floating("ghostpath", 1.0f, 0.35f, 2.2f);
+    private final dev.kuruma.api.setting.ColorSetting style2Color = settings().in(style2Group).color("style2color", 0xFF83A6E8);
+    private final BooleanSetting shaderColors = settings().in(style2Group).bool("shadercolors", false);
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().in(style2Group).when(shaderColors::get)
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final Style2TargetEsp style2Esp = new Style2TargetEsp();
 
-    private final GroupSetting systemGroup = settings().when(this::system).group("systemghosts");
-    private final EnumSetting<SystemTargetEsp.Texture> systemTexture = settings().in(systemGroup)
-        .enumValue("systemtexture", SystemTargetEsp.Texture.class, SystemTargetEsp.Texture.HALO);
-    private final BooleanSetting rainbow = settings().in(systemGroup).bool("systemrainbow", true);
-    private final ColorSetting systemColor = settings().in(systemGroup).when(() -> !rainbow.get())
-        .color("systemcolor", 0xFF42A5F5);
-    private final FloatSetting systemSpeed = settings().in(systemGroup).floating("systemghostspeed", 0.5f, 0.1f, 2f, 1);
-    private final BooleanSetting hitFlash = settings().in(systemGroup).bool("systemhitflash", true);
-    private final ColorSetting hitColor = settings().in(systemGroup).when(hitFlash::get).color("systemhitcolor", 0xFFFF0000);
-    private final FloatSetting hitDuration = settings().in(systemGroup).when(hitFlash::get)
-        .steppedFloat("systemhitduration", 800, 200, 2000, 50);
-    private final FloatSetting fadeStart = settings().in(systemGroup).when(hitFlash::get)
-        .steppedFloat("systemfadestart", 50, 20, 80, 5);
-    private final SystemTargetEsp systemEsp = new SystemTargetEsp();
+    private final GroupSetting style4Group = settings().when(this::style4).group("style4ghosts");
+    private final EnumSetting<Style4TargetEsp.Texture> style4Texture = settings().in(style4Group)
+        .enumValue("style4texture", Style4TargetEsp.Texture.class, Style4TargetEsp.Texture.HALO);
+    private final BooleanSetting rainbow = settings().in(style4Group).bool("style4rainbow", true);
+    private final ColorSetting style4Color = settings().in(style4Group).when(() -> !rainbow.get())
+        .color("style4color", 0xFF42A5F5);
+    private final FloatSetting style4Speed = settings().in(style4Group).floating("style4ghostspeed", 0.5f, 0.1f, 2f, 1);
+    private final BooleanSetting hitFlash = settings().in(style4Group).bool("style4hitflash", true);
+    private final ColorSetting hitColor = settings().in(style4Group).when(hitFlash::get).color("style4hitcolor", 0xFFFF0000);
+    private final FloatSetting hitDuration = settings().in(style4Group).when(hitFlash::get)
+        .steppedFloat("style4hitduration", 800, 200, 2000, 50);
+    private final FloatSetting fadeStart = settings().in(style4Group).when(hitFlash::get)
+        .steppedFloat("style4fadestart", 50, 20, 80, 5);
+    private final Style4TargetEsp style4Esp = new Style4TargetEsp();
 
     private final GroupSetting rigGroup = settings().when(this::rig).group("rig");
     private final EnumSetting<TargetRig.Style> rigStyle = settings().in(rigGroup)
@@ -140,7 +140,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private final FloatSetting rigSpeed = settings().in(rigGroup).steppedFloat("rigspeed", 1.0f, 0.2f, 3.0f, 0.05f);
     private final TargetRig targetRig = new TargetRig();
 
-    private final GroupSetting behavior = settings().when(() -> !system() && !rig()).group("behavior");
+    private final GroupSetting behavior = settings().when(() -> !style4() && !rig()).group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
     private final FloatSetting maxDistance = settings().in(behavior).floating("maxdistance", 64, 16, 128);
@@ -161,7 +161,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     public TargetRenderFeature() {
         super("targetrender", FeatureCategory.VISUALS);
         variant.addListener(ignored -> {
-            systemEsp.clear();
+            style4Esp.clear();
             targetRig.clear();
         });
     }
@@ -170,8 +170,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         return variant.value() == Variant.RIG;
     }
 
-    private boolean system() {
-        return variant.value() == Variant.SYSTEM;
+    private boolean style4() {
+        return variant.value() == Variant.STYLE4;
     }
 
     private boolean custom() {
@@ -199,29 +199,29 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             attacks.removeListener(this);
         }
         attacks = null;
-        systemEsp.clear();
+        style4Esp.clear();
         targetRig.clear();
         target = null;
         lastTarget = null;
         lastTargetTime = 0;
         shown = 0;
         lastFrame = 0;
-        strangeEsp.reset();
+        style2Esp.reset();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (system() || rig()) {
+        if (style4() || rig()) {
             target = null;
             lastTarget = null;
             if (rig()) {
                 return;
             }
             if (minecraft.player == null) {
-                systemEsp.clear();
+                style4Esp.clear();
             } else {
-                systemEsp.tick(minecraft.player, System.currentTimeMillis(), systemSpeed.get());
+                style4Esp.tick(minecraft.player, System.currentTimeMillis(), style4Speed.get());
             }
             return;
         }
@@ -249,24 +249,24 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     @Override
     public void landed(Attacks.Hit hit) {
-        if (!system() || !hit.damaging() || hit.killed()) {
+        if (!style4() || !hit.damaging() || hit.killed()) {
             return;
         }
         var player = Minecraft.getInstance().player;
-        if (player != null && SystemTargetEsp.visibleTarget(player, hit.target())) {
-            systemEsp.hit(hit.target(), System.currentTimeMillis(), (int) hitDuration.get(), fadeStart.get() / 100f);
+        if (player != null && Style4TargetEsp.visibleTarget(player, hit.target())) {
+            style4Esp.hit(hit.target(), System.currentTimeMillis(), (int) hitDuration.get(), fadeStart.get() / 100f);
         }
     }
 
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (system()) {
+        if (style4()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 long now = System.currentTimeMillis();
                 int base = rainbow.get() ? java.awt.Color.HSBtoRGB((now % 3000L) / 3000f, 0.8f, 1f)
-                    : systemColor.get() | 0xFF000000;
-                systemEsp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, systemTexture.value(),
+                    : style4Color.get() | 0xFF000000;
+                style4Esp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, style4Texture.value(),
                     base, hitFlash.get() ? hitColor.get() : base, (int) hitDuration.get(), fadeStart.get() / 100f, now);
             }
             return;
@@ -293,8 +293,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         if (target != null) {
             lastTarget = target;
         }
-        if (strange.getAsBoolean()) {
-            strangeEsp.render(context, lastTarget, show, strangeLook());
+        if (style2.getAsBoolean()) {
+            style2Esp.render(context, lastTarget, show, style2Look());
             return;
         }
         if (lastTarget == null || shown == 0 && !show) {
@@ -306,10 +306,10 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         marks.draw(this, context, lastTarget, fade, red);
     }
 
-    private StrangeTargetEsp.Look strangeLook() {
-        return new StrangeTargetEsp.Look(strangeMode.value(), strangeGhostMode.value(), strangeCubeMode.value(),
-            imageSize.get(), cubeSize.get(), cubeCount.get(), risingSize.get(), spawnRate.get(), strangeGhostCount.get(),
-            ghostRadius.get(), ghostSpeed.get(), ghostPath.get(), strangeColor.get(),
+    private Style2TargetEsp.Look style2Look() {
+        return new Style2TargetEsp.Look(style2Mode.value(), style2GhostMode.value(), style2CubeMode.value(),
+            imageSize.get(), cubeSize.get(), cubeCount.get(), risingSize.get(), spawnRate.get(), style2GhostCount.get(),
+            ghostRadius.get(), ghostSpeed.get(), ghostPath.get(), style2Color.get(),
             shaderColors.get() ? shaderTheme.value() : null);
     }
 

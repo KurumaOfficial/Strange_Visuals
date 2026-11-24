@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 final class ModuleSoundsFeatureTest {
 
     @Test
-    void systemProfileUpdatesImmediatelyAndReturnsToTheSavedStandardProfile() {
+    void style4ProfileUpdatesImmediatelyAndReturnsToTheSavedStandardProfile() {
         var services = new TestServices();
         var overrides = new FakeOverrides();
         services.put(Overrides.class, overrides);
@@ -26,7 +26,7 @@ final class ModuleSoundsFeatureTest {
         assertEquals("function_on", overrides.get(OverrideSlots.TOGGLE_SOUND).on());
         assertNull(overrides.get(OverrideSlots.INTERFACE_SOUNDS));
         var variant = variant(feature);
-        variant.set(ModuleSoundsFeature.Variant.SYSTEM);
+        variant.set(ModuleSoundsFeature.Variant.STYLE4);
         assertNull(overrides.get(OverrideSlots.TOGGLE_SOUND));
         assertEquals(0.2f, overrides.get(OverrideSlots.INTERFACE_SOUNDS).volume());
         assertEquals(InterfaceEvent.values().length, overrides.get(OverrideSlots.INTERFACE_SOUNDS).events().size());

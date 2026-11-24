@@ -24,6 +24,16 @@ public final class WorldProjectionImpl implements WorldProjection {
     }
 
     @Override
+    public boolean lastFrame(Matrix4f viewProjection, org.joml.Vector3d cameraOut) {
+        if (camera == null) {
+            return false;
+        }
+        viewProjection.set(combined);
+        cameraOut.set(camera.x, camera.y, camera.z);
+        return true;
+    }
+
+    @Override
     public boolean project(double x, double y, double z, Vector3f out) {
         if (camera == null) {
             return false;
@@ -37,15 +47,6 @@ public final class WorldProjectionImpl implements WorldProjection {
         float ndcY = point.y / point.w;
         out.set((ndcX + 1) / 2 * window.getGuiScaledWidth(), (1 - ndcY) / 2 * window.getGuiScaledHeight(),
             (point.z / point.w + 1) / 2);
-        return true;
-    }
-
-    @Override
-    public boolean projectView(Matrix4f out) {
-        if (camera == null) {
-            return false;
-        }
-        out.set(combined);
         return true;
     }
 

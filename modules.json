@@ -34,43 +34,43 @@
       "kind": "features"
     },
     {
-      "name": "gui-soup",
+      "name": "gui-style1",
       "kind": "gui-style"
     },
     {
-      "name": "gui-strange-legacy",
+      "name": "gui-style2",
       "kind": "gui-style"
     },
     {
-      "name": "gui-strange-beta",
+      "name": "gui-style3",
       "kind": "gui-style"
     },
     {
-      "name": "gui-system",
+      "name": "gui-style4",
       "kind": "gui-style"
     },
     {
-      "name": "gui-linken",
+      "name": "gui-style5",
       "kind": "gui-style"
     },
     {
-      "name": "gui-pulse",
+      "name": "gui-style6",
       "kind": "gui-style"
     },
     {
-      "name": "gui-rain",
+      "name": "gui-style7",
       "kind": "gui-style"
     },
     {
-      "name": "hud-soup",
+      "name": "hud-style1",
       "kind": "hud-style"
     },
     {
-      "name": "hud-strange-legacy",
+      "name": "hud-style2",
       "kind": "hud-style"
     },
     {
-      "name": "hud-system",
+      "name": "hud-style4",
       "kind": "hud-style"
     }
   ]

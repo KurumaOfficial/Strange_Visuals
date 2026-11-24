@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 /**
  * Text metrics and glyph atlases of the shipped faces.
  *
- * <p>Sizes are em sizes in GUI units; SOUP's font size {@code n} is size {@code n / 2} here. Widths
+ * <p>Sizes are em sizes in GUI units; style 1's font size {@code n} is size {@code n / 2} here. Widths
  * come from the face metrics alone and never depend on the GUI scale, so layout is stable while
  * glyph images are rasterised for the actual screen: one atlas per face and pixel size, built on
  * first use. Should more than {@value #MAX_ATLASES} accumulate - the GUI scale changed many times -
@@ -68,7 +68,7 @@ public final class Fonts {
 
     /**
      * Width of the ink of {@code text} in GUI units: from the left edge of the first glyph image to
-     * the right edge of the last, as rasterised at the current GUI scale. This is how the Strange
+     * the right edge of the last, as rasterised at the current GUI scale. This is how the style 2
      * Legacy HUD measures text. Render thread only.
      */
     public static float inkWidth(FontFamily family, float size, CharSequence text) {

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Linken's falling line glyphs (its {@code TimeChanger}, a port of LineGlyphs): lines that wander
+ * Style 5's falling line glyphs (its {@code TimeChanger}, a port of LineGlyphs): lines that wander
  * along the world's axes in front of the player, turning every 0.5 to 2 blocks, at most 17 blocks
  * long, brightest at the head. A line that drifts 18 blocks off or out of a 60-degree cone round
  * the view fades out over 400 ms and a new one fades in. The lines are depth-tested, so they sit in

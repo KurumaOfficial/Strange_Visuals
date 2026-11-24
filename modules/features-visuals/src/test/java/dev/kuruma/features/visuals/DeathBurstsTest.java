@@ -19,12 +19,12 @@ final class DeathBurstsTest {
         var variant = (Setting<KillEffectFeature.Variant>) feature.setting("variant").orElseThrow();
         var scale = (FloatSetting) feature.setting("shattersize").orElseThrow();
         var duration = (FloatSetting) feature.setting("shatterduration").orElseThrow();
-        assertEquals(KillEffectFeature.Variant.SOUP, variant.value());
+        assertEquals(KillEffectFeature.Variant.STYLE1, variant.value());
         assertFalse(scale.group().orElseThrow().isVisible());
 
         variant.set(KillEffectFeature.Variant.SHATTER);
         assertTrue(scale.group().orElseThrow().isVisible());
-        assertFalse(feature.setting("strange").orElseThrow().isVisible());
+        assertFalse(feature.setting("style2").orElseThrow().isVisible());
         assertEquals(0xFFAFC6FF, feature.setting("shattercolor").orElseThrow().value());
         assertEquals(1.0f, scale.get());
         assertEquals(4.5f, duration.get());
@@ -33,8 +33,8 @@ final class DeathBurstsTest {
         assertEquals(1.1f, scale.get());
         assertEquals(8.0f, duration.get());
 
-        variant.set(KillEffectFeature.Variant.STRANGE);
-        assertTrue(feature.setting("strange").orElseThrow().isVisible());
+        variant.set(KillEffectFeature.Variant.STYLE2);
+        assertTrue(feature.setting("style2").orElseThrow().isVisible());
         assertFalse(scale.group().orElseThrow().isVisible());
     }
 
@@ -70,9 +70,9 @@ final class DeathBurstsTest {
             KillEffectFeature.Variant.TORNADO, KillEffectFeature.Variant.SHATTER}) {
             variant.set(style);
             assertTrue(group.isVisible(), style.name());
-            assertFalse(feature.setting("strange").orElseThrow().isVisible());
+            assertFalse(feature.setting("style2").orElseThrow().isVisible());
         }
-        variant.set(KillEffectFeature.Variant.SOUP);
+        variant.set(KillEffectFeature.Variant.STYLE1);
         assertFalse(group.isVisible());
     }
 

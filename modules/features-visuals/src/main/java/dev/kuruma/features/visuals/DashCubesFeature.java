@@ -1,7 +1,7 @@
 package dev.kuruma.features.visuals;
 
 import dev.kuruma.render.Argb;
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 
 /**
- * Strange Visuals' Dash Cubes ("Прыг кубики"): tiny one-pixel cubes keep appearing on the ground
+ * Style 2's Dash Cubes ("Прыг кубики"): tiny one-pixel cubes keep appearing on the ground
  * around the player - and, if chosen, around every living thing nearby - and vanish after two
  * seconds, shrinking as they fade. When the player jumps, the cubes around it hop and tumble.
  *
@@ -71,8 +71,8 @@ public final class DashCubesFeature extends Feature implements WorldRender.Liste
     private final ColorSetting color = settings().color("color", 0xFF83A6E8);
     private final EnumSetting<ColorMode> colorMode = settings().enumValue("colormode", ColorMode.class, ColorMode.CLIENT);
     private final BooleanSetting shaderColors = settings().bool("shadercolors", false);
-    private final EnumSetting<StrangeShaderTheme> shaderTheme =
-        settings().when(() -> shaderColors.get()).enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
+    private final EnumSetting<Style2ShaderTheme> shaderTheme =
+        settings().when(() -> shaderColors.get()).enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
 
     private final Random random = new Random(192372624L);
     private final List<Cube> cubes = new ArrayList<>();

@@ -62,8 +62,8 @@ class ConfigServiceTest {
         private final Fog fog = new Fog();
         private final Theme theme = new Theme();
         private final FeatureManager features = new FeatureManager(new DefaultServiceRegistry());
-        private final StyleSlot<Look> gui = new StyleSlot<>("gui", "soup");
-        private final StyleSlot<Look> hud = new StyleSlot<>("hud", "soup");
+        private final StyleSlot<Look> gui = new StyleSlot<>("gui", "style1");
+        private final StyleSlot<Look> hud = new StyleSlot<>("hud", "style1");
         private final ConfigService config;
 
         Client() {
@@ -219,13 +219,13 @@ class ConfigServiceTest {
             {"schemaVersion":2,
              "features":{"fog":{"enabled":true,"settings":{"fogdistance":80.0,"removedsetting":7}},
                          "notinstalled":{"enabled":true,"settings":{"x":1}}},
-             "styles":{"gui":"soup"}}""");
+             "styles":{"gui":"style1"}}""");
 
         client.fog.custom.set(true);
         flush(client);
 
         JsonObject root = written();
-        assertEquals("soup", root.getAsJsonObject("styles").get("gui").getAsString());
+        assertEquals("style1", root.getAsJsonObject("styles").get("gui").getAsString());
         assertEquals(1, root.getAsJsonObject("features").getAsJsonObject("notinstalled")
             .getAsJsonObject("settings").get("x").getAsInt());
         JsonObject fogSettings = root.getAsJsonObject("features").getAsJsonObject("fog").getAsJsonObject("settings");
@@ -356,7 +356,7 @@ class ConfigServiceTest {
 
     @Test
     void activeStyleIsStoredRestoredAndRepairedWhenItsModuleIsGone() throws IOException {
-        guiStyles = List.of("soup", "neon");
+        guiStyles = List.of("style1", "neon");
         Client first = start(null);
         first.gui.select("neon");
         flush(first);
@@ -366,23 +366,23 @@ class ConfigServiceTest {
         Client second = new Client();
         assertEquals("neon", second.gui.active().orElseThrow().id());
 
-        guiStyles = List.of("soup");
+        guiStyles = List.of("style1");
         Client third = new Client();
-        assertEquals("soup", third.gui.active().orElseThrow().id());
+        assertEquals("style1", third.gui.active().orElseThrow().id());
         flush(third);
-        assertEquals("soup", written().getAsJsonObject("styles").get("gui").getAsString());
+        assertEquals("style1", written().getAsJsonObject("styles").get("gui").getAsString());
     }
 
     @Test
     void storedStyleOfASurfaceWithoutStylesIsKept() throws IOException {
-        Client client = start("{\"schemaVersion\":2,\"styles\":{\"gui\":\"neon\",\"hud\":\"soup\",\"menu\":\"aurora\"}}");
+        Client client = start("{\"schemaVersion\":2,\"styles\":{\"gui\":\"neon\",\"hud\":\"style1\",\"menu\":\"aurora\"}}");
 
         client.features.setEnabled("fog", true);
         flush(client);
 
         JsonObject styles = written().getAsJsonObject("styles");
         assertEquals("neon", styles.get("gui").getAsString());
-        assertEquals("soup", styles.get("hud").getAsString());
+        assertEquals("style1", styles.get("hud").getAsString());
         assertEquals("aurora", styles.get("menu").getAsString());
     }
 }

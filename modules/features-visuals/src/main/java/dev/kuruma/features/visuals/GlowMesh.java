@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.WorldRender;
+import dev.kuruma.render.Argb;
 import dev.kuruma.render.WorldPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Matrix4f;
@@ -29,7 +30,6 @@ final class GlowMesh {
     private final Vector3f across = new Vector3f();
     private final Vector3f normal = new Vector3f();
     private final Vector3f middle = new Vector3f();
-    private boolean overflowWarned;
 
     GlowMesh(int solidQuads, int sheetQuads, int lightQuads) {
         // A clear quad of the solid layer still hides what is drawn behind it later, so it is kept.
@@ -38,38 +38,39 @@ final class GlowMesh {
         light = new Layer(lightQuads, true);
     }
 
-    /** A sheet with {@code near} on its first two corners and {@code far} on the last two. */
-    void body(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int near, int far) {
-        float gain = surface(a, b, c, d);
-        put(sheet, a, b, c, d, gain(near, gain), gain(near, gain), gain(far, gain), gain(far, gain));
+    /** Glass with {@code near} on corners a and b and {@code far} on c and d. */
+    void glassBand(int near, int far, Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
+        glass(near, near, far, far, a, b, c, d);
     }
 
-    void bodyQuad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int colorA, int colorB, int colorC, int colorD) {
-        float gain = surface(a, b, c, d);
-        put(sheet, a, b, c, d, gain(colorA, gain), gain(colorB, gain), gain(colorC, gain), gain(colorD, gain));
+    /** Glass coloured per corner; its opacity grows where the eye sees it edge-on. */
+    void glass(int colorA, int colorB, int colorC, int colorD, Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
+        float boost = surface(a, b, c, d);
+        sheet.add(a, b, c, d, scaleAlpha(colorA, boost), scaleAlpha(colorB, boost), scaleAlpha(colorC, boost),
+            scaleAlpha(colorD, boost));
     }
 
-    /** Light with {@code near} on the first two corners and {@code far} on the last two. */
-    void light(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int near, int far) {
-        put(light, a, b, c, d, near, near, far, far);
+    /** Light with {@code near} on corners a and b and {@code far} on c and d. */
+    void glowBand(int near, int far, Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
+        light.add(a, b, c, d, near, near, far, far);
     }
 
-    void lightQuad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int colorA, int colorB, int colorC, int colorD) {
-        put(light, a, b, c, d, colorA, colorB, colorC, colorD);
+    void glow(int colorA, int colorB, int colorC, int colorD, Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
+        light.add(a, b, c, d, colorA, colorB, colorC, colorD);
     }
 
-    /** A depth-writing surface with a normal per corner. */
-    void bodySmooth(Vector3f a, Vector3f b, Vector3f c, Vector3f d, Vector3f na, Vector3f nb, Vector3f nc,
-                    Vector3f nd, int colorA, int colorB, int colorC, int colorD) {
-        put(solid, a, b, c, d, gain(colorA, corner(a, na)), gain(colorB, corner(b, nb)),
-            gain(colorC, corner(c, nc)), gain(colorD, corner(d, nd)));
+    /** A depth-writing surface lit at each corner by that corner's unit normal. */
+    void solid(int colorA, int colorB, int colorC, int colorD, Vector3f a, Vector3f b, Vector3f c, Vector3f d,
+               Vector3f normalA, Vector3f normalB, Vector3f normalC, Vector3f normalD) {
+        solid.add(a, b, c, d, scaleAlpha(colorA, lighting(normalA, a, false)), scaleAlpha(colorB, lighting(normalB, b, false)),
+            scaleAlpha(colorC, lighting(normalC, c, false)), scaleAlpha(colorD, lighting(normalD, d, false)));
     }
 
     /** Light on the silhouette of a smooth surface, strongest where it turns away from the eye. */
-    void rimSmooth(Vector3f a, Vector3f b, Vector3f c, Vector3f d, Vector3f na, Vector3f nb, Vector3f nc,
-                   Vector3f nd, int rgb, float strength) {
-        put(light, a, b, c, d, argb(rgb, rim(a, na) * strength), argb(rgb, rim(b, nb) * strength),
-            argb(rgb, rim(c, nc) * strength), argb(rgb, rim(d, nd) * strength));
+    void rim(int rgb, float strength, Vector3f a, Vector3f b, Vector3f c, Vector3f d, Vector3f normalA, Vector3f normalB,
+             Vector3f normalC, Vector3f normalD) {
+        light.add(a, b, c, d, argb(rgb, strength * edgeLight(a, normalA)), argb(rgb, strength * edgeLight(b, normalB)),
+            argb(rgb, strength * edgeLight(c, normalC)), argb(rgb, strength * edgeLight(d, normalD)));
     }
 
     boolean isEmpty() {
@@ -92,75 +93,52 @@ final class GlowMesh {
         clear();
     }
 
+    /** The sheet gain of a quad, from the normal of its first corner's two edges and its middle. */
     private float surface(Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
         edge.set(b).sub(a);
         across.set(d).sub(a);
         edge.cross(across, normal);
-        float length = normal.length();
-        if (length < 1.0e-6f) {
-            return 1.0f;
-        }
-        normal.div(length);
         middle.set(a).add(b).add(c).add(d).mul(0.25f);
-        float distance = middle.length();
-        if (distance < 1.0e-6f) {
+        return lighting(normal, middle, true);
+    }
+
+    /**
+     * {@code min(2.7, 1 / max(0.17, facing)) * (0.6 + 0.4 |n . key|)} for the surface with normal
+     * {@code n} at {@code at}; {@code normalise} when {@code n} is not yet of unit length. A degenerate
+     * surface, or one at the eye, gains nothing.
+     */
+    private static float lighting(Vector3f n, Vector3f at, boolean normalise) {
+        float size = normalise ? n.length() : 1.0f;
+        float away = at.length();
+        if (size < 1.0e-6f || away < 1.0e-6f) {
             return 1.0f;
         }
-        float facing = Math.abs(normal.dot(middle) / distance);
-        return Math.min(2.7f, 1.0f / Math.max(0.17f, facing)) * (0.6f + 0.4f * Math.abs(normal.dot(KEY_LIGHT)));
+        float facing = Math.abs(n.dot(at)) / size / away;
+        float thickness = 1.0f / Math.max(0.17f, facing);
+        float diffuse = 0.6f + 0.4f * Math.abs(n.dot(KEY_LIGHT)) / size;
+        return Math.min(2.7f, thickness) * diffuse;
     }
 
-    /** How directly the surface at {@code at} faces the eye, 0..1. */
-    private static float facing(Vector3f at, Vector3f normal) {
-        float distance = at.length();
-        if (distance < 1.0e-6f) {
-            return 1.0f;
-        }
-        // The eye is at the origin: the direction to it is -at.
-        return Math.abs(-normal.dot(at) / distance);
+    /** Light on a silhouette: {@code (1 - facing)^2.2}; at the eye itself, none. */
+    private static float edgeLight(Vector3f at, Vector3f unitNormal) {
+        float away = at.length();
+        float facing = away < 1.0e-6f ? 1.0f : Math.abs(unitNormal.dot(at)) / away;
+        return (float) Math.pow(1.0f - facing, 2.2);
     }
 
-    private static float corner(Vector3f at, Vector3f normal) {
-        float facing = facing(at, normal);
-        return Math.min(2.7f, 1.0f / Math.max(0.17f, facing)) * (0.6f + 0.4f * Math.abs(normal.dot(KEY_LIGHT)));
-    }
-
-    private static float rim(Vector3f at, Vector3f normal) {
-        return (float) Math.pow(1.0f - facing(at, normal), 2.2);
-    }
-
-    private static int gain(int argb, float amount) {
-        return Math.min(255, Math.round((argb >>> 24) * amount)) << 24 | argb & 0xFFFFFF;
-    }
-
-    private void put(Layer layer, Vector3f a, Vector3f b, Vector3f c, Vector3f d, int ca, int cb, int cc, int cd) {
-        if (layer.quads == layer.capacity) {
-            if (!overflowWarned) {
-                overflowWarned = true;
-                LOGGER.warn("A glow mesh is full at {} quads; further quads this frame are left out", layer.capacity);
-            }
-            return;
-        }
-        int vertex = layer.quads++ * 4;
-        layer.store(vertex, a, ca);
-        layer.store(vertex + 1, b, cb);
-        layer.store(vertex + 2, c, cc);
-        layer.store(vertex + 3, d, cd);
+    private static int scaleAlpha(int argb, float factor) {
+        int alpha = Math.round((argb >>> 24) * factor);
+        return (alpha > 255 ? 255 : alpha) << 24 | argb & 0xFFFFFF;
     }
 
     /** {@code rgb} with an alpha of {@code alpha} (0..1, clamped), rounded to the nearest step. */
     static int argb(int rgb, float alpha) {
-        int clamped = Math.max(0, Math.min(255, Math.round(alpha * 255.0f)));
-        return clamped << 24 | rgb & 0xFFFFFF;
+        return Math.clamp(Math.round(alpha * 255.0f), 0, 255) << 24 | rgb & 0xFFFFFF;
     }
 
-    /** Linear blend of two RGB colours, each channel rounded. */
+    /** Linear blend of two RGB colours, each channel rounded; {@code amount} clamped to 0..1. */
     static int mix(int from, int to, float amount) {
-        float t = Math.max(0.0f, Math.min(1.0f, amount));
-        int r = Math.round((from >> 16 & 0xFF) + ((to >> 16 & 0xFF) - (from >> 16 & 0xFF)) * t);
-        int g = Math.round((from >> 8 & 0xFF) + ((to >> 8 & 0xFF) - (from >> 8 & 0xFF)) * t);
-        int b = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * t);
-        return r << 16 | g << 8 | b;
+        return Argb.mix(from | 0xFF000000, to | 0xFF000000, amount) & 0xFFFFFF;
     }
 
     static int lift(int rgb, float amount) {
@@ -171,9 +149,10 @@ final class GlowMesh {
         return mix(rgb, 0x000000, amount);
     }
 
+    /** Hermite ease of {@code x} between two edges, clamped to 0..1. */
     static float smoothstep(float from, float to, float x) {
-        float t = Math.max(0.0f, Math.min(1.0f, (x - from) / (to - from)));
-        return t * t * (3.0f - 2.0f * t);
+        float share = Math.clamp((x - from) / (to - from), 0.0f, 1.0f);
+        return (3.0f - 2.0f * share) * share * share;
     }
 
     /** A repeatable value in 0..1 for an integer seed. */
@@ -190,12 +169,29 @@ final class GlowMesh {
         final float[] positions;
         final int[] colors;
         int quads;
+        boolean overflowWarned;
 
         Layer(int capacity, boolean skipClear) {
             this.capacity = capacity;
             this.skipClear = skipClear;
             positions = new float[capacity * 12];
             colors = new int[capacity * 4];
+        }
+
+        /** Adds one quad, or leaves it out with one warning when the layer is full. */
+        void add(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int colorA, int colorB, int colorC, int colorD) {
+            if (quads >= capacity) {
+                if (!overflowWarned) {
+                    overflowWarned = true;
+                    LOGGER.warn("A glow mesh layer is full at {} quads; further quads this frame are left out", capacity);
+                }
+                return;
+            }
+            int first = 4 * quads++;
+            store(first, a, colorA);
+            store(first + 1, b, colorB);
+            store(first + 2, c, colorC);
+            store(first + 3, d, colorD);
         }
 
         void store(int vertex, Vector3f at, int color) {

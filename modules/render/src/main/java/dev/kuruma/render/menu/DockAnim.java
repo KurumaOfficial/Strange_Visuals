@@ -3,13 +3,13 @@ package dev.kuruma.render.menu;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * A timed tween as Pulse Visuals animates its menu: from the value it holds towards a target
+ * A timed tween as style 6 animates its menu: from the value it holds towards a target
  * over a duration, shaped by one of that client's easings. Time is wall-clock milliseconds, so the
  * motion is the same at any frame rate.
  */
 final class DockAnim {
 
-    /** Pulse's {@code Easings.h}: out-quad. */
+    /** Style 6's {@code Easings.h}: out-quad. */
     static final DoubleUnaryOperator OUT_QUAD = t -> 1 - (1 - t) * (1 - t);
     /** {@code Easings.g}: in-quad. */
     static final DoubleUnaryOperator IN_QUAD = t -> t * t;
@@ -17,7 +17,7 @@ final class DockAnim {
     static final DoubleUnaryOperator OUT_QUART = t -> 1 - Math.pow(1 - t, 4);
     /** {@code Easings.C}: out-expo. */
     static final DoubleUnaryOperator OUT_EXPO = t -> t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
-    /** {@code Easings.F}: out-back with Pulse's constants. */
+    /** {@code Easings.F}: out-back with style 6's constants. */
     static final DoubleUnaryOperator OUT_BACK = t -> 1 + 2.7015782197805507 * Math.pow(t - 1, 3)
         + 1.7015793203676497 * Math.pow(t - 1, 2);
     /** {@code Easings.i}: in-out-quad, the caret's blink. */

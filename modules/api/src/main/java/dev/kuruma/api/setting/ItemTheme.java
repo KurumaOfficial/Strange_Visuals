@@ -1,10 +1,10 @@
 package dev.kuruma.api.setting;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import java.util.Objects;
 
 /**
- * The shader theme one item is painted with in the hand (Strange Visuals' item shader profile),
+ * The shader theme one item is painted with in the hand (style 2's item shader profile),
  * with what it may change on top of the feature's own settings; {@code null} keeps the feature's.
  *
  * @param theme the theme
@@ -13,7 +13,7 @@ import java.util.Objects;
  * @param pulseAlpha the strength of a pulse theme, at least 0, or {@code null}
  * @param pulseOnly whether a pulse theme shows only its effect, or {@code null}
  */
-public record ItemTheme(StrangeShaderTheme theme, Integer tint, Float tintMix, Float pulseAlpha, Boolean pulseOnly) {
+public record ItemTheme(Style2ShaderTheme theme, Integer tint, Float tintMix, Float pulseAlpha, Boolean pulseOnly) {
 
     public ItemTheme {
         Objects.requireNonNull(theme, "theme");
@@ -35,12 +35,12 @@ public record ItemTheme(StrangeShaderTheme theme, Integer tint, Float tintMix, F
     }
 
     /** Only a theme: everything else as the feature has it. */
-    public static ItemTheme of(StrangeShaderTheme theme) {
+    public static ItemTheme of(Style2ShaderTheme theme) {
         return new ItemTheme(theme, null, null, null, null);
     }
 
     /** This with another theme and the rest kept, as the reference's editor changes a profile. */
-    public ItemTheme withTheme(StrangeShaderTheme other) {
+    public ItemTheme withTheme(Style2ShaderTheme other) {
         return new ItemTheme(other, tint, tintMix, pulseAlpha, pulseOnly);
     }
 }

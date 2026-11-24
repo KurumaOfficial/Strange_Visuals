@@ -29,14 +29,14 @@ final class PearlTrail {
     private final FloatSetting gravity;
     private final FloatSetting fadeSpeed;
 
-    private final SystemParticles stars = new SystemParticles(1000);
+    private final Style4Particles stars = new Style4Particles(1000);
     private IntOpenHashSet seen = new IntOpenHashSet();
     private IntOpenHashSet current = new IntOpenHashSet();
     private LocalPlayer player;
     private ClientLevel level;
 
     PearlTrail(Settings settings) {
-        group = settings.group("systempearls", true, false);
+        group = settings.group("style4pearls", true, false);
         Settings options = settings.in(group);
         rainbow = options.bool("pearlrainbow", false);
         color = options.when(() -> !rainbow.get()).color("pearlcolor", 0xFF78B3FF);

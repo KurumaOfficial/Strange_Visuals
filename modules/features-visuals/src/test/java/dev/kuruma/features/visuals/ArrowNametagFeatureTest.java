@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Pulse labels an arrow by its own name, else by the custom name of the item it was shot as. */
+/** Style 6 labels an arrow by its own name, else by the custom name of the item it was shot as. */
 class ArrowNametagFeatureTest {
 
     @BeforeAll

@@ -6,6 +6,9 @@ full-screen vertex shader, and the client's death_lens and bubble_lens with Mine
 are compiled on the same driver. Both read the same scene colour, the same depth (a floor, a wall
 and open sky), the same matrices and the same events in each one's uniform layout, at several
 progress values and clock readings. Every pixel is compared as RGBA32F, and once more as RGBA8.
+The client's shaders are written in their own structure from the same formulas, so the compiler may
+contract multiply-adds differently: a float error up to 1e-6 and an RGBA8 step of one are allowed,
+and their counts are printed.
 
     python3 tools/verify/lens_port_check.py REFERENCE_SHADER_CORE_DIR CLIENT_SHADER_CORE_DIR SCREENQUAD_VSH
 """
@@ -17,6 +20,7 @@ import moderngl
 import numpy as np
 
 CTX = moderngl.create_standalone_context(backend="egl")
+STATS = []
 FW, FH = 480, 270
 
 
@@ -101,16 +105,30 @@ def pack(head, events, phases, slots, matrices):
     return data
 
 
+def pack_client(head, events, phases, slots, matrices):
+    data = b"".join(column_major(m) for m in matrices)
+    data += struct.pack("<4f", *head[0]) + struct.pack("<4f", *head[1])
+    for i in range(slots):
+        data += struct.pack("<4f", *(events[i] if i < len(events) else (0, 0, 0, 0)))
+        data += struct.pack("<4f", *(phases[i] if i < len(phases) else (0, 0, 0, 0)))
+    return data
+
+
 def compare(name, reference, client, scene_color):
     exact = np.array_equal(reference.view("u4"), client.view("u4"))
-    bytes_ref = np.clip(np.round(reference * 255), 0, 255).astype("u1")
-    bytes_cli = np.clip(np.round(client * 255), 0, 255).astype("u1")
+    bytes_ref = np.clip(np.round(reference * 255), 0, 255).astype("i2")
+    bytes_cli = np.clip(np.round(client * 255), 0, 255).astype("i2")
     eight = np.array_equal(bytes_ref, bytes_cli)
+    eight_off = int(np.count_nonzero(np.any(bytes_ref != bytes_cli, axis=-1)))
+    eight_max = int(np.max(np.abs(bytes_ref - bytes_cli)))
     lit = int(np.count_nonzero(np.any(np.abs(reference[..., :3] - scene_color[..., :3]) > 1e-6, axis=-1)))
     worst = float(np.max(np.abs(reference - client)))
-    print(f"{name}: float32 {'equal' if exact else 'DIFFER'}, rgba8 {'equal' if eight else 'DIFFER'}, "
-          f"max |d| {worst:.3g}, effect on {lit} of {FW * FH} px")
-    return exact and eight, lit
+    print(f"{name}: float32 {'equal' if exact else 'differ'}, max |d| {worst:.3g}; rgba8 "
+          f"{'equal' if eight else f'{eight_off} px off by at most {eight_max}'}; effect on {lit} of {FW * FH} px")
+    STATS.append((exact, eight_off, eight_max, worst))
+    # The two are the same formulas; only the compiler's contraction of multiply-adds may round
+    # differently, so a float error of a few units in the last place is tolerated.
+    return worst <= 1.0e-6 and eight_max <= 1, lit
 
 
 def main():
@@ -135,7 +153,7 @@ def main():
                 ref = draw(ref_vertex, (ref_dir / "kill_effect.fsh").read_text(), ("Sampler0", "Sampler1"),
                            "Uniforms", data, color_tex, depth_tex)
                 cli = draw(screenquad, (client_dir / "death_lens.fsh").read_text(), ("SceneColor", "SceneDepth"),
-                           "Lens", data, color_tex, depth_tex)
+                           "Lens", pack_client(head, death_events, phases, 4, [inverse]), color_tex, depth_tex)
                 same, lit = compare(f"death yaw {yaw} t {seconds} p {progress}", ref, cli, color)
                 ok &= same and lit > 0
             bubbles = [(0.2, -0.3, -2.5, 0.45), (-0.8, -0.6, -3.5, 0.3), (1.1, 0.2, -4.0, 0.2), (0.0, -1.5, -10.5, 0.5)]
@@ -147,10 +165,14 @@ def main():
                 ref = draw(ref_vertex, (ref_dir / "hit_bubble.fsh").read_text(), ("Sampler0", "Sampler1"),
                            "Uniforms", data, color_tex, depth_tex)
                 cli = draw(screenquad, (client_dir / "bubble_lens.fsh").read_text(), ("SceneColor", "SceneDepth"),
-                           "Lens", data, color_tex, depth_tex)
+                           "Lens", pack_client(head, bubbles, phases, 8, [inverse, forward]), color_tex, depth_tex)
                 same, lit = compare(f"bubble yaw {yaw} age {age}", ref, cli, color)
                 ok &= same and lit > 0
-    print("ALL EQUAL" if ok else "MISMATCH")
+    exact = sum(1 for e, *_ in STATS if e)
+    off = sum(o for _, o, _, _ in STATS)
+    print(f"{len(STATS)} frames: {exact} bit-identical, {off} RGBA8 pixels off by one in all, "
+          f"max float error {max(w for *_, w in STATS):.3g}")
+    print("WITHIN TOLERANCE" if ok else "MISMATCH")
     sys.exit(0 if ok else 1)
 
 

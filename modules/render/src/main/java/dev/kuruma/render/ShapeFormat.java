@@ -61,7 +61,7 @@ final class ShapeFormat {
     static final int PROFILE_BORDER_FILL = 2;
 
     /**
-     * Edge modes of the Strange Legacy style, stored in the normal's third component in quarters.
+     * Edge modes of the style 2 style, stored in the normal's third component in quarters.
      * Each measures from the box shrunk by one GUI unit on every side, as that style does.
      */
     static final int MODE_NONE = 0;
@@ -73,7 +73,7 @@ final class ShapeFormat {
     static final int MODE_OUTER_SHADOW = 3;
 
     /**
-     * A drop glow, the Pulse style's shadow: full inside the box (its radius limited to the box)
+     * A drop glow, the style 6 style's shadow: full inside the box (its radius limited to the box)
      * and fading out over {@code stroke} units outside it with a smoothstep.
      */
     static final int MODE_GLOW = -1;

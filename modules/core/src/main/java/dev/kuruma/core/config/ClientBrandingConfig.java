@@ -17,6 +17,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,21 +26,30 @@ import org.slf4j.LoggerFactory;
 public final class ClientBrandingConfig implements ClientBranding, ConfigSection {
 
     static final String FILE_NAME = "client-names.json";
-    private static final String STRANGE_ID = "strange_visuals";
-    private static final String SELECTED = "selected";
+    /** The built-in alternative name, the one shown by the client mark's source; its text comes from the lang files. */
+    static final String ALTERNATE_ID = "alternate";
+    static final String ALTERNATE_KEY = "client.name.alternate";
+    static final String SECTION_KEY = "clientName";
+    static final String SELECTED_KEY = "selected";
     private static final int NAME_LIMIT = 48;
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_]*");
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/branding");
 
     private final Map<String, String> names;
     private final List<SelectOption> options;
+    private final UnaryOperator<String> translate;
     private String selected = DEFAULT_ID;
     private Runnable changed = () -> { };
 
-    public ClientBrandingConfig(Path directory) {
+    /**
+     * @param directory the config directory holding {@value #FILE_NAME}
+     * @param translate looks up a localisation key; called when a translated name is shown, never before
+     */
+    public ClientBrandingConfig(Path directory, UnaryOperator<String> translate) {
+        this.translate = translate;
         Map<String, String> entries = new LinkedHashMap<>();
         entries.put(DEFAULT_ID, DEFAULT_NAME);
-        entries.put(STRANGE_ID, "Strange");
+        entries.put(ALTERNATE_ID, ALTERNATE_KEY);
         Path file = directory.resolve(FILE_NAME);
         try {
             readNames(file, entries);
@@ -47,7 +57,11 @@ public final class ClientBrandingConfig implements ClientBranding, ConfigSection
             LOGGER.warn("Could not read display-name options from {}", file, e);
         }
         this.names = Map.copyOf(entries);
-        this.options = entries.entrySet().stream().map(entry -> SelectOption.literal(entry.getKey(), entry.getValue())).toList();
+        this.options = entries.entrySet().stream()
+            .map(entry -> entry.getKey().equals(ALTERNATE_ID) && entry.getValue().equals(ALTERNATE_KEY)
+                ? new SelectOption(ALTERNATE_ID, ALTERNATE_KEY)
+                : SelectOption.literal(entry.getKey(), entry.getValue()))
+            .toList();
     }
 
     private static void readNames(Path file, Map<String, String> entries) throws IOException {
@@ -96,7 +110,8 @@ public final class ClientBrandingConfig implements ClientBranding, ConfigSection
 
     @Override
     public String name() {
-        return names.get(selected);
+        return selected.equals(ALTERNATE_ID) && names.get(selected).equals(ALTERNATE_KEY)
+            ? translate.apply(ALTERNATE_KEY) : names.get(selected);
     }
 
     @Override
@@ -119,18 +134,18 @@ public final class ClientBrandingConfig implements ClientBranding, ConfigSection
 
     @Override
     public String key() {
-        return "clientName";
+        return SECTION_KEY;
     }
 
     @Override
     public void read(JsonObject stored) {
-        String id = string(stored.get(SELECTED));
+        String id = string(stored.get(SELECTED_KEY));
         selected = names.containsKey(id) ? id : DEFAULT_ID;
     }
 
     @Override
     public void write(JsonObject block) {
-        block.addProperty(SELECTED, selected);
+        block.addProperty(SELECTED_KEY, selected);
     }
 
     @Override

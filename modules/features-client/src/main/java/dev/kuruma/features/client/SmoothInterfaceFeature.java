@@ -17,7 +17,7 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 
 /**
- * Strange Visuals' Smooth Interface ("Плавный интерфейс"): the player list unfolds from the top and
+ * Style 2's Smooth Interface ("Плавный интерфейс"): the player list unfolds from the top and
  * folds away, the chat screen rises from the bottom left, new chat lines slide in from the left, and
  * switching to third person backs the camera off instead of jumping. Timings and curves are the
  * reference's.

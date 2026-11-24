@@ -1,6 +1,6 @@
 #version 330
 
-// Strange Visuals' screen filters over the finished world image: brightness, contrast, saturation,
+// Style 2's screen filters over the finished world image: brightness, contrast, saturation,
 // an exposure curve, gamma, a tint, a vignette and film grain, in that order.
 uniform sampler2D SceneSampler;
 

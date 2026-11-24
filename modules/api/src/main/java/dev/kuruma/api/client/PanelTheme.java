@@ -3,7 +3,7 @@ package dev.kuruma.api.client;
 import java.util.Arrays;
 
 /**
- * The panel look of the System style: the colours and gradient its rounded panels are shaded with.
+ * The panel look of the style 4 style: the colours and gradient its rounded panels are shaded with.
  *
  * <p>A panel is filled with a radial gradient of four colours and lit by a border whose four colours
  * run from its top edge downwards; the small light controls (a switch's knob, a slider's fill) have
@@ -29,7 +29,7 @@ public final class PanelTheme {
     /** Number of colour slots. */
     public static final int SLOTS = 12;
 
-    /** The System style's own theme ("Стандарт"). */
+    /** The style 4 style's own theme ("Стандарт"). */
     public static final PanelTheme STANDARD = new PanelTheme(rgba(
         0xFF2B2E32, 0xFF191A1D, 0xFF0F0F11, 0xFF040404,
         0xFF484C53, 0xFF262626, 0x00101010, 0x00000000,

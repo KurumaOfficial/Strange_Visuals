@@ -2,7 +2,7 @@ package dev.kuruma.api.client;
 
 import net.minecraft.world.entity.LivingEntity;
 
-/** Optional model tint for a living entity whose hit the local player confirmed. */
+/** Optional model tint for a living entity: after the local player's hit, or while it flashes hurt. */
 public interface HitColor {
 
     /** The active tint for this exact entity instance, or {@code null}. */
@@ -18,6 +18,14 @@ public interface HitColor {
         /** Blends the equipped armor's RGB when armor tint is enabled. */
         default int tintArmor(int argb) {
             return argb;
+        }
+
+        /**
+         * Whether the body is drawn as a flat silhouette: a plain white texture, translucent, in the
+         * colour {@link #tint} returns, keeping vanilla's red hurt overlay.
+         */
+        default boolean solid() {
+            return false;
         }
     }
 }

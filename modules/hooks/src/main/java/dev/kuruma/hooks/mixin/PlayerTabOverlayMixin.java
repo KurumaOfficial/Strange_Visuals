@@ -1,6 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -9,6 +10,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.TabView;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.TabLookHooks;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
@@ -31,8 +33,10 @@ abstract class PlayerTabOverlayMixin {
     private void kuruma$slotBackground(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color,
                                       Operation<Void> original, @Local(index = 5) List<PlayerInfo> players,
                                       @Local(index = 22) int rowIndex) {
-        int friend = RuntimeBridge.tabFriendBackground(players.get(rowIndex).getProfile().name());
-        if (friend != 0 && RuntimeBridge.override(OverrideSlots.TAB_VIEW) != null) {
+        String name = players.get(rowIndex).getProfile().name();
+        int own = TabLookHooks.selfBackground(name);
+        int friend = own != 0 ? own : RuntimeBridge.tabFriendBackground(name);
+        if (friend != 0 && (RuntimeBridge.override(OverrideSlots.TAB_VIEW) != null || TabLookHooks.replacesBackground())) {
             original.call(graphics, x1, y1, x2, y2, friend);
             return;
         }
@@ -50,23 +54,38 @@ abstract class PlayerTabOverlayMixin {
     // Vanilla has already chosen rows and columns at this point; its subsequent layout uses these locals.
     @Inject(method = "render", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
-    private void kuruma$systemLayout(GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective,
+    private void kuruma$style4Layout(GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective,
                                      CallbackInfo ci, @Local(index = 5) List<PlayerInfo> players,
                                      @Local(index = 8) int nameWidth, @Local(index = 9) int scoreWidth,
                                      @Local(index = 11) LocalIntRef rows, @Local(index = 12) LocalIntRef columns,
                                      @Share("pingWidth") LocalIntRef pingWidth) {
-        TabView system = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
-        if (system == null) {
+        TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
+        if (style4 == null) {
             return;
         }
-        int ping = RuntimeBridge.tabPingWidth(players, system.numericPing());
+        int ping = RuntimeBridge.tabPingWidth(players, style4.numericPing());
         pingWidth.set(ping);
-        if (system.columns() > 0) {
+        if (style4.columns() > 0) {
             int score = objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS ? 90 : scoreWidth;
-            int count = RuntimeBridge.tabColumnCount(system.columns(), players.size(), screenWidth, 9 + nameWidth + score + ping);
+            int count = RuntimeBridge.tabColumnCount(style4.columns(), players.size(), screenWidth, 9 + nameWidth + score + ping);
             columns.set(count);
             rows.set(Math.ceilDiv(players.size(), count));
         }
+    }
+
+    @ModifyReturnValue(method = "getPlayerInfos", at = @At("RETURN"))
+    private List<PlayerInfo> kuruma$friendsFirst(List<PlayerInfo> players) {
+        return TabLookHooks.order(players);
+    }
+
+    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
+    private boolean kuruma$headsInSingleplayer(boolean local) {
+        return TabLookHooks.localServer(local);
+    }
+
+    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+    private boolean kuruma$heads(boolean encrypted) {
+        return TabLookHooks.heads(encrypted);
     }
 
     @ModifyExpressionValue(method = "render", at = @At(value = "CONSTANT", args = "intValue=13"))
@@ -77,19 +96,21 @@ abstract class PlayerTabOverlayMixin {
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD",
         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;header:Lnet/minecraft/network/chat/Component;", ordinal = 0))
     private Component kuruma$header(Component header) {
-        TabView system = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
-        return system != null && system.hideDecorations() ? null : header;
+        TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
+        return style4 != null && style4.hideDecorations() ? null : TabLookHooks.header(header);
     }
 
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD",
         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;footer:Lnet/minecraft/network/chat/Component;", ordinal = 0))
     private Component kuruma$footer(Component footer) {
-        return kuruma$header(footer);
+        TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
+        return style4 != null && style4.hideDecorations() ? null : TabLookHooks.footer(footer);
     }
 
     @Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)
     private void kuruma$numericPing(GuiGraphics graphics, int cellWidth, int x, int y, PlayerInfo player, CallbackInfo ci) {
-        if (RuntimeBridge.drawNumericPing(graphics, cellWidth, x, y, player)) {
+        if (RuntimeBridge.drawNumericPing(graphics, cellWidth, x, y, player)
+            || TabLookHooks.drawPing(graphics, cellWidth, x, y, player)) {
             ci.cancel();
         }
     }

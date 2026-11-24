@@ -2028,3 +2028,15 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Проверено в игре: [кадры 06–10](../evidence/2026-11-24/rain-hud/). Остались медиа (SMTC) и
   свечение панелей.
 - `gradlew build`: 445 тестов, все гейты зелёные.
+
+## 2026-11-24 — аудиты и решения владельца (координатор)
+
+- Аудиты (только отчёты): [arch-core](../audit/2026-11-24-arch-core.md),
+  [arch-styles](../audit/2026-11-24-arch-styles.md), [quality-logic](../audit/2026-11-24-quality-logic.md),
+  [quality-render](../audit/2026-11-24-quality-render.md); сверка полноты
+  [completeness](../audit/2026-11-24-completeness.md) с обновлёнными карточками `FEATURE_POOL`.
+- Подтверждено: шейдеры `system_glass.fsh`/`system_face.fsh` построчно близки к DENTO — переписываются
+  своим кодом с проверкой равенства пикселей (агент provenance).
+- [ADR-0112](../ADR/0112-owner-decisions-quality-audit.md): Item Scroller удалён; хитбоксы Strange ≤20 блоков
+  всегда; клиентские команды только с точкой (`.friend`), `/friend` уходит на сервер.
+- `gradlew build`: зелёная.

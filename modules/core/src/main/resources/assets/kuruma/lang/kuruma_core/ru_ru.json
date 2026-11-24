@@ -1,4 +1,5 @@
 {
+  "client.name.alternate": "Strange",
   "cosmetics.title": "Косметика",
   "cosmetics.turn": "Повернуть",
   "cosmetics.category.hats": "Шапки",
@@ -18,7 +19,7 @@
   "category.mctiers": "MC Tiers",
   "notification.module.enabled": "Модуль %s - включен!",
   "notification.module.disabled": "Модуль %s - выключен!",
-  "message.friend.usage": "Использование: /friend add <ник>, /friend remove <ник>, /friend list, /friend clear",
+  "message.friend.usage": "Использование: .friend add <ник>, .friend remove <ник>, .friend list, .friend clear",
   "message.friend.added": "%s теперь в друзьях",
   "message.friend.already": "%s уже в друзьях или это не ник",
   "message.friend.removed": "%s больше не в друзьях",

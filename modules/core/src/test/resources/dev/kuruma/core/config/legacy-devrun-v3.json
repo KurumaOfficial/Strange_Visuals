@@ -1,0 +1,1417 @@
+{
+  "schemaVersion": 3,
+  "features": {
+    "watermark": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "clientinfo": [
+          "USER"
+        ],
+        "systeminfo": [
+          "FPS",
+          "PING",
+          "TIME",
+          "SERVER_IP"
+        ],
+        "coloredseparators": true,
+        "separatorgradient": true,
+        "style": "MONO",
+        "showbackground": true
+      }
+    },
+    "fog": {
+      "enabled": false,
+      "bind": 82,
+      "settings": {
+        "fogdistance": 100.0,
+        "customfogcolor": true,
+        "fogcolor": -13273872
+      }
+    },
+    "time": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "time": 12.0,
+        "preset": "HOURS"
+      }
+    },
+    "light": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "customlightcolor": false,
+        "lightcolor": -2525353
+      }
+    },
+    "bright": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "bright": 1.0,
+        "mode": "GAMMA"
+      }
+    },
+    "keybind": {
+      "settings": {
+        "openmenu": 48
+      }
+    },
+    "language": {
+      "settings": {
+        "language": "EN_US"
+      }
+    },
+    "aspectratio": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "usepreset": false,
+        "preset": "WIDE_16_9",
+        "factor": 1.3,
+        "customratio": 2.0
+      }
+    },
+    "nofire": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "hidefire": false,
+        "yoffset": -0.2,
+        "firealpha": 0.5,
+        "blockoverlay": true,
+        "hurttilt": true,
+        "pumpkin": true,
+        "portal": true,
+        "scoreboard": false
+      }
+    },
+    "theme": {
+      "settings": {
+        "thememode": "NEON",
+        "soft": false,
+        "colormode": "SOLO",
+        "clientcolor": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "fadespeed": 1.0,
+        "mainguicolor": -15066592,
+        "guirectcolor": -14803420,
+        "guirectcolor2": -14540246,
+        "rectcolor": -14935006,
+        "rectdarkercolor": -15198176,
+        "textcolor": -2829096,
+        "descriptioncolor": -7894892,
+        "panelpreset": "STANDARD",
+        "panelscalex": 0.7,
+        "panelscaley": -0.4,
+        "panelradius": 1.9,
+        "panelcenterx": 1.0,
+        "panelcentery": 0.0,
+        "panelnoise": 1.0,
+        "paneltextshadow": true,
+        "panelfill1": -13947342,
+        "panelfill2": -15132131,
+        "panelfill3": -15790319,
+        "panelfill4": -16514044,
+        "panelborder1": -12039085,
+        "panelborder2": -14277082,
+        "panelborder3": 1052688,
+        "panelborder4": 0
+      }
+    },
+    "icons": {
+      "settings": {
+        "showicons": true,
+        "coloredicons": true,
+        "icongradient": true
+      }
+    },
+    "potions": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "showheader": true,
+        "darkenheader": true,
+        "romannumerals": false,
+        "coloredeffects": true,
+        "arrangement": "STYLE"
+      }
+    },
+    "armor": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {}
+    },
+    "bossbars": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {}
+    },
+    "scoreboard": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "showheader": true,
+        "darkenheader": true
+      }
+    },
+    "notifications": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {}
+    },
+    "hotkeys": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "mode": "ALL",
+        "showheader": true,
+        "darkenheader": true
+      }
+    },
+    "cooldowns": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "showheader": true,
+        "darkenheader": true
+      }
+    },
+    "inventory": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "showheader": true,
+        "darkenheader": true
+      }
+    },
+    "hotbar": {
+      "enabled": true,
+      "settings": {
+        "statusbarsmode": "BARS",
+        "experiencebar": true,
+        "showbinds": true,
+        "barsglow": true,
+        "barstext": true
+      },
+      "bind": -1
+    },
+    "consumable": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "itemtypes": [
+          "GOLDEN_APPLE",
+          "ENCHANTED_GOLDEN_APPLE",
+          "TOTEM",
+          "ENDER_PEARL"
+        ],
+        "layout": "LINE",
+        "showcount": true,
+        "scale": 1.0,
+        "showbackground": true
+      }
+    },
+    "moduleslist": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "sortmode": "LENGTH",
+        "showbackground": true,
+        "lowercase": false,
+        "gradienttext": true,
+        "sideline": true,
+        "gradientsideline": true
+      }
+    },
+    "playerinfo": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "position": "HORIZONTAL",
+        "style": "SPLIT",
+        "showbackground": true,
+        "coloredseparators": false,
+        "separatorgradient": false,
+        "components": [
+          "BPS",
+          "TPS",
+          "XYZ"
+        ]
+      }
+    },
+    "targethud": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "style": "DEFAULT",
+        "particlemode": [
+          "STARS",
+          "HEARTS",
+          "CUBE",
+          "PYRAMID",
+          "NETWORK2D",
+          "GLYPH"
+        ],
+        "particlecount": 12,
+        "livetime": 1.0,
+        "scale": 1.0,
+        "backalpha": 0.5,
+        "animationtype": "DECELERATE",
+        "animationmode": "BOTH",
+        "animationspeed": 200,
+        "particles": true,
+        "particlespawnloc": "FACE",
+        "particlesize": 6.0,
+        "particlespeed": 3.0,
+        "particlemaxradius": 50.0,
+        "particlelifetime": 2.0,
+        "particlecolormode": "SYNC",
+        "particlecolorcount": "SOLO",
+        "particlecolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "particlecoloranimation": "WAVE",
+        "linkdistance": 50.0,
+        "maxlinks": 3,
+        "displaymode": "THREE_D",
+        "anchor3d": "HEAD",
+        "xoffset3d": 0.0
+      }
+    },
+    "crosshair": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "style": "LINES",
+        "linesdot": true,
+        "animationtype": "EASE_OUT",
+        "width": 4.0,
+        "height": 1.0,
+        "blobsize": 6.0,
+        "blobthickness": 2.0,
+        "outlinethickness": 3.5,
+        "ringsize": 18.0,
+        "ringthickness": 0.3,
+        "ringroundness": 0.15,
+        "attackindent": 10,
+        "indent": 0,
+        "dynamic": false,
+        "dynamicinvert": true,
+        "dynamicrange": 15,
+        "dynamicspeed": 3.0,
+        "dynamicbackspeed": 5.0,
+        "invertcolor": false,
+        "colormode": "SYNC",
+        "targetcolor": -65536,
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "attacksizemultiplier": 0.9,
+        "entitywidthmultiplier": 0.7,
+        "entityheightmultiplier": 0.2,
+        "hitstretchmultiplier": 3.0,
+        "coloranimationspeed": 2.0,
+        "hitanimationspeed": 5.0,
+        "enablefill": true,
+        "fillmaxalpha": 0.5,
+        "lineslength": 6.0,
+        "linesthickness": 2.0,
+        "linesgap": 3.0,
+        "linesdynamic": true,
+        "dotsize": 4.0,
+        "circleradius": 8.0,
+        "circlethickness": 1.5,
+        "circledot": false,
+        "circledynamic": true,
+        "bracketlength": 6.0,
+        "bracketthickness": 2.0,
+        "bracketgap": 4.0,
+        "bracketdot": false,
+        "bracketdynamic": true,
+        "shapeopacity": 245,
+        "shapeoutline": true,
+        "targethighlight": true,
+        "hitmarker": true,
+        "shapecolor": -1,
+        "shapetargetcolor": -10167041,
+        "critcolor": -11681,
+        "hitcolor": -47546
+      }
+    },
+    "totempop": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "size": 0.4,
+        "volume": 1.0,
+        "fakekey": 80,
+        "showmessage": true,
+        "inchat": true
+      }
+    },
+    "itemoverlay": {
+      "enabled": true,
+      "settings": {
+        "showcooldownnumber": true,
+        "enableitemscale": false,
+        "itemscale": 1.0,
+        "customdurabilitybar": true,
+        "durabilitybarshadow": true,
+        "barcolormode": "SYNC",
+        "barcolorcount": "SOLO",
+        "bargradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "barcoloranimation": "WAVE",
+        "customstackcount": true,
+        "usecustomfont": true,
+        "addprefix": true,
+        "enablecustomcolor": false,
+        "stackcountcolor": -1,
+        "customcooldown": true,
+        "cooldownstyle": "BAR",
+        "cooldowncolormode": "SYNC",
+        "cooldowncolor": -1,
+        "cooldownalpha": 0.5
+      },
+      "bind": -1
+    },
+    "nameprotect": {
+      "enabled": false,
+      "settings": {
+        "name": "HiddenGhost"
+      },
+      "bind": -1
+    },
+    "hitsounds": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "enablecustomsound": true,
+        "soundtype": "STRANGE_RANDOM",
+        "soundfile": "",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "wavvolume": 35,
+        "onlycrits": false,
+        "sweepvolume": 1.0,
+        "critvolume": 1.0,
+        "knockbackvolume": 1.0
+      }
+    },
+    "blockhighlight": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "variant": "SOUP",
+        "mode": "HITBOX",
+        "speed": 1.0,
+        "switchtime": 0.1,
+        "fillalpha": 92.0,
+        "linealpha": 255.0,
+        "hitboxcolor": -1,
+        "shadercolor": -10937145,
+        "staramount": 120.0,
+        "shadertheme": "COSMOS",
+        "pulsealpha": 0.75
+      }
+    },
+    "hitboxes": {
+      "enabled": false,
+      "settings": {
+        "eyesline": true,
+        "rendermode": "BOTH",
+        "colormode": "SYNC",
+        "color": -1,
+        "friendcolor": -16711936,
+        "variant": "SOUP",
+        "strangemode": "BOTH",
+        "targets": [
+          "PLAYERS",
+          "MOBS"
+        ],
+        "style": "DEFAULT",
+        "shadertheme": "COSMOS",
+        "shaderfill": false,
+        "friendshader": true,
+        "friendshadertheme": "AURORA",
+        "strangecolor": -8149272,
+        "hitcolorize": true,
+        "hitcolor": -37266,
+        "range": 32.0,
+        "glowsize": 1.0
+      },
+      "bind": -1
+    },
+    "chinahat": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "colormode": "SYNC",
+        "colorcount": "QUARTET",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "centeralpha": 1.0,
+        "edgealpha": 0.4,
+        "rotationspeed": -0.2,
+        "renderonfriends": true,
+        "variant": "SOUP",
+        "strangecolormode": "ONE",
+        "shadertheme": "COSMOS",
+        "color1": -8149272,
+        "color2": -1539162,
+        "strangealpha": 255,
+        "segments": 120,
+        "height": 0.25,
+        "width": 0.55,
+        "outline": true,
+        "outlinewidth": 2.5,
+        "rotate": true,
+        "strangerotationspeed": 1.0
+      }
+    },
+    "jumpcircles": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "variant": "STRANGE",
+        "effect": "CIRCLE",
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "circlestyle": "DEFAULT",
+        "animationtype": "BOTH",
+        "appearduration": 1.0,
+        "existduration": 1.5,
+        "disappearduration": 1.0,
+        "appearinterpolation": "BOUNCE",
+        "disappearinterpolation": "SMOOTH",
+        "rotatespeed": 2.0,
+        "circlescale": 1.0,
+        "triggerjump": true,
+        "triggertotem": true,
+        "triggerkill": false,
+        "strangecolor": -8149272,
+        "strangeaccent": -1,
+        "shadercolors": false,
+        "shadertheme": "COSMOS",
+        "strangeradius": 1.0,
+        "scanradius": 14.0,
+        "scanwidth": 1.4,
+        "scanlifetime": 1.2,
+        "scansegments": 56,
+        "scanwave": 0.18
+      }
+    },
+    "targetrender": {
+      "enabled": false,
+      "settings": {
+        "rendertype": "GHOSTS",
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "legacytexture": "CAPTURE",
+        "optimalaim": false,
+        "staticmode": false,
+        "legacysize": 1.0,
+        "ghoststexture": "SOFT",
+        "ghostsblend": "PLASMA",
+        "ghostslength": 1.3,
+        "ghoststrajectory": "STANDARD",
+        "ghostsradiusmodifier": 1.6,
+        "ghostsstartsize": 0.1,
+        "ghostsendsize": 0.7,
+        "ghostscount": 4,
+        "ghostssubdivision": 5,
+        "followtime": 0.0,
+        "speedmod": 0.5,
+        "maxdistance": 64.0,
+        "variant": "SOUP",
+        "strangemode": "IMAGE",
+        "strangeghosts": "CLASSIC",
+        "strangecubes": "RING",
+        "imagesize": 1.5,
+        "cubesize": 0.19,
+        "cubecount": 24,
+        "risingsize": 0.12,
+        "spawnrate": 0.02,
+        "strangeghostcount": 12,
+        "ghostradius": 1.0,
+        "ghostspeed": 1.0,
+        "ghostpath": 1.0,
+        "strangecolor": -8149272,
+        "shadercolors": false,
+        "shadertheme": "COSMOS"
+      },
+      "bind": -1
+    },
+    "trails": {
+      "enabled": false,
+      "settings": {
+        "players": "TRAIL",
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "onlyf5": false,
+        "style": "SOLID",
+        "renderhalf": false,
+        "alphafactor": 50.0,
+        "alpha": 100.0,
+        "down": 0.0,
+        "height": 100.0,
+        "duration": 1.5,
+        "debuglines": false,
+        "linewidth": 3.0,
+        "friends": false,
+        "variant": "SOUP",
+        "strangemode": "PARTICLES",
+        "strangecolor": -8149272,
+        "strangecolors": "CLIENT",
+        "shadercolors": false,
+        "shadertheme": "COSMOS",
+        "dashlength": 0.75,
+        "dashsize": 8.0,
+        "smoothing": 0.2,
+        "lighting": true,
+        "firstperson": true,
+        "stripheight": 1.0,
+        "striplength": 12.0,
+        "stripalpha": 80.0,
+        "striplifetime": 3.5,
+        "stripoutline": true
+      },
+      "bind": -1
+    },
+    "hitparticles": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "variant": "STRANGE",
+        "strangeattack": true,
+        "strangethrow": true,
+        "strangestyle": "CUSTOM",
+        "strangecolor": -8149272,
+        "strangetype": "BLOOM",
+        "shadertheme": "COSMOS",
+        "strangesize": 0.5,
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "mode": [
+          "STARS",
+          "HEARTS",
+          "BLOOM"
+        ],
+        "physics": [
+          "FLY"
+        ],
+        "scale": 3.0,
+        "lifetime": 2.0,
+        "speed": 2.0,
+        "spawnloc": "HIT_LOC",
+        "showself": true,
+        "onlycrits": false,
+        "amount": 2,
+        "spawnfrequency": 1,
+        "linkdistance": 3.0
+      }
+    },
+    "totemparticles": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "colormode": "VANILLA",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "mode": [
+          "BLOOM"
+        ],
+        "physics": [
+          "FLY"
+        ],
+        "particlecount": 30,
+        "emitterduration": 30,
+        "lifetime": 3.0,
+        "speed": 0.5,
+        "scale": 1.5,
+        "linkdistance": 1.0
+      }
+    },
+    "hitbubbles": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "variant": "STRANGE",
+        "strangetexture": "BUBBLE_1",
+        "strangerender": "TEXTURE",
+        "shadertheme": "COSMOS",
+        "strangecolor": -1,
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "bubblestyle": "PORTAL",
+        "animationtype": "BOTH",
+        "appearduration": 0.3,
+        "existduration": 0.5,
+        "disappearduration": 0.5,
+        "appearinterpolation": "BOUNCE",
+        "disappearinterpolation": "SMOOTH",
+        "rotatespeed": 2.0,
+        "scale": 0.75,
+        "onlycrits": false
+      }
+    },
+    "ambientparticles": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "variant": "STRANGE",
+        "fireflies": true,
+        "worldparticles": true,
+        "worldstyle": "CUSTOM",
+        "worldcolor": -8149272,
+        "worldtype": "BLOOM",
+        "worldtheme": "COSMOS",
+        "worldsize": 0.5,
+        "ffcount": 80,
+        "ffrange": 24.0,
+        "ffsize": 0.12,
+        "ffspeed": 1.0,
+        "ffalpha": 180,
+        "fftraillength": 16,
+        "fftraillife": 1500,
+        "ffrainbow": false,
+        "ffshadercolors": true,
+        "fftheme": "SOLARIS",
+        "ffcolor": -11661,
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "mode": [
+          "STARS"
+        ],
+        "physics": [
+          "FLY"
+        ],
+        "regularcount": 100,
+        "regularscale": 2.5,
+        "fireflycount": 30,
+        "fireflyscale": 1.0,
+        "fireflytraillength": 20,
+        "geometricscount": 50,
+        "geometricsscale": 2.0,
+        "linkdistance": 5.0,
+        "maxlinks": 5,
+        "spawnradius": 25.0,
+        "spawnheight": 4.0
+      }
+    },
+    "killeffect": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "variant": "STRANGE",
+        "killmode": "PARTICLES",
+        "totemmode": "PARTICLES",
+        "lightningstyle": "CUSTOM",
+        "particlestyle": "CUSTOM",
+        "particletype": "STAR",
+        "vanillaparticle": "TOTEM",
+        "shadercolors": false,
+        "shadertheme": "COSMOS",
+        "strangecolor": -10386,
+        "strangeamount": 28,
+        "strangesize": 0.55,
+        "boltwidth": 2.0,
+        "shockwaveradius": 3.4,
+        "shockwavewidth": 0.28,
+        "effecttype": "PARTICLES",
+        "friendeffecttype": "THUNDER",
+        "showforfriends": true,
+        "targettype": "BOTH",
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "mode": [
+          "STARS",
+          "HEARTS",
+          "BLOOM"
+        ],
+        "physics": [
+          "EMERGE"
+        ],
+        "scale": 1.5,
+        "lifetime": 3.0,
+        "speed": 1.0,
+        "amount": 30,
+        "linkdistance": 1.0,
+        "enablesound": false,
+        "soundtype": "NEPTUNE",
+        "soundvolume": 1.0,
+        "soundpitch": 1.0
+      }
+    },
+    "handtweaks": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "enableswing": true,
+        "swingtype": "SPIN",
+        "swingspeed": 1.0,
+        "strangespeed": 1.0,
+        "strangesize": 1.0,
+        "customtranslatex": 0.56,
+        "customtranslatey": -0.32,
+        "customtranslatez": -0.72,
+        "customrotatex": 0.0,
+        "customrotatey": 0.0,
+        "customrotatez": 0.0,
+        "customswingrotatex": -60.0,
+        "customswingrotatey": 0.0,
+        "customswingrotatez": 0.0,
+        "mainhandx": 0.0,
+        "mainhandy": 0.0,
+        "mainhandz": 0.0,
+        "mainhandpitch": 0.0,
+        "mainhandyaw": 0.0,
+        "mainhandroll": 0.0,
+        "mainhandscale": 1.0,
+        "offhandx": 0.0,
+        "offhandy": 0.0,
+        "offhandz": 0.0,
+        "offhandpitch": 0.0,
+        "offhandyaw": 0.0,
+        "offhandroll": 0.0,
+        "offhandscale": 1.0
+      }
+    },
+    "endcrystal": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "colormode": "SYNC",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "coloranimation": "WAVE",
+        "modelparts": [
+          "OUTER_GLASS",
+          "INNER_GLASS",
+          "CUBE"
+        ],
+        "yoffset": 0.0,
+        "size": 2.0,
+        "animationspeed": 1.0,
+        "breakduration": 1.0,
+        "breakscalemultiplier": 0.5
+      }
+    },
+    "fakeplayer": {
+      "enabled": false,
+      "settings": {
+        "armor": [
+          "HELMET",
+          "CHESTPLATE"
+        ],
+        "regen": true,
+        "autototem": false,
+        "invisibility": false
+      },
+      "bind": -1
+    },
+    "gps": {
+      "enabled": true,
+      "settings": {
+        "showdistance": true,
+        "anchor": "POINT",
+        "arrowtype": "FILL",
+        "arrowsize": 16.0,
+        "arrowradius": 50.0,
+        "showbeam": true,
+        "markersize": 16.0,
+        "distanceposition": "ARROW",
+        "distancetextposition": "BOTTOM",
+        "distancecolor": -1,
+        "autodelete": false,
+        "autodeletedistance": 5.0,
+        "variant": "SOUP",
+        "strangecolor": -1,
+        "strangemarkersize": 1.0,
+        "markercolormode": "NORMAL",
+        "shadertheme": "COSMOS",
+        "autogps": false,
+        "line": false,
+        "linemode": "OPTIMIZED",
+        "linewidth": 2.5
+      },
+      "bind": -1
+    },
+    "friendstargetrender": {
+      "enabled": false,
+      "settings": {
+        "rendertype": "CIRCLE",
+        "colormode": "CUSTOM",
+        "colorcount": "SOLO",
+        "gradientcolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "legacytexture": "CAPTURE",
+        "optimalaim": false,
+        "legacysize": 1.0,
+        "ghoststexture": "SOFT",
+        "ghostsblend": "PLASMA",
+        "ghostslength": 1.3,
+        "ghoststrajectory": "STANDARD",
+        "ghostsradiusmodifier": 1.6,
+        "ghostsstartsize": 0.1,
+        "ghostsendsize": 0.7,
+        "ghostscount": 4,
+        "ghostssubdivision": 5,
+        "showon": [
+          "FRIENDS"
+        ],
+        "priority": "FRIEND",
+        "followtime": 5.0,
+        "speedmod": 0.7,
+        "maxdistance": 128.0
+      },
+      "bind": -1
+    },
+    "tablist": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "friendcolormode": "SYNC",
+        "friendcolor": -1439773583
+      }
+    },
+    "trinket": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "gravity": 0.5,
+        "weight": 1.0,
+        "friction": 0.98,
+        "bounce": 0.7,
+        "groundfriction": 0.9,
+        "enabletrail": true,
+        "trailcolormode": "SYNC",
+        "trailcolor": -1,
+        "minspeed": 0.5,
+        "traillength": 15,
+        "trailsizemodifier": 1.0,
+        "icontype": "ATOM",
+        "iconcolormode": "SYNC",
+        "iconcolor": -1,
+        "iconsize": 16,
+        "soundtype": "DEFAULT",
+        "soundvolume": 1.0,
+        "enableparticles": true,
+        "particlemode": [
+          "BLOOM",
+          "STARS"
+        ],
+        "particlecount": 7,
+        "particlesize": 6,
+        "particlespeed": 3.0,
+        "particlemaxradius": 50.0,
+        "particlelifetime": 2.0,
+        "particlecolormode": "SYNC",
+        "particlecolorcount": "SOLO",
+        "particlecolors": [
+          -1499549,
+          -13273872,
+          -6596170,
+          -409301
+        ],
+        "particlecoloranimation": "WAVE",
+        "linkdistance": 50.0,
+        "maxlinks": 3
+      }
+    },
+    "handsshader": {
+      "enabled": false,
+      "settings": {
+        "dualshadermode": true,
+        "mainshader": "NONE",
+        "shader1": "CHROMA",
+        "shader2": "STRIPES",
+        "blendmode": "MIX",
+        "blendintensity": 0.5,
+        "shader1strength": 1.0,
+        "shader2strength": 1.0,
+        "solidcolor1": -1499549,
+        "solidcolor2": -6596170,
+        "gradientspeed": 0.5,
+        "chromaspeed": 0.3,
+        "chromasaturation": 0.5,
+        "chromabrightness": 1.0,
+        "balatrospeed": 0.5,
+        "balatromaincolor": -2210757,
+        "balatrocolor2": -16749644,
+        "balatrocolor3": -15326427,
+        "balatrocolor4": -10918400,
+        "smokecolor": -6969946,
+        "smokeintensity": 1.0,
+        "smokespeed": 0.5,
+        "stripescolor1": -8943479,
+        "stripescolor2": -10853018,
+        "stripeswidth": 0.3,
+        "stripesspeed": 0.3,
+        "snowcolor": -1,
+        "snowintensity": 1.0,
+        "snowspeed": 1.0,
+        "fillglow": true,
+        "glowradius": 0.04,
+        "glowpower": 0.75,
+        "glowcolor": -13330213,
+        "glowdispersion": 5.0,
+        "glasshidehand": true,
+        "glassblursize": 50.0,
+        "glassquality": 10.0,
+        "glassdirection": 10.0,
+        "glassbrightness": 1.1,
+        "glassbackgroundblur": 70,
+        "glassrefraction": 1.0,
+        "glasschromatic": true,
+        "glassdistortion": false,
+        "variant": "SOUP",
+        "strangemode": "GLASS",
+        "shadertheme": "COSMOS",
+        "blurradius": 2.5,
+        "bluriterations": 3,
+        "saturation": 1.0,
+        "tint": false,
+        "tintcolor": -16711724,
+        "tintstrength": 0.1,
+        "edgeglow": true,
+        "edgeglowstrength": 0.3,
+        "handglow": false,
+        "handglowcolor": -5579521,
+        "handglowstrength": 0.45,
+        "stardensity": 28.0,
+        "starspeed": 0.3,
+        "shaderintensity": 0.8,
+        "shadercolor": -9493325,
+        "shaderedgeglow": true,
+        "shaderedgestrength": 0.5,
+        "pulsealpha": 0.75,
+        "pulseeffectonly": false,
+        "itemthemes": {
+          "minecraft:diamond_sword": {
+            "theme": "COSMOS",
+            "tintColor": "#8473FF",
+            "tintMix": 0.18
+          },
+          "minecraft:netherite_sword": {
+            "theme": "AURORA",
+            "tintColor": "#7BF5D2",
+            "tintMix": 0.22
+          },
+          "minecraft:totem_of_undying": {
+            "theme": "PLASMA",
+            "tintColor": "#FFD27C",
+            "tintMix": 0.3,
+            "pulseAlpha": 0.85,
+            "pulseEffectOnly": true
+          }
+        }
+      },
+      "bind": -1
+    },
+    "screenfilters": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "saturation": 0.4,
+        "vignette": 0.8,
+        "grain": 0.6,
+        "exposure": 1.0,
+        "gamma": 1.0,
+        "contrast": 1.0,
+        "brightness": 0.0,
+        "tint": false,
+        "tintcolor": -5166,
+        "tintstrength": 0.12
+      }
+    },
+    "skycolor": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "preset": "RED",
+        "skycolor": -7876885,
+        "blend": 1.0,
+        "weather": false
+      }
+    },
+    "itemphysics": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "itemscale": 0.75
+      }
+    },
+    "chathelper": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "antispam": true,
+        "keephistory": true
+      }
+    },
+    "saturation": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "shownumber": true,
+        "color": -22016
+      }
+    },
+    "autorespawn": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "deathcoords": true
+      }
+    },
+    "autorun": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {}
+    },
+    "freelook": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "key": 342,
+        "autothirdperson": true
+      }
+    },
+    "smoothcamera": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "smoothness": 0.08,
+        "onlyf5": false
+      }
+    },
+    "itemscroller": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "speed": 1
+      }
+    },
+    "shulkerpreview": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {}
+    },
+    "cursorparticles": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "limit": 140,
+        "spawn": 2.2,
+        "lifetime": 620,
+        "size": 3.0,
+        "speed": 1.0,
+        "rainbow": false,
+        "shadercolors": true,
+        "shadertheme": "COSMOS",
+        "color": -7548161
+      }
+    },
+    "smoothinterface": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "chatspeed": 900,
+        "smoothtab": true,
+        "tabspeed": 430,
+        "smoothcamera": true,
+        "smoothchat": true
+      }
+    },
+    "cubes": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "cubes": 100,
+        "color": -8149272
+      }
+    },
+    "dashcubes": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "count": 6,
+        "jumping": true,
+        "allentities": true,
+        "color": -8149272,
+        "colormode": "CLIENT",
+        "shadercolors": false,
+        "shadertheme": "COSMOS"
+      }
+    },
+    "jumphit": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "mode": "WAVE",
+        "size": 3.2,
+        "speed": 1.0,
+        "color": -8149272,
+        "rainbow": false,
+        "onlanding": false,
+        "thirdpersononly": false
+      }
+    },
+    "ghost": {
+      "enabled": false,
+      "bind": 74,
+      "settings": {
+        "onlymoving": false,
+        "trail": 6,
+        "time": 950,
+        "mode": "BOXES",
+        "shaderfill": false,
+        "shadertheme": "COSMOS",
+        "color": -11468936,
+        "rainbow": false
+      }
+    },
+    "playeranimations": {
+      "enabled": false,
+      "bind": 75,
+      "settings": {
+        "key": 88,
+        "mode": "XB",
+        "speed": 0.7,
+        "amplitude": 0.3,
+        "letterscale": 1.0,
+        "autothirdperson": true
+      }
+    },
+    "optimization": {
+      "enabled": false,
+      "bind": 79,
+      "settings": {
+        "automin": true,
+        "fastgraphics": true,
+        "ambientocclusion": true,
+        "mipmap": true,
+        "biomeblend": true,
+        "distortion": true,
+        "foveffects": true,
+        "darkness": true,
+        "damagetilt": true,
+        "nearbychunks": true,
+        "particles": false,
+        "clouds": false,
+        "entities": false,
+        "viewdistance": false,
+        "simulation": false,
+        "shadows": false,
+        "vsync": false,
+        "hudblur": true,
+        "screenshaders": true,
+        "handshaders": true,
+        "moduleparticles": true,
+        "particlemultiplier": 1.0,
+        "worldeffects": true,
+        "trailbloom": true,
+        "entityesp": true
+      }
+    },
+    "modulesounds": {
+      "enabled": true,
+      "bind": -1,
+      "settings": {
+        "toggles": true,
+        "profile": "FUNCTION",
+        "volume": 0.65
+      }
+    },
+    "addfriend": {
+      "enabled": false,
+      "bind": -1,
+      "settings": {
+        "key": 2
+      }
+    }
+  },
+  "styles": {
+    "gui": "system",
+    "hud": "system"
+  },
+  "hud": {
+    "watermark": {
+      "x": 10,
+      "y": 10
+    },
+    "potions": {
+      "x": 10,
+      "y": 150
+    },
+    "armor": {
+      "x": 330,
+      "y": 160
+    },
+    "scoreboard": {
+      "x": 800,
+      "y": 200
+    },
+    "bossbars": {
+      "x": 330,
+      "y": 10
+    },
+    "cooldowns": {
+      "x": 10,
+      "y": 260
+    },
+    "hotkeys": {
+      "x": 10,
+      "y": 50
+    },
+    "inventory": {
+      "x": 330,
+      "y": 60
+    },
+    "notifications": {
+      "x": 0,
+      "y": 50
+    },
+    "hotbar": {
+      "x": 0,
+      "y": 0
+    },
+    "moduleslist": {
+      "x": 760,
+      "y": 10
+    },
+    "playerinfo": {
+      "x": 10,
+      "y": 380
+    },
+    "targethud": {
+      "x": 330,
+      "y": 210
+    },
+    "crosshair": {
+      "x": 0,
+      "y": 0
+    },
+    "gps": {
+      "x": 0,
+      "y": 0
+    },
+    "saturation": {
+      "x": 0,
+      "y": 0
+    },
+    "consumable": {
+      "x": 560,
+      "y": 300
+    }
+  },
+  "friends": {
+    "names": [
+      "Alex"
+    ]
+  },
+  "menu": {
+    "expanded": [
+      "trails"
+    ],
+    "favourites": []
+  },
+  "profiles": {
+    "active": "pvp"
+  },
+  "chattranslator": {
+    "enabled": false,
+    "incoming": false,
+    "from": "AUTO",
+    "to": "EN"
+  },
+  "clientName": {
+    "selected": "strange_visuals"
+  }
+}

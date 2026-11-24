@@ -51,7 +51,7 @@ float borderCoverage(float distance, float pixel) {
     return edge < 0.49 ? 0.0 : edge * edge * (1.0 - band);
 }
 
-// As boxDistance, without limiting the radius to the box: the Strange Legacy style does not.
+// As boxDistance, without limiting the radius to the box: the style 2 style does not.
 float unclampedBoxDistance(vec2 point, vec2 halfSize, vec4 radii) {
     float radius = point.x < 0.0
         ? (point.y < 0.0 ? radii.x : radii.w)
@@ -60,10 +60,10 @@ float unclampedBoxDistance(vec2 point, vec2 halfSize, vec4 radii) {
     return min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - radius;
 }
 
-// The Strange Legacy edges, all measured from the box shrunk by one GUI unit on every side:
+// The style 2 edges, all measured from the box shrunk by one GUI unit on every side:
 // 1 a fill fading over the last softness units before that edge; 2 a line on it, stroke wide,
 // fading one unit to either side; 3 a shadow only outside it, fading over stroke units.
-float strangeCoverage(int mode) {
+float style2Coverage(int mode) {
     float d = unclampedBoxDistance(shapeLocal, shapeHalfSize - 1.0, shapeRadii);
     if (mode == 1) {
         return 1.0 - smoothstep(1.0 - shapeSoftness, 1.0, d);
@@ -93,11 +93,11 @@ void main() {
         return;
     }
     if (shapeMode != 0) {
-        float strangeAlpha = shapeColor.a * strangeCoverage(shapeMode);
-        if (strangeAlpha <= 0.0) {
+        float style2Alpha = shapeColor.a * style2Coverage(shapeMode);
+        if (style2Alpha <= 0.0) {
             discard;
         }
-        fragColor = vec4(shapeColor.rgb, strangeAlpha) * ColorModulator;
+        fragColor = vec4(shapeColor.rgb, style2Alpha) * ColorModulator;
         return;
     }
     float distance = boxDistance(shapeLocal, shapeHalfSize, shapeRadii);

@@ -9,7 +9,7 @@ import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.render.WorldTint;
 import net.minecraft.client.Minecraft;
 
-/** The System tint of the level, before first-person overlays and the GUI. */
+/** The style 4 tint of the level, before first-person overlays and the GUI. */
 public final class WorldTintFeature extends Feature {
 
     private final ColorSetting color = settings().color("color", 0xFFFFFFFF);

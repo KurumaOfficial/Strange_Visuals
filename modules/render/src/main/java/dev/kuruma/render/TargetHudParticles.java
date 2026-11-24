@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The burst of particles a hit on the target sets off, in the target HUD's own coordinates, on the
- * shared flat particles ({@link GuiParticles}) stepping every 50 ms, as SOUP's ticks. Every HUD
+ * shared flat particles ({@link GuiParticles}) stepping every 50 ms, as style 1's ticks. Every HUD
  * style's target HUD uses it, each spawning where its own face or health bar is (ADR-0026).
  */
 public final class TargetHudParticles {
@@ -53,7 +53,7 @@ public final class TargetHudParticles {
         particles.draw(graphics, view.linkDistance(), view.maxLinks(), theme.accent());
     }
 
-    /** Each channel moved {@code progress} of the way, rounded down, as SOUP's colour mix. */
+    /** Each channel moved {@code progress} of the way, rounded down, as style 1's colour mix. */
     private static int mix(int from, int to, float progress) {
         float t = Math.clamp(progress, 0.0f, 1.0f);
         int result = 0;

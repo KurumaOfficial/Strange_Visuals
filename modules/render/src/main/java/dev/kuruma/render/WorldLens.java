@@ -100,26 +100,27 @@ public final class WorldLens implements AutoCloseable {
                         float[] spots, float[] phases, int count) {
         projectView.invert(unproject);
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            var packed = Std140Builder.onStack(stack, kind.bytes)
-                .putVec4(target.width, target.height, seconds, count)
-                .putVec4((rgb >> 16 & 0xFF) / 255.0f, (rgb >> 8 & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, 1.0f);
-            putRows(packed, spots, count);
-            putRows(packed, phases, count);
-            packed.putMat4f(unproject);
+            var packed = Std140Builder.onStack(stack, kind.bytes).putMat4f(unproject);
             if (kind.forward) {
                 packed.putMat4f(projectView);
+            }
+            packed.putVec4(target.width, target.height, seconds, count)
+                .putVec4((rgb >> 16 & 0xFF) / 255.0f, (rgb >> 8 & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, 1.0f);
+            // Each effect takes two rows, its spot and its phase; unused rows are zero.
+            for (int i = 0; i < kind.limit; i++) {
+                row(packed, spots, i, count);
+                row(packed, phases, i, count);
             }
             commands.writeToBuffer(uniforms.slice(), packed.get());
         }
     }
 
-    private void putRows(Std140Builder packed, float[] rows, int count) {
-        for (int i = 0; i < kind.limit; i++) {
-            if (i < count) {
-                packed.putVec4(rows[i * 4], rows[i * 4 + 1], rows[i * 4 + 2], rows[i * 4 + 3]);
-            } else {
-                packed.putVec4(0.0f, 0.0f, 0.0f, 0.0f);
-            }
+    private static void row(Std140Builder packed, float[] rows, int index, int count) {
+        int at = index * 4;
+        if (index < count) {
+            packed.putVec4(rows[at], rows[at + 1], rows[at + 2], rows[at + 3]);
+        } else {
+            packed.putVec4(0.0f, 0.0f, 0.0f, 0.0f);
         }
     }
 

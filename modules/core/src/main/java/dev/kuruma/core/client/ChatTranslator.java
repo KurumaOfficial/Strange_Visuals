@@ -27,7 +27,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The chat translator (System's "Транзлатор", made a bar over the chat line at the owner's wish
+ * The chat translator (style 4's "Транзлатор", made a bar over the chat line at the owner's wish
  * rather than a menu feature): a row of chips - translation on or off, the language one writes in,
  * a swap, the language to send in, and whether others' messages are translated too - which the
  * active GUI style draws in its own look ({@link dev.kuruma.api.gui.ChatBarView}); this class keeps

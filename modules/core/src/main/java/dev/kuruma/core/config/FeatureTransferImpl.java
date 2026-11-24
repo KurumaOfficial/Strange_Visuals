@@ -62,6 +62,10 @@ public final class FeatureTransferImpl implements FeatureTransfer {
             || !(root.get(CONFIG_KEY) instanceof JsonObject section)) {
             return Optional.empty();
         }
+        if (section.get(ConfigService.KEY_SETTINGS) instanceof JsonObject settings) {
+            // A block copied by a build before ADR-0085 still carries the old setting ids.
+            LegacyIds.get().renameSettings(id.getAsString(), settings);
+        }
         Optional<Feature> feature = features.find(id.getAsString());
         feature.ifPresent(found -> QuietToggles.run(() -> config.applySection(found, section)));
         return feature.map(Feature::id);

@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Strange Visuals' Cubes ("Кубики"): small glowing cubes hang in the air around the player, a new
+ * Style 2's Cubes ("Кубики"): small glowing cubes hang in the air around the player, a new
  * one every 0.2 s up to the chosen number, 2-5 blocks away and above the head. Each turns slowly,
  * its faces and edges added onto the scene in the chosen colour inside two soft glows, fades in
  * over 1.2 s, and after 10 s fades out and is gone.
