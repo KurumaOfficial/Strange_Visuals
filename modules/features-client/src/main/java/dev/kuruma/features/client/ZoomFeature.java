@@ -14,9 +14,9 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
-/** Held optical zoom with System and Linken transitions. */
+/** Held optical zoom with System, Linken and sixth-style (ADR-0100) transitions. */
 public final class ZoomFeature extends Feature implements ZoomCamera {
-    enum Mode { SYSTEM, LINKEN }
+    enum Mode { SYSTEM, LINKEN, STYLE6 }
 
     private final KeyBindSetting key = settings().keyBind("key", GLFW.GLFW_KEY_C);
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.SYSTEM);
@@ -27,10 +27,12 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     private final BooleanSetting wheel = settings().when(this::systemMode).bool("wheel", true);
     private final IntSetting wheelStep = settings().when(() -> systemMode() && wheel.get())
         .integer("wheelstep", 5, 1, 20);
-    private final FloatSetting strength = settings().when(() -> !systemMode())
+    private final FloatSetting strength = settings().when(() -> mode.value() == Mode.LINKEN)
         .steppedFloat("linkenstrength", 0.80f, LinkenZoomMotion.MIN_STRENGTH, LinkenZoomMotion.MAX_STRENGTH, 0.01f);
-    private final FloatSetting smoothness = settings().when(() -> !systemMode())
+    private final FloatSetting smoothness = settings().when(() -> mode.value() == Mode.LINKEN)
         .steppedFloat("linkensmoothness", 0.89f, LinkenZoomMotion.MIN_SMOOTHNESS, LinkenZoomMotion.MAX_SMOOTHNESS, 0.01f);
+    private final IntSetting style6Fov = settings().when(() -> mode.value() == Mode.STYLE6).integer("style6fov", 50, 5, 120);
+    private final HalfLifeZoom halfLife = new HalfLifeZoom();
     private final ZoomMotion motion = new ZoomMotion();
     private final LinkenZoomMotion linken = new LinkenZoomMotion();
     private float linkenFactor = 1.0f;
@@ -52,12 +54,13 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.ZOOM_CAMERA);
         motion.clearTransition();
+        halfLife.reset();
         resetLinken();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (systemMode()) {
+        if (mode.value() != Mode.LINKEN) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -74,9 +77,12 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         if (!canZoom(minecraft)) {
             motion.clearTransition();
             resetLinken();
+            halfLife.reset();
             return;
         }
-        if (systemMode()) {
+        if (mode.value() == Mode.STYLE6) {
+            halfLife.frame(System.nanoTime(), held(minecraft), minecraft.options.fov().get(), style6Fov.get());
+        } else if (systemMode()) {
             motion.advance(System.nanoTime(), held(minecraft), speed.get());
         } else {
             float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -86,11 +92,19 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
 
     @Override
     public float factor() {
-        return systemMode() ? motion.factor() : linkenFactor;
+        return switch (mode.value()) {
+            case SYSTEM -> motion.factor();
+            case LINKEN -> linkenFactor;
+            case STYLE6 -> halfLife.factor();
+        };
     }
 
     @Override
     public boolean scroll(double delta) {
+        if (mode.value() == Mode.STYLE6) {
+            Minecraft minecraft = Minecraft.getInstance();
+            return delta != 0.0 && Double.isFinite(delta) && canZoom(minecraft) && held(minecraft) && halfLife.scroll(delta);
+        }
         if (!systemMode() || !wheel.get() || delta == 0.0 || !Double.isFinite(delta)) {
             return false;
         }
@@ -112,6 +126,7 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
 
     private void resetMotion() {
         motion.reset(fov.get());
+        halfLife.reset();
         resetLinken();
     }
 

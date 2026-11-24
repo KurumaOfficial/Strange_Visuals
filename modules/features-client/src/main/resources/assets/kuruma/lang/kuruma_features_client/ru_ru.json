@@ -744,5 +744,20 @@
   "setting.aspectratio.style6ratio.name": "Соотношение Pulse",
   "setting.aspectratio.style6ratio.desc": "Ширина, делённая на высоту, от 0,5 до 3,0 с шагом 0,01",
   "setting.aspectratio.smooth.name": "Плавная смена",
-  "setting.aspectratio.smooth.desc": "Переходить к новому соотношению за 0,25 с, при включении — от соотношения окна"
+  "setting.aspectratio.smooth.desc": "Переходить к новому соотношению за 0,25 с, при включении — от соотношения окна",
+  "setting.freelook.activation.name": "Режим активации",
+  "setting.freelook.activation.desc": "Пока клавиша зажата или от нажатия до нажатия",
+  "setting.freelook.activation.option.hold": "Удержание",
+  "setting.freelook.activation.option.toggle": "Переключение",
+  "setting.freelook.steer.name": "Поворачивать игрока",
+  "setting.freelook.steer.desc": "Клавиши ходьбы поворачивают игрока туда, куда смотрит камера (как в Strange); в Pulse выключено",
+  "setting.lowarmornotify.variant.name": "Вариант",
+  "setting.lowarmornotify.variant.desc": "Стандартные проверки или проверки Pulse",
+  "setting.lowarmornotify.variant.option.standard": "Стандарт",
+  "setting.lowarmornotify.variant.option.style6": "Pulse",
+  "setting.lowarmornotify.style6threshold.name": "Порог (%)",
+  "setting.lowarmornotify.style6threshold.desc": "Предупреждать, когда прочность брони падает до этого процента; снова — после подъёма выше",
+  "setting.zoom.mode.option.style6": "Pulse",
+  "setting.zoom.style6fov.name": "Стартовый FOV",
+  "setting.zoom.style6fov.desc": "Поле зрения при нажатии, не шире своего; колесо меняет его до 5°"
 }

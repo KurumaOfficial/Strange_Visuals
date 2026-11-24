@@ -744,5 +744,20 @@
   "setting.aspectratio.style6ratio.name": "Pulse ratio",
   "setting.aspectratio.style6ratio.desc": "Width divided by height, 0.5 to 3.0 in steps of 0.01",
   "setting.aspectratio.smooth.name": "Smooth change",
-  "setting.aspectratio.smooth.desc": "Glide to a new ratio over 0.25 s, from the window's ratio when turned on"
+  "setting.aspectratio.smooth.desc": "Glide to a new ratio over 0.25 s, from the window's ratio when turned on",
+  "setting.freelook.activation.name": "Activation",
+  "setting.freelook.activation.desc": "While the key is held, or from one press to the next",
+  "setting.freelook.activation.option.hold": "Hold",
+  "setting.freelook.activation.option.toggle": "Toggle",
+  "setting.freelook.steer.name": "Steer the player",
+  "setting.freelook.steer.desc": "Walking keys turn the player to where the camera looks (as in Strange); off in Pulse",
+  "setting.lowarmornotify.variant.name": "Variant",
+  "setting.lowarmornotify.variant.desc": "Standard checks or Pulse's",
+  "setting.lowarmornotify.variant.option.standard": "Standard",
+  "setting.lowarmornotify.variant.option.style6": "Pulse",
+  "setting.lowarmornotify.style6threshold.name": "Threshold (%)",
+  "setting.lowarmornotify.style6threshold.desc": "Warn when armor durability falls to this percent; again after it has been above",
+  "setting.zoom.mode.option.style6": "Pulse",
+  "setting.zoom.style6fov.name": "Starting FOV",
+  "setting.zoom.style6fov.desc": "Field of view on the press, no wider than your own; the wheel moves it down to 5°"
 }
