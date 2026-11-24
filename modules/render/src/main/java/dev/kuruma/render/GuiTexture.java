@@ -34,13 +34,15 @@ public final class GuiTexture {
 
     private final String resource;
     private final boolean mipmapped;
+    private final boolean pixelated;
     private TextureSetup setup;
     private GpuTextureView view;
     private boolean failed;
 
-    private GuiTexture(String resource, boolean mipmapped) {
+    private GuiTexture(String resource, boolean mipmapped, boolean pixelated) {
         this.resource = resource;
         this.mipmapped = mipmapped;
+        this.pixelated = pixelated;
     }
 
     /**
@@ -52,12 +54,20 @@ public final class GuiTexture {
         if (!resource.startsWith("/")) {
             throw new IllegalArgumentException("Texture location must be absolute: " + resource);
         }
-        return new GuiTexture(resource, false);
+        return new GuiTexture(resource, false, false);
     }
 
     /** The same image with its mip chain, for an image drawn far smaller than its pixels. */
     public GuiTexture mipmapped() {
-        return mipmapped ? this : new GuiTexture(resource, true);
+        return mipmapped ? this : new GuiTexture(resource, true, false);
+    }
+
+    /**
+     * The same image sampled pixel by pixel, as the game draws its own icons: pixel art drawn larger
+     * than it is keeps its hard edges instead of blurring.
+     */
+    public GuiTexture pixelated() {
+        return pixelated ? this : new GuiTexture(resource, false, true);
     }
 
     /** The texture to sample, or {@code null} when it cannot be loaded. Render thread only. */
@@ -87,7 +97,8 @@ public final class GuiTexture {
             } else {
                 DynamicTexture texture = new DynamicTexture(() -> "kuruma " + resource, image);
                 view = texture.getTextureView();
-                setup = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                setup = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache()
+                    .getClampToEdge(pixelated ? FilterMode.NEAREST : FilterMode.LINEAR));
             }
         } catch (IOException e) {
             fail(e);

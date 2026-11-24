@@ -1,6 +1,10 @@
 {
   "setting.theme.inventoryblur.name": "Inventory blur",
   "setting.theme.inventoryblur.desc": "Blur the world behind the survival inventory",
+  "setting.theme.style6scale.name": "Style 6 scale",
+  "setting.theme.style6scale.desc": "Size of the Pulse HUD and menu: Pulse's fixed 2 screen pixels per unit, or the game's GUI scale",
+  "setting.theme.style6scale.option.fixed": "As in Pulse",
+  "setting.theme.style6scale.option.game": "As in Minecraft",
   "feature.keybind.name": "KeyBind",
   "feature.keybind.desc": "Configure key bindings",
   "setting.keybind.openmenu.name": "Open Menu",

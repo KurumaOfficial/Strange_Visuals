@@ -24,6 +24,17 @@ public interface ClientTheme {
         return MenuBlur.STYLE;
     }
 
+    /**
+     * How style 6 sizes its HUD and its menu: in its reference's own unit of two screen pixels at any
+     * game scale, or in the game's GUI units like every other style.
+     */
+    enum Style6Scale { FIXED, GAME }
+
+    /** The size of style 6's HUD and menu; the reference's fixed unit unless the user picks the game's. */
+    default Style6Scale style6Scale() {
+        return Style6Scale.FIXED;
+    }
+
     /** Whether the survival inventory blurs the world behind its panel. */
     default boolean inventoryBlur() {
         return false;

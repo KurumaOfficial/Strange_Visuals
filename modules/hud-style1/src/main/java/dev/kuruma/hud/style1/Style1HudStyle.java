@@ -28,10 +28,12 @@ final class Style1HudStyle implements HudStyle {
     private final ClientTheme theme;
     private final Layout layout;
     private final Style1ItemDecorator itemDecorator;
+    private final Style6Unit unit;
 
     Style1HudStyle(ClientTheme theme, Layout layout) {
         this.theme = theme;
         this.layout = layout;
+        this.unit = new Style6Unit(theme);
         boolean style5 = layout == Layout.STYLE5;
         boolean style6 = layout == Layout.STYLE6;
         boolean style7 = layout == Layout.STYLE7;
@@ -54,20 +56,35 @@ final class Style1HudStyle implements HudStyle {
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
         put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, style7 ? TargetHudRenderer.Card.STYLE7
-            : style6 ? TargetHudRenderer.Card.STYLE6 : TargetHudRenderer.Card.SHARED));
+            : style6 ? TargetHudRenderer.Card.STYLE6 : TargetHudRenderer.Card.SHARED, unit));
         put(map, HudElements.PLAYER_INFO, style7 ? new Style7PlayerInfoRenderer(theme) : new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, style5));
         put(map, HudElements.SATURATION, new SaturationRenderer());
+        put(map, HudElements.LOW_HP, style6 ? new Style6LowHpRenderer(theme, unit) : new LowHpRenderer(theme));
+        put(map, HudElements.HIT_COUNTER, style6 ? new Style6HitCounterRenderer(theme, unit) : new HitCounterRenderer(theme));
+        put(map, HudElements.TOTEM_BAR, style6 ? new Style6TotemBarRenderer() : new TotemBarRenderer(theme));
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style1ItemDecorator(theme);
     }
 
-    /** Pairs an element type with a renderer of the same view type. */
+    /**
+     * Pairs an element type with a renderer of the same view type. In style 6 the elements its
+     * reference lays out in its own unit are drawn in it (ADR-0114).
+     */
     private <V extends HudView> void put(
         Map<HudElementType<?>, HudRenderer<?>> map, HudElementType<V> type, HudRenderer<V> renderer) {
-        map.put(type, new DesignedRenderer<>(theme, renderer));
+        HudRenderer<V> placed = layout == Layout.STYLE6 && STYLE6_UNIT.contains(type) ? unit.scaled(renderer) : renderer;
+        map.put(type, new DesignedRenderer<>(theme, placed));
     }
+
+    /**
+     * The elements style 6's reference draws in its unit of two screen pixels; the rest - the
+     * game's own bars and what sits by the hotbar - stay in GUI units, as there.
+     */
+    private static final java.util.Set<HudElementType<?>> STYLE6_UNIT = java.util.Set.of(HudElements.WATERMARK,
+        HudElements.POTIONS, HudElements.HOT_KEYS, HudElements.COOLDOWNS, HudElements.TARGET_HUD,
+        HudElements.INVENTORY, HudElements.NOTIFICATIONS, HudElements.LOW_HP, HudElements.HIT_COUNTER);
 
     @Override
     public String id() {

@@ -35,6 +35,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public Style6Scale style6Scale() {
+        return current.style6Scale();
+    }
+
+    @Override
     public boolean inventoryBlur() {
         return current.inventoryBlur();
     }

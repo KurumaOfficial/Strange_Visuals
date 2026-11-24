@@ -99,6 +99,9 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .when(() -> styles != null && "style3".equals(styles.activeGuiTheme()))
         .enumValue("style3menuclose", MenuClose.class, MenuClose.ZOOM_OUT);
     private final BooleanSetting inventoryBlur = settings().in(appearance).bool("inventoryblur", false);
+    /** Style 6's unit, for its HUD and its menu. */
+    private final EnumSetting<Style6Scale> style6Scale = settings().in(appearance)
+        .enumValue("style6scale", Style6Scale.class, Style6Scale.FIXED);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
         settings().in(clientColors).enumValue("colormode", ColorCount.class, ColorCount.SOLO);
@@ -209,6 +212,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public DesignPreset guiDesign() {
         return guiDesign.value();
+    }
+
+    @Override
+    public Style6Scale style6Scale() {
+        return style6Scale.value();
     }
 
     @Override
