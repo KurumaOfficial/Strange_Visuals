@@ -36,7 +36,7 @@ final class Style6CooldownsRenderer implements HudRenderer<CooldownsView> {
     public void measure(CooldownsView view, HudBox box) {
         card.use(1);
         long now = System.currentTimeMillis();
-        float width = 112;
+        float width = 100;
         float rows = 0;
         for (int i = 0; i < view.size(); i++) {
             width = Math.max(width, Style6Card.INSET * 2 + 8 + 2.5f + nameWidth(view, i) + 8
