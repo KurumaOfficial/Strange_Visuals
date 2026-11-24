@@ -29,6 +29,8 @@ import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -46,16 +48,13 @@ final class DockRows {
     private DockRows() {
     }
 
-    /** The rows of a feature's settings; toggle groups are a switch row, plain groups have none. */
+    /** The rows of a feature's settings; toggle groups are a switch row, plain groups a titled divider. */
     static List<DockRow> of(List<Setting<?>> settings, MenuWidgetHost host) {
         List<DockRow> rows = new ArrayList<>();
         for (Setting<?> setting : settings) {
             switch (setting) {
-                case GroupSetting group -> {
-                    if (group.hasToggle()) {
-                        rows.add(new Toggle(group, group::value, group::set, host));
-                    }
-                }
+                case GroupSetting group -> rows.add(group.hasToggle()
+                    ? new Toggle(group, group::value, group::set, host) : new Separator(group, host));
                 case ActionSetting action -> rows.add(new Button(action, action::invoke, host));
                 case BooleanSetting bool -> rows.add(new Toggle(bool, bool::get, bool::set, host));
                 case IntSetting number -> rows.add(new Slider(number, number::get,
@@ -282,7 +281,7 @@ final class DockRows {
         void release() {
         }
 
-        boolean key(int key) {
+        boolean key(KeyEvent event) {
             return false;
         }
 
@@ -293,6 +292,15 @@ final class DockRows {
         boolean listening() {
             return false;
         }
+
+        /**
+         * Whether a left press at the pointer would act on this row, or the row is being worked
+         * (dragged, listening, typed into); the screen then shows the pointing-hand cursor. It
+         * reads the places the last {@link #draw} and {@link #drawOver} laid out.
+         */
+        boolean points(double mouseX, double mouseY) {
+            return false;
+        }
     }
 
     /** Pulse's boolean element: 20 high, its switch at the right. */
@@ -301,6 +309,8 @@ final class DockRows {
         private final Consumer<Boolean> set;
         private final DockAnim on = new DockAnim();
         private boolean shownValue;
+        private float switchX;
+        private float switchY;
 
         Toggle(Setting<?> setting, Supplier<Boolean> value, Consumer<Boolean> set, MenuWidgetHost host) {
             super(setting, host);
@@ -323,10 +333,16 @@ final class DockRows {
                 on.to(current ? 1 : 0, 0.2, DockAnim.OUT_QUAD);
                 shownValue = current;
             }
-            float switchX = x + width - INSET - 18;
+            switchX = x + width - INSET - 18;
+            switchY = y + 5;
             float room = switchX - (x + INSET) - 4;
             middle(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, y + 10, DockTones.fade(tones.text, alpha));
-            toggleSwitch(paint, tones, switchX, y + 5, on.get(), alpha);
+            toggleSwitch(paint, tones, switchX, switchY, on.get(), alpha);
+        }
+
+        @Override
+        boolean points(double mouseX, double mouseY) {
+            return Row.inside(mouseX, mouseY, switchX, switchY, 18, 10);
         }
 
         @Override
@@ -378,6 +394,11 @@ final class DockRows {
         }
 
         @Override
+        boolean points(double mouseX, double mouseY) {
+            return Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14);
+        }
+
+        @Override
         boolean click(double mouseX, double mouseY, float x, float y, float width, int button) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14)) {
                 action.run();
@@ -401,6 +422,7 @@ final class DockRows {
         private boolean sliding;
         private float railX;
         private float railWidth;
+        private float rowY;
 
         Slider(Setting<?> setting, Supplier<? extends Number> value, Consumer<Float> set, float min, float max,
                float step, MenuWidgetHost host) {
@@ -454,6 +476,7 @@ final class DockRows {
                 DockTones.fade(tones.text, alpha));
             railX = x + INSET;
             railWidth = width - INSET * 2;
+            rowY = y;
             float railY = y + 20;
             paint.rect(railX, railY, railWidth, 3, 1.5f,
                 DockTones.fade(DockTones.mix(tones.rail, tones.railHover, hover.get()), alpha));
@@ -467,6 +490,11 @@ final class DockRows {
             float size = 7 + knob.get();
             float knobX = Math.clamp(railX + filled - size / 2, railX - size / 2, railX + railWidth - size / 2);
             paint.rect(knobX, railY + 1.5f - size / 2, size, size, size / 2, DockTones.fade(tones.text, alpha));
+        }
+
+        @Override
+        boolean points(double mouseX, double mouseY) {
+            return sliding || Row.inside(mouseX, mouseY, railX - 3.5f, rowY + 15, railWidth + 7, 13);
         }
 
         @Override
@@ -696,6 +724,13 @@ final class DockRows {
         }
 
         @Override
+        boolean points(double mouseX, double mouseY) {
+            return Row.inside(mouseX, mouseY, buttonX, buttonY, buttonWidth, BUTTON)
+                || opened && opening.get() >= 0.5f
+                && Row.inside(mouseX, mouseY, buttonX, buttonY + BUTTON, buttonWidth, listHeight);
+        }
+
+        @Override
         boolean click(double mouseX, double mouseY, float x, float y, float width, int button) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && Row.inside(mouseX, mouseY, buttonX, buttonY, buttonWidth, BUTTON)) {
                 opened = !opened;
@@ -774,6 +809,11 @@ final class DockRows {
         }
 
         @Override
+        boolean points(double mouseX, double mouseY) {
+            return active || Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14);
+        }
+
+        @Override
         boolean click(double mouseX, double mouseY, float x, float y, float width, int button) {
             if (Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14) && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 active = !active;
@@ -791,10 +831,11 @@ final class DockRows {
         }
 
         @Override
-        boolean key(int key) {
+        boolean key(KeyEvent event) {
             if (!active) {
                 return false;
             }
+            int key = event.key();
             set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_ESCAPE ? KeyBindSetting.UNBOUND : key);
             active = false;
             return true;
@@ -809,15 +850,22 @@ final class DockRows {
     /** Pulse's input element: a field 14 high, 40 to 100 wide, at the right. */
     static final class Text extends DockRow {
         private final StringSetting text;
-        private final DockAnim lit = new DockAnim(0);
-        private boolean active;
+        private final TextEdit edit;
+        private final EditMarks marks = new EditMarks();
+        private final DockAnim focus = new DockAnim(0);
+        private final DockAnim fieldHover = new DockAnim(0);
+        private final DockAnim fieldWidth = new DockAnim(40);
+        private final Caret caret = new Caret();
+        private boolean overField;
         private float fieldX;
         private float fieldY;
-        private float fieldWidth;
 
         Text(StringSetting text, MenuWidgetHost host) {
             super(text, host);
             this.text = text;
+            this.edit = new TextEdit(ignored -> true, text.maxLength());
+            edit.text(text.value());
+            fieldWidth.set(targetWidth(null));
         }
 
         @Override
@@ -825,76 +873,271 @@ final class DockRows {
             return 20;
         }
 
+        /** The field grows with its text from 40 to 100: the text and 10. */
+        private float targetWidth(MenuPaint paint) {
+            float measured = paint == null ? 0 : paint.regularMeasure(TEXT, edit.text());
+            return Math.clamp(measured + 10, 40, 100);
+        }
+
         @Override
         void draw(MenuPaint paint, DockTones tones, float x, float y, float width, double mouseX, double mouseY,
                   float alpha) {
-            String value = text.value();
-            fieldWidth = Math.clamp(paint.regularMeasure(TEXT, value) + 10, 40, 100);
-            fieldX = x + width - INSET - fieldWidth;
+            if (!edit.typing() && !edit.text().equals(text.value())) {
+                edit.text(text.value());
+            }
+            float target = targetWidth(paint);
+            if (Math.abs(target - fieldWidth.get()) > 1) {
+                fieldWidth.to(target, 0.15, DockAnim.OUT_QUAD);
+            }
+            float w = fieldWidth.get();
+            fieldX = x + width - INSET - w;
             fieldY = y + 3;
-            lit.to(active ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
+            boolean over = Row.inside(mouseX, mouseY, fieldX, fieldY, w, 14);
+            if (over != overField) {
+                fieldHover.to(over ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
+                overField = over;
+            }
             float room = fieldX - (x + INSET) - 4;
             middle(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, y + 10, DockTones.fade(tones.text, alpha));
-            badge(paint, tones, fieldX, fieldY, fieldWidth, 14, lit.get() * 0.35f, alpha);
-            paint.graphics().enableScissor((int) Math.floor(fieldX + 3), (int) Math.floor(fieldY),
-                (int) Math.ceil(fieldX + fieldWidth - 3), (int) Math.ceil(fieldY + 14));
-            float textWidth = paint.regularMeasure(TEXT, value);
-            float shift = Math.max(0, textWidth - (fieldWidth - 10));
-            middle(paint, TEXT, value, fieldX + 5 - shift, fieldY + 7, DockTones.fade(tones.text, alpha));
-            if (active && System.currentTimeMillis() % 1000 < 500) {
-                paint.rect(fieldX + 5 - shift + textWidth + 0.5f, fieldY + 4, 0.5f, 6, 0,
-                    DockTones.fade(tones.text, alpha));
+            float lit = focus.get();
+            paint.gradient(fieldX - 0.5f, fieldY - 0.5f, w + 1, 15, 4,
+                DockTones.fade(DockTones.mix(tones.badgeEdge, tones.accentTop, lit), alpha),
+                DockTones.fade(DockTones.mix(tones.edgeBottom, tones.accentBottom, lit), alpha));
+            int lift = (int) (fieldHover.get() * 3);
+            paint.gradient(fieldX, fieldY, w, 14, 4, DockTones.fade(DockTones.lift(tones.surfaceTop, lift), alpha),
+                DockTones.fade(DockTones.lift(tones.surfaceBottom, lift), alpha));
+            float textX = fieldX + 5;
+            float inner = w - 10;
+            paint.graphics().enableScissor((int) Math.floor(textX - 1), (int) Math.floor(fieldY),
+                (int) Math.ceil(textX + inner + 1), (int) Math.ceil(fieldY + 14));
+            marks.update(paint, TEXT, edit, false);
+            float shift = marks.shift(inner);
+            float caretAlpha = caret.update(edit);
+            if (edit.hasSelection()) {
+                paint.rect(textX - shift + marks.startX, fieldY + 2, marks.endX - marks.startX, 10, 2,
+                    DockTones.fade(tones.selection, alpha));
+            }
+            middle(paint, TEXT, edit.text(), textX - shift, fieldY + 7, DockTones.fade(tones.text, alpha));
+            if (edit.typing() && !edit.hasSelection() && (edit.text().isEmpty() || caretAlpha > 0.3f)) {
+                paint.rect(textX - shift + marks.caretX, fieldY + 3, 1, 8, 0,
+                    DockTones.fade(tones.text, alpha * caretAlpha));
             }
             paint.graphics().disableScissor();
         }
 
         @Override
+        boolean points(double mouseX, double mouseY) {
+            return edit.typing() || Row.inside(mouseX, mouseY, fieldX, fieldY, fieldWidth.get(), 14);
+        }
+
+        @Override
         boolean click(double mouseX, double mouseY, float x, float y, float width, int button) {
-            boolean over = Row.inside(mouseX, mouseY, fieldX, fieldY, fieldWidth, 14);
-            active = over && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && !active;
+            boolean over = Row.inside(mouseX, mouseY, fieldX, fieldY, fieldWidth.get(), 14);
+            if (over && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                if (!edit.typing()) {
+                    focus.to(1, 0.2, DockAnim.OUT_QUAD);
+                }
+                edit.pressAt(marks.indexAt((float) mouseX - (fieldX + 5) + marks.shift(fieldWidth.get() - 10)));
+                return true;
+            }
+            if (edit.typing()) {
+                close();
+            }
             return over;
         }
 
         @Override
-        boolean key(int key) {
-            if (!active) {
+        boolean key(KeyEvent event) {
+            if (!edit.typing()) {
                 return false;
             }
-            switch (key) {
-                case GLFW.GLFW_KEY_BACKSPACE -> {
-                    String value = text.value();
-                    if (!value.isEmpty()) {
-                        text.set(value.substring(0, value.offsetByCodePoints(value.length(), -1)));
-                    }
-                }
-                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_ESCAPE -> active = false;
-                default -> {
-                    return false;
-                }
+            boolean took = edit.key(event.key(), event.hasShiftDown(), event.hasControlDown(), CLIPBOARD);
+            store();
+            if (!edit.typing()) {
+                focus.to(0, 0.2, DockAnim.OUT_QUAD);
             }
-            return true;
+            return took;
         }
 
         @Override
         boolean type(int codePoint) {
-            if (!active || codePoint < 32 || codePoint == 127) {
-                return false;
+            boolean took = edit.type(codePoint);
+            store();
+            return took;
+        }
+
+        private void store() {
+            if (!edit.text().equals(text.value())) {
+                text.set(edit.text());
             }
-            String typed = text.value() + Character.toString(codePoint);
-            if (typed.length() <= text.maxLength()) {
-                text.set(typed);
-            }
-            return true;
         }
 
         @Override
         boolean listening() {
-            return active;
+            return edit.typing();
         }
 
         @Override
         void close() {
-            active = false;
+            if (edit.typing()) {
+                edit.focus(false);
+                focus.to(0, 0.2, DockAnim.OUT_QUAD);
+            }
+        }
+    }
+
+    /**
+     * A plain group's title between two lines, 18 high: the name, size 8, centred in the dim
+     * text colour, and a line 1 high on each side, 8 in from the row's edges and 6 clear of the
+     * name. It is left out while none of the group's settings is shown.
+     */
+    static final class Separator extends DockRow {
+        private final GroupSetting group;
+
+        Separator(GroupSetting group, MenuWidgetHost host) {
+            super(group, host);
+            this.group = group;
+        }
+
+        @Override
+        float height() {
+            return 18;
+        }
+
+        @Override
+        boolean shown() {
+            if (!super.shown()) {
+                return false;
+            }
+            List<Setting<?>> children = group.children();
+            for (int i = 0; i < children.size(); i++) {
+                if (children.get(i).isVisible()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        void draw(MenuPaint paint, DockTones tones, float x, float y, float width, double mouseX, double mouseY,
+                  float alpha) {
+            String title = name();
+            float titleWidth = paint.regularMeasure(8, title);
+            float titleX = x + width / 2 - titleWidth / 2;
+            // The reference keeps the title opaque while the row fades: it scales the row's alpha
+            // by 255 a second time, so anything above 1/255 saturates.
+            middle(paint, 8, title, titleX, y + 9, DockTones.fade(tones.dim, Math.min(1, alpha * 170)));
+            int line = DockTones.fade(tones.divider, alpha);
+            float lineY = y + 9 - 0.5f;
+            float leftEnd = titleX - 6;
+            if (leftEnd > x + 8) {
+                paint.rect(x + 8, lineY, leftEnd - (x + 8), 1, 0, line);
+            }
+            float rightStart = titleX + titleWidth + 6;
+            if (x + width - 8 > rightStart) {
+                paint.rect(rightStart, lineY, x + width - 8 - rightStart, 1, 0, line);
+            }
+        }
+    }
+
+    /** The system clipboard for the rows' text fields. */
+    static final TextEdit.Clipboard CLIPBOARD = new TextEdit.Clipboard() {
+        @Override
+        public String get() {
+            return Minecraft.getInstance().keyboardHandler.getClipboard();
+        }
+
+        @Override
+        public void set(String value) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(value);
+        }
+    };
+
+    /**
+     * The blinking caret of an edited field: after every edit or caret move it shows fully, then
+     * fades to 0.3 and back over 0.5 s each way (in-out quad), for as long as the field is edited.
+     */
+    static final class Caret {
+        private final DockAnim blink = new DockAnim(1);
+        private int revision = -1;
+        private boolean typing;
+        private boolean up;
+
+        /** The caret's opacity this frame. */
+        float update(TextEdit edit) {
+            if (!edit.typing()) {
+                typing = false;
+                blink.set(1);
+                return 1;
+            }
+            if (!typing || edit.revision() != revision) {
+                typing = true;
+                revision = edit.revision();
+                blink.set(1);
+                up = false;
+                blink.restart(0.3, 0.5, DockAnim.IN_OUT_QUAD);
+            } else if (blink.done()) {
+                up = !up;
+                blink.restart(up ? 1 : 0.3, 0.5, DockAnim.IN_OUT_QUAD);
+            }
+            return blink.get();
+        }
+    }
+
+    /**
+     * Where the caret and the selection of an edited field fall from the start of its text,
+     * measured again only when the text, the caret or the face changes.
+     */
+    static final class EditMarks {
+        private int revision = -1;
+        private boolean medium;
+        private float size;
+        private float probe;
+        private String measuredText = "";
+        private MenuPaint paint;
+        float caretX;
+        float startX;
+        float endX;
+
+        void update(MenuPaint paint, float size, TextEdit edit, boolean medium) {
+            float probe = width(paint, size, "0", medium);
+            if (edit.revision() == revision && this.medium == medium && this.size == size && this.probe == probe) {
+                return;
+            }
+            revision = edit.revision();
+            this.medium = medium;
+            this.size = size;
+            this.probe = probe;
+            String value = edit.text();
+            measuredText = value;
+            caretX = width(paint, size, value.substring(0, edit.caret()), medium);
+            startX = width(paint, size, value.substring(0, edit.selectionStart()), medium);
+            endX = width(paint, size, value.substring(0, edit.selectionEnd()), medium);
+            this.paint = paint;
+        }
+
+        /** How far the text slides left so the caret stays inside {@code room}. */
+        float shift(float room) {
+            return Math.max(0, caretX - room + 2);
+        }
+
+        /** The caret position nearest to {@code x} from the start of the text. */
+        int indexAt(float x) {
+            String value = measuredText;
+            if (value.isEmpty() || x <= 0 || paint == null) {
+                return 0;
+            }
+            float before = 0;
+            for (int index = 0; index < value.length(); ) {
+                int next = value.offsetByCodePoints(index, 1);
+                float after = width(paint, size, value.substring(0, next), medium);
+                if (x < (before + after) / 2) {
+                    return index;
+                }
+                before = after;
+                index = next;
+            }
+            return value.length();
         }
     }
 
@@ -1093,6 +1336,21 @@ final class DockRows {
                 opened = false;
                 opening.to(0, 0.15, DockAnim.OUT_QUAD);
             }
+        }
+
+        @Override
+        boolean points(double mouseX, double mouseY) {
+            if (shading || hueing || Row.inside(mouseX, mouseY, swatchX, swatchY, 14, 14)) {
+                return true;
+            }
+            if (!opened || opening.get() < 0.5f) {
+                return false;
+            }
+            float innerX = pickerX + PAD;
+            float fieldY = pickerY + PAD + titleHeight();
+            float railY = fieldY + FIELD_HEIGHT + GAP;
+            return Row.inside(mouseX, mouseY, innerX, fieldY, FIELD_WIDTH, FIELD_HEIGHT)
+                || Row.inside(mouseX, mouseY, innerX, railY - 4, FIELD_WIDTH, RAIL + 8);
         }
 
         @Override

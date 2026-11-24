@@ -50,6 +50,10 @@ final class DockTones {
     int shadow;
     /** Light pooled at the top of the panel (y at 25 of 255). */
     int topLight;
+    /** The lines of a group's divider row, (20, 20, 28) in the native colours. */
+    int divider;
+    /** Selected text in a field: the accent at 100 of 255 (A). */
+    int selection;
 
     void update(MenuPaint paint) {
         if (paint.look() == SurfaceLook.PULSE) {
@@ -82,6 +86,8 @@ final class DockTones {
             shadow = 0x7D000000;
             option = 0xFF8C8CAA;
             topLight = 0x197353FF;
+            divider = 0xFF14141C;
+            selection = 0x647353FF;
             return;
         }
         int bg = paint.bg() | 0xFF000000;
@@ -116,6 +122,8 @@ final class DockTones {
         shadow = 0x7D000000;
         option = Argb.mix(ink, bg, 0.35f);
         topLight = 0x19000000 | accent & 0xFFFFFF;
+        divider = Argb.mix(bg, 0xFFFFFFFF, 0.015f);
+        selection = 0x64000000 | accent & 0xFFFFFF;
     }
 
     /** {@code color} with its alpha scaled by {@code opacity}. */
