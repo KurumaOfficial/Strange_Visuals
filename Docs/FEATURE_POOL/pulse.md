@@ -25,7 +25,7 @@
 | ~~NoFluid~~ | `NoRenderFeature` (`wateroverlay`) | снятие подводного тумана не взято — открывает дальний обзор |
 | ~~AspectRatio, FullBright, ItemPhysic, MotionBlur, SelfNametag~~ | `AspectRatioFeature` (16:9, 4:3, 21:9, 1:1, своё), `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature` (`motionblur`), `NameTagsFeature` (`showself`) | — |
 | ~~Crosshair, BodyGlow, ChinaHat, HitColor~~ | `CrossHairFeature` (Lines: длина, толщина, отступ, обводка, точка, динамика, цвет цели), `PlayerOutlinesFeature`, `ChinaHatFeature` (Strange: высота, прозрачность, обводка), `HitColorFeature` | по настройкам; вид Pulse кадрами не сверен |
-| ~~ArmorNotifier, ItemScroller, TotemTracker, Zoom, FakePlayer, AutoRespawn~~ | `LowArmorNotifyFeature`, `ItemScrollerFeature`, `TotemPopFeature`, `ZoomFeature` (`fov`), `FakePlayerFeature`, `AutoRespawnFeature` | команда после возрождения — автоматизация, не переносится |
+| ~~ArmorNotifier, TotemTracker, Zoom, FakePlayer, AutoRespawn~~ | `LowArmorNotifyFeature`, `TotemPopFeature`, `ZoomFeature` (`fov`), `FakePlayerFeature`, `AutoRespawnFeature` | команда после возрождения — автоматизация, не переносится; ItemScroller удалён решением владельца ([ADR-0112](../ADR/0112-owner-decisions-quality-audit.md)) |
 | ~~EffectNotify, SaturationHud, TargetHUD~~ | `PotionTrackerFeature`, `SaturationFeature`, `TargetHudFeature` (`scale`, `livetime`) | — |
 
 ## Перенесено частично

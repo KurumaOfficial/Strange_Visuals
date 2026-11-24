@@ -124,7 +124,8 @@ final class StrangeBoxes {
         }
         long now = System.currentTimeMillis();
         hits.values().removeIf(at -> now - at > 5_000L);
-        double range = look.limited() ? Math.min(look.range(), LIMITED_RANGE) : look.range();
+        // Owner rule: marks never reach past 20 blocks, whatever the setting or an old config holds.
+        double range = Math.min(look.range(), LIMITED_RANGE);
         Mode mode = look.limited() ? Mode.BOX : look.mode();
         Camera view = minecraft.gameRenderer.getMainCamera();
         Vec3 camera = context.camera();

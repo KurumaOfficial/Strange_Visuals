@@ -75,7 +75,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
     private final BooleanSetting hitColorize = settings().in(strangeGroup).bool("hitcolorize", true);
     private final ColorSetting hitColor = settings().in(strangeGroup).when(hitColorize::get).color("hitcolor", 0xFFFF6E6E);
-    private final dev.kuruma.api.setting.FloatSetting range = settings().in(strangeGroup).floating("range", 32, 8, 64);
+    private final dev.kuruma.api.setting.FloatSetting range = settings().in(strangeGroup).floating("range", 20, 8, 20);
     private final dev.kuruma.api.setting.FloatSetting glowSize = settings().in(strangeGroup)
         .when(() -> strangeMode.value() != StrangeBoxes.Mode.BOX).floating("glowsize", 1.0f, 0.5f, 2.5f);
     private final StrangeBoxes strangeBoxes = new StrangeBoxes();

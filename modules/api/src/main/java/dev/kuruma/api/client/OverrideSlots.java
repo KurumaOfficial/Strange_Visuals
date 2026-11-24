@@ -33,12 +33,6 @@ public final class OverrideSlots {
         new OverrideSlot<>("camera_placement", CameraPlacement.class);
     /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
     public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
-    /**
-     * Fast item moving in container screens, the least milliseconds between two moves
-     * (ItemScroller): scrolling over a stack, or dragging over stacks with shift held, moves them
-     * as a shift-click does.
-     */
-    public static final OverrideSlot<Long> ITEM_SCROLLER = new OverrideSlot<>("item_scroller", Long.class);
     /** A preview of hovered items in container screens instead of their tooltip (ShulkerPreview). */
     public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
     /** Drawn over every open screen (CursorParticles). */

@@ -22,7 +22,7 @@
 | ~~AspectRatio, Fullbright, ItemPhysic, ColorSaturation, CustomFog~~ | `AspectRatioFeature`, `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature`, `FogFeature` (дальность, плотность, цвет) | — |
 | ~~BlockOverlay, BodyGlow, ThirdName~~ | `BlockHighlightFeature` (System: цвет, толщина, заливка, переход), `PlayerOutlinesFeature`, `NameTagsFeature` (`showself`) | по настройкам; вид Rain не сверен кадрами |
 | ~~AutoRespawn, ChangeHand, ChatHistory, ChatTranslation, Cooldowns~~ | `AutoRespawnFeature`, `HandTweaksFeature` (`swaphandkey`, `swapafterattack`), `ChatHelperFeature`, `core/client/ChatTranslator` (входящие и отправка), `ItemOverlayFeature` | — |
-| ~~ItemScroller, NameProtect, ShulkerHelper, TotemTracker~~ | `ItemScrollerFeature`, `NameProtectFeature`, `ShulkerPreviewFeature`, `TotemPopFeature` | — |
+| ~~NameProtect, ShulkerHelper, TotemTracker~~ | `NameProtectFeature`, `ShulkerPreviewFeature`, `TotemPopFeature` | ItemScroller удалён решением владельца (автоматизация инвентаря), [ADR-0112](../ADR/0112-owner-decisions-quality-audit.md) |
 
 ## Перенесено частично
 
