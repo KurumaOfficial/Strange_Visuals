@@ -118,7 +118,7 @@
 | `verifyModule` | `ModuleGate.kt` | Три плоскости зависимостей согласованы: Gradle, `fabric.mod.json`, импорты — отдельно плоскость компиляции (`api`, `implementation`, `compileOnly`) и отдельно рантайма (`runtimeOnly`). Плюс запрещённые конструкции в исходниках |
 | `kuruma.bundle` | `BundlePlugin.kt` | Собирает бандл из модулей `modules.json`, генерирует корневой `fabric.mod.json` |
 | `verifyBundle` | `BundleVerifier.kt` | Корневые метаданные; список `jars` совпадает с содержимым; нет дублей классов и ресурсов между модулями; у каждого вложенного JAR есть `fabric.mod.json` и его mixin-конфиги; зависимости `kuruma_*` закрываются внутри бандла; посторонние зависимости запрещены |
-| `verifyProvenance` | `VerifyProvenanceTask.kt` | Ни один файл модуля не копия файла веток `limbo`/`legacy` (Docs/009 §2) |
+| `verifyProvenance` | `VerifyProvenanceTask.kt`, `CodeProvenance.kt` | Ни один файл модуля не копия файла веток `limbo`/`legacy` (Docs/009 §2); код и шейдеры модулей не совпадают с кодом запрещённых референсов по нормализованным строкам и структуре токенов — порог, проекты и исключения с причинами в `provenance.txt` (ADR-0111) |
 | `verifyStyleParity` | `StyleParity.kt` | Паритет стилей (ADR-0026): каждый стиль HUD читает каждый метод каждого `*View`, каждый стиль GUI знает каждый тип настройки; сознательные остатки — с причиной в `style-parity.txt`, устаревшая строка там тоже роняет сборку |
 | `buildLogicTest` | `buildSrc/src/test` | Тесты самих гейтов |
 
