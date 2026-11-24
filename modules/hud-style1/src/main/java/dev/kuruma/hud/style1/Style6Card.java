@@ -41,6 +41,11 @@ final class Style6Card {
     int badgeInnerTop;
     int badgeInnerBottom;
     int accentTop;
+    /**
+     * The header icon: the reference passes the accent's top and bottom, (115, 83, 255) and
+     * (70, 46, 174), and its text drawer paints their channel average, (92, 64, 214).
+     */
+    int iconColor;
 
     Style6Card(ClientTheme theme) {
         this.theme = theme;
@@ -62,6 +67,7 @@ final class Style6Card {
             badgeInnerTop = 0xFF101015;
             badgeInnerBottom = 0xFF111117;
             accentTop = 0xFF7353FF;
+            iconColor = 0xFF5C40D6;
         } else {
             var palette = look.palette(theme.palette());
             int bg = palette.mainGui() | 0xFF000000;
@@ -75,6 +81,7 @@ final class Style6Card {
             badgeInnerTop = Argb.mix(bg, 0xFF000000, 0.06f);
             badgeInnerBottom = bg;
             accentTop = look.accent(theme);
+            iconColor = average(accentTop, Argb.mix(accentTop, 0xFF000000, 0.39f));
         }
         top = Argb.fade(top, opacity);
         bottom = Argb.fade(bottom, opacity);
@@ -86,6 +93,7 @@ final class Style6Card {
         badgeInnerTop = Argb.fade(badgeInnerTop, opacity);
         badgeInnerBottom = Argb.fade(badgeInnerBottom, opacity);
         accentTop = Argb.fade(accentTop, opacity);
+        iconColor = Argb.fade(iconColor, opacity);
     }
 
     /** The panel, and the header with {@code glyph} and {@code name} when {@code header}. */
@@ -101,7 +109,7 @@ final class Style6Card {
             float size = 11;
             float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, size, glyph);
             Draw.text(graphics, FontFamily.STYLE6_ICONS, size, glyph, left + (16 - glyphWidth) / 2 - 4,
-                middle - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size) / 2 + 0.5f, accentTop);
+                middle - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size) / 2 + 0.5f, iconColor);
         }
         Draw.text(graphics, medium, TITLE, name, left + 16 - 2,
             middle - Fonts.lineHeight(medium, TITLE) / 2 + 1, title);
@@ -142,5 +150,14 @@ final class Style6Card {
 
     float nameWidth(String value) {
         return Fonts.width(regular, NAME, value);
+    }
+
+    /** Channel-wise average of two colours, alpha included, rounding down as the reference does. */
+    static int average(int a, int b) {
+        int alpha = (a >>> 24) + (b >>> 24) >>> 1;
+        int red = (a >> 16 & 0xFF) + (b >> 16 & 0xFF) >>> 1;
+        int green = (a >> 8 & 0xFF) + (b >> 8 & 0xFF) >>> 1;
+        int blue = (a & 0xFF) + (b & 0xFF) >>> 1;
+        return alpha << 24 | red << 16 | green << 8 | blue;
     }
 }
