@@ -144,6 +144,8 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/fonts/rain/google_sans_semi.{json,png}` | Там же, `google_sans_semi.{json,png}`, побайтно | То же | То же решение владельца |
 | `modules/render/src/main/resources/assets/kuruma/fonts/rain/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083 |
 | `modules/render/src/main/resources/assets/kuruma/textures/rain/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/footprints/print.png` | Там же, `textures/world/traces/trail.png`, побайтно | Rain (CC0-1.0) | След функции «Следы», ADR-0086 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/strange/glow.png` Strange) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов Strange |
 
 ## Чего здесь нет
 

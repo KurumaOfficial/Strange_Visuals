@@ -91,6 +91,10 @@ public final class WorldPipelines {
     public static final RenderType GLOW_WIDE_LINES_THROUGH = RenderType.create("kuruma_world_glow_wide_lines_through",
         RenderSetup.builder(wideLines("glow_wide_lines_through", false)).createRenderSetup());
 
+    /** Wide coloured lines (vanilla's line shader) with ordinary transparency, depth tested, no depth writes. */
+    public static final RenderType TRANSLUCENT_WIDE_LINES = RenderType.create("kuruma_world_translucent_wide_lines",
+        RenderSetup.builder(wideLines("translucent_wide_lines", Blend.TRANSLUCENT, true)).createRenderSetup());
+
     private static final Map<String, RenderPipeline> TEXTURE_PIPELINES = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> TEXTURES = new ConcurrentHashMap<>();
 
@@ -125,12 +129,17 @@ public final class WorldPipelines {
 
     /** Vanilla's line pipeline - its shader and uniforms - added onto the scene instead of blended. */
     private static RenderPipeline wideLines(String name, boolean depthTested) {
+        return wideLines(name, Blend.ADD, depthTested);
+    }
+
+    /** Vanilla's line pipeline - its shader and uniforms - blended by {@code blend}, without depth writes. */
+    private static RenderPipeline wideLines(String name, Blend blend, boolean depthTested) {
         RenderPipeline lines = net.minecraft.client.renderer.RenderPipelines.LINES;
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath(GuiPipelines.NAMESPACE, "pipeline/world_" + name))
             .withVertexShader(lines.getVertexShader())
             .withFragmentShader(lines.getFragmentShader())
-            .withBlend(Blend.ADD.function)
+            .withBlend(blend.function)
             .withCull(false)
             .withDepthWrite(false)
             .withVertexFormat(lines.getVertexFormat(), lines.getVertexFormatMode());

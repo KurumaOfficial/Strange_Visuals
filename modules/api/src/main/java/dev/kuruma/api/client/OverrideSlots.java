@@ -59,6 +59,8 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** The opacity of living models a feature submits itself (KillEffect's souls); vanilla's colour when absent. */
+    public static final OverrideSlot<ModelFade> MODEL_FADE = new OverrideSlot<>("model_fade", ModelFade.class);
     /** Body colour after an attack by the local player. */
     public static final OverrideSlot<HitColor> HIT_COLOR = new OverrideSlot<>("hit_color", HitColor.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */

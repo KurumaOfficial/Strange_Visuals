@@ -44,7 +44,8 @@ import net.minecraft.world.phys.Vec3;
  * Death is read as the reference reads it from health, so a kill the server reports late (health
  * left at a sliver, then the entity gone) still counts. A friend's kill can show its own effect;
  * the client knows the attacker only when the game tells it (as in the reference). Or Strange
- * Visuals' Kill Effect ({@link StrangeKillEffect}), on a kill seen to land and on totem pops.
+ * Visuals' Kill Effect ({@link StrangeKillEffect}), on a kill seen to land and on totem pops; or
+ * Shatter ({@link ShatterDeathEffect}); or souls rising from fallen players ({@link SoulEffect}).
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -73,8 +74,8 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     /** Client-only lightning takes ids no server hands out, so it never stands in for a real entity. */
     private static int nextBoltId = Integer.MIN_VALUE / 2;
 
-    /** SOUP's effects, Strange Legacy, or the Shatter style from Strange 2.0. */
-    public enum Variant { SOUP, STRANGE, SHATTER }
+    /** SOUP's effects, Strange Legacy, the Shatter style from Strange 2.0, or souls. */
+    public enum Variant { SOUP, STRANGE, SHATTER, SOULS }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
     private final GroupSetting strangeGroup = settings().when(this::strange).group("strange");
@@ -122,6 +123,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final ShatterDeathEffect shatterEffect = new ShatterDeathEffect(shatterColor, shatterSize, shatterDuration);
     private Overrides overrides;
 
+    private final GroupSetting soulsGroup = settings().when(this::souls).group("souls");
+    private final BooleanSetting soulsOnDeath = settings().in(soulsGroup).bool("soulsondeath", true);
+    private final BooleanSetting soulsOnTotem = settings().in(soulsGroup).bool("soulsontotem", true);
+    private final SoulEffect soulEffect = new SoulEffect();
+
     private final GroupSetting effect = settings().when(this::soup).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
     private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
@@ -167,7 +173,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     public KillEffectFeature() {
         super("killeffect", FeatureCategory.OTHER);
-        variant.addListener(ignored -> updateShatterModel());
+        variant.addListener(ignored -> updateModelEffect());
     }
 
     private boolean soup() {
@@ -180,6 +186,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     private boolean shatter() {
         return variant.value() == Variant.SHATTER;
+    }
+
+    private boolean souls() {
+        return variant.value() == Variant.SOULS;
     }
 
     /** Whether the kill or the totem mode is one of {@code modes}. */
@@ -216,8 +226,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
     }
 
-    /** As the reference, not on the client's fake player's pops. */
+    /** As the reference, not on the client's fake player's pops; souls rise from any other player's. */
     private boolean popped(Entity entity) {
+        if (souls() && soulsOnTotem.get() && entity instanceof Player player) {
+            soulEffect.popped(Minecraft.getInstance(), player);
+        }
         if (strange() && !dev.kuruma.api.client.ClientEntities.fakePlayer(entity)) {
             strangeEffect.play(totemMode.value(), entity, look());
         }
@@ -242,7 +255,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         attacks = services.require(Attacks.class);
         pops = services.require(TotemPops.class);
         overrides = services.require(Overrides.class);
-        updateShatterModel();
+        updateModelEffect();
         world.addListener(this);
         attacks.addListener(this);
         pops.addListener(popListener);
@@ -264,9 +277,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         pops = null;
         if (overrides != null) {
             overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
+            overrides.clear(OverrideSlots.MODEL_FADE);
         }
         overrides = null;
         shatterEffect.clear();
+        soulEffect.clear();
         system.clear();
         strangeEffect.clear();
         attacked.clear();
@@ -274,19 +289,32 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         tracked.clear();
     }
 
-    private void updateShatterModel() {
+    /** Shatter and souls submit models of their own in the entity pass; the other variants do not. */
+    private void updateModelEffect() {
         if (overrides == null) {
             return;
         }
-        if (shatter()) {
+        if (shatter() || souls()) {
             system.clear();
             strangeEffect.clear();
             attacked.clear();
             attackedByFriends.clear();
             tracked.clear();
+        }
+        if (shatter()) {
             overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, shatterEffect);
+        } else if (souls()) {
+            overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, soulEffect);
         } else {
             overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
+        }
+        if (souls()) {
+            overrides.set(OverrideSlots.MODEL_FADE, soulEffect);
+        } else {
+            overrides.clear(OverrideSlots.MODEL_FADE);
+            soulEffect.clear();
+        }
+        if (!shatter()) {
             shatterEffect.clear();
         }
     }
@@ -295,12 +323,14 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     public void beforeAttack(Entity target) {
         if (shatter() && target instanceof LivingEntity living) {
             shatterEffect.watch(Minecraft.getInstance(), living);
+        } else if (souls() && soulsOnDeath.get() && target instanceof Player player) {
+            soulEffect.hit(Minecraft.getInstance(), player);
         }
     }
 
     @Override
     public void afterAttack(Entity target) {
-        if (!shatter() && target instanceof LivingEntity) {
+        if (!shatter() && !souls() && target instanceof LivingEntity) {
             attacked.put(target, System.currentTimeMillis());
         }
     }
@@ -310,6 +340,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         Minecraft minecraft = Minecraft.getInstance();
         if (shatter()) {
             shatterEffect.tick(minecraft);
+            return;
+        }
+        if (souls()) {
+            soulEffect.tick(minecraft);
             return;
         }
         ClientLevel level = minecraft.level;
@@ -428,6 +462,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     public void render(WorldRender.Context context) {
         if (shatter()) {
             shatterEffect.render(context);
+            return;
+        }
+        if (souls()) {
             return;
         }
         if (!strangeEffect.isEmpty()) {

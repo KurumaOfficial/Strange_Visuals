@@ -45,5 +45,7 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new JumpHitFeature());
         registry.register(new GhostFeature());
         registry.register(new PlayerAnimationsFeature());
+        registry.register(new HitWavesFeature());
+        registry.register(new FootprintsFeature());
     }
 }
