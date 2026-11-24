@@ -120,7 +120,7 @@ final class WatermarkData implements WatermarkView {
         sized.append(".8%");
     }
 
-    /** The local time as hours and minutes, as Strange's watermark shows it. */
+    /** The local time as hours and minutes, as style 2's watermark shows it. */
     private void time() {
         java.time.LocalTime now = java.time.LocalTime.now();
         StringBuilder text = texts[Part.TIME.ordinal()];

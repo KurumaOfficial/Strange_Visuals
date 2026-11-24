@@ -21,7 +21,7 @@ import org.lwjgl.system.MemoryStack;
 /** Multiplies the finished level image just before the hand, preserving its alpha and depth. */
 public final class WorldTint {
 
-    /** The System colour formula, with HSV saturation as the tint strength. */
+    /** The style 4 colour formula, with HSV saturation as the tint strength. */
     public static WorldTintValue fromRgb(int rgb) {
         float red = (rgb >>> 16 & 255) / 255.0f;
         float green = (rgb >>> 8 & 255) / 255.0f;

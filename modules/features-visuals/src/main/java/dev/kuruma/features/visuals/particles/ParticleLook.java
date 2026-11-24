@@ -9,9 +9,9 @@ public enum ParticleLook {
     STARS("star"), HEARTS("heart"), BLOOM("firefly"),
     GLYPH(variants("glyph/", "abs", "arrow", "arrow_line", "circle", "cross", "inf", "line", "quad", "star", "triangle", "zigzag")),
     THINGS(variants("glyph_alt/", "abs", "arrow", "arrow_line", "blink_outline", "circle", "cross", "flower", "inf", "line",
-        "quad", "soupapi", "soupapi_2", "triangle", "zigzag")),
+        "quad", "style1", "style1_2", "triangle", "zigzag")),
     BLINK("blink"), CORON("coron"), DOLLAR("dollar"), FLAME("flame"), GEOMETRIC("geometric"), SNOWFLAKE("snowflake"),
-    LOGO(new WorldTexture[] {BrandMark.WORLD}), VIRUS("virus"), SOUPAPI_OLD("soupapi_old"), SWORD("sword"),
+    LOGO(new WorldTexture[] {BrandMark.WORLD}), VIRUS("virus"), STYLE1_OLD("style1_old"), SWORD("sword"),
     /** Not drawn itself: lines join it to its neighbours. */
     NETWORK(new WorldTexture[0]),
     /** A turning wireframe cube in a soft glow. */

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** Pulse's TNT timer: no danger above four seconds, full red at the blast, one decimal of seconds. */
+/** Style 6's TNT timer: no danger above four seconds, full red at the blast, one decimal of seconds. */
 class TntTimerFeatureTest {
 
     @Test

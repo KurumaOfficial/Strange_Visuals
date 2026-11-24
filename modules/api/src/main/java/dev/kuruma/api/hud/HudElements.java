@@ -3,19 +3,19 @@ package dev.kuruma.api.hud;
 import java.util.List;
 
 /**
- * The HUD element types the client knows, with SOUP's default positions.
+ * The HUD element types the client knows, with style 1's default positions.
  *
  * <p>Features and styles refer to these constants; a new element type is added here together with
  * its view interface.
  */
 public final class HudElements {
 
-    /** The client watermark; SOUP places it at (10, 10). */
+    /** The client watermark; style 1 places it at (10, 10). */
     public static final HudElementType<WatermarkView> WATERMARK =
         new HudElementType<>("watermark", WatermarkView.class, 10, 10);
     public static final HudElementType<PotionsView> POTIONS =
         new HudElementType<>("potions", PotionsView.class, 210, 10);
-    /** Initial positions leave enough room for the tall Strange 2.0 capsules. */
+    /** Initial positions leave enough room for the tall style 8 capsules. */
     public static final List<HudElementType<PotionsView>> POTION_SLOTS = List.of(
         POTIONS.placedAs("potions_slot_1", 10, 40),
         POTIONS.placedAs("potions_slot_2", 122, 40),
@@ -41,7 +41,7 @@ public final class HudElements {
     /** Placed by its renderer at the bottom centre. */
     public static final HudElementType<HotBarView> HOT_BAR =
         new HudElementType<>("hotbar", HotBarView.class, 0, 0);
-    /** A row of saturation icons over the food bar (Strange Visuals' Saturation HUD). */
+    /** A row of saturation icons over the food bar (style 2's Saturation HUD). */
     public static final HudElementType<SaturationView> SATURATION =
         new HudElementType<>("saturation", SaturationView.class, 0, 0);
     /** Starts 105 units in from the right edge. */

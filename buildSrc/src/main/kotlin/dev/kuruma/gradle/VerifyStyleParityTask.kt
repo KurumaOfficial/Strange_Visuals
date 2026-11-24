@@ -58,10 +58,10 @@ abstract class VerifyStyleParityTask : DefaultTask() {
             .takeIf { it.isFile }?.readText()
         val dockRows = root.resolve("render/src/main/java/dev/kuruma/render/menu/DockRows.java")
             .takeIf { it.isFile }?.readText()
-        val rainRows = root.resolve("render/src/main/java/dev/kuruma/render/menu/RainRows.java")
+        val style7Rows = root.resolve("render/src/main/java/dev/kuruma/render/menu/Style7Rows.java")
             .takeIf { it.isFile }?.readText()
         val gaps = StyleParity.hudGaps(views, hud, render, renderers) + StyleParity.hudGaps(guiViews, gui, render) +
-            StyleParity.guiGaps(settings, gui, settingRows, dockRows, rainRows)
+            StyleParity.guiGaps(settings, gui, settingRows, dockRows, style7Rows)
         val problems = StyleParity.problems(gaps, StyleParity.residuals(residualsFile.get().asFile.readText()))
         if (problems.isNotEmpty()) {
             throw GradleException(

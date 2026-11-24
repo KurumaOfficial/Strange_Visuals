@@ -44,7 +44,7 @@ import org.slf4j.LoggerFactory;
  *   "features": {
  *     "watermark": { "enabled": true, "bind": -1, "settings": { "style": "MONO" } }
  *   },
- *   "styles": { "gui": "soup", "hud": "soup" }
+ *   "styles": { "gui": "style1", "hud": "style1" }
  * }
  * }</pre>
  *
@@ -58,7 +58,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ConfigService {
 
-    public static final int SCHEMA_VERSION = 9;
+    public static final int SCHEMA_VERSION = 10;
 
     static final long DEBOUNCE_MILLIS = 1_000;
     static final long MIN_WRITE_INTERVAL_MILLIS = 4_000;

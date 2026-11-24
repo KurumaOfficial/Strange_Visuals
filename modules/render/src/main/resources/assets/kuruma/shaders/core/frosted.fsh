@@ -1,9 +1,9 @@
 #version 330
 
 // Kuruma frosted shape: a box that shows the scene behind it blurred, tinted by its colour.
-// The blur reproduces SOUP's panel look: a disc of 16 directions times 5 rings around the pixel,
+// The blur reproduces style 1's panel look: a disc of 16 directions times 5 rings around the pixel,
 // BLUR_RADIUS screen pixels wide, averaged with the pixel itself. The tint is laid over the blur the
-// way SOUP composes it - blur weighted by the tint's transparency plus the full tint colour - with
+// way style 1 composes it - blur weighted by the tint's transparency plus the full tint colour - with
 // the tint's alpha doubled. Geometry and coverage are the shape shader's.
 
 layout(std140) uniform DynamicTransforms {
@@ -27,7 +27,7 @@ out vec4 fragColor;
 
 const float TAU = 6.28318530718;
 const float BLUR_RADIUS = 20.0;
-// SOUP divides the 81 samples by 80; kept so the panels match its brightness.
+// Style 1 divides the 81 samples by 80; kept so the panels match its brightness.
 const float BLUR_DIVISOR = 80.0;
 
 float boxDistance(vec2 point, vec2 halfSize, vec4 radii) {
@@ -54,10 +54,10 @@ vec3 blurredScene() {
     return sum / BLUR_DIVISOR;
 }
 
-// The System style's backdrop blur: the same disc, written as its reference writes the loops, with
+// The style 4 style's backdrop blur: the same disc, written as its reference writes the loops, with
 // float steps (2 pi / 16 and 0.2) accumulated until they pass 2 pi and 1. That accumulation decides
 // how many directions and rings are taken, as in the reference; the sum is divided by 80 either way.
-vec3 systemBlurredScene(float radius) {
+vec3 style4BlurredScene(float radius) {
     vec2 resolution = vec2(textureSize(Sampler0, 0));
     vec2 uv = gl_FragCoord.xy / resolution;
     vec2 multiplier = radius / resolution;
@@ -80,12 +80,12 @@ void main() {
         discard;
     }
     if (shapeMode == 4 && shapeStroke > 0.0) {
-        // The System style's backdrop: its blur of the stroke's radius in screen pixels.
-        fragColor = vec4(systemBlurredScene(shapeStroke), coverage * shapeColor.a) * ColorModulator;
+        // The style 4 style's backdrop: its blur of the stroke's radius in screen pixels.
+        fragColor = vec4(style4BlurredScene(shapeStroke), coverage * shapeColor.a) * ColorModulator;
         return;
     }
     if (shapeMode == 4) {
-        // The blurred scene alone, untinted: the Strange Legacy window's see-through backing. The
+        // The blurred scene alone, untinted: the style 2 window's see-through backing. The
         // colour's alpha fades it in and out; its colour is not used.
         fragColor = vec4(blurredScene(), coverage * shapeColor.a) * ColorModulator;
         return;

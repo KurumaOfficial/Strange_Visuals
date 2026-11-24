@@ -13,13 +13,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
-/** System's opt-in player shapes in the shared hitbox module. */
+/** Style 4's opt-in player shapes in the shared hitbox module. */
 final class PlayerMarkers {
 
     enum Shape { BOX, CORNERS }
 
     private final GroupSetting group;
-    private final BooleanSupplier system;
+    private final BooleanSupplier style4;
     private final EnumSetting<Shape> shape;
     private final FloatSetting cornerLength;
     private final FloatSetting width;
@@ -28,9 +28,9 @@ final class PlayerMarkers {
     private final BooleanSetting friends;
     private final BooleanSetting self;
 
-    PlayerMarkers(Settings settings, BooleanSupplier system) {
-        this.system = system;
-        group = settings.when(system).group("playermarkers", true, false);
+    PlayerMarkers(Settings settings, BooleanSupplier style4) {
+        this.style4 = style4;
+        group = settings.when(style4).group("playermarkers", true, false);
         var options = settings.in(group);
         shape = options.enumValue("markershape", Shape.class, Shape.CORNERS);
         cornerLength = options.when(() -> shape.value() == Shape.CORNERS)
@@ -43,7 +43,7 @@ final class PlayerMarkers {
     }
 
     boolean active() {
-        return system.getAsBoolean() && group.get();
+        return style4.getAsBoolean() && group.get();
     }
 
     boolean skeleton() {

@@ -21,7 +21,7 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * Strange Visuals' screen filters over the finished world image (world and hand, before the GUI):
+ * Style 2's screen filters over the finished world image (world and hand, before the GUI):
  * the image is copied aside and drawn back through {@code kuruma:core/screen_filter}, replacing
  * it. Render thread only.
  */

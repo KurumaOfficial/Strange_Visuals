@@ -13,7 +13,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import org.joml.Matrix4f;
 
 /**
- * Strange Visuals' Smooth Camera: a visual inertia of the view. Turning pushes the world a little
+ * Style 2's Smooth Camera: a visual inertia of the view. Turning pushes the world a little
  * sideways and rolls it against the turn, the hands more; both settle back at the chosen rate.
  * Where the player looks does not change. A jump of more than 45 degrees of yaw or 30 of pitch in
  * one frame, or a change of camera mode, starts over without sway.

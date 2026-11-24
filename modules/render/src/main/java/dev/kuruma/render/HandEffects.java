@@ -32,8 +32,8 @@ import org.lwjgl.system.MemoryStack;
  * the hand alone (vanilla clears it just before). Each effect reads a copy of the scene; two
  * effects can be drawn on their own and blended into the hand. Render thread only.
  *
- * <p>Textures are made on first use and follow the size of the main render target. SOUP samples
- * nearest, System samples linearly, and both clamp at the edges.
+ * <p>Textures are made on first use and follow the size of the main render target. Style 1 samples
+ * nearest, style 4 samples linearly, and both clamp at the edges.
  */
 public final class HandEffects {
 
@@ -43,9 +43,9 @@ public final class HandEffects {
     /** How two effects combine, in the reference's order. */
     public enum Mix { MIX, ADD, MULTIPLY, SCREEN, OVERLAY, DIFFERENCE }
 
-    public enum SystemEffect { LIQUID_GLASS, SOLID, GLASS, BALATRO }
+    public enum Style4Effect { LIQUID_GLASS, SOLID, GLASS, BALATRO }
 
-    public enum SystemMix { MIX, ADD, MULTIPLY, DIFFERENCE }
+    public enum Style4Mix { MIX, ADD, MULTIPLY, DIFFERENCE }
 
     /**
      * What one pass of an effect reads: four colours (ARGB), eight numbers and flag bits, each
@@ -65,9 +65,9 @@ public final class HandEffects {
     private static final RenderPipeline COPY = pipeline("copy", "copy", null, false);
     private static final RenderPipeline ERASE = pipeline("erase", "erase", null, false);
     private static final RenderPipeline COMBINE = pipeline("blend", "blend", BlendFunction.TRANSLUCENT, true);
-    private static final RenderPipeline SYSTEM = pipeline("system", "system", null, false);
-    private static final RenderPipeline SYSTEM_COMBINE = pipeline("system_blend", "system_blend", null, true);
-    private static final Params SYSTEM_BLEND_PARAMS = new Params();
+    private static final RenderPipeline STYLE4 = pipeline("style4", "style4", null, false);
+    private static final RenderPipeline STYLE4_COMBINE = pipeline("style4_blend", "style4_blend", null, true);
+    private static final Params STYLE4_BLEND_PARAMS = new Params();
     private static final OptionalInt CLEAR = OptionalInt.of(0);
 
     static {
@@ -88,14 +88,14 @@ public final class HandEffects {
     }
 
     private static RenderPipeline pipeline(String shader, String name, BlendFunction blend, boolean combine) {
-        boolean system = shader.startsWith("system");
+        boolean style4 = shader.startsWith("style4");
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(GuiPipelines.id("pipeline/hand_" + name))
             .withFragmentShader(GuiPipelines.id("core/hand_" + shader))
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false);
-        if (system) {
-            builder.withVertexShader(GuiPipelines.id("core/hand_system"))
+        if (style4) {
+            builder.withVertexShader(GuiPipelines.id("core/hand_style4"))
                 .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLE_STRIP);
         } else {
             builder.withVertexShader("core/screenquad")
@@ -173,7 +173,7 @@ public final class HandEffects {
             depth, uniform(3, blend, target));
     }
 
-    public static void applySystem(SystemEffect effect, Params params, boolean usesWorld) {
+    public static void applyStyle4(Style4Effect effect, Params params, boolean usesWorld) {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
         GpuTextureView depth = target.getDepthTextureView();
         if (depth == null || target.getColorTextureView() == null || usesWorld && !withoutHandTaken) {
@@ -185,12 +185,12 @@ public final class HandEffects {
             case SOLID, BALATRO -> depth;
         };
         params.flags = effect.ordinal();
-        draw("kuruma System hand", SYSTEM, target.getColorTextureView(), OptionalInt.empty(), input, null, depth,
+        draw("kuruma System hand", STYLE4, target.getColorTextureView(), OptionalInt.empty(), input, null, depth,
             uniform(0, params, target), FilterMode.LINEAR);
     }
 
-    /** System blends the quantized LiquidGlass and Solid results, with LiquidGlass as the base. */
-    public static void applySystemDual(Params liquid, Params solid, SystemMix mix, float amount,
+    /** Style 4 blends the quantized LiquidGlass and Solid results, with LiquidGlass as the base. */
+    public static void applyStyle4Dual(Params liquid, Params solid, Style4Mix mix, float amount,
                                        float liquidStrength, float solidStrength) {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
         GpuTextureView depth = target.getDepthTextureView();
@@ -199,18 +199,18 @@ public final class HandEffects {
         }
         first = Copy.fit(first, "kuruma hand: first effect", target, true);
         second = Copy.fit(second, "kuruma hand: second effect", target, true);
-        liquid.flags = SystemEffect.LIQUID_GLASS.ordinal();
-        solid.flags = SystemEffect.SOLID.ordinal();
-        draw("kuruma System hand liquid glass", SYSTEM, first.view, CLEAR, withoutHand.view, null,
+        liquid.flags = Style4Effect.LIQUID_GLASS.ordinal();
+        solid.flags = Style4Effect.SOLID.ordinal();
+        draw("kuruma System hand liquid glass", STYLE4, first.view, CLEAR, withoutHand.view, null,
             depth, uniform(1, liquid, target), FilterMode.LINEAR);
-        draw("kuruma System hand solid", SYSTEM, second.view, CLEAR, depth, null, depth,
+        draw("kuruma System hand solid", STYLE4, second.view, CLEAR, depth, null, depth,
             uniform(2, solid, target), FilterMode.LINEAR);
-        SYSTEM_BLEND_PARAMS.values[0] = amount;
-        SYSTEM_BLEND_PARAMS.values[1] = liquidStrength;
-        SYSTEM_BLEND_PARAMS.values[2] = solidStrength;
-        SYSTEM_BLEND_PARAMS.flags = mix.ordinal();
-        draw("kuruma System hand blend", SYSTEM_COMBINE, target.getColorTextureView(), OptionalInt.empty(),
-            first.view, second.view, depth, uniform(3, SYSTEM_BLEND_PARAMS, target), FilterMode.LINEAR);
+        STYLE4_BLEND_PARAMS.values[0] = amount;
+        STYLE4_BLEND_PARAMS.values[1] = liquidStrength;
+        STYLE4_BLEND_PARAMS.values[2] = solidStrength;
+        STYLE4_BLEND_PARAMS.flags = mix.ordinal();
+        draw("kuruma System hand blend", STYLE4_COMBINE, target.getColorTextureView(), OptionalInt.empty(),
+            first.view, second.view, depth, uniform(3, STYLE4_BLEND_PARAMS, target), FilterMode.LINEAR);
     }
 
     /** Ends the frame: the kept scene is good for this frame only. */
@@ -305,7 +305,7 @@ public final class HandEffects {
             if (uniform != null) {
                 pass.setUniform("HandEffect", uniform);
             }
-            pass.draw(0, pipeline == SYSTEM || pipeline == SYSTEM_COMBINE ? 4 : 3);
+            pass.draw(0, pipeline == STYLE4 || pipeline == STYLE4_COMBINE ? 4 : 3);
         }
     }
 

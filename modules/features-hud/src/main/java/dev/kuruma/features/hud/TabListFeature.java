@@ -24,24 +24,24 @@ public final class TabListFeature extends Feature {
 
     public enum ColorMode { SYNC, CUSTOM }
 
-    public enum Variant { STANDARD, SYSTEM }
+    public enum Variant { STANDARD, STYLE4 }
 
     private static final int OPACITY = 0xAA000000;
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STANDARD);
-    private final GroupSetting friendsGroup = settings().when(() -> !system()).group("friends");
+    private final GroupSetting friendsGroup = settings().when(() -> !style4()).group("friends");
     private final EnumSetting<ColorMode> colorMode = settings().in(friendsGroup)
         .enumValue("friendcolormode", ColorMode.class, ColorMode.SYNC);
     private final ColorSetting friendColor = settings().in(friendsGroup).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("friendcolor", 0xAA2ECC71);
-    private final BooleanSetting highlight = settings().when(this::system).bool("systemhighlight", true);
-    private final BooleanSetting animation = settings().when(this::system).bool("systemanimation", true);
-    private final FloatSetting animationSpeed = settings().when(() -> system() && animation.get())
-        .floating("systemanimationspeed", 2.2f, 1, 10, 1);
-    private final BooleanSetting hideDecoration = settings().when(this::system).bool("hidedecoration", false);
-    private final BooleanSetting numericPing = settings().when(this::system).bool("numericping", false);
-    private final BooleanSetting customColumns = settings().when(this::system).bool("customcolumns", false);
-    private final IntSetting columns = settings().when(() -> system() && customColumns.get()).integer("columns", 4, 1, 10);
+    private final BooleanSetting highlight = settings().when(this::style4).bool("style4highlight", true);
+    private final BooleanSetting animation = settings().when(this::style4).bool("style4animation", true);
+    private final FloatSetting animationSpeed = settings().when(() -> style4() && animation.get())
+        .floating("style4animationspeed", 2.2f, 1, 10, 1);
+    private final BooleanSetting hideDecoration = settings().when(this::style4).bool("hidedecoration", false);
+    private final BooleanSetting numericPing = settings().when(this::style4).bool("numericping", false);
+    private final BooleanSetting customColumns = settings().when(this::style4).bool("customcolumns", false);
+    private final IntSetting columns = settings().when(() -> style4() && customColumns.get()).integer("columns", 4, 1, 10);
     private Overrides overrides;
     private ClientTheme theme;
 
@@ -49,8 +49,8 @@ public final class TabListFeature extends Feature {
         super("tablist", FeatureCategory.HUD);
     }
 
-    private boolean system() {
-        return variant.value() == Variant.SYSTEM;
+    private boolean style4() {
+        return variant.value() == Variant.STYLE4;
     }
 
     @Override
@@ -72,7 +72,7 @@ public final class TabListFeature extends Feature {
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (system()) {
+        if (style4()) {
             overrides.set(OverrideSlots.TAB_FRIEND_BACKGROUND, highlight.get() ? 0x5000FFEA : 0);
             overrides.set(OverrideSlots.TAB_VIEW, new TabView(numericPing.get(), hideDecoration.get(),
                 customColumns.get() ? columns.get() : 0, animation.get() ? animationSpeed.get() : 0));

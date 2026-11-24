@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Writes the pair-kerning table of a Strange face for the render module.
+"""Writes the pair-kerning table of a style 2 face for the render module.
 
-Strange shapes text with HarfBuzz, which reads the font's GPOS pair adjustments. stb_truetype
+style 2 shapes text with HarfBuzz, which reads the font's GPOS pair adjustments. stb_truetype
 cannot read every GPOS layout (Rubik's, for one), so the pairs are taken from HarfBuzz itself, once,
 for every pair of characters the client draws, and shipped next to the font.
 

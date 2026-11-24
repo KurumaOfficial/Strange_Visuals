@@ -4,7 +4,7 @@ import dev.kuruma.render.Argb;
 import dev.kuruma.render.SurfaceLook;
 
 /**
- * The colours of the dock layout (Pulse Visuals' click menu). In the Pulse design they are that
+ * The colours of the dock layout (style 6's click menu). In the style 6 design they are that
  * client's own ({@code ClickGuiColors}); in any other design they are drawn from the design's
  * palette in the same roles, so the layout keeps its light and depth.
  */
@@ -56,7 +56,7 @@ final class DockTones {
     int selection;
 
     void update(MenuPaint paint) {
-        if (paint.look() == SurfaceLook.PULSE) {
+        if (paint.look() == SurfaceLook.STYLE6) {
             surfaceTop = 0xFF111117;
             surfaceBottom = 0xFF0D0D11;
             edgeTop = 0xFF151517;
@@ -132,12 +132,12 @@ final class DockTones {
         return alpha << 24 | color & 0xFFFFFF;
     }
 
-    /** Pulse's colour lerp, alpha included. */
+    /** Style 6's colour lerp, alpha included. */
     static int mix(int from, int to, float t) {
         return Argb.mix(from, to, Math.max(0, Math.min(1, t)));
     }
 
-    /** Pulse's {@code brighter}: every channel raised by {@code amount}, capped. */
+    /** Style 6's {@code brighter}: every channel raised by {@code amount}, capped. */
     static int lift(int color, int amount) {
         if (amount == 0) {
             return color;

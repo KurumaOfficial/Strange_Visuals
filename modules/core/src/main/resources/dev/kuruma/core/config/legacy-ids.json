@@ -1,0 +1,512 @@
+{
+  "_comment": "Ids written before ADR-0085 (numbered style names) and what they are now. Read by LegacyIds; the only place in the code that keeps the old ids.",
+  "styles": {
+    "gui": {
+      "soup": "style1",
+      "strange_legacy": "style2",
+      "strange_beta": "style3",
+      "system": "style4",
+      "linken": "style5",
+      "linken_panel": "style5_panel",
+      "pulse": "style6",
+      "rain": "style7"
+    },
+    "hud": {
+      "soup": "style1",
+      "strange_legacy": "style2",
+      "system": "style4",
+      "linken": "style5",
+      "pulse": "style6",
+      "rain": "style7",
+      "strange_2": "style8",
+      "strange_classic": "style8_classic"
+    }
+  },
+  "clientNames": {
+    "strange_visuals": "alternate"
+  },
+  "settingKeys": {
+    "ambientparticles": {
+      "strangefirefly": "style2firefly",
+      "strangeworld": "style2world",
+      "system": "style4",
+      "systemcolor": "style4color",
+      "systemcount": "style4count",
+      "systemglowalpha": "style4glowalpha",
+      "systemglowsize": "style4glowsize",
+      "systemlifetime": "style4lifetime",
+      "systemmode": "style4mode",
+      "systemradius": "style4radius",
+      "systemsize": "style4size"
+    },
+    "aspectratio": {
+      "linkenratio": "style5ratio"
+    },
+    "blockhighlight": {
+      "linken": "style5",
+      "linkenfill": "style5fill",
+      "linkenfillalpha": "style5fillalpha",
+      "linkenoutlinealpha": "style5outlinealpha",
+      "linkenpalette": "style5palette",
+      "linkenshader": "style5shader",
+      "linkenshaderspeed": "style5shaderspeed",
+      "strange": "style2",
+      "system": "style4",
+      "systemcorner": "style4corner",
+      "systemfill": "style4fill",
+      "systemfillcolor": "style4fillcolor",
+      "systemlinecolor": "style4linecolor",
+      "systemmode": "style4mode",
+      "systemspeed": "style4speed",
+      "systemwidth": "style4width"
+    },
+    "chinahat": {
+      "strange": "style2",
+      "strangealpha": "style2alpha",
+      "strangecolormode": "style2colormode",
+      "strangerotationspeed": "style2rotationspeed"
+    },
+    "crosshair": {
+      "strangeshape": "style2shape"
+    },
+    "fog": {
+      "system": "style4",
+      "systemcolor": "style4color",
+      "systemdensity": "style4density",
+      "systemend": "style4end",
+      "systemstart": "style4start"
+    },
+    "gps": {
+      "strange": "style2",
+      "strangecolor": "style2color",
+      "strangemarkersize": "style2markersize"
+    },
+    "handsshader": {
+      "strange": "style2",
+      "strangemode": "style2mode",
+      "system": "style4",
+      "systemanimate": "style4animate",
+      "systemblendamount": "style4blendamount",
+      "systemblur": "style4blur",
+      "systembrightness": "style4brightness",
+      "systemcolor1": "style4color1",
+      "systemcolor2": "style4color2",
+      "systemdistortion": "style4distortion",
+      "systemdual": "style4dual",
+      "systemedgeradius": "style4edgeradius",
+      "systemeffect": "style4effect",
+      "systemhidehand": "style4hidehand",
+      "systemliquidstrength": "style4liquidstrength",
+      "systemmix": "style4mix",
+      "systemposition": "style4position",
+      "systemsolidstrength": "style4solidstrength",
+      "systemspeed": "style4speed"
+    },
+    "handtweaks": {
+      "linkenmainmodel": "style5mainmodel",
+      "linkenmainscalex": "style5mainscalex",
+      "linkenmainscaley": "style5mainscaley",
+      "linkenmainscalez": "style5mainscalez",
+      "linkenmainx": "style5mainx",
+      "linkenmainy": "style5mainy",
+      "linkenmainz": "style5mainz",
+      "linkenoffmodel": "style5offmodel",
+      "linkenoffscalex": "style5offscalex",
+      "linkenoffscaley": "style5offscaley",
+      "linkenoffscalez": "style5offscalez",
+      "linkenoffx": "style5offx",
+      "linkenoffy": "style5offy",
+      "linkenoffz": "style5offz",
+      "linkenpower": "style5power",
+      "strangesize": "style2size",
+      "strangespeed": "style2speed",
+      "systemleftpitch": "style4leftpitch",
+      "systemleftroll": "style4leftroll",
+      "systemleftsize": "style4leftsize",
+      "systemleftx": "style4leftx",
+      "systemlefty": "style4lefty",
+      "systemleftyaw": "style4leftyaw",
+      "systemleftz": "style4leftz",
+      "systemmainonly": "style4mainonly",
+      "systemmirror": "style4mirror",
+      "systemmodel": "style4model",
+      "systemmodelreset": "style4modelreset",
+      "systemrightpitch": "style4rightpitch",
+      "systemrightroll": "style4rightroll",
+      "systemrightsize": "style4rightsize",
+      "systemrightx": "style4rightx",
+      "systemrighty": "style4righty",
+      "systemrightyaw": "style4rightyaw",
+      "systemrightz": "style4rightz",
+      "systemsmoothing": "style4smoothing",
+      "systemstrength": "style4strength",
+      "systemviewmodel": "style4viewmodel"
+    },
+    "hitboxes": {
+      "strange": "style2",
+      "strangecolor": "style2color",
+      "strangemode": "style2mode",
+      "system": "style4",
+      "systemduration": "style4duration",
+      "systemfade": "style4fade",
+      "systemfriend": "style4friend",
+      "systemhover": "style4hover",
+      "systemhovercolor": "style4hovercolor",
+      "systemimpact": "style4impact",
+      "systemimpactcolor": "style4impactcolor",
+      "systemplayer": "style4player"
+    },
+    "hitbubbles": {
+      "strange": "style2",
+      "strangecolor": "style2color",
+      "strangerender": "style2render",
+      "strangetexture": "style2texture"
+    },
+    "hitparticles": {
+      "strange": "style2",
+      "strangeattack": "style2attack",
+      "strangecolor": "style2color",
+      "strangesize": "style2size",
+      "strangestyle": "style2style",
+      "strangethrow": "style2throw",
+      "strangetype": "style2type",
+      "system": "style4",
+      "systemcolor": "style4color",
+      "systemcount": "style4count",
+      "systemfade": "style4fade",
+      "systemgravity": "style4gravity",
+      "systemlifetime": "style4lifetime",
+      "systemrainbow": "style4rainbow",
+      "systemsize": "style4size",
+      "systemspread": "style4spread"
+    },
+    "jumpcircles": {
+      "strange": "style2",
+      "strangeaccent": "style2accent",
+      "strangecolor": "style2color",
+      "strangeradius": "style2radius",
+      "system": "style4",
+      "systemappear": "style4appear",
+      "systemcount": "style4count",
+      "systemdisappear": "style4disappear",
+      "systemduration": "style4duration",
+      "systemglow": "style4glow",
+      "systemlifetime": "style4lifetime",
+      "systemmode": "style4mode",
+      "systemradius": "style4radius",
+      "systemrainbow": "style4rainbow",
+      "systemsize": "style4size",
+      "systemspeed": "style4speed",
+      "systemstarcolor": "style4starcolor",
+      "systemwavecolor": "style4wavecolor",
+      "systemwidth": "style4width"
+    },
+    "killeffect": {
+      "strange": "style2",
+      "strangeamount": "style2amount",
+      "strangecolor": "style2color",
+      "strangesize": "style2size"
+    },
+    "nofire": {
+      "system": "style4",
+      "systemattackindicator": "style4attackindicator",
+      "systembossbars": "style4bossbars",
+      "systembubbles": "style4bubbles",
+      "systemcleanhud": "style4cleanhud",
+      "systemeffects": "style4effects",
+      "systemfire": "style4fire",
+      "systemhurt": "style4hurt",
+      "systemnausea": "style4nausea",
+      "systemplayerglow": "style4playerglow",
+      "systemprecipitation": "style4precipitation",
+      "systemscoreboard": "style4scoreboard",
+      "systemvignette": "style4vignette",
+      "systemwalkbob": "style4walkbob"
+    },
+    "skycolor": {
+      "linkencolor": "style5color"
+    },
+    "tablist": {
+      "systemanimation": "style4animation",
+      "systemanimationspeed": "style4animationspeed",
+      "systemhighlight": "style4highlight"
+    },
+    "targetrender": {
+      "strange": "style2",
+      "strangecolor": "style2color",
+      "strangecubes": "style2cubes",
+      "strangeghostcount": "style2ghostcount",
+      "strangeghosts": "style2ghosts",
+      "strangemode": "style2mode",
+      "systemcolor": "style4color",
+      "systemfadestart": "style4fadestart",
+      "systemghosts": "style4ghosts",
+      "systemghostspeed": "style4ghostspeed",
+      "systemhitcolor": "style4hitcolor",
+      "systemhitduration": "style4hitduration",
+      "systemhitflash": "style4hitflash",
+      "systemrainbow": "style4rainbow",
+      "systemtexture": "style4texture"
+    },
+    "theme": {
+      "betamenuclose": "style3menuclose",
+      "linkenhud": "style5hud",
+      "linkenhudshape": "style5hudshape",
+      "linkenhudstyle": "style5hudstyle",
+      "systempanelcustom": "style4panelcustom",
+      "systempanels": "style4panels"
+    },
+    "time": {
+      "systemticks": "style4ticks"
+    },
+    "trails": {
+      "strange": "style2",
+      "strangecolor": "style2color",
+      "strangecolors": "style2colors",
+      "strangemode": "style2mode",
+      "systemcolor": "style4color",
+      "systemfadespeed": "style4fadespeed",
+      "systemgravity": "style4gravity",
+      "systemheight": "style4height",
+      "systemlifetime": "style4lifetime",
+      "systemminspeed": "style4minspeed",
+      "systempearls": "style4pearls",
+      "systemrainbow": "style4rainbow",
+      "systemsize": "style4size",
+      "systemspawnrate": "style4spawnrate",
+      "systemspread": "style4spread",
+      "systemtrail": "style4trail"
+    },
+    "zoom": {
+      "linkensmoothness": "style5smoothness",
+      "linkenstrength": "style5strength"
+    }
+  },
+  "settingValues": {
+    "ambientparticles": {
+      "mode": {
+        "SOUPAPI_OLD": "STYLE1_OLD"
+      },
+      "variant": {
+        "SYSTEM": "STYLE4",
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "aspectratio": {
+      "preset": {
+        "SYSTEM": "STYLE4",
+        "LINKEN": "STYLE5"
+      }
+    },
+    "autorespawn": {
+      "variant": {
+        "SYSTEM": "STYLE4"
+      }
+    },
+    "blockhighlight": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2",
+        "SYSTEM": "STYLE4",
+        "LINKEN": "STYLE5"
+      }
+    },
+    "chinahat": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "fakeplayer": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "SYSTEM": "STYLE4"
+      }
+    },
+    "fog": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "SYSTEM": "STYLE4"
+      }
+    },
+    "gps": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "handsshader": {
+      "variant": {
+        "SYSTEM": "STYLE4",
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "handtweaks": {
+      "swingtype": {
+        "SYSTEM_SMOOTH": "STYLE4_SMOOTH",
+        "SYSTEM_PUNCH": "STYLE4_PUNCH",
+        "SYSTEM_SLIDE": "STYLE4_SLIDE",
+        "SYSTEM_SWAG": "STYLE4_SWAG",
+        "SYSTEM_SELF_BACK": "STYLE4_SELF_BACK",
+        "LINKEN_CLASSIC": "STYLE5_CLASSIC",
+        "LINKEN_RIPOSTE": "STYLE5_RIPOSTE",
+        "LINKEN_LUNGE": "STYLE5_LUNGE",
+        "LINKEN_CLEAVE": "STYLE5_CLEAVE",
+        "LINKEN_WHIRL": "STYLE5_WHIRL",
+        "LINKEN_CASCADE": "STYLE5_CASCADE",
+        "LINKEN_ORBIT": "STYLE5_ORBIT",
+        "STRANGE_SMOOTH": "STYLE2_SMOOTH",
+        "STRANGE_SWIPE": "STYLE2_SWIPE",
+        "STRANGE_DOWN": "STYLE2_DOWN"
+      },
+      "viewmodelmode": {
+        "LINKEN": "STYLE5"
+      }
+    },
+    "hitboxes": {
+      "variant": {
+        "SYSTEM": "STYLE4",
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "hitbubbles": {
+      "bubblestyle": {
+        "SOUP": "STYLE1"
+      },
+      "variant": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "hitparticles": {
+      "mode": {
+        "SOUPAPI_OLD": "STYLE1_OLD"
+      },
+      "variant": {
+        "SYSTEM": "STYLE4",
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2",
+        "STRANGE_SLASH": "STYLE2_SLASH"
+      }
+    },
+    "hitsounds": {
+      "soundtype": {
+        "STRANGE_RANDOM": "STYLE2_RANDOM",
+        "STRANGE_FILE": "STYLE2_FILE",
+        "STRANGE_HIT_1": "STYLE2_HIT_1",
+        "STRANGE_HIT_2": "STYLE2_HIT_2",
+        "STRANGE_HIT_3": "STYLE2_HIT_3",
+        "STRANGE_HIT_4": "STYLE2_HIT_4",
+        "STRANGE_HIT_5": "STYLE2_HIT_5"
+      }
+    },
+    "jumpcircles": {
+      "circlestyle": {
+        "SOUP": "STYLE1"
+      },
+      "variant": {
+        "SYSTEM": "STYLE4",
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "killeffect": {
+      "mode": {
+        "SOUPAPI_OLD": "STYLE1_OLD"
+      },
+      "variant": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "modulesounds": {
+      "variant": {
+        "SYSTEM": "STYLE4"
+      }
+    },
+    "nofire": {
+      "variant": {
+        "SYSTEM": "STYLE4"
+      }
+    },
+    "skycolor": {
+      "preset": {
+        "LINKEN": "STYLE5"
+      }
+    },
+    "tablist": {
+      "variant": {
+        "SYSTEM": "STYLE4"
+      }
+    },
+    "targethud": {
+      "particlemode": {
+        "SOUPAPI_OLD": "STYLE1_OLD"
+      }
+    },
+    "targetrender": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "SYSTEM": "STYLE4",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "theme": {
+      "guidesign": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2",
+        "SYSTEM": "STYLE4",
+        "LINKEN": "STYLE5",
+        "PULSE": "STYLE6",
+        "RAIN": "STYLE7"
+      },
+      "huddesign": {
+        "SOUP": "STYLE1",
+        "STRANGE": "STYLE2",
+        "SYSTEM": "STYLE4",
+        "LINKEN": "STYLE5",
+        "PULSE": "STYLE6",
+        "RAIN": "STYLE7"
+      },
+      "thememode": {
+        "SYSTEM": "OS"
+      },
+      "clientname": {
+        "strange_visuals": "alternate"
+      }
+    },
+    "time": {
+      "preset": {
+        "SYSTEM": "STYLE4",
+        "LINKEN_SUNSET": "STYLE5_SUNSET",
+        "LINKEN_NIGHT": "STYLE5_NIGHT"
+      }
+    },
+    "totemparticles": {
+      "mode": {
+        "SOUPAPI_OLD": "STYLE1_OLD"
+      }
+    },
+    "trails": {
+      "variant": {
+        "SOUP": "STYLE1",
+        "SYSTEM": "STYLE4",
+        "STRANGE": "STYLE2"
+      }
+    },
+    "trinket": {
+      "particlemode": {
+        "SOUPAPI_OLD": "STYLE1_OLD"
+      }
+    },
+    "zoom": {
+      "mode": {
+        "SYSTEM": "STYLE4",
+        "LINKEN": "STYLE5"
+      }
+    }
+  }
+}

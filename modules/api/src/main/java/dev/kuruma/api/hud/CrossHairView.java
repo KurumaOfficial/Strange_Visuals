@@ -2,24 +2,24 @@ package dev.kuruma.api.hud;
 
 /**
  * The crosshair drawn in place of vanilla's: a cross, a blob that stretches over entities and
- * squashes on a hit, or a ring filling with the attack strength; or one of Strange Visuals' custom
+ * squashes on a hit, or a ring filling with the attack strength; or one of style 2's custom
  * crosshair shapes - lines, a dot, a circle, brackets - that light up over a target, before a
  * critical hit and on a hit. It shows where vanilla's would.
  */
 public interface CrossHairView extends HudView {
 
-    /** The first three are SOUP's, the rest Strange Visuals'. */
+    /** The first three are style 1's, the rest style 2'. */
     enum Style {
         CROSS, BLOB, RING, LINES, DOT, CIRCLE, BRACKETS;
 
-        /** Whether this is one of Strange Visuals' shapes, drawn by {@link #shape()}. */
-        public boolean strange() {
+        /** Whether this is one of style 2's shapes, drawn by {@link #shape()}. */
+        public boolean style2() {
             return ordinal() >= LINES.ordinal();
         }
     }
 
     /**
-     * A Strange Visuals shape as set: its size (line or bracket length, dot size, circle radius),
+     * A style 2 shape as set: its size (line or bracket length, dot size, circle radius),
      * line thickness, gap from the centre, centre dot, and whether it spreads while the attack
      * recharges; then the opacity (0-255), black rim, the target and hit highlights and the colours.
      */
@@ -27,7 +27,7 @@ public interface CrossHairView extends HudView {
                  boolean targetHighlight, boolean hitMarker, int color, int targetColor, int critColor, int hitColor) {
     }
 
-    /** The Strange Visuals shape's values; read only when {@link Style#strange()}. */
+    /** The style 2 shape's values; read only when {@link Style#style2()}. */
     Shape shape();
 
     /** Whether the crosshair is over a living entity other than the player. */
@@ -36,7 +36,7 @@ public interface CrossHairView extends HudView {
     /** Whether an attack now would be a critical hit on the entity under the crosshair. */
     boolean critReady();
 
-    /** The attack strength as the Strange shapes read it, at half a tick, 0..1. */
+    /** The attack strength as the style 2 shapes read it, at half a tick, 0..1. */
     float attackCharge();
 
     /** When the player's attack last landed, by {@link System#currentTimeMillis()}; 0 before any. */

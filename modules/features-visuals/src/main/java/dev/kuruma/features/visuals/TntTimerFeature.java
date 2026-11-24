@@ -15,9 +15,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pulse's TNT Timer: the seconds left on a primed TNT's fuse, pulsing faster and turning red over
- * the last four seconds (Pulse: rate 2 + 6d Hz, swell 0.08 + 0.22d, red (255, 255(1 - d), 255(1 - d))
- * with d the danger). Pulse shows it once at the bottom of the screen for every TNT within 8 blocks,
+ * Style 6's TNT Timer: the seconds left on a primed TNT's fuse, pulsing faster and turning red over
+ * the last four seconds (style 6: rate 2 + 6d Hz, swell 0.08 + 0.22d, red (255, 255(1 - d), 255(1 - d))
+ * with d the danger). Style 6 shows it once at the bottom of the screen for every TNT within 8 blocks,
  * walls or not; here each label stands over its own TNT, only while the TNT is in plain sight and at
  * most 20 blocks away, so it reveals nothing hidden.
  */
@@ -58,7 +58,7 @@ public final class TntTimerFeature extends Feature implements WorldRender.Listen
         return 1 - Math.min(Math.max(seconds, 0), 4) / 4;
     }
 
-    /** The label's colour at {@code danger}, as Pulse tints its timer. */
+    /** The label's colour at {@code danger}, as style 6 tints its timer. */
     static int color(float danger) {
         int fade = Math.round(255 * (1 - danger));
         return 0xFF000000 | 255 << 16 | fade << 8 | fade;

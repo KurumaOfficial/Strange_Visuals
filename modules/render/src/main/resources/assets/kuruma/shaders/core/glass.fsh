@@ -1,6 +1,6 @@
 #version 330
 
-// Kuruma glass: Strange Visuals' liquid glass in a mask - the blurred scene, its saturation set,
+// Kuruma glass: style 2's liquid glass in a mask - the blurred scene, its saturation set,
 // tinted, brightened a little, a glow along the mask's edge, and the blur bent by the mask's slope
 // with a soft highlight along its upper edge.
 

@@ -94,9 +94,9 @@ final class ShapeElement implements GuiElementRenderState {
         return bounds != null;
     }
 
-    /** Switches the box just set to one of the Strange Legacy edge modes of {@link ShapeFormat}. */
-    void mode(int strangeMode) {
-        this.mode = ShapeFormat.modeComponent(strangeMode);
+    /** Switches the box just set to one of the style 2 edge modes of {@link ShapeFormat}. */
+    void mode(int style2Mode) {
+        this.mode = ShapeFormat.modeComponent(style2Mode);
     }
 
     @Override

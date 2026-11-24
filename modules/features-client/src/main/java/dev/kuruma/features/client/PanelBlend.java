@@ -1,10 +1,10 @@
 package dev.kuruma.features.client;
 
-import dev.kuruma.api.anim.SystemCurves;
+import dev.kuruma.api.anim.Style4Curves;
 import dev.kuruma.api.client.PanelTheme;
 
 /**
- * The System style's change of panel theme, blended as the reference blends it.
+ * The style 4 style's change of panel theme, blended as the reference blends it.
  *
  * <p>Each new millisecond in which the look is read, the shown colours move towards the theme's by
  * a fraction that grows from 0 to 1 over four seconds along an ease-in-out cubic curve, so a change
@@ -56,7 +56,7 @@ final class PanelBlend {
         float fraction = 1.0f;
         if (blending) {
             long elapsed = now - start;
-            fraction = SystemCurves.easeInOutCubic(Math.min(1.0f, (float) elapsed / DURATION_MILLIS));
+            fraction = Style4Curves.easeInOutCubic(Math.min(1.0f, (float) elapsed / DURATION_MILLIS));
             if (elapsed >= DURATION_MILLIS) {
                 blending = false;
                 fraction = 1.0f;

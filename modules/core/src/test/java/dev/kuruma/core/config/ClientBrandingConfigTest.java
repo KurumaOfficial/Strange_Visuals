@@ -18,13 +18,13 @@ class ClientBrandingConfigTest {
 
     @Test
     void firstLaunchCreatesAnEditableFileWithBothBuiltInOptions() throws Exception {
-        ClientBrandingConfig branding = new ClientBrandingConfig(directory);
+        ClientBrandingConfig branding = new ClientBrandingConfig(directory, key -> key.equals("client.name.alternate") ? "Alt" : key);
 
         assertEquals("[]", Files.readString(directory.resolve(ClientBrandingConfig.FILE_NAME)).strip());
         assertEquals("Kuruma", branding.name());
-        assertEquals(List.of("kuruma", "strange_visuals"), branding.options().stream().map(SelectOption::id).toList());
-        branding.select("strange_visuals");
-        assertEquals("Strange", branding.name());
+        assertEquals(List.of("kuruma", "alternate"), branding.options().stream().map(SelectOption::id).toList());
+        branding.select("alternate");
+        assertEquals("Alt", branding.name());
     }
 
     @Test
@@ -40,7 +40,7 @@ class ClientBrandingConfigTest {
               {"id":"multi_line","name":"First\\nSecond"}
             ]
             """);
-        ClientBrandingConfig branding = new ClientBrandingConfig(directory);
+        ClientBrandingConfig branding = new ClientBrandingConfig(directory, key -> key.equals("client.name.alternate") ? "Alt" : key);
         AtomicInteger writes = new AtomicInteger();
         branding.listen(writes::incrementAndGet);
         branding.select("sample");
@@ -49,18 +49,18 @@ class ClientBrandingConfigTest {
 
         assertEquals(1, writes.get());
         assertEquals("Мой клиент", branding.name());
-        assertEquals(List.of("kuruma", "strange_visuals", "sample"),
+        assertEquals(List.of("kuruma", "alternate", "sample"),
             branding.options().stream().map(SelectOption::id).toList());
         assertEquals("Мой клиент", branding.options().getLast().displayName(key -> "Translation"));
         JsonObject saved = new JsonObject();
         branding.write(saved);
         Files.writeString(file, "[{\"id\":\"sample\",\"name\":\"Renamed\"}]");
-        ClientBrandingConfig restarted = new ClientBrandingConfig(directory);
+        ClientBrandingConfig restarted = new ClientBrandingConfig(directory, key -> key.equals("client.name.alternate") ? "Alt" : key);
         restarted.read(saved);
         assertEquals("Renamed", restarted.name());
 
         Files.writeString(file, "[]");
-        ClientBrandingConfig removed = new ClientBrandingConfig(directory);
+        ClientBrandingConfig removed = new ClientBrandingConfig(directory, key -> key.equals("client.name.alternate") ? "Alt" : key);
         removed.read(saved);
         assertEquals("Kuruma", removed.name());
     }
@@ -69,7 +69,7 @@ class ClientBrandingConfigTest {
     void brokenJsonKeepsBuiltInsAndLeavesTheFileForTheUser() throws Exception {
         Path file = directory.resolve(ClientBrandingConfig.FILE_NAME);
         Files.writeString(file, "[");
-        ClientBrandingConfig branding = new ClientBrandingConfig(directory);
+        ClientBrandingConfig branding = new ClientBrandingConfig(directory, key -> key.equals("client.name.alternate") ? "Alt" : key);
 
         assertEquals("[", Files.readString(file));
         assertEquals(2, branding.options().size());

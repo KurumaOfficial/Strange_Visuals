@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pulse's Arrow Nametag: the name of a renamed arrow stuck in the ground, as a vanilla name label
- * at the arrow's height. Pulse hands the name to the vanilla label, which also shows faintly through
+ * Style 6's Arrow Nametag: the name of a renamed arrow stuck in the ground, as a vanilla name label
+ * at the arrow's height. Style 6 hands the name to the vanilla label, which also shows faintly through
  * walls up to 64 blocks; here the label is drawn only where it is in plain view (depth-tested, no
  * see-through pass) and no further than the range, at most 20 blocks.
  */

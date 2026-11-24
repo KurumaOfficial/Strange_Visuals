@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * The chat screen is where HUD elements are dragged, as in SOUP, and where the chat translator's
+ * The chat screen is where HUD elements are dragged, as in style 1, and where the chat translator's
  * bar sits over the chat line ({@link dev.kuruma.api.client.ChatTranslation}).
  */
 @Mixin(ChatScreen.class)

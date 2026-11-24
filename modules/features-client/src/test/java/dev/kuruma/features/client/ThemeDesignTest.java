@@ -19,31 +19,31 @@ class ThemeDesignTest {
 
         assertEquals(DesignPreset.NATIVE, theme.guiDesign());
         assertEquals(DesignPreset.NATIVE, theme.hudDesign());
-        choose(theme, "guidesign", DesignPreset.SYSTEM);
-        choose(theme, "huddesign", DesignPreset.STRANGE);
+        choose(theme, "guidesign", DesignPreset.STYLE4);
+        choose(theme, "huddesign", DesignPreset.STYLE2);
 
-        assertEquals(DesignPreset.SYSTEM, theme.guiDesign());
-        assertEquals(DesignPreset.STRANGE, theme.hudDesign());
+        assertEquals(DesignPreset.STYLE4, theme.guiDesign());
+        assertEquals(DesignPreset.STYLE2, theme.hudDesign());
         assertSame(palette, theme.palette());
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    void linkenHudLookShowsForTheLinkenDesignAndKeepsItsChoice() {
+    void style5HudLookShowsForTheStyle5DesignAndKeepsItsChoice() {
         ThemeFeature theme = new ThemeFeature();
-        assertEquals(ClientTheme.LinkenHudVariant.CARD, theme.linkenHudVariant());
-        assertEquals(ClientTheme.LinkenHudShape.ROUNDED, theme.linkenHudShape());
-        assertFalse(theme.setting("linkenhud").orElseThrow().isVisible());
+        assertEquals(ClientTheme.Style5HudVariant.CARD, theme.style5HudVariant());
+        assertEquals(ClientTheme.Style5HudShape.ROUNDED, theme.style5HudShape());
+        assertFalse(theme.setting("style5hud").orElseThrow().isVisible());
 
-        choose(theme, "huddesign", DesignPreset.LINKEN);
-        assertTrue(theme.setting("linkenhud").orElseThrow().isVisible());
-        ((EnumSetting<ClientTheme.LinkenHudVariant>) theme.setting("linkenhudstyle").orElseThrow())
-            .set(ClientTheme.LinkenHudVariant.NEON);
-        ((EnumSetting<ClientTheme.LinkenHudShape>) theme.setting("linkenhudshape").orElseThrow())
-            .set(ClientTheme.LinkenHudShape.PILL);
+        choose(theme, "huddesign", DesignPreset.STYLE5);
+        assertTrue(theme.setting("style5hud").orElseThrow().isVisible());
+        ((EnumSetting<ClientTheme.Style5HudVariant>) theme.setting("style5hudstyle").orElseThrow())
+            .set(ClientTheme.Style5HudVariant.NEON);
+        ((EnumSetting<ClientTheme.Style5HudShape>) theme.setting("style5hudshape").orElseThrow())
+            .set(ClientTheme.Style5HudShape.PILL);
 
-        assertEquals(ClientTheme.LinkenHudVariant.NEON, theme.linkenHudVariant());
-        assertEquals(ClientTheme.LinkenHudShape.PILL, theme.linkenHudShape());
+        assertEquals(ClientTheme.Style5HudVariant.NEON, theme.style5HudVariant());
+        assertEquals(ClientTheme.Style5HudShape.PILL, theme.style5HudShape());
     }
 
     @SuppressWarnings("unchecked")

@@ -9,7 +9,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import java.util.function.Consumer;
 
 /**
- * Strange Visuals' Item Physics: dropped items stop bobbing and turning and lie flat on the ground
+ * Style 2's Item Physics: dropped items stop bobbing and turning and lie flat on the ground
  * at a smaller scale; in the air they spin flat.
  */
 public final class ItemPhysicsFeature extends Feature {

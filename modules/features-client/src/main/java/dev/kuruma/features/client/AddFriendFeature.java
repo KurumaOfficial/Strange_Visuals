@@ -17,7 +17,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Strange Visuals' "Добавить друга": a press of its key (the middle mouse button by default) with
+ * Style 2's "Добавить друга": a press of its key (the middle mouse button by default) with
  * the crosshair on a player makes them a friend, or no longer one, says so in the chat ("Friend -
  * name added :)", the name green, or "removed :(", the name red) and plays the reference's sound at
  * half volume. Presses closer than 200 ms to the last one that acted are ignored, as there.

@@ -112,8 +112,8 @@ public final class CompositionRoot {
     static final String CONFIG_FILE = "client.json";
     static final String GUI_SURFACE = "gui";
     static final String HUD_SURFACE = "hud";
-    static final String PREFERRED_GUI_STYLE = "soup";
-    static final String PREFERRED_HUD_STYLE = "soup";
+    static final String PREFERRED_GUI_STYLE = "style1";
+    static final String PREFERRED_HUD_STYLE = "style1";
 
     private static final long IO_TERMINATION_SECONDS = 5;
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/core");
@@ -223,7 +223,8 @@ public final class CompositionRoot {
                     }
                 }));
             services.register(ServerTimeUpdates.class, serverTicks);
-            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory);
+            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory,
+                key -> services.require(LocalizationService.class).get(key));
             services.register(ClientBranding.class, branding);
             config.addSection(branding);
             ThemeHost themeHost = new ThemeHost();
@@ -294,7 +295,7 @@ public final class CompositionRoot {
         return entries;
     }
 
-    /** The toggle sound the toggle-sound override asks for, SOUP's when nothing overrides it. */
+    /** The toggle sound the toggle-sound override asks for, style 1's when nothing overrides it. */
     private static void playToggleSound(ServiceRegistry services, boolean enabled) {
         Sounds sounds = services.require(Sounds.class);
         if (sounds.playInterface(enabled ? InterfaceEvent.MODULE_ENABLE : InterfaceEvent.MODULE_DISABLE)) {

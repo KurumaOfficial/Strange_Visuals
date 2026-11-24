@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
- * Strange Visuals' Auto Run: sprints whenever the player walks forward - not while sneaking,
+ * Style 2's Auto Run: sprints whenever the player walks forward - not while sneaking,
  * using an item or walking into a wall.
  */
 public final class AutoRunFeature extends Feature {

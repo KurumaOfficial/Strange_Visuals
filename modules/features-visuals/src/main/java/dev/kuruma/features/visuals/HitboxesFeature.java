@@ -1,6 +1,6 @@
 package dev.kuruma.features.visuals;
 
-import dev.kuruma.api.anim.StrangeShaderTheme;
+import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
@@ -30,8 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * the accent or a chosen colour, filled faintly, outlined, or both, reddening as a living entity is
  * hurt, with an optional red square at eye height.
  *
- * <p>Or Strange Visuals' Boxes ({@link StrangeBoxes}), shown whether or not the hitbox view is on, as
- * in Strange: boxes and glows round the players and mobs in range that the camera sees (ADR-0025).
+ * <p>Or style 2's Boxes ({@link Style2Boxes}), shown whether or not the hitbox view is on, as
+ * in style 2: boxes and glows round the players and mobs in range that the camera sees (ADR-0025).
  */
 public final class HitboxesFeature extends Feature implements WorldRender.Listener, dev.kuruma.api.client.Attacks.Listener, PlayerBones {
 
@@ -41,59 +41,59 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     private static final float LINE_WIDTH = 2;
 
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { STYLE1, STYLE2, STYLE4 }
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final java.util.function.BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
-    private final java.util.function.BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
-    private final GroupSetting renderGroup = settings().when(soup).group("render");
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
+    private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
+    private final GroupSetting renderGroup = settings().when(style1).group("render");
     private final EnumSetting<Mode> mode = settings().in(renderGroup).enumValue("rendermode", Mode.class, Mode.BOTH);
     private final BooleanSetting eyes = settings().in(renderGroup).bool("eyesline", false);
-    private final GroupSetting colors = settings().when(soup).group("colors");
+    private final GroupSetting colors = settings().when(style1).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final ColorSetting color = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("color", 0xFFFFFFFF);
     private final ColorSetting friendColor = settings().in(colors).when(() -> colorMode.value() == ColorMode.CUSTOM)
         .color("friendcolor", 0xFF00FF00);
-    // Strange Visuals' Boxes, with its defaults.
-    private final GroupSetting strangeGroup = settings().when(strange).group("strange");
-    private final EnumSetting<StrangeBoxes.Mode> strangeMode = settings().in(strangeGroup)
-        .enumValue("strangemode", StrangeBoxes.Mode.class, StrangeBoxes.Mode.BOTH);
-    private final dev.kuruma.api.setting.MultiSelectSetting<StrangeBoxes.Targets> targets = settings().in(strangeGroup)
-        .multiSelect("targets", StrangeBoxes.Targets.class, java.util.List.of(StrangeBoxes.Targets.values()),
-            java.util.List.of(StrangeBoxes.Targets.values()));
-    private final EnumSetting<StrangeBoxes.Style> style = settings().in(strangeGroup)
-        .enumValue("style", StrangeBoxes.Style.class, StrangeBoxes.Style.DEFAULT);
-    private final java.util.function.BooleanSupplier themed = () -> style.value() == StrangeBoxes.Style.THEME;
-    private final EnumSetting<StrangeShaderTheme> shaderTheme = settings().in(strangeGroup).when(themed)
-        .enumValue("shadertheme", StrangeShaderTheme.class, StrangeShaderTheme.COSMOS);
-    private final BooleanSetting shaderFill = settings().in(strangeGroup).when(themed).bool("shaderfill", false);
-    private final BooleanSetting friendShader = settings().in(strangeGroup).when(themed).bool("friendshader", true);
-    private final EnumSetting<StrangeShaderTheme> friendTheme = settings().in(strangeGroup)
+    // Style 2's Boxes, with its defaults.
+    private final GroupSetting style2Group = settings().when(style2).group("style2");
+    private final EnumSetting<Style2Boxes.Mode> style2Mode = settings().in(style2Group)
+        .enumValue("style2mode", Style2Boxes.Mode.class, Style2Boxes.Mode.BOTH);
+    private final dev.kuruma.api.setting.MultiSelectSetting<Style2Boxes.Targets> targets = settings().in(style2Group)
+        .multiSelect("targets", Style2Boxes.Targets.class, java.util.List.of(Style2Boxes.Targets.values()),
+            java.util.List.of(Style2Boxes.Targets.values()));
+    private final EnumSetting<Style2Boxes.Style> style = settings().in(style2Group)
+        .enumValue("style", Style2Boxes.Style.class, Style2Boxes.Style.DEFAULT);
+    private final java.util.function.BooleanSupplier themed = () -> style.value() == Style2Boxes.Style.THEME;
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().in(style2Group).when(themed)
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final BooleanSetting shaderFill = settings().in(style2Group).when(themed).bool("shaderfill", false);
+    private final BooleanSetting friendShader = settings().in(style2Group).when(themed).bool("friendshader", true);
+    private final EnumSetting<Style2ShaderTheme> friendTheme = settings().in(style2Group)
         .when(() -> themed.getAsBoolean() && friendShader.get())
-        .enumValue("friendshadertheme", StrangeShaderTheme.class, StrangeShaderTheme.AURORA);
-    private final ColorSetting strangeColor = settings().in(strangeGroup).color("strangecolor", 0xFF83A6E8);
-    private final BooleanSetting hitColorize = settings().in(strangeGroup).bool("hitcolorize", true);
-    private final ColorSetting hitColor = settings().in(strangeGroup).when(hitColorize::get).color("hitcolor", 0xFFFF6E6E);
-    private final dev.kuruma.api.setting.FloatSetting range = settings().in(strangeGroup).floating("range", 20, 8, 20);
-    private final dev.kuruma.api.setting.FloatSetting glowSize = settings().in(strangeGroup)
-        .when(() -> strangeMode.value() != StrangeBoxes.Mode.BOX).floating("glowsize", 1.0f, 0.5f, 2.5f);
-    private final StrangeBoxes strangeBoxes = new StrangeBoxes();
-    private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
-    private final ColorSetting systemPlayer = settings().in(systemGroup).color("systemplayer", 0xFFFFFFFF);
-    private final ColorSetting systemFriend = settings().in(systemGroup).color("systemfriend", 0xFF00FF00);
-    private final BooleanSetting systemHover = settings().in(systemGroup).bool("systemhover", false);
-    private final ColorSetting systemHoverColor = settings().in(systemGroup).when(systemHover::get)
-        .color("systemhovercolor", 0xFF00FFFF);
-    private final BooleanSetting systemImpact = settings().in(systemGroup).bool("systemimpact", false);
-    private final ColorSetting systemImpactColor = settings().in(systemGroup).when(systemImpact::get)
-        .color("systemimpactcolor", 0xFFFF0000);
-    private final FloatSetting systemDuration = settings().in(systemGroup).when(systemImpact::get)
-        .steppedFloat("systemduration", 800f, 200f, 2000f, 50f);
-    private final FloatSetting systemFade = settings().in(systemGroup).when(systemImpact::get)
-        .steppedFloat("systemfade", 50f, 20f, 80f, 5f);
-    private final SystemHitboxes systemBoxes = new SystemHitboxes();
-    private final PlayerMarkers playerMarkers = new PlayerMarkers(settings(), () -> variant.value() == Variant.SYSTEM);
+        .enumValue("friendshadertheme", Style2ShaderTheme.class, Style2ShaderTheme.AURORA);
+    private final ColorSetting style2Color = settings().in(style2Group).color("style2color", 0xFF83A6E8);
+    private final BooleanSetting hitColorize = settings().in(style2Group).bool("hitcolorize", true);
+    private final ColorSetting hitColor = settings().in(style2Group).when(hitColorize::get).color("hitcolor", 0xFFFF6E6E);
+    private final dev.kuruma.api.setting.FloatSetting range = settings().in(style2Group).floating("range", 20, 8, 20);
+    private final dev.kuruma.api.setting.FloatSetting glowSize = settings().in(style2Group)
+        .when(() -> style2Mode.value() != Style2Boxes.Mode.BOX).floating("glowsize", 1.0f, 0.5f, 2.5f);
+    private final Style2Boxes style2Boxes = new Style2Boxes();
+    private final GroupSetting style4Group = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
+    private final ColorSetting style4Player = settings().in(style4Group).color("style4player", 0xFFFFFFFF);
+    private final ColorSetting style4Friend = settings().in(style4Group).color("style4friend", 0xFF00FF00);
+    private final BooleanSetting style4Hover = settings().in(style4Group).bool("style4hover", false);
+    private final ColorSetting style4HoverColor = settings().in(style4Group).when(style4Hover::get)
+        .color("style4hovercolor", 0xFF00FFFF);
+    private final BooleanSetting style4Impact = settings().in(style4Group).bool("style4impact", false);
+    private final ColorSetting style4ImpactColor = settings().in(style4Group).when(style4Impact::get)
+        .color("style4impactcolor", 0xFFFF0000);
+    private final FloatSetting style4Duration = settings().in(style4Group).when(style4Impact::get)
+        .steppedFloat("style4duration", 800f, 200f, 2000f, 50f);
+    private final FloatSetting style4Fade = settings().in(style4Group).when(style4Impact::get)
+        .steppedFloat("style4fade", 50f, 20f, 80f, 5f);
+    private final Style4Hitboxes style4Boxes = new Style4Hitboxes();
+    private final PlayerMarkers playerMarkers = new PlayerMarkers(settings(), () -> variant.value() == Variant.STYLE4);
     private dev.kuruma.api.client.Attacks attacks;
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
     private final java.util.List<AABB> boxes = new java.util.ArrayList<>();
@@ -132,8 +132,8 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
             attacks.removeListener(this);
         }
         attacks = null;
-        strangeBoxes.reset();
-        systemBoxes.clear();
+        style2Boxes.reset();
+        style4Boxes.clear();
         Minecraft.getInstance().execute(PlayerBoneEffect::release);
         world = null;
         overrides = null;
@@ -145,13 +145,13 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     @Override
     public void landed(dev.kuruma.api.client.Attacks.Hit hit) {
-        if (variant.value() == Variant.SYSTEM) {
+        if (variant.value() == Variant.STYLE4) {
             Minecraft minecraft = Minecraft.getInstance();
-            if (debugEnabled(minecraft) && !minecraft.showOnlyReducedInfo() && systemImpact.get()) {
-                systemBoxes.hit(hit.target(), systemDuration.get(), systemFade.get() / 100f);
+            if (debugEnabled(minecraft) && !minecraft.showOnlyReducedInfo() && style4Impact.get()) {
+                style4Boxes.hit(hit.target(), style4Duration.get(), style4Fade.get() / 100f);
             }
         } else {
-            strangeBoxes.hit(hit.target());
+            style2Boxes.hit(hit.target());
         }
     }
 
@@ -159,10 +159,10 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean debug = debugEnabled(minecraft);
-        if (variant.value() == Variant.SYSTEM && (debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
-            systemBoxes.tick(minecraft, debug && systemHover.get(), debug && systemImpact.get(), systemDuration.get());
+        if (variant.value() == Variant.STYLE4 && (debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
+            style4Boxes.tick(minecraft, debug && style4Hover.get(), debug && style4Impact.get(), style4Duration.get());
         } else {
-            systemBoxes.clear();
+            style4Boxes.clear();
         }
     }
 
@@ -173,7 +173,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         }
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
-        return !minecraft.showOnlyReducedInfo() && systemBoxes.sees(minecraft, entity)
+        return !minecraft.showOnlyReducedInfo() && style4Boxes.sees(minecraft, entity)
             && playerMarkers.allows(minecraft, entity, friends)
             ? playerMarkers.color() : 0;
     }
@@ -185,20 +185,20 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     @Override
     public void render(WorldRender.Context context) {
-        if (strange.getAsBoolean()) {
+        if (style2.getAsBoolean()) {
             boolean limited = dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides).limitEntityEsp();
-            strangeBoxes.render(context, new StrangeBoxes.Look(strangeMode.value(), targets.contains(StrangeBoxes.Targets.PLAYERS),
-                targets.contains(StrangeBoxes.Targets.MOBS), style.value(), shaderTheme.value(), shaderFill.get(),
-                friendShader.get() ? friendTheme.value() : null, strangeColor.get(), hitColorize.get(), hitColor.get(), range.get(),
+            style2Boxes.render(context, new Style2Boxes.Look(style2Mode.value(), targets.contains(Style2Boxes.Targets.PLAYERS),
+                targets.contains(Style2Boxes.Targets.MOBS), style.value(), shaderTheme.value(), shaderFill.get(),
+                friendShader.get() ? friendTheme.value() : null, style2Color.get(), hitColorize.get(), hitColor.get(), range.get(),
                 glowSize.get(), limited), friends::isFriend);
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         boolean debug = debugEnabled(minecraft);
-        if (variant.value() == Variant.SYSTEM) {
+        if (variant.value() == Variant.STYLE4) {
             if ((debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
-                systemBoxes.render(minecraft, context, friends, systemPlayer.get(), systemFriend.get(),
-                    systemHoverColor.get(), systemImpactColor.get(), systemDuration.get(), systemFade.get() / 100f,
+                style4Boxes.render(minecraft, context, friends, style4Player.get(), style4Friend.get(),
+                    style4HoverColor.get(), style4ImpactColor.get(), style4Duration.get(), style4Fade.get() / 100f,
                     debug, playerMarkers);
             }
             return;

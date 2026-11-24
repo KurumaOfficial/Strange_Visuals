@@ -33,11 +33,11 @@ import net.minecraft.world.item.Items;
  * <p>The damage is the player's own attack-damage attribute (weapon, Strength and Weakness), where
  * the reference kept a table of tools; the copy has an id no server hands out, and a UUID of its
  * own (1.21.11 does not draw a second entity with the player's) while wearing the player's skin.
- * The System variant is a display-only snapshot of the player's pose and equipment.
+ * The style 4 variant is a display-only snapshot of the player's pose and equipment.
  */
 public final class FakePlayerFeature extends Feature implements Attacks.Listener {
 
-    enum Variant { SOUP, SYSTEM }
+    enum Variant { STYLE1, STYLE4 }
 
     public enum Armor {
         HELMET(EquipmentSlot.HEAD, Items.NETHERITE_HELMET), CHESTPLATE(EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE),
@@ -54,8 +54,8 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
 
     private static final int FAKE_ID = Integer.MIN_VALUE + 1;
 
-    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
-    private final java.util.function.BooleanSupplier training = () -> variant.value() == Variant.SOUP;
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final java.util.function.BooleanSupplier training = () -> variant.value() == Variant.STYLE1;
     private final BooleanSetting autoTotem = settings().when(training).bool("autototem", false);
     private final BooleanSetting regen = settings().when(training).bool("regen", true);
     private final BooleanSetting invisibility = settings().when(training).bool("invisibility", false);
@@ -108,7 +108,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         destroy();
         // A UUID of its own: the level keeps one entity per UUID and would not draw a second one.
         // The skin and the shown skin layers are still the player's.
-        boolean snapshot = variant.value() == Variant.SYSTEM;
+        boolean snapshot = variant.value() == Variant.STYLE4;
         String name = snapshot ? "System" : "[Fake]";
         fake = new RemotePlayer(minecraft.level, new GameProfile(java.util.UUID.randomUUID(), name)) {
             @Override

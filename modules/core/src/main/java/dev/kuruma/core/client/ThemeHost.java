@@ -60,13 +60,13 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
-    public LinkenHudVariant linkenHudVariant() {
-        return current.linkenHudVariant();
+    public Style5HudVariant style5HudVariant() {
+        return current.style5HudVariant();
     }
 
     @Override
-    public LinkenHudShape linkenHudShape() {
-        return current.linkenHudShape();
+    public Style5HudShape style5HudShape() {
+        return current.style5HudShape();
     }
 
     @Override

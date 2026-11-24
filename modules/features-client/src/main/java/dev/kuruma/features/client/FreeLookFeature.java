@@ -14,7 +14,7 @@ import net.minecraft.client.player.LocalPlayer;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Strange Visuals' Free Look: while the key is held the camera looks around on its own and, if
+ * Style 2's Free Look: while the key is held the camera looks around on its own and, if
  * chosen, switches to third person; walking keys turn the player to the way the camera faces.
  */
 public final class FreeLookFeature extends Feature implements FreeLookCamera {

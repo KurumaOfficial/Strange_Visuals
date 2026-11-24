@@ -1,0 +1,305 @@
+{
+ "schemaVersion": 9,
+ "styles": {},
+ "features": {
+  "ambientparticles": {
+   "settings": {
+    "strangefirefly": 0,
+    "strangeworld": 1,
+    "system": 2,
+    "systemcolor": 3,
+    "systemcount": 4,
+    "systemglowalpha": 5,
+    "systemglowsize": 6,
+    "systemlifetime": 7,
+    "systemmode": 8,
+    "systemradius": 9,
+    "systemsize": 10
+   }
+  },
+  "aspectratio": {
+   "settings": {
+    "linkenratio": 0
+   }
+  },
+  "blockhighlight": {
+   "settings": {
+    "linken": 0,
+    "linkenfill": 1,
+    "linkenfillalpha": 2,
+    "linkenoutlinealpha": 3,
+    "linkenpalette": 4,
+    "linkenshader": 5,
+    "linkenshaderspeed": 6,
+    "strange": 7,
+    "system": 8,
+    "systemcorner": 9,
+    "systemfill": 10,
+    "systemfillcolor": 11,
+    "systemlinecolor": 12,
+    "systemmode": 13,
+    "systemspeed": 14,
+    "systemwidth": 15
+   }
+  },
+  "chinahat": {
+   "settings": {
+    "strange": 0,
+    "strangealpha": 1,
+    "strangecolormode": 2,
+    "strangerotationspeed": 3
+   }
+  },
+  "crosshair": {
+   "settings": {
+    "strangeshape": 0
+   }
+  },
+  "fog": {
+   "settings": {
+    "system": 0,
+    "systemcolor": 1,
+    "systemdensity": 2,
+    "systemend": 3,
+    "systemstart": 4
+   }
+  },
+  "gps": {
+   "settings": {
+    "strange": 0,
+    "strangecolor": 1,
+    "strangemarkersize": 2
+   }
+  },
+  "handsshader": {
+   "settings": {
+    "strange": 0,
+    "strangemode": 1,
+    "system": 2,
+    "systemanimate": 3,
+    "systemblendamount": 4,
+    "systemblur": 5,
+    "systembrightness": 6,
+    "systemcolor1": 7,
+    "systemcolor2": 8,
+    "systemdistortion": 9,
+    "systemdual": 10,
+    "systemedgeradius": 11,
+    "systemeffect": 12,
+    "systemhidehand": 13,
+    "systemliquidstrength": 14,
+    "systemmix": 15,
+    "systemposition": 16,
+    "systemsolidstrength": 17,
+    "systemspeed": 18
+   }
+  },
+  "handtweaks": {
+   "settings": {
+    "linkenmainmodel": 0,
+    "linkenmainscalex": 1,
+    "linkenmainscaley": 2,
+    "linkenmainscalez": 3,
+    "linkenmainx": 4,
+    "linkenmainy": 5,
+    "linkenmainz": 6,
+    "linkenoffmodel": 7,
+    "linkenoffscalex": 8,
+    "linkenoffscaley": 9,
+    "linkenoffscalez": 10,
+    "linkenoffx": 11,
+    "linkenoffy": 12,
+    "linkenoffz": 13,
+    "linkenpower": 14,
+    "strangesize": 15,
+    "strangespeed": 16,
+    "systemleftpitch": 17,
+    "systemleftroll": 18,
+    "systemleftsize": 19,
+    "systemleftx": 20,
+    "systemlefty": 21,
+    "systemleftyaw": 22,
+    "systemleftz": 23,
+    "systemmainonly": 24,
+    "systemmirror": 25,
+    "systemmodel": 26,
+    "systemmodelreset": 27,
+    "systemrightpitch": 28,
+    "systemrightroll": 29,
+    "systemrightsize": 30,
+    "systemrightx": 31,
+    "systemrighty": 32,
+    "systemrightyaw": 33,
+    "systemrightz": 34,
+    "systemsmoothing": 35,
+    "systemstrength": 36,
+    "systemviewmodel": 37
+   }
+  },
+  "hitboxes": {
+   "settings": {
+    "strange": 0,
+    "strangecolor": 1,
+    "strangemode": 2,
+    "system": 3,
+    "systemduration": 4,
+    "systemfade": 5,
+    "systemfriend": 6,
+    "systemhover": 7,
+    "systemhovercolor": 8,
+    "systemimpact": 9,
+    "systemimpactcolor": 10,
+    "systemplayer": 11
+   }
+  },
+  "hitbubbles": {
+   "settings": {
+    "strange": 0,
+    "strangecolor": 1,
+    "strangerender": 2,
+    "strangetexture": 3
+   }
+  },
+  "hitparticles": {
+   "settings": {
+    "strange": 0,
+    "strangeattack": 1,
+    "strangecolor": 2,
+    "strangesize": 3,
+    "strangestyle": 4,
+    "strangethrow": 5,
+    "strangetype": 6,
+    "system": 7,
+    "systemcolor": 8,
+    "systemcount": 9,
+    "systemfade": 10,
+    "systemgravity": 11,
+    "systemlifetime": 12,
+    "systemrainbow": 13,
+    "systemsize": 14,
+    "systemspread": 15
+   }
+  },
+  "jumpcircles": {
+   "settings": {
+    "strange": 0,
+    "strangeaccent": 1,
+    "strangecolor": 2,
+    "strangeradius": 3,
+    "system": 4,
+    "systemappear": 5,
+    "systemcount": 6,
+    "systemdisappear": 7,
+    "systemduration": 8,
+    "systemglow": 9,
+    "systemlifetime": 10,
+    "systemmode": 11,
+    "systemradius": 12,
+    "systemrainbow": 13,
+    "systemsize": 14,
+    "systemspeed": 15,
+    "systemstarcolor": 16,
+    "systemwavecolor": 17,
+    "systemwidth": 18
+   }
+  },
+  "killeffect": {
+   "settings": {
+    "strange": 0,
+    "strangeamount": 1,
+    "strangecolor": 2,
+    "strangesize": 3
+   }
+  },
+  "nofire": {
+   "settings": {
+    "system": 0,
+    "systemattackindicator": 1,
+    "systembossbars": 2,
+    "systembubbles": 3,
+    "systemcleanhud": 4,
+    "systemeffects": 5,
+    "systemfire": 6,
+    "systemhurt": 7,
+    "systemnausea": 8,
+    "systemplayerglow": 9,
+    "systemprecipitation": 10,
+    "systemscoreboard": 11,
+    "systemvignette": 12,
+    "systemwalkbob": 13
+   }
+  },
+  "skycolor": {
+   "settings": {
+    "linkencolor": 0
+   }
+  },
+  "tablist": {
+   "settings": {
+    "systemanimation": 0,
+    "systemanimationspeed": 1,
+    "systemhighlight": 2
+   }
+  },
+  "targetrender": {
+   "settings": {
+    "strange": 0,
+    "strangecolor": 1,
+    "strangecubes": 2,
+    "strangeghostcount": 3,
+    "strangeghosts": 4,
+    "strangemode": 5,
+    "systemcolor": 6,
+    "systemfadestart": 7,
+    "systemghosts": 8,
+    "systemghostspeed": 9,
+    "systemhitcolor": 10,
+    "systemhitduration": 11,
+    "systemhitflash": 12,
+    "systemrainbow": 13,
+    "systemtexture": 14
+   }
+  },
+  "theme": {
+   "settings": {
+    "betamenuclose": 0,
+    "linkenhud": 1,
+    "linkenhudshape": 2,
+    "linkenhudstyle": 3,
+    "systempanelcustom": 4,
+    "systempanels": 5
+   }
+  },
+  "time": {
+   "settings": {
+    "systemticks": 0
+   }
+  },
+  "trails": {
+   "settings": {
+    "strange": 0,
+    "strangecolor": 1,
+    "strangecolors": 2,
+    "strangemode": 3,
+    "systemcolor": 4,
+    "systemfadespeed": 5,
+    "systemgravity": 6,
+    "systemheight": 7,
+    "systemlifetime": 8,
+    "systemminspeed": 9,
+    "systempearls": 10,
+    "systemrainbow": 11,
+    "systemsize": 12,
+    "systemspawnrate": 13,
+    "systemspread": 14,
+    "systemtrail": 15
+   }
+  },
+  "zoom": {
+   "settings": {
+    "linkensmoothness": 0,
+    "linkenstrength": 1
+   }
+  }
+ }
+}

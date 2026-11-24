@@ -67,7 +67,7 @@ class HudEntryFallbackTest {
         Renderer fallback = new Renderer();
         Style active = new Style("active", null);
         HudEntry<HudView> entry = entry();
-        assertSame(fallback, entry.renderer(active, List.of(active, new Style("none", null), new Style("soup", fallback))));
+        assertSame(fallback, entry.renderer(active, List.of(active, new Style("none", null), new Style("style1", fallback))));
         assertTrue(entry.drawnByFallback());
     }
 

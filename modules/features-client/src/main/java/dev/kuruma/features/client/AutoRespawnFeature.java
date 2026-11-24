@@ -15,11 +15,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The existing auto-respawn option and the System variant for locally showing the death position.
+ * The existing auto-respawn option and the style 4 variant for locally showing the death position.
  */
 public final class AutoRespawnFeature extends Feature {
 
-    public enum Variant { STANDARD, SYSTEM }
+    public enum Variant { STANDARD, STYLE4 }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STANDARD);
     private final BooleanSetting deathCoords = settings().bool("deathcoords", true);
@@ -54,7 +54,7 @@ public final class AutoRespawnFeature extends Feature {
         if (player == null || minecraft.level == null) {
             return;
         }
-        boolean reportOnly = variant.value() == Variant.SYSTEM;
+        boolean reportOnly = variant.value() == Variant.STYLE4;
         boolean dead = minecraft.screen instanceof DeathScreen || reportOnly && player.isDeadOrDying();
         if (!dead) {
             handled = false;
@@ -65,7 +65,7 @@ public final class AutoRespawnFeature extends Feature {
         }
         handled = true;
         if (deathCoords.get()) {
-            String where = reportOnly ? formatBlock(lang.get("autorespawn.deathcoords.system"), player.position())
+            String where = reportOnly ? formatBlock(lang.get("autorespawn.deathcoords.style4"), player.position())
                 : lang.get("autorespawn.deathcoords") + String.format(Locale.US, "%.1f, %.1f, %.1f",
                     player.getX(), player.getY(), player.getZ());
             minecraft.gui.getChat().addMessage(Component.literal(where));

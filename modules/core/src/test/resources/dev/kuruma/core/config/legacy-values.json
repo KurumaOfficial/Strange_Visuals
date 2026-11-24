@@ -1,0 +1,667 @@
+[
+ {
+  "feature": "ambientparticles",
+  "oldKey": "mode",
+  "key": "mode",
+  "old": "SOUPAPI_OLD",
+  "new": "STYLE1_OLD"
+ },
+ {
+  "feature": "ambientparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "ambientparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "ambientparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "aspectratio",
+  "oldKey": "preset",
+  "key": "preset",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "aspectratio",
+  "oldKey": "preset",
+  "key": "preset",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "autorespawn",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "blockhighlight",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "blockhighlight",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "blockhighlight",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "blockhighlight",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "chinahat",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "chinahat",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "fakeplayer",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "fakeplayer",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "fog",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "fog",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "gps",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "gps",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "handsshader",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "handsshader",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "handsshader",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_CASCADE",
+  "new": "STYLE5_CASCADE"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_CLASSIC",
+  "new": "STYLE5_CLASSIC"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_CLEAVE",
+  "new": "STYLE5_CLEAVE"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_LUNGE",
+  "new": "STYLE5_LUNGE"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_ORBIT",
+  "new": "STYLE5_ORBIT"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_RIPOSTE",
+  "new": "STYLE5_RIPOSTE"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "LINKEN_WHIRL",
+  "new": "STYLE5_WHIRL"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "STRANGE_DOWN",
+  "new": "STYLE2_DOWN"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "STRANGE_SMOOTH",
+  "new": "STYLE2_SMOOTH"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "STRANGE_SWIPE",
+  "new": "STYLE2_SWIPE"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "SYSTEM_PUNCH",
+  "new": "STYLE4_PUNCH"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "SYSTEM_SELF_BACK",
+  "new": "STYLE4_SELF_BACK"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "SYSTEM_SLIDE",
+  "new": "STYLE4_SLIDE"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "SYSTEM_SMOOTH",
+  "new": "STYLE4_SMOOTH"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "swingtype",
+  "key": "swingtype",
+  "old": "SYSTEM_SWAG",
+  "new": "STYLE4_SWAG"
+ },
+ {
+  "feature": "handtweaks",
+  "oldKey": "viewmodelmode",
+  "key": "viewmodelmode",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "hitboxes",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "hitboxes",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "hitboxes",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "hitbubbles",
+  "oldKey": "bubblestyle",
+  "key": "bubblestyle",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "hitbubbles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "hitbubbles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "hitparticles",
+  "oldKey": "mode",
+  "key": "mode",
+  "old": "SOUPAPI_OLD",
+  "new": "STYLE1_OLD"
+ },
+ {
+  "feature": "hitparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "hitparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "hitparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE_SLASH",
+  "new": "STYLE2_SLASH"
+ },
+ {
+  "feature": "hitparticles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_FILE",
+  "new": "STYLE2_FILE"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_HIT_1",
+  "new": "STYLE2_HIT_1"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_HIT_2",
+  "new": "STYLE2_HIT_2"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_HIT_3",
+  "new": "STYLE2_HIT_3"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_HIT_4",
+  "new": "STYLE2_HIT_4"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_HIT_5",
+  "new": "STYLE2_HIT_5"
+ },
+ {
+  "feature": "hitsounds",
+  "oldKey": "soundtype",
+  "key": "soundtype",
+  "old": "STRANGE_RANDOM",
+  "new": "STYLE2_RANDOM"
+ },
+ {
+  "feature": "jumpcircles",
+  "oldKey": "circlestyle",
+  "key": "circlestyle",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "jumpcircles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "jumpcircles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "jumpcircles",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "killeffect",
+  "oldKey": "mode",
+  "key": "mode",
+  "old": "SOUPAPI_OLD",
+  "new": "STYLE1_OLD"
+ },
+ {
+  "feature": "killeffect",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "killeffect",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "modulesounds",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "nofire",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "skycolor",
+  "oldKey": "preset",
+  "key": "preset",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "tablist",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "targethud",
+  "oldKey": "particlemode",
+  "key": "particlemode",
+  "old": "SOUPAPI_OLD",
+  "new": "STYLE1_OLD"
+ },
+ {
+  "feature": "targetrender",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "targetrender",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "targetrender",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "clientname",
+  "key": "clientname",
+  "old": "strange_visuals",
+  "new": "alternate"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "guidesign",
+  "key": "guidesign",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "guidesign",
+  "key": "guidesign",
+  "old": "PULSE",
+  "new": "STYLE6"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "guidesign",
+  "key": "guidesign",
+  "old": "RAIN",
+  "new": "STYLE7"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "guidesign",
+  "key": "guidesign",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "guidesign",
+  "key": "guidesign",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "guidesign",
+  "key": "guidesign",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "huddesign",
+  "key": "huddesign",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "huddesign",
+  "key": "huddesign",
+  "old": "PULSE",
+  "new": "STYLE6"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "huddesign",
+  "key": "huddesign",
+  "old": "RAIN",
+  "new": "STYLE7"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "huddesign",
+  "key": "huddesign",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "huddesign",
+  "key": "huddesign",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "huddesign",
+  "key": "huddesign",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "theme",
+  "oldKey": "thememode",
+  "key": "thememode",
+  "old": "SYSTEM",
+  "new": "OS"
+ },
+ {
+  "feature": "time",
+  "oldKey": "preset",
+  "key": "preset",
+  "old": "LINKEN_NIGHT",
+  "new": "STYLE5_NIGHT"
+ },
+ {
+  "feature": "time",
+  "oldKey": "preset",
+  "key": "preset",
+  "old": "LINKEN_SUNSET",
+  "new": "STYLE5_SUNSET"
+ },
+ {
+  "feature": "time",
+  "oldKey": "preset",
+  "key": "preset",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "totemparticles",
+  "oldKey": "mode",
+  "key": "mode",
+  "old": "SOUPAPI_OLD",
+  "new": "STYLE1_OLD"
+ },
+ {
+  "feature": "trails",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SOUP",
+  "new": "STYLE1"
+ },
+ {
+  "feature": "trails",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "STRANGE",
+  "new": "STYLE2"
+ },
+ {
+  "feature": "trails",
+  "oldKey": "variant",
+  "key": "variant",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ },
+ {
+  "feature": "trinket",
+  "oldKey": "particlemode",
+  "key": "particlemode",
+  "old": "SOUPAPI_OLD",
+  "new": "STYLE1_OLD"
+ },
+ {
+  "feature": "zoom",
+  "oldKey": "mode",
+  "key": "mode",
+  "old": "LINKEN",
+  "new": "STYLE5"
+ },
+ {
+  "feature": "zoom",
+  "oldKey": "mode",
+  "key": "mode",
+  "old": "SYSTEM",
+  "new": "STYLE4"
+ }
+]

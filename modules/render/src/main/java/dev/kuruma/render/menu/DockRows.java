@@ -34,14 +34,14 @@ import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The setting rows of the dock layout, drawn as Pulse Visuals draws its setting elements: rows
+ * The setting rows of the dock layout, drawn as style 6 draws its setting elements: rows
  * 20 to 28 high laid 2 units over each other, the name on the left 8 in, the control 8 from the
  * right; switches 18 by 10, sliders with a value badge over a rail 3 high, choices as a button
  * that opens a list under it, colours as a swatch that opens a picker beside it.
  */
 final class DockRows {
 
-    /** Text size of row names (Pulse's 14 px regular face at half scale). */
+    /** Text size of row names (style 6's 14 px regular face at half scale). */
     static final float TEXT = 7;
     static final float INSET = 8;
 
@@ -136,7 +136,7 @@ final class DockRows {
         paint.regularText(size, value, x, top + paint.ascent(size), color);
     }
 
-    /** Regular text vertically centred on {@code middle}, as Pulse centres a line by its height. */
+    /** Regular text vertically centred on {@code middle}, as style 6 centres a line by its height. */
     static void middle(MenuPaint paint, float size, String value, float x, float middle, int color) {
         label(paint, size, value, x, middle - paint.lineHeight(size) / 2, color);
     }
@@ -170,14 +170,14 @@ final class DockRows {
         return medium ? paint.measure(size, value) : paint.regularMeasure(size, value);
     }
 
-    /** A Pulse surface: the half-unit edge band, then the gradient fill. */
+    /** A style 6 surface: the half-unit edge band, then the gradient fill. */
     static void surface(MenuPaint paint, float x, float y, float width, float height, float radius,
                         int edgeTop, int edgeBottom, int fillTop, int fillBottom) {
         paint.gradient(x - 0.5f, y - 0.5f, width + 1, height + 1, radius, edgeTop, edgeBottom);
         paint.gradient(x, y, width, height, radius, fillTop, fillBottom);
     }
 
-    /** Pulse's switch: track 18 by 10, a knob 9 across sliding 8, a glow under it when on. */
+    /** Style 6's switch: track 18 by 10, a knob 9 across sliding 8, a glow under it when on. */
     static void toggleSwitch(MenuPaint paint, DockTones tones, float x, float y, float on, float alpha) {
         if (on > 0.01f) {
             paint.glow(x + 9, y + 5, 8, DockTones.fade(tones.accentGlow, on * 0.5f * alpha));
@@ -194,7 +194,7 @@ final class DockRows {
         paint.rect(x + 0.5f + 8 * on, y + 0.5f, 9, 9, 4.5f, knob);
     }
 
-    /** A value badge: the edge band and fill of Pulse's 14-high boxes, radius 4. */
+    /** A value badge: the edge band and fill of style 6's 14-high boxes, radius 4. */
     static void badge(MenuPaint paint, DockTones tones, float x, float y, float width, float height,
                       float lit, float alpha) {
         int edgeTop = DockTones.fade(DockTones.mix(tones.badgeEdge, tones.accentEdgeTop, lit), alpha);
@@ -303,7 +303,7 @@ final class DockRows {
         }
     }
 
-    /** Pulse's boolean element: 20 high, its switch at the right. */
+    /** Style 6's boolean element: 20 high, its switch at the right. */
     static final class Toggle extends DockRow {
         private final Supplier<Boolean> value;
         private final Consumer<Boolean> set;
@@ -357,7 +357,7 @@ final class DockRows {
         }
     }
 
-    /** Pulse's action: the name and a badge with "Open" that runs the action. */
+    /** Style 6's action: the name and a badge with "Open" that runs the action. */
     static final class Button extends DockRow {
         private final Runnable action;
         private float badgeX;
@@ -408,7 +408,7 @@ final class DockRows {
         }
     }
 
-    /** Pulse's number element: 28 high, a value badge at the right and a rail across under the name. */
+    /** Style 6's number element: 28 high, a value badge at the right and a rail across under the name. */
     static final class Slider extends DockRow {
         private final Supplier<? extends Number> value;
         private final Consumer<Float> set;
@@ -469,7 +469,7 @@ final class DockRows {
             float room = badgeX - (x + INSET) - 4;
             float nameTop = y + 5;
             label(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, nameTop, DockTones.fade(tones.text, alpha));
-            // Pulse measures a line at twice its size: the badge stands a line below the name's top, less 12.
+            // Style 6 measures a line at twice its size: the badge stands a line below the name's top, less 12.
             float badgeY = y + 6 + paint.lineHeight(TEXT) - 12;
             badge(paint, tones, badgeX, badgeY, badgeWidth, 14, 0, alpha);
             middle(paint, TEXT, number, Math.round(badgeX + (badgeWidth - numberWidth) / 2), badgeY + 7,
@@ -534,7 +534,7 @@ final class DockRows {
     }
 
     /**
-     * Pulse's mode element: 25 high, a button at the right holding the choice and a two-stroke
+     * Style 6's mode element: 25 high, a button at the right holding the choice and a two-stroke
      * arrow; it opens a list of the options under it, the button's lower corners squaring as it
      * opens. Several choices tick their options instead of picking one.
      */
@@ -624,18 +624,18 @@ final class DockRows {
             middle(paint, TEXT, shown, textX, buttonY + BUTTON / 2 - 1, DockTones.fade(tones.white, alpha));
             paint.graphics().disableScissor();
             if (paint.regularMeasure(TEXT, shown) > textRoom - 15) {
-                // As Pulse: a value too long for the button fades out over its last 15 units.
+                // As style 6: a value too long for the button fades out over its last 15 units.
                 int clear = DockTones.fade(tones.surfaceTop, 0);
                 int solid = DockTones.fade(tones.surfaceTop, alpha);
                 paint.shape(textX + textRoom - 15, buttonY, 15, BUTTON, 0, 0, 0, 0, clear, solid, solid, clear);
             }
-            // Pulse's indicator is a dash 6 by 1.5.
+            // Style 6's indicator is a dash 6 by 1.5.
             paint.rect(arrowX, buttonY + BUTTON / 2 - 0.75f, 6, 1.5f, 0, DockTones.fade(tones.white, alpha));
             step = line(paint);
             listHeight = options.size() * (step + 2) - 2 * (options.size() - 1) + PAD * 2 - 8;
         }
 
-        /** Pulse's step between options: its line height measured at twice the size, less 2. */
+        /** Style 6's step between options: its line height measured at twice the size, less 2. */
         private static float line(MenuPaint paint) {
             return 2 * paint.lineHeight(TEXT) - 2;
         }
@@ -741,7 +741,7 @@ final class DockRows {
         }
     }
 
-    /** Pulse's key element: a badge with the key's name that blinks while it listens. */
+    /** Style 6's key element: a badge with the key's name that blinks while it listens. */
     static final class Bind extends DockRow {
         private final IntSupplier value;
         private final IntConsumer set;
@@ -847,7 +847,7 @@ final class DockRows {
         }
     }
 
-    /** Pulse's input element: a field 14 high, 40 to 100 wide, at the right. */
+    /** Style 6's input element: a field 14 high, 40 to 100 wide, at the right. */
     static final class Text extends DockRow {
         private final StringSetting text;
         private final TextEdit edit;
@@ -1142,7 +1142,7 @@ final class DockRows {
     }
 
     /**
-     * Pulse's colour element: a swatch 14 across at the right; it opens Pulse's colour picker
+     * Style 6's colour element: a swatch 14 across at the right; it opens style 6's colour picker
      * under it - the name, a saturation and brightness field 63.5 by 41.5 and a hue rail 4 high.
      */
     static final class Swatch extends DockRow {

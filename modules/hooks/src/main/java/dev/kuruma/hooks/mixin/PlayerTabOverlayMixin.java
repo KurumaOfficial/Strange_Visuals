@@ -50,20 +50,20 @@ abstract class PlayerTabOverlayMixin {
     // Vanilla has already chosen rows and columns at this point; its subsequent layout uses these locals.
     @Inject(method = "render", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
-    private void kuruma$systemLayout(GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective,
+    private void kuruma$style4Layout(GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective,
                                      CallbackInfo ci, @Local(index = 5) List<PlayerInfo> players,
                                      @Local(index = 8) int nameWidth, @Local(index = 9) int scoreWidth,
                                      @Local(index = 11) LocalIntRef rows, @Local(index = 12) LocalIntRef columns,
                                      @Share("pingWidth") LocalIntRef pingWidth) {
-        TabView system = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
-        if (system == null) {
+        TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
+        if (style4 == null) {
             return;
         }
-        int ping = RuntimeBridge.tabPingWidth(players, system.numericPing());
+        int ping = RuntimeBridge.tabPingWidth(players, style4.numericPing());
         pingWidth.set(ping);
-        if (system.columns() > 0) {
+        if (style4.columns() > 0) {
             int score = objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS ? 90 : scoreWidth;
-            int count = RuntimeBridge.tabColumnCount(system.columns(), players.size(), screenWidth, 9 + nameWidth + score + ping);
+            int count = RuntimeBridge.tabColumnCount(style4.columns(), players.size(), screenWidth, 9 + nameWidth + score + ping);
             columns.set(count);
             rows.set(Math.ceilDiv(players.size(), count));
         }
@@ -77,8 +77,8 @@ abstract class PlayerTabOverlayMixin {
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD",
         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;header:Lnet/minecraft/network/chat/Component;", ordinal = 0))
     private Component kuruma$header(Component header) {
-        TabView system = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
-        return system != null && system.hideDecorations() ? null : header;
+        TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
+        return style4 != null && style4.hideDecorations() ? null : header;
     }
 
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD",

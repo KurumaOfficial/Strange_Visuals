@@ -1,6 +1,6 @@
 #version 330
 
-// Kuruma cosmos: Strange Visuals' shader themes painted into a mask over the scene - a theme's
+// Kuruma cosmos: style 2's shader themes painted into a mask over the scene - a theme's
 // field over a dark base, three layers of twinkling stars, a glow along the mask's edge. The
 // "pulse" themes are added onto what the masked drawing left instead.
 //

@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 
 /**
- * Strange Visuals' Screen Filters: brightness, contrast, saturation, exposure, gamma, vignette,
+ * Style 2's Screen Filters: brightness, contrast, saturation, exposure, gamma, vignette,
  * grain and a tint over the world image, the GUI left untouched. While every setting is neutral
  * nothing is drawn; any change also turns on the reference's exposure curve.
  *

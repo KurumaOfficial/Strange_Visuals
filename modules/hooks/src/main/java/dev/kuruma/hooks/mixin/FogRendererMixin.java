@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
  * Replaces atmospheric fog with the overriding distance and colour.
  *
  * <p>The values {@code setupFog} writes into the fog buffer are rewritten just before they are
- * stored. SOUP uses its fixed start and replaces the render-distance fog. System blends its
+ * stored. Style 1 uses its fixed start and replaces the render-distance fog. Style 4 blends its
  * spherical fog with the existing limits. Fog in fluids and under blindness or darkness stays vanilla.
  */
 @Mixin(FogRenderer.class)
@@ -56,7 +56,7 @@ public abstract class FogRendererMixin {
             return;
         }
         Vector4f color = args.get(2);
-        if (fog == null || fog.system()) {
+        if (fog == null || fog.style4()) {
             if (kuruma$blend.apply(fog, System.nanoTime(), color, args.get(3), args.get(4), args.get(5), args.get(6))) {
                 args.set(3, kuruma$blend.start());
                 args.set(4, kuruma$blend.end());

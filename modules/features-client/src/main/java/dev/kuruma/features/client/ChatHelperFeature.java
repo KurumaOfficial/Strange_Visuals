@@ -9,9 +9,9 @@ import dev.kuruma.api.setting.BooleanSetting;
 import java.util.function.Consumer;
 
 /**
- * Strange Visuals' Chat Helper: repeated messages stack into one with a count, and the history of
- * sent messages survives leaving a world or server. System adds an optional larger scrollback,
- * retention of received messages, copying on right click and a wider search for repeats. Linken
+ * Style 2's Chat Helper: repeated messages stack into one with a count, and the history of
+ * sent messages survives leaving a world or server. Style 4 adds an optional larger scrollback,
+ * retention of received messages, copying on right click and a wider search for repeats. Style 5
  * adds an optional local timestamp to new chat messages.
  */
 public final class ChatHelperFeature extends Feature {

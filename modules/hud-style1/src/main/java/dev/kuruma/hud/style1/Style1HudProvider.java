@@ -1,0 +1,100 @@
+package dev.kuruma.hud.style1;
+
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.DesignPreset;
+import dev.kuruma.api.client.Palette;
+import dev.kuruma.api.client.PanelTheme;
+import dev.kuruma.api.hud.HudStyle;
+import dev.kuruma.api.hud.HudStyleProvider;
+import dev.kuruma.api.service.ServiceRegistry;
+import java.util.List;
+
+/** Contributes the style 1, style 5, style 6 and style 7 card HUD layouts. */
+public final class Style1HudProvider implements HudStyleProvider {
+
+    @Override
+    public List<HudStyle> provideStyles(ServiceRegistry services) {
+        ClientTheme theme = services.require(ClientTheme.class);
+        return List.of(new Style1HudStyle(theme, Style1HudStyle.Layout.STYLE1),
+            new Style1HudStyle(new Style5Theme(theme), Style1HudStyle.Layout.STYLE5),
+            new Style1HudStyle(new NativeDesign(theme, DesignPreset.STYLE6), Style1HudStyle.Layout.STYLE6),
+            new Style1HudStyle(new NativeDesign(theme, DesignPreset.STYLE7), Style1HudStyle.Layout.STYLE7));
+    }
+
+    /** The theme with {@code native} as the design when the user keeps the layout's own. */
+    private record NativeDesign(ClientTheme source, DesignPreset nativeDesign) implements ClientTheme {
+        @Override
+        public int accent(int offset) {
+            return source.accent(offset);
+        }
+
+        @Override
+        public Palette palette() {
+            return source.palette();
+        }
+
+        @Override
+        public DesignPreset hudDesign() {
+            DesignPreset selected = source.hudDesign();
+            return selected == DesignPreset.NATIVE ? nativeDesign : selected;
+        }
+
+        @Override
+        public DesignPreset guiDesign() {
+            return source.guiDesign();
+        }
+
+        @Override
+        public MenuBlur menuBlur() {
+            return source.menuBlur();
+        }
+
+        @Override
+        public boolean inventoryBlur() {
+            return source.inventoryBlur();
+        }
+
+        @Override
+        public Style5HudVariant style5HudVariant() {
+            return source.style5HudVariant();
+        }
+
+        @Override
+        public Style5HudShape style5HudShape() {
+            return source.style5HudShape();
+        }
+
+        @Override
+        public PanelTheme panel() {
+            return source.panel();
+        }
+    }
+
+    private record Style5Theme(ClientTheme source) implements ClientTheme {
+        @Override
+        public int accent(int offset) {
+            return source.accent(offset);
+        }
+
+        @Override
+        public Palette palette() {
+            return source.palette();
+        }
+
+        @Override
+        public Style5HudVariant style5HudVariant() {
+            return source.style5HudVariant();
+        }
+
+        @Override
+        public Style5HudShape style5HudShape() {
+            return source.style5HudShape();
+        }
+
+        @Override
+        public DesignPreset hudDesign() {
+            DesignPreset selected = source.hudDesign();
+            return selected == DesignPreset.NATIVE ? DesignPreset.STYLE5 : selected;
+        }
+    }
+}

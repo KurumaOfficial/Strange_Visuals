@@ -7,7 +7,7 @@
 
 ```json
 {
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "features": {
     "watermark": {
       "enabled": true,
@@ -15,7 +15,7 @@
       "settings": { "style": "MONO", "showbackground": true }
     }
   },
-  "styles": { "gui": "kuruma_gui_theme_1", "hud": "kuruma_hud_theme_1" },
+  "styles": { "gui": "style1", "hud": "style1" },
   "hud": { "watermark": { "x": 10, "y": 10 } },
   "friends": { "names": ["Alex", "Steve"] },
   "menu": { "expanded": ["trails"] },
@@ -114,7 +114,17 @@ Linken и выключенную подпись своего игрока. Пр�
 При обновлении до версии 9 старые профили сохраняют уменьшение окна Beta
 при закрытии и исходный цвет брони при попадании. Новые параметры позы
 Punchy получают нулевое смещение и вращение, масштаб 1. Выбранное имя
-клиента хранится по прежнему ID `strange_visuals` и отображается как `Strange`.
+клиента хранилось по ID `strange_visuals` и отображалось как `Strange`.
+
+При обновлении до версии 10 (ADR-0085) старые машинные id, в которых были названия других
+клиентов, заменяются нумерованными: id стилей в блоке `styles` (`soup` → `style1`, `rain` → `style7`
+и т. д.), id настроек (`strangemode` → `style2mode`, `systemtexture` → `style4texture`, …), имена
+значений перечислений (`variant: "SOUP"` → `"STYLE1"`), выбранное имя клиента (`strange_visuals` →
+`alternate`, текст — из локализации) и режим темы «как в системе» (`SYSTEM` → `OS`). Это касается
+основного конфига, профилей и вставки блока функции из буфера обмена. Таблица старых id — ресурс
+`dev/kuruma/core/config/legacy-ids.json` модуля `core`, применяет её `LegacyIds`; это единственное
+место в коде, где старые id ещё записаны. Переименование идемпотентно; если в документе уже есть
+новый id, побеждает он.
 
 ## 5. Чего пока нет
 
