@@ -12,9 +12,10 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minecraft.client.Camera;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -35,15 +36,79 @@ final class Style2Fireflies {
     private static final WorldTexture TEXTURE = WorldTexture.classpath("/assets/kuruma/textures/style2_particles/firefly.png");
     private static final long FADE_OUT = 420L;
 
+    /** Test seams (ADR-0133): the clocks, the randomness, the camera and the player's view, the texture. */
+    interface View {
+        /** Whether there is a player in a world. */
+        boolean present();
+
+        Vec3 cameraPosition();
+
+        Vec3 lookAt(float partialTick);
+
+        float cameraYaw();
+
+        float cameraPitch();
+
+        RenderType glow();
+    }
+
+    private static final View GAME = new View() {
+        @Override
+        public boolean present() {
+            return Minecraft.getInstance().player != null && Minecraft.getInstance().level != null;
+        }
+
+        @Override
+        public Vec3 cameraPosition() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().position();
+        }
+
+        @Override
+        public Vec3 lookAt(float partialTick) {
+            return Minecraft.getInstance().player.getViewVector(partialTick);
+        }
+
+        @Override
+        public float cameraYaw() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().yRot();
+        }
+
+        @Override
+        public float cameraPitch() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().xRot();
+        }
+
+        @Override
+        public RenderType glow() {
+            return TEXTURE.glow();
+        }
+    };
+
+    private final LongSupplier nanos;
+    private final LongSupplier millis;
+    private final Supplier<RandomGenerator> randomness;
+    private final View game;
     private final List<Mote> motes = new ArrayList<>();
     private float toggle;
     private boolean on;
-    private long lastToggle = System.nanoTime();
+    private long lastToggle;
+
+    Style2Fireflies() {
+        this(System::nanoTime, System::currentTimeMillis, ThreadLocalRandom::current, GAME);
+    }
+
+    Style2Fireflies(LongSupplier nanos, LongSupplier millis, Supplier<RandomGenerator> randomness, View game) {
+        this.nanos = nanos;
+        this.millis = millis;
+        this.randomness = randomness;
+        this.game = game;
+        lastToggle = nanos.getAsLong();
+    }
 
     /** Starts easing in or out. */
     void switchTo(boolean on) {
         this.on = on;
-        lastToggle = System.nanoTime();
+        lastToggle = nanos.getAsLong();
     }
 
     /** Whether anything is still to be drawn: on, or still fading out. */
@@ -57,20 +122,19 @@ final class Style2Fireflies {
 
     /** Tops the motes up to the count each tick, round the camera. */
     void tick(Look look) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) {
+        if (!game.present()) {
             motes.clear();
             return;
         }
-        Vec3 center = minecraft.gameRenderer.getMainCamera().position();
+        Vec3 center = game.cameraPosition();
         int target = on ? Math.max(0, look.count()) : 0;
         while (motes.size() < target) {
-            motes.add(new Mote(center, look.range()));
+            motes.add(new Mote(center, look.range(), millis.getAsLong(), randomness));
         }
     }
 
     private float updateToggle() {
-        long now = System.nanoTime();
+        long now = nanos.getAsLong();
         float dt = Math.min(0.25f, (now - lastToggle) / 1_000_000_000f);
         lastToggle = now;
         float target = on ? 1.0f : 0.0f;
@@ -87,15 +151,13 @@ final class Style2Fireflies {
 
     void render(WorldRender.Context context, Look look) {
         float fade = updateToggle();
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        RenderType type = TEXTURE.glow();
-        if (player == null || minecraft.level == null || motes.isEmpty() || fade <= 0.005f || type == null) {
+        RenderType type = game.glow();
+        if (!game.present() || motes.isEmpty() || fade <= 0.005f || type == null) {
             return;
         }
-        long now = System.currentTimeMillis();
+        long now = millis.getAsLong();
         Vec3 camera = context.camera();
-        Vec3 forward = player.getViewVector(context.partialTick());
+        Vec3 forward = game.lookAt(context.partialTick());
         Vec3 viewCenter = camera.add(forward.scale(Math.min(11.0, look.range() * 0.32)));
         for (Iterator<Mote> it = motes.iterator(); it.hasNext(); ) {
             Mote mote = it.next();
@@ -105,13 +167,13 @@ final class Style2Fireflies {
             }
         }
         VertexConsumer buffer = context.buffers().getBuffer(type);
-        Camera view = minecraft.gameRenderer.getMainCamera();
+        View view = game;
         for (Mote mote : motes) {
             draw(context.pose(), buffer, view, camera, mote, now, look);
         }
     }
 
-    private void draw(PoseStack pose, VertexConsumer buffer, Camera view, Vec3 camera, Mote mote, long now, Look look) {
+    private void draw(PoseStack pose, VertexConsumer buffer, View view, Vec3 camera, Mote mote, long now, Look look) {
         float life = mote.life(now);
         if (life <= 0.0f) {
             return;
@@ -136,7 +198,7 @@ final class Style2Fireflies {
         trail(pose, buffer, view, camera, mote, rgb, now, look);
     }
 
-    private static void trail(PoseStack pose, VertexConsumer buffer, Camera view, Vec3 camera, Mote mote, int rgb, long now,
+    private static void trail(PoseStack pose, VertexConsumer buffer, View view, Vec3 camera, Mote mote, int rgb, long now,
                               Look look) {
         if (mote.trail.isEmpty()) {
             return;
@@ -161,7 +223,7 @@ final class Style2Fireflies {
         }
     }
 
-    private static void sprite(PoseStack pose, VertexConsumer buffer, Camera view, float x, float y, float z, float size, int rgb,
+    private static void sprite(PoseStack pose, VertexConsumer buffer, View view, float x, float y, float z, float size, int rgb,
                                int alpha, float spin) {
         if (alpha <= 0 || size <= 0.001f) {
             return;
@@ -171,8 +233,8 @@ final class Style2Fireflies {
         int b = rgb & 0xFF;
         pose.pushPose();
         pose.translate(x, y, z);
-        pose.mulPose(Axis.YP.rotationDegrees(-view.yRot()));
-        pose.mulPose(Axis.XP.rotationDegrees(view.xRot()));
+        pose.mulPose(Axis.YP.rotationDegrees(-view.cameraYaw()));
+        pose.mulPose(Axis.XP.rotationDegrees(view.cameraPitch()));
         if (spin != 0.0f) {
             pose.mulPose(Axis.ZP.rotationDegrees(spin));
         }
@@ -217,7 +279,8 @@ final class Style2Fireflies {
         double vx;
         double vy;
         double vz;
-        final double seed = ThreadLocalRandom.current().nextDouble(0.0, 1.0);
+        final double seed;
+        final Supplier<RandomGenerator> randomness;
         long born;
         long lifeTime;
         long lastUpdate;
@@ -227,12 +290,14 @@ final class Style2Fireflies {
         long fadeOutStart;
         final ArrayDeque<Point> trail = new ArrayDeque<>();
 
-        Mote(Vec3 center, float range) {
-            respawn(center, range, System.currentTimeMillis());
+        Mote(Vec3 center, float range, long now, Supplier<RandomGenerator> randomness) {
+            this.randomness = randomness;
+            seed = randomness.get().nextDouble(0.0, 1.0);
+            respawn(center, range, now);
         }
 
         void respawn(Vec3 center, float range, long now) {
-            ThreadLocalRandom random = ThreadLocalRandom.current();
+            RandomGenerator random = randomness.get();
             double angle = random.nextDouble(0.0, Math.PI * 2.0);
             double radius = random.nextDouble(1.5, Math.max(2.5, range));
             x = center.x + Math.cos(angle) * radius;

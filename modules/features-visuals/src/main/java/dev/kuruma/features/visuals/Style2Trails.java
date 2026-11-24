@@ -13,11 +13,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -85,7 +89,128 @@ final class Style2Trails {
         }
     }
 
-    private final Random random = new Random();
+    /** Test seams (ADR-0133): the clock, both random sources, the player, the camera and the textures. */
+    interface Mover {
+        /** Whether there is a player in a world. */
+        boolean present();
+
+        double x();
+
+        double y();
+
+        double z();
+
+        double xo();
+
+        double yo();
+
+        double zo();
+
+        float height();
+
+        boolean swimming();
+
+        double horizontalSpeedSq();
+
+        Vec3 position(float partialTick);
+
+        boolean firstPerson();
+
+        Quaternionf cameraRotation();
+
+        /** The texture added onto the scene, depth tested; {@code null} when it cannot be loaded. */
+        RenderType additive(WorldTexture texture);
+
+        /** The strip's render types: glowing quads and wide lines, drawn over everything or depth tested. */
+        default RenderType quads(boolean through) {
+            return through ? WorldPipelines.GLOW_QUADS_THROUGH : WorldPipelines.GLOW_QUADS;
+        }
+
+        default RenderType wideLines(boolean through) {
+            return through ? WorldPipelines.GLOW_WIDE_LINES_THROUGH : WorldPipelines.GLOW_WIDE_LINES;
+        }
+    }
+
+    private static final Mover GAME = new Mover() {
+        private static LocalPlayer player() {
+            return Minecraft.getInstance().player;
+        }
+
+        @Override
+        public boolean present() {
+            return player() != null && Minecraft.getInstance().level != null;
+        }
+
+        @Override
+        public double x() {
+            return player().getX();
+        }
+
+        @Override
+        public double y() {
+            return player().getY();
+        }
+
+        @Override
+        public double z() {
+            return player().getZ();
+        }
+
+        @Override
+        public double xo() {
+            return player().xo;
+        }
+
+        @Override
+        public double yo() {
+            return player().yo;
+        }
+
+        @Override
+        public double zo() {
+            return player().zo;
+        }
+
+        @Override
+        public float height() {
+            return player().getBbHeight();
+        }
+
+        @Override
+        public boolean swimming() {
+            return player().isSwimming();
+        }
+
+        @Override
+        public double horizontalSpeedSq() {
+            return player().getDeltaMovement().horizontalDistanceSqr();
+        }
+
+        @Override
+        public Vec3 position(float partialTick) {
+            return player().getPosition(partialTick);
+        }
+
+        @Override
+        public boolean firstPerson() {
+            return Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        }
+
+        @Override
+        public Quaternionf cameraRotation() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
+        }
+
+        @Override
+        public RenderType additive(WorldTexture texture) {
+            return texture.type(WorldPipelines.Blend.ADDITIVE, true);
+        }
+    };
+
+    private final LongSupplier millis;
+    private final Random random;
+    private final Supplier<RandomGenerator> scatter;
+    private final Mover game;
     private final List<Cubic> cubics = new ArrayList<>();
     private boolean hasPrevious;
     private double smoothX;
@@ -102,6 +227,17 @@ final class Style2Trails {
     private Vec3 lastPosition;
     private Vec3 lastDirection;
     private long lastSample;
+
+    Style2Trails() {
+        this(System::currentTimeMillis, new Random(), ThreadLocalRandom::current, GAME);
+    }
+
+    Style2Trails(LongSupplier millis, Random random, Supplier<RandomGenerator> scatter, Mover game) {
+        this.millis = millis;
+        this.random = random;
+        this.scatter = scatter;
+        this.game = game;
+    }
 
     void reset() {
         cubics.clear();
@@ -164,25 +300,24 @@ final class Style2Trails {
     }
 
     void tick(Look look) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null) {
+        Mover player = game;
+        if (!player.present()) {
             reset();
             return;
         }
-        long now = System.currentTimeMillis();
+        long now = millis.getAsLong();
         lighting(look.lighting(), now);
         cubics.removeIf(cubic -> cubic.dead(now));
         if (!hasPrevious) {
-            smoothX = player.getX();
-            smoothY = player.getY();
-            smoothZ = player.getZ();
+            smoothX = player.x();
+            smoothY = player.y();
+            smoothZ = player.z();
             hasPrevious = true;
             return;
         }
-        smoothX += (player.getX() - smoothX) * look.smoothing();
-        smoothY += (player.getY() - smoothY) * look.smoothing();
-        smoothZ += (player.getZ() - smoothZ) * look.smoothing();
+        smoothX += (player.x() - smoothX) * look.smoothing();
+        smoothY += (player.y() - smoothY) * look.smoothing();
+        smoothZ += (player.z() - smoothZ) * look.smoothing();
         if (look.mode() == Mode.STRIP) {
             trim(now, look);
         } else {
@@ -190,10 +325,10 @@ final class Style2Trails {
         }
     }
 
-    private void spawn(LocalPlayer player, Look look, long now) {
-        double dx = player.getX() - smoothX;
-        double dy = player.getY() - smoothY;
-        double dz = player.getZ() - smoothZ;
+    private void spawn(Mover player, Look look, long now) {
+        double dx = player.x() - smoothX;
+        double dy = player.y() - smoothY;
+        double dz = player.z() - smoothZ;
         double speedSq = dx * dx + dz * dz;
         if (speedSq < 0.0064) {
             return;
@@ -225,18 +360,18 @@ final class Style2Trails {
         final Frame single;
         final long animation;
 
-        Cubic(LocalPlayer player, float offset, int life, int color, Look look, long now) {
+        Cubic(Mover player, float offset, int life, int color, Look look, long now) {
             this.born = now;
             this.life = life;
             this.color = color;
-            ThreadLocalRandom r = ThreadLocalRandom.current();
-            double mx = player.getX() - player.xo;
-            double my = player.getY() - player.yo;
-            double mz = player.getZ() - player.zo;
-            double height = player.getBbHeight() / (player.isSwimming() ? 2.4 : 1.0);
-            x = player.xo - mx * offset + r.nextDouble(-0.0875, 0.0875);
-            y = player.yo - my * offset + (height / 3.0 + height / 4.0 * r.nextDouble(0.0, 1.0) * 0.7);
-            z = player.zo - mz * offset + r.nextDouble(-0.0875, 0.0875);
+            RandomGenerator r = scatter.get();
+            double mx = player.x() - player.xo();
+            double my = player.y() - player.yo();
+            double mz = player.z() - player.zo();
+            double height = player.height() / (player.swimming() ? 2.4 : 1.0);
+            x = player.xo() - mx * offset + r.nextDouble(-0.0875, 0.0875);
+            y = player.yo() - my * offset + (height / 3.0 + height / 4.0 * r.nextDouble(0.0, 1.0) * 0.7);
+            z = player.zo() - mz * offset + r.nextDouble(-0.0875, 0.0875);
             // As the reference: three in five are animated, from a random group.
             if (random.nextInt(100) > 40) {
                 frames = ANIMATED.get(random.nextInt(ANIMATED.size()));
@@ -290,13 +425,12 @@ final class Style2Trails {
     }
 
     void render(WorldRender.Context context, Look look) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null) {
+        Mover player = game;
+        if (!player.present()) {
             return;
         }
-        long now = System.currentTimeMillis();
-        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+        long now = millis.getAsLong();
+        boolean firstPerson = player.firstPerson();
         if (look.mode() == Mode.STRIP) {
             Vec3 base = sample(player, context.partialTick());
             update(player, look, now, base);
@@ -309,13 +443,13 @@ final class Style2Trails {
             return;
         }
         Vec3 camera = context.camera();
-        var rotation = minecraft.gameRenderer.getMainCamera().rotation();
+        var rotation = player.cameraRotation();
         PoseStack pose = context.pose();
         // The pictures first, then their blooms, as the reference.
         for (Cubic cubic : cubics) {
             float alpha = cubic.alpha(now);
             Frame frame = cubic.frame(now);
-            RenderType type = frame == null ? null : frame.texture.type(WorldPipelines.Blend.ADDITIVE, true);
+            RenderType type = frame == null ? null : game.additive(frame.texture);
             if (alpha < 0.01f || type == null) {
                 continue;
             }
@@ -330,7 +464,7 @@ final class Style2Trails {
                 multAlpha(multDark(cubic.color, alpha), alpha));
             pose.popPose();
         }
-        RenderType bloom = BLOOM.type(WorldPipelines.Blend.ADDITIVE, true);
+        RenderType bloom = game.additive(BLOOM);
         if (bloom == null || look.skipBloom()) {
             return;
         }
@@ -383,8 +517,8 @@ final class Style2Trails {
         final List<Point> points = new ArrayList<>();
     }
 
-    private static Vec3 sample(LocalPlayer player, float partial) {
-        Vec3 at = player.getPosition(partial);
+    private static Vec3 sample(Mover player, float partial) {
+        Vec3 at = player.position(partial);
         return new Vec3(at.x, at.y + BASE_OFFSET, at.z);
     }
 
@@ -432,9 +566,9 @@ final class Style2Trails {
         return false;
     }
 
-    private void update(LocalPlayer player, Look look, long now, Vec3 position) {
+    private void update(Mover player, Look look, long now, Vec3 position) {
         trim(now, look);
-        double speedSq = player.getDeltaMovement().horizontalDistanceSqr();
+        double speedSq = player.horizontalSpeedSq();
         if (lastPosition == null) {
             begin(position, now, color(look, now), true);
             return;
@@ -514,25 +648,25 @@ final class Style2Trails {
         return (int) Math.max(0, Math.min(255, alpha * 255.0f)) << 24 | color & 0xFFFFFF;
     }
 
-    private void strip(WorldRender.Context context, LocalPlayer player, Look look, long now, Vec3 base) {
+    private void strip(WorldRender.Context context, Mover player, Look look, long now, Vec3 base) {
         if (segments.isEmpty()) {
             return;
         }
         float max = look.stripAlpha() / 100f;
         long maxAge = (long) (look.stripLifetime() * 1000L);
-        double body = Math.max(0.2, player.getBbHeight() * look.stripHeight() - TOP_INSET);
+        double body = Math.max(0.2, player.height() * look.stripHeight() - TOP_INSET);
         Vec3 camera = context.camera();
         PoseStack.Pose pose = context.pose().last();
-        int drawn = fill(context.buffers().getBuffer(WorldPipelines.GLOW_QUADS_THROUGH), pose.pose(), camera, base,
+        int drawn = fill(context.buffers().getBuffer(game.quads(true)), pose.pose(), camera, base,
             now, maxAge, max, body, 0.34f);
         if (drawn == 0) {
             return;
         }
-        fill(context.buffers().getBuffer(WorldPipelines.GLOW_QUADS), pose.pose(), camera, base, now, maxAge, max, body, 0.2f);
+        fill(context.buffers().getBuffer(game.quads(false)), pose.pose(), camera, base, now, maxAge, max, body, 0.2f);
         if (look.outline()) {
-            edges(context.buffers().getBuffer(WorldPipelines.GLOW_WIDE_LINES_THROUGH), pose, camera, base, now, maxAge, max,
+            edges(context.buffers().getBuffer(game.wideLines(true)), pose, camera, base, now, maxAge, max,
                 body, 0.78f, GLOW_WIDTH);
-            edges(context.buffers().getBuffer(WorldPipelines.GLOW_WIDE_LINES), pose, camera, base, now, maxAge, max, body,
+            edges(context.buffers().getBuffer(game.wideLines(false)), pose, camera, base, now, maxAge, max, body,
                 0.62f, CORE_WIDTH);
         }
     }
