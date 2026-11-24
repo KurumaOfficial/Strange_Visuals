@@ -7,8 +7,8 @@ import org.joml.Vector3f;
 
 /**
  * Glass-and-light marks left where a blow lands: an Impact ring facing the attacker with five
- * streaks thrown past it, or a Shock ring opening on the ground. Up to eight at once, the oldest
- * replaced first. Ages run on a clock that steps at most 50 ms per frame, so a stalled frame does
+ * streaks thrown past it, a Shock ring opening on the ground, or a soap bubble drifting up (drawn
+ * by the world lens from {@link #bubbles}). Up to eight at once, the oldest replaced first. Ages run on a clock that steps at most 50 ms per frame, so a stalled frame does
  * not skip an effect.
  */
 final class StrikeEffects {
@@ -20,6 +20,7 @@ final class StrikeEffects {
     private static final int STREAKS = 5;
     private static final float STAND_OFF = 0.3f;
     private static final float MAX_STEP = 0.05f;
+    private static final float BUBBLE_RADIUS = 0.45f;
 
     private final double[] atX = new double[POOL];
     private final double[] atY = new double[POOL];
@@ -98,6 +99,42 @@ final class StrikeEffects {
 
     float force(int slot) {
         return force[slot];
+    }
+
+    /** A bubble lives 1.4 s plus 3.2 times the chosen duration. */
+    static float bubbleLife(float duration) {
+        return 1.4f + duration * 3.2f;
+    }
+
+    /**
+     * Writes the living bubbles for the world lens: camera-relative centre rising 0.22 blocks over the
+     * life, radius growing from half to full in the first sixth; strength fading out from 72 %.
+     *
+     * @return how many were written
+     */
+    int bubbles(Vec3 camera, float size, float duration, float[] spots, float[] phases) {
+        float life = bubbleLife(duration);
+        int count = 0;
+        for (int i = 0; i < POOL; i++) {
+            float age = age(i, life);
+            if (age < 0.0f || age >= 1.0f) {
+                continue;
+            }
+            float grown = Math.min(1.0f, age * 6.0f);
+            grown = grown * grown * (3.0f - 2.0f * grown);
+            int row = count * 4;
+            spots[row] = (float) (atX[i] - camera.x);
+            spots[row + 1] = (float) (atY[i] - camera.y + age * 0.22f);
+            spots[row + 2] = (float) (atZ[i] - camera.z);
+            spots[row + 3] = BUBBLE_RADIUS * size * force[i] * (0.5f + grown * 0.5f);
+            float fade = 1.0f - GlowMesh.smoothstep(0.72f, 1.0f, age);
+            phases[row] = fade;
+            phases[row + 1] = 0.05f + fade * 0.03f;
+            phases[row + 2] = age;
+            phases[row + 3] = 0.0f;
+            count++;
+        }
+        return count;
     }
 
     void render(WorldRender.Context context, Style style, int rgb, float opacity, float size, float life) {

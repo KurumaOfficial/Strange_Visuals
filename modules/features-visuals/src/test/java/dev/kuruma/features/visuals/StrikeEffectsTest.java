@@ -90,4 +90,32 @@ final class StrikeEffectsTest {
         assertTrue(first >= 0.0f && first <= 1.0f);
         assertEquals(first, ShatterGeometry.noise(1));
     }
+
+    @Test
+    void bubblesRiseGrowAndFadeForTheLens() {
+        assertEquals(3.0f, StrikeEffects.bubbleLife(0.5f), 1.0e-6f);
+        var strikes = new StrikeEffects();
+        strikes.advance(0L);
+        strikes.add(Vec3.ZERO, new Vec3(0.0, 0.0, 2.0), 1.0f);
+        float[] spots = new float[StrikeEffects.POOL * 4];
+        float[] phases = new float[StrikeEffects.POOL * 4];
+        Vec3 camera = new Vec3(0.0, 1.0, 0.0);
+        assertEquals(1, strikes.bubbles(camera, 1.0f, 0.5f, spots, phases));
+        assertEquals(-1.0f, spots[1], 1.0e-6f);
+        assertEquals(1.7f, spots[2], 1.0e-6f);
+        assertEquals(0.225f, spots[3], 1.0e-6f);
+        assertEquals(1.0f, phases[0]);
+        assertEquals(0.08f, phases[1], 1.0e-6f);
+        for (int frame = 0; frame < 30; frame++) {
+            strikes.advance((frame + 1) * 50_000_000L);
+        }
+        assertEquals(1, strikes.bubbles(camera, 1.0f, 0.5f, spots, phases));
+        assertEquals(0.5f, phases[2], 1.0e-5f);
+        assertEquals(0.45f, spots[3], 1.0e-6f);
+        assertEquals(-1.0f + 0.11f, spots[1], 1.0e-5f);
+        for (int frame = 30; frame < 62; frame++) {
+            strikes.advance((frame + 1) * 50_000_000L);
+        }
+        assertEquals(0, strikes.bubbles(camera, 1.0f, 0.5f, spots, phases));
+    }
 }

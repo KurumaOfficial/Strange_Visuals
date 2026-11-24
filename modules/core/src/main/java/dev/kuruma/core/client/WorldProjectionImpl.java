@@ -41,6 +41,15 @@ public final class WorldProjectionImpl implements WorldProjection {
     }
 
     @Override
+    public boolean projectView(Matrix4f out) {
+        if (camera == null) {
+            return false;
+        }
+        out.set(combined);
+        return true;
+    }
+
+    @Override
     public boolean unprojectRelative(float x, float y, float depth, Vector3f out) {
         if (camera == null) {
             return false;

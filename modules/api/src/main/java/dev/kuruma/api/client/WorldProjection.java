@@ -24,6 +24,14 @@ public interface WorldProjection {
         return false;
     }
 
+    /**
+     * Copies this frame's projection times view, which takes camera-relative points to clip space,
+     * into {@code out}. Returns false before a world frame has been drawn.
+     */
+    default boolean projectView(org.joml.Matrix4f out) {
+        return false;
+    }
+
     /** Called by the hooks module as the world starts drawing, with that frame's matrices. */
     void frame(org.joml.Matrix4f view, org.joml.Matrix4f projection, net.minecraft.world.phys.Vec3 camera);
 }

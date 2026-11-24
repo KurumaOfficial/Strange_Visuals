@@ -60,8 +60,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    /** Effects from SOUP, Strange Legacy, System and Strange 2.0 (Slash, Impact, Shock). */
-    public enum Variant { SOUP, STRANGE, SYSTEM, STRANGE_SLASH, IMPACT, SHOCK }
+    /** Effects from SOUP, Strange Legacy, System and Strange 2.0 (Slash, Impact, Shock, Bubble). */
+    public enum Variant { SOUP, STRANGE, SYSTEM, STRANGE_SLASH, IMPACT, SHOCK, BUBBLE }
 
     /** Strange's particles coloured by the colour, or by a shader theme. */
     public enum StrangeStyle { CUSTOM, THEME }
@@ -90,6 +90,12 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private final FloatSetting strikeDuration = settings().in(strikeGroup)
         .steppedFloat("strikeduration", 0.5f, 0.2f, 1.5f, 0.05f);
     private final StrikeEffects strikes = new StrikeEffects();
+    private final float[] bubbleSpots = new float[StrikeEffects.POOL * 4];
+    private final float[] bubblePhases = new float[StrikeEffects.POOL * 4];
+    private final org.joml.Matrix4f projectView = new org.joml.Matrix4f();
+    private dev.kuruma.render.WorldLens bubbleLens;
+    private boolean bubbleWarning;
+    private dev.kuruma.api.client.WorldProjection projection;
     private ClientLevel strikeLevel;
     private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
     private final ColorSetting systemColor = settings().in(systemGroup).color("systemcolor", 0xFFFF6464);
@@ -193,7 +199,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     }
 
     private static boolean strike(Variant selected) {
-        return selected == Variant.IMPACT || selected == Variant.SHOCK;
+        return selected == Variant.IMPACT || selected == Variant.SHOCK || selected == Variant.BUBBLE;
     }
 
     /** Impact and Shock mark the blow as it is sent, where the crosshair meets the target. */
@@ -216,6 +222,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private void resetStrikes(ClientLevel level) {
         strikes.clear();
         strikeLevel = level;
+        if (bubbleLens != null) {
+            bubbleLens.close();
+            bubbleLens = null;
+        }
     }
 
     private void resetSlash(ClientLevel level) {
@@ -233,6 +243,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
         overrides = services.require(Overrides.class);
+        projection = services.require(dev.kuruma.api.client.WorldProjection.class);
         world.addListener(this);
         attacks.addListener(this);
     }
@@ -452,8 +463,32 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             return;
         }
         int color = strikeColor.get();
+        if (variant.value() == Variant.BUBBLE) {
+            renderBubbles(context, color);
+            return;
+        }
         strikes.render(context, variant.value() == Variant.SHOCK ? StrikeEffects.Style.SHOCK : StrikeEffects.Style.IMPACT,
             color, (color >>> 24) / 255.0f, strikeSize.get(), strikeDuration.get());
+    }
+
+    /** Bubbles refract the world drawn so far; as the reference, their film does not move (clock 0). */
+    private void renderBubbles(WorldRender.Context context, int color) {
+        int count = strikes.bubbles(context.camera(), strikeSize.get(), strikeDuration.get(), bubbleSpots, bubblePhases);
+        if (count == 0 || projection == null || !projection.projectView(projectView)) {
+            return;
+        }
+        if (bubbleLens == null) {
+            bubbleLens = new dev.kuruma.render.WorldLens(dev.kuruma.render.WorldLens.Kind.BUBBLE);
+        }
+        try {
+            bubbleLens.draw(Minecraft.getInstance().getMainRenderTarget(), projectView, 0.0f, color, bubbleSpots, bubblePhases,
+                count);
+        } catch (RuntimeException exception) {
+            if (!bubbleWarning) {
+                bubbleWarning = true;
+                org.slf4j.LoggerFactory.getLogger("kuruma/hitparticles").warn("Could not draw hit bubbles", exception);
+            }
+        }
     }
 
     private static final class Emitter {

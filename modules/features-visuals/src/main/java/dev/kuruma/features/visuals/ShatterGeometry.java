@@ -16,12 +16,12 @@ final class ShatterGeometry {
     private static final int SHARD_COUNT = 46;
     private static final int SPARK_COUNT = 26;
     private static final int CRACK_COUNT = 14;
-    private static final int MAX_QUADS = ShatterDeathEffect.EFFECT_LIMIT
+    private static final int MAX_QUADS = DeathBursts.EFFECT_LIMIT
         * (5 * RING_STEPS + 2 * SHARD_COUNT + SPARK_COUNT + CRACK_COUNT);
     private static final float TAU = (float) (Math.PI * 2.0);
     private static final float[] RING_X = new float[RING_STEPS + 1];
     private static final float[] RING_Z = new float[RING_STEPS + 1];
-    private static final Pattern[] PATTERNS = new Pattern[ShatterDeathEffect.EFFECT_LIMIT];
+    private static final Pattern[] PATTERNS = new Pattern[DeathBursts.EFFECT_LIMIT];
     private static final Vector3f LIGHT = new Vector3f(-0.42f, 0.78f, -0.46f).normalize();
 
     static {
