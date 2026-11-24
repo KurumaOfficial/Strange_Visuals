@@ -59,6 +59,7 @@ final class Style7CooldownsRenderer implements HudRenderer<CooldownsView> {
 
     @Override
     public void draw(GuiGraphics graphics, CooldownsView view, HudBox box) {
-        card.draw(graphics, box.x(), box.y(), view.showHeader(), "Cooldowns", "l", view.icons(), box.opacity());
+        card.draw(graphics, box.x(), box.y(), view.showHeader(), view.darkenHeader(), "Cooldowns", "l", view.icons(),
+            box.opacity());
     }
 }

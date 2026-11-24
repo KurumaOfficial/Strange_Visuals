@@ -21,8 +21,6 @@ public interface ItemOverlayView {
 
     boolean barShadow();
 
-    ColorMode barColorMode();
-
     /** The custom bar colours in use, one to four; empty in the synced mode. */
     int[] barColors();
 

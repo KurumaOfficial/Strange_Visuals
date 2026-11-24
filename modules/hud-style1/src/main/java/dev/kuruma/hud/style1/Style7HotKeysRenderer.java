@@ -46,6 +46,7 @@ final class Style7HotKeysRenderer implements HudRenderer<HotKeysView> {
 
     @Override
     public void draw(GuiGraphics graphics, HotKeysView view, HudBox box) {
-        card.draw(graphics, box.x(), box.y(), view.showHeader(), "KeyBinds", "r", view.icons(), box.opacity());
+        card.draw(graphics, box.x(), box.y(), view.showHeader(), view.darkenHeader(), "KeyBinds", "r", view.icons(),
+            box.opacity());
     }
 }

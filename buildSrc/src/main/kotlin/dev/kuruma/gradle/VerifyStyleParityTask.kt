@@ -37,31 +37,22 @@ abstract class VerifyStyleParityTask : DefaultTask() {
     fun verify() {
         val root = modulesDirectory.get().asFile
         val catalog = ModuleCatalog.load(catalogFile.get().asFile)
-        fun sources(module: String): List<String> =
-            root.resolve("$module/src/main/java").walkTopDown().filter { it.isFile && it.extension == "java" }
-                .sortedBy { it.path }.map { it.readText() }.toList()
+        fun classes(module: String): Map<String, String> =
+            root.resolve("$module/src/main/java").walkTopDown()
+                .filter { it.isFile && it.extension == "java" && it.name != "package-info.java" }
+                .sortedBy { it.path }.associate { it.nameWithoutExtension to it.readText() }
         val api = root.resolve("api/src/main/java/dev/kuruma/api")
-        val views = api.resolve("hud").listFiles { file -> file.name.endsWith("View.java") }.orEmpty()
+        fun views(dir: String) = api.resolve(dir).listFiles { file -> file.name.endsWith("View.java") }.orEmpty()
             .associate { it.name.removeSuffix(".java") to it.readText() }
         val settings = api.resolve("setting").listFiles { file ->
             file.name.endsWith("Setting.java") && file.name != "Setting.java" && file.name != "AbstractSetting.java"
         }.orEmpty().map { it.name.removeSuffix(".java") }.toSet()
-        val hud = catalog.modules.filter { it.kind == ModuleKind.HUD_STYLE }.associate { it.name to sources(it.name) }
-        val gui = catalog.modules.filter { it.kind == ModuleKind.GUI_STYLE }.associate { it.name to sources(it.name) }
-        val guiViews = api.resolve("gui").listFiles { file -> file.name.endsWith("View.java") }.orEmpty()
-            .associate { it.name.removeSuffix(".java") to it.readText() }
-        val renderers = root.resolve("render/src/main/java/dev/kuruma/render/hud")
-            .listFiles { file -> file.name.endsWith("Renderer.java") }.orEmpty()
-            .associate { it.nameWithoutExtension to it.readText() }
-        val render = sources("render").filter { it !in renderers.values }
-        val settingRows = root.resolve("render/src/main/java/dev/kuruma/render/menu/SettingRows.java")
-            .takeIf { it.isFile }?.readText()
-        val dockRows = root.resolve("render/src/main/java/dev/kuruma/render/menu/DockRows.java")
-            .takeIf { it.isFile }?.readText()
-        val style7Rows = root.resolve("render/src/main/java/dev/kuruma/render/menu/Style7Rows.java")
-            .takeIf { it.isFile }?.readText()
-        val gaps = StyleParity.hudGaps(views, hud, render, renderers) + StyleParity.hudGaps(guiViews, gui, render) +
-            StyleParity.guiGaps(settings, gui, settingRows, dockRows, style7Rows)
+        val elements = StyleParity.elementTypes(api.resolve("hud/HudElements.java").readText())
+        val hud = catalog.modules.filter { it.kind == ModuleKind.HUD_STYLE }.map { StyleParity.Module(it.name, classes(it.name)) }
+        val gui = catalog.modules.filter { it.kind == ModuleKind.GUI_STYLE }.map { StyleParity.Module(it.name, classes(it.name)) }
+        val render = classes("render")
+        val gaps = StyleParity.hudGaps(views("hud"), elements, hud, render) +
+            StyleParity.guiViewGaps(views("gui"), gui, render) + StyleParity.guiGaps(settings, gui, render)
         val problems = StyleParity.problems(gaps, StyleParity.residuals(residualsFile.get().asFile.readText()))
         if (problems.isNotEmpty()) {
             throw GradleException(

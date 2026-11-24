@@ -52,6 +52,7 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     private final FloatSetting height = settings().in(crossSize).when(cross).floating("height", 1, 1, 4);
     private final GroupSetting blobSizes = settings().group("blobsizegroup");
     private final FloatSetting blobSize = settings().in(blobSizes).when(blob).floating("blobsize", 6, 4, 16);
+    /** Style 1's own setting, which its reference never applies (the ring is the outline); kept so configs load. */
     private final FloatSetting blobThickness = settings().in(blobSizes).when(blob).floating("blobthickness", 2, 1, 5);
     private final FloatSetting outline = settings().in(blobSizes).when(blob).floating("outlinethickness", 3.5f, 0, 10);
     private final GroupSetting ringSizes = settings().group("ringsizegroup");
@@ -226,11 +227,6 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     @Override
     public float blobSize() {
         return blobSize.get();
-    }
-
-    @Override
-    public float blobThickness() {
-        return blobThickness.get();
     }
 
     @Override

@@ -88,10 +88,15 @@ final class Style6Card {
         accentTop = Argb.fade(accentTop, opacity);
     }
 
-    /** The panel, and the header with {@code glyph} and {@code name} when {@code header}. */
-    void frame(GuiGraphics graphics, float x, float y, float width, float height, boolean header, String glyph,
-               String name, boolean icon) {
-        Draw.gradientRect(graphics, x, y, width, height, 8, top, top, bottom, bottom);
+    /**
+     * The panel, and the header with {@code glyph} and {@code name} when {@code header}. The reference's
+     * panel darkens towards its top, which sets the header apart; with {@code darken} off (the shared
+     * "darken header" setting) the card is one flat body colour, the header no darker than the rows.
+     */
+    void frame(GuiGraphics graphics, float x, float y, float width, float height, boolean header, boolean darken,
+               String glyph, String name, boolean icon) {
+        int panelTop = header && !darken ? bottom : top;
+        Draw.gradientRect(graphics, x, y, width, height, 8, panelTop, panelTop, bottom, bottom);
         if (!header) {
             return;
         }

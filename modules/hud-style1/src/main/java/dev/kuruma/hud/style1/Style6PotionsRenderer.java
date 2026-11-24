@@ -79,7 +79,7 @@ final class Style6PotionsRenderer implements HudRenderer<PotionsView> {
         float opacity = box.opacity();
         card.use(opacity);
         boolean header = view.showHeader();
-        card.frame(graphics, x, y, width, box.height(), header, "", "Potions", view.icons().visible());
+        card.frame(graphics, x, y, width, box.height(), header, view.darkenHeader(), "", "Potions", view.icons().visible());
         graphics.enableScissor((int) x, (int) (y + (header ? Style6Card.HEADER + 1 : 0)), (int) Math.ceil(x + width),
             (int) Math.ceil(y + box.height()));
         float rowY = y + Style6Card.rowsTop(header);
