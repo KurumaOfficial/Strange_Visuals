@@ -759,5 +759,7 @@
   "setting.lowarmornotify.style6threshold.desc": "Предупреждать, когда прочность брони падает до этого процента; снова — после подъёма выше",
   "setting.zoom.mode.option.style6": "Pulse",
   "setting.zoom.style6fov.name": "Стартовый FOV",
-  "setting.zoom.style6fov.desc": "Поле зрения при нажатии, не шире своего; колесо меняет его до 5°"
+  "setting.zoom.style6fov.desc": "Поле зрения при нажатии, не шире своего; колесо меняет его до 5°",
+  "setting.chathelper.fixlayout.name": "Фикс раскладки команд",
+  "setting.chathelper.fixlayout.desc": "Команда, набранная в русской раскладке (/ыуерщьу), отправится как набранная в английской (/sethome)"
 }

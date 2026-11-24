@@ -759,5 +759,7 @@
   "setting.lowarmornotify.style6threshold.desc": "Warn when armor durability falls to this percent; again after it has been above",
   "setting.zoom.mode.option.style6": "Pulse",
   "setting.zoom.style6fov.name": "Starting FOV",
-  "setting.zoom.style6fov.desc": "Field of view on the press, no wider than your own; the wheel moves it down to 5°"
+  "setting.zoom.style6fov.desc": "Field of view on the press, no wider than your own; the wheel moves it down to 5°",
+  "setting.chathelper.fixlayout.name": "Command layout fix",
+  "setting.chathelper.fixlayout.desc": "A command typed in the Russian layout (/ыуерщьу) is sent as typed in the English one (/sethome)"
 }

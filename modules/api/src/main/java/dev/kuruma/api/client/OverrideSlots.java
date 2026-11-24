@@ -200,11 +200,11 @@ public final class OverrideSlots {
      * @param showTime show the local arrival time in the chat display
      */
     public record ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
-                            boolean keepMessages, boolean copyMessage, boolean showTime) {
+                            boolean keepMessages, boolean copyMessage, boolean showTime, boolean fixCommandLayout) {
 
         public ChatValue(boolean stackRepeats, boolean keepHistory, boolean groupRecent, boolean extendedHistory,
                          boolean keepMessages, boolean copyMessage) {
-            this(stackRepeats, keepHistory, groupRecent, extendedHistory, keepMessages, copyMessage, false);
+            this(stackRepeats, keepHistory, groupRecent, extendedHistory, keepMessages, copyMessage, false, false);
         }
     }
 
