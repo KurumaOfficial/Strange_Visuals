@@ -54,7 +54,7 @@ Mio) не проверялись вовсе.
 | `system_glass.fsh` (до ADR-0110) | DENTO `liquidglass.fsh` | 611 | 58 / 113 | переписан (ADR-0110), теперь 0 |
 | `system_face.fsh` (до ADR-0110) | DENTO `texture.fsh` | — | 17 / 27 | переписан (ADR-0110), теперь 6 строк объявлений |
 | `cosmos.fsh` | Strange Legacy `cosmos_composite.fsh` | 1178 | 65 / 357 | `debt` |
-| `system_rect.fsh` | DENTO `corner_bracket.fsh` / `rectangle.fsh` | 156 | 9 (28 с `rectangle`) / 168 | `debt` |
+| `system_rect.fsh` | DENTO `corner_bracket.fsh` / `rectangle.fsh` | 156 | 9 (28 с `rectangle`) / 168 | переписан (ADR-0110), теперь 3–4 строки объявлений |
 | `glass_up.fsh` | Strange Legacy `kawase_up.fsh` | 161 | 1 / 17 | `allow`: опубликованный dual Kawase (M. Bjørge, ARM, SIGGRAPH 2015) |
 | `StrangeFireflies.java` | Strange Legacy `FireFly.java` | 687 | 61 / 231 | `debt` |
 | `StrangeTrails.java` | `Trails.java` | 392 | 15 / 422 | `debt` |

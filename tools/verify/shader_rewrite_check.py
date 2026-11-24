@@ -12,11 +12,15 @@ of every pixel (colour and alpha, cleared pixels included) is compared. Shaders 
   detail, white noise, one flat colour, a one-pixel checkerboard) of the framebuffer's size and of
   another size;
 * system_face - the skin face: sizes, positions, a different radius on every corner, tints and
-  skins with clear and half-clear texels.
+  skins with clear and half-clear texels;
+* system_rect - every kind of shape (panel, light control, bracket, swatch, flat, outline) in the
+  standard and silver themes with changed blends and grain, sizes from 5 x 2 to 1100 x 600, radii,
+  margins, sub-pixel positions and opacities.
 
-    python3 tools/verify/shader_rewrite_check.py [REVISION]
+    python3 tools/verify/shader_rewrite_check.py [REVISION [SHADER_DIR]]
 
-REVISION defaults to 3b3490b1, the last commit with the earlier text. Prints one line per case and
+REVISION defaults to 3b3490b1, the last commit with the earlier text; SHADER_DIR to the module's
+shader folder. Prints one line per case and
 ALL IDENTICAL or the largest difference and where it is.
 """
 import itertools
@@ -212,9 +216,10 @@ def compare(label, a, b):
 
 def main():
     revision = sys.argv[1] if len(sys.argv) > 1 else "3b3490b1"
-    names = ["system_glass.fsh", "system_glass.vsh", "system_face.fsh", "system_face.vsh"]
+    names = ["system_glass.fsh", "system_glass.vsh", "system_face.fsh", "system_face.vsh", "system_rect.fsh",
+             "system_rect.vsh"]
     old = earlier(revision, names)
-    new = ROOT / SHADERS
+    new = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / SHADERS
     worst = 0
     pixels = 0
     modulators = ((1.0, 1.0, 1.0, 1.0), (0.5, 0.8, 1.0, 0.75))
@@ -260,6 +265,27 @@ def main():
         pixels += a.shape[0] * a.shape[1]
         worst = max(worst, compare(f"face {case[2]} radii {case[3]} at {case[0]},{case[1]} tint {case[4]:08X} "
                                    f"{skin_name}, modulator {modulator}", a, b))
+    themes = []
+    for colors in (rect.STANDARD, rect.SILVER):
+        for center, scale, reach, grain in (((1.0, 0.0), (0.7, -0.4), 1.9, 1.0), ((0.3, 0.6), (1.5, 2.0), 0.8, 2.5),
+                                            ((0.5, 0.5), (0.2, 0.2), 0.3, 0.0)):
+            themes.append(rect.theme_texture(colors, center, scale, reach, grain))
+    shapes = ((286, 201, 8, 3.5), (175, 30, 8, 3.5), (40, 20, 10, 3.5), (5, 71, 2.5, 3.5), (1100, 600, 8, 3.5),
+              (16, 16, 8, 14.0), (120, 2, 1, 14.0), (20, 20, 4.0, 2.3), (18, 17, 5.0, 2.0), (79, 10, 4.0, 3.3),
+              (5, 2, 0.0, 6.0), (60, 45, 22.5, 9.0))
+    swatches = (0xFF3A7BF0, 0x80E91E63, 0xFFF0F0F0, 0xFF000000)
+    for n, (kind, (w, h, r, margin)) in enumerate(itertools.product(range(6), shapes)):
+        fx, fy = offsets[n % len(offsets)]
+        alpha = (0.8, 1.0, 0.35, 0.55)[n % 4]
+        fw, fh = int(w + 2 * margin + 8), int(h + 2 * margin + 8)
+        x, y = margin + 4 + fx, margin + 4 + fy
+        texture = themes[n % len(themes)]
+        color = swatches[n % len(swatches)]
+        a = rect.client(old, kind, x, y, w, h, r, margin, alpha, fw, fh, texture, color)
+        b = rect.client(new, kind, x, y, w, h, r, margin, alpha, fw, fh, texture, color)
+        pixels += a.shape[0] * a.shape[1]
+        worst = max(worst, compare(f"rect kind {kind} {w}x{h} r{r} margin {margin} +{fx},+{fy} a{alpha} "
+                                   f"theme {n % len(themes)} colour {color:08X}", a, b))
     print(f"{pixels} pixels compared")
     print("ALL IDENTICAL" if worst == 0 else f"DIFFERENCES FOUND, largest {worst}")
     sys.exit(0 if worst == 0 else 1)

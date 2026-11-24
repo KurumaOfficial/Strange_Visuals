@@ -172,10 +172,12 @@ SOFTWARE.
 формул в ветке `agent/provenance` (ADR-0110); вывод совпадает с прежним во всех байтах
 (`tools/verify/shader_rewrite_check.py`).
 
+Так же был близок к DENTO и `system_rect.fsh` (функции `rectangle.fsh` и `corner_bracket.fsh`
+с их именами); он переписан тем же способом и с тем же доказательством.
+
 Гейт `verifyProvenance` теперь сравнивает код модулей с референсами (ADR-0111). Он нашёл ещё
 копии, не переписанные на эту дату, — они записаны долгом в `provenance.txt`:
-шейдеры `cosmos.fsh` (Strange Legacy `cosmos_composite.fsh`) и `system_rect.fsh` (DENTO
-`rectangle.fsh`/`corner_bracket.fsh`); Java-классы, перенесённые из Strange Legacy слишком близко к
+шейдер `cosmos.fsh` (Strange Legacy `cosmos_composite.fsh`); Java-классы, перенесённые из Strange Legacy слишком близко к
 тексту (`StrangeFireflies`, `StrangeTrails`, `CursorParticlesFeature`, `StrangeKillEffect`,
 `GhostFeature`, `GpsRoute`, оба `GpsRenderer`, `WavPlayer`, `StrangeBlockOutline`,
 `SmoothCameraFeature`, часть `HandTweaksFeature`), и `HandTweaksFeature`, сохранивший структуру

@@ -52,5 +52,3 @@ debt modules/features-world/src/main/java/dev/kuruma/features/world/GpsRoute.jav
 debt modules/hud-soup/src/main/java/dev/kuruma/hud/soup/GpsRenderer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's arrow drawing
 debt modules/hud-strange-legacy/src/main/java/dev/kuruma/hud/strange/legacy/GpsRenderer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's arrow drawing
 debt modules/render/src/main/resources/assets/kuruma/shaders/core/cosmos.fsh strange:_strange_ref/legacy-hud/src/client/resources/assets/strange/shaders/core/cosmos_composite.fsh the reference's cosmos shader with renamed functions
-debt modules/render/src/main/resources/assets/kuruma/shaders/core/system_rect.fsh dento:_dento_ref/ddnt/minecraft/shaders/core/corner_bracket.fsh the reference's bracket and panel functions
-debt modules/render/src/main/resources/assets/kuruma/shaders/core/system_rect.fsh dento:_dento_ref/ddnt/src/main/resources/assets/minecraft/shaders/core/corner_bracket.fsh the same file in the reference's second tree
