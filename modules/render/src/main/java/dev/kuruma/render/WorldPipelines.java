@@ -18,7 +18,8 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Render types for shapes drawn into the world that vanilla has no type for. Only
- * {@link #GLOW_QUADS_DEPTH} writes depth; behind the others, what lies there still draws.
+ * {@link #GLOW_QUADS_DEPTH} and {@link #TRANSLUCENT_QUADS_DEPTH} write depth; behind the others, what lies
+ * there still draws.
  */
 public final class WorldPipelines {
 
@@ -56,6 +57,14 @@ public final class WorldPipelines {
     /** Coloured, translucent quads, both sides, depth tested, sorted back to front: ribbons and sheets. */
     public static final RenderType TRANSLUCENT_QUADS = RenderType.create("kuruma_world_translucent_quads",
         RenderSetup.builder(colored("translucent_quads", Blend.TRANSLUCENT, VertexFormat.Mode.QUADS, false))
+            .sortOnUpload().createRenderSetup());
+
+    /**
+     * Coloured, translucent quads, both sides, depth tested and writing depth, sorted back to front:
+     * solid-looking sheets that hide what is drawn behind them afterwards.
+     */
+    public static final RenderType TRANSLUCENT_QUADS_DEPTH = RenderType.create("kuruma_world_translucent_quads_depth",
+        RenderSetup.builder(colored("translucent_quads_depth", Blend.TRANSLUCENT, VertexFormat.Mode.QUADS, false, true))
             .sortOnUpload().createRenderSetup());
 
     /** Coloured quads added onto the scene, both sides, depth tested: glowing walls and bands. */

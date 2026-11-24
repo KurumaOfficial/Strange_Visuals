@@ -2317,5 +2317,15 @@
   "setting.handsshader.itemthemes.option.solaris": "Солярис",
   "setting.handsshader.itemthemes.option.fractal": "Фрактал",
   "setting.handsshader.itemthemes.option.monsoon": "Муссон",
-  "setting.handsshader.itemthemes.option.bloom": "Блум"
+  "setting.handsshader.itemthemes.option.bloom": "Блум",
+  "setting.hitparticles.variant.option.impact": "Удар Strange 2.0",
+  "setting.hitparticles.variant.option.shock": "Волна Strange 2.0",
+  "setting.hitparticles.strike.name": "След удара",
+  "setting.hitparticles.strike.desc": "Настройки следов Impact и Shock",
+  "setting.hitparticles.strikecolor.name": "Цвет",
+  "setting.hitparticles.strikecolor.desc": "Цвет кольца и его свечения; прозрачность ослабляет весь след",
+  "setting.hitparticles.strikesize.name": "Размер",
+  "setting.hitparticles.strikesize.desc": "Масштаб следа, умножается на заряд удара",
+  "setting.hitparticles.strikeduration.name": "Длительность",
+  "setting.hitparticles.strikeduration.desc": "Сколько держится один след, в секундах"
 }

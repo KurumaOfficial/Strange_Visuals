@@ -2317,5 +2317,15 @@
   "setting.handsshader.itemthemes.option.solaris": "Solaris",
   "setting.handsshader.itemthemes.option.fractal": "Fractal",
   "setting.handsshader.itemthemes.option.monsoon": "Monsoon",
-  "setting.handsshader.itemthemes.option.bloom": "Bloom"
+  "setting.handsshader.itemthemes.option.bloom": "Bloom",
+  "setting.hitparticles.variant.option.impact": "Strange 2.0 Impact",
+  "setting.hitparticles.variant.option.shock": "Strange 2.0 Shock",
+  "setting.hitparticles.strike.name": "Strike",
+  "setting.hitparticles.strike.desc": "Settings of the Impact and Shock marks",
+  "setting.hitparticles.strikecolor.name": "Color",
+  "setting.hitparticles.strikecolor.desc": "Color of the ring and its light; opacity scales the whole mark",
+  "setting.hitparticles.strikesize.name": "Size",
+  "setting.hitparticles.strikesize.desc": "Scale of the mark, multiplied by the attack charge",
+  "setting.hitparticles.strikeduration.name": "Duration",
+  "setting.hitparticles.strikeduration.desc": "How long one mark lasts, in seconds"
 }

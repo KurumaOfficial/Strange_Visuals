@@ -60,7 +60,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    public enum Variant { SOUP, STRANGE, SYSTEM, STRANGE_SLASH }
+    /** Effects from SOUP, Strange Legacy, System and Strange 2.0 (Slash, Impact, Shock). */
+    public enum Variant { SOUP, STRANGE, SYSTEM, STRANGE_SLASH, IMPACT, SHOCK }
 
     /** Strange's particles coloured by the colour, or by a shader theme. */
     public enum StrangeStyle { CUSTOM, THEME }
@@ -83,6 +84,13 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private final StrangePlayerParticles strangeParticles = new StrangePlayerParticles();
     private final StrangeSlashEffect slash = new StrangeSlashEffect();
     private ClientLevel slashLevel;
+    private final GroupSetting strikeGroup = settings().when(this::strike).group("strike");
+    private final ColorSetting strikeColor = settings().in(strikeGroup).color("strikecolor", 0xFFAFC6FF);
+    private final FloatSetting strikeSize = settings().in(strikeGroup).steppedFloat("strikesize", 1.0f, 0.3f, 2.5f, 0.05f);
+    private final FloatSetting strikeDuration = settings().in(strikeGroup)
+        .steppedFloat("strikeduration", 0.5f, 0.2f, 1.5f, 0.05f);
+    private final StrikeEffects strikes = new StrikeEffects();
+    private ClientLevel strikeLevel;
     private final GroupSetting systemGroup = settings().when(() -> variant.value() == Variant.SYSTEM).group("system");
     private final ColorSetting systemColor = settings().in(systemGroup).color("systemcolor", 0xFFFF6464);
     private final IntSetting systemCount = settings().in(systemGroup).integer("systemcount", 30, 3, 30);
@@ -134,7 +142,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         super("hitparticles", FeatureCategory.PARTICLES);
         variant.addListener(selected -> {
             resetSlash(null);
-            if (selected == Variant.STRANGE_SLASH) {
+            resetStrikes(null);
+            if (selected == Variant.STRANGE_SLASH || strike(selected)) {
                 system.clear();
                 emitters.clear();
                 strangeParticles.clear();
@@ -179,6 +188,36 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         slash.add(eye, point, hit.strength(), theme.accent(), System.nanoTime());
     }
 
+    private boolean strike() {
+        return strike(variant.value());
+    }
+
+    private static boolean strike(Variant selected) {
+        return selected == Variant.IMPACT || selected == Variant.SHOCK;
+    }
+
+    /** Impact and Shock mark the blow as it is sent, where the crosshair meets the target. */
+    private void strikeAttack(Entity target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null || target.level() != minecraft.level || target.isRemoved()
+            || target.isInvisibleTo(player) || EffectLimits.of(overrides).particles(1) == 0) {
+            return;
+        }
+        if (strikeLevel != minecraft.level) {
+            resetStrikes(minecraft.level);
+        }
+        Vec3 point = minecraft.hitResult instanceof EntityHitResult aim && aim.getEntity() == target
+            ? aim.getLocation()
+            : target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
+        strikes.add(player.getEyePosition(), point, player.getAttackStrengthScale(0.5f));
+    }
+
+    private void resetStrikes(ClientLevel level) {
+        strikes.clear();
+        strikeLevel = level;
+    }
+
     private void resetSlash(ClientLevel level) {
         slash.clear();
         slashLevel = level;
@@ -212,6 +251,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         emitters.clear();
         strangeParticles.clear();
         resetSlash(null);
+        resetStrikes(null);
         resetSystem(null);
     }
 
@@ -224,6 +264,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void beforeAttack(Entity target) {
+        if (strike()) {
+            strikeAttack(target);
+            return;
+        }
         if (variant.value() == Variant.STRANGE_SLASH) {
             return;
         }
@@ -235,7 +279,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void afterAttack(Entity target) {
-        if (variant.value() == Variant.STRANGE_SLASH) {
+        if (variant.value() == Variant.STRANGE_SLASH || strike()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -270,6 +314,12 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         if (variant.value() == Variant.STRANGE_SLASH) {
             if (slashLevel != minecraft.level) {
                 resetSlash(minecraft.level);
+            }
+            return;
+        }
+        if (strike()) {
+            if (strikeLevel != minecraft.level) {
+                resetStrikes(minecraft.level);
             }
             return;
         }
@@ -349,6 +399,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (strike()) {
+            renderStrikes(context);
+            return;
+        }
         if (variant.value() == Variant.STRANGE_SLASH) {
             var level = Minecraft.getInstance().level;
             if (slashLevel != level) {
@@ -386,6 +440,20 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         system.linkDistance(linkDistance.get());
         system.render(context, new ParticleColors(theme.accent(), palette(),
             colorAnimation.value() == ColorAnimation.VERTEX, System.currentTimeMillis()));
+    }
+
+    private void renderStrikes(WorldRender.Context context) {
+        strikes.advance(System.nanoTime());
+        if (strikeLevel != Minecraft.getInstance().level) {
+            resetStrikes(Minecraft.getInstance().level);
+        }
+        if (EffectLimits.of(overrides).particles(1) == 0) {
+            strikes.clear();
+            return;
+        }
+        int color = strikeColor.get();
+        strikes.render(context, variant.value() == Variant.SHOCK ? StrikeEffects.Style.SHOCK : StrikeEffects.Style.IMPACT,
+            color, (color >>> 24) / 255.0f, strikeSize.get(), strikeDuration.get());
     }
 
     private static final class Emitter {
