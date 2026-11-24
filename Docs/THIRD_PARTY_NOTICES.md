@@ -133,6 +133,8 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` | Там же, `assets/pulse/font/SFProDisplay-Medium-test.ttf`, побайтно (этот файл Pulse берёт для полужирного текста) | © Apple Inc., та же лицензия | То же решение владельца |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble1.png` | Там же, `assets/pulse/textures/bubble_1.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 1», ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble2.png` | Там же, `assets/pulse/textures/bubble_2.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 2», ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/style6_particles/star.png`, `circle.png`, `twirl.png`, `flare.png` | Там же, `assets/pulse/textures/particle/{star,circle,twirl,flare}.png`, побайтно | Не указаны | Частицы Pulse (удар, тотем, прыжок), ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style6_jump.png` | Там же, `assets/pulse/textures/jump.png`, побайтно | Не указаны | Круг прыжка Pulse, ADR-0100 |
 
 ## Rain Visuals
 

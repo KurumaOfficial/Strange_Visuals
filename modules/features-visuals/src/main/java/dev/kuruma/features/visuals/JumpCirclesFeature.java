@@ -39,7 +39,8 @@ import net.minecraft.world.phys.Vec3;
  * fades out and turns slowly meanwhile. The ring is one of four textures added onto the scene,
  * coloured by the accent or by custom colours, as one flowing colour or running round its corners.
  * Or Strange Visuals' JumpCircle ({@link StrangeJumpCircles}): a spinning circle and a ground scan, on
- * a jump, a totem pop or a kill.
+ * a jump, a totem pop or a kill. Or the sixth style's ({@link RippleJumps}, ADR-0100): a growing
+ * circle, a particle burst or a wave through the blocks around.
  */
 public final class JumpCirclesFeature extends Feature implements WorldRender.Listener {
 
@@ -51,11 +52,13 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public enum AnimationType { FADE, SCALE, BOTH }
 
-    public enum Variant { SOUP, STRANGE, SYSTEM }
+    public enum Variant { SOUP, STRANGE, SYSTEM, STYLE6 }
 
     public enum SystemMode { PARTICLES, WAVES }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.SOUP);
+    private final RippleJumps ripples = new RippleJumps(settings(), () -> variant.value() == Variant.STYLE6,
+        () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
     private final BooleanSupplier soup = () -> variant.value() == Variant.SOUP;
     private final BooleanSupplier strange = () -> variant.value() == Variant.STRANGE;
     private final GroupSetting colors = settings().when(soup).group("colors");
@@ -190,6 +193,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         attacks = null;
         circles.clear();
         strangeCircles.clear();
+        ripples.clear();
         resetSystem(null);
     }
 
@@ -209,6 +213,10 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     private void jumped() {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
+        if (variant.value() == Variant.STYLE6) {
+            ripples.jumped(overrides);
+            return;
+        }
         if (variant.value() == Variant.SYSTEM) {
             if (player == null || minecraft.level == null || player.isSpectator()) {
                 return;
@@ -241,6 +249,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     @Override
     public void onTick(ServiceRegistry services) {
+        ripples.tick(overrides);
         if (variant.value() != Variant.SYSTEM) {
             if (systemLevel != null) {
                 resetSystem(null);
@@ -272,6 +281,10 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (variant.value() == Variant.STYLE6) {
+            ripples.render(context);
+            return;
+        }
         if (variant.value() == Variant.SYSTEM) {
             if (systemLevel == null || minecraft.level != systemLevel || EffectLimits.of(overrides).particles(1) == 0) {
                 return;
