@@ -230,5 +230,17 @@ Pulse: «Время суток» — как на сервере, день (1000)
 
 ## Проверка
 
-Тесты формул и логики — в модулях функций (`AspectRatioFeatureTest` и др.); сборка
-`gradlew build` под общей блокировкой. Игровые кадры — `Docs/evidence/2026-11-24/pulse-features/`.
+Тесты формул и логики — в модулях функций (`AspectRatioFeatureTest`, `GradientConeHatTest`,
+`CornerHitboxesTest`, `HitColorFeatureTest`, `PulsingBlockOverlayTest`, `CrossHairStyle6Test`,
+`PlainCrossHairTest`, `ExpandingHitBubblesTest`, `TexturedParticlesTest`, `RippleJumpsTest`,
+`TabListStyle6Test`, `TabLookHooksTest`, `DayTimeGlideTest`); сборка под общей блокировкой.
+
+Игра 2026-11-24 (дисплей 105, 1920×1080, масштаб GUI 2, программный рендер ~2 кадра/с), кадры в
+`Docs/evidence/2026-11-24/pulse-features/`: мир загрузился со всеми новыми хуками (тело сущности,
+осадки, список игроков, проекция) без ошибок миксинов; снег при ясном небе и закат Pulse с
+плавной сменой (`snow-sunset-crosshair.png`), шляпа Pulse и углы хитбокса с заливкой от третьего
+лица (`china-hat-hitbox-third-person.png`), пульсирующая обводка блока поверх всего и крест Pulse
+с точкой и кромкой (`block-overlay-pulse-crosshair-zoom.png`, `block-overlay-through-block.png`).
+Не проверено в игре: список игроков (в одиночной игре без других игроков ваниль его не
+показывает), цвет удара, пузыри, частицы удара/тотема, круги и волна прыжка (в мире не было
+целей, прыжок за 2 кадра/с не попал в кадр), соотношение сторон.
