@@ -40,6 +40,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public UnitScale unitScale() {
+        return current.unitScale();
+    }
+
+    @Override
     public int accent(int offset) {
         return current.accent(offset);
     }

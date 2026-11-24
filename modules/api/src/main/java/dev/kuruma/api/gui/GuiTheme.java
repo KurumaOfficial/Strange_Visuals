@@ -19,4 +19,13 @@ public interface GuiTheme extends Style {
 
     /** Draws the client's parts outside the menu (the chat translator's bar, item previews) in this style. */
     GuiOverlayRenderer overlays();
+
+    /**
+     * A screen that shows every key with the features bound to it and binds them by a click on the
+     * key, opened from the pause menu; {@code null} when the style has none. The screen returns to
+     * {@code parent} when it closes.
+     */
+    default Screen createKeysScreen(GuiThemeContext context, Screen parent) {
+        return null;
+    }
 }

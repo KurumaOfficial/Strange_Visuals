@@ -6,13 +6,17 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.kuruma.api.gui.MenuMemory;
 import dev.kuruma.api.client.ConfigSection;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 /**
  * The menu's memory as the {@code menu} block of the config:
- * {@code {"expanded": [ids], "favourites": [ids], "dock": "bottom"}}.
+ * {@code {"expanded": [ids], "favourites": [ids], "dock": "bottom", "recentkeys": [codes],
+ * "keyswelcome": true}}.
  */
 public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
 
@@ -20,12 +24,17 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
     static final String EXPANDED = "expanded";
     static final String FAVOURITES = "favourites";
     static final String DOCK = "dock";
+    static final String RECENT_KEYS = "recentkeys";
+    static final String KEYS_WELCOME = "keyswelcome";
     private static final Set<String> SIDES = Set.of("bottom", "left", "right");
 
     private final Set<String> expanded = new LinkedHashSet<>();
     private final Set<String> favourites = new LinkedHashSet<>();
     private final Runnable favouriteAdded;
+    private final List<Integer> recentKeys = new ArrayList<>();
+    private final List<Integer> recentKeysView = Collections.unmodifiableList(recentKeys);
     private String dockSide = "bottom";
+    private boolean keysWelcomeClosed;
     private Runnable changed = () -> { };
 
     public MenuMemoryImpl() {
@@ -80,6 +89,52 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
     }
 
     @Override
+    public List<Integer> recentKeys() {
+        return recentKeysView;
+    }
+
+    @Override
+    public void noteKey(int code) {
+        if (!recentKeys.isEmpty() && recentKeys.getFirst() == code) {
+            return;
+        }
+        recentKeys.remove(Integer.valueOf(code));
+        recentKeys.addFirst(code);
+        while (recentKeys.size() > MenuMemory.RECENT_KEYS) {
+            recentKeys.removeLast();
+        }
+        changed.run();
+    }
+
+    @Override
+    public void forgetKey(int code) {
+        if (recentKeys.remove(Integer.valueOf(code))) {
+            changed.run();
+        }
+    }
+
+    @Override
+    public void forgetKeys() {
+        if (!recentKeys.isEmpty()) {
+            recentKeys.clear();
+            changed.run();
+        }
+    }
+
+    @Override
+    public boolean keysWelcomeClosed() {
+        return keysWelcomeClosed;
+    }
+
+    @Override
+    public void closeKeysWelcome() {
+        if (!keysWelcomeClosed) {
+            keysWelcomeClosed = true;
+            changed.run();
+        }
+    }
+
+    @Override
     public String key() {
         return KEY;
     }
@@ -90,6 +145,17 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
         readIds(stored, FAVOURITES, favourites);
         dockSide = stored.get(DOCK) instanceof JsonPrimitive side && side.isString()
             && SIDES.contains(side.getAsString()) ? side.getAsString() : "bottom";
+        recentKeys.clear();
+        if (stored.get(RECENT_KEYS) instanceof JsonArray codes) {
+            for (JsonElement element : codes) {
+                if (element instanceof JsonPrimitive primitive && primitive.isNumber()
+                    && recentKeys.size() < MenuMemory.RECENT_KEYS && !recentKeys.contains(primitive.getAsInt())) {
+                    recentKeys.add(primitive.getAsInt());
+                }
+            }
+        }
+        keysWelcomeClosed = stored.get(KEYS_WELCOME) instanceof JsonPrimitive closed && closed.isBoolean()
+            && closed.getAsBoolean();
     }
 
     private static void readIds(JsonObject stored, String key, Set<String> into) {
@@ -112,6 +178,10 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
         favourites.forEach(starred::add);
         block.add(FAVOURITES, starred);
         block.addProperty(DOCK, dockSide);
+        JsonArray keys = new JsonArray();
+        recentKeys.forEach(keys::add);
+        block.add(RECENT_KEYS, keys);
+        block.addProperty(KEYS_WELCOME, keysWelcomeClosed);
     }
 
     @Override

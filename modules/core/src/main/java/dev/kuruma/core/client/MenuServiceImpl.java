@@ -90,6 +90,20 @@ public final class MenuServiceImpl implements MenuService {
     }
 
     @Override
+    public Screen keysScreen(Screen parent) {
+        GuiTheme theme = themes.active().orElse(null);
+        if (theme == null) {
+            return null;
+        }
+        try {
+            return theme.createKeysScreen(context, parent);
+        } catch (RuntimeException e) {
+            LOGGER.error("GUI theme '{}' failed to create its key manager", theme.id(), e);
+            return null;
+        }
+    }
+
+    @Override
     public String activeThemeId() {
         return themes.active().map(GuiTheme::id).orElse("");
     }

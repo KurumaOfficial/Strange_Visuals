@@ -99,6 +99,8 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .when(() -> styles != null && "style3".equals(styles.activeGuiTheme()))
         .enumValue("style3menuclose", MenuClose.class, MenuClose.ZOOM_OUT);
     private final BooleanSetting inventoryBlur = settings().in(appearance).bool("inventoryblur", false);
+    private final EnumSetting<UnitScale> unitScale = settings().in(appearance)
+        .enumValue("unitscale", UnitScale.class, UnitScale.STYLE);
     private final GroupSetting clientColors = settings().group("clientcolors");
     private final EnumSetting<ColorCount> colorCount =
         settings().in(clientColors).enumValue("colormode", ColorCount.class, ColorCount.SOLO);
@@ -286,6 +288,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public boolean inventoryBlur() {
         return inventoryBlur.get();
+    }
+
+    @Override
+    public UnitScale unitScale() {
+        return unitScale.value();
     }
 
     /**

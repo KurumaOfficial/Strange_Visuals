@@ -1,6 +1,10 @@
 {
   "setting.theme.inventoryblur.name": "Размытие инвентаря",
   "setting.theme.inventoryblur.desc": "Размывать мир за инвентарём выживания",
+  "setting.theme.unitscale.name": "Единица размера",
+  "setting.theme.unitscale.desc": "Размер меню и HUD стиля со своей единицей: как в стиле (Pulse — 2 пикселя экрана на единицу при любом масштабе интерфейса) или как в Minecraft (пиксель масштаба интерфейса)",
+  "setting.theme.unitscale.option.style": "Как в стиле",
+  "setting.theme.unitscale.option.game": "Как в Minecraft",
   "feature.keybind.name": "Привязка клавиш",
   "feature.keybind.desc": "Настроить привязки клавиш",
   "setting.keybind.openmenu.name": "Открыть меню",

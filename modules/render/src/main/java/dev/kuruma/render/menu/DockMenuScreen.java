@@ -21,6 +21,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.StyleUnits;
 import dev.kuruma.render.menu.DockRows.DockRow;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -58,6 +59,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     static final float WIDTH = 411;
     static final float HEIGHT = 243.5f;
     static final float RADIUS = 9.5f;
+    /** Style 6's unit: two frame pixels. */
+    static final float UNIT_PIXELS = 2;
     private static final float X0 = -WIDTH / 2;
     private static final float Y0 = -HEIGHT / 2;
     private static final float INSET = 19;
@@ -618,10 +621,15 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         return height / 2f / scale;
     }
 
+    /**
+     * As style 6: two frame pixels to the unit, or one GUI pixel with the "unitscale" choice; smaller
+     * only when the panel and the dock would not fit (style 6 cuts them off).
+     */
     private void place() {
         float needX = WIDTH / 2 + DOCK_GAP + DOCK_THICKNESS + 4;
         float needY = HEIGHT / 2 + DOCK_GAP + DOCK_THICKNESS + 4;
-        scale = Math.max(0.01f, Math.min(1, Math.min(width / 2f / needX, height / 2f / needY)));
+        scale = StyleUnits.fitted(context.theme().unitScale(), UNIT_PIXELS, context.client().getWindow().getGuiScale(),
+            width, height, 2 * needX, 2 * needY);
     }
 
     @Override

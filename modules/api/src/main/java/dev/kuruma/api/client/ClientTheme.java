@@ -14,6 +14,18 @@ public interface ClientTheme {
 
     enum MenuClose { ZOOM_OUT, SHATTER }
 
+    /**
+     * What one unit of a style's own size is. {@code STYLE}: the style's own unit where it has one
+     * (style 6 draws 2 frame pixels to the unit whatever Minecraft's GUI scale is), the GUI pixel
+     * elsewhere; {@code GAME}: one Minecraft GUI pixel for every style.
+     */
+    enum UnitScale { STYLE, GAME }
+
+    /** The size of a style's unit: the player's "unitscale" choice. */
+    default UnitScale unitScale() {
+        return UnitScale.STYLE;
+    }
+
     /** How the style 3 menu closes. */
     default MenuClose menuClose() {
         return MenuClose.ZOOM_OUT;
