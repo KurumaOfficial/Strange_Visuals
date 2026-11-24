@@ -1,5 +1,6 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
@@ -10,7 +11,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
 import net.minecraft.client.renderer.state.WeatherRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +27,14 @@ abstract class WeatherEffectRendererMixin {
         target = "Lnet/minecraft/world/level/Level;getRainLevel(F)F"))
     private float kuruma$visualRain(Level level, float partialTick, Operation<Float> vanilla) {
         VisualWeather weather = VisualWeatherEnvironment.active(level);
-        return weather == null ? vanilla.call(level, partialTick) : weather.rain();
+        return weather == null ? vanilla.call(level, partialTick) : weather.precipitation();
+    }
+
+    @ModifyReturnValue(method = "getPrecipitationAt", at = @At("RETURN"))
+    private Biome.Precipitation kuruma$visualSnow(Biome.Precipitation precipitation, Level level, BlockPos pos) {
+        VisualWeather weather = VisualWeatherEnvironment.active(level);
+        return weather != null && weather.snow() && precipitation == Biome.Precipitation.RAIN
+            ? Biome.Precipitation.SNOW : precipitation;
     }
 
     @WrapOperation(method = "tickRainParticles", at = @At(value = "INVOKE",

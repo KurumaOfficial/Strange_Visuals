@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.OverrideSlots;
@@ -61,8 +62,13 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "getProjectionMatrix", at = @At("RETURN"))
     private void kuruma$aspectRatio(float partialTick, CallbackInfoReturnable<Matrix4f> callbackInfo) {
-        Float ratio = RuntimeBridge.override(OverrideSlots.ASPECT_RATIO);
-        if (ratio == null || ratio <= 0.0f) {
+        OverrideSlots.ProjectionRatio projection = RuntimeBridge.override(OverrideSlots.ASPECT_RATIO);
+        if (projection == null) {
+            return;
+        }
+        Window window = Minecraft.getInstance().getWindow();
+        float ratio = projection.ratio(window.getHeight() <= 0 ? 1.0f : (float) window.getWidth() / window.getHeight());
+        if (!(ratio > 0.0f)) {
             return;
         }
         Matrix4f matrix = callbackInfo.getReturnValue();

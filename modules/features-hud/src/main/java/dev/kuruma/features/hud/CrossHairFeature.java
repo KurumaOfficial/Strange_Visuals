@@ -1,6 +1,7 @@
 package dev.kuruma.features.hud;
 
 import dev.kuruma.api.client.Attacks;
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
@@ -28,7 +29,8 @@ import net.minecraft.world.phys.HitResult;
 
 /**
  * The reference's CrossHair: a cross, blob or ring in place of vanilla's crosshair; or one of
- * Style 2's custom crosshair shapes (lines, dot, circle, brackets) with their own settings.
+ * Style 2's custom crosshair shapes (lines, dot, circle, brackets) with their own settings; or
+ * the sixth style's plain cross (ADR-0100).
  */
 public final class CrossHairFeature extends Feature implements CrossHairView {
 
@@ -37,7 +39,8 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     private final BooleanSupplier cross = () -> style.value() == Style.CROSS;
     private final BooleanSupplier blob = () -> style.value() == Style.BLOB;
     private final BooleanSupplier ring = () -> style.value() == Style.RING;
-    private final BooleanSupplier style1 = () -> !style.value().style2();
+    private final BooleanSupplier style1 = () -> !style.value().style2() && style.value() != Style.STYLE6;
+    private final BooleanSupplier sixth = () -> style.value() == Style.STYLE6;
     private final BooleanSupplier lines = () -> style.value() == Style.LINES;
     private final BooleanSupplier dot = () -> style.value() == Style.DOT;
     private final BooleanSupplier circle = () -> style.value() == Style.CIRCLE;
@@ -115,6 +118,20 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
         .when(() -> style2.getAsBoolean() && targetHighlight.get()).color("critcolor", 0xFFFFD25F);
     private final ColorSetting hitColor = settings().in(style2Group)
         .when(() -> style2.getAsBoolean() && hitMarker.get()).color("hitcolor", 0xFFFF4646);
+    // The sixth style's cross, with its defaults.
+    private final GroupSetting style6Group = settings().when(sixth).group("style6");
+    private final FloatSetting style6Length = settings().in(style6Group).steppedFloat("style6length", 3, 1, 15, 1);
+    private final FloatSetting style6Thickness = settings().in(style6Group).steppedFloat("style6thickness", 1, 1, 10, 1);
+    private final FloatSetting style6Gap = settings().in(style6Group).steppedFloat("style6gap", 0, 0, 10, 1);
+    private final BooleanSetting style6Outline = settings().in(style6Group).bool("style6outline", true);
+    private final BooleanSetting style6Dot = settings().in(style6Group).bool("style6dot", false);
+    private final BooleanSetting style6TargetColor = settings().in(style6Group).bool("style6targetcolor", true);
+    private final BooleanSetting style6Dynamic = settings().in(style6Group).bool("style6dynamic", false);
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", false);
+    private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFFFFFFFF);
+    private PlainCross plainCross;
+    private ClientTheme theme;
     private VanillaHud vanilla;
     private Attacks attacks;
 
@@ -129,6 +146,7 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     public void onEnable(ServiceRegistry services) {
         vanilla = services.require(VanillaHud.class);
         attacks = services.require(Attacks.class);
+        theme = services.require(ClientTheme.class);
         vanilla.hide(VanillaHudElement.CROSSHAIR);
         services.require(Hud.class).show(HudElements.CROSSHAIR, this);
     }
@@ -357,6 +375,26 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     private Shape shape(float size, float thickness, float gap, boolean dot, boolean dynamic) {
         return new Shape(size, thickness, gap, dot, dynamic, shapeOpacity.get(), shapeOutline.get(), targetHighlight.get(),
             hitMarker.get(), shapeColor.get(), shapeTargetColor.get(), critColor.get(), hitColor.get());
+    }
+
+    @Override
+    public PlainCross plainCross() {
+        int color = style6ClientColor.get() && theme != null ? theme.accent() | 0xFF000000 : style6Color.get();
+        PlainCross cached = plainCross;
+        if (cached == null || cached.length() != style6Length.get() || cached.thickness() != style6Thickness.get()
+            || cached.gap() != style6Gap.get() || cached.outline() != style6Outline.get() || cached.dot() != style6Dot.get()
+            || cached.targetColor() != style6TargetColor.get() || cached.dynamic() != style6Dynamic.get()
+            || cached.color() != color) {
+            cached = new PlainCross(style6Length.get(), style6Thickness.get(), style6Gap.get(), style6Outline.get(),
+                style6Dot.get(), style6TargetColor.get(), style6Dynamic.get(), color);
+            plainCross = cached;
+        }
+        return cached;
+    }
+
+    @Override
+    public boolean overLivingEntity() {
+        return Minecraft.getInstance().hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity;
     }
 
     @Override

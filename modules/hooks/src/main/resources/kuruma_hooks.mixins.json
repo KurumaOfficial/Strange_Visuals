@@ -32,6 +32,7 @@
     "FontMixin",
     "GameRendererMixin",
     "GuiGraphicsMixin",
+    "GuiHeartTypeMixin",
     "GuiMixin",
     "GuiRenderStateMixin",
     "GuiRendererMixin",

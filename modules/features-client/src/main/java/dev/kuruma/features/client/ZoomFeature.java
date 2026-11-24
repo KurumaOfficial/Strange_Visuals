@@ -14,9 +14,9 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
-/** Held optical zoom with style 4 and style 5 transitions. */
+/** Held optical zoom with style 4, style 5 and sixth-style (ADR-0100) transitions. */
 public final class ZoomFeature extends Feature implements ZoomCamera {
-    enum Mode { STYLE4, STYLE5 }
+    enum Mode { STYLE4, STYLE5, STYLE6 }
 
     private final KeyBindSetting key = settings().keyBind("key", GLFW.GLFW_KEY_C);
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.STYLE4);
@@ -27,10 +27,12 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     private final BooleanSetting wheel = settings().when(this::style4Mode).bool("wheel", true);
     private final IntSetting wheelStep = settings().when(() -> style4Mode() && wheel.get())
         .integer("wheelstep", 5, 1, 20);
-    private final FloatSetting strength = settings().when(() -> !style4Mode())
+    private final FloatSetting strength = settings().when(() -> mode.value() == Mode.STYLE5)
         .steppedFloat("style5strength", 0.80f, Style5ZoomMotion.MIN_STRENGTH, Style5ZoomMotion.MAX_STRENGTH, 0.01f);
-    private final FloatSetting smoothness = settings().when(() -> !style4Mode())
+    private final FloatSetting smoothness = settings().when(() -> mode.value() == Mode.STYLE5)
         .steppedFloat("style5smoothness", 0.89f, Style5ZoomMotion.MIN_SMOOTHNESS, Style5ZoomMotion.MAX_SMOOTHNESS, 0.01f);
+    private final IntSetting style6Fov = settings().when(() -> mode.value() == Mode.STYLE6).integer("style6fov", 50, 5, 120);
+    private final HalfLifeZoom halfLife = new HalfLifeZoom();
     private final ZoomMotion motion = new ZoomMotion();
     private final Style5ZoomMotion style5 = new Style5ZoomMotion();
     private float style5Factor = 1.0f;
@@ -52,12 +54,13 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.ZOOM_CAMERA);
         motion.clearTransition();
+        halfLife.reset();
         resetStyle5();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (style4Mode()) {
+        if (mode.value() != Mode.STYLE5) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -74,9 +77,12 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         if (!canZoom(minecraft)) {
             motion.clearTransition();
             resetStyle5();
+            halfLife.reset();
             return;
         }
-        if (style4Mode()) {
+        if (mode.value() == Mode.STYLE6) {
+            halfLife.frame(System.nanoTime(), held(minecraft), minecraft.options.fov().get(), style6Fov.get());
+        } else if (style4Mode()) {
             motion.advance(System.nanoTime(), held(minecraft), speed.get());
         } else {
             float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -86,11 +92,19 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
 
     @Override
     public float factor() {
-        return style4Mode() ? motion.factor() : style5Factor;
+        return switch (mode.value()) {
+            case STYLE4 -> motion.factor();
+            case STYLE5 -> style5Factor;
+            case STYLE6 -> halfLife.factor();
+        };
     }
 
     @Override
     public boolean scroll(double delta) {
+        if (mode.value() == Mode.STYLE6) {
+            Minecraft minecraft = Minecraft.getInstance();
+            return delta != 0.0 && Double.isFinite(delta) && canZoom(minecraft) && held(minecraft) && halfLife.scroll(delta);
+        }
         if (!style4Mode() || !wheel.get() || delta == 0.0 || !Double.isFinite(delta)) {
             return false;
         }
@@ -112,6 +126,7 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
 
     private void resetMotion() {
         motion.reset(fov.get());
+        halfLife.reset();
         resetStyle5();
     }
 

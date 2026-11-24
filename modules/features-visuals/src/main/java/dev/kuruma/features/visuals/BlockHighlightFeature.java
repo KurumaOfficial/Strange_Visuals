@@ -31,6 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>Or style 2's Block Outline ({@link Style2BlockOutline}): a glowing hitbox or a shader
  * theme painted into the block, gliding from block to block (ADR-0025).
+ *
+ * <p>Or the sixth style's overlay ({@link BreathingBlockOverlay}, ADR-0100): the outline box and its
+ * fill over everything, still, breathing or sending out a wave.
  */
 public final class BlockHighlightFeature extends Feature implements WorldRender.Listener {
 
@@ -38,7 +41,7 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private static final double GROW = 1e-3;
 
     /** The available reference styles for the vanilla block target. */
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE5 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE5, STYLE6 }
 
     private enum Style4Mode { BOX, CORNERS }
 
@@ -92,6 +95,20 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         .integer("style5fillalpha", 70, 0, 255);
     private final IntSetting style5OutlineAlpha = settings().in(style5Group).when(this::style5)
         .integer("style5outlinealpha", 255, 0, 255);
+    // The sixth style's overlay, with its defaults.
+    private final GroupSetting style6Group = settings().when(() -> variant.value() == Variant.STYLE6).group("style6");
+    private final BooleanSetting style6Outline = settings().in(style6Group).bool("style6outline", true);
+    private final FloatSetting style6LineWidth = settings().in(style6Group).when(style6Outline::get)
+        .steppedFloat("style6linewidth", 1.0f, 1.0f, 5.0f, 0.5f);
+    private final BooleanSetting style6Fill = settings().in(style6Group).bool("style6fill", true);
+    private final FloatSetting style6FillAlpha = settings().in(style6Group).when(style6Fill::get)
+        .steppedFloat("style6fillalpha", 0.3f, 0.1f, 1.0f, 0.05f);
+    private final EnumSetting<BreathingBlockOverlay.Animation> style6Animation = settings().in(style6Group)
+        .enumValue("style6animation", BreathingBlockOverlay.Animation.class, BreathingBlockOverlay.Animation.NONE);
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
+    private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
+        .color("style6color", 0xFFFFFFFF);
+    private final BreathingBlockOverlay pulsingOverlay = new BreathingBlockOverlay();
     private final Style2BlockOutline style2Outline = new Style2BlockOutline();
     private final Style4BlockOutline style4Outline = new Style4BlockOutline();
 
@@ -170,6 +187,14 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
             return;
         }
         Vec3 camera = context.camera();
+        if (variant.value() == Variant.STYLE6) {
+            int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
+            pulsingOverlay.render(context.buffers(), context.pose().last(),
+                shape.bounds().move(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z),
+                new BreathingBlockOverlay.Look(style6Animation.value(), style6Outline.get(), style6LineWidth.get(),
+                    style6Fill.get(), style6FillAlpha.get(), rgb), System.currentTimeMillis());
+            return;
+        }
         double ox = pos.getX() - camera.x;
         double oy = pos.getY() - camera.y;
         double oz = pos.getZ() - camera.z;

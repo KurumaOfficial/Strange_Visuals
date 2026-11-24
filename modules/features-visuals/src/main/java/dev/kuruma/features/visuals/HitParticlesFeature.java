@@ -38,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The reference's HitParticles: each hit throws out a burst of particles at the point struck or the
  * target's middle, for one or more ticks, in any mix of eighteen looks and two kinds of motion.
+ * Or the sixth style's Particles ({@link ParticleBursts}, ADR-0100) on attacks and totem pops.
  */
 public final class HitParticlesFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -60,12 +61,19 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE2_SLASH }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE2_SLASH, STYLE6 }
 
     /** Style 2's particles coloured by the colour, or by a shader theme. */
     public enum Style2Style { CUSTOM, THEME }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final ParticleBursts bursts = new ParticleBursts(settings(), () -> variant.value() == Variant.STYLE6,
+        () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
+    private final dev.kuruma.api.client.TotemPops.Listener popListener = entity -> {
+        bursts.popped(entity);
+        return false;
+    };
+    private dev.kuruma.api.client.TotemPops pops;
     private final GroupSetting style2Group = settings().when(() -> variant.value() == Variant.STYLE2).group("style2");
     private final BooleanSetting style2Attack = settings().in(style2Group).bool("style2attack", true);
     private final BooleanSetting style2Throw = settings().in(style2Group).bool("style2throw", true);
@@ -134,6 +142,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         super("hitparticles", FeatureCategory.PARTICLES);
         variant.addListener(selected -> {
             resetSlash(null);
+            bursts.clear();
             if (selected == Variant.STYLE2_SLASH) {
                 style4.clear();
                 emitters.clear();
@@ -194,8 +203,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
         overrides = services.require(Overrides.class);
+        pops = services.require(dev.kuruma.api.client.TotemPops.class);
         world.addListener(this);
         attacks.addListener(this);
+        pops.addListener(popListener);
     }
 
     @Override
@@ -206,8 +217,13 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         if (attacks != null) {
             attacks.removeListener(this);
         }
+        if (pops != null) {
+            pops.removeListener(popListener);
+        }
         world = null;
         attacks = null;
+        pops = null;
+        bursts.clear();
         style4.clear();
         emitters.clear();
         style2Particles.clear();
@@ -236,6 +252,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     @Override
     public void afterAttack(Entity target) {
         if (variant.value() == Variant.STYLE2_SLASH) {
+            return;
+        }
+        if (variant.value() == Variant.STYLE6) {
+            bursts.attacked(target, overrides);
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -271,6 +291,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             if (slashLevel != minecraft.level) {
                 resetSlash(minecraft.level);
             }
+            return;
+        }
+        if (variant.value() == Variant.STYLE6) {
+            bursts.tick(overrides);
             return;
         }
         if (variant.value() == Variant.STYLE4) {
@@ -349,6 +373,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (variant.value() == Variant.STYLE6) {
+            bursts.render(context, overrides);
+            return;
+        }
         if (variant.value() == Variant.STYLE2_SLASH) {
             var level = Minecraft.getInstance().level;
             if (slashLevel != level) {

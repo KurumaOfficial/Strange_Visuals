@@ -12,7 +12,8 @@ import net.minecraft.client.gui.GuiGraphics;
  * while the attack recharges. Blob: a rounded outline that grows as the attack recharges, widens
  * and flattens over an entity and stretches on a hit. Ring: an arc filling with the attack
  * strength. All of them blend to the target colour over an entity, and can lag behind the view
- * when it turns and drift back. Style 2's shapes are drawn by {@link Style2CrossHair}.
+ * when it turns and drift back. Style 2's shapes are drawn by {@link Style2CrossHair}, the
+ * sixth style's cross by {@link PlainCrossHair}.
  *
  * <p>The crosshair's look is its own setting (its style and shape), not the HUD style's: every HUD
  * style registers this renderer with its theme, so every crosshair setting works in every style
@@ -75,6 +76,13 @@ public final class CrossHairRenderer implements HudRenderer<CrossHairView> {
 
     @Override
     public void draw(GuiGraphics graphics, CrossHairView view, HudBox box) {
+        if (view.style() == CrossHairView.Style.STYLE6) {
+            var window = Minecraft.getInstance().getWindow();
+            // The centre of the framebuffer, exactly, in GUI units.
+            float scale = (float) window.getGuiScale();
+            PlainCrossHair.draw(graphics, view, window.getWidth() / 2.0f / scale, window.getHeight() / 2.0f / scale, 2.0f / scale);
+            return;
+        }
         if (view.style().style2()) {
             var window = Minecraft.getInstance().getWindow();
             style2.draw(graphics, view, window.getGuiScaledWidth() / 2.0f, window.getGuiScaledHeight() / 2.0f);

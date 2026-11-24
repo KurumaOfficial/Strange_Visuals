@@ -55,13 +55,15 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Style { SOLID, FADED, INVERT }
 
-    public enum Variant { STYLE1, STYLE2, STYLE4 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
 
     private static final WorldTexture SPARK = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final float SPARK_HALF = 0.6f;
     private static final double MAX_DISTANCE_SQR = 64 * 64;
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final WalkTrail walkTrail = new WalkTrail(settings(), () -> variant.value() == Variant.STYLE6,
+        () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final GroupSetting colors = settings().when(style1).group("colors");
@@ -185,6 +187,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         style2Trails.reset();
         clearStyle4Trail();
         pearls.clear();
+        walkTrail.clear();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -212,6 +215,13 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.tick(minecraft, limits);
+        walkTrail.tick(overrides);
+        if (variant.value() == Variant.STYLE6) {
+            trails.clear();
+            style2Trails.reset();
+            clearStyle4Trail();
+            return;
+        }
         if (style4()) {
             tickStyle4Trail(minecraft.player, minecraft.level, limits);
             return;
@@ -302,6 +312,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.render(minecraft, context, limits);
+        if (variant.value() == Variant.STYLE6) {
+            walkTrail.render(context);
+            return;
+        }
         if (style4()) {
             if (minecraft.player != null && minecraft.player == style4Player && minecraft.level == style4Level) {
                 style4Trail.render(context, minecraft.gameRenderer.getMainCamera(), lifetime.get(), particleSize.get(),

@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -38,6 +39,12 @@ public abstract class ChatScreenMixin {
         if (RuntimeBridge.translatorKey(event.key(), event.hasControlDown())) {
             callbackInfo.setReturnValue(true);
         }
+    }
+
+    @ModifyVariable(method = "handleChatInput", at = @At("HEAD"), argsOnly = true)
+    private String kuruma$fixCommandLayout(String message) {
+        dev.kuruma.api.client.OverrideSlots.ChatValue chat = RuntimeBridge.override(dev.kuruma.api.client.OverrideSlots.CHAT);
+        return chat != null && chat.fixCommandLayout() ? dev.kuruma.hooks.CommandLayout.fix(message) : message;
     }
 
     @Inject(method = "handleChatInput", at = @At("HEAD"), cancellable = true)

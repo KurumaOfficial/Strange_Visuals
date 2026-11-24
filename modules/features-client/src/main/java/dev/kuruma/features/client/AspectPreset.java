@@ -19,7 +19,9 @@ public enum AspectPreset {
     /** The absolute ratio of the style 4 stretch setting. */
     STYLE4(Float.NaN),
     /** The absolute ratio of the style 5 setting. */
-    STYLE5(Float.NaN);
+    STYLE5(Float.NaN),
+    /** The absolute ratio of the sixth style's setting. */
+    STYLE6(Float.NaN);
 
     private final float ratio;
 

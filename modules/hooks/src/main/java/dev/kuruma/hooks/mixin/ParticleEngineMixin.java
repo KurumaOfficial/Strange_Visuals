@@ -15,6 +15,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ParticleEngine.class)
 abstract class ParticleEngineMixin {
 
+    @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
+    private void kuruma$noUnderwaterParticles(net.minecraft.core.particles.ParticleOptions options, double x, double y,
+                                              double z, double vx, double vy, double vz,
+                                              org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<
+                                                  net.minecraft.client.particle.Particle> callback) {
+        if (dev.kuruma.hooks.ParticleFilter.underwater(options.getType())
+            && RuntimeBridge.hideVanillaOverlay(OverlayEffect.UNDERWATER_PARTICLES)) {
+            callback.setReturnValue(null);
+        }
+    }
+
     @Inject(method = "extract", at = @At("HEAD"), cancellable = true)
     private void kuruma$hide(ParticlesRenderState state, Frustum frustum, Camera camera, float partialTick,
                              CallbackInfo callback) {

@@ -8,15 +8,31 @@ package dev.kuruma.api.hud;
  */
 public interface CrossHairView extends HudView {
 
-    /** The first three are style 1's, the rest style 2'. */
+    /** The first three are style 1's, then style 2', then the sixth style's plain cross. */
     enum Style {
-        CROSS, BLOB, RING, LINES, DOT, CIRCLE, BRACKETS;
+        CROSS, BLOB, RING, LINES, DOT, CIRCLE, BRACKETS, STYLE6;
 
         /** Whether this is one of style 2's shapes, drawn by {@link #shape()}. */
         public boolean style2() {
-            return ordinal() >= LINES.ordinal();
+            return ordinal() >= LINES.ordinal() && this != STYLE6;
         }
     }
+
+    /**
+     * The sixth style's cross, in that style's units of two framebuffer pixels: arm length,
+     * thickness and gap from the centre; a black rim half a unit wide, a 2x2 centre dot, red
+     * (255, 64, 64) over a living entity when {@code targetColor}, arms spreading by up to 8 while the
+     * attack recharges when {@code dynamic}; and its colour.
+     */
+    record PlainCross(float length, float thickness, float gap, boolean outline, boolean dot, boolean targetColor,
+                      boolean dynamic, int color) {
+    }
+
+    /** The sixth style's cross; read only for {@link Style#STYLE6}. */
+    PlainCross plainCross();
+
+    /** Whether the entity under the crosshair is a living one, whatever its state. */
+    boolean overLivingEntity();
 
     /**
      * A style 2 shape as set: its size (line or bracket length, dot size, circle radius),

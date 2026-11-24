@@ -1,6 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -9,6 +10,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.TabView;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.TabLookHooks;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
@@ -31,8 +33,10 @@ abstract class PlayerTabOverlayMixin {
     private void kuruma$slotBackground(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color,
                                       Operation<Void> original, @Local(index = 5) List<PlayerInfo> players,
                                       @Local(index = 22) int rowIndex) {
-        int friend = RuntimeBridge.tabFriendBackground(players.get(rowIndex).getProfile().name());
-        if (friend != 0 && RuntimeBridge.override(OverrideSlots.TAB_VIEW) != null) {
+        String name = players.get(rowIndex).getProfile().name();
+        int own = TabLookHooks.selfBackground(name);
+        int friend = own != 0 ? own : RuntimeBridge.tabFriendBackground(name);
+        if (friend != 0 && (RuntimeBridge.override(OverrideSlots.TAB_VIEW) != null || TabLookHooks.replacesBackground())) {
             original.call(graphics, x1, y1, x2, y2, friend);
             return;
         }
@@ -69,6 +73,21 @@ abstract class PlayerTabOverlayMixin {
         }
     }
 
+    @ModifyReturnValue(method = "getPlayerInfos", at = @At("RETURN"))
+    private List<PlayerInfo> kuruma$friendsFirst(List<PlayerInfo> players) {
+        return TabLookHooks.order(players);
+    }
+
+    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
+    private boolean kuruma$headsInSingleplayer(boolean local) {
+        return TabLookHooks.localServer(local);
+    }
+
+    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+    private boolean kuruma$heads(boolean encrypted) {
+        return TabLookHooks.heads(encrypted);
+    }
+
     @ModifyExpressionValue(method = "render", at = @At(value = "CONSTANT", args = "intValue=13"))
     private int kuruma$pingWidth(int original, @Share("pingWidth") LocalIntRef pingWidth) {
         return Math.max(original, pingWidth.get());
@@ -78,18 +97,20 @@ abstract class PlayerTabOverlayMixin {
         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;header:Lnet/minecraft/network/chat/Component;", ordinal = 0))
     private Component kuruma$header(Component header) {
         TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
-        return style4 != null && style4.hideDecorations() ? null : header;
+        return style4 != null && style4.hideDecorations() ? null : TabLookHooks.header(header);
     }
 
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD",
         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;footer:Lnet/minecraft/network/chat/Component;", ordinal = 0))
     private Component kuruma$footer(Component footer) {
-        return kuruma$header(footer);
+        TabView style4 = RuntimeBridge.override(OverrideSlots.TAB_VIEW);
+        return style4 != null && style4.hideDecorations() ? null : TabLookHooks.footer(footer);
     }
 
     @Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)
     private void kuruma$numericPing(GuiGraphics graphics, int cellWidth, int x, int y, PlayerInfo player, CallbackInfo ci) {
-        if (RuntimeBridge.drawNumericPing(graphics, cellWidth, x, y, player)) {
+        if (RuntimeBridge.drawNumericPing(graphics, cellWidth, x, y, player)
+            || TabLookHooks.drawPing(graphics, cellWidth, x, y, player)) {
             ci.cancel();
         }
     }

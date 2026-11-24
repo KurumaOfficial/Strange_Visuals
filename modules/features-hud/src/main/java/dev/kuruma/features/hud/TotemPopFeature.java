@@ -30,15 +30,37 @@ import org.lwjgl.glfw.GLFW;
  * The reference's TotemPop: a smaller pop-up totem, a quieter totem sound, and a key that plays a
  * pretend totem pop on the player to preview them (the press is not passed on to vanilla). The reference also faded the pop-up totem;
  * 1.21.11 submits it through the item renderer, which has no opacity, so that setting is not
- * ported. With it, style 2's Totem Pop Counter: a chat line for each pop with the count.
+ * ported. With it, style 2's Totem Pop Counter: a chat line for each pop with the count, or
+ * the sixth style's Totem Tracker (ADR-0100): a line only for someone the player attacked in the last
+ * five seconds, saying whether the totem was enchanted.
  */
 public final class TotemPopFeature extends Feature {
+
+    /** Which chat line a pop gets. */
+    public enum MessageStyle { COUNTER, STYLE6 }
+
+    /** How long after an attack a pop of its target is told, in milliseconds. */
+    static final long TRACK_MILLIS = 5000L;
 
     private final FloatSetting size = settings().floating("size", 0.4f, 0.1f, 1);
     private final FloatSetting volume = settings().floating("volume", 1, 0, 1);
     private final KeyBindSetting fakeKey = settings().keyBind("fakekey", GLFW.GLFW_KEY_P);
     private final BooleanSetting showMessage = settings().bool("showmessage", true);
     private final BooleanSetting inChat = settings().when(showMessage::get).bool("inchat", true);
+    private final dev.kuruma.api.setting.EnumSetting<MessageStyle> messageStyle = settings()
+        .when(() -> showMessage.get() && inChat.get()).enumValue("messagestyle", MessageStyle.class, MessageStyle.COUNTER);
+    private final Map<UUID, Long> attacked = new HashMap<>();
+    private final dev.kuruma.api.client.Attacks.Listener attackListener = new dev.kuruma.api.client.Attacks.Listener() {
+        @Override
+        public void afterAttack(Entity target) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (target instanceof LivingEntity && target != minecraft.player) {
+                attacked.put(target.getUUID(), System.currentTimeMillis());
+            }
+        }
+    };
+    private dev.kuruma.api.client.Attacks attacks;
+    private int lastToldTick = -1;
     private final IntPredicate keyListener = this::keyPressed;
     private final dev.kuruma.api.client.TotemPops.Listener popListener = this::popped;
     private final Map<UUID, Integer> counts = new HashMap<>();
@@ -59,6 +81,8 @@ public final class TotemPopFeature extends Feature {
         lang = services.require(LocalizationService.class);
         keys.addListener(keyListener);
         pops.addListener(popListener);
+        attacks = services.require(dev.kuruma.api.client.Attacks.class);
+        attacks.addListener(attackListener);
     }
 
     private boolean keyPressed(int code) {
@@ -82,8 +106,13 @@ public final class TotemPopFeature extends Feature {
         if (pops != null) {
             pops.removeListener(popListener);
         }
+        if (attacks != null) {
+            attacks.removeListener(attackListener);
+        }
+        attacks = null;
         keys = null;
         counts.clear();
+        attacked.clear();
     }
 
     @Override
@@ -102,12 +131,39 @@ public final class TotemPopFeature extends Feature {
         }
         int count = counts.merge(entity.getUUID(), 1, Integer::sum);
         LocalPlayer player = Minecraft.getInstance().player;
+        if (messageStyle.value() == MessageStyle.STYLE6) {
+            if (player != null && entity != player) {
+                long now = System.currentTimeMillis();
+                Long at = attacked.get(entity.getUUID());
+                if (showMessage.get() && inChat.get() && tracked(at, now) && player.tickCount != lastToldTick) {
+                    lastToldTick = player.tickCount;
+                    tell(player, (LivingEntity) entity);
+                }
+                attacked.values().removeIf(time -> !tracked(time, now));
+            }
+            return false;
+        }
         if (showMessage.get() && inChat.get() && player != null) {
             player.displayClientMessage(Component.literal(entity.getName().getString()).withStyle(ChatFormatting.RED)
                 .append(Component.literal(" " + lang.get("feature.totempop.lost") + " ").withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal("(" + count + ")").withStyle(ChatFormatting.GOLD)), false);
         }
         return false;
+    }
+
+    /** Whether an attack at {@code at} still makes a pop at {@code now} worth telling. */
+    static boolean tracked(Long at, long now) {
+        return at != null && now - at <= TRACK_MILLIS;
+    }
+
+    /** The sixth style's line: "Name lost a totem. Talisman: yes/no", by the totem it held. */
+    private void tell(LocalPlayer player, LivingEntity entity) {
+        ItemStack totem = entity.getOffhandItem().is(Items.TOTEM_OF_UNDYING) ? entity.getOffhandItem() : entity.getMainHandItem();
+        boolean enchanted = totem.is(Items.TOTEM_OF_UNDYING) && totem.hasFoil();
+        player.displayClientMessage(Component.literal(entity.getName().getString()).withStyle(ChatFormatting.WHITE)
+            .append(Component.literal(" " + lang.get("feature.totempop.style6lost") + " ").withStyle(ChatFormatting.GRAY))
+            .append(Component.literal(lang.get("feature.totempop.style6talisman") + (enchanted ? " ✔" : " ❌"))
+                .withStyle(enchanted ? ChatFormatting.GREEN : ChatFormatting.RED)), false);
     }
 
     /** A pop on the player as the game shows one; a particles feature may draw in vanilla's place. */

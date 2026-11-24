@@ -35,6 +35,7 @@ threshold commonprojects 3
 # SIGGRAPH 2015): eight taps, sides at twice the offset, diagonals weighted 2, over 12. The
 # reference prints the same published sample; there is no shorter way to write the taps.
 allow modules/render/src/main/resources/assets/kuruma/shaders/core/glass_up.fsh strange:_strange_ref/legacy-hud/src/client/resources/assets/strange/shaders/core/kawase_up.fsh the published dual Kawase upsample (Bjørge, ARM 2015), not the reference's code
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/world_glow_line.vsh pulse:_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/glow_line.vsh both widen lines as vanilla rendertype_lines.vsh (Mojang) does, plus a halo margin; 1 of 42 lines alike
 
 # Copies found on 2026-11-24 (ADR-0111), still to be rewritten from the behaviour with proof that
 # the result is unchanged. Each build warns about every line here.
