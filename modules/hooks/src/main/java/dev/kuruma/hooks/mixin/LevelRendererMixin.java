@@ -1,8 +1,11 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.render.BodyGlowEffect;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -53,6 +56,17 @@ abstract class LevelRendererMixin {
                               @Local(ordinal = 0) MultiBufferSource.BufferSource buffers) {
         dev.kuruma.render.PlayerBoneEffect.flush();
         RuntimeBridge.renderWorld(pose, buffers, kuruma$frustum);
+    }
+
+    @WrapMethod(method = "submitEntities")
+    private void kuruma$worldEntities(PoseStack pose, LevelRenderState state, SubmitNodeCollector collector,
+                                      Operation<Void> original) {
+        BodyGlowEffect.worldEntities(true);
+        try {
+            original.call(pose, state, collector);
+        } finally {
+            BodyGlowEffect.worldEntities(false);
+        }
     }
 
     @Inject(method = "submitEntities", at = @At("TAIL"))

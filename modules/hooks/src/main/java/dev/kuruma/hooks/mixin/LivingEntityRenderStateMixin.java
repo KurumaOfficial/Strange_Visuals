@@ -1,6 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
 import dev.kuruma.api.client.HitColor;
+import dev.kuruma.hooks.BodyGlowRenderState;
 import dev.kuruma.hooks.HitColorRenderState;
 import dev.kuruma.hooks.SelfNameTag;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -8,10 +9,21 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(LivingEntityRenderState.class)
-abstract class LivingEntityRenderStateMixin implements HitColorRenderState, SelfNameTag.State {
+abstract class LivingEntityRenderStateMixin implements HitColorRenderState, SelfNameTag.State, BodyGlowRenderState {
 
     @Unique private HitColor.Flash kuruma$flash;
     @Unique private SelfNameTag kuruma$selfNameTag;
+    @Unique private boolean kuruma$bodyGlow;
+
+    @Override
+    public boolean kuruma$bodyGlow() {
+        return kuruma$bodyGlow;
+    }
+
+    @Override
+    public void kuruma$bodyGlow(boolean glow) {
+        kuruma$bodyGlow = glow;
+    }
 
     @Override
     public HitColor.Flash kuruma$hitColor() {

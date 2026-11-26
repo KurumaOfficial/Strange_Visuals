@@ -78,7 +78,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
 
     private static final WorldTexture FIREFLY = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
 
-    public enum Variant { STYLE1, STYLE2, STYLE4 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
 
     public enum Style4Mode { CUBES, TRIANGLES, ORBS, COMETS }
 
@@ -86,6 +86,8 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
     public enum Style2Style { CUSTOM, THEME }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final Style6WorldParticles style6 = new Style6WorldParticles(settings(), () -> variant.value() == Variant.STYLE6,
+        () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final GroupSetting worldGroup = settings().when(() -> variant.value() == Variant.STYLE2).group("style2world");
     private final BooleanSetting worldOn = settings().in(worldGroup).bool("worldparticles", true);
@@ -213,6 +215,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             stopListening();
         }
         sight = null;
+        style6.clear();
         style2World.clear();
         particles.clear();
         shapes.clear();
@@ -257,6 +260,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) {
+            style6.clear();
             style4Particles.clear();
             return;
         }
@@ -280,7 +284,16 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             return;
         }
         style4Particles.clear();
-        if (variant.value() == Variant.STYLE2) {
+        if (variant.value() == Variant.STYLE6) {
+            if (!style2Limits.skipModuleParticles() && style2Limits.particles(1) > 0) {
+                style6.tick(minecraft, style2Limits.particleMultiplier());
+            } else {
+                style6.clear();
+            }
+        } else {
+            style6.clear();
+        }
+        if (variant.value() == Variant.STYLE2 || variant.value() == Variant.STYLE6) {
             particles.clear();
             shapes.clear();
             fireflies.clear();
@@ -366,6 +379,13 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             if (minecraft.level != null && limits.particles(1) > 0) {
                 style4Particles.render(context, minecraft.gameRenderer.getMainCamera(), style4Color.get(), style4Size.get(),
                     style4GlowSize.get(), style4GlowAlpha.get(), style4Radius.get(), limits.limitWorldEffects());
+            }
+            return;
+        }
+        if (variant.value() == Variant.STYLE6) {
+            EffectLimits limits = EffectLimits.of(overrides);
+            if (!limits.skipModuleParticles() && limits.particles(1) > 0) {
+                style6.render(context, Minecraft.getInstance(), limits.particleMultiplier());
             }
             return;
         }

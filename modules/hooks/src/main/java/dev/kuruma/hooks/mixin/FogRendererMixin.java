@@ -24,7 +24,8 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
  *
  * <p>The values {@code setupFog} writes into the fog buffer are rewritten just before they are
  * stored. Style 1 uses its fixed start and replaces the render-distance fog. Style 4 blends its
- * spherical fog with the existing limits. Fog in fluids and under blindness or darkness stays vanilla.
+ * spherical fog with the existing limits. Style 6 recolours the fog and keeps, sets or removes its
+ * distances (ADR-0124). Vanilla still controls fluids, blindness and darkness.
  */
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
@@ -64,6 +65,10 @@ public abstract class FogRendererMixin {
             return;
         }
         kuruma$blend.reset();
+        if (fog.style6() != FogValue.Style6.NONE) {
+            style6(fog, color, args);
+            return;
+        }
         int argb = fog.color();
         color.set((argb >> 16 & 0xFF) / 255.0f, (argb >> 8 & 0xFF) / 255.0f, (argb & 0xFF) / 255.0f,
             (argb >>> 24) / 255.0f);
@@ -71,6 +76,27 @@ public abstract class FogRendererMixin {
         args.set(4, fog.distance());
         args.set(5, Float.MAX_VALUE);
         args.set(6, Float.MAX_VALUE);
+    }
+
+    /**
+     * The sixth style's fog: the colour unless its alpha is 0; then vanilla's distances, its own
+     * range from 0 with the sky and clouds ending there (render-distance fog kept), or none.
+     */
+    private static void style6(FogValue fog, Vector4f color, Args args) {
+        int argb = fog.color();
+        if (argb >>> 24 != 0) {
+            color.set((argb >> 16 & 0xFF) / 255.0f, (argb >> 8 & 0xFF) / 255.0f, (argb & 0xFF) / 255.0f, 1.0f);
+        }
+        if (fog.style6() == FogValue.Style6.RANGE) {
+            args.set(3, 0.0f);
+            args.set(4, fog.distance());
+            args.set(7, fog.distance());
+            args.set(8, fog.distance());
+        } else if (fog.style6() == FogValue.Style6.CLEAR) {
+            for (int i = 3; i <= 8; i++) {
+                args.set(i, Float.MAX_VALUE);
+            }
+        }
     }
 
     private static boolean atmospheric(Camera camera) {
