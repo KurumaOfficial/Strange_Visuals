@@ -39,7 +39,5 @@ allow modules/render/src/main/resources/assets/kuruma/shaders/core/world_glow_li
 
 # Copies found on 2026-11-24 (ADR-0111), still to be rewritten from the behaviour with proof that
 # the result is unchanged. Each build warns about every line here.
-debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java limbo:modules/features-client/src/main/java/dev/kuruma/features/client/handtweaks/HandTweaksFeature.java structure of the limbo class kept
-debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/interfaces/SwingAnimation.java swing transforms in the reference's order and form
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Fireflies.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/FireFly.java the reference's firefly class with its fields and steps
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Trails.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/Trails.java the reference's trail building
