@@ -16,7 +16,8 @@
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в одной панели меню паузы | проверка в игре на Windows, ADR-0065–0067 и [кадр с раскладкой Beta](../evidence/2026-11-23/hands-and-beta/08-pause-cosmetics.png) |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
-| Референсы | `origin/codex/references-next` (`bac5fd7b`) включает полный Pulse 1.21.11, Rain, Mio и предыдущие снимки | [Карта](../REFERENCE_STATUS.md) · [проверка происхождения](../ADR/0111-code-provenance-gate.md) |
+| Референсы | `origin/codex/references-next` (`36461737`) включает Pulse 1.21.11, Rain, Mio и предыдущие снимки с восстановленным PNG DENTO | [Карта](../REFERENCE_STATUS.md) · [проверка происхождения](../ADR/0111-code-provenance-gate.md) |
+| Передача разработки | Код и актуальные референсы опубликованы, проверенный коммит реализации `297e7b0b` | [Точка остановки](../HANDOFF_2026-11-26.md) · [промпт](../MASTER_HANDOFF_PROMPT.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
