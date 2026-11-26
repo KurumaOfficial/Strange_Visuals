@@ -44,7 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * Death is read as the reference reads it from health, so a kill the server reports late (health
  * left at a sliver, then the entity gone) still counts. A friend's kill can show its own effect;
  * the client knows the attacker only when the game tells it (as in the reference). Or style 2
- * Visuals' Kill Effect ({@link Style2KillEffect}), on a kill seen to land and on totem pops.
+ * Visuals' Kill Effect ({@link Style2KillEffect}), on a kill seen to land and on totem pops. Or one of
+ * style 8's four death styles ({@link DeathBursts}, ADR-0097) for a visible target the player hit in
+ * the last eight seconds.
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -73,8 +75,20 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     /** Client-only lightning takes ids no server hands out, so it never stands in for a real entity. */
     private static int nextBoltId = Integer.MIN_VALUE / 2;
 
-    /** Style 1's effects, style 2, the Shatter style from style 8, or the sixth style's spirit. */
-    public enum Variant { STYLE1, STYLE2, SHATTER, SPIRIT }
+    /**
+     * Style 1's effects, style 2, the Shatter style from style 8, the sixth style's spirit, or style
+     * 8's Soul, Portal and Tornado. New constants go last: the stored id is the name.
+     */
+    public enum Variant {
+        STYLE1(null), STYLE2(null), SHATTER(DeathBursts.Style.SHATTER), SPIRIT(null), SOUL(DeathBursts.Style.SOUL),
+        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO);
+
+        final DeathBursts.Style burst;
+
+        Variant(DeathBursts.Style burst) {
+            this.burst = burst;
+        }
+    }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final GroupSetting style2Group = settings().when(this::style2).group("style2");
@@ -119,7 +133,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         .steppedFloat("shattersize", 1.0f, 0.5f, 3.0f, 0.05f);
     private final FloatSetting shatterDuration = settings().in(shatterGroup)
         .floating("shatterduration", 4.5f, 1.5f, 8.0f, 1);
-    private final ShatterDeathEffect shatterEffect = new ShatterDeathEffect(shatterColor, shatterSize, shatterDuration);
+    private final DeathBursts shatterEffect = new DeathBursts(() -> variant.value().burst, shatterColor, shatterSize,
+        shatterDuration);
+    private dev.kuruma.api.client.WorldProjection projection;
     private Overrides overrides;
 
     private final GroupSetting spiritGroup = settings().when(this::spirit).group("spirit");
@@ -183,8 +199,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         return variant.value() == Variant.STYLE2;
     }
 
+    /** Whether one of style 8's four death styles is chosen; they share colour, size and duration. */
     private boolean shatter() {
-        return variant.value() == Variant.SHATTER;
+        return variant.value().burst != null;
     }
 
     private boolean spirit() {
@@ -251,6 +268,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         attacks = services.require(Attacks.class);
         pops = services.require(TotemPops.class);
         overrides = services.require(Overrides.class);
+        projection = services.require(dev.kuruma.api.client.WorldProjection.class);
         updateShatterModel();
         world.addListener(this);
         attacks.addListener(this);
@@ -448,7 +466,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     @Override
     public void render(WorldRender.Context context) {
         if (shatter()) {
-            shatterEffect.render(context);
+            shatterEffect.render(context, projection);
             return;
         }
         if (spirit()) {

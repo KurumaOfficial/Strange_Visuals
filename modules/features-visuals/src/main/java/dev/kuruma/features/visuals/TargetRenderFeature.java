@@ -40,12 +40,16 @@ import org.joml.Vector3f;
  * <p>Or style 2's Target ESP ({@link Style2TargetEsp}): a spinning picture, ghosts in three
  * paths or cubes, in its own colour or a shader theme, seen through walls (ADR-0025). The behaviour
  * settings - how long a lost target stays marked, how far - work for both.
+ *
+ * <p>Or style 8's rig ({@link TargetRig}, ADR-0096): a lit ground ring filled by the target's health
+ * with orbiting shards, cubes or a sweeping band, depth tested, with its own hold and speed.
  */
 public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look, Attacks.Listener {
 
     private static final long FADE_MILLIS = 500;
 
-    public enum Variant { STYLE1, STYLE2, STYLE4 }
+    /** The variants; style 8's lit rig is last, so stored names keep their meaning. */
+    public enum Variant { STYLE1, STYLE2, STYLE4, RIG }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
@@ -126,7 +130,17 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         .steppedFloat("style4fadestart", 50, 20, 80, 5);
     private final Style4TargetEsp style4Esp = new Style4TargetEsp();
 
-    private final GroupSetting behavior = settings().when(() -> !style4()).group("behavior");
+    private final GroupSetting rigGroup = settings().when(this::rig).group("rig");
+    private final EnumSetting<TargetRig.Style> rigStyle = settings().in(rigGroup)
+        .enumValue("rigstyle", TargetRig.Style.class, TargetRig.Style.ORBIT);
+    private final BooleanSetting rigReact = settings().in(rigGroup).bool("rigreact", true);
+    private final ColorSetting rigColor = settings().in(rigGroup).color("rigcolor", 0xFFAFC6FF);
+    private final FloatSetting rigSize = settings().in(rigGroup).steppedFloat("rigsize", 1.0f, 0.5f, 2.5f, 0.05f);
+    private final FloatSetting rigHold = settings().in(rigGroup).steppedFloat("righold", 1.8f, 0.0f, 5.0f, 0.1f);
+    private final FloatSetting rigSpeed = settings().in(rigGroup).steppedFloat("rigspeed", 1.0f, 0.2f, 3.0f, 0.05f);
+    private final TargetRig targetRig = new TargetRig();
+
+    private final GroupSetting behavior = settings().when(() -> !style4() && !rig()).group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
     private final FloatSetting maxDistance = settings().in(behavior).floating("maxdistance", 64, 16, 128);
@@ -146,7 +160,14 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     public TargetRenderFeature() {
         super("targetrender", FeatureCategory.VISUALS);
-        variant.addListener(ignored -> style4Esp.clear());
+        variant.addListener(ignored -> {
+            style4Esp.clear();
+            targetRig.clear();
+        });
+    }
+
+    private boolean rig() {
+        return variant.value() == Variant.RIG;
     }
 
     private boolean style4() {
@@ -179,6 +200,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         }
         attacks = null;
         style4Esp.clear();
+        targetRig.clear();
         target = null;
         lastTarget = null;
         lastTargetTime = 0;
@@ -190,9 +212,12 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (style4()) {
+        if (style4() || rig()) {
             target = null;
             lastTarget = null;
+            if (rig()) {
+                return;
+            }
             if (minecraft.player == null) {
                 style4Esp.clear();
             } else {
@@ -213,6 +238,13 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             lastTargetTime = System.currentTimeMillis();
         }
         marks.tick(speed.get());
+    }
+
+    @Override
+    public void beforeAttack(net.minecraft.world.entity.Entity attacked) {
+        if (rig()) {
+            targetRig.struck(attacked, System.nanoTime());
+        }
     }
 
     @Override
@@ -237,6 +269,12 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
                 style4Esp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, style4Texture.value(),
                     base, hitFlash.get() ? hitColor.get() : base, (int) hitDuration.get(), fadeStart.get() / 100f, now);
             }
+            return;
+        }
+        if (rig()) {
+            int color = rigColor.get();
+            targetRig.render(context, TargetRig.aimed(minecraft), new TargetRig.Look(rigStyle.value(), rigReact.get(),
+                color, (color >>> 24) / 255.0f, rigSize.get(), rigHold.get(), rigSpeed.get()), System.nanoTime());
             return;
         }
         long nanos = System.nanoTime();

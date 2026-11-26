@@ -61,7 +61,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE2_SLASH, STYLE6 }
+    /** The variants; style 8's Impact, Shock and Bubble come last, after the sixth style's bursts. */
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE2_SLASH, STYLE6, IMPACT, SHOCK, BUBBLE }
 
     /** Style 2's particles coloured by the colour, or by a shader theme. */
     public enum Style2Style { CUSTOM, THEME }
@@ -91,6 +92,20 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private final Style2PlayerParticles style2Particles = new Style2PlayerParticles();
     private final Style2SlashEffect slash = new Style2SlashEffect();
     private ClientLevel slashLevel;
+    private final GroupSetting strikeGroup = settings().when(this::strike).group("strike");
+    private final ColorSetting strikeColor = settings().in(strikeGroup).color("strikecolor", 0xFFAFC6FF);
+    private final FloatSetting strikeSize = settings().in(strikeGroup).steppedFloat("strikesize", 1.0f, 0.3f, 2.5f, 0.05f);
+    private final FloatSetting strikeDuration = settings().in(strikeGroup)
+        .steppedFloat("strikeduration", 0.5f, 0.2f, 1.5f, 0.05f);
+    private final StrikeEffects strikes = new StrikeEffects();
+    private final float[] bubbleSpots = new float[StrikeEffects.POOL * 4];
+    private final float[] bubblePhases = new float[StrikeEffects.POOL * 4];
+    private final org.joml.Matrix4f projectView = new org.joml.Matrix4f();
+    private final org.joml.Vector3d frameCamera = new org.joml.Vector3d();
+    private dev.kuruma.render.WorldLens bubbleLens;
+    private boolean bubbleWarning;
+    private dev.kuruma.api.client.WorldProjection projection;
+    private ClientLevel strikeLevel;
     private final GroupSetting style4Group = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
     private final ColorSetting style4Color = settings().in(style4Group).color("style4color", 0xFFFF6464);
     private final IntSetting style4Count = settings().in(style4Group).integer("style4count", 30, 3, 30);
@@ -142,8 +157,9 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         super("hitparticles", FeatureCategory.PARTICLES);
         variant.addListener(selected -> {
             resetSlash(null);
+            resetStrikes(null);
             bursts.clear();
-            if (selected == Variant.STYLE2_SLASH) {
+            if (selected == Variant.STYLE2_SLASH || strike(selected)) {
                 style4.clear();
                 emitters.clear();
                 style2Particles.clear();
@@ -188,6 +204,41 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         slash.add(eye, point, hit.strength(), theme.accent(), System.nanoTime());
     }
 
+    private boolean strike() {
+        return strike(variant.value());
+    }
+
+    private static boolean strike(Variant selected) {
+        return selected == Variant.IMPACT || selected == Variant.SHOCK || selected == Variant.BUBBLE;
+    }
+
+    /** Impact, Shock and Bubble mark the blow as it is sent, where the crosshair meets the target. */
+    private void strikeAttack(Entity target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null || target.level() != minecraft.level || target.isRemoved()
+            || target.isSpectator() || target.isInvisible() || target.isInvisibleTo(player)
+            || !player.hasLineOfSight(target) || EffectLimits.of(overrides).particles(1) == 0) {
+            return;
+        }
+        if (strikeLevel != minecraft.level) {
+            resetStrikes(minecraft.level);
+        }
+        Vec3 point = minecraft.hitResult instanceof EntityHitResult aim && aim.getEntity() == target
+            ? aim.getLocation()
+            : target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
+        strikes.add(player.getEyePosition(), point, player.getAttackStrengthScale(0.5f));
+    }
+
+    private void resetStrikes(ClientLevel level) {
+        strikes.clear();
+        strikeLevel = level;
+        if (bubbleLens != null) {
+            bubbleLens.close();
+            bubbleLens = null;
+        }
+    }
+
     private void resetSlash(ClientLevel level) {
         slash.clear();
         slashLevel = level;
@@ -203,6 +254,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
         overrides = services.require(Overrides.class);
+        projection = services.require(dev.kuruma.api.client.WorldProjection.class);
         pops = services.require(dev.kuruma.api.client.TotemPops.class);
         world.addListener(this);
         attacks.addListener(this);
@@ -228,6 +280,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         emitters.clear();
         style2Particles.clear();
         resetSlash(null);
+        resetStrikes(null);
         resetStyle4(null);
     }
 
@@ -240,6 +293,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void beforeAttack(Entity target) {
+        if (strike()) {
+            strikeAttack(target);
+            return;
+        }
         if (variant.value() == Variant.STYLE2_SLASH) {
             return;
         }
@@ -251,7 +308,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void afterAttack(Entity target) {
-        if (variant.value() == Variant.STYLE2_SLASH) {
+        if (variant.value() == Variant.STYLE2_SLASH || strike()) {
             return;
         }
         if (variant.value() == Variant.STYLE6) {
@@ -290,6 +347,12 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         if (variant.value() == Variant.STYLE2_SLASH) {
             if (slashLevel != minecraft.level) {
                 resetSlash(minecraft.level);
+            }
+            return;
+        }
+        if (strike()) {
+            if (strikeLevel != minecraft.level) {
+                resetStrikes(minecraft.level);
             }
             return;
         }
@@ -373,6 +436,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void render(WorldRender.Context context) {
+        if (strike()) {
+            renderStrikes(context);
+            return;
+        }
         if (variant.value() == Variant.STYLE6) {
             bursts.render(context, overrides);
             return;
@@ -414,6 +481,44 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         style4.linkDistance(linkDistance.get());
         style4.render(context, new ParticleColors(theme.accent(), palette(),
             colorAnimation.value() == ColorAnimation.VERTEX, System.currentTimeMillis()));
+    }
+
+    private void renderStrikes(WorldRender.Context context) {
+        strikes.advance(System.nanoTime());
+        if (strikeLevel != Minecraft.getInstance().level) {
+            resetStrikes(Minecraft.getInstance().level);
+        }
+        if (EffectLimits.of(overrides).particles(1) == 0) {
+            strikes.clear();
+            return;
+        }
+        int color = strikeColor.get();
+        if (variant.value() == Variant.BUBBLE) {
+            renderBubbles(context, color);
+            return;
+        }
+        strikes.render(context, variant.value() == Variant.SHOCK ? StrikeEffects.Style.SHOCK : StrikeEffects.Style.IMPACT,
+            color, (color >>> 24) / 255.0f, strikeSize.get(), strikeDuration.get());
+    }
+
+    /** Bubbles refract the world drawn so far; as the reference, their film does not move (clock 0). */
+    private void renderBubbles(WorldRender.Context context, int color) {
+        int count = strikes.bubbles(context.camera(), strikeSize.get(), strikeDuration.get(), bubbleSpots, bubblePhases);
+        if (count == 0 || projection == null || !projection.lastFrame(projectView, frameCamera)) {
+            return;
+        }
+        if (bubbleLens == null) {
+            bubbleLens = new dev.kuruma.render.WorldLens(dev.kuruma.render.WorldLens.Kind.BUBBLE);
+        }
+        try {
+            bubbleLens.draw(Minecraft.getInstance().getMainRenderTarget(), projectView, 0.0f, color, bubbleSpots, bubblePhases,
+                count);
+        } catch (RuntimeException exception) {
+            if (!bubbleWarning) {
+                bubbleWarning = true;
+                org.slf4j.LoggerFactory.getLogger("kuruma/hitparticles").warn("Could not draw hit bubbles", exception);
+            }
+        }
     }
 
     private static final class Emitter {
