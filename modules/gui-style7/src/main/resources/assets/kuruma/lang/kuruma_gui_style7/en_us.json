@@ -37,6 +37,8 @@
   "gui.style7.items.placeholder": "Search by name or id...",
   "gui.style7.menu_style": "Menu style",
   "gui.style7.no_match": "Nothing matches",
+  "gui.style7.palette.custom": "Custom colour",
+  "gui.style7.palette.layouts": "Layouts",
   "gui.style7.none": "None",
   "gui.style7.palette": "Palette",
   "gui.style7.paste": "Paste",

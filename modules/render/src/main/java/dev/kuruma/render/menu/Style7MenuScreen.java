@@ -54,8 +54,8 @@ import org.lwjgl.glfw.GLFW;
  * (render, player, HUD, configs; waypoints, friends, events; models, cosmetics); here they hold
  * Kuruma's feature categories, then its configs, friends, themes and the HUD editor, so every Kuruma
  * layout shows the same pages (ADR-0026). Style 7's cloud configs, events, models and its account
- * popup are not Kuruma's; the profile card opens the themes instead of that popup, and shows the
- * player's face and name instead of the reference's account avatar. Configs and friends have
+ * popup are not Kuruma's; the profile card opens the shared palette controls or the themes page
+ * and shows the current player's face and name. Configs and friends have
  * dedicated grids backed by the common page models (ADR-0147). Themes use the shared page.
  */
 public final class Style7MenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
@@ -204,6 +204,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     private final Style7NamesPanel friends;
     private final Style7NamesPanel profiles;
     private final ThemesPage themes;
+    private final Style7PalettePopup palettePopup;
     private final Field search = new Field(ignored -> true, 48);
     private final List<Entry> entries = new ArrayList<>();
     private final List<List<Entry>> pages = new ArrayList<>();
@@ -263,6 +264,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         this.friends = new Style7NamesPanel(new FriendsPage(this, context.services().require(Friends.class)), false);
         this.profiles = new Style7NamesPanel(new ProfilesPage(this, context.services().require(ConfigProfiles.class)), true);
         this.themes = new ThemesPage(this, context, this);
+        this.palettePopup = Style7PalettePopup.create(catalog, this, () -> select(entryOf(Kind.THEMES)));
         List<Entry> featurePages = new ArrayList<>();
         for (FeatureCategory kind : FeatureCategory.values()) {
             Entry entry = new Entry(Kind.FEATURES, kind, Style7Icons.glyph(kind), Style7Icons.font(kind));
@@ -346,6 +348,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         drawContent(graphics, open * categoryAlpha, shift);
         drawTopBar(graphics, open);
         drawScrollbar(graphics, open * categoryAlpha);
+        if (palettePopup != null && palettePopup.open()) {
+            palettePopup.draw(graphics, tones, pointerX, pointerY);
+        }
         graphics.pose().popMatrix();
     }
 
@@ -1047,6 +1052,20 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         double x = menuX(event.x());
         double y = menuY(event.y());
         int button = event.button();
+        if (palettePopup != null && palettePopup.open()) {
+            palettePopup.click(x, y, button);
+            return true;
+        }
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && Style7Rows.inside(x, y, 7, HEIGHT - 31, PANEL - 14, 22)) {
+            if (palettePopup != null && palettePopup.available()) {
+                closeEverything();
+                palettePopup.show();
+                interfaceSound(InterfaceEvent.GROUP_OPEN);
+            } else {
+                select(entryOf(Kind.THEMES));
+            }
+            return true;
+        }
         if (current.kind == Kind.FEATURES && items == null && next == null && clickCards(x, y, button)) {
             return true;
         }
@@ -1064,10 +1083,6 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             input.focus(false);
         }
         if (clickSwitcher(x, y)) {
-            return true;
-        }
-        if (Style7Rows.inside(x, y, 7, HEIGHT - 31, PANEL - 14, 22)) {
-            select(entryOf(Kind.THEMES));
             return true;
         }
         if (Style7Rows.inside(x, y, 0, 61, PANEL, HEIGHT - 33 - 61)) {
@@ -1285,6 +1300,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     }
 
     private void closeEverything() {
+        if (palettePopup != null) {
+            palettePopup.close();
+        }
         for (Entry entry : entries) {
             for (Card card : entry.cards) {
                 closeBindMenu(card);
@@ -1303,6 +1321,10 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         double x = menuX(event.x());
         double y = menuY(event.y());
         draggingBar = false;
+        if (palettePopup != null && palettePopup.open()) {
+            palettePopup.release(x, y, event.button());
+            return true;
+        }
         for (Card card : current.shown.keySet()) {
             if (card.bindProgress > 0.05f || card.effectiveOpen <= 0.05f) {
                 continue;
@@ -1316,6 +1338,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (palettePopup != null && palettePopup.open()) {
+            return true;
+        }
         double x = menuX(mouseX);
         double y = menuY(mouseY);
         if (!Style7Rows.inside(x, y, CONTENT_LEFT, MODULE_TOP, CONTENT_WIDTH, HEIGHT - MODULE_TOP - PAD)) {
@@ -1342,6 +1367,10 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             return true;
         }
         int key = event.key();
+        if (palettePopup != null && palettePopup.open()) {
+            palettePopup.key(key, event.hasShiftDown());
+            return true;
+        }
         for (Card card : current.shown.keySet()) {
             if (card.bindMenuOpen) {
                 catalog.setBind(card.feature.id(), key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_BACKSPACE
@@ -1434,7 +1463,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (closing) {
+        if (closing || palettePopup != null && palettePopup.open()) {
             return true;
         }
         int code = event.codepoint();

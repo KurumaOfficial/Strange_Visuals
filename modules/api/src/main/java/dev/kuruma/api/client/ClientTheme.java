@@ -68,6 +68,21 @@ public interface ClientTheme {
         return 0xFFFFFFFF;
     }
 
+    enum Style7Preset {
+        CLASSIC(0xFFFFFFFF), RED(0xFFFF4048), BLUE(0xFF3C80FF), GREEN(0xFF35D875),
+        VIOLET(0xFF9A54FF), AMBER(0xFFFFB52E), CUSTOM(0xFFFFFFFF);
+
+        private final int color;
+
+        Style7Preset(int color) {
+            this.color = color;
+        }
+
+        public int color() {
+            return color;
+        }
+    }
+
     /** How HUD panels look in the style 5 design: style 5's UI module "HUD style". */
     enum Style5HudVariant { CARD, MINIMAL, NEON, AURORA, GLASS, SOLID, GRADIENT, OUTLINE }
 

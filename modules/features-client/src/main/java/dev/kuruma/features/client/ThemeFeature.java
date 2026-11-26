@@ -44,17 +44,6 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     /** How the style 4 style draws its panels: shaded ("Обычный") or as liquid glass ("LiquidGlass"). */
     public enum PanelRender { NORMAL, LIQUID_GLASS }
 
-    public enum Style7Preset {
-        CLASSIC(0xFFFFFFFF), RED(0xFFFF4048), BLUE(0xFF3C80FF), GREEN(0xFF35D875),
-        VIOLET(0xFF9A54FF), AMBER(0xFFFFB52E), CUSTOM(0xFFFFFFFF);
-
-        private final int color;
-
-        Style7Preset(int color) {
-            this.color = color;
-        }
-    }
-
     /** Style 4's silver theme: fill, border, then the colours of its light controls. */
     static final float[] SILVER_PANELS = PanelTheme.rgba(
         0xFFABADB0, 0xFF767673, 0xFF434445, 0xFF212121,
@@ -247,7 +236,7 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public int style7Color() {
         Style7Preset preset = style7Preset.value();
-        return preset == Style7Preset.CUSTOM ? style7CustomColor.get() | 0xFF000000 : preset.color;
+        return preset == Style7Preset.CUSTOM ? style7CustomColor.get() | 0xFF000000 : preset.color();
     }
 
     private boolean style7Design() {

@@ -599,6 +599,7 @@ final class Style7Rows {
         private final Supplier<Integer> value;
         private final IntConsumer set;
         private final String label;
+        private final boolean editAlpha;
         private final Style7Anim openAnim = new Style7Anim();
         private final Style7Anim copyHover = new Style7Anim();
         private final Style7Anim pasteHover = new Style7Anim();
@@ -614,24 +615,38 @@ final class Style7Rows {
         private boolean draggingAlpha;
 
         Swatch(Setting<?> setting, Supplier<Integer> value, IntConsumer set, String label, MenuWidgetHost host) {
+            this(setting, value, set, label, host, true);
+        }
+
+        Swatch(Setting<?> setting, Supplier<Integer> value, IntConsumer set, String label, MenuWidgetHost host,
+               boolean editAlpha) {
             super(setting, host);
             this.value = value;
             this.set = set;
             this.label = label;
+            this.editAlpha = editAlpha;
             this.last = value.get();
         }
 
         @Override
         String name() {
-            return label;
+            return label == null ? super.name() : label;
         }
 
         private float openProgress() {
             return openAnim.animate(open ? 1.0f : 0.0f, 240.0f, Style7Anim.STANDARD_DECELERATE);
         }
 
-        private static float section() {
-            return GAP + PICKER + GAP + HUE + GAP + ALPHA + GAP + BUTTON + GAP;
+        private float section() {
+            return GAP + PICKER + GAP + HUE + GAP + BUTTON + GAP + (editAlpha ? ALPHA + GAP : 0);
+        }
+
+        void expanded(boolean expanded) {
+            open = expanded;
+            if (!open) {
+                stop();
+                openAnim.snap(0);
+            }
         }
 
         @Override
@@ -652,7 +667,7 @@ final class Style7Rows {
             float pickerY = y + ROW + GAP;
             float hueY = pickerY + PICKER + GAP;
             float alphaY = hueY + HUE + GAP;
-            float buttonY = alphaY + ALPHA + GAP;
+            float buttonY = editAlpha ? alphaY + ALPHA + GAP : alphaY;
             float half = Math.max(w - GAP, 0.0f) * 0.5f;
             return new float[][] {
                 {left, pickerY, w, PICKER}, {left, hueY, w, HUE}, {left, alphaY, w, ALPHA},
@@ -724,7 +739,9 @@ final class Style7Rows {
             try {
                 drawPicker(graphics, l[0], a);
                 drawHue(graphics, l[1], a);
-                drawAlpha(graphics, l[2], a);
+                if (editAlpha) {
+                    drawAlpha(graphics, l[2], a);
+                }
                 float copyLit = copyHover.animate(inside(mx, my, l[3][0], l[3][1], l[3][2], l[3][3]) ? 1.0f : 0.0f,
                     170.0f, Style7Anim.STANDARD_DECELERATE);
                 float pasteLit = pasteHover.animate(inside(mx, my, l[4][0], l[4][1], l[4][2], l[4][3]) ? 1.0f : 0.0f,
@@ -828,7 +845,7 @@ final class Style7Rows {
             } else if (inside(mx, my, l[1][0], l[1][1], l[1][2], l[1][3])) {
                 draggingHue = true;
                 hueAt(mx, l[1]);
-            } else if (inside(mx, my, l[2][0], l[2][1], l[2][2], l[2][3])) {
+            } else if (editAlpha && inside(mx, my, l[2][0], l[2][1], l[2][2], l[2][3])) {
                 draggingAlpha = true;
                 alphaAt(mx, l[2]);
             } else if (inside(mx, my, l[3][0], l[3][1], l[3][2], l[3][3])) {
