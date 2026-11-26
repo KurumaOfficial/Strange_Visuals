@@ -16,9 +16,11 @@ import dev.kuruma.core.service.DefaultServiceRegistry;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -62,6 +64,10 @@ class ConfigProfilesTest {
     }
 
     private Session start(Feature... extraFeatures) {
+        return start(Runnable::run, extraFeatures);
+    }
+
+    private Session start(Executor io, Feature... extraFeatures) {
         FeatureManager features = new FeatureManager(new DefaultServiceRegistry());
         Probe probe = new Probe();
         features.register(probe);
@@ -69,8 +75,8 @@ class ConfigProfilesTest {
             features.register(feature);
         }
         ConfigService config = new ConfigService(
-            directory.resolve("client.json"), features, Map.<String, StyleSelection<?>>of(), Runnable::run, clock::get);
-        ConfigProfilesImpl profiles = new ConfigProfilesImpl(config, features, Runnable::run);
+            directory.resolve("client.json"), features, Map.<String, StyleSelection<?>>of(), io, clock::get);
+        ConfigProfilesImpl profiles = new ConfigProfilesImpl(config, features, io);
         config.addSection(profiles);
         config.load();
         profiles.start();
@@ -102,6 +108,93 @@ class ConfigProfilesTest {
         assertTrue(session.profiles.load("pvp"));
         assertEquals(1.5f, session.probe.level.get());
         assertEquals("PvP", session.profiles.active());
+    }
+
+    @Test
+    void loadingTheActiveProfileKeepsUnsavedSettings() {
+        Session session = start();
+        session.probe.level.set(1.5f);
+        session.profiles.addListener(() -> {
+            throw new AssertionError("The active profile did not change");
+        });
+
+        assertTrue(session.profiles.load("DEFAULT"));
+        assertEquals(1.5f, session.probe.level.get());
+        assertEquals("default", session.profiles.active());
+    }
+
+    @Test
+    void quickSwitchesUseNewestSettingsBeforeTheFilesAreWritten() {
+        var io = new ArrayDeque<Runnable>();
+        Session session = start(io::addLast);
+        io.removeFirst().run();
+
+        session.probe.level.set(0.5f);
+        assertTrue(session.profiles.create("PvP"));
+        assertFalse(Files.exists(directory.resolve("profiles/pvp.json")));
+        session.probe.level.set(1.5f);
+
+        assertTrue(session.profiles.load("default"));
+        assertEquals(0.5f, session.probe.level.get());
+        assertTrue(session.profiles.load("pvp"));
+        assertEquals(1.5f, session.probe.level.get());
+
+        session.flush(clock);
+        while (!io.isEmpty()) {
+            io.removeFirst().run();
+        }
+        Session restarted = start();
+        assertEquals("PvP", restarted.profiles.active());
+        assertEquals(1.5f, restarted.probe.level.get());
+    }
+
+    @Test
+    void renamingAnInactiveQueuedProfileKeepsItsLatestSettings() {
+        var io = new ArrayDeque<Runnable>();
+        Session session = start(io::addLast);
+        assertTrue(session.profiles.create("PvP"));
+        session.probe.level.set(1.5f);
+        assertTrue(session.profiles.load("default"));
+        assertTrue(session.profiles.rename("PvP", "Travel"));
+        assertFalse(Files.exists(directory.resolve("profiles/travel.json")));
+
+        assertTrue(session.profiles.load("travel"));
+        assertEquals(1.5f, session.probe.level.get());
+        assertEquals(List.of("default", "Travel"), session.profiles.names());
+
+        while (!io.isEmpty()) {
+            io.removeFirst().run();
+        }
+        assertFalse(Files.exists(directory.resolve("profiles/pvp.json")));
+        assertTrue(Files.exists(directory.resolve("profiles/travel.json")));
+    }
+
+    @Test
+    void failedRenameWriteLeavesTheOriginalFileIntact() throws IOException {
+        Session session = start();
+        assertTrue(session.profiles.create("PvP"));
+        Path original = directory.resolve("profiles/pvp.json");
+        String saved = Files.readString(original);
+        Path blocked = Files.createDirectory(directory.resolve("profiles/travel.json"));
+        Files.writeString(blocked.resolve("keep.txt"), "Existing data");
+
+        assertTrue(session.profiles.rename("PvP", "Travel"));
+        assertEquals(saved, Files.readString(original));
+        assertEquals("Existing data", Files.readString(blocked.resolve("keep.txt")));
+    }
+
+    @Test
+    void deletingTheActiveProfileRequiresAReadableFallback() throws IOException {
+        Session session = start();
+        assertTrue(session.profiles.create("PvP"));
+        session.probe.level.set(1.5f);
+        Files.writeString(directory.resolve("profiles/default.json"), "{}");
+
+        assertFalse(session.profiles.delete("PvP"));
+        assertEquals("PvP", session.profiles.active());
+        assertEquals(List.of("default", "PvP"), session.profiles.names());
+        assertEquals(1.5f, session.probe.level.get());
+        assertTrue(Files.exists(directory.resolve("profiles/pvp.json")));
     }
 
     @Test

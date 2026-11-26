@@ -21,6 +21,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
@@ -50,6 +52,8 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
     private final Path directory;
     private final List<String> names = new ArrayList<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    // A switch can read the latest snapshot without waiting for the serial file executor.
+    private final ConcurrentMap<Path, JsonObject> pendingWrites = new ConcurrentHashMap<>();
     private String active = FIRST;
     private Runnable changed = () -> { };
 
@@ -130,21 +134,22 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
         if (target == null) {
             return false;
         }
-        JsonObject stored = read(file(target));
-        if (stored == null) {
+        if (target.equals(active)) {
+            return true;
+        }
+        JsonObject sections = profileFeatures(target);
+        if (sections == null) {
             return false;
         }
         saveAsync(active, config.featuresSnapshot());
-        if (stored.get(ConfigService.KEY_FEATURES) instanceof JsonObject sections) {
-            // One quiet change for the whole profile, not a notice for every feature it turns on or off.
-            QuietToggles.run(() -> {
-                for (Feature feature : features.all()) {
-                    if (sections.get(feature.id()) instanceof JsonObject section) {
-                        config.applySection(feature, section);
-                    }
+        // One quiet change for the whole profile, not a notice for every feature it turns on or off.
+        QuietToggles.run(() -> {
+            for (Feature feature : features.all()) {
+                if (sections.get(feature.id()) instanceof JsonObject section) {
+                    config.applySection(feature, section);
                 }
-            });
-        }
+            }
+        });
         setActive(target);
         return true;
     }
@@ -157,17 +162,14 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
         }
         if (target.equals(active)) {
             String next = names.stream().filter(other -> !other.equals(target)).findFirst().orElseThrow();
-            load(next);
+            if (!load(next)) {
+                return false;
+            }
         }
         names.remove(target);
         Path file = file(target);
-        io.execute(() -> {
-            try {
-                Files.deleteIfExists(file);
-            } catch (IOException e) {
-                LOGGER.error("Could not delete the config profile {}", file, e);
-            }
-        });
+        pendingWrites.remove(file);
+        io.execute(() -> deleteFile(file));
         fire();
         return true;
     }
@@ -182,27 +184,23 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
         if (clash != null && !clash.equals(source)) {
             return false;
         }
+        Path oldFile = file(source);
+        // The renamed profile takes the latest live, queued or stored snapshot.
+        boolean wasActive = source.equals(active);
+        JsonObject sections = wasActive ? config.featuresSnapshot() : profileFeatures(source);
+        if (sections == null) {
+            return false;
+        }
+        saveAsync(to, sections, oldFile);
         names.set(names.indexOf(source), to);
         sort();
-        Path oldFile = file(source);
-        // The active profile is the live settings; another one is moved as it is stored.
-        boolean wasActive = source.equals(active);
-        JsonObject current = wasActive ? config.featuresSnapshot() : null;
+        if (!oldFile.equals(file(to))) {
+            pendingWrites.remove(oldFile);
+        }
         if (wasActive) {
             active = to;
             changed.run();
         }
-        io.execute(() -> {
-            JsonObject sections = current != null ? current : featuresOf(read(oldFile));
-            try {
-                if (!oldFile.equals(file(to))) {
-                    Files.deleteIfExists(oldFile);
-                }
-            } catch (IOException e) {
-                LOGGER.error("Could not remove the old config profile {}", oldFile, e);
-            }
-            save(to, sections);
-        });
         fire();
         return true;
     }
@@ -259,24 +257,53 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
     }
 
     private void saveAsync(String name, JsonObject sections) {
-        io.execute(() -> save(name, sections));
+        saveAsync(name, sections, null);
+    }
+
+    private void saveAsync(String name, JsonObject sections, Path oldFile) {
+        Path target = file(name);
+        pendingWrites.put(target, sections);
+        io.execute(() -> {
+            if (save(name, sections)) {
+                pendingWrites.computeIfPresent(target, (path, latest) -> latest == sections ? null : latest);
+                if (oldFile != null && !oldFile.equals(target)) {
+                    deleteFile(oldFile);
+                }
+            }
+        });
     }
 
     /** IO thread. */
-    private void save(String name, JsonObject sections) {
+    private boolean save(String name, JsonObject sections) {
         JsonObject root = new JsonObject();
         root.addProperty(NAME, name);
         root.addProperty(ConfigService.KEY_SCHEMA_VERSION, ConfigService.SCHEMA_VERSION);
-        root.add(ConfigService.KEY_FEATURES, sections == null ? new JsonObject() : sections.deepCopy());
+        root.add(ConfigService.KEY_FEATURES, sections.deepCopy());
         try {
             Files.createDirectories(directory);
             AtomicFiles.write(file(name), GSON.toJson(root) + "\n");
+            return true;
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Could not save the config profile '{}'", name, e);
+            return false;
         }
     }
 
-    private static JsonObject featuresOf(JsonObject stored) {
+    private static void deleteFile(Path file) {
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            LOGGER.error("Could not delete the config profile {}", file, e);
+        }
+    }
+
+    private JsonObject profileFeatures(String name) {
+        Path path = file(name);
+        JsonObject pending = pendingWrites.get(path);
+        if (pending != null) {
+            return pending;
+        }
+        JsonObject stored = read(path);
         return stored != null && stored.get(ConfigService.KEY_FEATURES) instanceof JsonObject sections ? sections : null;
     }
 
