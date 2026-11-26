@@ -39,10 +39,8 @@ allow modules/render/src/main/resources/assets/kuruma/shaders/core/world_glow_li
 
 # Copies found on 2026-11-24 (ADR-0111), still to be rewritten from the behaviour with proof that
 # the result is unchanged. Each build warns about every line here.
-debt modules/core/src/main/java/dev/kuruma/core/client/WavPlayer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/utils/other/SoundPlayer.java follows SoundPlayer line for line (Clip, gain, close on STOP)
 debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java limbo:modules/features-client/src/main/java/dev/kuruma/features/client/handtweaks/HandTweaksFeature.java structure of the limbo class kept
 debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/interfaces/SwingAnimation.java swing transforms in the reference's order and form
-debt modules/features-client/src/main/java/dev/kuruma/features/client/SmoothCameraFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/other/SmoothCamera.java the reference's fields and update steps
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/CursorParticlesFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/interfaces/CursorParticles.java particle update and drawing as in the reference
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/GhostFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/Ghost.java the reference's ghost loop
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2BlockOutline.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/BlockOutline.java the reference's outline drawing

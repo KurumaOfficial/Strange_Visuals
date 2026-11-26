@@ -32,8 +32,25 @@ final class WavPlayerOracleTest {
 
     @Test
     void playsAsTheEarlierPlayerDid() throws Exception {
-        System.setProperty("javax.sound.sampled.Clip", RecordingMixerProvider.class.getName() + "#"
-            + RecordingMixerProvider.NAME);
+        String property = "javax.sound.sampled.Clip";
+        String previous = System.getProperty(property);
+        System.setProperty(property, RecordingMixerProvider.class.getName() + "#" + RecordingMixerProvider.NAME);
+        try {
+            verifyPlayback();
+        } finally {
+            RecordingMixerProvider.withGain = true;
+            RecordingMixerProvider.failOpen = false;
+            RecordingMixerProvider.openGate = null;
+            RecordingMixerProvider.CLIPS.clear();
+            if (previous == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, previous);
+            }
+        }
+    }
+
+    private void verifyPlayback() throws Exception {
         OracleTrace trace = new OracleTrace();
         Path small = wav("small.wav", 37);
 
