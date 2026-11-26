@@ -52,5 +52,6 @@
   "kuruma.translator.language.zh": "Chinese",
   "kuruma.translator.language.ja": "Japanese",
   "kuruma.translator.language.ko": "Korean",
-  "pause.keys": "Keybind manager"
+  "pause.keys": "Keybind manager",
+  "message.feature.suspended": "%s was turned off: it failed. Turn it on again to retry; the log has the details."
 }

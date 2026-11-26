@@ -357,15 +357,19 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
      * with a side band of the header colour holding the face 32.4 across (radius 6.48, hat over it);
      * beside it the name (8.4), the health with "hp" in the value colour at the right, the bar 3.6
      * high (the header at 35 % under the title colour, gold absorption at its end as the shared cards
-     * show it) and the equipment 12 across, centred under the bar.
+     * show it) and the equipment 12 across, centred under the bar. The round look (the shared
+     * {@code style} setting, which style 7's reference does not have) keeps the sizes and rounds every
+     * part fully: the card and the band to half the card's height, the face to a circle, the bar to
+     * half its height.
      */
     private void style7(GuiGraphics graphics, TargetHudView view, float fraction, float alpha) {
         dev.kuruma.render.SurfaceLook look = dev.kuruma.render.SurfaceLook.resolve(theme.hudDesign(),
             dev.kuruma.render.SurfaceLook.STYLE7);
         tones.update(look, look.accent(theme));
+        boolean round = view.style() == TargetHudView.Style.ROUND;
         float m = STYLE7_MARGIN;
         float side = STYLE7_HEIGHT;
-        float radius = side * 0.25f;
+        float radius = round ? side * 0.5f : side * 0.25f;
         float inset = m * 0.9f;
         float barHeight = 3.0f * S;
         float left = side + inset;
@@ -385,18 +389,20 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             float scale = hurtScale(view.hurtTime());
             graphics.pose().pushMatrix();
             graphics.pose().translate(headX + head / 2, headY + head / 2).scale(scale, scale);
-            Draw.face(graphics, view.skin(), -head / 2, -head / 2, head, head * 0.2f, hurtTint(view.hurtTime(), alpha));
+            Draw.face(graphics, view.skin(), -head / 2, -head / 2, head, round ? head * 0.5f : head * 0.2f,
+                hurtTint(view.hurtTime(), alpha));
             graphics.pose().popMatrix();
         } else {
             Style7Look.centeredText(graphics, Style7Font.MEDIUM, "?", headX + head / 2, headY, head * 0.65f,
                 Style7Tones.withAlpha(tones.title, alpha));
         }
-        Style7Look.hudBlurred(graphics, left, barY, room, barHeight, barHeight * 0.2f,
+        float barRadius = round ? barHeight * 0.5f : barHeight * 0.2f;
+        Style7Look.hudBlurred(graphics, left, barY, room, barHeight, barRadius,
             Style7Tones.withAlpha(tones.header, 0.35f * alpha));
         float length = room * Math.clamp(fraction, 0, 1);
-        Style7Look.hudBlurred(graphics, left, barY, length, barHeight, barHeight * 0.2f,
+        Style7Look.hudBlurred(graphics, left, barY, length, barHeight, barRadius,
             Style7Tones.withAlpha(tones.title, (tones.title >>> 24) / 255.0f * alpha));
-        absorption(graphics, view, left, barY, length, barHeight, barHeight * 0.2f, alpha);
+        absorption(graphics, view, left, barY, length, barHeight, barRadius, alpha);
         String hp = String.format(Locale.US, "%.1f", view.health());
         float hpWidth = Style7Look.width(Style7Font.MEDIUM, hp, text);
         float unitWidth = Style7Look.width(Style7Font.REGULAR, "hp", unit);

@@ -141,6 +141,11 @@ final class KurumaFeatureSettingsTest {
         }
 
         @Override
+        public boolean isSuspended(String id) {
+            return false;
+        }
+
+        @Override
         public boolean setEnabled(String id, boolean enabled) {
             throw new UnsupportedOperationException();
         }

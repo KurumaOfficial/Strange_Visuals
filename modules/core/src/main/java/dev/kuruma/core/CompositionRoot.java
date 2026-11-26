@@ -152,6 +152,7 @@ public final class CompositionRoot {
         ExecutorService io = Executors.newSingleThreadExecutor(CompositionRoot::configThread);
         try {
             FeatureManager features = new FeatureManager(services);
+            features.onSuspended(feature -> announceSuspended(services, feature));
             GuiThemeRegistryImpl guiThemes = new GuiThemeRegistryImpl();
             StyleSlot<GuiTheme> guiStyles = new StyleSlot<>(GUI_SURFACE, PREFERRED_GUI_STYLE);
             StyleSlot<HudStyle> hudStyles = new StyleSlot<>(HUD_SURFACE, PREFERRED_HUD_STYLE);
@@ -190,11 +191,11 @@ public final class CompositionRoot {
             Sounds sounds = new ClientSounds(overrides);
             services.register(Sounds.class, sounds);
             services.register(Attacks.class, attacks);
-            services.register(WorldRender.class, new WorldRenderDispatcher());
-            services.register(PlayerDecorations.class, new PlayerDecorationDispatcher());
+            services.register(WorldRender.class, new WorldRenderDispatcher(features));
+            services.register(PlayerDecorations.class, new PlayerDecorationDispatcher(features));
             services.register(Cosmetics.class, new CosmeticsRegistry());
-            services.register(InventoryOverlays.class, new InventoryOverlayDispatcher());
-            services.register(HandPass.class, new HandPassDispatcher());
+            services.register(InventoryOverlays.class, new InventoryOverlayDispatcher(features));
+            services.register(HandPass.class, new HandPassDispatcher(features));
             services.register(Jumps.class, new JumpDispatcher());
             services.register(Consumptions.class, new ConsumptionDispatcher());
             services.register(TotemPops.class, new TotemPopDispatcher());
@@ -293,6 +294,20 @@ public final class CompositionRoot {
             }
         }
         return entries;
+    }
+
+    /**
+     * Tells the player in chat that a feature was turned off after its code failed (ADR-0146): its
+     * switch in the menu shows off, and turning it on again retries.
+     */
+    private static void announceSuspended(ServiceRegistry services, dev.kuruma.api.feature.Feature feature) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        LocalizationService lang = services.require(LocalizationService.class);
+        String text = String.format(java.util.Locale.ROOT, lang.get("message.feature.suspended"), lang.get(feature.nameKey()));
+        player.displayClientMessage(Component.literal(text).withStyle(net.minecraft.ChatFormatting.RED), false);
     }
 
     /** The toggle sound the toggle-sound override asks for, style 1's when nothing overrides it. */

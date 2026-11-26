@@ -34,9 +34,17 @@ class FeaturePersistenceTest {
     private static final class Probe extends Feature {
         private final KeyBindSetting openMenu = settings().keyBind("openmenu", GLFW.GLFW_KEY_0);
         private final FloatSetting level = settings().floating("level", 1.0f, 0.0f, 2.0f);
+        private boolean failing;
 
         private Probe() {
             super("probe", FeatureCategory.WORLD);
+        }
+
+        @Override
+        public void onTick(ServiceRegistry services) {
+            if (failing) {
+                throw new IllegalStateException("tick failure under test");
+            }
         }
     }
 
@@ -74,6 +82,25 @@ class FeaturePersistenceTest {
         assertEquals(GLFW.GLFW_KEY_R, second.probe.openMenu.get());
         assertEquals(0.25f, second.probe.level.get());
         assertTrue(second.features.isEnabled("probe"));
+    }
+
+    /** A feature the client turned off after it failed is still stored as on: the user did not turn it off. */
+    @Test
+    void aSuspendedFeatureIsStoredAsTheUsersChoice() throws Exception {
+        Session first = start();
+        first.features.setEnabled("probe", true);
+        first.probe.failing = true;
+        for (int tick = 0; tick < 3; tick++) {
+            first.features.tick();
+        }
+        assertFalse(first.features.isEnabled("probe"));
+        first.probe.level.set(0.5f);
+        clock.addAndGet(5_000);
+        first.config.tick();
+
+        String json = Files.readString(directory.resolve("client.json"), StandardCharsets.UTF_8);
+        assertTrue(json.contains("\"enabled\": true"), json);
+        assertTrue(start().features.isEnabled("probe"));
     }
 
     @Test

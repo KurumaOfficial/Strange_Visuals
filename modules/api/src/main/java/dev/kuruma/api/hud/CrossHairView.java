@@ -76,8 +76,6 @@ public interface CrossHairView extends HudView {
 
     float blobSize();
 
-    float blobThickness();
-
     float outlineThickness();
 
     float attackSizeMultiplier();

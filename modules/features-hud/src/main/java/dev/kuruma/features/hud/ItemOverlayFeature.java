@@ -95,11 +95,6 @@ public final class ItemOverlayFeature extends Feature implements ItemOverlayView
     }
 
     @Override
-    public ColorMode barColorMode() {
-        return barMode.value();
-    }
-
-    @Override
     public int[] barColors() {
         if (barMode.value() != ColorMode.CUSTOM) {
             return new int[0];

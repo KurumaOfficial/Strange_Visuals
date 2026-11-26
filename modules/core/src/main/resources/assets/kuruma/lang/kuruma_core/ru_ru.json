@@ -52,5 +52,6 @@
   "kuruma.translator.language.zh": "Китайский",
   "kuruma.translator.language.ja": "Японский",
   "kuruma.translator.language.ko": "Корейский",
-  "pause.keys": "Кейбинд менеджер"
+  "pause.keys": "Клавиши функций",
+  "message.feature.suspended": "%s выключена: в ней произошла ошибка. Включите её снова, чтобы повторить; подробности — в журнале."
 }
