@@ -1,7 +1,11 @@
 package dev.kuruma.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
+import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.Palette;
 import org.junit.jupiter.api.Test;
 
 class Style7TonesTest {
@@ -19,6 +23,28 @@ class Style7TonesTest {
         assertEquals(0xFF43474D, Style7Tones.lerp(0xFF737882, 0xFF141619, 0.5f));
         // paletteFor(red (255, 64, 72)): accent = lerp(theme, (80, 80, 80), 0.14).
         assertEquals(0xFFE64249, Style7Tones.lerp(0xFFFF4048, 0xFF505050, 0.14f));
+    }
+
+    @Test
+    void sharedSurfaceUsesTheSameThemeColorAsNativeTones() {
+        var theme = new ClientTheme() {
+            @Override public int accent(int offset) { return 0xFF11AA11; }
+            @Override public int style7Color() { return 0xFFFF4048; }
+            @Override public Palette palette() { return Style7Tones.CLASSIC; }
+        };
+        SurfaceLook look = SurfaceLook.STYLE7;
+        var selected = look.paletteFor(theme);
+        var tones = new Style7Tones();
+        tones.update(look.accent(theme));
+
+        assertEquals(0xFFFF4048, look.accent(theme));
+        assertEquals(0xFFE64249, tones.accentBase);
+        assertEquals(tones.panel, selected.mainGui());
+        assertEquals(tones.title, selected.text());
+        assertNotEquals(Style7Tones.CLASSIC.guiRect(), selected.guiRect());
+        assertSame(selected, look.paletteFor(theme));
+        assertSame(theme.palette(), SurfaceLook.STYLE1.paletteFor(theme));
+        assertEquals(0xFF11AA11, SurfaceLook.STYLE1.accent(theme));
     }
 
     @Test

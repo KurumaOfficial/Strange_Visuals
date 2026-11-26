@@ -99,7 +99,7 @@ final class Style6WatermarkRenderer implements HudRenderer<WatermarkView> {
             fillTop = 0xFF0D0D11;
             fillBottom = 0xFF111117;
         } else {
-            int bg = look.palette(theme.palette()).mainGui() | 0xFF000000;
+            int bg = look.paletteFor(theme).mainGui() | 0xFF000000;
             edgeTop = Argb.mix(bg, 0xFFFFFFFF, 0.04f);
             edgeBottom = edgeTop;
             fillTop = Argb.mix(bg, 0xFF000000, 0.235f);
@@ -121,7 +121,7 @@ final class Style6WatermarkRenderer implements HudRenderer<WatermarkView> {
         boolean split = view.layout() == WatermarkView.Layout.SPLIT;
         int accent = look.accent(theme);
         int name = Argb.fade(0xFFFFFFFF, opacity);
-        int value = Argb.fade(look == SurfaceLook.STYLE6 ? 0xFFDFDFF3 : look.palette(theme.palette()).text(), opacity);
+        int value = Argb.fade(look == SurfaceLook.STYLE6 ? 0xFFDFDFF3 : look.paletteFor(theme).text(), opacity);
         int separator = view.coloredSeparators()
             ? Argb.fade(view.separatorGradient() ? theme.accent((int) (now / 20 % 360)) : accent, opacity)
             : Argb.fade(0x4DFFFFFF, opacity);

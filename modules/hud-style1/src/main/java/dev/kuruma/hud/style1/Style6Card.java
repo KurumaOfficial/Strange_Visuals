@@ -69,7 +69,7 @@ final class Style6Card {
             accentTop = 0xFF7353FF;
             iconColor = 0xFF5C40D6;
         } else {
-            var palette = look.palette(theme.palette());
+            var palette = look.paletteFor(theme);
             int bg = palette.mainGui() | 0xFF000000;
             top = Argb.mix(bg, 0xFF000000, 0.235f);
             bottom = bg;

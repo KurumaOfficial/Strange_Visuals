@@ -44,6 +44,17 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     /** How the style 4 style draws its panels: shaded ("Обычный") or as liquid glass ("LiquidGlass"). */
     public enum PanelRender { NORMAL, LIQUID_GLASS }
 
+    public enum Style7Preset {
+        CLASSIC(0xFFFFFFFF), RED(0xFFFF4048), BLUE(0xFF3C80FF), GREEN(0xFF35D875),
+        VIOLET(0xFF9A54FF), AMBER(0xFFFFB52E), CUSTOM(0xFFFFFFFF);
+
+        private final int color;
+
+        Style7Preset(int color) {
+            this.color = color;
+        }
+    }
+
     /** Style 4's silver theme: fill, border, then the colours of its light controls. */
     static final float[] SILVER_PANELS = PanelTheme.rgba(
         0xFFABADB0, 0xFF767673, 0xFF434445, 0xFF212121,
@@ -89,6 +100,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .enumValue("style5hudstyle", Style5HudVariant.class, Style5HudVariant.CARD);
     private final EnumSetting<Style5HudShape> style5HudShape = settings().in(style5Hud)
         .enumValue("style5hudshape", Style5HudShape.class, Style5HudShape.ROUNDED);
+    private final GroupSetting style7Colors = settings().when(this::style7Design).group("style7colors");
+    private final EnumSetting<Style7Preset> style7Preset = settings().in(style7Colors)
+        .enumValue("style7preset", Style7Preset.class, Style7Preset.CLASSIC);
+    private final ColorSetting style7CustomColor = settings().in(style7Colors)
+        .when(() -> style7Preset.value() == Style7Preset.CUSTOM).color("style7customcolor", 0xFFFFFFFF);
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -226,6 +242,21 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public Style5HudShape style5HudShape() {
         return style5HudShape.value();
+    }
+
+    @Override
+    public int style7Color() {
+        Style7Preset preset = style7Preset.value();
+        return preset == Style7Preset.CUSTOM ? style7CustomColor.get() | 0xFF000000 : preset.color;
+    }
+
+    private boolean style7Design() {
+        return usesStyle7(guiDesign.value(), styles == null ? null : styles.activeGuiTheme())
+            || usesStyle7(hudDesign.value(), styles == null ? null : styles.activeHudTheme());
+    }
+
+    private static boolean usesStyle7(DesignPreset design, String layout) {
+        return design == DesignPreset.STYLE7 || design == DesignPreset.NATIVE && "style7".equals(layout);
     }
 
     /** Whether the active HUD draws in the style 5 design: chosen, or the style 5 layout's own. */

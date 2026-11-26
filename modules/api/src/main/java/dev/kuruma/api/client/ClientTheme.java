@@ -63,6 +63,11 @@ public interface ClientTheme {
         return DesignPreset.NATIVE;
     }
 
+    /** The opaque theme colour used by surfaces drawn in design 7. */
+    default int style7Color() {
+        return 0xFFFFFFFF;
+    }
+
     /** How HUD panels look in the style 5 design: style 5's UI module "HUD style". */
     enum Style5HudVariant { CARD, MINIMAL, NEON, AURORA, GLASS, SOLID, GRADIENT, OUTLINE }
 

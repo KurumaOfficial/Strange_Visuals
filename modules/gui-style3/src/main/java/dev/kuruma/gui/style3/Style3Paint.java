@@ -21,12 +21,15 @@ final class Style3Paint extends LineMenuPaint {
     public void update(ClientTheme theme, long now) {
         look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.STYLE2);
         accent = look.accent(theme);
-        update(theme.palette(), now);
+        updateColors(look.paletteFor(theme));
     }
 
     @Override
     public void update(Palette palette, long now) {
-        Palette colors = look.palette(palette);
+        updateColors(look.palette(palette));
+    }
+
+    private void updateColors(Palette colors) {
         if (look == SurfaceLook.STYLE1) {
             boolean dark = colors.dark();
             background = dark ? 0xEE11141C : 0xF2F1F3F8;

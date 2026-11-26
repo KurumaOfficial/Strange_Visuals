@@ -30,7 +30,7 @@ final class Style1Palette {
     /** The client's palette for what is drawn next; renderers set it before they draw. */
     static void use(ClientTheme theme) {
         look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE1);
-        palette = look.palette(theme.palette());
+        palette = look.paletteFor(theme);
         style5Variant = theme.style5HudVariant();
         style5Shape = theme.style5HudShape();
         lookAccent = look.accent(theme);

@@ -18,7 +18,7 @@ public final class Style4Paint {
         if (nativeDesign()) {
             Style4Look.theme(theme.panel());
         } else {
-            palette = look.palette(theme.palette());
+            palette = look.paletteFor(theme);
             font = look == SurfaceLook.STYLE1 ? FontFamily.INTER_BOLD : FontFamily.INTER_MEDIUM;
             accent = look.accent(theme);
         }

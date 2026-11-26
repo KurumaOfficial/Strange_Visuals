@@ -29,7 +29,7 @@ final class Style1Colors {
     /** The palette of this frame; the menu sets it before it draws. */
     static void use(ClientTheme theme) {
         look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.STYLE1);
-        palette = look.palette(theme.palette());
+        palette = look.paletteFor(theme);
     }
 
     static SurfaceLook look() {

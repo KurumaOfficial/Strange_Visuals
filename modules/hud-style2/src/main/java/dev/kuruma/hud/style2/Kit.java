@@ -87,7 +87,7 @@ final class Kit {
         look = SurfaceLook.resolve(design, layout == Style2HudLayout.MODERN ? SurfaceLook.STYLE2 : null);
         font = look == null && layout == Style2HudLayout.LEGACY ? FontFamily.RUBIK_MEDIUM
             : look == SurfaceLook.STYLE1 ? FontFamily.INTER_BOLD : FontFamily.INTER_MEDIUM;
-        Palette palette = look == null ? theme.palette() : look.palette(theme.palette());
+        Palette palette = look == null ? theme.palette() : look.paletteFor(theme);
         if (current == null) {
             current = palette;
             previous = palette;

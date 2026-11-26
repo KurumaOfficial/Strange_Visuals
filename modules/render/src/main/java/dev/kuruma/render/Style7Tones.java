@@ -1,13 +1,22 @@
 package dev.kuruma.render;
 
+import dev.kuruma.api.client.Palette;
+
 /**
  * The colours of the style 7 layout (style 7's {@code ClientTheme.paletteFor} and
- * {@code ThemeColors}): seven colours drawn from one theme colour. In the style 7 design the theme
- * colour is style 7's default, white ("Классика"); in any other design it is that design's accent, so
- * the layout takes its tint. Alphas are set as style 7 sets them - replaced, not multiplied, the
+ * {@code ThemeColors}): seven colours drawn from one theme colour. The active design supplies its
+ * accent, including the selected theme colour for the style 7 design.
+ * Alphas are set as style 7 sets them - replaced, not multiplied, the
  * fraction times 255 truncated - and colours mixed as style 7 mixes them, each channel truncated.
  */
 public final class Style7Tones {
+
+    static final Palette CLASSIC = new Palette(0xFF080808, 0xFF252525, 0xFF2B2B2B, 0xF0080808, 0xF5050505,
+        0xFFECECF0, 0xFF808080, 0x0EECECF0, 0xFF87CAA0, true);
+
+    private record CachedPalette(int color, Palette palette) {}
+
+    private static volatile CachedPalette sharedPalette = new CachedPalette(0xFFFFFFFF, CLASSIC);
 
     private int display = 0xFFFFFFFF;
     /** Style 7's palette: accent, panel, header (surface), title, value, icon, shadow. */
@@ -19,9 +28,9 @@ public final class Style7Tones {
     public int icon;
     public int shadow;
 
-    /** Style 7's theme colour for {@code look}: its own white in the style 7 design, the design's accent otherwise. */
-    public void update(SurfaceLook look, int designAccent) {
-        int theme = look == SurfaceLook.STYLE7 ? 0xFFFFFFFF : designAccent | 0xFF000000;
+    /** Derives the tones of an opaque theme colour. */
+    public void update(int designAccent) {
+        int theme = designAccent | 0xFF000000;
         if (theme == display && accentBase != 0) {
             return;
         }
@@ -36,6 +45,28 @@ public final class Style7Tones {
         value = white ? 0xFF808080 : lerp(accent, 0xFFFFFFFF, 0.48f);
         icon = white ? 0xFF808080 : lifted;
         shadow = white ? 0xFF000000 : lerp(0xFF000000, accent, 0.12f);
+    }
+
+    /** Adapts native tones to the shared palette used by other layouts and widgets. */
+    static Palette surfacePalette(int color) {
+        CachedPalette cached = sharedPalette;
+        if (cached.color() == color) {
+            return cached.palette();
+        }
+        if (color == 0xFFFFFFFF) {
+            return CLASSIC;
+        }
+        Style7Tones tones = new Style7Tones();
+        tones.update(color);
+        Palette palette = new Palette(tones.panel, overPanel(tones, 0.19f), overPanel(tones, 0.22f),
+            withAlpha(tones.panel, 240 / 255f), withAlpha(tones.shadow, 245 / 255f), tones.title, tones.value,
+            withAlpha(tones.title, 0.055f), CLASSIC.friend(), true);
+        sharedPalette = new CachedPalette(color, palette);
+        return palette;
+    }
+
+    private static int overPanel(Style7Tones tones, float alpha) {
+        return lerp(tones.panel, tones.header | 0xFF000000, alpha);
     }
 
     /** {@code ThemeColors.accent}: the theme colour lifted 18 % towards white. */

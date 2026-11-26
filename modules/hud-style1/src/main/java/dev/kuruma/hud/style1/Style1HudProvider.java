@@ -45,6 +45,11 @@ public final class Style1HudProvider implements HudStyleProvider {
         }
 
         @Override
+        public int style7Color() {
+            return source.style7Color();
+        }
+
+        @Override
         public MenuBlur menuBlur() {
             return source.menuBlur();
         }
@@ -84,6 +89,11 @@ public final class Style1HudProvider implements HudStyleProvider {
         @Override
         public Palette palette() {
             return source.palette();
+        }
+
+        @Override
+        public int style7Color() {
+            return source.style7Color();
         }
 
         @Override

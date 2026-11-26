@@ -312,7 +312,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         paint.graphics(graphics);
         paint.update(context.theme(), System.currentTimeMillis());
-        tones.update(paint.look(), paint.accent());
+        tones.update(paint.accent());
         String currentLanguage = context.localization().language();
         if (!currentLanguage.equals(language) || design != context.theme().guiDesign()) {
             language = currentLanguage;
@@ -383,11 +383,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         float versionSize = 4.8f;
         float gap = 0.8f;
         float textTop = top + (mark - (nameSize + gap + versionSize)) * 0.5f;
-        String name = widgetText("brand");
+        String name = fit(Style7Font.MEDIUM, clientName(), nameSize, PANEL - left - PAD);
         Style7Look.text(graphics, Style7Font.MEDIUM, name, left, textTop, nameSize, tones.accent(open));
-        float nameWidth = Style7Look.width(Style7Font.MEDIUM, name, nameSize);
-        Style7Look.text(graphics, Style7Font.MEDIUM, widgetText("brand.rest"), left + nameWidth, textTop, nameSize,
-            Style7Tones.withAlpha(0xFFA0A5AF, open * 0.9f));
         Style7Look.text(graphics, Style7Font.REGULAR, "1.21.11", left, textTop + nameSize + gap, versionSize,
             Style7Tones.withAlpha(0xFF5F646E, open * 0.8f));
     }
@@ -858,16 +855,16 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         Style7Look.popClip();
     }
 
-    /** {@code text} cut to {@code room} with an ellipsis, in the regular face at {@code size}. */
-    private static String fit(String text, float size, float room) {
-        if (Style7Look.width(Style7Font.REGULAR, text, size) <= room) {
+    /** {@code text} cut to {@code room} with an ellipsis, in the requested face at {@code size}. */
+    private static String fit(Style7Font font, String text, float size, float room) {
+        if (Style7Look.width(font, text, size) <= room) {
             return text;
         }
         String ellipsis = "\u2026";
-        float limit = room - Style7Look.width(Style7Font.REGULAR, ellipsis, size);
+        float limit = room - Style7Look.width(font, ellipsis, size);
         int end = text.length();
-        while (end > 0 && Style7Look.width(Style7Font.REGULAR, text.substring(0, end), size) > limit) {
-            end--;
+        while (end > 0 && Style7Look.width(font, text.substring(0, end), size) > limit) {
+            end = text.offsetByCodePoints(end, -1);
         }
         return text.substring(0, end).stripTrailing() + ellipsis;
     }
@@ -1020,8 +1017,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
                     card.description = description.equals(card.feature.descriptionKey()) ? "" : description;
                     float nameRoom = COLUMN_WIDTH - PAD * 1.5f
                         - (card.feature.settingList().isEmpty() ? PAD * 1.5f : PAD * 3.0f + 3.0f);
-                    card.fittedName = fit(card.name, 8.0f, nameRoom);
-                    card.fittedDescription = fit(card.description, 5.6f, COLUMN_WIDTH - PAD * 3.0f);
+                    card.fittedName = fit(Style7Font.REGULAR, card.name, 8.0f, nameRoom);
+                    card.fittedDescription = fit(Style7Font.REGULAR, card.description, 5.6f, COLUMN_WIDTH - PAD * 3.0f);
                 }
                 entry.cards.sort(Comparator.comparing((Card card) -> card.name, String.CASE_INSENSITIVE_ORDER));
                 entry.signature = "";

@@ -1,7 +1,5 @@
 {
   "gui.style7.bind": "Bind:",
-  "gui.style7.brand": "Kuruma",
-  "gui.style7.brand.rest": "Visuals",
   "gui.style7.category.client.desc": "Настройки клиента",
   "gui.style7.category.configs.desc": "Конфигурации клиента",
   "gui.style7.category.friends.desc": "Список друзей",

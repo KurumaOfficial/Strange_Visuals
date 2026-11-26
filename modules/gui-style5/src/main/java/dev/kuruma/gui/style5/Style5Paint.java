@@ -19,7 +19,7 @@ final class Style5Paint extends LineMenuPaint {
     public void update(ClientTheme theme, long now) {
         look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.STYLE5);
         accent = look.accent(theme);
-        update(theme.palette(), now);
+        colors = look.paletteFor(theme);
     }
 
     @Override

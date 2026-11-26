@@ -35,7 +35,7 @@ final class Style6Paint extends MenuPaint {
     public void update(ClientTheme theme, long now) {
         look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.STYLE6);
         accent = look.accent(theme);
-        update(theme.palette(), now);
+        colors = look.paletteFor(theme);
     }
 
     @Override
