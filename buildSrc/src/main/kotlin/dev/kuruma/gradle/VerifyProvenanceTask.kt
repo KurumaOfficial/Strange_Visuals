@@ -7,7 +7,6 @@ import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
-import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
@@ -22,7 +21,7 @@ import org.gradle.work.DisableCachingByDefault
  *
  * The references are read from a directory ([referencesDirectory]: the `kuruma.references`
  * property, else `../refs` or `../Kuruma_References` beside the repository) or, without one, from
- * the git ref [referencesRef]; branches from the local git repository. Whatever cannot be found
+ * the first available git ref in [referencesRefs]; branches from the local git repository. Whatever cannot be found
  * is not checked: the task says so once and passes, rather than pretending the check ran.
  */
 @DisableCachingByDefault(because = "reads the git object database and a references tree outside the build")
@@ -42,9 +41,9 @@ abstract class VerifyProvenanceTask : DefaultTask() {
     @get:Internal
     abstract val referencesDirectory: DirectoryProperty
 
-    /** The branch holding the references tree, read when there is no [referencesDirectory]. */
+    /** Reference branches, newest first, read when there is no [referencesDirectory]. */
     @get:Input
-    abstract val referencesRef: Property<String>
+    abstract val referencesRefs: ListProperty<String>
 
     @TaskAction
     fun verify() {
@@ -99,7 +98,12 @@ abstract class VerifyProvenanceTask : DefaultTask() {
     private fun referenceSources(root: File, rules: CodeProvenance.Rules, missing: MutableList<String>): List<CodeProvenance.Source> {
         val out = ArrayList<CodeProvenance.Source>()
         val directory = referencesDirectory.orNull?.asFile?.takeIf { it.isDirectory }
-        val treeRef = if (directory == null) resolve(root, referencesRef.get()) else null
+        val treeRef = if (directory == null) {
+            referencesRefs.get().firstNotNullOfOrNull { resolve(root, it) }
+        } else {
+            null
+        }
+        (directory?.path ?: treeRef)?.let { logger.lifecycle("verifyProvenance: scanning references from {}", it) }
         for (reference in rules.references) {
             val (kind, place) = reference.location.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             val read = when (kind) {

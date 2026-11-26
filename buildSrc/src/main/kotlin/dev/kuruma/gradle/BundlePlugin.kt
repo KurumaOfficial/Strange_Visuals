@@ -50,7 +50,7 @@ class BundlePlugin : Plugin<Project> {
             val candidates = listOfNotNull(configured?.let { project.file(it) }) +
                 listOf("../refs", "../Kuruma_References").map { project.file(it) }
             candidates.firstOrNull { it.isDirectory }?.let { referencesDirectory.set(it) }
-            referencesRef.set("codex/references")
+            referencesRefs.set(listOf("codex/references-next", "codex/references"))
         }
         project.tasks.named("check") { dependsOn(verifyProvenance) }
         val verifyStyleParity = project.tasks.register("verifyStyleParity", VerifyStyleParityTask::class.java) {

@@ -3,7 +3,7 @@
 # Module code (Java, Kotlin, GLSL) is compared with the reference projects below, by normalised
 # lines and by token structure with identifiers replaced (dev.kuruma.gradle.CodeProvenance).
 # The references are read from ../refs, ../Kuruma_References or -Pkuruma.references=<dir>, else
-# from the git ref codex/references; the forbidden branches from git. What is not on the machine
+# from codex/references-next with codex/references as fallback; the forbidden branches from git. What is not on the machine
 # is reported once as not checked.
 
 # reference <name> <dir:path in the references tree | git:branch> <forbid|allow> <why>
