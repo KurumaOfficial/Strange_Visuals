@@ -44,9 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * Death is read as the reference reads it from health, so a kill the server reports late (health
  * left at a sliver, then the entity gone) still counts. A friend's kill can show its own effect;
  * the client knows the attacker only when the game tells it (as in the reference). Or style 2
- * Visuals' Kill Effect ({@link Style2KillEffect}), on a kill seen to land and on totem pops. Or one of
- * style 8's four death styles ({@link DeathBursts}, ADR-0097) for a visible target the player hit in
- * the last eight seconds.
+ * Visuals' Kill Effect ({@link Style2KillEffect}), on a kill seen to land and on totem pops.
+ * Additional styles are the death bursts ({@link DeathBursts}), the sixth style's spirit
+ * ({@link SpiritKillEffect}) and the seventh style's rising souls ({@link SoulEffect}).
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -77,11 +77,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     /**
      * Style 1's effects, style 2, the Shatter style from style 8, the sixth style's spirit, or style
-     * 8's Soul, Portal and Tornado. New constants go last: the stored id is the name.
+     * 8's Soul, Portal and Tornado, and the seventh style's rising souls.
      */
     public enum Variant {
         STYLE1(null), STYLE2(null), SHATTER(DeathBursts.Style.SHATTER), SPIRIT(null), SOUL(DeathBursts.Style.SOUL),
-        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO);
+        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO), SOULS(null);
 
         final DeathBursts.Style burst;
 
@@ -143,6 +143,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         "spirittargets", SpiritKillEffect.Target.class, List.of(SpiritKillEffect.Target.values()),
         List.of(SpiritKillEffect.Target.PLAYERS));
     private final SpiritKillEffect spiritEffect = new SpiritKillEffect(spiritTargets);
+
+    private final GroupSetting soulsGroup = settings().when(this::souls).group("souls");
+    private final BooleanSetting soulsOnDeath = settings().in(soulsGroup).bool("soulsondeath", true);
+    private final BooleanSetting soulsOnTotem = settings().in(soulsGroup).bool("soulsontotem", true);
+    private final SoulEffect soulEffect = new SoulEffect();
     private final GroupSetting effect = settings().when(this::style1).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
     private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
@@ -208,6 +213,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         return variant.value() == Variant.SPIRIT;
     }
 
+    private boolean souls() {
+        return variant.value() == Variant.SOULS;
+    }
+
     /** Whether the kill or the totem mode is one of {@code modes}. */
     private boolean uses(Style2KillEffect.Mode... modes) {
         for (Style2KillEffect.Mode mode : modes) {
@@ -242,8 +251,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
     }
 
-    /** As the reference, not on the client's fake player's pops. */
+    /** As the reference, not on the client's fake player's pops; souls rise from any other player's. */
     private boolean popped(Entity entity) {
+        if (souls() && soulsOnTotem.get() && entity instanceof Player player) {
+            soulEffect.popped(Minecraft.getInstance(), player);
+        }
         if (style2() && !dev.kuruma.api.client.ClientEntities.fakePlayer(entity)) {
             style2Effect.play(totemMode.value(), entity, look());
         }
@@ -291,10 +303,12 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         pops = null;
         if (overrides != null) {
             overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
+            overrides.clear(OverrideSlots.MODEL_FADE);
         }
         overrides = null;
         shatterEffect.clear();
         spiritEffect.clear();
+        soulEffect.clear();
         style4.clear();
         style2Effect.clear();
         attacked.clear();
@@ -306,15 +320,21 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (overrides == null) {
             return;
         }
-        if (shatter() || spirit()) {
+        if (shatter() || spirit() || souls()) {
             style4.clear();
             style2Effect.clear();
             attacked.clear();
             attackedByFriends.clear();
             tracked.clear();
-            overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, shatter() ? shatterEffect : spiritEffect);
+            overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, shatter() ? shatterEffect : spirit() ? spiritEffect : soulEffect);
         } else {
             overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
+        }
+        if (souls()) {
+            overrides.set(OverrideSlots.MODEL_FADE, soulEffect);
+        } else {
+            overrides.clear(OverrideSlots.MODEL_FADE);
+            soulEffect.clear();
         }
         if (!shatter()) {
             shatterEffect.clear();
@@ -328,6 +348,8 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     public void beforeAttack(Entity target) {
         if (shatter() && target instanceof LivingEntity living) {
             shatterEffect.watch(Minecraft.getInstance(), living);
+        } else if (souls() && soulsOnDeath.get() && target instanceof Player player) {
+            soulEffect.hit(Minecraft.getInstance(), player);
         }
     }
 
@@ -335,7 +357,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     public void afterAttack(Entity target) {
         if (spirit()) {
             spiritEffect.attacked(target);
-        } else if (!shatter() && target instanceof LivingEntity) {
+        } else if (!shatter() && !souls() && target instanceof LivingEntity) {
             attacked.put(target, System.currentTimeMillis());
         }
     }
@@ -349,6 +371,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
         if (spirit()) {
             spiritEffect.tick(minecraft);
+            return;
+        }
+        if (souls()) {
+            soulEffect.tick(minecraft);
             return;
         }
         ClientLevel level = minecraft.level;
@@ -469,7 +495,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             shatterEffect.render(context, projection);
             return;
         }
-        if (spirit()) {
+        if (spirit() || souls()) {
             return;
         }
         if (!style2Effect.isEmpty()) {

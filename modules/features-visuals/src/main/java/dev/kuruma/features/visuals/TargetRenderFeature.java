@@ -24,6 +24,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -48,8 +49,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     private static final long FADE_MILLIS = 500;
 
-    /** The variants; style 8's lit rig is last, so stored names keep their meaning. */
-    public enum Variant { STYLE1, STYLE2, STYLE4, RIG }
+    public enum Variant { STYLE1, STYLE2, STYLE4, RIG, STYLE7 }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
@@ -140,7 +140,31 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private final FloatSetting rigSpeed = settings().in(rigGroup).steppedFloat("rigspeed", 1.0f, 0.2f, 3.0f, 0.05f);
     private final TargetRig targetRig = new TargetRig();
 
-    private final GroupSetting behavior = settings().when(() -> !style4() && !rig()).group("behavior");
+    private final GroupSetting style7Group = settings().when(this::style7).group("style7");
+    private final EnumSetting<Style7TargetEsp.Look> style7Look = settings().in(style7Group)
+        .enumValue("style7look", Style7TargetEsp.Look.class, Style7TargetEsp.Look.CIRCLE);
+    private final BooleanSetting style7ClientColor = settings().in(style7Group).bool("style7clientcolor", false);
+    private final ColorSetting style7Color = settings().in(style7Group).when(() -> !style7ClientColor.get())
+        .color("style7color", 0xFFFFFFFF);
+    private final java.util.function.BooleanSupplier style7Marker = () -> Style7TargetEsp.marker(style7Look.value());
+    private final java.util.function.BooleanSupplier style7Ghosts = () -> style7Look.value() == Style7TargetEsp.Look.GHOSTS;
+    private final FloatSetting style7MarkerSize = settings().in(style7Group).when(style7Marker)
+        .steppedFloat("style7markersize", 0.9f, 0.5f, 1.0f, 0.05f);
+    private final BooleanSetting style7HitAnimation = settings().in(style7Group).when(style7Marker).bool("style7hitanimation", false);
+    private final FloatSetting style7RingSpeed = settings().in(style7Group).when(() -> style7Look.value() == Style7TargetEsp.Look.RING)
+        .steppedFloat("style7ringspeed", 1.5f, 0.5f, 2.0f, 0.05f);
+    private final IntSetting style7GhostCount = settings().in(style7Group).when(style7Ghosts).integer("style7ghostcount", 2, 1, 2);
+    private final FloatSetting style7GhostSize = settings().in(style7Group).when(style7Ghosts)
+        .steppedFloat("style7ghostsize", 0.08f, 0.05f, 0.1f, 0.01f);
+    private final IntSetting style7GhostLength = settings().in(style7Group).when(style7Ghosts).integer("style7ghostlength", 40, 16, 45);
+    private final FloatSetting style7GhostSpeed = settings().in(style7Group).when(style7Ghosts)
+        .steppedFloat("style7ghostspeed", 5.0f, 0.2f, 5.0f, 0.05f);
+    private final FloatSetting style7GhostRadius = settings().in(style7Group).when(style7Ghosts)
+        .steppedFloat("style7ghostradius", 0.8f, 0.6f, 1.0f, 0.01f);
+    private final IntSetting style7GhostAlpha = settings().in(style7Group).when(style7Ghosts).integer("style7ghostalpha", 60, 5, 80);
+    private final Style7TargetEsp style7Esp = new Style7TargetEsp();
+
+    private final GroupSetting behavior = settings().when(() -> !style4() && !style7() && !rig()).group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
     private final FloatSetting maxDistance = settings().in(behavior).floating("maxdistance", 64, 16, 128);
@@ -162,6 +186,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         super("targetrender", FeatureCategory.VISUALS);
         variant.addListener(ignored -> {
             style4Esp.clear();
+            style7Esp.clear();
             targetRig.clear();
         });
     }
@@ -173,6 +198,67 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private boolean style4() {
         return variant.value() == Variant.STYLE4;
     }
+
+    private boolean style7() {
+        return variant.value() == Variant.STYLE7;
+    }
+
+    private final Style7TargetEsp.Settings style7Settings = new Style7TargetEsp.Settings() {
+        @Override
+        public Style7TargetEsp.Look look() {
+            return style7Look.value();
+        }
+
+        @Override
+        public int argb() {
+            return style7ClientColor.get() ? theme.accent() : style7Color.get();
+        }
+
+        @Override
+        public float markerSize() {
+            return style7MarkerSize.get();
+        }
+
+        @Override
+        public boolean hitAnimation() {
+            return style7HitAnimation.get();
+        }
+
+        @Override
+        public float ringSpeed() {
+            return style7RingSpeed.get();
+        }
+
+        @Override
+        public int ghostCount() {
+            return style7GhostCount.get();
+        }
+
+        @Override
+        public float ghostSize() {
+            return style7GhostSize.get();
+        }
+
+        @Override
+        public int ghostLength() {
+            return style7GhostLength.get();
+        }
+
+        @Override
+        public float ghostSpeed() {
+            return style7GhostSpeed.get();
+        }
+
+        @Override
+        public float ghostRadius() {
+            return style7GhostRadius.get();
+        }
+
+        @Override
+        public int ghostAlpha() {
+            return style7GhostAlpha.get();
+        }
+    };
 
     private boolean custom() {
         return colorMode.value() == TargetMarks.ColorMode.CUSTOM;
@@ -207,11 +293,22 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         shown = 0;
         lastFrame = 0;
         style2Esp.reset();
+        style7Esp.clear();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (style7()) {
+            target = null;
+            lastTarget = null;
+            if (minecraft.player == null) {
+                style7Esp.clear();
+            } else {
+                style7Esp.tick(minecraft, style7Settings);
+            }
+            return;
+        }
         if (style4() || rig()) {
             target = null;
             lastTarget = null;
@@ -241,9 +338,11 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     }
 
     @Override
-    public void beforeAttack(net.minecraft.world.entity.Entity attacked) {
+    public void beforeAttack(Entity attacked) {
         if (rig()) {
             targetRig.struck(attacked, System.nanoTime());
+        } else if (style7()) {
+            style7Esp.attacked(attacked, style7Settings);
         }
     }
 
@@ -261,6 +360,10 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     @Override
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (style7()) {
+            style7Esp.render(context, style7Settings);
+            return;
+        }
         if (style4()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 long now = System.currentTimeMillis();

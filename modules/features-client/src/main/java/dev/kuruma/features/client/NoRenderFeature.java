@@ -39,7 +39,7 @@ import java.util.function.Consumer;
  */
 public final class NoRenderFeature extends Feature {
 
-    public enum Variant { CUSTOM, STYLE4, STYLE6 }
+    public enum Variant { CUSTOM, STYLE4, STYLE6, STYLE7 }
 
     /** The sixth style's Render Tweaks, in its order. */
     public enum Tweak { WEATHER, HURT_SHAKE, FIRE, TOTEM, SCOREBOARD, BOSS_BAR, WITHER_HEARTS, BUBBLES, PLAYER_GLOW }
@@ -62,6 +62,17 @@ public final class NoRenderFeature extends Feature {
     private final MultiSelectSetting<Tweak> tweaks = settings().when(() -> variant.value() == Variant.STYLE6)
         .multiSelect("style6tweaks", Tweak.class, List.of(Tweak.values()), List.of(Tweak.WEATHER, Tweak.HURT_SHAKE, Tweak.FIRE,
             Tweak.TOTEM, Tweak.WITHER_HEARTS, Tweak.BUBBLES, Tweak.PLAYER_GLOW));
+    private final GroupSetting style7 = settings().when(() -> variant.value() == Variant.STYLE7).group("style7");
+    private final BooleanSetting style7HurtCam = settings().in(style7).bool("style7hurtcam", false);
+    private final BooleanSetting style7HandSway = settings().in(style7).bool("style7handsway", false);
+    private final BooleanSetting style7Fire = settings().in(style7).bool("style7fire", false);
+    private final BooleanSetting style7Effects = settings().in(style7).bool("style7effects", false);
+    private final BooleanSetting style7Vignette = settings().in(style7).bool("style7vignette", false);
+    private final BooleanSetting style7Glow = settings().in(style7).bool("style7glow", false);
+    private final BooleanSetting style7Mobs = settings().in(style7).bool("style7mobs", false);
+    private final BooleanSetting style7BlackHearts = settings().in(style7).bool("style7blackhearts", false);
+    private final BooleanSetting style7Totem = settings().in(style7).bool("style7totem", false);
+    private final BooleanSetting style7BossBar = settings().in(style7).bool("style7bossbar", false);
     private final GroupSetting style4 = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
     private final BooleanSetting style4Fire = settings().in(style4).bool("style4fire", true);
     private final BooleanSetting style4Scoreboard = settings().in(style4).bool("style4scoreboard", true);
@@ -145,6 +156,26 @@ public final class NoRenderFeature extends Feature {
             chosen.contains(Tweak.SCOREBOARD), effects));
     }
 
+    /** The seventh style's Render Tweaks: ten switches, all off at first. */
+    private void style7(EnumSet<OverlayEffect> effects) {
+        add(effects, style7HandSway.get(), OverlayEffect.HAND_SWAY);
+        add(effects, style7Effects.get(), OverlayEffect.STATUS_EFFECTS);
+        add(effects, style7Vignette.get(), OverlayEffect.VIGNETTE);
+        add(effects, style7Glow.get(), OverlayEffect.ENTITY_GLOW);
+        add(effects, style7Mobs.get(), OverlayEffect.MOBS);
+        add(effects, style7BlackHearts.get(), OverlayEffect.WITHER_HEARTS);
+        add(effects, style7Totem.get(), OverlayEffect.TOTEM_ACTIVATION);
+        add(effects, style7BossBar.get(), OverlayEffect.BOSS_BARS);
+        overrides.set(OverrideSlots.FIRE_OVERLAY, new FireValue(style7Fire.get(), 0f, 1f));
+        overrides.set(OverrideSlots.HIDDEN_OVERLAYS, new HiddenOverlays(false, style7HurtCam.get(), false, false, false, effects));
+    }
+
+    private static void add(EnumSet<OverlayEffect> effects, boolean on, OverlayEffect effect) {
+        if (on) {
+            effects.add(effect);
+        }
+    }
+
     private void apply() {
         if (overrides == null) {
             return;
@@ -167,6 +198,10 @@ public final class NoRenderFeature extends Feature {
         }
         if (variant.value() == Variant.STYLE6) {
             style6(effects);
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            style7(effects);
             return;
         }
         if (custom()) {

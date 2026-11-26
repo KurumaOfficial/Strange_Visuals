@@ -55,6 +55,8 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** The opacity of living models a feature submits itself (KillEffect's souls); vanilla's colour when absent. */
+    public static final OverrideSlot<ModelFade> MODEL_FADE = new OverrideSlot<>("model_fade", ModelFade.class);
     /** Body colour after an attack by the local player. */
     public static final OverrideSlot<HitColor> HIT_COLOR = new OverrideSlot<>("hit_color", HitColor.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */
@@ -289,7 +291,13 @@ public final class OverrideSlots {
         /** Underwater bubbles, bubble columns, currents and underwater motes not created. */
         UNDERWATER_PARTICLES,
         /** The water texture over the view while the camera is under water (style 6's NoFluid overlay). */
-        WATER_OVERLAY
+        WATER_OVERLAY,
+        /** The first-person hands' lag behind the view when it turns (the seventh style's tweak). */
+        HAND_SWAY,
+        /** Mobs (every entity with its own mind: animals, monsters, villagers) not drawn. */
+        MOBS,
+        /** The glowing outline of every entity, not only players. */
+        ENTITY_GLOW
     }
 
     /**

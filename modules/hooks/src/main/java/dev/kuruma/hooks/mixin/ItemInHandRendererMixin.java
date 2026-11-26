@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -112,6 +114,19 @@ abstract class ItemInHandRendererMixin {
             transform.itemPose(pose, hand, stack, arm, entity.getUseItem());
         }
         original.call(renderer, entity, stack, context, pose, collector, light);
+    }
+
+    /** Takes out the hands' lag behind the view's pitch (ordinal 0) and yaw (ordinal 1) when hidden. */
+    @ModifyArg(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+        target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0))
+    private float kuruma$pitchSway(float degrees) {
+        return RuntimeBridge.hideVanillaOverlay(OverlayEffect.HAND_SWAY) ? 0.0f : degrees;
+    }
+
+    @ModifyArg(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+        target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 1))
+    private float kuruma$yawSway(float degrees) {
+        return RuntimeBridge.hideVanillaOverlay(OverlayEffect.HAND_SWAY) ? 0.0f : degrees;
     }
 
     /** Sways each hand with the view sway, if one is set (SmoothCamera). */

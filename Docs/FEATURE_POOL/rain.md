@@ -20,9 +20,13 @@
 | ~~`ClickGuiScreen`~~ (окно, боковая панель, карточки в две колонки) | `gui-rain`, пресет дизайна `RAIN` ([ADR-0083](../ADR/0083-rain-layout.md)) | страницы конфигов и друзей — ниже; облачные конфиги и аккаунты вне объёма |
 | ~~HUD: Keybinds, PotionEffects, ItemCooldowns, Watermark, TargetHUD, CoordinatesHUD, Notify~~ | раскладка `rain` в `hud-soup` ([ADR-0084](../ADR/0084-rain-hud-layout.md)); координаты — через `PlayerInfoFeature` | медиа — ниже |
 | ~~AspectRatio, Fullbright, ItemPhysic, ColorSaturation, CustomFog~~ | `AspectRatioFeature`, `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature`, `FogFeature` (дальность, плотность, цвет) | — |
-| ~~BlockOverlay, BodyGlow, ThirdName~~ | `BlockHighlightFeature` (System: цвет, толщина, заливка, переход), `PlayerOutlinesFeature`, `NameTagsFeature` (`showself`) | по настройкам; вид Rain не сверен кадрами |
+| ~~BlockOverlay, BodyGlow, ThirdName~~ | `BlockHighlightFeature`, режим ауры в `PlayerOutlinesFeature`, `NameTagsFeature` (`showself`) | аура своего игрока проверена в клиенте. [ADR-0086](../ADR/0086-rain-world-visuals.md) |
 | ~~AutoRespawn, ChangeHand, ChatHistory, ChatTranslation, Cooldowns~~ | `AutoRespawnFeature`, `HandTweaksFeature` (`swaphandkey`, `swapafterattack`), `ChatHelperFeature`, `core/client/ChatTranslator` (входящие и отправка), `ItemOverlayFeature` | — |
 | ~~NameProtect, ShulkerHelper, TotemTracker~~ | `NameProtectFeature`, `ShulkerPreviewFeature`, `TotemPopFeature` | ItemScroller удалён решением владельца (автоматизация инвентаря), [ADR-0112](../ADR/0112-owner-decisions-quality-audit.md) |
+| HitWaves, Traces | `hitwaves` и следы шагов `trails.variant=STYLE7` | [ADR-0086](../ADR/0086-rain-world-visuals.md) |
+| Souls | `killeffect.variant=SOULS` | [ADR-0087](../ADR/0087-rain-souls.md) |
+| TargetESP | `targetrender.variant=STYLE7`, пять видов | [ADR-0088](../ADR/0088-rain-target-esp.md) |
+| RenderTweaks | `nofire.variant=STYLE7`, десять переключателей | [ADR-0086](../ADR/0086-rain-world-visuals.md) |
 
 ## Перенесено частично
 
@@ -47,7 +51,6 @@
 | NoFluid | `NoRenderFeature` (`wateroverlay`) | «Под лавой»; снятие подводного тумана вне объёма |
 | Perspective | `CameraTweaksFeature`, `FreeLookFeature` | режим удержания |
 | Predicts | `TrajectoriesFeature` | выбор оружия (арбалет, лук, перл, трезубец) |
-| RenderTweaks | `NoRenderFeature` | тряска рук, «Убрать мобов», «Чёрные сердца» |
 | ScoreBoard | `ScoreboardFeature`, `NoRenderFeature` | «Убрать числа», размер |
 | SwingAnimation | `HandTweaksFeature` | пресет и сила Rain |
 | TimeChanger | `TimeFeature` | тики Dawn и Dusk не сверены |
@@ -60,10 +63,6 @@
 
 | Rain | Что это | База для переноса |
 | --- | --- | --- |
-| TargetESP | 5 стилей: Кругляшок, Квадрат, Кольцо, Современный, Призраки | `TargetRenderFeature` |
-| HitWaves | волны от удара | `HitBubblesFeature` или новая |
-| Souls | души при смерти и тотеме | `KillEffectFeature` |
-| Traces | визуальные следы ходьбы | `TrailsFeature` |
 | Menu3D | закрытое меню остаётся в мире и гаснет | новая |
 | CustomSky | шейдерное небо: sky, cinematic, nightfall, themed | `SkyColorFeature` |
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
