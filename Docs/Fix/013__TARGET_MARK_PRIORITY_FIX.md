@@ -14,3 +14,4 @@
 сохраняют прежние ID и значения.
 
 `TargetMarksPriorityTest` покрывает исчезнувшие, прозрачные и видимые затухающие метки.
+[Кадры RINGS и RIG и условия локального прогона](../evidence/2026-11-26/target-marker-priority/README.md)

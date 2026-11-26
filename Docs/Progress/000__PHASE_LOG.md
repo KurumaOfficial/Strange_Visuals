@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, 614 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
+| Сборка, 619 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -2100,3 +2100,17 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Итоговая сборка прошла 614 тестов и проверки 18 вложенных модулей. В клиенте проверены
   операции с карточками, фильтрация, закреплённое поле и сочетания с дизайнами Rain, Soup
   и System. [Игровой прогон](../evidence/2026-11-26/rain-local-pages/README.md)
+
+### Палитра Rain и независимая сверка функций
+
+- Шесть цветовых пресетов и свой RGB добавлены в существующую функцию «Тема». Выбранный цвет
+  получают GUI и HUD с дизайном Rain. Шапка Rain использует выбранное имя клиента. [ADR-0148](../ADR/0148-style7-color-presets.md)
+- Проверены 93 уникальные регистрации и сценарии пересечения. Исправлен приоритет меток
+  `TargetRender` и `FriendsTargetRender`, включая удержание, затухание и маску `RINGS`.
+  [Аудит](../audit/2026-11-26-feature-overlap.md) · [Fix 013](../Fix/013__TARGET_MARK_PRIORITY_FIX.md)
+- Сверена полнота переноса по каждому источнику. Для System подтверждён согласованный визуальный
+  объём, для остальных сохранены конкретные открытые пункты. [Матрица](../audit/2026-11-26-transfer-coverage.md)
+- Общая сборка прошла 619 тестов и проверки 18 вложенных модулей. В Minecraft сверены палитры
+  с родными и независимыми раскладками и приоритет меток на одной цели.
+  [Палитры](../evidence/2026-11-26/style7-palettes/README.md) ·
+  [Метки](../evidence/2026-11-26/target-marker-priority/README.md)
