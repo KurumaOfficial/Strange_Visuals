@@ -4,9 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.setting.MultiSelectSetting;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -37,6 +39,8 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
 
     static final int LIMIT = 5;
     static final long DURATION_MILLIS = 3000L;
+    private static final long WATCH_MILLIS = 5_000L;
+    private static final double RANGE_SQUARED = 20.0 * 20.0;
     /** Packed full-bright light, as the reference draws. */
     private static final int FULL_BRIGHT = 15728880;
     /** The spirit's tint: 0.85, 0.9, 1.0 of white. */
@@ -49,6 +53,7 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
     private final Spirit[] active = new Spirit[LIMIT];
     private final PoseStack modelPose = new PoseStack();
     private LivingEntity watched;
+    private long attackedAt;
     private ClientLevel level;
     private int count;
     private boolean warned;
@@ -95,28 +100,34 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
     /** The player hit {@code target}: it is the one watched now, if its kind is chosen. */
     void attacked(Entity target) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (target != minecraft.player && target instanceof LivingEntity living) {
+        updateLevel(minecraft);
+        if (target instanceof LivingEntity living && visible(minecraft.player, living)) {
             Target kind = kind(target);
             if (kind != null && targets.contains(kind)) {
                 watched = living;
+                attackedAt = System.currentTimeMillis();
             }
         }
     }
 
-    void tick(Minecraft minecraft) {
-        if (minecraft.player == null || minecraft.level == null) {
-            clear();
+    /** Checks a single recent visible death, then advances the existing spirit model pool. */
+    void tick(Minecraft minecraft, Consumer<LivingEntity> death) {
+        updateLevel(minecraft);
+        if (level == null) {
             return;
         }
-        if (level != minecraft.level) {
-            clear();
-            level = minecraft.level;
-        }
-        if (watched != null && (watched.isRemoved() || watched.getHealth() <= 0.0f)) {
-            start(watched);
-            watched = null;
-        }
         long now = System.currentTimeMillis();
+        LivingEntity target = watched;
+        if (target != null) {
+            if (now - attackedAt > WATCH_MILLIS || target.level() != level || target.isRemoved()) {
+                watched = null;
+            } else if (target.isDeadOrDying()) {
+                watched = null;
+                if (visible(minecraft.player, target)) {
+                    death.accept(target);
+                }
+            }
+        }
         int kept = 0;
         for (int i = 0; i < count; i++) {
             if (active[i].progress(now) < 1.0f) {
@@ -129,7 +140,21 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
         count = kept;
     }
 
-    private void start(LivingEntity entity) {
+    private void updateLevel(Minecraft minecraft) {
+        ClientLevel current = minecraft.player == null ? null : minecraft.level;
+        if (current != level) {
+            clear();
+            level = current;
+        }
+    }
+
+    private boolean visible(LocalPlayer player, LivingEntity target) {
+        return player != null && target != player && target.level() == level && !target.isRemoved()
+            && !target.isSpectator() && !target.isInvisible() && !target.isInvisibleTo(player)
+            && player.distanceToSqr(target) <= RANGE_SQUARED && player.hasLineOfSight(target);
+    }
+
+    void start(LivingEntity entity) {
         level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SOUL_ESCAPE.value(),
             SoundSource.PLAYERS, 2.0f, 0.7f, false);
         Spirit spirit;

@@ -40,7 +40,7 @@
 | HitBubble | `HitBubblesFeature` | текстуры Pulse |
 | HitboxCustomizer | `HitboxesFeature` (линии взгляда) | режим «Углы», заливка |
 | JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md) |
-| KillEffect | `KillEffectFeature` (молния, ударная волна, игроки/мобы) | «Дух», отдельно животные, цвет залпа |
+| KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
 | Particles | `HitParticlesFeature`, `TotemParticlesFeature` | индивидуальные настройки по условию, масштаб начала/пика/конца |
 | RenderTweaks | `NoRenderFeature` (вариант System) | «Чёрные сердца» |
 | TabCustomizer | `TabListFeature` (друзья, цвет, числовой пинг, шапка и подвал) | подсветка себя и группы, головы, пинг «Полоски/Скрыто», друзья наверху |

@@ -142,7 +142,16 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final MultiSelectSetting<SpiritKillEffect.Target> spiritTargets = settings().in(spiritGroup).multiSelect(
         "spirittargets", SpiritKillEffect.Target.class, List.of(SpiritKillEffect.Target.values()),
         List.of(SpiritKillEffect.Target.PLAYERS));
+    private final EnumSetting<Style6DeathVisuals.Mode> spiritKind = settings().in(spiritGroup)
+        .enumValue("spiriteffect", Style6DeathVisuals.Mode.class, Style6DeathVisuals.Mode.SPIRIT);
+    private final ColorSetting spiritColor = settings().in(spiritGroup)
+        .when(() -> spiritKind.value() != Style6DeathVisuals.Mode.SPIRIT).color("spiritcolor", 0xFF50A0FF);
+    private final BooleanSetting spiritVolley = settings().in(spiritGroup).bool("spiritvolley", false);
+    private final ColorSetting spiritVolleyColor = settings().in(spiritGroup).when(spiritVolley::get)
+        .color("spiritvolleycolor", 0xFFFFAACC);
     private final SpiritKillEffect spiritEffect = new SpiritKillEffect(spiritTargets);
+    private final Style6DeathVisuals style6Death = new Style6DeathVisuals();
+    private final java.util.function.Consumer<LivingEntity> spiritDeath = this::startStyle6Death;
 
     private final GroupSetting soulsGroup = settings().when(this::souls).group("souls");
     private final BooleanSetting soulsOnDeath = settings().in(soulsGroup).bool("soulsondeath", true);
@@ -308,6 +317,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         overrides = null;
         shatterEffect.clear();
         spiritEffect.clear();
+        style6Death.clear();
         soulEffect.clear();
         style4.clear();
         style2Effect.clear();
@@ -341,6 +351,20 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
         if (!spirit()) {
             spiritEffect.clear();
+            style6Death.clear();
+        }
+    }
+
+    private void startStyle6Death(LivingEntity target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Style6DeathVisuals.Mode mode = spiritKind.value();
+        if (mode != Style6DeathVisuals.Mode.SPIRIT || spiritVolley.get()) {
+            int sparks = spiritVolley.get() ? dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides)
+                .particles(Style6DeathVisuals.VOLLEY_SIZE) : 0;
+            style6Death.start(minecraft.level, target, mode, sparks, spiritVolleyColor.get());
+        }
+        if (mode == Style6DeathVisuals.Mode.SPIRIT) {
+            spiritEffect.start(target);
         }
     }
 
@@ -370,7 +394,8 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         if (spirit()) {
-            spiritEffect.tick(minecraft);
+            style6Death.tick(minecraft.level);
+            spiritEffect.tick(minecraft, spiritDeath);
             return;
         }
         if (souls()) {
@@ -495,7 +520,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             shatterEffect.render(context, projection);
             return;
         }
-        if (spirit() || souls()) {
+        if (spirit()) {
+            style6Death.render(context, Minecraft.getInstance().level, spiritColor.get());
+            return;
+        }
+        if (souls()) {
             return;
         }
         if (!style2Effect.isEmpty()) {
