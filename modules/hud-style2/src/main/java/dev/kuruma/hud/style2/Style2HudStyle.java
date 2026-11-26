@@ -41,6 +41,9 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.GPS, new GpsRenderer(kit));
         put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(kit));
         put(map, HudElements.SATURATION, new SaturationRenderer(kit));
+        put(map, HudElements.LOW_HP, new LowHpRenderer(kit));
+        put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(kit));
+        put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(kit));
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style2ItemDecorator(kit);
     }

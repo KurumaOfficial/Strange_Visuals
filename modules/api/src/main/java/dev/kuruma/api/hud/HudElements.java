@@ -57,6 +57,18 @@ public final class HudElements {
         new HudElementType<>("crosshair", CrossHairView.class, 0, 0);
     public static final HudElementType<ScoreboardView> SCOREBOARD =
         new HudElementType<>("scoreboard", ScoreboardView.class, 10, 100);
+    /**
+     * Placed by its renderer where the user chose: above the hotbar, under the crosshair or at the
+     * bottom right; it also tints the screen's edges.
+     */
+    public static final HudElementType<LowHpView> LOW_HP =
+        new HudElementType<>("lowhp", LowHpView.class, 0, 0);
+    /** Placed by its renderer under the crosshair or above the hotbar. */
+    public static final HudElementType<HitCounterView> HIT_COUNTER =
+        new HudElementType<>("hitcounter", HitCounterView.class, 0, 0);
+    /** Placed by its renderer above the right of the hotbar. */
+    public static final HudElementType<TotemBarView> TOTEM_BAR =
+        new HudElementType<>("totembar", TotemBarView.class, 0, 0);
 
     /**
      * Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the

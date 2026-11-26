@@ -25,7 +25,11 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new ModulesListFeature());
         registry.register(new PlayerInfoFeature(icons));
         registry.register(new TargetHudFeature());
-        registry.register(new SaturationFeature());
+        SaturationFeature saturation = new SaturationFeature();
+        registry.register(saturation);
+        registry.register(new LowHpFeature());
+        registry.register(new HitCounterFeature());
+        registry.register(new TotemBarFeature(saturation));
         registry.register(new CrossHairFeature());
         registry.register(new TotemPopFeature());
         registry.register(new ItemOverlayFeature());

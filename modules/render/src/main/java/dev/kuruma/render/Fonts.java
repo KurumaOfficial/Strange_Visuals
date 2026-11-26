@@ -122,6 +122,25 @@ public final class Fonts {
         return width(family, size, plain);
     }
 
+    /**
+     * Where the ink of {@code codePoint} starts below the top of its line, in GUI units, as
+     * rasterised at the current GUI scale; with {@link #inkHeight} it centres a glyph such as a digit
+     * on a point, as style 6 centres its numbers. Render thread only.
+     */
+    public static float inkTop(FontFamily family, float size, int codePoint) {
+        GlyphAtlas atlas = atlas(family, size);
+        return face(family).ascent(size) + atlas.glyphs()[GlyphAtlas.offset(CharacterSet.slot(codePoint)) + 1]
+            * (size / atlas.pixelSize());
+    }
+
+    /** Height of the ink of {@code codePoint} in GUI units, as rasterised at the current GUI scale. */
+    public static float inkHeight(FontFamily family, float size, int codePoint) {
+        GlyphAtlas atlas = atlas(family, size);
+        int offset = GlyphAtlas.offset(CharacterSet.slot(codePoint));
+        float[] glyphs = atlas.glyphs();
+        return (glyphs[offset + 3] - glyphs[offset + 1]) * (size / atlas.pixelSize());
+    }
+
     /** Height of one line of text in GUI units. */
     public static float lineHeight(FontFamily family, float size) {
         return face(family).lineHeight(size);

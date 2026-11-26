@@ -55,6 +55,11 @@ public final class Style1HudProvider implements HudStyleProvider {
         }
 
         @Override
+        public UnitScale unitScale() {
+            return source.unitScale();
+        }
+
+        @Override
         public Style5HudVariant style5HudVariant() {
             return source.style5HudVariant();
         }

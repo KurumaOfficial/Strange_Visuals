@@ -60,12 +60,11 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     /** The health bar's eased fraction before the shared cards' 2-unit floor. */
     private float barFraction;
 
-    TargetHudRenderer(ClientTheme theme) {
-        this(theme, Card.SHARED);
-    }
+    private final Style6Unit unit;
 
-    TargetHudRenderer(ClientTheme theme, Card card) {
+    TargetHudRenderer(ClientTheme theme, Card card, Style6Unit unit) {
         this.theme = theme;
+        this.unit = unit;
         this.style7 = card == Card.STYLE7;
         this.style6 = card == Card.STYLE6;
         this.style6Card = new Style6Card(theme);
@@ -85,8 +84,10 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         float height = height(view) * view.scale();
         box.size(width, height);
         if (view.worldAnchored()) {
-            float x = view.worldCenterX();
-            float y = view.worldCenterY(height);
+            // Style 6 measures in its unit; the world point is in GUI units.
+            float factor = style6 ? unit.factor() : 1;
+            float x = view.worldCenterX() / factor;
+            float y = view.worldCenterY(height * factor) / factor;
             if (!Float.isNaN(x) && !Float.isNaN(y)) {
                 box.pin(x - width / 2, y - height / 2);
             }

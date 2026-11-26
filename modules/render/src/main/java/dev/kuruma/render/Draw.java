@@ -190,7 +190,7 @@ public final class Draw {
         FontFace face = Fonts.face(family);
         float[] glyphs = atlas.glyphs();
         float toGui = size / atlas.pixelSize();
-        float baseline = snapToPixel(y + face.ascent(size));
+        float baseline = snapToPixel(graphics.pose(), y + face.ascent(size));
         TexturedElement element = GuiFrame.TEXTURED.next();
         ScreenRectangle scissor = GuiFrame.scissor(graphics);
         element.begin(graphics.pose(), scissor, atlas.texture(), color);
@@ -556,10 +556,19 @@ public final class Draw {
         }
     }
 
-    /** Rounds a vertical GUI coordinate to the nearest screen pixel row, so glyphs stay crisp. */
-    private static float snapToPixel(float value) {
+    /**
+     * {@code value}, a height in the pose's units, moved to the nearest whole screen pixel once the
+     * pose has placed it: a pose that scales the GUI, as style 6's unit does, keeps text on the
+     * pixel grid of the screen rather than of its own units.
+     */
+    private static float snapToPixel(org.joml.Matrix3x2fc pose, float value) {
         double scale = Minecraft.getInstance().getWindow().getGuiScale();
-        return (float) (Math.round(value * scale) / scale);
+        float yScale = pose.m11();
+        if (yScale == 0 || pose.m01() != 0) {
+            return (float) (Math.round(value * scale) / scale);
+        }
+        double screen = (value * yScale + pose.m21()) * scale;
+        return (float) ((Math.round(screen) / scale - pose.m21()) / yScale);
     }
 
     /**
