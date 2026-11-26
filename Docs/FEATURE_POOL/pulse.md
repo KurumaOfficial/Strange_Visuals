@@ -34,7 +34,7 @@
 | --- | --- | --- |
 | Animations | `SmoothInterfaceFeature` (таб, чат, камера) | анимация хотбара, длительности Pulse |
 | Atmosphere | `TimeFeature` (время, погода) | погода «Снег» и «Гроза» |
-| BlockOverlay | `BlockHighlightFeature` | шейдеры Небула, Звёзды, Паутина, Плазма; режимы анимации «Пульсация», «Волна» |
+| BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
 | HitBubble | `HitBubblesFeature` | текстуры Pulse |

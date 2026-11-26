@@ -92,6 +92,10 @@ public final class RuntimeBridge {
     public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
         if (KurumaRuntime.isReady()) {
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
+            if (override(OverrideSlots.TARGET_RINGS) != null) {
+                dev.kuruma.render.TargetRingsEffect.beginFrame(view, projection,
+                    net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
+            }
             dev.kuruma.render.PlayerBoneEffect.worldFrame(true);
             KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
                 .frame(view, projection, net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
@@ -726,6 +730,10 @@ public final class RuntimeBridge {
             dev.kuruma.render.PlayerBoneEffect.worldFrame(false);
             var outline = override(OverrideSlots.PLAYER_OUTLINES);
             dev.kuruma.render.PlayerOutlineEffect.composite(outline == null ? null : outline.look());
+            var rings = override(OverrideSlots.TARGET_RINGS);
+            if (rings != null) {
+                dev.kuruma.render.TargetRingsEffect.composite(rings.look());
+            }
             var tint = override(OverrideSlots.WORLD_TINT);
             if (tint != null) {
                 dev.kuruma.render.WorldTint.apply(tint);

@@ -6,8 +6,10 @@ import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.PlayerBones;
 import dev.kuruma.api.client.PlayerOutlines;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.TargetRingsRenderState;
 import dev.kuruma.render.PlayerBoneEffect;
 import dev.kuruma.render.PlayerOutlineEffect;
+import dev.kuruma.render.TargetRingsEffect;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
@@ -33,7 +35,13 @@ abstract class ModelFeatureRendererMixin {
         ordinal = 0, shift = At.Shift.AFTER))
     private <S> void kuruma$outline(SubmitNodeStorage.ModelSubmit<S> submit, RenderType type, VertexConsumer vertices,
                                    OutlineBufferSource outlines, MultiBufferSource.BufferSource crumbling, CallbackInfo ci) {
-        if (!(submit.state() instanceof AvatarRenderState avatar) || !type.pipeline().isWriteDepth()) {
+        if (!type.pipeline().isWriteDepth()) {
+            return;
+        }
+        if (submit.state() instanceof TargetRingsRenderState marked && marked.kuruma$ringMask()) {
+            TargetRingsEffect.capture(submit, type, poseStack);
+        }
+        if (!(submit.state() instanceof AvatarRenderState avatar)) {
             return;
         }
         PlayerOutlines effect = RuntimeBridge.override(OverrideSlots.PLAYER_OUTLINES);

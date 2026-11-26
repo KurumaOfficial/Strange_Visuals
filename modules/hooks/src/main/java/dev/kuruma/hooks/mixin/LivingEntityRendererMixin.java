@@ -7,9 +7,11 @@ import dev.kuruma.api.client.BodyGlow;
 import dev.kuruma.api.client.HitColor;
 import dev.kuruma.api.client.ModelFade;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.TargetRings;
 import dev.kuruma.hooks.BodyGlowRenderState;
 import dev.kuruma.hooks.HitColorRenderState;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.TargetRingsRenderState;
 import dev.kuruma.render.BodyGlowEffect;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -40,6 +42,9 @@ abstract class LivingEntityRendererMixin {
         BodyGlow glow = RuntimeBridge.override(OverrideSlots.BODY_GLOW);
         ((BodyGlowRenderState) state).kuruma$bodyGlow(glow != null && !state.isInvisible
             && !state.isInvisibleToPlayer && glow.allows(entity));
+        TargetRings rings = RuntimeBridge.override(OverrideSlots.TARGET_RINGS);
+        ((TargetRingsRenderState) state).kuruma$ringMask(rings != null && !state.isInvisible
+            && !state.isInvisibleToPlayer && rings.marks(entity));
         if (flash != null && !flash.solid() && state instanceof AvatarRenderState) {
             state.hasRedOverlay = false;
         }

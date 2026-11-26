@@ -48,6 +48,8 @@ public final class OverrideSlots {
         new OverrideSlot<>("player_nameplates", PlayerNameplates.class);
     /** Glow from visible player silhouettes. */
     public static final OverrideSlot<PlayerOutlines> PLAYER_OUTLINES = new OverrideSlot<>("player_outlines", PlayerOutlines.class);
+    /** Rings around the visible silhouette of the single marked target. */
+    public static final OverrideSlot<TargetRings> TARGET_RINGS = new OverrideSlot<>("target_rings", TargetRings.class);
     /** Glow on the visible parts of living entity models. */
     public static final OverrideSlot<BodyGlow> BODY_GLOW = new OverrideSlot<>("body_glow", BodyGlow.class);
     /** Player markers for Hitboxes' depth-tested skeleton. */
