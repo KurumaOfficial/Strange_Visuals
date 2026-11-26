@@ -35,6 +35,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class HitSoundsFeature extends Feature implements Attacks.Listener {
 
+    private enum Trigger { SWING, CONFIRMED }
+
     /** The hit sounds, in the reference's order, with their names in the client's sounds. */
     public enum HitSound {
         HIT("trinket_hit"), EIGHT_BIT("8bit"), GLASS("glass"), DRUM_BASS("drum_bass"), AIMBOOSTER("aimbooster_hit"),
@@ -60,6 +62,8 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
 
     private final GroupSetting custom = settings().group("customsound");
     private final BooleanSetting enabled = settings().in(custom).bool("enablecustomsound", false);
+    private final EnumSetting<Trigger> trigger = settings().in(custom).when(enabled::get)
+        .enumValue("trigger", Trigger.class, Trigger.SWING);
     private final EnumSetting<HitSound> type =
         settings().in(custom).when(() -> enabled.get()).enumValue("soundtype", HitSound.class, HitSound.HIT);
     private final StringSetting file = settings().in(custom)
@@ -119,14 +123,12 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
     @Override
     public void beforeAttack(Entity target) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getAttackStrengthScale(0.5f) > 0.9f) {
-            lastCrit = critical(player);
-        }
+        lastCrit = player != null && critical(player);
     }
 
     @Override
     public void afterAttack(Entity target) {
-        if (!enabled.get() || target == null) {
+        if (!enabled.get() || trigger.value() == Trigger.CONFIRMED || target == null) {
             return;
         }
         if (type.value().style2()) {
@@ -144,7 +146,17 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
 
     @Override
     public void landed(Attacks.Hit hit) {
-        if (enabled.get() && type.value().style2() && onlyCrits.get() && hit.critical() && hit.damaging()) {
+        if (!enabled.get()) {
+            return;
+        }
+        boolean criticalDamage = hit.critical() && hit.damaging();
+        if (trigger.value() == Trigger.CONFIRMED && (!onlyCrits.get() || criticalDamage)) {
+            if (type.value().style2()) {
+                playStyle2();
+            } else {
+                sounds.play(type.value().sound, volume.get(), pitch.get());
+            }
+        } else if (trigger.value() == Trigger.SWING && type.value().style2() && onlyCrits.get() && criticalDamage) {
             playStyle2();
         }
     }
