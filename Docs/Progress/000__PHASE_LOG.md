@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, 599 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
+| Сборка, 609 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -2074,3 +2074,19 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Полная сборка Windows прошла 599 тестов. В Minecraft проверены
   экран клавиш, возврат в ESC, два назначения одной клавиши, низкое
   здоровье, счётчик тотемов и следы Rain. [Снимки и условия](../evidence/2026-11-26/agent-integration/README.md)
+
+### Завершение черновиков Pulse
+
+- `targetrender` получил шесть режимов стиля 6 с общей проверкой видимости
+  и глубины. `killeffect` добавляет молнию, ударную волну и звёздный залп
+  к существующему варианту с духом. Доступен звук по подтверждённому попаданию.
+  [Метки цели](../ADR/0120-pulse-target-esp.md) · [Эффекты](../ADR/0123-pulse-kill-effect.md)
+- Из `agent/pulse-gui`, `agent/pulse-hud` и `agent/pulse-features-2` результаты
+  перенесены отдельными коммитами. В рабочем дереве используются собственные
+  схемы мыши, значки тотемов, геометрия и шейдеры. Исходные ссылки веток доступны
+  для сверки. История остальных восьми веток связана с `main`.
+- Объединённая сборка прошла 609 тестов. Проверены 18 вложенных модулей
+  и все гейты, включая сравнение с `references-next`.
+- На финальном бандле повторены проверки HUD, клавиш и следов. В обычном
+  режиме прозрачности проверены кольца, орбита и свечение модели.
+  [Кадры финальной сборки](../evidence/2026-11-26/agent-integration/README.md)
