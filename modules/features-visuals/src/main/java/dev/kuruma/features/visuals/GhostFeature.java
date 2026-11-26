@@ -141,17 +141,23 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     Viewer viewer = GAME;
     Layers layers = GLOW;
 
-    private final List<Copy> copies = new ArrayList<>();
-    private WorldRender world;
-    private long lastSpawn;
-    private Vec3 lastSpawnPos;
+    private static final int[] SKIN_CORNERS = {0, 1, 3, 2};
+    private static final int[] BOX_VERTICES = {
+        0, 1, 5, 4, 2, 3, 7, 6,
+        0, 1, 3, 2, 4, 5, 7, 6,
+        0, 4, 6, 2, 1, 5, 7, 3
+    };
 
-    private record Copy(AABB box, long life, long spawned) {
-
-        float progress(long now) {
-            return Mth.clamp((float) (now - spawned) / (float) life, 0.0f, 1.0f);
+    private record Trace(AABB bounds, long started, long duration) {
+        float age(long now) {
+            return Mth.clamp((float) (now - started) / (float) duration, 0f, 1f);
         }
     }
+
+    private final List<Trace> history = new ArrayList<>();
+    private WorldRender world;
+    private long lastPlacedAt;
+    private Vec3 lastPlacedPosition;
 
     public GhostFeature() {
         super("ghost", FeatureCategory.WORLD);
@@ -167,11 +173,11 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     public void onDisable(ServiceRegistry services) {
         if (world != null) {
             world.removeListener(this);
+            world = null;
         }
-        world = null;
-        copies.clear();
-        lastSpawn = 0;
-        lastSpawnPos = null;
+        history.clear();
+        lastPlacedAt = 0;
+        lastPlacedPosition = null;
     }
 
     @Override
@@ -180,153 +186,145 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         if (!player.present()) {
             return;
         }
+
         long now = clock.getAsLong();
-        spawn(player, now);
-        if (copies.isEmpty()) {
+        history.removeIf(entry -> entry.age(now) >= 1f);
+        remember(player, now);
+        if (history.isEmpty()) {
             return;
         }
-        Viewer camera = player;
-        Vec3 view = context.camera();
-        float clock = (player.ticks() + context.partialTick()) * 0.05f;
-        for (int i = 0; i < copies.size(); i++) {
-            Copy copy = copies.get(i);
-            float progress = copy.progress(now);
-            if (progress >= 1.0f) {
-                copies.remove(i--);
-                continue;
+
+        Vec3 eye = context.camera();
+        float phase = (player.ticks() + context.partialTick()) * 0.05f;
+        for (Trace entry : history) {
+            float age = entry.age(now);
+            if (age < 1f) {
+                show(context, player, eye, entry.bounds(), age, phase, now);
             }
-            draw(context, camera, view, player, copy, progress, clock, now);
         }
     }
 
-    /** The reference leaves copies as it draws, each frame. */
-    private void spawn(Viewer player, long now) {
-        copies.removeIf(copy -> copy.progress(now) >= 1.0f);
+    private void remember(Viewer player, long now) {
         if (onlyMoving.get()) {
             Vec3 motion = player.motion();
             if (motion.x * motion.x + motion.z * motion.z < 0.0025) {
                 return;
             }
         }
+
+        float density = (trail.get() - 1f) / 9f;
+        long pause = (long) Mth.lerp(density, 520f, 180f);
+        double spacing = Mth.lerp(density, 1.15, 0.28);
         Vec3 position = player.position();
-        float t = (trail.get() - 1.0f) / 9.0f;
-        long delay = (long) Mth.lerp(t, 520.0f, 180.0f);
-        double distance = Mth.lerp(t, 1.15, 0.28);
-        if (now - lastSpawn < delay || lastSpawnPos != null && position.distanceTo(lastSpawnPos) < distance) {
-            return;
-        }
-        copies.add(new Copy(player.box(), time.get(), now));
-        lastSpawn = now;
-        lastSpawnPos = position;
-    }
-
-    private void draw(WorldRender.Context context, Viewer camera, Vec3 view, Viewer player, Copy copy, float progress,
-                      float clock, long now) {
-        float fadeIn = Math.min(progress / 0.18f, 1.0f);
-        float fadeOut = (1.0f - progress) * (1.0f - progress);
-        float alphaCurve = JumpHitFeature.smoothStep(fadeIn) * fadeOut;
-        float scale = 0.88f + 0.12f * JumpHitFeature.easeOutExpo(Math.min(progress / 0.20f, 1.0f));
-        int rgb = colorOf(clock, copy.box(), now);
-
-        AABB bb = copy.box();
-        double cx = (bb.minX + bb.maxX) * 0.5;
-        double cy = (bb.minY + bb.maxY) * 0.5;
-        double cz = (bb.minZ + bb.maxZ) * 0.5;
-        double hx = (bb.maxX - bb.minX) * 0.5 * scale;
-        double hy = (bb.maxY - bb.minY) * scale;
-        double hz = (bb.maxZ - bb.minZ) * 0.5 * scale;
-        AABB scaled = new AABB(cx - hx, bb.minY, cz - hz, cx + hx, bb.minY + hy, cz + hz);
-        if (inside(view, scaled) || view.distanceToSqr(cx, cy, cz) < 1.4 * 1.4) {
-            return;
-        }
-        if (mode.value() == Mode.PLAYER) {
-            card(context, camera, view, player, scaled, rgb, alphaCurve);
-            return;
-        }
-        int fillA = (int) (78.0f * alphaCurve);
-        int lineA = (int) (165.0f * alphaCurve);
-        int glowA = (int) (90.0f * alphaCurve);
-        AABB box = scaled.move(-view.x, -view.y, -view.z);
-        Matrix4f matrix = context.pose().last().pose();
-        if (fillA > 0) {
-            fill(context.buffers().getBuffer(layers.quads()), matrix, box, rgb, fillA);
-        }
-        // Both outlines are one pixel wide, as the game draws the reference's wider ones.
-        VertexConsumer lines = context.buffers().getBuffer(layers.lines());
-        if (lineA > 0) {
-            outline(lines, matrix, box, rgb, lineA);
-        }
-        if (glowA > 0) {
-            outline(lines, matrix, box.inflate(0.02), JumpHitFeature.mixWhite(rgb, 0.45f), glowA);
+        if (now - lastPlacedAt >= pause &&
+            (lastPlacedPosition == null || !(position.distanceTo(lastPlacedPosition) < spacing))) {
+            history.add(new Trace(player.box(), now, time.get()));
+            lastPlacedAt = now;
+            lastPlacedPosition = position;
         }
     }
 
-    private static boolean inside(Vec3 point, AABB box) {
-        return point.x >= box.minX && point.x <= box.maxX && point.y >= box.minY && point.y <= box.maxY
-            && point.z >= box.minZ && point.z <= box.maxZ;
+    private void show(WorldRender.Context context, Viewer player, Vec3 eye, AABB bounds, float age, float phase, long now) {
+        float remaining = 1f - age;
+        float opacity = JumpHitFeature.smoothStep(Math.min(age / 0.18f, 1f)) * (remaining * remaining);
+        float growth = 0.88f + 0.12f * JumpHitFeature.easeOutExpo(Math.min(age / 0.20f, 1f));
+        int tint = traceTint(bounds, phase, now);
+        double cx = (bounds.minX + bounds.maxX) * 0.5;
+        double cy = (bounds.minY + bounds.maxY) * 0.5;
+        double cz = (bounds.minZ + bounds.maxZ) * 0.5;
+        double halfX = (bounds.maxX - bounds.minX) * 0.5 * growth;
+        double halfZ = (bounds.maxZ - bounds.minZ) * 0.5 * growth;
+        double height = (bounds.maxY - bounds.minY) * growth;
+        AABB presented = new AABB(cx - halfX, bounds.minY, cz - halfZ, cx + halfX, bounds.minY + height, cz + halfZ);
+        if (containsClosed(presented, eye) || eye.distanceToSqr(cx, cy, cz) < 1.4 * 1.4) {
+            return;
+        }
+
+        switch (mode.value()) {
+            case PLAYER -> drawSkin(context, player, eye, presented, tint, (int) (210f * opacity));
+            case BOXES -> drawBox(context, presented.move(-eye.x, -eye.y, -eye.z), tint, opacity);
+        }
     }
 
-    private int colorOf(float clock, AABB box, long now) {
-        if (shaderFill.get() && mode.value() == Mode.BOXES) {
-            return shaderTheme.value().color(now, clock * 0.85 + (box.minX + box.minZ) * 0.42);
+    private int traceTint(AABB bounds, float phase, long now) {
+        double diagonal = bounds.minX + bounds.minZ;
+        if (mode.value() == Mode.BOXES && shaderFill.get()) {
+            return shaderTheme.value().color(now, phase * 0.85 + diagonal * 0.42);
         }
         if (rainbow.get()) {
-            float hue = (clock * 0.18f + (float) ((box.minX + box.minZ) * 0.08f)) % 1.0f;
-            return Color.HSBtoRGB(hue, 0.85f, 1.0f);
+            float hue = (phase * 0.18f + (float) (diagonal * 0.08f)) % 1f;
+            return Color.HSBtoRGB(hue, 0.85f, 1f);
         }
         return color.get();
     }
 
-    /** The player's whole skin texture on a card turned to the camera, tinted. */
-    private static void card(WorldRender.Context context, Viewer camera, Vec3 view, Viewer player, AABB scaled, int rgb,
-                             float alphaCurve) {
-        int alpha = (int) (210.0f * alphaCurve);
+    private static boolean containsClosed(AABB bounds, Vec3 point) {
+        return point.x >= bounds.minX && point.x <= bounds.maxX
+            && point.y >= bounds.minY && point.y <= bounds.maxY
+            && point.z >= bounds.minZ && point.z <= bounds.maxZ;
+    }
+
+    private static void drawSkin(WorldRender.Context context, Viewer player, Vec3 eye, AABB bounds, int tint, int alpha) {
         if (alpha <= 4) {
             return;
         }
         PoseStack pose = context.pose();
         pose.pushPose();
-        pose.translate((scaled.minX + scaled.maxX) * 0.5 - view.x, scaled.minY - view.y, (scaled.minZ + scaled.maxZ) * 0.5 - view.z);
-        pose.mulPose(Axis.YP.rotationDegrees(-camera.cameraYaw()));
-        pose.mulPose(Axis.XP.rotationDegrees(camera.cameraPitch()));
-        pose.scale((float) ((scaled.maxX - scaled.minX) * 1.22f), (float) ((scaled.maxY - scaled.minY) * 1.06f), 1.0f);
+        double x = (bounds.minX + bounds.maxX) * 0.5 - eye.x;
+        double z = (bounds.minZ + bounds.maxZ) * 0.5 - eye.z;
+        pose.translate(x, bounds.minY - eye.y, z);
+        pose.mulPose(Axis.YP.rotationDegrees(-player.cameraYaw()));
+        pose.mulPose(Axis.XP.rotationDegrees(player.cameraPitch()));
+        pose.scale((float) ((bounds.maxX - bounds.minX) * 1.22f), (float) ((bounds.maxY - bounds.minY) * 1.06f), 1f);
+
+        VertexConsumer canvas = context.buffers().getBuffer(player.skin());
         Matrix4f matrix = pose.last().pose();
-        VertexConsumer skin = context.buffers().getBuffer(player.skin());
-        int r = rgb >> 16 & 0xFF;
-        int g = rgb >> 8 & 0xFF;
-        int b = rgb & 0xFF;
-        float[][] corners = {{-0.5f, 1.0f, 0.0f, 0.0f}, {0.5f, 1.0f, 1.0f, 0.0f}, {0.5f, 0.0f, 1.0f, 1.0f}, {-0.5f, 0.0f, 0.0f, 1.0f}};
-        for (float[] c : corners) {
-            skin.addVertex(matrix, c[0], c[1], 0.0f).setColor(r, g, b, alpha).setUv(c[2], c[3])
+        int red = (tint >>> 16) & 255;
+        int green = (tint >>> 8) & 255;
+        int blue = tint & 255;
+        for (int corner : SKIN_CORNERS) {
+            float u = corner & 1;
+            float v = corner >>> 1;
+            canvas.addVertex(matrix, u - 0.5f, 1f - v, 0f)
+                .setColor(red, green, blue, alpha).setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 0, 1);
         }
         pose.popPose();
     }
 
-    private static void fill(VertexConsumer quads, Matrix4f m, AABB bb, int rgb, int alpha) {
-        float r = (rgb >> 16 & 0xFF) / 255.0f;
-        float g = (rgb >> 8 & 0xFF) / 255.0f;
-        float b = (rgb & 0xFF) / 255.0f;
-        float a = alpha / 255.0f;
-        float x1 = (float) bb.minX;
-        float y1 = (float) bb.minY;
-        float z1 = (float) bb.minZ;
-        float x2 = (float) bb.maxX;
-        float y2 = (float) bb.maxY;
-        float z2 = (float) bb.maxZ;
-        float[][] faces = {
-            {x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2}, {x1, y2, z1, x2, y2, z1, x2, y2, z2, x1, y2, z2},
-            {x1, y1, z1, x2, y1, z1, x2, y2, z1, x1, y2, z1}, {x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2},
-            {x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1}, {x2, y1, z1, x2, y1, z2, x2, y2, z2, x2, y2, z1}};
-        for (float[] f : faces) {
-            for (int i = 0; i < 12; i += 3) {
-                quads.addVertex(m, f[i], f[i + 1], f[i + 2]).setColor(r, g, b, a);
-            }
+    private void drawBox(WorldRender.Context context, AABB bounds, int tint, float opacity) {
+        Matrix4f matrix = context.pose().last().pose();
+        int inside = (int) (78f * opacity);
+        if (inside > 0) {
+            faces(context.buffers().getBuffer(layers.quads()), matrix, bounds, tint, inside);
+        }
+
+        VertexConsumer edges = context.buffers().getBuffer(layers.lines());
+        int line = (int) (165f * opacity);
+        if (line > 0) {
+            outline(edges, matrix, bounds, tint, line);
+        }
+        int halo = (int) (90f * opacity);
+        if (halo > 0) {
+            outline(edges, matrix, bounds.inflate(0.02), JumpHitFeature.mixWhite(tint, 0.45f), halo);
         }
     }
 
-    private static void outline(VertexConsumer lines, Matrix4f m, AABB bb, int rgb, int alpha) {
-        JumpHitFeature.outline(lines, m, bb, (rgb >> 16 & 0xFF) / 255.0f, (rgb >> 8 & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f,
-            alpha / 255.0f);
+    private static void faces(VertexConsumer vertices, Matrix4f matrix, AABB bounds, int tint, int opacity) {
+        float red = (tint >>> 16 & 255) / 255f;
+        float green = (tint >>> 8 & 255) / 255f;
+        float blue = (tint & 255) / 255f;
+        float alpha = opacity / 255f;
+        for (int index : BOX_VERTICES) {
+            float x = (float) ((index & 1) == 0 ? bounds.minX : bounds.maxX);
+            float y = (float) ((index & 2) == 0 ? bounds.minY : bounds.maxY);
+            float z = (float) ((index & 4) == 0 ? bounds.minZ : bounds.maxZ);
+            vertices.addVertex(matrix, x, y, z).setColor(red, green, blue, alpha);
+        }
+    }
+
+    private static void outline(VertexConsumer lines, Matrix4f matrix, AABB bounds, int tint, int opacity) {
+        JumpHitFeature.outline(lines, matrix, bounds,
+            (tint >>> 16 & 255) / 255f, (tint >>> 8 & 255) / 255f, (tint & 255) / 255f, opacity / 255f);
     }
 }
