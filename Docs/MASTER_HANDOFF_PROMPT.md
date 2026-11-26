@@ -1,7 +1,7 @@
 # Kuruma Visuals — мастер-промпт для продолжения разработки
 
 Скопируй документ целиком в новую сессию ИИ или передай ему этот файл из репозитория.
-Проверенная точка кода и сверки от 23 ноября 2026 года — `e2871b53` в `origin/main`.
+Точка, полученная после разработки на другом устройстве, — `2cc9caa7` в истории `origin/main`.
 Последующие коммиты могут содержать новые результаты. После получения веток проверь историю,
 актуальные решения владельца, бэклог и журнал фаз.
 
@@ -40,7 +40,7 @@ git remote -v
 git status --short --branch
 git fetch origin
 git log -10 --oneline
-git merge-base --is-ancestor e2871b53 origin/main
+git merge-base --is-ancestor 2cc9caa7 origin/main
 ```
 
 Последняя проверка должна вернуть код 0. При отставании чистой ветки `main` обнови её
@@ -50,9 +50,10 @@ git merge-base --is-ancestor e2871b53 origin/main
 Для одно-веточного клона получи дополнительные ссылки из `origin`:
 
 ```text
-git fetch origin refs/heads/codex/references:refs/remotes/origin/codex/references
+git fetch origin refs/heads/codex/references-next:refs/remotes/origin/codex/references-next
 git fetch origin refs/heads/legacy:refs/remotes/origin/legacy refs/heads/limbo:refs/remotes/origin/limbo
-git show origin/codex/references:README.md
+git ls-tree --name-only origin/codex/references-next
+git show origin/codex/references-next:REFERENCE_SOURCES.json
 ```
 
 Выбери установленный JDK 21 через `JAVA_HOME` для процесса сборки.
@@ -65,10 +66,10 @@ git show origin/codex/references:README.md
 ```
 
 На Linux и macOS используй `./gradlew`. Нормальный бандл появляется в
-`build/libs/kuruma-0.1.0.jar`. Зафиксированные результаты на Windows — **429 тестов**
-вместе с тестами логики сборки и **16 вложенных модулей**. Сверь собственный результат
-и выполнение `verifyModule`, `verifyBundle`, `verifyProvenance` и `verifyStyleParity`.
-Гейт происхождения использует ссылки `origin/legacy` и `origin/limbo`.
+`build/libs/kuruma-0.1.0.jar`. Сверь свой результат с последней записью
+фазового журнала и проверь выполнение `verifyModule`, `verifyBundle`,
+`verifyProvenance`, `verifyStyleParity` и `verifyModNames`. Гейт происхождения
+читает актуальный снимок и ссылки `origin/legacy` и `origin/limbo`.
 
 Если сборке не хватает памяти, начни с `--no-daemon --no-parallel --max-workers=1`.
 При жалобе дочернего Git проверь полноту переданных `GIT_CONFIG_COUNT`,
@@ -90,7 +91,8 @@ git show origin/codex/references:README.md
 и применимые [ADR](ADR/). Закрытие старой находки подтверждай последующим кодом и проверками.
 Документы 001–008 и `HOLO_RECODE` читай по относящимся к задаче разделам.
 
-Эталоны лежат в отдельной истории `origin/codex/references`. Проверенный снимок — `0f4becbc`.
+Эталоны лежат в `origin/codex/references-next`. Актуальный снимок — `bac5fd7b`,
+он включает историю `origin/codex/references` (`0f4becbc`).
 Смотри файлы через `git show` и `git ls-tree`. Для работы с целым каталогом можно открыть
 ветку в отдельном checkout рядом с проектом. У приложения с инструментом управления
 worktree используй штатный инструмент. В обычном терминале подойдёт отдельный клон
@@ -104,15 +106,17 @@ worktree используй штатный инструмент. В обычно
 | `_strange_ref/2.0/StrangeVisuals-1.21.11/source/` | Strange 2.0. `ClickGuiScreen`, `ClassicGuiScreen`, `ModuleRegistry`, `HudManager` и эффекты |
 | `_linken_ref/linkenvisuals-2.0/` | Linken 2.0. Клиентские исходники, интерфейсы, Punchy, медиа и ассеты |
 | `_pulse_ref/PulseVisuals_Halloween/` | Модели и превью набора Halloween |
+| `_pulse_ref/PulseVisuals-1.21.11/` | Полный снимок исходников и ресурсов Pulse для 1.21.11 |
+| `_rain_ref/RainVisuals/` | Исходники и ресурсы Rain, снимок указывает CC0-1.0 |
+| `_mio_ref/mio-sources/` | Исходники Mio для сверки визуального поведения |
 | `samples/` | Выбранные JAR и изображения для сравнения |
 
 `origin/legacy` содержит Holo RECODE для 1.21.4. `origin/limbo` содержит предыдущую
 попытку на 1.21.11. Они используются в аудите происхождения. Референсы читай
 из их ветки и сохраняй дерево `main` чистым от архивов и копий исходников.
 
-Для оставшихся известных срезов Strange 2.0 и Linken текущих исходников достаточно.
-Для **Pulse GUI и HUD** нужны кадры и исходники нужной версии или проверяемый релиз.
-Проси конкретный материал только при переходе к зависимому срезу. Сценарий сравнения,
+Для известных срезов Strange 2.0, Linken, Pulse и Rain текущих исходников достаточно.
+Проси конкретный материал только при переходе к срезу, которому его не хватает. Сценарий сравнения,
 версию, путь к эталону и условия использования ассетов фиксируй до переноса.
 
 ## 4. Инварианты проекта

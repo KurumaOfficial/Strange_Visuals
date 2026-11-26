@@ -294,8 +294,8 @@ final class KeysPopups {
 
     /** Waits for a key or a mouse button, then offers a feature for it. */
     static final class QuickBindPopup extends Popup {
-        private final DockAnim pulse = new DockAnim(0);
-        private boolean pulseUp = true;
+        private final DockAnim captureGlow = new DockAnim(0);
+        private boolean brightening = true;
         private boolean captured;
         private int code;
 
@@ -347,11 +347,11 @@ final class KeysPopups {
                 ink = kit.white;
             } else {
                 label = screen.text("keys.quick.wait");
-                if (pulse.done()) {
-                    pulseUp = !pulseUp;
-                    pulse.restart(pulseUp ? 1 : 0, 0.8, DockAnim.IN_OUT_QUAD);
+                if (captureGlow.done()) {
+                    brightening = !brightening;
+                    captureGlow.restart(brightening ? 1 : 0, 0.8, DockAnim.IN_OUT_QUAD);
                 }
-                ink = DockTones.mix(kit.badge, kit.dim, pulse.get());
+                ink = DockTones.mix(kit.badge, kit.dim, captureGlow.get());
             }
             KeysKit.centred(paint, KeysKit.NORMAL, label, x + PAD + 56, fieldY + 9.5f, KeysKit.at(ink, alpha), true);
         }

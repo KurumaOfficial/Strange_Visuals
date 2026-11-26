@@ -84,7 +84,6 @@ allow visualRain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffec
 allow rainPresentation modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
 allow RAIN modules/hooks/src/test/java/dev/kuruma/hooks/VisualWeatherEnvironmentTest.java Minecraft WeatherAttributes.RAIN
 allow rainy modules/hooks/src/test/java/dev/kuruma/hooks/VisualWeatherEnvironmentTest.java weather
-allow rain modules/render/src/main/resources/assets/kuruma/shaders/core/cosmos.fsh weather streaks of the storm shader theme
 
 # Pulsing: the ordinary word, for animations and the shader themes that pulse towards white.
 allow pulse modules/** a pulsing animation; a pulse theme of the shader paint
@@ -100,13 +99,5 @@ allow pulseStrength modules/** strength of a pulse theme
 allow pulseTheme modules/** whether a pulse theme is chosen
 allow edgePulse modules/** a pulsing edge
 allow HIT_PULSE_MILLIS modules/** how long the hit marker pulses
-allow pulseFbm modules/render/** pulse theme of the shader paint
-allow pulseNebula modules/render/** pulse theme of the shader paint
-allow pulseCobweb modules/render/** pulse theme of the shader paint
-allow pulsePlasma modules/render/** pulse theme of the shader paint
-allow pulseStarfield modules/render/** pulse theme of the shader paint
-allow pulseRandom modules/render/** pulse theme of the shader paint
-allow pulseField modules/render/** pulse theme of the shader paint
-allow pulseNoise modules/render/** pulse theme of the shader paint
 allow dangerAndColourFollowPulse modules/features-visuals/** test name: the TNT timer pulses
 allow pulsesTheReferencesThreeKindsOfItem modules/** test name: hotbar items pulse

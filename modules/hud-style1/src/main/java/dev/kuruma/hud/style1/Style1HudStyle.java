@@ -54,7 +54,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
                 put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, false));
                 put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
-                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.SHARED, unit));
                 put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
                 put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
@@ -68,7 +68,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
                 put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, true));
                 put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
-                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.SHARED, unit));
                 put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
                 put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, true));
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
@@ -96,7 +96,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.NOTIFICATIONS, new Style7NotificationsRenderer(theme));
                 put(map, HudElements.HOT_KEYS, new Style7HotKeysRenderer(theme));
                 put(map, HudElements.COOLDOWNS, new Style7CooldownsRenderer(theme));
-                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE7));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE7, unit));
                 put(map, HudElements.PLAYER_INFO, new Style7PlayerInfoRenderer(theme));
                 put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
