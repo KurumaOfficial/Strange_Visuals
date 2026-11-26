@@ -39,7 +39,7 @@
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
 | HitBubble | `HitBubblesFeature` | текстуры Pulse |
 | HitboxCustomizer | `HitboxesFeature` (линии взгляда) | режим «Углы», заливка |
-| JumpCircles | `JumpCirclesFeature` | режимы Pulse: частицы, круг + частицы, блоковая и шейдерная волна |
+| JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md) |
 | KillEffect | `KillEffectFeature` (молния, ударная волна, игроки/мобы) | «Дух», отдельно животные, цвет залпа |
 | Particles | `HitParticlesFeature`, `TotemParticlesFeature` | индивидуальные настройки по условию, масштаб начала/пика/конца |
 | RenderTweaks | `NoRenderFeature` (вариант System) | «Чёрные сердца» |

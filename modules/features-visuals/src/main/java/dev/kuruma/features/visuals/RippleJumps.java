@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
@@ -38,7 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class RippleJumps {
 
     /** What a jump leaves, in the reference's order. */
-    enum Mode { CIRCLE, PARTICLES, CIRCLE_AND_PARTICLES, BLOCK_WAVE }
+    enum Mode { CIRCLE, PARTICLES, CIRCLE_AND_PARTICLES, BLOCK_WAVE, SHADER_WAVE }
 
     private static final WorldTexture JUMP = WorldTexture.classpath("/assets/kuruma/textures/jumpcircles/style6_jump.png");
     /** How far a block's top is grown for the wave. */
@@ -71,6 +72,12 @@ final class RippleJumps {
     private final FloatSetting waveFillAlpha;
     private final BooleanSetting waveClient;
     private final ColorSetting waveColor;
+    private final FloatSetting shaderSpeed;
+    private final FloatSetting shaderRadius;
+    private final FloatSetting shaderAmplitude;
+    private final FloatSetting shaderWidth;
+    private final FloatSetting shaderLifetime;
+    private final JumpDistortion distortion = new JumpDistortion();
     private final List<Circle> circles = new ArrayList<>();
     private final List<Wave> waves = new ArrayList<>();
     private final TexturedParticles particles = new TexturedParticles();
@@ -109,6 +116,20 @@ final class RippleJumps {
         waveFillAlpha = wave.when(waveFill::get).steppedFloat("style6wavefillalpha", 0.3f, 0.05f, 0.8f, 0.05f);
         waveClient = wave.bool("style6waveclientcolor", true);
         waveColor = wave.when(() -> !waveClient.get()).color("style6wavecolor", 0xFF00FFFF);
+
+        Settings shader = scope.when(() -> mode.value() == Mode.SHADER_WAVE);
+        shaderSpeed = shader.steppedFloat("style6shaderspeed", 18.0f, 2.0f, 60.0f, 0.5f);
+        shaderRadius = shader.steppedFloat("style6shaderradius", 24.0f, 4.0f, 128.0f, 1.0f);
+        shaderAmplitude = shader.steppedFloat("style6shaderamplitude", 1.0f, 0.0f, 3.0f, 0.05f);
+        shaderWidth = shader.steppedFloat("style6shaderwidth", 2.5f, 0.3f, 10.0f, 0.1f);
+        shaderLifetime = shader.steppedFloat("style6shaderlifetime", 1.4f, 0.3f, 4.0f, 0.05f);
+        mode.addListener(selected -> {
+            if (selected == Mode.SHADER_WAVE) {
+                clear();
+            } else {
+                distortion.clear();
+            }
+        });
     }
 
     /** The circle's growth at {@code progress}: an exponential ease out, exactly 1 at the end. */
@@ -148,6 +169,10 @@ final class RippleJumps {
         }
         if ((selected == Mode.PARTICLES || selected == Mode.CIRCLE_AND_PARTICLES) && EffectLimits.of(overrides).particles(1) > 0) {
             burst(player, overrides);
+        }
+        if (selected == Mode.SHADER_WAVE && minecraft.level != null && !player.isSpectator()
+            && shaderAmplitude.get() > 0.0f) {
+            distortion.start(minecraft.level, player.position(), System.nanoTime());
         }
         if (selected == Mode.BLOCK_WAVE) {
             float reach = waveRadius.get();
@@ -201,13 +226,20 @@ final class RippleJumps {
         }
     }
 
-    void render(WorldRender.Context context) {
+    void render(WorldRender.Context context, WorldProjection projection) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!active.getAsBoolean() || minecraft.level == null) {
+            distortion.clear();
             return;
         }
         particles.render(context, minecraft.gameRenderer.getMainCamera());
         if (hidden(minecraft)) {
+            distortion.clear();
+            return;
+        }
+        if (mode.value() == Mode.SHADER_WAVE) {
+            distortion.render(minecraft, projection, shaderSpeed.get(), shaderRadius.get(), shaderAmplitude.get(),
+                shaderWidth.get(), shaderLifetime.get(), System.nanoTime());
             return;
         }
         if (!waves.isEmpty()) {
@@ -344,6 +376,7 @@ final class RippleJumps {
         circles.clear();
         waves.clear();
         particles.clear();
+        distortion.clear();
     }
 
     private record Circle(Vec3 at, long born) {

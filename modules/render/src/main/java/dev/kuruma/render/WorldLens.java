@@ -31,7 +31,9 @@ public final class WorldLens implements AutoCloseable {
         /** A gateway sphere ({@code phase.y = 0}) or a funnel ({@code phase.y = 1}). */
         DEATH(4, "death_lens", false),
         /** Soap bubbles refracting what is behind them. */
-        BUBBLE(8, "bubble_lens", true);
+        BUBBLE(8, "bubble_lens", true),
+        /** An outward distortion of visible world surfaces after a jump. */
+        JUMP_DISTORTION(8, "jump_distortion", true);
 
         /** Effects at most per frame. */
         public final int limit;

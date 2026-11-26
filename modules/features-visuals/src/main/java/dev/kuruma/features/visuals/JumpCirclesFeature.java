@@ -10,6 +10,7 @@ import dev.kuruma.api.client.Jumps;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.TotemPops;
+import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -149,6 +150,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     private final Runnable onJump = this::jumped;
     private Jumps jumps;
     private WorldRender world;
+    private WorldProjection projection;
     private ClientTheme theme;
 
     public JumpCirclesFeature() {
@@ -165,6 +167,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         overrides = services.require(Overrides.class);
         jumps = services.require(Jumps.class);
         world = services.require(WorldRender.class);
+        projection = services.get(WorldProjection.class).orElse(null);
         pops = services.require(TotemPops.class);
         attacks = services.require(Attacks.class);
         jumps.addListener(onJump);
@@ -189,6 +192,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         }
         jumps = null;
         world = null;
+        projection = null;
         pops = null;
         attacks = null;
         circles.clear();
@@ -282,7 +286,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
         if (variant.value() == Variant.STYLE6) {
-            ripples.render(context);
+            ripples.render(context, projection);
             return;
         }
         if (variant.value() == Variant.STYLE4) {

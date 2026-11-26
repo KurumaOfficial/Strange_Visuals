@@ -52,5 +52,24 @@ final class RippleJumpsTest {
         assertEquals(1.5f, ((FloatSetting) feature.setting("style6ringwidth").orElseThrow()).get());
         assertEquals(0xFF00FFFF, feature.setting("style6wavecolor").orElseThrow().value());
         assertEquals(true, feature.setting("style6firstperson").orElseThrow().value());
+        assertFalse(feature.setting("style6shaderwidth").orElseThrow().isVisible());
+        mode.set(RippleJumps.Mode.SHADER_WAVE);
+        assertTrue(feature.setting("style6shaderwidth").orElseThrow().isVisible());
+        assertFalse(feature.setting("style6waveradius").orElseThrow().isVisible());
+        assertEquals(18.0f, feature.setting("style6shaderspeed").orElseThrow().value());
+        assertEquals(24.0f, feature.setting("style6shaderradius").orElseThrow().value());
+        assertEquals(1.0f, feature.setting("style6shaderamplitude").orElseThrow().value());
+        assertEquals(2.5f, feature.setting("style6shaderwidth").orElseThrow().value());
+        assertEquals(1.4f, feature.setting("style6shaderlifetime").orElseThrow().value());
+    }
+
+    @Test
+    void shaderCrestBuildsThenFadesAcrossTimeAndDistance() {
+        assertEquals(0.0f, JumpDistortion.envelope(0.0f, 1.0f, 0.0f), 1e-6f);
+        assertEquals(0.5f, JumpDistortion.envelope(0.03f, 1.0f, 0.0f), 1e-6f);
+        assertEquals(1.0f, JumpDistortion.envelope(0.1f, 1.0f, 0.45f), 1e-6f);
+        assertEquals(1.0f / 32.0f, JumpDistortion.envelope(1.0f, 1.0f, 0.45f), 1e-6f);
+        assertEquals(1.0f / 64.0f, JumpDistortion.envelope(0.1f, 1.0f, 1.3f), 1e-6f);
+        assertEquals(4.8f, JumpDistortion.retention(1.0f, 8.0f, 3.5f), 1e-6f);
     }
 }
