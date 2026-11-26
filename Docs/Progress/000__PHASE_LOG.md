@@ -1,22 +1,22 @@
 # Журнал фаз
 
-## Состояние на 2026-11-23
+## Состояние на 2026-11-26
 
 Единственный источник текущего статуса; ниже — журнал, только дописывается.
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, гейты `verifyModule`/`verifyBundle`/`verifyProvenance`/`verifyStyleParity`, 429 тестов и 16 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-23 |
+| Сборка, 599 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
-| Стили GUI | Пять раскладок, общий знак и независимый выбор дизайна, включая Linken | [Linken](../evidence/2026-11-23/linken/gui-native.png) · [Linken с дизайном System](../evidence/2026-11-23/linken/gui-system-design.png) |
-| Стили HUD | Шесть раскладок с независимым выбором дизайна и общим редактором | [Linken](../evidence/2026-11-23/linken/hud-native.png) · [Strange 2.0](../evidence/2026-11-23/layout-design/strange-2-hud.png) · [Strange Classic](../evidence/2026-11-23/layout-design/strange-classic-hud.png) |
+| Стили GUI | Восемь раскладок, общий знак и независимый выбор дизайна. У стиля 6 есть экран клавиш | [Карта стилей](../STYLE_PORTS.md) · [Экран клавиш](../evidence/2026-11-26/agent-integration/03-style6-key-manager.png) |
+| Стили HUD | Восемь раскладок с независимым дизайном, общим редактором и представлениями для низкого здоровья, серии попаданий и числа тотемов | [Снимок стиля 6](../evidence/2026-11-26/agent-integration/01-style6-hud.png) |
 | Локальный MCP | пять инструментов, 17 настроек Minecraft и параметры трёх функций Kuruma. Атомарная запись четырёх настроек и проверка последнего вхождения ключа | [проверки и ограничения](../MCP.md) |
 | Функции System (DENTO) | перенос завершён по `FEATURE_POOL/system.md`; `aspectratio`, `blockhighlight`, `chathelper`, `fog`, `time`, `fakeplayer` и смена стороны руки в `handtweaks`, `handsshader`, `hitboxes`, `hitparticles`, `jumpcircles`, NoOverlay в `nofire`, `ambientparticles`, `nameprotect`, `modulesounds`, взмахи `handtweaks`, `tablist`, `targetrender`, `trails`, модель рук `handtweaks`, координаты смерти, CleanHUD, переключатель размытия меню, сбросы CustomTheme, `zoom`, `worldtint`, `playerscaler` и след своего жемчуга и именованные точки GPS, области предметов, `camtweaks`, `nametags`, `playeroutlines`, отметки игроков в Hitboxes, `droppeditems`, `trajectories` и размытие инвентаря | снимки 1920×1080 и тесты (ADR-0029–0068) |
 | Косметика | ChinaHat, оригинальный плащ Kuruma и попугай в одной панели меню паузы | проверка в игре на Windows, ADR-0065–0067 и [кадр с раскладкой Beta](../evidence/2026-11-23/hands-and-beta/08-pause-cosmetics.png) |
 | Производительность | A/B System HUD, GPU-замер руки, оптимизации LiquidGlass и списка карточек System | замеры Windows, [результаты](../perf/2026-11-23.md) |
-| Референсы | Сверены реестр и точки входа Strange 2.0 и все 89 записей Linken 2.0. Для Pulse доступна косметика Halloween | [Strange 2.0](../FEATURE_POOL/strange-2.md) · [Linken](../FEATURE_POOL/linken.md) |
+| Референсы | `origin/codex/references-next` (`bac5fd7b`) включает полный Pulse 1.21.11, Rain, Mio и предыдущие снимки | [Карта](../REFERENCE_STATUS.md) · [проверка происхождения](../ADR/0111-code-provenance-gate.md) |
 | Решения владельца | открытые — в `BACKLOG.md` | — |
 
 Проверка в игре — Xvfb + Mesa (программный OpenGL) в облаке, окно 1920×1080; на компьютере
@@ -2056,3 +2056,21 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   экранов — делать; движок Bedrock-моделей косметики — делать; шейдеры и заливки Pulse — переносить
   с указанием лицензий в NOTICES.
 - `gradlew build`: зелёная после каждого слияния.
+
+## 2026-11-26 — Возврат разработки и интеграция веток
+
+- Получены 64 коммита с другого устройства до `2cc9caa7`. Актуальные
+  материалы лежат в `origin/codex/references-next`. Сборка выбирает
+  этот снимок первым при чтении референсов из Git.
+- Связаны с историей четыре ветки с отчётами. Их патчи уже были в
+  `main`. Влиты проверка паритета по раскладкам, изоляция сбоев и
+  мировые эффекты Rain, Strange 2.0 и Linken. Следы Rain добавлены в Trails.
+- Подключены экран клавиш и три общих элемента HUD. Туман, частицы,
+  свечение, заливки блоков и волна прыжка стиля 6 вошли через существующие
+  функции. Режимы и масштабы используют общие настройки.
+- Закрыты 14 совпадений из журнала происхождения. Двенадцать Java-
+  сценариев сравнивают поведение с эталонными трассами до переписывания.
+  Проверка происхождения завершилась на актуальном снимке.
+- Полная сборка Windows прошла 599 тестов. В Minecraft проверены
+  экран клавиш, возврат в ESC, два назначения одной клавиши, низкое
+  здоровье, счётчик тотемов и следы Rain. [Снимки и условия](../evidence/2026-11-26/agent-integration/README.md)
