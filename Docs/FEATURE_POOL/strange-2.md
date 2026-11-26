@@ -24,7 +24,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 с текущими стилями, включая `GuiOverlayRenderer`, поиск, друзей, профили,
 темы и редактор HUD ([ADR-0026](../ADR/0026-style-parity.md)).
 
-Стиль поставляется как `gui-strange-beta` с идентификатором `strange_beta`.
+Стиль поставляется как `gui-style3` с идентификатором `style3`.
 Параметры функций берутся из общего каталога. Вид и способы закрытия
 зафиксированы в [ADR-0069](../ADR/0069-strange-beta-gui.md).
 
@@ -41,6 +41,9 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | ~~Name Tags~~ | `NameTagsFeature` (`size`, `showhands`) | штатная видимость, проверка глубины |
 | ~~Filters~~ | `ScreenFiltersFeature`, все десять настроек | насыщенность Kuruma 0–2,2 и 1,0, Strange 0–2,5 и 1,2 — сознательно не менялась ради старых конфигов |
 | ~~Config~~ | профили конфига ядра (`ConfigProfiles`) | — |
+| Hit Effect | `hitparticles`, варианты Impact, Shock, Bubble и существующий Slash | [ADR-0095](../ADR/0095-strike-marks.md) |
+| Kill Effect | `killeffect`, варианты Shatter, Soul, Portal и Tornado | [ADR-0097](../ADR/0097-death-styles-and-world-lens.md) |
+| Target ESP | `targetrender`, вариант `RIG` с Orbit, Cubes и Sweep | [ADR-0096](../ADR/0096-target-rig.md) |
 
 ### Перенесено частично
 
@@ -49,8 +52,6 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | ClickGUI | Classic и Beta (`gui-strange-beta`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`) | Corner Rounding, Accent Colour, переключатели Colour Watermark/Hotbar/Potions/Keybinds |
 | Better Animations | `SmoothInterfaceFeature`: чат, таб, камера, масштаб слотов и предмета на курсоре (`smoothinventory`) | пружина открытия и закрытия контейнера, свечение слота |
 | Better Hands | поза и масштаб в общем редакторе HUD | контуры Line/Glow/Aura/Energy, следы Soft/Long/Smoke, силы контура и следа |
-| Hit Effect | `HitParticlesFeature`, вариант `STRANGE_SLASH` | Impact, Shock, экранный Bubble |
-| Kill Effect | `KillEffectFeature`, вариант `SHATTER` (раздел ниже) | Soul, Portal, Tornado |
 | Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
 | Ambience | `TimeFeature`, `FogFeature`, `ScreenFiltersFeature` | пресеты Look (Natural, Cinematic, Cold Night, Golden Hour, Dream), Bloom; тики пресетов времени 2.0 не сверены |
 | Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions` | свои экраны загрузки, списка серверов, настроек, паузы и главного меню (B-START) |
@@ -61,7 +62,6 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | --- | --- | --- |
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
 | Cosmetics | Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость | `Cosmetics`, меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
-| Target ESP | стили Orbit, Cubes, Sweep, React To Hits, Hold; только видимая цель | `TargetRenderFeature` (у варианта `STRANGE` сейчас режимы Legacy) |
 | Shaders | 11 процедурных небес (Veil…Corona), скорость, звёзды, масштаб узора, дождь Fast/Quality | `SkyColorFeature`; проверить совместимость с туманом, погодой и проходами Minecraft |
 
 Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)

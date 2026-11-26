@@ -55,6 +55,20 @@ abstract class LevelRendererMixin {
         RuntimeBridge.renderWorld(pose, buffers, kuruma$frustum);
     }
 
+    /** Leaves mobs out of the frame when hidden (the seventh style's Render Tweaks). */
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "extractVisibleEntities", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;shouldRender(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"))
+    private boolean kuruma$hideMobs(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher,
+                                    net.minecraft.world.entity.Entity entity, net.minecraft.client.renderer.culling.Frustum frustum,
+                                    double x, double y, double z,
+                                    com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
+        if (entity instanceof net.minecraft.world.entity.Mob
+            && RuntimeBridge.hideVanillaOverlay(dev.kuruma.api.client.OverrideSlots.OverlayEffect.MOBS)) {
+            return false;
+        }
+        return original.call(dispatcher, entity, frustum, x, y, z);
+    }
+
     @Inject(method = "submitEntities", at = @At("TAIL"))
     private void kuruma$deathEffect(PoseStack pose, LevelRenderState state, SubmitNodeCollector collector,
                                     CallbackInfo callbackInfo) {

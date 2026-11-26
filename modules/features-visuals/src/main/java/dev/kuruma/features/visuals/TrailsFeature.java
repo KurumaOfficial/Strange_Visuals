@@ -55,7 +55,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Style { SOLID, FADED, INVERT }
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7 }
 
     private static final WorldTexture SPARK = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final float SPARK_HALF = 0.6f;
@@ -64,6 +64,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final WalkTrail walkTrail = new WalkTrail(settings(), () -> variant.value() == Variant.STYLE6,
         () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
+    private final Footprints footprints = new Footprints(settings(), this::style7);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final GroupSetting colors = settings().when(style1).group("colors");
@@ -146,11 +147,18 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public TrailsFeature() {
         super("trails", FeatureCategory.VISUALS);
-        variant.addListener(ignored -> clearStyle4Trail());
+        variant.addListener(ignored -> {
+            clearStyle4Trail();
+            footprints.clear();
+        });
     }
 
     private boolean style4() {
         return variant.value() == Variant.STYLE4;
+    }
+
+    private boolean style7() {
+        return variant.value() == Variant.STYLE7;
     }
 
     private void clearStyle4Trail() {
@@ -188,6 +196,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         clearStyle4Trail();
         pearls.clear();
         walkTrail.clear();
+        footprints.clear();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -216,6 +225,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.tick(minecraft, limits);
         walkTrail.tick(overrides);
+        if (style7()) {
+            footprints.tick(minecraft);
+            return;
+        }
         if (variant.value() == Variant.STYLE6) {
             trails.clear();
             style2Trails.reset();
@@ -312,6 +325,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.render(minecraft, context, limits);
+        if (style7()) {
+            footprints.render(minecraft, theme, context);
+            return;
+        }
         if (variant.value() == Variant.STYLE6) {
             walkTrail.render(context);
             return;

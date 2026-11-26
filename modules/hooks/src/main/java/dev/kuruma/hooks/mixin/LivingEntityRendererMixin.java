@@ -3,6 +3,7 @@ package dev.kuruma.hooks.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.kuruma.api.client.HitColor;
+import dev.kuruma.api.client.ModelFade;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.HitColorRenderState;
 import dev.kuruma.hooks.RuntimeBridge;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Binds a known hit to its render snapshot and colours, or flattens, the base model's submission. */
+/** Binds a known hit to its render snapshot and colours, flattens or fades (souls) the base model's submission. */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
 
@@ -42,6 +43,11 @@ abstract class LivingEntityRendererMixin {
     @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;multiply(II)I"))
     private int kuruma$tintBody(int argb, @Local(argsOnly = true) LivingEntityRenderState state) {
+        ModelFade fade = RuntimeBridge.override(OverrideSlots.MODEL_FADE);
+        float alpha = fade == null ? -1.0f : fade.alpha(state);
+        if (alpha >= 0.0f) {
+            return argb & 0x00FFFFFF | Math.round(Math.min(alpha, 1.0f) * 255.0f) << 24;
+        }
         HitColor.Flash flash = ((HitColorRenderState) state).kuruma$hitColor();
         return flash == null || state.isInvisible || state.isInvisibleToPlayer ? argb : flash.tint(argb);
     }
