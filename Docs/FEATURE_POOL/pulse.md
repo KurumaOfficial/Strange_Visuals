@@ -24,7 +24,7 @@
 | ~~TNTTimer~~ | `TntTimerFeature` | над самим ТНТ, прямая видимость, до 20 блоков |
 | ~~NoFluid~~ | `NoRenderFeature` (`wateroverlay`) | снятие подводного тумана не взято — открывает дальний обзор |
 | ~~AspectRatio, FullBright, ItemPhysic, MotionBlur, SelfNametag~~ | `AspectRatioFeature` (16:9, 4:3, 21:9, 1:1, своё), `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature` (`motionblur`), `NameTagsFeature` (`showself`) | — |
-| ~~Crosshair, BodyGlow, ChinaHat, HitColor~~ | `CrossHairFeature` (Lines: длина, толщина, отступ, обводка, точка, динамика, цвет цели), `PlayerOutlinesFeature`, `ChinaHatFeature` (Strange: высота, прозрачность, обводка), `HitColorFeature` | по настройкам; вид Pulse кадрами не сверен |
+| ~~Crosshair, BodyGlow, ChinaHat, HitColor~~ | `CrossHairFeature` (Lines), `PlayerOutlinesFeature` (свечение видимых частей моделей, [ADR-0122](../ADR/0122-pulse-body-glow.md)), `ChinaHatFeature`, `HitColorFeature` | вид Pulse требует сверки кадрами |
 | ~~ArmorNotifier, TotemTracker, Zoom, FakePlayer, AutoRespawn~~ | `LowArmorNotifyFeature`, `TotemPopFeature`, `ZoomFeature` (`fov`), `FakePlayerFeature`, `AutoRespawnFeature` | команда после возрождения — автоматизация, не переносится; ItemScroller удалён решением владельца ([ADR-0112](../ADR/0112-owner-decisions-quality-audit.md)) |
 | ~~EffectNotify, SaturationHud, TargetHUD~~ | `PotionTrackerFeature`, `SaturationFeature`, `TargetHudFeature` (`scale`, `livetime`) | — |
 
@@ -45,8 +45,8 @@
 | RenderTweaks | `NoRenderFeature` (вариант System) | «Чёрные сердца» |
 | TabCustomizer | `TabListFeature` (друзья, цвет, числовой пинг, шапка и подвал) | подсветка себя и группы, головы, пинг «Полоски/Скрыто», друзья наверху |
 | Trails | `TrailsFeature` | ленты Pulse, частицы «по телу» |
-| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | шейдер неба, Vibrance |
-| WorldParticles | `AmbientParticlesFeature` | стиль «Звёзды», режимы физики, источник «Снаряды» |
+| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | туман в стиле 6 добавлен ([ADR-0124](../ADR/0124-pulse-fog.md)); остаются шейдер неба и Vibrance |
+| WorldParticles | `AmbientParticlesFeature` | классика, звёзды и след видимых снарядов добавлены ([ADR-0126](../ADR/0126-pulse-world-particles.md)); остаются каркасные формы |
 | ArmorHud, CooldownsHud, Hotkeys, InventoryHud, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `InventoryFeature`, `PotionsFeature` | масштаб элемента (в Kuruma нет у этих элементов); ArmorHud — прочность «Полоска/Проценты»; InventoryHud — общий фон и фон слотов. «Донат зелья» — серверное, вне объёма |
 | ClientColor | `ThemeFeature` (цвета клиента) | режимы «Астольфо» и «Радуга» |
 | ChatHelper | `ChatHelperFeature` | «Фикс раскладки команд» |

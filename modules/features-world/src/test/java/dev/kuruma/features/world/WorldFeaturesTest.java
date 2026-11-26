@@ -92,6 +92,38 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void style6FogRecoloursSetsItsRangeOrRemovesTheFog() {
+        FogFeature fog = new FogFeature();
+        setting(fog, "variant").set(FogFeature.Variant.STYLE6);
+        fog.onEnable(services);
+        assertEquals(FogValue.style6(FogValue.Style6.VANILLA, 0.0f, ACCENT), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "style6customrange").set(true);
+        fog.onTick(services);
+        FogValue range = overrides.get(OverrideSlots.FOG);
+        assertEquals(FogValue.Style6.RANGE, range.style6());
+        assertEquals(0.3f * 250.0f, range.distance());
+        assertEquals(0.0f, range.start());
+
+        setting(fog, "style6clientcolor").set(false);
+        setting(fog, "style6range").set(1.0f);
+        fog.onTick(services);
+        assertEquals(FogValue.style6(FogValue.Style6.RANGE, 250.0f, 0xFFFFFFFF), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "style6remove").set(true);
+        fog.onTick(services);
+        assertEquals(FogValue.Style6.CLEAR, overrides.get(OverrideSlots.FOG).style6());
+
+        setting(fog, "style6customize").set(false);
+        fog.onTick(services);
+        assertEquals(FogValue.style6(FogValue.Style6.CLEAR, Float.MAX_VALUE, 0), overrides.get(OverrideSlots.FOG));
+
+        setting(fog, "style6remove").set(false);
+        fog.onTick(services);
+        assertNull(overrides.get(OverrideSlots.FOG));
+    }
+
+    @Test
     void lightUsesTheAccentWithoutAlpha() {
         LightFeature light = new LightFeature();
         light.onEnable(services);
