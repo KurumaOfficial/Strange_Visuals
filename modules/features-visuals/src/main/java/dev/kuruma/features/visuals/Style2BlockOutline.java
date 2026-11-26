@@ -7,6 +7,8 @@ import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.WorldPipelines;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,8 +42,86 @@ final class Style2BlockOutline {
         }
     }
 
-    private final long start = System.nanoTime();
-    private long lastFrame = System.nanoTime();
+    /** Test seams (ADR-0133): the clock, the looked-at block and the cosmos paint. */
+    interface Aim {
+        /** The looked-at block's position and shape, or {@code null}. */
+        Target target();
+    }
+
+    record Target(BlockPos pos, VoxelShape shape) {
+    }
+
+    interface Paint {
+        void begin();
+
+        void end(Cosmos.Look look);
+
+        /** The render types: glowing quads, glowing lines, the white mask fill. */
+        RenderType quads();
+
+        RenderType lines();
+
+        RenderType mask();
+    }
+
+    private static final Aim GAME = () -> {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || !(minecraft.hitResult instanceof BlockHitResult hit)
+            || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            return null;
+        }
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = minecraft.level.getBlockState(pos);
+        if (state.isAir()) {
+            return null;
+        }
+        return new Target(pos, state.getShape(minecraft.level, pos, CollisionContext.of(minecraft.player)));
+    };
+
+    private static final Paint COSMOS = new Paint() {
+        @Override
+        public void begin() {
+            Cosmos.begin();
+        }
+
+        @Override
+        public void end(Cosmos.Look look) {
+            Cosmos.end(look);
+        }
+
+        @Override
+        public RenderType quads() {
+            return WorldPipelines.GLOW_QUADS;
+        }
+
+        @Override
+        public RenderType lines() {
+            return WorldPipelines.GLOW_LINES;
+        }
+
+        @Override
+        public RenderType mask() {
+            return Cosmos.MASK_FILL;
+        }
+    };
+
+    private final LongSupplier nanos;
+    private final Aim aim;
+    private final Paint paint;
+    private final long start;
+    private long lastFrame;
+
+    Style2BlockOutline() {
+        this(System::nanoTime, GAME, COSMOS);
+    }
+
+    Style2BlockOutline(LongSupplier nanos, Aim aim, Paint paint) {
+        this.nanos = nanos;
+        this.aim = aim;
+        this.paint = paint;
+        start = nanos.getAsLong();
+        lastFrame = nanos.getAsLong();
+    }
     private BlockPos current;
     private List<Box> boxes;
     private Box bounds;
@@ -57,20 +137,15 @@ final class Style2BlockOutline {
     }
 
     void render(WorldRender.Context context, Look look) {
-        long now = System.nanoTime();
+        long now = nanos.getAsLong();
         float dt = Math.min((now - lastFrame) / 1_000_000_000.0f, 0.05f);
         lastFrame = now;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || minecraft.player == null || !(minecraft.hitResult instanceof BlockHitResult hit)
-            || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+        Target target = aim.target();
+        if (target == null) {
             return;
         }
-        BlockPos pos = hit.getBlockPos();
-        BlockState state = minecraft.level.getBlockState(pos);
-        if (state.isAir()) {
-            return;
-        }
-        VoxelShape shape = state.getShape(minecraft.level, pos, CollisionContext.of(minecraft.player));
+        BlockPos pos = target.pos();
+        VoxelShape shape = target.shape();
         if (shape.isEmpty()) {
             return;
         }
@@ -81,32 +156,26 @@ final class Style2BlockOutline {
         Vec3 camera = context.camera();
         Matrix4f m = context.pose().last().pose();
         if (look.mode() == Mode.SHADER) {
-            shader(context, m, camera, shown, look, time);
+            shader(context, paint, m, camera, shown, look, time);
         } else {
-            hitbox(context, m, camera, shown, look, time);
+            hitbox(context, paint, m, camera, shown, look, time);
         }
     }
 
     private void follow(BlockPos pos, VoxelShape shape, float dt, Look look) {
-        if (current == null) {
-            current = pos;
-            boxes = collect(pos, shape);
-            bounds = boundsOf(boxes);
-            previous = null;
-            progress = 1;
-            return;
-        }
         if (!pos.equals(current)) {
-            previous = boxes;
-            previousBounds = bounds;
+            boolean moving = current != null;
+            previous = moving ? boxes : null;
+            previousBounds = moving ? bounds : null;
             current = pos;
             boxes = collect(pos, shape);
             bounds = boundsOf(boxes);
-            progress = 0;
+            progress = moving ? 0f : 1f;
         }
-        if (progress < 1) {
-            progress = Math.min(1, progress + dt / Math.max(0.001f, look.switchTime()));
-            if (progress >= 1) {
+        if (progress < 1f) {
+            float step = dt / Math.max(0.001f, look.switchTime());
+            progress = Math.min(progress + step, 1f);
+            if (progress >= 1f) {
                 previous = null;
                 previousBounds = null;
             }
@@ -136,21 +205,19 @@ final class Style2BlockOutline {
     }
 
     private static Box boundsOf(List<Box> boxes) {
-        double x1 = Double.POSITIVE_INFINITY;
-        double y1 = Double.POSITIVE_INFINITY;
-        double z1 = Double.POSITIVE_INFINITY;
-        double x2 = Double.NEGATIVE_INFINITY;
-        double y2 = Double.NEGATIVE_INFINITY;
-        double z2 = Double.NEGATIVE_INFINITY;
-        for (Box b : boxes) {
-            x1 = Math.min(x1, b.x1);
-            y1 = Math.min(y1, b.y1);
-            z1 = Math.min(z1, b.z1);
-            x2 = Math.max(x2, b.x2);
-            y2 = Math.max(y2, b.y2);
-            z2 = Math.max(z2, b.z2);
+        if (boxes.isEmpty()) {
+            return new Box(0, 0, 0, 0, 0, 0);
         }
-        return boxes.isEmpty() ? new Box(0, 0, 0, 0, 0, 0) : new Box(x1, y1, z1, x2, y2, z2);
+        Box joined = boxes.getFirst();
+        for (int index = 1; index < boxes.size(); index++) {
+            joined = enclose(joined, boxes.get(index));
+        }
+        return joined;
+    }
+
+    private static Box enclose(Box a, Box b) {
+        return new Box(Math.min(a.x1, b.x1), Math.min(a.y1, b.y1), Math.min(a.z1, b.z1),
+            Math.max(a.x2, b.x2), Math.max(a.y2, b.y2), Math.max(a.z2, b.z2));
     }
 
     // --- colours, as the reference's -------------------------------------------------------------
@@ -169,56 +236,46 @@ final class Style2BlockOutline {
 
     // --- drawing ---------------------------------------------------------------------------------
 
-    private static void faces(VertexConsumer quads, Matrix4f m, Box b, Vec3 c, int color) {
-        float x1 = (float) (b.x1 - c.x);
-        float y1 = (float) (b.y1 - c.y);
-        float z1 = (float) (b.z1 - c.z);
-        float x2 = (float) (b.x2 - c.x);
-        float y2 = (float) (b.y2 - c.y);
-        float z2 = (float) (b.z2 - c.z);
-        float[][] corners = {
-            {x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2},
-            {x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1},
-            {x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2},
-            {x2, y1, z1, x1, y1, z1, x1, y2, z1, x2, y2, z1},
-            {x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1},
-            {x2, y1, z2, x2, y1, z1, x2, y2, z1, x2, y2, z2},
-        };
-        int r = color >> 16 & 0xFF;
-        int g = color >> 8 & 0xFF;
-        int bl = color & 0xFF;
-        int a = color >>> 24;
-        for (float[] face : corners) {
-            for (int v = 0; v < 12; v += 3) {
-                quads.addVertex(m, face[v], face[v + 1], face[v + 2]).setColor(r, g, bl, a);
-            }
-        }
+    // Bit 0 chooses the right side, bit 1 the top and bit 2 the far side.
+    private static final int[] FACE_CORNERS = {
+        0, 1, 5, 4, 2, 6, 7, 3,
+        4, 5, 7, 6, 1, 0, 2, 3,
+        0, 4, 6, 2, 5, 1, 3, 7
+    };
+    private static final int[] EDGE_ENDPOINTS = {
+        0, 1, 1, 5, 5, 4, 4, 0,
+        2, 3, 3, 7, 7, 6, 6, 2,
+        0, 2, 1, 3, 5, 7, 4, 6
+    };
+
+    private static void faces(VertexConsumer vertices, Matrix4f pose, Box box, Vec3 eye, int color) {
+        emit(vertices, pose, box, eye, color, FACE_CORNERS);
     }
 
-    private static void edges(VertexConsumer lines, Matrix4f m, Box b, Vec3 c, int color) {
-        float x1 = (float) (b.x1 - c.x);
-        float y1 = (float) (b.y1 - c.y);
-        float z1 = (float) (b.z1 - c.z);
-        float x2 = (float) (b.x2 - c.x);
-        float y2 = (float) (b.y2 - c.y);
-        float z2 = (float) (b.z2 - c.z);
-        float[][] lines12 = {
-            {x1, y1, z1, x2, y1, z1}, {x2, y1, z1, x2, y1, z2}, {x2, y1, z2, x1, y1, z2}, {x1, y1, z2, x1, y1, z1},
-            {x1, y2, z1, x2, y2, z1}, {x2, y2, z1, x2, y2, z2}, {x2, y2, z2, x1, y2, z2}, {x1, y2, z2, x1, y2, z1},
-            {x1, y1, z1, x1, y2, z1}, {x2, y1, z1, x2, y2, z1}, {x2, y1, z2, x2, y2, z2}, {x1, y1, z2, x1, y2, z2},
-        };
-        int r = color >> 16 & 0xFF;
-        int g = color >> 8 & 0xFF;
-        int bl = color & 0xFF;
-        int a = color >>> 24;
-        for (float[] l : lines12) {
-            lines.addVertex(m, l[0], l[1], l[2]).setColor(r, g, bl, a);
-            lines.addVertex(m, l[3], l[4], l[5]).setColor(r, g, bl, a);
+    private static void edges(VertexConsumer vertices, Matrix4f pose, Box box, Vec3 eye, int color) {
+        emit(vertices, pose, box, eye, color, EDGE_ENDPOINTS);
+    }
+
+    private static void emit(VertexConsumer vertices, Matrix4f pose, Box box, Vec3 eye, int color, int[] order) {
+        float left = (float) (box.x1 - eye.x);
+        float right = (float) (box.x2 - eye.x);
+        float bottom = (float) (box.y1 - eye.y);
+        float top = (float) (box.y2 - eye.y);
+        float near = (float) (box.z1 - eye.z);
+        float far = (float) (box.z2 - eye.z);
+        int red = color >>> 16 & 255;
+        int green = color >>> 8 & 255;
+        int blue = color & 255;
+        int alpha = color >>> 24;
+        for (int index : order) {
+            vertices.addVertex(pose, (index & 1) == 0 ? left : right,
+                (index & 2) == 0 ? bottom : top, (index & 4) == 0 ? near : far)
+                .setColor(red, green, blue, alpha);
         }
     }
 
     /** A dark fill at under half the alpha and edges pulsing in brightness, both added onto the scene. */
-    private static void hitbox(WorldRender.Context context, Matrix4f m, Vec3 camera, List<Box> shown, Look look, float time) {
+    private static void hitbox(WorldRender.Context context, Paint paint, Matrix4f m, Vec3 camera, List<Box> shown, Look look, float time) {
         int base = look.hitboxColor();
         float r = (base >> 16 & 0xFF) / 255.0f;
         float g = (base >> 8 & 0xFF) / 255.0f;
@@ -226,30 +283,30 @@ final class Style2BlockOutline {
         int fill = rgba(unit(r * 0.40f), unit(g * 0.40f), unit(b * 0.40f), (int) ((int) look.fillAlpha() * 0.45f));
         float pulse = 0.80f + 0.20f * (float) Math.sin(time * 2.0f);
         int edge = rgba(unit(r * pulse), unit(g * pulse), unit(b * pulse), (int) look.lineAlpha());
-        VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.GLOW_QUADS);
+        VertexConsumer quads = context.buffers().getBuffer(paint.quads());
         for (Box box : shown) {
             faces(quads, m, box, camera, fill);
         }
-        VertexConsumer lines = context.buffers().getBuffer(WorldPipelines.GLOW_LINES);
+        VertexConsumer lines = context.buffers().getBuffer(paint.lines());
         for (Box box : shown) {
             edges(lines, m, box, camera, edge);
         }
     }
 
     /** The theme painted into the boxes, then bright edges pulsing in the theme's accent. */
-    private static void shader(WorldRender.Context context, Matrix4f m, Vec3 camera, List<Box> shown, Look look, float time) {
+    private static void shader(WorldRender.Context context, Paint paint, Matrix4f m, Vec3 camera, List<Box> shown, Look look, float time) {
         Style2ShaderTheme theme = look.theme();
         int tint = look.shaderColor() | 0xFF000000;
         boolean pulseTheme = theme.pulse();
         int primary = Style2ShaderTheme.mixColors(theme.primary(), tint, pulseTheme ? 0.18f : 0.28f);
         int accent = Style2ShaderTheme.mixColors(theme.accent(), tint, pulseTheme ? 0.24f : 0.16f);
-        Cosmos.begin();
-        VertexConsumer white = context.buffers().getBuffer(Cosmos.MASK_FILL);
+        paint.begin();
+        VertexConsumer white = context.buffers().getBuffer(paint.mask());
         for (Box box : shown) {
             faces(white, m, box, camera, 0xFFFFFFFF);
         }
-        context.flush(Cosmos.MASK_FILL);
-        Cosmos.end(new Cosmos.Look(theme.index(), primary, accent, look.starAmount() / 4.0f * theme.density(),
+        context.flush(paint.mask());
+        paint.end(new Cosmos.Look(theme.index(), primary, accent, look.starAmount() / 4.0f * theme.density(),
             look.speed() * 0.3f * theme.speed(), 0.8f * theme.intensity(), 0.3f * theme.edge(), theme.pattern(),
             theme.sparkle(), theme.starMix(), pulseTheme ? look.pulseAlpha() : 1.0f, pulseTheme,
             unit(look.fillAlpha() / 255.0f)));
@@ -259,7 +316,7 @@ final class Style2BlockOutline {
         float b = (accent & 0xFF) / 255.0f;
         int edge = rgba(unit(r * 1.08f + 0.10f * edgePulse), unit(g * 0.92f + 0.04f * edgePulse),
             unit(b * 1.12f + 0.16f * edgePulse), (int) ((int) look.lineAlpha() * edgePulse));
-        VertexConsumer lines = context.buffers().getBuffer(WorldPipelines.GLOW_LINES);
+        VertexConsumer lines = context.buffers().getBuffer(paint.lines());
         for (Box box : shown) {
             edges(lines, m, box, camera, edge);
         }

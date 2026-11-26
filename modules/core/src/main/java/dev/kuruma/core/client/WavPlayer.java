@@ -19,88 +19,84 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Plays WAV sounds on the system's audio lines, as style 2 does: each on a clip of its own,
- * its master gain set to 20·log10(volume/100) dB (the line's least gain for 0), on up to eight
- * background threads with 24 waiting, the oldest waiting dropped when more come.
- */
+/** Plays overlapping WAV sounds and bounds the waiting queue during bursts of UI events. */
 final class WavPlayer {
-
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/sounds");
+    private static final int VOICES = 8;
+    private static final int WAITING_SOUNDS = 24;
 
-    private final ThreadPoolExecutor executor = new ThreadPoolExecutor(8, 8, 0L, TimeUnit.MILLISECONDS,
-        new ArrayBlockingQueue<>(24), runnable -> {
-            Thread thread = new Thread(runnable, "Kuruma-WavPlayer");
-            thread.setDaemon(true);
-            return thread;
-        }, new ThreadPoolExecutor.DiscardOldestPolicy());
+    private final ThreadPoolExecutor worker = new ThreadPoolExecutor(VOICES, VOICES, 0, TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(WAITING_SOUNDS), Thread.ofPlatform().name("Kuruma-WavPlayer").daemon().factory(),
+        new ThreadPoolExecutor.DiscardOldestPolicy());
 
     void playResource(String name, float volumePercent) {
-        String path = "/assets/kuruma/wav/" + name + ".wav";
-        submit(() -> {
-            try (InputStream stream = WavPlayer.class.getResourceAsStream(path)) {
-                if (stream == null) {
-                    LOGGER.warn("Sound resource not found: {}", path);
-                    return;
-                }
-                play(stream, volumePercent);
-            } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException e) {
-                LOGGER.warn("Failed to play sound {}", path, e);
+        String location = "/assets/kuruma/wav/" + name + ".wav";
+        enqueue(location, volumePercent, () -> {
+            InputStream stream = WavPlayer.class.getResourceAsStream(location);
+            if (stream == null) {
+                LOGGER.warn("Sound resource not found: {}", location);
             }
+            return stream;
         });
     }
 
     void playFile(Path file, float volumePercent) {
-        submit(() -> {
-            if (!Files.isRegularFile(file)) {
-                return;
-            }
-            try (InputStream stream = Files.newInputStream(file)) {
-                play(stream, volumePercent);
-            } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException e) {
-                LOGGER.warn("Failed to play sound {}", file, e);
-            }
-        });
+        enqueue(file, volumePercent, () -> Files.isRegularFile(file) ? Files.newInputStream(file) : null);
     }
 
-    private void submit(Runnable task) {
+    private void enqueue(Object location, float volume, SoundSource source) {
+        Runnable sound = () -> {
+            try (InputStream stream = source.open()) {
+                if (stream != null) {
+                    try (var input = new BufferedInputStream(stream);
+                         var audio = AudioSystem.getAudioInputStream(input)) {
+                        startClip(audio, volume);
+                    }
+                }
+            } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException failure) {
+                LOGGER.warn("Failed to play sound {}", location, failure);
+            }
+        };
         try {
-            executor.execute(task);
-        } catch (RejectedExecutionException e) {
+            worker.execute(sound);
+        } catch (RejectedExecutionException full) {
             LOGGER.debug("Dropped a queued sound");
         }
     }
 
-    private static void play(InputStream raw, float volumePercent)
-        throws IOException, UnsupportedAudioFileException, LineUnavailableException {
-        try (BufferedInputStream buffered = new BufferedInputStream(raw);
-             AudioInputStream audio = AudioSystem.getAudioInputStream(buffered)) {
-            Clip clip = AudioSystem.getClip();
-            boolean started = false;
-            try {
-                clip.open(audio);
-                if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                    float volume = Math.max(0f, Math.min(100f, volumePercent));
-                    if (volume == 0f) {
-                        gain.setValue(gain.getMinimum());
-                    } else {
-                        float db = (float) (20.0 * Math.log10(volume / 100.0));
-                        gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), db)));
-                    }
-                }
-                clip.addLineListener(event -> {
-                    if (event.getType() == LineEvent.Type.STOP) {
-                        clip.close();
-                    }
-                });
-                clip.start();
-                started = true;
-            } finally {
-                if (!started) {
+    private static void startClip(AudioInputStream audio, float volume) throws IOException, LineUnavailableException {
+        Clip clip = AudioSystem.getClip();
+        boolean playing = false;
+        try {
+            clip.open(audio);
+            setGain(clip, volume);
+            clip.addLineListener(event -> {
+                if (LineEvent.Type.STOP.equals(event.getType())) {
                     clip.close();
                 }
+            });
+            clip.start();
+            playing = true;
+        } finally {
+            if (!playing) {
+                clip.close();
             }
         }
+    }
+
+    private static void setGain(Clip clip, float volume) {
+        var control = FloatControl.Type.MASTER_GAIN;
+        if (clip.isControlSupported(control)) {
+            FloatControl gain = (FloatControl) clip.getControl(control);
+            float percent = Math.clamp(volume, 0f, 100f);
+            float decibels = percent == 0f ? gain.getMinimum()
+                : Math.clamp((float) (20.0 * Math.log10(percent / 100.0)), gain.getMinimum(), gain.getMaximum());
+            gain.setValue(decibels);
+        }
+    }
+
+    @FunctionalInterface
+    private interface SoundSource {
+        InputStream open() throws IOException;
     }
 }

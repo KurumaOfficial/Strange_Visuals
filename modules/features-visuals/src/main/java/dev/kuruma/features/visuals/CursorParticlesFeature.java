@@ -13,41 +13,45 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.render.Draw;
-import java.util.ArrayDeque;
-import java.util.Iterator;
+import java.awt.Color;
+import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/**
- * Style 2's Cursor Particles: in every screen, moving the mouse leaves round dots along its
- * path that drift, fade in quickly and out slowly, and shrink. Their colour is the chosen one, a
- * rainbow, or - by default - a shader theme's two colours waving over time and place.
- */
+/** Samples the path between cursor positions and draws dots that drift along it. */
 public final class CursorParticlesFeature extends Feature implements ScreenOverlay {
-
-    private static final class Particle {
+    private static final class Dot {
+        final long start;
+        final long duration;
+        final float tintPhase;
         float x;
         float y;
-        float vx;
-        float vy;
-        final float seed;
-        final long born;
-        final long life;
+        float dx;
+        float dy;
 
-        Particle(float x, float y, long now, long life) {
-            ThreadLocalRandom random = ThreadLocalRandom.current();
+        Dot(RandomGenerator random, long now, long life, float x, float y) {
+            tintPhase = random.nextFloat();
+            dx = 0.46f * (random.nextFloat() - 0.5f);
+            dy = 0.46f * (random.nextFloat() - 0.5f);
+            start = now;
+            duration = Math.max(1L, life + random.nextLong(-90L, 90L));
             this.x = x;
             this.y = y;
-            this.seed = random.nextFloat();
-            this.vx = (random.nextFloat() - 0.5f) * 0.46f;
-            this.vy = (random.nextFloat() - 0.5f) * 0.46f;
-            this.born = now;
-            this.life = Math.max(1L, life + random.nextLong(-90L, 90L));
         }
 
-        float progress(long now) {
-            return Math.max(0, Math.min(1, (now - born) / (float) life));
+        void drift(float seconds, float speed) {
+            dx *= 0.985f;
+            dy *= 0.985f;
+            x += dx * seconds * 60 * speed;
+            y += dy * seconds * 60 * speed;
+        }
+
+        float age(long now) {
+            return Math.clamp((now - start) / (float) duration, 0f, 1f);
         }
     }
 
@@ -58,15 +62,23 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
     private final FloatSetting speed = settings().floating("speed", 1.0f, 0.3f, 3.0f);
     private final BooleanSetting rainbow = settings().bool("rainbow", false);
     private final BooleanSetting shaderColors = settings().bool("shadercolors", true);
-    private final EnumSetting<Style2ShaderTheme> shaderTheme =
-        settings().when(() -> shaderColors.get()).enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().when(shaderColors::get)
+        .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
     private final ColorSetting color = settings().color("color", 0xFF8CD2FF);
 
-    private final ArrayDeque<Particle> particles = new ArrayDeque<>();
+    interface Dots {
+        void dot(GuiGraphics graphics, float x, float y, float width, float height, float radius, float smoothness, int color);
+    }
+
+    LongSupplier clock = System::currentTimeMillis;
+    Supplier<RandomGenerator> randomness = ThreadLocalRandom::current;
+    Dots dots = Draw::insetRect;
+
+    private final ArrayList<Dot> trail = new ArrayList<>();
     private Overrides overrides;
-    private float lastX = Float.NaN;
-    private float lastY = Float.NaN;
-    private long lastFrame;
+    private float previousX = Float.NaN;
+    private float previousY = Float.NaN;
+    private long previousFrame;
 
     public CursorParticlesFeature() {
         super("cursorparticles", FeatureCategory.HUD);
@@ -82,8 +94,8 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
     public void onDisable(ServiceRegistry services) {
         if (overrides != null) {
             overrides.clear(OverrideSlots.SCREEN_OVERLAY);
+            overrides = null;
         }
-        overrides = null;
         reset();
     }
 
@@ -95,78 +107,92 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
     }
 
     private void reset() {
-        particles.clear();
-        lastX = Float.NaN;
-        lastY = Float.NaN;
-        lastFrame = 0;
+        trail.clear();
+        previousX = Float.NaN;
+        previousY = Float.NaN;
+        previousFrame = 0;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY) {
-        Minecraft minecraft = Minecraft.getInstance();
-        var window = minecraft.getWindow();
-        if (window.getScreenWidth() <= 0 || window.getScreenHeight() <= 0) {
-            return;
+        Minecraft game = Minecraft.getInstance();
+        var window = game.getWindow();
+        int screenWidth = window.getScreenWidth();
+        int screenHeight = window.getScreenHeight();
+        if (screenWidth > 0 && screenHeight > 0) {
+            frame(graphics,
+                (float) (game.mouseHandler.xpos() * window.getGuiScaledWidth() / screenWidth),
+                (float) (game.mouseHandler.ypos() * window.getGuiScaledHeight() / screenHeight));
         }
-        // The exact cursor in GUI units, not rounded to whole units.
-        float x = (float) (minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-        float y = (float) (minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
-        long now = System.currentTimeMillis();
-        float dt = lastFrame <= 0 ? 1 / 60f : Math.max(0.001f, Math.min(0.08f, (now - lastFrame) / 1000f));
-        lastFrame = now;
-        spawn(x, y, now);
-        float scale = speed.get();
-        for (Iterator<Particle> it = particles.iterator(); it.hasNext(); ) {
-            Particle particle = it.next();
-            particle.vx *= 0.985f;
-            particle.vy *= 0.985f;
-            particle.x += particle.vx * dt * 60 * scale;
-            particle.y += particle.vy * dt * 60 * scale;
-            if (particle.progress(now) >= 1) {
-                it.remove();
+    }
+
+    void frame(GuiGraphics graphics, float x, float y) {
+        long now = clock.getAsLong();
+        float seconds = previousFrame > 0 ? Math.clamp((now - previousFrame) / 1000f, 0.001f, 0.08f) : 1 / 60f;
+        previousFrame = now;
+        addAlongPath(now, x, y);
+        advance(now, seconds);
+        for (Dot dot : trail) {
+            draw(graphics, dot, now);
+        }
+        previousX = x;
+        previousY = y;
+    }
+
+    private void addAlongPath(long now, float x, float y) {
+        if (!Float.isNaN(previousX)) {
+            float width = x - previousX;
+            float height = y - previousY;
+            float length = (float) Math.sqrt(width * width + height * height);
+            if (length < 0.15f) {
+                return;
+            }
+            int samples = Math.clamp((int) Math.floor(length * spawnRate.get() * 0.18f), 1, 14);
+            for (int n = 1; n <= samples; n++) {
+                float fraction = n / (samples + 1f);
+                trail.add(new Dot(randomness.get(), now, lifetime.get(),
+                    previousX + width * fraction, previousY + height * fraction));
+            }
+            discard(0, trail.size() - limit.get());
+        }
+    }
+
+    private void advance(long now, float seconds) {
+        int alive = 0;
+        float driftSpeed = speed.get();
+        for (int index = 0; index < trail.size(); index++) {
+            Dot dot = trail.get(index);
+            dot.drift(seconds, driftSpeed);
+            if (dot.age(now) < 1f) {
+                trail.set(alive++, dot);
             }
         }
-        for (Particle particle : particles) {
-            float progress = particle.progress(now);
-            float fadeIn = Math.min(1, progress / 0.2f);
-            float fadeOut = 1 - progress;
-            int alpha = Math.max(0, Math.min(255, (int) (255 * fadeIn * fadeOut * fadeOut)));
-            float drawSize = size.get() * (0.8f + 0.35f * (1 - progress));
-            int rgb = colorOf(now, particle);
-            Draw.insetRect(graphics, particle.x - drawSize / 2, particle.y - drawSize / 2, drawSize, drawSize, drawSize / 2, 1,
-                alpha << 24 | rgb & 0xFFFFFF);
-        }
-        lastX = x;
-        lastY = y;
+        discard(alive, trail.size());
     }
 
-    private void spawn(float x, float y, long now) {
-        if (Float.isNaN(lastX)) {
-            return;
-        }
-        float dx = x - lastX;
-        float dy = y - lastY;
-        float distance = (float) Math.sqrt(dx * dx + dy * dy);
-        if (distance < 0.15f) {
-            return;
-        }
-        int count = Math.max(1, Math.min(14, (int) Math.floor(distance * spawnRate.get() * 0.18f)));
-        for (int i = 0; i < count; i++) {
-            float t = (i + 1f) / (count + 1f);
-            particles.addLast(new Particle(lastX + dx * t, lastY + dy * t, now, lifetime.get()));
-        }
-        while (particles.size() > limit.get()) {
-            particles.removeFirst();
+    private void discard(int from, int to) {
+        if (from < to) {
+            trail.subList(from, to).clear();
         }
     }
 
-    private int colorOf(long now, Particle particle) {
+    private void draw(GuiGraphics graphics, Dot dot, long now) {
+        float age = dot.age(now);
+        float remaining = 1f - age;
+        float diameter = size.get() * (0.8f + 0.35f * remaining);
+        float radius = diameter / 2f;
+        int opacity = Math.clamp((int) (255 * Math.min(1f, age / 0.2f) * remaining * remaining), 0, 255);
+        dots.dot(graphics, dot.x - radius, dot.y - radius, diameter, diameter, radius, 1, opacity << 24 | tint(dot, now) & 0xFFFFFF);
+    }
+
+    private int tint(Dot dot, long now) {
         if (shaderColors.get()) {
-            return shaderTheme.value().color(now, now * 0.0022 + particle.seed * 6.3 + particle.x * 0.02 + particle.y * 0.01);
+            double phase = now * 0.0022 + dot.tintPhase * 6.3 + dot.x * 0.02 + dot.y * 0.01;
+            return shaderTheme.value().color(now, phase);
         }
         if (rainbow.get()) {
-            float hue = (float) ((now * 0.00025 + particle.seed * 0.35) % 1.0);
-            return java.awt.Color.HSBtoRGB(hue, 0.86f, 1.0f);
+            float hue = (float) ((now * 0.00025 + dot.tintPhase * 0.35) % 1.0);
+            return Color.HSBtoRGB(hue, 0.86f, 1f);
         }
         return color.get();
     }

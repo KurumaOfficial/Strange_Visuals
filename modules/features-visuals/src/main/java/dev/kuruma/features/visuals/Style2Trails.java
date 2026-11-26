@@ -13,11 +13,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -43,21 +47,24 @@ final class Style2Trails {
 
     private static final String DIR = "/assets/kuruma/textures/trails/style2/";
     private static final WorldTexture BLOOM = WorldTexture.classpath("/assets/kuruma/textures/cubes/dashbloom.png");
-    private static final List<Frame> SINGLE = new ArrayList<>();
-    private static final List<List<Frame>> ANIMATED = new ArrayList<>();
+    private static final List<Frame> SINGLE = frames(DIR, 21);
+    private static final List<List<Frame>> ANIMATED = animations();
 
-    static {
-        for (int i = 1; i <= 21; i++) {
-            SINGLE.add(new Frame(DIR + "dashcubic" + i + ".png"));
+    private static List<List<Frame>> animations() {
+        int[] sizes = {11, 23, 32, 16, 32};
+        List<List<Frame>> animation = new ArrayList<>(sizes.length);
+        for (int index = 0; index < sizes.length; index++) {
+            animation.add(frames(DIR + "group" + (index + 1) + "/", sizes[index]));
         }
-        int[] groups = {11, 23, 32, 16, 32};
-        for (int group = 0; group < groups.length; group++) {
-            List<Frame> frames = new ArrayList<>();
-            for (int i = 1; i <= groups[group]; i++) {
-                frames.add(new Frame(DIR + "group" + (group + 1) + "/dashcubic" + i + ".png"));
-            }
-            ANIMATED.add(frames);
+        return animation;
+    }
+
+    private static List<Frame> frames(String directory, int count) {
+        List<Frame> frames = new ArrayList<>(count);
+        for (int frame = 1; frame <= count; frame++) {
+            frames.add(new Frame(directory + "dashcubic" + frame + ".png"));
         }
+        return frames;
     }
 
     /** One picture and its size in pixels, read from the PNG header. */
@@ -85,7 +92,128 @@ final class Style2Trails {
         }
     }
 
-    private final Random random = new Random();
+    /** Test seams (ADR-0133): the clock, both random sources, the player, the camera and the textures. */
+    interface Mover {
+        /** Whether there is a player in a world. */
+        boolean present();
+
+        double x();
+
+        double y();
+
+        double z();
+
+        double xo();
+
+        double yo();
+
+        double zo();
+
+        float height();
+
+        boolean swimming();
+
+        double horizontalSpeedSq();
+
+        Vec3 position(float partialTick);
+
+        boolean firstPerson();
+
+        Quaternionf cameraRotation();
+
+        /** The texture added onto the scene, depth tested; {@code null} when it cannot be loaded. */
+        RenderType additive(WorldTexture texture);
+
+        /** The strip's render types: glowing quads and wide lines, drawn over everything or depth tested. */
+        default RenderType quads(boolean through) {
+            return through ? WorldPipelines.GLOW_QUADS_THROUGH : WorldPipelines.GLOW_QUADS;
+        }
+
+        default RenderType wideLines(boolean through) {
+            return through ? WorldPipelines.GLOW_WIDE_LINES_THROUGH : WorldPipelines.GLOW_WIDE_LINES;
+        }
+    }
+
+    private static final Mover GAME = new Mover() {
+        private static LocalPlayer player() {
+            return Minecraft.getInstance().player;
+        }
+
+        @Override
+        public boolean present() {
+            return player() != null && Minecraft.getInstance().level != null;
+        }
+
+        @Override
+        public double x() {
+            return player().getX();
+        }
+
+        @Override
+        public double y() {
+            return player().getY();
+        }
+
+        @Override
+        public double z() {
+            return player().getZ();
+        }
+
+        @Override
+        public double xo() {
+            return player().xo;
+        }
+
+        @Override
+        public double yo() {
+            return player().yo;
+        }
+
+        @Override
+        public double zo() {
+            return player().zo;
+        }
+
+        @Override
+        public float height() {
+            return player().getBbHeight();
+        }
+
+        @Override
+        public boolean swimming() {
+            return player().isSwimming();
+        }
+
+        @Override
+        public double horizontalSpeedSq() {
+            return player().getDeltaMovement().horizontalDistanceSqr();
+        }
+
+        @Override
+        public Vec3 position(float partialTick) {
+            return player().getPosition(partialTick);
+        }
+
+        @Override
+        public boolean firstPerson() {
+            return Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        }
+
+        @Override
+        public Quaternionf cameraRotation() {
+            return Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
+        }
+
+        @Override
+        public RenderType additive(WorldTexture texture) {
+            return texture.type(WorldPipelines.Blend.ADDITIVE, true);
+        }
+    };
+
+    private final LongSupplier millis;
+    private final Random random;
+    private final Supplier<RandomGenerator> scatter;
+    private final Mover game;
     private final List<Cubic> cubics = new ArrayList<>();
     private boolean hasPrevious;
     private double smoothX;
@@ -102,6 +230,17 @@ final class Style2Trails {
     private Vec3 lastPosition;
     private Vec3 lastDirection;
     private long lastSample;
+
+    Style2Trails() {
+        this(System::currentTimeMillis, new Random(), ThreadLocalRandom::current, GAME);
+    }
+
+    Style2Trails(LongSupplier millis, Random random, Supplier<RandomGenerator> scatter, Mover game) {
+        this.millis = millis;
+        this.random = random;
+        this.scatter = scatter;
+        this.game = game;
+    }
 
     void reset() {
         cubics.clear();
@@ -164,25 +303,24 @@ final class Style2Trails {
     }
 
     void tick(Look look) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null) {
+        Mover player = game;
+        if (!player.present()) {
             reset();
             return;
         }
-        long now = System.currentTimeMillis();
+        long now = millis.getAsLong();
         lighting(look.lighting(), now);
         cubics.removeIf(cubic -> cubic.dead(now));
         if (!hasPrevious) {
-            smoothX = player.getX();
-            smoothY = player.getY();
-            smoothZ = player.getZ();
+            smoothX = player.x();
+            smoothY = player.y();
+            smoothZ = player.z();
             hasPrevious = true;
             return;
         }
-        smoothX += (player.getX() - smoothX) * look.smoothing();
-        smoothY += (player.getY() - smoothY) * look.smoothing();
-        smoothZ += (player.getZ() - smoothZ) * look.smoothing();
+        smoothX += (player.x() - smoothX) * look.smoothing();
+        smoothY += (player.y() - smoothY) * look.smoothing();
+        smoothZ += (player.z() - smoothZ) * look.smoothing();
         if (look.mode() == Mode.STRIP) {
             trim(now, look);
         } else {
@@ -190,10 +328,10 @@ final class Style2Trails {
         }
     }
 
-    private void spawn(LocalPlayer player, Look look, long now) {
-        double dx = player.getX() - smoothX;
-        double dy = player.getY() - smoothY;
-        double dz = player.getZ() - smoothZ;
+    private void spawn(Mover player, Look look, long now) {
+        double dx = player.x() - smoothX;
+        double dy = player.y() - smoothY;
+        double dz = player.z() - smoothZ;
         double speedSq = dx * dx + dz * dz;
         if (speedSq < 0.0064) {
             return;
@@ -225,18 +363,18 @@ final class Style2Trails {
         final Frame single;
         final long animation;
 
-        Cubic(LocalPlayer player, float offset, int life, int color, Look look, long now) {
+        Cubic(Mover player, float offset, int life, int color, Look look, long now) {
             this.born = now;
             this.life = life;
             this.color = color;
-            ThreadLocalRandom r = ThreadLocalRandom.current();
-            double mx = player.getX() - player.xo;
-            double my = player.getY() - player.yo;
-            double mz = player.getZ() - player.zo;
-            double height = player.getBbHeight() / (player.isSwimming() ? 2.4 : 1.0);
-            x = player.xo - mx * offset + r.nextDouble(-0.0875, 0.0875);
-            y = player.yo - my * offset + (height / 3.0 + height / 4.0 * r.nextDouble(0.0, 1.0) * 0.7);
-            z = player.zo - mz * offset + r.nextDouble(-0.0875, 0.0875);
+            RandomGenerator r = scatter.get();
+            double mx = player.x() - player.xo();
+            double my = player.y() - player.yo();
+            double mz = player.z() - player.zo();
+            double height = player.height() / (player.swimming() ? 2.4 : 1.0);
+            x = player.xo() - mx * offset + r.nextDouble(-0.0875, 0.0875);
+            y = player.yo() - my * offset + (height / 3.0 + height / 4.0 * r.nextDouble(0.0, 1.0) * 0.7);
+            z = player.zo() - mz * offset + r.nextDouble(-0.0875, 0.0875);
             // As the reference: three in five are animated, from a random group.
             if (random.nextInt(100) > 40) {
                 frames = ANIMATED.get(random.nextInt(ANIMATED.size()));
@@ -290,13 +428,12 @@ final class Style2Trails {
     }
 
     void render(WorldRender.Context context, Look look) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null) {
+        Mover player = game;
+        if (!player.present()) {
             return;
         }
-        long now = System.currentTimeMillis();
-        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+        long now = millis.getAsLong();
+        boolean firstPerson = player.firstPerson();
         if (look.mode() == Mode.STRIP) {
             Vec3 base = sample(player, context.partialTick());
             update(player, look, now, base);
@@ -309,13 +446,13 @@ final class Style2Trails {
             return;
         }
         Vec3 camera = context.camera();
-        var rotation = minecraft.gameRenderer.getMainCamera().rotation();
+        var rotation = player.cameraRotation();
         PoseStack pose = context.pose();
         // The pictures first, then their blooms, as the reference.
         for (Cubic cubic : cubics) {
             float alpha = cubic.alpha(now);
             Frame frame = cubic.frame(now);
-            RenderType type = frame == null ? null : frame.texture.type(WorldPipelines.Blend.ADDITIVE, true);
+            RenderType type = frame == null ? null : game.additive(frame.texture);
             if (alpha < 0.01f || type == null) {
                 continue;
             }
@@ -330,7 +467,7 @@ final class Style2Trails {
                 multAlpha(multDark(cubic.color, alpha), alpha));
             pose.popPose();
         }
-        RenderType bloom = BLOOM.type(WorldPipelines.Blend.ADDITIVE, true);
+        RenderType bloom = game.additive(BLOOM);
         if (bloom == null || look.skipBloom()) {
             return;
         }
@@ -381,16 +518,19 @@ final class Style2Trails {
 
     private static final class Segment {
         final List<Point> points = new ArrayList<>();
+
+        Segment(Vec3 start, long time, int tint) {
+            points.add(new Point(start, time, tint));
+        }
     }
 
-    private static Vec3 sample(LocalPlayer player, float partial) {
-        Vec3 at = player.getPosition(partial);
+    private static Vec3 sample(Mover player, float partial) {
+        Vec3 at = player.position(partial);
         return new Vec3(at.x, at.y + BASE_OFFSET, at.z);
     }
 
     private void begin(Vec3 start, long time, int color, boolean resetSampling) {
-        Segment segment = new Segment();
-        segment.points.add(new Point(start, time, color));
+        Segment segment = new Segment(start, time, color);
         segments.add(segment);
         active = segment;
         lastDirection = null;
@@ -401,152 +541,159 @@ final class Style2Trails {
     }
 
     private void trim(long now, Look look) {
-        long maxAge = (long) (look.stripLifetime() * 1000L);
-        for (int i = segments.size() - 1; i >= 0; i--) {
-            Segment segment = segments.get(i);
-            segment.points.removeIf(point -> now - point.time() >= maxAge);
-            if (segment.points.isEmpty()) {
-                if (segment == active) {
-                    active = null;
-                }
-                segments.remove(i);
-            }
+        long lifetime = (long) (1_000 * look.stripLifetime());
+        segments.removeIf(segment -> removeExpired(segment, now, lifetime));
+    }
+
+    private boolean removeExpired(Segment segment, long now, long lifetime) {
+        segment.points.removeIf(sample -> now - sample.time() >= lifetime);
+        if (!segment.points.isEmpty()) {
+            return false;
         }
+        if (segment == active) {
+            active = null;
+        }
+        return true;
     }
 
     private boolean split(Vec3 position, Vec3 direction) {
-        if (direction == null || segments.isEmpty()) {
+        if (direction == null || lastDirection != null && direction.dot(lastDirection) > SPLIT_DOT) {
             return false;
         }
-        if (lastDirection != null && direction.dot(lastDirection) > SPLIT_DOT) {
-            return false;
-        }
+
         for (Segment segment : segments) {
-            int limit = segment == active ? Math.max(0, segment.points.size() - RECENT_SKIP) : segment.points.size();
-            for (int i = 0; i < limit; i++) {
-                if (segment.points.get(i).at().distanceToSqr(position) <= RETRACE_RADIUS_SQ) {
-                    return true;
-                }
+            int oldPoints = segment.points.size();
+            if (segment == active) {
+                oldPoints -= RECENT_SKIP;
+            }
+            if (crosses(segment.points, oldPoints, position)) {
+                return true;
             }
         }
         return false;
     }
 
-    private void update(LocalPlayer player, Look look, long now, Vec3 position) {
-        trim(now, look);
-        double speedSq = player.getDeltaMovement().horizontalDistanceSqr();
-        if (lastPosition == null) {
-            begin(position, now, color(look, now), true);
-            return;
+    private static boolean crosses(List<Point> points, int count, Vec3 position) {
+        for (int i = 0; i < count; i++) {
+            if (points.get(i).at().distanceToSqr(position) <= RETRACE_RADIUS_SQ) {
+                return true;
+            }
         }
-        double distance = lastPosition.distanceTo(position);
+        return false;
+    }
+
+    private void update(Mover player, Look look, long now, Vec3 position) {
+        trim(now, look);
+        double speedSq = player.horizontalSpeedSq();
+        double distance = lastPosition == null ? Double.POSITIVE_INFINITY : lastPosition.distanceTo(position);
         if (distance > 6.0) {
             begin(position, now, color(look, now), true);
             return;
         }
+
         long elapsed = now - lastSample;
-        boolean movedEnough = distance >= SAMPLE_DISTANCE;
-        boolean keepSampling = speedSq > 0.00002 && elapsed >= MIN_INTERVAL && distance >= MIN_DISTANCE;
-        if (!movedEnough && !keepSampling) {
+        boolean regularlyMoving = elapsed >= MIN_INTERVAL && distance >= MIN_DISTANCE && speedSq > 0.00002;
+        if (!(distance >= SAMPLE_DISTANCE || regularlyMoving)) {
             return;
         }
+
         Vec3 delta = position.subtract(lastPosition);
         Vec3 direction = delta.lengthSqr() > 1.0E-6 ? delta.normalize() : lastDirection;
         int color = color(look, now);
         if (elapsed > 400L || split(position, direction)) {
             begin(position, now, color, true);
         }
-        int steps = Math.max(1, Math.min(32, (int) Math.ceil(distance / SAMPLE_DISTANCE)));
         if (active == null || !segments.contains(active)) {
             begin(lastPosition, now, color(look, now), false);
         }
-        Segment target = active;
-        for (int i = 1; i <= steps; i++) {
-            double t = i / (double) steps;
-            Vec3 point = lastPosition.add(position.subtract(lastPosition).scale(t));
-            if (!target.points.isEmpty()
-                && target.points.get(target.points.size() - 1).at().distanceToSqr(point) < MIN_DISTANCE * MIN_DISTANCE) {
-                continue;
-            }
-            long time = now - (steps - i) * Math.max(1L, elapsed) / steps;
-            target.points.add(new Point(point, time, color));
-        }
+
+        int slices = Math.clamp((int) Math.ceil(distance / SAMPLE_DISTANCE), 1, 32);
+        appendSamples(position, now, Math.max(1L, elapsed), color, slices);
         shorten(look);
         lastPosition = position;
         lastDirection = direction;
         lastSample = now;
     }
 
-    /** Keeps the newest part of the active segment no longer than the chosen length. */
-    private void shorten(Look look) {
-        if (active == null || active.points.size() < 2) {
-            return;
-        }
-        double max = Math.max(3.0, look.stripLength());
-        double total = 0;
-        List<Point> points = active.points;
-        for (int i = points.size() - 1; i > 0; i--) {
-            total += points.get(i).at().distanceTo(points.get(i - 1).at());
-            if (total > max) {
-                int keepFrom = Math.max(0, i - 1);
-                if (keepFrom > 0) {
-                    points.subList(0, keepFrom).clear();
-                }
-                break;
+    private void appendSamples(Vec3 position, long now, long elapsed, int tint, int count) {
+        List<Point> vertices = active.points;
+        Vec3 step = position.subtract(lastPosition);
+        for (int i = 1; i <= count; i++) {
+            Vec3 point = lastPosition.add(step.scale(i / (double) count));
+            if (vertices.isEmpty() || !(vertices.getLast().at().distanceToSqr(point) < MIN_DISTANCE * MIN_DISTANCE)) {
+                long age = (count - i) * elapsed / count;
+                vertices.add(new Point(point, now - age, tint));
             }
         }
     }
 
-    /** Faded at both ends of the path and with age, a little stronger in the middle. */
+    private void shorten(Look look) {
+        if (active == null) {
+            return;
+        }
+        List<Point> vertices = active.points;
+        double remaining = Math.max(3.0, look.stripLength());
+        double length = 0;
+        int kept = vertices.size() - 1;
+        while (kept > 0) {
+            length += vertices.get(kept).at().distanceTo(vertices.get(kept - 1).at());
+            kept--;
+            if (length > remaining) {
+                vertices.subList(0, kept).clear();
+                return;
+            }
+        }
+    }
+
     private static float alpha(int index, int count, long age, long maxAge, float max) {
-        float path = count <= 1 ? 1.0f : index / (float) (count - 1);
-        float tail = Math.max(0, Math.min(1, path / 0.18f));
-        float tailFade = tail * tail * (3.0f - 2.0f * tail);
-        float head = Math.max(0, Math.min(1, (1.0f - path) / 0.24f));
-        float headFade = head * head * (3.0f - 2.0f * head);
-        float middle = 0.88f + 0.12f * (1.0f - Math.abs(path - 0.5f) * 2.0f);
-        float aged = Math.max(0, Math.min(1, age / (float) maxAge));
-        float ageFade = 1.0f - aged * aged * (1.0f + 0.35f * aged);
-        return max * Math.min(tailFade, headFade) * ageFade * middle;
+        float point = count <= 1 ? 1f : index / (float) (count - 1);
+        float entry = shape(Math.clamp(point / 0.18f, 0f, 1f));
+        float exit = shape(Math.clamp((1f - point) / 0.24f, 0f, 1f));
+        float center = 0.88f + 0.12f * (1f - Math.abs(point - 0.5f) * 2f);
+        float phase = Math.clamp(age / (float) maxAge, 0f, 1f);
+        float visible = 1f - phase * phase * (1f + 0.35f * phase);
+        return max * Math.min(entry, exit) * visible * center;
+    }
+
+    private static float shape(float value) {
+        return value * value * (3f - 2f * value);
     }
 
     private static int withAlpha(int color, float alpha) {
         return (int) Math.max(0, Math.min(255, alpha * 255.0f)) << 24 | color & 0xFFFFFF;
     }
 
-    private void strip(WorldRender.Context context, LocalPlayer player, Look look, long now, Vec3 base) {
+    private void strip(WorldRender.Context context, Mover player, Look look, long now, Vec3 base) {
         if (segments.isEmpty()) {
             return;
         }
         float max = look.stripAlpha() / 100f;
         long maxAge = (long) (look.stripLifetime() * 1000L);
-        double body = Math.max(0.2, player.getBbHeight() * look.stripHeight() - TOP_INSET);
+        double body = Math.max(0.2, player.height() * look.stripHeight() - TOP_INSET);
         Vec3 camera = context.camera();
         PoseStack.Pose pose = context.pose().last();
-        int drawn = fill(context.buffers().getBuffer(WorldPipelines.GLOW_QUADS_THROUGH), pose.pose(), camera, base,
+        int drawn = fill(context.buffers().getBuffer(game.quads(true)), pose.pose(), camera, base,
             now, maxAge, max, body, 0.34f);
         if (drawn == 0) {
             return;
         }
-        fill(context.buffers().getBuffer(WorldPipelines.GLOW_QUADS), pose.pose(), camera, base, now, maxAge, max, body, 0.2f);
+        fill(context.buffers().getBuffer(game.quads(false)), pose.pose(), camera, base, now, maxAge, max, body, 0.2f);
         if (look.outline()) {
-            edges(context.buffers().getBuffer(WorldPipelines.GLOW_WIDE_LINES_THROUGH), pose, camera, base, now, maxAge, max,
+            edges(context.buffers().getBuffer(game.wideLines(true)), pose, camera, base, now, maxAge, max,
                 body, 0.78f, GLOW_WIDTH);
-            edges(context.buffers().getBuffer(WorldPipelines.GLOW_WIDE_LINES), pose, camera, base, now, maxAge, max, body,
+            edges(context.buffers().getBuffer(game.wideLines(false)), pose, camera, base, now, maxAge, max, body,
                 0.62f, CORE_WIDTH);
         }
     }
 
-    /** Whether the piece from {@code from} to {@code to} of the active segment is too near the player to show. */
     private boolean hidden(Segment segment, Point from, Point to, Vec3 base) {
-        if (segment != active) {
-            return false;
-        }
-        double fx = from.at().x - base.x;
-        double fz = from.at().z - base.z;
-        double tx = to.at().x - base.x;
-        double tz = to.at().z - base.z;
-        return fx * fx + fz * fz < HIDE_RADIUS_SQ || tx * tx + tz * tz < HIDE_RADIUS_SQ;
+        return segment == active && (nearPlayer(from.at(), base) || nearPlayer(to.at(), base));
+    }
+
+    private static boolean nearPlayer(Vec3 point, Vec3 player) {
+        double x = point.x - player.x;
+        double z = point.z - player.z;
+        return x * x + z * z < HIDE_RADIUS_SQ;
     }
 
     private int fill(VertexConsumer buffer, Matrix4f m, Vec3 camera, Vec3 base, long now, long maxAge, float max, double body,
@@ -603,38 +750,45 @@ final class Style2Trails {
                        double body, float multiplier, float width) {
         for (Segment segment : segments) {
             List<Point> points = segment.points;
-            if (points.size() < 2) {
-                continue;
+            if (points.size() >= 2) {
+                drawEdges(lines, pose, camera, base, now, maxAge, max, body, multiplier, width, segment, points);
             }
-            Point first = null;
-            Point last = null;
-            int firstColor = 0;
-            int lastColor = 0;
-            for (int i = 1; i < points.size(); i++) {
-                Point from = points.get(i - 1);
-                Point to = points.get(i);
-                float fromAlpha = alpha(i - 1, points.size(), now - from.time(), maxAge, max);
-                float toAlpha = alpha(i, points.size(), now - to.time(), maxAge, max);
-                if (fromAlpha < 0.02f && toAlpha < 0.02f || hidden(segment, from, to, base)) {
-                    continue;
+        }
+    }
+
+    private void drawEdges(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera, Vec3 base, long now, long life, float max,
+                           double height, float multiplier, float width, Segment segment, List<Point> points) {
+        Point previous = points.getFirst();
+        Vec3 beginning = null;
+        Vec3 end = null;
+        int beginningColor = 0;
+        int endColor = 0;
+        float previousOpacity = alpha(0, points.size(), now - previous.time(), life, max);
+        for (int index = 1; index < points.size(); index++) {
+            Point current = points.get(index);
+            float opacity = alpha(index, points.size(), now - current.time(), life, max);
+            if (!((previousOpacity < 0.02f && opacity < 0.02f) || hidden(segment, previous, current, base))) {
+                Vec3 a = previous.at();
+                Vec3 b = current.at();
+                int aColor = withAlpha(previous.color(), Math.min(1f, previousOpacity * multiplier));
+                int bColor = withAlpha(current.color(), Math.min(1f, opacity * multiplier));
+                line(lines, pose, a, 0, b, 0, camera, aColor, bColor, width);
+                line(lines, pose, a, height, b, height, camera, aColor, bColor, width);
+                if (beginning == null) {
+                    beginning = a;
+                    beginningColor = aColor;
                 }
-                int fromColor = withAlpha(from.color(), Math.min(1.0f, fromAlpha * multiplier));
-                int toColor = withAlpha(to.color(), Math.min(1.0f, toAlpha * multiplier));
-                line(lines, pose, from.at(), 0, to.at(), 0, camera, fromColor, toColor, width);
-                line(lines, pose, from.at(), body, to.at(), body, camera, fromColor, toColor, width);
-                if (first == null) {
-                    first = from;
-                    firstColor = fromColor;
-                }
-                last = to;
-                lastColor = toColor;
+                end = b;
+                endColor = bColor;
             }
-            if (first != null) {
-                line(lines, pose, first.at(), 0, first.at(), body, camera, firstColor, firstColor, width);
-            }
-            if (last != null) {
-                line(lines, pose, last.at(), 0, last.at(), body, camera, lastColor, lastColor, width);
-            }
+            previous = current;
+            previousOpacity = opacity;
+        }
+        if (beginning != null) {
+            line(lines, pose, beginning, 0, beginning, height, camera, beginningColor, beginningColor, width);
+        }
+        if (end != null) {
+            line(lines, pose, end, 0, end, height, camera, endColor, endColor, width);
         }
     }
 }

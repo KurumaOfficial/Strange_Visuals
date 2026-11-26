@@ -11,27 +11,23 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
-/**
- * Style 2's Smooth Camera: a visual inertia of the view. Turning pushes the world a little
- * sideways and rolls it against the turn, the hands more; both settle back at the chosen rate.
- * Where the player looks does not change. A jump of more than 45 degrees of yaw or 30 of pitch in
- * one frame, or a change of camera mode, starts over without sway.
- */
+/** Adds temporary translation and tilt to the world and hand render transforms. */
 public final class SmoothCameraFeature extends Feature implements ViewSway {
+    private static final int THIRD_PERSON = 1;
+    private static final int MIRRORED = 2;
+    private static final int FREE_LOOK = 4;
 
     private final FloatSetting speed = settings().floating("smoothness", 0.08f, 0.01f, 0.3f);
     private final BooleanSetting onlyThirdPerson = settings().bool("onlyf5", false);
+
+    private final Vector3f sway = new Vector3f();
     private Overrides overrides;
-    private float swayX;
-    private float swayY;
-    private float roll;
-    private float lastYaw;
-    private float lastPitch;
-    private boolean primed;
-    private boolean lastThirdPerson;
-    private boolean lastMirrored;
-    private boolean lastFreeLook;
+    private int viewMode;
+    private boolean tracking;
+    private float previousYaw;
+    private float previousPitch;
 
     public SmoothCameraFeature() {
         super("smoothcamera", FeatureCategory.OTHER);
@@ -40,7 +36,7 @@ public final class SmoothCameraFeature extends Feature implements ViewSway {
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
-        reset();
+        clearView();
         overrides.set(OverrideSlots.VIEW_SWAY, this);
     }
 
@@ -48,94 +44,78 @@ public final class SmoothCameraFeature extends Feature implements ViewSway {
     public void onDisable(ServiceRegistry services) {
         if (overrides != null) {
             overrides.clear(OverrideSlots.VIEW_SWAY);
+            overrides = null;
         }
-        overrides = null;
-        reset();
-    }
-
-    private boolean affects(boolean thirdPerson) {
-        return !onlyThirdPerson.get() || thirdPerson;
+        clearView();
     }
 
     @Override
     public void update(float yaw, float pitch, float partialTick, boolean thirdPerson, boolean mirrored, boolean freeLook) {
-        boolean modeChanged = thirdPerson != lastThirdPerson || mirrored != lastMirrored || freeLook != lastFreeLook;
-        lastThirdPerson = thirdPerson;
-        lastMirrored = mirrored;
-        lastFreeLook = freeLook;
-        if (!affects(thirdPerson)) {
-            reset();
+        if (onlyThirdPerson.get() && !thirdPerson) {
+            clearView();
             return;
         }
-        float clampedPitch = Math.max(-90, Math.min(90, pitch));
-        if (!primed || modeChanged) {
-            snap(yaw, clampedPitch);
+
+        int mode = (thirdPerson ? THIRD_PERSON : 0) | (mirrored ? MIRRORED : 0) | (freeLook ? FREE_LOOK : 0);
+        float tilt = Math.clamp(pitch, -90f, 90f);
+        if (tracking && viewMode == mode) {
+            turn(shortestTurn(yaw - previousYaw), tilt - previousPitch, partialTick);
+        } else {
+            sway.zero();
+        }
+
+        tracking = true;
+        viewMode = mode;
+        previousYaw = yaw;
+        previousPitch = tilt;
+    }
+
+    private void turn(float yaw, float pitch, float partialTick) {
+        if (Math.abs(yaw) > 45f || Math.abs(pitch) > 30f) {
+            sway.zero();
             return;
         }
-        float yawDelta = wrapDegrees(yaw - lastYaw);
-        float pitchDelta = clampedPitch - lastPitch;
-        if (Math.abs(yawDelta) > 45 || Math.abs(pitchDelta) > 30) {
-            snap(yaw, clampedPitch);
-            return;
-        }
-        swayX = clamp(swayX - yawDelta * 0.0022f, 0.048f);
-        swayY = clamp(swayY + pitchDelta * 0.0018f, 0.038f);
-        roll = clamp(roll - yawDelta * 0.26f, 3.25f);
-        // The reference recovers by its smoothness per step, stretched by the partial tick.
-        float recovery = 1 - (float) Math.pow(1 - Math.max(0.01f, speed.get()), Math.max(1, partialTick * 3.25f));
-        swayX -= swayX * recovery;
-        swayY -= swayY * recovery;
-        roll -= roll * recovery;
-        lastYaw = yaw;
-        lastPitch = clampedPitch;
+
+        float rate = Math.max(0.01f, speed.get());
+        float steps = Math.max(1f, partialTick * 3.25f);
+        float recovered = 1f - (float) Math.pow(1f - rate, steps);
+        sway.set(
+            decay(Math.clamp(sway.x - 0.0022f * yaw, -0.048f, 0.048f), recovered),
+            decay(Math.clamp(sway.y + 0.0018f * pitch, -0.038f, 0.038f), recovered),
+            decay(Math.clamp(sway.z - 0.26f * yaw, -3.25f, 3.25f), recovered));
+    }
+
+    private static float decay(float displacement, float recovered) {
+        return displacement - displacement * recovered;
+    }
+
+    private static float shortestTurn(float difference) {
+        float angle = difference % 360f;
+        return angle >= 180f ? angle - 360f : angle < -180f ? angle + 360f : angle;
+    }
+
+    private void clearView() {
+        tracking = false;
+        viewMode = 0;
+        sway.zero();
+    }
+
+    private boolean renderSway() {
+        return !onlyThirdPerson.get() || (viewMode & THIRD_PERSON) != 0;
     }
 
     @Override
     public void applyToWorld(Matrix4f view) {
-        if (affects(lastThirdPerson)) {
-            view.translate(swayX, swayY, 0).rotateZ((float) Math.toRadians(roll));
+        if (renderSway()) {
+            view.translate(sway.x, sway.y, 0).rotateZ((float) Math.toRadians(sway.z));
         }
     }
 
     @Override
     public void applyToHand(PoseStack pose) {
-        if (affects(lastThirdPerson)) {
-            pose.translate(swayX * 1.85f, -swayY * 1.35f, 0);
-            pose.mulPose(Axis.ZP.rotationDegrees(roll * 1.75f));
+        if (renderSway()) {
+            pose.translate(sway.x * 1.85f, -sway.y * 1.35f, 0);
+            pose.mulPose(Axis.ZP.rotationDegrees(sway.z * 1.75f));
         }
-    }
-
-    private void snap(float yaw, float pitch) {
-        lastYaw = yaw;
-        lastPitch = pitch;
-        swayX = 0;
-        swayY = 0;
-        roll = 0;
-        primed = true;
-    }
-
-    private void reset() {
-        primed = false;
-        swayX = 0;
-        swayY = 0;
-        roll = 0;
-        lastThirdPerson = false;
-        lastMirrored = false;
-        lastFreeLook = false;
-    }
-
-    private static float clamp(float value, float limit) {
-        return Math.max(-limit, Math.min(limit, value));
-    }
-
-    private static float wrapDegrees(float degrees) {
-        float wrapped = degrees % 360;
-        if (wrapped >= 180) {
-            wrapped -= 360;
-        }
-        if (wrapped < -180) {
-            wrapped += 360;
-        }
-        return wrapped;
     }
 }

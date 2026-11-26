@@ -36,14 +36,68 @@ final class GpsRoute {
     private static final double SHORTCUT_CLEARANCE = 0.20;
     private static final int SHORTCUT_LOOK_AHEAD = 8;
 
+    /** Test seam (ADR-0133): what the route reads of the world. */
+    interface Terrain {
+        int minY();
+
+        /** The motion-blocking (no leaves) height of the column. */
+        int height(int x, int z);
+
+        boolean hasChunk(int chunkX, int chunkZ);
+
+        /**
+         * What one stands on in the block: the top of its fluid ({@code 0.875}) when it holds one,
+         * else its collision shape's top; {@code NaN} for air or a block without collision.
+         */
+        double top(int x, int y, int z);
+    }
+
+    /** The client world as {@link Terrain}. */
+    static Terrain of(ClientLevel level) {
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        return new Terrain() {
+            @Override
+            public int minY() {
+                return level.getMinY();
+            }
+
+            @Override
+            public int height(int x, int z) {
+                return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            }
+
+            @Override
+            public boolean hasChunk(int chunkX, int chunkZ) {
+                return level.getChunkSource().hasChunk(chunkX, chunkZ);
+            }
+
+            @Override
+            public double top(int x, int y, int z) {
+                probe.set(x, y, z);
+                BlockState state = level.getBlockState(probe);
+                if (state.isAir()) {
+                    return Double.NaN;
+                }
+                if (!state.getFluidState().isEmpty()) {
+                    return 0.875;
+                }
+                VoxelShape shape = state.getCollisionShape(level, probe);
+                return shape.isEmpty() ? Double.NaN : shape.max(Direction.Axis.Y);
+            }
+        };
+    }
+
     private final java.util.Map<Long, Vec3> grounds = new java.util.HashMap<>(256);
-    private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-    private ClientLevel level;
+    private Terrain level;
 
     /**
      * The route from {@code start} to {@code goal} in {@code level}: at least the two ends.
      */
     List<Vec3> build(ClientLevel level, Vec3 start, Vec3 goal, Mode mode) {
+        return build(of(level), start, goal, mode);
+    }
+
+    List<Vec3> build(Terrain level, Vec3 start, Vec3 goal, Mode mode) {
         this.level = level;
         grounds.clear();
         List<Vec3> route = mode == Mode.BLOCKS ? blocks(start, goal) : optimized(start, goal);
@@ -60,6 +114,10 @@ final class GpsRoute {
 
     /** Where the waypoint's line ends: on the ground at it, never below the waypoint plus the lift. */
     Vec3 goal(ClientLevel level, BlockPos target, boolean anyHeight, double fallbackY) {
+        return goal(of(level), target, anyHeight, fallbackY);
+    }
+
+    Vec3 goal(Terrain level, BlockPos target, boolean anyHeight, double fallbackY) {
         this.level = level;
         grounds.clear();
         double reference = anyHeight ? fallbackY : Math.max(fallbackY, target.getY());
@@ -70,62 +128,69 @@ final class GpsRoute {
     }
 
     private List<Vec3> optimized(Vec3 start, Vec3 goal) {
-        List<Vec3> route = new ArrayList<>(96);
-        route.add(start);
-        double span = flatDistance(start.x, start.z, goal.x, goal.z);
-        if (span < 1.0) {
-            route.add(goal);
-            return route;
-        }
-        double stride = Mth.clamp(span / 72.0, 2.25, 5.50);
-        int samples = Math.max(2, Math.min(OPTIMIZED_MAX_SAMPLES, (int) Math.ceil(span / stride)));
-        Vec3 last = start;
-        for (int i = 1; i < samples; i++) {
-            double t = i / (double) samples;
-            Vec3 point = bestNear(Mth.lerp(t, start.x, goal.x), Mth.lerp(t, start.z, goal.z), last, goal);
-            if (point.y < last.y - OPTIMIZED_MAX_FALL) {
-                point = new Vec3(point.x, last.y - OPTIMIZED_MAX_FALL, point.z);
-            }
-            if (point.distanceToSqr(last) > SAME_POINT_SQ) {
-                route.add(point);
-                last = point;
-            }
-        }
-        route.add(goal);
-        return route;
-    }
-
-    /** The standing point within the search square around the wanted spot that costs least. */
-    private Vec3 bestNear(double wantedX, double wantedZ, Vec3 last, Vec3 goal) {
-        int centreX = Mth.floor(wantedX);
-        int centreZ = Mth.floor(wantedZ);
-        Vec3 best = approximate(wantedX, wantedZ, last.y);
-        double bestCost = Double.MAX_VALUE;
-        for (int dx = -OPTIMIZED_RADIUS; dx <= OPTIMIZED_RADIUS; dx++) {
-            for (int dz = -OPTIMIZED_RADIUS; dz <= OPTIMIZED_RADIUS; dz++) {
-                int x = centreX + dx;
-                int z = centreZ + dz;
-                Vec3 point = ground(x, z, last.y);
-                double cost = sampleCost(point, x, z, wantedX, wantedZ, last, goal);
-                if (cost < bestCost) {
-                    bestCost = cost;
-                    best = point;
+        List<Vec3> points = new ArrayList<>(96);
+        points.add(start);
+        double reach = flatDistance(start.x, start.z, goal.x, goal.z);
+        if (reach >= 1.0 || Double.isNaN(reach)) {
+            double stride = Mth.clamp(reach / 72.0, 2.25, 5.50);
+            int sections = Math.clamp((int) Math.ceil(reach / stride), 2, OPTIMIZED_MAX_SAMPLES);
+            for (int section = 1; section < sections; section++) {
+                double fraction = section / (double) sections;
+                Vec3 previous = points.getLast();
+                Vec3 chosen = chooseSample(start, goal, previous, fraction);
+                double floor = previous.y - OPTIMIZED_MAX_FALL;
+                if (chosen.y < floor) {
+                    chosen = new Vec3(chosen.x, floor, chosen.z);
+                }
+                if (chosen.distanceToSqr(previous) > SAME_POINT_SQ) {
+                    points.add(chosen);
                 }
             }
         }
-        return best;
+        points.add(goal);
+        return points;
     }
 
-    private double sampleCost(Vec3 point, int x, int z, double wantedX, double wantedZ, Vec3 last, Vec3 goal) {
-        double off = flatDistanceSq(point.x, point.z, wantedX, wantedZ) * 1.65;
-        double rise = point.y - last.y;
-        double climb = rise > 0 ? rise * 0.80 : 0;
-        double fall = rise < 0 ? -rise * 1.35 : 0;
-        double steep = rise < -OPTIMIZED_MAX_FALL ? Math.abs(rise + OPTIMIZED_MAX_FALL) * 5.0 : 0;
-        double ahead = (point.x - last.x) * (goal.x - last.x) + (point.z - last.z) * (goal.z - last.z);
-        double back = ahead < 0 ? -ahead * 0.60 + 24.0 : 0;
-        double unloaded = loaded(x, z) ? 0 : 2.0;
-        return off + climb + fall + steep + back + unloaded;
+    private Vec3 chooseSample(Vec3 start, Vec3 end, Vec3 previous, double fraction) {
+        double x = Mth.lerp(fraction, start.x, end.x);
+        double z = Mth.lerp(fraction, start.z, end.z);
+        int firstX = Mth.floor(x) - OPTIMIZED_RADIUS;
+        int firstZ = Mth.floor(z) - OPTIMIZED_RADIUS;
+        int diameter = 2 * OPTIMIZED_RADIUS + 1;
+        Vec3 selected = approximate(x, z, previous.y);
+        double lowScore = Double.MAX_VALUE;
+        for (int column = 0; column < diameter * diameter; column++) {
+            int blockX = firstX + column / diameter;
+            int blockZ = firstZ + column % diameter;
+            Vec3 candidate = ground(blockX, blockZ, previous.y);
+            double score = scoreSample(candidate, x, z, previous, end);
+            if (!loaded(blockX, blockZ)) {
+                score += 2.0;
+            }
+            if (score < lowScore) {
+                lowScore = score;
+                selected = candidate;
+            }
+        }
+        return selected;
+    }
+
+    private static double scoreSample(Vec3 ground, double x, double z, Vec3 previous, Vec3 end) {
+        double score = flatDistanceSq(ground.x, ground.z, x, z) * 1.65;
+        double rise = ground.y - previous.y;
+        if (rise > 0) {
+            score += 0.80 * rise;
+        } else if (rise < 0) {
+            score += -rise * 1.35;
+            if (rise < -OPTIMIZED_MAX_FALL) {
+                score += 5.0 * Math.abs(rise + OPTIMIZED_MAX_FALL);
+            }
+        }
+        double dot = (ground.x - previous.x) * (end.x - previous.x) + (ground.z - previous.z) * (end.z - previous.z);
+        if (dot < 0) {
+            score += -dot * 0.60 + 24.0;
+        }
+        return score;
     }
 
     private List<Vec3> blocks(Vec3 start, Vec3 goal) {
@@ -218,21 +283,24 @@ final class GpsRoute {
     }
 
     private boolean clear(Vec3 from, Vec3 to) {
-        double span = flatDistance(from.x, from.z, to.x, to.z);
-        if (span > SHORTCUT_MAX) {
-            return false;
-        }
-        int samples = Math.max(1, (int) Math.ceil(span));
-        for (int i = 1; i < samples; i++) {
-            double t = i / (double) samples;
-            double x = Mth.lerp(t, from.x, to.x);
-            double y = Mth.lerp(t, from.y, to.y);
-            double z = Mth.lerp(t, from.z, to.z);
-            if (y < ground(Mth.floor(x), Mth.floor(z), y).y + SHORTCUT_CLEARANCE) {
-                return false;
+        double horizontal = flatDistance(from.x, from.z, to.x, to.z);
+        if (!(horizontal > SHORTCUT_MAX)) {
+            int sections = Math.max(1, (int) Math.ceil(horizontal));
+            for (int sample = 1; sample < sections; sample++) {
+                if (intersectsGround(from, to, sample / (double) sections)) {
+                    return false;
+                }
             }
+            return true;
         }
-        return true;
+        return false;
+    }
+
+    private boolean intersectsGround(Vec3 from, Vec3 to, double fraction) {
+        int x = Mth.floor(Mth.lerp(fraction, from.x, to.x));
+        int z = Mth.floor(Mth.lerp(fraction, from.z, to.z));
+        double alongY = Mth.lerp(fraction, from.y, to.y);
+        return alongY < ground(x, z, alongY).y + SHORTCUT_CLEARANCE;
     }
 
     /** The standing point of a column, remembered for this build. */
@@ -250,20 +318,12 @@ final class GpsRoute {
         if (!loaded(x, z)) {
             return approximate(x + 0.5, z + 0.5, fallbackY);
         }
-        int bottom = level.getMinY();
-        int top = Math.max(bottom, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1);
+        int bottom = level.minY();
+        int top = Math.max(bottom, level.height(x, z) - 1);
         for (int y = top; y >= Math.max(bottom, top - SCAN_DEPTH); y--) {
-            probe.set(x, y, z);
-            BlockState state = level.getBlockState(probe);
-            if (state.isAir()) {
-                continue;
-            }
-            if (!state.getFluidState().isEmpty()) {
-                return new Vec3(x + 0.5, y + 0.875 + LIFT, z + 0.5);
-            }
-            VoxelShape shape = state.getCollisionShape(level, probe);
-            if (!shape.isEmpty()) {
-                return new Vec3(x + 0.5, y + shape.max(Direction.Axis.Y) + LIFT, z + 0.5);
+            double stand = level.top(x, y, z);
+            if (!Double.isNaN(stand)) {
+                return new Vec3(x + 0.5, y + stand + LIFT, z + 0.5);
             }
         }
         return approximate(x + 0.5, z + 0.5, fallbackY);
@@ -272,13 +332,13 @@ final class GpsRoute {
     private Vec3 approximate(double x, double z, double fallbackY) {
         double y = Double.isFinite(fallbackY) ? fallbackY : 64.0;
         if (level != null) {
-            y = Math.max(level.getMinY() + 1.0, y);
+            y = Math.max(level.minY() + 1.0, y);
         }
         return new Vec3(Mth.floor(x) + 0.5, y, Mth.floor(z) + 0.5);
     }
 
     private boolean loaded(int x, int z) {
-        return level != null && level.getChunkSource().hasChunk(x >> 4, z >> 4);
+        return level != null && level.hasChunk(x >> 4, z >> 4);
     }
 
     private static double flatDistance(double ax, double az, double bx, double bz) {

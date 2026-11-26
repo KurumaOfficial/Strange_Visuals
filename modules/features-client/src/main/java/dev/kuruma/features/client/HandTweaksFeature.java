@@ -20,7 +20,6 @@ import java.util.function.IntPredicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -517,138 +516,35 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (!enableSwing.get() || type == SwingType.VANILLA) {
             return false;
         }
+
+        boolean main = hand == InteractionHand.MAIN_HAND;
         if (type.style4()) {
-            if (style4MainOnly.get() && hand != InteractionHand.MAIN_HAND) {
+            if (style4MainOnly.get() && !main) {
                 return false;
             }
-            style4Motion.render(pose, type, hand, side, progress, style4Strength.get(),
-                style4Smoothing.get(), System.nanoTime());
-            return true;
-        }
-        if (type.style2()) {
-            style2Swing(pose, progress, side);
-            return true;
-        }
-        if (hand != InteractionHand.MAIN_HAND) {
+            style4Motion.render(pose, type, hand, side, progress, style4Strength.get(), style4Smoothing.get(),
+                System.nanoTime());
+        } else if (type.style2()) {
+            HandSwings.style2(pose, type, progress, side, style2Speed.get(), style2Size.get());
+        } else if (!main) {
             return false;
-        }
-        if (type.style5()) {
+        } else if (type.style5()) {
             Style5HandSwing.apply(pose, type, side, progress, equipProgress, style5Power.get());
-            return true;
-        }
-        float i = side;
-        float sin1 = Mth.sin(progress * progress * (float) Math.PI);
-        float sin2 = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
-        float smooth = (float) (Math.sin(progress * Math.PI) * 0.5f);
-        switch (type) {
-            case SWIPE -> {
-                pose.translate(0.56f * i, -0.32f, -0.72f);
-                pose.mulPose(Axis.YP.rotationDegrees(60 * i));
-                pose.mulPose(Axis.ZP.rotationDegrees(-60 * i));
-                pose.mulPose(Axis.YP.rotationDegrees(sin2 * sin1 * -5));
-                pose.mulPose(Axis.XP.rotationDegrees(sin2 * sin1 * -120));
-                pose.mulPose(Axis.XP.rotationDegrees(-60));
-            }
-            case DOWN -> {
-                pose.translate(i * 0.56f, -0.32f, -0.72f);
-                pose.mulPose(Axis.YP.rotationDegrees(76 * i));
-                pose.mulPose(Axis.YP.rotationDegrees(sin2 * -5));
-                pose.mulPose(Axis.XN.rotationDegrees(sin2 * -100));
-                pose.mulPose(Axis.XP.rotationDegrees(sin2 * -155));
-                pose.mulPose(Axis.XP.rotationDegrees(-100));
-            }
-            case SMOOTH -> {
-                pose.translate(i * 0.56f, -0.42f, -0.72f);
-                pose.mulPose(Axis.YP.rotationDegrees(i * (45.0f + sin1 * -20.0f)));
-                pose.mulPose(Axis.ZP.rotationDegrees(i * sin2 * -20.0f));
-                pose.mulPose(Axis.XP.rotationDegrees(sin2 * -80.0f));
-                pose.mulPose(Axis.YP.rotationDegrees(i * -45.0f));
-                pose.translate(0, -0.1, 0);
-            }
-            case POWER -> {
-                pose.translate(i * 0.56f, -0.32f, -0.72f);
-                pose.translate(-smooth * smooth * sin1 * i, 0, 0);
-                pose.mulPose(Axis.YP.rotationDegrees(61 * i));
-                pose.mulPose(Axis.ZP.rotationDegrees(sin2));
-                pose.mulPose(Axis.YP.rotationDegrees(sin2 * sin1 * -5));
-                pose.mulPose(Axis.XP.rotationDegrees(sin2 * sin1 * -30));
-                pose.mulPose(Axis.XP.rotationDegrees(-60));
-                pose.mulPose(Axis.XP.rotationDegrees(smooth * -60));
-            }
-            case FEAST -> {
-                pose.translate(i * 0.56f, -0.32f, -0.72f);
-                pose.mulPose(Axis.YP.rotationDegrees(30 * i));
-                pose.mulPose(Axis.YP.rotationDegrees(sin2 * 75 * i));
-                pose.mulPose(Axis.XP.rotationDegrees(sin2 * -45));
-                pose.mulPose(Axis.YP.rotationDegrees(30 * i));
-                pose.mulPose(Axis.XP.rotationDegrees(-80));
-                pose.mulPose(Axis.YP.rotationDegrees(35 * i));
-            }
-            case CUSTOM -> {
-                pose.translate(i * translateX.get(), translateY.get(), translateZ.get());
-                turn(pose, Axis.XP, rotateX.get());
-                turn(pose, Axis.YP, rotateY.get() * i);
-                turn(pose, Axis.ZP, rotateZ.get() * i);
-                turn(pose, Axis.XP, sin2 * swingRotateX.get());
-                turn(pose, Axis.YP, sin2 * swingRotateY.get() * i);
-                turn(pose, Axis.ZP, sin2 * swingRotateZ.get() * i);
-            }
-            default -> {
-                return false;
-            }
+        } else if (type == SwingType.CUSTOM) {
+            customSwing(pose, side, HandSwings.arc(progress));
+        } else {
+            return HandSwings.fixed(pose, type, progress, side);
         }
         return true;
     }
 
-    /**
-     * Style 2's swings, for either hand: the speed reshapes the progress (a power of it), the
-     * size scales the movement; the equip raise is left out, as the reference's.
-     */
-    private void style2Swing(PoseStack pose, float raw, int side) {
-        float speed = style2Speed.get();
-        float progress = raw <= 0.0f || raw >= 1.0f || Math.abs(speed - 1.0f) < 0.01f ? raw
-            : (float) Math.pow(raw, 1.0 / speed);
-        float i = side;
-        float sz = style2Size.get();
-        float sin1 = (float) Math.sin(progress * Math.PI);
-        float sinSqrt = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
-        switch (swingType.value()) {
-            case STYLE2_SWIPE, SWIPE_BACK -> {
-                pose.translate(i * 0.67f, -0.32f, -1f);
-                pose.mulPose(Axis.YP.rotationDegrees(90 * i));
-                pose.mulPose(Axis.ZP.rotationDegrees(-60 * i));
-                pose.mulPose(Axis.XP.rotationDegrees(sin1 * (swingType.value() == SwingType.SWIPE_BACK ? sz : -sz) * 30));
-                pose.mulPose(Axis.XP.rotationDegrees(-90));
-            }
-            case SWIPE_D -> {
-                pose.translate(i * 0.67f, -0.32f, -1f);
-                pose.translate(sinSqrt * -sz * 0.1f, 0, sinSqrt * -sz * 0.1f);
-                pose.mulPose(Axis.YP.rotationDegrees(25 * i));
-                pose.mulPose(Axis.XP.rotationDegrees(sinSqrt * -sz * 15));
-                pose.mulPose(Axis.YP.rotationDegrees(30.0f * i));
-                pose.mulPose(Axis.XP.rotationDegrees(-90.0f));
-                pose.mulPose(Axis.YP.rotationDegrees(50.0f * i));
-            }
-            case STYLE2_DOWN -> {
-                pose.translate(i * 0.67f, -0.32f, -1f);
-                pose.mulPose(Axis.YP.rotationDegrees(80 * i));
-                pose.mulPose(Axis.ZP.rotationDegrees(-30 * i));
-                pose.mulPose(Axis.XP.rotationDegrees(sin1 * -sz * 30));
-                pose.mulPose(Axis.XP.rotationDegrees(-100));
-            }
-            case SPIN -> {
-                pose.translate(i * 0.56f, -0.42f, -0.72f);
-                pose.mulPose(Axis.XP.rotationDegrees(progress * 360.0f));
-                pose.translate(0, -0.1, 0);
-            }
-            default -> {
-                pose.translate(i * 0.56f, -0.42f, -0.72f);
-                pose.mulPose(Axis.YP.rotationDegrees(i * (45.0f + sin1 * -sz * 10)));
-                pose.mulPose(Axis.ZP.rotationDegrees(i * sin1 * -sz * 7));
-                pose.mulPose(Axis.XP.rotationDegrees(sin1 * -sz * 30));
-                pose.mulPose(Axis.YP.rotationDegrees(i * -45.0f));
-                pose.translate(0, -0.1, 0);
-            }
-        }
+    private void customSwing(PoseStack pose, float side, float curve) {
+        pose.translate(translateX.get() * side, translateY.get(), translateZ.get());
+        turn(pose, Axis.XP, rotateX.get());
+        turn(pose, Axis.YP, side * rotateY.get());
+        turn(pose, Axis.ZP, side * rotateZ.get());
+        turn(pose, Axis.XP, curve * swingRotateX.get());
+        turn(pose, Axis.YP, curve * swingRotateY.get() * side);
+        turn(pose, Axis.ZP, curve * swingRotateZ.get() * side);
     }
 }
