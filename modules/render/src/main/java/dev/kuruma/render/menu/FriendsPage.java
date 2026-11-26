@@ -43,8 +43,8 @@ public final class FriendsPage extends NamesPage {
     }
 
     @Override
-    List<String> entries() {
-        String query = field.text.toLowerCase(Locale.ROOT);
+    List<String> entries(String filter) {
+        String query = filter.strip().toLowerCase(Locale.ROOT);
         List<String> shown = new ArrayList<>();
         for (String name : friends.names()) {
             if (query.isEmpty() || name.toLowerCase(Locale.ROOT).contains(query)) {
@@ -52,6 +52,12 @@ public final class FriendsPage extends NamesPage {
             }
         }
         return shown;
+    }
+
+    @Override
+    boolean canSubmit() {
+        String name = field.text.strip();
+        return !name.isEmpty() && !friends.isFriend(name);
     }
 
     private static boolean online(String name) {

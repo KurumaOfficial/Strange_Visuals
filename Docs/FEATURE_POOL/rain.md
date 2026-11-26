@@ -32,7 +32,7 @@
 
 | Rain | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| GUI Rain | раскладка `rain` | страницы конфигов и друзей (B-RAIN-PAGES), темы Rain (B-RAIN-THEMES) |
+| GUI Rain | раскладка `style7`, локальные страницы конфигов и друзей. [ADR-0147](../ADR/0147-style7-local-pages.md) | темы Rain (B-RAIN-THEMES) |
 | ArmorHUD | `ArmorFeature` | переключатель «Отображать прочность» |
 | Saturation | `SaturationFeature` | «Отображать пустоту» |
 | InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь) | анимация хотбара |

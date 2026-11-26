@@ -55,9 +55,8 @@ import org.lwjgl.glfw.GLFW;
  * Kuruma's feature categories, then its configs, friends, themes and the HUD editor, so every Kuruma
  * layout shows the same pages (ADR-0026). Style 7's cloud configs, events, models and its account
  * popup are not Kuruma's; the profile card opens the themes instead of that popup, and shows the
- * player's face and name instead of style 7's account avatar, name and subscription. The configs,
- * friends and themes pages are Kuruma's shared pages in this design's colours and style 7's typeface,
- * not style 7's own pages (B-STYLE7-PAGES). The client's mark replaces style 7's logo glyph.
+ * player's face and name instead of the reference's account avatar. Configs and friends have
+ * dedicated grids backed by the common page models (ADR-0147). Themes use the shared page.
  */
 public final class Style7MenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
 
@@ -202,8 +201,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     private final FeatureCatalog catalog;
     private final FeatureTransfer transfer;
     private final String widgetPrefix;
-    private final FriendsPage friends;
-    private final ProfilesPage profiles;
+    private final Style7NamesPanel friends;
+    private final Style7NamesPanel profiles;
     private final ThemesPage themes;
     private final Field search = new Field(ignored -> true, 48);
     private final List<Entry> entries = new ArrayList<>();
@@ -261,8 +260,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         this.widgetPrefix = widgetPrefix;
         this.catalog = context.features();
         this.transfer = context.services().require(FeatureTransfer.class);
-        this.friends = new FriendsPage(this, context.services().require(Friends.class));
-        this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
+        this.friends = new Style7NamesPanel(new FriendsPage(this, context.services().require(Friends.class)), false);
+        this.profiles = new Style7NamesPanel(new ProfilesPage(this, context.services().require(ConfigProfiles.class)), true);
         this.themes = new ThemesPage(this, context, this);
         List<Entry> featurePages = new ArrayList<>();
         for (FeatureCategory kind : FeatureCategory.values()) {
@@ -596,21 +595,25 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     }
 
     private void drawSearch(GuiGraphics graphics, float alpha) {
-        float focus = Math.clamp(searchFocus.animate(search.typing() ? 1 : 0, 190.0f, Style7Anim.STANDARD_DECELERATE), 0, 1);
+        Field input = searchField();
+        if (input == null) {
+            return;
+        }
+        float focus = Math.clamp(searchFocus.animate(input.typing() ? 1 : 0, 190.0f, Style7Anim.STANDARD_DECELERATE), 0, 1);
         float top = CONTENT_INSET;
         Style7Look.bordered(graphics, SEARCH_X, top, SEARCH_WIDTH, TOP_BAR, 4.0f, tones.surface((0.01f + 0.03f * focus) * alpha),
             1.0f, tones.title((0.07f + 0.06f * focus) * alpha));
         float size = TOP_BAR * 0.24f;
         float textX = SEARCH_X + PAD * 1.3f;
         float textY = top + (TOP_BAR - size) * 0.46f;
-        String query = search.text();
+        String query = input.text();
         String shown = query.isBlank() ? " " : query;
         float shownWidth = Style7Look.width(Style7Font.MEDIUM, shown, size);
-        if (!query.isBlank() || search.typing()) {
+        if (!query.isBlank() || input.typing()) {
             Style7Look.text(graphics, Style7Font.MEDIUM, shown, textX, textY, size,
                 query.isBlank() ? tones.value(0.45f * alpha) : tones.title(0.76f * alpha));
         }
-        String wanted = query.isBlank() && !search.typing() ? widgetText("search") : "";
+        String wanted = query.isBlank() && !input.typing() ? widgetText("search") : "";
         if (!wanted.equals(placeholder)) {
             placeholderPrevious = placeholder;
             placeholder = wanted;
@@ -630,7 +633,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         }
         Style7Look.text(graphics, Style7Font.ICON, "g", SEARCH_X + SEARCH_WIDTH - PAD * 2.7f, textY + 1.0f, size,
             tones.icon(0.45f * alpha));
-        if (search.typing() && System.currentTimeMillis() / 450L % 2L == 0L) {
+        if (input.typing() && System.currentTimeMillis() / 450L % 2L == 0L) {
             Style7Look.text(graphics, Style7Font.MEDIUM, "|", textX + shownWidth + 1.0f, textY, size, tones.title(0.86f * alpha));
         }
     }
@@ -919,7 +922,23 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         Style7Look.text(graphics, Style7Font.REGULAR, key, boxX + (boxWidth - keyWidth) * 0.5f, boxY + padTop, keySize, keyColor);
     }
 
-    /** Kuruma's shared pages (configs, friends, themes, item themes) in the content area. */
+    private Style7NamesPanel namesPanel() {
+        if (items != null) {
+            return null;
+        }
+        return switch (current.kind) {
+            case CONFIGS -> profiles;
+            case FRIENDS -> friends;
+            default -> null;
+        };
+    }
+
+    private Field searchField() {
+        var names = namesPanel();
+        return names != null ? names.filter : current.kind == Kind.FEATURES && items == null ? search : null;
+    }
+
+    /** Auxiliary pages in the content area. */
     private void drawShared(GuiGraphics graphics, float alpha, float shift) {
         float top = MODULE_TOP + shift;
         float h = Math.max(HEIGHT + shift - top - PAD, 0);
@@ -933,8 +952,11 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         } else if (current.kind == Kind.THEMES) {
             pageHeight = themes.draw(paint, left, pageTop, top, top + h, mx, my);
         } else {
-            NamesPage names = current.kind == Kind.FRIENDS ? friends : profiles;
-            pageHeight = names.draw(paint, left, pageTop, mx, my);
+            Style7NamesPanel names = namesPanel();
+            if (names != null) {
+                names.draw(paint, CONTENT_LEFT, top, CONTENT_WIDTH, h, mx, my);
+            }
+            pageHeight = 0;
         }
         graphics.disableScissor();
         pageScroll = Math.clamp(pageScroll, 0, Math.max(0, pageHeight - h + 4));
@@ -1031,12 +1053,19 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         if (current.kind == Kind.FEATURES && items == null && next == null && clickCards(x, y, button)) {
             return true;
         }
-        boolean overSearch = Style7Rows.inside(x, y, SEARCH_X, CONTENT_INSET, SEARCH_WIDTH, TOP_BAR);
-        if (overSearch && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            search.focus(true);
-            return true;
+        Field input = searchField();
+        if (input != null) {
+            boolean overSearch = Style7Rows.inside(x, y, SEARCH_X, CONTENT_INSET, SEARCH_WIDTH, TOP_BAR);
+            if (overSearch && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                Style7NamesPanel names = namesPanel();
+                if (names != null) {
+                    names.page.stopTyping();
+                }
+                input.focus(true);
+                return true;
+            }
+            input.focus(false);
         }
-        search.focus(false);
         if (clickSwitcher(x, y)) {
             return true;
         }
@@ -1232,8 +1261,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     private void clickShared(double x, double y, int button) {
         float top = MODULE_TOP;
         float h = HEIGHT - top - PAD;
-        NamesPage names = items == null && current.kind == Kind.FRIENDS ? friends
-            : items == null && current.kind == Kind.CONFIGS ? profiles : null;
+        Style7NamesPanel names = namesPanel();
         if (!Style7Rows.inside(x, y, CONTENT_LEFT, top, CONTENT_WIDTH, h)) {
             if (names != null) {
                 names.stopTyping();
@@ -1250,7 +1278,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
                 items = null;
             }
         } else if (names != null) {
-            names.click(x, y, left, pageTop, button);
+            if (next == null && !names.click(x, y, button, CONTENT_LEFT, top, CONTENT_WIDTH, h)) {
+                names.page.stopTyping();
+            }
         } else if (current.kind == Kind.THEMES && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
             && x >= left && x < left + ThemesPage.CARD_WIDTH) {
             themes.choose(y - pageTop);
@@ -1268,6 +1298,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         }
         friends.stopTyping();
         profiles.stopTyping();
+        search.focus(false);
     }
 
     @Override
@@ -1293,9 +1324,15 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         if (!Style7Rows.inside(x, y, CONTENT_LEFT, MODULE_TOP, CONTENT_WIDTH, HEIGHT - MODULE_TOP - PAD)) {
             return true;
         }
+        Style7NamesPanel names = namesPanel();
         if (current.kind == Kind.FEATURES && items == null) {
             // Style 7's ScrollUtil.scroll: a notch times 2.5 times its speed of 8.
             current.scrollTarget += (float) scrollY * 2.5f * 8.0f;
+        } else if (names != null) {
+            float height = HEIGHT - MODULE_TOP - PAD;
+            if (y < MODULE_TOP + Style7NamesPanel.listHeight(height)) {
+                names.scroll(scrollY, height);
+            }
         } else {
             pageScroll -= (float) scrollY * 26;
         }
@@ -1316,16 +1353,15 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
                 return true;
             }
         }
-        if (search.typing() && event.hasControlDown() && key == GLFW.GLFW_KEY_V) {
-            search.insert(context.client().keyboardHandler.getClipboard());
-            return true;
-        }
-        if (search.typing() && key == GLFW.GLFW_KEY_ESCAPE) {
-            search.focus(false);
-            return true;
-        }
-        if (search.key(key, null, null)) {
-            return true;
+        Field input = searchField();
+        if (input != null) {
+            if (input.typing() && event.hasControlDown() && key == GLFW.GLFW_KEY_V) {
+                input.insert(context.client().keyboardHandler.getClipboard());
+                return true;
+            }
+            if (input.key(key, null, null)) {
+                return true;
+            }
         }
         for (Card card : current.shown.keySet()) {
             if (card.effectiveOpen <= 0.05f) {
@@ -1337,8 +1373,12 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
                 }
             }
         }
-        NamesPage names = items == null && current.kind == Kind.FRIENDS ? friends
-            : items == null && current.kind == Kind.CONFIGS ? profiles : null;
+        Style7NamesPanel panel = namesPanel();
+        NamesPage names = panel == null ? null : panel.page;
+        if (names != null && names.typing() && event.hasControlDown() && key == GLFW.GLFW_KEY_V) {
+            names.focusedField().insert(context.client().keyboardHandler.getClipboard());
+            return true;
+        }
         if (names != null && names.typing() && names.key(key) || items != null && items.typing() && items.key(key)) {
             return true;
         }
@@ -1347,8 +1387,11 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             return true;
         }
         if (event.hasControlDown()) {
-            if (key == GLFW.GLFW_KEY_F) {
-                search.focus(true);
+            if (key == GLFW.GLFW_KEY_F && input != null) {
+                if (names != null) {
+                    names.stopTyping();
+                }
+                input.focus(true);
                 return true;
             }
             if (key == GLFW.GLFW_KEY_C || key == GLFW.GLFW_KEY_V) {
@@ -1398,7 +1441,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             return true;
         }
         int code = event.codepoint();
-        if (search.type(code)) {
+        Field input = searchField();
+        if (input != null && input.type(code)) {
             return true;
         }
         for (Card card : current.shown.keySet()) {
@@ -1411,8 +1455,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
                 }
             }
         }
-        NamesPage names = items == null && current.kind == Kind.FRIENDS ? friends
-            : items == null && current.kind == Kind.CONFIGS ? profiles : null;
+        Style7NamesPanel panel = namesPanel();
+        NamesPage names = panel == null ? null : panel.page;
         if (names != null && names.type(code) || items != null && items.type(code)) {
             return true;
         }

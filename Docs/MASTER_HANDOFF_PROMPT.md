@@ -195,8 +195,10 @@ worktree используй штатный инструмент. В обычно
 (`RainLook`, `RainBlur`, `RainFont`, шейдеры `rain_rect`, `rain_text`, `rain_kawase_*`).
 Раскладка HUD Rain (ADR-0084) закрыта для KeyBinds, Potions, Cooldowns (`RainCard`
 в `hud-soup`), водяного знака (`RainWatermarkRenderer`) и цели (`TargetHudRenderer` в режиме
-Rain), брони, координат и уведомлений. Дальше — B-RAIN-HUD (медиа — решение по SMTC), B-RAIN-PAGES,
-B-RAIN-THEMES, визуальные функции Rain, затем GUI и HUD Mio.
+Rain), брони, координат и уведомлений. Локальные страницы конфигов и друзей используют отдельные
+сетки, поиск и закреплённое поле. [ADR-0147](ADR/0147-style7-local-pages.md)
+Дальше идут B-RAIN-HUD (медиа и решение по SMTC), B-RAIN-THEMES и визуальные функции Rain.
+В очереди также GUI, HUD и визуальные функции Mio.
 
 ## 7. Очередь следующих задач
 
@@ -208,7 +210,7 @@ B-RAIN-THEMES, визуальные функции Rain, затем GUI и HUD M
 | Strange 2.0 | Пружина контейнера и свечение слота, Soul/Portal/Tornado, Impact/Shock и экранный Bubble, Sweep, след Better Hands. Slash и оба эффекта с названием Shatter уже имеют свои пути. Меню и Kill Effect проверяй раздельно |
 | Медиа HUD | DynamicIsland, медиапанели Strange, обложки и тексты. Сначала определись с разрешённым источником метаданных, локальной платформой и условиями распространения нативной зависимости. Linken содержит MediaPlayerInfo как референс. Сетевые обложки и тексты зависят от выбранного сервиса и согласия пользователя. Поверхности должны выдерживать смену и исчезновение источника |
 | Pulse | GUI, дизайн, HUD и экран клавиш поставляются. LowHp, HitCounter и TotemBar доступны во всех раскладках, нимб входит в косметику ESC. Остаются острова медиа и уведомлений, другие предметы косметики, эмоции и игровая сверка отдельных эффектов. [Карточка](FEATURE_POOL/pulse.md) |
-| Rain и Mio | GUI Rain (ADR-0083) и карточки HUD Rain (ADR-0084) перенесены. Остались: остальные элементы HUD Rain (B-RAIN-HUD), страницы конфигов и друзей Rain (B-RAIN-PAGES), темы Rain (B-RAIN-THEMES), визуальные функции по карточке [Rain](FEATURE_POOL/rain.md); GUI, HUD и визуальные функции [Mio](FEATURE_POOL/mio.md) |
+| Rain и Mio | Перенесены GUI Rain (ADR-0083), локальные страницы (ADR-0147) и карточки HUD (ADR-0084). Открыты B-RAIN-HUD, B-RAIN-THEMES и визуальные функции [Rain](FEATURE_POOL/rain.md), а также GUI, HUD и визуальные функции [Mio](FEATURE_POOL/mio.md) |
 | Качество | Пройти сочетания раскладки, дизайна и масштаба на одном мире. Разобрать порядок Hands Shader и Screen Filters. Сверить обычный урон и смерть при активном No Render и Optimization. Снять замеры полного прохода меню по `B-PERF` |
 | CI | `B-09` открыт. Linux workflow должен использовать Java 21, Gradle Wrapper и получать исторические ссылки для `verifyProvenance`. Проверку CI фиксируй по результату реального запуска |
 | Стартовые экраны | У Strange 2.0 и Linken есть отдельные реализации. Для Kuruma это самостоятельный срез с отдельными сценариями, когда владелец выставит приоритет |

@@ -33,7 +33,17 @@ public abstract class NamesPage {
     public abstract String hint();
 
     /** The names shown, filtered by the field. */
-    abstract List<String> entries();
+    final List<String> entries() {
+        return entries(field.text);
+    }
+
+    abstract List<String> entries(String query);
+
+    Field focusedField() {
+        return field;
+    }
+
+    abstract boolean canSubmit();
 
     /** The badge under a name, or {@code null}; {@code good} picks the green or the red one. */
     abstract String badge(String entry);

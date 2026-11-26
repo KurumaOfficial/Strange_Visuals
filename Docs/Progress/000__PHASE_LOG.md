@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, 609 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
+| Сборка, 614 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -2090,3 +2090,13 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - На финальном бандле повторены проверки HUD, клавиш и следов. В обычном
   режиме прозрачности проверены кольца, орбита и свечение модели.
   [Кадры финальной сборки](../evidence/2026-11-26/agent-integration/README.md)
+
+### Локальные страницы Rain
+
+- Конфиги и друзья в `style7` получили две колонки, отдельный поиск и закреплённое поле.
+  Обе страницы работают с общими списками Kuruma. [ADR-0147](../ADR/0147-style7-local-pages.md)
+- Исправлена очередь записи профилей при быстрых переключениях и переименовании.
+  Добавлено пять регрессионных тестов. [Fix 012](../Fix/012__PROFILE_QUEUE_FIX.md)
+- Итоговая сборка прошла 614 тестов и проверки 18 вложенных модулей. В клиенте проверены
+  операции с карточками, фильтрация, закреплённое поле и сочетания с дизайнами Rain, Soup
+  и System. [Игровой прогон](../evidence/2026-11-26/rain-local-pages/README.md)

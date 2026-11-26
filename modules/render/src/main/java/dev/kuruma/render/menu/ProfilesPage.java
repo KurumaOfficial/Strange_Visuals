@@ -48,8 +48,8 @@ public final class ProfilesPage extends NamesPage {
     }
 
     @Override
-    List<String> entries() {
-        String query = field.text.strip().toLowerCase(Locale.ROOT);
+    List<String> entries(String filter) {
+        String query = filter.strip().toLowerCase(Locale.ROOT);
         List<String> shown = new ArrayList<>();
         for (String name : profiles.names()) {
             if (query.isEmpty() || name.toLowerCase(Locale.ROOT).contains(query)) {
@@ -57,6 +57,15 @@ public final class ProfilesPage extends NamesPage {
             }
         }
         return shown;
+    }
+
+    boolean existingTypedName() {
+        return profiles.exists(field.text.strip());
+    }
+
+    @Override
+    boolean canSubmit() {
+        return profiles.valid(field.text.strip());
     }
 
     @Override
@@ -85,12 +94,10 @@ public final class ProfilesPage extends NamesPage {
         if (name.isEmpty()) {
             return;
         }
-        if (profiles.exists(name)) {
-            profiles.load(name);
-        } else {
-            profiles.create(name);
+        boolean applied = profiles.exists(name) ? profiles.load(name) : profiles.create(name);
+        if (applied) {
+            field.clear();
         }
-        field.clear();
     }
 
     @Override
@@ -116,6 +123,11 @@ public final class ProfilesPage extends NamesPage {
     @Override
     Field editing(String entry) {
         return entry.equals(renaming) ? rename : null;
+    }
+
+    @Override
+    Field focusedField() {
+        return renaming == null ? field : rename;
     }
 
     @Override
