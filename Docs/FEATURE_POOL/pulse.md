@@ -31,6 +31,7 @@
 | HitBubble, HitboxCustomizer, RenderTweaks | `HitBubblesFeature`, `HitboxesFeature`, `NoRenderFeature` | Текстуры пузырей, углы и заливка, чёрные сердца. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | TabCustomizer, ChatHelper, FreeLook | Общие функции | Подсветка себя и друзей, головы, режимы пинга, сортировка, исправление раскладки команды, удержание и переключение. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
+| ClientColor | `ThemeFeature` | «Астольфо» и «Радуга» как режимы общего акцента |
 
 ## Перенесено частично
 
@@ -45,8 +46,8 @@
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
 | Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть |
 | WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | Остался шейдер неба. Туман и Vibrance готовы ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) |
-| ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Масштаб и варианты отображения прочности брони. «Донат-зелья» вне объёма |
-| ClientColor | `ThemeFeature` (цвета клиента) | режимы «Астольфо» и «Радуга» |
+| ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Полоска и проценты у брони Pulse готовы. Масштаб других элементов открыт. «Донат-зелья» вне объёма |
+| Item Pickup Logger | `itempickup`, общий чат и HUD | Прямой подбор готов, фильтр донат-предметов остаётся отдельным вопросом. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 | Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, пульс) | положительные и отрицательные зелья с цветами, прозрачность |
 | Optimization | `OptimizationFeature` | динамический FPS, FPS в фоне, лимиты блок-сущностей, предметов, рамок, табличек и частиц Pulse |
@@ -58,7 +59,6 @@
 
 | Pulse | Что это | База для переноса |
 | --- | --- | --- |
-| ItemPickupLogger | уведомления о подобранном | `notifications` |
 | SoundController | громкость категорий звуков | новая функция |
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
 | Остров Music | медиа | решение по SMTC |

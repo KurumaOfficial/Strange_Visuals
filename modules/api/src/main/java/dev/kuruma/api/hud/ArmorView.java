@@ -7,6 +7,12 @@ public interface ArmorView extends HudView {
 
     int SLOTS = 4;
 
+    enum Durability { BAR, PERCENT }
+
+    default Durability style6Durability() {
+        return Durability.BAR;
+    }
+
     /** Armour in slot {@code index}: 0 boots, 1 leggings, 2 chestplate, 3 helmet. */
     ItemStack stack(int index);
 

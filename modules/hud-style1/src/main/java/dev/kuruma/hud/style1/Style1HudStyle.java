@@ -80,7 +80,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.INVENTORY, new Style6InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style6WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style6PotionsRenderer(theme));
-                put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+                put(map, HudElements.ARMOR, new ArmorRenderer(theme, true));
                 put(map, HudElements.NOTIFICATIONS, new Style6NotificationsRenderer(theme, unit));
                 put(map, HudElements.HOT_KEYS, new Style6HotKeysRenderer(theme));
                 put(map, HudElements.COOLDOWNS, new Style6CooldownsRenderer(theme));

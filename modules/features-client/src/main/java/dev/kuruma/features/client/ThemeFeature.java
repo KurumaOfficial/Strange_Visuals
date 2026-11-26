@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * The client's theme, as the reference's Theme: a dark, light or custom palette, optionally soft,
- * and up to four client colours that the accent cycles through.
+ * and an accent that uses a custom palette or an animated preset.
  *
  * <p>It is always on and puts itself into effect through {@link Themes}; every style and feature
  * that reads {@link ClientTheme} sees the user's choice.
@@ -37,7 +37,15 @@ public final class ThemeFeature extends Feature implements ClientTheme {
      */
     public enum Mode { OS, DARK, LIGHT, CUSTOM, WHITE, BLACK, TRANSPARENT_WHITE, TRANSPARENT_BLACK, PINK, PURPLE, NEON }
 
-    public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
+    public enum ColorCount {
+        SOLO(1), DUO(2), TRIPLE(3), QUARTET(4), ASTOLFO(0), RAINBOW(0);
+
+        private final int slots;
+
+        ColorCount(int slots) {
+            this.slots = slots;
+        }
+    }
 
     /** The style 4 style's panel themes: its own ("Стандарт"), silver ("Сильвер") and custom. */
     public enum PanelPreset { STANDARD, SILVER, CUSTOM }
@@ -111,11 +119,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final EnumSetting<UnitScale> unitScale = settings().in(appearance)
         .enumValue("unitscale", UnitScale.class, UnitScale.STYLE);
     private final GroupSetting clientColors = settings().group("clientcolors");
-    private final EnumSetting<ColorCount> colorCount =
+    private final EnumSetting<ColorCount> colorMode =
         settings().in(clientColors).enumValue("colormode", ColorCount.class, ColorCount.SOLO);
-    private final MultiColorSetting colors = settings().in(clientColors)
+    private final MultiColorSetting colors = settings().in(clientColors).when(() -> colorMode.value().slots > 0)
         .multiColor("clientcolor", new MultiColor(0xFFE91E63, 0xFF3574F0, 0xFF9B59B6, 0xFFF9C12B));
-    private final FloatSetting fadeSpeed = settings().in(clientColors).when(() -> colorCount.value() != ColorCount.SOLO)
+    private final FloatSetting fadeSpeed = settings().in(clientColors).when(() -> colorMode.value().slots > 1)
         .floating("fadespeed", 1.0f, 0.1f, 5.0f);
     private final GroupSetting custom = settings().when(() -> mode.value() == Mode.CUSTOM).group("customtheme");
     private final ColorSetting mainGui = settings().in(custom).color("mainguicolor", DARK.mainGui());
@@ -164,7 +172,6 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private long panelMillis = Long.MIN_VALUE;
 
     private final OsDarkMode os = new OsDarkMode();
-    private final int[] cycle = new int[MultiColor.SLOTS];
     private Palette customPalette;
 
     public ThemeFeature() {
@@ -278,12 +285,16 @@ public final class ThemeFeature extends Feature implements ClientTheme {
 
     @Override
     public int accent(int offset) {
-        MultiColor value = colors.value();
-        for (int i = 0; i < cycle.length; i++) {
-            cycle[i] = value.get(i);
-        }
-        return ThemeColors.fade(cycle, colorCount.value().ordinal() + 1, fadeSpeed.get(),
-            System.currentTimeMillis(), offset);
+        return accentAt(System.currentTimeMillis(), offset);
+    }
+
+    int accentAt(long millis, int offset) {
+        ColorCount selected = colorMode.value();
+        return switch (selected) {
+            case SOLO, DUO, TRIPLE, QUARTET -> ThemeColors.fade(colors.value(), selected.slots, fadeSpeed.get(), millis, offset);
+            case ASTOLFO -> ThemeColors.astolfo(millis, offset);
+            case RAINBOW -> ThemeColors.rainbow(millis, offset);
+        };
     }
 
     @Override

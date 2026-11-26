@@ -58,6 +58,7 @@
 | WorldParticles | `AmbientParticlesFeature` | «Кубы 3D», типы Rain |
 | WayPoint | `GpsFeature` (точки) | размер, клавиши создания и удаления, затухание, метка смерти; авто-метки FunTime вне объёма |
 | Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
+| PickUpLogger | `itempickup` | Прямой подбор готов, особый сценарий роста содержимого шалкеров открыт. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 
 ## Нет в Kuruma
 
@@ -67,7 +68,7 @@
 | CustomSky | шейдерное небо: sky, cinematic, nightfall, themed | `SkyColorFeature` |
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
-| CommandFix, CrosshairHp, FriendsColor, PickUpLogger, PingInChat, SoundsController | раскладка команд; здоровье у прицела; друзья в цветной броне; журнал подобранного; звук упоминания; громкость отдельных звуков | `chathelper`, `crosshair`, `hitboxes`, `notifications`, `modulesounds` |
+| CommandFix, CrosshairHp, FriendsColor, PingInChat, SoundsController | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания, громкость отдельных звуков | `chathelper`, `crosshair`, `hitboxes`, `notifications`, `modulesounds` |
 | Главное меню с карточками аккаунтов, эмоции | стартовый экран | B-START без аккаунтов |
 
 ## Вне объёма

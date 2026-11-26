@@ -1,9 +1,13 @@
 package dev.kuruma.hud.style1;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.ArmorView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.render.Argb;
+import dev.kuruma.render.ItemDecorations;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -17,6 +21,19 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
 
     private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
     private static final int SLICE = 41;
+    private static final float PERCENT_SCALE = 0.5f;
+
+    private final ClientTheme theme;
+    private final boolean style6;
+
+    ArmorRenderer(ClientTheme theme) {
+        this(theme, false);
+    }
+
+    ArmorRenderer(ClientTheme theme, boolean style6) {
+        this.theme = theme;
+        this.style6 = style6;
+    }
 
     @Override
     public void measure(ArmorView view, HudBox box) {
@@ -27,12 +44,6 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         box.pin(screenWidth / 2 + (view.rightHanded() ? 100 : -187), screenHeight - (view.styledHotbar() ? 27 : 19));
     }
 
-    private final dev.kuruma.api.client.ClientTheme theme;
-
-    ArmorRenderer(dev.kuruma.api.client.ClientTheme theme) {
-        this.theme = theme;
-    }
-
     @Override
     public void draw(GuiGraphics graphics, ArmorView view, HudBox box) {
         int x = (int) box.x();
@@ -40,12 +51,7 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         if (view.styledHotbar()) {
             Style1Palette.use(theme);
             HudKit.panel(graphics, x - 0.5f, y - 0.5f, 83, 23, 3, 3, 3, 3, Style1Palette.rect(0.7f), box.opacity());
-            Minecraft minecraft = Minecraft.getInstance();
-            for (int i = 0; i < ArmorView.SLOTS; i++) {
-                ItemStack stack = view.stack(i);
-                graphics.renderItem(stack, x + 3 + i * 20, y + 3);
-                graphics.renderItemDecorations(minecraft.font, stack, x + 3 + i * 20, y + 3);
-            }
+            drawSlots(graphics, view, x + 3, y + 3, box.opacity());
             return;
         }
         graphics.enableScissor(x - 3, y - 3, x - 3 + SLICE, y - 3 + 22);
@@ -54,11 +60,50 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         graphics.enableScissor(x + SLICE - 3, y - 3, x + SLICE - 3 + SLICE, y - 3 + 22);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, x - 103, y - 3, 182, 22);
         graphics.disableScissor();
-        Minecraft minecraft = Minecraft.getInstance();
+        drawSlots(graphics, view, x, y, box.opacity());
+    }
+
+    private void drawSlots(GuiGraphics graphics, ArmorView view, int x, int y, float opacity) {
+        Font font = Minecraft.getInstance().font;
+        boolean percent = style6 && view.style6Durability() == ArmorView.Durability.PERCENT;
         for (int i = 0; i < ArmorView.SLOTS; i++) {
             ItemStack stack = view.stack(i);
-            graphics.renderItem(stack, x + i * 20, y);
-            graphics.renderItemDecorations(minecraft.font, stack, x + i * 20, y);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            int itemX = x + i * 20;
+            graphics.renderItem(stack, itemX, y);
+            if (percent && stack.getMaxDamage() > 0 && graphics instanceof ItemDecorations decorations) {
+                decorations.kuruma$renderDecorationsWithoutBar(font, stack, itemX, y);
+                drawPercent(graphics, font, stack, itemX, y, opacity);
+            } else {
+                graphics.renderItemDecorations(font, stack, itemX, y);
+            }
         }
+    }
+
+    private static void drawPercent(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, float opacity) {
+        int percent = remainingPercent(stack.getMaxDamage(), stack.getDamageValue());
+        int color = Argb.fade(percentColor(percent), opacity);
+        if ((color >>> 24) < 4) {
+            return; // The vanilla font treats a near-zero alpha as opaque.
+        }
+        String label = percent + "%";
+        graphics.pose().pushMatrix();
+        try {
+            graphics.pose().translate(x, y + 12).scale(PERCENT_SCALE, PERCENT_SCALE);
+            int centered = (int) (8.5f / PERCENT_SCALE - font.width(label) / 2f);
+            graphics.drawString(font, label, centered, 0, color, true);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    static int remainingPercent(int maxDamage, int damage) {
+        return Math.round((1 - Math.clamp(damage, 0, maxDamage) / (float) maxDamage) * 100);
+    }
+
+    static int percentColor(int percent) {
+        return percent > 50 ? 0xFF55FF55 : percent > 25 ? 0xFFFFFF55 : 0xFFFF5555;
     }
 }

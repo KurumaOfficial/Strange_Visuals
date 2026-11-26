@@ -72,6 +72,11 @@ hud-style2:style2 ArmorView.styledHotbar style 1's hotbar layout; this style pla
 hud-style2:style8 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
 hud-style2:style8_classic ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
 hud-style4:style4 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
+hud-style1:style7 ArmorView.style6Durability style 7 has its own armour renderer and durability labels
+hud-style2:style2 ArmorView.style6Durability the sixth layout owns the optional percentage label
+hud-style2:style8 ArmorView.style6Durability the sixth layout owns the optional percentage label
+hud-style2:style8_classic ArmorView.style6Durability the sixth layout owns the optional percentage label
+hud-style4:style4 ArmorView.style6Durability the sixth layout owns the optional percentage label
 
 # The same quantity read another way.
 hud-style2:style2 CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does

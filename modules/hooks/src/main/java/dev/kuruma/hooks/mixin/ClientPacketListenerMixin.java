@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,6 +22,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ClientPacketListener.class)
 abstract class ClientPacketListenerMixin {
+
+    @Inject(method = "handleTakeItemEntity", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V"))
+    private void kuruma$itemPickup(ClientboundTakeItemEntityPacket packet, CallbackInfo callbackInfo) {
+        RuntimeBridge.itemPickup(packet.getPlayerId(), packet.getItemId(), packet.getAmount());
+    }
 
     @Inject(method = "handleSetTime", at = @At("TAIL"))
     private void kuruma$setTime(ClientboundSetTimePacket packet, CallbackInfo callbackInfo) {

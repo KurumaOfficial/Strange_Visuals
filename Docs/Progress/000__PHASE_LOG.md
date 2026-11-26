@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, 634 теста и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
+| Сборка, 640 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -2142,3 +2142,11 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Обновлена [очередь закрытия референсов](../TRANSFER_QUEUE.md). Устаревшие пункты карточки Pulse
   сверены с кодом. Согласованные исключения сохраняются.
 - Проверены 634 теста и 18 вложенных модулей. [Игровые кадры и условия](../evidence/2026-11-26/pulse-inventory-trails-rain-glow/README.md)
+
+### Подбор предметов, броня и цвета Pulse
+
+- Общий `itempickup` для Pulse и Rain выводит подтверждённый подбор локального игрока
+  в чат, HUD или оба места. Количество читается из ванильного пакета. [ADR-0149](../ADR/0149-local-item-pickups.md)
+- У брони Pulse есть выбор полоски или процентов прочности. Обычная полоска на предметах
+  в хотбаре сохраняется. Акцент темы получил циклы «Астольфо» и «Радуга» по 6 секунд.
+- Сборка прошла 640 тестов и проверки 18 вложенных модулей. [Игровой прогон](../evidence/2026-11-26/pulse-pickup-armor-colors/README.md)

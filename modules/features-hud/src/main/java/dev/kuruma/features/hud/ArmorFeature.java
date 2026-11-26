@@ -6,6 +6,8 @@ import dev.kuruma.api.hud.ArmorView;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.style.StyleService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -19,8 +21,11 @@ public final class ArmorFeature extends Feature implements ArmorView {
         EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
     };
 
+    private final EnumSetting<Durability> style6Durability = settings().when(this::style6Active)
+        .enumValue("style6durability", Durability.class, Durability.BAR);
     private final HotBarFeature hotBar;
     private dev.kuruma.api.feature.FeatureCatalog catalog;
+    private StyleService styles;
 
     public ArmorFeature(HotBarFeature hotBar) {
         super("armor", FeatureCategory.HUD);
@@ -30,6 +35,20 @@ public final class ArmorFeature extends Feature implements ArmorView {
     @Override
     public boolean styledHotbar() {
         return catalog != null && catalog.isEnabled(hotBar.id());
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        styles = services.require(StyleService.class);
+    }
+
+    private boolean style6Active() {
+        return styles != null && "style6".equals(styles.activeHudTheme());
+    }
+
+    @Override
+    public Durability style6Durability() {
+        return style6Durability.value();
     }
 
     @Override

@@ -2,6 +2,7 @@ package dev.kuruma.hooks.mixin;
 
 import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.gui.CosmeticDoll;
+import dev.kuruma.render.ItemDecorations;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -23,13 +24,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * cooldown in place of vanilla's, in every screen.
  */
 @Mixin(GuiGraphics.class)
-abstract class GuiGraphicsMixin {
+abstract class GuiGraphicsMixin implements ItemDecorations {
 
     @Unique
     private int kuruma$scaled;
 
+    @Unique
+    private boolean kuruma$hideItemBar;
+
     @Shadow
     public abstract Matrix3x2fStack pose();
+
+    @Shadow
+    public abstract void renderItemDecorations(Font font, ItemStack stack, int x, int y);
+
+    @Override
+    public void kuruma$renderDecorationsWithoutBar(Font font, ItemStack stack, int x, int y) {
+        boolean previous = kuruma$hideItemBar;
+        kuruma$hideItemBar = true;
+        try {
+            renderItemDecorations(font, stack, x, y);
+        } finally {
+            kuruma$hideItemBar = previous;
+        }
+    }
 
     @Inject(method = "submitEntityRenderState", at = @At("HEAD"))
     private void kuruma$orientDoll(EntityRenderState state, float scale, Vector3f offset, Quaternionf orientation,
@@ -64,7 +82,7 @@ abstract class GuiGraphicsMixin {
 
     @Inject(method = "renderItemBar", at = @At("HEAD"), cancellable = true)
     private void kuruma$itemBar(ItemStack stack, int x, int y, CallbackInfo callbackInfo) {
-        if (RuntimeBridge.decorateBar((GuiGraphics) (Object) this, stack, x, y)) {
+        if (kuruma$hideItemBar || RuntimeBridge.decorateBar((GuiGraphics) (Object) this, stack, x, y)) {
             callbackInfo.cancel();
         }
     }

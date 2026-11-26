@@ -3,6 +3,7 @@ package dev.kuruma.hooks;
 import dev.kuruma.api.client.ClientInput;
 import dev.kuruma.api.client.ClientTick;
 import dev.kuruma.api.client.Consumptions;
+import dev.kuruma.api.client.ItemPickups;
 import dev.kuruma.api.client.OverrideSlot;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
@@ -21,6 +22,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 import org.joml.Matrix4f;
@@ -86,6 +88,19 @@ public final class RuntimeBridge {
     public static boolean totemPopped(net.minecraft.world.entity.Entity entity) {
         return KurumaRuntime.isReady()
             && KurumaRuntime.services().require(dev.kuruma.api.client.TotemPops.class).pop(entity);
+    }
+
+    /** Reports a confirmed local ground-item pickup before vanilla shrinks its world stack. */
+    public static void itemPickup(int collectorId, int itemId, int amount) {
+        if (!KurumaRuntime.isReady() || amount <= 0) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player != null && minecraft.level != null && player.getId() == collectorId
+            && minecraft.level.getEntity(itemId) instanceof ItemEntity item) {
+            KurumaRuntime.services().require(ItemPickups.class).pickedUp(player, item.getItem(), amount);
+        }
     }
 
     /** Hands the projection service the matrices the world is about to be drawn with. */
