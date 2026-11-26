@@ -29,4 +29,35 @@ public interface MenuMemory {
 
     default void setDockSide(String side) {
     }
+
+    /**
+     * The keys most recently given a feature on a key manager screen, newest first, at most
+     * {@value #RECENT_KEYS}; key and mouse codes as {@code KeyBindSetting} stores them.
+     */
+    default java.util.List<Integer> recentKeys() {
+        return java.util.List.of();
+    }
+
+    /** Puts {@code code} first among the recent keys. */
+    default void noteKey(int code) {
+    }
+
+    /** Takes {@code code} off the recent keys. */
+    default void forgetKey(int code) {
+    }
+
+    /** Empties the recent keys. */
+    default void forgetKeys() {
+    }
+
+    /** How many recent keys are kept. */
+    int RECENT_KEYS = 4;
+
+    /** Whether the player closed the key manager's welcome note; it then stays closed. */
+    default boolean keysWelcomeClosed() {
+        return false;
+    }
+
+    default void closeKeysWelcome() {
+    }
 }

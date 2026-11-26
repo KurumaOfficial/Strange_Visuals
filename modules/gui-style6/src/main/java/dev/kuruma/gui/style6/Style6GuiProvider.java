@@ -5,11 +5,12 @@ import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeProvider;
 import dev.kuruma.render.menu.DockMenuScreen;
+import dev.kuruma.render.menu.KeysScreen;
 import dev.kuruma.render.menu.MenuOverlays;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Registers style 6's click menu, the dock layout, and its overlays. */
+/** Registers style 6's click menu, the dock layout, its key manager and its overlays. */
 public final class Style6GuiProvider implements GuiThemeProvider {
 
     private static final String PREFIX = "gui.style6.";
@@ -41,6 +42,16 @@ public final class Style6GuiProvider implements GuiThemeProvider {
             @Override
             public Screen createScreen(GuiThemeContext context) {
                 return new DockMenuScreen(context, new Style6Paint(), PREFIX);
+            }
+
+            @Override
+            public boolean supportsKeysScreen() {
+                return true;
+            }
+
+            @Override
+            public Screen createKeysScreen(GuiThemeContext context, Screen parent) {
+                return new KeysScreen(context, new Style6Paint(), PREFIX, parent);
             }
 
             @Override

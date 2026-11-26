@@ -21,4 +21,17 @@ public interface MenuService {
     default String activeThemeId() {
         return "";
     }
+
+    /** Whether the active GUI style supplies a key manager. */
+    default boolean hasKeysScreen() {
+        return false;
+    }
+
+    /**
+     * The active GUI style's key manager, returning to {@code parent} when it closes; {@code null}
+     * when the style has none or fails to build it.
+     */
+    default net.minecraft.client.gui.screens.Screen keysScreen(net.minecraft.client.gui.screens.Screen parent) {
+        return null;
+    }
 }

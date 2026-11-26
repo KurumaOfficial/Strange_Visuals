@@ -1,6 +1,10 @@
 {
   "setting.theme.inventoryblur.name": "Inventory blur",
   "setting.theme.inventoryblur.desc": "Blur the world behind the survival inventory",
+  "setting.theme.unitscale.name": "Unit size",
+  "setting.theme.unitscale.desc": "Size of the menus and HUD of a style with its own unit: as the style (Pulse: 2 screen pixels per unit at any GUI scale) or as Minecraft (one GUI-scale pixel)",
+  "setting.theme.unitscale.option.style": "As the style",
+  "setting.theme.unitscale.option.game": "As Minecraft",
   "feature.keybind.name": "KeyBind",
   "feature.keybind.desc": "Configure key bindings",
   "setting.keybind.openmenu.name": "Open Menu",
