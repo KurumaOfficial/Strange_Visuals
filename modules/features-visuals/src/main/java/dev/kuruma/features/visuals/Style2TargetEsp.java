@@ -93,11 +93,9 @@ final class Style2TargetEsp {
     }
 
     /**
-     * Draws for {@code target}, the entity the feature shows, or {@code null} once it is gone;
-     * {@code shown} says whether it should be on screen.
+     * Advances the fade and returns the candidate for this frame, including its last fading target.
      */
-    void render(WorldRender.Context context, LivingEntity target, boolean shown, Look look) {
-        long now = System.currentTimeMillis();
+    LivingEntity prepare(LivingEntity target, boolean shown, Look look, long now) {
         float frameMillis = lastFrame == 0 ? 0 : now - lastFrame;
         lastFrame = now;
         // As the reference: the value moves towards the goal set last frame, then takes this frame's goal.
@@ -108,17 +106,29 @@ final class Style2TargetEsp {
             lastTarget = null;
             restart();
             rising.clear();
-            return;
+            return null;
         }
         if (target != null && target != lastTarget) {
             restart();
             lastTarget = target;
         }
         if (lastTarget == null) {
-            return;
+            return null;
         }
         flinch += (flinchGoal - flinch) * step(frameMillis, FLINCH_MILLIS);
         flinchGoal = (float) Math.sin(lastTarget.hurtTime * (Math.PI / 20D));
+        if (alpha <= 0.0f || lastTarget.isInvisible() || lastTarget.isRemoved()) {
+            return null;
+        }
+        boolean ready = switch (look.mode()) {
+            case IMAGE -> PICTURE.type(WorldPipelines.Blend.ADD, false) != null;
+            case GHOSTS -> GLOW.type(WorldPipelines.Blend.ADD, false) != null;
+            case CUBES -> BLOOM.type(WorldPipelines.Blend.ADD, false) != null;
+        };
+        return ready ? lastTarget : null;
+    }
+
+    void render(WorldRender.Context context, Look look, long now) {
         switch (look.mode()) {
             case IMAGE -> picture(context, look, now);
             case GHOSTS -> {

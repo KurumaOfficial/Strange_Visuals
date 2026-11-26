@@ -66,10 +66,9 @@ final class TargetRig {
     }
 
     /**
-     * Follows the crosshair and draws the rig. {@code wanted} is what the crosshair rests on this
-     * frame, or {@code null}.
+     * Follows the crosshair and returns the entity to draw, including the held target during a fade.
      */
-    void render(WorldRender.Context context, Entity wanted, Look look, long nanos) {
+    Entity prepare(Entity wanted, Look look, long nanos) {
         Minecraft minecraft = Minecraft.getInstance();
         float delta = step(nanos);
         clock += delta * look.speed();
@@ -77,19 +76,22 @@ final class TargetRig {
         LocalPlayer player = minecraft.player;
         if (level == null || player == null) {
             clear();
-            return;
+            return null;
         }
         // An entity of an old world or one that left this one is never kept.
         held = stillIn(level, held);
         struckEntity = stillIn(level, struckEntity);
         Entity visibleWanted = wanted != null && visible(player, wanted) ? wanted : null;
         if (follow(visibleWanted, look.hold(), delta)) {
-            return;
+            return null;
         }
         if (held != visibleWanted && !visible(player, held)) {
             held = null;
-            return;
         }
+        return look.opacity() > 0.0f ? held : null;
+    }
+
+    void render(WorldRender.Context context, Look look, long nanos) {
         float partial = context.partialTick();
         Vec3 lerped = held.getPosition(partial);
         AABB box = held.getBoundingBox().move(lerped.subtract(held.position()));

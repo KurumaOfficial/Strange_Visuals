@@ -131,6 +131,11 @@ public final class TargetRingsEffect {
         }
     }
 
+    /** Whether a selected model was captured in this world frame. */
+    public static boolean hasCapture() {
+        return worldFrame && rendered;
+    }
+
     /**
      * Draws the rings onto the main frame, before its depth is cleared for the first-person hand.
      */

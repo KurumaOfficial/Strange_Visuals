@@ -67,6 +67,7 @@ public final class WorldRenderDispatcher implements WorldRender {
         if (listeners.isEmpty()) {
             return;
         }
+        frame.id++;
         frame.target = buffers;
         frame.camera = camera;
         frame.partialTick = partialTick;
@@ -121,7 +122,13 @@ public final class WorldRenderDispatcher implements WorldRender {
         MultiBufferSource.BufferSource target;
         Vec3 camera;
         float partialTick;
+        long id;
         net.minecraft.client.renderer.culling.Frustum frustum;
+
+        @Override
+        public long frameId() {
+            return id;
+        }
 
         @Override
         public net.minecraft.client.renderer.culling.Frustum frustum() {

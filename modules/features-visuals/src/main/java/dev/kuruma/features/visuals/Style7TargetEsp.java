@@ -235,14 +235,13 @@ final class Style7TargetEsp {
         return sweepTail;
     }
 
-    void render(WorldRender.Context context, Settings settings) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer self = minecraft.player;
-        shown.update(System.currentTimeMillis());
+    Player prepare(WorldRender.Context context, Settings settings, long now) {
+        LocalPlayer self = Minecraft.getInstance().player;
+        shown.update(now);
         float show = Mth.clamp(shown.value(), 0.0f, 1.0f);
         if (self == null || display == null || show <= 0.0f || display.isSpectator()
             || display.isInvisibleTo(self) || display.isInvisible()) {
-            return;
+            return null;
         }
         if (shown(display)) {
             Vec3 at = display.getPosition(context.partialTick());
@@ -254,8 +253,23 @@ final class Style7TargetEsp {
         }
         if (display.level() != self.level() || self.distanceToSqr(targetX, targetY, targetZ) > RANGE_SQ
             || !self.hasLineOfSight(display)) {
-            return;
+            return null;
         }
+        Look look = settings.look();
+        if (look == Look.RING) {
+            return ringAlpha(RING_BRIGHT * show) > 0 ? display : null;
+        }
+        int alpha = settings.argb() >>> 24;
+        if (look == Look.GHOSTS) {
+            return alpha * show * Math.clamp(settings.ghostAlpha(), 0, 100) / 100f >= 1
+                && GHOSTS.glow() != null ? display : null;
+        }
+        return alpha * show >= 1 && picture(look).type(WorldPipelines.Blend.ADD, true) != null ? display : null;
+    }
+
+    void render(WorldRender.Context context, Settings settings) {
+        Minecraft minecraft = Minecraft.getInstance();
+        float show = Mth.clamp(shown.value(), 0.0f, 1.0f);
         switch (settings.look()) {
             case RING -> ring(context, settings, show);
             case GHOSTS -> ghosts(context, minecraft.gameRenderer.getMainCamera(), settings, show);
@@ -263,13 +277,17 @@ final class Style7TargetEsp {
         }
     }
 
-    private void marker(WorldRender.Context context, Camera camera, Settings settings, float show) {
-        int alpha = Mth.clamp((int) ((settings.argb() >>> 24) * show), 0, 255);
-        WorldTexture texture = switch (settings.look()) {
+    private static WorldTexture picture(Look look) {
+        return switch (look) {
             case SQUARE -> SQUARE;
             case MODERN -> MODERN;
             default -> CIRCLE;
         };
+    }
+
+    private void marker(WorldRender.Context context, Camera camera, Settings settings, float show) {
+        int alpha = Mth.clamp((int) ((settings.argb() >>> 24) * show), 0, 255);
+        WorldTexture texture = picture(settings.look());
         RenderType type = texture.type(WorldPipelines.Blend.ADD, true);
         if (alpha <= 0 || type == null) {
             return;

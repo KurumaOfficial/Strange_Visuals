@@ -10,6 +10,10 @@ import net.minecraft.world.phys.AABB;
  */
 public interface TargetRings {
 
+    /** Fixes the target of the mask before the world extracts entity render states. */
+    default void beginFrame() {
+    }
+
     /** Whether {@code entity}'s models go into this frame's mask. */
     boolean marks(Entity entity);
 

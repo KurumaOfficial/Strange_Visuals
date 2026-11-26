@@ -149,6 +149,30 @@ final class TargetMarks {
         circleStep += 0.15f * modifier;
     }
 
+    boolean available(Look look, float fade, int[] palette) {
+        if (!visibleAtFade(palette, fade)) {
+            return false;
+        }
+        return switch (look.kind()) {
+            case LEGACY -> look.legacyTexture().texture.type(WorldPipelines.Blend.ADD, true) != null;
+            case CIRCLE -> true;
+            case GHOSTS -> look.ghostTexture().texture.type(look.ghostBlend().blend, true) != null;
+        };
+    }
+
+    /** A fully transparent mark must never take priority over another mark. */
+    static boolean visibleAtFade(int[] palette, float fade) {
+        if (palette == null) {
+            return Math.round(255 * fade) > 0;
+        }
+        for (int color : palette) {
+            if (Math.round((color >>> 24) * fade) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Draws {@code entity}'s marker at {@code fade} (0..1, eased) and {@code red} (hurt, 0..1). */
     void draw(Look look, WorldRender.Context context, LivingEntity entity, float fade, float red) {
         Minecraft minecraft = Minecraft.getInstance();

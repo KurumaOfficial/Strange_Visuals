@@ -264,6 +264,12 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     /** The fade's linear progress, 0 hidden to 1 shown; eased on output. */
     private float shown;
     private long lastFrame;
+    private long preparedFrame;
+    private long frameNow;
+    private Entity frameTarget;
+    private LivingEntity ringOwner;
+    private TargetRings.Look ringCandidate;
+    private TargetRings.Look ringsToDraw;
     private TargetMarks marks;
     private dev.kuruma.api.feature.FeatureCatalog catalog;
 
@@ -404,6 +410,11 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         lastTargetTime = 0;
         shown = 0;
         lastFrame = 0;
+        preparedFrame = 0;
+        frameTarget = null;
+        ringOwner = null;
+        ringCandidate = null;
+        ringsToDraw = null;
         style2Esp.reset();
         style7Esp.clear();
     }
@@ -479,62 +490,116 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         }
     }
 
-    @Override
-    public void render(WorldRender.Context context) {
+    /**
+     * Advances the current variant once per world pass, independently of which feature draws first.
+     * Arbitration uses the render candidate, which can differ from the entity under the crosshair.
+     */
+    private void prepare(WorldRender.Context context) {
+        long frameId = context.frameId();
+        if (frameId != 0 && preparedFrame == frameId) {
+            return;
+        }
+        preparedFrame = frameId;
+        frameTarget = null;
+        frameNow = System.currentTimeMillis();
         Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
         if (style7()) {
-            style7Esp.render(context, style7Settings);
-            return;
-        }
-        if (style4()) {
-            if (minecraft.player != null && minecraft.screen == null) {
-                long now = System.currentTimeMillis();
-                int base = rainbow.get() ? java.awt.Color.HSBtoRGB((now % 3000L) / 3000f, 0.8f, 1f)
-                    : style4Color.get() | 0xFF000000;
-                style4Esp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, style4Texture.value(),
-                    base, hitFlash.get() ? hitColor.get() : base, (int) hitDuration.get(), fadeStart.get() / 100f, now);
+            frameTarget = style7Esp.prepare(context, style7Settings, frameNow);
+        } else if (rig()) {
+            frameTarget = targetRig.prepare(TargetRig.aimed(minecraft), rigLook(), System.nanoTime());
+        } else if (style6()) {
+            if (player != null) {
+                style6Esp.prepare(player, style6Look(), frameNow);
             }
-            return;
+        } else if (!style4() && player != null) {
+            prepareLegacy(context);
         }
-        if (rig()) {
-            int color = rigColor.get();
-            targetRig.render(context, TargetRig.aimed(minecraft), new TargetRig.Look(rigStyle.value(), rigReact.get(),
-                color, (color >>> 24) / 255.0f, rigSize.get(), rigHold.get(), rigSpeed.get()), System.nanoTime());
-            return;
-        }
-        if (style6()) {
-            if (minecraft.player != null) {
-                style6Esp.render(context, minecraft.gameRenderer.getMainCamera(), minecraft.player, style6Look());
-            }
-            return;
-        }
+    }
+
+    private void prepareLegacy(WorldRender.Context context) {
         long nanos = System.nanoTime();
         float frame = lastFrame == 0 ? 0 : (nanos - lastFrame) / 1e6f / FADE_MILLIS;
         lastFrame = nanos;
-        if (minecraft.player == null) {
-            return;
-        }
-        boolean show = target != null && context.frustum().isVisible(target.getBoundingBox()) && !friendsFirst();
-        if (target == null && lastTarget != null) {
-            show = System.currentTimeMillis() - lastTargetTime < (long) (followTime.get() * 1000)
-                && context.frustum().isVisible(lastTarget.getBoundingBox())
-                && lastTarget.isAlive() && !lastTarget.isDeadOrDying();
-        }
+        LivingEntity candidate = target == null ? lastTarget : target;
+        boolean visible = candidate != null && !candidate.isRemoved() && !candidate.isInvisible()
+            && context.frustum().isVisible(candidate.getBoundingBox());
+        boolean show = visible && (target != null || frameNow - lastTargetTime < (long) (followTime.get() * 1000)
+            && lastTarget.isAlive() && !lastTarget.isDeadOrDying());
         shown = Math.clamp(shown + (show ? frame : -frame), 0, 1);
         if (target != null) {
             lastTarget = target;
         }
         if (style2.getAsBoolean()) {
-            style2Esp.render(context, lastTarget, show, style2Look());
-            return;
+            frameTarget = style2Esp.prepare(lastTarget, show, style2Look(), frameNow);
+        } else if (visible && shown > 0f && marks.available(this, shown * (2 - shown), palette())) {
+            frameTarget = lastTarget;
         }
-        if (lastTarget == null || shown == 0 && !show) {
-            return;
+    }
+
+    boolean claims(WorldRender.Context context, LivingEntity entity) {
+        prepare(context);
+        Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null) {
+            return false;
         }
-        float fade = shown * (2 - shown);
-        float partial = context.partialTick();
-        float red = Math.clamp((lastTarget.hurtTime - partial) / 10.0f, 0, 1);
-        marks.draw(this, context, lastTarget, fade, red);
+        if (style4()) {
+            return minecraft.screen == null && style4Esp.claims(context, player, style4Texture.value(), entity);
+        }
+        if (style6()) {
+            return style6Rings.getAsBoolean() ? ringOwner == entity && capturedRings()
+                : style6Esp.claims(context, player, entity);
+        }
+        return frameTarget == entity;
+    }
+
+    @Override
+    public void render(WorldRender.Context context) {
+        prepare(context);
+        FriendsTargetRenderFeature friends = catalog.isEnabled("friendstargetrender")
+            ? catalog.find("friendstargetrender").map(FriendsTargetRenderFeature.class::cast).orElse(null) : null;
+        java.util.function.Predicate<LivingEntity> allowed = friends != null && friends.friendsFirst()
+            ? entity -> !friends.claims(context, entity) : entity -> true;
+        Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (style7()) {
+            if (frameTarget instanceof LivingEntity entity && allowed.test(entity)) {
+                style7Esp.render(context, style7Settings);
+            }
+        } else if (style4()) {
+            if (player != null && minecraft.screen == null) {
+                int base = rainbow.get() ? java.awt.Color.HSBtoRGB((frameNow % 3000L) / 3000f, 0.8f, 1f)
+                    : style4Color.get() | 0xFF000000;
+                style4Esp.render(context, minecraft.gameRenderer.getMainCamera(), player, style4Texture.value(),
+                    base, hitFlash.get() ? hitColor.get() : base, (int) hitDuration.get(), fadeStart.get() / 100f, frameNow,
+                    allowed);
+            }
+        } else if (rig()) {
+            if (frameTarget != null && (!(frameTarget instanceof LivingEntity entity) || allowed.test(entity))) {
+                targetRig.render(context, rigLook(), System.nanoTime());
+            }
+        } else if (style6()) {
+            if (style6Rings.getAsBoolean()) {
+                ringsToDraw = capturedRings() && allowed.test(ringOwner) ? ringCandidate : null;
+            } else if (player != null) {
+                style6Esp.render(context, minecraft.gameRenderer.getMainCamera(), player, frameNow, allowed);
+            }
+        } else if (frameTarget instanceof LivingEntity entity && allowed.test(entity)) {
+            if (style2.getAsBoolean()) {
+                style2Esp.render(context, style2Look(), frameNow);
+            } else {
+                float fade = shown * (2 - shown);
+                float red = Math.clamp((entity.hurtTime - context.partialTick()) / 10.0f, 0, 1);
+                marks.draw(this, context, entity, fade, red);
+            }
+        }
+    }
+
+    private TargetRig.Look rigLook() {
+        int color = rigColor.get();
+        return new TargetRig.Look(rigStyle.value(), rigReact.get(), color, (color >>> 24) / 255.0f,
+            rigSize.get(), rigHold.get(), rigSpeed.get());
     }
 
     private Style2TargetEsp.Look style2Look() {
@@ -558,26 +623,25 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     }
 
     @Override
-    public boolean marks(net.minecraft.world.entity.Entity entity) {
+    public void beginFrame() {
         var player = Minecraft.getInstance().player;
-        return style6() && style6Rings.getAsBoolean() && player != null && entity instanceof LivingEntity living
-            && style6Esp.ringMarked(player, living);
+        ringOwner = style6() && style6Rings.getAsBoolean() && player != null ? style6Esp.strongest(player) : null;
+        ringCandidate = style6Esp.rings(ringOwner);
+        ringsToDraw = null;
+    }
+
+    @Override
+    public boolean marks(Entity entity) {
+        return ringCandidate != null && ringOwner == entity;
+    }
+
+    private boolean capturedRings() {
+        return ringCandidate != null && TargetRingsEffect.hasCapture();
     }
 
     @Override
     public TargetRings.Look look() {
-        return style6() && style6Rings.getAsBoolean() ? style6Esp.rings(Minecraft.getInstance().player) : null;
-    }
-
-    /** The entity under the crosshair this tick, for FriendsTargetRender's priority. */
-    LivingEntity currentTarget() {
-        return style6() ? style6Esp.currentTarget() : target;
-    }
-
-    /** Whether FriendsTargetRender takes this target: a friend aims at it and friends go first. */
-    private boolean friendsFirst() {
-        return catalog != null && catalog.isEnabled("friendstargetrender")
-            && catalog.find("friendstargetrender").map(feature -> ((FriendsTargetRenderFeature) feature).claims(target)).orElse(false);
+        return ringsToDraw;
     }
 
     @Override

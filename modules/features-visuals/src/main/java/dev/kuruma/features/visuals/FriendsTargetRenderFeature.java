@@ -91,6 +91,7 @@ public final class FriendsTargetRenderFeature extends Feature implements WorldRe
     private dev.kuruma.api.feature.FeatureCatalog catalog;
     private TargetMarks marks;
     private long lastFrame;
+    private long preparedFrame;
 
     public FriendsTargetRenderFeature() {
         super("friendstargetrender", FeatureCategory.VISUALS);
@@ -117,20 +118,18 @@ public final class FriendsTargetRenderFeature extends Feature implements WorldRe
         }
         world = null;
         aims.clear();
+        marked.clear();
         lastFrame = 0;
+        preparedFrame = 0;
     }
 
-    /** Whether TargetRender should leave {@code target} to this feature: a friend aims at it and friends go first. */
-    boolean claims(LivingEntity target) {
-        if (target == null || priority.value() != Priority.FRIEND) {
-            return false;
-        }
-        for (Aim aim : aims.values()) {
-            if (aim.target == target) {
-                return true;
-            }
-        }
-        return false;
+    boolean friendsFirst() {
+        return priority.value() == Priority.FRIEND;
+    }
+
+    boolean claims(WorldRender.Context context, LivingEntity target) {
+        prepare(context);
+        return marked.containsKey(target);
     }
 
     /** What {@code friend} looks at within reach (5.3 blocks in creative, 3.3 otherwise), if alive. */
@@ -191,21 +190,27 @@ public final class FriendsTargetRenderFeature extends Feature implements WorldRe
         return true;
     }
 
-    @Override
-    public void render(WorldRender.Context context) {
+    private void prepare(WorldRender.Context context) {
+        long frameId = context.frameId();
+        if (frameId != 0 && preparedFrame == frameId) {
+            return;
+        }
+        preparedFrame = frameId;
+        marked.clear();
         Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
         long nanos = System.nanoTime();
         float frame = lastFrame == 0 ? 0 : (nanos - lastFrame) / 1e6f / FADE_MILLIS;
         lastFrame = nanos;
-        if (minecraft.player == null || aims.isEmpty()) {
+        if (player == null || aims.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
-        LivingEntity own = ownTarget();
-        marked.clear();
+        int[] palette = palette();
         for (Aim aim : aims.values()) {
             LivingEntity target = aim.target != null ? aim.target : aim.last;
-            if (target != null && !showable(target)) {
+            if (target == null || target.level() != player.level() || target.isRemoved()
+                || target.isInvisibleTo(player) || !showable(target)) {
                 continue;
             }
             boolean show = aim.target != null && canSee(aim.friend, aim.target);
@@ -217,27 +222,28 @@ public final class FriendsTargetRenderFeature extends Feature implements WorldRe
             if (aim.target != null) {
                 aim.last = aim.target;
             }
-            if (aim.last == null || aim.shown == 0 && !show) {
-                continue;
-            }
-            if (own != null && own == aim.last && priority.value() == Priority.SELF) {
-                continue;
-            }
             float fade = aim.shown * (2 - aim.shown);
-            marked.merge(aim.last, fade, Math::max);
-        }
-        float partial = context.partialTick();
-        for (java.util.Map.Entry<LivingEntity, Float> entry : marked.entrySet()) {
-            LivingEntity target = entry.getKey();
-            float red = Math.clamp((target.hurtTime - partial) / 10.0f, 0, 1);
-            marks.draw(this, context, target, entry.getValue(), red);
+            if (aim.shown > 0 && context.frustum().isVisible(target.getBoundingBox().inflate(target.getBbWidth()))
+                && marks.available(this, fade, palette)) {
+                marked.merge(target, fade, Math::max);
+            }
         }
     }
 
-    /** What the player's own TargetRender marks, if it is on. */
-    private LivingEntity ownTarget() {
-        return catalog.find("targetrender").filter(feature -> catalog.isEnabled("targetrender"))
-            .map(feature -> ((TargetRenderFeature) feature).currentTarget()).orElse(null);
+    @Override
+    public void render(WorldRender.Context context) {
+        prepare(context);
+        TargetRenderFeature own = priority.value() == Priority.SELF && catalog.isEnabled("targetrender")
+            ? catalog.find("targetrender").map(TargetRenderFeature.class::cast).orElse(null) : null;
+        float partial = context.partialTick();
+        for (java.util.Map.Entry<LivingEntity, Float> entry : marked.entrySet()) {
+            LivingEntity target = entry.getKey();
+            if (own != null && own.claims(context, target)) {
+                continue;
+            }
+            float red = Math.clamp((target.hurtTime - partial) / 10.0f, 0, 1);
+            marks.draw(this, context, target, entry.getValue(), red);
+        }
     }
 
     @Override

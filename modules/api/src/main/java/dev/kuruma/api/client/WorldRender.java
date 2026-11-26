@@ -28,6 +28,11 @@ public interface WorldRender {
 
         float partialTick();
 
+        /** A unique, nonzero number for this world pass, or zero when the caller does not provide one. */
+        default long frameId() {
+            return 0;
+        }
+
         /** What the camera sees this frame, in world coordinates, for skipping what is off screen. */
         net.minecraft.client.renderer.culling.Frustum frustum();
 

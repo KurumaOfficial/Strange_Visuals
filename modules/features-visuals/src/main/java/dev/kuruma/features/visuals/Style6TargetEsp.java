@@ -241,21 +241,10 @@ final class Style6TargetEsp {
         return best;
     }
 
-    /** Whether {@code entity} goes into the rings' mask: a valid mark shown above 0.01. */
-    boolean ringMarked(LocalPlayer player, LivingEntity entity) {
-        Mark mark = marks.get(entity);
-        return mark != null && mark.fade.value() > 0.01 && entity == strongest(player);
-    }
-
-    LivingEntity currentTarget() {
-        return target;
-    }
-
-    /** The rings of this frame, from the last frame's fades, or {@code null}. */
-    TargetRings.Look rings(LocalPlayer player) {
+    /** The rings of this frame, for the same entity chosen when its model is captured. */
+    TargetRings.Look rings(LivingEntity owner) {
         Look look = lastLook;
-        LivingEntity owner = look != null && look.mode() == Mode.RINGS && player != null ? strongest(player) : null;
-        if (owner == null) {
+        if (owner == null || look == null || look.mode() != Mode.RINGS) {
             return null;
         }
         float missing = 1.0f - (float) marks.get(owner).fade.value();
@@ -264,9 +253,8 @@ final class Style6TargetEsp {
             color(look, owner) & 0xFFFFFF, owner.getBoundingBox());
     }
 
-    void render(WorldRender.Context context, Camera camera, LocalPlayer player, Look look) {
+    void prepare(LocalPlayer player, Look look, long now) {
         lastLook = look;
-        long now = System.currentTimeMillis();
         float delta = Math.clamp((now - lastFrame) / 1000.0f, 0.0f, 0.1f);
         lastFrame = now;
         if (target != null && valid(player, target, marks.get(target))) {
@@ -278,7 +266,6 @@ final class Style6TargetEsp {
             }
             mark.fade.toward(1.0, now);
         }
-        Frame frame = new Frame(context, camera, look, context.partialTick());
         gone.clear();
         for (var entry : marks.entrySet()) {
             LivingEntity entity = entry.getKey();
@@ -290,7 +277,6 @@ final class Style6TargetEsp {
                 mark.fade.update(now);
                 if (mark.fade.running(now) || mark.fade.target() != 0.0) {
                     advance(look, entity, mark, delta, now);
-                    draw(frame, player, entity, mark, now);
                     continue;
                 }
             }
@@ -299,11 +285,49 @@ final class Style6TargetEsp {
         gone.forEach(marks::remove);
     }
 
-    private void draw(Frame frame, LocalPlayer player, LivingEntity entity, Mark mark, long now) {
-        float shown = (float) mark.fade.value();
-        if (shown <= 0.0f) {
+    boolean claims(WorldRender.Context context, LocalPlayer player, LivingEntity entity) {
+        Mark mark = marks.get(entity);
+        return mark != null && drawable(context, entity, mark, ribbonOwner(player));
+    }
+
+    void render(WorldRender.Context context, Camera camera, LocalPlayer player, long now,
+                java.util.function.Predicate<LivingEntity> allowed) {
+        if (lastLook.mode() == Mode.RINGS) {
             return;
         }
+        LivingEntity ribbon = ribbonOwner(player);
+        Frame frame = new Frame(context, camera, lastLook, context.partialTick());
+        for (var entry : marks.entrySet()) {
+            LivingEntity entity = entry.getKey();
+            Mark mark = entry.getValue();
+            if (drawable(context, entity, mark, ribbon) && allowed.test(entity)) {
+                draw(frame, entity, mark, now);
+            }
+        }
+    }
+
+    private LivingEntity ribbonOwner(LocalPlayer player) {
+        if (lastLook.mode() != Mode.RIBBONS) {
+            return null;
+        }
+        return target != null && valid(player, target, marks.get(target)) ? target : strongest(player);
+    }
+
+    private boolean drawable(WorldRender.Context context, LivingEntity entity, Mark mark, LivingEntity ribbon) {
+        if (mark.fade.value() <= 0 || !context.frustum().isVisible(entity.getBoundingBox().inflate(entity.getBbWidth()))) {
+            return false;
+        }
+        return switch (lastLook.mode()) {
+            case RIBBONS -> entity == ribbon;
+            case GHOSTS -> BLOOM.type(WorldPipelines.Blend.ADD, true) != null;
+            case SQUARE -> TARGET.type(WorldPipelines.Blend.TRANSLUCENT, true) != null;
+            case CIRCLE, ORBIT -> true;
+            case RINGS -> false;
+        };
+    }
+
+    private void draw(Frame frame, LivingEntity entity, Mark mark, long now) {
+        float shown = (float) mark.fade.value();
         Mode mode = frame.look().mode();
         if (mode == Mode.GHOSTS) {
             ghosts(frame, entity, mark, shown);
@@ -314,10 +338,7 @@ final class Style6TargetEsp {
         } else if (mode == Mode.ORBIT) {
             orbit(frame, entity, mark, shown);
         } else if (mode == Mode.RIBBONS) {
-            LivingEntity owner = target != null && valid(player, target, marks.get(target)) ? target : strongest(player);
-            if (entity == owner) {
-                ribbons(frame, entity, shown, now);
-            }
+            ribbons(frame, entity, shown, now);
         }
     }
 

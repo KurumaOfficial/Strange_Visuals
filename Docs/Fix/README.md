@@ -18,6 +18,7 @@
 | 010 | [`010__SOUP_ALPHA_ROUNDING_FIX.md`](010__SOUP_ALPHA_ROUNDING_FIX.md) | Альфа производных цветов SOUP в документах округлена не так, как в SOUP | исправлено |
 | 011 | [`011__MCP_EFFECTIVE_OPTIONS_VALUE_FIX.md`](011__MCP_EFFECTIVE_OPTIONS_VALUE_FIX.md) | При дубликате ключа MCP мог подтвердить раннее значение | исправлено |
 | 012 | [`012__PROFILE_QUEUE_FIX.md`](012__PROFILE_QUEUE_FIX.md) | Быстрое переключение могло загружать устаревший профиль | исправлено |
+| 013 | [`013__TARGET_MARK_PRIORITY_FIX.md`](013__TARGET_MARK_PRIORITY_FIX.md) | Некоторые варианты игнорировали приоритет метки на общей цели | исправлено |
 
 ## Шаблон
 

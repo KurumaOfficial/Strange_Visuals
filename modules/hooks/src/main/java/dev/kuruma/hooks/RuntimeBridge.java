@@ -92,7 +92,9 @@ public final class RuntimeBridge {
     public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
         if (KurumaRuntime.isReady()) {
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
-            if (override(OverrideSlots.TARGET_RINGS) != null) {
+            var rings = override(OverrideSlots.TARGET_RINGS);
+            if (rings != null) {
+                rings.beginFrame();
                 dev.kuruma.render.TargetRingsEffect.beginFrame(view, projection,
                     net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
             }

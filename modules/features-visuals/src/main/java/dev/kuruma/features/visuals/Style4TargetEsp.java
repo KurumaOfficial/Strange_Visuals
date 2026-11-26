@@ -63,9 +63,10 @@ final class Style4TargetEsp {
     }
 
     void render(WorldRender.Context context, Camera camera, LocalPlayer player, Texture texture, int baseColor,
-                int hitColor, int duration, float fadeStart, long now) {
-        boolean showCurrent = canDraw(context, player, current);
-        boolean showPrevious = canDraw(context, player, previous);
+                int hitColor, int duration, float fadeStart, long now,
+                java.util.function.Predicate<LivingEntity> allowed) {
+        boolean showCurrent = canDraw(context, player, current) && allowed.test(current.entity);
+        boolean showPrevious = canDraw(context, player, previous) && allowed.test(previous.entity);
         if (!showCurrent && !showPrevious) {
             return;
         }
@@ -82,8 +83,14 @@ final class Style4TargetEsp {
         }
     }
 
+    boolean claims(WorldRender.Context context, LocalPlayer player, Texture texture, LivingEntity entity) {
+        return (current.entity == entity && canDraw(context, player, current)
+            || previous.entity == entity && canDraw(context, player, previous)) && texture.resource().glow() != null;
+    }
+
     private static boolean canDraw(WorldRender.Context context, LocalPlayer player, Trace trace) {
-        return trace.entity != null && trace.alpha > 0.001f && visibleTarget(player, trace.entity)
+        float coverage = Style4Curves.easeInOutCubic(Mth.lerp(context.partialTick(), trace.oldAlpha, trace.alpha));
+        return trace.entity != null && Math.round(255 * coverage) > 0 && visibleTarget(player, trace.entity)
             && context.frustum().isVisible(trace.entity.getBoundingBox().inflate(trace.entity.getBbWidth()));
     }
 
