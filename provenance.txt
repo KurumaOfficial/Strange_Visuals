@@ -46,5 +46,3 @@ debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Fi
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2KillEffect.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/KillEffect.java the reference's kill effect
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Trails.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/Trails.java the reference's trail building
 debt modules/features-world/src/main/java/dev/kuruma/features/world/GpsRoute.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's route steps
-debt modules/hud-style1/src/main/java/dev/kuruma/hud/style1/GpsRenderer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's arrow drawing
-debt modules/hud-style2/src/main/java/dev/kuruma/hud/style2/GpsRenderer.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's arrow drawing

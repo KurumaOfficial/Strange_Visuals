@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.GpsCaption;
 import dev.kuruma.render.GuiTexture;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -38,7 +39,6 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     private static final float CARD_MARGIN = 4;
     private static final float ICON_AREA = 18;
     private static final float ICON_SIZE = 10;
-    private static final float LABEL_GAP = 4;
     private static final float LABEL_SIZE = 15;
     private static final float TEXT_SIZE = 15;
     private static final float MARGIN = 100;
@@ -205,54 +205,60 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     }
 
     void draw(Canvas graphics, GpsView view, HudBox box) {
-        drawWaypoints(graphics, view, box.opacity());
-        if (!view.active()) {
-            return;
-        }
-        GpsView.Style2Marker style2 = view.style2Marker();
-        if (style2 != null) {
-            drawStyle2(graphics, style2, box.opacity());
-            return;
-        }
-        Canvas window = graphics;
-        float middleW = window.width() / 2f;
-        float middleH = window.height() / 2f;
         float opacity = box.opacity();
-        int top = dev.kuruma.render.Argb.fade(graphics.accent() | 0xFF000000, opacity);
-        int bottom = dev.kuruma.api.anim.ColorCycles.fade(dark(top, 0.4f), 0.5f);
-        String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
-        int textColor = dev.kuruma.render.Argb.fade(view.distanceColor(), opacity);
+        drawWaypoints(graphics, view, opacity);
+        if (view.active()) {
+            GpsView.Style2Marker marker = view.style2Marker();
+            if (marker == null) {
+                showDirection(graphics, view, opacity);
+            } else {
+                drawStyle2(graphics, marker, opacity);
+            }
+        }
+    }
+
+    private static void showDirection(Canvas graphics, GpsView view, float opacity) {
+        int bright = Argb.fade(graphics.accent() | 0xFF000000, opacity);
+        int shade = dev.kuruma.api.anim.ColorCycles.fade(dark(bright, 0.4f), 0.5f);
+        String meters = String.format(Locale.ROOT, "%.1fm", view.distance());
+        int accent = Argb.fade(view.distanceColor(), opacity);
         if (view.arrowShown()) {
-            float size = view.arrowSize();
-            boolean point = view.anchor() == GpsView.Anchor.POINT;
-            float anchorX = middleW;
-            float anchorY = point ? middleH / 2f : middleH;
-            float posY = point ? anchorY : anchorY - view.radius();
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(anchorX, anchorY);
-            graphics.pose().rotate((float) Math.toRadians(view.arrowAngle()));
-            graphics.pose().translate(-anchorX, -anchorY);
-            graphics.gradientSprite(view.outlineArrow() ? OUTLINE : FILL, anchorX - size / 2f, posY, size, size, top, bottom, true);
-            boolean onArrow = view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.ARROW;
-            float textX = anchorX - graphics.boldWidth(TEXT_SIZE, distance) / 2f;
-            if (onArrow && (!point || view.textPlace() != GpsView.TextPlace.BOTTOM)) {
-                float textY = point && view.textPlace() == GpsView.TextPlace.ABOVE ? posY - 10 : posY + size + 4;
-                graphics.boldText(TEXT_SIZE, distance, textX, textY, textColor);
-            }
-            graphics.pose().popMatrix();
-            if (onArrow && point && view.textPlace() == GpsView.TextPlace.BOTTOM) {
-                graphics.boldText(TEXT_SIZE, distance, textX, posY + size + 4, textColor);
-            }
+            showArrow(graphics, view, meters, bright, shade, accent);
         }
         float x = view.markerX();
         float y = view.markerY();
-        if (view.markerShown() && !Float.isNaN(x) && x >= -MARGIN && x <= window.width() + MARGIN
-            && y >= -MARGIN && y <= window.height() + MARGIN) {
-            float size = view.markerSize();
-            graphics.gradientSprite(MARKER, x - size / 2f, y, size, size, top, bottom, true);
+        if (view.markerShown() && x >= -MARGIN && x <= graphics.width() + MARGIN
+            && y >= -MARGIN && y <= graphics.height() + MARGIN) {
+            float extent = view.markerSize();
+            graphics.gradientSprite(MARKER, x - extent / 2f, y, extent, extent, bright, shade, true);
             if (view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.LOCATION_ICON) {
-                graphics.boldText(TEXT_SIZE, distance, x - graphics.boldWidth(TEXT_SIZE, distance) / 2f, y + size + 4, textColor);
+                float left = x - graphics.boldWidth(TEXT_SIZE, meters) / 2f;
+                graphics.boldText(TEXT_SIZE, meters, left, y + extent + 4, accent);
             }
+        }
+    }
+
+    private static void showArrow(Canvas graphics, GpsView view, String meters, int bright, int shade, int accent) {
+        boolean atPoint = view.anchor() == GpsView.Anchor.POINT;
+        float centerX = graphics.width() / 2f;
+        float centerY = graphics.height() / 2f;
+        float pivotY = atPoint ? centerY / 2f : centerY;
+        float top = atPoint ? pivotY : pivotY - view.radius();
+        float extent = view.arrowSize();
+        GuiTexture sprite = view.outlineArrow() ? OUTLINE : FILL;
+        var stack = graphics.pose();
+        stack.pushMatrix().translate(centerX, pivotY).rotate((float) Math.toRadians(view.arrowAngle())).translate(-centerX, -pivotY);
+        graphics.gradientSprite(sprite, centerX - extent / 2f, top, extent, extent, bright, shade, true);
+        float labelX = centerX - graphics.boldWidth(TEXT_SIZE, meters) / 2f;
+        boolean label = view.distanceShown() && view.distanceAt() == GpsView.DistanceAt.ARROW;
+        boolean steady = atPoint && view.textPlace() == GpsView.TextPlace.BOTTOM;
+        if (label && !steady) {
+            float labelY = atPoint && view.textPlace() == GpsView.TextPlace.ABOVE ? top - 10 : top + extent + 4;
+            graphics.boldText(TEXT_SIZE, meters, labelX, labelY, accent);
+        }
+        stack.popMatrix();
+        if (label && steady) {
+            graphics.boldText(TEXT_SIZE, meters, labelX, top + extent + 4, accent);
         }
     }
 
@@ -302,18 +308,12 @@ final class GpsRenderer implements HudRenderer<GpsView> {
             graphics.boldText(LABEL_SIZE, label, areaX + (areaWidth - textWidth) / 2, cardY + textRise, text);
             return;
         }
-        float size = marker.size();
-        float drawX = Math.clamp(marker.x() - size / 2, CARD_MARGIN, width - size - CARD_MARGIN);
-        float drawY = Math.clamp(marker.y() - size / 2, CARD_MARGIN, height - size - CARD_MARGIN);
-        pin(graphics, marker, drawX, drawY, size, -1, opacity);
-        float cardWidth = Math.max(28, textWidth + 8);
-        float cardX = Math.clamp(drawX + size / 2 - cardWidth / 2, CARD_MARGIN, width - cardWidth - CARD_MARGIN);
-        float cardY = drawY + size + LABEL_GAP;
-        if (cardY > height - CARD_HEIGHT - CARD_MARGIN) {
-            cardY = drawY - LABEL_GAP - CARD_HEIGHT;
-        }
-        graphics.panel(cardX, cardY, cardWidth, CARD_HEIGHT, 3, 3, 3, 3, graphics.rect(0.7f), opacity);
-        graphics.boldText(LABEL_SIZE, label, cardX + (cardWidth - textWidth) / 2, cardY + textRise, text);
+        GpsCaption caption = GpsCaption.around(marker, width, height, textWidth);
+        pin(graphics, marker, caption.pinX(), caption.pinY(), marker.size(), -1, opacity);
+        graphics.panel(caption.cardX(), caption.cardY(), caption.cardWidth(), CARD_HEIGHT, 3, 3, 3, 3,
+            graphics.rect(0.7f), opacity);
+        float labelX = caption.cardX() + (caption.cardWidth() - textWidth) / 2f;
+        graphics.boldText(LABEL_SIZE, label, labelX, caption.cardY() + textRise, text);
     }
 
     /** @param alpha the alpha the pin is drawn at (0-255), or -1 for the colour's own */
