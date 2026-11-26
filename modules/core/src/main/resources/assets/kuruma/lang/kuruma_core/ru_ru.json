@@ -51,5 +51,6 @@
   "kuruma.translator.language.be": "Белорусский",
   "kuruma.translator.language.zh": "Китайский",
   "kuruma.translator.language.ja": "Японский",
-  "kuruma.translator.language.ko": "Корейский"
+  "kuruma.translator.language.ko": "Корейский",
+  "message.feature.suspended": "%s выключена: в ней произошла ошибка. Включите её снова, чтобы повторить; подробности — в журнале."
 }

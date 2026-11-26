@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.hud.HudView;
 import dev.kuruma.render.Draw;
+import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -32,33 +33,63 @@ final class Style1HudStyle implements HudStyle {
     Style1HudStyle(ClientTheme theme, Layout layout) {
         this.theme = theme;
         this.layout = layout;
-        boolean style5 = layout == Layout.STYLE5;
-        boolean style6 = layout == Layout.STYLE6;
-        boolean style7 = layout == Layout.STYLE7;
-        Map<HudElementType<?>, HudRenderer<?>> map = new java.util.HashMap<>();
-        put(map, HudElements.WATERMARK, style5 ? new Style5WatermarkRenderer(theme)
-            : style6 ? new Style6WatermarkRenderer(theme)
-            : style7 ? new Style7WatermarkRenderer(theme) : new WatermarkRenderer(theme));
+        Map<HudElementType<?>, HudRenderer<?>> map = new HashMap<>();
+        // Shared by the four layouts.
         put(map, HudElements.GPS, new GpsRenderer(theme));
-        put(map, HudElements.POTIONS, style6 ? new Style6PotionsRenderer(theme)
-            : style7 ? new Style7PotionsRenderer(theme) : new PotionsRenderer(theme, style5));
-        put(map, HudElements.ARMOR, style7 ? new Style7ArmorRenderer(theme) : new ArmorRenderer(theme));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
-        put(map, HudElements.NOTIFICATIONS, style7 ? new Style7NotificationsRenderer(theme) : new NotificationsRenderer(theme));
-        put(map, HudElements.HOT_KEYS, style6 ? new Style6HotKeysRenderer(theme)
-            : style7 ? new Style7HotKeysRenderer(theme) : new HotKeysRenderer(theme, style5));
-        put(map, HudElements.COOLDOWNS, style6 ? new Style6CooldownsRenderer(theme)
-            : style7 ? new Style7CooldownsRenderer(theme) : new CooldownsRenderer(theme));
         put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
-        put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, style7 ? TargetHudRenderer.Card.STYLE7
-            : style6 ? TargetHudRenderer.Card.STYLE6 : TargetHudRenderer.Card.SHARED));
-        put(map, HudElements.PLAYER_INFO, style7 ? new Style7PlayerInfoRenderer(theme) : new PlayerInfoRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
-        put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, style5));
         put(map, HudElements.SATURATION, new SaturationRenderer());
+        // Each layout's own; the parity gate reads every arm as one layout (ADR-0145).
+        switch (layout) {
+            case STYLE1 -> {
+                put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
+                put(map, HudElements.POTIONS, new PotionsRenderer(theme, false));
+                put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+                put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, false));
+                put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
+                put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
+                put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
+            }
+            case STYLE5 -> {
+                put(map, HudElements.WATERMARK, new Style5WatermarkRenderer(theme));
+                put(map, HudElements.POTIONS, new PotionsRenderer(theme, true));
+                put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+                put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, true));
+                put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme));
+                put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
+                put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, true));
+            }
+            case STYLE6 -> {
+                put(map, HudElements.WATERMARK, new Style6WatermarkRenderer(theme));
+                put(map, HudElements.POTIONS, new Style6PotionsRenderer(theme));
+                put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+                put(map, HudElements.HOT_KEYS, new Style6HotKeysRenderer(theme));
+                put(map, HudElements.COOLDOWNS, new Style6CooldownsRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE6));
+                put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
+                put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
+            }
+            case STYLE7 -> {
+                put(map, HudElements.WATERMARK, new Style7WatermarkRenderer(theme));
+                put(map, HudElements.POTIONS, new Style7PotionsRenderer(theme));
+                put(map, HudElements.ARMOR, new Style7ArmorRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, new Style7NotificationsRenderer(theme));
+                put(map, HudElements.HOT_KEYS, new Style7HotKeysRenderer(theme));
+                put(map, HudElements.COOLDOWNS, new Style7CooldownsRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE7));
+                put(map, HudElements.PLAYER_INFO, new Style7PlayerInfoRenderer(theme));
+                put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
+            }
+        }
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style1ItemDecorator(theme);
     }

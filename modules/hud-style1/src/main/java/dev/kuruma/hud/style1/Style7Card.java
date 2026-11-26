@@ -177,9 +177,13 @@ final class Style7Card {
         return shown;
     }
 
-    /** The card at ({@code x}, {@code y}); {@code opacity} is the HUD's fade of the element. */
-    void draw(GuiGraphics graphics, float x, float y, boolean header, String title, String icon, HudIconStyle icons,
-              float opacity) {
+    /**
+     * The card at ({@code x}, {@code y}); {@code opacity} is the HUD's fade of the element. The header's
+     * band sets it apart from the rows, as the reference draws it; with {@code darken} off (the shared
+     * "darken header" setting) the band is left out and the header keeps the panel's colour.
+     */
+    void draw(GuiGraphics graphics, float x, float y, boolean header, boolean darken, String title, String icon,
+              HudIconStyle icons, float opacity) {
         float alpha = shown * opacity;
         if (alpha <= 0.001f) {
             return;
@@ -190,7 +194,9 @@ final class Style7Card {
         Style7Look.hudBlurred(graphics, x, y, width, height, RADIUS, panel);
         float rowsTop;
         if (header) {
-            Style7Look.hudBlurred(graphics, x, y, width, HEADER, HEADER_RADIUS, RADIUS * empty, band);
+            if (darken) {
+                Style7Look.hudBlurred(graphics, x, y, width, HEADER, HEADER_RADIUS, RADIUS * empty, band);
+            }
             float titleSize = HEADER_TEXT - 1.5f * SCALE;
             float titleY = y + (HEADER - titleSize) / 2.0f;
             float inset = MARGIN * 1.2f;

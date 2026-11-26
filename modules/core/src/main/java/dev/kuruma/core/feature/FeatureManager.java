@@ -24,10 +24,13 @@ import org.slf4j.LoggerFactory;
  * state is recorded without running any feature code. {@code freeze()} then turns on every feature
  * that should be on. After it, state changes take effect at once and are reported to listeners.
  *
- * <p>Feature code is contained: a feature that throws while turning on stays off, and one that
- * throws on {@value #MAX_CONSECUTIVE_TICK_FAILURES} consecutive ticks is turned off. Client-thread only.
+ * <p>Feature code is contained: a feature that throws while turning on stays off; one that throws
+ * on {@value #MAX_CONSECUTIVE_TICK_FAILURES} consecutive ticks, or whose listener fails in a
+ * dispatcher ({@link FeatureFailures}), is <em>suspended</em>: turned off, announced through
+ * {@link #onSuspended}, and still stored as on, because the user did not turn it off (ADR-0146).
+ * Turning it on or off again ends the suspension. Client-thread only.
  */
-public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
+public final class FeatureManager implements FeatureRegistry, FeatureCatalog, FeatureFailures {
 
     static final int MAX_CONSECUTIVE_TICK_FAILURES = 3;
 
@@ -40,6 +43,8 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
         private boolean hasRequest;
         private int bind = KeyBindSetting.UNBOUND;
         private int tickFailures;
+        private boolean suspended;
+        private boolean listenerFailed;
         private final String profileKey;
 
         private Entry(Feature feature) {
@@ -54,6 +59,10 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
     private final List<Feature> features = new ArrayList<>();
     private final List<Feature> featuresView = Collections.unmodifiableList(features);
     private final CopyOnWriteArrayList<FeatureListener> listeners = new CopyOnWriteArrayList<>();
+    /** Features whose listeners failed since the last tick; turned off at the start of the next. */
+    private final List<Entry> pendingSuspensions = new ArrayList<>();
+    private java.util.function.Consumer<Feature> suspendedListener = feature -> { };
+    private Entry running;
     private boolean frozen;
 
     /** @param services handed to every feature lifecycle call */
@@ -91,11 +100,15 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
         }
         frozen = true;
         for (int index = 0; index < entries.size(); index++) {
-            Feature feature = entries.get(index).feature;
+            Entry entry = entries.get(index);
+            Entry outer = running;
+            running = entry;
             try {
-                feature.onInstalled(services);
+                entry.feature.onInstalled(services);
             } catch (RuntimeException e) {
-                LOGGER.error("Feature '{}' failed to install its listeners", feature.id(), e);
+                LOGGER.error("Feature '{}' failed to install its listeners", entry.feature.id(), e);
+            } finally {
+                running = outer;
             }
         }
         for (int index = 0; index < entries.size(); index++) {
@@ -108,14 +121,27 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
         }
     }
 
-    /** Ticks every enabled feature. Allocation-free unless a feature fails. */
+    /**
+     * Suspends the features whose listeners failed since the last tick, then ticks every enabled
+     * feature. Allocation-free unless a feature fails.
+     */
     public void tick() {
+        for (int index = 0; index < pendingSuspensions.size(); index++) {
+            Entry entry = pendingSuspensions.get(index);
+            if (entry.listenerFailed) {
+                entry.listenerFailed = false;
+                suspend(entry);
+            }
+        }
+        pendingSuspensions.clear();
         for (int index = 0; index < entries.size(); index++) {
             Entry entry = entries.get(index);
             if (!entry.enabled) {
                 continue;
             }
             long started = dev.kuruma.core.perf.Timings.start();
+            Entry outer = running;
+            running = entry;
             try {
                 entry.feature.onTick(services);
                 entry.tickFailures = 0;
@@ -124,8 +150,42 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
                 }
             } catch (RuntimeException e) {
                 onTickFailure(entry, e);
+            } finally {
+                running = outer;
             }
         }
+    }
+
+    @Override
+    public Feature running() {
+        return running == null ? null : running.feature;
+    }
+
+    @Override
+    public void failed(Feature owner, String where, RuntimeException failure) {
+        if (owner == null) {
+            return;
+        }
+        Entry entry = byId.get(owner.id());
+        if (entry != null && entry.feature == owner && entry.enabled && !entry.listenerFailed) {
+            LOGGER.error("Feature '{}' failed in {} and is turned off on the next tick", owner.id(), where, failure);
+            entry.listenerFailed = true;
+            pendingSuspensions.add(entry);
+        }
+    }
+
+    /**
+     * Whether the client turned the feature off after its code failed, while the user's choice is
+     * still on; {@link #isEnabled} is then false and what is stored is on.
+     */
+    @Override
+    public boolean isSuspended(String id) {
+        return entry(id).suspended;
+    }
+
+    /** Called with each feature the client turns off after a failure, to tell the user. */
+    public void onSuspended(java.util.function.Consumer<Feature> listener) {
+        suspendedListener = Objects.requireNonNull(listener, "listener");
     }
 
     /**
@@ -166,6 +226,11 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
         if (!frozen) {
             entry.hasRequest = true;
             entry.requested = enabled;
+            return true;
+        }
+        if (!enabled && entry.suspended) {
+            entry.suspended = false;
+            notifyEnabled(entry);
             return true;
         }
         if (entry.enabled == enabled) {
@@ -238,24 +303,48 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
 
     /** @return whether the feature is on afterwards */
     private boolean enable(Entry entry) {
+        Entry outer = running;
+        running = entry;
         try {
             entry.feature.onEnable(services);
         } catch (RuntimeException e) {
             LOGGER.error("Feature '{}' failed to turn on and stays off", entry.feature.id(), e);
             disable(entry);
             return false;
+        } finally {
+            running = outer;
         }
         entry.enabled = true;
+        entry.suspended = false;
         entry.tickFailures = 0;
         return true;
     }
 
     private void disable(Entry entry) {
         entry.enabled = false;
+        entry.listenerFailed = false;
+        Entry outer = running;
+        running = entry;
         try {
             entry.feature.onDisable(services);
         } catch (RuntimeException e) {
             LOGGER.error("Feature '{}' failed while turning off", entry.feature.id(), e);
+        } finally {
+            running = outer;
+        }
+    }
+
+    /** Turns a failed feature off without telling the listeners: the stored choice stays on. */
+    private void suspend(Entry entry) {
+        if (!entry.enabled) {
+            return;
+        }
+        disable(entry);
+        entry.suspended = true;
+        try {
+            suspendedListener.accept(entry.feature);
+        } catch (RuntimeException e) {
+            LOGGER.error("Could not announce that '{}' was turned off", entry.feature.id(), e);
         }
     }
 
@@ -267,8 +356,7 @@ public final class FeatureManager implements FeatureRegistry, FeatureCatalog {
         }
         LOGGER.error("Feature '{}' failed {} ticks in a row and was turned off",
             entry.feature.id(), entry.tickFailures, failure);
-        disable(entry);
-        notifyEnabled(entry);
+        suspend(entry);
     }
 
     private void notifyEnabled(Entry entry) {

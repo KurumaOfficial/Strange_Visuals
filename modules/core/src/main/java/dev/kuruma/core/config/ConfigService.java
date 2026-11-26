@@ -393,7 +393,8 @@ public final class ConfigService {
         if (feature.alwaysEnabled()) {
             section.remove(KEY_ENABLED);
         } else {
-            section.addProperty(KEY_ENABLED, features.isEnabled(id));
+            // A feature the client suspended after a failure is still the user's "on" (ADR-0146).
+            section.addProperty(KEY_ENABLED, features.isEnabled(id) || features.isSuspended(id));
         }
         if (feature.bindable()) {
             section.addProperty(KEY_BIND, features.bind(id));

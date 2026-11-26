@@ -61,6 +61,7 @@ final class Style7PotionsRenderer implements HudRenderer<PotionsView> {
             columns.draw(graphics, view, box);
             return;
         }
-        card.draw(graphics, box.x(), box.y(), view.showHeader(), "Potions", "q", view.icons(), box.opacity());
+        card.draw(graphics, box.x(), box.y(), view.showHeader(), view.darkenHeader(), "Potions", "q", view.icons(),
+            box.opacity());
     }
 }

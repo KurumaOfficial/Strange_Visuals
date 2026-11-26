@@ -1,51 +1,98 @@
 # Style parity residuals (ADR-0026), checked by `gradlew verifyStyleParity` (part of `check`).
 #
-# Every GUI style handles every kind of setting and every HUD style reads every method of every
-# element view. What a style deliberately leaves out is listed here, one per line:
-#     module View.method reason
+# Every GUI style handles every kind of setting and every HUD layout puts every element type and
+# reads every method of every element view; the unit of a HUD line is `module:layout` (ADR-0145).
+# What a layout deliberately leaves out is listed here, one per line:
+#     module:layout View.method reason      (HUD)
+#     module Setting.* reason               (GUI)
 # A gap missing from this list fails the build; so does a line here that is no longer a gap.
 
-# Read for every style elsewhere.
-hud-style1 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
-hud-style2 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
-hud-style4 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
-hud-style1 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
-hud-style2 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
-hud-style4 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
-hud-style1 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
-hud-style2 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
-hud-style4 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
-hud-style1 ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
-hud-style2 ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
-hud-style4 ItemOverlayView.barColorMode folded into barColors(), which is empty in the synced mode
+# Read for every layout elsewhere: by the core, or folded into another method.
+hud-style1:style1 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style5 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style6 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style7 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2:style2 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2:style8 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2:style8_classic CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style4:style4 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style1 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style1:style5 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style1:style6 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style1:style7 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style2:style2 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style2:style8 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style2:style8_classic ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style4:style4 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
+hud-style1:style1 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style5 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style6 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style1:style7 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2:style2 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2:style8 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style2:style8_classic SaturationView.shown read through hasContent(); the core decides whether the element is drawn
+hud-style4:style4 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
 
-# style 1's own dead setting: its renderer reads it and never applies it (the ring is outlineThickness).
-# Kept so style 1 configs load; no style draws it.
-hud-style1 CrossHairView.blobThickness dead in style 1 itself, kept for config compatibility
-hud-style2 CrossHairView.blobThickness dead in style 1 itself, kept for config compatibility
-hud-style4 CrossHairView.blobThickness dead in style 1 itself, kept for config compatibility
-
-# Layout of style 1's armour next to its own hotbar; the other styles place the armour freely.
-hud-style2 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
-hud-style2 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
-hud-style4 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
-hud-style4 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
+# Layout of style 1's armour next to its own hotbar; the other layouts place the armour freely.
+hud-style2:style2 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
+hud-style2:style8 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
+hud-style2:style8_classic ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
+hud-style4:style4 ArmorView.rightHanded style 1's hotbar layout; this style places the armour anywhere
+hud-style2:style2 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
+hud-style2:style8 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
+hud-style2:style8_classic ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
+hud-style4:style4 ArmorView.styledHotbar style 1's hotbar layout; this style places the armour anywhere
 
 # The same quantity read another way.
-hud-style1 TargetHudView.baseHealth style 1 shows health(), health with absorption up to the maximum
-hud-style2 TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
-hud-style4 TargetHudView.health shows baseHealth() + absorption(), as the reference counts it
-hud-style2 TargetHudView.hand shows the held items through equipment(), empty hands left out
-hud-style4 TargetHudView.hand shows the held items through equipment(), empty hands left out
-hud-style2 CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
+hud-style2:style2 CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
+hud-style2:style8 CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
+hud-style2:style8_classic CooldownsView.secondsLeft whole seconds counted from ticksLeft(), rounded up as the reference does
+hud-style1:style1 CooldownsView.ticksLeft the same time read as secondsLeft(), whole seconds as the reference prints them
+hud-style1:style5 CooldownsView.ticksLeft the same time read as secondsLeft(), whole seconds as the reference prints them
+hud-style1:style1 TargetHudView.baseHealth shows health(), health with absorption up to the maximum, as style 1 does
+hud-style1:style5 TargetHudView.baseHealth style 1's shared target HUD, which shows health() with absorption up to the maximum
+hud-style1:style6 TargetHudView.baseHealth shows health() with absorption up to the maximum
+hud-style1:style7 TargetHudView.baseHealth shows health() with absorption up to the maximum
+hud-style2:style2 TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-style2:style8 TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-style2:style8_classic TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-style4:style4 TargetHudView.hand shows the held items through equipment(), empty hands left out
+hud-style2:style2 TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
+hud-style2:style8 TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
+hud-style2:style8_classic TargetHudView.health shows baseHealth() + absorption(), the same quantity uncapped
+hud-style4:style4 TargetHudView.health shows baseHealth() + absorption(), as the reference counts it
 
 # Data the reference's look does not show.
-hud-style1 ScoreboardView.score the reference hides the scores (draggables/ScoreBoard draws the names only)
-hud-style1 ModulesListView.category the reference's list has no category icons
-hud-style2 BossBarsView.color the reference fills every bar with the theme's main colour
-hud-style2 CooldownsView.name the reference shows the item, not its name
-hud-style2 ModulesListView.key the reference's lines do not slide to new places
-hud-style2 PotionsView.ending the reference does not mark ending effects
-hud-style2 WatermarkView.widestText the reference sizes each part by the text it shows now
-hud-style1 PotionsView.durationProgress style 1's duration label uses its elapsed-time formatting and has no duration track.
-hud-style4 PotionsView.durationProgress style 4's timer displays the remaining time without a fill track.
+hud-style2:style2 BossBarsView.color the reference fills every bar with the theme's main colour
+hud-style2:style8 BossBarsView.color the reference fills every bar with the theme's main colour
+hud-style2:style8_classic BossBarsView.color the reference fills every bar with the theme's main colour
+hud-style2:style2 CooldownsView.name the reference shows the item, not its name
+hud-style2:style8 CooldownsView.name the reference shows the item, not its name
+hud-style2:style8_classic CooldownsView.name the reference shows the item, not its name
+hud-style1:style1 CooldownsView.progress style 1's CoolDowns shows the time left as m:ss, no progress track
+hud-style1:style5 CooldownsView.progress style 1's CoolDowns shows the time left as m:ss, no progress track
+hud-style1:style1 HotKeysView.category the reference's lines show the name and the key only, no category icon
+hud-style1:style5 HotKeysView.category style 1's Hot Keys lines with style 5's key badge: name and key only, no category icon
+hud-style1:style6 HotKeysView.category the reference's HotKeysComponent shows the name and the key badge only, no category icon
+hud-style1:style1 ModulesListView.category style 1's list, which has no category icons as style 1's reference
+hud-style1:style5 ModulesListView.category drawn by style 1's list, which has no category icons as style 1's reference
+hud-style1:style6 ModulesListView.category drawn by style 1's list, which has no category icons as style 1's reference
+hud-style1:style7 ModulesListView.category drawn by style 1's list, which has no category icons as style 1's reference
+hud-style2:style2 ModulesListView.key the reference's lines do not slide to new places
+hud-style2:style8 ModulesListView.key the reference's lines do not slide to new places
+hud-style2:style8_classic ModulesListView.key the reference's lines do not slide to new places
+hud-style1:style1 PotionsView.durationProgress the time left as a label (elapsed-time formatting), no duration track
+hud-style1:style5 PotionsView.durationProgress the time left as a label (elapsed-time formatting), no duration track
+hud-style1:style6 PotionsView.durationProgress the card shows the time left in the badge, no duration track, as the reference's PotionsComponent
+hud-style1:style7 PotionsView.durationProgress the card shows the time left in the badge, no duration track, as the reference's potions module
+hud-style4:style4 PotionsView.durationProgress style 4's timer displays the remaining time without a fill track
+hud-style2:style2 PotionsView.ending the reference does not mark ending effects
+hud-style2:style8 PotionsView.ending the reference does not mark ending effects
+hud-style2:style8_classic PotionsView.ending the reference does not mark ending effects
+hud-style1:style1 ScoreboardView.score style 1's scoreboard, which shows the names only as style 1's reference does (draggables/ScoreBoard)
+hud-style1:style5 ScoreboardView.score drawn by style 1's scoreboard, which shows the names only as style 1's reference does
+hud-style1:style6 ScoreboardView.score drawn by style 1's scoreboard, which shows the names only as style 1's reference does
+hud-style1:style7 ScoreboardView.score drawn by style 1's scoreboard, which shows the names only as style 1's reference does
+hud-style2:style2 WatermarkView.widestText the reference sizes each part by the text it shows now
+hud-style2:style8 WatermarkView.widestText the reference sizes each part by the text it shows now
+hud-style2:style8_classic WatermarkView.widestText the reference sizes each part by the text it shows now

@@ -3,6 +3,7 @@ package dev.kuruma.core.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.WorldRender;
+import dev.kuruma.core.feature.FeatureFailures;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -17,7 +18,12 @@ import org.slf4j.LoggerFactory;
 /**
  * Runs the world drawing listeners in the order they were added. The buffers they get record which
  * render types were used, and only those are flushed afterwards, so vanilla's own pending batches
- * keep their order. A listener that fails is reported once and skipped from then on.
+ * keep their order.
+ *
+ * <p>A listener that fails is no longer called; its feature (the one whose code added it) is turned
+ * off on the next tick through {@link FeatureFailures} (ADR-0146). The pose stack is put back to
+ * where it was before the listener, and the batches it was writing are ended on their own, so a
+ * half-written vertex fails there and not in vanilla's pass. Flushing is contained the same way.
  */
 public final class WorldRenderDispatcher implements WorldRender {
 
@@ -26,16 +32,31 @@ public final class WorldRenderDispatcher implements WorldRender {
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private final Set<RenderType> used = new LinkedHashSet<>();
     private final Frame frame = new Frame();
+    private final PoseGuard listenerPose = new PoseGuard();
     private final java.util.Map<Listener, String> keys = new java.util.IdentityHashMap<>();
+    private final java.util.Map<Listener, dev.kuruma.api.feature.Feature> owners = new java.util.IdentityHashMap<>();
+    /** The render types the listener being called has asked for this frame. */
+    private final Set<RenderType> current = new LinkedHashSet<>();
+    private final FeatureFailures failures;
+
+    public WorldRenderDispatcher(FeatureFailures failures) {
+        this.failures = Objects.requireNonNull(failures, "failures");
+    }
 
     @Override
     public void addListener(Listener listener) {
         listeners.add(Objects.requireNonNull(listener, "listener"));
+        dev.kuruma.api.feature.Feature owner = failures.running();
+        if (owner != null) {
+            owners.put(listener, owner);
+        }
     }
 
     @Override
     public void removeListener(Listener listener) {
         listeners.remove(listener);
+        owners.remove(listener);
+        keys.remove(listener);
     }
 
     @Override
@@ -46,13 +67,14 @@ public final class WorldRenderDispatcher implements WorldRender {
         if (listeners.isEmpty()) {
             return;
         }
-        frame.pose = pose;
         frame.target = buffers;
         frame.camera = camera;
         frame.partialTick = partialTick;
         frame.frustum = frustum;
         for (Listener listener : listeners) {
             long started = dev.kuruma.core.perf.Timings.start();
+            current.clear();
+            frame.pose = listenerPose.begin(pose);
             try {
                 listener.render(frame);
                 if (dev.kuruma.core.perf.Timings.ENABLED) {
@@ -60,16 +82,38 @@ public final class WorldRenderDispatcher implements WorldRender {
                         l -> "world/" + l.getClass().getSimpleName()), started);
                 }
             } catch (RuntimeException e) {
-                LOGGER.error("A world drawing listener failed and is removed", e);
-                listeners.remove(listener);
+                fail(listener, buffers, e);
             }
         }
         long flush = dev.kuruma.core.perf.Timings.start();
         for (RenderType type : used) {
-            buffers.endBatch(type);
+            try {
+                buffers.endBatch(type);
+            } catch (RuntimeException e) {
+                LOGGER.error("Flushing world drawing of {} failed; this frame's batch is dropped", type, e);
+            }
         }
         dev.kuruma.core.perf.Timings.end("world/flush", flush);
         used.clear();
+    }
+
+    /** Stops calling a failed listener, ends what it was writing and has its feature turned off. */
+    private void fail(Listener listener, MultiBufferSource.BufferSource buffers, RuntimeException failure) {
+        listeners.remove(listener);
+        keys.remove(listener);
+        dev.kuruma.api.feature.Feature owner = owners.remove(listener);
+        LOGGER.error("A world drawing listener of {} failed and is no longer called",
+            owner == null ? "no feature" : "'" + owner.id() + "'", failure);
+        for (RenderType type : current) {
+            used.remove(type);
+            try {
+                buffers.endBatch(type);
+            } catch (RuntimeException e) {
+                LOGGER.error("The failed listener left {} half written; the batch is dropped", type, e);
+            }
+        }
+        current.clear();
+        failures.failed(owner, "world drawing", failure);
     }
 
     private final class Frame implements Context, MultiBufferSource {
@@ -108,11 +152,13 @@ public final class WorldRenderDispatcher implements WorldRender {
         public void flush(RenderType type) {
             target.endBatch(type);
             used.remove(type);
+            current.remove(type);
         }
 
         @Override
         public VertexConsumer getBuffer(RenderType type) {
             used.add(type);
+            current.add(type);
             return target.getBuffer(type);
         }
     }

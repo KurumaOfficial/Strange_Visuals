@@ -1,23 +1,26 @@
 package dev.kuruma.core.client;
 
 import dev.kuruma.api.client.InventoryOverlays;
+import dev.kuruma.core.feature.FeatureFailures;
 import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.client.gui.GuiGraphics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Runs the inventory overlays in order; one that fails is reported and removed. */
+/** Runs the inventory overlays in order; one that fails is no longer called and its feature is turned off (ADR-0146). */
 public final class InventoryOverlayDispatcher implements InventoryOverlays {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/inventory-overlays");
 
-    private final List<Overlay> overlays = new CopyOnWriteArrayList<>();
+    private final OwnedListeners<Overlay> overlays;
+
+    public InventoryOverlayDispatcher(FeatureFailures failures) {
+        this.overlays = new OwnedListeners<>(failures, "inventory overlay", LOGGER);
+    }
 
     @Override
     public void add(Overlay overlay) {
-        overlays.add(Objects.requireNonNull(overlay, "overlay"));
+        overlays.add(overlay);
     }
 
     @Override
@@ -33,7 +36,7 @@ public final class InventoryOverlayDispatcher implements InventoryOverlays {
             try {
                 overlay.render(graphics, mouseX, mouseY, fixed);
             } catch (RuntimeException e) {
-                fail(overlay, e);
+                overlays.fail(overlay, e);
             }
             dev.kuruma.core.perf.Timings.end("gui/inventory-overlays", started);
         }
@@ -46,7 +49,7 @@ public final class InventoryOverlayDispatcher implements InventoryOverlays {
             try {
                 taken |= overlay.press(mouseX, mouseY, button);
             } catch (RuntimeException e) {
-                fail(overlay, e);
+                overlays.fail(overlay, e);
             }
         }
         return taken;
@@ -58,7 +61,7 @@ public final class InventoryOverlayDispatcher implements InventoryOverlays {
             try {
                 overlay.release(mouseX, mouseY, button);
             } catch (RuntimeException e) {
-                fail(overlay, e);
+                overlays.fail(overlay, e);
             }
         }
     }
@@ -69,13 +72,9 @@ public final class InventoryOverlayDispatcher implements InventoryOverlays {
             try {
                 overlay.drag(mouseX, mouseY, button);
             } catch (RuntimeException e) {
-                fail(overlay, e);
+                overlays.fail(overlay, e);
             }
         }
     }
 
-    private void fail(Overlay overlay, RuntimeException e) {
-        LOGGER.error("An inventory overlay failed and is removed", e);
-        overlays.remove(overlay);
-    }
 }
