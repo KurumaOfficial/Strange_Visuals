@@ -427,8 +427,10 @@ public final class KeysScreen extends BrandedMenuScreen {
 
     private void drawBack(double mx, double my) {
         float[] box = backBox();
-        float hover = back.update(this, Row.inside(mx, my, box[0], box[1], box[2], box[3]));
-        int color = DockTones.mix(kit.dim, kit.white, hover);
+        float hover = back.update(this, insideBack(mx, my, box));
+        paint.rect(box[0] - 5, box[1] - 3, box[2] + 10, box[3] + 6, 5,
+            DockTones.mix(kit.panel, kit.keyHover, hover));
+        int color = DockTones.mix(kit.white, kit.accent, hover);
         float middle = box[1] + box[3] / 2;
         KeysKit.glyph(paint, "", KeysKit.NORMAL, box[0], middle - KeysKit.glyphHeight(KeysKit.NORMAL) / 2, color);
         DockRows.middleMedium(paint, KeysKit.NORMAL, text("keys.back"), box[0] + box[4] + 4, middle, color);
@@ -708,6 +710,7 @@ public final class KeysScreen extends BrandedMenuScreen {
         List<String> body = welcomeBody();
         float[] box = welcomeBox(title, body);
         float top = welcomeTop();
+        paint.rect(box[0] - 6, top - 5, box[1] + 12, box[6] + 10, 6, KeysKit.at(kit.panel, alpha));
         float textX = box[0] + box[2] + 4;
         float textTop = top + (box[6] - box[5]) / 2;
         KeysKit.glyph(paint, "", KeysKit.NORMAL, box[0], textTop + (paint.lineHeight(KeysKit.NORMAL) - box[3]) / 2,
@@ -789,12 +792,15 @@ public final class KeysScreen extends BrandedMenuScreen {
     }
 
     private boolean pressBack(double x, double y) {
-        float[] box = backBox();
-        if (Row.inside(x, y, box[0], box[1], box[2], box[3])) {
+        if (insideBack(x, y, backBox())) {
             onClose();
             return true;
         }
         return false;
+    }
+
+    private static boolean insideBack(double x, double y, float[] box) {
+        return Row.inside(x, y, box[0] - 5, box[1] - 3, box[2] + 10, box[3] + 6);
     }
 
     private boolean pressHeader(double x, double y) {

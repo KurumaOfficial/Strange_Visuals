@@ -46,6 +46,6 @@
   "gui.style6.keys.add.title": "Adding an action",
   "gui.style6.keys.add.note": "Choose the feature the selected button should switch.",
   "gui.style6.keys.add.placeholder": "Type a name",
-  "gui.style6.keys.welcome.title": "Welcome to the new \"Keybind manager\" section",
-  "gui.style6.keys.welcome.body": "Set up any client feature in one touch. \"Quick bind\" puts a feature on any key or mouse button at once. Full customisation for your comfort with %s <3"
+  "gui.style6.keys.welcome.title": "Keyboard shortcuts",
+  "gui.style6.keys.welcome.body": "Select a key or mouse button to edit its assignment. Quick bind captures a key before you choose a %s feature."
 }
