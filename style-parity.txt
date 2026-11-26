@@ -7,6 +7,15 @@
 #     module Setting.* reason               (GUI)
 # A gap missing from this list fails the build; so does a line here that is no longer a gap.
 
+# These layouts render the complete message through NotificationsView.text. Only style 6 lays out the optional parts.
+hud-style1:style1 NotificationsView.notice uses the complete message through NotificationsView.text
+hud-style1:style5 NotificationsView.notice uses the complete message through NotificationsView.text
+hud-style1:style7 NotificationsView.notice uses the complete message through NotificationsView.text
+hud-style2:style2 NotificationsView.notice uses the complete message through NotificationsView.text
+hud-style2:style8 NotificationsView.notice uses the complete message through NotificationsView.text
+hud-style2:style8_classic NotificationsView.notice uses the complete message through NotificationsView.text
+hud-style4:style4 NotificationsView.notice uses the complete message through NotificationsView.text
+
 # Read for every layout elsewhere: by the core, or folded into another method.
 hud-style1:style1 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
 hud-style1:style5 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn

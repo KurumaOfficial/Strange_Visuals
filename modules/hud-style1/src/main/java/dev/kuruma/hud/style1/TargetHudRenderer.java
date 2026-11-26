@@ -365,7 +365,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     private void style7(GuiGraphics graphics, TargetHudView view, float fraction, float alpha) {
         dev.kuruma.render.SurfaceLook look = dev.kuruma.render.SurfaceLook.resolve(theme.hudDesign(),
             dev.kuruma.render.SurfaceLook.STYLE7);
-        tones.update(look.accent(theme));
+        tones.update(look, theme);
         boolean round = view.style() == TargetHudView.Style.ROUND;
         float m = STYLE7_MARGIN;
         float side = STYLE7_HEIGHT;

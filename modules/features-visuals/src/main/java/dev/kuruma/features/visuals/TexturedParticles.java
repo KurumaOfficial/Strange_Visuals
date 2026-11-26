@@ -55,6 +55,7 @@ final class TexturedParticles {
     private static final double FAR = 64.0;
     private static final double FADE_FROM = 48.0;
     private static final float DARK = 0.2f;
+    private static final Texture[] TEXTURES = Texture.values();
 
     private final ArrayDeque<Particle> particles = new ArrayDeque<>();
     /** Gone particles kept for reuse, so a burst every frame does not allocate. */
@@ -63,6 +64,7 @@ final class TexturedParticles {
     private long worldTick;
     private Item[] items = new Item[64];
     private int itemCount;
+    private ParticleWireframe wireframes;
 
     /** What to spawn; every field as the reference's builder defaults it. */
     static final class Spawn {
@@ -75,6 +77,8 @@ final class TexturedParticles {
         int lifetime = 20;
         float size = 0.3f;
         Texture texture = Texture.STAR;
+        ParticleWireframe.Shape wireframe;
+        float spin;
         int from = -1;
         int to = -1;
         boolean gradient;
@@ -209,32 +213,34 @@ final class TexturedParticles {
         }
         Vec3 eye = context.camera();
         float partial = context.partialTick();
-        Vector3fc left = camera.leftVector();
-        Vector3fc up = camera.upVector();
-        float rx = -left.x();
-        float ry = -left.y();
-        float rz = -left.z();
-        float ux = up.x();
-        float uy = up.y();
-        float uz = up.z();
         itemCount = 0;
+        int textured = 0;
         for (Particle particle : particles) {
             Item item = nextItem();
             if (!particle.place(partial, eye, item)) {
                 itemCount--;
+            } else if (item.wireframe == null) {
+                textured++;
             }
         }
         if (itemCount == 0) {
             return;
         }
-        sortFarFirst();
         MultiBufferSource buffers = context.buffers();
         PoseStack.Pose pose = context.pose().last();
-        for (Texture texture : Texture.values()) {
-            draw(buffers, pose, texture, true, rx, ry, rz, ux, uy, uz);
+        if (textured > 0) {
+            sortFarFirst();
+            Vector3fc left = camera.leftVector();
+            Vector3fc up = camera.upVector();
+            for (Texture texture : TEXTURES) {
+                draw(buffers, pose, texture, true, -left.x(), -left.y(), -left.z(), up.x(), up.y(), up.z());
+            }
+            for (Texture texture : TEXTURES) {
+                draw(buffers, pose, texture, false, -left.x(), -left.y(), -left.z(), up.x(), up.y(), up.z());
+            }
         }
-        for (Texture texture : Texture.values()) {
-            draw(buffers, pose, texture, false, rx, ry, rz, ux, uy, uz);
+        if (textured < itemCount) {
+            drawWireframes(buffers, pose);
         }
     }
 
@@ -280,6 +286,20 @@ final class TexturedParticles {
         }
     }
 
+    private void drawWireframes(MultiBufferSource buffers, PoseStack.Pose pose) {
+        if (wireframes == null) {
+            wireframes = new ParticleWireframe();
+        }
+        VertexConsumer edges = buffers.getBuffer(WorldPipelines.GLOW_WIDE_LINES);
+        for (int i = 0; i < itemCount; i++) {
+            Item item = items[i];
+            if (item.wireframe != null) {
+                wireframes.draw(edges, pose, item.wireframe, item.x, item.y, item.z, item.size, item.color,
+                    item.turn, item.axisX, item.axisY, item.axisZ);
+            }
+        }
+    }
+
     private Item nextItem() {
         if (itemCount == items.length) {
             items = java.util.Arrays.copyOf(items, items.length * 2);
@@ -320,12 +340,23 @@ final class TexturedParticles {
         boolean dark;
         double distance;
         Texture texture;
+        ParticleWireframe.Shape wireframe;
+        float turn;
+        float axisX;
+        float axisY;
+        float axisZ;
     }
 
     private final class Particle {
         int lifetime;
         float size;
         Texture texture;
+        ParticleWireframe.Shape wireframe;
+        float turn;
+        float spin;
+        float axisX;
+        float axisY;
+        float axisZ;
         int from;
         int to;
         boolean gradient;
@@ -357,7 +388,8 @@ final class TexturedParticles {
             fade = 0.0f;
             lifetime = Math.max(1, spawn.lifetime);
             size = spawn.size;
-            texture = spawn.texture;
+            wireframe = spawn.wireframe;
+            texture = wireframe == null ? spawn.texture : null;
             from = spawn.from;
             to = spawn.to;
             gradient = spawn.gradient;
@@ -379,6 +411,15 @@ final class TexturedParticles {
             cos = (float) Math.cos(angle);
             sin = (float) Math.sin(angle);
             phase = random.nextFloat() * 100.0f;
+            if (wireframe != null) {
+                axisY = random.nextFloat(-1.0f, 1.0f);
+                float horizontal = (float) Math.sqrt(1.0f - axisY * axisY);
+                axisX = horizontal * cos;
+                axisZ = horizontal * sin;
+                turn = random.nextFloat() * (float) Math.TAU;
+                float speed = random.nextFloat(0.025f, 0.07f) * spawn.spin;
+                spin = random.nextBoolean() ? speed : -speed;
+            }
             return this;
         }
 
@@ -604,6 +645,13 @@ final class TexturedParticles {
             item.dark = (r + g + b) / 765.0f < DARK;
             item.distance = squared;
             item.texture = texture;
+            item.wireframe = wireframe;
+            if (wireframe != null) {
+                item.turn = ParticleWireframe.turn(turn, spin, age, partial);
+                item.axisX = axisX;
+                item.axisY = axisY;
+                item.axisZ = axisZ;
+            }
             return true;
         }
     }

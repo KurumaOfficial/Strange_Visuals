@@ -21,7 +21,8 @@ import org.joml.Vector3f;
 
 /**
  * The sixth style's World Particles (ADR-0126): classic textured particles spawned round the player
- * a few times a second ({@link TexturedParticles}), and stars ({@link SparkTrails}) - drifting
+ * a few times a second ({@link TexturedParticles}), optional rotating wireframes, and stars
+ * ({@link SparkTrails}) - drifting
  * down from a disc 25 blocks across round the player, now and then a sparkling one, and trailing
  * flying projectiles. Either or both.
  */
@@ -30,6 +31,20 @@ final class Style6WorldParticles {
     enum Kind { CLASSIC, STARS }
 
     enum Source { WORLD, PROJECTILES }
+
+    enum ClassicType {
+        STAR(TexturedParticles.Texture.STAR, null), CIRCLE(TexturedParticles.Texture.CIRCLE, null),
+        TWIRL(TexturedParticles.Texture.TWIRL, null), FLARE(TexturedParticles.Texture.FLARE, null),
+        CUBE(null, ParticleWireframe.Shape.CUBE), DIAMOND(null, ParticleWireframe.Shape.DIAMOND);
+
+        final TexturedParticles.Texture texture;
+        final ParticleWireframe.Shape wireframe;
+
+        ClassicType(TexturedParticles.Texture texture, ParticleWireframe.Shape wireframe) {
+            this.texture = texture;
+            this.wireframe = wireframe;
+        }
+    }
 
     /** The classic motions the reference offers here, in its order. */
     enum Physics {
@@ -44,7 +59,8 @@ final class Style6WorldParticles {
     }
 
     private final MultiSelectSetting<Kind> kinds;
-    private final EnumSetting<TexturedParticles.Texture> texture;
+    private final EnumSetting<ClassicType> type;
+    private final FloatSetting spin;
     private final EnumSetting<Physics> physics;
     private final FloatSetting rate;
     private final FloatSetting count;
@@ -75,7 +91,9 @@ final class Style6WorldParticles {
         Settings scope = settings.in(settings.when(active).group("style6"));
         kinds = scope.multiSelect("style6kinds", Kind.class, List.of(Kind.values()), List.of(Kind.CLASSIC, Kind.STARS));
         Settings classicScope = scope.when(() -> kinds.contains(Kind.CLASSIC));
-        texture = classicScope.enumValue("style6texture", TexturedParticles.Texture.class, TexturedParticles.Texture.CIRCLE);
+        type = classicScope.enumValue("style6texture", ClassicType.class, ClassicType.CIRCLE);
+        spin = classicScope.when(() -> type.value().wireframe != null)
+            .steppedFloat("style6rotation", 1.0f, 0.0f, 3.0f, 0.1f);
         physics = classicScope.enumValue("style6physics", Physics.class, Physics.NONE);
         rate = classicScope.steppedFloat("style6rate", 5, 1, 10, 1);
         count = classicScope.steppedFloat("style6count", 5, 1, 15, 1);
@@ -216,6 +234,11 @@ final class Style6WorldParticles {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         int made = Math.max(0, Math.round(Math.round(count.get()) * multiplier));
         double reach = radius.get();
+        ClassicType appearance = type.value();
+        float scale = appearance.wireframe == null ? 1.0f : 0.8f;
+        spawn.texture = appearance.texture;
+        spawn.wireframe = appearance.wireframe;
+        spawn.spin = spin.get();
         for (int i = 0; i < made; i++) {
             double dx = random.nextDouble(-reach, reach);
             double dz = random.nextDouble(-reach, reach);
@@ -225,8 +248,7 @@ final class Style6WorldParticles {
             spawn.velocity(moving ? random.nextDouble(-speed, speed) : 0.0, 0.0, moving ? random.nextDouble(-speed, speed) : 0.0);
             spawn.at(at.x + dx, at.y + dy, at.z + dz);
             spawn.lifetime = Math.round(lifetime.get());
-            spawn.size = size.get() + (random.nextFloat() * 0.1f - 0.05f);
-            spawn.texture = texture.value();
+            spawn.size = (size.get() + (random.nextFloat() * 0.1f - 0.05f)) * scale;
             spawn.motion = physics.value().motion;
             spawn.gravity = gravity.get();
             spawn.scales(1.0f, 1.0f, 1.0f);

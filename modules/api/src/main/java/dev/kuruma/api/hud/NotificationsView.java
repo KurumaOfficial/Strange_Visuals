@@ -14,6 +14,11 @@ public interface NotificationsView extends HudView {
 
     Component text(int index);
 
+    /** Same notice with optional presentation metadata, if the view exposes it. */
+    default dev.kuruma.api.client.Notifications.Notice notice(int index) {
+        return null;
+    }
+
     /** Fade of the message, 0..1: in for its first 300 ms, out for 300 ms after it expires. */
     float appear(int index, long nowMillis);
 

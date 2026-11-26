@@ -108,7 +108,7 @@ final class Style7Card {
     /** Style 7's design tones for this card: style 7's own in its design, from the design's accent otherwise. */
     void use() {
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
-        tones.update(look.accent(theme));
+        tones.update(look, theme);
     }
 
     /** Style 7's {@code syncData}: entries matched by text, grown in, shrunk out and dropped. */

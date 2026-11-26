@@ -19,6 +19,8 @@
   "category.mctiers": "MC Tiers",
   "notification.module.enabled": "Модуль %s - включен!",
   "notification.module.disabled": "Модуль %s - выключен!",
+  "notification.module.state.enabled": "Включен",
+  "notification.module.state.disabled": "Выключен",
   "message.friend.usage": "Использование: .friend add <ник>, .friend remove <ник>, .friend list, .friend clear",
   "message.friend.added": "%s теперь в друзьях",
   "message.friend.already": "%s уже в друзьях или это не ник",

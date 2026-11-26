@@ -139,7 +139,7 @@ final class Style7PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
     @Override
     public void draw(GuiGraphics graphics, PlayerInfoView view, HudBox box) {
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
-        tones.update(look.accent(theme));
+        tones.update(look, theme);
         float alpha = box.opacity();
         if (alpha < 0.01f) {
             return;

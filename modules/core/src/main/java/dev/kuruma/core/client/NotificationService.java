@@ -25,9 +25,14 @@ public final class NotificationService implements Notifications {
 
     @Override
     public void push(Component message, long lifetimeMillis) {
+        push(message, lifetimeMillis, null);
+    }
+
+    @Override
+    public void push(Component message, long lifetimeMillis, Presentation presentation) {
         Objects.requireNonNull(message, "message");
         long now = clock.getAsLong();
-        notices.add(new Notice(message, now, now + lifetimeMillis));
+        notices.add(new Notice(message, now, now + lifetimeMillis, presentation));
         if (notices.size() > CAPACITY) {
             // The oldest posted goes, as in the reference, which drops the first one added.
             Notice oldest = notices.getFirst();

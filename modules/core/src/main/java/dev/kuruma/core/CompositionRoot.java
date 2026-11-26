@@ -268,7 +268,11 @@ public final class CompositionRoot {
                     if (QuietToggles.active()) {
                         return;
                     }
-                    notifications.push(toggleMessage(lang, feature, enabled), TOGGLE_NOTICE_MILLIS);
+                    var presentation = new Notifications.Presentation(
+                        enabled ? Notifications.Kind.ENABLED : Notifications.Kind.DISABLED, "module." + feature.id(),
+                        Component.literal(lang.get(feature.nameKey())), Component.literal(lang.get(
+                            enabled ? "notification.module.state.enabled" : "notification.module.state.disabled")));
+                    notifications.push(toggleMessage(lang, feature, enabled), TOGGLE_NOTICE_MILLIS, presentation);
                     playToggleSound(services, enabled);
                 }
             });

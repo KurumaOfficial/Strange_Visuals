@@ -78,7 +78,9 @@ public final class PotionTrackerFeature extends Feature {
         var catalog = services.require(FeatureCatalog.class);
         if (!services.require(StyleService.class).activeHudTheme().isEmpty()
             && catalog.find(NOTIFICATIONS).isPresent() && catalog.isEnabled(NOTIFICATIONS)) {
-            services.require(Notifications.class).push(message, END_NOTICE_MILLIS);
+            var presentation = new Notifications.Presentation(Notifications.Kind.EFFECT,
+                "effect." + effect.getDescriptionId(), Component.literal(lang.get("feature.potiontracker.name")), message);
+            services.require(Notifications.class).push(message, END_NOTICE_MILLIS, presentation);
         } else {
             player.displayClientMessage(message, false);
         }

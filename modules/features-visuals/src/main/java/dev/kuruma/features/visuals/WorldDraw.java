@@ -24,12 +24,17 @@ final class WorldDraw {
 
     static void line(VertexConsumer lines, PoseStack.Pose pose, double x1, double y1, double z1,
                      double x2, double y2, double z2, int color, float width) {
+        line(lines, pose, x1, y1, z1, x2, y2, z2, color, color, width);
+    }
+
+    static void line(VertexConsumer lines, PoseStack.Pose pose, double x1, double y1, double z1,
+                     double x2, double y2, double z2, int startColor, int endColor, float width) {
         Vector3f normal = NORMAL.set((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1));
         if (normal.lengthSquared() > 0) {
             normal.normalize();
         }
-        lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(color).setNormal(pose, normal).setLineWidth(width);
-        lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(color).setNormal(pose, normal).setLineWidth(width);
+        lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(startColor).setNormal(pose, normal).setLineWidth(width);
+        lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(endColor).setNormal(pose, normal).setLineWidth(width);
     }
 
     /** The twelve edges of {@code box}. */

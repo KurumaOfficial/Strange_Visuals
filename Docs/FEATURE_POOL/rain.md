@@ -32,7 +32,7 @@
 
 | Rain | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| GUI Rain | Раскладка `style7`, локальные страницы конфигов и друзей, быстрый выбор пресетов палитры и своего цвета. [ADR-0147](../ADR/0147-style7-local-pages.md) · [ADR-0148](../ADR/0148-style7-color-presets.md) | переход между цветами (B-RAIN-THEMES) |
+| GUI Rain | Раскладка `style7`, локальные страницы конфигов и друзей, быстрый выбор пресетов и своего цвета с плавным переходом. [ADR-0147](../ADR/0147-style7-local-pages.md) · [ADR-0148](../ADR/0148-style7-color-presets.md) | — |
 | ArmorHUD | `ArmorFeature` | переключатель «Отображать прочность» |
 | Saturation | `SaturationFeature` | «Отображать пустоту» |
 | InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь) | анимация хотбара |

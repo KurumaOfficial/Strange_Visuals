@@ -151,7 +151,9 @@ public final class LowArmorNotifyFeature extends Feature {
         FeatureCatalog catalog = services.require(FeatureCatalog.class);
         if (!services.require(StyleService.class).activeHudTheme().isEmpty()
             && catalog.find(NOTIFICATIONS).isPresent() && catalog.isEnabled(NOTIFICATIONS)) {
-            services.require(Notifications.class).push(message, millis);
+            var presentation = new Notifications.Presentation(Notifications.Kind.WARNING, "armor." + slot.id,
+                Component.literal(lang.get(nameKey())), message);
+            services.require(Notifications.class).push(message, millis, presentation);
         } else {
             SystemToast.addOrUpdate(minecraft.getToastManager(), slot.toastId,
                 Component.literal(lang.get(nameKey())), message);

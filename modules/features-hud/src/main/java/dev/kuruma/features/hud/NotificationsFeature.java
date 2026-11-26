@@ -62,6 +62,11 @@ public final class NotificationsFeature extends Feature implements Notifications
     }
 
     @Override
+    public Notice notice(int index) {
+        return notices.get(index);
+    }
+
+    @Override
     public float appear(int index, long nowMillis) {
         Notice notice = notices.get(index);
         if (nowMillis <= notice.expiresAt()) {

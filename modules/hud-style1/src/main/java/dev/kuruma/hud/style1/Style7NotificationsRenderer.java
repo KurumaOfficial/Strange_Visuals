@@ -98,7 +98,7 @@ final class Style7NotificationsRenderer implements HudRenderer<NotificationsView
     @Override
     public void draw(GuiGraphics graphics, NotificationsView view, HudBox box) {
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
-        tones.update(look.accent(theme));
+        tones.update(look, theme);
         long now = System.currentTimeMillis();
         view.refresh(now);
         float centre = box.x() + box.width() / 2.0f;

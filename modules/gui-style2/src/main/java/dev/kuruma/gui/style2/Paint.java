@@ -35,7 +35,15 @@ final class Paint extends MenuPaint {
     public void update(ClientTheme theme, long now) {
         design = theme.guiDesign();
         look = SurfaceLook.resolve(design, SurfaceLook.STYLE1);
-        update(look.paletteFor(theme), now);
+        Palette palette = look.paletteFor(theme);
+        if (look == SurfaceLook.STYLE7) {
+            current = previous = palette;
+            bg = palette.mainGui();
+            main = palette.guiRect();
+            text = palette.text();
+        } else {
+            update(palette, now);
+        }
     }
 
     /** Takes this frame's palette; a new one starts the ease from the colours shown before. */

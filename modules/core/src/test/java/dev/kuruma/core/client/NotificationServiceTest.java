@@ -1,6 +1,9 @@
 package dev.kuruma.core.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import dev.kuruma.api.client.Notifications;
 
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.network.chat.Component;
@@ -27,6 +30,21 @@ class NotificationServiceTest {
         }
         assertEquals(NotificationService.CAPACITY, notifications.visible(clock.get()).size());
         assertEquals("m2", notifications.visible(clock.get()).getLast().text().getString());
+    }
+
+    @Test
+    void structuredPresentationUsesTheSameFeedAndRetainsTheOriginalText() {
+        var style = new Notifications.Presentation(Notifications.Kind.WARNING, "armor.helmet",
+            Component.literal("Armor"), Component.literal("Helmet is almost broken"));
+        notifications.push(Component.literal("Helmet"), 300, style);
+        clock.incrementAndGet();
+        notifications.push(Component.literal("Unstructured"), 300);
+
+        var visible = notifications.visible(clock.get());
+        assertEquals("Unstructured", visible.getFirst().text().getString());
+        assertNull(visible.getFirst().presentation());
+        assertEquals("Helmet", visible.getLast().text().getString());
+        assertEquals(style, visible.getLast().presentation());
     }
 
     @Test

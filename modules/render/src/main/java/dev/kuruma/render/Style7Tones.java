@@ -1,6 +1,8 @@
 package dev.kuruma.render;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
+import java.util.concurrent.TimeUnit;
 
 /**
  * The colours of the style 7 layout (style 7's {@code ClientTheme.paletteFor} and
@@ -14,11 +16,10 @@ public final class Style7Tones {
     static final Palette CLASSIC = new Palette(0xFF080808, 0xFF252525, 0xFF2B2B2B, 0xF0080808, 0xF5050505,
         0xFFECECF0, 0xFF808080, 0x0EECECF0, 0xFF87CAA0, true);
 
-    private record CachedPalette(int color, Palette palette) {}
-
-    private static volatile CachedPalette sharedPalette = new CachedPalette(0xFFFFFFFF, CLASSIC);
+    private static final Transition SHARED_TRANSITION = new Transition();
 
     private int display = 0xFFFFFFFF;
+    private boolean direct;
     /** Style 7's palette: accent, panel, header (surface), title, value, icon, shadow. */
     public int accentBase;
     public int panel;
@@ -28,12 +29,31 @@ public final class Style7Tones {
     public int icon;
     public int shadow;
 
+    /** Uses the shared transition when the chosen design is style 7. */
+    public void update(SurfaceLook look, ClientTheme theme) {
+        if (look != SurfaceLook.STYLE7) {
+            update(look.accent(theme));
+            return;
+        }
+        Frame frame = frame(theme);
+        direct = false;
+        display = frame.color;
+        accentBase = frame.accent;
+        panel = frame.panel;
+        header = frame.header;
+        title = frame.title;
+        value = frame.value;
+        icon = frame.icon;
+        shadow = frame.shadow;
+    }
+
     /** Derives the tones of an opaque theme colour. */
     public void update(int designAccent) {
         int theme = designAccent | 0xFF000000;
-        if (theme == display && accentBase != 0) {
+        if (direct && theme == display) {
             return;
         }
+        direct = true;
         display = theme;
         boolean white = (theme & 0xFFFFFF) == 0xFFFFFF;
         int accent = white ? 0xFFFFFFFF : lerp(theme, 0xFF505050, 0.14f);
@@ -47,22 +67,77 @@ public final class Style7Tones {
         shadow = white ? 0xFF000000 : lerp(0xFF000000, accent, 0.12f);
     }
 
-    /** Adapts native tones to the shared palette used by other layouts and widgets. */
-    static Palette surfacePalette(int color) {
-        CachedPalette cached = sharedPalette;
-        if (cached.color() == color) {
-            return cached.palette();
+    /** Widgets, menu surfaces and the HUD share a monotonic clock and one sample per millisecond. */
+    static Frame frame(ClientTheme theme) {
+        return SHARED_TRANSITION.sample(theme.style7Color(), TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
+    }
+
+    record Frame(int color, int accent, int panel, int header, int title, int value, int icon, int shadow,
+                 Palette palette) {
+        static Frame of(int color) {
+            var tones = new Style7Tones();
+            tones.update(color);
+            Palette palette = color == 0xFFFFFFFF ? CLASSIC
+                : new Palette(tones.panel, overPanel(tones, 0.19f), overPanel(tones, 0.22f),
+                    withAlpha(tones.panel, 240 / 255f), withAlpha(tones.shadow, 245 / 255f), tones.title, tones.value,
+                    withAlpha(tones.title, 0.055f), CLASSIC.friend(), true);
+            return new Frame(color, tones.accentBase, tones.panel, tones.header, tones.title, tones.value,
+                tones.icon, tones.shadow, palette);
         }
-        if (color == 0xFFFFFFFF) {
-            return CLASSIC;
+
+        Frame toward(Frame target, float weight) {
+            Palette a = palette;
+            Palette b = target.palette;
+            int bg = lerp(panel, target.panel, weight);
+            int text = lerp(title, target.title, weight);
+            int description = lerp(value, target.value, weight);
+            Palette blended = new Palette(bg, lerp(a.guiRect(), b.guiRect(), weight),
+                lerp(a.guiRect2(), b.guiRect2(), weight), lerp(a.rect(), b.rect(), weight),
+                lerp(a.rectDarker(), b.rectDarker(), weight), text, description,
+                lerp(a.outline(), b.outline(), weight), a.friend(), true);
+            return new Frame(lerp(color, target.color, weight), lerp(accent, target.accent, weight),
+                bg, lerp(header, target.header, weight), text, description, lerp(icon, target.icon, weight),
+                lerp(shadow, target.shadow, weight), blended);
         }
-        Style7Tones tones = new Style7Tones();
-        tones.update(color);
-        Palette palette = new Palette(tones.panel, overPanel(tones, 0.19f), overPanel(tones, 0.22f),
-            withAlpha(tones.panel, 240 / 255f), withAlpha(tones.shadow, 245 / 255f), tones.title, tones.value,
-            withAlpha(tones.title, 0.055f), CLASSIC.friend(), true);
-        sharedPalette = new CachedPalette(color, palette);
-        return palette;
+    }
+
+    static final class Transition {
+        private static final long DURATION_MS = 480;
+
+        private Frame source;
+        private Frame target;
+        private Frame current;
+        private long started;
+        private long lastSample;
+
+        Frame sample(int color, long now) {
+            int opaque = color | 0xFF000000;
+            if (target == null) {
+                target = Frame.of(opaque);
+                source = current = target;
+                lastSample = now;
+            } else if (opaque != target.color) {
+                source = sampleCurrent(now);
+                target = Frame.of(opaque);
+                started = now;
+            }
+            return sampleCurrent(now);
+        }
+
+        private Frame sampleCurrent(long now) {
+            if (now != lastSample) {
+                lastSample = now;
+                if (source != target) {
+                    long elapsed = now - started;
+                    if (elapsed >= DURATION_MS) {
+                        source = current = target;
+                    } else if (elapsed > 0) {
+                        current = source.toward(target, Style7Anim.STANDARD.apply((float) elapsed / DURATION_MS));
+                    }
+                }
+            }
+            return current;
+        }
     }
 
     private static int overPanel(Style7Tones tones, float alpha) {

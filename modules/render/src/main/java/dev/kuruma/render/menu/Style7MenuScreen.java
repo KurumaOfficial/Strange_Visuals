@@ -314,7 +314,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         paint.graphics(graphics);
         paint.update(context.theme(), System.currentTimeMillis());
-        tones.update(paint.accent());
+        tones.update(paint.look(), context.theme());
         String currentLanguage = context.localization().language();
         if (!currentLanguage.equals(language) || design != context.theme().guiDesign()) {
             language = currentLanguage;

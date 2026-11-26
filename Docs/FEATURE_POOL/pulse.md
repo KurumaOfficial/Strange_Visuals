@@ -27,6 +27,8 @@
 | ~~Crosshair, BodyGlow, ChinaHat, HitColor~~ | `CrossHairFeature` (Lines), `PlayerOutlinesFeature` (свечение видимых частей моделей, [ADR-0122](../ADR/0122-pulse-body-glow.md)), `ChinaHatFeature`, `HitColorFeature` | вид Pulse требует сверки кадрами |
 | ~~ArmorNotifier, TotemTracker, Zoom, FakePlayer, AutoRespawn~~ | `LowArmorNotifyFeature`, `TotemPopFeature`, `ZoomFeature` (`fov`), `FakePlayerFeature`, `AutoRespawnFeature` | команда после возрождения — автоматизация, не переносится; ItemScroller удалён решением владельца ([ADR-0112](../ADR/0112-owner-decisions-quality-audit.md)) |
 | ~~EffectNotify, SaturationHud, TargetHUD~~ | `PotionTrackerFeature`, `SaturationFeature`, `TargetHudFeature` (`scale`, `livetime`) | — |
+| Острова Notification и ModuleToggle | `Style6NotificationsRenderer` поверх общего HUD уведомлений | Переключения модулей, низкая прочность брони, конец эффекта и обычные локальные сообщения |
+| WorldParticles | `AmbientParticlesFeature` | Классика, звёзды, след видимых снарядов и каркасные кубы и ромбы. [ADR-0126](../ADR/0126-pulse-world-particles.md) |
 
 ## Перенесено частично
 
@@ -46,7 +48,6 @@
 | TabCustomizer | `TabListFeature` (друзья, цвет, числовой пинг, шапка и подвал) | подсветка себя и группы, головы, пинг «Полоски/Скрыто», друзья наверху |
 | Trails | `TrailsFeature` | ленты Pulse, частицы «по телу» |
 | WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | туман в стиле 6 добавлен ([ADR-0124](../ADR/0124-pulse-fog.md)); остаются шейдер неба и Vibrance |
-| WorldParticles | `AmbientParticlesFeature` | классика, звёзды и след видимых снарядов добавлены ([ADR-0126](../ADR/0126-pulse-world-particles.md)); остаются каркасные формы |
 | ArmorHud, CooldownsHud, Hotkeys, InventoryHud, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `InventoryFeature`, `PotionsFeature` | масштаб элемента (в Kuruma нет у этих элементов); ArmorHud — прочность «Полоска/Проценты»; InventoryHud — общий фон и фон слотов. «Донат зелья» — серверное, вне объёма |
 | ClientColor | `ThemeFeature` (цвета клиента) | режимы «Астольфо» и «Радуга» |
 | ChatHelper | `ChatHelperFeature` | «Фикс раскладки команд» |
@@ -70,7 +71,7 @@
 | ItemPickupLogger | уведомления о подобранном | `notifications` |
 | SoundController | громкость категорий звуков | новая функция |
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
-| Острова Music, Notification, ModuleToggle | медиа и уведомления островом | медиа — решение по SMTC |
+| Остров Music | медиа | решение по SMTC |
 | Экран клавиатуры биндов (`keybind/*`) | экран дока и меню паузы на общем каталоге | клавиатура, мышь, быстрые назначения и история по ADR-0114 |
 | Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |
 | Косметика GeckoLib, эмоции BOBJ, граффити; набор Halloween (крылья, питомцы, шапки, граффити, рюкзаки) | косметика и эмоции | `Cosmetics`, `playeranimations`; граффити только локально |

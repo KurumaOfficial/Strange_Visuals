@@ -133,7 +133,7 @@ final class Style7WatermarkRenderer implements HudRenderer<WatermarkView> {
     @Override
     public void draw(GuiGraphics graphics, WatermarkView view, HudBox box) {
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
-        tones.update(look.accent(theme));
+        tones.update(look, theme);
         // Style 7's watermark multiplies alpha and keeps the colour as it is from 0.999 on.
         float alpha = box.opacity() >= 0.999f ? 1.0f : box.opacity();
         float x = box.x();

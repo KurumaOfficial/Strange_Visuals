@@ -53,7 +53,7 @@ public enum SurfaceLook {
     }
 
     public Palette paletteFor(ClientTheme theme) {
-        return this == STYLE7 ? Style7Tones.surfacePalette(theme.style7Color() | 0xFF000000) : palette(theme.palette());
+        return this == STYLE7 ? Style7Tones.frame(theme).palette() : palette(theme.palette());
     }
 
     public int accent(ClientTheme theme) {
@@ -62,7 +62,7 @@ public enum SurfaceLook {
 
     public int accent(ClientTheme theme, int offset) {
         if (this == STYLE7) {
-            return theme.style7Color() | 0xFF000000;
+            return Style7Tones.frame(theme).color();
         }
         return fixedAccent == 0 ? theme.accent(offset) : fixedAccent;
     }

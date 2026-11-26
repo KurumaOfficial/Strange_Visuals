@@ -48,6 +48,31 @@ class Style7TonesTest {
     }
 
     @Test
+    void paletteTransitionBlendsEachToneAndSettlesAfter480Milliseconds() {
+        var transition = new Style7Tones.Transition();
+        var white = transition.sample(0xFFFFFFFF, 100);
+        var red = Style7Tones.Frame.of(0xFFFF4048);
+        assertSame(white, transition.sample(red.color(), 120));
+        var middle = transition.sample(red.color(), 360);
+        float weight = Style7Anim.STANDARD.apply(0.5f);
+        assertEquals(Style7Tones.lerp(white.header(), red.header(), weight), middle.header());
+        assertEquals(Style7Tones.lerp(white.panel(), red.panel(), weight), middle.palette().mainGui());
+        assertSame(middle, transition.sample(red.color(), 360));
+        assertEquals(red, transition.sample(red.color(), 600));
+    }
+
+    @Test
+    void retargetingStartsFromTheVisiblePalette() {
+        var transition = new Style7Tones.Transition();
+        transition.sample(0xFFFFFFFF, 0);
+        transition.sample(0xFFFF4048, 10);
+        var before = transition.sample(0xFFFF4048, 250);
+        assertSame(before, transition.sample(0xFF3C80FF, 250));
+        assertSame(before, transition.sample(0xFF35D875, 250));
+        assertEquals(0xFF35D875, transition.sample(0xFF35D875, 730).color());
+    }
+
+    @Test
     void bezierEndsAndMiddleMatchStyle7sEasing() {
         assertEquals(0.0f, Style7Anim.cubicBezier(0.0f, 0.05f, 0.7f, 0.1f, 1.0f));
         assertEquals(1.0f, Style7Anim.cubicBezier(1.0f, 0.05f, 0.7f, 0.1f, 1.0f));
