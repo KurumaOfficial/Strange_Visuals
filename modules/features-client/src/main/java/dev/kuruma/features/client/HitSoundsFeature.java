@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The reference's HitSounds: a sound of the client's own on each hit (or each critical hit), and
- * the volume of vanilla's sweep, critical and knockback sounds. Style 2's hit sounds are
+ * the volume of vanilla's normal, sweep, critical and knockback sounds. Style 2's hit sounds are
  * among the sounds: its five, one of them at random, or a WAV file of the player's own from
  * {@code config/kuruma/hitsounds}; played as style 2 plays them, at its volume in percent, and with
  * only-crits on a critical hit that landed.
@@ -76,6 +76,7 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         .integer("wavvolume", 35, 0, 100);
     private final BooleanSetting onlyCrits = settings().in(custom).when(() -> enabled.get()).bool("onlycrits", false);
     private final GroupSetting vanilla = settings().group("vanilla");
+    private final FloatSetting hit = settings().in(vanilla).floating("hitvolume", 1, 0, 2);
     private final FloatSetting sweep = settings().in(vanilla).floating("sweepvolume", 1, 0, 2);
     private final FloatSetting crit = settings().in(vanilla).floating("critvolume", 1, 0, 2);
     private final FloatSetting knockback = settings().in(vanilla).floating("knockbackvolume", 1, 0, 2);
@@ -86,6 +87,10 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
 
     public HitSoundsFeature() {
         super("hitsounds", FeatureCategory.OTHER);
+        hit.addListener(ignored -> applyVanillaVolumes());
+        sweep.addListener(ignored -> applyVanillaVolumes());
+        crit.addListener(ignored -> applyVanillaVolumes());
+        knockback.addListener(ignored -> applyVanillaVolumes());
     }
 
     @Override
@@ -94,11 +99,13 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         sounds = services.require(Sounds.class);
         attacks = services.require(Attacks.class);
         attacks.addListener(this);
+        applyVanillaVolumes();
     }
 
-    @Override
-    public void onTick(ServiceRegistry services) {
-        overrides.set(OverrideSlots.ATTACK_VOLUMES, new AttackVolumes(sweep.get(), crit.get(), knockback.get()));
+    private void applyVanillaVolumes() {
+        if (overrides != null) {
+            overrides.set(OverrideSlots.ATTACK_VOLUMES, new AttackVolumes(hit.get(), sweep.get(), crit.get(), knockback.get()));
+        }
     }
 
     @Override

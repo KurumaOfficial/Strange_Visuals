@@ -34,6 +34,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private final EnumSetting<PotionsView.Arrangement> arrangement =
         settings().enumValue("arrangement", PotionsView.Arrangement.class, PotionsView.Arrangement.STYLE);
     private final BooleanSetting colored = settings().bool("coloredeffects", true);
+    private final Style6ScaleSetting style6Scale = new Style6ScaleSetting(settings());
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();
     private final List<Slot> slots = IntStream.range(0, HudElements.POTION_SLOTS.size()).mapToObj(Slot::new).toList();
@@ -69,6 +70,16 @@ public final class PotionsFeature extends Feature implements PotionsView {
                 showLayout();
             }
         });
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Scale.install(services);
+    }
+
+    @Override
+    public float style6Scale() {
+        return style6Scale.get();
     }
 
     @Override
@@ -256,6 +267,11 @@ public final class PotionsFeature extends Feature implements PotionsView {
         @Override
         public Arrangement arrangement() {
             return Arrangement.SEPARATE;
+        }
+
+        @Override
+        public float style6Scale() {
+            return PotionsFeature.this.style6Scale();
         }
 
         @Override

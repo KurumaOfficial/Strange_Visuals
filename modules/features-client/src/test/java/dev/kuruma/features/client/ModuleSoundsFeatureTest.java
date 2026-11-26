@@ -9,11 +9,43 @@ import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import dev.kuruma.api.setting.Setting;
 import org.junit.jupiter.api.Test;
 
 final class ModuleSoundsFeatureTest {
+
+    @Test
+    void worldEventsHaveIndependentVolumesAcrossInterfaceProfiles() {
+        var services = new TestServices();
+        var overrides = new FakeOverrides();
+        services.put(Overrides.class, overrides);
+        var feature = new ModuleSoundsFeature();
+        feature.onEnable(services);
+        assertNull(overrides.get(OverrideSlots.WORLD_SOUND_VOLUMES));
+
+        toggle(feature, "goathorn", true);
+        toggle(feature, "bottlesplash", true);
+        toggle(feature, "fireworks", true);
+        ((IntSetting) feature.setting("bottlesplashvolume").orElseThrow()).set(25);
+        variant(feature).set(ModuleSoundsFeature.Variant.STYLE4);
+
+        var volumes = overrides.get(OverrideSlots.WORLD_SOUND_VOLUMES);
+        for (int horn = 0; horn < 8; horn++) {
+            assertEquals(0.0f, volumes.multiplier("item.goat_horn.sound." + horn));
+        }
+        assertEquals(0.5f, volumes.multiplier("entity.firework_rocket.blast_far"));
+        assertEquals(0.5f, volumes.multiplier("entity.firework_rocket.launch"));
+        assertEquals(0.25f, volumes.multiplier("entity.splash_potion.break"));
+        assertEquals(1.0f, volumes.multiplier("entity.experience_bottle.throw"));
+        assertEquals(1.0f, volumes.multiplier("entity.experience_orb.pickup"));
+        assertEquals(1.0f, volumes.multiplier("entity.player.attack.crit"));
+        toggle(feature, "goathorn", false);
+        assertEquals(1.0f, overrides.get(OverrideSlots.WORLD_SOUND_VOLUMES).multiplier("item.goat_horn.sound.0"));
+        feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.WORLD_SOUND_VOLUMES));
+    }
 
     @Test
     void style4ProfileUpdatesImmediatelyAndReturnsToTheSavedStandardProfile() {
@@ -53,5 +85,9 @@ final class ModuleSoundsFeatureTest {
     @SuppressWarnings("unchecked")
     private static MultiSelectSetting<InterfaceEvent> cues(ModuleSoundsFeature feature) {
         return (MultiSelectSetting<InterfaceEvent>) feature.setting("cues").orElseThrow();
+    }
+
+    private static void toggle(ModuleSoundsFeature feature, String id, boolean value) {
+        ((BooleanSetting) feature.setting(id).orElseThrow()).set(value);
     }
 }

@@ -31,6 +31,7 @@
 | HitBubble, HitboxCustomizer, RenderTweaks | `HitBubblesFeature`, `HitboxesFeature`, `NoRenderFeature` | Текстуры пузырей, углы и заливка, чёрные сердца. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | TabCustomizer, ChatHelper, FreeLook | Общие функции | Подсветка себя и друзей, головы, режимы пинга, сортировка, исправление раскладки команды, удержание и переключение. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
+| ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Полоска и проценты брони. Раздельные масштабы карточек Pulse 0,8–2,0. Для Potions масштаб действует на колонки и отдельные эффекты. «Донат-зелья» вне объёма |
 | ClientColor | `ThemeFeature` | «Астольфо» и «Радуга» как режимы общего акцента |
 
 ## Перенесено частично
@@ -46,10 +47,10 @@
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
 | Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть |
 | WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | Остался шейдер неба. Туман и Vibrance готовы ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) |
-| ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Полоска и проценты у брони Pulse готовы. Масштаб других элементов открыт. «Донат-зелья» вне объёма |
 | Item Pickup Logger | `itempickup`, общий чат и HUD | Прямой подбор готов, фильтр донат-предметов остаётся отдельным вопросом. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 | Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
-| ItemHighliter | `HotBarFeature` (`highlightitems`, пульс) | положительные и отрицательные зелья с цветами, прозрачность |
+| ItemHighliter | `HotBarFeature` (`highlightitems`, цвета зелий, прозрачность, пульсация) | Индивидуальные переключатели и цвета предметов, включая тотем, пузырёк опыта, яблоки, хорус и жемчуг |
+| SoundController | `ModuleSoundsFeature` (звуки мира) и `HitSoundsFeature` (обычные и критические удары, взмах) | Привязки серверных эффектов к звукам выключения маяка и повышения уровня остаются открытыми. [ADR-0150](../ADR/0150-world-sound-controls.md) |
 | Optimization | `OptimizationFeature` | динамический FPS, FPS в фоне, лимиты блок-сущностей, предметов, рамок, табличек и частиц Pulse |
 | Predictions | `TrajectoriesFeature` | выбор снарядов, градиент, затухание, свечение, пульсация, след частиц |
 | ShulkerPreview | `ShulkerPreviewFeature` | «Только с Shift», название, смещение, показ в мире |
@@ -59,7 +60,6 @@
 
 | Pulse | Что это | База для переноса |
 | --- | --- | --- |
-| SoundController | громкость категорий звуков | новая функция |
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
 | Остров Music | медиа | решение по SMTC |
 | Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |

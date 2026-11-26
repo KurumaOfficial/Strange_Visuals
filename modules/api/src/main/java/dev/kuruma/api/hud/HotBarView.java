@@ -21,11 +21,23 @@ public interface HotBarView extends HudView {
 
     boolean showBinds();
 
-    /**
-     * Whether the items that matter in a fight pulse in their slots: enchanted golden apples
-     * yellow, golden apples white, potions of healing red (style 5's {@code ItemHelper}).
-     */
+    /** Whether this hotbar draws slot highlights. */
     boolean highlightItems();
+
+    /** RGB tint for potions with mostly beneficial effects, or -1 when disabled. */
+    default int beneficialPotionColor() {
+        return -1;
+    }
+
+    /** RGB tint for potions with mostly harmful effects, or -1 when disabled. */
+    default int harmfulPotionColor() {
+        return -1;
+    }
+
+    /** Alpha (0–255) of an enabled potion tint at the given time. */
+    default int potionHighlightAlpha(long millis) {
+        return 170;
+    }
 
     boolean barsGlow();
 

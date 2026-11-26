@@ -20,6 +20,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -281,30 +283,32 @@ public final class RuntimeBridge {
     }
 
     /** How much louder or quieter {@code sound} is played; 1 unless a feature changes it. */
-    public static float soundVolume(net.minecraft.sounds.SoundEvent sound) {
-        if (!KurumaRuntime.isReady()) {
+    public static float soundVolume(Identifier sound) {
+        if (!Identifier.DEFAULT_NAMESPACE.equals(sound.getNamespace()) || !KurumaRuntime.isReady()) {
             return 1.0f;
         }
         Overrides overrides = KurumaRuntime.services().require(Overrides.class);
-        if (sound == net.minecraft.sounds.SoundEvents.TOTEM_USE) {
-            Float totem = overrides.get(dev.kuruma.api.client.OverrideSlots.TOTEM_VOLUME);
+        if (sound.equals(SoundEvents.TOTEM_USE.location())) {
+            Float totem = overrides.get(OverrideSlots.TOTEM_VOLUME);
             return totem == null ? 1.0f : totem;
         }
-        dev.kuruma.api.client.OverrideSlots.AttackVolumes attack =
-            overrides.get(dev.kuruma.api.client.OverrideSlots.ATTACK_VOLUMES);
-        if (attack == null) {
-            return 1.0f;
+        var attack = overrides.get(OverrideSlots.ATTACK_VOLUMES);
+        if (attack != null) {
+            if (sound.equals(SoundEvents.PLAYER_ATTACK_STRONG.location()) || sound.equals(SoundEvents.PLAYER_ATTACK_WEAK.location())) {
+                return attack.hit();
+            }
+            if (sound.equals(SoundEvents.PLAYER_ATTACK_SWEEP.location())) {
+                return attack.sweep();
+            }
+            if (sound.equals(SoundEvents.PLAYER_ATTACK_CRIT.location())) {
+                return attack.critical();
+            }
+            if (sound.equals(SoundEvents.PLAYER_ATTACK_KNOCKBACK.location())) {
+                return attack.knockback();
+            }
         }
-        if (sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP) {
-            return attack.sweep();
-        }
-        if (sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT) {
-            return attack.critical();
-        }
-        if (sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK) {
-            return attack.knockback();
-        }
-        return 1.0f;
+        var world = overrides.get(OverrideSlots.WORLD_SOUND_VOLUMES);
+        return world == null ? 1.0f : world.multiplier(sound.getPath());
     }
 
     /** {@code text} with protected names replaced; the same object when nothing is protected. */

@@ -61,6 +61,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         float y = box.y();
         Minecraft minecraft = Minecraft.getInstance();
         if (view.showSlots()) {
+            long millis = System.currentTimeMillis();
             float target = view.selectedSlot() * 20;
             selected = Float.isNaN(selected) ? target : selected + (target - selected) * Math.min(1, frameTicks);
 
@@ -76,10 +77,9 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             }
             for (int i = 0; i < 9; i++) {
                 float itemX = x + i * 20 + 2;
-                HudKit.item(graphics, view.slot(i), itemX, y + 2, 1, true);
-                if (view.highlightItems()) {
-                    HotbarHighlight.draw(graphics, view.slot(i), itemX + 1, y + 3, System.currentTimeMillis());
-                }
+                var stack = view.slot(i);
+                HudKit.item(graphics, stack, itemX, y + 2, 1, true);
+                HotbarHighlight.draw(graphics, view, stack, itemX + 1, y + 3, millis);
                 if (view.showBinds()) {
                     String bind = view.bind(i);
                     if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
@@ -91,14 +91,13 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             if (style5) {
                 Draw.roundRect(graphics, slotX + 6, y + 19, 10, 1.5f, 0.75f, accent);
             }
-            if (!view.offhand().isEmpty()) {
+            var offhand = view.offhand();
+            if (!offhand.isEmpty()) {
                 float offX = x + (view.rightHanded() ? -28 : 198);
                 HudKit.panel(graphics, offX - 2.5f, y - 0.5f, 23, 23, radius, radius, radius, radius,
                     Style1Palette.rect(0.7f), 1);
-                HudKit.item(graphics, view.offhand(), offX, y + 2, 1, true);
-                if (view.highlightItems()) {
-                    HotbarHighlight.draw(graphics, view.offhand(), offX + 1, y + 3, System.currentTimeMillis());
-                }
+                HudKit.item(graphics, offhand, offX, y + 2, 1, true);
+                HotbarHighlight.draw(graphics, view, offhand, offX + 1, y + 3, millis);
             }
         }
 

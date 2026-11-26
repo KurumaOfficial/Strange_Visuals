@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 public final class CooldownsFeature extends Feature implements CooldownsView {
 
     private final HeaderSettings header = new HeaderSettings(settings());
+    private final Style6ScaleSetting style6Scale = new Style6ScaleSetting(settings());
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();
 
@@ -45,6 +46,16 @@ public final class CooldownsFeature extends Feature implements CooldownsView {
     public CooldownsFeature(HudIconStyle icons) {
         super("cooldowns", FeatureCategory.HUD);
         this.icons = icons;
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Scale.install(services);
+    }
+
+    @Override
+    public float style6Scale() {
+        return style6Scale.get();
     }
 
     @Override

@@ -7,11 +7,9 @@
 `module/modules/{hud,player,render}`, ClickGUI `ui/menu/ClickGuiScreen*`, HUD `ui/hud`,
 главное меню `ui/mainmenu`, эмоции `emote`, точки пути `waypoint`.
 
-**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
-([сводка полноты](../audit/2026-11-24-completeness.md)). В `module/ModuleCatalog` 79 модулей:
-перенесено полностью 24, частично 26, нет 14, вне объёма 15. Вариантов Rain в функциях Kuruma
-пока нет: перенесены раскладки GUI и HUD; остальные строки сопоставлены с общими функциями
-по настройкам. Параллельный перенос агента `port-rain` здесь не учтён.
+В `module/ModuleCatalog` 79 модулей. [Сверка от 24 ноября](../audit/2026-11-24-completeness.md)
+зафиксировала их состояние на `main` `7b089577`. В таблицах ниже учтены и более поздние
+переносы, включая звуки мира и локальный подбор предметов.
 
 ## Перенесено
 
@@ -27,6 +25,7 @@
 | Souls | `killeffect.variant=SOULS` | [ADR-0087](../ADR/0087-rain-souls.md) |
 | TargetESP | `targetrender.variant=STYLE7`, пять видов | [ADR-0088](../ADR/0088-rain-target-esp.md) |
 | RenderTweaks | `nofire.variant=STYLE7`, десять переключателей | [ADR-0086](../ADR/0086-rain-world-visuals.md) |
+| SoundsController | `modulesounds`, звуки мира | Фейерверки, возврат трезубца, раздельные бросок и разбивание пузырьков опыта и подбор сфер. [ADR-0150](../ADR/0150-world-sound-controls.md) |
 
 ## Перенесено частично
 
@@ -44,7 +43,7 @@
 | HitBubbles | `HitBubblesFeature` | вид Rain |
 | HitParticles | `HitParticlesFeature` | режимы «Взрыв/Отскоки», 9 типов Rain, гравитация |
 | HitColor | `HitColorFeature` | «Плавность» |
-| ItemHighliter | `HotBarFeature` (`highlightitems`) | скорость пульсации, прозрачность |
+| ItemHighliter | `HotBarFeature` (`highlightitems`, цвета и непрозрачность зелий) | Выбор отдельных предметов, скорость пульсации и минимальная непрозрачность |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
 | JumpCircle | `JumpCirclesFeature` (размер, время, появление, уход) | вид Rain |
 | NameTags | `NameTagsFeature` | тени текста |
@@ -68,7 +67,7 @@
 | CustomSky | шейдерное небо: sky, cinematic, nightfall, themed | `SkyColorFeature` |
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
-| CommandFix, CrosshairHp, FriendsColor, PingInChat, SoundsController | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания, громкость отдельных звуков | `chathelper`, `crosshair`, `hitboxes`, `notifications`, `modulesounds` |
+| CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |
 | Главное меню с карточками аккаунтов, эмоции | стартовый экран | B-START без аккаунтов |
 
 ## Вне объёма

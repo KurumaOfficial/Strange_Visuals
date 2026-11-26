@@ -49,6 +49,7 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
             Kit.round(graphics, selectedX + 1, y + 2, SLOT - 2, box.height() - 4, 1.5f, kit.main(180, opacity));
             Kit.border(graphics, selectedX + 1, y + 2, SLOT - 2, box.height() - 4, 1.5f, 0.65f, kit.text(126, opacity));
         }
+        long millis = System.currentTimeMillis();
         for (int i = 0; i < 9; i++) {
             int lift = 0;
             if (layout == Style2HudLayout.MODERN) {
@@ -57,11 +58,11 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
             } else if (layout == Style2HudLayout.CLASSIC && i > 0) {
                 Kit.round(graphics, x + 1 + i * SLOT, y + 4, 0.65f, box.height() - 8, 0, kit.text(36, opacity));
             }
-            Kit.itemWithOverlay(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19 - lift);
-            if (view.highlightItems()) {
-                HotbarHighlight.draw(graphics, view.slot(i), centerX - 90 + i * 20 + 2, screenHeight - 19 - lift,
-                    System.currentTimeMillis());
-            }
+            var stack = view.slot(i);
+            int itemX = centerX - 90 + i * 20 + 2;
+            int itemY = screenHeight - 19 - lift;
+            Kit.itemWithOverlay(graphics, stack, itemX, itemY);
+            HotbarHighlight.draw(graphics, view, stack, itemX, itemY, millis);
             if (view.showBinds()) {
                 // The slot's key in the corner, as the hot bar element asks (ADR-0026).
                 String bind = view.bind(i);
@@ -71,14 +72,13 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
                 }
             }
         }
-        if (!view.offhand().isEmpty()) {
+        var offhand = view.offhand();
+        if (!offhand.isEmpty()) {
             // The offhand sits on the side of the arm that does not hold the main hand.
             int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
             kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
-            Kit.itemWithOverlay(graphics, view.offhand(), itemX, screenHeight - 19);
-            if (view.highlightItems()) {
-                HotbarHighlight.draw(graphics, view.offhand(), itemX, screenHeight - 19, System.currentTimeMillis());
-            }
+            Kit.itemWithOverlay(graphics, offhand, itemX, screenHeight - 19);
+            HotbarHighlight.draw(graphics, view, offhand, itemX, screenHeight - 19, millis);
         }
         if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
             float cooldown = minecraft.player.getAttackStrengthScale(0);

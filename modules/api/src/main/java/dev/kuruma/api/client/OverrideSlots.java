@@ -91,6 +91,9 @@ public final class OverrideSlots {
 
     /** Volume multipliers of the player's attack sounds. */
     public static final OverrideSlot<AttackVolumes> ATTACK_VOLUMES = new OverrideSlot<>("attack_volumes", AttackVolumes.class);
+    /** Volume multipliers for other vanilla sound events. */
+    public static final OverrideSlot<WorldSoundVolumes> WORLD_SOUND_VOLUMES =
+        new OverrideSlot<>("world_sound_volumes", WorldSoundVolumes.class);
 
     /** {@code true} when a feature draws the outline of the looked-at block instead of vanilla. */
     public static final OverrideSlot<Boolean> BLOCK_OUTLINE_HIDDEN =
@@ -362,8 +365,14 @@ public final class OverrideSlots {
         }
     }
 
-    /** Volume multipliers of the sweep, critical and knockback attack sounds. */
-    public record AttackVolumes(float sweep, float critical, float knockback) {
+    /** Volume multipliers of the normal, sweep, critical and knockback attack sounds. */
+    public record AttackVolumes(float hit, float sweep, float critical, float knockback) {
+    }
+
+    @FunctionalInterface
+    public interface WorldSoundVolumes {
+        /** Returns the volume multiplier for a vanilla event path. */
+        float multiplier(String path);
     }
 
     /**

@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** Items on cooldown with the time left; entries grow in and shrink out. */
-public interface CooldownsView extends HudView {
+public interface CooldownsView extends HudView, Style6Scalable {
 
     boolean showHeader();
 

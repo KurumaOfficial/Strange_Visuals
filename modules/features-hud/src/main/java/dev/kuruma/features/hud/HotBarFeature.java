@@ -12,7 +12,10 @@ import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.IntSetting;
+import dev.kuruma.api.setting.Settings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -34,6 +37,16 @@ public final class HotBarFeature extends Feature implements HotBarView {
         settings().enumValue("statusbarsmode", StatusMode.class, StatusMode.DEFAULT);
     private final BooleanSetting showBinds = settings().bool("showbinds", false);
     private final BooleanSetting highlightItems = settings().bool("highlightitems", false);
+    private final Settings itemHighlights = settings().when(highlightItems::get);
+    private final BooleanSetting beneficialPotions = itemHighlights.bool("highlightbeneficialpotions", false);
+    private final ColorSetting beneficialColor = itemHighlights.when(beneficialPotions::get)
+        .color("highlightbeneficialcolor", 0xFF64FF64);
+    private final BooleanSetting harmfulPotions = itemHighlights.bool("highlightharmfulpotions", false);
+    private final ColorSetting harmfulColor = itemHighlights.when(harmfulPotions::get)
+        .color("highlightharmfulcolor", 0xFFFF6464);
+    private final Settings potionHighlights = itemHighlights.when(() -> beneficialPotions.get() || harmfulPotions.get());
+    private final IntSetting potionAlpha = potionHighlights.integer("highlightpotionalpha", 170, 0, 255);
+    private final BooleanSetting animatePotionTint = potionHighlights.bool("highlightpotionanimate", false);
     private final BooleanSetting glow = settings().when(this::bars).bool("barsglow", true);
     private final BooleanSetting text = settings().when(this::bars).bool("barstext", true);
     private final BooleanSetting experience = settings().when(this::bars).bool("experiencebar", false);
@@ -100,6 +113,28 @@ public final class HotBarFeature extends Feature implements HotBarView {
     @Override
     public boolean highlightItems() {
         return highlightItems.get();
+    }
+
+    @Override
+    public int beneficialPotionColor() {
+        return beneficialPotions.get() ? beneficialColor.get() & 0xFFFFFF : -1;
+    }
+
+    @Override
+    public int harmfulPotionColor() {
+        return harmfulPotions.get() ? harmfulColor.get() & 0xFFFFFF : -1;
+    }
+
+    @Override
+    public int potionHighlightAlpha(long millis) {
+        int alpha = potionAlpha.get();
+        if (!animatePotionTint.get()) {
+            return alpha;
+        }
+        int low = alpha / 2;
+        int high = Math.min(255, alpha + low);
+        double wave = (1.0 + Math.sin(millis / 100.0)) * 0.5;
+        return low + (int) ((high - low) * wave);
     }
 
     @Override

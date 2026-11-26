@@ -29,6 +29,7 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     private final GroupSetting header = settings().group("header");
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
+    private final Style6ScaleSetting style6Scale = new Style6ScaleSetting(settings());
     private final HudIconStyle icons;
     private final List<Line> lines = new ArrayList<>();
     private final Map<String, Switch> switches = new HashMap<>();
@@ -47,6 +48,16 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     public HotKeysFeature(HudIconStyle icons) {
         super("hotkeys", FeatureCategory.HUD);
         this.icons = icons;
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Scale.install(services);
+    }
+
+    @Override
+    public float style6Scale() {
+        return style6Scale.get();
     }
 
     @Override

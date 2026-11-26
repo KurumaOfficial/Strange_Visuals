@@ -15,7 +15,7 @@ import dev.kuruma.api.setting.MultiSelectSetting;
 import java.util.List;
 import java.util.Set;
 
-/** Module toggle sounds and the style 4 profile for interface events. */
+/** Module and interface cues, plus volumes for selected vanilla world sounds. */
 public final class ModuleSoundsFeature extends Feature {
 
     public enum Variant { STANDARD, STYLE4 }
@@ -36,6 +36,7 @@ public final class ModuleSoundsFeature extends Feature {
         .floating("interfacevolume", 20, 0, 100, 0);
     private final MultiSelectSetting<InterfaceEvent> cues = settings().when(this::interfaceEnabled)
         .multiSelect("cues", InterfaceEvent.class, CUES, CUES);
+    private final WorldSoundControls worldSounds = new WorldSoundControls(settings(), this::applyWorldSounds);
     private Overrides overrides;
 
     public ModuleSoundsFeature() {
@@ -61,6 +62,7 @@ public final class ModuleSoundsFeature extends Feature {
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
         apply();
+        applyWorldSounds();
     }
 
     @Override
@@ -68,8 +70,20 @@ public final class ModuleSoundsFeature extends Feature {
         if (overrides != null) {
             overrides.clear(OverrideSlots.TOGGLE_SOUND);
             overrides.clear(OverrideSlots.INTERFACE_SOUNDS);
+            overrides.clear(OverrideSlots.WORLD_SOUND_VOLUMES);
         }
         overrides = null;
+    }
+
+    private void applyWorldSounds() {
+        if (overrides != null) {
+            var volumes = worldSounds.snapshot();
+            if (volumes == null) {
+                overrides.clear(OverrideSlots.WORLD_SOUND_VOLUMES);
+            } else {
+                overrides.set(OverrideSlots.WORLD_SOUND_VOLUMES, volumes);
+            }
+        }
     }
 
     private void apply() {

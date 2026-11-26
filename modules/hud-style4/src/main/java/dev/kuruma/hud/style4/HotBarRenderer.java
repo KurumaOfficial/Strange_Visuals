@@ -65,12 +65,13 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         float u = 1 / s;
 
         if (view.showSlots()) {
+            long millis = System.currentTimeMillis();
             look.beginAt(graphics, centerX - 91, height - 22, opacity);
             look.panel(0, 0, 182 * u, 22 * u, 8, 1);
             look.control((1 + view.selectedSlot() * 20) * u, 1 * u, 20 * u, 20 * u, 6, 1);
-            boolean offhand = !view.offhand().isEmpty();
+            ItemStack offhand = view.offhand();
             float offhandX = view.rightHanded() ? -29 : 189;
-            if (offhand) {
+            if (!offhand.isEmpty()) {
                 look.panel(offhandX * u, 0, 22 * u, 22 * u, 8, 1);
             }
             float attack = attack(minecraft);
@@ -90,17 +91,13 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
                 ItemStack stack = view.slot(i);
                 graphics.renderItem(stack, x, y);
                 graphics.renderItemDecorations(minecraft.font, stack, x, y);
-                if (view.highlightItems()) {
-                    HotbarHighlight.draw(graphics, stack, x, y, System.currentTimeMillis());
-                }
+                HotbarHighlight.draw(graphics, view, stack, x, y, millis);
             }
-            if (offhand) {
+            if (!offhand.isEmpty()) {
                 int x = centerX - 91 + (int) offhandX + 3;
-                graphics.renderItem(view.offhand(), x, height - 19);
-                graphics.renderItemDecorations(minecraft.font, view.offhand(), x, height - 19);
-                if (view.highlightItems()) {
-                    HotbarHighlight.draw(graphics, view.offhand(), x, height - 19, System.currentTimeMillis());
-                }
+                graphics.renderItem(offhand, x, height - 19);
+                graphics.renderItemDecorations(minecraft.font, offhand, x, height - 19);
+                HotbarHighlight.draw(graphics, view, offhand, x, height - 19, millis);
             }
             if (view.showBinds()) {
                 graphics.nextStratum();

@@ -62,6 +62,7 @@
     "ShaderManagerMixin",
     "ShulkerBoxRendererMixin",
     "SkyRendererMixin",
+    "SoundEngineMixin",
     "TextureTransformMixin",
     "WeatherEffectRendererMixin"
   ],
