@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.SplittableRandom;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
@@ -47,7 +48,7 @@ final class Style2KillEffectOracleTest {
 
             @Override
             public void particle(ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz) {
-                trace.line("game particle", particle.getType(), x, y, z, vx, vy, vz);
+                trace.line("game particle", BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType()), x, y, z, vx, vy, vz);
             }
         };
         Style2KillEffect.ParticleSystem system = new Style2KillEffect.ParticleSystem() {
