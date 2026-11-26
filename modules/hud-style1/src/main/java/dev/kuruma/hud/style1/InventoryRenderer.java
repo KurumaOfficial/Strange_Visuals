@@ -33,7 +33,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         float x = box.x();
         float y = box.y();
         HudKit.headerPanel(graphics, x, y, WIDTH, box.height(), view.showHeader(), view.darkenHeader(),
-            "Inventory", ICON, view.icons(), theme, box.opacity(), System.currentTimeMillis());
+            view.title(), ICON, view.icons(), theme, box.opacity(), System.currentTimeMillis());
         float top = y + (view.showHeader() ? 16 + PADDING : PADDING);
         int offsetX = PADDING;
         float offsetY = top;

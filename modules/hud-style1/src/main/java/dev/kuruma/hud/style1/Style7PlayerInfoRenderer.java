@@ -166,6 +166,8 @@ final class Style7PlayerInfoRenderer implements HudRenderer<PlayerInfoView> {
                       float alpha, int divider, int icon) {
         boolean band = card.glyph() != null;
         if (view.showBackground()) {
+            tones.panelGlow(graphics, x, y, width, HEIGHT, RADIUS, S, alpha,
+                SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7).glowLevel(theme));
             Style7Look.hudBlurred(graphics, x, y, width, HEIGHT, RADIUS,
                 Style7Tones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha));
             if (band) {

@@ -146,6 +146,7 @@ final class Style7WatermarkRenderer implements HudRenderer<WatermarkView> {
         float radius = 6.0f * S;
         float bandX = split ? x : x + width(groups.subList(0, half)) + MARGIN * 3.0f;
         if (view.background()) {
+            tones.panelGlow(graphics, x, y, width, HEIGHT, radius, S, alpha, look.glowLevel(theme));
             Style7Look.hudBlurred(graphics, x, y, width, HEIGHT, radius,
                 Style7Tones.multiplyAlpha(tones.panel, alpha));
             int header = Style7Tones.multiplyAlpha(tones.header, 0.9f * alpha);

@@ -3,6 +3,7 @@ package dev.kuruma.render;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
 import java.util.concurrent.TimeUnit;
+import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The colours of the style 7 layout (style 7's {@code ClientTheme.paletteFor} and
@@ -20,6 +21,8 @@ public final class Style7Tones {
 
     private int display = 0xFFFFFFFF;
     private boolean direct;
+    private final Style7Anim glow = new Style7Anim();
+    private int lastGlowLevel = 1;
     /** Style 7's palette: accent, panel, header (surface), title, value, icon, shadow. */
     public int accentBase;
     public int panel;
@@ -70,6 +73,26 @@ public final class Style7Tones {
     /** Widgets, menu surfaces and the HUD share a monotonic clock and one sample per millisecond. */
     static Frame frame(ClientTheme theme) {
         return SHARED_TRANSITION.sample(theme.style7Color(), TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
+    }
+
+    /** One outer shadow for a panel. Small inset surfaces use the regular drawing primitives. */
+    public void panelGlow(GuiGraphics graphics, float x, float y, float width, float height,
+                          float radius, float unit, float alpha, int level) {
+        if (level <= 0 && glow.current() <= 0.001f) {
+            glow.snap(0);
+            return;
+        }
+        float visible = glow.animate(level > 0 ? 1 : 0, 180, Style7Anim.STANDARD);
+        if (level > 0) {
+            lastGlowLevel = Math.min(level, 3);
+        }
+        if (visible <= 0.001f || alpha <= 0) {
+            return;
+        }
+        float spread = (4f + 0.5f * (lastGlowLevel - 1)) * unit;
+        int color = withAlpha(shadow, (0.4f + 0.05f * (lastGlowLevel - 1)) * alpha * visible);
+        Draw.glow(graphics, x - spread, y - spread, width + 2 * spread, height + 2 * spread, radius + spread,
+            14f * unit, color, color, color, color);
     }
 
     record Frame(int color, int accent, int panel, int header, int title, int value, int icon, int shadow,

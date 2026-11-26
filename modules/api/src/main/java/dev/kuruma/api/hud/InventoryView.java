@@ -13,6 +13,22 @@ public interface InventoryView extends HudView {
 
     HudIconStyle icons();
 
+    default String title() {
+        return "Inventory";
+    }
+
+    default boolean style6Background() {
+        return true;
+    }
+
+    default boolean style6SlotBackground() {
+        return false;
+    }
+
+    default float style6Scale() {
+        return 1.0f;
+    }
+
     ItemStack stack(int index);
 
     @Override

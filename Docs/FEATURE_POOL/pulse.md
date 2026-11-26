@@ -7,12 +7,8 @@
 граффити `features/graffiti`. Лицензия в снимке не указана: берутся поведение,
 формулы и ассеты с записью в `THIRD_PARTY_NOTICES.md`, код не копируется.
 
-**Статус на 2026-11-24** — сверка по коду `main` `7b089577`
-([сводка полноты](../audit/2026-11-24-completeness.md)). В `features/modules/ModuleRegistry`
-87 модулей: перенесено полностью 22, частично 29, нет 8, вне объёма 28. Вариантов Pulse в
-функциях Kuruma пока нет: перенесены раскладки GUI и HUD, `arrownametag`, `tnttimer` и наложение
-воды; остальные строки сопоставлены с общими функциями по настройкам. Параллельный перенос
-агента `port-pulse-mio` здесь не учтён.
+**Статус на 2026-11-26**. В таблицах учтены опубликованные изменения и текущая сверка.
+Критерии закрытия и оставшиеся пакеты собраны в [очереди переноса](../TRANSFER_QUEUE.md).
 
 ## Перенесено
 
@@ -29,30 +25,29 @@
 | ~~EffectNotify, SaturationHud, TargetHUD~~ | `PotionTrackerFeature`, `SaturationFeature`, `TargetHudFeature` (`scale`, `livetime`) | — |
 | Острова Notification и ModuleToggle | `Style6NotificationsRenderer` поверх общего HUD уведомлений | Переключения модулей, низкая прочность брони, конец эффекта и обычные локальные сообщения |
 | WorldParticles | `AmbientParticlesFeature` | Классика, звёзды, след видимых снарядов и каркасные кубы и ромбы. [ADR-0126](../ADR/0126-pulse-world-particles.md) |
+| TargetESP | `TargetRenderFeature`, `STYLE6` | Призраки, круг, квадрат, орбита, кольца и ленты. [ADR-0120](../ADR/0120-pulse-target-esp.md) |
+| HitCounter, LowHp, TotemBar | Общие элементы HUD | [ADR-0115](../ADR/0115-shared-combat-status-hud.md) |
+| Нимб и экран клавиш | Общая косметика ESC, экран клавиш Dock и ESC | [Нимб](../ADR/0091-halo-cosmetic.md) · [Клавиши](../ADR/0114-style6-key-manager.md) |
+| HitBubble, HitboxCustomizer, RenderTweaks | `HitBubblesFeature`, `HitboxesFeature`, `NoRenderFeature` | Текстуры пузырей, углы и заливка, чёрные сердца. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
+| TabCustomizer, ChatHelper, FreeLook | Общие функции | Подсветка себя и друзей, головы, режимы пинга, сортировка, исправление раскладки команды, удержание и переключение. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
+| Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
 
 ## Перенесено частично
 
 | Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | Animations | `SmoothInterfaceFeature` (таб, чат, камера) | анимация хотбара, длительности Pulse |
-| Atmosphere | `TimeFeature` (время, погода) | погода «Снег» и «Гроза» |
+| Atmosphere | `TimeFeature` (время, снег и гроза) | плавный переход погоды |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
-| HitBubble | `HitBubblesFeature` | текстуры Pulse |
-| HitboxCustomizer | `HitboxesFeature` (линии взгляда) | режим «Углы», заливка |
 | JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md) |
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
-| Particles | `HitParticlesFeature`, `TotemParticlesFeature` | индивидуальные настройки по условию, масштаб начала/пика/конца |
-| RenderTweaks | `NoRenderFeature` (вариант System) | «Чёрные сердца» |
-| TabCustomizer | `TabListFeature` (друзья, цвет, числовой пинг, шапка и подвал) | подсветка себя и группы, головы, пинг «Полоски/Скрыто», друзья наверху |
-| Trails | `TrailsFeature` | ленты Pulse, частицы «по телу» |
-| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | туман в стиле 6 добавлен ([ADR-0124](../ADR/0124-pulse-fog.md)); остаются шейдер неба и Vibrance |
-| ArmorHud, CooldownsHud, Hotkeys, InventoryHud, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `InventoryFeature`, `PotionsFeature` | масштаб элемента (в Kuruma нет у этих элементов); ArmorHud — прочность «Полоска/Проценты»; InventoryHud — общий фон и фон слотов. «Донат зелья» — серверное, вне объёма |
+| Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть |
+| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | Остался шейдер неба. Туман и Vibrance готовы ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) |
+| ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Масштаб и варианты отображения прочности брони. «Донат-зелья» вне объёма |
 | ClientColor | `ThemeFeature` (цвета клиента) | режимы «Астольфо» и «Радуга» |
-| ChatHelper | `ChatHelperFeature` | «Фикс раскладки команд» |
 | Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
-| FreeLook | `FreeLookFeature` | «Удержание / Переключение» |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, пульс) | положительные и отрицательные зелья с цветами, прозрачность |
 | Optimization | `OptimizationFeature` | динамический FPS, FPS в фоне, лимиты блок-сущностей, предметов, рамок, табличек и частиц Pulse |
 | Predictions | `TrajectoriesFeature` | выбор снарядов, градиент, затухание, свечение, пульсация, след частиц |
@@ -63,16 +58,10 @@
 
 | Pulse | Что это | База для переноса |
 | --- | --- | --- |
-| TargetESP | 6 режимов: Призраки, Круг, Квадратик, Орбита, Кольца, Ленты | `TargetRenderFeature` |
-| Nimb | нимб над головой | косметика ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
-| HitCounter | счёт ударов по цели | новый элемент HUD |
-| LowHp | предупреждение о низком здоровье | новый элемент HUD |
-| TotemBar | запас тотемов | `ConsumableFeature` или новый элемент |
 | ItemPickupLogger | уведомления о подобранном | `notifications` |
 | SoundController | громкость категорий звуков | новая функция |
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
 | Остров Music | медиа | решение по SMTC |
-| Экран клавиатуры биндов (`keybind/*`) | экран дока и меню паузы на общем каталоге | клавиатура, мышь, быстрые назначения и история по ADR-0114 |
 | Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |
 | Косметика GeckoLib, эмоции BOBJ, граффити; набор Halloween (крылья, питомцы, шапки, граффити, рюкзаки) | косметика и эмоции | `Cosmetics`, `playeranimations`; граффити только локально |
 

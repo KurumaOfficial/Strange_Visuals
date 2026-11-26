@@ -17,6 +17,7 @@ public final class HudBox {
     private float pinnedX;
     private float pinnedY;
     private boolean growsLeft;
+    private boolean fitsHorizontally;
     private boolean pinnedXOnly;
     private boolean pinnedYOnly;
     private boolean editing;
@@ -127,12 +128,22 @@ public final class HudBox {
         return growsLeft;
     }
 
+    /** Keeps the displayed box inside the screen without changing the saved position. */
+    public void fitHorizontally() {
+        fitsHorizontally = true;
+    }
+
+    public boolean fitsHorizontally() {
+        return fitsHorizontally;
+    }
+
     /** Clears the per-frame requests; the host calls it before every {@code measure}. */
     public void resetRequests() {
         pinned = false;
         pinnedXOnly = false;
         pinnedYOnly = false;
         growsLeft = false;
+        fitsHorizontally = false;
     }
 
     /** Sets the appear progress; called by the core. */

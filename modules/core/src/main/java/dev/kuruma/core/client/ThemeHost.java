@@ -70,6 +70,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public int style7GlowLevel() {
+        return current.style7GlowLevel();
+    }
+
+    @Override
     public Style5HudVariant style5HudVariant() {
         return current.style5HudVariant();
     }

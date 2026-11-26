@@ -50,7 +50,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
             if (view.darkenHeader()) {
                 kit.darkBand(graphics, x, y, WIDTH, 15, opacity);
             }
-            kit.text(graphics, 5, kit.tr("inventory"), x + 7, y + 8.8f, kit.text(255, opacity));
+            kit.text(graphics, 5, view.title(), x + 7, y + 8.8f, kit.text(255, opacity));
             var icons = view.icons();
             if (icons == null || icons.visible()) {
                 Kit.image(graphics, Kit.INVENTORY, x + WIDTH - 7 - 8, y + 3.5f, 8, 8,

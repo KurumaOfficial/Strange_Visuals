@@ -330,7 +330,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
             return;
         }
         if (variant.value() == Variant.STYLE6) {
-            walkTrail.render(context);
+            walkTrail.render(context, limits.particles(1) > 0);
             return;
         }
         if (style4()) {

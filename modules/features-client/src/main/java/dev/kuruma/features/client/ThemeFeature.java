@@ -15,6 +15,7 @@ import dev.kuruma.api.setting.DynamicSelectSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.api.setting.Settings;
@@ -94,6 +95,9 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .enumValue("style7preset", Style7Preset.class, Style7Preset.CLASSIC);
     private final ColorSetting style7CustomColor = settings().in(style7Colors)
         .when(() -> style7Preset.value() == Style7Preset.CUSTOM).color("style7customcolor", 0xFFFFFFFF);
+    private final BooleanSetting style7Glow = settings().in(style7Colors).bool("style7glow", false);
+    private final IntSetting style7GlowStrength = settings().in(style7Colors).when(style7Glow::get)
+        .integer("style7glowlevel", 1, 1, 3);
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -237,6 +241,11 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     public int style7Color() {
         Style7Preset preset = style7Preset.value();
         return preset == Style7Preset.CUSTOM ? style7CustomColor.get() | 0xFF000000 : preset.color();
+    }
+
+    @Override
+    public int style7GlowLevel() {
+        return style7Glow.get() ? style7GlowStrength.get() : 0;
     }
 
     private boolean style7Design() {

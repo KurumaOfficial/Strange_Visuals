@@ -40,7 +40,6 @@ final class Style1HudStyle implements HudStyle {
         put(map, HudElements.GPS, new GpsRenderer(theme));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
-        put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
@@ -48,6 +47,7 @@ final class Style1HudStyle implements HudStyle {
         // Each layout's own; the parity gate reads every arm as one layout (ADR-0145).
         switch (layout) {
             case STYLE1 -> {
+                put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new PotionsRenderer(theme, false));
                 put(map, HudElements.ARMOR, new ArmorRenderer(theme));
@@ -62,6 +62,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
             }
             case STYLE5 -> {
+                put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style5WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new PotionsRenderer(theme, true));
                 put(map, HudElements.ARMOR, new ArmorRenderer(theme));
@@ -76,6 +77,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
             }
             case STYLE6 -> {
+                put(map, HudElements.INVENTORY, new Style6InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style6WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style6PotionsRenderer(theme));
                 put(map, HudElements.ARMOR, new ArmorRenderer(theme));
@@ -90,6 +92,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new Style6TotemBarRenderer());
             }
             case STYLE7 -> {
+                put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style7WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style7PotionsRenderer(theme));
                 put(map, HudElements.ARMOR, new Style7ArmorRenderer(theme));

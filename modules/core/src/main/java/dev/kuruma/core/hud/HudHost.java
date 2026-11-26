@@ -209,17 +209,23 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         long started = dev.kuruma.core.perf.Timings.start();
         entry.measure(renderer);
         if (entry.box.growsLeft() && oldWidth > 0 && entry != dragged
-            && position.x + oldWidth / 2 > screenWidth / 2.0f) {
-            position.x += Math.round(oldWidth - entry.box.width());
+            && oldWidth != entry.box.width() && position.x + oldWidth / 2 > screenWidth / 2.0f) {
+            float right = position.x + oldWidth;
+            if (entry.box.fitsHorizontally()) {
+                right = Math.min(right, screenWidth);
+            }
+            position.x = Math.round(right - entry.box.width());
         }
+        float x = entry.box.fitsHorizontally()
+            ? Math.clamp(position.x, 0, Math.max(0, screenWidth - entry.box.width())) : position.x;
         if (entry.box.pinned()) {
             entry.box.position(entry.box.pinnedLeft(), entry.box.pinnedY());
         } else if (entry.box.pinnedX()) {
             entry.box.position(entry.box.pinnedLeft(), position.y);
         } else if (entry.box.pinnedYOnly()) {
-            entry.box.position(position.x, entry.box.pinnedY());
+            entry.box.position(x, entry.box.pinnedY());
         } else {
-            entry.box.position(position.x, position.y);
+            entry.box.position(x, position.y);
         }
         entry.box.opacity(opacity);
         if (opacity > VISIBLE) {

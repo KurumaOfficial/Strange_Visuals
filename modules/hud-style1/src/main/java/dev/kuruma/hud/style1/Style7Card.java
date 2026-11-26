@@ -191,6 +191,8 @@ final class Style7Card {
         int panel = Style7Tones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha);
         int band = Style7Tones.withAlpha(tones.header, (tones.header >>> 24) / 255.0f * alpha);
         int text = Style7Tones.withAlpha(tones.title, (tones.title >>> 24) / 255.0f * alpha);
+        tones.panelGlow(graphics, x, y, width, height, RADIUS, SCALE, alpha,
+            SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7).glowLevel(theme));
         Style7Look.hudBlurred(graphics, x, y, width, height, RADIUS, panel);
         float rowsTop;
         if (header) {

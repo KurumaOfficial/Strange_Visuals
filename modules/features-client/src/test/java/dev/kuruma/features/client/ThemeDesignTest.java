@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.ClientTheme.Style7Preset;
 import dev.kuruma.api.client.DesignPreset;
+import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.IntSetting;
 import org.junit.jupiter.api.Test;
 
 class ThemeDesignTest {
@@ -78,6 +80,24 @@ class ThemeDesignTest {
         assertEquals(0xFFFFB52E, theme.style7Color());
         preset.set(Style7Preset.CUSTOM);
         assertEquals(0xFF345678, theme.style7Color());
+    }
+
+    @Test
+    void style7GlowKeepsTheStrengthWhenToggledOff() {
+        ThemeFeature theme = new ThemeFeature();
+        choose(theme, "huddesign", DesignPreset.STYLE7);
+        var glow = (BooleanSetting) theme.setting("style7glow").orElseThrow();
+        var level = (IntSetting) theme.setting("style7glowlevel").orElseThrow();
+        assertEquals(0, theme.style7GlowLevel());
+        assertFalse(level.isVisible());
+        glow.set(true);
+        assertTrue(level.isVisible());
+        assertEquals(1, theme.style7GlowLevel());
+        level.set(3);
+        glow.set(false);
+        assertEquals(0, theme.style7GlowLevel());
+        glow.set(true);
+        assertEquals(3, theme.style7GlowLevel());
     }
 
     @SuppressWarnings("unchecked")

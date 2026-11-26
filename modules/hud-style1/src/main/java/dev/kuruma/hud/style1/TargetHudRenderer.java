@@ -379,6 +379,8 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         float nameY = inset;
         float barY = nameY + text + m * 0.6f;
         int panel = Style7Tones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha * view.backAlpha() * 2.0f);
+        tones.panelGlow(graphics, 0, 0, STYLE7_WIDTH, STYLE7_HEIGHT, radius, S,
+            (panel >>> 24) / 255f, look.glowLevel(theme));
         Style7Look.hudBlurred(graphics, 0, 0, STYLE7_WIDTH, STYLE7_HEIGHT, radius, panel);
         Style7Look.blurred(graphics, 0, 0, side, STYLE7_HEIGHT, radius, 0, 0, radius,
             Style7Tones.withAlpha(tones.header, (tones.header >>> 24) / 255.0f * alpha), 0, 0, true);

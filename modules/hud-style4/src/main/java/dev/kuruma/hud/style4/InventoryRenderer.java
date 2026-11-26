@@ -36,7 +36,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
     public void draw(GuiGraphics graphics, InventoryView view, HudBox box) {
         look.begin(graphics, box);
         float height = box.height() / Look.scale();
-        String title = look.tr("inventory");
+        String title = view.title();
         boolean icon = view.showHeader() && view.icons().visible();
         float top = look.listPanel(WIDTH, height, icon ? "" : title, view.showHeader(), view.darkenHeader());
         if (icon) {

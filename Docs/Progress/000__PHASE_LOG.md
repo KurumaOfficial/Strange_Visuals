@@ -6,7 +6,7 @@
 
 | Слой | Статус | Чем подтверждено |
 |---|---|---|
-| Сборка, 627 тестов и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
+| Сборка, 634 теста и 18 вложенных модулей | зелёная | `.\gradlew.bat build` на Windows с Java 21, 2026-11-26. Выполнены `verifyModule`, `verifyBundle`, `verifyModNames`, `verifyProvenance`, `verifyStyleParity` |
 | Релизный `kuruma-0.1.0.jar` на чистом Fabric | проверены запуск, два миксина B-02 и сохранение конфига при штатном выходе | Minecraft 1.21.11, Fabric Loader 0.20.1, Java 21, Windows |
 | `api`, `core`, `hooks`, `render` | рабочие; оверлеи стилей GUI (`GuiOverlayRenderer`), стекло System (`SYSTEM_GLASS`) | клиент 1.21.11 (в том числе на ПК владельца под Windows), аудит `Docs/audit/2026-11-21.md` |
 | Функции (`features-client`, `-world`, `-hud`, `-visuals`) | пул SOUP полностью; Strange Legacy — варианты и новые функции (ADR-0024, 0025) | снимки `Docs/evidence/`; fog, time, light, bright, aspectratio и nofire проверены на Windows 2026-11-16 |
@@ -2131,3 +2131,14 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 - Цвет Rain меняется плавно в меню и HUD по общему переходу на 480 мс.
 - Собранный мод проверен в Minecraft. Полная сборка прошла 627 тестов и проверки 18 вложенных
   модулей. [Кадры и условия](../evidence/2026-11-26/pulse-rain-transfer/README.md)
+
+### Инвентарь и ленты Pulse, свечение Rain
+
+- Инвентарь Pulse использует сетку 9×3, отдельные фоны панели и слотов и масштаб 0,8–2,0.
+  Правый край учитывается при изменении масштаба и чтении сохранённых позиций.
+- В `Trails` добавлены ленты Pulse со своими длительностью, шириной и свечением.
+- Свечение Rain доступно в общей теме. Три уровня действуют на внешнее окно и фоны
+  HUD-карточек Rain.
+- Обновлена [очередь закрытия референсов](../TRANSFER_QUEUE.md). Устаревшие пункты карточки Pulse
+  сверены с кодом. Согласованные исключения сохраняются.
+- Проверены 634 теста и 18 вложенных модулей. [Игровые кадры и условия](../evidence/2026-11-26/pulse-inventory-trails-rain-glow/README.md)

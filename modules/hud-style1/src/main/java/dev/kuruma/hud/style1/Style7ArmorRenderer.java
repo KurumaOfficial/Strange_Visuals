@@ -58,6 +58,7 @@ final class Style7ArmorRenderer implements HudRenderer<ArmorView> {
         if (view.styledHotbar()) {
             SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
             tones.update(look, theme);
+            tones.panelGlow(graphics, x, y, 82, 22, Style7Card.MARGIN, Style7Card.SCALE, alpha, look.glowLevel(theme));
             Style7Look.hudBlurred(graphics, x, y, 82, 22, Style7Card.MARGIN,
                 Style7Tones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha));
         } else {

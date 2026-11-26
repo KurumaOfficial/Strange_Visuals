@@ -123,6 +123,8 @@ final class Style7NotificationsRenderer implements HudRenderer<NotificationsView
         boolean glyph = view.icons().visible();
         float width = width(runs, glyph);
         float x = centre - width / 2.0f;
+        tones.panelGlow(graphics, x, y, width, HEIGHT, RADIUS, S, alpha,
+            SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7).glowLevel(theme));
         Style7Look.hudBlurred(graphics, x, y, width, HEIGHT, RADIUS, Style7Tones.multiplyAlpha(tones.panel, alpha));
         float pen = x + PADDING;
         if (glyph) {

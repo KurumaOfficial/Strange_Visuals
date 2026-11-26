@@ -17,6 +17,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -34,6 +35,8 @@ final class WalkTrail {
     /** Where the particles start. */
     enum Spread { FEET, BODY }
 
+    enum Shape { SOLID, RIBBONS }
+
     /** Width of the band's edge lines. */
     static final float EDGE_WIDTH = 2.0f;
 
@@ -41,7 +44,11 @@ final class WalkTrail {
     private final IntSupplier accent;
     private final EnumSetting<Mode> mode;
     private final BooleanSetting firstPerson;
+    private final EnumSetting<Shape> shape;
     private final FloatSetting length;
+    private final FloatSetting ribbonDuration;
+    private final FloatSetting ribbonSize;
+    private final FloatSetting ribbonGlow;
     private final BooleanSetting trailClient;
     private final ColorSetting trailColor;
     private final EnumSetting<Spread> spread;
@@ -56,11 +63,14 @@ final class WalkTrail {
     private final BooleanSetting particleClient;
     private final ColorSetting particleColor;
     private final ArrayDeque<double[]> points = new ArrayDeque<>();
+    private final TrailRibbons ribbons = new TrailRibbons();
     private final TexturedParticles particles = new TexturedParticles();
     private final TexturedParticles.Spawn spawn = new TexturedParticles.Spawn();
     private double[] corners = new double[0];
     private int[] colors = new int[0];
     private boolean placed;
+    private ClientLevel level;
+    private LocalPlayer owner;
     private double lastX;
     private double lastY;
     private double lastZ;
@@ -73,7 +83,16 @@ final class WalkTrail {
         mode = scope.enumValue("style6mode", Mode.class, Mode.TRAIL);
         firstPerson = scope.bool("style6firstperson", false);
         Settings trail = scope.when(this::trail);
-        length = trail.steppedFloat("style6length", 8, 2, 16, 1);
+        shape = trail.enumValue("style6trailtype", Shape.class, Shape.SOLID);
+        length = trail.when(() -> shape.value() == Shape.SOLID).steppedFloat("style6length", 8, 2, 16, 1);
+        Settings ribbonsOnly = trail.when(() -> shape.value() == Shape.RIBBONS);
+        ribbonDuration = ribbonsOnly.steppedFloat("style6ribbonduration", 0.7f, 0.3f, 1.5f, 0.05f);
+        ribbonSize = ribbonsOnly.steppedFloat("style6ribbonsize", 0.35f, 0.1f, 1.2f, 0.05f);
+        ribbonGlow = ribbonsOnly.steppedFloat("style6ribbonglow", 40.0f, 0.0f, 100.0f, 5.0f);
+        shape.addListener(ignored -> {
+            points.clear();
+            ribbons.clear();
+        });
         trailClient = trail.bool("style6clientcolor", true);
         trailColor = trail.when(() -> !trailClient.get()).color("style6color", 0xFF00FF88);
         Settings dust = scope.when(this::dust);
@@ -118,7 +137,16 @@ final class WalkTrail {
             clear();
             return;
         }
-        if (trail() && shown(minecraft)) {
+        if (level != minecraft.level || owner != player) {
+            clear();
+            level = minecraft.level;
+            owner = player;
+        }
+        boolean trailVisible = trail() && shown(minecraft) && !player.isSpectator();
+        if (!trailVisible || shape.value() == Shape.SOLID) {
+            ribbons.clear();
+        }
+        if (trailVisible && shape.value() == Shape.SOLID) {
             points.addLast(new double[] {player.getX(), player.getY(), player.getZ(), player.getBbHeight()});
             while (points.size() > Math.round(length.get())) {
                 points.pollFirst();
@@ -202,14 +230,25 @@ final class WalkTrail {
         }
     }
 
-    void render(WorldRender.Context context) {
+    void render(WorldRender.Context context, boolean showSparks) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (!active.getAsBoolean() || player == null) {
+        if (!active.getAsBoolean() || player == null || owner != player || level != minecraft.level) {
             return;
         }
-        particles.render(context, minecraft.gameRenderer.getMainCamera());
-        if (points.isEmpty() || !trail() || !shown(minecraft)) {
+        var cameraView = minecraft.gameRenderer.getMainCamera();
+        particles.render(context, cameraView);
+        if (!trail() || !shown(minecraft) || player.isSpectator()) {
+            ribbons.clear();
+            return;
+        }
+        int color = trailClient.get() ? accent.getAsInt() : trailColor.get();
+        if (shape.value() == Shape.RIBBONS) {
+            ribbons.render(context, cameraView, player.getPosition(context.partialTick()), player.getBbHeight(),
+                ribbonDuration.get(), ribbonSize.get(), ribbonGlow.get() / 100.0f, color, showSparks);
+            return;
+        }
+        if (points.isEmpty()) {
             return;
         }
         float partial = context.partialTick();
@@ -232,7 +271,6 @@ final class WalkTrail {
         corners[i * 4 + 1] = now.y - camera.y;
         corners[i * 4 + 2] = now.z - camera.z;
         corners[i * 4 + 3] = player.getBbHeight();
-        int color = trailClient.get() ? accent.getAsInt() : trailColor.get();
         int alpha = color >>> 24;
         int last = count - 1;
         for (int k = 0; k < count; k++) {
@@ -280,7 +318,10 @@ final class WalkTrail {
 
     void clear() {
         points.clear();
+        ribbons.clear();
         particles.clear();
+        level = null;
+        owner = null;
         placed = false;
     }
 }

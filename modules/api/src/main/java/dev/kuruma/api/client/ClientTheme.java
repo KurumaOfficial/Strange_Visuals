@@ -68,6 +68,11 @@ public interface ClientTheme {
         return 0xFFFFFFFF;
     }
 
+    /** Strength of the style 7 panel shadow, 0 for off or 1 through 3. */
+    default int style7GlowLevel() {
+        return 0;
+    }
+
     enum Style7Preset {
         CLASSIC(0xFFFFFFFF), RED(0xFFFF4048), BLUE(0xFF3C80FF), GREEN(0xFF35D875),
         VIOLET(0xFF9A54FF), AMBER(0xFFFFB52E), CUSTOM(0xFFFFFFFF);

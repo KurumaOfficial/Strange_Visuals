@@ -374,6 +374,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     }
 
     private void drawBackground(GuiGraphics graphics, float open) {
+        tones.panelGlow(graphics, 0, 0, WIDTH, HEIGHT, RADIUS, 1, open, paint.look().glowLevel(context.theme()));
         Style7Look.blurred(graphics, 0, 0, WIDTH, HEIGHT, RADIUS, Style7Look.ALL_CORNERS,
             tones.panel((tones.panel >>> 24) / 255.0f * open));
         Style7Look.blurred(graphics, 0, 0, PANEL, HEIGHT, RADIUS, Style7Look.LEFT_CORNERS, tones.surface(tones.surfaceDefault() * open));

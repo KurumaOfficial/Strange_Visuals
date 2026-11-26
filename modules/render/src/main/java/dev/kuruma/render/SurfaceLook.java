@@ -60,6 +60,10 @@ public enum SurfaceLook {
         return accent(theme, 0);
     }
 
+    public int glowLevel(ClientTheme theme) {
+        return this == STYLE7 ? theme.style7GlowLevel() : 0;
+    }
+
     public int accent(ClientTheme theme, int offset) {
         if (this == STYLE7) {
             return Style7Tones.frame(theme).color();

@@ -17,6 +17,27 @@ hud-style2:style8_classic NotificationsView.notice uses the complete message thr
 hud-style4:style4 NotificationsView.notice uses the complete message through NotificationsView.text
 
 # Read for every layout elsewhere: by the core, or folded into another method.
+hud-style1:style1 InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style1 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style1 InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style5 InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style5 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style5 InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style7 InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style7 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style1:style7 InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style2 InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style2 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style2 InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style8 InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style8 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style8 InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style8_classic InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style8_classic InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style2:style8_classic InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style4:style4 InventoryView.style6Background the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style4:style4 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
+hud-style4:style4 InventoryView.style6Scale the sixth layout uses these controls for its 9 by 3 inventory panel
 hud-style1:style1 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
 hud-style1:style5 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
 hud-style1:style6 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
