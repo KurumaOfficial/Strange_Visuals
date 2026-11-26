@@ -163,25 +163,19 @@ final class Style2BlockOutline {
     }
 
     private void follow(BlockPos pos, VoxelShape shape, float dt, Look look) {
-        if (current == null) {
-            current = pos;
-            boxes = collect(pos, shape);
-            bounds = boundsOf(boxes);
-            previous = null;
-            progress = 1;
-            return;
-        }
         if (!pos.equals(current)) {
-            previous = boxes;
-            previousBounds = bounds;
+            boolean moving = current != null;
+            previous = moving ? boxes : null;
+            previousBounds = moving ? bounds : null;
             current = pos;
             boxes = collect(pos, shape);
             bounds = boundsOf(boxes);
-            progress = 0;
+            progress = moving ? 0f : 1f;
         }
-        if (progress < 1) {
-            progress = Math.min(1, progress + dt / Math.max(0.001f, look.switchTime()));
-            if (progress >= 1) {
+        if (progress < 1f) {
+            float step = dt / Math.max(0.001f, look.switchTime());
+            progress = Math.min(progress + step, 1f);
+            if (progress >= 1f) {
                 previous = null;
                 previousBounds = null;
             }
@@ -211,21 +205,19 @@ final class Style2BlockOutline {
     }
 
     private static Box boundsOf(List<Box> boxes) {
-        double x1 = Double.POSITIVE_INFINITY;
-        double y1 = Double.POSITIVE_INFINITY;
-        double z1 = Double.POSITIVE_INFINITY;
-        double x2 = Double.NEGATIVE_INFINITY;
-        double y2 = Double.NEGATIVE_INFINITY;
-        double z2 = Double.NEGATIVE_INFINITY;
-        for (Box b : boxes) {
-            x1 = Math.min(x1, b.x1);
-            y1 = Math.min(y1, b.y1);
-            z1 = Math.min(z1, b.z1);
-            x2 = Math.max(x2, b.x2);
-            y2 = Math.max(y2, b.y2);
-            z2 = Math.max(z2, b.z2);
+        if (boxes.isEmpty()) {
+            return new Box(0, 0, 0, 0, 0, 0);
         }
-        return boxes.isEmpty() ? new Box(0, 0, 0, 0, 0, 0) : new Box(x1, y1, z1, x2, y2, z2);
+        Box joined = boxes.getFirst();
+        for (int index = 1; index < boxes.size(); index++) {
+            joined = enclose(joined, boxes.get(index));
+        }
+        return joined;
+    }
+
+    private static Box enclose(Box a, Box b) {
+        return new Box(Math.min(a.x1, b.x1), Math.min(a.y1, b.y1), Math.min(a.z1, b.z1),
+            Math.max(a.x2, b.x2), Math.max(a.y2, b.y2), Math.max(a.z2, b.z2));
     }
 
     // --- colours, as the reference's -------------------------------------------------------------
@@ -244,51 +236,41 @@ final class Style2BlockOutline {
 
     // --- drawing ---------------------------------------------------------------------------------
 
-    private static void faces(VertexConsumer quads, Matrix4f m, Box b, Vec3 c, int color) {
-        float x1 = (float) (b.x1 - c.x);
-        float y1 = (float) (b.y1 - c.y);
-        float z1 = (float) (b.z1 - c.z);
-        float x2 = (float) (b.x2 - c.x);
-        float y2 = (float) (b.y2 - c.y);
-        float z2 = (float) (b.z2 - c.z);
-        float[][] corners = {
-            {x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2},
-            {x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1},
-            {x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2},
-            {x2, y1, z1, x1, y1, z1, x1, y2, z1, x2, y2, z1},
-            {x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1},
-            {x2, y1, z2, x2, y1, z1, x2, y2, z1, x2, y2, z2},
-        };
-        int r = color >> 16 & 0xFF;
-        int g = color >> 8 & 0xFF;
-        int bl = color & 0xFF;
-        int a = color >>> 24;
-        for (float[] face : corners) {
-            for (int v = 0; v < 12; v += 3) {
-                quads.addVertex(m, face[v], face[v + 1], face[v + 2]).setColor(r, g, bl, a);
-            }
-        }
+    // Bit 0 chooses the right side, bit 1 the top and bit 2 the far side.
+    private static final int[] FACE_CORNERS = {
+        0, 1, 5, 4, 2, 6, 7, 3,
+        4, 5, 7, 6, 1, 0, 2, 3,
+        0, 4, 6, 2, 5, 1, 3, 7
+    };
+    private static final int[] EDGE_ENDPOINTS = {
+        0, 1, 1, 5, 5, 4, 4, 0,
+        2, 3, 3, 7, 7, 6, 6, 2,
+        0, 2, 1, 3, 5, 7, 4, 6
+    };
+
+    private static void faces(VertexConsumer vertices, Matrix4f pose, Box box, Vec3 eye, int color) {
+        emit(vertices, pose, box, eye, color, FACE_CORNERS);
     }
 
-    private static void edges(VertexConsumer lines, Matrix4f m, Box b, Vec3 c, int color) {
-        float x1 = (float) (b.x1 - c.x);
-        float y1 = (float) (b.y1 - c.y);
-        float z1 = (float) (b.z1 - c.z);
-        float x2 = (float) (b.x2 - c.x);
-        float y2 = (float) (b.y2 - c.y);
-        float z2 = (float) (b.z2 - c.z);
-        float[][] lines12 = {
-            {x1, y1, z1, x2, y1, z1}, {x2, y1, z1, x2, y1, z2}, {x2, y1, z2, x1, y1, z2}, {x1, y1, z2, x1, y1, z1},
-            {x1, y2, z1, x2, y2, z1}, {x2, y2, z1, x2, y2, z2}, {x2, y2, z2, x1, y2, z2}, {x1, y2, z2, x1, y2, z1},
-            {x1, y1, z1, x1, y2, z1}, {x2, y1, z1, x2, y2, z1}, {x2, y1, z2, x2, y2, z2}, {x1, y1, z2, x1, y2, z2},
-        };
-        int r = color >> 16 & 0xFF;
-        int g = color >> 8 & 0xFF;
-        int bl = color & 0xFF;
-        int a = color >>> 24;
-        for (float[] l : lines12) {
-            lines.addVertex(m, l[0], l[1], l[2]).setColor(r, g, bl, a);
-            lines.addVertex(m, l[3], l[4], l[5]).setColor(r, g, bl, a);
+    private static void edges(VertexConsumer vertices, Matrix4f pose, Box box, Vec3 eye, int color) {
+        emit(vertices, pose, box, eye, color, EDGE_ENDPOINTS);
+    }
+
+    private static void emit(VertexConsumer vertices, Matrix4f pose, Box box, Vec3 eye, int color, int[] order) {
+        float left = (float) (box.x1 - eye.x);
+        float right = (float) (box.x2 - eye.x);
+        float bottom = (float) (box.y1 - eye.y);
+        float top = (float) (box.y2 - eye.y);
+        float near = (float) (box.z1 - eye.z);
+        float far = (float) (box.z2 - eye.z);
+        int red = color >>> 16 & 255;
+        int green = color >>> 8 & 255;
+        int blue = color & 255;
+        int alpha = color >>> 24;
+        for (int index : order) {
+            vertices.addVertex(pose, (index & 1) == 0 ? left : right,
+                (index & 2) == 0 ? bottom : top, (index & 4) == 0 ? near : far)
+                .setColor(red, green, blue, alpha);
         }
     }
 

@@ -41,8 +41,5 @@ allow modules/render/src/main/resources/assets/kuruma/shaders/core/world_glow_li
 # the result is unchanged. Each build warns about every line here.
 debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java limbo:modules/features-client/src/main/java/dev/kuruma/features/client/handtweaks/HandTweaksFeature.java structure of the limbo class kept
 debt modules/features-client/src/main/java/dev/kuruma/features/client/HandTweaksFeature.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/interfaces/SwingAnimation.java swing transforms in the reference's order and form
-debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2BlockOutline.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/BlockOutline.java the reference's outline drawing
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Fireflies.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/world/FireFly.java the reference's firefly class with its fields and steps
-debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2KillEffect.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/KillEffect.java the reference's kill effect
 debt modules/features-visuals/src/main/java/dev/kuruma/features/visuals/Style2Trails.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/player/Trails.java the reference's trail building
-debt modules/features-world/src/main/java/dev/kuruma/features/world/GpsRoute.java strange:_strange_ref/legacy-hud/src/client/java/ru/strange/client/module/impl/utilities/GPS.java the reference's route steps

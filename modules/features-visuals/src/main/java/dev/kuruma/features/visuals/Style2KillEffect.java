@@ -326,23 +326,25 @@ final class Style2KillEffect {
             }
         }
 
-        /** The reference widens a line by two fainter ones beside it, offset sideways. */
-        private static void thick(VertexConsumer lines, Matrix4f matrix, Vec3 start, Vec3 end, int rgba, float thickness) {
-            line(lines, matrix, start, end, rgba);
-            if (thickness <= 1.05f) {
-                return;
+        private static void thick(VertexConsumer lines, Matrix4f matrix, Vec3 start, Vec3 end, int color, float thickness) {
+            line(lines, matrix, start, end, color);
+            if (!(thickness <= 1.05f)) {
+                Vec3 direction = end.subtract(start);
+                Vec3 normal = new Vec3(-direction.z, 0, direction.x);
+                Vec3 shift = normal.lengthSqr() < 1.0E-5
+                    ? new Vec3(0.02, 0, 0)
+                    : normal.normalize().scale((thickness - 1f) * 0.015f);
+                int tinted = withAlpha(color, Math.max(20, (color >>> 24) / 2));
+                line(lines, matrix, start.add(shift), end.add(shift), tinted);
+                line(lines, matrix, start.subtract(shift), end.subtract(shift), tinted);
             }
-            Vec3 direction = end.subtract(start);
-            Vec3 offset = new Vec3(-direction.z, 0.0, direction.x);
-            offset = offset.lengthSqr() < 1.0E-5 ? new Vec3(0.02, 0.0, 0.0) : offset.normalize().scale((thickness - 1.0f) * 0.015f);
-            int side = withAlpha(rgba, Math.max(20, (rgba >>> 24) / 2));
-            line(lines, matrix, start.add(offset), end.add(offset), side);
-            line(lines, matrix, start.subtract(offset), end.subtract(offset), side);
         }
     }
 
     private static final class Shockwave {
         static final long LIFE = 540L;
+        private static final int SIDES = 56;
+
         final Vec3 origin;
         final int color;
         final int accent;
@@ -355,45 +357,48 @@ final class Style2KillEffect {
             this.born = born;
         }
 
-        void render(VertexConsumer lines, Matrix4f matrix, Vec3 camera, Look look, long now) {
-            float progress = Mth.clamp((now - born) / (float) LIFE, 0.0f, 1.0f);
-            float inverted = 1.0f - progress;
-            float radius = look.shockwaveRadius() * (1.0f - inverted * inverted * inverted);
-            float width = Math.max(0.04f, look.shockwaveWidth() * (1.0f - progress * 0.45f));
-            float alpha = 1.0f - progress;
-            int segments = 56;
-            int inner = withAlpha(color, (int) (110.0f * alpha));
-            int outer = withAlpha(mix(color, accent, 0.36f), (int) (205.0f * alpha));
-            int spoke = withAlpha(mix(color, accent, 0.18f), (int) (145.0f * alpha));
-            for (int i = 0; i < segments; i++) {
-                double angle0 = Math.PI * 2.0 * i / segments;
-                double angle1 = Math.PI * 2.0 * (i + 1) / segments;
-                Vec3 inner0 = sample(radius - width, angle0, progress, camera);
-                Vec3 outer0 = sample(radius + width, angle0, progress, camera);
-                Vec3 inner1 = sample(radius - width, angle1, progress, camera);
-                Vec3 outer1 = sample(radius + width, angle1, progress, camera);
-                line(lines, matrix, inner0, inner1, inner);
-                line(lines, matrix, outer0, outer1, outer);
-                if ((i & 5) == 0) {
-                    line(lines, matrix, inner0, outer0, spoke);
+        void render(VertexConsumer lines, Matrix4f pose, Vec3 eye, Look look, long now) {
+            float age = Mth.clamp((now - born) / (float) LIFE, 0f, 1f);
+            float remaining = 1f - age;
+            float reach = look.shockwaveRadius() * (1f - remaining * remaining * remaining);
+            float rim = Math.max(0.04f, look.shockwaveWidth() * (1f - age * 0.45f));
+            double innerRadius = reach - rim;
+            double outerRadius = reach + rim;
+            int near = withAlpha(color, (int) (110f * remaining));
+            int far = withAlpha(mix(color, accent, 0.36f), (int) (205f * remaining));
+            int connector = withAlpha(mix(color, accent, 0.18f), (int) (145f * remaining));
+
+            Vec3 a = ringPoint(eye, innerRadius, 0, age);
+            Vec3 b = ringPoint(eye, outerRadius, 0, age);
+            for (int next = 1; next <= SIDES; next++) {
+                double angle = Math.PI * 2.0 * next / SIDES;
+                Vec3 afterA = ringPoint(eye, innerRadius, angle, age);
+                Vec3 afterB = ringPoint(eye, outerRadius, angle, age);
+                line(lines, pose, a, afterA, near);
+                line(lines, pose, b, afterB, far);
+                if (((next - 1) & 5) == 0) {
+                    line(lines, pose, a, b, connector);
                 }
+                a = afterA;
+                b = afterB;
             }
         }
 
-        private Vec3 sample(double radius, double angle, float progress, Vec3 camera) {
-            double yOffset = Math.sin(angle * 4.0 + progress * 10.0) * 0.03 + progress * 0.18;
-            return new Vec3(origin.x + Math.cos(angle) * Math.max(0.05, radius) - camera.x, origin.y + yOffset - camera.y,
-                origin.z + Math.sin(angle) * Math.max(0.05, radius) - camera.z);
+        private Vec3 ringPoint(Vec3 eye, double radius, double angle, float age) {
+            double reach = Math.max(0.05, radius);
+            double lift = Math.sin(angle * 4.0 + age * 10.0) * 0.03 + age * 0.18;
+            return origin.add(Math.cos(angle) * reach, lift, Math.sin(angle) * reach).subtract(eye);
         }
     }
 
-    private static void line(VertexConsumer lines, Matrix4f matrix, Vec3 start, Vec3 end, int color) {
-        int r = color >> 16 & 0xFF;
-        int g = color >> 8 & 0xFF;
-        int b = color & 0xFF;
-        int a = color >>> 24;
-        lines.addVertex(matrix, (float) start.x, (float) start.y, (float) start.z).setColor(r, g, b, a);
-        lines.addVertex(matrix, (float) end.x, (float) end.y, (float) end.z).setColor(r, g, b, a);
+    private static void line(VertexConsumer lines, Matrix4f pose, Vec3 start, Vec3 end, int color) {
+        point(lines, pose, start, color);
+        point(lines, pose, end, color);
+    }
+
+    private static void point(VertexConsumer lines, Matrix4f pose, Vec3 position, int color) {
+        lines.addVertex(pose, (float) position.x, (float) position.y, (float) position.z)
+            .setColor(color >>> 16 & 255, color >>> 8 & 255, color & 255, color >>> 24);
     }
 
     private static int withAlpha(int color, int alpha) {
