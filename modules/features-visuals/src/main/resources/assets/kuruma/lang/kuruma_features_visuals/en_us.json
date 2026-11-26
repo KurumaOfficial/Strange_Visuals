@@ -2812,5 +2812,19 @@
   "setting.playeroutlines.style6clientcolor.name": "Client colour",
   "setting.playeroutlines.style6clientcolor.desc": "Glow in the client colour",
   "setting.playeroutlines.style6color.name": "Custom colour",
-  "setting.playeroutlines.style6color.desc": "Colour of the glow"
+  "setting.playeroutlines.style6color.desc": "Colour of the glow",
+  "setting.blockhighlight.style6filltype.name": "Fill type",
+  "setting.blockhighlight.style6filltype.desc": "A plain colour fill or an animated shader",
+  "setting.blockhighlight.style6filltype.option.plain": "Plain",
+  "setting.blockhighlight.style6filltype.option.shader": "Shader",
+  "setting.blockhighlight.style6shader.name": "Shader",
+  "setting.blockhighlight.style6shader.desc": "The fill pattern",
+  "setting.blockhighlight.style6shader.option.nebula": "Nebula",
+  "setting.blockhighlight.style6shader.option.stars": "Stars",
+  "setting.blockhighlight.style6shader.option.web": "Web",
+  "setting.blockhighlight.style6shader.option.plasma": "Plasma",
+  "setting.blockhighlight.style6shaderspeed.name": "Animation speed",
+  "setting.blockhighlight.style6shaderspeed.desc": "How fast the pattern moves",
+  "setting.blockhighlight.style6shaderalpha.name": "Opacity",
+  "setting.blockhighlight.style6shaderalpha.desc": "Opacity of the pattern"
 }

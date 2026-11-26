@@ -16,6 +16,7 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.IntSetting;
+import dev.kuruma.render.BlockPatternFill.Style6Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,8 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
 
     /** The available reference styles for the vanilla block target. */
     public enum Variant { STYLE1, STYLE2, STYLE4, STYLE5, STYLE6 }
+
+    private enum FillType { PLAIN, SHADER }
 
     private enum Style4Mode { BOX, CORNERS }
 
@@ -101,8 +104,17 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
     private final FloatSetting style6LineWidth = settings().in(style6Group).when(style6Outline::get)
         .steppedFloat("style6linewidth", 1.0f, 1.0f, 5.0f, 0.5f);
     private final BooleanSetting style6Fill = settings().in(style6Group).bool("style6fill", true);
-    private final FloatSetting style6FillAlpha = settings().in(style6Group).when(style6Fill::get)
+    private final EnumSetting<FillType> style6FillType = settings().in(style6Group).when(style6Fill::get)
+        .enumValue("style6filltype", FillType.class, FillType.PLAIN);
+    private final FloatSetting style6FillAlpha = settings().in(style6Group)
+        .when(() -> style6Fill.get() && style6FillType.value() == FillType.PLAIN)
         .steppedFloat("style6fillalpha", 0.3f, 0.1f, 1.0f, 0.05f);
+    private final EnumSetting<Style6Pattern> style6Shader = settings().in(style6Group).when(this::style6Shaded)
+        .enumValue("style6shader", Style6Pattern.class, Style6Pattern.NEBULA);
+    private final FloatSetting style6ShaderSpeed = settings().in(style6Group).when(this::style6Shaded)
+        .steppedFloat("style6shaderspeed", 1.0f, 0.1f, 3.0f, 0.1f);
+    private final FloatSetting style6ShaderAlpha = settings().in(style6Group).when(this::style6Shaded)
+        .steppedFloat("style6shaderalpha", 1.0f, 0.1f, 1.0f, 0.05f);
     private final EnumSetting<BreathingBlockOverlay.Animation> style6Animation = settings().in(style6Group)
         .enumValue("style6animation", BreathingBlockOverlay.Animation.class, BreathingBlockOverlay.Animation.NONE);
     private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
@@ -127,6 +139,10 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
 
     private boolean style5() {
         return variant.value() == Variant.STYLE5;
+    }
+
+    private boolean style6Shaded() {
+        return style6Fill.get() && style6FillType.value() == FillType.SHADER;
     }
 
     private boolean style5Filling() {
@@ -189,10 +205,11 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         Vec3 camera = context.camera();
         if (variant.value() == Variant.STYLE6) {
             int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
-            pulsingOverlay.render(context.buffers(), context.pose().last(),
+            pulsingOverlay.render(context,
                 shape.bounds().move(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z),
                 new BreathingBlockOverlay.Look(style6Animation.value(), style6Outline.get(), style6LineWidth.get(),
-                    style6Fill.get(), style6FillAlpha.get(), rgb), System.currentTimeMillis());
+                    style6Fill.get(), style6FillAlpha.get(), rgb, style6Shaded() ? style6Shader.value() : null,
+                    style6ShaderSpeed.get(), style6ShaderAlpha.get()), System.currentTimeMillis());
             return;
         }
         double ox = pos.getX() - camera.x;

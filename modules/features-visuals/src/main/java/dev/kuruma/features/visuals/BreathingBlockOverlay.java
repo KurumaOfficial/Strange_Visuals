@@ -2,7 +2,11 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.api.client.WorldRender;
+import dev.kuruma.render.BlockPatternFill;
+import dev.kuruma.render.BlockPatternFill.Style6Pattern;
 import dev.kuruma.render.WorldPipelines;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -20,7 +24,8 @@ final class BreathingBlockOverlay {
     enum Animation { NONE, BREATH, WAVE }
 
     /** What to draw, resolved from the settings. */
-    record Look(Animation animation, boolean outline, float lineWidth, boolean fill, float fillAlpha, int rgb) {
+    record Look(Animation animation, boolean outline, float lineWidth, boolean fill, float fillAlpha, int rgb,
+                Style6Pattern pattern, float shaderSpeed, float shaderAlpha) {
     }
 
     /** The breath's phase at {@code millis}: a sine of one cycle a second, from 0 to 1. */
@@ -48,9 +53,13 @@ final class BreathingBlockOverlay {
      * Draws the overlay round {@code box}, which is already relative to the camera. As in the
      * reference, every line is drawn before every fill, so the fill lies over the lines.
      */
-    void render(net.minecraft.client.renderer.MultiBufferSource buffers, PoseStack.Pose pose, AABB box, Look look, long millis) {
+    void render(WorldRender.Context context, AABB box, Look look, long millis) {
+        var buffers = context.buffers();
+        PoseStack.Pose pose = context.pose().last();
+        boolean shaded = look.pattern() != null;
+        RenderType lines = shaded ? WorldPipelines.TRANSLUCENT_WIDE_LINES : WorldPipelines.TRANSLUCENT_LINES_THROUGH;
         AABB body = box;
-        float fillAlpha = look.fillAlpha();
+        float fillAlpha = shaded ? look.shaderAlpha() : look.fillAlpha();
         AABB wave = null;
         float waveAlpha = 0;
         if (look.animation() == Animation.BREATH) {
@@ -66,18 +75,23 @@ final class BreathingBlockOverlay {
         }
         if (look.outline()) {
             if (wave != null) {
-                outline(buffers, pose, wave, look.rgb(), waveAlpha, look.lineWidth());
+                outline(buffers.getBuffer(lines), pose, wave, look.rgb(), waveAlpha, look.lineWidth());
             }
-            outline(buffers, pose, body, look.rgb(), 1.0f, look.lineWidth());
+            outline(buffers.getBuffer(lines), pose, body, look.rgb(), 1.0f, look.lineWidth());
         }
-        if (look.fill()) {
+        if (shaded) {
+            if (look.outline()) {
+                context.flush(lines);
+            }
+            int color = GradientConeHat.alphaByte(fillAlpha) << 24 | look.rgb();
+            BlockPatternFill.style6(buffers, pose, look.pattern(), look.shaderSpeed(), color, body);
+        } else if (look.fill()) {
             fill(buffers, pose, body, look.rgb(), fillAlpha);
         }
     }
 
-    private static void outline(net.minecraft.client.renderer.MultiBufferSource buffers, PoseStack.Pose pose, AABB box,
+    private static void outline(VertexConsumer lines, PoseStack.Pose pose, AABB box,
                                 int rgb, float alpha, float width) {
-        VertexConsumer lines = buffers.getBuffer(WorldPipelines.TRANSLUCENT_LINES_THROUGH);
         WorldDraw.boxLines(lines, pose, box, GradientConeHat.alphaByte(alpha) << 24 | rgb, width);
     }
 

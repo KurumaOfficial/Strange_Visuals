@@ -2812,5 +2812,19 @@
   "setting.playeroutlines.style6clientcolor.name": "Цвет клиента",
   "setting.playeroutlines.style6clientcolor.desc": "Свечение цветом клиента",
   "setting.playeroutlines.style6color.name": "Кастомный цвет",
-  "setting.playeroutlines.style6color.desc": "Цвет свечения"
+  "setting.playeroutlines.style6color.desc": "Цвет свечения",
+  "setting.blockhighlight.style6filltype.name": "Тип заливки",
+  "setting.blockhighlight.style6filltype.desc": "Обычная заливка цветом или анимированный шейдер",
+  "setting.blockhighlight.style6filltype.option.plain": "Обычная",
+  "setting.blockhighlight.style6filltype.option.shader": "Шейдер",
+  "setting.blockhighlight.style6shader.name": "Шейдер",
+  "setting.blockhighlight.style6shader.desc": "Узор заливки",
+  "setting.blockhighlight.style6shader.option.nebula": "Небула",
+  "setting.blockhighlight.style6shader.option.stars": "Звёзды",
+  "setting.blockhighlight.style6shader.option.web": "Паутина",
+  "setting.blockhighlight.style6shader.option.plasma": "Плазма",
+  "setting.blockhighlight.style6shaderspeed.name": "Скорость анимации",
+  "setting.blockhighlight.style6shaderspeed.desc": "Скорость движения узора",
+  "setting.blockhighlight.style6shaderalpha.name": "Прозрачность",
+  "setting.blockhighlight.style6shaderalpha.desc": "Непрозрачность узора"
 }

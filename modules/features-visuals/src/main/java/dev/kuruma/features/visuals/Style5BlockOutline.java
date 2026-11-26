@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.Argb;
-import dev.kuruma.render.Style5BlockFill;
+import dev.kuruma.render.BlockPatternFill;
 import dev.kuruma.render.WorldBoxOutline;
 import dev.kuruma.render.WorldPipelines;
 import net.minecraft.client.Minecraft;
@@ -89,7 +89,7 @@ final class Style5BlockOutline {
         PoseStack.Pose pose = context.pose().last();
         if (fillAlpha > 0) {
             if (shaderFill) {
-                Style5BlockFill.box(context.buffers(), pose, palette.ordinal(), shaderSpeed, alpha(middle, fillAlpha),
+                BlockPatternFill.style5(context.buffers(), pose, palette.ordinal(), shaderSpeed, alpha(middle, fillAlpha),
                     x1, y1, z1, x2, y2, z2);
             } else {
                 VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_QUADS);
