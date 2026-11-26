@@ -47,6 +47,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
     private final Settings potionHighlights = itemHighlights.when(() -> beneficialPotions.get() || harmfulPotions.get());
     private final IntSetting potionAlpha = potionHighlights.integer("highlightpotionalpha", 170, 0, 255);
     private final BooleanSetting animatePotionTint = potionHighlights.bool("highlightpotionanimate", false);
+    private final HotbarItemHighlights individualHighlights = new HotbarItemHighlights(itemHighlights);
     private final BooleanSetting glow = settings().when(this::bars).bool("barsglow", true);
     private final BooleanSetting text = settings().when(this::bars).bool("barstext", true);
     private final BooleanSetting experience = settings().when(this::bars).bool("experiencebar", false);
@@ -113,6 +114,11 @@ public final class HotBarFeature extends Feature implements HotBarView {
     @Override
     public boolean highlightItems() {
         return highlightItems.get();
+    }
+
+    @Override
+    public long individualItemHighlight(ItemStack stack, long millis) {
+        return highlightItems.get() ? individualHighlights.color(stack, millis) : -1L;
     }
 
     @Override

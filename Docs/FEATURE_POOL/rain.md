@@ -26,6 +26,7 @@
 | TargetESP | `targetrender.variant=STYLE7`, пять видов | [ADR-0088](../ADR/0088-rain-target-esp.md) |
 | RenderTweaks | `nofire.variant=STYLE7`, десять переключателей | [ADR-0086](../ADR/0086-rain-world-visuals.md) |
 | SoundsController | `modulesounds`, звуки мира | Фейерверки, возврат трезубца, раздельные бросок и разбивание пузырьков опыта и подбор сфер. [ADR-0150](../ADR/0150-world-sound-controls.md) |
+| InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь и хотбар) | Настраиваемая длительность рамки в общем HUD. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) |
 
 ## Перенесено частично
 
@@ -34,7 +35,6 @@
 | GUI Rain | Раскладка `style7`, локальные страницы конфигов и друзей, быстрый выбор пресетов и своего цвета с плавным переходом. [ADR-0147](../ADR/0147-style7-local-pages.md) · [ADR-0148](../ADR/0148-style7-color-presets.md) | — |
 | ArmorHUD | `ArmorFeature` | переключатель «Отображать прочность» |
 | Saturation | `SaturationFeature` | «Отображать пустоту» |
-| InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь) | анимация хотбара |
 | Interface | `ThemeFeature` | темы Rain |
 | FakePlayer | `FakePlayerFeature` | никнейм |
 | HitSounds | `HitSoundsFeature` (только криты, громкость) | звуки Rain не сверены |
@@ -43,7 +43,7 @@
 | HitBubbles | `HitBubblesFeature` | вид Rain |
 | HitParticles | `HitParticlesFeature` | режимы «Взрыв/Отскоки», 9 типов Rain, гравитация |
 | HitColor | `HitColorFeature` | «Плавность» |
-| ItemHighliter | `HotBarFeature` (`highlightitems`, цвета и непрозрачность зелий) | Выбор отдельных предметов, скорость пульсации и минимальная непрозрачность |
+| ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Вид в открытом инвентаре подлежит сверке |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
 | JumpCircle | `JumpCirclesFeature` (размер, время, появление, уход) | вид Rain |
 | NameTags | `NameTagsFeature` | тени текста |

@@ -8,6 +8,7 @@ import dev.kuruma.render.Draw;
 import java.util.Locale;
 import net.minecraft.client.AttackIndicatorStatus;
 import dev.kuruma.render.hud.HotbarHighlight;
+import dev.kuruma.render.hud.HotbarSelection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -68,7 +69,8 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             long millis = System.currentTimeMillis();
             look.beginAt(graphics, centerX - 91, height - 22, opacity);
             look.panel(0, 0, 182 * u, 22 * u, 8, 1);
-            look.control((1 + view.selectedSlot() * 20) * u, 1 * u, 20 * u, 20 * u, 6, 1);
+            int slot = view.selectedSlot();
+            look.control((1 + HotbarSelection.position(minecraft.player, slot, slot) * 20) * u, 1 * u, 20 * u, 20 * u, 6, 1);
             ItemStack offhand = view.offhand();
             float offhandX = view.rightHanded() ? -29 : 189;
             if (!offhand.isEmpty()) {

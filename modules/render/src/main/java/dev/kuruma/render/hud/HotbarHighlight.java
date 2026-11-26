@@ -21,16 +21,24 @@ public final class HotbarHighlight {
     }
 
     public static void draw(GuiGraphics graphics, HotBarView view, ItemStack stack, float x, float y, long nowMillis) {
+        int argb = color(view, stack, nowMillis);
+        if (argb >>> 24 > 0) {
+            Draw.rect(graphics, x, y, 16, 16, argb);
+        }
+    }
+
+    static int color(HotBarView view, ItemStack stack, long nowMillis) {
         if (!view.highlightItems() || stack.isEmpty()) {
-            return;
+            return 0;
+        }
+        long custom = view.individualItemHighlight(stack, nowMillis);
+        if (custom >= 0L) {
+            return (int) custom;
         }
         int beneficial = view.beneficialPotionColor();
         int harmful = view.harmfulPotionColor();
         int potionAlpha = beneficial >= 0 || harmful >= 0 ? view.potionHighlightAlpha(nowMillis) : 0;
-        int argb = color(stack, nowMillis, beneficial, harmful, potionAlpha);
-        if (argb >>> 24 > 0) {
-            Draw.rect(graphics, x, y, 16, 16, argb);
-        }
+        return color(stack, nowMillis, beneficial, harmful, potionAlpha);
     }
 
     /** ARGB tint, or zero for a slot without a tint. */

@@ -24,6 +24,11 @@ public interface HotBarView extends HudView {
     /** Whether this hotbar draws slot highlights. */
     boolean highlightItems();
 
+    /** The explicit tint as unsigned ARGB (0 to 0xFFFFFFFFL), or -1L when it is disabled. */
+    default long individualItemHighlight(ItemStack stack, long millis) {
+        return -1L;
+    }
+
     /** RGB tint for potions with mostly beneficial effects, or -1 when disabled. */
     default int beneficialPotionColor() {
         return -1;

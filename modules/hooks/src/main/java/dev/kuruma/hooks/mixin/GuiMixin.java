@@ -2,6 +2,7 @@ package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.HiddenOverlays;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
@@ -9,6 +10,7 @@ import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.render.hud.HotbarSelection;
 import java.util.Locale;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
@@ -28,7 +30,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -98,6 +102,17 @@ public abstract class GuiMixin {
         if (hidden(VanillaHudElement.HOTBAR) || RuntimeBridge.hideVanillaOverlay(OverlayEffect.HOTBAR_SLOTS)) {
             callbackInfo.cancel();
         }
+    }
+
+    @ModifyArg(method = "renderItemHotbar",
+        slice = @Slice(from = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/gui/Gui;HOTBAR_SELECTION_SPRITE:Lnet/minecraft/resources/Identifier;")),
+        at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite"
+            + "(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"),
+        index = 2)
+    private int kuruma$hotbarSelection(int x, @Local(index = 3) Player player) {
+        int selected = player.getInventory().getSelectedSlot();
+        return x + Math.round((HotbarSelection.position(player, selected, selected) - selected) * 20);
     }
 
     @Inject(method = "renderChat", at = @At("HEAD"), cancellable = true)

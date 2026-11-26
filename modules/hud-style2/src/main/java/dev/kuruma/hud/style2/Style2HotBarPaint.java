@@ -4,6 +4,7 @@ import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.render.hud.HotBarRenderer;
 import dev.kuruma.render.hud.HotbarHighlight;
+import dev.kuruma.render.hud.HotbarSelection;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,18 +35,20 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
         int selected = view.selectedSlot();
         Style2HudLayout layout = kit.layout();
         float frames = layout == Style2HudLayout.MODERN ? clock.frames() : 0;
+        if (layout == Style2HudLayout.MODERN) {
+            marker = Float.isNaN(marker) ? selected : Kit.lerp(marker, selected, 0.42f, frames);
+        }
+        float fallback = layout == Style2HudLayout.MODERN ? marker : selected;
+        float selectedX = x + 1 + HotbarSelection.position(minecraft.player, selected, fallback) * SLOT;
         if (layout == Style2HudLayout.LEGACY) {
-            float selectedX = x + 1 + selected * SLOT;
             Kit.round(graphics, selectedX - 1, y, SLOT + 2, 22, 3, Kit.fade(0xD8FFFFFF, opacity));
             Kit.round(graphics, selectedX - 0.5f, y + 0.5f, SLOT + 1, SLOT + 1, 2.5f, kit.main(185, opacity));
             Kit.round(graphics, selectedX, y + 1, SLOT, SLOT, 2, kit.main(95, opacity));
         } else if (layout == Style2HudLayout.MODERN) {
-            marker = Float.isNaN(marker) ? selected : Kit.lerp(marker, selected, 0.42f, frames);
-            float indicator = x + 1 + (marker + 0.5f) * SLOT;
+            float indicator = selectedX + SLOT * 0.5f;
             Kit.round(graphics, indicator - 8.5f, y + 2, 17, box.height() - 4, 3, kit.text(33, opacity));
             Kit.round(graphics, indicator - 5, y + box.height() - 3, 10, 1, 0.5f, Kit.with(kit.accent(), 235, opacity));
         } else {
-            float selectedX = x + 1 + selected * SLOT;
             Kit.round(graphics, selectedX + 1, y + 2, SLOT - 2, box.height() - 4, 1.5f, kit.main(180, opacity));
             Kit.border(graphics, selectedX + 1, y + 2, SLOT - 2, box.height() - 4, 1.5f, 0.65f, kit.text(126, opacity));
         }

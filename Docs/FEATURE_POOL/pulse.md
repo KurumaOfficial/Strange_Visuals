@@ -38,7 +38,7 @@
 
 | Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| Animations | `SmoothInterfaceFeature` (таб, чат, камера) | анимация хотбара, длительности Pulse |
+| Animations | `SmoothInterfaceFeature` (таб, чат, камера, хотбар) | У рамки хотбара длительность 50–500 мс. Длительность перехода камеры настраивается. У таба и чата по-прежнему свои диапазоны и кривые |
 | Atmosphere | `TimeFeature` (время, снег и гроза) | плавный переход погоды |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |
@@ -49,7 +49,8 @@
 | WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | Остался шейдер неба. Туман и Vibrance готовы ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) |
 | Item Pickup Logger | `itempickup`, общий чат и HUD | Прямой подбор готов, фильтр донат-предметов остаётся отдельным вопросом. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 | Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
-| ItemHighliter | `HotBarFeature` (`highlightitems`, цвета зелий, прозрачность, пульсация) | Индивидуальные переключатели и цвета предметов, включая тотем, пузырёк опыта, яблоки, хорус и жемчуг |
+| ItemHighliter | `HotBarFeature` (`highlightitems`, цвета зелий и отдельных предметов, прозрачность, пульсация) | В хотбаре и второй руке доступны индивидуальные настройки всех ванильных ID из Pulse. Остаётся подсветка открытого инвентаря и карточки Inventory HUD |
+| Локальные метки | Страница «Метки» в Dock и общее хранилище GPS | Создание, правка имени, координат, цвета и видимости, удаление готовы. Остаются значки меток и их отображение в мире в стиле Pulse. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) |
 | SoundController | `ModuleSoundsFeature` (звуки мира) и `HitSoundsFeature` (обычные и критические удары, взмах) | Привязки серверных эффектов к звукам выключения маяка и повышения уровня остаются открытыми. [ADR-0150](../ADR/0150-world-sound-controls.md) |
 | Optimization | `OptimizationFeature` | динамический FPS, FPS в фоне, лимиты блок-сущностей, предметов, рамок, табличек и частиц Pulse |
 | Predictions | `TrajectoriesFeature` | выбор снарядов, градиент, затухание, свечение, пульсация, след частиц |

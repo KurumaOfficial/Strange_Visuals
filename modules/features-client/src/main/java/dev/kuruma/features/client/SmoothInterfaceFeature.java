@@ -7,12 +7,14 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.IntSetting;
 import java.util.function.DoubleUnaryOperator;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 
@@ -27,7 +29,7 @@ import org.joml.Matrix3x2fStack;
  */
 public final class SmoothInterfaceFeature extends Feature implements InterfaceMotion {
 
-    private static final DoubleUnaryOperator QUAD_OUT = t -> 1 - Math.pow(1 - t, 2);
+    private static final DoubleUnaryOperator QUAD_OUT = t -> 1 - (1 - t) * (1 - t);
     private static final DoubleUnaryOperator CUBIC_OUT = t -> 1 - Math.pow(1 - t, 3);
     private static final DoubleUnaryOperator QUART_OUT = t -> 1 - Math.pow(1 - t, 4);
     private static final DoubleUnaryOperator EXPO_OUT = t -> t != 1 ? 1 - Math.pow(2, -10 * t) : t;
@@ -39,15 +41,20 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         private double to;
         private double value;
         private long start;
-        private double durationMillis = 1;
+        private double durationNanos = 1;
         private DoubleUnaryOperator curve = CUBIC_OUT;
+        private boolean moving;
 
         double value() {
-            if (start != 0) {
-                double t = (System.currentTimeMillis() - start) / durationMillis;
+            return value(System.nanoTime());
+        }
+
+        double value(long now) {
+            if (moving) {
+                double t = (now - start) / durationNanos;
                 if (t >= 1) {
                     value = to;
-                    start = 0;
+                    moving = false;
                 } else {
                     value = from + (to - from) * curve.applyAsDouble(Math.max(0, t));
                 }
@@ -59,42 +66,50 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
             value = target;
             from = target;
             to = target;
-            start = 0;
+            moving = false;
         }
 
         /** Heads for {@code target}, unless already heading there or resting there. */
-        void towards(double target, double seconds, DoubleUnaryOperator easing) {
-            double current = value();
-            if (Math.abs(to - target) <= 1.0E-4 && (start != 0 || Math.abs(current - target) <= 1.0E-4)) {
+        void towards(double target, double millis, DoubleUnaryOperator easing, long now) {
+            if (to == target) {
                 return;
             }
-            from = current;
+            from = value(now);
             to = target;
-            durationMillis = Math.max(1, Math.max(0.08, seconds) * 1000);
+            durationNanos = millis * 1_000_000;
             curve = easing;
-            start = System.currentTimeMillis();
+            start = now;
+            moving = true;
         }
     }
 
     private final BooleanSetting smoothTab = settings().bool("smoothtab", true);
-    private final IntSetting tabSpeed = settings().when(() -> smoothTab.get()).integer("tabspeed", 430, 180, 900);
+    private final IntSetting tabSpeed = settings().when(smoothTab::get).integer("tabspeed", 430, 180, 900);
     private final BooleanSetting smoothCamera = settings().when(this::usesVanillaCameraPlacement).bool("smoothcamera", true);
+    private final IntSetting cameraSpeed = settings().when(() -> usesVanillaCameraPlacement() && smoothCamera.get())
+        .integer("cameraspeed", 340, 50, 1000);
     private final BooleanSetting smoothChat = settings().bool("smoothchat", true);
-    private final IntSetting chatSpeed = settings().when(() -> smoothChat.get()).integer("chatspeed", 400, 160, 900);
+    private final IntSetting chatSpeed = settings().when(smoothChat::get).integer("chatspeed", 400, 160, 900);
+    private final BooleanSetting smoothHotbar = settings().bool("smoothhotbar", false);
+    private final FloatSetting hotbarSpeed = settings().when(smoothHotbar::get).steppedFloat("hotbarspeed", 100, 50, 500, 10);
     private final BooleanSetting smoothInventory = settings().bool("smoothinventory", false);
 
     private final Motion tab = new Motion();
     private final Motion chat = new Motion();
     private final Motion perspective = new Motion();
+    private final Motion hotbar = new Motion();
     private final InventoryItemMotion inventory = new InventoryItemMotion();
     private Screen inventoryScreen;
+    private Player hotbarPlayer;
     private Overrides overrides;
     private boolean tabDown;
     private boolean perspectiveInitialized;
+    private boolean hotbarInitialized;
 
     public SmoothInterfaceFeature() {
         super("smoothinterface", FeatureCategory.HUD);
         smoothInventory.addListener(ignored -> resetInventory());
+        smoothHotbar.addListener(ignored -> resetHotbar(null));
     }
 
     @Override
@@ -126,6 +141,7 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         }
         tabDown = false;
         perspectiveInitialized = false;
+        resetHotbar(null);
         resetInventory();
     }
 
@@ -138,16 +154,20 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         if (inventoryScreen != null && inventoryScreen != minecraft.screen) {
             resetInventory();
         }
+        if (minecraft.level == null) {
+            resetHotbar(null);
+        }
+        long now = System.nanoTime();
         if (smoothChat.get()) {
             boolean open = minecraft.screen instanceof ChatScreen;
-            double seconds = chatSpeed.get() / 1000.0;
-            chat.towards(open ? 1 : 0, open ? seconds : Math.max(0.18, seconds * 0.78), open ? EXPO_OUT : QUART_OUT);
+            int millis = chatSpeed.get();
+            chat.towards(open ? 1 : 0, open ? millis : Math.max(180, millis * 0.78), open ? EXPO_OUT : QUART_OUT, now);
         }
         tabDown = minecraft.options.keyPlayerList.isDown();
         if (smoothTab.get()) {
-            double seconds = tabSpeed.get() / 1000.0;
-            tab.towards(tabDown ? 1 : 0, tabDown ? Math.max(0.22, seconds) : Math.max(0.18, seconds * 0.70),
-                tabDown ? EXPO_OUT : QUAD_OUT);
+            int millis = tabSpeed.get();
+            tab.towards(tabDown ? 1 : 0, tabDown ? Math.max(220, millis) : Math.max(180, millis * 0.70),
+                tabDown ? EXPO_OUT : QUAD_OUT, now);
         }
         updatePerspective(minecraft.options.getCameraType());
     }
@@ -159,7 +179,9 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
             perspective.set(firstPerson ? 0 : 1);
             perspectiveInitialized = true;
         } else {
-            perspective.towards(firstPerson ? 0 : 1, firstPerson ? 0.18 : 0.34, firstPerson ? CUBIC_OUT : CIRC_OUT);
+            double millis = cameraSpeed.get();
+            perspective.towards(firstPerson ? 0 : 1, firstPerson ? millis * (180.0 / 340) : millis,
+                firstPerson ? CUBIC_OUT : CIRC_OUT, System.nanoTime());
         }
     }
 
@@ -221,6 +243,31 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
     @Override
     public float cameraDistance() {
         return perspectiveInitialized && smoothCamera.get() ? clamp(perspective.value()) : 1;
+    }
+
+    @Override
+    public float hotbarPosition(Player player, int selectedSlot, float fallback) {
+        if (!smoothHotbar.get()) {
+            return fallback;
+        }
+        if (hotbarPlayer != player) {
+            resetHotbar(player);
+        }
+        return animateHotbar(selectedSlot, System.nanoTime());
+    }
+
+    float animateHotbar(int selectedSlot, long now) {
+        if (!hotbarInitialized) {
+            hotbar.set(selectedSlot);
+            hotbarInitialized = true;
+        }
+        hotbar.towards(selectedSlot, hotbarSpeed.get(), QUAD_OUT, now);
+        return (float) hotbar.value(now);
+    }
+
+    private void resetHotbar(Player player) {
+        hotbarPlayer = player;
+        hotbarInitialized = false;
     }
 
     @Override

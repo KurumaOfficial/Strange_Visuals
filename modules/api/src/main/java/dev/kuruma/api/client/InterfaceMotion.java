@@ -1,6 +1,7 @@
 package dev.kuruma.api.client;
 
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 
@@ -25,6 +26,11 @@ public interface InterfaceMotion {
 
     /** The share of the third-person camera distance, 0 to 1, while it backs off. */
     float cameraDistance();
+
+    /** Visual hotbar selection in slot units. The fallback comes from the active renderer. */
+    default float hotbarPosition(Player player, int selectedSlot, float fallback) {
+        return fallback;
+    }
 
     /** Updates motion before the container draws its slots and returns whether to animate them. */
     default boolean inventoryFrame(Screen screen, int focusedSlot, boolean carrying) {

@@ -47,9 +47,7 @@ import org.lwjgl.glfw.GLFW;
  * another over 350 ms (out-quart); the menu fades in and out over 200 ms (out-expo) over style 6's
  * dark backdrop.
  *
- * <p>Departures, each for parity or quality: style 6's pages are modules, markers, friends, events
- * and configs; Kuruma has no markers or events (B-STYLE6-PAGES) but has themes and a HUD editor,
- * which take their places, so every Kuruma layout shows the same pages (ADR-0026). Style 6's colour
+ * <p>The dock includes local GPS waypoints, themes and the HUD editor. Style 6's colour
  * button sets its client colour; here it opens the themes, where the client's colours are chosen.
  * Style 6 draws the menu into a layer and fades the layer; here every colour fades by the same
  * amount, which differs only where translucent parts overlap during the 200 ms fade.
@@ -88,10 +86,10 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
 
     /** The pages, in the dock's order; the HUD button opens the HUD editor instead of a page. */
     private enum Page {
-        FEATURES("features", ""), THEMES("themes", ""), FRIENDS("friends", ""),
+        FEATURES("features", ""), WAYPOINTS("waypoints", ""), THEMES("themes", ""), FRIENDS("friends", ""),
         CONFIGS("configs", ""), HUD("hud", ""), ITEMS("items", null);
 
-        static final Page[] DOCK = {FEATURES, THEMES, FRIENDS, CONFIGS, HUD};
+        static final Page[] DOCK = {FEATURES, WAYPOINTS, THEMES, FRIENDS, CONFIGS, HUD};
 
         final String key;
         final String glyph;
@@ -490,6 +488,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private final NamesPage friends;
     private final NamesPage profiles;
     private final ThemesPage themes;
+    private final DockWaypointsPage waypoints;
     private final List<Tab> tabs = new ArrayList<>();
     private final List<Card> allCards = new ArrayList<>();
     private final List<Card> shownCards = new ArrayList<>();
@@ -551,6 +550,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
         this.themes = new ThemesPage(this, context, this);
+        this.waypoints = new DockWaypointsPage(context, this);
         for (FeatureCategory kind : FeatureCategory.values()) {
             Tab category = new Tab(kind);
             for (Feature feature : catalog.all()) {
@@ -975,6 +975,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float clipTop = y + LIST_TOP;
         float clipBottom = y + HEIGHT - 5;
         clip(x + INSET, clipTop, WIDTH - 2 * INSET, clipBottom - clipTop);
+        if (shownPage == Page.WAYPOINTS) {
+            waypoints.draw(paint, x + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, mx, my);
+            paint.graphics().disableScissor();
+            return;
+        }
         int left = Math.round(x + (WIDTH - ThemesPage.CARD_WIDTH) / 2f);
         float top = clipTop + 2 - pageScroll;
         NamesPage names = names(shownPage);
@@ -1397,6 +1402,13 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             if (page == Page.ITEMS && items != null) {
                 items.stopTyping();
             }
+            if (page == Page.WAYPOINTS) {
+                waypoints.stopTyping();
+            }
+            return;
+        }
+        if (page == Page.WAYPOINTS) {
+            waypoints.click(X0 + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, x, y, button);
             return;
         }
         int left = Math.round(X0 + (WIDTH - ThemesPage.CARD_WIDTH) / 2f);
@@ -1473,6 +1485,10 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             listScrollTarget = Math.clamp(listScrollTarget - (float) scrollY * 25, 0, maxListScroll());
             return true;
         }
+        if (page == Page.WAYPOINTS) {
+            waypoints.scroll(X0 + INSET, Y0 + LIST_TOP + 2, LIST_HEIGHT - 4, x, y, scrollY);
+            return true;
+        }
         pageScroll -= (float) scrollY * 26;
         return true;
     }
@@ -1499,6 +1515,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         NamesPage names = names(page);
         if (names != null && names.typing() && names.key(key) || page == Page.ITEMS && items != null && items.typing()
             && items.key(key)) {
+            return true;
+        }
+        if (page == Page.WAYPOINTS && waypoints.key(event)) {
             return true;
         }
         if (key == GLFW.GLFW_KEY_ESCAPE) {
@@ -1610,6 +1629,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         if (names != null && names.type(code) || page == Page.ITEMS && items != null && items.type(code)) {
             return true;
         }
+        if (page == Page.WAYPOINTS && waypoints.type(code)) {
+            return true;
+        }
         return super.charTyped(event);
     }
 
@@ -1645,18 +1667,32 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         if (page == Page.ITEMS && items != null) {
             items.stopTyping();
         }
+        if (page == Page.WAYPOINTS) {
+            waypoints.stopTyping();
+        }
         if (target == page) {
             return;
         }
         closePopovers();
         previousPage = page;
         page = target;
+        if (target == Page.WAYPOINTS) {
+            waypoints.refresh();
+        }
         pageScroll = 0;
         slideDirection = direction;
         slide.set(0).to(1, 0.35, DockAnim.OUT_QUART);
     }
 
     // --- screen ----------------------------------------------------------------------------------
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (page == Page.WAYPOINTS) {
+            waypoints.refresh();
+        }
+    }
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -1703,6 +1739,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     @Override
     public void restoreState(MenuState state) {
         page = switch (state.tab() == null ? "" : state.tab()) {
+            case "waypoints" -> Page.WAYPOINTS;
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
             case "configs" -> Page.CONFIGS;
@@ -1718,6 +1755,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         }
         for (DockButton button : dockButtons) {
             button.selected.set(button.page == page ? 1 : 0);
+        }
+        if (page == Page.WAYPOINTS) {
+            waypoints.refresh();
         }
         search.text(state.searchQuery() == null ? "" : state.searchQuery());
         refresh();

@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.hud.HotbarHighlight;
+import dev.kuruma.render.hud.HotbarSelection;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
@@ -62,11 +63,12 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
         Minecraft minecraft = Minecraft.getInstance();
         if (view.showSlots()) {
             long millis = System.currentTimeMillis();
-            float target = view.selectedSlot() * 20;
+            int slot = view.selectedSlot();
+            float target = slot;
             selected = Float.isNaN(selected) ? target : selected + (target - selected) * Math.min(1, frameTicks);
 
             int radius = style5 ? 8 : 3;
-            float slotX = x + selected;
+            float slotX = x + HotbarSelection.position(minecraft.player, slot, selected) * 20;
             int accent = Style1Palette.accent(theme);
             HudKit.panel(graphics, x - 0.5f, y - 0.5f, WIDTH + 1, 23, radius, radius, radius, radius,
                 Style1Palette.rect(0.7f), 1);
