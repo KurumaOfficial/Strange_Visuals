@@ -20,28 +20,28 @@
 В снимки вошли файлы референсов, которые нужны для изучения клиента.
 Вложенная история Git, кэши, папки запуска, журналы, серверный проект
 Linken и служебные файлы инструментов остались в исходных каталогах
-и архивах. Контрольные суммы трёх входных архивов и число файлов
+и архивах. Контрольные суммы входных архивов и число файлов
 зафиксированы в [REFERENCE_SOURCES.json](REFERENCE_SOURCES.json).
 Исторические версии Kuruma доступны в `origin/legacy` и `origin/limbo`.
 
 ## Получение на другом устройстве
 
 ```text
-git clone --single-branch --branch codex/references https://github.com/KurumaOfficial/Kuruma-Visuals.git Kuruma_References
+git clone --single-branch --branch codex/references-next https://github.com/KurumaOfficial/Kuruma-Visuals.git Kuruma_References
 ```
 
 Если Kuruma уже клонирован, альтернативный способ открыть ветку
 в отдельном каталоге:
 
 ```text
-git fetch origin refs/heads/codex/references:refs/remotes/origin/codex/references
-git worktree add --detach ../Kuruma_References origin/codex/references
+git fetch origin refs/heads/codex/references-next:refs/remotes/origin/codex/references-next
+git worktree add --detach ../Kuruma_References origin/codex/references-next
 ```
 
 Для путей из рабочего промпта можно взять папки `_soup_ref`,
 `_dento_ref`, `_strange_ref`, `_linken_ref`, `_pulse_ref`, `_rain_ref` и `_mio_ref`
 из `Kuruma_References` и разместить рядом с репозиторием Kuruma.
-У каталога Pulse здесь только набор Halloween.
+В каталоге Pulse доступны исходники 1.21.11 и набор Halloween.
 
 Используй референсы в соответствии с правилами и решениями владельца
 в `main`. Исходники DENTO предназначены для чтения. Материалы ветки

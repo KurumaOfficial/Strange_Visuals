@@ -1,6 +1,12 @@
 {
-  "branch": "codex/references",
+  "branch": "codex/references-next",
   "archive_inputs": [
+    {
+      "path": "_dento_ref/ddnt",
+      "filename": "systemdlc-by-DENTO.rar",
+      "size": 13758991,
+      "sha256": "c2a3387687a5d37a89f5ca9e2da7409aa43d8fddcce03e3f7d63229fbbe42ce1"
+    },
     {
       "path": "_strange_ref/2.0",
       "filename": "StrangeVisuals-1.21.11 (2).zip",
@@ -40,7 +46,7 @@
   ],
   "files_by_directory": {
     "_soup_ref": 573,
-    "_dento_ref": 734,
+    "_dento_ref": 735,
     "_strange_ref": 1585,
     "samples": 7,
     "_pulse_ref": 959,
@@ -48,5 +54,5 @@
     "_rain_ref": 947,
     "_mio_ref": 1325
   },
-  "reference_bytes": 400399181
+  "reference_bytes": 400427036
 }
