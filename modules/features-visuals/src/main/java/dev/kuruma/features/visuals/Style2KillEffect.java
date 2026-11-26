@@ -63,7 +63,7 @@ final class Style2KillEffect {
 
     private static final long PARTICLE_LIFE = 1200L;
 
-    /** Test seams (ADR-0133): clocks, randomness, the game's lightning and particles, the particle system. */
+    /** Test seams (ADR-0133): clocks, randomness, the game's lightning and particles, the particle engine. */
     interface World {
         void thunder(Vec3 at);
 
@@ -125,7 +125,7 @@ final class Style2KillEffect {
     private final LongSupplier millis;
     private final Supplier<RandomGenerator> randomness;
     private final World world;
-    private final ParticleSystem system;
+    private final ParticleSystem particleEngine;
     private final List<Style2Particles.Particle> particles = new ArrayList<>();
     private final List<Bolt> bolts = new ArrayList<>();
     private final List<Shockwave> shockwaves = new ArrayList<>();
@@ -136,12 +136,12 @@ final class Style2KillEffect {
     }
 
     Style2KillEffect(LongSupplier nanos, LongSupplier millis, Supplier<RandomGenerator> randomness, World world,
-                     ParticleSystem system) {
+                     ParticleSystem particleEngine) {
         this.nanos = nanos;
         this.millis = millis;
         this.randomness = randomness;
         this.world = world;
-        this.system = system;
+        this.particleEngine = particleEngine;
         lastUpdate = nanos.getAsLong();
     }
 
@@ -252,7 +252,7 @@ final class Style2KillEffect {
         double seconds = (now - lastUpdate) / 1_000_000_000.0;
         lastUpdate = now;
         if (!particles.isEmpty()) {
-            system.update(particles, 300, 850, seconds);
+            particleEngine.update(particles, 300, 850, seconds);
             long time = millis.getAsLong();
             particles.removeIf(particle -> particle.older(time, PARTICLE_LIFE));
         }
@@ -263,14 +263,14 @@ final class Style2KillEffect {
     }
 
     void render(WorldRender.Context context, Look look) {
-        system.render(context, particles);
+        particleEngine.render(context, particles);
         long now = millis.getAsLong();
         bolts.removeIf(bolt -> now - bolt.born >= Bolt.LIFE);
         shockwaves.removeIf(wave -> now - wave.born >= Shockwave.LIFE);
         if (bolts.isEmpty() && shockwaves.isEmpty()) {
             return;
         }
-        VertexConsumer lines = context.buffers().getBuffer(system.lines());
+        VertexConsumer lines = context.buffers().getBuffer(particleEngine.lines());
         Matrix4f matrix = context.pose().last().pose();
         Vec3 camera = context.camera();
         for (Bolt bolt : bolts) {

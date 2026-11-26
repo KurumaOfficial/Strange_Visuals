@@ -51,7 +51,7 @@ final class Style2KillEffectOracleTest {
                 trace.line("game particle", BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType()), x, y, z, vx, vy, vz);
             }
         };
-        Style2KillEffect.ParticleSystem system = new Style2KillEffect.ParticleSystem() {
+        Style2KillEffect.ParticleSystem particleEngine = new Style2KillEffect.ParticleSystem() {
             @Override
             public void update(List<Style2Particles.Particle> particles, long fadeIn, long fadeOut, double seconds) {
                 trace.line("update", particles.size(), fadeIn, fadeOut, seconds);
@@ -69,7 +69,7 @@ final class Style2KillEffectOracleTest {
                 return lines;
             }
         };
-        Style2KillEffect effect = new Style2KillEffect(() -> nanos[0], () -> millis[0], () -> random, world, system);
+        Style2KillEffect effect = new Style2KillEffect(() -> nanos[0], () -> millis[0], () -> random, world, particleEngine);
         SplittableRandom script = new SplittableRandom(8);
         Style2ShaderTheme[] themes = Style2ShaderTheme.values();
         int round = 0;

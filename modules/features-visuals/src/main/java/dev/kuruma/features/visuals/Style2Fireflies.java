@@ -330,7 +330,7 @@ final class Style2Fireflies {
                 steer(center, range, now, dt);
                 advance(dt * 60.0);
                 stayAtHeight(center, range);
-                if (pastRange(center, range) || now - born > duration) {
+                if (outsideRange(center, range) || now - born > duration) {
                     retiring = true;
                     retiredAt = now;
                 } else {
@@ -370,7 +370,7 @@ final class Style2Fireflies {
             }
         }
 
-        private boolean pastRange(Vec3 center, float range) {
+        private boolean outsideRange(Vec3 center, float range) {
             double dx = position.x - center.x;
             double dy = position.y - center.y;
             double dz = position.z - center.z;

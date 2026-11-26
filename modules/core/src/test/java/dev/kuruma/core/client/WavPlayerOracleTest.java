@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The oracle of the sound player (ADR-0131): what is done to the system's clips - the gain for
+ * The oracle of the sound player (ADR-0131): what is done to the Java Sound clips - the gain for
  * each volume, the order of open, listener, start and close, the threads, which sounds of a full
  * queue play - recorded from the earlier player and compared with the current one.
  */

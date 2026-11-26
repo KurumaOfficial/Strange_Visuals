@@ -52,7 +52,6 @@ allow system modules/hooks/src/test/java/dev/kuruma/hooks/Chat*Test.java Minecra
 allow system modules/api/src/main/java/dev/kuruma/api/client/ChatMessages.java ordinary word: a system message
 allow system modules/api/src/main/java/dev/kuruma/api/client/Sounds.java ordinary word: the system's audio
 allow system modules/core/src/main/java/dev/kuruma/core/client/ClientSounds.java ordinary word: the system's audio
-allow system modules/core/src/main/java/dev/kuruma/core/client/WavPlayer.java ordinary word: the system's audio
 allow system modules/features-client/src/main/java/dev/kuruma/features/client/HitSoundsFeature.java ordinary word: the system's audio
 allow system modules/features-client/src/main/java/dev/kuruma/features/client/OsDarkMode.java ordinary word: the operating system
 allow system modules/api/src/main/java/dev/kuruma/api/hud/WatermarkView.java ordinary word: system information
