@@ -115,7 +115,6 @@ hud-style1:style1 ScoreboardView.score style 1's scoreboard, which shows the nam
 hud-style1:style5 ScoreboardView.score drawn by style 1's scoreboard, which shows the names only as style 1's reference does
 hud-style1:style6 ScoreboardView.score drawn by style 1's scoreboard, which shows the names only as style 1's reference does
 hud-style1:style7 ScoreboardView.score drawn by style 1's scoreboard, which shows the names only as style 1's reference does
-hud-style1:style9 CooldownsView.progress style 1's CoolDowns shows the time left as m:ss, no progress track
 hud-style1:style9 CooldownsView.ticksLeft the same time read as secondsLeft(), whole seconds as the reference prints them
 hud-style1:style9 CrossHairView.shown read through hasContent(); the core decides whether the element is drawn
 hud-style1:style9 HotKeysView.category the reference's lines show the name and the key only, no category icon
@@ -124,7 +123,6 @@ hud-style1:style9 InventoryView.style6Scale the sixth layout uses these controls
 hud-style1:style9 InventoryView.style6SlotBackground the sixth layout uses these controls for its 9 by 3 inventory panel
 hud-style1:style9 ItemOverlayView.itemScale the core applies it (HudHost) to every item in every style
 hud-style1:style9 ModulesListView.category style 1's list, which has no category icons as style 1's reference
-hud-style1:style9 PotionsView.durationProgress the time left as a label (elapsed-time formatting), no duration track
 hud-style1:style9 SaturationView.shown read through hasContent(); the core decides whether the element is drawn
 hud-style1:style9 ScoreboardView.score style 1's scoreboard, which shows the names only as style 1's reference does (draggables/ScoreBoard)
 hud-style1:style9 TargetHudView.baseHealth shows health(), health with absorption up to the maximum, as style 1 does

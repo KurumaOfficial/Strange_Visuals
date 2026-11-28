@@ -7,8 +7,9 @@
 ## 1. Состояние
 
 - `main` собран зелёным после каждого слияния (`./gradlew build --offline`, все гейты:
-  verifyStyleParity, verifyModNames, verifyProvenance, verifyModule, verifyBundle). Последнее
-  слияние кода — `49b3f804` (SOUP), дальше только документы.
+  verifyStyleParity, verifyModNames, verifyProvenance, verifyModule, verifyBundle). Последние
+  слияния кода — ветки Pulse 2.0 `agent/pulse2-features-3` и `agent/pulse2-ui-3` при передаче
+  (собраны зелёными, в игре не проверены); раскладке HUD `style9` добавлены карточки TNT и падения.
 - Референсы — `codex/references-next` на `5f039690` (добавлены `_pulse2_ref` — Pulse 2.0 для
   26.3, и `_flower_ref` — FlowerLegit; токен в строках DLL вымаран).
 - Сборка обязательно с UTF-8: `LC_ALL=C.UTF-8 LANG=C.UTF-8 ./gradlew build --offline --console=plain`,
@@ -17,6 +18,8 @@
   финальным аудитом ~65–70 %.
 
 ## 2. Влито 28 ноября (по ADR)
+
+При передаче влиты ещё Pulse 2.0: Kill Effect «Сгорание/Заморозка/Сингулярность», Armor Color, типы следа, «Лотос», «Сканер» Target ESP (ADR-0240–0244); флаги карточек HUD, карточки TNT и падения, правка HUD, мышь 2.0, блик карточки, дорожка альфы, значки 2.0 (ADR-0250–0256). Остаток Pulse 2.0: «Тюрьма», «Шахед», шейдерная погода, Totem Effect, Custom Enchant, своя Armor Durability, Hand Animations, размытие фона карточек HUD стиля 6; игровая проверка всего перечисленного.
 
 | Источник | Что | ADR |
 | --- | --- | --- |
@@ -37,8 +40,6 @@
 
 | Ветка | Состояние | Что внутри / что осталось |
 | --- | --- | --- |
-| `agent/pulse2-features-3` | 1 коммит агента (80e8e284) | Kill Effect «Сгорание/Заморозка/Сингулярность», Armor Color, типы следа, прыжок «Лотос», «Сканер» Target ESP (ADR-0240–0244). Осталось: «Тюрьма», «Шахед», шейдерная погода, Totem Effect, Custom Enchant, своя Armor Durability, Hand Animations |
-| `agent/pulse2-ui-3` | 1 коммит агента (0ef1f0b2) | флаги карточек HUD, карточки TNT и падения, правка HUD (сетка/отмена/ALT), мышь 2.0, card_shine, дорожка альфы, значки 2.0 (ADR-0250–0256) |
 | `agent/strange-legacy-2` | коммит агента d44f4bda + WIP ecca4c03 | стартовые экраны стиля 2, плащи из папки (ADR-0232, 0233, 0235); WIP — правки по игровым кадрам и кадры |
 | `agent/strange2-3` | только WIP 9b566056 | небо Strange 2.0 (11 небес) и Better Hands по решению владельца «шейдеры как есть, если оптимизированы и хорошо написаны» + стартовые экраны стиля 8. Нужно: ревизия качества шейдеров с замером, строки `allow` в provenance.txt и запись в THIRD_PARTY_NOTICES, Java — своими словами |
 | `agent/mio-visuals` | только WIP d4d935d4 | собственные HUD-элементы Mio (начато); нужно ещё страница «Активность» в меню стиля 9 и проверка PLAYER_BADGE в раскладке style9 |
@@ -77,7 +78,7 @@
 
 ## 6. Следующие шаги
 
-1. Собрать и влить `agent/pulse2-features-3` и `agent/pulse2-ui-3` (по одной, зелёная сборка).
+1. Игровая проверка влитого при передаче Pulse 2.0 (ADR-0240–0256).
 2. Довести и влить `agent/strange-legacy-2`, затем `agent/strange2-3` (ревизия шейдеров).
 3. Довести `agent/mio-visuals`.
 4. Остаток Pulse 2.0 (см. таблицу выше), Linken: риг Punchy, поздние слои FogBlur, остальные

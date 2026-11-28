@@ -150,6 +150,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
                 put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
+                put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
+                put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
         }
         this.renderers = Map.copyOf(map);
