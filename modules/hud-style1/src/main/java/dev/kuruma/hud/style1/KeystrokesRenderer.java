@@ -11,7 +11,7 @@ import dev.kuruma.render.hud.KeystrokesGrid;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Keystrokes in the card layouts 1, 5 and 7: keys 20 across and 2 apart, each a panel of the cards
+ * Keystrokes in the card layouts 1, 5, 7 and 9: keys 20 across and 2 apart, each a panel of the cards
  * (radius 4, the panel colour at 0.7) with its name in the regular face at the cards' row size; a held
  * key takes the accent, its name the text colour at full strength. The mouse buttons carry their
  * clicks per second under the name, the space bar (10 high) a short line. The element's scale

@@ -138,6 +138,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
                 put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
+                put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
+                put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
             }
         }
         this.renderers = Map.copyOf(map);
