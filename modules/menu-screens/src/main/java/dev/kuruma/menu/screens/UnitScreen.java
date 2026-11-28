@@ -44,7 +44,7 @@ public abstract class UnitScreen extends Screen {
 
     /** Measures the screen in units and starts drawing in them; pair with {@link #endUnits}. */
     protected final void beginUnits(GuiGraphics graphics, int mouseX, int mouseY) {
-        unit = StyleUnits.guiPerUnit(theme.unitScale(), framePixels, minecraft.getWindow().getGuiScale());
+        unit = guiPerUnit(theme);
         wide = width / unit;
         high = height / unit;
         pointerX = mouseX / unit;
@@ -53,6 +53,14 @@ public abstract class UnitScreen extends Screen {
         pointing = false;
         graphics.pose().pushMatrix();
         graphics.pose().scale(unit, unit);
+    }
+
+    /**
+     * GUI pixels per unit for this frame: {@code framePixels} frame pixels by default, or one GUI
+     * pixel with the shared unit scale at GAME. A style laid out on a fixed design height overrides it.
+     */
+    protected float guiPerUnit(ClientTheme theme) {
+        return StyleUnits.guiPerUnit(theme.unitScale(), framePixels, minecraft.getWindow().getGuiScale());
     }
 
     protected final void endUnits(GuiGraphics graphics) {

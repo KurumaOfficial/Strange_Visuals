@@ -45,5 +45,12 @@ final class Style6NotificationsRendererTest {
         @Override public Notice notice(int index) { return notices.get(index); }
         @Override public float appear(int index, long now) { return now > notice(index).postedAt() ? 1 : 0; }
         @Override public Component example() { return Component.empty(); }
+        @Override public Look look() { return Look.STACK; }
+        @Override public CharSequence playerName() { return ""; }
+        @Override public CharSequence clock() { return ""; }
+        @Override public boolean connected() { return true; }
+        @Override public boolean inPvp() { return false; }
+        @Override public CharSequence pvpTimer() { return ""; }
+        @Override public CharSequence pvpText() { return ""; }
     }
 }

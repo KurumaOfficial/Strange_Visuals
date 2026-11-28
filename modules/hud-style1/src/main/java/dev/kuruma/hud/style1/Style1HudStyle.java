@@ -7,8 +7,11 @@ import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.hud.HudView;
+import dev.kuruma.api.hud.NotificationsView;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.SurfaceLook;
+import dev.kuruma.render.hud.KillStreakCard;
+import dev.kuruma.render.hud.NoticeIsland;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,6 +52,7 @@ final class Style1HudStyle implements HudStyle {
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.SATURATION, new SaturationRenderer());
+        put(map, HudElements.KILL_STREAK, new KillStreakCard(theme, layout.look));
         // Each layout's own; the parity gate reads every arm as one layout (ADR-0145).
         switch (layout) {
             case STYLE1 -> {
@@ -56,7 +60,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new PotionsRenderer(theme, false));
                 put(map, HudElements.ARMOR, new ArmorRenderer(theme));
-                put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, notices(new NotificationsRenderer(theme)));
                 put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, false));
                 put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
                 put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.SHARED, unit));
@@ -71,7 +75,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.WATERMARK, new Style5WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new PotionsRenderer(theme, true));
                 put(map, HudElements.ARMOR, new ArmorRenderer(theme));
-                put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, notices(new NotificationsRenderer(theme)));
                 put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, true));
                 put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
                 put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.SHARED, unit));
@@ -86,7 +90,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.WATERMARK, new Style6WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style6PotionsRenderer(theme));
                 put(map, HudElements.ARMOR, new ArmorRenderer(theme, true));
-                put(map, HudElements.NOTIFICATIONS, new Style6NotificationsRenderer(theme, unit));
+                put(map, HudElements.NOTIFICATIONS, notices(new Style6NotificationsRenderer(theme, unit)));
                 put(map, HudElements.HOT_KEYS, new Style6HotKeysRenderer(theme));
                 put(map, HudElements.COOLDOWNS, new Style6CooldownsRenderer(theme));
                 put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE6, unit));
@@ -101,7 +105,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.WATERMARK, new Style7WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style7PotionsRenderer(theme));
                 put(map, HudElements.ARMOR, new Style7ArmorRenderer(theme));
-                put(map, HudElements.NOTIFICATIONS, new Style7NotificationsRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, notices(new Style7NotificationsRenderer(theme)));
                 put(map, HudElements.HOT_KEYS, new Style7HotKeysRenderer(theme));
                 put(map, HudElements.COOLDOWNS, new Style7CooldownsRenderer(theme));
                 put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE7, unit));
@@ -114,6 +118,14 @@ final class Style1HudStyle implements HudStyle {
         }
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style1ItemDecorator(theme);
+    }
+
+    /**
+     * The layout's notification stack, or style 5's island when the user chose it (ADR-0186). The
+     * island sits outside style 6's unit: it keeps the reference's GUI units in every layout.
+     */
+    private HudRenderer<NotificationsView> notices(HudRenderer<NotificationsView> stack) {
+        return new NoticeIsland(theme, layout.look, layout == Layout.STYLE6 ? unit.scaled(stack) : stack);
     }
 
     /**
@@ -132,7 +144,7 @@ final class Style1HudStyle implements HudStyle {
      */
     private static final java.util.Set<HudElementType<?>> STYLE6_UNIT = java.util.Set.of(HudElements.WATERMARK,
         HudElements.POTIONS, HudElements.HOT_KEYS, HudElements.COOLDOWNS, HudElements.TARGET_HUD,
-        HudElements.INVENTORY, HudElements.NOTIFICATIONS, HudElements.LOW_HP, HudElements.HIT_COUNTER);
+        HudElements.INVENTORY, HudElements.LOW_HP, HudElements.HIT_COUNTER);
 
     @Override
     public String id() {

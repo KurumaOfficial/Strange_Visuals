@@ -158,5 +158,30 @@
     "sounds": [
       "kuruma:kill_sounds/whii"
     ]
+  },
+  "killstreak/double_kill": {
+    "sounds": [
+      "kuruma:killstreak/double_kill"
+    ]
+  },
+  "killstreak/triple_kill": {
+    "sounds": [
+      "kuruma:killstreak/triple_kill"
+    ]
+  },
+  "killstreak/mega_kill": {
+    "sounds": [
+      "kuruma:killstreak/mega_kill"
+    ]
+  },
+  "killstreak/monster_kill": {
+    "sounds": [
+      "kuruma:killstreak/monster_kill"
+    ]
+  },
+  "killstreak/rampage": {
+    "sounds": [
+      "kuruma:killstreak/rampage"
+    ]
   }
 }
