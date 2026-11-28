@@ -194,6 +194,19 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style7/{marker,diamond,modern,ghosts}.png` | Там же, `textures/world/target_esp/{marker,diamond,modern,ghosts}.png`, побайтно | Rain (CC0-1.0) | Метки варианта Rain функции `targetrender` (кругляшок, квадрат, современный, призраки), ADR-0088 |
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style7_sky.vsh`, `style7_sky_{sky,cinematic,nightfall,themed}.fsh` | Там же, `shaders/core/sky/sky.vsh` побайтно и `{sky,cinematic,nightfall,themed}.fsh`: строки 5–17 (отдельные `uniform`) заменены одним блоком std140 `Style7Sky` с теми же именами и комментарием, остальное без изменений | Rain (CC0-1.0) | Небо варианта Rain функции `skycolor`, ADR-0211; совпадение с эталоном — `tools/verify/style7_sky_port_check.py` |
 
+## Linken Visuals
+
+В `fabric.mod.json` снимка Linken 2.0 указано «All Rights Reserved»; по решению владельца
+берутся поведение, формулы и ассеты с записью здесь, код не переносится (гейт `verifyProvenance`).
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/textures/hud/island/{connected,offline}.png` | Ветка референсов, `_linken_ref/linkenvisuals-2.0/src/main/resources/assets/linkenvisuals/fonts/iconsnew.{json,png}`, глифы «O» и «I», выведены из MTSDF-атласа в PNG 128 px скриптом `tools/icons/island_icons.py` | Linken, все права защищены | Владелец разрешил брать ассеты эталонов, риск принят им. Значки соединения динамического острова, ADR-0186 |
+| `modules/render/src/main/resources/assets/kuruma/textures/hud/killstreak/sword.png` | Там же, `assets/linkenvisuals/textures/gui/modules/sword.png`, побайтно | Linken, все права защищены | То же решение. Меч карточки серии убийств, ADR-0187 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/background.png` | Там же, `assets/linkenvisuals/mainmenu/bg-tower.png`, побайтно | Linken, все права защищены | То же решение. Фон главного меню стиля 5, ADR-0188 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/icons/{players,person,gear,power}.png` | Там же, `fonts/icons2.{json,png}`, глифы «C», «A», «B», «D», выведены из MTSDF-атласа скриптом `tools/icons/island_icons.py` | Linken, все права защищены | То же решение. Значки кнопок стартовых экранов стиля 5, ADR-0188 |
+| `modules/hooks/src/main/resources/assets/kuruma/sounds/killstreak/{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg` | Там же, `assets/linkenvisuals/sounds/dota_{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg`, побайтно | Голосовые реплики игры Dota 2 (© Valve Corporation) в составе Linken; отдельной лицензии в снимке нет | То же решение владельца, риск принят им. Озвучка уровней серии убийств, ADR-0187 |
+
 ## Mio
 
 Mio — чит-клиент; снимок восстановлен декомпиляцией, права не указаны. По решению владельца
@@ -203,6 +216,19 @@ Mio — чит-клиент; снимок восстановлен декомп�
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
+
+## FlowerLegit («EasyEnd Flower Client»)
+
+Чит-клиент, код в нативной DLL; лицензия в снимке **не указана**. Решение владельца 2026-11-28 —
+переносить шейдеры с указанием лицензии ([ADR-0208](ADR/0208-flower-shader-sources.md)). Программа
+восстановлена из строк DLL: возвращены только закрывающие скобки верхнего уровня, обычные uniform
+собраны в один блок std140, переписан один комментарий, код тела не менялся; вывод совпадает с восстановленным эталоном побитно
+(`tools/verify/atmosphere_port_check.py`). Риск по правам принят владельцем.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.vsh` | Ветка референсов, `_flower_ref/client-offline.dll.strings.txt`, строки 29191–29196 (вершинный шейдер `skyfx`) | Не указана | Решение владельца 2026-11-28. Экранный треугольник атмосферы, ADR-0207 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fsh` | Там же, строки 29197–29602 (фрагментный шейдер `skyfx`) | Не указана. `hash12`/`hash13`/`hash31` — по виду «Hash without Sine» Dave Hoskins (MIT, Shadertoy `4djSRW`); остальное — первоисточник не установлен | Решение владельца 2026-11-28. Небо 10 стилей, мокрый мир, объёмный туман, ADR-0207 |
 
 ## Чего здесь нет
 

@@ -44,16 +44,17 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Hit Effect | `hitparticles`, варианты Impact, Shock, Bubble и существующий Slash | [ADR-0095](../ADR/0095-strike-marks.md) |
 | Kill Effect | `killeffect`, варианты Shatter, Soul, Portal и Tornado | [ADR-0097](../ADR/0097-death-styles-and-world-lens.md) |
 | Target ESP | `targetrender`, вариант `RIG` с Orbit, Cubes и Sweep | [ADR-0096](../ADR/0096-target-rig.md) |
+| Ambience | образ и свечение — группа `screenfilters.ambience`; время — пресеты `time.preset` `STYLE8_*`; туман — `fog.variant = STYLE8` | шейдеры совпали со Strange во всех пикселях, [ADR-0192](../ADR/0192-style8-ambience.md) |
+| Better Animations | `smoothinterface`: чат, таб, камера, слоты и предмет на курсоре; раскрытие и закрытие контейнера пружиной и вспышка нажатого слота (`smoothinventory`) | [ADR-0193](../ADR/0193-container-open-close-and-slot-light.md) |
+| Cosmetics | `lightwear`: Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость — девять предметов панели ESC | геометрия совпала со Strange во всех 522 800 проверенных вершинах, [ADR-0191](../ADR/0191-worn-light-cosmetics.md) |
 
 ### Перенесено частично
 
 | Strange 2.0 | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| ClickGUI | Classic и Beta (`gui-strange-beta`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`) | Corner Rounding, Accent Colour, переключатели Colour Watermark/Hotbar/Potions/Keybinds |
-| Better Animations | `SmoothInterfaceFeature`: чат, таб, камера, масштаб слотов и предмета на курсоре (`smoothinventory`) | пружина открытия и закрытия контейнера, свечение слота |
+| ClickGUI | Classic и Beta (`gui-strange-beta`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`) | Corner Rounding, Accent Colour, переключатели Colour Watermark/Hotbar/Potions/Keybinds. Accent Colour = общий акцент клиента (`ClientTheme`). Corner Rounding (уровень 0–10) у Strange по-разному переводится в радиус в каждом конвейере (стеклянная панель 1,2·уровень, скруглённый прямоугольник = уровень, карточка 4·уровень·масштаб GUI); переключатели Colour * меняют оттенок стекла под тёмной подложкой стиля 8 — оба ждут сверки с раскладкой `style8` HUD и Beta GUI |
 | Better Hands | поза и масштаб в общем редакторе HUD | контуры Line/Glow/Aura/Energy, следы Soft/Long/Smoke, силы контура и следа |
 | Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
-| Ambience | `TimeFeature`, `FogFeature`, `ScreenFiltersFeature` | пресеты Look (Natural, Cinematic, Cold Night, Golden Hour, Dream), Bloom; тики пресетов времени 2.0 не сверены |
 | Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions` | свои экраны загрузки, списка серверов, настроек, паузы и главного меню (B-START) |
 
 ### Нет в Kuruma
@@ -61,8 +62,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Strange 2.0 | Что нужно | База для переноса |
 | --- | --- | --- |
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
-| Cosmetics | Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость | `Cosmetics`, меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
-| Shaders | 11 процедурных небес (Veil…Corona), скорость, звёзды, масштаб узора, дождь Fast/Quality | `SkyColorFeature`; проверить совместимость с туманом, погодой и проходами Minecraft |
+| Shaders | 11 процедурных небес (Veil…Corona), скорость, звёзды, масштаб узора, дождь Fast/Quality | `SkyColorFeature`; проверить совместимость с туманом, погодой и проходами Minecraft; процедурное небо и обводка/след рук встраиваются в `SkyColorFeature` и `HandsShaderFeature`, которые меняет ветка `agent/pulse-shaders` (API `SkyShader`, `HandItemLayers`, ADR-0178–0180) — перенос после её слияния |
 
 Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)
 вне объёма.

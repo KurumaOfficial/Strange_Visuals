@@ -38,6 +38,7 @@
 | ~~`SelfNametags`~~ | `NameTagsFeature` (`showself`) | [карточка](linken-self-nametags.md) |
 | ~~`ShulkerTooltip`~~ | `ShulkerPreviewFeature` (`previewmode`) | всегда или по клавише |
 | ~~`ItemHelper`~~ | `render/hud/SlotHighlight`, `HotBarFeature` (`highlightitems`) | пульс над яблоками и зельем исцеления во всех раскладках, над предметом и под счётчиком ([ADR-0160](../ADR/0160-shared-slot-highlights.md)); [кадры](../evidence/2026-11-23/linken-item-helper/README.md) |
+| ~~`KillStreak`~~ | `KillStreakFeature` (`killstreak`), элемент `KILL_STREAK`, `render/hud/KillStreakCard` | карточка, пять уровней с эффектами, голос; шрифты — Inter Kuruma ([ADR-0187](../ADR/0187-kill-streak.md)) |
 | ~~`CameraSettings`~~ | `CameraTweaksFeature` (`smoothtransition`) | — |
 | ~~`Fullbright`~~ | `BrightFeature` | Linken очищает световую карту, Kuruma даёт ту же сцену ночным зрением; кадры не сравнивались |
 
@@ -69,7 +70,7 @@
 | `StreamerMode` | `NameProtectFeature` | скрытие анархии, доната, монет, ников друзей |
 | `TotemCounter`, `TotemTracker` | `ConsumableFeature`, `TotemPopFeature` | оформление и таймер Linken |
 | `UI` | раскладки `linken` и `linken_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | Boost FPS; пользовательские радиус, фон, прозрачность и масштаб не сверены |
-| `Elements` | раскладка HUD `linken` | DynamicIsland |
+| `Elements` | раскладка HUD `linken`; DynamicIsland — вид «Динамический остров» функции `notifications` во всех раскладках ([ADR-0186](../ADR/0186-notification-island.md)) | медиаплеер острова (нет источника медиа) |
 
 ### Нет в Kuruma
 
@@ -77,12 +78,12 @@
 | --- | --- | --- |
 | `TargetEsp` | режимы Original, Ghosts, Circles, Crystals | `TargetRenderFeature` |
 | `CosmeticsModule` | `cosmetic/CosmeticEffects` (44 настройки: сферы, нимб, питомец, «Наруто», скины) | меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
-| `Sounds`, `KillStreak` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`); серия и плашка с голосом (`KillStreak.onRender2D`) | новая функция |
+| `Sounds` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`) | новая функция; серия убийств перенесена отдельно (`killstreak`, [ADR-0187](../ADR/0187-kill-streak.md)) |
 | `ScoreboardHealth` | публичный счёт под именем цели (`Server.getHealth`) | `TargetHudFeature` |
 | `AllSkins` | замена текстуры игрока в `PlayerEntityRendererMixin` | ждёт решения владельца |
 | `HitRange` | кольцо вокруг игрока в `EventRender3D.Game` | ждёт решения владельца (боевая подсказка; только обычная дальность и прямая видимость) |
 | `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
-| Стартовые экраны | главное меню, пауза, загрузка, список серверов, отключение, хаб настроек, паки | B-START |
+| Стартовые экраны (частично) | главное меню, пауза и вопрос перед выходом — `menu-screens/style5` ([ADR-0188](../ADR/0188-style5-start-screens.md)); загрузка, список серверов, отключение, хаб настроек, паки, музыкальный плеер и приветствие — нет | B-START |
 
 ### За пределами визуального переноса
 
@@ -411,6 +412,28 @@ Aurora берёт три фазы акцента из общего `ClientTheme`
 рук, HUD и обычной разметки мира. Имеет настройки силы, дальности,
 выборки и постоянного или радужного оттенка.
 [ADR-0077](../ADR/0077-linken-fog-blur.md)
+
+## Динамический остров
+
+`notifications.look` = «Динамический остров»: пилюля 19 единиц сверху по центру с лицом и
+именем игрока (защита имени учитывается), уведомление с всплывающей точкой и сменой только
+отличающейся части текста, боевой боссбар — красная точка с цифрами. Слева часы, справа значок
+соединения; их чёрный или белый цвет выбирается по яркости сцены за ними. Работает во всех
+восьми раскладках в их дизайне. Медиаплеер острова не перенесён.
+[ADR-0186](../ADR/0186-notification-island.md) ·
+[Кадры](../evidence/2026-11-28/linken-port/README.md)
+
+## Серия убийств
+
+`killstreak` — карточка серии со второго убийства, пять уровней до «Безумия» с нарастающими
+эффектами и голосом нового уровня. Окно серии и показ карточки — разные таймеры.
+[ADR-0187](../ADR/0187-kill-streak.md)
+
+## Стартовые экраны
+
+В списке «Стартовые экраны» — вариант Linken: главное меню на арте с башней (параллакс,
+приветствие, часы, кнопки), пауза в окне с уголками и вопрос перед выходом в PvP.
+[ADR-0188](../ADR/0188-style5-start-screens.md)
 
 ## Очередь следующих переносов
 

@@ -11,6 +11,8 @@ import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.render.AmbienceGrade;
 import dev.kuruma.render.CameraMotionBlur;
 import dev.kuruma.render.ColorGrade;
 import dev.kuruma.render.ScreenFilter;
@@ -32,6 +34,10 @@ import org.joml.Vector3d;
  * <p>Colour grading ({@code grading}) runs after the filters: exposure in stops, vibrance and a
  * multiplied tint (ADR-0093).
  *
+ * <p>The style 8 look ({@code ambience}) grades the world before the hand is drawn: one of five
+ * looks (contrast, a shadow tint and a glow cut-off), brightness, colour, edge darkening and a glow
+ * from the brightest parts ({@link AmbienceGrade}, ADR-0192).
+ *
  * <p>The reference's "Убавление цветов" and "Повышение контраста" only held settings that nothing
  * read; their saturation, brightness, contrast and gamma are all here.
  */
@@ -39,6 +45,21 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
 
     /** How motion blur is made: from the frames before, or from the camera's motion. */
     public enum MotionBlurKind { FRAMES, CAMERA }
+
+    /** The style 8 looks, each a contrast, a shadow tint and its strength, and a glow cut-off. */
+    public enum Look {
+        NATURAL(new AmbienceGrade.Look(1.00f, 0xFFFFFF, 0.00f, 0.72f)),
+        CINEMATIC(new AmbienceGrade.Look(1.12f, 0x6E8CFF, 0.30f, 0.60f)),
+        COLD_NIGHT(new AmbienceGrade.Look(1.18f, 0x3F5BD1, 0.48f, 0.52f)),
+        GOLDEN_HOUR(new AmbienceGrade.Look(1.06f, 0xFFB25E, 0.34f, 0.64f)),
+        DREAM(new AmbienceGrade.Look(0.92f, 0xC9A8FF, 0.42f, 0.38f));
+
+        final AmbienceGrade.Look grade;
+
+        Look(AmbienceGrade.Look grade) {
+            this.grade = grade;
+        }
+    }
 
     private final FloatSetting saturation = settings().floating("saturation", 1.0f, 0.0f, 2.2f);
     private final FloatSetting exposure = settings().floating("exposure", 1.0f, 0.3f, 2.3f);
@@ -56,6 +77,18 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
     private final FloatSetting vibrance = settings().when(grading::get).steppedFloat("vibrance", 0.0f, -1.0f, 1.0f, 0.01f);
     private final FloatSetting gradingExposure = settings().when(grading::get)
         .steppedFloat("gradingexposure", 0.0f, -2.0f, 2.0f, 0.05f);
+
+    private final GroupSetting ambience = settings().group("ambience", true, false);
+    private final EnumSetting<Look> look = settings().in(ambience).enumValue("look", Look.class, Look.CINEMATIC);
+    private final FloatSetting lookBrightness = settings().in(ambience).steppedFloat("lookbrightness", 100f, 50f, 180f, 1f);
+    private final FloatSetting lookColor = settings().in(ambience).steppedFloat("lookcolor", 112f, 0f, 200f, 1f);
+    private final FloatSetting lookEdge = settings().in(ambience).steppedFloat("lookedge", 30f, 0f, 100f, 1f);
+    private final FloatSetting glow = settings().in(ambience).steppedFloat("glow", 55f, 0f, 200f, 1f);
+    private final Consumer<Boolean> ambienceListener = on -> {
+        if (!on) {
+            Minecraft.getInstance().execute(AmbienceGrade::release);
+        }
+    };
 
     private final BooleanSetting motionBlur = settings().bool("motionblur", false);
     private final EnumSetting<MotionBlurKind> motionKind = settings().when(motionBlur::get)
@@ -95,18 +128,21 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
         pass.add(this);
         motionBlur.addListener(motionListener);
         motionKind.addListener(kindListener);
+        ambience.addListener(ambienceListener);
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
         motionBlur.removeListener(motionListener);
         motionKind.removeListener(kindListener);
+        ambience.removeListener(ambienceListener);
         if (pass != null) {
             pass.remove(this);
         }
         Minecraft.getInstance().execute(() -> {
             closeMotion();
             ScreenFilter.release();
+            AmbienceGrade.release();
         });
     }
 
@@ -129,6 +165,13 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
 
     @Override
     public void beforeHand() {
+        if (ambience.get()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level != null && !EffectLimits.of(overrides).skipScreenFilters()) {
+                AmbienceGrade.apply(look.value().grade, lookBrightness.get() / 100.0f, lookColor.get() / 100.0f,
+                    lookEdge.get() / 100.0f, glow.get() / 100.0f);
+            }
+        }
         if (!motionBlur.get() || motionKind.value() != MotionBlurKind.CAMERA) {
             return;
         }

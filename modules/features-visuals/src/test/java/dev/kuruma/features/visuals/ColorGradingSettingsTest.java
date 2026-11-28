@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import org.junit.jupiter.api.Test;
 
@@ -32,5 +34,35 @@ final class ColorGradingSettingsTest {
         assertEquals(1.35f, exposure.get(), 1e-6f);
         exposure.set(9f);
         assertEquals(2f, exposure.get());
+    }
+
+    @Test
+    void theStyle8LookIsOffWithTheReferenceDefaultsRangesAndLooks() {
+        var feature = new ScreenFiltersFeature();
+        var ambience = (GroupSetting) feature.setting("ambience").orElseThrow();
+        var look = (EnumSetting<?>) feature.setting("look").orElseThrow();
+        var brightness = (FloatSetting) feature.setting("lookbrightness").orElseThrow();
+        var color = (FloatSetting) feature.setting("lookcolor").orElseThrow();
+        var edge = (FloatSetting) feature.setting("lookedge").orElseThrow();
+        var glow = (FloatSetting) feature.setting("glow").orElseThrow();
+
+        assertTrue(ambience.hasToggle());
+        assertFalse(ambience.get());
+        assertEquals(ScreenFiltersFeature.Look.CINEMATIC, look.value());
+        assertEquals(100f, brightness.get());
+        assertEquals(112f, color.get());
+        assertEquals(30f, edge.get());
+        assertEquals(55f, glow.get());
+        brightness.set(10f);
+        assertEquals(50f, brightness.get());
+        brightness.set(500f);
+        assertEquals(180f, brightness.get());
+        color.set(250f);
+        assertEquals(200f, color.get());
+        glow.set(54.4f);
+        assertEquals(54f, glow.get());
+        assertEquals(5, ScreenFiltersFeature.Look.values().length);
+        assertEquals(0.38f, ScreenFiltersFeature.Look.DREAM.grade.glowCutoff());
+        assertEquals(0x3F5BD1, ScreenFiltersFeature.Look.COLD_NIGHT.grade.tint());
     }
 }
