@@ -151,6 +151,41 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void style8FogMixesItsColourAndSetsEveryDistanceFromItsRange() {
+        FogFeature fog = new FogFeature();
+        setting(fog, "variant").set(FogFeature.Variant.STYLE8);
+        fog.onEnable(services);
+        FogValue value = overrides.get(OverrideSlots.FOG);
+        assertEquals(FogValue.style8(120.0f, 0xFF33406B), value);
+        assertEquals(120.0f * 0.35f, value.start());
+        assertEquals(120.0f, value.distance());
+        assertTrue(value.style8());
+
+        setting(fog, "style8range").set(1000.0f);
+        fog.onTick(services);
+        assertEquals(320.0f, overrides.get(OverrideSlots.FOG).distance());
+        setting(fog, "style8range").set(9.0f);
+        fog.onTick(services);
+        assertEquals(8.0f, overrides.get(OverrideSlots.FOG).distance());
+        fog.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.FOG));
+    }
+
+    @Test
+    void style8TimesPinTheReferenceTicks() {
+        TimeFeature feature = new TimeFeature();
+        feature.onEnable(services);
+        long[][] expected = {{23_200L}, {1_500L}, {12_200L}, {13_400L}};
+        TimeFeature.Preset[] presets = {TimeFeature.Preset.STYLE8_DAWN, TimeFeature.Preset.STYLE8_MORNING,
+            TimeFeature.Preset.STYLE8_SUNSET, TimeFeature.Preset.STYLE8_DUSK};
+        for (int i = 0; i < presets.length; i++) {
+            setting(feature, "preset").set(presets[i]);
+            assertEquals(expected[i][0], overrides.get(OverrideSlots.DAY_TIME));
+        }
+        feature.onDisable(services);
+    }
+
+    @Test
     void style4TimePinsAnExactTickAndKeepsTheOlderPresets() {
         TimeFeature feature = new TimeFeature();
         setting(feature, "time").set(7.5f);
@@ -226,6 +261,74 @@ class WorldFeaturesTest {
         sky.onDisable(services);
         assertNull(overrides.get(OverrideSlots.SKY_SHADER));
         assertNull(overrides.get(OverrideSlots.SKY_COLOR));
+    }
+
+    @Test
+    void realTimeMapsTheClockOntoTheGameDay() {
+        assertEquals(0L, TimeFeature.realDayTime(6 * 3600));
+        assertEquals(250L, TimeFeature.realDayTime(6 * 3600 + 15 * 60));
+        assertEquals(6_000L, TimeFeature.realDayTime(12 * 3600));
+        assertEquals(12_000L, TimeFeature.realDayTime(18 * 3600));
+        assertEquals(18_000L, TimeFeature.realDayTime(0));
+        assertEquals(23_000L, TimeFeature.realDayTime(5 * 3600));
+        assertEquals(23_999L, TimeFeature.realDayTime(6 * 3600 - 1));
+
+        TimeFeature time = new TimeFeature();
+        time.onEnable(services);
+        setting(time, "preset").set(TimeFeature.Preset.REAL_TIME);
+        time.onTick(services);
+        Long ticks = overrides.get(OverrideSlots.DAY_TIME);
+        assertTrue(ticks != null && ticks >= 0 && ticks < 24_000);
+        time.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.DAY_TIME));
+    }
+
+    @Test
+    void atmosphereIsItsOwnSwitchWithTenLooksAndItsAmounts() {
+        SkyColorFeature sky = new SkyColorFeature();
+        Setting<Boolean> atmosphere = setting(sky, "atmosphere");
+        Setting<SkyColorFeature.AtmosphereLook> look = setting(sky, "atmospherelook");
+        Setting<Integer> horizon = setting(sky, "atmospherehorizon");
+        Setting<Float> fog = setting(sky, "atmospherefog");
+        Setting<Float> fogHeight = setting(sky, "atmospherefogheight");
+        assertFalse(atmosphere.value());
+        assertFalse(look.isVisible());
+        assertEquals(java.util.List.of("REALISTIC", "SUNSET_GOLD", "BLOOD_MOON", "TWILIGHT_PURPLE", "COSMIC_GALAXY",
+                "CYBERPUNK", "TOXIC_GREEN", "DARK_VOID", "WINTER_FROST", "CUSTOM"),
+            java.util.Arrays.stream(SkyColorFeature.AtmosphereLook.values()).map(Enum::name).toList());
+
+        sky.onEnable(services);
+        assertNull(overrides.get(OverrideSlots.ATMOSPHERE));
+        atmosphere.set(true);
+        sky.onTick(services);
+        assertTrue(look.isVisible());
+        assertFalse(horizon.isVisible());
+        assertFalse(fogHeight.isVisible());
+        assertEquals(new OverrideSlots.AtmosphereValue(0, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 24.0f, 1.0f, 1.0f, 160.0f,
+            0x9EC5F0, 0x2850A0), overrides.get(OverrideSlots.ATMOSPHERE));
+        look.set(SkyColorFeature.AtmosphereLook.CUSTOM);
+        fog.set(0.5f);
+        horizon.set(0xFF102030);
+        sky.onTick(services);
+        assertTrue(horizon.isVisible());
+        assertTrue(fogHeight.isVisible());
+        OverrideSlots.AtmosphereValue value = overrides.get(OverrideSlots.ATMOSPHERE);
+        assertEquals(9, value.look());
+        assertEquals(0.5f, value.fog());
+        assertEquals(0x102030, value.horizon());
+        // Unchanged settings keep the same value in the slot.
+        sky.onTick(services);
+        assertTrue(overrides.get(OverrideSlots.ATMOSPHERE) == value);
+        // The sixth style's sky shader is independent of it.
+        assertNull(overrides.get(OverrideSlots.SKY_SHADER));
+
+        atmosphere.set(false);
+        sky.onTick(services);
+        assertNull(overrides.get(OverrideSlots.ATMOSPHERE));
+        atmosphere.set(true);
+        sky.onTick(services);
+        sky.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.ATMOSPHERE));
     }
 
     @Test

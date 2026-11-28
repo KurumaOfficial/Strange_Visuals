@@ -42,6 +42,10 @@ abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.wo
         if (KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(Cosmetics.class).prepare(state);
         }
+        if (RuntimeBridge.animated(state)) {
+            state.rightHandItemState.clear();
+            state.leftHandItemState.clear();
+        }
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",

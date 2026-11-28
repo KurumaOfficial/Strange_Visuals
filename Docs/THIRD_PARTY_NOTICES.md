@@ -174,6 +174,11 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_upsample.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_composite.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_jump_frost.fsh` | Ветка референсов, `_pulse2_ref/assets/pulse/shaders/core/jump_frost.fsh` (Pulse 2.0 для 26.3): код без изменений; убраны `#extension` и `layout(location)` формата 26.3, заменена шапка-комментарий | Не указаны (снимок Pulse 2.0, лицензии в `fabric.mod.json` нет) | Решение владельца 2026-11-28 (перенос шейдеров Pulse с записью здесь). Иней прыжка, ADR-0203. Вершинный шейдер `style6_jump_frost.vsh` свой (передача позиции и координаты квада) |
+| `modules/features-visuals/src/main/resources/assets/kuruma/emotes/rig/default.bobj`, `slim.bobj` | Там же, `assets/pulse/emotes/bobj/{default,slim}.bobj`, побайтно | Не указаны | Риги игрока для эмоций, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/emotes/clips/*.bobj` (14), `emotes/props/*.bobj` (2), `emotes/index.json` | Там же, `assets/pulse/cache/emote_bundle.json`: поля `bobj`, `props[].obj` побайтно; индекс собран из `action`, `duration`, `looping` | Не указаны | Эмоции Pulse; извлекает `tools/emotes/extract_assets.py`, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/emote/icon/*.png` (14), `textures/emote/prop/*.png` (2) | Там же, поля `icon_base64` и `props[].texture`, побайтно (декодирование base64) | Не указаны | Значки колеса и текстуры реквизита, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/sounds/emote/{mog,nowkie}.ogg` | Там же, поле `audio_base64` (MP3), перекодировано ffmpeg в Ogg Vorbis `-q:a 8` | Не указаны | Музыка двух эмоций, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/graffiti/*/*.png` (21 граффити, 99 кадров), `graffiti/index.json` | Там же, `assets/pulse/cache/graffiti_bundle.json`, поле `image_base64` (PNG и WebP): кадры декодированы, обрезаны по альфе > 8 и уменьшены до 256 по длинной стороне, как это делает Pulse при загрузке | Не указаны | Граффити, ADR-0184 |
 
 ## Rain Visuals
 
@@ -191,6 +196,19 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/style2/glow.png`) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов другого стиля |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style7/{marker,diamond,modern,ghosts}.png` | Там же, `textures/world/target_esp/{marker,diamond,modern,ghosts}.png`, побайтно | Rain (CC0-1.0) | Метки варианта Rain функции `targetrender` (кругляшок, квадрат, современный, призраки), ADR-0088 |
 
+## Linken Visuals
+
+В `fabric.mod.json` снимка Linken 2.0 указано «All Rights Reserved»; по решению владельца
+берутся поведение, формулы и ассеты с записью здесь, код не переносится (гейт `verifyProvenance`).
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/textures/hud/island/{connected,offline}.png` | Ветка референсов, `_linken_ref/linkenvisuals-2.0/src/main/resources/assets/linkenvisuals/fonts/iconsnew.{json,png}`, глифы «O» и «I», выведены из MTSDF-атласа в PNG 128 px скриптом `tools/icons/island_icons.py` | Linken, все права защищены | Владелец разрешил брать ассеты эталонов, риск принят им. Значки соединения динамического острова, ADR-0186 |
+| `modules/render/src/main/resources/assets/kuruma/textures/hud/killstreak/sword.png` | Там же, `assets/linkenvisuals/textures/gui/modules/sword.png`, побайтно | Linken, все права защищены | То же решение. Меч карточки серии убийств, ADR-0187 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/background.png` | Там же, `assets/linkenvisuals/mainmenu/bg-tower.png`, побайтно | Linken, все права защищены | То же решение. Фон главного меню стиля 5, ADR-0188 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/icons/{players,person,gear,power}.png` | Там же, `fonts/icons2.{json,png}`, глифы «C», «A», «B», «D», выведены из MTSDF-атласа скриптом `tools/icons/island_icons.py` | Linken, все права защищены | То же решение. Значки кнопок стартовых экранов стиля 5, ADR-0188 |
+| `modules/hooks/src/main/resources/assets/kuruma/sounds/killstreak/{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg` | Там же, `assets/linkenvisuals/sounds/dota_{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg`, побайтно | Голосовые реплики игры Dota 2 (© Valve Corporation) в составе Linken; отдельной лицензии в снимке нет | То же решение владельца, риск принят им. Озвучка уровней серии убийств, ADR-0187 |
+
 ## Mio
 
 Mio — чит-клиент; снимок восстановлен декомпиляцией, права не указаны. По решению владельца
@@ -200,6 +218,19 @@ Mio — чит-клиент; снимок восстановлен декомп�
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
+
+## FlowerLegit («EasyEnd Flower Client»)
+
+Чит-клиент, код в нативной DLL; лицензия в снимке **не указана**. Решение владельца 2026-11-28 —
+переносить шейдеры с указанием лицензии ([ADR-0208](ADR/0208-flower-shader-sources.md)). Программа
+восстановлена из строк DLL: возвращены только закрывающие скобки верхнего уровня, обычные uniform
+собраны в один блок std140, переписан один комментарий, код тела не менялся; вывод совпадает с восстановленным эталоном побитно
+(`tools/verify/atmosphere_port_check.py`). Риск по правам принят владельцем.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.vsh` | Ветка референсов, `_flower_ref/client-offline.dll.strings.txt`, строки 29191–29196 (вершинный шейдер `skyfx`) | Не указана | Решение владельца 2026-11-28. Экранный треугольник атмосферы, ADR-0207 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fsh` | Там же, строки 29197–29602 (фрагментный шейдер `skyfx`) | Не указана. `hash12`/`hash13`/`hash31` — по виду «Hash without Sine» Dave Hoskins (MIT, Shadertoy `4djSRW`); остальное — первоисточник не установлен | Решение владельца 2026-11-28. Небо 10 стилей, мокрый мир, объёмный туман, ADR-0207 |
 
 ## Чего здесь нет
 

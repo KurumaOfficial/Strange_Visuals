@@ -40,11 +40,15 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(kit));
         put(map, HudElements.GPS, new GpsRenderer(kit, new dev.kuruma.render.WaypointMarks(kit.theme(),
             dev.kuruma.render.SurfaceLook.STYLE2)));
-        put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(kit));
+        // The stack, or style 5's island in this family's design (ADR-0186).
+        put(map, HudElements.NOTIFICATIONS, new dev.kuruma.render.hud.NoticeIsland(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2, new NotificationsRenderer(kit)));
         put(map, HudElements.SATURATION, new SaturationRenderer(kit));
         put(map, HudElements.LOW_HP, new LowHpRenderer(kit));
         put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(kit));
         put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(kit));
+        put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style2ItemDecorator(kit);
     }

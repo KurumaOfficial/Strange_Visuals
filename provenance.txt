@@ -14,6 +14,10 @@ reference strange  dir:_strange_ref  forbid Strange Legacy all rights reserved (
 reference linken   dir:_linken_ref   forbid All-Rights-Reserved in its fabric.mod.json
 reference pulse    dir:_pulse_ref,_pulse2_ref forbid all rights reserved in its fabric.mod.json (1.21.11; 2.0 for 26.3 names no licence, same rules)
 reference mio      dir:_mio_ref      forbid decompiled cheat client; owner: read only
+# flower: its GLSL lives only in the DLL strings (a .txt the gate does not compare); the atmosphere
+# shaders restored from them are taken by the owner's decision of 2026-11-28, licence not stated
+# (ADR-0208, THIRD_PARTY_NOTICES). A pair line would be stale, so the decision is recorded here.
+reference flower   dir:_flower_ref   forbid cheat client, code in a native DLL, licence not stated; owner: visual only, its embedded GLSL taken by decision 2026-11-28 (ADR-0208)
 reference rain     dir:_rain_ref     allow  CC0-1.0 in its fabric.mod.json; counted for boilerplate, never a violation
 reference legacy   git:legacy        forbid Holo RECODE; owner: no code
 reference limbo    git:limbo         forbid the failed 1.21.11 attempt; owner: no code

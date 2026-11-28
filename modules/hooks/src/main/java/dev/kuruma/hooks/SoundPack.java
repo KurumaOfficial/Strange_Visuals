@@ -22,9 +22,10 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.world.flag.FeatureFlagSet;
 
 /**
- * Gives vanilla's sound engine the client's sounds: a built-in resource pack, always on, that
- * shows vanilla {@code assets/kuruma/sounds.json} and {@code assets/kuruma/sounds/} from the module
- * that ships them, and nothing else. Textures, languages and shaders keep their own loaders, so the
+ * Gives vanilla's sound engine the client's sounds: built-in resource packs, always on, one for each
+ * module that ships {@code assets/kuruma/sounds.json} or {@code assets/kuruma/sounds/}, that show
+ * vanilla those of the module and nothing else. Only one module may ship {@code sounds.json} (the
+ * bundle forbids duplicate resources); a sound of another module is played by its file. Textures, languages and shaders keep their own loaders, so the
  * pack cannot change how anything else is found. Without Fabric API, mod resources are not in the
  * resource manager otherwise.
  */
@@ -32,6 +33,7 @@ public final class SoundPack implements RepositorySource {
 
     private static final String NAMESPACE = "kuruma";
     private static final String SOUNDS_JSON = "assets/" + NAMESPACE + "/sounds.json";
+    private static final String SOUNDS_DIR = "assets/" + NAMESPACE + "/sounds";
 
     @Override
     public void loadPacks(Consumer<Pack> output) {
@@ -40,16 +42,17 @@ public final class SoundPack implements RepositorySource {
                 continue;
             }
             for (Path root : mod.getRootPaths()) {
-                if (Files.isRegularFile(root.resolve(SOUNDS_JSON))) {
-                    output.accept(pack(root));
-                    return;
+                if (Files.isRegularFile(root.resolve(SOUNDS_JSON)) || Files.isDirectory(root.resolve(SOUNDS_DIR))) {
+                    output.accept(pack(root, mod.getMetadata().getId()));
+                    break;
                 }
             }
         }
     }
 
-    private static Pack pack(Path root) {
-        PackLocationInfo location = new PackLocationInfo("kuruma_sounds", Component.literal("Kuruma"),
+    /** One pack per module that ships sounds. */
+    private static Pack pack(Path root, String module) {
+        PackLocationInfo location = new PackLocationInfo(module + "_sounds", Component.literal("Kuruma"),
             PackSource.BUILT_IN, Optional.empty());
         Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
             @Override

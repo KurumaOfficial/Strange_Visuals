@@ -494,6 +494,22 @@ public final class Draw {
         glow(graphics, centerX - 0.5f, centerY - 0.5f, 1, 1, 0.5f, radius * 2, color, color, color, color);
     }
 
+    /**
+     * A round light of radius {@code radius} round a point, blended over what is behind it: full
+     * colour at the centre, falling off as f²(0.6 + 0.4 f) to nothing at the radius.
+     */
+    public static void radialGlow(GuiGraphics graphics, float centerX, float centerY, float radius, int color) {
+        if (radius <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.SHAPE, TextureSetup.noTexture(), graphics.pose(), GuiFrame.scissor(graphics),
+            centerX - radius, centerY - radius, radius * 2, radius * 2, 0, 0, 0, 0, 0, 0, 0, color, color, color, color)) {
+            element.mode(ShapeFormat.MODE_RADIAL);
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** The scene behind the box, blurred and untinted, with the frosted panels' blur. */
     public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius) {
         blurred(graphics, x, y, width, height, radius, 1.0f);

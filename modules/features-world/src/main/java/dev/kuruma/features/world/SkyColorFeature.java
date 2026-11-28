@@ -14,11 +14,21 @@ import dev.kuruma.api.setting.FloatSetting;
 /**
  * Moves the sky and the fog that blends into it towards a chosen colour; and, with any preset, can
  * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179, ADR-0201).
+ *
+ * <p>The atmosphere ({@code atmosphere}, ADR-0207) is a pass over the whole world image before the
+ * hand: a procedural sky in one of ten looks with aurora and clouds, a wet ground with ripples and
+ * reflections and a volumetric fog layer, each with its own amount. It works with either of the above.
  */
 public final class SkyColorFeature extends Feature {
 
     /** The sixth style's skies, in its order: the index is the sky shader's mode; Halloween is from 2.0 (ADR-0201). */
     public enum SkyShaderMode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE, HALLOWEEN }
+
+    /** The atmosphere's sky looks, in the pass's order: the index is its look number. */
+    public enum AtmosphereLook {
+        REALISTIC, SUNSET_GOLD, BLOOD_MOON, TWILIGHT_PURPLE, COSMIC_GALAXY, CYBERPUNK, TOXIC_GREEN, DARK_VOID,
+        WINTER_FROST, CUSTOM
+    }
 
     /** Style 2's presets and style 5's alpha-driven mode. */
     public enum Preset {
@@ -44,6 +54,33 @@ public final class SkyColorFeature extends Feature {
         .enumValue("skyshadermode", SkyShaderMode.class, SkyShaderMode.NEBULA);
     private final FloatSetting skyShaderSpeed = settings().when(skyShader::get)
         .steppedFloat("skyshaderspeed", 1.0f, 0.0f, 5.0f, 0.05f);
+    private final BooleanSetting atmosphere = settings().bool("atmosphere", false);
+    private final EnumSetting<AtmosphereLook> atmosphereLook = settings().when(atmosphere::get)
+        .enumValue("atmospherelook", AtmosphereLook.class, AtmosphereLook.REALISTIC);
+    private final ColorSetting atmosphereHorizon = settings()
+        .when(() -> atmosphere.get() && atmosphereLook.value() == AtmosphereLook.CUSTOM)
+        .color("atmospherehorizon", 0xFF9EC5F0);
+    private final ColorSetting atmosphereZenith = settings()
+        .when(() -> atmosphere.get() && atmosphereLook.value() == AtmosphereLook.CUSTOM)
+        .color("atmospherezenith", 0xFF2850A0);
+    private final FloatSetting atmosphereSky = settings().when(atmosphere::get)
+        .steppedFloat("atmospheresky", 1.0f, 0.0f, 1.0f, 0.05f);
+    private final FloatSetting atmosphereAurora = settings().when(atmosphere::get)
+        .steppedFloat("atmosphereaurora", 0.0f, 0.0f, 1.0f, 0.05f);
+    private final FloatSetting atmosphereClouds = settings().when(atmosphere::get)
+        .steppedFloat("atmosphereclouds", 0.0f, 0.0f, 1.0f, 0.05f);
+    private final FloatSetting atmosphereWet = settings().when(atmosphere::get)
+        .steppedFloat("atmospherewet", 0.0f, 0.0f, 1.0f, 0.05f);
+    private final FloatSetting atmosphereFog = settings().when(atmosphere::get)
+        .steppedFloat("atmospherefog", 0.0f, 0.0f, 1.0f, 0.05f);
+    private final FloatSetting atmosphereFogHeight = settings().when(() -> atmosphere.get() && atmosphereFog.get() > 0)
+        .steppedFloat("atmospherefogheight", 24.0f, 8.0f, 64.0f, 1.0f);
+    private final FloatSetting atmosphereFogTexture = settings().when(() -> atmosphere.get() && atmosphereFog.get() > 0)
+        .steppedFloat("atmospherefogtexture", 1.0f, 0.0f, 1.0f, 0.05f);
+    private final FloatSetting atmosphereFogRays = settings().when(() -> atmosphere.get() && atmosphereFog.get() > 0)
+        .steppedFloat("atmospherefograys", 1.0f, 0.0f, 3.0f, 0.05f);
+    private final FloatSetting atmosphereFogDistance = settings().when(() -> atmosphere.get() && atmosphereFog.get() > 0)
+        .steppedFloat("atmospherefogdistance", 160.0f, 32.0f, 320.0f, 8.0f);
     private final SkyShaderClock clock = new SkyShaderClock();
     private final SkyShader sky = new SkyShader() {
         @Override
@@ -79,6 +116,7 @@ public final class SkyColorFeature extends Feature {
         if (overrides != null) {
             overrides.clear(OverrideSlots.SKY_COLOR);
             overrides.clear(OverrideSlots.SKY_SHADER);
+            overrides.clear(OverrideSlots.ATMOSPHERE);
         }
         overrides = null;
     }
@@ -94,6 +132,7 @@ public final class SkyColorFeature extends Feature {
         } else if (overrides.get(OverrideSlots.SKY_SHADER) != null) {
             overrides.clear(OverrideSlots.SKY_SHADER);
         }
+        applyAtmosphere();
         Preset mode = preset.value();
         int rgb;
         float amount;
@@ -111,6 +150,22 @@ public final class SkyColorFeature extends Feature {
         OverrideSlots.SkyColorValue current = overrides.get(OverrideSlots.SKY_COLOR);
         if (current == null || current.rgb() != rgb || current.blend() != amount || current.weather() != useWeather) {
             overrides.set(OverrideSlots.SKY_COLOR, new OverrideSlots.SkyColorValue(rgb, amount, useWeather));
+        }
+    }
+
+    private void applyAtmosphere() {
+        if (!atmosphere.get()) {
+            if (overrides.get(OverrideSlots.ATMOSPHERE) != null) {
+                overrides.clear(OverrideSlots.ATMOSPHERE);
+            }
+            return;
+        }
+        var value = new OverrideSlots.AtmosphereValue(atmosphereLook.value().ordinal(), atmosphereSky.get(),
+            atmosphereWet.get(), atmosphereAurora.get(), atmosphereClouds.get(), atmosphereFog.get(),
+            atmosphereFogHeight.get(), atmosphereFogTexture.get(), atmosphereFogRays.get(), atmosphereFogDistance.get(),
+            atmosphereHorizon.get() & 0xFFFFFF, atmosphereZenith.get() & 0xFFFFFF);
+        if (!value.equals(overrides.get(OverrideSlots.ATMOSPHERE))) {
+            overrides.set(OverrideSlots.ATMOSPHERE, value);
         }
     }
 }

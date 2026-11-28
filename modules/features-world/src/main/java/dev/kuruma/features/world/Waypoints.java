@@ -18,6 +18,7 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Settings;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +28,8 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
@@ -42,6 +45,9 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
 
     enum Arrow { FLAT, SHADED }
 
+    /** Where the point key puts a point: on the block under the crosshair or where the player stands. */
+    enum KeyPlace { TARGET, PLAYER }
+
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/waypoints");
     private static final String ENTRIES = "entries";
     private static final double RANGE_SQUARED = 20.0 * 20.0;
@@ -51,6 +57,10 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
     static final double FADE_SPAN = 4.0;
     /** The death point's colour, the sources' red (220, 53, 69). */
     static final int DEATH_COLOR = 0xFFDC3545;
+    /** The colour of a point put on the block under the crosshair, the source's green (40, 167, 69). */
+    static final int TARGET_COLOR = 0xFF28A745;
+    /** How far the crosshair ray looks for that block, as the source does. */
+    static final double TARGET_REACH = 500.0;
     private static final Comparator<Seen> FARTHEST_FIRST = Comparator.comparingDouble(Seen::distance).reversed();
 
     private final EnumSetting<Arrow> arrow;
@@ -61,6 +71,9 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
     private final BooleanSetting fade;
     private final FloatSetting fadeDistance;
     private final BooleanSetting deathPoint;
+    private final KeyBindSetting addKey;
+    private final EnumSetting<KeyPlace> addPlace;
+    private final KeyBindSetting removeKey;
     private boolean wasDead;
     private final List<Seen> seen = new ArrayList<>();
     private final Supplier<Scope> currentScope;
@@ -92,6 +105,77 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         fade = placed.bool("waypointfade", true);
         fadeDistance = placed.when(fade::get).floating("waypointfadedistance", 3.0f, 0.0f, 10.0f, 0);
         deathPoint = options.bool("waypointdeath", false);
+        addKey = options.keyBind("waypointkey", KeyBindSetting.UNBOUND);
+        addPlace = options.when(addKey::isBound).enumValue("waypointkeyplace", KeyPlace.class, KeyPlace.TARGET);
+        removeKey = options.keyBind("waypointremovekey", KeyBindSetting.UNBOUND);
+    }
+
+    /**
+     * The point keys, heard while the GPS is on: one puts a new point, the other removes the
+     * newest point of this world and dimension. Returns whether the press was one of them.
+     */
+    boolean keyPressed(int code) {
+        boolean add = addKey.isBound() && code == addKey.get();
+        boolean drop = !add && removeKey.isBound() && code == removeKey.get();
+        Minecraft client = Minecraft.getInstance();
+        Scope where = scope();
+        LocalPlayer player = client.player;
+        if (!add && !drop || where == null || player == null || client.level == null) {
+            return false;
+        }
+        if (drop) {
+            Entry removed = removeNewest(where);
+            if (removed != null) {
+                say("message.gps.waypointremoved", removed.name());
+            }
+            return true;
+        }
+        Vec3 at;
+        if (addPlace.value() == KeyPlace.TARGET) {
+            Vec3 eye = player.getEyePosition(1.0f);
+            Vec3 end = eye.add(player.getViewVector(1.0f).scale(TARGET_REACH));
+            var hit = client.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+            if (hit.getType() != HitResult.Type.BLOCK) {
+                return true;
+            }
+            at = corner(hit.getBlockPos());
+        } else {
+            at = corner(player.blockPosition());
+        }
+        Entry added = addByKey(where, at, addPlace.value());
+        if (added != null) {
+            say("message.gps.waypointadded", added.name());
+        }
+        return true;
+    }
+
+    private static Vec3 corner(BlockPos block) {
+        return new Vec3(block.getX(), block.getY(), block.getZ());
+    }
+
+    /**
+     * A point named by the smallest free number. On a crosshair block it is green with the run
+     * symbol; where the player stands it is plain and takes the arrow colour.
+     */
+    Entry addByKey(Scope where, Vec3 at, KeyPlace place) {
+        int number = 1;
+        while (find(where, Integer.toString(number)) != null) {
+            number++;
+        }
+        boolean target = place == KeyPlace.TARGET;
+        var entry = new Entry(Integer.toString(number), at, target ? TARGET_COLOR : null, true,
+            target ? WaypointIcon.FAST : null);
+        return save(where, null, entry) == Result.SAVED ? entry : null;
+    }
+
+    /** Removes the newest point of {@code where}, the last in creation order, or returns null when there is none. */
+    Entry removeNewest(Scope where) {
+        List<Entry> current = entries(where);
+        if (current.isEmpty()) {
+            return null;
+        }
+        Entry newest = current.getLast();
+        return remove(where, newest) ? newest : null;
     }
 
     WaypointLook look() {
