@@ -1,12 +1,12 @@
 package dev.kuruma.features.visuals.lightwear;
 
+import dev.kuruma.render.HsvColor;
+
 /**
  * Colour arithmetic of the worn light (ADR-0191): colours are {@code 0xRRGGBB}, alphas are added
  * only when a vertex is written. Pure functions, safe on any thread.
  */
 public final class WearTone {
-
-    private static final float FULL_TURN = 360.0f;
 
     private WearTone() {}
 
@@ -44,59 +44,9 @@ public final class WearTone {
         return toward(rgb, 0x000000, amount);
     }
 
-    /**
-     * The hue turned by {@code degrees} on the HSV wheel, saturation and value kept. The six sectors
-     * of the wheel are read from {@link #SECTOR_CHANNELS}: which channel holds the value, which the
-     * rising or falling edge and which the floor.
-     */
+    /** The hue turned by {@code degrees} on the HSV wheel, saturation and value kept. */
     public static int turnHue(int rgb, float degrees) {
-        int top = 0;
-        for (int channel = 1; channel < 3; channel++) {
-            if (level(rgb, channel) > level(rgb, top)) {
-                top = channel;
-            }
-        }
-        float value = level(rgb, top);
-        float floor = Math.min(level(rgb, 0), Math.min(level(rgb, 1), level(rgb, 2)));
-        float spread = value - floor;
-        float hue = 0.0f;
-        if (spread > 0.00001f) {
-            // The sixth of the wheel past the top channel's primary, measured by the other two.
-            float lean = level(rgb, (top + 1) % 3) - level(rgb, (top + 2) % 3);
-            hue = (lean / spread + 2.0f * top) / 6.0f;
-        }
-        hue = (unit(hue) + degrees / FULL_TURN) % 1.0f;
-        if (hue < 0.0f) {
-            hue += 1.0f;
-        }
-        return wheel(hue, value <= 0.0f ? 0.0f : spread / value, value);
-    }
-
-    private static float level(int rgb, int channel) {
-        return (rgb >> 16 - 8 * channel & 0xFF) / 255.0f;
-    }
-
-    private static float unit(float value) {
-        return (value % 1.0f + 1.0f) % 1.0f;
-    }
-
-    /** Per sector: the channel at full value, the channel on the moving edge, and whether that edge rises. */
-    private static final int[][] SECTOR_CHANNELS = {{0, 1, 1}, {1, 0, 0}, {1, 2, 1}, {2, 1, 0}, {2, 0, 1}, {0, 2, 0}};
-
-    private static int wheel(float hue, float saturation, float value) {
-        float position = unit(hue) * 6.0f;
-        float s = Math.clamp(saturation, 0.0f, 1.0f);
-        float v = Math.clamp(value, 0.0f, 1.0f);
-        int sector = (int) position;
-        float within = position - sector;
-        int[] order = SECTOR_CHANNELS[sector % 6];
-        float edge = order[2] == 1 ? v * (1.0f - s * (1.0f - within)) : v * (1.0f - s * within);
-        int packed = 0;
-        for (int channel = 0; channel < 3; channel++) {
-            float level = channel == order[0] ? v : channel == order[1] ? edge : v * (1.0f - s);
-            packed |= Math.round(level * 255.0f) << 16 - 8 * channel;
-        }
-        return packed;
+        return HsvColor.turnHue(rgb, degrees);
     }
 
     /**

@@ -416,6 +416,37 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         return true;
     }
 
+    @Override
+    public float containerScale(Screen screen) {
+        if (!smoothInventory.get()) {
+            return 1.0f;
+        }
+        useInventory(screen);
+        return inventory.containerScale(System.nanoTime());
+    }
+
+    @Override
+    public boolean holdContainerClose(Screen screen) {
+        return smoothInventory.get() && inventoryScreen == screen && inventory.holdClose(System.nanoTime());
+    }
+
+    @Override
+    public boolean containerCloseDone(Screen screen) {
+        return inventoryScreen == screen && inventory.closeDone(System.nanoTime());
+    }
+
+    @Override
+    public void containerRemoved(Screen screen) {
+        if (inventoryScreen == screen) {
+            inventory.closeForgotten();
+        }
+    }
+
+    @Override
+    public float slotBurst(int slot) {
+        return smoothInventory.get() ? inventory.burst(slot) : -1.0f;
+    }
+
     private void useInventory(Screen screen) {
         if (inventoryScreen != screen) {
             inventory.reset();

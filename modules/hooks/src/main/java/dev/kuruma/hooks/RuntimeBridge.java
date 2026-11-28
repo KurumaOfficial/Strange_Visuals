@@ -437,6 +437,19 @@ public final class RuntimeBridge {
         }
     }
 
+    /**
+     * The light that bursts from a clicked slot (ADR-0193): a round glow from the slot's centre,
+     * 8 units growing by 13 as it runs, in the accent lightened a quarter, its alpha 150 fading as
+     * the square of what is left.
+     */
+    public static void slotBurst(net.minecraft.client.gui.GuiGraphics graphics, float centerX, float centerY, float run) {
+        float left = 1.0f - run;
+        int alpha = Math.round(150 * left * left);
+        int accent = KurumaRuntime.services().require(dev.kuruma.api.client.ClientTheme.class).accent();
+        dev.kuruma.render.Draw.radialGlow(graphics, centerX, centerY, 8.0f + run * 13.0f,
+            alpha << 24 | dev.kuruma.render.HsvColor.lighten(accent & 0xFFFFFF, 0.25f) & 0xFFFFFF);
+    }
+
     /** Draws the item preview over a container screen, if one is set. */
     public static void renderItemPreview(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.world.inventory.Slot hovered,
                                          int mouseX, int mouseY) {

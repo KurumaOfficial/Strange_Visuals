@@ -6,6 +6,7 @@ import dev.kuruma.api.client.InterfaceMotion;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -22,8 +23,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Container screen hooks: the hovered item's preview (ShulkerPreview) and the item highlights under
- * the items the slots draw.
+ * Container screen hooks: the hovered item's preview (ShulkerPreview), the item highlights under
+ * the items the slots draw, and the inventory motion: slot and carried-item scales, the screen
+ * growing open and shrinking shut (a close is held until it has), and the light from a clicked
+ * slot (ADR-0193).
  */
 @Mixin(AbstractContainerScreen.class)
 abstract class AbstractContainerScreenMixin {
@@ -35,6 +38,53 @@ abstract class AbstractContainerScreenMixin {
     @Unique private boolean kuruma$inventoryFramePrepared;
     @Unique private boolean kuruma$slotScaled;
     @Unique private boolean kuruma$cursorScaled;
+    @Unique private boolean kuruma$screenScaled;
+    @Unique private boolean kuruma$closeForReal;
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void kuruma$containerOpening(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
+        float scale = motion == null ? 1.0f : motion.containerScale((Screen) (Object) this);
+        kuruma$screenScaled = scale != 1.0f;
+        if (kuruma$screenScaled) {
+            float centerX = graphics.guiWidth() * 0.5f;
+            float centerY = graphics.guiHeight() * 0.5f;
+            graphics.pose().pushMatrix().translate(centerX, centerY).scale(scale).translate(-centerX, -centerY);
+        }
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void kuruma$containerClosing(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (kuruma$screenScaled) {
+            graphics.pose().popMatrix();
+            kuruma$screenScaled = false;
+        }
+        InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
+        if (motion != null && motion.containerCloseDone((Screen) (Object) this)) {
+            kuruma$closeForReal = true;
+            ((Screen) (Object) this).onClose();
+        }
+    }
+
+    @Inject(method = "onClose", at = @At("HEAD"), cancellable = true)
+    private void kuruma$holdClose(CallbackInfo ci) {
+        if (kuruma$closeForReal) {
+            return;
+        }
+        InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
+        if (motion != null && motion.holdContainerClose((Screen) (Object) this)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "removed", at = @At("HEAD"))
+    private void kuruma$forgetClose(CallbackInfo ci) {
+        kuruma$closeForReal = false;
+        InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.containerRemoved((Screen) (Object) this);
+        }
+    }
 
     @Inject(method = "renderSlots", at = @At("HEAD"))
     private void kuruma$inventoryFrame(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
@@ -76,6 +126,10 @@ abstract class AbstractContainerScreenMixin {
     private void kuruma$restoreSlotScale(GuiGraphics graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         if (kuruma$slotScaled) {
             graphics.pose().popMatrix();
+        }
+        float burst = kuruma$inventoryMotion == null ? -1.0f : kuruma$inventoryMotion.slotBurst(slot.index);
+        if (burst >= 0.0f) {
+            RuntimeBridge.slotBurst(graphics, slot.x + 8.0f, slot.y + 8.0f, burst);
         }
     }
 

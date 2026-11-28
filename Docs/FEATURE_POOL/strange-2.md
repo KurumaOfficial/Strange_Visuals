@@ -45,6 +45,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Kill Effect | `killeffect`, варианты Shatter, Soul, Portal и Tornado | [ADR-0097](../ADR/0097-death-styles-and-world-lens.md) |
 | Target ESP | `targetrender`, вариант `RIG` с Orbit, Cubes и Sweep | [ADR-0096](../ADR/0096-target-rig.md) |
 | Ambience | образ и свечение — группа `screenfilters.ambience`; время — пресеты `time.preset` `STYLE8_*`; туман — `fog.variant = STYLE8` | шейдеры совпали со Strange во всех пикселях, [ADR-0192](../ADR/0192-style8-ambience.md) |
+| Better Animations | `smoothinterface`: чат, таб, камера, слоты и предмет на курсоре; раскрытие и закрытие контейнера пружиной и вспышка нажатого слота (`smoothinventory`) | [ADR-0193](../ADR/0193-container-open-close-and-slot-light.md) |
 | Cosmetics | `lightwear`: Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость — девять предметов панели ESC | геометрия совпала со Strange во всех 522 800 проверенных вершинах, [ADR-0191](../ADR/0191-worn-light-cosmetics.md) |
 
 ### Перенесено частично
@@ -52,7 +53,6 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Strange 2.0 | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | ClickGUI | Classic и Beta (`gui-strange-beta`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`) | Corner Rounding, Accent Colour, переключатели Colour Watermark/Hotbar/Potions/Keybinds |
-| Better Animations | `SmoothInterfaceFeature`: чат, таб, камера, масштаб слотов и предмета на курсоре (`smoothinventory`) | пружина открытия и закрытия контейнера, свечение слота |
 | Better Hands | поза и масштаб в общем редакторе HUD | контуры Line/Glow/Aura/Energy, следы Soft/Long/Smoke, силы контура и следа |
 | Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
 | Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions` | свои экраны загрузки, списка серверов, настроек, паузы и главного меню (B-START) |
