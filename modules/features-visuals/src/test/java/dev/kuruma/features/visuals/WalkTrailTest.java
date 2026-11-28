@@ -76,4 +76,27 @@ final class WalkTrailTest {
         assertEquals(0.8f, TrailRibbons.nextVisibility(1.0f, 0.0, 0.09f), 1.0e-6f);
         assertEquals(1.0f, TrailRibbons.nextVisibility(0.96f, 1.0, 1.0f), 1.0e-6f);
     }
+
+    @Test
+    void dashesAreTwoTicksOnAndTwoOff() {
+        assertTrue(WalkTrail.dash(0L));
+        assertTrue(WalkTrail.dash(1L));
+        assertFalse(WalkTrail.dash(2L));
+        assertFalse(WalkTrail.dash(3L));
+        assertTrue(WalkTrail.dash(4L));
+    }
+
+    @Test
+    void aFadingBandIsFullWhenFreshAndGoneAtItsLifetime() {
+        assertEquals(1.0f, WalkTrail.fadeAlpha(0.0, 1.2f), 1e-6f);
+        assertEquals(0.25f, WalkTrail.fadeAlpha(0.6, 1.2f), 1e-6f);
+        assertEquals(0.0f, WalkTrail.fadeAlpha(1.2, 1.2f), 1e-6f);
+        assertEquals(0.0f, WalkTrail.fadeAlpha(5.0, 1.2f), 1e-6f);
+    }
+
+    @Test
+    void theTrailShapesFollowTheReferenceOrder() {
+        assertEquals(java.util.List.of("SOLID", "DASHED", "FADING", "RIBBONS", "ECHO"),
+            java.util.Arrays.stream(WalkTrail.Shape.values()).map(Enum::name).toList());
+    }
 }
