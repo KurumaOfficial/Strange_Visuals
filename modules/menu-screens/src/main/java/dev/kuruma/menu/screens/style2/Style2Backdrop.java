@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.texture.CubeMapTexture;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,12 +45,12 @@ final class Style2Backdrop {
         if (width <= 0 || height <= 0) {
             return;
         }
-        if (panorama == null && !failed) {
+        // Not while the game is still reloading its resources (its loading overlay is up): the faces are not readable yet.
+        if (panorama == null && !failed && Minecraft.getInstance().getOverlay() == null) {
             try {
-                CubeMap cubes = new CubeMap(FACES);
-                PanoramaRenderer renderer = new PanoramaRenderer(cubes);
-                renderer.registerTextures(Minecraft.getInstance().getTextureManager());
-                panorama = renderer;
+                // Registered here and loaded at once: the game registers its own only before the first reload.
+                Minecraft.getInstance().getTextureManager().registerAndLoad(FACES, new CubeMapTexture(FACES));
+                panorama = new PanoramaRenderer(new CubeMap(FACES));
             } catch (RuntimeException e) {
                 failed = true;
                 LOGGER.error("The style 2 panorama cannot be loaded; a plain backdrop is drawn", e);

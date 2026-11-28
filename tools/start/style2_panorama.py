@@ -111,7 +111,8 @@ def main():
     ]
     out.mkdir(parents=True, exist_ok=True)
     for layer, face in enumerate(faces):
-        Image.fromarray(face.astype(np.uint8), "RGB").save(out / f"panorama_{LAYER_FILE[layer]}.png", optimize=True)
+        # RGBA: the game's image reader refuses three-channel PNGs.
+        Image.fromarray(face.astype(np.uint8), "RGB").convert("RGBA").save(out / f"panorama_{LAYER_FILE[layer]}.png", optimize=True)
 
 
 if __name__ == "__main__":

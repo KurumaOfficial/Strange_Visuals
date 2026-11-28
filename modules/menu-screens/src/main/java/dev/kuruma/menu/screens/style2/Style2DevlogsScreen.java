@@ -69,7 +69,7 @@ final class Style2DevlogsScreen extends Screen {
         float y = top - scroll;
         for (Style2Devlogs entry : entries) {
             if (y + 40.0f >= top && y <= bottom) {
-                Style2Kit.text(graphics, 7, brand + "  ·  " + entry.date(), contentX, y + 8.0f, palette.guiRect());
+                Style2Kit.text(graphics, 7, brand + "  ·  " + entry.date(), contentX, y + 8.0f, theme.accent());
                 float lineY = y + 20.0f;
                 for (String line : entry.lines()) {
                     Style2Kit.text(graphics, 6, "• " + line, contentX + 4.0f, lineY, palette.text());
