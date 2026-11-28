@@ -124,16 +124,6 @@
       "kuruma:squish"
     ]
   },
-  "bones": {
-    "sounds": [
-      "kuruma:bones"
-    ]
-  },
-  "pumpkin": {
-    "sounds": [
-      "kuruma:pumpkin"
-    ]
-  },
   "kill_sounds/abmiss": {
     "sounds": [
       "kuruma:kill_sounds/abmiss"

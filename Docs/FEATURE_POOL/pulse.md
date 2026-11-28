@@ -85,10 +85,11 @@ TapeMouse.
 Перенесено: небо «Хэллоуин» ([ADR-0201](../ADR/0201-style6-sky-halloween.md)), текстуры частиц
 Хэллоуина ([ADR-0202](../ADR/0202-style6-halloween-particles.md)), прыжок «Иней»
 ([ADR-0203](../ADR/0203-style6-jump-frost.md)), пункт Render Tweaks «Эффекты зелий»
-([ADR-0204](../ADR/0204-style6-render-tweaks-effect-icons.md)). Остаются (новое или изменённое в 2.0): шейдерная
+([ADR-0204](../ADR/0204-style6-render-tweaks-effect-icons.md)), звуки удара «Кости» и «Тыква»
+([ADR-0205](../ADR/0205-hit-sounds-bones-pumpkin.md)), форма шляпы «Ведьмы»
+([ADR-0206](../ADR/0206-style6-china-hat-witch.md)). Остаются (новое или изменённое в 2.0): шейдерная
 Weather, Totem Effect (Феникс, Душа, Сбой, Оковы, Джокер), новые эффекты Kill Effect (Сгорание,
 Заморозка, Тюремное царство, Сингулярность, Шахед и др.), «Сканер» Target ESP, типы следа
 «Пунктирный», «Затухающий», «Эхо», «Лотос», Custom Enchant, Armor Color, Armor Durability (только
-своя броня), Hand Animations, форма шляпы «Ведьмы», звуки удара «Кости» и «Тыква» (WAV — нужен путь
-воспроизведения без перекодирования). HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за
+своя броня), Hand Animations. HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за
 оформлением HUD.

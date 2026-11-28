@@ -41,8 +41,9 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
     public enum HitSound {
         HIT("trinket_hit"), EIGHT_BIT("8bit"), GLASS("glass"), DRUM_BASS("drum_bass"), AIMBOOSTER("aimbooster_hit"),
         PLASTIC("plastic_ball"), BLIP("blip"), POP("pop"), BELL("bell"), BONK("bonk"), BUBBLE("bubble"), GET("get"),
-        MAGIC_POK("magic_pok"), OFF("off"), ON("on"), SQUISH("squish"), BONES("bones"), PUMPKIN("pumpkin"),
-        // Style 2's sounds: WAV, straight to the system's audio.
+        MAGIC_POK("magic_pok"), OFF("off"), ON("on"), SQUISH("squish"),
+        // WAV, straight to the system's audio, unchanged: the two of the 2.0 snapshot, then style 2's.
+        BONES("bones"), PUMPKIN("pumpkin"),
         STYLE2_RANDOM(null), STYLE2_FILE(null), STYLE2_HIT_1("hit1"), STYLE2_HIT_2("hit2"), STYLE2_HIT_3("hit3"),
         STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5");
 
@@ -52,8 +53,9 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
             this.sound = sound;
         }
 
-        boolean style2() {
-            return ordinal() >= STYLE2_RANDOM.ordinal();
+        /** Whether it is played as a WAV, at a volume in percent and without a pitch, not as a game sound. */
+        boolean wav() {
+            return ordinal() >= BONES.ordinal();
         }
     }
 
@@ -68,11 +70,11 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         settings().in(custom).when(() -> enabled.get()).enumValue("soundtype", HitSound.class, HitSound.HIT);
     private final StringSetting file = settings().in(custom)
         .when(() -> enabled.get() && type.value() == HitSound.STYLE2_FILE).string("soundfile", "", 128);
-    private final FloatSetting volume = settings().in(custom).when(() -> enabled.get() && !type.value().style2())
+    private final FloatSetting volume = settings().in(custom).when(() -> enabled.get() && !type.value().wav())
         .floating("volume", 1, 0.1f, 2);
-    private final FloatSetting pitch = settings().in(custom).when(() -> enabled.get() && !type.value().style2())
+    private final FloatSetting pitch = settings().in(custom).when(() -> enabled.get() && !type.value().wav())
         .floating("pitch", 1, 0.5f, 2);
-    private final IntSetting wavVolume = settings().in(custom).when(() -> enabled.get() && type.value().style2())
+    private final IntSetting wavVolume = settings().in(custom).when(() -> enabled.get() && type.value().wav())
         .integer("wavvolume", 35, 0, 100);
     private final BooleanSetting onlyCrits = settings().in(custom).when(() -> enabled.get()).bool("onlycrits", false);
     private final GroupSetting vanilla = settings().group("vanilla");
@@ -138,7 +140,7 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         if (!enabled.get() || trigger.value() == Trigger.CONFIRMED || target == null) {
             return;
         }
-        if (type.value().style2()) {
+        if (type.value().wav()) {
             // The reference plays on any attack on a living thing; only-crits waits for the hit.
             if (target instanceof LivingEntity && !onlyCrits.get()) {
                 playStyle2();
@@ -158,12 +160,12 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         }
         boolean criticalDamage = hit.critical() && hit.damaging();
         if (trigger.value() == Trigger.CONFIRMED && (!onlyCrits.get() || criticalDamage)) {
-            if (type.value().style2()) {
+            if (type.value().wav()) {
                 playStyle2();
             } else {
                 sounds.play(type.value().sound, volume.get(), pitch.get());
             }
-        } else if (trigger.value() == Trigger.SWING && type.value().style2() && onlyCrits.get() && criticalDamage) {
+        } else if (trigger.value() == Trigger.SWING && type.value().wav() && onlyCrits.get() && criticalDamage) {
             playStyle2();
         }
     }
