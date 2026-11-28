@@ -207,6 +207,8 @@ SOFTWARE.
 | `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/background.png` | Там же, `assets/linkenvisuals/mainmenu/bg-tower.png`, побайтно | Linken, все права защищены | То же решение. Фон главного меню стиля 5, ADR-0188 |
 | `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/icons/{players,person,gear,power}.png` | Там же, `fonts/icons2.{json,png}`, глифы «C», «A», «B», «D», выведены из MTSDF-атласа скриптом `tools/icons/island_icons.py` | Linken, все права защищены | То же решение. Значки кнопок стартовых экранов стиля 5, ADR-0188 |
 | `modules/hooks/src/main/resources/assets/kuruma/sounds/killstreak/{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg` | Там же, `assets/linkenvisuals/sounds/dota_{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg`, побайтно | Голосовые реплики игры Dota 2 (© Valve Corporation) в составе Linken; отдельной лицензии в снимке нет | То же решение владельца, риск принят им. Озвучка уровней серии убийств, ADR-0187 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/style5/marker.png` | Там же, `assets/linkenvisuals/client/xuynya/marker.png`, побайтно | Linken, все права защищены | То же решение. Картинка режима «Оригинал» Target ESP стиля 5, ADR-0221 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/style5/glow.png` | Там же, `assets/linkenvisuals/client/xuynya/ghost_bloom.png`, побайтно | Linken, все права защищены | То же решение. Светящиеся точки Target ESP и эффектов убийства стиля 5, ADR-0221, ADR-0222 |
 
 ## Mio
 

@@ -46,7 +46,8 @@ import net.minecraft.world.phys.Vec3;
  * the client knows the attacker only when the game tells it (as in the reference). Or style 2
  * Visuals' Kill Effect ({@link Style2KillEffect}), on a kill seen to land and on totem pops.
  * Additional styles are the death bursts ({@link DeathBursts}), the sixth style's spirit
- * ({@link SpiritKillEffect}) and the seventh style's rising souls ({@link SoulEffect}).
+ * ({@link SpiritKillEffect}), the seventh style's rising souls ({@link SoulEffect}) and the fifth
+ * style's lights in the accent ({@link Style5KillEffect}, ADR-0222).
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -77,11 +78,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     /**
      * Style 1's effects, style 2, the Shatter style from style 8, the sixth style's spirit, or style
-     * 8's Soul, Portal and Tornado, and the seventh style's rising souls.
+     * 8's Soul, Portal and Tornado, the seventh style's rising souls and the fifth style's lights.
      */
     public enum Variant {
         STYLE1(null), STYLE2(null), SHATTER(DeathBursts.Style.SHATTER), SPIRIT(null), SOUL(DeathBursts.Style.SOUL),
-        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO), SOULS(null);
+        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO), SOULS(null), STYLE5(null);
 
         final DeathBursts.Style burst;
 
@@ -157,6 +158,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final BooleanSetting soulsOnDeath = settings().in(soulsGroup).bool("soulsondeath", true);
     private final BooleanSetting soulsOnTotem = settings().in(soulsGroup).bool("soulsontotem", true);
     private final SoulEffect soulEffect = new SoulEffect();
+    private final GroupSetting style5Group = settings().when(this::style5).group("style5");
+    private final EnumSetting<Style5KillEffect.Mode> style5Mode = settings().in(style5Group)
+        .enumValue("style5mode", Style5KillEffect.Mode.class, Style5KillEffect.Mode.LIGHTNING);
+    private final Style5KillEffect style5Effect = new Style5KillEffect();
     private final GroupSetting effect = settings().when(this::style1).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
     private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
@@ -224,6 +229,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     private boolean souls() {
         return variant.value() == Variant.SOULS;
+    }
+
+    private boolean style5() {
+        return variant.value() == Variant.STYLE5;
     }
 
     /** Whether the kill or the totem mode is one of {@code modes}. */
@@ -321,6 +330,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         soulEffect.clear();
         style4.clear();
         style2Effect.clear();
+        style5Effect.clear();
         attacked.clear();
         attackedByFriends.clear();
         tracked.clear();
@@ -353,6 +363,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             spiritEffect.clear();
             style6Death.clear();
         }
+        if (!style5()) {
+            style5Effect.clear();
+        }
     }
 
     private void startStyle6Death(LivingEntity target) {
@@ -379,7 +392,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     @Override
     public void afterAttack(Entity target) {
-        if (spirit()) {
+        if (style5()) {
+            style5Effect.hit(target);
+        } else if (spirit()) {
             spiritEffect.attacked(target);
         } else if (!shatter() && !souls() && target instanceof LivingEntity) {
             attacked.put(target, System.currentTimeMillis());
@@ -400,6 +415,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
         if (souls()) {
             soulEffect.tick(minecraft);
+            return;
+        }
+        if (style5()) {
+            style5Effect.tick(minecraft, style5Mode.value());
             return;
         }
         ClientLevel level = minecraft.level;
@@ -525,6 +544,12 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         if (souls()) {
+            return;
+        }
+        if (style5()) {
+            if (!style5Effect.isEmpty()) {
+                style5Effect.render(context, Minecraft.getInstance().gameRenderer.getMainCamera(), theme.accent());
+            }
             return;
         }
         if (!style2Effect.isEmpty()) {
