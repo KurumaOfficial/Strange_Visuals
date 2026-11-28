@@ -82,11 +82,11 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
     private static final long DESCRIPTION_NS = 220_000_000L;
     /** The client's mark and name at the left end of the bottom row, under the first column. */
     private static final int BRAND_WIDTH = COLUMN_WIDTH;
-    /** Room the bottom part needs: the search and the four page buttons beside it, the brand at each side. */
-    private static final int BOTTOM_WIDTH = SEARCH_WIDTH + 4 * (CHIP_WIDTH + CHIP_GAP) + 2 * (BRAND_WIDTH + 8);
+    /** Room the bottom part needs: the search and the five page buttons beside it, the brand at each side. */
+    private static final int BOTTOM_WIDTH = SEARCH_WIDTH + 5 * (CHIP_WIDTH + CHIP_GAP) + 2 * (BRAND_WIDTH + 8);
 
     private enum Page {
-        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ITEMS("items");
+        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ACTIVITY("activity"), ITEMS("items");
 
         private final String key;
 
@@ -96,7 +96,7 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
     }
 
     /** The page buttons beside the search, left to right; {@code null} is the HUD editor. */
-    private static final Page[] CHIPS = {Page.THEMES, Page.FRIENDS, Page.CONFIGS, null};
+    private static final Page[] CHIPS = {Page.THEMES, Page.FRIENDS, Page.CONFIGS, Page.ACTIVITY, null};
 
     private static final class Entry {
         final Feature feature;
@@ -158,6 +158,7 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
     private final String widgetPrefix;
     private final Field search = new Field(ignored -> true, 48);
     private final NamesPage friends;
+    private final ActivityPage activity;
     private final NamesPage profiles;
     private final ThemesPage themes;
     private final List<Column> columns = new ArrayList<>();
@@ -196,6 +197,8 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
         this.transfer = context.services().require(FeatureTransfer.class);
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
         this.themes = new ThemesPage(this, context, this);
         List<FeatureCategory> kinds = new ArrayList<>();
@@ -558,6 +561,9 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
             contentHeight = names.draw(paint, left, top, pointerX, pointerY);
         } else if (page == Page.ITEMS) {
             contentHeight = items.draw(paint, left, top, clipTop, clipBottom - clipTop, pointerX, pointerY);
+        } else if (page == Page.ACTIVITY) {
+            activity.draw(paint, x + 8, clipTop, PAGE_WIDTH - 16, clipBottom - clipTop, pointerX, pointerY, 7);
+            contentHeight = 0;
         } else {
             contentHeight = themes.draw(paint, left, top, clipTop, clipBottom, pointerX, pointerY);
         }
@@ -696,6 +702,8 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
             if (items.click(x, y, left, pageTop(), button)) {
                 show(Page.FEATURES);
             }
+        } else if (page == Page.ACTIVITY) {
+            return;
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && x >= left && x < left + ThemesPage.CARD_WIDTH) {
             themes.choose(y - pageTop());
         }
@@ -896,6 +904,9 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
             }
             contentScroll = 0;
             page = target;
+            if (target == Page.ACTIVITY) {
+                activity.open();
+            }
         }
     }
 
@@ -972,6 +983,7 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
             case "configs" -> Page.CONFIGS;
+            case "activity" -> Page.ACTIVITY;
             default -> Page.FEATURES;
         };
         search.text(state.searchQuery() == null ? "" : state.searchQuery());

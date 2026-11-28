@@ -76,6 +76,10 @@ public final class HudElements {
     public static final HudElementType<KeystrokesView> KEYSTROKES =
         new HudElementType<>("keystrokes", KeystrokesView.class, 10, 200);
 
+    /** The player's face, name and role (ADR-0239). */
+    public static final HudElementType<PlayerBadgeView> PLAYER_BADGE =
+        new HudElementType<>("playerbadge", PlayerBadgeView.class, 10, 74);
+
     /**
      * Placed by its renderer at the top centre, at 0.08 of the screen's height, over the other
      * elements while it shows (ADR-0187).

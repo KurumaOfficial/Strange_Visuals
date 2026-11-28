@@ -31,5 +31,6 @@
   "style.gui.style2_new.desc": "A panel per category, the settings open inside the panel",
   "gui.style2.hud": "HUD",
   "gui.style2.hint_search": "TAB or Ctrl+F - search",
-  "gui.style2.hint_switch": "Ctrl+Left/Right - switch GUI"
+  "gui.style2.hint_switch": "Ctrl+Left/Right - switch GUI",
+  "gui.style2.activity": "Activity"
 }

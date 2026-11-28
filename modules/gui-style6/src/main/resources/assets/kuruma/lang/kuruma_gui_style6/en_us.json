@@ -71,5 +71,6 @@
   "gui.style6.keys.add.placeholder": "Type a name",
   "gui.style6.keys.welcome.title": "Keyboard shortcuts",
   "gui.style6.keys.welcome.body": "Select a key or mouse button to edit its assignment. Quick bind captures a key before you choose a %s feature.",
-  "gui.style6.bindshared": "Also on this key: %s - they act together"
+  "gui.style6.bindshared": "Also on this key: %s - they act together",
+  "gui.style6.activity": "Activity"
 }

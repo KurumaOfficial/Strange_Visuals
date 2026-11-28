@@ -798,5 +798,16 @@
   "setting.keystrokes.space.name": "Space bar",
   "setting.keystrokes.space.desc": "Show the space bar",
   "setting.keystrokes.scale.name": "Scale",
-  "setting.keystrokes.scale.desc": "Size of the element"
+  "setting.keystrokes.scale.desc": "Size of the element",
+  "feature.playerbadge.name": "Player Badge",
+  "feature.playerbadge.desc": "Your face, name and role in one card",
+  "setting.playerbadge.avatar.name": "Avatar",
+  "setting.playerbadge.avatar.desc": "Show the face of your own skin",
+  "setting.playerbadge.name.name": "Name",
+  "setting.playerbadge.name.desc": "Show your name; the alias while Name Protect is on",
+  "setting.playerbadge.role.name": "Role",
+  "setting.playerbadge.role.desc": "Show your role. Roles are fixed when the mod is built; everyone else is a user",
+  "setting.playerbadge.rolecolor.name": "Role colour",
+  "setting.playerbadge.rolecolor.desc": "Colour the role with the colour the build gave it",
+  "hud.playerbadge.user": "User"
 }

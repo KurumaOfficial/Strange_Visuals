@@ -11,6 +11,7 @@ import dev.kuruma.api.hud.NotificationsView;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.hud.KillStreakCard;
+import dev.kuruma.render.hud.PlayerBadgeCard;
 import dev.kuruma.render.hud.NoticeIsland;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,6 +54,7 @@ final class Style1HudStyle implements HudStyle {
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
         put(map, HudElements.SATURATION, new SaturationRenderer());
         put(map, HudElements.KILL_STREAK, new KillStreakCard(theme, layout.look));
+        put(map, HudElements.PLAYER_BADGE, new PlayerBadgeCard(theme, layout.look));
         // Each layout's own; the parity gate reads every arm as one layout (ADR-0145).
         switch (layout) {
             case STYLE1 -> {

@@ -798,5 +798,16 @@
   "setting.keystrokes.space.name": "Пробел",
   "setting.keystrokes.space.desc": "Показывать пробел",
   "setting.keystrokes.scale.name": "Масштаб",
-  "setting.keystrokes.scale.desc": "Размер элемента"
+  "setting.keystrokes.scale.desc": "Размер элемента",
+  "feature.playerbadge.name": "Значок игрока",
+  "feature.playerbadge.desc": "Ваше лицо, ник и роль в одной карточке",
+  "setting.playerbadge.avatar.name": "Аватар",
+  "setting.playerbadge.avatar.desc": "Показывать лицо вашего скина",
+  "setting.playerbadge.name.name": "Ник",
+  "setting.playerbadge.name.desc": "Показывать ник; псевдоним, пока включена защита ника",
+  "setting.playerbadge.role.name": "Роль",
+  "setting.playerbadge.role.desc": "Показывать роль. Роли задаются при сборке мода; остальные игроки — пользователи",
+  "setting.playerbadge.rolecolor.name": "Цвет роли",
+  "setting.playerbadge.rolecolor.desc": "Красить роль цветом, который задан при сборке",
+  "hud.playerbadge.user": "Пользователь"
 }

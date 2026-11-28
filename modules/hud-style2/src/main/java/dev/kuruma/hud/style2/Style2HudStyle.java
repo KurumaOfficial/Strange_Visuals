@@ -51,6 +51,8 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(kit));
         put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(kit.theme(),
             dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.PLAYER_BADGE, new dev.kuruma.render.hud.PlayerBadgeCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style2ItemDecorator(kit);
     }
