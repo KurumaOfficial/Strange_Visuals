@@ -133,6 +133,7 @@ SOFTWARE.
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/fonts/style6_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081. Набор значков локальных меток во всех раскладках, ADR-0163 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style6_gui_icons.ttf` | Ветка референсов, `_pulse2_ref/assets/pulse/font/pulse-gui-icons.ttf` (Pulse 2.0 «Aethereal»), побайтно | Не указаны (шрифт значков Pulse) | Набор значков интерфейса 2.0 (184 глифа U+E000–E0B7) для дока стиля 6: страницы, поиск, клавиша, корзина; ADR-0199 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style6/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style6/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081. Указатель карточки метки в дизайне Pulse, ADR-0163 |
 
@@ -178,6 +179,16 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/emote/icon/*.png` (14), `textures/emote/prop/*.png` (2) | Там же, поля `icon_base64` и `props[].texture`, побайтно (декодирование base64) | Не указаны | Значки колеса и текстуры реквизита, ADR-0183 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/sounds/emote/{mog,nowkie}.ogg` | Там же, поле `audio_base64` (MP3), перекодировано ffmpeg в Ogg Vorbis `-q:a 8` | Не указаны | Музыка двух эмоций, ADR-0183 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/graffiti/*/*.png` (21 граффити, 99 кадров), `graffiti/index.json` | Там же, `assets/pulse/cache/graffiti_bundle.json`, поле `image_base64` (PNG и WebP): кадры декодированы, обрезаны по альфе > 8 и уменьшены до 256 по длинной стороне, как это делает Pulse при загрузке | Не указаны | Граффити, ADR-0184 |
+
+### Pulse 2.0 «Aethereal» (Minecraft 26.3)
+
+Снимок `_pulse2_ref` ветки референсов (`8ed9a814`): мод из архива владельца, классы декомпилированы,
+ассеты как в jar; лицензия в `fabric.mod.json` не указана. Берутся поведение, формулы и ассеты по
+правилу владельца об ассетах референсов (2026-11-23, подтверждено 2026-11-28), код классов не берётся.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_progress_ring.fsh` | Ветка референсов, `_pulse2_ref/assets/pulse/shaders/fragment/progress_ring.fsh`: код без изменений, кроме входов: униформы перенесены в атрибуты вершины, пиксели считаются из производной позиции; комментарии переведены. Вывод совпадает с эталоном до 1,25·10⁻⁶ на канал (`tools/verify/style6_ring_port_check.py`, ADR-0196) | Не указаны (снимок Pulse 2.0) | Правило владельца об ассетах референсов. Кольцо «Прогресса использования» стиля 6, ADR-0196 |
 
 ## Rain Visuals
 

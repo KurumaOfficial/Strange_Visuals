@@ -74,8 +74,9 @@ public enum SurfaceLook {
     public FontFamily font(FontFamily nativeFont) {
         if (this == STYLE6) {
             // Style 6 sets everything in SF Pro Display: its regular face for regular text, medium otherwise.
+            boolean icons = nativeFont == FontFamily.STYLE6_ICONS || nativeFont == FontFamily.STYLE6_GUI_ICONS;
             return nativeFont == FontFamily.INTER ? FontFamily.SF_PRO_REGULAR
-                : nativeFont == FontFamily.STYLE6_ICONS ? nativeFont : FontFamily.SF_PRO_MEDIUM;
+                : icons ? nativeFont : FontFamily.SF_PRO_MEDIUM;
         }
         return this == STYLE2 && nativeFont == FontFamily.INTER ? FontFamily.INTER_MEDIUM : nativeFont;
     }

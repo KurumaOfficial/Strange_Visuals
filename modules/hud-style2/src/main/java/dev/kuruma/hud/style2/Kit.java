@@ -309,6 +309,22 @@ final class Kit {
         return result + "...";
     }
 
+    /**
+     * The reference's ring of dots: round dots 0.92 of the ring's width across, along its middle line,
+     * from the top clockwise to {@code end} of the way round, at least six and 72 for a full turn.
+     */
+    static void dotArc(GuiGraphics graphics, float cx, float cy, float outer, float inner, float end, int color) {
+        int steps = Math.max(6, (int) (72 * end));
+        float dot = (outer - inner) * 0.92f;
+        float middle = (outer + inner) / 2;
+        for (int i = 0; i <= steps; i++) {
+            double angle = -Math.PI / 2 + end * (i / (float) steps) * Math.PI * 2;
+            float dotX = cx + (float) Math.cos(angle) * middle - dot / 2;
+            float dotY = cy + (float) Math.sin(angle) * middle - dot / 2;
+            round(graphics, dotX, dotY, dot, dot, dot / 2, color);
+        }
+    }
+
     /** An item drawn at {@code scale} with its top left corner at the given point. */
     static void item(GuiGraphics graphics, ItemStack stack, float x, float y, float scale) {
         if (stack == null || stack.isEmpty()) {
