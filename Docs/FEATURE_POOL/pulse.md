@@ -28,6 +28,7 @@
 | TargetESP | `TargetRenderFeature`, `STYLE6` | Призраки, круг, квадрат, орбита, кольца и ленты. [ADR-0120](../ADR/0120-pulse-target-esp.md) |
 | HitCounter, LowHp, TotemBar | Общие элементы HUD | [ADR-0115](../ADR/0115-shared-combat-status-hud.md) |
 | Нимб и экран клавиш | Общая косметика ESC, экран клавиш Dock и ESC | [Нимб](../ADR/0091-halo-cosmetic.md) · [Клавиши](../ADR/0114-style6-key-manager.md) |
+| Косметика `features/cosmetic` (модели GeckoLib) и набор Halloween | `ModelCosmeticsFeature` (`cosmeticmodels`) и свой загрузчик Bedrock `features-visuals/bedrock`: 84 модели бандла — 25 шапок, 20 крыльев, 24 питомца, 15 на спину, из них 21 модель Halloween — в общей косметике ESC, по одной на слот, только на своём игроке | Анимации по состояниям, кадры текстуры. Ключи без режима сглаживаются как у Pulse, `easing` читается. Плащи-картинки бандла и граффити не перенесены. [ADR-0174](../ADR/0174-bedrock-model-cosmetics.md) · [0175](../ADR/0175-bedrock-geometry.md) · [0176](../ADR/0176-bedrock-animations.md) · [0177](../ADR/0177-bedrock-model-rendering.md) |
 | HitBubble, HitboxCustomizer, RenderTweaks | `HitBubblesFeature`, `HitboxesFeature`, `NoRenderFeature` | Текстуры пузырей, углы и заливка, чёрные сердца. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | TabCustomizer, ChatHelper, FreeLook | Общие функции | Подсветка себя и друзей, головы, режимы пинга, сортировка, исправление раскладки команды, удержание и переключение. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
@@ -64,7 +65,7 @@
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
 | Остров Music | медиа | решение по SMTC |
 | Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |
-| Косметика GeckoLib, эмоции BOBJ, граффити; набор Halloween (крылья, питомцы, шапки, граффити, рюкзаки) | косметика и эмоции | `Cosmetics`, `playeranimations`; граффити только локально |
+| Эмоции BOBJ, граффити (в том числе «Призрак» Halloween), плащи-картинки бандла | эмоции, граффити, плащи | `playeranimations`, `Cosmetics`; граффити только локально |
 
 ## Вне объёма
 
