@@ -28,7 +28,9 @@ Better Animations Strange 2.0 (`anim/Animations`, `ui/Spring`, `mixin/HandledScr
    `containerRemoved` и `slotBurst` (по умолчанию ничего не делают). Состояние — в
    `InventoryItemMotion` (пружина `opening`, удержание закрытия, доля вспышки), новый экран
    начинает раскрытие с нуля.
-3. `AbstractContainerScreenMixin`: масштаб на `renderContents` HEAD/RETURN, удержание `onClose`,
+3. `AbstractContainerScreenMixin`: один масштаб за кадр вокруг `renderBg` (картинка контейнера
+   внутри `renderBackground`; затемнение и размытие за ним не масштабируются) и
+   `renderContents` HEAD/RETURN, удержание `onClose`,
    сброс на `removed`, вспышка после `renderSlot`. Закрытие сервером (`setScreen(null)` без
    `onClose`) не анимируется — как у Strange.
 4. Рисование: `Draw.radialGlow` — новый режим `MODE_RADIAL` общего шейдера фигур
