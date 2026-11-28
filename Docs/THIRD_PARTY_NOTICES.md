@@ -175,6 +175,8 @@ SOFTWARE.
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/textures/hud/island/{connected,offline}.png` | Ветка референсов, `_linken_ref/linkenvisuals-2.0/src/main/resources/assets/linkenvisuals/fonts/iconsnew.{json,png}`, глифы «O» и «I», выведены из MTSDF-атласа в PNG 128 px скриптом `tools/icons/island_icons.py` | Linken, все права защищены | Владелец разрешил брать ассеты эталонов, риск принят им. Значки соединения динамического острова, ADR-0186 |
 | `modules/render/src/main/resources/assets/kuruma/textures/hud/killstreak/sword.png` | Там же, `assets/linkenvisuals/textures/gui/modules/sword.png`, побайтно | Linken, все права защищены | То же решение. Меч карточки серии убийств, ADR-0187 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/background.png` | Там же, `assets/linkenvisuals/mainmenu/bg-tower.png`, побайтно | Linken, все права защищены | То же решение. Фон главного меню стиля 5, ADR-0188 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style5/icons/{players,person,gear,power}.png` | Там же, `fonts/icons2.{json,png}`, глифы «C», «A», «B», «D», выведены из MTSDF-атласа скриптом `tools/icons/island_icons.py` | Linken, все права защищены | То же решение. Значки кнопок стартовых экранов стиля 5, ADR-0188 |
 | `modules/hooks/src/main/resources/assets/kuruma/sounds/killstreak/{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg` | Там же, `assets/linkenvisuals/sounds/dota_{double_kill,triple_kill,mega_kill,monster_kill,rampage}.ogg`, побайтно | Голосовые реплики игры Dota 2 (© Valve Corporation) в составе Linken; отдельной лицензии в снимке нет | То же решение владельца, риск принят им. Озвучка уровней серии убийств, ADR-0187 |
 
 ## Mio

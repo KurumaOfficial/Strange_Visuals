@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Draws the dynamic island's two connection icons from style 5's icon font (ADR-0186).
+"""Draws style 5's icons from its icon fonts: the dynamic island's connection (ADR-0186) and the
+start screens' buttons (ADR-0188).
 
 Style 5 shows the connection right of its island with two glyphs of its multi-channel distance
 field font `iconsnew`: "O" (a signal: a dot and two arcs) while the latency is good, "I" (an
-aeroplane) otherwise. They are taken as pictures, as the owner allows for the references' assets
+aeroplane) otherwise. Its main and pause menus take two people, a person, a gear and a power sign
+from `icons2` ("C", "A", "B", "D"). They are taken as pictures, as the owner allows for the references' assets
 (Docs/THIRD_PARTY_NOTICES.md). Each glyph is resolved from the atlas at 128 pixels over the plane
 box from -0.08 to 1.08 of its em: the median of the three channels is the signed distance, its
 range in output pixels is the atlas range scaled by the output size, white with that coverage.
 
-    python3 tools/icons/island_icons.py REFERENCES_DIR OUT_DIR
+    python3 tools/icons/island_icons.py REFERENCES_DIR ISLAND_OUT_DIR [MENU_OUT_DIR]
 """
 import json
 import sys
@@ -18,8 +20,9 @@ from PIL import Image
 
 SIZE = 128
 LOW, HIGH = -0.08, 1.08
-GLYPHS = {"connected": "O", "offline": "I"}
-FONT = "_linken_ref/linkenvisuals-2.0/src/main/resources/assets/linkenvisuals/fonts/iconsnew"
+FONTS = "_linken_ref/linkenvisuals-2.0/src/main/resources/assets/linkenvisuals/fonts/"
+ISLAND = ("iconsnew", {"connected": "O", "offline": "I"})
+MENU = ("icons2", {"players": "C", "person": "A", "gear": "B", "power": "D"})
 
 
 def sample(pixels, width, height, x, y):
@@ -66,13 +69,19 @@ def draw(atlas, meta, glyph):
     return out
 
 
-def main():
-    refs, target = Path(sys.argv[1]), Path(sys.argv[2])
-    meta = json.loads((refs / (FONT + ".json")).read_text(encoding="utf-8"))
-    atlas = Image.open(refs / (FONT + ".png")).convert("RGB")
+def render(refs, font, glyphs, target):
+    meta = json.loads((refs / (FONTS + font + ".json")).read_text(encoding="utf-8"))
+    atlas = Image.open(refs / (FONTS + font + ".png")).convert("RGB")
     target.mkdir(parents=True, exist_ok=True)
-    for name, glyph in GLYPHS.items():
+    for name, glyph in glyphs.items():
         draw(atlas, meta, glyph).save(target / (name + ".png"), optimize=True)
+
+
+def main():
+    refs = Path(sys.argv[1])
+    render(refs, *ISLAND, Path(sys.argv[2]))
+    if len(sys.argv) > 3:
+        render(refs, *MENU, Path(sys.argv[3]))
 
 
 if __name__ == "__main__":
