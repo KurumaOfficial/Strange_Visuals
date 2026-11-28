@@ -1,5 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.InterfaceMotion;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
@@ -20,7 +22,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Container screen hooks: the hovered item's preview (ShulkerPreview).
+ * Container screen hooks: the hovered item's preview (ShulkerPreview) and the item highlights under
+ * the items the slots draw.
  */
 @Mixin(AbstractContainerScreen.class)
 abstract class AbstractContainerScreenMixin {
@@ -50,6 +53,23 @@ abstract class AbstractContainerScreenMixin {
     private void kuruma$slotScale(GuiGraphics graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         kuruma$slotScaled = kuruma$inventoryMotion != null
             && kuruma$inventoryMotion.pushInventoryItem(graphics.pose(), slot.index, slot.x + 8.0f, slot.y + 8.0f);
+    }
+
+    /** The tint goes under the stack the slot really shows: a drag's preview or a split half too. */
+    @WrapOperation(method = "renderSlot", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;III)V"))
+    private void kuruma$highlightItem(GuiGraphics graphics, ItemStack stack, int x, int y, int seed,
+                                      Operation<Void> original) {
+        RuntimeBridge.highlightSlotItem(graphics, stack, x, y);
+        original.call(graphics, stack, x, y, seed);
+    }
+
+    @WrapOperation(method = "renderSlot", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphics;renderFakeItem(Lnet/minecraft/world/item/ItemStack;III)V"))
+    private void kuruma$highlightFakeItem(GuiGraphics graphics, ItemStack stack, int x, int y, int seed,
+                                          Operation<Void> original) {
+        RuntimeBridge.highlightSlotItem(graphics, stack, x, y);
+        original.call(graphics, stack, x, y, seed);
     }
 
     @Inject(method = "renderSlot", at = @At("RETURN"))

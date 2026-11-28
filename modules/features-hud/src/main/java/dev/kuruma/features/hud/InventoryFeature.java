@@ -1,11 +1,14 @@
 package dev.kuruma.features.hud;
 
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.hud.InventoryView;
+import dev.kuruma.api.hud.ItemHighlightView;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
@@ -16,7 +19,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** The reference's Inventory: the main inventory's 27 slots in a panel. */
+/**
+ * The reference's Inventory: the main inventory's 27 slots in a panel, tinted with the hot bar's
+ * item highlights (ADR-0160).
+ */
 public final class InventoryFeature extends Feature implements InventoryView {
 
     /** The main inventory starts after the nine hotbar slots. */
@@ -33,6 +39,7 @@ public final class InventoryFeature extends Feature implements InventoryView {
     private final HudIconStyle icons;
     private StyleService styles;
     private LocalizationService lang;
+    private Overrides overrides;
 
     public InventoryFeature(HudIconStyle icons) {
         super("inventory", FeatureCategory.HUD);
@@ -51,6 +58,7 @@ public final class InventoryFeature extends Feature implements InventoryView {
 
     @Override
     public void onEnable(ServiceRegistry services) {
+        overrides = services.require(Overrides.class);
         services.require(Hud.class).show(HudElements.INVENTORY, this);
     }
 
@@ -92,6 +100,12 @@ public final class InventoryFeature extends Feature implements InventoryView {
     @Override
     public float style6Scale() {
         return style6Scale.get();
+    }
+
+    @Override
+    public ItemHighlightView highlights() {
+        ItemHighlightView highlights = overrides == null ? null : overrides.get(OverrideSlots.ITEM_HIGHLIGHTS);
+        return highlights == null ? ItemHighlightView.NONE : highlights;
     }
 
     @Override

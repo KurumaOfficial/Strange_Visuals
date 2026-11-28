@@ -1,5 +1,6 @@
 package dev.kuruma.api.client;
 
+import dev.kuruma.api.hud.ItemHighlightView;
 import java.util.Set;
 
 /** Every vanilla value a feature can take over. */
@@ -35,6 +36,12 @@ public final class OverrideSlots {
         new OverrideSlot<>("camera_placement", CameraPlacement.class);
     /** A visual sway of the view and hands behind camera turns (SmoothCamera). */
     public static final OverrideSlot<ViewSway> VIEW_SWAY = new OverrideSlot<>("view_sway", ViewSway.class);
+    /**
+     * The item tints the hot bar's highlights set, drawn under the items of open container screens
+     * too (ADR-0160); none while the hot bar is off.
+     */
+    public static final OverrideSlot<ItemHighlightView> ITEM_HIGHLIGHTS =
+        new OverrideSlot<>("item_highlights", ItemHighlightView.class);
     /** A preview of hovered items in container screens instead of their tooltip (ShulkerPreview). */
     public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
     /** Drawn over every open screen (CursorParticles). */

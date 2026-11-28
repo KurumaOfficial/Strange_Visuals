@@ -43,7 +43,7 @@
 | HitBubbles | `HitBubblesFeature` | вид Rain |
 | HitParticles | `HitParticlesFeature` | режимы «Взрыв/Отскоки», 9 типов Rain, гравитация |
 | HitColor | `HitColorFeature` | «Плавность» |
-| ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Вид в открытом инвентаре подлежит сверке |
+| ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
 | JumpCircle | `JumpCirclesFeature` (размер, время, появление, уход) | вид Rain |
 | NameTags | `NameTagsFeature` | тени текста |

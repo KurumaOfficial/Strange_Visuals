@@ -60,6 +60,8 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
             y -= TITLE;
         }
         boolean empty = true;
+        var highlights = view.highlights();
+        long millis = System.currentTimeMillis();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 float slotX = x + 5 + column * 17;
@@ -68,7 +70,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
                 var stack = view.stack(row * 9 + column);
                 if (!stack.isEmpty()) {
                     empty = false;
-                    Kit.itemWithOverlay(graphics, stack, (int) slotX, (int) slotY);
+                    Kit.highlightedItem(graphics, highlights, stack, (int) slotX, (int) slotY, false, opacity, millis);
                 }
             }
         }

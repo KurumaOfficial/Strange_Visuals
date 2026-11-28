@@ -7,8 +7,8 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Draw;
 import java.util.Locale;
 import net.minecraft.client.AttackIndicatorStatus;
-import dev.kuruma.render.hud.HotbarHighlight;
 import dev.kuruma.render.hud.HotbarSelection;
+import dev.kuruma.render.hud.SlotHighlight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -91,15 +91,17 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
                 int x = centerX - 90 + i * 20 + 2;
                 int y = height - 19;
                 ItemStack stack = view.slot(i);
+                SlotHighlight.under(graphics, view, stack, x, y, opacity, millis);
                 graphics.renderItem(stack, x, y);
+                SlotHighlight.over(graphics, view, stack, x, y, millis);
                 graphics.renderItemDecorations(minecraft.font, stack, x, y);
-                HotbarHighlight.draw(graphics, view, stack, x, y, millis);
             }
             if (!offhand.isEmpty()) {
                 int x = centerX - 91 + (int) offhandX + 3;
+                SlotHighlight.under(graphics, view, offhand, x, height - 19, opacity, millis);
                 graphics.renderItem(offhand, x, height - 19);
+                SlotHighlight.over(graphics, view, offhand, x, height - 19, millis);
                 graphics.renderItemDecorations(minecraft.font, offhand, x, height - 19);
-                HotbarHighlight.draw(graphics, view, offhand, x, height - 19, millis);
             }
             if (view.showBinds()) {
                 graphics.nextStratum();

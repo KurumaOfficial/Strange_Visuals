@@ -3,7 +3,6 @@ package dev.kuruma.hud.style2;
 import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.render.hud.HotBarRenderer;
-import dev.kuruma.render.hud.HotbarHighlight;
 import dev.kuruma.render.hud.HotbarSelection;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
@@ -64,8 +63,7 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
             var stack = view.slot(i);
             int itemX = centerX - 90 + i * 20 + 2;
             int itemY = screenHeight - 19 - lift;
-            Kit.itemWithOverlay(graphics, stack, itemX, itemY);
-            HotbarHighlight.draw(graphics, view, stack, itemX, itemY, millis);
+            Kit.highlightedItem(graphics, view, stack, itemX, itemY, true, opacity, millis);
             if (view.showBinds()) {
                 // The slot's key in the corner, as the hot bar element asks (ADR-0026).
                 String bind = view.bind(i);
@@ -80,8 +78,7 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
             // The offhand sits on the side of the arm that does not hold the main hand.
             int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
             kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
-            Kit.itemWithOverlay(graphics, offhand, itemX, screenHeight - 19);
-            HotbarHighlight.draw(graphics, view, offhand, itemX, screenHeight - 19, millis);
+            Kit.highlightedItem(graphics, view, offhand, itemX, screenHeight - 19, true, opacity, millis);
         }
         if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
             float cooldown = minecraft.player.getAttackStrengthScale(0);

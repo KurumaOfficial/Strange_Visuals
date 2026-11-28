@@ -6,6 +6,7 @@ import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.ItemHighlightView;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
@@ -13,6 +14,7 @@ import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.Style5HudPanel;
 import dev.kuruma.render.SurfaceLook;
+import dev.kuruma.render.hud.SlotHighlight;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
@@ -319,12 +321,21 @@ final class Kit {
         graphics.pose().popMatrix();
     }
 
-    /** An item at whole units with its count and durability, as the reference's drawItem and overlay. */
-    static void itemWithOverlay(GuiGraphics graphics, ItemStack stack, int x, int y) {
+    /**
+     * An item at whole units with its count and durability, as the reference's drawItem and overlay,
+     * and the item highlights in their layers: the tint under the item, the hot bar's pulse over it
+     * when {@code pulse}, then the count, durability and cooldown.
+     */
+    static void highlightedItem(GuiGraphics graphics, ItemHighlightView highlights, ItemStack stack, int x, int y,
+                                boolean pulse, float opacity, long millis) {
         if (stack == null || stack.isEmpty()) {
             return;
         }
+        SlotHighlight.under(graphics, highlights, stack, x, y, opacity, millis);
         graphics.renderItem(stack, x, y);
+        if (pulse) {
+            SlotHighlight.over(graphics, highlights, stack, x, y, millis);
+        }
         graphics.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x, y);
     }
 
