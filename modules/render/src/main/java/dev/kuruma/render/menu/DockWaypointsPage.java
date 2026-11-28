@@ -4,7 +4,12 @@ import dev.kuruma.api.client.LocalWaypoints;
 import dev.kuruma.api.client.LocalWaypoints.Entry;
 import dev.kuruma.api.client.LocalWaypoints.Result;
 import dev.kuruma.api.client.LocalWaypoints.Scope;
+import dev.kuruma.api.client.WaypointIcon;
 import dev.kuruma.api.gui.GuiThemeContext;
+import dev.kuruma.render.Draw;
+import dev.kuruma.render.FontFamily;
+import dev.kuruma.render.Fonts;
+import dev.kuruma.render.WaypointMarks;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -13,7 +18,11 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
-/** The dock's waypoint list and editor. GPS owns the points and their visibility in the world. */
+/**
+ * The dock's waypoint list and editor. GPS owns the points and their visibility in the world. The
+ * editor picks a point's symbol from the shared set or none; a new point starts with the house, as
+ * the source's editor does.
+ */
 final class DockWaypointsPage {
 
     private static final float LIST_WIDTH = 115.5f;
@@ -23,6 +32,13 @@ final class DockWaypointsPage {
     private static final float LIST_TOP = 24;
     private static final float LABEL = 7;
     private static final float BUTTON = 18;
+    private static final float ICONS_TOP = 122;
+    private static final float ICON_GAP = 3;
+    private static final float ICON_GLYPH = 9;
+    private static final float ICON_BUTTON = 16;
+    private static final float ACTIONS_TOP = 144;
+    private static final float EDITOR_HEIGHT = 184;
+    private static final WaypointIcon[] ICONS = WaypointIcon.values();
     private static final IntPredicate NUMBER = character -> "0123456789.+-Ee".indexOf(character) >= 0;
 
     private final GuiThemeContext context;
@@ -42,6 +58,9 @@ final class DockWaypointsPage {
     private Vec3 originalPosition;
     private boolean creating;
     private boolean visible;
+    private WaypointIcon icon;
+    private float iconsLeft;
+    private float iconSize;
     private float scroll;
     private String status;
 
@@ -96,6 +115,7 @@ final class DockWaypointsPage {
         color.edit.text(creating || selected.color() == null ? ""
             : String.format(Locale.ROOT, "#%06X", selected.color() & 0xFFFFFF));
         visible = creating || selected.visible();
+        icon = creating ? WaypointIcon.HOME : selected.icon();
         if (creating) {
             focused = name;
             name.edit.focus(true);
@@ -138,7 +158,12 @@ final class DockWaypointsPage {
                 : over ? paint.control() : paint.bg();
             paint.rect(left, rowY, LIST_WIDTH - 4, ENTRY_HEIGHT, 4, shade);
             int pointColor = point.color() == null ? paint.accent() : point.color();
-            paint.rect(left + 6, rowY + 8, 6, 6, 3, point.visible() ? pointColor : MenuPaint.alpha(pointColor, 96));
+            int mark = point.visible() ? pointColor : MenuPaint.alpha(pointColor, 96);
+            if (point.icon() == null) {
+                paint.rect(left + 6, rowY + 8, 6, 6, 3, mark);
+            } else {
+                glyph(paint, point.icon(), left + 9, rowY + 11, mark);
+            }
             int titleColor = point.visible() ? paint.text() : MenuPaint.alpha(paint.text(), 140);
             DockRows.middleMedium(paint, LABEL, DockRows.fit(paint, LABEL, point.name(), LIST_WIDTH - 24, true),
                 left + 17, rowY + 7, titleColor);
@@ -154,7 +179,7 @@ final class DockWaypointsPage {
     }
 
     private void drawEditor(MenuPaint paint, float left, float top, float width, double mx, double my) {
-        paint.panel(left, top, width, 170, 6, paint.bg());
+        paint.panel(left, top, width, EDITOR_HEIGHT, 6, paint.bg());
         float inset = left + 10;
         float editWidth = width - 20;
         DockRows.middleMedium(paint, 8, host.widgetText(creating ? "waypoints.new" : "waypoints.edit"),
@@ -167,12 +192,45 @@ final class DockWaypointsPage {
         color.draw(paint, host.widgetText("waypoints.color"), inset, top + 89, coordinateWidth + 15);
         button(paint, host.widgetText(visible ? "waypoints.shown" : "waypoints.hidden"), inset + coordinateWidth + 24, top + 100,
             editWidth - coordinateWidth - 24, mx, my);
-        button(paint, host.widgetText("waypoints.save"), inset, top + 128, 54, mx, my);
-        button(paint, host.widgetText(creating ? "waypoints.cancel" : "waypoints.remove"), inset + 60, top + 128, 56, mx, my);
+        drawIcons(paint, inset, top, editWidth, mx, my);
+        button(paint, host.widgetText("waypoints.save"), inset, top + ACTIONS_TOP, 54, mx, my);
+        button(paint, host.widgetText(creating ? "waypoints.cancel" : "waypoints.remove"), inset + 60, top + ACTIONS_TOP,
+            56, mx, my);
         if (status != null) {
             DockRows.middle(paint, LABEL, DockRows.fit(paint, LABEL, host.widgetText(status), editWidth),
-                inset, top + 157, MenuPaint.alpha(paint.text(), 185));
+                inset, top + ACTIONS_TOP + 29, MenuPaint.alpha(paint.text(), 185));
         }
+    }
+
+    /** The symbol row after its label: none first, then the shared set; the chosen one on the accent. */
+    private void drawIcons(MenuPaint paint, float inset, float top, float editWidth, double mx, double my) {
+        String label = host.widgetText("waypoints.icon");
+        float middle = top + ICONS_TOP + ICON_BUTTON / 2;
+        DockRows.middle(paint, LABEL, label, inset, middle, MenuPaint.alpha(paint.text(), 185));
+        iconsLeft = inset + paint.regularMeasure(LABEL, label) + 6;
+        iconSize = Math.min(ICON_BUTTON, (inset + editWidth - iconsLeft - ICONS.length * ICON_GAP) / (ICONS.length + 1));
+        float rowY = middle - iconSize / 2;
+        for (int index = 0; index <= ICONS.length; index++) {
+            float x = iconsLeft + index * (iconSize + ICON_GAP);
+            WaypointIcon choice = index == 0 ? null : ICONS[index - 1];
+            boolean over = Row.inside(mx, my, x, rowY, iconSize, iconSize);
+            int shade = choice == icon ? MenuPaint.alpha(paint.accent(), 110) : over ? MenuPaint.alpha(paint.accent(), 60)
+                : paint.control();
+            paint.rect(x, rowY, iconSize, iconSize, 3, shade);
+            if (choice == null) {
+                paint.rect(x + iconSize / 2 - 1.5f, rowY + iconSize / 2 - 1.5f, 3, 3, 1.5f, paint.text());
+            } else {
+                glyph(paint, choice, x + iconSize / 2, rowY + iconSize / 2, paint.text());
+            }
+        }
+    }
+
+    /** A symbol of the shared set centred on ({@code centreX}, {@code middle}). */
+    private static void glyph(MenuPaint paint, WaypointIcon choice, float centreX, float middle, int color) {
+        String glyph = WaypointMarks.glyph(choice);
+        Draw.text(paint.graphics(), FontFamily.STYLE6_ICONS, ICON_GLYPH, glyph,
+            centreX - Fonts.width(FontFamily.STYLE6_ICONS, ICON_GLYPH, glyph) / 2,
+            middle - Fonts.lineHeight(FontFamily.STYLE6_ICONS, ICON_GLYPH) / 2, color);
     }
 
     private static void centered(MenuPaint paint, String text, float left, float middle, float width) {
@@ -218,9 +276,16 @@ final class DockWaypointsPage {
         float inset = left + LIST_WIDTH + GAP + 10;
         float editWidth = width - LIST_WIDTH - GAP - 20;
         float coordinateWidth = (editWidth - 10) / 3;
-        if (Row.inside(mx, my, inset, top + 128, 54, BUTTON)) {
+        float iconsY = top + ICONS_TOP + ICON_BUTTON / 2 - iconSize / 2;
+        for (int index = 0; index <= ICONS.length; index++) {
+            if (Row.inside(mx, my, iconsLeft + index * (iconSize + ICON_GAP), iconsY, iconSize, iconSize)) {
+                icon = index == 0 ? null : ICONS[index - 1];
+                return;
+            }
+        }
+        if (Row.inside(mx, my, inset, top + ACTIONS_TOP, 54, BUTTON)) {
             save();
-        } else if (Row.inside(mx, my, inset + 60, top + 128, 56, BUTTON)) {
+        } else if (Row.inside(mx, my, inset + 60, top + ACTIONS_TOP, 56, BUTTON)) {
             if (!creating && !waypoints.remove(scope, selected)) {
                 refresh();
                 status = "waypoints.changed";
@@ -247,7 +312,7 @@ final class DockWaypointsPage {
                 return;
             }
             Integer tint = hex.isEmpty() ? null : 0xFF000000 | Integer.parseInt(hex.substring(1), 16);
-            var updated = new Entry(name.edit.text(), position, tint, visible);
+            var updated = new Entry(name.edit.text(), position, tint, visible, icon);
             Result result = waypoints.save(scope, selected, updated);
             if (result == Result.SAVED) {
                 open(updated);

@@ -347,6 +347,21 @@ public final class GpsFeature extends Feature implements GpsView {
     }
 
     @Override
+    public WaypointLook waypointLook() {
+        return waypoints.look();
+    }
+
+    @Override
+    public float waypointScale() {
+        return waypoints.scale();
+    }
+
+    @Override
+    public boolean placeWaypoint(WaypointHint point, Vector3f out) {
+        return waypoints.place(point, out, projection, partial());
+    }
+
+    @Override
     public boolean active() {
         return target != null && Minecraft.getInstance().player != null;
     }

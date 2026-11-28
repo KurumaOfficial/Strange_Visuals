@@ -79,6 +79,18 @@ public final class Style7Look {
             Style7RectElement.BLURRED | Style7RectElement.MIX_HUD, color, Float.floatToRawIntBits(bottom), 0);
     }
 
+    /**
+     * {@code BLURRED_RECT.drawPointer} at style 7's HUD mix: the box {@code height} tall, and under
+     * the middle of its bottom edge a pointer {@code pointerWidth} wide narrowing over
+     * {@code pointerHeight} along style 7's curve, in one shape.
+     */
+    public static void hudPointer(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                                  float pointerWidth, float pointerHeight, int color) {
+        submit(graphics, Style7Blur.request(), x, y, width, height + pointerHeight, radius,
+            ALL_CORNERS | Style7RectElement.POINTER, Style7RectElement.BLURRED | Style7RectElement.MIX_HUD, color,
+            Style7RectElement.pointerSize(pointerWidth, pointerHeight), 0);
+    }
+
     /** {@code BLURRED_RECT} at a full mix: style 7's dots, the colour alone. */
     public static void fullBlurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                                    int color) {

@@ -13,7 +13,9 @@
 //              a gradient to the second colour across, 16 for a gradient falling to black; plus
 //              32 for style 7's HUD mix of the blur (0.9), 64 for a full mix (1)
 //   Normal.y   the corners that take the radius in 127ths: 1 top-left, 2 top-right, 4 bottom-right,
-//              8 bottom-left; plus 16 when the others take a second radius, the second colour's bits
+//              8 bottom-left; plus 16 when the others take a second radius, the second colour's bits;
+//              plus 32 for a pointer under the bottom edge, its width (low half) and height (high half)
+//              in 128ths of a unit as the second colour's bits, the box's height taking it in
 //   Normal.z   the border width in 127ths of 12.7 units
 
 layout(std140) uniform DynamicTransforms {
@@ -46,6 +48,7 @@ flat out float rectMix;
 flat out int rectKind;
 flat out int rectBorder;
 flat out int rectGradient;
+flat out vec2 rectPointer;
 
 uint bitsOf(ivec2 shorts) {
     return uint(shorts.x & 0xFFFF) | uint(shorts.y & 0xFFFF) << 16;
@@ -74,4 +77,5 @@ void main() {
     int mixKind = (flags >> 5) & 3;
     rectMix = mixKind == 1 ? 0.9 : mixKind == 2 ? 1.0 : 0.95;
     rectBorderWidth = round(Normal.z * 127.0) * 0.1;
+    rectPointer = (corners & 32) != 0 ? vec2(float(second & 0xFFFFu), float(second >> 16)) / 128.0 : vec2(0.0);
 }

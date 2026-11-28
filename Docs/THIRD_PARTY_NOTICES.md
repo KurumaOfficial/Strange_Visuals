@@ -131,9 +131,9 @@ SOFTWARE.
 
 | Что | Источник | Права | Основание |
 |---|---|---|---|
-| `modules/render/src/main/resources/assets/kuruma/fonts/style6_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style6_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081. Набор значков локальных меток во всех раскладках, ADR-0163 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style6/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
-| `modules/render/src/main/resources/assets/kuruma/textures/style6/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081 |
+| `modules/render/src/main/resources/assets/kuruma/textures/style6/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081. Указатель карточки метки в дизайне Pulse, ADR-0163 |
 
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_regular.ttf` | Там же, `assets/pulse/font/SFPRODISPLAYREGULAR.ttf`, побайтно | © Apple Inc., лицензия Apple запрещает встраивание в программы | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст Pulse (ADR-0081) |
 | `modules/render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` | Там же, `assets/pulse/font/SFProDisplay-Medium-test.ttf`, побайтно (этот файл Pulse берёт для полужирного текста) | © Apple Inc., та же лицензия | То же решение владельца |
@@ -152,7 +152,7 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/fonts/style7/google_sans_regular.{json,png}` | Ветка референсов, `_rain_ref/RainVisuals/resurse/assets/rain/fonts/google_sans/google_sans_regular.{json,png}`, побайтно (атлас MTSDF msdf-atlas-gen) | Атлас — Rain (CC0-1.0); начертание Google Sans — © Google LLC, отдельной лицензии на встраивание в снимке нет | Владелец 2026-11-23 разрешил брать все шрифты и ассеты эталонов, риск принят им. Текст раскладки и дизайна Rain, ADR-0083 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/style7/google_sans_medium.{json,png}` | Там же, `google_sans_medium.{json,png}`, побайтно | То же | То же решение владельца |
 | `modules/render/src/main/resources/assets/kuruma/fonts/style7/google_sans_semi.{json,png}` | Там же, `google_sans_semi.{json,png}`, побайтно | То же | То же решение владельца |
-| `modules/render/src/main/resources/assets/kuruma/fonts/style7/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style7/icon.{json,png}`, `icon2.{json,png}` | Там же, `fonts/icons/icon.{json,png}`, `icon2.{json,png}`, побайтно | Rain (CC0-1.0) | Значки раскладки Rain, ADR-0083. Глифы `g` и `s` панели метки в дизайне Rain, ADR-0163 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style7/hue.png` | Там же, `textures/gui/hue.png`, побайтно | Rain (CC0-1.0) | Шкала оттенка выбора цвета Rain, ADR-0083 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/footprints/print.png` | Там же, `textures/world/traces/trail.png`, побайтно | Rain (CC0-1.0) | След функции «Следы», ADR-0086 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/style2/glow.png`) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов другого стиля |

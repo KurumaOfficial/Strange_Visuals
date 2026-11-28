@@ -74,7 +74,13 @@ final class GpsRendererOracleTest {
         private static String hints(List<?> list) {
             StringBuilder out = new StringBuilder("[");
             for (Object hint : list) {
-                out.append(OracleTrace.record((Record) hint)).append(' ');
+                // The six parts a hint had when the trace was recorded; the compass reads no others.
+                GpsView.WaypointHint point = (GpsView.WaypointHint) hint;
+                out.append("WaypointHint(").append(OracleTrace.word(point.heading())).append(' ')
+                    .append(OracleTrace.word(point.radius())).append(' ').append(OracleTrace.word(point.arrowColor()))
+                    .append(' ').append(OracleTrace.word(point.textColor())).append(' ')
+                    .append(OracleTrace.word(point.label())).append(' ').append(OracleTrace.word(point.shaded()))
+                    .append(") ");
             }
             return out.append(']').toString();
         }
@@ -198,7 +204,7 @@ final class GpsRendererOracleTest {
     void drawsTheGpsAsTheEarlierCodeDid() {
         OracleTrace trace = new OracleTrace();
         Recorder canvas = new Recorder(trace);
-        GpsRenderer renderer = new GpsRenderer(null);
+        GpsRenderer renderer = new GpsRenderer(null, dev.kuruma.render.SurfaceLook.STYLE1);
         SplittableRandom random = new SplittableRandom(21);
         Style2ShaderTheme[] themes = Style2ShaderTheme.values();
         for (int i = 0; i < 700; i++) {
@@ -230,7 +236,7 @@ final class GpsRendererOracleTest {
                 for (int k = random.nextInt(4); k >= 0; k--) {
                     hints.add(new GpsView.WaypointHint((float) random.nextDouble(-7, 7), (float) random.nextDouble(20, 120),
                         random.nextInt(), random.nextInt(), new String[] {"home", "A", "mine 2", "", "x"}[random.nextInt(5)],
-                        random.nextBoolean()));
+                        random.nextBoolean(), "", null, "", "", null));
                 }
                 view.waypoints = hints;
             }

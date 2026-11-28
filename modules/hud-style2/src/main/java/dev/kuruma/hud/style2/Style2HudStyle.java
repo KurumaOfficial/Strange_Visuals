@@ -38,7 +38,8 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.HOT_BAR, new HotBarRenderer(new Style2HotBarPaint(kit)));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(kit.theme()));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(kit));
-        put(map, HudElements.GPS, new GpsRenderer(kit));
+        put(map, HudElements.GPS, new GpsRenderer(kit, new dev.kuruma.render.WaypointMarks(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2)));
         put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(kit));
         put(map, HudElements.SATURATION, new SaturationRenderer(kit));
         put(map, HudElements.LOW_HP, new LowHpRenderer(kit));

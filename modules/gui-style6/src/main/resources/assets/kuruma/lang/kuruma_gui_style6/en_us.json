@@ -37,6 +37,7 @@
   "gui.style6.waypoints.edit": "Edit waypoint",
   "gui.style6.waypoints.name": "Name",
   "gui.style6.waypoints.color": "Color (#RRGGBB, optional)",
+  "gui.style6.waypoints.icon": "Icon",
   "gui.style6.waypoints.shown": "Marker visible",
   "gui.style6.waypoints.hidden": "Marker hidden",
   "gui.style6.waypoints.save": "Save",

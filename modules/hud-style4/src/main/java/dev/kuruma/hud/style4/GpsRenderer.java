@@ -7,6 +7,8 @@ import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.SurfaceLook;
+import dev.kuruma.render.WaypointMarks;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,6 +24,9 @@ import net.minecraft.client.gui.GuiGraphics;
  * the pin over the waypoint with the distance on a panel under it, or, while the waypoint is out of
  * view, a panel on the screen's edge with the pin, a thin divider and the distance; the pin takes
  * the chosen colour, or the shader theme's moving colour.
+ *
+ * <p>Named points show as arrows around the crosshair with their labels on panels in the compass
+ * look; the card and panel looks are drawn by {@link WaypointMarks} in the layout's design.
  */
 final class GpsRenderer implements HudRenderer<GpsView> {
 
@@ -34,9 +39,11 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     private static final float EDGE = 4;
 
     private final Look look;
+    private final WaypointMarks marks;
 
     GpsRenderer(Look look) {
         this.look = look;
+        this.marks = new WaypointMarks(look.theme, SurfaceLook.STYLE4);
     }
 
     @Override
@@ -52,6 +59,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
+        marks.draw(graphics, view, box.opacity());
         drawWaypoints(graphics, view, box.opacity());
         if (!view.active()) {
             return;
@@ -104,7 +112,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     private void drawWaypoints(GuiGraphics graphics, GpsView view, float opacity) {
         var points = view.waypoints();
-        if (points.isEmpty()) {
+        if (points.isEmpty() || view.waypointLook() != GpsView.WaypointLook.STYLE4) {
             return;
         }
         var minecraft = Minecraft.getInstance();

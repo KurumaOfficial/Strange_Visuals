@@ -2,6 +2,7 @@ package dev.kuruma.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,6 +11,8 @@ import com.google.gson.JsonParser;
 import dev.kuruma.api.client.LocalWaypoints.Entry;
 import dev.kuruma.api.client.LocalWaypoints.Result;
 import dev.kuruma.api.client.LocalWaypoints.Scope;
+import dev.kuruma.api.client.WaypointIcon;
+import dev.kuruma.api.hud.GpsView.WaypointLook;
 import dev.kuruma.api.setting.Settings;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -87,5 +90,71 @@ final class WaypointsTest {
         scope.set(null);
         assertEquals(Result.UNAVAILABLE, restored.save(overworld, null, home));
         assertTrue(restored.entries(overworld).isEmpty());
+    }
+
+    @Test
+    void keepsSymbolsWhileOlderAndUnknownEntriesReadWithoutOne() {
+        Scope overworld = new Scope("local:a", "minecraft:overworld");
+        JsonObject stored = JsonParser.parseString("""
+            {"entries":[
+              {"world":"local:a","dimension":"minecraft:overworld","name":"Old","x":1.0,"y":2.0,"z":3.0,"visible":true},
+              {"world":"local:a","dimension":"minecraft:overworld","name":"Base","x":4.0,"y":5.0,"z":6.0,
+               "visible":true,"icon":"shield"},
+              {"world":"local:a","dimension":"minecraft:overworld","name":"Odd","x":7.0,"y":8.0,"z":9.0,
+               "visible":false,"icon":"rocket"}
+            ]}
+            """).getAsJsonObject();
+        var store = new Waypoints(Settings.of("gps"), () -> overworld);
+        store.read(stored);
+        List<Entry> read = store.entries(overworld);
+        assertNull(read.get(0).icon());
+        assertEquals(WaypointIcon.SHIELD, read.get(1).icon());
+        assertNull(read.get(2).icon());
+
+        var renamed = new Entry("Keep", read.get(1).position(), 0xFF336699, true, WaypointIcon.DEATH);
+        assertEquals(Result.SAVED, store.save(overworld, read.get(1), renamed));
+        JsonObject saved = new JsonObject();
+        store.write(saved);
+        var entries = saved.getAsJsonArray("entries");
+        assertFalse(entries.get(0).getAsJsonObject().has("icon"));
+        assertEquals("death", entries.get(1).getAsJsonObject().get("icon").getAsString());
+        assertFalse(entries.get(2).getAsJsonObject().has("icon"));
+
+        var restored = new Waypoints(Settings.of("gps"), () -> overworld);
+        restored.read(saved);
+        assertEquals(renamed, restored.entries(overworld).get(1));
+        for (WaypointIcon icon : WaypointIcon.values()) {
+            assertEquals(icon, WaypointIcon.byId(icon.id()));
+        }
+    }
+
+    @Test
+    void looksDefaultToTheCompassAndPlacedLooksFadeNearThePoint() {
+        var waypoints = new Waypoints(Settings.of("gps"));
+        assertEquals(WaypointLook.STYLE4, waypoints.look());
+        assertEquals(1.0f, waypoints.scale());
+        assertEquals(0.0f, Waypoints.fadeAlpha(3.0, 3.0));
+        assertEquals(0.5f, Waypoints.fadeAlpha(5.0, 3.0));
+        assertEquals(1.0f, Waypoints.fadeAlpha(7.0, 3.0));
+        assertEquals(1.0f, Waypoints.fadeAlpha(19.0, 3.0));
+        assertEquals(0.25f, Waypoints.fadeAlpha(1.0, 0.0));
+    }
+
+    @Test
+    void distancesUseRussianPluralsAndThePanelRoundsTwice() {
+        assertEquals("message.gps.waypointdistance.under", Waypoints.distanceKey(0.4));
+        assertEquals(1, Waypoints.meters(0.4));
+        assertEquals("message.gps.waypointdistance.one", Waypoints.distanceKey(1.2));
+        assertEquals("message.gps.waypointdistance.few", Waypoints.distanceKey(1.6));
+        assertEquals("message.gps.waypointdistance.few", Waypoints.distanceKey(4.4));
+        assertEquals("message.gps.waypointdistance.many", Waypoints.distanceKey(4.6));
+        assertEquals("message.gps.waypointdistance.many", Waypoints.distanceKey(11.0));
+        assertEquals("message.gps.waypointdistance.many", Waypoints.distanceKey(13.0));
+        assertEquals("message.gps.waypointdistance.one", Waypoints.distanceKey(21.0));
+        assertEquals("message.gps.waypointdistance.few", Waypoints.distanceKey(22.0));
+        assertEquals(5, Waypoints.meters(4.6));
+        assertEquals(3, Waypoints.panelMeters(2.45));
+        assertEquals(2, Waypoints.panelMeters(2.44));
+        assertEquals(20, Waypoints.panelMeters(19.96));
     }
 }

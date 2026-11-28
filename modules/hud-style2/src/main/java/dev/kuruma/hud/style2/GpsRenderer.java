@@ -10,6 +10,7 @@ import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GpsCaption;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.WaypointMarks;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,6 +28,9 @@ import org.joml.Matrix3x2fStack;
  * the pin, a thin divider, the distance. The pin is tinted with the chosen colour, or painted with
  * a shader theme by {@link Cosmos#guiMarker}; while a screen is open it is tinted with the
  * theme's moving colour instead, as there.
+ *
+ * <p>Named points show as arrows around the crosshair in the compass look; the card and panel looks
+ * are drawn by {@link WaypointMarks} in the layout's design, style 2's for every layout of the family.
  */
 final class GpsRenderer implements HudRenderer<GpsView> {
 
@@ -84,9 +88,11 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     }
 
     private final Kit kit;
+    private final WaypointMarks marks;
 
-    GpsRenderer(Kit kit) {
+    GpsRenderer(Kit kit, WaypointMarks marks) {
         this.kit = kit;
+        this.marks = marks;
     }
 
     private Canvas canvas(GuiGraphics graphics) {
@@ -195,6 +201,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     @Override
     public void draw(GuiGraphics graphics, GpsView view, HudBox box) {
+        marks.draw(graphics, view, box.opacity());
         draw(canvas(graphics), view, box);
     }
 
@@ -256,7 +263,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
 
     private void drawWaypoints(Canvas graphics, GpsView view, float opacity) {
         var points = view.waypoints();
-        if (points.isEmpty()) {
+        if (points.isEmpty() || view.waypointLook() != GpsView.WaypointLook.STYLE4) {
             return;
         }
         float middleX = graphics.width() / 2.0f;

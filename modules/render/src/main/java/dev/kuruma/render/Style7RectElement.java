@@ -39,6 +39,11 @@ final class Style7RectElement implements GuiElementRenderState {
     static final int ALL = 15;
     /** With the corners: the corners left out take a second radius, given as the second value. */
     static final int SECOND_RADIUS = 16;
+    /**
+     * With the corners: a pointer hangs below the middle of the box's bottom edge, its width and
+     * height packed as the second value ({@link #pointerSize}); the box's height takes the pointer in.
+     */
+    static final int POINTER = 32;
 
     private static final Matrix3x2fc IDENTITY = new Matrix3x2f();
 
@@ -122,6 +127,13 @@ final class Style7RectElement implements GuiElementRenderState {
         this.scissor = scissor;
         this.bounds = ElementBounds.of(IDENTITY, left, top, right, bottom, scissor, bounds);
         return bounds != null;
+    }
+
+    /** A pointer's width and height as the second value: each in 128ths of a unit, up to 511.99. */
+    static int pointerSize(float width, float height) {
+        int across = Math.clamp(Math.round(width * 128), 0, 0xFFFF);
+        int down = Math.clamp(Math.round(height * 128), 0, 0xFFFF);
+        return across | down << 16;
     }
 
     /** Style 7's vertex order and place in the box: top-left, bottom-left, bottom-right, top-right. */
