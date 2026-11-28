@@ -26,5 +26,10 @@
   "gui.style2.items.placeholder": "Поиск по названию или id...",
   "gui.style2.items.global": "Общая",
   "gui.style2.items.own": "Своя тема",
-  "gui.style2.items.open": "Открыть"
+  "gui.style2.items.open": "Открыть",
+  "style.gui.style2_new.name": "Strange Legacy Новый",
+  "style.gui.style2_new.desc": "Панель на каждую категорию, настройки открываются в панели",
+  "gui.style2.hud": "HUD",
+  "gui.style2.hint_search": "TAB или Ctrl+F - поиск",
+  "gui.style2.hint_switch": "Ctrl+←/→ - смена GUI"
 }

@@ -26,5 +26,10 @@
   "gui.style2.items.placeholder": "Search by name or id...",
   "gui.style2.items.global": "Global",
   "gui.style2.items.own": "Own theme",
-  "gui.style2.items.open": "Open"
+  "gui.style2.items.open": "Open",
+  "style.gui.style2_new.name": "Strange Legacy New",
+  "style.gui.style2_new.desc": "A panel per category, the settings open inside the panel",
+  "gui.style2.hud": "HUD",
+  "gui.style2.hint_search": "TAB or Ctrl+F - search",
+  "gui.style2.hint_switch": "Ctrl+Left/Right - switch GUI"
 }
