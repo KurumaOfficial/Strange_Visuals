@@ -47,6 +47,16 @@ public interface TargetHudView extends HudView {
 
     Style style();
 
+    /** Whether the strip with the target's hand items and armour is drawn. */
+    default boolean showEquipment() {
+        return true;
+    }
+
+    /** Whether the circle with the item the target is eating, drinking or drawing is drawn. */
+    default boolean showUseProgress() {
+        return true;
+    }
+
     float scale();
 
     /** Opacity of the panel tint, 0..1. */

@@ -51,6 +51,8 @@ final class Style4HudStyle implements HudStyle {
         put(map, HudElements.TOTEM_BAR, new StatusRenderers.Totems(look));
         put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(look));
         put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(look));
+        put(map, HudElements.TNT_TIMER, new InfoCardRenderer(look));
+        put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(look));
         put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(look.theme,
             dev.kuruma.render.SurfaceLook.STYLE4));
         put(map, HudElements.PLAYER_BADGE, new dev.kuruma.render.hud.PlayerBadgeCard(look.theme,

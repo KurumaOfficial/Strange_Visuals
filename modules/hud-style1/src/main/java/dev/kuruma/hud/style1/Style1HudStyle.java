@@ -73,6 +73,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
                 put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
+                put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
+                put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
             case STYLE5 -> {
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
@@ -90,6 +92,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
                 put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
+                put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
+                put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
             case STYLE6 -> {
                 put(map, HudElements.INVENTORY, new Style6InventoryRenderer(theme));
@@ -107,6 +111,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new Style6TotemBarRenderer());
                 put(map, HudElements.USE_PROGRESS, new Style6UseProgressRenderer(theme));
                 put(map, HudElements.KEYSTROKES, new Style6KeystrokesRenderer(theme));
+                put(map, HudElements.TNT_TIMER, new Style6InfoCardRenderer(theme));
+                put(map, HudElements.FALL_DAMAGE, new Style6InfoCardRenderer(theme));
             }
             case STYLE7 -> {
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
@@ -124,6 +130,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
                 put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
+                put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
+                put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
             case STYLE9 -> {
                 // Style 9's own look (square flat boxes, lavender, one face) over the shared cards.
@@ -173,7 +181,7 @@ final class Style1HudStyle implements HudStyle {
     private static final java.util.Set<HudElementType<?>> STYLE6_UNIT = java.util.Set.of(HudElements.WATERMARK,
         HudElements.POTIONS, HudElements.HOT_KEYS, HudElements.COOLDOWNS, HudElements.TARGET_HUD,
         HudElements.INVENTORY, HudElements.LOW_HP, HudElements.HIT_COUNTER, HudElements.USE_PROGRESS,
-        HudElements.KEYSTROKES);
+        HudElements.KEYSTROKES, HudElements.TNT_TIMER, HudElements.FALL_DAMAGE);
 
     @Override
     public String id() {

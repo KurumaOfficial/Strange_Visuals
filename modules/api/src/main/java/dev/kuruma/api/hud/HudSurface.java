@@ -19,7 +19,28 @@ public interface HudSurface {
     void render(GuiGraphics graphics, boolean editing);
 
     /** Moves the dragged element and draws its guides; called while the chat screen is open. */
-    void renderLayoutEditor(GuiGraphics graphics, int mouseX, int mouseY);
+    default void renderLayoutEditor(GuiGraphics graphics, int mouseX, int mouseY) {
+        renderLayoutEditor(graphics, mouseX, mouseY, false);
+    }
+
+    /**
+     * Moves the dragged element and draws its guides.
+     *
+     * @param free whether the player holds Alt: the element then goes where the mouse puts it, with no
+     *     snapping to the grid, the other elements or the middle of the screen
+     */
+    void renderLayoutEditor(GuiGraphics graphics, int mouseX, int mouseY, boolean free);
+
+    /** Draws the editor's own controls, the grid switch and a line of hints; chat screen, empty input. */
+    void renderEditorControls(GuiGraphics graphics, int mouseX, int mouseY);
+
+    /**
+     * Offers a key of the chat screen to the editor: Ctrl+Z takes the last move back, Ctrl+Y and
+     * Ctrl+Shift+Z put it again.
+     *
+     * @return whether the key did something and the chat must ignore it
+     */
+    boolean key(int key, boolean control, boolean shift);
 
     /**
      * Starts dragging the element under the mouse.

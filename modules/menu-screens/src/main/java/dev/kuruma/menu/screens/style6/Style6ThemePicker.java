@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.Tween;
 import dev.kuruma.menu.screens.UnitScreen;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
+import dev.kuruma.render.Style6Effects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -29,6 +30,8 @@ final class Style6ThemePicker {
     private static final int GREEN = 0xFF57D76A;
     private static final int CHECK_IDLE = 0xFF262631;
     private static final Style6Background[] ORDER = Style6Background.values();
+    /** How long the shine takes to run over a preview, ms. */
+    private static final long SHINE_MILLIS = 700;
 
     private final UnitScreen screen;
     private final Supplier<Style6Background> chosen;
@@ -38,6 +41,9 @@ final class Style6ThemePicker {
     private final Style6Kit.Hover reset = new Style6Kit.Hover();
     private final Style6Kit.Hover[] tiles = new Style6Kit.Hover[ORDER.length];
     private final Style6Kit.Hover[] checks = new Style6Kit.Hover[ORDER.length];
+    /** When the pointer came onto each preview: the shine runs over it from then on. */
+    private final long[] shineFrom = new long[ORDER.length];
+    private final boolean[] over = new boolean[ORDER.length];
     private final float[][] tileBoxes = new float[ORDER.length][4];
     private final float[] closeBox = new float[4];
     private final float[] resetBox = new float[4];
@@ -102,11 +108,11 @@ final class Style6ThemePicker {
         top = high / 2 - HEIGHT / 2;
         Draw.roundRect(graphics, left, top, WIDTH, HEIGHT, 8, Style6Kit.fade(PANEL, alpha));
         float x = left + 12;
-        float iconHeight = Style6Kit.height(FontFamily.STYLE6_ICONS, 12);
+        float iconHeight = Style6Kit.height(Style6Kit.face(Style6Kit.THEMES), 12);
         float titleHeight = Style6Kit.height(FontFamily.SF_PRO_MEDIUM, 10);
         float row = Math.max(iconHeight, titleHeight);
         float y = top + 12;
-        float iconWidth = Style6Kit.width(FontFamily.STYLE6_ICONS, 12, Style6Kit.THEMES);
+        float iconWidth = Style6Kit.width(Style6Kit.face(Style6Kit.THEMES), 12, Style6Kit.THEMES);
         Style6Kit.glyph(graphics, 12, Style6Kit.THEMES, x, y + (row - iconHeight) / 2, Style6Kit.fade(Style6Kit.DIM, alpha));
         Style6Kit.text(graphics, FontFamily.SF_PRO_MEDIUM, 10, title, x + iconWidth + 6, y + (row - titleHeight) / 2,
             Style6Kit.fade(Style6Kit.WHITE, alpha));
@@ -158,6 +164,16 @@ final class Style6ThemePicker {
             Draw.roundSprite(graphics, ORDER[i].preview(), tx, ty, tw, th, 8, Style6Kit.fade(Style6Kit.WHITE, alpha));
             float veil = 0.9f + (0.6f - 0.9f) * hover;
             Draw.roundRect(graphics, tx - 0.5f, ty - 0.5f, tw + 1, th + 1, 8, Style6Kit.fade(Style6Kit.at(TILE_VEIL, veil), alpha));
+            if (hovered && !over[i]) {
+                shineFrom[i] = now;
+            }
+            over[i] = hovered;
+            float travel = (now - shineFrom[i]) / (float) SHINE_MILLIS;
+            if (shineFrom[i] != 0 && travel > 0 && travel < 1) {
+                // The reference's hero-image shine over the preview and its border-shine along the edge.
+                Style6Effects.shine(graphics, tx, ty, tw, th, 8, 0, travel, Style6Kit.fade(Style6Kit.at(Style6Kit.WHITE, 0.12f), alpha));
+                Style6Effects.shine(graphics, tx, ty, tw, th, 8, 1, travel, Style6Kit.fade(Style6Kit.at(Style6Kit.WHITE, 0.5f), alpha));
+            }
             Style6Kit.text(graphics, FontFamily.SF_PRO_MEDIUM, 8, ORDER[i].label(), tx + 6, Math.round(ty + (th - nameHeight) / 2),
                 Style6Kit.fade(Style6Kit.WHITE, alpha));
             float picked = checks[i].update(ORDER[i] == current, now);
@@ -177,7 +193,7 @@ final class Style6ThemePicker {
         Style6Kit.text(graphics, FontFamily.SF_PRO_REGULAR, 6, active, x, textTop, Style6Kit.fade(Style6Kit.DIM, alpha));
         Style6Kit.text(graphics, FontFamily.SF_PRO_REGULAR, 6, chosen.get().label(), x + label, textTop,
             Style6Kit.fade(Style6Kit.LIGHT, alpha));
-        float iconWidth = Style6Kit.width(FontFamily.STYLE6_ICONS, 8, Style6Kit.VANILLA);
+        float iconWidth = Style6Kit.width(Style6Kit.face(Style6Kit.VANILLA), 8, Style6Kit.VANILLA);
         float width = iconWidth + 4 + Style6Kit.width(FontFamily.SF_PRO_REGULAR, 6, restore);
         set(resetBox, x + CONTENT - width, y, width, 16);
         boolean hovered = open && screen.over(resetBox[0], resetBox[1], resetBox[2], resetBox[3]);
@@ -186,7 +202,7 @@ final class Style6ThemePicker {
             screen.point();
         }
         int ink = Style6Kit.fade(Style6Kit.mix(Style6Kit.DIM, Style6Kit.LIGHT, hover), alpha);
-        Style6Kit.glyph(graphics, 8, Style6Kit.VANILLA, resetBox[0], y + (16 - Style6Kit.height(FontFamily.STYLE6_ICONS, 8)) / 2, ink);
+        Style6Kit.glyph(graphics, 8, Style6Kit.VANILLA, resetBox[0], y + (16 - Style6Kit.height(Style6Kit.face(Style6Kit.VANILLA), 8)) / 2, ink);
         Style6Kit.text(graphics, FontFamily.SF_PRO_REGULAR, 6, restore, resetBox[0] + iconWidth + 4, textTop, ink);
     }
 

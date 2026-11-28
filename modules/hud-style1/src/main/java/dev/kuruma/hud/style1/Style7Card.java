@@ -60,7 +60,12 @@ final class Style7Card {
     }
 
     /** One entry's data this frame; its text is its key. */
-    record Data(String text, Leading leading, String value, int textColor, int valueColor) {
+    record Data(String text, Leading leading, String value, int textColor, int valueColor, boolean named, float bar) {
+
+        /** A row that writes its text and has no bar. */
+        Data(String text, Leading leading, String value, int textColor, int valueColor) {
+            this(text, leading, value, textColor, valueColor, true, -1);
+        }
     }
 
     private static final class Entry {
@@ -82,7 +87,7 @@ final class Style7Card {
             leadingWidth = leading instanceof Glyph glyph ? Style7Look.width(glyph.font(), glyph.glyph(), LEADING)
                 : leading != null ? LEADING : 0.0f;
             firstWidth = leadingWidth + (leading != null ? LEADING_GAP : 0.0f)
-                + Style7Look.width(Style7Font.MEDIUM, data.text(), ROW_TEXT);
+                + (data.named() ? Style7Look.width(Style7Font.MEDIUM, data.text(), ROW_TEXT) : 0.0f);
             secondWidth = Style7Look.width(Style7Font.MEDIUM, data.value(), ROW_TEXT);
         }
     }
@@ -256,8 +261,10 @@ final class Style7Card {
                         rowY + SCALE + ROW / 2.0f - dividerHeight / 2.0f, divider, dividerHeight, 0.0f,
                         Style7Tones.withAlpha(0xFFFFFFFF, 0.39f * a));
                 }
-                Style7Look.text(graphics, Style7Font.MEDIUM, data.text(), textX, textY, ROW_TEXT,
-                    Style7Tones.withAlpha(data.textColor(), a));
+                if (data.named()) {
+                    Style7Look.text(graphics, Style7Font.MEDIUM, data.text(), textX, textY, ROW_TEXT,
+                        Style7Tones.withAlpha(data.textColor(), a));
+                }
                 float pad = 3.0f * SCALE;
                 float valueWidth = entry.secondWidth;
                 float badgeWidth = Math.max(valueWidth + pad * 2.0f, valueWidth + pad * 2.5f);
@@ -268,8 +275,22 @@ final class Style7Card {
                     Style7Tones.withAlpha(tones.header, a * 0.2f), 1.0f * SCALE, Style7Tones.withAlpha(tones.header, a * 0.1f));
                 Style7Look.text(graphics, Style7Font.MEDIUM, data.value(), badgeX + badgeWidth / 2.0f - valueWidth / 2.0f, textY,
                     ROW_TEXT, Style7Tones.withAlpha(data.valueColor(), a));
+                if (data.bar() >= 0.0f) {
+                    drawBar(graphics, left, right, rowY + ROW - 1.5f * SCALE, data, a);
+                }
             }
             rowY += ROW * progress;
+        }
+    }
+
+    /** The thin bar of the time left under a row: a faint track and the row's text colour over it. */
+    private void drawBar(GuiGraphics graphics, float left, float right, float y, Data data, float a) {
+        float height = 0.8f * SCALE;
+        float width = right - left;
+        Style7Look.hudBlurred(graphics, left, y, width, height, height / 2.0f, Style7Tones.withAlpha(0xFFFFFFFF, 0.14f * a));
+        float filled = width * Math.clamp(data.bar(), 0.0f, 1.0f);
+        if (filled > height) {
+            Style7Look.hudBlurred(graphics, left, y, filled, height, height / 2.0f, Style7Tones.withAlpha(data.textColor(), a));
         }
     }
 

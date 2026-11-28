@@ -94,5 +94,8 @@
   "activity.weekday.4": "Чт",
   "activity.weekday.5": "Пт",
   "activity.weekday.6": "Сб",
-  "activity.weekday.7": "Вс"
+  "activity.weekday.7": "Вс",
+  "hud.editor.grid": "Сетка",
+  "hud.editor.free": "Привязка к краям",
+  "hud.editor.hint": "Alt: без привязки | Ctrl+Z: отмена | Средняя кнопка: на место"
 }

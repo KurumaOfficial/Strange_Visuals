@@ -94,5 +94,8 @@
   "activity.weekday.4": "Thu",
   "activity.weekday.5": "Fri",
   "activity.weekday.6": "Sat",
-  "activity.weekday.7": "Sun"
+  "activity.weekday.7": "Sun",
+  "hud.editor.grid": "Grid",
+  "hud.editor.free": "Free",
+  "hud.editor.hint": "Alt: no snapping | Ctrl+Z: undo | Middle button: default place"
 }

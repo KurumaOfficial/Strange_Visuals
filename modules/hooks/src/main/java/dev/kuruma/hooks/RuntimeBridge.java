@@ -771,7 +771,10 @@ public final class RuntimeBridge {
         if (GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
             hud.release();
         }
-        hud.renderLayoutEditor(graphics, mouseX, mouseY);
+        hud.renderLayoutEditor(graphics, mouseX, mouseY, game.hasAltDown());
+        if (chatEmpty) {
+            hud.renderEditorControls(graphics, mouseX, mouseY);
+        }
         var transform = services.require(Overrides.class).get(OverrideSlots.HAND_TRANSFORM);
         if (chatEmpty && transform != null) {
             HAND_EDITOR.render(graphics, game, transform,
@@ -790,6 +793,11 @@ public final class RuntimeBridge {
     public static boolean grabHud(double mouseX, double mouseY, int button, boolean chatEmpty) {
         return KurumaRuntime.isReady() && ((chatEmpty && HAND_EDITOR.press(mouseX, mouseY, button, Minecraft.getInstance().hasAltDown()))
             || KurumaRuntime.services().require(HudSurface.class).grab(mouseX, mouseY, button));
+    }
+
+    /** Offers a chat-screen key to the HUD editor (Ctrl+Z, Ctrl+Y); the chat input must be empty. */
+    public static boolean hudKey(int key, boolean control, boolean shift) {
+        return KurumaRuntime.isReady() && KurumaRuntime.services().require(HudSurface.class).key(key, control, shift);
     }
 
     /** Gives the current hand handle the vertical wheel before vanilla scrolls chat. */

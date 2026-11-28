@@ -3451,5 +3451,9 @@
   "setting.armorcolor.strength.name": "Сила",
   "setting.armorcolor.strength.desc": "Насколько броня тянется к цвету, в процентах",
   "setting.armorcolor.netherite.name": "Только незеритовая",
-  "setting.armorcolor.netherite.desc": "Красить только незеритовую броню"
+  "setting.armorcolor.netherite.desc": "Красить только незеритовую броню",
+  "setting.tnttimer.card.name": "Карточка в HUD",
+  "setting.tnttimer.card.desc": "Карточка со значком динамита, секундами до ближайшего взрыва и числом ТНТ в прямой видимости",
+  "setting.tnttimer.cardscale.name": "Масштаб карточки",
+  "setting.tnttimer.cardscale.desc": "Размер карточки в HUD"
 }

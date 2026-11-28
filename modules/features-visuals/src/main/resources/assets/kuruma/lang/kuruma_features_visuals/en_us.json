@@ -3451,5 +3451,9 @@
   "setting.armorcolor.strength.name": "Strength",
   "setting.armorcolor.strength.desc": "How far the armor is pulled towards the colour, in percent",
   "setting.armorcolor.netherite.name": "Netherite only",
-  "setting.armorcolor.netherite.desc": "Colour only netherite armor"
+  "setting.armorcolor.netherite.desc": "Colour only netherite armor",
+  "setting.tnttimer.card.name": "HUD card",
+  "setting.tnttimer.card.desc": "A card with a TNT icon, the seconds to the nearest blast and how many TNT are in plain sight",
+  "setting.tnttimer.cardscale.name": "Card scale",
+  "setting.tnttimer.cardscale.desc": "Size of the HUD card"
 }
