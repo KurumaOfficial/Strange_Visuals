@@ -85,9 +85,9 @@ void main() {
         return;
     }
     if (shapeMode == 4) {
-        // The blurred scene alone, untinted: the style 2 window's see-through backing. The
-        // colour's alpha fades it in and out; its colour is not used.
-        fragColor = vec4(blurredScene(), coverage * shapeColor.a) * ColorModulator;
+        // The blurred scene times the colour: the style 2 window's see-through backing (white,
+        // untinted) or the eighth style's tinted glass. The colour's alpha fades it in and out.
+        fragColor = vec4(blurredScene() * shapeColor.rgb, coverage * shapeColor.a) * ColorModulator;
         return;
     }
     vec3 color = blurredScene() * (1.0 - shapeColor.a) + shapeColor.rgb;
