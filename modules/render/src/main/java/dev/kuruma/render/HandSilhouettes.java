@@ -116,6 +116,20 @@ public final class HandSilhouettes {
     private HandSilhouettes() {
     }
 
+    /**
+     * The pattern types, in the order vanilla's buffers must end with them: they are drawn after
+     * the item sheets, so the pattern lies over the item and not under it. The trail and the mask
+     * stay in the shared buffer: the trail goes under the item, the mask is drawn at once.
+     */
+    public static List<RenderType> lateFixedTypes() {
+        List<RenderType> types = new ArrayList<>();
+        for (int i = 0; i < PATTERN_BLOCKS.length; i++) {
+            types.add(PATTERN_BLOCKS[i]);
+            types.add(PATTERN_ITEMS[i]);
+        }
+        return types;
+    }
+
     private static RenderPipeline silhouette(String fragment, boolean blend, boolean depthTest) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(GuiPipelines.id("pipeline/" + fragment))
