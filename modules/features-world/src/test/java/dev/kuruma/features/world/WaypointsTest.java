@@ -157,4 +157,29 @@ final class WaypointsTest {
         assertEquals(2, Waypoints.panelMeters(2.44));
         assertEquals(20, Waypoints.panelMeters(19.96));
     }
+
+    @Test
+    void deathKeepsOnePointPerScopeAndLeavesThePlayersOwnPointAlone() {
+        Scope overworld = new Scope("local:a", "minecraft:overworld");
+        Scope nether = new Scope("local:a", "minecraft:the_nether");
+        var scope = new AtomicReference<>(overworld);
+        var store = new Waypoints(Settings.of("gps"), scope::get);
+        var base = new Entry("Base", new Vec3(1, 2, 3), null, true, WaypointIcon.HOME);
+        assertEquals(Result.SAVED, store.save(overworld, null, base));
+
+        assertEquals(Result.SAVED, store.markDeath(overworld, new Vec3(10.5, 64, -3.25), "Death"));
+        assertEquals(Result.SAVED, store.markDeath(overworld, new Vec3(-7, 70, 8), "Death"));
+        var death = new Entry("Death", new Vec3(-7, 70, 8), Waypoints.DEATH_COLOR, true, WaypointIcon.DEATH);
+        assertEquals(List.of(base, death), store.entries(overworld));
+
+        var own = new Entry("Grave", new Vec3(0, 0, 0), null, true);
+        assertEquals(Result.SAVED, store.save(overworld, null, own));
+        assertEquals(Result.DUPLICATE, store.markDeath(overworld, new Vec3(5, 5, 5), "Grave"));
+        assertEquals(own, store.entries(overworld).get(2));
+
+        scope.set(nether);
+        assertEquals(Result.SAVED, store.markDeath(nether, new Vec3(1, 40, 1), "Death"));
+        assertEquals(1, store.entries(nether).size());
+        assertEquals(Result.UNAVAILABLE, store.markDeath(overworld, new Vec3(1, 40, 1), "Death"));
+    }
 }

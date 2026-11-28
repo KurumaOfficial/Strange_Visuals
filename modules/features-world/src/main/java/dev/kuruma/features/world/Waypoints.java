@@ -49,6 +49,8 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
     static final double CARD_LIFT = 1.5;
     /** Over this many blocks past the fade distance a point comes back to full opacity. */
     static final double FADE_SPAN = 4.0;
+    /** The death point's colour, the sources' red (220, 53, 69). */
+    static final int DEATH_COLOR = 0xFFDC3545;
     private static final Comparator<Seen> FARTHEST_FIRST = Comparator.comparingDouble(Seen::distance).reversed();
 
     private final EnumSetting<Arrow> arrow;
@@ -58,6 +60,8 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
     private final FloatSetting scale;
     private final BooleanSetting fade;
     private final FloatSetting fadeDistance;
+    private final BooleanSetting deathPoint;
+    private boolean wasDead;
     private final List<Seen> seen = new ArrayList<>();
     private final Supplier<Scope> currentScope;
     private final List<Point> points = new ArrayList<>();
@@ -87,6 +91,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         scale = placed.floating("waypointscale", 1.0f, 0.5f, 1.5f, 2);
         fade = placed.bool("waypointfade", true);
         fadeDistance = placed.when(fade::get).floating("waypointfadedistance", 3.0f, 0.0f, 10.0f, 0);
+        deathPoint = options.bool("waypointdeath", false);
     }
 
     WaypointLook look() {
@@ -271,6 +276,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         lastLevel = null;
         scope = null;
         radius = 25.0f;
+        wasDead = false;
     }
 
     void tick(Minecraft client) {
@@ -281,7 +287,15 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         }
         visible.clear();
         var player = client.player;
-        if (scope == null || player == null || client.getCameraEntity() != player) {
+        if (scope == null || player == null) {
+            return;
+        }
+        boolean dead = player.isDeadOrDying();
+        if (dead && !wasDead && deathPoint.get()) {
+            markDeath(scope, player.position(), localization.get("message.gps.waypointdeathname"));
+        }
+        wasDead = dead;
+        if (client.getCameraEntity() != player) {
             return;
         }
 
@@ -346,6 +360,20 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         float alpha = fade.get() ? fadeAlpha(distance, fadeDistance.get()) : 1;
         out.z = alpha;
         return alpha > 0;
+    }
+
+    /**
+     * Keeps one death point per world and dimension: a new one, or the earlier death point moved
+     * here. A point of the player's own under that name stays as it is, and the death is not marked.
+     */
+    Result markDeath(Scope where, Vec3 at, String name) {
+        Point earlier = find(where, name);
+        if (earlier != null && earlier.entry().icon() != WaypointIcon.DEATH) {
+            LOGGER.warn("Not marking the death: the point '{}' is the player's own", earlier.entry().name());
+            return Result.DUPLICATE;
+        }
+        Entry original = earlier == null ? null : earlier.entry();
+        return save(where, original, new Entry(name, at, DEATH_COLOR, true, WaypointIcon.DEATH));
     }
 
     /** Hidden within {@code hidden} blocks, full from {@link #FADE_SPAN} blocks further, linear between. */
