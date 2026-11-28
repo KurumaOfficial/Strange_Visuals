@@ -65,6 +65,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
                 put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
+                put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
+                put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
             }
             case STYLE5 -> {
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
@@ -80,6 +82,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
                 put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
+                put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
+                put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
             }
             case STYLE6 -> {
                 put(map, HudElements.INVENTORY, new Style6InventoryRenderer(theme));
@@ -95,6 +99,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.LOW_HP, new Style6LowHpRenderer(theme, unit));
                 put(map, HudElements.HIT_COUNTER, new Style6HitCounterRenderer(theme, unit));
                 put(map, HudElements.TOTEM_BAR, new Style6TotemBarRenderer());
+                put(map, HudElements.USE_PROGRESS, new Style6UseProgressRenderer(theme));
+                put(map, HudElements.KEYSTROKES, new Style6KeystrokesRenderer(theme));
             }
             case STYLE7 -> {
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
@@ -110,6 +116,8 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
                 put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));
                 put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
+                put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
+                put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
             }
         }
         this.renderers = Map.copyOf(map);
@@ -132,7 +140,8 @@ final class Style1HudStyle implements HudStyle {
      */
     private static final java.util.Set<HudElementType<?>> STYLE6_UNIT = java.util.Set.of(HudElements.WATERMARK,
         HudElements.POTIONS, HudElements.HOT_KEYS, HudElements.COOLDOWNS, HudElements.TARGET_HUD,
-        HudElements.INVENTORY, HudElements.NOTIFICATIONS, HudElements.LOW_HP, HudElements.HIT_COUNTER);
+        HudElements.INVENTORY, HudElements.NOTIFICATIONS, HudElements.LOW_HP, HudElements.HIT_COUNTER,
+        HudElements.USE_PROGRESS, HudElements.KEYSTROKES);
 
     @Override
     public String id() {

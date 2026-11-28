@@ -47,6 +47,8 @@ final class Style4HudStyle implements HudStyle {
         put(map, HudElements.HIT_COUNTER, new StatusRenderers.Hits(look));
         put(map, HudElements.LOW_HP, new StatusRenderers.Health(look));
         put(map, HudElements.TOTEM_BAR, new StatusRenderers.Totems(look));
+        put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(look));
+        put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(look));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(look.theme));
         this.renderers = Map.copyOf(map);
     }

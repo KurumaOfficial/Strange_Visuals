@@ -172,6 +172,16 @@ SOFTWARE.
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_upsample.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_composite.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
 
+### Pulse 2.0 «Aethereal» (Minecraft 26.3)
+
+Снимок `_pulse2_ref` ветки референсов (`8ed9a814`): мод из архива владельца, классы декомпилированы,
+ассеты как в jar; лицензия в `fabric.mod.json` не указана. Берутся поведение, формулы и ассеты по
+правилу владельца об ассетах референсов (2026-11-23, подтверждено 2026-11-28), код классов не берётся.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_progress_ring.fsh` | Ветка референсов, `_pulse2_ref/assets/pulse/shaders/fragment/progress_ring.fsh`: код без изменений, кроме входов: униформы перенесены в атрибуты вершины, пиксели считаются из производной позиции; комментарии переведены. Вывод совпадает с эталоном до 1,25·10⁻⁶ на канал (`tools/verify/style6_ring_port_check.py`, ADR-0196) | Не указаны (снимок Pulse 2.0) | Правило владельца об ассетах референсов. Кольцо «Прогресса использования» стиля 6, ADR-0196 |
+
 ## Rain Visuals
 
 В `fabric.mod.json` снимка Rain указана лицензия CC0-1.0; по правилу проекта берутся поведение и

@@ -233,6 +233,19 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** Style 6's progress ring around an item: one quad for the track, one for the rest (style6_progress_ring). */
+    public static final RenderPipeline STYLE6_RING = RenderPipeline.builder()
+        .withLocation(id("pipeline/style6_progress_ring"))
+        .withVertexShader(id("core/style6_progress_ring"))
+        .withFragmentShader(id("core/style6_progress_ring"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     private GuiPipelines() {
     }
 

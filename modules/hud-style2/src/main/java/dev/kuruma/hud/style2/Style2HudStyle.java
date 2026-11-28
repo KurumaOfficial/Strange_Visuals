@@ -45,6 +45,8 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.LOW_HP, new LowHpRenderer(kit));
         put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(kit));
         put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(kit));
+        put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(kit));
+        put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(kit));
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style2ItemDecorator(kit);
     }

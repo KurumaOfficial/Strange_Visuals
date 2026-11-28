@@ -69,6 +69,12 @@ public final class HudElements {
     /** Placed by its renderer above the right of the hotbar. */
     public static final HudElementType<TotemBarView> TOTEM_BAR =
         new HudElementType<>("totembar", TotemBarView.class, 0, 0);
+    /** The item in use in a filling circle; moved by the user. */
+    public static final HudElementType<UseProgressView> USE_PROGRESS =
+        new HudElementType<>("useprogress", UseProgressView.class, 10, 160);
+    /** The movement keys, jump and the mouse buttons as they are held; moved by the user. */
+    public static final HudElementType<KeystrokesView> KEYSTROKES =
+        new HudElementType<>("keystrokes", KeystrokesView.class, 10, 200);
 
     /**
      * Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the

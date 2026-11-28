@@ -755,5 +755,21 @@
   "setting.totempop.messagestyle.name": "Вид сообщения",
   "setting.totempop.messagestyle.desc": "Счётчик сносов у всех или, как в Pulse, только у тех, кого вы атаковали за 5 с, с отметкой зачарованного тотема",
   "setting.totempop.messagestyle.option.counter": "Счётчик",
-  "setting.totempop.messagestyle.option.style6": "Pulse"
+  "setting.totempop.messagestyle.option.style6": "Pulse",
+  "feature.useprogress.name": "Прогресс использования",
+  "feature.useprogress.desc": "Кружок с предметом, который заполняется, пока вы едите, пьёте, натягиваете лук или арбалет, замахиваетесь трезубцем или поднимаете щит",
+  "setting.useprogress.scale.name": "Масштаб",
+  "setting.useprogress.scale.desc": "Размер кружка",
+  "feature.keystrokes.name": "Нажатия клавиш",
+  "feature.keystrokes.desc": "Клавиши движения, кнопки мыши с кликами в секунду и пробел, подсвеченные, пока их держат",
+  "feature.keystrokes.attack": "ЛКМ",
+  "feature.keystrokes.use": "ПКМ",
+  "setting.keystrokes.mousebuttons.name": "Кнопки мыши",
+  "setting.keystrokes.mousebuttons.desc": "Показывать левую и правую кнопки мыши",
+  "setting.keystrokes.cps.name": "CPS",
+  "setting.keystrokes.cps.desc": "Клики за последнюю секунду под кнопками мыши; клики в меню, инвентаре и чате не считаются",
+  "setting.keystrokes.space.name": "Пробел",
+  "setting.keystrokes.space.desc": "Показывать пробел",
+  "setting.keystrokes.scale.name": "Масштаб",
+  "setting.keystrokes.scale.desc": "Размер элемента"
 }

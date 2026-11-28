@@ -24,6 +24,8 @@ public final class GuiFrame {
 
     static final ElementPool<Style7RectElement> STYLE7_RECTS =
         new ElementPool<>("style7 rect", Style7RectElement::new, Style7RectElement[]::new);
+    static final ElementPool<Style6Ring.Element> STYLE6_RINGS =
+        new ElementPool<>("style6 ring", Style6Ring.Element::new, Style6Ring.Element[]::new);
 
     private GuiFrame() {
     }
@@ -39,6 +41,7 @@ public final class GuiFrame {
         STYLE4_RECTS.reset();
         STYLE4_TEXTS.reset();
         STYLE7_RECTS.reset();
+        STYLE6_RINGS.reset();
         Style7Look.frameFinished();
         GlassBackdrop.frameFinished();
         Fonts.frameFinished();
