@@ -454,6 +454,19 @@ public final class RuntimeBridge {
         }
     }
 
+    /**
+     * The light that bursts from a clicked slot (ADR-0193): a round glow from the slot's centre,
+     * 8 units growing by 13 as it runs, in the accent lightened a quarter, its alpha 150 fading as
+     * the square of what is left.
+     */
+    public static void slotBurst(net.minecraft.client.gui.GuiGraphics graphics, float centerX, float centerY, float run) {
+        float left = 1.0f - run;
+        int alpha = Math.round(150 * left * left);
+        int accent = KurumaRuntime.services().require(dev.kuruma.api.client.ClientTheme.class).accent();
+        dev.kuruma.render.Draw.radialGlow(graphics, centerX, centerY, 8.0f + run * 13.0f,
+            alpha << 24 | dev.kuruma.render.HsvColor.lighten(accent & 0xFFFFFF, 0.25f) & 0xFFFFFF);
+    }
+
     /** Draws the item preview over a container screen, if one is set. */
     public static void renderItemPreview(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.world.inventory.Slot hovered,
                                          int mouseX, int mouseY) {
@@ -472,6 +485,21 @@ public final class RuntimeBridge {
         if (pose != null) {
             pose.pose(state, rightArm, leftArm);
         }
+    }
+
+    /** Lets a playing animation pose the model's parts, after vanilla and the arm pose. */
+    public static void animateParts(net.minecraft.client.renderer.entity.state.HumanoidRenderState state,
+                                    net.minecraft.client.model.HumanoidModel<?> model) {
+        dev.kuruma.api.client.AvatarAnimation animation = override(dev.kuruma.api.client.OverrideSlots.AVATAR_ANIMATION);
+        if (animation != null && animation.animates(state)) {
+            animation.pose(state, model);
+        }
+    }
+
+    /** Whether a feature draws this model's animation itself, so vanilla leaves out its body and held items. */
+    public static boolean animated(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+        dev.kuruma.api.client.AvatarAnimation animation = override(dev.kuruma.api.client.OverrideSlots.AVATAR_ANIMATION);
+        return animation != null && animation.animates(state);
     }
 
     /** Whether the item preview replaces the tooltip of the hovered slot's stack. */
@@ -676,6 +704,7 @@ public final class RuntimeBridge {
         }
         KurumaRuntime.services().require(HudSurface.class)
             .render(graphics, Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.ChatScreen);
+        KurumaRuntime.services().require(dev.kuruma.api.client.HudOverlays.class).render(graphics);
     }
 
     /**
@@ -824,9 +853,38 @@ public final class RuntimeBridge {
         }
     }
 
+    private static final Matrix4f ATMOSPHERE_VIEW_PROJECTION = new Matrix4f();
+    private static final org.joml.Vector3d ATMOSPHERE_CAMERA = new org.joml.Vector3d();
+
+    /**
+     * Draws the atmosphere pass over the world image, when SkyColor sets one (ADR-0207): only under
+     * an overworld sky, and not while the effect limits skip screen filters.
+     */
+    private static void drawAtmosphere() {
+        OverrideSlots.AtmosphereValue atmosphere = override(OverrideSlots.ATMOSPHERE);
+        if (atmosphere == null) {
+            dev.kuruma.render.AtmospherePass.release();
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        var limits = override(OverrideSlots.EFFECT_LIMITS);
+        if (minecraft.level == null || (limits != null && limits.skipScreenFilters())
+            || minecraft.level.dimensionType().skybox() != net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD
+            || !KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
+                .lastFrame(ATMOSPHERE_VIEW_PROJECTION, ATMOSPHERE_CAMERA)) {
+            return;
+        }
+        float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float sunDegrees = minecraft.gameRenderer.getMainCamera().attributeProbe()
+            .getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, partial);
+        dev.kuruma.render.AtmospherePass.apply(atmosphere, ATMOSPHERE_VIEW_PROJECTION, ATMOSPHERE_CAMERA,
+            sunDegrees * net.minecraft.util.Mth.DEG_TO_RAD);
+    }
+
     /** Vanilla is about to draw the first-person hand (ADR-0020). */
     public static void beforeHand() {
         if (KurumaRuntime.isReady()) {
+            drawAtmosphere();
             dev.kuruma.render.PlayerBoneEffect.worldFrame(false);
             var outline = override(OverrideSlots.PLAYER_OUTLINES);
             dev.kuruma.render.PlayerOutlineEffect.composite(outline == null ? null : outline.look());

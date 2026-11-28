@@ -1,0 +1,912 @@
+an Action
+ao anchor
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao body
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 -0.003139 LINEAR
+kf 1 -0.011258 LINEAR
+kf 2 -0.034879 LINEAR
+kf 3 -0.072901 LINEAR
+kf 4 -0.122361 LINEAR
+kf 5 -0.172864 LINEAR
+kf 6 -0.212154 LINEAR
+kf 7 -0.227974 LINEAR
+kf 8 -0.202006 LINEAR
+kf 9 -0.142563 LINEAR
+kf 10 -0.077333 LINEAR
+kf 11 -0.034004 LINEAR
+kf 12 -0.01616 LINEAR
+kf 13 -0.006997 LINEAR
+kf 14 -0.003621 LINEAR
+kf 15 -0.003139 LINEAR
+ag location 2
+kf 0 0.021972 LINEAR
+kf 1 0.017747 LINEAR
+kf 2 0.010617 LINEAR
+kf 3 0.008901 LINEAR
+kf 4 0.011203 LINEAR
+kf 5 0.019832 LINEAR
+kf 6 0.057772 LINEAR
+kf 7 0.130428 LINEAR
+kf 8 0.175761 LINEAR
+kf 9 0.166837 LINEAR
+kf 10 0.134301 LINEAR
+kf 11 0.104627 LINEAR
+kf 12 0.080828 LINEAR
+kf 13 0.053624 LINEAR
+kf 14 0.031258 LINEAR
+kf 15 0.021972 LINEAR
+ag rotation 0
+kf 0 -0.142452 LINEAR
+kf 1 -0.128465 LINEAR
+kf 2 -0.121723 LINEAR
+kf 3 -0.175057 LINEAR
+kf 4 -0.280525 LINEAR
+kf 5 -0.38302 LINEAR
+kf 6 -0.464623 LINEAR
+kf 7 -0.507417 LINEAR
+kf 8 -0.505068 LINEAR
+kf 9 -0.469983 LINEAR
+kf 10 -0.412348 LINEAR
+kf 11 -0.342349 LINEAR
+kf 12 -0.270174 LINEAR
+kf 13 -0.206008 LINEAR
+kf 14 -0.160039 LINEAR
+kf 15 -0.142452 LINEAR
+ag rotation 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_body
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0.239061 LINEAR
+kf 1 0.236954 LINEAR
+kf 2 0.222208 LINEAR
+kf 3 0.182184 LINEAR
+kf 4 0.062689 LINEAR
+kf 5 -0.126259 LINEAR
+kf 6 -0.300987 LINEAR
+kf 7 -0.377824 LINEAR
+kf 8 -0.376588 LINEAR
+kf 9 -0.367938 LINEAR
+kf 10 -0.34446 LINEAR
+kf 11 -0.298739 LINEAR
+kf 12 -0.181344 LINEAR
+kf 13 -0.000182 LINEAR
+kf 14 0.166151 LINEAR
+kf 15 0.239061 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao head
+ag location 0
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0.089025 LINEAR
+kf 1 0.096225 LINEAR
+kf 2 0.072013 LINEAR
+kf 3 -0.054005 LINEAR
+kf 4 -0.333672 LINEAR
+kf 5 -0.690567 LINEAR
+kf 6 -0.999956 LINEAR
+kf 7 -1.134656 LINEAR
+kf 8 -1.103156 LINEAR
+kf 9 -1.005036 LINEAR
+kf 10 -0.861539 LINEAR
+kf 11 -0.698332 LINEAR
+kf 12 -0.482917 LINEAR
+kf 13 -0.222512 LINEAR
+kf 14 -0.003241 LINEAR
+kf 15 0.089025 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao left_arm
+ag location 0
+kf 0 -0.002892 LINEAR
+kf 15 -0.002892 LINEAR
+ag location 1
+kf 0 -0.106504 LINEAR
+kf 1 -0.100879 LINEAR
+kf 2 -0.085827 LINEAR
+kf 3 -0.063181 LINEAR
+kf 4 -0.038674 LINEAR
+kf 5 -0.014392 LINEAR
+kf 6 0.004915 LINEAR
+kf 7 0.010565 LINEAR
+kf 8 0.007908 LINEAR
+kf 9 0.005803 LINEAR
+kf 10 0.004061 LINEAR
+kf 11 0.0027 LINEAR
+kf 12 -0.017481 LINEAR
+kf 13 -0.058171 LINEAR
+kf 14 -0.093152 LINEAR
+kf 15 -0.106504 LINEAR
+ag location 2
+kf 0 0.119662 LINEAR
+kf 1 0.102738 LINEAR
+kf 2 0.066377 LINEAR
+kf 3 0.033217 LINEAR
+kf 4 -0.000686 LINEAR
+kf 5 -0.038265 LINEAR
+kf 6 -0.062034 LINEAR
+kf 7 -0.062048 LINEAR
+kf 8 -0.04937 LINEAR
+kf 9 -0.039739 LINEAR
+kf 10 -0.030237 LINEAR
+kf 11 -0.017938 LINEAR
+kf 12 0.003743 LINEAR
+kf 13 0.043685 LINEAR
+kf 14 0.093603 LINEAR
+kf 15 0.119662 LINEAR
+ag rotation 0
+kf 0 2.437581 LINEAR
+kf 1 2.393 LINEAR
+kf 2 2.167917 LINEAR
+kf 3 1.625324 LINEAR
+kf 4 0.752491 LINEAR
+kf 5 -0.196621 LINEAR
+kf 6 -0.958978 LINEAR
+kf 7 -1.271549 LINEAR
+kf 8 -1.26299 LINEAR
+kf 9 -1.203071 LINEAR
+kf 10 -1.040435 LINEAR
+kf 11 -0.723722 LINEAR
+kf 12 0.001346 LINEAR
+kf 13 1.062364 LINEAR
+kf 14 2.020665 LINEAR
+kf 15 2.437581 LINEAR
+ag rotation 1
+kf 0 0.000001 LINEAR
+kf 15 0.000001 LINEAR
+ag rotation 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_left_arm
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 1.517792 LINEAR
+kf 1 1.512172 LINEAR
+kf 2 1.472838 LINEAR
+kf 3 1.366072 LINEAR
+kf 4 1.053877 LINEAR
+kf 5 0.564283 LINEAR
+kf 6 0.11262 LINEAR
+kf 7 -0.085785 LINEAR
+kf 8 -0.084826 LINEAR
+kf 9 -0.078107 LINEAR
+kf 10 -0.05987 LINEAR
+kf 11 -0.024357 LINEAR
+kf 12 0.242519 LINEAR
+kf 13 0.769753 LINEAR
+kf 14 1.28547 LINEAR
+kf 15 1.517792 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_left_arm.end
+ag location 0
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_left_arm.item
+ag location 0
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao right_arm
+ag location 0
+kf 0 0.002892 LINEAR
+kf 15 0.002892 LINEAR
+ag location 1
+kf 0 -0.106504 LINEAR
+kf 1 -0.100879 LINEAR
+kf 2 -0.085827 LINEAR
+kf 3 -0.063181 LINEAR
+kf 4 -0.038674 LINEAR
+kf 5 -0.014392 LINEAR
+kf 6 0.004915 LINEAR
+kf 7 0.010566 LINEAR
+kf 8 0.007908 LINEAR
+kf 9 0.005803 LINEAR
+kf 10 0.004061 LINEAR
+kf 11 0.002699 LINEAR
+kf 12 -0.01748 LINEAR
+kf 13 -0.058171 LINEAR
+kf 14 -0.093152 LINEAR
+kf 15 -0.106504 LINEAR
+ag location 2
+kf 0 0.119662 LINEAR
+kf 1 0.102738 LINEAR
+kf 2 0.066377 LINEAR
+kf 3 0.033217 LINEAR
+kf 4 -0.000686 LINEAR
+kf 5 -0.038265 LINEAR
+kf 6 -0.062034 LINEAR
+kf 7 -0.062048 LINEAR
+kf 8 -0.04937 LINEAR
+kf 9 -0.039739 LINEAR
+kf 10 -0.030237 LINEAR
+kf 11 -0.017938 LINEAR
+kf 12 0.003743 LINEAR
+kf 13 0.043685 LINEAR
+kf 14 0.093603 LINEAR
+kf 15 0.119662 LINEAR
+ag rotation 0
+kf 0 2.437581 LINEAR
+kf 1 2.393 LINEAR
+kf 2 2.167917 LINEAR
+kf 3 1.625324 LINEAR
+kf 4 0.752491 LINEAR
+kf 5 -0.196621 LINEAR
+kf 6 -0.958978 LINEAR
+kf 7 -1.271549 LINEAR
+kf 8 -1.26299 LINEAR
+kf 9 -1.203071 LINEAR
+kf 10 -1.040435 LINEAR
+kf 11 -0.723722 LINEAR
+kf 12 0.001346 LINEAR
+kf 13 1.062364 LINEAR
+kf 14 2.020665 LINEAR
+kf 15 2.437581 LINEAR
+ag rotation 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_right_arm
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 1.517792 LINEAR
+kf 1 1.512173 LINEAR
+kf 2 1.472838 LINEAR
+kf 3 1.366072 LINEAR
+kf 4 1.053877 LINEAR
+kf 5 0.564283 LINEAR
+kf 6 0.11262 LINEAR
+kf 7 -0.085785 LINEAR
+kf 8 -0.084826 LINEAR
+kf 9 -0.078107 LINEAR
+kf 10 -0.05987 LINEAR
+kf 11 -0.024357 LINEAR
+kf 12 0.242519 LINEAR
+kf 13 0.769753 LINEAR
+kf 14 1.28547 LINEAR
+kf 15 1.517792 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_right_arm.end
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_right_arm.item
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao right_leg
+ag location 0
+kf 0 -0.25 LINEAR
+kf 15 -0.25 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0.240023 LINEAR
+kf 1 0.315485 LINEAR
+kf 2 0.437254 LINEAR
+kf 3 0.628728 LINEAR
+kf 4 0.87406 LINEAR
+kf 5 1.106352 LINEAR
+kf 6 1.333758 LINEAR
+kf 7 1.519663 LINEAR
+kf 8 1.508245 LINEAR
+kf 9 1.308193 LINEAR
+kf 10 1.021594 LINEAR
+kf 11 0.747714 LINEAR
+kf 12 0.548265 LINEAR
+kf 13 0.381121 LINEAR
+kf 14 0.27292 LINEAR
+kf 15 0.240023 LINEAR
+ag rotation 1
+kf 0 -0.046527 LINEAR
+kf 1 -0.046517 LINEAR
+kf 2 -0.048005 LINEAR
+kf 3 -0.05363 LINEAR
+kf 4 -0.063279 LINEAR
+kf 5 -0.073159 LINEAR
+kf 6 -0.078329 LINEAR
+kf 7 -0.075361 LINEAR
+kf 8 -0.068785 LINEAR
+kf 9 -0.062672 LINEAR
+kf 10 -0.05738 LINEAR
+kf 11 -0.053312 LINEAR
+kf 12 -0.050441 LINEAR
+kf 13 -0.048343 LINEAR
+kf 14 -0.046999 LINEAR
+kf 15 -0.046527 LINEAR
+ag rotation 2
+kf 0 0.048735 LINEAR
+kf 1 0.050112 LINEAR
+kf 2 0.052424 LINEAR
+kf 3 0.052646 LINEAR
+kf 4 0.050217 LINEAR
+kf 5 0.046732 LINEAR
+kf 6 0.041461 LINEAR
+kf 7 0.035836 LINEAR
+kf 8 0.032895 LINEAR
+kf 9 0.032715 LINEAR
+kf 10 0.034293 LINEAR
+kf 11 0.037155 LINEAR
+kf 12 0.04086 LINEAR
+kf 13 0.044588 LINEAR
+kf 14 0.047527 LINEAR
+kf 15 0.048735 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_leg_right
+ag location 0
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 -0.13649 LINEAR
+kf 1 -0.326166 LINEAR
+kf 2 -0.601526 LINEAR
+kf 3 -0.881232 LINEAR
+kf 4 -1.151529 LINEAR
+kf 5 -1.377926 LINEAR
+kf 6 -1.524209 LINEAR
+kf 7 -1.535205 LINEAR
+kf 8 -1.386202 LINEAR
+kf 9 -1.140774 LINEAR
+kf 10 -0.824667 LINEAR
+kf 11 -0.520792 LINEAR
+kf 12 -0.337046 LINEAR
+kf 13 -0.206364 LINEAR
+kf 14 -0.142241 LINEAR
+kf 15 -0.13649 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao left_leg
+ag location 0
+kf 0 0.25 LINEAR
+kf 15 0.25 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 0
+kf 0 0.240023 LINEAR
+kf 1 0.315485 LINEAR
+kf 2 0.437254 LINEAR
+kf 3 0.628727 LINEAR
+kf 4 0.87406 LINEAR
+kf 5 1.106352 LINEAR
+kf 6 1.333758 LINEAR
+kf 7 1.519663 LINEAR
+kf 8 1.508245 LINEAR
+kf 9 1.308193 LINEAR
+kf 10 1.021594 LINEAR
+kf 11 0.747714 LINEAR
+kf 12 0.548264 LINEAR
+kf 13 0.381121 LINEAR
+kf 14 0.272921 LINEAR
+kf 15 0.240023 LINEAR
+ag rotation 1
+kf 0 0.046525 LINEAR
+kf 1 0.046515 LINEAR
+kf 2 0.048004 LINEAR
+kf 3 0.053628 LINEAR
+kf 4 0.063277 LINEAR
+kf 5 0.073157 LINEAR
+kf 6 0.078327 LINEAR
+kf 7 0.07536 LINEAR
+kf 8 0.068784 LINEAR
+kf 9 0.06267 LINEAR
+kf 10 0.057379 LINEAR
+kf 11 0.05331 LINEAR
+kf 12 0.050439 LINEAR
+kf 13 0.048341 LINEAR
+kf 14 0.046997 LINEAR
+kf 15 0.046525 LINEAR
+ag rotation 2
+kf 0 -0.048736 LINEAR
+kf 1 -0.050112 LINEAR
+kf 2 -0.052425 LINEAR
+kf 3 -0.052646 LINEAR
+kf 4 -0.050218 LINEAR
+kf 5 -0.046733 LINEAR
+kf 6 -0.041463 LINEAR
+kf 7 -0.035838 LINEAR
+kf 8 -0.032898 LINEAR
+kf 9 -0.032717 LINEAR
+kf 10 -0.034295 LINEAR
+kf 11 -0.037157 LINEAR
+kf 12 -0.040861 LINEAR
+kf 13 -0.044589 LINEAR
+kf 14 -0.047528 LINEAR
+kf 15 -0.048736 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao low_left_leg
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 -0.13649 LINEAR
+kf 1 -0.326166 LINEAR
+kf 2 -0.601526 LINEAR
+kf 3 -0.881233 LINEAR
+kf 4 -1.151529 LINEAR
+kf 5 -1.377926 LINEAR
+kf 6 -1.524209 LINEAR
+kf 7 -1.535206 LINEAR
+kf 8 -1.386202 LINEAR
+kf 9 -1.140774 LINEAR
+kf 10 -0.824667 LINEAR
+kf 11 -0.520793 LINEAR
+kf 12 -0.337046 LINEAR
+kf 13 -0.206365 LINEAR
+kf 14 -0.142243 LINEAR
+kf 15 -0.13649 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao misc_bone_1
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao misc_bone_2
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao misc_bone_3
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao misc_gbone_1
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 -0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao misc_gbone_2
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ao misc_gbone_3
+ag location 0
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 1
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag location 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag rotation 0
+kf 0 -0 LINEAR
+kf 15 0 LINEAR
+ag rotation 1
+kf 0 -0 LINEAR
+kf 15 -0 LINEAR
+ag rotation 2
+kf 0 0 LINEAR
+kf 15 0 LINEAR
+ag scale 0
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 1
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+ag scale 2
+kf 0 1 LINEAR
+kf 15 1 LINEAR
+

@@ -77,6 +77,13 @@ public final class HudElements {
         new HudElementType<>("keystrokes", KeystrokesView.class, 10, 200);
 
     /**
+     * Placed by its renderer at the top centre, at 0.08 of the screen's height, over the other
+     * elements while it shows (ADR-0187).
+     */
+    public static final HudElementType<KillStreakView> KILL_STREAK =
+        new HudElementType<>("killstreak", KillStreakView.class, 0, 0, true);
+
+    /**
      * Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the
      * waypoint is. Over the other elements, so a marker or edge card is never hidden by one.
      */

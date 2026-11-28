@@ -6,6 +6,7 @@ import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.client.ChatMessages;
 import dev.kuruma.api.client.ClientCommands;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.FeatureCatalog;
@@ -22,6 +23,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntPredicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Camera;
@@ -112,6 +114,8 @@ public final class GpsFeature extends Feature implements GpsView {
         .floating("autodeletedistance", 5, 1, 10);
 
     private final Waypoints waypoints = new Waypoints(settings());
+    private final IntPredicate pointKeys = waypoints::keyPressed;
+    private KeyPresses keys;
     private final Vector3f screen = new Vector3f();
     private BlockPos target;
     private boolean anyHeight;
@@ -159,6 +163,8 @@ public final class GpsFeature extends Feature implements GpsView {
         commands.register("gps", this::command);
         hud = services.require(Hud.class);
         hud.show(HudElements.GPS, this);
+        keys = services.require(KeyPresses.class);
+        keys.addListener(pointKeys);
     }
 
     @Override
@@ -172,6 +178,10 @@ public final class GpsFeature extends Feature implements GpsView {
         if (worldRender != null) {
             worldRender.removeListener(routeDrawer);
         }
+        if (keys != null) {
+            keys.removeListener(pointKeys);
+        }
+        keys = null;
         commands = null;
         hud = null;
         worldRender = null;

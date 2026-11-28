@@ -3,3 +3,5 @@
 *.jar binary
 *.png binary
 *.ogg binary
+# Rig and clip files are kept byte for byte as the reference ships them (THIRD_PARTY_NOTICES).
+*.bobj -whitespace

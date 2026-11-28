@@ -1,0 +1,231 @@
+[
+  {
+    "key": "w",
+    "frames": 20,
+    "delays": [
+      100,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "width": 126,
+    "height": 90
+  },
+  {
+    "key": "barrier",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 256
+  },
+  {
+    "key": "question",
+    "frames": 1,
+    "delays": [],
+    "width": 203,
+    "height": 217
+  },
+  {
+    "key": "sword",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 171
+  },
+  {
+    "key": "crown",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 240
+  },
+  {
+    "key": "ghost",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 256
+  },
+  {
+    "key": "newlogo",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 189
+  },
+  {
+    "key": "oldlogo",
+    "frames": 1,
+    "delays": [],
+    "width": 218,
+    "height": 256
+  },
+  {
+    "key": "rap",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 169
+  },
+  {
+    "key": "fivesec",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 225
+  },
+  {
+    "key": "chinazes",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 250
+  },
+  {
+    "key": "doubler",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 129
+  },
+  {
+    "key": "ez",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 225
+  },
+  {
+    "key": "kawaii",
+    "frames": 1,
+    "delays": [],
+    "width": 156,
+    "height": 191
+  },
+  {
+    "key": "chotko",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 256
+  },
+  {
+    "key": "homelander",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 256
+  },
+  {
+    "key": "meow",
+    "frames": 1,
+    "delays": [],
+    "width": 256,
+    "height": 161
+  },
+  {
+    "key": "sigma",
+    "frames": 60,
+    "delays": [
+      100,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "width": 256,
+    "height": 229
+  },
+  {
+    "key": "owl",
+    "frames": 1,
+    "delays": [],
+    "width": 166,
+    "height": 256
+  },
+  {
+    "key": "sixseven",
+    "frames": 1,
+    "delays": [],
+    "width": 227,
+    "height": 256
+  },
+  {
+    "key": "rooster",
+    "frames": 1,
+    "delays": [],
+    "width": 199,
+    "height": 256
+  }
+]

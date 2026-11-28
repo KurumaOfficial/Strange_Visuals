@@ -82,6 +82,17 @@ float style2Coverage(int mode) {
 }
 
 void main() {
+    if (shapeMode == -2) {
+        // A round light: strongest at the centre, f * f * (0.6 + 0.4 * f) with f the share of the
+        // way left to the edge of the circle the box holds.
+        float left = 1.0 - clamp(length(shapeLocal) / max(shapeHalfSize.x, 0.0001), 0.0, 1.0);
+        float light = left * left * (0.6 + 0.4 * left);
+        if (light <= 0.002) {
+            discard;
+        }
+        fragColor = vec4(shapeColor.rgb, shapeColor.a * light) * ColorModulator;
+        return;
+    }
     if (shapeMode == -1) {
         // A drop glow: full inside the box, fading to nothing over the stroke outside it.
         float glowDistance = max(boxDistance(shapeLocal, shapeHalfSize, shapeRadii), 0.0);

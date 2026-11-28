@@ -40,7 +40,9 @@ final class Style4HudStyle implements HudStyle {
         put(map, HudElements.HOT_BAR, new HotBarRenderer(look));
         put(map, HudElements.INVENTORY, new InventoryRenderer(look));
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(look));
-        put(map, HudElements.NOTIFICATIONS, new NotificationsRenderer(look));
+        // The stack, or style 5's island in this style's design (ADR-0186).
+        put(map, HudElements.NOTIFICATIONS, new dev.kuruma.render.hud.NoticeIsland(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4, new NotificationsRenderer(look)));
         put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(look));
         put(map, HudElements.SATURATION, new SaturationRenderer(look));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(look));
@@ -49,6 +51,8 @@ final class Style4HudStyle implements HudStyle {
         put(map, HudElements.TOTEM_BAR, new StatusRenderers.Totems(look));
         put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(look));
         put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(look));
+        put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(look.theme));
         this.renderers = Map.copyOf(map);
     }
