@@ -37,6 +37,8 @@ final class RenderTweaksStyle6Test {
         assertEquals(EnumSet.of(OverlayEffect.SCOREBOARD, OverlayEffect.BOSS_BARS),
             NoRenderFeature.style6Effects(EnumSet.of(NoRenderFeature.Tweak.SCOREBOARD, NoRenderFeature.Tweak.BOSS_BAR),
                 EnumSet.noneOf(OverlayEffect.class)));
-        assertEquals(List.of(NoRenderFeature.Tweak.values()).size(), 9);
+        assertEquals(EnumSet.of(OverlayEffect.STATUS_EFFECTS),
+            NoRenderFeature.style6Effects(EnumSet.of(NoRenderFeature.Tweak.STATUS_EFFECTS), EnumSet.noneOf(OverlayEffect.class)));
+        assertEquals(10, List.of(NoRenderFeature.Tweak.values()).size());
     }
 }

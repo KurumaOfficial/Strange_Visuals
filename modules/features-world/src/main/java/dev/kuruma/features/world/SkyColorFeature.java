@@ -13,12 +13,12 @@ import dev.kuruma.api.setting.FloatSetting;
 
 /**
  * Moves the sky and the fog that blends into it towards a chosen colour; and, with any preset, can
- * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179).
+ * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179, ADR-0201).
  */
 public final class SkyColorFeature extends Feature {
 
-    /** The sixth style's skies, in its order: the index is the sky shader's mode. */
-    public enum SkyShaderMode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE }
+    /** The sixth style's skies, in its order: the index is the sky shader's mode; Halloween is from 2.0 (ADR-0201). */
+    public enum SkyShaderMode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE, HALLOWEEN }
 
     /** Style 2's presets and style 5's alpha-driven mode. */
     public enum Preset {

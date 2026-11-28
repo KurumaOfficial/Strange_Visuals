@@ -32,9 +32,9 @@ import org.joml.Vector3fc;
  */
 final class TexturedParticles {
 
-    /** The four textures, in the reference's order. */
+    /** The four textures in the reference's order, then the 2.0 Halloween set (ADR-0202). */
     enum Texture {
-        STAR, CIRCLE, TWIRL, FLARE;
+        STAR, CIRCLE, TWIRL, FLARE, BAT, CANDY, GHOST, PUMPKIN;
 
         final WorldTexture texture = WorldTexture.classpath(
             "/assets/kuruma/textures/style6_particles/" + name().toLowerCase(java.util.Locale.ROOT) + ".png");

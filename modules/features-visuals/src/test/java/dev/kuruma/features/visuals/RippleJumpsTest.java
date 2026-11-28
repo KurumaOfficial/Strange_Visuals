@@ -32,6 +32,40 @@ final class RippleJumpsTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void frostIsTheSixthModeWithItsOwnSizeDurationAndColour() {
+        assertEquals(java.util.List.of("CIRCLE", "PARTICLES", "CIRCLE_AND_PARTICLES", "BLOCK_WAVE", "SHADER_WAVE", "FROST"),
+            java.util.Arrays.stream(RippleJumps.Mode.values()).map(Enum::name).toList());
+        JumpCirclesFeature feature = new JumpCirclesFeature();
+        ((EnumSetting<JumpCirclesFeature.Variant>) feature.setting("variant").orElseThrow()).set(JumpCirclesFeature.Variant.STYLE6);
+        var mode = (EnumSetting<RippleJumps.Mode>) feature.setting("style6mode").orElseThrow();
+        var size = (FloatSetting) feature.setting("style6frostsize").orElseThrow();
+        var duration = (FloatSetting) feature.setting("style6frostduration").orElseThrow();
+        var color = feature.setting("style6frostcolor").orElseThrow();
+        assertFalse(size.isVisible());
+        assertFalse(duration.isVisible());
+        assertFalse(color.isVisible());
+        mode.set(RippleJumps.Mode.FROST);
+        assertTrue(size.isVisible());
+        assertTrue(duration.isVisible());
+        assertTrue(color.isVisible());
+        assertFalse(feature.setting("style6radius").orElseThrow().isVisible());
+        assertEquals(1.0f, size.get());
+        assertEquals(2.5f, duration.get());
+        assertEquals(RippleJumps.FROST_COLOR, color.value());
+        assertEquals(true, feature.setting("style6firstperson").orElseThrow().isVisible());
+    }
+
+    @Test
+    void aFrostPrintsLifeRunsFromZeroToOneOverItsDuration() {
+        assertEquals(0.0f, RippleJumps.frostProgress(0L, 2.5f), 0.0f);
+        assertEquals(0.0f, RippleJumps.frostProgress(-5L, 2.5f), 0.0f);
+        assertEquals(0.5f, RippleJumps.frostProgress(1250L, 2.5f), 1e-6f);
+        assertEquals(1.0f, RippleJumps.frostProgress(2500L, 2.5f), 0.0f);
+        assertEquals(1.0f, RippleJumps.frostProgress(9000L, 2.5f), 0.0f);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void theSixthStyleSettingsFollowTheReference() {
         JumpCirclesFeature feature = new JumpCirclesFeature();
         var variant = (EnumSetting<JumpCirclesFeature.Variant>) feature.setting("variant").orElseThrow();

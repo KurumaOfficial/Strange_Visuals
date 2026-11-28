@@ -6,12 +6,13 @@
 # from codex/references-next with codex/references as fallback; the forbidden branches from git. What is not on the machine
 # is reported once as not checked.
 
-# reference <name> <dir:path in the references tree | git:branch> <forbid|allow> <why>
+# reference <name> <dir:path[,path…] in the references tree | git:branch> <forbid|allow> <why>
+# Several dir paths are snapshots of one project: counted once for `commonprojects`.
 reference soup     dir:_soup_ref     forbid SOUP-1.0 licence, view only; owner: no SOUP code
 reference dento    dir:_dento_ref    forbid System DLC by DENTO, all rights reserved (placeholder licence); owner: behaviour and formulas only
 reference strange  dir:_strange_ref  forbid Strange Legacy all rights reserved (2.0 snapshot says MIT); owner: behaviour, formulas and assets only
 reference linken   dir:_linken_ref   forbid All-Rights-Reserved in its fabric.mod.json
-reference pulse    dir:_pulse_ref    forbid all rights reserved in its fabric.mod.json
+reference pulse    dir:_pulse_ref,_pulse2_ref forbid all rights reserved in its fabric.mod.json (1.21.11; 2.0 for 26.3 names no licence, same rules)
 reference mio      dir:_mio_ref      forbid decompiled cheat client; owner: read only
 reference rain     dir:_rain_ref     allow  CC0-1.0 in its fabric.mod.json; counted for boilerplate, never a violation
 reference legacy   git:legacy        forbid Holo RECODE; owner: no code
@@ -61,3 +62,34 @@ allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up
 
 # Copies found on 2026-11-24 (ADR-0111), still to be rewritten from the behaviour with proof that
 # the result is unchanged. Each build warns about every line here.
+
+# The same taken shaders as found again in the 2.0 snapshot (_pulse2_ref, same project), and the
+# Halloween sky mode taken from it (ADR-0201); tools/verify/style6_v2_shader_port_check.py proves the
+# output identical to the 2.0 files.
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_nebula.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/hand_silhouette_nebula.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_outline.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/hand_shader.fsh the 2.0 snapshot's unused combined hand shader the outline was taken from (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_outline.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/hand_outline.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_plasma.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/hand_silhouette_plasma.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_stars.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/hand_silhouette_starfield.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_web.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/hand_silhouette_cobweb.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/kill_shahed.fsh token structure only (9 of 728 lines alike): the generic hash and value noise both use; the file is the reference's sky taken by the owner's decision (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/zone_face.fsh token structure only (1 of 728 lines alike): the generic hash and value noise both use; the file is the reference's sky taken by the owner's decision (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/skybox.fsh the 2.0 snapshot's second copy of the same taken shader under fragment/ (ADR-0180, ADR-0201)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/skybox.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_bright.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_bright.fsh the 2.0 snapshot's second copy of the same taken shader under fragment/ (ADR-0180, ADR-0201)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_bright.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_downsample.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_bright.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_bright.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_bright.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_downsample.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_composite.fsh the 2.0 snapshot's second copy of the same taken shader under fragment/ (ADR-0180, ADR-0201)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_upsample.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_composite.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_upsample.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_down.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_bright.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_down.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_downsample.fsh the 2.0 snapshot's second copy of the same taken shader under fragment/ (ADR-0180, ADR-0201)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_down.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_bright.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_down.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_downsample.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_composite.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/bh_bloom_upsample.fsh the 2.0 snapshot's second copy of the same taken shader under fragment/ (ADR-0180, ADR-0201)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_composite.fsh both taken files share the same four-tap box or nine-tap tent; taken by the owner's decision of 2026-11-28 (ADR-0180)
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/bh_bloom_upsample.fsh the same shader in the 2.0 snapshot (26.3 format); taken by the owner's decision of 2026-11-28 (ADR-0180, ADR-0201), licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_jump_frost.fsh pulse:_pulse2_ref/assets/pulse/shaders/core/jump_frost.fsh taken from the 2.0 snapshot by the owner's decision of 2026-11-28 (ADR-0203), code unchanged, licence in THIRD_PARTY_NOTICES, output proven identical
