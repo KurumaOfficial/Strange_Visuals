@@ -190,7 +190,7 @@ worktree используй штатный инструмент. В обычно
 
 **Первый приоритет — Pulse.** Начни с распространения существующей подсветки предметов
 на Inventory HUD и открытые контейнеры. В `HotBarFeature`, `HotbarItemHighlights` и
-`HotbarHighlight` уже есть общий выбор цвета для зелий и 17 ванильных предметов.
+`SlotHighlight` (бывш. `HotbarHighlight`) уже есть общий выбор цвета для зелий и 17 ванильных предметов.
 Сверь `InventoryComponent` и `DrawContextMixin` Pulse, затем `MixinHandledScreen`
 Rain. Открой `AbstractContainerScreenMixin` и общие правила рисования слотов у Kuruma.
 Расширь действующий механизм, сохрани его старые настройки и приоритеты.
