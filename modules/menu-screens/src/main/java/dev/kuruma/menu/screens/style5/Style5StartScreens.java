@@ -3,8 +3,12 @@ package dev.kuruma.menu.screens.style5;
 import dev.kuruma.api.start.StartScreenContext;
 import dev.kuruma.api.start.StartScreenStyle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
-/** Style 5's start screens (ADR-0188): its main menu over the tower art, its framed pause menu and leave question. */
+/**
+ * Style 5's start screens (ADR-0188, ADR-0225): its main menu over the tower art, its framed pause menu, leave
+ * question and lost-connection screen.
+ */
 public final class Style5StartScreens implements StartScreenStyle {
 
     @Override
@@ -25,6 +29,12 @@ public final class Style5StartScreens implements StartScreenStyle {
     @Override
     public Screen pauseScreen(StartScreenContext context) {
         return new Style5PauseScreen(context);
+    }
+
+    @Override
+    public Screen disconnectScreen(StartScreenContext context, Component title, Component reason, boolean toServerList,
+                                   Runnable back, Runnable reconnect) {
+        return new Style5DisconnectScreen(context, title, reason, toServerList, back, reconnect);
     }
 
     @Override

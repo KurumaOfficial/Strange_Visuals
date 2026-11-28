@@ -2,6 +2,7 @@ package dev.kuruma.api.start;
 
 import dev.kuruma.api.style.Style;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 /**
  * A look for the screens around the game: the main menu in place of vanilla's title screen, the
@@ -26,4 +27,19 @@ public interface StartScreenStyle extends Style {
      * @param leave leaves the world when the player confirms
      */
     Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave);
+
+    /**
+     * The screen shown when the server ends the connection, in place of vanilla's; {@code null} keeps
+     * vanilla's. The default keeps it, so a style that has no such screen needs no code.
+     *
+     * @param title the title the game gave ("Connection Lost" and the like)
+     * @param reason the server's reason
+     * @param toServerList whether the way back leads to the server list (else the main menu)
+     * @param back goes back to where the player came from
+     * @param reconnect joins the same server again, or {@code null} when there is none to join
+     */
+    default Screen disconnectScreen(StartScreenContext context, Component title, Component reason, boolean toServerList,
+                                    Runnable back, Runnable reconnect) {
+        return null;
+    }
 }

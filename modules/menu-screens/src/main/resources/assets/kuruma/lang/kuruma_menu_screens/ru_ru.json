@@ -33,5 +33,10 @@
   "startscreen.style5.leave.title": "Выход с сервера",
   "startscreen.style5.leave.question": "Вы в режиме PvP. Точно выйти?",
   "startscreen.style5.leave.cancel": "Остаться",
-  "startscreen.style5.leave.confirm": "Выйти"
+  "startscreen.style5.leave.confirm": "Выйти",
+  "startscreen.style5.disconnect.sub": "Сервер разорвал подключение",
+  "startscreen.style5.disconnect.reason": "ПРИЧИНА",
+  "startscreen.style5.disconnect.list": "К списку серверов",
+  "startscreen.style5.disconnect.menu": "В главное меню",
+  "startscreen.style5.disconnect.reconnect": "Переподключиться"
 }
