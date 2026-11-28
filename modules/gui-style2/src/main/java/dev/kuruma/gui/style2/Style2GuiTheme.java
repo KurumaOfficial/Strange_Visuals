@@ -11,7 +11,11 @@ final class Style2GuiTheme implements GuiTheme {
     static final String ID = "style2";
 
     private Style2Screen screen;
-    private final MenuOverlays overlays = new MenuOverlays(new Paint(), Paint.texture("shulker_background"));
+    private final MenuOverlays overlays;
+
+    Style2GuiTheme(MenuOverlays overlays) {
+        this.overlays = overlays;
+    }
 
     @Override
     public String id() {

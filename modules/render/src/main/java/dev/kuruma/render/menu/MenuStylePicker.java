@@ -31,6 +31,26 @@ public final class MenuStylePicker {
         return true;
     }
 
+    /**
+     * Ctrl+Left or Ctrl+Right in a layout that has one partner, as the reference's two layouts of
+     * one menu: the open layout is swapped for {@code partner}. Does nothing, and returns
+     * {@code false}, when the partner is not installed.
+     */
+    public static boolean pair(KeyEvent event, GuiThemeContext context, MenuStateCarrier current, String own,
+                               String partner) {
+        int key = event.key();
+        if (!event.hasControlDown() || (key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT)) {
+            return false;
+        }
+        StyleService styles = context.styles();
+        List<String> installed = styles.availableGuiThemes();
+        if (!installed.contains(partner)) {
+            return key(event, context, current);
+        }
+        select(styles.activeGuiTheme().equals(own) ? partner : own, context, current);
+        return true;
+    }
+
     public static void select(String id, GuiThemeContext context, MenuStateCarrier current) {
         StyleService styles = context.styles();
         if (id.equals(styles.activeGuiTheme()) || !styles.setActiveGuiTheme(id)) {
