@@ -380,6 +380,10 @@ public final class RuntimeBridge {
 
     /** Runs one client tick. Called at the end of every vanilla client tick. */
     public static void tick() {
+        net.minecraft.client.multiplayer.ServerData server = Minecraft.getInstance().getCurrentServer();
+        if (server != null) {
+            lastServer = server;
+        }
         if (!KurumaRuntime.isReady()) {
             return;
         }
@@ -413,8 +417,27 @@ public final class RuntimeBridge {
             replacement = start.titleScreen();
         } else if (screen instanceof net.minecraft.client.gui.screens.PauseScreen pause && pause.showsPauseMenu()) {
             replacement = start.pauseScreen();
+        } else if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen disconnected) {
+            replacement = disconnectScreen(start, disconnected);
         }
         return replacement == null ? screen : replacement;
+    }
+
+    /** The server the player was last connected to; what the lost-connection screen's "join again" joins. */
+    private static net.minecraft.client.multiplayer.ServerData lastServer;
+
+    /** The chosen style's lost-connection screen for vanilla's {@code disconnected}, or {@code null}. */
+    private static net.minecraft.client.gui.screens.Screen disconnectScreen(StartScreens start,
+        net.minecraft.client.gui.screens.DisconnectedScreen disconnected) {
+        var accessor = (dev.kuruma.hooks.mixin.DisconnectedScreenAccessor) disconnected;
+        net.minecraft.client.gui.screens.Screen parent = accessor.kuruma$parent();
+        boolean toServerList = parent instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+        Minecraft minecraft = Minecraft.getInstance();
+        net.minecraft.client.multiplayer.ServerData server = toServerList ? lastServer : null;
+        Runnable back = () -> minecraft.setScreen(parent);
+        Runnable reconnect = server == null ? null : () -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(parent,
+            minecraft, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(server.ip), server, false, null);
+        return start.disconnectScreen(disconnected.getTitle(), accessor.kuruma$details().reason(), toServerList, back, reconnect);
     }
 
     /** The start screen choice, or {@code null} before the runtime is ready. */

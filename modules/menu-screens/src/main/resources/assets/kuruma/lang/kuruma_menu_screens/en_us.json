@@ -41,5 +41,10 @@
   "startscreen.style7.settings": "Settings",
   "startscreen.style7.welcome": "Welcome, ",
   "startscreen.style7.slide": "Slide to exit",
-  "startscreen.style7.release": "Release to exit"
+  "startscreen.style7.release": "Release to exit",
+  "startscreen.style5.disconnect.sub": "The server ended the connection",
+  "startscreen.style5.disconnect.reason": "REASON",
+  "startscreen.style5.disconnect.list": "Back to the server list",
+  "startscreen.style5.disconnect.menu": "Back to the main menu",
+  "startscreen.style5.disconnect.reconnect": "Join again"
 }

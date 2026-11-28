@@ -117,6 +117,50 @@ class StartScreenHostTest {
         assertEquals(List.of("leave", "leave", "vanilla question", "vanilla question"), calls);
     }
 
+    @Test
+    void aLostConnectionStaysVanillasUnlessTheStyleBuildsItsOwn() {
+        assertNull(host.disconnectScreen(null, null, true, () -> { }, null), "vanilla's choice");
+        host.select("style6");
+        assertNull(host.disconnectScreen(null, null, true, () -> { }, null), "a style that gives none");
+        host.register(new Broken());
+        host.select("broken");
+        assertNull(host.disconnectScreen(null, null, false, () -> { }, null), "a style that fails is logged, vanilla's is shown");
+    }
+
+    private record Broken() implements StartScreenStyle {
+        @Override
+        public String id() {
+            return "broken";
+        }
+
+        @Override
+        public String nameKey() {
+            return "style.start.broken.name";
+        }
+
+        @Override
+        public Screen titleScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen pauseScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
+            return null;
+        }
+
+        @Override
+        public Screen disconnectScreen(StartScreenContext context, net.minecraft.network.chat.Component title,
+                                       net.minecraft.network.chat.Component reason, boolean toServerList, Runnable back,
+                                       Runnable reconnect) {
+            throw new IllegalStateException("broken on purpose");
+        }
+    }
+
     private record Style(String id) implements StartScreenStyle {
         @Override
         public String nameKey() {

@@ -52,13 +52,17 @@ import org.joml.Vector3f;
  * <p>Or style 6's Target ESP ({@link Style6TargetEsp}, ADR-0120): ghosts, a running circle, a
  * spinning picture, an orbit of solids, rings out of the silhouette or ribbons, within 20 blocks and
  * in sight only.
+ *
+ * <p>Or style 5's Target ESP ({@link Style5TargetEsp}, ADR-0221): a spinning picture of constant
+ * screen size, ghosts, circles of points or crystals in the client's accent, within 20 blocks and in
+ * sight only.
  */
 public final class TargetRenderFeature extends Feature implements WorldRender.Listener, TargetMarks.Look, Attacks.Listener,
     TargetRings {
 
     private static final long FADE_MILLIS = 500;
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, RIG, STYLE7, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, RIG, STYLE7, STYLE6, STYLE5 }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
@@ -248,7 +252,21 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         .steppedFloat("style6hitduration", 0.8f, 0.3f, 2.0f, 0.1f);
     private final Style6TargetEsp style6Esp = new Style6TargetEsp();
 
-    private final GroupSetting behavior = settings().when(() -> !style4() && !style7() && !rig() && !style6()).group("behavior");
+    private final GroupSetting style5Group = settings().when(this::style5).group("style5");
+    private final EnumSetting<Style5TargetEsp.Mode> style5Mode = settings().in(style5Group)
+        .enumValue("style5mode", Style5TargetEsp.Mode.class, Style5TargetEsp.Mode.ORIGINAL);
+    private final BooleanSetting style5Npcs = settings().in(style5Group).bool("style5npcs", false);
+    private final FloatSetting style5Size = settings().in(style5Group)
+        .when(() -> style5Mode.value() == Style5TargetEsp.Mode.ORIGINAL).steppedFloat("style5size", 15, 10, 25, 1);
+    private final FloatSetting style5Speed = settings().in(style5Group)
+        .when(() -> style5Mode.value() == Style5TargetEsp.Mode.GHOSTS || style5Mode.value() == Style5TargetEsp.Mode.CIRCLES)
+        .steppedFloat("style5speed", 1.0f, 0.2f, 3.0f, 0.05f);
+    private final IntSetting style5Crystals = settings().in(style5Group)
+        .when(() -> style5Mode.value() == Style5TargetEsp.Mode.CRYSTALS).integer("style5crystals", 14, 4, 40);
+    private final Style5TargetEsp style5Esp = new Style5TargetEsp();
+
+    private final GroupSetting behavior = settings().when(() -> !style4() && !style7() && !rig() && !style6() && !style5())
+        .group("behavior");
     private final FloatSetting followTime = settings().in(behavior).floating("followtime", 0, 0, 10);
     private final FloatSetting speed = settings().in(behavior).floating("speedmod", 0.5f, 0.5f, 2.0f);
     private final FloatSetting maxDistance = settings().in(behavior).floating("maxdistance", 64, 16, 128);
@@ -272,6 +290,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private TargetRings.Look ringsToDraw;
     private TargetMarks marks;
     private dev.kuruma.api.feature.FeatureCatalog catalog;
+    private dev.kuruma.api.client.WorldProjection projection;
+    private dev.kuruma.api.client.Friends friends;
 
     public TargetRenderFeature() {
         super("targetrender", FeatureCategory.VISUALS);
@@ -280,6 +300,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             style7Esp.clear();
             targetRig.clear();
             style6Esp.clear();
+            style5Esp.clear();
             if (!style6()) {
                 releaseRings();
             }
@@ -370,6 +391,15 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         return variant.value() == Variant.STYLE6;
     }
 
+    private boolean style5() {
+        return variant.value() == Variant.STYLE5;
+    }
+
+    private Style5TargetEsp.Look style5Look() {
+        return new Style5TargetEsp.Look(style5Mode.value(), style5Npcs.get(), style5Size.get(), style5Speed.get(),
+            style5Crystals.get(), theme.accent());
+    }
+
     private boolean custom() {
         return colorMode.value() == TargetMarks.ColorMode.CUSTOM;
     }
@@ -385,6 +415,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         attacks.addListener(this);
         overrides = services.require(Overrides.class);
         overrides.set(OverrideSlots.TARGET_RINGS, this);
+        projection = services.require(dev.kuruma.api.client.WorldProjection.class);
+        friends = services.require(dev.kuruma.api.client.Friends.class);
     }
 
     @Override
@@ -400,6 +432,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         style4Esp.clear();
         targetRig.clear();
         style6Esp.clear();
+        style5Esp.clear();
         releaseRings();
         if (overrides != null) {
             overrides.clear(OverrideSlots.TARGET_RINGS);
@@ -442,6 +475,14 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
                 style4Esp.clear();
             } else {
                 style4Esp.tick(minecraft.player, System.currentTimeMillis(), style4Speed.get());
+            }
+            return;
+        }
+        if (style5()) {
+            target = null;
+            lastTarget = null;
+            if (minecraft.player == null) {
+                style5Esp.clear();
             }
             return;
         }
@@ -512,6 +553,10 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             if (player != null) {
                 style6Esp.prepare(player, style6Look(), frameNow);
             }
+        } else if (style5()) {
+            if (player != null) {
+                frameTarget = style5Esp.prepare(minecraft, player, style5Look(), friends, context.partialTick(), frameNow);
+            }
         } else if (!style4() && player != null) {
             prepareLegacy(context);
         }
@@ -578,6 +623,11 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
         } else if (rig()) {
             if (frameTarget != null && (!(frameTarget instanceof LivingEntity entity) || allowed.test(entity))) {
                 targetRig.render(context, rigLook(), System.nanoTime());
+            }
+        } else if (style5()) {
+            if (player != null && frameTarget instanceof LivingEntity entity && allowed.test(entity)) {
+                style5Esp.render(context, minecraft.gameRenderer.getMainCamera(), player, entity, style5Look(), projection,
+                    minecraft.getWindow().getGuiScaledHeight(), frameNow);
             }
         } else if (style6()) {
             if (style6Rings.getAsBoolean()) {
