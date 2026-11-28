@@ -12,8 +12,6 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
-import dev.kuruma.render.Style5HudPanel;
-import dev.kuruma.render.Style7Look;
 import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -359,21 +357,6 @@ public final class NoticeIsland implements HudRenderer<NotificationsView> {
     /** The pill in the design: style 5's HUD panel, style 7's blurred box, or the design's panel. */
     private void panel(GuiGraphics graphics, SurfaceLook design, Palette palette, float x, float y, float width,
                        float height, float opacity) {
-        float radius = height / 2;
-        int fill = palette.rect();
-        if (design == SurfaceLook.STYLE5) {
-            Style5HudPanel.panel(graphics, theme.style5HudVariant(), x, y, width, height, radius, radius, radius, radius,
-                fill & 0xFFFFFF, design.accent(theme) & 0xFFFFFF, opacity);
-        } else if (design == SurfaceLook.STYLE7) {
-            Style7Look.blurred(graphics, x, y, width, height, radius, radius, radius, radius, Argb.fade(fill, opacity), 0,
-                0, true);
-        } else if (design == SurfaceLook.STYLE1) {
-            Draw.frosted(graphics, x, y, width, height, radius, Argb.fade(fill, opacity));
-            Draw.bordered(graphics, x, y, width, height, radius, radius, radius, radius, 2, 1, 0, 0, 0, 0,
-                Argb.fade(palette.outline(), opacity));
-        } else {
-            design.panel(graphics, x, y, width, height, radius, Argb.fade(fill, opacity), Argb.fade(palette.outline(), opacity));
-        }
+        DesignPanel.draw(graphics, design, theme, palette, x, y, width, height, height / 2, opacity);
     }
-
 }

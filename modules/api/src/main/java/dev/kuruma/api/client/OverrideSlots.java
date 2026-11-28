@@ -132,6 +132,10 @@ public final class OverrideSlots {
     public static final OverrideSlot<HandItemLayers> HAND_ITEM_LAYERS =
         new OverrideSlot<>("hand_item_layers", HandItemLayers.class);
 
+    /** How opaque the item in a first-person hand is (HeldItemFade, ADR-0238). */
+    public static final OverrideSlot<HandItemFade> HAND_ITEM_FADE =
+        new OverrideSlot<>("hand_item_fade", HandItemFade.class);
+
     /** How end crystals are drawn (EndCrystal). */
     public static final OverrideSlot<CrystalLook> CRYSTAL_LOOK = new OverrideSlot<>("crystal_look", CrystalLook.class);
 

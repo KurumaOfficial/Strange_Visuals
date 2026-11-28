@@ -899,5 +899,13 @@
   "setting.nofire.style7bossbar.name": "No boss bar",
   "setting.nofire.style7bossbar.desc": "Hide boss bars",
   "feature.pvpsafe.name": "PvP Safe",
-  "feature.pvpsafe.desc": "Ask before leaving the server in PvP mode"
+  "feature.pvpsafe.desc": "Ask before leaving the server in PvP mode",
+  "feature.playtime.name": "Play Time",
+  "feature.playtime.desc": "Count the time you play per day on this computer for the activity calendar in the menu",
+  "feature.helditemfade.name": "Held Item Opacity",
+  "feature.helditemfade.desc": "Draw the item in your hand translucent: the Totem of Undying by default, or every item",
+  "setting.helditemfade.opacity.name": "Opacity",
+  "setting.helditemfade.opacity.desc": "How opaque the item is, in percent. 0 hides it, 100 is vanilla",
+  "setting.helditemfade.allitems.name": "All items",
+  "setting.helditemfade.allitems.desc": "Fade every item in your hands, not only the Totem of Undying"
 }

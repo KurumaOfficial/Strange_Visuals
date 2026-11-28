@@ -87,9 +87,10 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     /** The pages, in the dock's order; the HUD button opens the HUD editor instead of a page. */
     private enum Page {
         FEATURES("features", ""), WAYPOINTS("waypoints", ""), THEMES("themes", ""), FRIENDS("friends", ""),
-        CONFIGS("configs", ""), HUD("hud", ""), ITEMS("items", null);
+        CONFIGS("configs", ""),
+        ACTIVITY("activity", "\uE90A"), HUD("hud", ""), ITEMS("items", null);
 
-        static final Page[] DOCK = {FEATURES, WAYPOINTS, THEMES, FRIENDS, CONFIGS, HUD};
+        static final Page[] DOCK = {FEATURES, WAYPOINTS, THEMES, FRIENDS, CONFIGS, ACTIVITY, HUD};
 
         final String key;
         final String glyph;
@@ -486,6 +487,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private final DockRows.EditMarks searchMarks = new DockRows.EditMarks();
     private final DockRows.Caret searchCaret = new DockRows.Caret();
     private final NamesPage friends;
+    private final ActivityPage activity;
     private final NamesPage profiles;
     private final ThemesPage themes;
     private final DockWaypointsPage waypoints;
@@ -548,6 +550,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         this.transfer = context.services().require(FeatureTransfer.class);
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
         this.themes = new ThemesPage(this, context, this);
         this.waypoints = new DockWaypointsPage(context, this);
@@ -977,6 +981,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         clip(x + INSET, clipTop, WIDTH - 2 * INSET, clipBottom - clipTop);
         if (shownPage == Page.WAYPOINTS) {
             waypoints.draw(paint, x + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, mx, my);
+            paint.graphics().disableScissor();
+            return;
+        }
+        if (shownPage == Page.ACTIVITY) {
+            activity.draw(paint, x + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, mx, my, 8);
             paint.graphics().disableScissor();
             return;
         }
@@ -1411,6 +1420,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             waypoints.click(X0 + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, x, y, button);
             return;
         }
+        if (page == Page.ACTIVITY) {
+            return;
+        }
         int left = Math.round(X0 + (WIDTH - ThemesPage.CARD_WIDTH) / 2f);
         float top = clipTop + 2 - pageScroll;
         if (names != null) {
@@ -1679,6 +1691,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         if (target == Page.WAYPOINTS) {
             waypoints.refresh();
         }
+        if (target == Page.ACTIVITY) {
+            activity.open();
+        }
         pageScroll = 0;
         slideDirection = direction;
         slide.set(0).to(1, 0.35, DockAnim.OUT_QUART);
@@ -1742,6 +1757,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             case "waypoints" -> Page.WAYPOINTS;
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
+            case "activity" -> Page.ACTIVITY;
             case "configs" -> Page.CONFIGS;
             default -> Page.FEATURES;
         };
