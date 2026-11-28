@@ -226,6 +226,74 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void realTimeMapsTheClockOntoTheGameDay() {
+        assertEquals(0L, TimeFeature.realDayTime(6 * 3600));
+        assertEquals(250L, TimeFeature.realDayTime(6 * 3600 + 15 * 60));
+        assertEquals(6_000L, TimeFeature.realDayTime(12 * 3600));
+        assertEquals(12_000L, TimeFeature.realDayTime(18 * 3600));
+        assertEquals(18_000L, TimeFeature.realDayTime(0));
+        assertEquals(23_000L, TimeFeature.realDayTime(5 * 3600));
+        assertEquals(23_999L, TimeFeature.realDayTime(6 * 3600 - 1));
+
+        TimeFeature time = new TimeFeature();
+        time.onEnable(services);
+        setting(time, "preset").set(TimeFeature.Preset.REAL_TIME);
+        time.onTick(services);
+        Long ticks = overrides.get(OverrideSlots.DAY_TIME);
+        assertTrue(ticks != null && ticks >= 0 && ticks < 24_000);
+        time.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.DAY_TIME));
+    }
+
+    @Test
+    void atmosphereIsItsOwnSwitchWithTenLooksAndItsAmounts() {
+        SkyColorFeature sky = new SkyColorFeature();
+        Setting<Boolean> atmosphere = setting(sky, "atmosphere");
+        Setting<SkyColorFeature.AtmosphereLook> look = setting(sky, "atmospherelook");
+        Setting<Integer> horizon = setting(sky, "atmospherehorizon");
+        Setting<Float> fog = setting(sky, "atmospherefog");
+        Setting<Float> fogHeight = setting(sky, "atmospherefogheight");
+        assertFalse(atmosphere.value());
+        assertFalse(look.isVisible());
+        assertEquals(java.util.List.of("REALISTIC", "SUNSET_GOLD", "BLOOD_MOON", "TWILIGHT_PURPLE", "COSMIC_GALAXY",
+                "CYBERPUNK", "TOXIC_GREEN", "DARK_VOID", "WINTER_FROST", "CUSTOM"),
+            java.util.Arrays.stream(SkyColorFeature.AtmosphereLook.values()).map(Enum::name).toList());
+
+        sky.onEnable(services);
+        assertNull(overrides.get(OverrideSlots.ATMOSPHERE));
+        atmosphere.set(true);
+        sky.onTick(services);
+        assertTrue(look.isVisible());
+        assertFalse(horizon.isVisible());
+        assertFalse(fogHeight.isVisible());
+        assertEquals(new OverrideSlots.AtmosphereValue(0, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 24.0f, 1.0f, 1.0f, 160.0f,
+            0x9EC5F0, 0x2850A0), overrides.get(OverrideSlots.ATMOSPHERE));
+        look.set(SkyColorFeature.AtmosphereLook.CUSTOM);
+        fog.set(0.5f);
+        horizon.set(0xFF102030);
+        sky.onTick(services);
+        assertTrue(horizon.isVisible());
+        assertTrue(fogHeight.isVisible());
+        OverrideSlots.AtmosphereValue value = overrides.get(OverrideSlots.ATMOSPHERE);
+        assertEquals(9, value.look());
+        assertEquals(0.5f, value.fog());
+        assertEquals(0x102030, value.horizon());
+        // Unchanged settings keep the same value in the slot.
+        sky.onTick(services);
+        assertTrue(overrides.get(OverrideSlots.ATMOSPHERE) == value);
+        // The sixth style's sky shader is independent of it.
+        assertNull(overrides.get(OverrideSlots.SKY_SHADER));
+
+        atmosphere.set(false);
+        sky.onTick(services);
+        assertNull(overrides.get(OverrideSlots.ATMOSPHERE));
+        atmosphere.set(true);
+        sky.onTick(services);
+        sky.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.ATMOSPHERE));
+    }
+
+    @Test
     void style5SkyUsesColourOpacityAndKeepsTheOtherModesSettings() {
         SkyColorFeature sky = new SkyColorFeature();
         Setting<Integer> style5 = setting(sky, "style5color");
