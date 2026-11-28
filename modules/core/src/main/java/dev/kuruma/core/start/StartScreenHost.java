@@ -192,8 +192,11 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
         StartScreenStyle style = active();
         if (style != null) {
             try {
-                surface.show(style.leaveScreen(this, from, leave));
-                return;
+                Screen question = style.leaveScreen(this, from, leave);
+                if (question != null) {
+                    surface.show(question);
+                    return;
+                }
             } catch (RuntimeException e) {
                 LOGGER.error("Start screen style '{}' failed to build its leave screen; vanilla's question is shown",
                     style.id(), e);

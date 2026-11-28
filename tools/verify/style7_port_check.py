@@ -84,12 +84,17 @@ def style7_rect(shader_dir, case, texture):
     # Style 7's Vector4f radius (top-left, top-right, bottom-left, bottom-right) goes in as (x, z, y, w).
     radius = (r[0], r[2], r[1], r[3])
     kind = case["kind"]
-    rtype = 1 if kind in ("blur", "texture") else 0
-    mix = case.get("mix", 0.95) if kind == "blur" else 0.0
+    rtype = 1 if kind in ("blur", "texture", "glass") else 3 if kind == "shadow" else 0
+    mix = case.get("mix", 0.95) if kind in ("blur", "glass") else case["sigma"] if kind == "shadow" else 0.0
+    mode = -1.0 if kind == "glass" else 0.0
     alpha = case.get("opacity", unit(tr)[3])
-    if kind == "blur":
-        alpha = unit(tr)[3]
-    if kind == "blur":
+    if kind in ("blur", "glass"):
+        # BlurredRectRenderer's alpha is its first colour's (the top-left; the client's glass is white there).
+        alpha = unit(tr)[3] if kind == "blur" else unit(tl)[3]
+    border = case.get("border", 0.0)
+    if kind == "shadow":
+        border = case["sigma"] * 3.0
+    if kind in ("blur", "glass"):
         uv = lambda px, py: (px / FW, 1.0 - py / FH)
     else:
         uv = None
@@ -97,7 +102,7 @@ def style7_rect(shader_dir, case, texture):
     for vx, vy, cu, cv in ((x0, y0, 0, 1), (x0, y1, 0, 0), (x1, y1, 1, 0), (x1, y0, 1, 1)):
         u, v = uv(vx, vy) if uv else (cu, cv)
         rows.append(struct.pack("<3f16f2f2f4f4f4ff4f", vx, vy, 0, *unit(tr), *unit(tl), *unit(br), *unit(bl),
-                                u, v, case["w"], case["h"], *radius, mix, alpha, 0.0, case.get("border", 0.0),
+                                u, v, case["w"], case["h"], *radius, mix, alpha, mode, border,
                                 *unit(case.get("border_color", 0)), rtype, -100000.0, -100000.0, 100000.0, 100000.0))
     vbo = CTX.buffer(b"".join(rows))
     ibo = CTX.buffer(np.array([0, 1, 2, 2, 3, 0], dtype="i4").tobytes())
@@ -114,7 +119,7 @@ def style7_rect(shader_dir, case, texture):
 
 def client_rect(shader_dir, case, texture):
     source = (shader_dir / "style7_rect.fsh").read_text()
-    if case["kind"] in ("blur", "texture"):
+    if case["kind"] in ("blur", "texture", "glass"):
         source = source.replace("#version 330\n", "#version 330\n#define STYLE7_SAMPLED\n", 1)
     prog = CTX.program(vertex_shader=(shader_dir / "style7_rect.vsh").read_text(), fragment_shader=source)
     transforms = np.zeros(16 + 4 + 4 + 16, dtype="f4")
@@ -132,7 +137,7 @@ def client_rect(shader_dir, case, texture):
     x0, y0, x1, y1 = place(case["x"], case["y"], case["w"], case["h"])
     tl, tr, bl, br = case["corners"]
     kind = case["kind"]
-    flags = {"plain": 0, "blur": 1, "texture": 2}[kind]
+    flags = {"plain": 0, "blur": 1, "texture": 2, "glass": 1 | 96, "shadow": 3}[kind]
     second = 0
     if case.get("border", 0) > 0:
         flags |= 4
@@ -140,9 +145,20 @@ def client_rect(shader_dir, case, texture):
     if tl != tr:
         flags |= 8 if bl == tl else 16
         second = tr
+    elif kind == "plain" and bl != tl:
+        flags |= 24
+        second = bl
     if kind == "texture":
         second = float_bits(case["opacity"])
-    if case.get("mix", 0.95) == 0.9:
+    if kind == "glass":
+        # The client's glass: white at the top, the first colour the bottom one, the mix as the second value.
+        tl = bl
+        second = float_bits(case["mix"])
+    if kind == "shadow":
+        second = float_bits(case["sigma"])
+    if kind in ("glass", "shadow"):
+        pass
+    elif case.get("mix", 0.95) == 0.9:
         flags |= 32
     elif case.get("mix", 0.95) == 1.0:
         flags |= 64
@@ -213,6 +229,18 @@ def rect_cases():
              corners=(s(0.2) | 0xFFFFFF,) * 4, border=1.2, border_color=s(0.1) | 0xFFFFFF),
         dict(label="HUD dot", kind="blur", mix=1.0, x=120.3, y=13.3, w=3, h=3, radius=(0.9,) * 4,
              corners=(0xFFFFFFFF,) * 4),
+        dict(label="start glass at rest", kind="glass", mix=0.03, x=20.3, y=30.6, w=120, h=30.5, radius=(11,) * 4,
+             corners=(white, white, 0xFFBDBDBD, 0xFFBDBDBD)),
+        dict(label="start glass hovered half", kind="glass", mix=0.03 + 0.97 * 0.4137, x=150.1, y=30.6, w=120,
+             h=30.5, radius=(11,) * 4, corners=(white, white, 0xFFBDBDBD, 0xFFBDBDBD)),
+        dict(label="start glass hovered", kind="glass", mix=1.0, x=20.3, y=80.2, w=251, h=30, radius=(11,) * 4,
+             corners=(white, white, 0xFFBDBDBD, 0xFFBDBDBD)),
+        dict(label="start button shadow", kind="shadow", sigma=13.75, x=20.3 - 41.25, y=30.6 - 41.25, w=120 + 82.5,
+             h=30.5 + 82.5, radius=(11,) * 4, corners=(0x8C000000,) * 4),
+        dict(label="small shadow", kind="shadow", sigma=4.0, x=200.0, y=100.0, w=30 + 24, h=30 + 24, radius=(15,) * 4,
+             corners=(0x8C000000,) * 4),
+        dict(label="exit slider fill down", kind="plain", x=40.5, y=150.5, w=95.3, h=29, radius=(10.5,) * 4,
+             corners=(0x1AFFFFFF, 0x1AFFFFFF, 0x1ABDBDBD, 0x1ABDBDBD)),
         dict(label="hue bar", kind="texture", x=8.6, y=100.2, w=140.6, h=5, radius=(1.4,) * 4, corners=(white,) * 4,
              opacity=0.7310000),
     ]
@@ -324,7 +352,7 @@ def main():
     hue_texture.repeat_y = False
     worst = 0
     for case in rect_cases():
-        tex = scene if case["kind"] == "blur" else hue_texture if case["kind"] == "texture" else None
+        tex = scene if case["kind"] in ("blur", "glass") else hue_texture if case["kind"] == "texture" else None
         worst = max(worst, compare(case["label"], style7_rect(style7_dir, case, tex), client_rect(client_dir, case, tex)))
     worst = max(worst, text_check(style7_dir, client_dir, font_dir))
     print("all identical" if worst == 0 else f"largest difference {worst}")

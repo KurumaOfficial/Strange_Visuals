@@ -59,6 +59,7 @@
 | WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Клавиши создания на месте игрока (`waypointkey`, место `PLAYER`) и удаления последней точки (`waypointremovekey`) готовы ([ADR-0182](../ADR/0182-waypoint-keys.md)). Авто-метки FunTime вне объёма |
 | Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
 | PickUpLogger | `itempickup` (прямой подбор, рост содержимого шалкеров `shulkers`) | Фильтр «Только донат предметы». [ADR-0149](../ADR/0149-local-item-pickups.md) · [ADR-0215](../ADR/0215-shulker-pickups.md) |
+| Главное меню (`ui/mainmenu`) | `menu-screens`, стиль `style7`: 11 фонов, название, приветствие, четыре стеклянные кнопки, смена фона, переход к ванильному меню, «Slide to exit» | Аккаунты, ссылки на каналы эталона и его звук — вне объёма; «Mods» открывает папку модов; паузы и вопроса перед выходом у эталона нет — ванильные. [ADR-0213](../ADR/0213-style7-start-screen.md) |
 
 ## Нет в Kuruma
 
@@ -68,7 +69,7 @@
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
 | CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |
-| Главное меню с карточками аккаунтов, эмоции | стартовый экран | B-START без аккаунтов |
+| Эмоции (`emote/EmoteController`, колесо `ui/emote/EmoteWheel`) | локальные эмоции и колесо | Каталог эмоций эталон скачивает со своего сервера (`social/emote/EmoteCatalog`); в снимке нет ни одной эмоции. Перенос — через `emotes` (ADR-0183), когда будет источник анимаций |
 
 ## Вне объёма
 

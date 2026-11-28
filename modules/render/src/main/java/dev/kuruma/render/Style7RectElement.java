@@ -27,10 +27,19 @@ final class Style7RectElement implements GuiElementRenderState {
     static final int BORDER = 4;
     static final int ACROSS = 8;
     static final int TO_BLACK = 16;
+    /** A gradient down from the first colour to the second ({@link #ACROSS} and {@link #TO_BLACK} together). */
+    static final int DOWN = ACROSS | TO_BLACK;
     /** Style 7's HUD mix of the blur, 0.9 ({@code ClickGuiSettings.hudBlurMix}). */
     static final int MIX_HUD = 32;
     /** A full mix: the colour alone, the blur only under its transparency. */
     static final int MIX_FULL = 64;
+    /**
+     * Glass (style 7's start screen buttons): the mix is the second value as float bits, the colour
+     * a radial gradient from white at the top middle to the first colour.
+     */
+    static final int GLASS = 96;
+    /** A shadow: the box's shape blurred by half the spread (the second value as float bits), outside it only. */
+    static final int SHADOW = 3;
 
     static final int TOP_LEFT = 1;
     static final int TOP_RIGHT = 2;
@@ -72,16 +81,17 @@ final class Style7RectElement implements GuiElementRenderState {
      * @param pose an axis-aligned pose (scale and translation)
      * @param clip the clip in screen GUI units ({@code x0, y0, x1, y1}), or {@code null}
      * @param scissor vanilla's scissor, for boxes drawn by shared pages under it
-     * @param kind {@link #PLAIN}, {@link #BLURRED} or {@link #TEXTURED}, with {@link #BORDER},
-     *     {@link #ACROSS} or {@link #TO_BLACK} added
+     * @param kind {@link #PLAIN}, {@link #BLURRED}, {@link #TEXTURED} or {@link #SHADOW}, with
+     *     {@link #BORDER}, {@link #ACROSS}, {@link #TO_BLACK} or {@link #GLASS} added
      * @param second the border colour, the gradient's top-right colour, or a texture's opacity as
      *     {@link Float#floatToRawIntBits}
      * @return {@code false} when nothing of the box is left to draw
      */
     boolean set(TextureSetup texture, Matrix3x2fc pose, float[] clip, ScreenRectangle scissor, float x, float y, float width,
                 float height, float radius, int roundCorners, int kind, int first, int second, float border) {
-        this.pipeline = (kind & 3) == PLAIN ? GuiPipelines.STYLE7_RECT : GuiPipelines.STYLE7_SAMPLED_RECT;
-        this.texture = (kind & 3) == PLAIN ? TextureSetup.noTexture() : texture;
+        boolean sampled = (kind & 3) == BLURRED || (kind & 3) == TEXTURED;
+        this.pipeline = sampled ? GuiPipelines.STYLE7_SAMPLED_RECT : GuiPipelines.STYLE7_RECT;
+        this.texture = sampled ? texture : TextureSetup.noTexture();
         float x0 = pose.m00() * x + pose.m20();
         float y0 = pose.m11() * y + pose.m21();
         float x1 = pose.m00() * (x + width) + pose.m20();
