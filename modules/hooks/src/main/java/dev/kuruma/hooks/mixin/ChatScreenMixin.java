@@ -25,6 +25,10 @@ public abstract class ChatScreenMixin {
     @org.spongepowered.asm.mixin.Shadow
     protected net.minecraft.client.gui.components.EditBox input;
 
+    /** How far the input is moved below its place by the interface motion now. */
+    @org.spongepowered.asm.mixin.Unique
+    private int kuruma$inputShift;
+
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void kuruma$translatorClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
@@ -96,6 +100,18 @@ public abstract class ChatScreenMixin {
                              org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
         graphics.pose().pushMatrix();
         dev.kuruma.hooks.RuntimeBridge.transformChat(graphics.pose(), graphics.guiHeight());
+        int shift = RuntimeBridge.chatInputOffset();
+        if (shift != kuruma$inputShift) {
+            input.setY(input.getY() - kuruma$inputShift + shift);
+            kuruma$inputShift = shift;
+        }
+    }
+
+    /** A new layout builds a new input at its place; the motion starts again from there. */
+    @Inject(method = "init", at = @At("TAIL"))
+    private void kuruma$laidOut(CallbackInfo callbackInfo) {
+        kuruma$inputShift = 0;
+        RuntimeBridge.chatOpened();
     }
 
     @Inject(method = "render", at = @At("RETURN"))

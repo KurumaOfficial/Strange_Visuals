@@ -14,8 +14,8 @@ public final class OverrideSlots {
     /** Time of day in ticks, pinned regardless of the server. */
     public static final OverrideSlot<Long> DAY_TIME = new OverrideSlot<>("day_time", Long.class);
     /** Weather gradients read by client presentation. An empty slot follows the server. */
-    public static final OverrideSlot<VisualWeather> VISUAL_WEATHER =
-        new OverrideSlot<>("visual_weather", VisualWeather.class);
+    public static final OverrideSlot<WeatherLevels> VISUAL_WEATHER =
+        new OverrideSlot<>("visual_weather", WeatherLevels.class);
     /** The sky's colour blended towards a chosen one (SkyColor). */
     public static final OverrideSlot<SkyColorValue> SKY_COLOR = new OverrideSlot<>("sky_color", SkyColorValue.class);
     /**
@@ -187,10 +187,28 @@ public final class OverrideSlots {
     }
 
     /**
+     * Local weather as client presentation reads it: a preset, or levels on their way between two
+     * (the sixth style's smooth weather, ADR-0168). Values may change from tick to tick.
+     */
+    public interface WeatherLevels {
+        /** The rain gradient the sky, light and environment see, 0 to 1. */
+        float rain();
+
+        /** The thunder gradient, 0 to 1. */
+        float thunder();
+
+        /** How much precipitation falls on screen, 0 to 1. */
+        float precipitation();
+
+        /** Whether rain falls as snow. */
+        boolean snow();
+    }
+
+    /**
      * Local weather presets with vanilla rain and thunder gradients. Snow, as the sixth style shows
      * it, leaves the sky clear (no rain gradient) while snow falls in full wherever rain would.
      */
-    public enum VisualWeather {
+    public enum VisualWeather implements WeatherLevels {
         CLEAR(0f, 0f, 0f, false), RAIN(1f, 0f, 1f, false), THUNDER(1f, 1f, 1f, false), SNOW(0f, 0f, 1f, true);
 
         private final float rain;
@@ -205,21 +223,22 @@ public final class OverrideSlots {
             this.snow = snow;
         }
 
-        /** The rain gradient the sky, light and environment see. */
+        @Override
         public float rain() {
             return rain;
         }
 
+        @Override
         public float thunder() {
             return thunder;
         }
 
-        /** How much precipitation falls on screen. */
+        @Override
         public float precipitation() {
             return precipitation;
         }
 
-        /** Whether rain falls as snow. */
+        @Override
         public boolean snow() {
             return snow;
         }

@@ -219,6 +219,8 @@
   "setting.time.weather.option.snow": "Снег",
   "setting.time.smooth.name": "Плавная смена",
   "setting.time.smooth.desc": "Каждый тик приближать время к выбранному за 2 с экспоненциального замедления",
+  "setting.time.smoothweather.name": "Плавная погода",
+  "setting.time.smoothweather.desc": "Дождь, гроза и снег сменяются плавно, как в Pulse",
   "setting.fog.variant.option.style6": "Pulse",
   "setting.fog.style6.name": "Pulse",
   "setting.fog.style6.desc": "Туман World Customizer из Pulse Visuals",

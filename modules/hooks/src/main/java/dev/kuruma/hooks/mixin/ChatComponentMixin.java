@@ -34,6 +34,17 @@ abstract class ChatComponentMixin {
         dev.kuruma.hooks.RuntimeBridge.chatReceived(message, signature != null, tag != null);
     }
 
+    /** The newest line now sits at the bottom of the shown chat; its slide starts from here. */
+    @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
+        at = @At("TAIL"))
+    private void kuruma$shown(Component message, MessageSignature signature, GuiMessageTag tag, CallbackInfo callbackInfo) {
+        ChatComponentAccessor chat = (ChatComponentAccessor) (Object) this;
+        List<GuiMessage.Line> lines = chat.kuruma$trimmedMessages();
+        if (!lines.isEmpty()) {
+            dev.kuruma.hooks.RuntimeBridge.chatLineAdded(lines.get(0), chat.kuruma$width());
+        }
+    }
+
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
         at = @At("STORE"))
     private GuiMessage kuruma$group(GuiMessage message) {

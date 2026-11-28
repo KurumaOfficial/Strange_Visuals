@@ -1,5 +1,6 @@
 package dev.kuruma.api.client;
 
+import net.minecraft.client.GuiMessage;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix3x2f;
@@ -23,6 +24,27 @@ public interface InterfaceMotion {
 
     /** How far left a chat line sits while sliding in, in GUI units, by its age in ticks. */
     int chatLineOffset(int ageTicks, boolean endOfEntry);
+
+    /** How far left this chat line sits while sliding in, in GUI units; by its age unless timed. */
+    default int chatLineOffset(GuiMessage.Line line, int ageTicks) {
+        return chatLineOffset(ageTicks, line.endOfEntry());
+    }
+
+    /** Records the line a new chat message put at the bottom, with the chat's width in GUI units. */
+    default void chatLineAdded(GuiMessage.Line line, int chatWidth) {
+    }
+
+    /** The chat screen has just been laid out (opened or resized). */
+    default void chatOpened() {
+    }
+
+    /**
+     * How far below its place the chat input sits this frame, in whole GUI units, on top of the
+     * screen's own motion; read after {@link #transformChat}.
+     */
+    default int chatInputOffset() {
+        return 0;
+    }
 
     /** The share of the third-person camera distance, 0 to 1, while it backs off. */
     float cameraDistance();

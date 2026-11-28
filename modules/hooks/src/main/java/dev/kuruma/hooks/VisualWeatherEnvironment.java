@@ -1,7 +1,7 @@
 package dev.kuruma.hooks;
 
 import dev.kuruma.api.client.OverrideSlots;
-import dev.kuruma.api.client.OverrideSlots.VisualWeather;
+import dev.kuruma.api.client.OverrideSlots.WeatherLevels;
 import java.util.function.Consumer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.attribute.EnvironmentAttribute;
@@ -15,10 +15,15 @@ public final class VisualWeatherEnvironment implements WeatherAccess {
     private static final ThreadLocal<Build> BUILD = new ThreadLocal<>();
 
     private final EnvironmentAttributeSystem attributes;
-    private VisualWeather weather;
+    private WeatherLevels weather;
+    /** The levels the cached values were worked out for; gliding weather changes them in place. */
+    private float seenRain;
+    private float seenThunder;
 
-    public VisualWeatherEnvironment(VisualWeather weather, Consumer<EnvironmentAttributeSystem.Builder> addLayers) {
+    public VisualWeatherEnvironment(WeatherLevels weather, Consumer<EnvironmentAttributeSystem.Builder> addLayers) {
         this.weather = weather;
+        seenRain = weather.rain();
+        seenThunder = weather.thunder();
         var builder = EnvironmentAttributeSystem.builder();
         Build previous = BUILD.get();
         BUILD.set(new Build(builder, this));
@@ -34,15 +39,15 @@ public final class VisualWeatherEnvironment implements WeatherAccess {
         }
     }
 
-    public static VisualWeather active(Level level) {
-        VisualWeather weather = selected();
+    public static WeatherLevels active(Level level) {
+        WeatherLevels weather = selected();
         return weather != null && level instanceof ClientLevel && level.canHaveWeather() ? weather : null;
     }
 
     /** The local weather chosen: clear while weather is hidden, else the feature's, else none. */
-    public static VisualWeather selected() {
+    public static WeatherLevels selected() {
         return RuntimeBridge.hideVanillaOverlay(OverrideSlots.OverlayEffect.WEATHER)
-            ? VisualWeather.CLEAR : RuntimeBridge.override(OverrideSlots.VISUAL_WEATHER);
+            ? OverrideSlots.VisualWeather.CLEAR : RuntimeBridge.override(OverrideSlots.VISUAL_WEATHER);
     }
 
     public static WeatherAccess weatherAccess(EnvironmentAttributeSystem.Builder builder, WeatherAccess vanilla) {
@@ -58,9 +63,11 @@ public final class VisualWeatherEnvironment implements WeatherAccess {
             || attribute == EnvironmentAttributes.STAR_BRIGHTNESS || attribute == EnvironmentAttributes.SUNRISE_SUNSET_COLOR;
     }
 
-    public EnvironmentAttributeSystem attributes(VisualWeather current) {
-        if (this.weather != current) {
+    public EnvironmentAttributeSystem attributes(WeatherLevels current) {
+        if (this.weather != current || seenRain != current.rain() || seenThunder != current.thunder()) {
             this.weather = current;
+            seenRain = current.rain();
+            seenThunder = current.thunder();
             invalidateTickCache();
         }
         return attributes;
@@ -81,7 +88,7 @@ public final class VisualWeatherEnvironment implements WeatherAccess {
     }
 
     public interface Provider {
-        EnvironmentAttributeSystem kuruma$visualWeatherAttributes(VisualWeather weather);
+        EnvironmentAttributeSystem kuruma$visualWeatherAttributes(WeatherLevels weather);
     }
 
     private record Build(EnvironmentAttributeSystem.Builder builder, WeatherAccess weather) {

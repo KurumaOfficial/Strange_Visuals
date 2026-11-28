@@ -28,7 +28,8 @@ import java.util.function.Consumer;
  * falling line glyphs ({@link LineGlyphs}): a toggle group with the colour, the number of lines
  * (20-400, 120), their width (1-8, 2.5), speed (0.1-3, 1) and a halo, the reference's ranges.
  * The sixth style's Atmosphere (ADR-0100) adds its sunset (12500) and midnight (22000), thunder
- * and snow, and the smooth change of {@link DayTimeGlide}.
+ * and snow, and the smooth change of {@link DayTimeGlide}; with {@code smoothweather} its weather
+ * moves between presets the same way ({@link WeatherGlide}, ADR-0168).
  */
 public final class TimeFeature extends Feature {
 
@@ -65,6 +66,10 @@ public final class TimeFeature extends Feature {
     private final IntSetting ticks = settings().when(() -> preset.value() == Preset.STYLE4).integer("style4ticks", 0, 0, 24_000);
     private final EnumSetting<WeatherPreset> weather = settings().enumValue("weather", WeatherPreset.class, WeatherPreset.SERVER);
     private final BooleanSetting smooth = settings().bool("smooth", false);
+    private final BooleanSetting smoothWeather = settings().when(() -> weather.value() != WeatherPreset.SERVER)
+        .bool("smoothweather", false);
+    private final WeatherGlide weatherGlide = new WeatherGlide();
+    private net.minecraft.client.multiplayer.ClientLevel weatherLevel;
     private final DayTimeGlide glide = new DayTimeGlide();
     private final GroupSetting glyphs = settings().group("glyphs", true, false);
     private final ColorSetting glyphsColor = settings().in(glyphs).color("glyphscolor", 0xFF5FDA8B);
@@ -79,6 +84,7 @@ public final class TimeFeature extends Feature {
     private final Consumer<Preset> presetListener = value -> apply();
     private final Consumer<Float> applyListener = value -> apply();
     private final Consumer<WeatherPreset> weatherListener = this::applyWeather;
+    private final Consumer<Boolean> smoothWeatherListener = value -> applyWeather(weather.value());
     private final Consumer<Boolean> smoothListener = value -> {
         glide.reset();
         apply();
@@ -98,7 +104,9 @@ public final class TimeFeature extends Feature {
         preset.addListener(presetListener);
         weather.addListener(weatherListener);
         smooth.addListener(smoothListener);
+        smoothWeather.addListener(smoothWeatherListener);
         glide.reset();
+        weatherGlide.reset();
         apply();
         applyWeather(weather.value());
     }
@@ -110,7 +118,10 @@ public final class TimeFeature extends Feature {
         preset.removeListener(presetListener);
         weather.removeListener(weatherListener);
         smooth.removeListener(smoothListener);
+        smoothWeather.removeListener(smoothWeatherListener);
         glide.reset();
+        weatherGlide.reset();
+        weatherLevel = null;
         draw(false);
         world = null;
         lines.clear();
@@ -131,6 +142,7 @@ public final class TimeFeature extends Feature {
         } else {
             glide.reset();
         }
+        stepWeather();
         draw(glyphs.get());
         if (!glyphs.get()) {
             lines.clear();
@@ -153,11 +165,56 @@ public final class TimeFeature extends Feature {
     }
 
     private void applyWeather(WeatherPreset preset) {
+        if (overrides == null) {
+            return;
+        }
         if (preset.weather == null) {
+            weatherGlide.reset();
             overrides.clear(OverrideSlots.VISUAL_WEATHER);
+        } else if (smoothWeather.get()) {
+            seedWeather(clientLevel());
+            overrides.set(OverrideSlots.VISUAL_WEATHER, weatherGlide);
         } else {
+            weatherGlide.reset();
             overrides.set(OverrideSlots.VISUAL_WEATHER, preset.weather);
         }
+    }
+
+    private static net.minecraft.client.multiplayer.ClientLevel clientLevel() {
+        var minecraft = net.minecraft.client.Minecraft.getInstance();
+        return minecraft == null ? null : minecraft.level;
+    }
+
+    /** Starts the smooth weather from what is shown: the preset in use, else the level's own. */
+    private void seedWeather(net.minecraft.client.multiplayer.ClientLevel level) {
+        if (weatherGlide.seeded() && level == weatherLevel) {
+            return;
+        }
+        weatherLevel = level;
+        OverrideSlots.WeatherLevels shown = overrides.get(OverrideSlots.VISUAL_WEATHER);
+        if (shown != null && shown != weatherGlide) {
+            weatherGlide.seed(shown.rain(), shown.thunder());
+        } else if (level != null) {
+            weatherGlide.seed(level.getRainLevel(1.0f), level.getThunderLevel(1.0f));
+        } else {
+            weatherGlide.reset();
+        }
+    }
+
+    /** Once a tick the smooth weather moves towards the preset, from the new level's after a change. */
+    private void stepWeather() {
+        WeatherPreset preset = weather.value();
+        if (overrides == null || preset.weather == null || !smoothWeather.get()) {
+            return;
+        }
+        var level = clientLevel();
+        if (level == null) {
+            weatherGlide.reset();
+            weatherLevel = null;
+            return;
+        }
+        seedWeather(level);
+        weatherGlide.step(preset.weather, System.currentTimeMillis());
     }
 
     /** The day time the setting stands for, in ticks. */

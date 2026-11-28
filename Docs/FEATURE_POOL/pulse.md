@@ -34,20 +34,20 @@
 | ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Полоска и проценты брони. Раздельные масштабы карточек Pulse 0,8–2,0. Для Potions масштаб действует на колонки и отдельные эффекты. «Донат-зелья» вне объёма |
 | ClientColor | `ThemeFeature` | «Астольфо» и «Радуга» как режимы общего акцента |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, цвета зелий и отдельных предметов, прозрачность, пульсация) и `render/hud/SlotHighlight` | Одна палитра для хотбара, второй руки, карточки Inventory всех раскладок и видимых слотов открытых контейнеров. Тон лежит под предметом, счётчик, прочность, задержка, наведение и предмет на курсоре выше. Зелья в контейнерах окрашиваются цветом категории, а не белым, как в `DrawContextMixin`. Предмет на курсоре не окрашивается. [ADR-0160](../ADR/0160-shared-slot-highlights.md) |
+| Atmosphere | `TimeFeature` (время, снег, гроза, `smoothweather`) | Плавная смена времени и погоды по тикам, как у Pulse. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) · [ADR-0168](../ADR/0168-style6-smooth-weather.md) |
+| Animations | `SmoothInterfaceFeature`, `variant=STYLE6` | Таб, чат, новые строки и перспектива с длительностями и кривыми Pulse по кадру; хотбар общий. [ADR-0166](../ADR/0166-style6-tab-and-chat-motion.md) |
 
 ## Перенесено частично
 
 | Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| Animations | `SmoothInterfaceFeature` (таб, чат, камера, хотбар) | У рамки хотбара длительность 50–500 мс. Длительность перехода камеры настраивается. У таба и чата по-прежнему свои диапазоны и кривые |
-| Atmosphere | `TimeFeature` (время, снег и гроза) | плавный переход погоды |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
-| CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |
+| CustomHand | `HandTweaksFeature` (`swingtype=STYLE6_*`, сила и длительность, [ADR-0167](../ADR/0167-style6-hand-swings.md)), `HandsShaderFeature` | Шейдеры руки Pulse, обводка и след руки. Размер и смещения рук — общая поза редактора HUD. Сверка 2026-11-28: живой путь — повторная отправка квадов предмета `submitCustom` с `hand_silhouette_{nebula,starfield,cobweb,plasma}` (узор по `gl_FragCoord / 600`, маска альфа спрайта ≥ 0,1, глубина LEQUAL без записи, время в UV2: `мс × 0,2 × скорость mod 65536`); след — 14 матриц и `hand_silhouette_solid` с затуханием `плотность × длинаⁱ⁺¹`; обводка — маска `hand_silhouette_mask` и `post/hand_outline`. `HandShaderRenderer` в эталоне не вызывается |
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
 | JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md) |
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
 | Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть |
-| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | Остался шейдер неба. Туман и Vibrance готовы ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) |
+| WorldCustomizer | `FogFeature`, `SkyColorFeature`, `ScreenFiltersFeature` | Остался шейдер неба: семь режимов (Nebula, Aurora, Galaxy, Sunset, Lava, Cosmos, BlackHole) в `core/skybox.fsh` (981 строка), скорость 0–5, время копится по кадру с шагом не больше 0,1 с; для BlackHole — цепочка `post/bh_bloom_*`. Туман и Vibrance готовы ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) |
 | Item Pickup Logger | `itempickup`, общий чат и HUD | Прямой подбор готов, фильтр донат-предметов остаётся отдельным вопросом. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 | Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
 | Локальные метки | Страница «Метки» в Dock и общее хранилище GPS | Создание, правка имени, координат, цвета и видимости, удаление готовы. Остаются значки меток и их отображение в мире в стиле Pulse. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) |

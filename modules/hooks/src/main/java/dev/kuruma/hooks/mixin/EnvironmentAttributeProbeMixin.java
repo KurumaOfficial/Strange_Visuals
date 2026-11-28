@@ -1,7 +1,7 @@
 package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import dev.kuruma.api.client.OverrideSlots.VisualWeather;
+import dev.kuruma.api.client.OverrideSlots.WeatherLevels;
 import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.VisualWeatherEnvironment;
 import java.util.Map;
@@ -30,7 +30,11 @@ public abstract class EnvironmentAttributeProbeMixin {
     private Map<EnvironmentAttribute<?>, ?> valueProbes;
 
     @Unique
-    private VisualWeather kuruma$weather;
+    private WeatherLevels kuruma$weather;
+    @Unique
+    private float kuruma$rain;
+    @Unique
+    private float kuruma$thunder;
 
     @Inject(method = "getValue", at = @At("HEAD"))
     private void kuruma$weatherModeChanged(EnvironmentAttribute<?> attribute, float partialTick,
@@ -38,9 +42,15 @@ public abstract class EnvironmentAttributeProbeMixin {
         if (!VisualWeatherEnvironment.affects(attribute)) {
             return;
         }
-        VisualWeather weather = VisualWeatherEnvironment.active(level);
-        if (kuruma$weather != weather) {
+        WeatherLevels weather = VisualWeatherEnvironment.active(level);
+        // Gliding weather keeps its object and changes its levels, so the levels are compared too.
+        if (kuruma$weather != weather
+            || weather != null && (kuruma$rain != weather.rain() || kuruma$thunder != weather.thunder())) {
             kuruma$weather = weather;
+            if (weather != null) {
+                kuruma$rain = weather.rain();
+                kuruma$thunder = weather.thunder();
+            }
             valueProbes.keySet().removeIf(VisualWeatherEnvironment::affects);
         }
     }

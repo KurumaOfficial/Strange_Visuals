@@ -219,6 +219,8 @@
   "setting.time.weather.option.snow": "Snow",
   "setting.time.smooth.name": "Smooth change",
   "setting.time.smooth.desc": "Each tick, ease the time towards the chosen one over 2 s of exponential slowdown",
+  "setting.time.smoothweather.name": "Smooth Weather",
+  "setting.time.smoothweather.desc": "Rain, thunder and snow change smoothly, as in Pulse",
   "setting.fog.variant.option.style6": "Pulse",
   "setting.fog.style6.name": "Pulse",
   "setting.fog.style6.desc": "The World Customizer fog from Pulse Visuals",

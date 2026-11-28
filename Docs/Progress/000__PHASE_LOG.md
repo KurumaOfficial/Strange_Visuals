@@ -2160,3 +2160,13 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
   `HotbarHighlight` → `SlotHighlight`. [ADR-0160](../ADR/0160-shared-slot-highlights.md)
 - Кадры: [evidence/2026-11-28/pulse-highlight](../evidence/2026-11-28/pulse-highlight/README.md).
   `gradlew build`: 657 тестов, гейты зелёные.
+
+## 2026-11-28 — таб, чат, замахи рук и плавная погода Pulse (Claude)
+
+- `smoothinterface` вариант STYLE6: таб и чат 200 мс, кривая 1−(1−t)², подъём чата, въезд новой строки,
+  отъезд камеры в перспективе. [ADR-0166](../ADR/0166-style6-tab-and-chat-motion.md)
+- `handtweaks`: семь замахов Pulse с силой и длительностью; прежняя оракул-трасса совпадает побитно.
+  [ADR-0167](../ADR/0167-style6-hand-swings.md)
+- `time`: `smoothweather` — плавная смена дождя, грозы и осадков; слот погоды стал `WeatherLevels`.
+  [ADR-0168](../ADR/0168-style6-smooth-weather.md)
+- Осталось по Pulse: шейдеры, обводка и след рук; шейдер неба (7 режимов). Сборка зелёная.

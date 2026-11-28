@@ -41,6 +41,10 @@ abstract class LivingEntityMixin {
             return duration;
         }
         dev.kuruma.api.client.HandTransform transform = RuntimeBridge.override(dev.kuruma.api.client.OverrideSlots.HAND_TRANSFORM);
-        return transform == null ? duration : (int) (duration * transform.swingDuration());
+        if (transform == null) {
+            return duration;
+        }
+        int itemTicks = ((LivingEntity) (Object) this).getMainHandItem().getSwingAnimation().duration();
+        return transform.swingDuration(duration, itemTicks);
     }
 }

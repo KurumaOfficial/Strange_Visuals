@@ -555,7 +555,29 @@ public final class RuntimeBridge {
             return 0;
         }
         int age = Math.max(0, net.minecraft.client.Minecraft.getInstance().gui.getGuiTicks() - line.addedTime());
-        return motion.chatLineOffset(age, line.endOfEntry());
+        return motion.chatLineOffset(line, age);
+    }
+
+    /** Tells the interface motion of the line a new message put at the bottom of the chat. */
+    public static void chatLineAdded(net.minecraft.client.GuiMessage.Line line, int chatWidth) {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.chatLineAdded(line, chatWidth);
+        }
+    }
+
+    /** Tells the interface motion that the chat screen has just been laid out. */
+    public static void chatOpened() {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        if (motion != null) {
+            motion.chatOpened();
+        }
+    }
+
+    /** How far below its place the chat input sits this frame, 0 without the motion. */
+    public static int chatInputOffset() {
+        dev.kuruma.api.client.InterfaceMotion motion = override(dev.kuruma.api.client.OverrideSlots.INTERFACE_MOTION);
+        return motion == null ? 0 : motion.chatInputOffset();
     }
 
     /**
