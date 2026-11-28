@@ -55,5 +55,8 @@
   "kuruma.translator.language.ja": "Японский",
   "kuruma.translator.language.ko": "Корейский",
   "pause.keys": "Клавиши функций",
-  "message.feature.suspended": "%s выключена: в ней произошла ошибка. Включите её снова, чтобы повторить; подробности — в журнале."
+  "message.feature.suspended": "%s выключена: в ней произошла ошибка. Включите её снова, чтобы повторить; подробности — в журнале.",
+  "startscreen.vanilla": "Ванильные",
+  "startscreen.restore": "Меню %s",
+  "startscreen.leave.question": "Вы уверены что хотите выйти с сервера в режиме PvP?"
 }

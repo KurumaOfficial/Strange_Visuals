@@ -127,7 +127,8 @@ class CompositionRootTest {
         assertTrue(services.isRegistered(ClientTick.class));
         assertTrue(services.isRegistered(ClientInput.class));
         assertTrue(services.isRegistered(StyleService.class));
-        assertEquals(List.of(GuiThemeProvider.ENTRYPOINT, HudStyleProvider.ENTRYPOINT, FeatureProvider.ENTRYPOINT,
+        assertTrue(services.isRegistered(dev.kuruma.api.start.StartScreens.class));
+        assertEquals(List.of(dev.kuruma.api.start.StartScreenStyleProvider.ENTRYPOINT, GuiThemeProvider.ENTRYPOINT, HudStyleProvider.ENTRYPOINT, FeatureProvider.ENTRYPOINT,
             McpIntegration.ENTRYPOINT), modules.requestedKeys);
     }
 

@@ -55,5 +55,8 @@
   "kuruma.translator.language.ja": "Japanese",
   "kuruma.translator.language.ko": "Korean",
   "pause.keys": "Keybind manager",
-  "message.feature.suspended": "%s was turned off: it failed. Turn it on again to retry; the log has the details."
+  "message.feature.suspended": "%s was turned off: it failed. Turn it on again to retry; the log has the details.",
+  "startscreen.vanilla": "Vanilla",
+  "startscreen.restore": "%s menu",
+  "startscreen.leave.question": "Are you sure you want to leave the server in PvP mode?"
 }

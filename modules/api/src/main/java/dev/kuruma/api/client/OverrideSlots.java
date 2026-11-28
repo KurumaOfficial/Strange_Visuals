@@ -44,6 +44,12 @@ public final class OverrideSlots {
         new OverrideSlot<>("item_highlights", ItemHighlightView.class);
     /** A preview of hovered items in container screens instead of their tooltip (ShulkerPreview). */
     public static final OverrideSlot<ItemPreview> ITEM_PREVIEW = new OverrideSlot<>("item_preview", ItemPreview.class);
+    /**
+     * Whether leaving the world must be confirmed first (PvP Safe): asked when the player presses
+     * leave in the pause menu.
+     */
+    public static final OverrideSlot<java.util.function.BooleanSupplier> LEAVE_GUARD =
+        new OverrideSlot<>("leave_guard", java.util.function.BooleanSupplier.class);
     /** Drawn over every open screen (CursorParticles). */
     public static final OverrideSlot<ScreenOverlay> SCREEN_OVERLAY = new OverrideSlot<>("screen_overlay", ScreenOverlay.class);
     /** Opening and closing motion of vanilla's interface (BetterMinecraft). */

@@ -98,6 +98,9 @@ final class TexturedElement implements GuiElementRenderState {
 
     @Override
     public void buildVertices(VertexConsumer consumer) {
+        // A mirrored pose turns the quads round; they are then given in the other order, so the
+        // culling GUI pipeline still draws them (a mirrored glyph, as style 6 draws its leave icon).
+        boolean mirrored = pose.determinant() < 0;
         for (int quad = 0, offset = 0; quad < count; quad++, offset += STRIDE) {
             float x0 = quads[offset];
             float y0 = quads[offset + 1];
@@ -107,6 +110,13 @@ final class TexturedElement implements GuiElementRenderState {
             float v0 = quads[offset + 5];
             float u1 = quads[offset + 6];
             float v1 = quads[offset + 7];
+            if (mirrored) {
+                consumer.addVertexWith2DPose(pose, x0, y0).setUv(u0, v0).setColor(color);
+                consumer.addVertexWith2DPose(pose, x1, y0).setUv(u1, v0).setColor(color);
+                consumer.addVertexWith2DPose(pose, x1, y1).setUv(u1, v1).setColor(bottomColor);
+                consumer.addVertexWith2DPose(pose, x0, y1).setUv(u0, v1).setColor(bottomColor);
+                continue;
+            }
             consumer.addVertexWith2DPose(pose, x0, y0).setUv(u0, v0).setColor(color);
             consumer.addVertexWith2DPose(pose, x0, y1).setUv(u0, v1).setColor(bottomColor);
             consumer.addVertexWith2DPose(pose, x1, y1).setUv(u1, v1).setColor(bottomColor);

@@ -5,16 +5,21 @@ import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.SoundPack;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Ends every vanilla client tick with a runtime tick, and adds the client's sounds to the resource packs. */
+/**
+ * Ends every vanilla client tick with a runtime tick, adds the client's sounds to the resource packs
+ * and puts the chosen start screens in place of vanilla's title and pause menus.
+ */
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
 
@@ -24,6 +29,12 @@ public abstract class MinecraftMixin {
         RepositorySource[] extended = java.util.Arrays.copyOf(sources, sources.length + 1);
         extended[sources.length] = new SoundPack();
         return extended;
+    }
+
+    /** Shows the chosen start screens in place of vanilla's title and pause menus. */
+    @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
+    private Screen kuruma$startScreen(Screen screen) {
+        return RuntimeBridge.startScreen(screen);
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

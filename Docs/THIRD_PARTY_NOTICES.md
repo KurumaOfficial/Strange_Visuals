@@ -141,6 +141,13 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble2.png` | Там же, `assets/pulse/textures/bubble_2.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 2», ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/style6_particles/star.png`, `circle.png`, `twirl.png`, `flare.png` | Там же, `assets/pulse/textures/particle/{star,circle,twirl,flare}.png`, побайтно | Не указаны | Частицы Pulse (удар, тотем, прыжок), ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style6_jump.png` | Там же, `assets/pulse/textures/jump.png`, побайтно | Не указаны | Круг прыжка Pulse, ADR-0100 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/backgrounds/cherry.gif` | Там же, `assets/pulse/backgrounds/cherry.gif`, побайтно | Не указаны | Движущийся фон «Cherry» стартовых экранов стиля 6, ADR-0171, ADR-0172 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/backgrounds/calma.gif` | Там же, `assets/pulse/backgrounds/calma.gif`, побайтно | Не указаны | Движущийся фон «Calma» стартовых экранов стиля 6, ADR-0171, ADR-0172 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/backgrounds/blueberry.gif` | Там же, `assets/pulse/backgrounds/blueberry.gif`, побайтно | Не указаны | Движущийся фон «Blueberry» стартовых экранов стиля 6, ADR-0171, ADR-0172 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/backgrounds/christmas.gif` | Там же, `assets/pulse/backgrounds/christmas.gif`, побайтно | Не указаны | Движущийся фон «Christmas» стартовых экранов стиля 6, ADR-0171, ADR-0172 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/backgrounds/fire.gif` | Там же, `assets/pulse/backgrounds/fire.gif`, побайтно | Не указаны | Движущийся фон «Fire» стартовых экранов стиля 6, ADR-0171, ADR-0172 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/backgrounds/summer.gif` | Там же, `assets/pulse/backgrounds/summer.gif`, побайтно | Не указаны | Движущийся фон «Summer» стартовых экранов стиля 6, ADR-0171, ADR-0172 |
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style6/previews/{cherry,calma,blueberry,christmas,fire,summer}.png` | Там же, `assets/pulse/textures/themes/{cherry,calma,blueberry,christmas,fire,summer}.png`, побайтно | Не указаны | Превью фонов в выборе темы главного меню стиля 6, ADR-0172 |
 
 ## Rain Visuals
 

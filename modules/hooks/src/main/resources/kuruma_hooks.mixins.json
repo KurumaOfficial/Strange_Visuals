@@ -64,6 +64,7 @@
     "SkyRendererMixin",
     "SoundEngineMixin",
     "TextureTransformMixin",
+    "TitleScreenMixin",
     "WeatherEffectRendererMixin"
   ],
   "injectors": {
