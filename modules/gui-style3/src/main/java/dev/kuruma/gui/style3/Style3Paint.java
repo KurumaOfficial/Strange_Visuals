@@ -16,10 +16,13 @@ final class Style3Paint extends LineMenuPaint {
     private SurfaceLook look = SurfaceLook.STYLE2;
     private int accent;
     private int outline;
+    /** The corner level's share of the default: surfaces' radii grow in proportion (ADR-0217). */
+    private float corners = 1.0f;
 
     @Override
     public void update(ClientTheme theme, long now) {
         look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.STYLE2);
+        corners = surfaceScale(theme.cornerLevel());
         accent = look.accent(theme);
         updateColors(look.paletteFor(theme));
     }
@@ -99,8 +102,15 @@ final class Style3Paint extends LineMenuPaint {
         Draw.insetBorder(graphics, x, y, width, height, radius, thickness, color);
     }
 
+    /** How much a surface's radius at the default corner level grows at {@code cornerLevel}. */
+    static float surfaceScale(int cornerLevel) {
+        return cornerLevel / (float) ClientTheme.CORNER_LEVEL_DEFAULT;
+    }
+
+    /** A surface of the menu: its radius follows the corner level; controls keep theirs. */
     @Override
     public void panel(float x, float y, float width, float height, float radius, int fill) {
+        radius *= corners;
         if (look == SurfaceLook.STYLE1) {
             rect(x, y, width, height, radius, fill);
             border(x, y, width, height, radius, 0.65f, cardBorder());

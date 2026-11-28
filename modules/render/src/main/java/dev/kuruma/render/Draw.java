@@ -518,11 +518,20 @@ public final class Draw {
     /** {@link #blurred(GuiGraphics, float, float, float, float, float)} shown at {@code opacity}. */
     public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                                float opacity) {
+        blurred(graphics, x, y, width, height, radius, opacity, 0xFFFFFF);
+    }
+
+    /**
+     * The scene behind the box blurred, multiplied by {@code tint} ({@code 0xRRGGBB}; white leaves it
+     * untinted) and shown at {@code opacity}: tinted glass.
+     */
+    public static void blurred(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                               float opacity, int tint) {
         int alpha = Math.round(Math.max(0, Math.min(1, opacity)) * 255);
         if (width <= 0 || height <= 0 || alpha == 0) {
             return;
         }
-        int white = alpha << 24 | 0xFFFFFF;
+        int white = alpha << 24 | tint & 0xFFFFFF;
         ShapeElement element = GuiFrame.SHAPES.next();
         if (element.set(GuiPipelines.FROSTED, Backdrop.request(), graphics.pose(), GuiFrame.scissor(graphics),
             x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, white, white, white, white)) {

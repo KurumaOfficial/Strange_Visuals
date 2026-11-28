@@ -31,6 +31,29 @@ public interface ClientTheme {
         return MenuClose.ZOOM_OUT;
     }
 
+    /**
+     * The HUD panels of the eighth style whose glass tint the player can switch off; every other
+     * panel of that style is always tinted.
+     */
+    enum TintedPanel { WATERMARK, HOTBAR, POTIONS, KEYBINDS }
+
+    /** The default {@link #cornerLevel()}: the eighth style's surfaces as drawn without the choice. */
+    int CORNER_LEVEL_DEFAULT = 5;
+
+    /**
+     * How round the eighth style's surfaces are (HUD styles 8 and 8 classic, GUI style 3), 0 for
+     * square corners to 10; each surface's radius at {@link #CORNER_LEVEL_DEFAULT} grows in
+     * proportion to the level.
+     */
+    default int cornerLevel() {
+        return CORNER_LEVEL_DEFAULT;
+    }
+
+    /** Whether the eighth style's HUD tints the glass of {@code panel} with the accent. */
+    default boolean tintsPanel(TintedPanel panel) {
+        return true;
+    }
+
     /** Whether the click menu uses its usual blur, enables it explicitly or disables it. */
     default MenuBlur menuBlur() {
         return MenuBlur.STYLE;

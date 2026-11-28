@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style2;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.hud.HudRenderer;
@@ -188,7 +189,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         if (opacity <= 0.01f) {
             return;
         }
-        kit.clientRect(graphics, x, y, cardWidth, cardHeight, opacity);
+        kit.clientRect(graphics, ClientTheme.TintedPanel.POTIONS, x, y, cardWidth, cardHeight, opacity);
         HudIconStyle icons = view.icons();
         if (icons == null || icons.visible()) {
             effect(graphics, texture(view, row), x + cardWidth * 0.5f - 6, y + 5, 13, opacity);
@@ -211,7 +212,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
 
     private void card(GuiGraphics graphics, float x, float y, Identifier texture, String time, float progress,
                       float opacity) {
-        kit.clientRect(graphics, x, y, CARD_WIDTH, CARD_HEIGHT, opacity);
+        kit.clientRect(graphics, ClientTheme.TintedPanel.POTIONS, x, y, CARD_WIDTH, CARD_HEIGHT, opacity);
         effect(graphics, texture, x + CARD_WIDTH / 2 - 6, y + 4, 12, opacity);
         float barX = x + CARD_WIDTH / 2 - 1.5f;
         float barY = y + 18;
@@ -225,7 +226,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float x = box.x();
         float y = box.y();
         float width = box.width();
-        kit.clientRect(graphics, x, y, width, box.height(), opacity);
+        kit.clientRect(graphics, ClientTheme.TintedPanel.POTIONS, x, y, width, box.height(), opacity);
         // The reference draws the header icon as it is, untinted (white); coloured icons take the accent.
         float header = kit.header(graphics, x, y, width, HEADER, kit.tr("potions"), Kit.POTION, Kit.with(0xFFFFFF, 255, opacity),
             view.showHeader(), view.darkenHeader(), view.icons(), opacity);

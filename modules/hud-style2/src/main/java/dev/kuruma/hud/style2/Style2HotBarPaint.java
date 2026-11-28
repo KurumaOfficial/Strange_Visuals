@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style2;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.render.hud.HotBarRenderer;
@@ -30,7 +31,7 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
         float opacity = box.opacity();
         float x = box.x();
         float y = box.y();
-        kit.clientRect(graphics, x, y, box.width(), box.height(), opacity);
+        kit.clientRect(graphics, ClientTheme.TintedPanel.HOTBAR, x, y, box.width(), box.height(), opacity);
         int selected = view.selectedSlot();
         Style2HudLayout layout = kit.layout();
         float frames = layout == Style2HudLayout.MODERN ? clock.frames() : 0;
@@ -77,7 +78,7 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
         if (!offhand.isEmpty()) {
             // The offhand sits on the side of the arm that does not hold the main hand.
             int itemX = view.rightHanded() ? centerX - 117 : centerX + 101;
-            kit.clientRect(graphics, itemX - 3, y, 22, 22, opacity);
+            kit.clientRect(graphics, ClientTheme.TintedPanel.HOTBAR, itemX - 3, y, 22, 22, opacity);
             Kit.highlightedItem(graphics, view, offhand, itemX, screenHeight - 19, true, opacity, millis);
         }
         if (minecraft.player != null && minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
@@ -97,7 +98,7 @@ final class Style2HotBarPaint implements HotBarRenderer.Paint {
     @Override
     public void statusPanel(GuiGraphics graphics, float x, float y, float width, float height, float opacity) {
         kit.update();
-        kit.clientRect(graphics, x, y, width, height, opacity);
+        kit.clientRect(graphics, ClientTheme.TintedPanel.HOTBAR, x, y, width, height, opacity);
     }
 
     @Override

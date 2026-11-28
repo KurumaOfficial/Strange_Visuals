@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style2;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.WatermarkView;
@@ -111,7 +112,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
         boolean split = split(view);
         float head = head(view);
         if (view.background()) {
-            kit.clientRect(graphics, x, y, split && head > 0 ? head - 2 : split ? 0 : box.width(), height, opacity);
+            kit.clientRect(graphics, ClientTheme.TintedPanel.WATERMARK, x, y, split && head > 0 ? head - 2 : split ? 0 : box.width(), height, opacity);
         }
         int label = kit.text(kit.layout() == Style2HudLayout.MODERN ? 234 : 178, opacity);
         if (view.shows(Part.ICON)) {
@@ -137,7 +138,7 @@ final class WatermarkRenderer implements HudRenderer<WatermarkView> {
             if (split) {
                 drawX += SPLIT_GAP + 4;
                 if (view.background()) {
-                    kit.clientRect(graphics, cursor + SPLIT_GAP, y, segment + 2, height, opacity * p);
+                    kit.clientRect(graphics, ClientTheme.TintedPanel.WATERMARK, cursor + SPLIT_GAP, y, segment + 2, height, opacity * p);
                 }
             } else if (cursor > x + 0.5f) {
                 Kit.round(graphics, drawX - 3, y + 4, 1, 8, 0.5f, separator(view, p, opacity, now, separatorIndex++));
