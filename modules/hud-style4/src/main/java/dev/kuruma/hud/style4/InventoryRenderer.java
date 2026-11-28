@@ -48,6 +48,8 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         }
         float gridX = (WIDTH - (9 * CELL + 8 * CELL_GAP)) / 2;
         boolean empty = true;
+        var highlights = view.highlights();
+        long millis = System.currentTimeMillis();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 float x = gridX + column * (CELL + CELL_GAP);
@@ -56,6 +58,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
                 ItemStack stack = view.stack(row * 9 + column);
                 if (!stack.isEmpty()) {
                     empty = false;
+                    look.highlight(highlights, stack, x + 2, y + 2, 20, millis);
                     look.item(stack, x + 2, y + 2, 20);
                     look.count(stack, x + CELL - 2, y + CELL - 2);
                 }

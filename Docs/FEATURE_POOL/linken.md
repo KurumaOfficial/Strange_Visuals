@@ -37,7 +37,7 @@
 | ~~`DeathCoords`~~ | `AutoRespawnFeature` (`deathcoords`) | — |
 | ~~`SelfNametags`~~ | `NameTagsFeature` (`showself`) | [карточка](linken-self-nametags.md) |
 | ~~`ShulkerTooltip`~~ | `ShulkerPreviewFeature` (`previewmode`) | всегда или по клавише |
-| ~~`ItemHelper`~~ | `render/hud/HotbarHighlight`, `HotBarFeature` (`highlightitems`) | пульс над яблоками и зельем исцеления во всех раскладках; [кадры](../evidence/2026-11-23/linken-item-helper/README.md) |
+| ~~`ItemHelper`~~ | `render/hud/SlotHighlight`, `HotBarFeature` (`highlightitems`) | пульс над яблоками и зельем исцеления во всех раскладках, над предметом и под счётчиком ([ADR-0160](../ADR/0160-shared-slot-highlights.md)); [кадры](../evidence/2026-11-23/linken-item-helper/README.md) |
 | ~~`CameraSettings`~~ | `CameraTweaksFeature` (`smoothtransition`) | — |
 | ~~`Fullbright`~~ | `BrightFeature` | Linken очищает световую карту, Kuruma даёт ту же сцену ночным зрением; кадры не сравнивались |
 

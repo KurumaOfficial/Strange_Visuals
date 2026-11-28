@@ -37,8 +37,11 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
         float top = y + (view.showHeader() ? 16 + PADDING : PADDING);
         int offsetX = PADDING;
         float offsetY = top;
+        var highlights = view.highlights();
+        float opacity = box.opacity();
+        long millis = System.currentTimeMillis();
         for (int i = 0; i < InventoryView.SLOTS; i++) {
-            HudKit.item(graphics, view.stack(i), x + offsetX, offsetY, 0.5f, true);
+            HudKit.highlightedItem(graphics, highlights, view.stack(i), x + offsetX, offsetY, 0.5f, false, opacity, millis);
             offsetX += CELL;
             if (offsetX > WIDTH - CELL) {
                 offsetY += CELL;

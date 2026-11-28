@@ -9,10 +9,14 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.SurfaceLook;
+import dev.kuruma.render.hud.SlotHighlight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** The sixth layout's inventory grid, with independent backgrounds for the panel and slots. */
+/**
+ * The sixth layout's inventory grid, with independent backgrounds for the panel and slots; the item
+ * highlights lie between a slot's background and its item.
+ */
 final class Style6InventoryRenderer implements HudRenderer<InventoryView> {
 
     private static final GuiTexture ICON = GuiTexture.classpath("/assets/kuruma/textures/hud/inv.png");
@@ -71,7 +75,7 @@ final class Style6InventoryRenderer implements HudRenderer<InventoryView> {
             if (view.showHeader()) {
                 header(graphics, view, look, opacity);
             }
-            drawSlots(graphics, view, Argb.fade(slots, opacity));
+            drawSlots(graphics, view, Argb.fade(slots, opacity), opacity);
         } finally {
             graphics.pose().popMatrix();
         }
@@ -92,9 +96,11 @@ final class Style6InventoryRenderer implements HudRenderer<InventoryView> {
         }
     }
 
-    private void drawSlots(GuiGraphics graphics, InventoryView view, int color) {
+    private void drawSlots(GuiGraphics graphics, InventoryView view, int color, float opacity) {
         int top = PADDING + (view.showHeader() ? HEADER : 0);
         boolean showBackground = view.style6SlotBackground();
+        var highlights = view.highlights();
+        long millis = System.currentTimeMillis();
         var font = Minecraft.getInstance().font;
         for (int i = 0; i < InventoryView.SLOTS; i++) {
             int x = PADDING + (i % COLUMNS) * (CELL + GAP);
@@ -104,6 +110,7 @@ final class Style6InventoryRenderer implements HudRenderer<InventoryView> {
             }
             var stack = view.stack(i);
             if (!stack.isEmpty()) {
+                SlotHighlight.under(graphics, highlights, stack, x, y, opacity, millis);
                 graphics.renderItem(stack, x, y);
                 graphics.renderItemDecorations(font, stack, x, y);
             }

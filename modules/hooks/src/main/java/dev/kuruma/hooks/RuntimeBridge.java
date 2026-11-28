@@ -397,6 +397,18 @@ public final class RuntimeBridge {
         return swayed;
     }
 
+    /**
+     * Draws the item highlight's tint under the item a container slot is about to draw (ADR-0160):
+     * after the slot's drag marker and before the item, its decorations and the hover highlight.
+     */
+    public static void highlightSlotItem(net.minecraft.client.gui.GuiGraphics graphics,
+                                         net.minecraft.world.item.ItemStack stack, int x, int y) {
+        dev.kuruma.api.hud.ItemHighlightView highlights = override(dev.kuruma.api.client.OverrideSlots.ITEM_HIGHLIGHTS);
+        if (highlights != null) {
+            dev.kuruma.render.hud.SlotHighlight.underSlot(graphics, highlights, stack, x, y, System.currentTimeMillis());
+        }
+    }
+
     /** Draws the item preview over a container screen, if one is set. */
     public static void renderItemPreview(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.world.inventory.Slot hovered,
                                          int mouseX, int mouseY) {

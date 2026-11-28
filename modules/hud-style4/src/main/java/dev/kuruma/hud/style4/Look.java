@@ -5,12 +5,14 @@ import dev.kuruma.api.anim.Style4Curves;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudIconStyle;
+import dev.kuruma.api.hud.ItemHighlightView;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.Style5HudPanel;
 import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.Style4Paint;
+import dev.kuruma.render.hud.SlotHighlight;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -222,6 +224,15 @@ final class Look {
         graphics.pose().translate(x, y);
         graphics.pose().scale(size / 16f, size / 16f);
         graphics.renderItem(stack, 0, 0);
+        graphics.pose().popMatrix();
+    }
+
+    /** The item highlight's tint under an item placed as {@link #item} places it; call before the item. */
+    void highlight(ItemHighlightView highlights, ItemStack stack, float x, float y, float size, long millis) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(size / 16f, size / 16f);
+        SlotHighlight.under(graphics, highlights, stack, 0, 0, opacity, millis);
         graphics.pose().popMatrix();
     }
 

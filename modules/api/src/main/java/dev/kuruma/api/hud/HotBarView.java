@@ -5,9 +5,10 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The hotbar drawn in place of vanilla's, with the experience level, the held item's name, the
- * action bar and, in the Bars mode, the player's status as bars.
+ * action bar and, in the Bars mode, the player's status as bars. Its slots and the offhand read the
+ * shared item highlights.
  */
-public interface HotBarView extends HudView {
+public interface HotBarView extends HudView, ItemHighlightView {
 
     /** How health, armour, food and air are shown. */
     enum StatusMode { DEFAULT, BARS }
@@ -20,29 +21,6 @@ public interface HotBarView extends HudView {
     }
 
     boolean showBinds();
-
-    /** Whether this hotbar draws slot highlights. */
-    boolean highlightItems();
-
-    /** The explicit tint as unsigned ARGB (0 to 0xFFFFFFFFL), or -1L when it is disabled. */
-    default long individualItemHighlight(ItemStack stack, long millis) {
-        return -1L;
-    }
-
-    /** RGB tint for potions with mostly beneficial effects, or -1 when disabled. */
-    default int beneficialPotionColor() {
-        return -1;
-    }
-
-    /** RGB tint for potions with mostly harmful effects, or -1 when disabled. */
-    default int harmfulPotionColor() {
-        return -1;
-    }
-
-    /** Alpha (0–255) of an enabled potion tint at the given time. */
-    default int potionHighlightAlpha(long millis) {
-        return 170;
-    }
 
     boolean barsGlow();
 

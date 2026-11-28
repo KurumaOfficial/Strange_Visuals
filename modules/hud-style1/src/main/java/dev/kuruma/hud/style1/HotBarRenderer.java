@@ -6,7 +6,6 @@ import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
-import dev.kuruma.render.hud.HotbarHighlight;
 import dev.kuruma.render.hud.HotbarSelection;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
@@ -80,8 +79,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             for (int i = 0; i < 9; i++) {
                 float itemX = x + i * 20 + 2;
                 var stack = view.slot(i);
-                HudKit.item(graphics, stack, itemX, y + 2, 1, true);
-                HotbarHighlight.draw(graphics, view, stack, itemX + 1, y + 3, millis);
+                HudKit.highlightedItem(graphics, view, stack, itemX, y + 2, 1, true, 1, millis);
                 if (view.showBinds()) {
                     String bind = view.bind(i);
                     if (!bind.isEmpty() && !bind.equalsIgnoreCase("NONE")) {
@@ -98,8 +96,7 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
                 float offX = x + (view.rightHanded() ? -28 : 198);
                 HudKit.panel(graphics, offX - 2.5f, y - 0.5f, 23, 23, radius, radius, radius, radius,
                     Style1Palette.rect(0.7f), 1);
-                HudKit.item(graphics, offhand, offX, y + 2, 1, true);
-                HotbarHighlight.draw(graphics, view, offhand, offX + 1, y + 3, millis);
+                HudKit.highlightedItem(graphics, view, offhand, offX, y + 2, 1, true, 1, millis);
             }
         }
 

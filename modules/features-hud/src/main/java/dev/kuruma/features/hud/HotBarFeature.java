@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The reference's HotBar: the hotbar, experience level, held item name and action bar drawn in
  * the client's style instead of vanilla's; in the Bars mode health, armour, food and air too.
+ * Its item highlights also tint the Inventory card and the slots of open containers (ADR-0160).
  */
 public final class HotBarFeature extends Feature implements HotBarView {
 
@@ -70,6 +71,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
             vanilla.hide(element);
         }
         services.require(Hud.class).show(HudElements.HOT_BAR, this);
+        overrides.set(OverrideSlots.ITEM_HIGHLIGHTS, this);
     }
 
     @Override
@@ -88,6 +90,7 @@ public final class HotBarFeature extends Feature implements HotBarView {
             vanilla.show(element);
         }
         vanilla.show(VanillaHudElement.PLAYER_HEALTH);
+        overrides.clear(OverrideSlots.ITEM_HIGHLIGHTS);
         overrides = null;
     }
 

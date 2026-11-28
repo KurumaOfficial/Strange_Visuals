@@ -31,6 +31,11 @@ public interface InventoryView extends HudView {
 
     ItemStack stack(int index);
 
+    /** The tints of the slots, shared with the hot bar; {@link ItemHighlightView#NONE} while they are off. */
+    default ItemHighlightView highlights() {
+        return ItemHighlightView.NONE;
+    }
+
     @Override
     default boolean hasContent() {
         for (int i = 0; i < SLOTS; i++) {

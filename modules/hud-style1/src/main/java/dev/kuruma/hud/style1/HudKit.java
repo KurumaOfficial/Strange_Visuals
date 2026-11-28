@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.ColorCycles;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.HudIconStyle;
+import dev.kuruma.api.hud.ItemHighlightView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
@@ -11,6 +12,7 @@ import dev.kuruma.render.Fonts;
 import dev.kuruma.render.Style5HudPanel;
 import dev.kuruma.render.Style7Look;
 import dev.kuruma.render.SurfaceLook;
+import dev.kuruma.render.hud.SlotHighlight;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** Drawing conventions the reference's HUD elements share. */
@@ -180,6 +182,25 @@ final class HudKit {
         if (decorations) {
             graphics.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, 0, 0);
         }
+        graphics.pose().popMatrix();
+    }
+
+    /**
+     * A slot's item as {@link #item} places it, with the item highlights in their layers: the tint
+     * under the item, the hot bar's pulse over it, then the count, durability and cooldown.
+     */
+    static void highlightedItem(GuiGraphics graphics, ItemHighlightView highlights,
+                                net.minecraft.world.item.ItemStack stack, float x, float y, float scale, boolean pulse,
+                                float opacity, long millis) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x + 1, y + 1);
+        graphics.pose().scale(scale, scale);
+        SlotHighlight.under(graphics, highlights, stack, 0, 0, opacity, millis);
+        graphics.renderItem(stack, 0, 0);
+        if (pulse) {
+            SlotHighlight.over(graphics, highlights, stack, 0, 0, millis);
+        }
+        graphics.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, 0, 0);
         graphics.pose().popMatrix();
     }
 
