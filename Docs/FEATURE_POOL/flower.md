@@ -16,7 +16,7 @@ BUILD.zip`, 2026-11-28). Minecraft 1.21.11, Fabric.
 | Программа (строки) | Назначение | Kuruma |
 | --- | --- | --- |
 | skyfx (29191–29602) | небо 10 стилей, сияние, облака, мокрый мир с экранными отражениями, объёмный туман | `skycolor`, переключатель `atmosphere` — [ADR-0207](../ADR/0207-atmosphere-shader.md), [ADR-0208](../ADR/0208-flower-shader-sources.md) |
-| glow (29603–29613) | свечение по мипам маски сущностей (ShaderESP) | урезанно, только с глубиной — ADR-0210, не сделано |
+| glow (29603–29613) | свечение по мипам маски сущностей (ShaderESP) | режим `GLOW` у `playeroutlines`, маска только из видимых пикселей — [ADR-0210](../ADR/0210-player-glow.md) |
 | blur (29963–29982) | 9-отводный гаусс | не переносится: у Kuruma есть своё размытие, ядро общеизвестное |
 
 ## Визуальные функции
@@ -33,7 +33,8 @@ BUILD.zip`, 2026-11-28). Minecraft 1.21.11, Fabric.
 | Particles, Trails, искры с неба | `hitparticles`, `totemparticles`, `ambientparticles`, `trails` | по описанию, формул и спрайтов нет — не переносится |
 | Removals | `nofire` | сверить перечень отдельным срезом; камера сквозь блоки, прозрачная лава и снятие слепоты — нет |
 | TargetESP (Souls, Lightning, Circle, Jello, Fog) | `targetrender` | по описанию — не переносится |
-| NameTags, Predictions, ShaderESP | `nametags`, `trajectories`, `playeroutlines` | только урезанно (≤ 20 блоков, глубина); сквозь стены — нет |
+| NameTags, Predictions | `nametags`, `trajectories` | только урезанно (≤ 20 блоков, глубина); сквозь стены — нет |
+| ShaderESP (свечение игроков) | `playeroutlines`, режим `GLOW` | перенесено урезанно, ADR-0210; дыхание и палитра — формул нет, не переносятся |
 | Theme (27 палитр, стекло, блюр) | `theme`, стили GUI | цвета не читаются — не переносится |
 
 ## Не переносится

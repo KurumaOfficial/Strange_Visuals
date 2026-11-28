@@ -95,7 +95,7 @@ public final class PlayerOutlineEffect {
         }
     }
 
-    /** Draws the visible silhouette before the world depth buffer is cleared for first-person hands. */
+    /** Draws the visible silhouette, or the mask glow of ADR-0210, before the world depth buffer is cleared for first-person hands. */
     public static void composite(PlayerOutlines.Look look) {
         worldFrame = false;
         if (!rendered || look == null) {
@@ -104,6 +104,10 @@ public final class PlayerOutlineEffect {
         rendered = false;
         var main = Minecraft.getInstance().getMainRenderTarget();
         if (main.getDepthTextureView() == null || main.getColorTextureView() == null) {
+            return;
+        }
+        if (look.glow()) {
+            PlayerGlowPass.draw(mask.getDepthTextureView(), look.color(), look.intensity());
             return;
         }
         var device = RenderSystem.getDevice();
@@ -138,6 +142,7 @@ public final class PlayerOutlineEffect {
     public static void release() {
         worldFrame = false;
         rendered = false;
+        PlayerGlowPass.release();
         if (mask != null) {
             mask.destroyBuffers();
             mask = null;

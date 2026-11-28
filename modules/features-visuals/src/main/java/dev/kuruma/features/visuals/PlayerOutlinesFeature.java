@@ -25,13 +25,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Glow for visible entities within 20 blocks: a player silhouette, a player aura or the
- * sixth style's glow along living entities' model parts.
+ * Glow for visible entities within 20 blocks: a player silhouette, a player aura, the sixth
+ * style's glow along living entities' model parts or a mask glow around visible players
+ * (ADR-0210).
  */
 public final class PlayerOutlinesFeature extends Feature implements PlayerOutlines, WorldRender.Listener {
 
     /** How the glow is drawn. */
-    public enum Mode { SILHOUETTE, AURA, STYLE6 }
+    public enum Mode { SILHOUETTE, AURA, STYLE6, GLOW }
 
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.SILHOUETTE);
     private final GroupSetting style6Group = settings().when(() -> mode.value() == Mode.STYLE6)
@@ -43,10 +44,16 @@ public final class PlayerOutlinesFeature extends Feature implements PlayerOutlin
         .color("style6color", 0xFFFFFFFF);
     private final BooleanSupplier silhouette = () -> mode.value() == Mode.SILHOUETTE;
     private final BooleanSupplier aura = () -> mode.value() == Mode.AURA;
+    private final BooleanSupplier glow = () -> mode.value() == Mode.GLOW;
+    private final BooleanSetting glowClientColor = settings().when(glow).bool("glowclientcolor", true);
+    private final ColorSetting glowColor = settings().when(() -> glow.getAsBoolean() && !glowClientColor.get())
+        .color("glowcolor", 0xFFFFFFFF);
+    private final FloatSetting glowStrength = settings().when(glow).steppedFloat("glowstrength", 1.0f, 0.0f, 3.0f, 0.05f);
     private final ColorSetting color = settings().when(silhouette).color("color", 0xFFFFFFFF);
     private final ColorSetting auraColor = settings().when(aura).color("auracolor", 0xD2FFE860);
     private final BooleanSetting auraOthers = settings().when(aura).bool("auraothers", false);
-    private final BooleanSetting showFriends = settings().when(() -> silhouette.getAsBoolean() || aura.getAsBoolean() && auraOthers.get())
+    private final BooleanSetting showFriends = settings().when(() -> silhouette.getAsBoolean() || glow.getAsBoolean()
+            || aura.getAsBoolean() && auraOthers.get())
         .bool("showfriends", true);
     private final FloatSetting radius = settings().when(silhouette).steppedFloat("radius", 1.0f, 0.1f, 5.0f, 0.1f);
     private final FloatSetting strength = settings().when(silhouette).steppedFloat("intensity", 2.2f, 0.0f, 10.0f, 0.1f);
@@ -121,7 +128,13 @@ public final class PlayerOutlinesFeature extends Feature implements PlayerOutlin
 
     @Override
     public Look look() {
-        return current;
+        return mode.value() == Mode.GLOW ? glowLook() : current;
+    }
+
+    /** The mask glow's tint and strength; the client colour follows the theme as it changes. */
+    private Look glowLook() {
+        int tint = glowClientColor.get() && theme != null ? theme.accent() | 0xFF000000 : glowColor.get();
+        return new Look(tint, 0f, glowStrength.get(), 0f, true);
     }
 
     @Override
@@ -133,7 +146,7 @@ public final class PlayerOutlinesFeature extends Feature implements PlayerOutlin
 
     @Override
     public boolean allows(AvatarRenderState avatar) {
-        if (mode.value() != Mode.SILHOUETTE) {
+        if (mode.value() != Mode.SILHOUETTE && mode.value() != Mode.GLOW) {
             return false;
         }
         var mc = Minecraft.getInstance();
