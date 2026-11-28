@@ -33,12 +33,12 @@
 | Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
 | ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Полоска и проценты брони. Раздельные масштабы карточек Pulse 0,8–2,0. Для Potions масштаб действует на колонки и отдельные эффекты. «Донат-зелья» вне объёма |
 | ClientColor | `ThemeFeature` | «Астольфо» и «Радуга» как режимы общего акцента |
+| Animations | `SmoothInterfaceFeature`, `variant=STYLE6` | Таб, чат, новые строки и перспектива с длительностями и кривыми Pulse по кадру; хотбар общий. [ADR-0166](../ADR/0166-style6-tab-and-chat-motion.md) |
 
 ## Перенесено частично
 
 | Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| Animations | `SmoothInterfaceFeature` (таб, чат, камера, хотбар) | У рамки хотбара длительность 50–500 мс. Длительность перехода камеры настраивается. У таба и чата по-прежнему свои диапазоны и кривые |
 | Atmosphere | `TimeFeature` (время, снег и гроза) | плавный переход погоды |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |

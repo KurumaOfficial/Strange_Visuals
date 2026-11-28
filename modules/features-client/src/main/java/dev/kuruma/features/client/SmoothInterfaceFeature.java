@@ -7,10 +7,12 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.IntSetting;
 import java.util.function.DoubleUnaryOperator;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,6 +28,12 @@ import org.joml.Matrix3x2fStack;
  *
  * <p>The reference's "camera smoothing" and "smooth screens" settings did nothing (the first fed a
  * value nothing read, the second was switched off in code), so they are not offered.
+ *
+ * <p>The sixth style's variant ({@link Style6InterfaceMotion}, ADR-0166) times the player list and
+ * the chat its own way: 50-500 ms (200) each, one quadratic ease-out, the list scaled from the top
+ * centre, the chat screen risen 14 units and the newest line slid in by the chat's width; and the
+ * camera backs off from 1 to 4 blocks over 1.5 times 50-1000 ms (300). The hotbar and inventory
+ * motions are shared by both variants.
  */
 public final class SmoothInterfaceFeature extends Feature implements InterfaceMotion {
 
@@ -83,13 +91,24 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         }
     }
 
+    /** Whose timings and curves the player list and the chat follow. */
+    public enum Variant { STYLE2, STYLE6 }
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE2);
     private final BooleanSetting smoothTab = settings().bool("smoothtab", true);
-    private final IntSetting tabSpeed = settings().when(smoothTab::get).integer("tabspeed", 430, 180, 900);
+    private final IntSetting tabSpeed = settings().when(() -> smoothTab.get() && !style6()).integer("tabspeed", 430, 180, 900);
+    private final FloatSetting style6TabDuration = settings().when(() -> smoothTab.get() && style6())
+        .steppedFloat("style6tabduration", 200, 50, 500, 10);
     private final BooleanSetting smoothCamera = settings().when(this::usesVanillaCameraPlacement).bool("smoothcamera", true);
-    private final IntSetting cameraSpeed = settings().when(() -> usesVanillaCameraPlacement() && smoothCamera.get())
+    private final IntSetting cameraSpeed = settings().when(() -> usesVanillaCameraPlacement() && smoothCamera.get() && !style6())
         .integer("cameraspeed", 340, 50, 1000);
+    private final FloatSetting style6CameraDuration = settings()
+        .when(() -> usesVanillaCameraPlacement() && smoothCamera.get() && style6())
+        .steppedFloat("style6cameraduration", 300, 50, 1000, 10);
     private final BooleanSetting smoothChat = settings().bool("smoothchat", true);
-    private final IntSetting chatSpeed = settings().when(smoothChat::get).integer("chatspeed", 400, 160, 900);
+    private final IntSetting chatSpeed = settings().when(() -> smoothChat.get() && !style6()).integer("chatspeed", 400, 160, 900);
+    private final FloatSetting style6ChatDuration = settings().when(() -> smoothChat.get() && style6())
+        .steppedFloat("style6chatduration", 200, 50, 500, 10);
     private final BooleanSetting smoothHotbar = settings().bool("smoothhotbar", false);
     private final FloatSetting hotbarSpeed = settings().when(smoothHotbar::get).steppedFloat("hotbarspeed", 100, 50, 500, 10);
     private final BooleanSetting smoothInventory = settings().bool("smoothinventory", false);
@@ -98,6 +117,9 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
     private final Motion chat = new Motion();
     private final Motion perspective = new Motion();
     private final Motion hotbar = new Motion();
+    private final Style6InterfaceMotion style6 = new Style6InterfaceMotion();
+    /** The sixth style's chat rise this frame; the input reads the same value after the screen. */
+    private float style6Rise;
     private final InventoryItemMotion inventory = new InventoryItemMotion();
     private Screen inventoryScreen;
     private Player hotbarPlayer;
@@ -110,6 +132,21 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         super("smoothinterface", FeatureCategory.HUD);
         smoothInventory.addListener(ignored -> resetInventory());
         smoothHotbar.addListener(ignored -> resetHotbar(null));
+        variant.addListener(ignored -> resetMotion());
+    }
+
+    private boolean style6() {
+        return variant.value() == Variant.STYLE6;
+    }
+
+    /** Both variants start again from a closed list and a risen chat. */
+    private void resetMotion() {
+        tab.set(0);
+        chat.set(0);
+        style6.resetTab();
+        style6.resetChat();
+        style6.resetLines();
+        style6.resetCamera();
     }
 
     @Override
@@ -125,8 +162,7 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
-        tab.set(0);
-        chat.set(0);
+        resetMotion();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null && minecraft.options != null) {
             updatePerspective(minecraft.options.getCameraType());
@@ -158,18 +194,27 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
             resetHotbar(null);
         }
         long now = System.nanoTime();
-        if (smoothChat.get()) {
+        if (style6()) {
+            style6.prune(now);
+            if (!(minecraft.screen instanceof ChatScreen)) {
+                style6.resetChat();
+            }
+        } else if (smoothChat.get()) {
             boolean open = minecraft.screen instanceof ChatScreen;
             int millis = chatSpeed.get();
             chat.towards(open ? 1 : 0, open ? millis : Math.max(180, millis * 0.78), open ? EXPO_OUT : QUART_OUT, now);
         }
         tabDown = minecraft.options.keyPlayerList.isDown();
-        if (smoothTab.get()) {
+        if (smoothTab.get() && !style6()) {
             int millis = tabSpeed.get();
             tab.towards(tabDown ? 1 : 0, tabDown ? Math.max(220, millis) : Math.max(180, millis * 0.70),
                 tabDown ? EXPO_OUT : QUAD_OUT, now);
         }
         updatePerspective(minecraft.options.getCameraType());
+        if (style6() && smoothCamera.get()) {
+            // The distance is asked only while detached; the return to first person is seen here.
+            style6.camera(minecraft.options.getCameraType() != CameraType.FIRST_PERSON, style6CameraDuration.get(), now);
+        }
     }
 
     /** Seeds the transition from the first camera type available after each enable. */
@@ -195,11 +240,31 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
 
     @Override
     public boolean tabClosing() {
+        if (style6()) {
+            return smoothTab.get() && !tabKeyDown() && style6Tab(false, System.nanoTime()) >= Style6InterfaceMotion.TAB_HIDDEN;
+        }
         return smoothTab.get() && !tabDown && tabProgress() > 0.005;
+    }
+
+    /** The key as this frame sees it; the sixth style starts its motion on the frame, not the tick. */
+    private static boolean tabKeyDown() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft != null && minecraft.options != null && minecraft.options.keyPlayerList.isDown();
+    }
+
+    /** The sixth style's list scale at {@code now} with the key {@code down}. */
+    float style6Tab(boolean down, long now) {
+        return style6.tab(down, style6TabDuration.get(), now);
     }
 
     @Override
     public void transformTab(Matrix3x2f pose, int screenWidth) {
+        if (style6()) {
+            if (smoothTab.get()) {
+                transformStyle6Tab(pose, screenWidth, style6Tab(tabKeyDown(), System.nanoTime()));
+            }
+            return;
+        }
         double progress = tabProgress();
         if (progress >= 0.999) {
             return;
@@ -214,8 +279,53 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
         pose.translate(-anchorX, -anchorY - inverse * 7);
     }
 
+    /** Scales the player list by {@code scale} about the top of the screen's centre line. */
+    static void transformStyle6Tab(Matrix3x2f pose, int screenWidth, float scale) {
+        if (scale >= 1) {
+            return;
+        }
+        float centre = screenWidth / 2.0f;
+        pose.translate(centre, 0.0f);
+        pose.scale(scale, scale);
+        pose.translate(-centre, 0.0f);
+    }
+
+    @Override
+    public void chatOpened() {
+        if (style6() && smoothChat.get()) {
+            style6.chatOpened(style6ChatDuration.get(), System.nanoTime());
+        }
+    }
+
+    @Override
+    public int chatInputOffset() {
+        return style6() ? (int) style6Rise : 0;
+    }
+
+    @Override
+    public void chatLineAdded(GuiMessage.Line line, int chatWidth) {
+        if (style6() && smoothChat.get()) {
+            style6.lineAdded(line, chatWidth, style6ChatDuration.get(), System.nanoTime());
+        }
+    }
+
+    @Override
+    public int chatLineOffset(GuiMessage.Line line, int ageTicks) {
+        if (style6()) {
+            return smoothChat.get() ? style6.lineOffset(line, System.nanoTime()) : 0;
+        }
+        return chatLineOffset(ageTicks, line.endOfEntry());
+    }
+
     @Override
     public void transformChat(Matrix3x2f pose, int screenHeight) {
+        if (style6()) {
+            style6Rise = smoothChat.get() ? style6.chat(System.nanoTime()) : 0;
+            if (style6Rise > 0) {
+                pose.translate(0.0f, style6Rise);
+            }
+            return;
+        }
         double progress = chatProgress();
         if (progress >= 0.999) {
             return;
@@ -242,6 +352,14 @@ public final class SmoothInterfaceFeature extends Feature implements InterfaceMo
 
     @Override
     public float cameraDistance() {
+        if (style6()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (!smoothCamera.get() || minecraft == null || minecraft.options == null) {
+                return 1;
+            }
+            boolean detached = minecraft.options.getCameraType() != CameraType.FIRST_PERSON;
+            return style6.camera(detached, style6CameraDuration.get(), System.nanoTime()) / Style6InterfaceMotion.CAMERA_FAR;
+        }
         return perspectiveInitialized && smoothCamera.get() ? clamp(perspective.value()) : 1;
     }
 
