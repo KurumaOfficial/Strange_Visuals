@@ -30,6 +30,9 @@ import java.util.function.Consumer;
  * The sixth style's Atmosphere (ADR-0100) adds its sunset (12500) and midnight (22000), thunder
  * and snow, and the smooth change of {@link DayTimeGlide}; with {@code smoothweather} its weather
  * moves between presets the same way ({@link WeatherGlide}, ADR-0168).
+ *
+ * <p>{@link Preset#REAL_TIME} follows the computer's clock (ADR-0209): 6:00 is the game's sunrise
+ * (tick 0), noon 6000, midnight 18000, each real minute 1000/60 ticks.
  */
 public final class TimeFeature extends Feature {
 
@@ -40,7 +43,9 @@ public final class TimeFeature extends Feature {
         /** The sixth style's sunset and midnight; its day, night and dawn are DAY, NIGHT and SUNRISE. */
         STYLE6_SUNSET(12_500), STYLE6_MIDNIGHT(22_000),
         /** Style 8's dawn, morning, sunset and dusk; its noon and midnight are NOON and NIGHT (ADR-0192). */
-        STYLE8_DAWN(23_200), STYLE8_MORNING(1_500), STYLE8_SUNSET(12_200), STYLE8_DUSK(13_400);
+        STYLE8_DAWN(23_200), STYLE8_MORNING(1_500), STYLE8_SUNSET(12_200), STYLE8_DUSK(13_400),
+        /** The computer's clock (ADR-0209): its time of day, moved on every tick. */
+        REAL_TIME(-1);
 
         private final long ticks;
 
@@ -136,6 +141,9 @@ public final class TimeFeature extends Feature {
 
     @Override
     public void onTick(ServiceRegistry services) {
+        if (preset.value() == Preset.REAL_TIME) {
+            apply();
+        }
         if (smooth.get() && overrides != null) {
             var level = net.minecraft.client.Minecraft.getInstance().level;
             if (level != null) {
@@ -224,11 +232,21 @@ public final class TimeFeature extends Feature {
         return (long) hours * TICKS_PER_HOUR;
     }
 
+    /**
+     * The day time a clock time stands for, in ticks: 6:00 is tick 0 (sunrise), and the day's
+     * 24 000 ticks run evenly through the 86 400 seconds.
+     */
+    static long realDayTime(int secondOfDay) {
+        int fromSunrise = Math.floorMod(secondOfDay - 6 * 3600, 86_400);
+        return fromSunrise * 24_000L / 86_400L;
+    }
+
     private long target() {
         Preset chosen = preset.value();
         return switch (chosen) {
             case HOURS -> dayTime(time.get());
             case STYLE4 -> ticks.get();
+            case REAL_TIME -> realDayTime(java.time.LocalTime.now().toSecondOfDay());
             default -> chosen.ticks;
         };
     }

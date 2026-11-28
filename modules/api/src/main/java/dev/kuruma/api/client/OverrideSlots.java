@@ -20,6 +20,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<SkyColorValue> SKY_COLOR = new OverrideSlot<>("sky_color", SkyColorValue.class);
     /** A procedural sky over vanilla's sky disc (SkyColor). */
     public static final OverrideSlot<SkyShader> SKY_SHADER = new OverrideSlot<>("sky_shader", SkyShader.class);
+    /** The atmosphere pass over the world image, before the hand: sky looks, wet world, volumetric fog (SkyColor). */
+    public static final OverrideSlot<AtmosphereValue> ATMOSPHERE = new OverrideSlot<>("atmosphere", AtmosphereValue.class);
     /**
      * Dropped items lie flat instead of floating and turning, at this scale (ItemPhysics); in the
      * air they spin flat.
@@ -189,6 +191,26 @@ public final class OverrideSlots {
         public static FogValue style8(float distance, int color) {
             return new FogValue(distance * 0.35f, distance, color, false, Style6.NONE, true);
         }
+    }
+
+    /**
+     * The atmosphere pass (ADR-0207), every amount 0 to 1 unless said otherwise.
+     *
+     * @param look the sky look, 0 (realistic) to 9 (custom), the pass's own numbering
+     * @param sky how much of vanilla's sky the procedural one replaces
+     * @param wet how wet the ground looks: darker, glossy, puddles with ripples and reflections
+     * @param aurora northern lights at night
+     * @param clouds the procedural cloud cover
+     * @param fog the volumetric fog's density, 0 for none
+     * @param fogHeight the fog layer's vertical thickness in blocks
+     * @param fogTexture how billowy the fog is, 0 for a smooth layer
+     * @param fogRays the sun's scattering in the fog, 0 to 3
+     * @param fogDistance how far the fog is marched, in blocks
+     * @param horizon the custom look's horizon colour, RGB
+     * @param zenith the custom look's zenith colour, RGB
+     */
+    public record AtmosphereValue(int look, float sky, float wet, float aurora, float clouds, float fog, float fogHeight,
+                                  float fogTexture, float fogRays, float fogDistance, int horizon, int zenith) {
     }
 
     public record WorldTintValue(float red, float green, float blue) {

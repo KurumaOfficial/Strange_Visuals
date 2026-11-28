@@ -216,6 +216,19 @@ Mio — чит-клиент; снимок восстановлен декомп�
 |---|---|---|---|
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
 
+## FlowerLegit («EasyEnd Flower Client»)
+
+Чит-клиент, код в нативной DLL; лицензия в снимке **не указана**. Решение владельца 2026-11-28 —
+переносить шейдеры с указанием лицензии ([ADR-0208](ADR/0208-flower-shader-sources.md)). Программа
+восстановлена из строк DLL: возвращены только закрывающие скобки верхнего уровня, обычные uniform
+собраны в один блок std140, переписан один комментарий, код тела не менялся; вывод совпадает с восстановленным эталоном побитно
+(`tools/verify/atmosphere_port_check.py`). Риск по правам принят владельцем.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.vsh` | Ветка референсов, `_flower_ref/client-offline.dll.strings.txt`, строки 29191–29196 (вершинный шейдер `skyfx`) | Не указана | Решение владельца 2026-11-28. Экранный треугольник атмосферы, ADR-0207 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fsh` | Там же, строки 29197–29602 (фрагментный шейдер `skyfx`) | Не указана. `hash12`/`hash13`/`hash31` — по виду «Hash without Sine» Dave Hoskins (MIT, Shadertoy `4djSRW`); остальное — первоисточник не установлен | Решение владельца 2026-11-28. Небо 10 стилей, мокрый мир, объёмный туман, ADR-0207 |
+
 ## Чего здесь нет
 
 - Остальных текстур, звуков и шейдеров SOUP: иконки категорий перенесены (строка выше); следующие
