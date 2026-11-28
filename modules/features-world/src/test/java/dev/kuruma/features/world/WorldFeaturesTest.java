@@ -220,7 +220,7 @@ class WorldFeaturesTest {
     }
 
     @Test
-    void skyShaderIsItsOwnSwitchWithSevenModesAndASpeed() {
+    void skyShaderIsItsOwnSwitchWithEightModesAndASpeed() {
         SkyColorFeature sky = new SkyColorFeature();
         Setting<Boolean> shader = setting(sky, "skyshader");
         Setting<SkyColorFeature.SkyShaderMode> mode = setting(sky, "skyshadermode");
@@ -230,7 +230,7 @@ class WorldFeaturesTest {
         assertFalse(speed.isVisible());
         assertEquals(1.0f, speed.value());
         assertEquals(SkyColorFeature.SkyShaderMode.NEBULA, mode.value());
-        assertEquals(java.util.List.of("NEBULA", "AURORA", "GALAXY", "SUNSET", "LAVA", "COSMOS", "BLACK_HOLE"),
+        assertEquals(java.util.List.of("NEBULA", "AURORA", "GALAXY", "SUNSET", "LAVA", "COSMOS", "BLACK_HOLE", "HALLOWEEN"),
             java.util.Arrays.stream(SkyColorFeature.SkyShaderMode.values()).map(Enum::name).toList());
 
         sky.onEnable(services);
@@ -243,6 +243,9 @@ class WorldFeaturesTest {
         assertEquals(0, painted.mode());
         mode.set(SkyColorFeature.SkyShaderMode.BLACK_HOLE);
         assertEquals(6, painted.mode());
+        mode.set(SkyColorFeature.SkyShaderMode.HALLOWEEN);
+        assertEquals(7, painted.mode());
+        mode.set(SkyColorFeature.SkyShaderMode.BLACK_HOLE);
         assertEquals(0.0f, painted.advance());
         // The colour works on beside the shader, with every preset.
         assertEquals(new OverrideSlots.SkyColorValue(0x87CEEB, 1.0f, false), overrides.get(OverrideSlots.SKY_COLOR));

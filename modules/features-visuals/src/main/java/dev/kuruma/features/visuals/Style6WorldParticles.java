@@ -35,7 +35,9 @@ final class Style6WorldParticles {
     enum ClassicType {
         STAR(TexturedParticles.Texture.STAR, null), CIRCLE(TexturedParticles.Texture.CIRCLE, null),
         TWIRL(TexturedParticles.Texture.TWIRL, null), FLARE(TexturedParticles.Texture.FLARE, null),
-        CUBE(null, ParticleWireframe.Shape.CUBE), DIAMOND(null, ParticleWireframe.Shape.DIAMOND);
+        CUBE(null, ParticleWireframe.Shape.CUBE), DIAMOND(null, ParticleWireframe.Shape.DIAMOND),
+        BAT(TexturedParticles.Texture.BAT, null), CANDY(TexturedParticles.Texture.CANDY, null),
+        GHOST(TexturedParticles.Texture.GHOST, null), PUMPKIN(TexturedParticles.Texture.PUMPKIN, null);
 
         final TexturedParticles.Texture texture;
         final ParticleWireframe.Shape wireframe;

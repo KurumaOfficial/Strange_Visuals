@@ -826,6 +826,135 @@ vec3 blackHole(vec3 d, float t) {
 }
 
 // =========================================
+// Halloween (mode 7): кровавая луна, облака в её свете, звёзды и летучие мыши
+// =========================================
+
+float hw_hash11(float p) {
+    p = fract(p * 0.1031);
+    p *= p + 33.33;
+    p *= p + p;
+    return fract(p);
+}
+
+float hw_hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+float hw_hash13(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+
+float hw_noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hw_hash12(i), hw_hash12(i + vec2(1.0, 0.0)), u.x),
+               mix(hw_hash12(i + vec2(0.0, 1.0)), hw_hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float hw_fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 5; i++) {
+        v += a * hw_noise(p);
+        p = p * 2.03 + vec2(17.1, 9.2);
+        a *= 0.5;
+    }
+    return v;
+}
+
+float hw_sdTriangle(vec2 p, vec2 q) {
+    p.x = abs(p.x);
+    p.y = q.y - p.y;
+    vec2 a = p - q * clamp(dot(p, q) / dot(q, q), 0.0, 1.0);
+    vec2 b = p - q * vec2(clamp(p.x / q.x, 0.0, 1.0), 1.0);
+    float s = -sign(q.y);
+    vec2 dd = min(vec2(dot(a, a), s * (p.x * q.y - p.y * q.x)), vec2(dot(b, b), s * (p.y - q.y)));
+    return -sqrt(dd.x) * sign(dd.y);
+}
+
+float hw_bat(vec2 p, float flap) {
+    float d = length(p / vec2(0.13, 0.2) - vec2(0.0, -0.1)) - 1.0;
+    d *= 0.13;
+    d = min(d, length(p - vec2(0.0, 0.2)) - 0.1);
+    d = min(d, hw_sdTriangle(vec2(abs(p.x) - 0.06, p.y - 0.24), vec2(0.04, 0.13)));
+    float x = abs(p.x);
+    float xn = clamp((x - 0.08) / 0.92, 0.0, 1.0);
+    float top = 0.1 + xn * mix(-0.55, 0.75, flap) * 0.6 + sin(xn * 3.1416) * 0.12 * (1.0 - flap);
+    float bottom = top - 0.4 * (1.0 - xn * 0.6) + 0.09 * abs(sin(xn * 9.42));
+    float wing = max(max(p.y - top, bottom - p.y), max(0.08 - x, x - 1.0));
+    return min(d, wing);
+}
+
+vec3 halloween(vec3 d, float t) {
+    float y = d.y;
+    vec3 col = mix(vec3(0.42, 0.12, 0.05), vec3(0.14, 0.05, 0.2), smoothstep(-0.02, 0.3, y));
+    col = mix(col, vec3(0.025, 0.015, 0.05), smoothstep(0.3, 0.9, y));
+    col += vec3(0.55, 0.2, 0.05) * 0.3 * exp(-abs(y) * 12.0);
+
+    // звёзды
+    vec3 sp = d * 160.0;
+    vec3 id = floor(sp);
+    float h = hw_hash13(id);
+    if (h > 0.986) {
+        float dd = length(fract(sp) - 0.5);
+        float tw = 0.5 + 0.5 * sin(t * (1.5 + h * 3.0) + h * 40.0);
+        col += vec3(0.95, 0.9, 1.0) * (1.0 - smoothstep(0.06, 0.22, dd)) * tw * smoothstep(0.05, 0.35, y);
+    }
+
+    // луна: в касательной плоскости к её направлению координаты считаются в её радиусах
+    vec3 moonDir = normalize(vec3(0.55, 0.32, -0.77));
+    float cosA = dot(d, moonDir);
+    float radius = 0.085;
+    float outside = max(acos(clamp(cosA, -1.0, 1.0)) - radius, 0.0);
+    col += vec3(1.0, 0.45, 0.15) * 0.35 * exp(-outside * 14.0);
+    col += vec3(0.9, 0.4, 0.2) * 0.12 * exp(-outside * 3.0);
+    vec3 mr = normalize(cross(vec3(0.0, 1.0, 0.0), moonDir));
+    vec3 mu = cross(moonDir, mr);
+    vec2 lp = vec2(dot(d, mr), dot(d, mu)) / radius;
+    if (cosA > 0.0) {
+        float r = length(lp);
+        float disc = 1.0 - smoothstep(0.97, 1.0, r);
+        float maria = smoothstep(0.5, 0.74, hw_fbm(lp * 2.2 + 4.0));
+        vec3 moonCol = mix(vec3(1.0, 0.84, 0.62), vec3(0.86, 0.56, 0.38), maria * 0.75);
+        moonCol = mix(moonCol, vec3(1.0, 0.55, 0.3), smoothstep(0.55, 1.0, r) * 0.5);
+        col = mix(col, moonCol, disc);
+    }
+
+    // облака на плоскости над головой, подсвечены луной
+    if (y > 0.0) {
+        vec2 cp = d.xz / (y + 0.15) * 0.9 + vec2(t * 0.01, 0.0);
+        float cl = hw_fbm(cp);
+        float cloud = smoothstep(0.5, 0.78, cl) * smoothstep(0.02, 0.2, y);
+        vec3 cloudCol = vec3(0.09, 0.05, 0.13) + vec3(0.7, 0.38, 0.24) * exp(-outside * 5.0) * 0.8;
+        col = mix(col, cloudCol, cloud * 0.9);
+    }
+
+    // стая летучих мышей у луны
+    if (cosA > 0.0 && length(lp) < 4.5) {
+        for (int i = 0; i < 6; i++) {
+            float fi = float(i);
+            float hs = hw_hash11(fi * 3.7 + 1.0);
+            float span = 9.0;
+            float bx = mod(t * mix(0.25, 0.5, hs) + hw_hash11(fi * 1.9 + 5.0) * span, span) - span * 0.5;
+            float by = mix(-1.6, 1.8, hw_hash11(fi * 7.3 + 2.0)) + sin(t * 0.9 + fi * 2.1) * 0.15;
+            float size = mix(0.12, 0.22, hs);
+            vec2 bp = (lp - vec2(bx, by)) / size;
+            if (abs(bp.x) < 1.3 && abs(bp.y) < 1.0) {
+                float flap = 0.5 + 0.5 * sin(t * mix(13.0, 9.0, hs) + fi * 1.7);
+                float b = 1.0 - smoothstep(-0.07, 0.07, hw_bat(bp, flap));
+                col = mix(col, vec3(0.02, 0.01, 0.03), b);
+            }
+        }
+    }
+    return col;
+}
+
+// =========================================
 
 void main() {
     float time = Common.x;
@@ -866,8 +995,10 @@ void main() {
         col = lava(d, t);
     } else if (mode == 5) {
         col = cosmos(d, t);
-    } else {
+    } else if (mode == 6) {
         col = blackHole(d, t);
+    } else {
+        col = halloween(d, t);
     }
 
     col *= horizon;

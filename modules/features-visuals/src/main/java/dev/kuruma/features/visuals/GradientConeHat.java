@@ -18,6 +18,17 @@ import net.minecraft.tags.ItemTags;
  */
 final class GradientConeHat {
 
+    /**
+     * The hat's shape: the cone of the first snapshot, or the pointed hat of 2.0 (ADR-0206): a flat brim as wide as
+     * the player's box round a narrower, taller crown.
+     */
+    enum Shape { CONE, WITCH }
+
+    /** The witch crown's radius as a share of the brim's. */
+    static final float CROWN_SHARE = 0.5f;
+    /** The witch crown is this many times taller than the cone for the same height setting. */
+    static final float CROWN_TALLNESS = 2.0f;
+
     /** Points along the brim, including both ends. */
     static final int POINTS = 181;
     /** Angle between two brim points: four degrees. */
@@ -60,16 +71,33 @@ final class GradientConeHat {
         return helmet ? BRIM_DROP + HELMET_DROP : BRIM_DROP;
     }
 
+    /** The height of the tip above the brim for {@code height} in {@code shape}. */
+    static float tipHeight(Shape shape, float height) {
+        return shape == Shape.WITCH ? height * CROWN_TALLNESS : height;
+    }
+
+    /** The radius of the crown's foot: the cone's own foot is the brim itself. */
+    static float footRadius(Shape shape, float brimRadius) {
+        return shape == Shape.WITCH ? brimRadius * CROWN_SHARE : brimRadius;
+    }
+
+    void submit(PoseStack pose, SubmitNodeCollector collector, AvatarRenderState state, int color, float height,
+                float alpha, boolean outline) {
+        submit(pose, collector, state, color, height, alpha, outline, Shape.CONE);
+    }
+
     /**
      * Submits the hat with {@code pose} already in the head's space.
      *
      * @param alpha opacity of the tip; the brim has half of it
      */
     void submit(PoseStack pose, SubmitNodeCollector collector, AvatarRenderState state, int color, float height,
-                float alpha, boolean outline) {
+                float alpha, boolean outline, Shape shape) {
         int[] colors = colors(color);
         int tip = color & 0xFFFFFF;
         float radius = state.boundingBoxWidth;
+        float foot = footRadius(shape, radius);
+        float top = tipHeight(shape, height);
         pose.pushPose();
         pose.translate(0.0f, -brimDrop(state.headEquipment.is(ItemTags.HEAD_ARMOR)), 0.0f);
         // Head space points down; turned half round the z axis the tip points up again.
@@ -80,21 +108,45 @@ final class GradientConeHat {
         collector.submitCustomGeometry(pose, WorldPipelines.TRANSLUCENT_TRIANGLES, (at, consumer) -> {
             float lastX = 0;
             float lastZ = 0;
+            float lastFootX = 0;
+            float lastFootZ = 0;
             int last = tip;
             for (int i = 0; i < POINTS; i++) {
                 float angle = i * STEP_RADIANS;
-                float x = (float) (Math.sin(angle) * radius);
-                float z = (float) (Math.cos(angle) * radius);
+                double sin = Math.sin(angle);
+                double cos = Math.cos(angle);
+                float x = (float) (sin * radius);
+                float z = (float) (cos * radius);
+                float footX = (float) (sin * foot);
+                float footZ = (float) (cos * foot);
                 if (i > 0) {
-                    vertex(consumer, at, lastX, 0, lastZ, last, brimAlpha);
-                    vertex(consumer, at, x, 0, z, colors[i], brimAlpha);
-                    vertex(consumer, at, 0, height, 0, tip, tipAlpha);
-                    vertex(consumer, at, lastX, 0, lastZ, last, brimAlpha);
-                    vertex(consumer, at, 0, height, 0, tip, tipAlpha);
-                    vertex(consumer, at, x, 0, z, colors[i], brimAlpha);
+                    // The crown: foot ring to the tip, both windings.
+                    vertex(consumer, at, lastFootX, 0, lastFootZ, last, brimAlpha);
+                    vertex(consumer, at, footX, 0, footZ, colors[i], brimAlpha);
+                    vertex(consumer, at, 0, top, 0, tip, tipAlpha);
+                    vertex(consumer, at, lastFootX, 0, lastFootZ, last, brimAlpha);
+                    vertex(consumer, at, 0, top, 0, tip, tipAlpha);
+                    vertex(consumer, at, footX, 0, footZ, colors[i], brimAlpha);
+                    if (shape == Shape.WITCH) {
+                        // The flat brim, a ring from the crown's foot out to the box's width, both windings.
+                        vertex(consumer, at, lastFootX, 0, lastFootZ, last, brimAlpha);
+                        vertex(consumer, at, lastX, 0, lastZ, last, brimAlpha);
+                        vertex(consumer, at, x, 0, z, colors[i], brimAlpha);
+                        vertex(consumer, at, lastFootX, 0, lastFootZ, last, brimAlpha);
+                        vertex(consumer, at, x, 0, z, colors[i], brimAlpha);
+                        vertex(consumer, at, lastX, 0, lastZ, last, brimAlpha);
+                        vertex(consumer, at, lastFootX, 0, lastFootZ, last, brimAlpha);
+                        vertex(consumer, at, x, 0, z, colors[i], brimAlpha);
+                        vertex(consumer, at, footX, 0, footZ, colors[i], brimAlpha);
+                        vertex(consumer, at, lastFootX, 0, lastFootZ, last, brimAlpha);
+                        vertex(consumer, at, footX, 0, footZ, colors[i], brimAlpha);
+                        vertex(consumer, at, x, 0, z, colors[i], brimAlpha);
+                    }
                 }
                 lastX = x;
                 lastZ = z;
+                lastFootX = footX;
+                lastFootZ = footZ;
                 last = colors[i];
             }
         });

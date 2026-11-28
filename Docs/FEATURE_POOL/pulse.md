@@ -43,7 +43,7 @@
 | Use Progress, Keystrokes (Pulse 2.0) | `UseProgressFeature` (`useprogress`), `KeystrokesFeature` (`keystrokes`), элементы HUD во всех раскладках | Кольцо стиля 6 — шейдер `progress_ring` 2.0, вывод совпадает до 1,25·10⁻⁶; «Размытие фона» не перенесено. [ADR-0196](../ADR/0196-use-progress-hud.md) · [ADR-0197](../ADR/0197-keystrokes-hud.md) · [сверка 2.0](../audit/2026-11-28-pulse2-ui.md) |
 | Док стиля 6 по справке 2.0 | `render/menu/DockMenuScreen`, `DockRows.Bind`, `DockLogic`; шрифт `style6_gui_icons.ttf` | Печать открывает поиск, Tab дополняет, Enter идёт к лучшему совпадению; средний щелчок по строке настройки — сброс; окно клавиши: Delete/Backspace и корзина снимают клавишу, предупреждение об общей клавише; значки интерфейса 2.0 в доке. Раскладка значков по страницам — выбор Kuruma. [ADR-0198](../ADR/0198-dock-2-0-behaviour.md) · [ADR-0199](../ADR/0199-style6-gui-icons.md) |
 | Armor HUD: прочность (2.0) | `ArmorView.Durability` `NUMBERS`/`HIDDEN`, `hud-style1/ArmorRenderer` | Режимы «Очки» (остаток единиц прочности, цвет по проценту) и «Скрыть» к «Полоска»/«Проценты»; настройка только раскладки стиля 6, как была. [ADR-0200](../ADR/0200-armor-durability-modes.md) |
-| WorldCustomizer | `FogFeature`, `SkyColorFeature` (`skyshader`, [ADR-0179](../ADR/0179-style6-sky-shader.md)), `ScreenFiltersFeature` | Туман, Vibrance ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) и шейдер неба: семь режимов `post/skybox.fsh`, скорость 0–5, время по кадру с шагом не больше 0,1 с, свечение BlackHole. Мёртвый `core/skybox.fsh` эталона не перенесён |
+| WorldCustomizer | `FogFeature`, `SkyColorFeature` (`skyshader`, [ADR-0179](../ADR/0179-style6-sky-shader.md)), `ScreenFiltersFeature` | Туман, Vibrance ([ADR-0124](../ADR/0124-pulse-fog.md), ADR-0093) и шейдер неба: семь режимов `post/skybox.fsh` и восьмой «Хэллоуин» из 2.0 ([ADR-0201](../ADR/0201-style6-sky-halloween.md)), скорость 0–5, время по кадру с шагом не больше 0,1 с, свечение BlackHole. Мёртвый `core/skybox.fsh` эталона не перенесён |
 
 ## Перенесено частично
 
@@ -51,9 +51,9 @@
 | --- | --- | --- |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
-| JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md) |
+| JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md), «Иней» из 2.0 ([ADR-0203](../ADR/0203-style6-jump-frost.md)); «Лотос» 2.0 не перенесён |
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
-| Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть |
+| Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть. Текстуры Хэллоуина 2.0 — во всех выборах текстуры частиц стиля 6 ([ADR-0202](../ADR/0202-style6-halloween-particles.md)) |
 | Item Pickup Logger | `itempickup`, общий чат и HUD | Прямой подбор готов, фильтр донат-предметов остаётся отдельным вопросом. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 | Cooldowns | `ItemOverlayFeature` (задержки в хотбаре) | «Преобразовывать задержки», «Только в PvP», размер шрифта |
 | Локальные метки | Страница «Метки» в Dock и общее хранилище GPS (`waypointlook`, `waypointscale`, `waypointfade`) | Готовы создание и правка имени, координат, цвета, видимости и значка, а также удаление. В мире есть карточка Pulse с девятью значками и словесным расстоянием во всех раскладках HUD. Видимость ограничена 20 блоками и прямой видимостью. Метка смерти готова (`waypointdeath`). Быстрая метка по клавише (`waypointkey`, место `TARGET` — блок под прицелом до 500 блоков, зелёная, значок «бег») и удаление последней точки (`waypointremovekey`) готовы; имя — наименьшее свободное число. Авто-метки событий не переносятся. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) · [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md) · [ADR-0182](../ADR/0182-waypoint-keys.md) |
@@ -80,3 +80,19 @@ AutoCommand, AutoDuel, AutoEat, AutoInvest, AutoLeave, AutoPotion, AutoReconnect
 ElytraSwap, FCHelper, FTHelper, FastExp, FastSwap, FunTimeRegions, HWHelper, HWJoiner,
 HealingHelper, ItemSwap, LockSlot, MaceHelper, PVPSafe, RWHelper, RWJoiner, ShiftTab, Sprint,
 TapeMouse.
+
+## Pulse 2.0 «Aethereal» (Minecraft 26.3)
+
+Снимок `_pulse2_ref`: тела методов нативные и не видны; видны описания модулей, константы,
+шейдеры, текстуры и звуки. Полная сверка — [аудит 2026-11-28](../audit/2026-11-28-pulse2-features.md).
+Перенесено: небо «Хэллоуин» ([ADR-0201](../ADR/0201-style6-sky-halloween.md)), текстуры частиц
+Хэллоуина ([ADR-0202](../ADR/0202-style6-halloween-particles.md)), прыжок «Иней»
+([ADR-0203](../ADR/0203-style6-jump-frost.md)), пункт Render Tweaks «Эффекты зелий»
+([ADR-0204](../ADR/0204-style6-render-tweaks-effect-icons.md)), звуки удара «Кости» и «Тыква»
+([ADR-0205](../ADR/0205-hit-sounds-bones-pumpkin.md)), форма шляпы «Ведьмы»
+([ADR-0206](../ADR/0206-style6-china-hat-witch.md)). Остаются (новое или изменённое в 2.0): шейдерная
+Weather, Totem Effect (Феникс, Душа, Сбой, Оковы, Джокер), новые эффекты Kill Effect (Сгорание,
+Заморозка, Тюремное царство, Сингулярность, Шахед и др.), «Сканер» Target ESP, типы следа
+«Пунктирный», «Затухающий», «Эхо», «Лотос», Custom Enchant, Armor Color, Armor Durability (только
+своя броня), Hand Animations. HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за
+оформлением HUD.

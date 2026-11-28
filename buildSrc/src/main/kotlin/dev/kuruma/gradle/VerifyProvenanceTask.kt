@@ -107,11 +107,16 @@ abstract class VerifyProvenanceTask : DefaultTask() {
         for (reference in rules.references) {
             val (kind, place) = reference.location.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             val read = when (kind) {
+                // `dir:a,b`: several snapshots of one project (one licence), counted as one project.
                 "dir" -> when {
-                    directory != null -> directoryFiles(directory.resolve(place)).map { (path, text) ->
-                        CodeProvenance.Source(reference.name, "$place/$path", text)
+                    directory != null -> place.split(',').flatMap { part ->
+                        directoryFiles(directory.resolve(part)).map { (path, text) ->
+                            CodeProvenance.Source(reference.name, "$part/$path", text)
+                        }
                     }
-                    treeRef != null -> gitFiles(root, treeRef, place).map { (path, text) -> CodeProvenance.Source(reference.name, path, text) }
+                    treeRef != null -> place.split(',').flatMap { part ->
+                        gitFiles(root, treeRef, part).map { (path, text) -> CodeProvenance.Source(reference.name, path, text) }
+                    }
                     else -> null
                 }
                 "git" -> resolve(root, place)?.let { ref ->

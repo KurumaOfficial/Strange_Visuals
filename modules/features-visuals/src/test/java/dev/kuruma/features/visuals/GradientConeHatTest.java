@@ -73,4 +73,28 @@ final class GradientConeHatTest {
         alpha.set(0.02f);
         assertEquals(0.1f, alpha.get(), 1e-6f);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theWitchShapeIsAChoiceOfTheSixthStyleAndKeepsTheConeByDefault() {
+        ChinaHatFeature feature = new ChinaHatFeature();
+        var variant = (EnumSetting<ChinaHatFeature.Variant>) feature.setting("variant").orElseThrow();
+        var shape = (EnumSetting<ChinaHatFeature.Shape>) feature.setting("style6shape").orElseThrow();
+        var group = feature.setting("style6").orElseThrow();
+        assertFalse(group.isVisible());
+        variant.set(ChinaHatFeature.Variant.STYLE6);
+        assertTrue(group.isVisible());
+        assertTrue(shape.isVisible());
+        assertEquals(ChinaHatFeature.Shape.CHINESE, shape.value());
+        assertEquals(2, ChinaHatFeature.Shape.values().length);
+    }
+
+    @Test
+    void theWitchHatHasANarrowTallCrownRoundAFlatBrim() {
+        float brim = 0.6f;
+        assertEquals(brim, GradientConeHat.footRadius(GradientConeHat.Shape.CONE, brim), 0.0f);
+        assertEquals(0.3f, GradientConeHat.footRadius(GradientConeHat.Shape.WITCH, brim), 1e-6f);
+        assertEquals(0.3f, GradientConeHat.tipHeight(GradientConeHat.Shape.CONE, 0.3f), 0.0f);
+        assertEquals(0.6f, GradientConeHat.tipHeight(GradientConeHat.Shape.WITCH, 0.3f), 1e-6f);
+    }
 }
