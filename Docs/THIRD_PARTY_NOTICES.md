@@ -145,6 +145,7 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/emotes/clips/*.bobj` (14), `emotes/props/*.bobj` (2), `emotes/index.json` | Там же, `assets/pulse/cache/emote_bundle.json`: поля `bobj`, `props[].obj` побайтно; индекс собран из `action`, `duration`, `looping` | Не указаны | Эмоции Pulse; извлекает `tools/emotes/extract_assets.py`, ADR-0183 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/emote/icon/*.png` (14), `textures/emote/prop/*.png` (2) | Там же, поля `icon_base64` и `props[].texture`, побайтно (декодирование base64) | Не указаны | Значки колеса и текстуры реквизита, ADR-0183 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/sounds/emote/{mog,nowkie}.ogg` | Там же, поле `audio_base64` (MP3), перекодировано ffmpeg в Ogg Vorbis `-q:a 8` | Не указаны | Музыка двух эмоций, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/graffiti/*/*.png` (21 граффити, 99 кадров), `graffiti/index.json` | Там же, `assets/pulse/cache/graffiti_bundle.json`, поле `image_base64` (PNG и WebP): кадры декодированы, обрезаны по альфе > 8 и уменьшены до 256 по длинной стороне, как это делает Pulse при загрузке | Не указаны | Граффити, ADR-0184 |
 
 ## Rain Visuals
 

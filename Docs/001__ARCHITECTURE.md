@@ -50,7 +50,7 @@
 | `features-client` | `features` | Client и Other без рендера: keybind, language, theme, aspectratio, nofire, nameprotect, hitsounds, handtweaks, fakeplayer |
 | `features-world` | `features` | fog, time, light, bright, gps |
 | `features-hud` | `features` | функции категории HUD — только данные элементов; не зависит от `render` |
-| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, halo (ADR-0091), glint (ADR-0092), jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020), hitwaves и footprints (ADR-0086), emotes (`emote/`, ADR-0183); общий интерфейс клипов костей `anim/`; движок частиц `particles/` (ADR-0016) |
+| `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, halo (ADR-0091), glint (ADR-0092), jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020), hitwaves и footprints (ADR-0086), emotes (`emote/`, ADR-0183), graffiti (`graffiti/`, ADR-0184); общие клипы костей и кривая открытия пикеров `anim/`; движок частиц `particles/` (ADR-0016) |
 | `gui-style1` | `gui-style` | стиль клик-GUI 1 (`style1`; источник — SOUP, паритет B-16) |
 | `gui-style2` | `gui-style` | стиль меню 2 (`style2`; Strange Legacy, ADR-0022) |
 | `gui-style3` | `gui-style` | стиль меню 3 (`style3`; Strange 2.0 Beta, ADR-0069) |

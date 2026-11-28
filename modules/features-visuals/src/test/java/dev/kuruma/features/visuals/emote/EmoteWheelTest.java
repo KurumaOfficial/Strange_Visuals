@@ -43,8 +43,8 @@ final class EmoteWheelTest {
         wheel.turn(0, 50);
         wheel.moveCursor();
         assertEquals(3, wheel.picked(), "straight down of seven sectors");
-        assertEquals(EmoteWheel.backOut(0), wheel.progress(1000), 1.0e-9);
-        assertEquals(EmoteWheel.backOut(0.5), wheel.progress(1125), 1.0e-9);
+        assertEquals(dev.kuruma.features.visuals.anim.OpenCurve.backOut(0), wheel.progress(1000), 1.0e-9);
+        assertEquals(dev.kuruma.features.visuals.anim.OpenCurve.backOut(0.5), wheel.progress(1125), 1.0e-9);
         assertEquals(1.0, wheel.progress(1250), 1.0e-9);
         wheel.close(2000);
         assertEquals(1.0 - 0.25, wheel.progress(2075), 1.0e-9);

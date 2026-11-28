@@ -1,6 +1,7 @@
 package dev.kuruma.features.visuals.emote;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.features.visuals.anim.OpenCurve;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.GuiTexture;
@@ -39,8 +40,6 @@ public final class EmoteWheel {
     static final float ICON = 44.0f;
     static final float TITLE_SIZE = 9.0f;
     static final float TITLE_GAP = 18.0f;
-    static final long OPEN_MILLIS = 250;
-    static final long CLOSE_MILLIS = 150;
     private static final int SECTOR = 0xCD0D0D11;
     private static final int PICKED = 0xD77353FF;
     private static final int POINTER = 0xEBDFDFF3;
@@ -57,12 +56,7 @@ public final class EmoteWheel {
     private double cursorY;
     private int picked = -1;
     private boolean open;
-    private double from;
-    private double to;
-    private double value;
-    private long started;
-    private long duration;
-    private boolean easeOut;
+    private final OpenCurve curve = new OpenCurve();
 
     public boolean isOpen() {
         return open;
@@ -85,8 +79,7 @@ public final class EmoteWheel {
         cursorX = 0;
         cursorY = 0;
         picked = -1;
-        value = 0;
-        animate(1, OPEN_MILLIS, true, now);
+        curve.open(now);
     }
 
     /** Closes the wheel and returns the picked emote, or null. */
@@ -95,16 +88,14 @@ public final class EmoteWheel {
             return null;
         }
         open = false;
-        animate(0, CLOSE_MILLIS, false, now);
+        curve.close(now);
         return picked >= 0 && picked < shown.size() ? shown.get(picked) : null;
     }
 
     /** Drops the wheel at once, as when the world goes away. */
     public void reset() {
         open = false;
-        value = 0;
-        to = 0;
-        duration = 0;
+        curve.reset();
         shown.clear();
     }
 
@@ -189,30 +180,7 @@ public final class EmoteWheel {
 
     /** The open fraction now; past 1 while the back-out curve overshoots. */
     double progress(long now) {
-        if (duration <= 0) {
-            return to;
-        }
-        double t = (now - started) / (double) duration;
-        if (t >= 1) {
-            duration = 0;
-            value = to;
-            return to;
-        }
-        value = from + (to - from) * (easeOut ? backOut(t) : t * t);
-        return value;
-    }
-
-    private void animate(double target, long millis, boolean backOut, long now) {
-        from = value;
-        to = target;
-        started = now;
-        duration = millis;
-        easeOut = backOut;
-    }
-
-    static double backOut(double t) {
-        double x = t - 1;
-        return 1 + 2.7015782197805507 * x * x * x + 1.7015793203676497 * x * x;
+        return curve.value(now);
     }
 
     private static int fade(int argb, float alpha) {
