@@ -35,15 +35,18 @@ final class Style6Kit {
     /** The pause and leave screens' dimming: black at 160 of 255. */
     static final int DIM_SCENE = 0xA0000000;
 
-    /** Glyphs of style 6's icon face. */
-    static final String SINGLEPLAYER = "";
-    static final String MULTIPLAYER = "";
-    static final String OPTIONS = "";
-    static final String LANGUAGE = "";
-    static final String FOLDER = "";
-    static final String QUIT = "";
-    static final String THEMES = "";
-    static final String VANILLA = "";
+    /**
+     * Glyphs of style 6's icon faces: the buttons and the theme picker use the 2.0 face's (ADR-0256), picked by
+     * name; the plus (the cross) and the logo stay in the older face, which has them.
+     */
+    static final String SINGLEPLAYER = "\uE0AE";
+    static final String MULTIPLAYER = "\uE0B0";
+    static final String OPTIONS = "\uE095";
+    static final String LANGUAGE = "\uE043";
+    static final String FOLDER = "\uE082";
+    static final String QUIT = "\uE037";
+    static final String THEMES = "\uE066";
+    static final String VANILLA = "\uE0AA";
     static final String PLUS = "";
     /** The reference's logo glyph: its box is where the client mark goes. */
     static final String LOGO = "";
@@ -111,7 +114,12 @@ final class Style6Kit {
     }
 
     static void glyph(GuiGraphics graphics, float size, String glyph, float x, float top, int color) {
-        Draw.text(graphics, FontFamily.STYLE6_ICONS, size, glyph, x, top, color);
+        Draw.text(graphics, face(glyph), size, glyph, x, top, color);
+    }
+
+    /** The icon face a glyph is in: the 2.0 face has U+E000 to U+E0B7, the older one U+E900 on. */
+    static FontFamily face(String glyph) {
+        return glyph.codePointAt(0) < 0xE900 ? FontFamily.STYLE6_GUI_ICONS : FontFamily.STYLE6_ICONS;
     }
 
     /**
@@ -155,13 +163,13 @@ final class Style6Kit {
             text(graphics, FontFamily.SF_PRO_MEDIUM, 8, label, x + (w - labelWidth) / 2, labelTop, ink);
             return;
         }
-        float glyphWidth = width(FontFamily.STYLE6_ICONS, 8, glyph);
+        float glyphWidth = width(face(glyph), 8, glyph);
         float left = x + (w - (glyphWidth + 6 + labelWidth)) / 2;
         float middle = left + glyphWidth / 2;
         var pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(middle, 0).scale(-1, 1).translate(-middle, 0);
-        glyph(graphics, 8, glyph, left, y + (24 - height(FontFamily.STYLE6_ICONS, 8)) / 2, ink);
+        glyph(graphics, 8, glyph, left, y + (24 - height(face(glyph), 8)) / 2, ink);
         pose.popMatrix();
         text(graphics, FontFamily.SF_PRO_MEDIUM, 8, label, left + glyphWidth + 6, labelTop, ink);
     }
@@ -169,8 +177,8 @@ final class Style6Kit {
     /** A square glyph button 24 by 24, radius 8: fill from idle to {@code fill}, glyph from dim to {@code ink}. */
     static void squareButton(GuiGraphics graphics, float x, float y, String glyph, int fill, int ink, float hover) {
         Draw.roundRect(graphics, x, y, 24, 24, 8, mix(IDLE, fill, hover));
-        float w = width(FontFamily.STYLE6_ICONS, 8, glyph);
-        glyph(graphics, 8, glyph, x + (24 - w) / 2, y + (24 - height(FontFamily.STYLE6_ICONS, 8)) / 2, mix(DIM, ink, hover));
+        float w = width(face(glyph), 8, glyph);
+        glyph(graphics, 8, glyph, x + (24 - w) / 2, y + (24 - height(face(glyph), 8)) / 2, mix(DIM, ink, hover));
     }
 
     /** The version line in the bottom left corner: regular 8, dim, 16 from the edges. */

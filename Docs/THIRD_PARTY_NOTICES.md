@@ -193,6 +193,9 @@ SOFTWARE.
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_progress_ring.fsh` | Ветка референсов, `_pulse2_ref/assets/pulse/shaders/fragment/progress_ring.fsh`: код без изменений, кроме входов: униформы перенесены в атрибуты вершины, пиксели считаются из производной позиции; комментарии переведены. Вывод совпадает с эталоном до 1,25·10⁻⁶ на канал (`tools/verify/style6_ring_port_check.py`, ADR-0196) | Не указаны (снимок Pulse 2.0) | Правило владельца об ассетах референсов. Кольцо «Прогресса использования» стиля 6, ADR-0196 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_checker.fsh` | Ветка референсов, `_pulse2_ref/assets/pulse/shaders/fragment/checkerboard.fsh`: формулы без изменений; входы приходят в атрибутах вершины, клетки считаются от производной позиции, а не от координат кадра; комментарии переведены | Не указаны (снимок Pulse 2.0) | Правило владельца об ассетах референсов. Шахматка под дорожкой альфы в выборе цвета стиля 6, ADR-0255 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_shine.fsh` | Ветка референсов, `_pulse2_ref/assets/pulse/shaders/fragment/card_shine.fsh`: формулы без изменений; входы приходят в атрибутах вершины, ось, длина линии и центр полосы выводятся из прямоугольника; комментарии переведены | Не указаны (снимок Pulse 2.0) | Правило владельца об ассетах референсов. Бегущий блик карточек стиля 6, ADR-0255 |
+| `modules/render/src/main/resources/assets/kuruma/textures/style6/mouse/{body,m1..m7}.png` и `*_outline.png` (16 файлов) | Ветка референсов, `_pulse2_ref/assets/pulse/textures/keybind/mouse/`, побайтно | Не указаны (снимок Pulse 2.0) | Правило владельца об ассетах референсов. Мышь менеджера клавиш стиля 6, ADR-0254 |
 
 ## Rain Visuals
 

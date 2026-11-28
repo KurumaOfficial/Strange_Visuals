@@ -145,8 +145,12 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
 
     private void card(GuiGraphics graphics, TargetHudView view, boolean round, float width, float health, float progress,
                       float opacity, float boxOpacity) {
-        usingItem(graphics, view, opacity);
-        held(graphics, view, width, opacity);
+        if (view.showUseProgress()) {
+            usingItem(graphics, view, opacity);
+        }
+        if (view.showEquipment()) {
+            held(graphics, view, width, opacity);
+        }
         kit.clientRect(graphics, 0, 0, width, HEIGHT, boxOpacity);
         // The background's opacity is the target HUD's; at its default (0.5) the reference's 150.
         Kit.round(graphics, 0, 0, width, HEIGHT, 5, kit.background(Math.min(255, Math.round(view.backAlpha() * 300)), opacity));
@@ -189,7 +193,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         }
         String name = preview ? kit.tr("target_preview") : kit.trim(view.name(), maxName, SIZE);
         kit.text(graphics, SIZE, name, textX, nameY, text);
-        for (int slot = 0; slot < 4; slot++) {
+        for (int slot = 0; slot < 4 && view.showEquipment(); slot++) {
             Kit.item(graphics, preview ? PREVIEW_ARMOR[slot] : view.armor(slot), textX + slot * ARMOR_STEP, armorY,
                 ARMOR_SCALE);
         }

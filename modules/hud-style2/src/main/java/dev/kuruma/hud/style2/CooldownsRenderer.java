@@ -100,15 +100,20 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
                 fill = view.progress(index);
                 opacity *= view.appear(index, now);
             }
-            card(graphics, x, y, stack, kit.tr("seconds").replace("%s", Integer.toString(seconds)), fill, opacity);
+            card(graphics, x, y, stack, kit.tr("seconds").replace("%s", Integer.toString(seconds)), fill,
+                view.timeBar().on(true), opacity);
         }
     }
 
-    private void card(GuiGraphics graphics, float x, float y, ItemStack stack, String time, float fill, float opacity) {
+    private void card(GuiGraphics graphics, float x, float y, ItemStack stack, String time, float fill, boolean bar,
+                      float opacity) {
         kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
         Kit.item(graphics, stack, x + 5, y + 3, 0.62f);
         Kit.round(graphics, x + 16, y + 4, 1.2f, 12, 0.6f, kit.text(45, opacity));
         kit.text(graphics, 4, time, x + 22, y + 8.3f, kit.text(230, opacity));
+        if (!bar) {
+            return;
+        }
         float barX = x + 22;
         float barY = y + 14.2f;
         float barWidth = WIDTH - 28;

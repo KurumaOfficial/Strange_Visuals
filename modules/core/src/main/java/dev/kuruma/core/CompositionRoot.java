@@ -191,6 +191,7 @@ public final class CompositionRoot {
             HudHost hud = new HudHost(hudStyles, clock);
             services.register(Hud.class, hud);
             services.register(HudSurface.class, hud);
+            hud.editorText(key -> services.require(LocalizationService.class).get(key));
             config.addSection(hud);
             services.register(VanillaHud.class, new VanillaHudService());
             ServerTickMeter serverTicks = new ServerTickMeter(System::currentTimeMillis);

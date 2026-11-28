@@ -49,6 +49,8 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
     private final GroupSetting display = settings().group("display");
     private final FloatSetting scale = settings().in(display).floating("scale", 1, 0.5f, 2);
     private final FloatSetting backAlpha = settings().in(display).floating("backalpha", 0.5f, 0, 1);
+    private final BooleanSetting showEquipment = settings().in(display).bool("showequipment", true);
+    private final BooleanSetting showUseProgress = settings().in(display).bool("showuseprogress", true);
     private final EnumSetting<Easing> easing = settings().in(display).enumValue("animationtype", Easing.class, Easing.DECELERATE);
     private final EnumSetting<Motion> motion = settings().in(display).enumValue("animationmode", Motion.class, Motion.BOTH);
     private final IntSetting speed = settings().in(display).integer("animationspeed", 200, 50, 500);
@@ -168,6 +170,16 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
     @Override
     public Style style() {
         return style.value();
+    }
+
+    @Override
+    public boolean showEquipment() {
+        return showEquipment.get();
+    }
+
+    @Override
+    public boolean showUseProgress() {
+        return showUseProgress.get();
     }
 
     @Override

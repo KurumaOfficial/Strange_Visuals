@@ -75,6 +75,12 @@ public final class HudElements {
     /** The movement keys, jump and the mouse buttons as they are held; moved by the user. */
     public static final HudElementType<KeystrokesView> KEYSTROKES =
         new HudElementType<>("keystrokes", KeystrokesView.class, 10, 200);
+    /** The nearest primed TNT's fuse in sight and how many there are; moved by the user. */
+    public static final HudElementType<InfoCardView> TNT_TIMER =
+        new HudElementType<>("tnttimer", InfoCardView.class, 10, 240);
+    /** The height fallen so far and what the landing would cost; moved by the user. */
+    public static final HudElementType<InfoCardView> FALL_DAMAGE =
+        new HudElementType<>("falldamage", InfoCardView.class, 10, 275);
 
     /**
      * Placed by its renderer at the top centre, at 0.08 of the screen's height, over the other

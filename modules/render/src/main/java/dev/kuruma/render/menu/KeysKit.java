@@ -93,11 +93,20 @@ final class KeysKit {
 
     /** An icon glyph of style 6's face with the top of its line at {@code top}, faded with the screen. */
     static void glyph(FadingPaint paint, String glyph, float size, float x, float top, int color) {
-        Draw.text(paint.graphics(), FontFamily.STYLE6_ICONS, size, glyph, x, top, DockTones.fade(color, paint.fade));
+        FontFamily face = face(glyph);
+        // Callers centre on the older face's line; the 2.0 face's line is another height, so keep its middle.
+        float shift = face == FontFamily.STYLE6_ICONS ? 0
+            : (Fonts.lineHeight(FontFamily.STYLE6_ICONS, size) - Fonts.lineHeight(face, size)) / 2;
+        Draw.text(paint.graphics(), face, size, glyph, x, top + shift, DockTones.fade(color, paint.fade));
+    }
+
+    /** The icon face a glyph is in: the 2.0 face has U+E000 to U+E0B7, the older one U+E900 on (ADR-0256). */
+    static FontFamily face(String glyph) {
+        return glyph.codePointAt(0) < 0xE900 ? FontFamily.STYLE6_GUI_ICONS : FontFamily.STYLE6_ICONS;
     }
 
     static float glyphWidth(String glyph, float size) {
-        return Fonts.width(FontFamily.STYLE6_ICONS, size, glyph);
+        return Fonts.width(face(glyph), size, glyph);
     }
 
     static float glyphHeight(float size) {

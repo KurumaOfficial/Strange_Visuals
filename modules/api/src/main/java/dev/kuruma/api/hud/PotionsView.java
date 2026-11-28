@@ -28,6 +28,16 @@ public interface PotionsView extends HudView, Style6Scalable {
 
     boolean showHeader();
 
+    /** Whether each effect's name is written; a card that has no room for one never writes it. */
+    default boolean showNames() {
+        return true;
+    }
+
+    /** The bar of the time left under each effect. */
+    default TimeBarMode timeBar() {
+        return TimeBarMode.STYLE;
+    }
+
     boolean darkenHeader();
 
     /** Whether names are green for beneficial effects and red for harmful ones. */

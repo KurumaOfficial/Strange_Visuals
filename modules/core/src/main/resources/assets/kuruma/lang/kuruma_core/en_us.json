@@ -58,5 +58,8 @@
   "message.feature.suspended": "%s was turned off: it failed. Turn it on again to retry; the log has the details.",
   "startscreen.vanilla": "Vanilla",
   "startscreen.restore": "%s menu",
-  "startscreen.leave.question": "Are you sure you want to leave the server in PvP mode?"
+  "startscreen.leave.question": "Are you sure you want to leave the server in PvP mode?",
+  "hud.editor.grid": "Grid",
+  "hud.editor.free": "Free",
+  "hud.editor.hint": "Alt: no snapping | Ctrl+Z: undo | Middle button: default place"
 }

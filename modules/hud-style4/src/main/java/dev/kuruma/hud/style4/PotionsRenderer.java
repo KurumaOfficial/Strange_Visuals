@@ -99,12 +99,13 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             return;
         }
         float icon = view.icons().visible() ? 27 : 0;
-        float widest = 225;
+        boolean named = view.showNames();
+        float widest = named ? 225 : 120;
         float rows = 0;
         boolean first = true;
         for (int row = 0; row < count; row++) {
             float timeBox = Math.max(40, look.width(SIZE, time(view, row)) + 8);
-            widest = Math.max(widest, icon + look.width(SIZE, label(view, row)) + 7 + timeBox);
+            widest = Math.max(widest, icon + (named ? look.width(SIZE, label(view, row)) : 0) + 7 + timeBox);
             float shown = appear(view, row, now);
             if (shown > 0.001f) {
                 rows += (first ? 0 : Look.ROW_GAP * shown) + Look.ROW * shown;
@@ -154,12 +155,23 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float textY = rowY + (rowHeight - SIZE) * 0.5f;
             int nameColor = !preview && view.coloredEffects()
                 ? (view.beneficial(order[row]) ? GOOD : BAD) : Look.NAME;
-            look.text(SIZE, label(view, row), x, textY, nameColor, eased);
+            if (view.showNames()) {
+                look.text(SIZE, label(view, row), x, textY, nameColor, eased);
+            }
             String time = time(view, row);
             float timeWidth = look.width(SIZE, time);
             float timeBox = Math.max(40, timeWidth + 8);
             float timeX = width - 10 - timeBox + (timeBox - timeWidth) * 0.5f;
             look.text(SIZE, time, timeX, textY - 1, Look.WHITE, eased * blink(view, row, now));
+            if (view.timeBar().on(false)) {
+                float lineWidth = width - 10 - x;
+                float lineY = rowY + rowHeight + 1.5f;
+                look.fill(x, lineY, lineWidth, 2, 1, Argb.fade(0x26FFFFFF, eased));
+                float filled = lineWidth * progress(view, row);
+                if (filled > 0.001f) {
+                    look.fill(x, lineY, Math.max(2, filled), 2, 1, Argb.fade(0xB3FFFFFF, eased));
+                }
+            }
             graphics.pose().popMatrix();
             offset += (Look.ROW + Look.ROW_GAP) * shown;
         }
@@ -187,8 +199,20 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             if (!level.isEmpty() && level.chars().allMatch(c -> "IVXLCDM0123456789".indexOf(c) >= 0)) {
                 look.text(9, level, x + (CARD_WIDTH - look.width(9, level)) / 2, 47, Look.NAME, eased);
             }
+            if (view.timeBar().on(false)) {
+                look.fill(x + 8, CARD_HEIGHT - 8, CARD_WIDTH - 16, 2, 1, Argb.fade(0x26FFFFFF, eased));
+                float filled = (CARD_WIDTH - 16) * progress(view, row);
+                if (filled > 0.001f) {
+                    look.fill(x + 8, CARD_HEIGHT - 8, Math.max(2, filled), 2, 1, Argb.fade(0xB3FFFFFF, eased));
+                }
+            }
             x += (CARD_WIDTH + CARD_GAP) * shown;
         }
+    }
+
+    /** What is left of the effect, 0..1; the sample effects show a fixed share. */
+    private float progress(PotionsView view, int row) {
+        return preview ? (row == 0 ? 0.65f : 0.35f) : view.durationProgress(order[row]);
     }
 
     /** An ending effect's time blinks twice a second. */

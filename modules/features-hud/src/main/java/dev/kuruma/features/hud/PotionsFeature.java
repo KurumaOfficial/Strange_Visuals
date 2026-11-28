@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudIconStyle;
 import dev.kuruma.api.hud.PotionsView;
+import dev.kuruma.api.hud.TimeBarMode;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
@@ -34,6 +35,8 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private final EnumSetting<PotionsView.Arrangement> arrangement =
         settings().enumValue("arrangement", PotionsView.Arrangement.class, PotionsView.Arrangement.STYLE);
     private final BooleanSetting colored = settings().bool("coloredeffects", true);
+    private final BooleanSetting names = settings().bool("effectnames", true);
+    private final EnumSetting<TimeBarMode> timeBar = settings().enumValue("timebar", TimeBarMode.class, TimeBarMode.STYLE);
     private final Style6ScaleSetting style6Scale = new Style6ScaleSetting(settings());
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();
@@ -193,6 +196,16 @@ public final class PotionsFeature extends Feature implements PotionsView {
     }
 
     @Override
+    public boolean showNames() {
+        return names.get();
+    }
+
+    @Override
+    public TimeBarMode timeBar() {
+        return timeBar.value();
+    }
+
+    @Override
     public HudIconStyle icons() {
         return icons;
     }
@@ -287,6 +300,16 @@ public final class PotionsFeature extends Feature implements PotionsView {
         @Override
         public boolean coloredEffects() {
             return PotionsFeature.this.coloredEffects();
+        }
+
+        @Override
+        public boolean showNames() {
+            return PotionsFeature.this.showNames();
+        }
+
+        @Override
+        public TimeBarMode timeBar() {
+            return PotionsFeature.this.timeBar();
         }
 
         @Override

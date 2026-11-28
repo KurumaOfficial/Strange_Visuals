@@ -3347,5 +3347,9 @@
   "setting.ambientparticles.style7clientcolor.name": "Client colour",
   "setting.ambientparticles.style7clientcolor.desc": "Use the accent colour of the client",
   "setting.ambientparticles.style7color.name": "Colour",
-  "setting.ambientparticles.style7color.desc": "Colour of the particles"
+  "setting.ambientparticles.style7color.desc": "Colour of the particles",
+  "setting.tnttimer.card.name": "HUD card",
+  "setting.tnttimer.card.desc": "A card with a TNT icon, the seconds to the nearest blast and how many TNT are in plain sight",
+  "setting.tnttimer.cardscale.name": "Card scale",
+  "setting.tnttimer.cardscale.desc": "Size of the HUD card"
 }

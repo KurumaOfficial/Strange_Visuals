@@ -28,6 +28,8 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
     private static final float PADDING = 5;
     private static final float LINE = 11;
     private static final float MIN_WIDTH = 80;
+    /** The least width of a list that writes no names: the icon, the line and the time. */
+    private static final float BARE_WIDTH = 52;
     private static final float TITLE_SIZE = 15;
     private static final float LINE_SIZE = 13;
     private static final int GOOD = 0xFF55FF55;
@@ -77,13 +79,14 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             box.size(Math.max(Math.max(cards, title), CARD_WIDTH), header + CARD_HEIGHT);
             return;
         }
-        float width = MIN_WIDTH;
+        boolean named = view.showNames();
+        float width = named ? MIN_WIDTH : BARE_WIDTH;
         float height = view.showHeader() ? HEADER + 7 : 7;
         if (emptySlot(view, box)) {
             height += LINE;
         }
         for (int i = 0; i < view.size(); i++) {
-            width = Math.max(width, (int) HudKit.width(LINE_SIZE, view.label(i) + view.duration(i)) + 30);
+            width = Math.max(width, (int) HudKit.width(LINE_SIZE, (named ? view.label(i) : "") + view.duration(i)) + 30);
             height += (int) (LINE * view.appear(i, now));
         }
         box.size(width, height);
@@ -143,12 +146,27 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             int nameColor = view.coloredEffects() ? (view.beneficial(i) ? GOOD : BAD) : Style1Palette.text(1);
             int timeColor = view.ending(i)
                 ? HudKit.mix(Style1Palette.text(1), BAD, HudKit.blink(now, 1000, 8)) : Style1Palette.text(1);
-            HudKit.text(graphics, LINE_SIZE, view.label(i), x + 18, lineY + 1, Argb.fade(nameColor, opacity));
+            if (view.showNames()) {
+                HudKit.text(graphics, LINE_SIZE, view.label(i), x + 18, lineY + 1, Argb.fade(nameColor, opacity));
+            }
             String time = view.duration(i);
             HudKit.text(graphics, LINE_SIZE, time, x + width - 5 - HudKit.width(LINE_SIZE, time), lineY + 1,
                 Argb.fade(timeColor, opacity));
+            if (view.timeBar().on(false)) {
+                rowBar(graphics, view, i, x + 5, lineY + 8, width - 10, opacity);
+            }
             graphics.pose().popMatrix();
             offset += (int) (LINE * appear);
+        }
+    }
+
+    /** The thin bar of the time an effect has left, under its row of the list. */
+    private void rowBar(GuiGraphics graphics, PotionsView view, int index, float x, float y, float width, float opacity) {
+        Draw.roundRect(graphics, x, y, width, 1, 0.5f, Argb.fade(Style1Palette.text(0.15f), opacity));
+        float fill = width * view.durationProgress(index);
+        if (fill > 0.5f) {
+            int color = view.coloredEffects() ? (view.beneficial(index) ? GOOD : BAD) : Style1Palette.accent(theme, 0);
+            Draw.roundRect(graphics, x, y, fill, 1, 0.5f, Argb.fade(color, opacity));
         }
     }
 
@@ -191,8 +209,11 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float progress = ticks < 0 ? 1 : Math.clamp(ticks / 20f / FULL_SECONDS, 0, 1);
         float barX = x + CARD_WIDTH / 2 - 1.5f;
         float barY = y + 17;
-        Draw.roundRect(graphics, barX, barY, 3, BAR_HEIGHT, 1, Argb.fade(Style1Palette.mainGui(), opacity));
-        float fill = BAR_HEIGHT * progress;
+        boolean bar = view.timeBar().on(true);
+        if (bar) {
+            Draw.roundRect(graphics, barX, barY, 3, BAR_HEIGHT, 1, Argb.fade(Style1Palette.mainGui(), opacity));
+        }
+        float fill = bar ? BAR_HEIGHT * progress : 0;
         if (fill > 0) {
             float fillY = barY + BAR_HEIGHT - fill;
             if (view.coloredEffects()) {

@@ -3347,5 +3347,9 @@
   "setting.ambientparticles.style7clientcolor.name": "Цвет клиента",
   "setting.ambientparticles.style7clientcolor.desc": "Брать акцентный цвет клиента",
   "setting.ambientparticles.style7color.name": "Цвет",
-  "setting.ambientparticles.style7color.desc": "Цвет частиц"
+  "setting.ambientparticles.style7color.desc": "Цвет частиц",
+  "setting.tnttimer.card.name": "Карточка в HUD",
+  "setting.tnttimer.card.desc": "Карточка со значком динамита, секундами до ближайшего взрыва и числом ТНТ в прямой видимости",
+  "setting.tnttimer.cardscale.name": "Масштаб карточки",
+  "setting.tnttimer.cardscale.desc": "Размер карточки в HUD"
 }
