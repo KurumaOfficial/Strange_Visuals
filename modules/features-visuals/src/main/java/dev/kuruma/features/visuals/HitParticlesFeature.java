@@ -61,8 +61,14 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
-    /** The variants; style 8's Impact, Shock and Bubble come last, after the sixth style's bursts. */
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE2_SLASH, STYLE6, IMPACT, SHOCK, BUBBLE }
+    /** The variants; style 8's Impact, Shock and Bubble come after the sixth style's bursts, the seventh style's last. */
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE2_SLASH, STYLE6, IMPACT, SHOCK, BUBBLE, STYLE7 }
+
+    /** How the seventh style's sprites move: thrown out and fading, or falling and bouncing off blocks. */
+    public enum Style7Physics { BURST, BOUNCE }
+
+    /** The seventh style's sprites, in its order; the last picks one of the others for each particle. */
+    public enum Style7Type { DOLLAR, GLOW, HEART, LIGHTNING, DOT, SNOWFLAKE, STAR, SPARKLE, RANDOM }
 
     /** Style 2's particles coloured by the colour, or by a shader theme. */
     public enum Style2Style { CUSTOM, THEME }
@@ -106,6 +112,23 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     private boolean bubbleWarning;
     private dev.kuruma.api.client.WorldProjection projection;
     private ClientLevel strikeLevel;
+    private final GroupSetting style7Group = settings().when(() -> variant.value() == Variant.STYLE7).group("style7");
+    private final EnumSetting<Style7Physics> style7Physics = settings().in(style7Group)
+        .enumValue("style7physics", Style7Physics.class, Style7Physics.BURST);
+    private final EnumSetting<Style7Type> style7Type = settings().in(style7Group)
+        .enumValue("style7type", Style7Type.class, Style7Type.GLOW);
+    private final BooleanSetting style7ClientColor = settings().in(style7Group).bool("style7clientcolor", true);
+    private final ColorSetting style7Color = settings().in(style7Group).when(() -> !style7ClientColor.get())
+        .color("style7color", 0xFFFFFFFF);
+    private final IntSetting style7Count = settings().in(style7Group).integer("style7count", 20, 1, 40);
+    private final FloatSetting style7Size = settings().in(style7Group).steppedFloat("style7size", 0.15f, 0.1f, 0.25f, 0.01f);
+    private final FloatSetting style7Speed = settings().in(style7Group).steppedFloat("style7speed", 1.5f, 0.6f, 2.0f, 0.05f);
+    private final FloatSetting style7Gravity = settings().in(style7Group)
+        .when(() -> style7Physics.value() == Style7Physics.BOUNCE).steppedFloat("style7gravity", 4.0f, 0.0f, 4.0f, 0.1f);
+    private final FloatSetting style7Lifetime = settings().in(style7Group)
+        .steppedFloat("style7lifetime", 0.8f, 0.5f, 2.0f, 0.05f);
+    private final Style7Burst style7Burst = new Style7Burst();
+    private ClientLevel style7Level;
     private final GroupSetting style4Group = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
     private final ColorSetting style4Color = settings().in(style4Group).color("style4color", 0xFFFF6464);
     private final IntSetting style4Count = settings().in(style4Group).integer("style4count", 30, 3, 30);
@@ -159,6 +182,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             resetSlash(null);
             resetStrikes(null);
             bursts.clear();
+            style7Burst.clear();
             if (selected == Variant.STYLE2_SLASH || strike(selected)) {
                 style4.clear();
                 emitters.clear();
@@ -282,6 +306,8 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         resetSlash(null);
         resetStrikes(null);
         resetStyle4(null);
+        style7Burst.clear();
+        style7Level = null;
     }
 
     /** The vanilla critical-hit conditions, read before the attack is sent. */
@@ -313,6 +339,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
         if (variant.value() == Variant.STYLE6) {
             bursts.attacked(target, overrides);
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            style7Attacked(target);
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -358,6 +388,13 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
         if (variant.value() == Variant.STYLE6) {
             bursts.tick(overrides);
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            if (style7Level != minecraft.level) {
+                style7Burst.clear();
+                style7Level = minecraft.level;
+            }
             return;
         }
         if (variant.value() == Variant.STYLE4) {
@@ -408,6 +445,60 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
     }
 
+    /** The seventh style's burst: from the point struck, or the target's middle, when the blow is sent. */
+    private void style7Attacked(Entity target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null || target == null || target.level() != minecraft.level
+            || target.isSpectator() || target.isInvisible() || target.isInvisibleTo(player)
+            || player.distanceToSqr(target) > 400.0 || !player.hasLineOfSight(target)) {
+            return;
+        }
+        int count = EffectLimits.of(overrides).particles(style7Count.get());
+        if (count <= 0) {
+            return;
+        }
+        if (style7Level != minecraft.level) {
+            style7Burst.clear();
+            style7Level = minecraft.level;
+        }
+        Vec3 at = minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == target
+            ? hit.getLocation()
+            : target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+        Style7Type type = style7Type.value();
+        style7Burst.spawn(style7Physics.value() == Style7Physics.BOUNCE ? Style7Burst.Physics.BOUNCE : Style7Burst.Physics.BURST,
+            System.nanoTime(), at.x, at.y, at.z, count, style7Speed.get(), style7Gravity.get(), style7Lifetime.get(),
+            style7Size.get(), type == Style7Type.RANDOM ? -1 : type.ordinal(), Style7Type.RANDOM.ordinal());
+    }
+
+    private void renderStyle7(WorldRender.Context context) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        LocalPlayer player = minecraft.player;
+        if (level == null || player == null || style7Level != level || EffectLimits.of(overrides).particles(1) == 0) {
+            // As the reference, particles already made go when particles are turned off.
+            style7Burst.clear();
+            style7Level = level;
+            return;
+        }
+        style7Burst.update(System.nanoTime(), (x0, y0, z0, x1, y1, z1) -> {
+            var result = level.clip(new net.minecraft.world.level.ClipContext(new Vec3(x0, y0, z0), new Vec3(x1, y1, z1),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                player));
+            if (result.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                return null;
+            }
+            var face = result.getDirection();
+            return new Style7Burst.Hit(result.getLocation().x, result.getLocation().y, result.getLocation().z,
+                face.getStepX(), face.getStepY(), face.getStepZ());
+        });
+        if (style7Burst.isEmpty()) {
+            return;
+        }
+        int rgb = style7ClientColor.get() ? theme.accent() : style7Color.get();
+        Style7Particles.draw(context, minecraft.gameRenderer.getMainCamera(), style7Burst.particles(), rgb);
+    }
+
     private void emit(Vec3 at) {
         List<ParticleLook> chosen = looks.value().selected();
         List<Motion> moving = motions.value().selected();
@@ -442,6 +533,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         }
         if (variant.value() == Variant.STYLE6) {
             bursts.render(context, overrides);
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            renderStyle7(context);
             return;
         }
         if (variant.value() == Variant.STYLE2_SLASH) {

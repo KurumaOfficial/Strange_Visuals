@@ -78,7 +78,13 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
 
     private static final WorldTexture FIREFLY = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7 }
+
+    /** The seventh style's specks as sprites or as turning wireframe cubes. */
+    public enum Style7Mode { PARTICLES, CUBES }
+
+    /** The seventh style's sprites, in its order (the pictures of {@link Style7Particles}). */
+    public enum Style7Type { DOLLAR, GLOW, HEART, LIGHTNING, DOT, SNOWFLAKE, STAR, SPARKLE }
 
     public enum Style4Mode { CUBES, TRIANGLES, ORBS, COMETS }
 
@@ -118,6 +124,18 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
     private final ColorSetting ffColor = settings().in(fireflyStyle2).when(fireflyOn::get).color("ffcolor", 0xFFFFD273);
     private final Style2WorldParticles style2World = new Style2WorldParticles();
     private final Style2Fireflies style2Fireflies = new Style2Fireflies();
+    private final GroupSetting style7Group = settings().when(() -> variant.value() == Variant.STYLE7).group("style7");
+    private final EnumSetting<Style7Mode> style7Mode = settings().in(style7Group)
+        .enumValue("style7mode", Style7Mode.class, Style7Mode.PARTICLES);
+    private final EnumSetting<Style7Type> style7Type = settings().in(style7Group)
+        .when(() -> style7Mode.value() == Style7Mode.PARTICLES).enumValue("style7type", Style7Type.class, Style7Type.DOLLAR);
+    private final FloatSetting style7Count = settings().in(style7Group).steppedFloat("style7count", 15f, 1f, 30f, 1f);
+    private final dev.kuruma.api.setting.BooleanSetting style7ClientColor = settings().in(style7Group)
+        .bool("style7clientcolor", true);
+    private final ColorSetting style7Color = settings().in(style7Group).when(() -> !style7ClientColor.get())
+        .color("style7color", 0xFFFFFFFF);
+    private final Style7Drift style7Drift = new Style7Drift();
+    private net.minecraft.client.multiplayer.ClientLevel style7Level;
     private final GroupSetting style4Group = settings().when(() -> variant.value() == Variant.STYLE4).group("style4");
     private final EnumSetting<Style4Mode> style4Mode = settings().in(style4Group)
         .enumValue("style4mode", Style4Mode.class, Style4Mode.CUBES);
@@ -221,6 +239,8 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         shapes.clear();
         fireflies.clear();
         style4Particles.clear();
+        style7Drift.clear();
+        style7Level = null;
     }
 
     private int[] palette() {
@@ -284,6 +304,13 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             return;
         }
         style4Particles.clear();
+        if (variant.value() == Variant.STYLE7) {
+            style6.clear();
+            particles.clear();
+            shapes.clear();
+            fireflies.clear();
+            return;
+        }
         if (variant.value() == Variant.STYLE6) {
             if (!style2Limits.skipModuleParticles() && style2Limits.particles(1) > 0) {
                 style6.tick(minecraft, style2Limits.particleMultiplier());
@@ -358,6 +385,34 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
         return new Particle(look, physics, at.x, at.y, at.z, 0, scale).spin(5, 10).launch();
     }
 
+    /** The seventh style's specks: moved to this frame, then drawn. */
+    private void renderStyle7(WorldRender.Context context) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        EffectLimits limits = EffectLimits.of(overrides);
+        if (player == null || minecraft.level == null || limits.skipModuleParticles() || limits.particles(1) == 0) {
+            style7Drift.clear();
+            style7Level = null;
+            return;
+        }
+        if (style7Level != minecraft.level) {
+            style7Drift.clear();
+            style7Level = minecraft.level;
+        }
+        Vec3 at = player.getPosition(context.partialTick());
+        style7Drift.update(System.nanoTime(), at.x, at.y, at.z, style7Count.get());
+        if (style7Drift.specks().isEmpty()) {
+            return;
+        }
+        int rgb = style7ClientColor.get() ? theme.accent() : style7Color.get();
+        if (style7Mode.value() == Style7Mode.CUBES) {
+            Style7Particles.drawCubes(context, minecraft.gameRenderer.getMainCamera(), style7Drift.specks(), rgb);
+        } else {
+            Style7Particles.drawSpecks(context, minecraft.gameRenderer.getMainCamera(), style7Drift.specks(), rgb,
+                style7Type.value().ordinal());
+        }
+    }
+
     @Override
     public void render(WorldRender.Context context) {
         if (!active) {
@@ -382,6 +437,11 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
             }
             return;
         }
+        if (variant.value() == Variant.STYLE7) {
+            renderStyle7(context);
+            return;
+        }
+        style7Drift.clear();
         if (variant.value() == Variant.STYLE6) {
             EffectLimits limits = EffectLimits.of(overrides);
             if (!limits.skipModuleParticles() && limits.particles(1) > 0) {

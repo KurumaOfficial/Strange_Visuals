@@ -42,7 +42,7 @@
 | Blink («визуальные слепки игрока») | `GhostFeature` | заливка, пунктир, время жизни Rain |
 | CustomHitBox | `HitboxesFeature` | заливка, пунктирная обводка, разрыв, эффект урона, «только игроки» |
 | HitBubbles | `HitBubblesFeature` | вид Rain |
-| HitParticles | `HitParticlesFeature` | режимы «Взрыв/Отскоки», 9 типов Rain, гравитация |
+| HitParticles | `HitParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Взрыв/Отскоки», 9 типов, гравитация, количество, размер, сила, время жизни. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | HitColor | `HitColorFeature` | «Плавность» |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
@@ -54,8 +54,8 @@
 | ScoreBoard | `ScoreboardFeature`, `NoRenderFeature` | «Убрать числа», размер |
 | SwingAnimation | `HandTweaksFeature` | пресет и сила Rain |
 | TimeChanger | `TimeFeature` | тики Dawn и Dusk не сверены |
-| Trails | `TrailsFeature` | стили «Линия» и «Новый» |
-| WorldParticles | `AmbientParticlesFeature` | «Кубы 3D», типы Rain |
+| Trails | `TrailsFeature`, вариант `STYLE7`, режим `style7mode` | Всё перенесено: «Линия» и «Новый» рядом со следами шагов. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
+| WorldParticles | `AmbientParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Частицы» (8 картинок) и «Кубы 3D». [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Клавиши создания на месте игрока (`waypointkey`, место `PLAYER`) и удаления последней точки (`waypointremovekey`) готовы ([ADR-0182](../ADR/0182-waypoint-keys.md)). Авто-метки FunTime вне объёма |
 | Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
 | PickUpLogger | `itempickup` (прямой подбор, рост содержимого шалкеров `shulkers`) | Фильтр «Только донат предметы». [ADR-0149](../ADR/0149-local-item-pickups.md) · [ADR-0215](../ADR/0215-shulker-pickups.md) |
@@ -69,7 +69,7 @@
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
 | CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |
-| Эмоции (`emote/EmoteController`, колесо `ui/emote/EmoteWheel`) | локальные эмоции и колесо | Каталог эмоций эталон скачивает со своего сервера (`social/emote/EmoteCatalog`); в снимке нет ни одной эмоции. Перенос — через `emotes` (ADR-0183), когда будет источник анимаций |
+| Эмоции (`emote/EmoteController`, колесо `ui/emote/EmoteWheel`) | локальные эмоции и колесо | Каталог эмоций эталон скачивает со своего сервера (`social/emote/EmoteCatalog`); в снимке нет ни одной эмоции. Перенос — через `emotes` (ADR-0183), когда будет источник анимаций; причины — [ADR-0214](../ADR/0214-style7-emotes-not-transferred.md) |
 
 ## Вне объёма
 

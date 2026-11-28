@@ -57,6 +57,9 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7 }
 
+    /** What the seventh style leaves behind: footprints, a ribbon with edge lines, or a glow along the path. */
+    public enum Style7Mode { STEPS, LINE, SPRITES }
+
     private static final WorldTexture SPARK = WorldTexture.classpath("/assets/kuruma/textures/particles/firefly.png");
     private static final float SPARK_HALF = 0.6f;
     private static final double MAX_DISTANCE_SQR = 64 * 64;
@@ -64,7 +67,19 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final WalkTrail walkTrail = new WalkTrail(settings(), () -> variant.value() == Variant.STYLE6,
         () -> this.theme == null ? 0xFFFFFFFF : this.theme.accent());
-    private final Footprints footprints = new Footprints(settings(), this::style7);
+    private final GroupSetting style7Group = settings().when(this::style7).group("style7trail");
+    private final EnumSetting<Style7Mode> style7Mode = settings().in(style7Group)
+        .enumValue("style7mode", Style7Mode.class, Style7Mode.STEPS);
+    private final FloatSetting style7Length = settings().in(style7Group).when(() -> style7Mode.value() != Style7Mode.STEPS)
+        .steppedFloat("style7length", 0.3f, 0.1f, 2.0f, 0.1f);
+    private final FloatSetting style7Size = settings().in(style7Group).when(() -> style7Mode.value() == Style7Mode.SPRITES)
+        .steppedFloat("style7size", 2.0f, 0.5f, 4.0f, 0.1f);
+    private final BooleanSetting style7ClientColor = settings().in(style7Group)
+        .when(() -> style7Mode.value() != Style7Mode.STEPS).bool("style7clientcolor", false);
+    private final ColorSetting style7Color = settings().in(style7Group)
+        .when(() -> style7Mode.value() != Style7Mode.STEPS && !style7ClientColor.get()).color("style7color", 0xFFFFFFFF);
+    private final Style7Trail style7Trail = new Style7Trail();
+    private final Footprints footprints = new Footprints(settings(), this::style7Steps);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final GroupSetting colors = settings().when(style1).group("colors");
@@ -150,6 +165,11 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         variant.addListener(ignored -> {
             clearStyle4Trail();
             footprints.clear();
+            style7Trail.clear();
+        });
+        style7Mode.addListener(ignored -> {
+            footprints.clear();
+            style7Trail.clear();
         });
     }
 
@@ -159,6 +179,10 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     private boolean style7() {
         return variant.value() == Variant.STYLE7;
+    }
+
+    private boolean style7Steps() {
+        return style7() && style7Mode.value() == Style7Mode.STEPS;
     }
 
     private void clearStyle4Trail() {
@@ -197,6 +221,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         pearls.clear();
         walkTrail.clear();
         footprints.clear();
+        style7Trail.clear();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -226,7 +251,9 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         pearls.tick(minecraft, limits);
         walkTrail.tick(overrides);
         if (style7()) {
-            footprints.tick(minecraft);
+            if (style7Mode.value() == Style7Mode.STEPS) {
+                footprints.tick(minecraft);
+            }
             return;
         }
         if (variant.value() == Variant.STYLE6) {
@@ -326,7 +353,11 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         EffectLimits limits = EffectLimits.of(overrides);
         pearls.render(minecraft, context, limits);
         if (style7()) {
-            footprints.render(minecraft, theme, context);
+            if (style7Mode.value() == Style7Mode.STEPS) {
+                footprints.render(minecraft, theme, context);
+            } else {
+                renderStyle7(minecraft, context);
+            }
             return;
         }
         if (variant.value() == Variant.STYLE6) {
@@ -365,6 +396,29 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
             } else if ((!self || !firstPerson) && near && !points.isEmpty()) {
                 sparks(context, now);
             }
+        }
+    }
+
+    /** The seventh style's ribbon or glow: the path is taken from where the player is each frame. */
+    private void renderStyle7(Minecraft minecraft, WorldRender.Context context) {
+        var player = minecraft.player;
+        if (player == null || minecraft.level == null) {
+            style7Trail.clear();
+            return;
+        }
+        long now = System.currentTimeMillis();
+        float length = style7Length.get();
+        style7Trail.record(now, player.getPosition(context.partialTick()), length);
+        if (minecraft.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        float tall = (float) Math.max(player.getBoundingBox().getYsize(), player.getBbHeight());
+        int rgb = style7ClientColor.get() ? theme.accent() : style7Color.get();
+        if (style7Mode.value() == Style7Mode.LINE) {
+            style7Trail.renderLine(context, now, length, rgb, tall);
+        } else {
+            style7Trail.renderSprites(context, minecraft.gameRenderer.getMainCamera(), now, length, style7Size.get(), rgb,
+                tall);
         }
     }
 
