@@ -78,6 +78,8 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** The colour of worn humanoid armor (Armor Color). */
+    public static final OverrideSlot<ArmorTint> ARMOR_TINT = new OverrideSlot<>("armor_tint", ArmorTint.class);
     /** The opacity of living models a feature submits itself (KillEffect's souls); vanilla's colour when absent. */
     public static final OverrideSlot<ModelFade> MODEL_FADE = new OverrideSlot<>("model_fade", ModelFade.class);
     /** The local player's model plays an animation the feature draws itself (emotes). */

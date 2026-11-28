@@ -35,7 +35,8 @@ final class WalkTrail {
     /** Where the particles start. */
     enum Spread { FEET, BODY }
 
-    enum Shape { SOLID, RIBBONS }
+    /** The band as one piece, in dashes, fading by time, or the ribbons (ADR-0242). */
+    enum Shape { SOLID, DASHED, FADING, RIBBONS, ECHO }
 
     /** Width of the band's edge lines. */
     static final float EDGE_WIDTH = 2.0f;
@@ -46,6 +47,10 @@ final class WalkTrail {
     private final BooleanSetting firstPerson;
     private final EnumSetting<Shape> shape;
     private final FloatSetting length;
+    private final FloatSetting fadeTime;
+    private final FloatSetting echoDuration;
+    private final FloatSetting echoInterval;
+    private final TrailEchoes echoes = new TrailEchoes();
     private final FloatSetting ribbonDuration;
     private final FloatSetting ribbonSize;
     private final FloatSetting ribbonGlow;
@@ -68,6 +73,9 @@ final class WalkTrail {
     private final TexturedParticles.Spawn spawn = new TexturedParticles.Spawn();
     private double[] corners = new double[0];
     private int[] colors = new int[0];
+    private long[] ticksOf = new long[0];
+    private double[] ageOf = new double[0];
+    private long ticks;
     private boolean placed;
     private ClientLevel level;
     private LocalPlayer owner;
@@ -84,7 +92,11 @@ final class WalkTrail {
         firstPerson = scope.bool("style6firstperson", false);
         Settings trail = scope.when(this::trail);
         shape = trail.enumValue("style6trailtype", Shape.class, Shape.SOLID);
-        length = trail.when(() -> shape.value() == Shape.SOLID).steppedFloat("style6length", 8, 2, 16, 1);
+        length = trail.when(() -> shape.value() == Shape.SOLID || shape.value() == Shape.DASHED)
+            .steppedFloat("style6length", 8, 2, 16, 1);
+        echoDuration = trail.when(() -> shape.value() == Shape.ECHO).steppedFloat("style6echoduration", 1.6f, 0.5f, 4.0f, 0.1f);
+        echoInterval = trail.when(() -> shape.value() == Shape.ECHO).steppedFloat("style6echointerval", 0.35f, 0.1f, 1.5f, 0.05f);
+        fadeTime = trail.when(() -> shape.value() == Shape.FADING).steppedFloat("style6fadetime", 1.2f, 0.3f, 3.0f, 0.1f);
         Settings ribbonsOnly = trail.when(() -> shape.value() == Shape.RIBBONS);
         ribbonDuration = ribbonsOnly.steppedFloat("style6ribbonduration", 0.7f, 0.3f, 1.5f, 0.05f);
         ribbonSize = ribbonsOnly.steppedFloat("style6ribbonsize", 0.35f, 0.1f, 1.2f, 0.05f);
@@ -143,13 +155,34 @@ final class WalkTrail {
             owner = player;
         }
         boolean trailVisible = trail() && shown(minecraft) && !player.isSpectator();
-        if (!trailVisible || shape.value() == Shape.SOLID) {
+        if (!trailVisible || shape.value() != Shape.RIBBONS) {
             ribbons.clear();
         }
-        if (trailVisible && shape.value() == Shape.SOLID) {
-            points.addLast(new double[] {player.getX(), player.getY(), player.getZ(), player.getBbHeight()});
-            while (points.size() > Math.round(length.get())) {
-                points.pollFirst();
+        if (shape.value() != Shape.ECHO) {
+            echoes.clear();
+        }
+        if (trailVisible && shape.value() == Shape.ECHO) {
+            echoes.capture(player, echoInterval.get(), System.nanoTime());
+        }
+        boolean band = trailVisible && shape.value() != Shape.RIBBONS && shape.value() != Shape.ECHO;
+        if (band) {
+            ticks++;
+            double seconds = System.nanoTime() / 1.0e9;
+            if (shape.value() == Shape.FADING) {
+                boolean moved = points.isEmpty() || distanceSquared(points.peekLast(), player) > 1.0e-4;
+                if (moved) {
+                    points.addLast(new double[] {player.getX(), player.getY(), player.getZ(), player.getBbHeight(), ticks,
+                        seconds});
+                }
+                while (!points.isEmpty() && seconds - points.peekFirst()[5] > fadeTime.get()) {
+                    points.pollFirst();
+                }
+            } else {
+                points.addLast(new double[] {player.getX(), player.getY(), player.getZ(), player.getBbHeight(), ticks,
+                    seconds});
+                while (points.size() > Math.round(length.get())) {
+                    points.pollFirst();
+                }
             }
         } else {
             points.clear();
@@ -162,6 +195,24 @@ final class WalkTrail {
                 walk(player, overrides);
             }
         }
+    }
+
+    private static double distanceSquared(double[] point, LocalPlayer player) {
+        double dx = point[0] - player.getX();
+        double dy = point[1] - player.getY();
+        double dz = point[2] - player.getZ();
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    /** Whether the band between the points of ticks {@code tick} and the next is drawn: two ticks on, two off. */
+    static boolean dash(long tick) {
+        return (tick >> 1 & 1L) == 0L;
+    }
+
+    /** The opacity of a point {@code age} seconds old among those that live {@code life}: eased out, never negative. */
+    static float fadeAlpha(double age, float life) {
+        float left = Math.clamp(1.0f - (float) (age / life), 0.0f, 1.0f);
+        return left * left;
     }
 
     private void walk(LocalPlayer player, Overrides overrides) {
@@ -243,6 +294,10 @@ final class WalkTrail {
             return;
         }
         int color = trailClient.get() ? accent.getAsInt() : trailColor.get();
+        if (shape.value() == Shape.ECHO) {
+            echoes.render(context, echoDuration.get(), color);
+            return;
+        }
         if (shape.value() == Shape.RIBBONS) {
             ribbons.render(context, cameraView, player.getPosition(context.partialTick()), player.getBbHeight(),
                 ribbonDuration.get(), ribbonSize.get(), ribbonGlow.get() / 100.0f, color, showSparks);
@@ -258,8 +313,15 @@ final class WalkTrail {
             corners = new double[count * 4];
             colors = new int[count];
         }
+        if (ticksOf.length < count) {
+            ticksOf = new long[count];
+            ageOf = new double[count];
+        }
+        double nowSeconds = System.nanoTime() / 1.0e9;
         int i = 0;
         for (double[] point : points) {
+            ticksOf[i] = (long) point[4];
+            ageOf[i] = nowSeconds - point[5];
             corners[i * 4] = point[0] - camera.x;
             corners[i * 4 + 1] = point[1] - camera.y;
             corners[i * 4 + 2] = point[2] - camera.z;
@@ -271,15 +333,23 @@ final class WalkTrail {
         corners[i * 4 + 1] = now.y - camera.y;
         corners[i * 4 + 2] = now.z - camera.z;
         corners[i * 4 + 3] = player.getBbHeight();
+        ticksOf[i] = ticks + 1;
+        ageOf[i] = 0.0;
         int alpha = color >>> 24;
         int last = count - 1;
+        boolean timed = shape.value() == Shape.FADING;
+        boolean dashed = shape.value() == Shape.DASHED;
         for (int k = 0; k < count; k++) {
-            colors[k] = Math.clamp(alphaAt(k, last, partial, alpha), 0, 255) << 24 | color & 0xFFFFFF;
+            int a = timed ? Math.round(alpha * fadeAlpha(ageOf[k], fadeTime.get())) : alphaAt(k, last, partial, alpha);
+            colors[k] = Math.clamp(a, 0, 255) << 24 | color & 0xFFFFFF;
         }
         PoseStack.Pose pose = context.pose().last();
         VertexConsumer lines = context.buffers().getBuffer(WorldPipelines.HALO_LINES);
         for (int edge = 0; edge < 2; edge++) {
             for (int k = 0; k + 1 < count; k++) {
+                if (dashed && !dash(ticksOf[k])) {
+                    continue;
+                }
                 double y1 = corners[k * 4 + 1] + (edge == 1 ? corners[k * 4 + 3] : 0.0);
                 double y2 = corners[(k + 1) * 4 + 1] + (edge == 1 ? corners[(k + 1) * 4 + 3] : 0.0);
                 segment(lines, pose, corners[k * 4], y1, corners[k * 4 + 2], corners[(k + 1) * 4], y2,
@@ -288,6 +358,9 @@ final class WalkTrail {
         }
         VertexConsumer band = context.buffers().getBuffer(WorldPipelines.GLOW_QUADS);
         for (int k = 0; k + 1 < count; k++) {
+            if (dashed && !dash(ticksOf[k])) {
+                continue;
+            }
             float x1 = (float) corners[k * 4];
             float y1 = (float) corners[k * 4 + 1];
             float z1 = (float) corners[k * 4 + 2];
@@ -319,7 +392,9 @@ final class WalkTrail {
     void clear() {
         points.clear();
         ribbons.clear();
+        echoes.clear();
         particles.clear();
+        ticks = 0;
         level = null;
         owner = null;
         placed = false;

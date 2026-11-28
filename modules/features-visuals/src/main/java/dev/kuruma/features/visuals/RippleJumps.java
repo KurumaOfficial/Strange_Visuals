@@ -13,6 +13,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.Settings;
 import dev.kuruma.render.JumpFrostPrints;
+import dev.kuruma.render.JumpLotusFlowers;
 import dev.kuruma.render.WorldPipelines;
 import dev.kuruma.render.WorldTexture;
 import java.util.ArrayList;
@@ -43,7 +44,7 @@ import org.joml.Matrix4f;
 final class RippleJumps {
 
     /** What a jump leaves, in the reference's order. */
-    enum Mode { CIRCLE, PARTICLES, CIRCLE_AND_PARTICLES, BLOCK_WAVE, SHADER_WAVE, FROST }
+    enum Mode { CIRCLE, PARTICLES, CIRCLE_AND_PARTICLES, BLOCK_WAVE, SHADER_WAVE, FROST, LOTUS }
 
     private static final WorldTexture JUMP = WorldTexture.classpath("/assets/kuruma/textures/jumpcircles/style6_jump.png");
     /** How far a block's top is grown for the wave. */
@@ -52,6 +53,8 @@ final class RippleJumps {
     static final double BURST_BOX = 0.15;
     /** The frost print's default colour: pale ice blue. */
     static final int FROST_COLOR = 0xFFA8DCFF;
+    /** The lotus flower's default colour: soft pink. */
+    static final int LOTUS_COLOR = 0xFFFF8FC8;
 
     private final BooleanSupplier active;
     private final IntSupplier accent;
@@ -86,7 +89,11 @@ final class RippleJumps {
     private final FloatSetting frostSize;
     private final FloatSetting frostDuration;
     private final ColorSetting frostColor;
+    private final FloatSetting lotusSize;
+    private final FloatSetting lotusDuration;
+    private final ColorSetting lotusColor;
     private final List<Frost> frosts = new ArrayList<>();
+    private final List<Frost> lotuses = new ArrayList<>();
     private final JumpDistortion distortion = new JumpDistortion();
     private final List<Circle> circles = new ArrayList<>();
     private final List<Wave> waves = new ArrayList<>();
@@ -138,6 +145,10 @@ final class RippleJumps {
         frostSize = frost.steppedFloat("style6frostsize", 1.0f, 0.5f, 3.0f, 0.1f);
         frostDuration = frost.steppedFloat("style6frostduration", 2.5f, 1.0f, 6.0f, 0.1f);
         frostColor = frost.color("style6frostcolor", FROST_COLOR);
+        Settings lotus = scope.when(() -> mode.value() == Mode.LOTUS);
+        lotusSize = lotus.steppedFloat("style6lotussize", 1.0f, 0.5f, 2.5f, 0.1f);
+        lotusDuration = lotus.steppedFloat("style6lotusduration", 3.0f, 1.5f, 6.0f, 0.1f);
+        lotusColor = lotus.color("style6lotuscolor", LOTUS_COLOR);
         mode.addListener(selected -> {
             if (selected == Mode.SHADER_WAVE) {
                 circles.clear();
@@ -198,6 +209,10 @@ final class RippleJumps {
         }
         if (selected == Mode.FROST) {
             frosts.add(new Frost(player.getPosition(1.0f).add(0.0, 0.01f, 0.0), System.currentTimeMillis(),
+                ThreadLocalRandom.current().nextFloat()));
+        }
+        if (selected == Mode.LOTUS) {
+            lotuses.add(new Frost(player.getPosition(1.0f), System.currentTimeMillis(),
                 ThreadLocalRandom.current().nextFloat()));
         }
         if (selected == Mode.BLOCK_WAVE) {
@@ -266,6 +281,9 @@ final class RippleJumps {
         if (!frosts.isEmpty()) {
             renderFrosts(context);
         }
+        if (!lotuses.isEmpty()) {
+            renderLotuses(context);
+        }
         if (mode.value() == Mode.SHADER_WAVE) {
             distortion.render(minecraft, projection, shaderSpeed.get(), shaderRadius.get(), shaderAmplitude.get(),
                 shaderWidth.get(), shaderLifetime.get(), System.nanoTime());
@@ -327,6 +345,26 @@ final class RippleJumps {
             }
             JumpFrostPrints.draw(pose, (float) (frost.at.x - camera.x), (float) (frost.at.y - camera.y),
                 (float) (frost.at.z - camera.z), size, progress, elapsed / 1000.0f, frost.seed, color);
+            return false;
+        });
+    }
+
+    private void renderLotuses(WorldRender.Context context) {
+        Vec3 camera = context.camera();
+        lotuses.sort((a, b) -> Double.compare(b.at.distanceToSqr(camera), a.at.distanceToSqr(camera)));
+        long now = System.currentTimeMillis();
+        float seconds = lotusDuration.get();
+        float size = lotusSize.get();
+        int color = lotusColor.get();
+        Matrix4f pose = context.pose().last().pose();
+        lotuses.removeIf(lotus -> {
+            long elapsed = now - lotus.born;
+            float progress = frostProgress(elapsed, seconds);
+            if (progress >= 1.0f) {
+                return true;
+            }
+            JumpLotusFlowers.draw(pose, (float) (lotus.at.x - camera.x), (float) (lotus.at.y - camera.y),
+                (float) (lotus.at.z - camera.z), size, progress, elapsed / 1000.0f, lotus.seed, color);
             return false;
         });
     }
@@ -423,6 +461,7 @@ final class RippleJumps {
 
     void clear() {
         frosts.clear();
+        lotuses.clear();
         circles.clear();
         waves.clear();
         particles.clear();

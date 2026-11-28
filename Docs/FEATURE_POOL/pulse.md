@@ -90,9 +90,12 @@ TapeMouse.
 ([ADR-0203](../ADR/0203-style6-jump-frost.md)), пункт Render Tweaks «Эффекты зелий»
 ([ADR-0204](../ADR/0204-style6-render-tweaks-effect-icons.md)), звуки удара «Кости» и «Тыква»
 ([ADR-0205](../ADR/0205-hit-sounds-bones-pumpkin.md)), форма шляпы «Ведьмы»
-([ADR-0206](../ADR/0206-style6-china-hat-witch.md)). Остаются (новое или изменённое в 2.0): шейдерная
-Weather, Totem Effect (Феникс, Душа, Сбой, Оковы, Джокер), новые эффекты Kill Effect (Сгорание,
-Заморозка, Тюремное царство, Сингулярность, Шахед и др.), «Сканер» Target ESP, типы следа
-«Пунктирный», «Затухающий», «Эхо», «Лотос», Custom Enchant, Armor Color, Armor Durability (только
-своя броня), Hand Animations. HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за
-оформлением HUD.
+([ADR-0206](../ADR/0206-style6-china-hat-witch.md)). Второй заход: Kill Effect «Сгорание», «Заморозка»
+и «Сингулярность» ([ADR-0240](../ADR/0240-style6-kill-forms.md)), Armor Color с режимом по прочности
+([ADR-0241](../ADR/0241-armor-color.md)), типы следа «Пунктирный», «Затухающий» и «Эхо»
+([ADR-0242](../ADR/0242-style6-trail-types.md)), прыжок «Лотос»
+([ADR-0243](../ADR/0243-style6-jump-lotus.md)), «Сканер» Target ESP
+([ADR-0244](../ADR/0244-style6-target-scanner.md)). Остаются (новое или изменённое в 2.0): шейдерная
+Weather, Totem Effect (Феникс, Душа, Сбой, Оковы, Джокер), Kill Effect «Тюремное царство» и «Шахед»
+(шейдеры `kill_prison` и `kill_shahed` в снимке есть, геометрии нет), Custom Enchant, Hand Animations.
+HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за оформлением HUD.
