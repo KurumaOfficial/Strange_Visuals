@@ -76,6 +76,9 @@ allow rain modules/hooks/src/main/java/dev/kuruma/hooks/RuntimeBridge.java weath
 allow rain modules/hooks/src/main/java/dev/kuruma/hooks/VisualWeatherEnvironment.java weather
 allow rainLevel modules/hooks/** Minecraft rain level
 allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/SkyRendererMixin.java weather
+allow rain modules/render/src/main/java/dev/kuruma/render/Style7Sky.java weather: the rain level the seventh style's skies are painted with
+allow uRain modules/render/src/main/resources/assets/kuruma/shaders/core/style7_sky_*.fsh weather: the rain level uniform of the seventh style's skies
+allow rainBrightness modules/hooks/src/main/java/dev/kuruma/hooks/RuntimeBridge.java Minecraft SkyRenderState field
 allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
 allow getRainLevel modules/hooks/** Minecraft method
 allow tickRainParticles modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java Minecraft method

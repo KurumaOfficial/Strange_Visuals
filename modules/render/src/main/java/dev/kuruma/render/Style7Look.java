@@ -127,6 +127,40 @@ public final class Style7Look {
         submit(graphics, Style7Blur.request(), x, y, width, height, large, corners, kind, color, second, borderWidth);
     }
 
+    /**
+     * {@code BLURRED_RECT} with {@code radialGradient()} from white to {@code bottom} and a free
+     * {@code mix}: the glass of style 7's start screen buttons.
+     */
+    public static void glass(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                             int bottom, float mix) {
+        submit(graphics, Style7Blur.request(), x, y, width, height, radius, ALL_CORNERS,
+            Style7RectElement.BLURRED | Style7RectElement.GLASS, bottom, Float.floatToRawIntBits(mix), 0);
+    }
+
+    /**
+     * {@code ADVANCED_RECT.drawShadow} without a spread: the box's shape, every corner {@code radius}
+     * (at most half its shorter side), blurred over {@code blur} (sigma half of it) in {@code color},
+     * drawn outside the box only, on a quad grown by three sigmas on every side.
+     */
+    public static void shadow(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                              float blur, int color) {
+        if (width <= 0 || height <= 0 || blur <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        float sigma = blur * 0.5f;
+        float grow = sigma * 3.0f + 0.0f;
+        float corner = Math.clamp(radius, 0.0f, Math.min(width, height) * 0.5f);
+        submit(graphics, null, x - grow, y - grow, width + grow * 2.0f, height + grow * 2.0f, corner, ALL_CORNERS,
+            Style7RectElement.SHADOW, color, Float.floatToRawIntBits(sigma), 0);
+    }
+
+    /** {@code BASIC_RECT} with its top corners {@code top} and its bottom ones {@code bottom}. */
+    public static void down(GuiGraphics graphics, float x, float y, float width, float height, float radius,
+                            int top, int bottom) {
+        submit(graphics, null, x, y, width, height, radius, ALL_CORNERS, Style7RectElement.PLAIN | Style7RectElement.DOWN,
+            top, bottom, 0);
+    }
+
     /** {@code BASIC_RECT} with its left corners {@code left} and its right ones {@code right}. */
     public static void across(GuiGraphics graphics, float x, float y, float width, float height, float radius,
                               int left, int right) {
@@ -156,7 +190,8 @@ public final class Style7Look {
 
     private static void submit(GuiGraphics graphics, TextureSetup texture, float x, float y, float width, float height,
                                float radius, int corners, int kind, int first, int second, float border) {
-        if (width <= 0 || height <= 0 || texture == null && (kind & 3) != Style7RectElement.PLAIN) {
+        boolean sampled = (kind & 3) == Style7RectElement.BLURRED || (kind & 3) == Style7RectElement.TEXTURED;
+        if (width <= 0 || height <= 0 || texture == null && sampled) {
             return;
         }
         Style7RectElement element = GuiFrame.STYLE7_RECTS.next();
@@ -213,6 +248,12 @@ public final class Style7Look {
      */
     public static void text(GuiGraphics graphics, Style7Font font, CharSequence text, float x, float y, float size,
                             int color) {
+        text(graphics, font, text, x, y, size, color, Style7Font.SMOOTHNESS);
+    }
+
+    /** {@link #text} with style 7's {@code smoothness} instead of its default. */
+    public static void text(GuiGraphics graphics, Style7Font font, CharSequence text, float x, float y, float size,
+                            int color, float smoothness) {
         if (text.isEmpty() || color >>> 24 == 0) {
             return;
         }
@@ -245,7 +286,7 @@ public final class Style7Look {
                     element = GuiFrame.STYLE4_TEXTS.next();
                     element.begin(GuiPipelines.STYLE7_TEXT, aligned ? IDENTITY : pose,
                         aligned && clip != null ? null : GuiFrame.scissor(graphics), setup, color, false, 1,
-                        Style7Font.SMOOTHNESS);
+                        smoothness);
                 }
                 float top = baseline - font.value(at, 0) * size;
                 float right = pen + font.value(at, 1) * size;
@@ -290,5 +331,11 @@ public final class Style7Look {
     public static void centeredText(GuiGraphics graphics, Style7Font font, CharSequence text, float x, float y, float size,
                                     int color) {
         text(graphics, font, text, x - font.width(text, size) * 0.5f, y, size, color);
+    }
+
+    /** {@link #centeredText} with style 7's {@code smoothness} instead of its default. */
+    public static void centeredText(GuiGraphics graphics, Style7Font font, CharSequence text, float x, float y, float size,
+                                    int color, float smoothness) {
+        text(graphics, font, text, x - font.width(text, size) * 0.5f, y, size, color, smoothness);
     }
 }

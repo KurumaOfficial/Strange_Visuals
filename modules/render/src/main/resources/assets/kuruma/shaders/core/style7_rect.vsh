@@ -9,9 +9,13 @@
 //   UV1        the second colour's bits (border, top-right of a gradient) or, for a texture, the
 //              opacity's bits
 //   UV2        the corner radius's bits
-//   Normal.x   the kind in 127ths: 0 plain, 1 blurred, 2 textured; plus 4 for a border; plus 8 for
-//              a gradient to the second colour across, 16 for a gradient falling to black; plus
-//              32 for style 7's HUD mix of the blur (0.9), 64 for a full mix (1)
+//   Normal.x   the kind in 127ths: 0 plain, 1 blurred, 2 textured, 3 a shadow; plus 4 for a border;
+//              plus 8 for a gradient to the second colour across, 16 for a gradient falling to black,
+//              24 for a gradient down to the second colour;
+//              plus 32 for style 7's HUD mix of the blur (0.9), 64 for a full mix (1), 96 for glass:
+//              the mix is the second colour's bits as a float and the colour a radial gradient from
+//              white to the first colour (style 7's start screen buttons). A shadow's spread is the
+//              second colour's bits as a float
 //   Normal.y   the corners that take the radius in 127ths: 1 top-left, 2 top-right, 4 bottom-right,
 //              8 bottom-left; plus 16 when the others take a second radius, the second colour's bits;
 //              plus 32 for a pointer under the bottom edge, its width (low half) and height (high half)
@@ -73,9 +77,12 @@ void main() {
     int flags = int(round(Normal.x * 127.0));
     rectKind = flags & 3;
     rectBorder = (flags & 4) != 0 ? 1 : 0;
-    rectGradient = (flags & 8) != 0 ? 1 : (flags & 16) != 0 ? 2 : 0;
+    rectGradient = (flags & 24) == 24 ? 4 : (flags & 8) != 0 ? 1 : (flags & 16) != 0 ? 2 : 0;
     int mixKind = (flags >> 5) & 3;
-    rectMix = mixKind == 1 ? 0.9 : mixKind == 2 ? 1.0 : 0.95;
+    rectMix = mixKind == 1 ? 0.9 : mixKind == 2 ? 1.0 : mixKind == 3 || rectKind == 3 ? rectSecondFloat : 0.95;
+    if (mixKind == 3) {
+        rectGradient = 3;
+    }
     rectBorderWidth = round(Normal.z * 127.0) * 0.1;
     rectPointer = (corners & 32) != 0 ? vec2(float(second & 0xFFFFu), float(second >> 16)) / 128.0 : vec2(0.0);
 }

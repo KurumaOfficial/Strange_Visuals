@@ -33,5 +33,13 @@
   "startscreen.style5.leave.title": "Leaving the server",
   "startscreen.style5.leave.question": "You are in PvP. Leave anyway?",
   "startscreen.style5.leave.cancel": "Stay",
-  "startscreen.style5.leave.confirm": "Leave"
+  "startscreen.style5.leave.confirm": "Leave",
+  "style.start.style7.name": "Rain",
+  "startscreen.style7.singleplayer": "Singleplayer",
+  "startscreen.style7.multiplayer": "Multiplayer",
+  "startscreen.style7.mods": "Mods",
+  "startscreen.style7.settings": "Settings",
+  "startscreen.style7.welcome": "Welcome, ",
+  "startscreen.style7.slide": "Slide to exit",
+  "startscreen.style7.release": "Release to exit"
 }

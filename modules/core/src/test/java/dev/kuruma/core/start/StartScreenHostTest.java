@@ -113,7 +113,8 @@ class StartScreenHostTest {
         host.leave(null);
         host.select("style6");
         host.leave(null);
-        assertEquals(List.of("leave", "leave", "vanilla question", "show"), calls);
+        // These test styles have no question of their own (null), as style 7 has none: vanilla's is asked.
+        assertEquals(List.of("leave", "leave", "vanilla question", "vanilla question"), calls);
     }
 
     private record Style(String id) implements StartScreenStyle {

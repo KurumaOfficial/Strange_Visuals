@@ -36,6 +36,7 @@ public final class GuiTexture {
     private final boolean mipmapped;
     private TextureSetup setup;
     private GpuTextureView view;
+    private DynamicTexture dynamic;
     private boolean failed;
 
     private GuiTexture(String resource, boolean mipmapped) {
@@ -68,6 +69,24 @@ public final class GuiTexture {
         return setup;
     }
 
+    /**
+     * Frees the uploaded image; the next draw reads and uploads it again. For a large picture that
+     * is shown only for a while. Render thread only.
+     */
+    public void close() {
+        RenderSystem.assertOnRenderThread();
+        if (dynamic != null) {
+            dynamic.close();
+        } else if (view != null) {
+            GpuTexture texture = view.texture();
+            view.close();
+            texture.close();
+        }
+        dynamic = null;
+        view = null;
+        setup = null;
+    }
+
     /** The uploaded texture, or {@code null} when it cannot be loaded. Render thread only. */
     GpuTextureView view() {
         return setup() == null ? null : view;
@@ -85,8 +104,8 @@ public final class GuiTexture {
                 view = uploadMipmapped(image);
                 setup = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR, true));
             } else {
-                DynamicTexture texture = new DynamicTexture(() -> "kuruma " + resource, image);
-                view = texture.getTextureView();
+                dynamic = new DynamicTexture(() -> "kuruma " + resource, image);
+                view = dynamic.getTextureView();
                 setup = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             }
         } catch (IOException e) {

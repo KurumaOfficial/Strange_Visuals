@@ -261,6 +261,51 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void style7SkyReplacesTheSkyWithFourModesItsOwnFogAndTheWallClock() {
+        SkyColorFeature sky = new SkyColorFeature();
+        Setting<Boolean> shader = setting(sky, "skyshader");
+        Setting<SkyColorFeature.SkyShaderVariant> variant = setting(sky, "skyshadervariant");
+        Setting<SkyColorFeature.SkyShaderMode> style6Mode = setting(sky, "skyshadermode");
+        Setting<SkyColorFeature.Style7SkyMode> mode = setting(sky, "style7skymode");
+        Setting<Float> fog = setting(sky, "style7skyfog");
+        assertEquals(SkyColorFeature.SkyShaderVariant.STYLE6, variant.value());
+        assertEquals(SkyColorFeature.Style7SkyMode.SKY, mode.value());
+        assertEquals(1.0f, fog.value());
+        assertEquals(java.util.List.of("SKY", "CINEMATIC", "NIGHTFALL", "THEMED"),
+            java.util.Arrays.stream(SkyColorFeature.Style7SkyMode.values()).map(Enum::name).toList());
+        assertFalse(variant.isVisible());
+        shader.set(true);
+        assertTrue(variant.isVisible());
+        assertTrue(style6Mode.isVisible());
+        assertFalse(mode.isVisible());
+        assertFalse(fog.isVisible());
+
+        sky.onEnable(services);
+        dev.kuruma.api.client.SkyShader painted = overrides.get(OverrideSlots.SKY_SHADER);
+        assertFalse(painted.replacesSky());
+        variant.set(SkyColorFeature.SkyShaderVariant.STYLE7);
+        assertFalse(style6Mode.isVisible());
+        assertTrue(mode.isVisible());
+        assertTrue(fog.isVisible());
+        assertTrue(setting(sky, "skyshaderspeed").isVisible());
+        assertTrue(painted.replacesSky());
+        assertEquals(0, painted.mode());
+        mode.set(SkyColorFeature.Style7SkyMode.THEMED);
+        assertEquals(3, painted.mode());
+        fog.set(0.4f);
+        assertEquals(0.4f, painted.fogStrength());
+        sky.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.SKY_SHADER));
+    }
+
+    @Test
+    void style7SkyTimeFollowsTheWallClockWithoutTheSixthStylesLimit() {
+        SkyShaderClock clock = new SkyShaderClock();
+        clock.advance(1_000, 1.0f, Float.MAX_VALUE);
+        assertEquals(2.5f, clock.advance(3_500, 1.0f, Float.MAX_VALUE));
+    }
+
+    @Test
     void realTimeMapsTheClockOntoTheGameDay() {
         assertEquals(0L, TimeFeature.realDayTime(6 * 3600));
         assertEquals(250L, TimeFeature.realDayTime(6 * 3600 + 15 * 60));

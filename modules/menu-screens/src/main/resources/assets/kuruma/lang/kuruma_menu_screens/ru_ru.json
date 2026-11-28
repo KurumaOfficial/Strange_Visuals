@@ -33,5 +33,13 @@
   "startscreen.style5.leave.title": "Выход с сервера",
   "startscreen.style5.leave.question": "Вы в режиме PvP. Точно выйти?",
   "startscreen.style5.leave.cancel": "Остаться",
-  "startscreen.style5.leave.confirm": "Выйти"
+  "startscreen.style5.leave.confirm": "Выйти",
+  "style.start.style7.name": "Rain",
+  "startscreen.style7.singleplayer": "Singleplayer",
+  "startscreen.style7.multiplayer": "Multiplayer",
+  "startscreen.style7.mods": "Mods",
+  "startscreen.style7.settings": "Settings",
+  "startscreen.style7.welcome": "Добро пожаловать, ",
+  "startscreen.style7.slide": "Slide to exit",
+  "startscreen.style7.release": "Release to exit"
 }

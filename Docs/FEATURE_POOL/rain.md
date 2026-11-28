@@ -27,6 +27,7 @@
 | RenderTweaks | `nofire.variant=STYLE7`, десять переключателей | [ADR-0086](../ADR/0086-rain-world-visuals.md) |
 | SoundsController | `modulesounds`, звуки мира | Фейерверки, возврат трезубца, раздельные бросок и разбивание пузырьков опыта и подбор сфер. [ADR-0150](../ADR/0150-world-sound-controls.md) |
 | InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь и хотбар) | Настраиваемая длительность рамки в общем HUD. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) |
+| CustomSky | `skycolor`, `skyshadervariant=STYLE7`, режимы `style7skymode` (Небесный, Кинематографичный, Сумеречный, Тематический), туман `style7skyfog` | Небо заменяет весь ванильный проход неба, шейдеры эталона совпадают побитно. [ADR-0211](../ADR/0211-style7-sky-shaders.md) |
 
 ## Перенесено частично
 
@@ -41,7 +42,7 @@
 | Blink («визуальные слепки игрока») | `GhostFeature` | заливка, пунктир, время жизни Rain |
 | CustomHitBox | `HitboxesFeature` | заливка, пунктирная обводка, разрыв, эффект урона, «только игроки» |
 | HitBubbles | `HitBubblesFeature` | вид Rain |
-| HitParticles | `HitParticlesFeature` | режимы «Взрыв/Отскоки», 9 типов Rain, гравитация |
+| HitParticles | `HitParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Взрыв/Отскоки», 9 типов, гравитация, количество, размер, сила, время жизни. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | HitColor | `HitColorFeature` | «Плавность» |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
@@ -53,22 +54,22 @@
 | ScoreBoard | `ScoreboardFeature`, `NoRenderFeature` | «Убрать числа», размер |
 | SwingAnimation | `HandTweaksFeature` | пресет и сила Rain |
 | TimeChanger | `TimeFeature` | тики Dawn и Dusk не сверены |
-| Trails | `TrailsFeature` | стили «Линия» и «Новый» |
-| WorldParticles | `AmbientParticlesFeature` | «Кубы 3D», типы Rain |
+| Trails | `TrailsFeature`, вариант `STYLE7`, режим `style7mode` | Всё перенесено: «Линия» и «Новый» рядом со следами шагов. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
+| WorldParticles | `AmbientParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Частицы» (8 картинок) и «Кубы 3D». [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Клавиши создания на месте игрока (`waypointkey`, место `PLAYER`) и удаления последней точки (`waypointremovekey`) готовы ([ADR-0182](../ADR/0182-waypoint-keys.md)). Авто-метки FunTime вне объёма |
 | Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
-| PickUpLogger | `itempickup` | Прямой подбор готов, особый сценарий роста содержимого шалкеров открыт. [ADR-0149](../ADR/0149-local-item-pickups.md) |
+| PickUpLogger | `itempickup` (прямой подбор, рост содержимого шалкеров `shulkers`) | Фильтр «Только донат предметы». [ADR-0149](../ADR/0149-local-item-pickups.md) · [ADR-0215](../ADR/0215-shulker-pickups.md) |
+| Главное меню (`ui/mainmenu`) | `menu-screens`, стиль `style7`: 11 фонов, название, приветствие, четыре стеклянные кнопки, смена фона, переход к ванильному меню, «Slide to exit» | Аккаунты, ссылки на каналы эталона и его звук — вне объёма; «Mods» открывает папку модов; паузы и вопроса перед выходом у эталона нет — ванильные. [ADR-0213](../ADR/0213-style7-start-screen.md) |
 
 ## Нет в Kuruma
 
 | Rain | Что это | База для переноса |
 | --- | --- | --- |
 | Menu3D | закрытое меню остаётся в мире и гаснет | новая |
-| CustomSky | шейдерное небо: sky, cinematic, nightfall, themed | `SkyColorFeature` |
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
 | CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |
-| Главное меню с карточками аккаунтов, эмоции | стартовый экран | B-START без аккаунтов |
+| Эмоции (`emote/EmoteController`, колесо `ui/emote/EmoteWheel`) | локальные эмоции и колесо | Каталог эмоций эталон скачивает со своего сервера (`social/emote/EmoteCatalog`); в снимке нет ни одной эмоции. Перенос — через `emotes` (ADR-0183), когда будет источник анимаций; причины — [ADR-0214](../ADR/0214-style7-emotes-not-transferred.md) |
 
 ## Вне объёма
 
