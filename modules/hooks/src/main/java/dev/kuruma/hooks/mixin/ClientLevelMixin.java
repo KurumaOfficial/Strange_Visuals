@@ -3,7 +3,7 @@ package dev.kuruma.hooks.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots;
-import dev.kuruma.api.client.OverrideSlots.VisualWeather;
+import dev.kuruma.api.client.OverrideSlots.WeatherLevels;
 import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.VisualWeatherEnvironment;
 import java.util.function.BooleanSupplier;
@@ -31,7 +31,7 @@ abstract class ClientLevelMixin implements VisualWeatherEnvironment.Provider {
     }
 
     @Override
-    public EnvironmentAttributeSystem kuruma$visualWeatherAttributes(VisualWeather weather) {
+    public EnvironmentAttributeSystem kuruma$visualWeatherAttributes(WeatherLevels weather) {
         if (kuruma$weatherEnvironment == null) {
             kuruma$weatherEnvironment = new VisualWeatherEnvironment(weather, this::addEnvironmentAttributeLayers);
         }

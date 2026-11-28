@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
-import dev.kuruma.api.client.OverrideSlots.VisualWeather;
+import dev.kuruma.api.client.OverrideSlots.WeatherLevels;
 import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.VisualWeatherEnvironment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -26,13 +26,13 @@ abstract class WeatherEffectRendererMixin {
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/level/Level;getRainLevel(F)F"))
     private float kuruma$visualRain(Level level, float partialTick, Operation<Float> vanilla) {
-        VisualWeather weather = VisualWeatherEnvironment.active(level);
+        WeatherLevels weather = VisualWeatherEnvironment.active(level);
         return weather == null ? vanilla.call(level, partialTick) : weather.precipitation();
     }
 
     @ModifyReturnValue(method = "getPrecipitationAt", at = @At("RETURN"))
     private Biome.Precipitation kuruma$visualSnow(Biome.Precipitation precipitation, Level level, BlockPos pos) {
-        VisualWeather weather = VisualWeatherEnvironment.active(level);
+        WeatherLevels weather = VisualWeatherEnvironment.active(level);
         return weather != null && weather.snow() && precipitation == Biome.Precipitation.RAIN
             ? Biome.Precipitation.SNOW : precipitation;
     }
@@ -40,7 +40,7 @@ abstract class WeatherEffectRendererMixin {
     @WrapOperation(method = "tickRainParticles", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/multiplayer/ClientLevel;getRainLevel(F)F"))
     private float kuruma$rainPresentation(ClientLevel level, float partialTick, Operation<Float> vanilla) {
-        VisualWeather weather = VisualWeatherEnvironment.active(level);
+        WeatherLevels weather = VisualWeatherEnvironment.active(level);
         return weather == null ? vanilla.call(level, partialTick) : weather.rain();
     }
 

@@ -3,7 +3,7 @@ package dev.kuruma.hooks.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.kuruma.api.client.OverrideSlots.VisualWeather;
+import dev.kuruma.api.client.OverrideSlots.WeatherLevels;
 import dev.kuruma.hooks.VisualWeatherEnvironment;
 import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
@@ -20,7 +20,7 @@ abstract class EnvironmentValueProbeMixin {
                                                                      @Local(argsOnly = true) EnvironmentAttribute<?> attribute) {
         if (VisualWeatherEnvironment.affects(attribute)
             && level instanceof VisualWeatherEnvironment.Provider provider) {
-            VisualWeather weather = VisualWeatherEnvironment.active(level);
+            WeatherLevels weather = VisualWeatherEnvironment.active(level);
             if (weather != null) {
                 return provider.kuruma$visualWeatherAttributes(weather);
             }

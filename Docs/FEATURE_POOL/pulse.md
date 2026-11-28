@@ -33,13 +33,13 @@
 | Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
 | ArmorHud, CooldownsHud, Hotkeys, Potions | `ArmorFeature`, `CooldownsFeature`, `HotKeysFeature`, `PotionsFeature` | Полоска и проценты брони. Раздельные масштабы карточек Pulse 0,8–2,0. Для Potions масштаб действует на колонки и отдельные эффекты. «Донат-зелья» вне объёма |
 | ClientColor | `ThemeFeature` | «Астольфо» и «Радуга» как режимы общего акцента |
+| Atmosphere | `TimeFeature` (время, снег, гроза, `smoothweather`) | Плавная смена времени и погоды по тикам, как у Pulse. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) · [ADR-0168](../ADR/0168-style6-smooth-weather.md) |
 | Animations | `SmoothInterfaceFeature`, `variant=STYLE6` | Таб, чат, новые строки и перспектива с длительностями и кривыми Pulse по кадру; хотбар общий. [ADR-0166](../ADR/0166-style6-tab-and-chat-motion.md) |
 
 ## Перенесено частично
 
 | Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| Atmosphere | `TimeFeature` (время, снег и гроза) | плавный переход погоды |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomHand | `HandTweaksFeature` (`swingtype=STYLE6_*`, сила и длительность, [ADR-0167](../ADR/0167-style6-hand-swings.md)), `HandsShaderFeature` | Шейдеры руки Pulse, обводка и след руки. Размер и смещения рук — общая поза редактора HUD |
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |

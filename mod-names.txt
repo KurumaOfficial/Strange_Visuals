@@ -83,6 +83,14 @@ allow visualRain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffec
 allow rainPresentation modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
 allow RAIN modules/hooks/src/test/java/dev/kuruma/hooks/VisualWeatherEnvironmentTest.java Minecraft WeatherAttributes.RAIN
 allow rainy modules/hooks/src/test/java/dev/kuruma/hooks/VisualWeatherEnvironmentTest.java weather
+allow rain modules/features-world/src/main/java/dev/kuruma/features/world/TimeFeature.java weather
+allow rain modules/features-world/src/main/java/dev/kuruma/features/world/WeatherGlide.java weather
+allow rainGlide modules/features-world/src/main/java/dev/kuruma/features/world/WeatherGlide.java weather
+allow rain modules/features-world/src/test/java/dev/kuruma/features/world/WeatherGlideTest.java weather
+allow RAIN modules/features-world/src/test/java/dev/kuruma/features/world/WeatherGlideTest.java weather preset
+allow levelRain modules/features-world/src/main/java/dev/kuruma/features/world/WeatherGlide.java weather
+allow seenRain modules/hooks/src/main/java/dev/kuruma/hooks/VisualWeatherEnvironment.java weather
+allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/EnvironmentAttributeProbeMixin.java weather
 
 # Pulsing: the ordinary word, for animations and the shader themes that pulse towards white.
 allow pulse modules/** a pulsing animation; a pulse theme of the shader paint
