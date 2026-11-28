@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
  * <p>The values {@code setupFog} writes into the fog buffer are rewritten just before they are
  * stored. Style 1 uses its fixed start and replaces the render-distance fog. Style 4 blends its
  * spherical fog with the existing limits. Style 6 recolours the fog and keeps, sets or removes its
- * distances (ADR-0124). Vanilla still controls fluids, blindness and darkness.
+ * distances (ADR-0124). Style 8 mixes its colour in and sets every distance from one range (ADR-0192). Vanilla still controls fluids, blindness and darkness.
  */
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
@@ -69,6 +69,10 @@ public abstract class FogRendererMixin {
             style6(fog, color, args);
             return;
         }
+        if (fog.style8()) {
+            style8(fog, color, args);
+            return;
+        }
         int argb = fog.color();
         color.set((argb >> 16 & 0xFF) / 255.0f, (argb >> 8 & 0xFF) / 255.0f, (argb & 0xFF) / 255.0f,
             (argb >>> 24) / 255.0f);
@@ -97,6 +101,21 @@ public abstract class FogRendererMixin {
                 args.set(i, Float.MAX_VALUE);
             }
         }
+    }
+
+    /** Style 8's fog: three quarters of the way to its colour, alpha kept; every distance from its range. */
+    private static void style8(FogValue fog, Vector4f color, Args args) {
+        int rgb = fog.color();
+        float share = 0.75f;
+        color.set(color.x + ((rgb >> 16 & 0xFF) / 255.0f - color.x) * share,
+            color.y + ((rgb >> 8 & 0xFF) / 255.0f - color.y) * share,
+            color.z + ((rgb & 0xFF) / 255.0f - color.z) * share, color.w);
+        args.set(3, fog.start());
+        args.set(4, fog.distance());
+        args.set(5, fog.start());
+        args.set(6, fog.distance());
+        args.set(7, fog.distance() * 1.6f);
+        args.set(8, fog.distance() * 1.6f);
     }
 
     private static boolean atmospheric(Camera camera) {

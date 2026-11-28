@@ -144,7 +144,7 @@ public final class OverrideSlots {
      * @param style4 whether to animate the fog and keep the vanilla visibility limits
      * @param style6 the sixth style's fog, or {@link Style6#NONE}; with it a colour of alpha 0 keeps vanilla's
      */
-    public record FogValue(float start, float distance, int color, boolean style4, Style6 style6) {
+    public record FogValue(float start, float distance, int color, boolean style4, Style6 style6, boolean style8) {
 
         /**
          * The sixth style's fog (ADR-0124): vanilla's distances in the chosen colour; its own range
@@ -152,6 +152,10 @@ public final class OverrideSlots {
          * kept); or no fog at all.
          */
         public enum Style6 { NONE, VANILLA, RANGE, CLEAR }
+
+        public FogValue(float start, float distance, int color, boolean style4, Style6 style6) {
+            this(start, distance, color, style4, style6, false);
+        }
 
         public FogValue(float start, float distance, int color, boolean style4) {
             this(start, distance, color, style4, Style6.NONE);
@@ -165,6 +169,14 @@ public final class OverrideSlots {
         /** The sixth style's fog: {@code mode}, ending at {@code distance} for its own range. */
         public static FogValue style6(Style6 mode, float distance, int color) {
             return new FogValue(0.0f, distance, color, false, mode);
+        }
+
+        /**
+         * Style 8's fog (ADR-0192): the colour mixed three quarters into vanilla's, the fog from 35 %
+         * of {@code distance} to {@code distance}, the sky and clouds ending at 1.6 times it.
+         */
+        public static FogValue style8(float distance, int color) {
+            return new FogValue(distance * 0.35f, distance, color, false, Style6.NONE, true);
         }
     }
 

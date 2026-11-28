@@ -26,7 +26,7 @@ import dev.kuruma.api.setting.IntSetting;
  */
 public final class FogFeature extends Feature {
 
-    enum Variant { STYLE1, STYLE4, STYLE6 }
+    enum Variant { STYLE1, STYLE4, STYLE6, STYLE8 }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final GroupSetting group = settings().when(() -> variant.value() == Variant.STYLE1).group("fog");
@@ -52,6 +52,9 @@ public final class FogFeature extends Feature {
         .color("style6color", 0xFFFFFFFF);
 
     private Overrides overrides;
+    private final GroupSetting style8 = settings().when(() -> variant.value() == Variant.STYLE8).group("style8");
+    private final FloatSetting style8Range = settings().in(style8).steppedFloat("style8range", 120.0f, 8.0f, 320.0f, 4.0f);
+    private final ColorSetting style8Color = settings().in(style8).color("style8color", 0xFF33406B);
     private ClientTheme theme;
     private FogValue applied;
 
@@ -83,6 +86,14 @@ public final class FogFeature extends Feature {
     }
 
     private void refresh() {
+        if (variant.value() == Variant.STYLE8) {
+            FogValue value = FogValue.style8(style8Range.get(), style8Color.get());
+            if (!value.equals(applied)) {
+                applied = value;
+                overrides.set(OverrideSlots.FOG, applied);
+            }
+            return;
+        }
         if (variant.value() == Variant.STYLE6) {
             FogValue value = style6Value();
             if (value == null) {

@@ -253,5 +253,16 @@
   "setting.fog.style6clientcolor.name": "Цвет клиента",
   "setting.fog.style6clientcolor.desc": "Туман цветом клиента",
   "setting.fog.style6color.name": "Кастомный цвет",
-  "setting.fog.style6color.desc": "Цвет тумана"
+  "setting.fog.style6color.desc": "Цвет тумана",
+  "setting.time.preset.option.style8_dawn": "Рассвет Strange 2.0",
+  "setting.time.preset.option.style8_morning": "Утро Strange 2.0",
+  "setting.time.preset.option.style8_sunset": "Закат Strange 2.0",
+  "setting.time.preset.option.style8_dusk": "Сумерки Strange 2.0",
+  "setting.fog.variant.option.style8": "Strange 2.0",
+  "setting.fog.style8.name": "Strange 2.0",
+  "setting.fog.style8.desc": "Туман Ambience из Strange Visuals 2.0",
+  "setting.fog.style8range.name": "Дальность тумана",
+  "setting.fog.style8range.desc": "Блоки, на которых туман становится сплошным; начинается он с 35 % этого",
+  "setting.fog.style8color.name": "Цвет тумана",
+  "setting.fog.style8color.desc": "Подмешивается на три четверти к собственному цвету тумана"
 }

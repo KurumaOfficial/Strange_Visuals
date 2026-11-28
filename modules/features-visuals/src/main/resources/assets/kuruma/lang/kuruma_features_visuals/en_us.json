@@ -3096,5 +3096,22 @@
   "cosmetics.lightwear_embers": "Embers",
   "cosmetics.lightwear_embers.desc": "Sparks rising from your feet",
   "cosmetics.lightwear_runes": "Runes",
-  "cosmetics.lightwear_runes.desc": "Seven glowing plates turning around you"
+  "cosmetics.lightwear_runes.desc": "Seven glowing plates turning around you",
+  "setting.screenfilters.ambience.name": "Look",
+  "setting.screenfilters.ambience.desc": "Grades the world before the hand: a look, brightness, colour, edge darkening and a glow from bright parts",
+  "setting.screenfilters.look.name": "Look",
+  "setting.screenfilters.look.desc": "Contrast, a tint in the shadows and where the glow starts",
+  "setting.screenfilters.look.option.natural": "Natural",
+  "setting.screenfilters.look.option.cinematic": "Cinematic",
+  "setting.screenfilters.look.option.cold_night": "Cold Night",
+  "setting.screenfilters.look.option.golden_hour": "Golden Hour",
+  "setting.screenfilters.look.option.dream": "Dream",
+  "setting.screenfilters.lookbrightness.name": "Brightness",
+  "setting.screenfilters.lookbrightness.desc": "Exposure of the look, in percent",
+  "setting.screenfilters.lookcolor.name": "Colour",
+  "setting.screenfilters.lookcolor.desc": "Saturation of the look, in percent",
+  "setting.screenfilters.lookedge.name": "Edge Darkening",
+  "setting.screenfilters.lookedge.desc": "How much the screen's edges darken, in percent",
+  "setting.screenfilters.glow.name": "Glow",
+  "setting.screenfilters.glow.desc": "Strength of the glow around bright parts, in percent"
 }

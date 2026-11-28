@@ -3096,5 +3096,22 @@
   "cosmetics.lightwear_embers": "Угольки",
   "cosmetics.lightwear_embers.desc": "Искры поднимаются от ног",
   "cosmetics.lightwear_runes": "Руны",
-  "cosmetics.lightwear_runes.desc": "Семь светящихся пластин вращаются вокруг вас"
+  "cosmetics.lightwear_runes.desc": "Семь светящихся пластин вращаются вокруг вас",
+  "setting.screenfilters.ambience.name": "Образ",
+  "setting.screenfilters.ambience.desc": "Обработка мира до рук: образ, яркость, цвет, затемнение краёв и свечение ярких мест",
+  "setting.screenfilters.look.name": "Образ",
+  "setting.screenfilters.look.desc": "Контраст, оттенок в тенях и порог свечения",
+  "setting.screenfilters.look.option.natural": "Естественный",
+  "setting.screenfilters.look.option.cinematic": "Кинематографичный",
+  "setting.screenfilters.look.option.cold_night": "Холодная ночь",
+  "setting.screenfilters.look.option.golden_hour": "Золотой час",
+  "setting.screenfilters.look.option.dream": "Сон",
+  "setting.screenfilters.lookbrightness.name": "Яркость",
+  "setting.screenfilters.lookbrightness.desc": "Экспозиция образа, в процентах",
+  "setting.screenfilters.lookcolor.name": "Цвет",
+  "setting.screenfilters.lookcolor.desc": "Насыщенность образа, в процентах",
+  "setting.screenfilters.lookedge.name": "Затемнение краёв",
+  "setting.screenfilters.lookedge.desc": "Насколько темнеют края экрана, в процентах",
+  "setting.screenfilters.glow.name": "Свечение",
+  "setting.screenfilters.glow.desc": "Сила свечения вокруг ярких мест, в процентах"
 }
