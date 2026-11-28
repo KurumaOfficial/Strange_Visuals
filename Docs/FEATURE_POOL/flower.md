@@ -15,7 +15,7 @@ BUILD.zip`, 2026-11-28). Minecraft 1.21.11, Fabric.
 
 | Программа (строки) | Назначение | Kuruma |
 | --- | --- | --- |
-| skyfx (29191–29602) | небо 10 стилей, сияние, облака, мокрый мир с экранными отражениями, объёмный туман | `skycolor`, вид шейдера `ATMOSPHERE` — [ADR-0207](../ADR/0207-atmosphere-shader.md), [ADR-0208](../ADR/0208-flower-shader-sources.md) |
+| skyfx (29191–29602) | небо 10 стилей, сияние, облака, мокрый мир с экранными отражениями, объёмный туман | `skycolor`, переключатель `atmosphere` — [ADR-0207](../ADR/0207-atmosphere-shader.md), [ADR-0208](../ADR/0208-flower-shader-sources.md) |
 | glow (29603–29613) | свечение по мипам маски сущностей (ShaderESP) | урезанно, только с глубиной — ADR-0210, не сделано |
 | blur (29963–29982) | 9-отводный гаусс | не переносится: у Kuruma есть своё размытие, ядро общеизвестное |
 
@@ -23,8 +23,8 @@ BUILD.zip`, 2026-11-28). Minecraft 1.21.11, Fabric.
 
 | Flower | Kuruma | Статус |
 | --- | --- | --- |
-| Ambience: стиль неба, сияние, облака, мокрый мир, объёмный туман | `skycolor` (`skyshaderkind` = `ATMOSPHERE`) | переносится, ADR-0207 |
-| Ambience: Real time | `time`, пресет `REAL_TIME` | переносится, ADR-0209 |
+| Ambience: стиль неба, сияние, облака, мокрый мир, объёмный туман | `skycolor` (переключатель `atmosphere`) | перенесено, ADR-0207 |
+| Ambience: Real time | `time`, пресет `REAL_TIME` | перенесено, ADR-0209 |
 | Ambience: остальные пресеты времени | `time` | тики не читаются; близкие пресеты уже есть |
 | Fullbright | `bright` | есть |
 | JumpCircles, ChinaHat, ClientSounds, NameProtect | `jumpcircles`, `chinahat`, `modulesounds`, `nameprotect` | есть |
