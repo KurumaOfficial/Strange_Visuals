@@ -255,6 +255,8 @@
   "setting.hitsounds.soundtype.option.off": "Off",
   "setting.hitsounds.soundtype.option.on": "On",
   "setting.hitsounds.soundtype.option.squish": "Squish",
+  "setting.hitsounds.soundtype.option.bones": "Кости",
+  "setting.hitsounds.soundtype.option.pumpkin": "Тыква",
   "feature.hitsounds.name": "Звуки ударов",
   "feature.hitsounds.desc": "Воспроизводить звуки при ударе по сущностям",
   "setting.hitsounds.customsound.name": "Кастомный звук",

@@ -41,7 +41,7 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
     public enum HitSound {
         HIT("trinket_hit"), EIGHT_BIT("8bit"), GLASS("glass"), DRUM_BASS("drum_bass"), AIMBOOSTER("aimbooster_hit"),
         PLASTIC("plastic_ball"), BLIP("blip"), POP("pop"), BELL("bell"), BONK("bonk"), BUBBLE("bubble"), GET("get"),
-        MAGIC_POK("magic_pok"), OFF("off"), ON("on"), SQUISH("squish"),
+        MAGIC_POK("magic_pok"), OFF("off"), ON("on"), SQUISH("squish"), BONES("bones"), PUMPKIN("pumpkin"),
         // Style 2's sounds: WAV, straight to the system's audio.
         STYLE2_RANDOM(null), STYLE2_FILE(null), STYLE2_HIT_1("hit1"), STYLE2_HIT_2("hit2"), STYLE2_HIT_3("hit3"),
         STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5");

@@ -255,6 +255,8 @@
   "setting.hitsounds.soundtype.option.off": "Off",
   "setting.hitsounds.soundtype.option.on": "On",
   "setting.hitsounds.soundtype.option.squish": "Squish",
+  "setting.hitsounds.soundtype.option.bones": "Bones",
+  "setting.hitsounds.soundtype.option.pumpkin": "Pumpkin",
   "feature.hitsounds.name": "Hit Sounds",
   "feature.hitsounds.desc": "Sounds when hitting entities",
   "setting.hitsounds.customsound.name": "Custom Sound",
