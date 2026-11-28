@@ -76,6 +76,12 @@ final class OracleTrace {
      * group, and for numbers the range and where two probe values are stored (the step).
      */
     OracleTrace settings(List<dev.kuruma.api.setting.Setting<?>> settings) {
+        return settings(settings, option -> true);
+    }
+
+    /** As {@link #settings(List)}, listing only the choices {@code keepOption} accepts. */
+    OracleTrace settings(List<dev.kuruma.api.setting.Setting<?>> settings,
+                         java.util.function.Predicate<Object> keepOption) {
         for (dev.kuruma.api.setting.Setting<?> setting : settings) {
             List<Object> parts = new ArrayList<>(List.of("setting", setting.id(), setting.getClass().getSimpleName(),
                 "default", word(setting.defaultValue()), "value", word(setting.value()), "shown", setting.isVisible(),
@@ -91,7 +97,7 @@ final class OracleTrace {
             } else if (setting instanceof dev.kuruma.api.setting.IntSetting number) {
                 parts.addAll(List.of("range", number.min(), number.max()));
             } else if (setting instanceof dev.kuruma.api.setting.EnumSetting<?> choice) {
-                parts.addAll(List.of("options", choice.options()));
+                parts.addAll(List.of("options", choice.options().stream().filter(keepOption).toList()));
             } else if (setting instanceof dev.kuruma.api.setting.GroupSetting group) {
                 parts.addAll(List.of("toggle", group.hasToggle()));
             }

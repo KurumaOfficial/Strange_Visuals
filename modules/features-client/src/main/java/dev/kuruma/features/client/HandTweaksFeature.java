@@ -14,6 +14,7 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Settings;
 import java.util.function.IntPredicate;
@@ -31,7 +32,8 @@ import net.minecraft.world.item.PotionItem;
 /**
  * The reference's HandTweaks: where each first-person hand sits, how it is turned and how big its
  * item is, and six swings in place of vanilla's (or one built from the settings), with a longer or
- * shorter swing.
+ * shorter swing. The sixth style's seven swings ({@link Style6HandSwing}) have a strength and a
+ * length in ticks of their own.
  */
 public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
     enum ViewModelMode { DEFAULT, STYLE5, PUNCHY }
@@ -41,7 +43,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         VANILLA, SWIPE, DOWN, SMOOTH, POWER, FEAST, CUSTOM,
         STYLE2_SMOOTH, STYLE2_SWIPE, SWIPE_BACK, SWIPE_D, STYLE2_DOWN, SPIN,
         STYLE4_SMOOTH, STYLE4_PUNCH, STYLE4_SLIDE, STYLE4_SWAG, STYLE4_SELF_BACK,
-        STYLE5_CLASSIC, STYLE5_RIPOSTE, STYLE5_LUNGE, STYLE5_CLEAVE, STYLE5_WHIRL, STYLE5_CASCADE, STYLE5_ORBIT;
+        STYLE5_CLASSIC, STYLE5_RIPOSTE, STYLE5_LUNGE, STYLE5_CLEAVE, STYLE5_WHIRL, STYLE5_CASCADE, STYLE5_ORBIT,
+        STYLE6_NORMAL, STYLE6_TILT, STYLE6_WAVE, STYLE6_SPIN, STYLE6_GROW, STYLE6_SHRINK, STYLE6_STRETCH;
 
         boolean style2() {
             return ordinal() >= STYLE2_SMOOTH.ordinal() && ordinal() < STYLE4_SMOOTH.ordinal();
@@ -52,7 +55,11 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
 
         boolean style5() {
-            return ordinal() >= STYLE5_CLASSIC.ordinal();
+            return ordinal() >= STYLE5_CLASSIC.ordinal() && ordinal() < STYLE6_NORMAL.ordinal();
+        }
+
+        boolean style6() {
+            return ordinal() >= STYLE6_NORMAL.ordinal();
         }
 
         boolean usesSwingSpeed() {
@@ -80,6 +87,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final FloatSetting style5Power = settings().in(swingGroup)
         .when(() -> enableSwing.get() && swingType.value().style5())
         .steppedFloat("style5power", 5f, 1f, 10f, 0.05f);
+    private final FloatSetting style6Strength = settings().in(swingGroup).when(this::style6Swing)
+        .steppedFloat("style6strength", 5f, 1f, 10f, 0.5f);
+    private final IntSetting style6Duration = settings().in(swingGroup).when(this::style6Swing)
+        .integer("style6duration", 6, 1, 20);
     private final Style4HandSwing style4Motion = new Style4HandSwing();
     private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
     private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
@@ -169,6 +180,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     private boolean style4Swing() {
         return enableSwing.get() && swingType.value().style4();
+    }
+
+    private boolean style6Swing() {
+        return enableSwing.get() && swingType.value().style6();
     }
 
     private boolean style5ViewModel() {
@@ -504,6 +519,15 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         return enableSwing.get() && swingType.value().usesSwingSpeed() ? swingSpeed.get() : 1;
     }
 
+    /** The sixth style's swings last their set ticks in place of the item's own, effects kept. */
+    @Override
+    public int swingDuration(int vanilla, int itemTicks) {
+        if (style6Swing()) {
+            return Math.max(1, vanilla - itemTicks + style6Duration.get());
+        }
+        return HandTransform.super.swingDuration(vanilla, itemTicks);
+    }
+
     @Override
     public boolean swing(PoseStack pose, InteractionHand hand, float progress, int side, HumanoidArm arm) {
         return swing(pose, hand, progress, 0f, side, arm);
@@ -518,7 +542,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
 
         boolean main = hand == InteractionHand.MAIN_HAND;
-        if (type.style4()) {
+        if (type.style6()) {
+            Style6HandSwing.apply(pose, type, main, side, progress, style6Strength.get());
+        } else if (type.style4()) {
             if (style4MainOnly.get() && !main) {
                 return false;
             }

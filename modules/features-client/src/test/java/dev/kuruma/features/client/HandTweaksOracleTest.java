@@ -33,6 +33,13 @@ final class HandTweaksOracleTest {
     private static final float[] PROGRESS = {0f, 1.0E-4f, 0.01f, 0.05f, 0.125f, 0.2f, 1f / 3f, 0.4f, 0.5f, 0.61f, 0.75f,
         0.9f, 0.999f, 1f};
 
+    private static final List<HandTweaksFeature.SwingType> RECORDED = java.util.Arrays.stream(
+        HandTweaksFeature.SwingType.values()).filter(type -> !type.style6()).toList();
+
+    private static boolean recorded(Object option) {
+        return !(option instanceof HandTweaksFeature.SwingType type && type.style6());
+    }
+
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
@@ -44,9 +51,10 @@ final class HandTweaksOracleTest {
     void posesTheHandsAsTheEarlierCodeDid() {
         OracleTrace trace = new OracleTrace();
         HandTweaksFeature feature = new HandTweaksFeature();
-        List<Setting<?>> settings = feature.settingList();
-        trace.settings(settings);
-        for (HandTweaksFeature.SwingType type : HandTweaksFeature.SwingType.values()) {
+        // The trace was recorded before the sixth style's swings (ADR-0167); they are left out of it.
+        List<Setting<?>> settings = feature.settingList().stream().filter(s -> !s.id().startsWith("style6")).toList();
+        trace.settings(settings, HandTweaksOracleTest::recorded);
+        for (HandTweaksFeature.SwingType type : RECORDED) {
             trace.line("type", type, type.ordinal(), type.style2(), type.style4(), type.style5(), type.usesSwingSpeed());
         }
         BooleanSetting enable = (BooleanSetting) feature.setting("enableswing").orElseThrow();
@@ -54,7 +62,7 @@ final class HandTweaksOracleTest {
         trace.line("duration off", feature.swingDuration());
         trace.line("vanilla when off", swing(feature, InteractionHand.MAIN_HAND, 0.5f, 0f, 1, HumanoidArm.RIGHT));
         enable.set(true);
-        for (HandTweaksFeature.SwingType type : HandTweaksFeature.SwingType.values()) {
+        for (HandTweaksFeature.SwingType type : RECORDED) {
             swingType.set(type);
             trace.shown(settings);
             trace.line("type", type, "duration", feature.swingDuration());
@@ -88,7 +96,7 @@ final class HandTweaksOracleTest {
             style2Size.set(values[2]);
             style5Power.set(values[3]);
             trace.line("speeds", swingSpeed.get(), style2Speed.get(), style2Size.get(), style5Power.get());
-            for (HandTweaksFeature.SwingType type : HandTweaksFeature.SwingType.values()) {
+            for (HandTweaksFeature.SwingType type : RECORDED) {
                 if (type.style4()) {
                     continue;
                 }
@@ -146,7 +154,7 @@ final class HandTweaksOracleTest {
             }
         }
         trace.line("layout values");
-        trace.settings(settings);
+        trace.settings(settings, HandTweaksOracleTest::recorded);
         var mode = (EnumSetting<HandTweaksFeature.ViewModelMode>) feature.setting("viewmodelmode").orElseThrow();
         BooleanSetting style4Model = (BooleanSetting) feature.setting("style4viewmodel").orElseThrow();
         BooleanSetting mirror = (BooleanSetting) feature.setting("style4mirror").orElseThrow();
@@ -216,7 +224,7 @@ final class HandTweaksOracleTest {
             editor.rotate(12f, -7f);
             editor.roll(3);
             trace.line("edited", i, editor(editor));
-            trace.settings(settings);
+            trace.settings(settings, HandTweaksOracleTest::recorded);
             editor.reset();
             trace.line("reset", i, editor(editor));
         }

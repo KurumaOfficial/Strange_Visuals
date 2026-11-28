@@ -41,7 +41,7 @@
 | --- | --- | --- |
 | Atmosphere | `TimeFeature` (время, снег и гроза) | плавный переход погоды |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
-| CustomHand | `HandTweaksFeature`, `HandsShaderFeature` | 8 анимаций Pulse, шейдеры Pulse, след руки |
+| CustomHand | `HandTweaksFeature` (`swingtype=STYLE6_*`, сила и длительность, [ADR-0167](../ADR/0167-style6-hand-swings.md)), `HandsShaderFeature` | Шейдеры руки Pulse, обводка и след руки. Размер и смещения рук — общая поза редактора HUD |
 | CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
 | JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md) |
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |

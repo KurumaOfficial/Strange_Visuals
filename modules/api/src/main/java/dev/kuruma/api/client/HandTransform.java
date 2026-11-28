@@ -102,4 +102,14 @@ public interface HandTransform {
     default float swingDuration() {
         return 1;
     }
+
+    /**
+     * The local player's swing length in ticks.
+     *
+     * @param vanilla vanilla's length, with haste and mining fatigue
+     * @param itemTicks the length the item in the main hand gives before those effects
+     */
+    default int swingDuration(int vanilla, int itemTicks) {
+        return (int) (vanilla * swingDuration());
+    }
 }
