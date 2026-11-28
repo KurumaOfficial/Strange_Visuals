@@ -1,8 +1,9 @@
 package dev.kuruma.features.world;
 
 /**
- * The animation time of the sixth style's sky shader (ADR-0179): it moves on by the wall-clock
- * time since the last painted frame, at most 0.1 s a frame, times the speed, and wraps at 100 000.
+ * The animation time of the sky shaders: it moves on by the wall-clock time since the last painted
+ * frame, at most a given step a frame (0.1 s for the sixth style, ADR-0179; no limit for the
+ * seventh, whose time is the wall clock's, ADR-0211), times the speed, and wraps at 100 000.
  * The first frame after a restart does not move it.
  */
 final class SkyShaderClock {
@@ -13,15 +14,15 @@ final class SkyShaderClock {
     private float time;
     private long last;
 
-    /** The time for a frame painted at {@code nowMillis}. */
-    float advance(long nowMillis, float speed) {
+    /** The time for a frame painted at {@code nowMillis}, moving at most {@code maxStep} seconds. */
+    float advance(long nowMillis, float speed, float maxStep) {
         if (last != 0L) {
             float step = (float) (nowMillis - last) / 1000.0f;
             if (step < 0.0f) {
                 step = 0.0f;
             }
-            if (step > MAX_STEP) {
-                step = MAX_STEP;
+            if (step > maxStep) {
+                step = maxStep;
             }
             time = (time + step * speed) % WRAP;
         }

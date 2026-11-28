@@ -13,12 +13,19 @@ import dev.kuruma.api.setting.FloatSetting;
 
 /**
  * Moves the sky and the fog that blends into it towards a chosen colour; and, with any preset, can
- * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179).
+ * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179) or one of the
+ * seventh style's skies in place of vanilla's whole sky (ADR-0211).
  */
 public final class SkyColorFeature extends Feature {
 
     /** The sixth style's skies, in its order: the index is the sky shader's mode. */
     public enum SkyShaderMode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE }
+
+    /** Whose skies the shader paints: the sixth style's over the sky disc, or the seventh's instead of the sky. */
+    public enum SkyShaderVariant { STYLE6, STYLE7 }
+
+    /** The seventh style's skies, in its order: the index is the sky shader's mode. */
+    public enum Style7SkyMode { SKY, CINEMATIC, NIGHTFALL, THEMED }
 
     /** Style 2's presets and style 5's alpha-driven mode. */
     public enum Preset {
@@ -40,20 +47,41 @@ public final class SkyColorFeature extends Feature {
     private final ColorSetting style5Color = settings().when(() -> preset.value() == Preset.STYLE5)
         .color("style5color", 0xB4783CC8);
     private final BooleanSetting skyShader = settings().bool("skyshader", false);
-    private final EnumSetting<SkyShaderMode> skyShaderMode = settings().when(skyShader::get)
+    private final EnumSetting<SkyShaderVariant> skyShaderVariant = settings().when(skyShader::get)
+        .enumValue("skyshadervariant", SkyShaderVariant.class, SkyShaderVariant.STYLE6);
+    private final EnumSetting<SkyShaderMode> skyShaderMode = settings()
+        .when(() -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE6)
         .enumValue("skyshadermode", SkyShaderMode.class, SkyShaderMode.NEBULA);
+    private final EnumSetting<Style7SkyMode> style7SkyMode = settings()
+        .when(() -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE7)
+        .enumValue("style7skymode", Style7SkyMode.class, Style7SkyMode.SKY);
+    private final FloatSetting style7SkyFog = settings()
+        .when(() -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE7)
+        .steppedFloat("style7skyfog", 1.0f, 0.0f, 1.0f, 0.01f);
     private final FloatSetting skyShaderSpeed = settings().when(skyShader::get)
         .steppedFloat("skyshaderspeed", 1.0f, 0.0f, 5.0f, 0.05f);
     private final SkyShaderClock clock = new SkyShaderClock();
     private final SkyShader sky = new SkyShader() {
         @Override
         public int mode() {
-            return skyShaderMode.value().ordinal();
+            return replacesSky() ? style7SkyMode.value().ordinal() : skyShaderMode.value().ordinal();
         }
 
         @Override
         public float advance() {
-            return clock.advance(System.currentTimeMillis(), skyShaderSpeed.get());
+            // The sixth style moves at most 0.1 s a frame; the seventh's time is the wall clock's.
+            return clock.advance(System.currentTimeMillis(), skyShaderSpeed.get(),
+                replacesSky() ? Float.MAX_VALUE : SkyShaderClock.MAX_STEP);
+        }
+
+        @Override
+        public boolean replacesSky() {
+            return skyShaderVariant.value() == SkyShaderVariant.STYLE7;
+        }
+
+        @Override
+        public float fogStrength() {
+            return style7SkyFog.get();
         }
     };
     private Overrides overrides;

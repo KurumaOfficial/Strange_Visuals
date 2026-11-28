@@ -40,6 +40,19 @@ abstract class LevelRendererMixin {
         RuntimeBridge.worldMatrices(view, projection);
     }
 
+    /**
+     * Skips vanilla's whole sky pass (sky disc, sunrise, sun, moon, stars, dark disc, the End's sky)
+     * when one of the seventh style's skies was painted in its place (SkyColor, ADR-0211).
+     */
+    @Inject(method = "method_62215", at = @At("HEAD"), cancellable = true)
+    private static void kuruma$replaceSky(com.mojang.blaze3d.buffers.GpuBufferSlice fog,
+                                          net.minecraft.client.renderer.state.SkyRenderState state,
+                                          net.minecraft.client.renderer.SkyRenderer renderer, CallbackInfo callbackInfo) {
+        if (RuntimeBridge.replaceSky(state)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Inject(method = "addMainPass", at = @At("HEAD"))
     private void kuruma$frustum(com.mojang.blaze3d.framegraph.FrameGraphBuilder graph,
                                 net.minecraft.client.renderer.culling.Frustum frustum, org.joml.Matrix4f modelView,

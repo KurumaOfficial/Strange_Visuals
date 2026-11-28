@@ -192,6 +192,7 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/footprints/print.png` | Там же, `textures/world/traces/trail.png`, побайтно | Rain (CC0-1.0) | След функции «Следы», ADR-0086 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/bodyglow/glow.png` | Там же, `textures/world/particles/glow.png`, побайтно (тот же файл, что `targetrender/style2/glow.png`) | Rain (CC0-1.0) | Свечение режима «Аура» `playeroutlines`, ADR-0086; отдельная копия, чтобы функция не зависела от путей ассетов другого стиля |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/targetrender/style7/{marker,diamond,modern,ghosts}.png` | Там же, `textures/world/target_esp/{marker,diamond,modern,ghosts}.png`, побайтно | Rain (CC0-1.0) | Метки варианта Rain функции `targetrender` (кругляшок, квадрат, современный, призраки), ADR-0088 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style7_sky.vsh`, `style7_sky_{sky,cinematic,nightfall,themed}.fsh` | Там же, `shaders/core/sky/sky.vsh` побайтно и `{sky,cinematic,nightfall,themed}.fsh`: строки 5–17 (отдельные `uniform`) заменены одним блоком std140 `Style7Sky` с теми же именами и комментарием, остальное без изменений | Rain (CC0-1.0) | Небо варианта Rain функции `skycolor`, ADR-0211; совпадение с эталоном — `tools/verify/style7_sky_port_check.py` |
 
 ## Mio
 

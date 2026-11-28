@@ -813,6 +813,8 @@
   "setting.itempickup.output.option.chat": "Chat",
   "setting.itempickup.output.option.hud": "HUD",
   "setting.itempickup.output.option.both": "Both",
+  "setting.itempickup.shulkers.name": "Pickups into shulkers",
+  "setting.itempickup.shulkers.desc": "Also report items the server puts straight into a shulker box in the inventory (contents growing without a ground pickup)",
   "message.itempickup.collected": "Picked up",
   "feature.usetracker.desc": "Show a local chat message when you finish eating or drinking",
   "message.usetracker.ate": "You finished eating %s.",

@@ -79,6 +79,16 @@ public final class ProceduralSky {
         projectionXScale = projection.m00();
     }
 
+    /** The world projection's vertical scale this frame ({@code m11}), 0 before one was taken. */
+    static float projectionYScale() {
+        return projectionYScale;
+    }
+
+    /** The world projection's horizontal scale this frame ({@code m00}), 0 before one was taken. */
+    static float projectionXScale() {
+        return projectionXScale;
+    }
+
     /**
      * Paints {@code mode} at {@code time} over the main target, and blooms the black hole.
      * Nothing is drawn before a world projection was taken.

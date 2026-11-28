@@ -17,7 +17,7 @@
 | Strange 2.0 | Остаток настроек Beta, Better Animations, Better Hands, Ambience и FakePlayer, процедурное небо, Crown/Back/Aura, стартовые экраны (в модуль `menu-screens`), медиа и тексты песен. [Карточка](FEATURE_POOL/strange-2.md) |
 | System | По поштучной сверке реализованы 43 из 43 элементов согласованного визуального объёма. Остаётся игровая сверка сочетаний раскладки, дизайна и масштаба. [Карточка](FEATURE_POOL/system.md) |
 | Linken | Стартовые экраны (в модуль `menu-screens`), DynamicIsland, KillStreak, полный риг Punchy, поздние слои FogBlur, косметика и оставшиеся варианты TargetESP и KillEffect. [Карточка](FEATURE_POOL/linken.md) |
-| Rain | Медиа, CustomSky, остающиеся виды частиц и следов, стартовые экраны (в модуль `menu-screens`) и эмоции. Панель меток, метка смерти и клавиши меток готовы (ADR-0163, ADR-0182). У подбора открыт особый сценарий с содержимым шалкеров. [Карточка](FEATURE_POOL/rain.md) |
+| Rain | Медиа, остающиеся виды частиц и следов, стартовые экраны (в модуль `menu-screens`) и эмоции. Панель меток, метка смерти и клавиши меток готовы (ADR-0163, ADR-0182). Небо CustomSky ([ADR-0211](ADR/0211-style7-sky-shaders.md)) и подбор в шалкеры ([ADR-0215](ADR/0215-shulker-pickups.md)) перенесены. [Карточка](FEATURE_POOL/rain.md) |
 | Mio | GUI и HUD, Graph/Metrics и оставшиеся читаемые визуальные функции. Glint уже работает. При неполном коде сверять поведение по доступному образцу. [Карточка](FEATURE_POOL/mio.md) |
 | Pulse Halloween | Модели подключены: все 21 в общей косметике ESC ([ADR-0174](ADR/0174-bedrock-model-cosmetics.md)). Остаётся граффити «Призрак» (только превью, без модели) — вместе с граффити Pulse. |
 

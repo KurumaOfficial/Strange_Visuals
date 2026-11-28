@@ -27,6 +27,7 @@
 | RenderTweaks | `nofire.variant=STYLE7`, десять переключателей | [ADR-0086](../ADR/0086-rain-world-visuals.md) |
 | SoundsController | `modulesounds`, звуки мира | Фейерверки, возврат трезубца, раздельные бросок и разбивание пузырьков опыта и подбор сфер. [ADR-0150](../ADR/0150-world-sound-controls.md) |
 | InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь и хотбар) | Настраиваемая длительность рамки в общем HUD. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) |
+| CustomSky | `skycolor`, `skyshadervariant=STYLE7`, режимы `style7skymode` (Небесный, Кинематографичный, Сумеречный, Тематический), туман `style7skyfog` | Небо заменяет весь ванильный проход неба, шейдеры эталона совпадают побитно. [ADR-0211](../ADR/0211-style7-sky-shaders.md) |
 
 ## Перенесено частично
 
@@ -57,14 +58,13 @@
 | WorldParticles | `AmbientParticlesFeature` | «Кубы 3D», типы Rain |
 | WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Клавиши создания на месте игрока (`waypointkey`, место `PLAYER`) и удаления последней точки (`waypointremovekey`) готовы ([ADR-0182](../ADR/0182-waypoint-keys.md)). Авто-метки FunTime вне объёма |
 | Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
-| PickUpLogger | `itempickup` | Прямой подбор готов, особый сценарий роста содержимого шалкеров открыт. [ADR-0149](../ADR/0149-local-item-pickups.md) |
+| PickUpLogger | `itempickup` (прямой подбор, рост содержимого шалкеров `shulkers`) | Фильтр «Только донат предметы». [ADR-0149](../ADR/0149-local-item-pickups.md) · [ADR-0215](../ADR/0215-shulker-pickups.md) |
 
 ## Нет в Kuruma
 
 | Rain | Что это | База для переноса |
 | --- | --- | --- |
 | Menu3D | закрытое меню остаётся в мире и гаснет | новая |
-| CustomSky | шейдерное небо: sky, cinematic, nightfall, themed | `SkyColorFeature` |
 | FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
 | CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |

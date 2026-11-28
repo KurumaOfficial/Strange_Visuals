@@ -123,12 +123,36 @@ public final class RuntimeBridge {
         }
     }
 
-    /** Paints the procedural sky over vanilla's sky disc, when a feature sets one. */
+    /** Paints the procedural sky over vanilla's sky disc, when a feature sets one of the sixth style's. */
     public static void drawSkyShader() {
         dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);
-        if (sky != null) {
+        if (sky != null && !sky.replacesSky()) {
             dev.kuruma.render.ProceduralSky.draw(sky.mode(), sky.advance());
         }
+    }
+
+    /**
+     * Paints one of the seventh style's skies instead of vanilla's sky pass, when a feature sets
+     * one (ADR-0211); {@code true} when it was painted and vanilla's pass is to be skipped. The
+     * weather levels are those the world shows, the local weather's included; a fog set by the fog
+     * feature lends the horizon its colour, unless that fog is removed or keeps vanilla's colour.
+     */
+    public static boolean replaceSky(net.minecraft.client.renderer.state.SkyRenderState state) {
+        dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.multiplayer.ClientLevel level = minecraft.level;
+        if (sky == null || !sky.replacesSky() || level == null) {
+            return false;
+        }
+        float partialTick = minecraft.gameRenderer.getMainCamera().getPartialTickTime();
+        OverrideSlots.WeatherLevels weather = VisualWeatherEnvironment.active(level);
+        float thunder = weather == null ? level.getThunderLevel(partialTick) : weather.thunder();
+        OverrideSlots.FogValue fog = override(OverrideSlots.FOG);
+        boolean coloured = fog != null && fog.style6() != OverrideSlots.FogValue.Style6.CLEAR
+            && (fog.style6() == OverrideSlots.FogValue.Style6.NONE || fog.color() >>> 24 != 0);
+        return dev.kuruma.render.Style7Sky.draw(sky.mode(), sky.advance(), state.skyColor, state.sunAngle,
+            1.0f - state.rainBrightness, thunder, coloured ? fog.color() : state.skyColor,
+            coloured ? sky.fogStrength() : 0.0f);
     }
 
     /** The world, the hand and the entity outlines of this frame are on the screen. */

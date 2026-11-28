@@ -813,6 +813,8 @@
   "setting.itempickup.output.option.chat": "Чат",
   "setting.itempickup.output.option.hud": "HUD",
   "setting.itempickup.output.option.both": "Оба",
+  "setting.itempickup.shulkers.name": "Подбор в шалкеры",
+  "setting.itempickup.shulkers.desc": "Сообщать и о предметах, которые сервер положил прямо в шалкер в инвентаре (рост содержимого без подбора с земли)",
   "message.itempickup.collected": "Поднято",
   "feature.usetracker.desc": "Показывать сообщение в локальном чате после еды или питья",
   "message.usetracker.ate": "Вы съели «%s».",
