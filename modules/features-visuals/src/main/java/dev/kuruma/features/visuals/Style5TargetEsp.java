@@ -240,6 +240,15 @@ final class Style5TargetEsp {
         return Math.max((float) scale - (float) levelDistance * 0.1f, size * 0.3f);
     }
 
+    /**
+     * How far the original picture is moved from the middle of the body toward the camera: out of a
+     * body {@code width} wide (its half diagonal and a tenth of a block), never closer than half a block
+     * to the camera, never behind the middle.
+     */
+    static double towardCamera(float width, double cameraDistance) {
+        return Math.max(0.0, Math.min(width * 0.71 + 0.1, cameraDistance - 0.5));
+    }
+
     /** The picture's colour: the accent at 0.85 of the fade, toward red by {@code |sin(hurtTime / 2)|}. */
     static int originalColor(int accent, float shown, int hurtTime) {
         int alpha = (int) (255 * shown * 0.85f);
@@ -276,8 +285,23 @@ final class Style5TargetEsp {
             return;
         }
         float rotation = (float) (Math.sin(now / 1000.0) * 180.0);
+        // The reference draws the picture on the HUD, in front of everything; here it is depth tested, so it is
+        // moved along the line to the camera out of the body it marks, and made smaller by the same share to keep
+        // its size on screen.
+        double toX = eye.x - cx;
+        double toY = eye.y - cy;
+        double toZ = eye.z - cz;
+        double distance = Math.sqrt(toX * toX + toY * toY + toZ * toZ);
+        double lift = towardCamera(target.getBbWidth(), distance);
+        float side = pixels / perBlock;
+        if (lift > 0.0) {
+            cx += toX / distance * lift;
+            cy += toY / distance * lift;
+            cz += toZ / distance * lift;
+            side *= (float) ((distance - lift) / distance);
+        }
         // The HUD turns the picture clockwise for a positive angle; facing the camera that is negative.
-        face(context, camera, cx - eye.x, cy - eye.y, cz - eye.z, -rotation, pixels / perBlock);
+        face(context, camera, cx - eye.x, cy - eye.y, cz - eye.z, -rotation, side);
         quad(context.buffers().getBuffer(type), originalColor(look.accent(), shown, target.hurtTime));
     }
 

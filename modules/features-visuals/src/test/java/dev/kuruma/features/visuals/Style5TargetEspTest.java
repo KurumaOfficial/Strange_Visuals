@@ -172,4 +172,11 @@ final class Style5TargetEspTest {
         assertEquals(0.45f, Style5TargetEsp.hurtFactor(5, 0.5f), EPS);
         assertEquals(0f, Style5TargetEsp.hurtFactor(0, 0.5f), EPS);
     }
+
+    @Test
+    void theOriginalPictureStepsOutOfTheBodyTowardTheCamera() {
+        assertEquals(0.739, Style5TargetEsp.towardCamera(0.9f, 5.0), 1.0e-6);
+        assertEquals(0.5, Style5TargetEsp.towardCamera(0.9f, 1.0), 1.0e-6, "never closer than half a block to the camera");
+        assertEquals(0.0, Style5TargetEsp.towardCamera(0.9f, 0.3), 0.0, "never behind the middle");
+    }
 }
