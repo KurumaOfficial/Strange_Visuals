@@ -10,9 +10,9 @@ import java.util.List;
  * The themes page of the shared menus: the GUI layouts, the HUD layouts, then the palettes, a card
  * 211 by 22 each, 26 apart. Choosing a GUI layout reopens the menu with the state it carries.
  */
-final class ThemesPage {
+public final class ThemesPage {
 
-    static final int CARD_WIDTH = 211;
+    public static final int CARD_WIDTH = 211;
     private static final int STEP = 26;
     private static final int CARD_HEIGHT = 22;
 
@@ -22,7 +22,7 @@ final class ThemesPage {
     private final List<SelectOption> guiStyles;
     private final List<SelectOption> hudStyles;
 
-    ThemesPage(MenuWidgetHost host, GuiThemeContext context, MenuStateCarrier carrier) {
+    public ThemesPage(MenuWidgetHost host, GuiThemeContext context, MenuStateCarrier carrier) {
         this.host = host;
         this.context = context;
         this.carrier = carrier;
@@ -34,7 +34,7 @@ final class ThemesPage {
      * Draws the page at {@code x} with its top at {@code top}, skipping the cards outside
      * {@code clipTop}..{@code clipBottom}; returns the page height.
      */
-    float draw(MenuPaint paint, int x, float top, float clipTop, float clipBottom, double mouseX, double mouseY) {
+    public float draw(MenuPaint paint, int x, float top, float clipTop, float clipBottom, double mouseX, double mouseY) {
         ClientTheme theme = context.theme();
         List<ClientTheme.Choice> choices = theme.choices();
         drawStyles(paint, x, top + 12, "menu_style", guiStyles, context.styles().activeGuiTheme(), clipTop,
@@ -77,7 +77,7 @@ final class ThemesPage {
     }
 
     /** A left press {@code y} units below the page top, inside the cards' column. */
-    void choose(double y) {
+    public void choose(double y) {
         if (y < hudStyleOffset()) {
             int index = choiceIndex(y - 12, guiStyles.size());
             if (index >= 0) {

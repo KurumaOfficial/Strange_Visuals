@@ -16,6 +16,7 @@
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/fonts/inter.ttf`, `inter_bold.ttf` | SOUP `assets/minecraft/fonts/inter.ttf`, `inter_bold.ttf`; гарнитура **Inter** (Rasmus Andersson) | SIL Open Font License 1.1 | Перенесены 2026-11-16 вместе с переписанным `render` (ADR-0009). Атласы глифов строятся из них при запуске; файлов атласов в репозитории больше нет |
 | `modules/render/src/main/resources/assets/kuruma/fonts/inter_medium.ttf` | Strange Legacy `assets/strange/fonts/medium.ttf`; гарнитура **Inter Medium** (The Inter Project Authors) | SIL Open Font License 1.1 | Стиль меню Strange Legacy (ADR-0022), 2026-11-16 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style9_sans.ttf` | Гарнитура **Liberation Sans Regular 2.1.5** (Red Hat, Inc.; цифровые данные © 2010 Google Corporation), файл пакета Debian `fonts-liberation2` без изменений (SHA-256 `4659bc0c…daca7b144`); метрически совместима с Arial — гарнитурой Mio по умолчанию, которую поставлять нельзя | SIL Open Font License 1.1 (`modules/render/src/main/resources/META-INF/licenses/style9-sans-ofl.txt`) | Шрифт меню и HUD стиля 9, ADR-0227, 2026-11-28 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/rubik_medium.ttf` | Strange Visuals 1.6.0 `assets/strange/fonts/rubik-medium.ttf`; гарнитура **Rubik Medium** (The Rubik Project Authors) | SIL Open Font License 1.1 | Стиль HUD Strange Legacy (ADR-0023), 2026-11-16 |
 | `tools/fonts/unbounded_medium.ttf` (исходник атласа, в сборку не входит; лицензия рядом — `tools/fonts/UNBOUNDED_OFL.txt`) | Репозиторий проекта Unbounded (`googlefonts/unbounded`, `fonts/ttf/Unbounded-Medium.ttf`, версия 1.701); гарнитура **Unbounded Medium** (The Unbounded Project Authors) | SIL Open Font License 1.1 | Стиль меню System (ADR-0027), 2026-11-21 |
 | `modules/render/src/main/resources/assets/kuruma/fonts/unbounded_medium_sdf.{png,json}` | Поле расстояний, построенное `tools/fonts/system_sdf_atlas.py` из Unbounded Medium 1.701 (производное от шрифта) | SIL Open Font License 1.1 | Текст стиля System (ADR-0027), 2026-11-21 |
@@ -217,6 +218,7 @@ Mio — чит-клиент; снимок восстановлен декомп�
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
+| Цвета, размеры строк и поведение Click GUI (`UIModule`: `#C794F4` с альфами 130/30/115/90/15, затемнение (32, 13, 48) при 100, текст (225, 225, 225); строка модуля 4 + текст, градиент слева направо, цвет включённого въезжает слева, «+»/«−»), тень текста 0,7 | `_mio_ref/mio-sources/src/main/java/me/mioclient/UIModule.java` и классы оформления в том же снимке, только чтение | Не указаны | Только поведение, формулы и числа; код не переносится. Стиль 9, ADR-0226/0227, 2026-11-28 |
 
 ## FlowerLegit («EasyEnd Flower Client»)
 

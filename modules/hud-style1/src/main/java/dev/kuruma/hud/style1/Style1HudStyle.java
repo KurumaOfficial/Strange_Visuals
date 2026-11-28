@@ -16,12 +16,12 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Shared card elements for four independently registered layouts: style 1, style 5, style 6 and style 7. */
+/** Shared card elements for five independently registered layouts: style 1, style 5, style 6, style 7 and style 9. */
 final class Style1HudStyle implements HudStyle {
 
     enum Layout {
         STYLE1("style1", SurfaceLook.STYLE1), STYLE5("style5", SurfaceLook.STYLE5), STYLE6("style6", SurfaceLook.STYLE6),
-        STYLE7("style7", SurfaceLook.STYLE7);
+        STYLE7("style7", SurfaceLook.STYLE7), STYLE9("style9", SurfaceLook.STYLE9);
 
         final String id;
         /** The layout's own design, for what the shared renderers draw in it. */
@@ -44,7 +44,7 @@ final class Style1HudStyle implements HudStyle {
         this.layout = layout;
         this.unit = new Style6Unit(theme);
         Map<HudElementType<?>, HudRenderer<?>> map = new HashMap<>();
-        // Shared by the four layouts.
+        // Shared by the five layouts.
         put(map, HudElements.GPS, new GpsRenderer(theme, layout.look));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
@@ -110,6 +110,22 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.COOLDOWNS, new Style7CooldownsRenderer(theme));
                 put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.STYLE7, unit));
                 put(map, HudElements.PLAYER_INFO, new Style7PlayerInfoRenderer(theme));
+                put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
+                put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
+                put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));
+                put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
+            }
+            case STYLE9 -> {
+                // Style 9's own look (square flat boxes, lavender, one face) over the shared cards.
+                put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
+                put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
+                put(map, HudElements.POTIONS, new PotionsRenderer(theme, false));
+                put(map, HudElements.ARMOR, new ArmorRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, notices(new NotificationsRenderer(theme)));
+                put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, false));
+                put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
+                put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.SHARED, unit));
+                put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
                 put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
                 put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));

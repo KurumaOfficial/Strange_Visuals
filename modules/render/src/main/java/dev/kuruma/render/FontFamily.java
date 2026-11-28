@@ -31,7 +31,13 @@ public enum FontFamily {
      */
     SF_PRO_REGULAR("sf_pro_display_regular.ttf", true),
     /** SF Pro Display Medium, style 6's face for names and titles, with the same metrics. */
-    SF_PRO_MEDIUM("sf_pro_display_medium.ttf", true);
+    SF_PRO_MEDIUM("sf_pro_display_medium.ttf", true),
+    /**
+     * Liberation Sans Regular (SIL OFL 1.1), style 9's face: metric-compatible with the Arial its
+     * reference sets by default, which cannot be shipped. Style 9 lays text out glyph by glyph
+     * through AWT, so its metrics are style 1's: advances rounded to half a unit, no kerning.
+     */
+    STYLE9_SANS("style9_sans.ttf", true);
 
     private final String file;
     private final boolean style1Metrics;

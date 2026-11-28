@@ -26,7 +26,15 @@ public enum SurfaceLook {
      * white surfaces at 30 of 255 over it, light grey-blue text (236, 236, 240), grey values
      * (128, 128, 128), hairlines of the text at 0.055 and a white accent ({@code paletteFor}).
      */
-    STYLE7(Style7Tones.CLASSIC, 0xFFFFFFFF);
+    STYLE7(Style7Tones.CLASSIC, 0xFFFFFFFF),
+    /**
+     * Style 9's click menu with its default colours (ADR-0227): square boxes, lavender (199, 148,
+     * 244) at the alphas of the reference's UI colours over a deep violet tint, its light grey text
+     * (225, 225, 225) and its lavender theme colour as the accent; text in Liberation Sans, the
+     * metric twin of the reference's Arial.
+     */
+    STYLE9(new Palette(0xE0140E1B, 0x73C794F4, 0x82C794F4, 0xC8140E1B, 0xDC0D0911,
+        0xFFE1E1E1, 0xFFA59DB2, 0x82C794F4, 0xFF00FFFF, true), 0xFFC794F4);
 
     private final Palette fixedPalette;
     private final int fixedAccent;
@@ -45,6 +53,7 @@ public enum SurfaceLook {
             case STYLE5 -> STYLE5;
             case STYLE6 -> STYLE6;
             case STYLE7 -> STYLE7;
+            case STYLE9 -> STYLE9;
         };
     }
 
@@ -72,6 +81,10 @@ public enum SurfaceLook {
     }
 
     public FontFamily font(FontFamily nativeFont) {
+        if (this == STYLE9) {
+            // Style 9 sets all text in one regular face; icon faces stay what they are.
+            return nativeFont == FontFamily.STYLE6_ICONS ? nativeFont : FontFamily.STYLE9_SANS;
+        }
         if (this == STYLE6) {
             // Style 6 sets everything in SF Pro Display: its regular face for regular text, medium otherwise.
             return nativeFont == FontFamily.INTER ? FontFamily.SF_PRO_REGULAR
@@ -119,6 +132,12 @@ public enum SurfaceLook {
                 outline, false);
             return;
         }
+        if (this == STYLE9) {
+            // Style 9's boxes are square; its edge is a one-unit line round the box, as its "Line".
+            Draw.rect(graphics, x, y, width, height, fill);
+            Draw.outline(graphics, x - 0.5f, y - 0.5f, width + 1, height + 1, 0, 0.5f, outline);
+            return;
+        }
         if (this == STYLE6) {
             // Style 6's edge is a half-unit band just outside the box, darker at the top.
             int upper = Argb.mix(outline, 0xFF000000, 0.2f) & 0xFFFFFF | outline & 0xFF000000;
@@ -134,7 +153,10 @@ public enum SurfaceLook {
 
     public void surface(GuiGraphics graphics, float x, float y, float width, float height,
                         float topLeft, float topRight, float bottomRight, float bottomLeft, int fill) {
-        if (this == STYLE6) {
+        if (this == STYLE9) {
+            // Style 9's boxes are square and flat.
+            Draw.rect(graphics, x, y, width, height, fill);
+        } else if (this == STYLE6) {
             // Style 6's surfaces fall from (17, 17, 23) at the top to (13, 13, 17) at the bottom.
             int lower = Argb.mix(fill, 0xFF000000, 0.235f) & 0xFFFFFF | fill & 0xFF000000;
             Draw.shape(graphics, x, y, width, height, topLeft, topRight, bottomRight, bottomLeft,

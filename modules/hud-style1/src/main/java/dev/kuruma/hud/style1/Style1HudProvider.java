@@ -9,7 +9,7 @@ import dev.kuruma.api.hud.HudStyleProvider;
 import dev.kuruma.api.service.ServiceRegistry;
 import java.util.List;
 
-/** Contributes the style 1, style 5, style 6 and style 7 card HUD layouts. */
+/** Contributes the style 1, style 5, style 6, style 7 and style 9 card HUD layouts. */
 public final class Style1HudProvider implements HudStyleProvider {
 
     @Override
@@ -18,7 +18,8 @@ public final class Style1HudProvider implements HudStyleProvider {
         return List.of(new Style1HudStyle(theme, Style1HudStyle.Layout.STYLE1),
             new Style1HudStyle(new Style5Theme(theme), Style1HudStyle.Layout.STYLE5),
             new Style1HudStyle(new NativeDesign(theme, DesignPreset.STYLE6), Style1HudStyle.Layout.STYLE6),
-            new Style1HudStyle(new NativeDesign(theme, DesignPreset.STYLE7), Style1HudStyle.Layout.STYLE7));
+            new Style1HudStyle(new NativeDesign(theme, DesignPreset.STYLE7), Style1HudStyle.Layout.STYLE7),
+            new Style1HudStyle(new NativeDesign(theme, DesignPreset.STYLE9), Style1HudStyle.Layout.STYLE9));
     }
 
     /** The theme with {@code native} as the design when the user keeps the layout's own. */
