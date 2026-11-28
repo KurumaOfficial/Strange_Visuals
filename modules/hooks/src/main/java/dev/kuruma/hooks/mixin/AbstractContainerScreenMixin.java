@@ -25,8 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Container screen hooks: the hovered item's preview (ShulkerPreview), the item highlights under
  * the items the slots draw, and the inventory motion: slot and carried-item scales, the screen
- * growing open and shrinking shut (a close is held until it has), and the light from a clicked
- * slot (ADR-0193).
+ * contents growing open and shrinking shut (a close is held until they have), and the light from
+ * a clicked slot (ADR-0193).
  */
 @Mixin(AbstractContainerScreen.class)
 abstract class AbstractContainerScreenMixin {
@@ -40,25 +40,53 @@ abstract class AbstractContainerScreenMixin {
     @Unique private boolean kuruma$cursorScaled;
     @Unique private boolean kuruma$screenScaled;
     @Unique private boolean kuruma$closeForReal;
+    @Unique private boolean kuruma$scaleStepped;
+    @Unique private float kuruma$scale = 1.0f;
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void kuruma$containerOpening(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
-        float scale = motion == null ? 1.0f : motion.containerScale((Screen) (Object) this);
-        kuruma$screenScaled = scale != 1.0f;
-        if (kuruma$screenScaled) {
-            float centerX = graphics.guiWidth() * 0.5f;
-            float centerY = graphics.guiHeight() * 0.5f;
-            graphics.pose().pushMatrix().translate(centerX, centerY).scale(scale).translate(-centerX, -centerY);
+    // The container's own picture (renderBg, inside renderBackground) and its contents
+    // (renderContents) grow together; the dimmed or blurred screen behind stays whole. Not
+    // render: the recipe-book screens (inventory, crafting, furnaces) draw through their own
+    // render, which calls both of these but not this class's render.
+    @WrapOperation(method = "renderBackground", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V"))
+    private void kuruma$growBackground(AbstractContainerScreen<?> screen, GuiGraphics graphics, float partialTick, int mouseX,
+                                       int mouseY, Operation<Void> original) {
+        boolean scaled = kuruma$pushContainerScale(graphics);
+        original.call(screen, graphics, partialTick, mouseX, mouseY);
+        if (scaled) {
+            graphics.pose().popMatrix();
         }
     }
 
-    @Inject(method = "render", at = @At("RETURN"))
+    @Inject(method = "renderContents", at = @At("HEAD"))
+    private void kuruma$containerOpening(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        kuruma$screenScaled = kuruma$pushContainerScale(graphics);
+    }
+
+    /** Steps the opening once a frame (at whichever of the two comes first) and pushes its scale. */
+    @Unique
+    private boolean kuruma$pushContainerScale(GuiGraphics graphics) {
+        if (!kuruma$scaleStepped) {
+            InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
+            kuruma$scale = motion == null ? 1.0f : motion.containerScale((Screen) (Object) this);
+            kuruma$scaleStepped = true;
+        }
+        if (kuruma$scale == 1.0f) {
+            return false;
+        }
+        float centerX = graphics.guiWidth() * 0.5f;
+        float centerY = graphics.guiHeight() * 0.5f;
+        graphics.pose().pushMatrix().translate(centerX, centerY).scale(kuruma$scale).translate(-centerX, -centerY);
+        return true;
+    }
+
+    @Inject(method = "renderContents", at = @At("RETURN"))
     private void kuruma$containerClosing(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (kuruma$screenScaled) {
             graphics.pose().popMatrix();
             kuruma$screenScaled = false;
         }
+        kuruma$scaleStepped = false;
         InterfaceMotion motion = RuntimeBridge.override(OverrideSlots.INTERFACE_MOTION);
         if (motion != null && motion.containerCloseDone((Screen) (Object) this)) {
             kuruma$closeForReal = true;

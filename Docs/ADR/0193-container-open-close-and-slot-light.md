@@ -28,7 +28,7 @@ Better Animations Strange 2.0 (`anim/Animations`, `ui/Spring`, `mixin/HandledScr
    `containerRemoved` и `slotBurst` (по умолчанию ничего не делают). Состояние — в
    `InventoryItemMotion` (пружина `opening`, удержание закрытия, доля вспышки), новый экран
    начинает раскрытие с нуля.
-3. `AbstractContainerScreenMixin`: масштаб на `render` HEAD/RETURN, удержание `onClose`,
+3. `AbstractContainerScreenMixin`: масштаб на `renderContents` HEAD/RETURN, удержание `onClose`,
    сброс на `removed`, вспышка после `renderSlot`. Закрытие сервером (`setScreen(null)` без
    `onClose`) не анимируется — как у Strange.
 4. Рисование: `Draw.radialGlow` — новый режим `MODE_RADIAL` общего шейдера фигур
@@ -41,6 +41,13 @@ Better Animations Strange 2.0 (`anim/Animations`, `ui/Spring`, `mixin/HandledScr
 Полная сборка зелёная. Игровые кадры — `Docs/evidence/2026-11-28/strange2-port/`.
 
 ## Отступления
+
+- Strange масштабирует в `render` экрана контейнера. Экраны с книгой рецептов (инвентарь,
+  верстак, печи) рисуются своим `render`, который этот метод не вызывает: у Strange они не
+  раскрываются, а удержанное закрытие на них не завершается само — инвентарь закрывается только
+  со второго нажатия (найдено в игре на нашей первой версии с той же точкой). Здесь точка —
+  `renderContents`, общий для всех экранов; предмет на курсоре, книга рецептов и подсказки при
+  этом не масштабируются.
 
 - Ввод мыши во время раскрытия не масштабируется (как у Strange): пока экран не раскрылся,
   клик попадает по месту, где слот будет.
