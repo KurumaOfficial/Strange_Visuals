@@ -3,6 +3,8 @@ package dev.kuruma.hooks.mixin;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.ScreenOverlay;
+import dev.kuruma.api.start.PausePanelHost;
+import dev.kuruma.hooks.gui.PauseCosmetics;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws the screen overlay ({@link OverrideSlots#SCREEN_OVERLAY}) over every screen, last, and
- * leaves out the dimming behind container screens when it is hidden.
+ * Draws the screen overlay ({@link OverrideSlots#SCREEN_OVERLAY}) over every screen, last, leaves out
+ * the dimming behind container screens when it is hidden, and gives a start screen style's pause menu
+ * the cosmetic panel after each layout.
  */
 @Mixin(Screen.class)
 abstract class ScreenMixin {
@@ -24,6 +27,25 @@ abstract class ScreenMixin {
         if ((Object) this instanceof AbstractContainerScreen<?>
             && RuntimeBridge.hideVanillaOverlay(OverlayEffect.CONTAINER_BACKGROUND)) {
             callback.cancel();
+        }
+    }
+
+    @Inject(method = "init(II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init()V",
+        shift = At.Shift.AFTER))
+    private void kuruma$firstLayout(int width, int height, CallbackInfo callback) {
+        kuruma$pausePanel();
+    }
+
+    @Inject(method = "rebuildWidgets", at = @At("TAIL"))
+    private void kuruma$relayout(CallbackInfo callback) {
+        kuruma$pausePanel();
+    }
+
+    /** Hands a start screen style's pause menu the cosmetic panel vanilla's pause menu has. */
+    private void kuruma$pausePanel() {
+        if ((Object) this instanceof PausePanelHost host) {
+            Screen screen = (Screen) (Object) this;
+            PauseCosmetics.attach(host, screen.width, screen.height);
         }
     }
 

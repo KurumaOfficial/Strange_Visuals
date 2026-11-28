@@ -51,6 +51,9 @@ import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.api.runtime.McpIntegration;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.start.StartScreenStyle;
+import dev.kuruma.api.start.StartScreenStyleProvider;
+import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.api.style.StyleService;
 import dev.kuruma.core.client.AttackDispatcher;
@@ -91,6 +94,8 @@ import dev.kuruma.core.hud.HudHost;
 import dev.kuruma.core.localization.ClasspathLocalization;
 import dev.kuruma.core.module.ModuleSource;
 import dev.kuruma.core.service.DefaultServiceRegistry;
+import dev.kuruma.core.start.MinecraftScreenSurface;
+import dev.kuruma.core.start.StartScreenHost;
 import dev.kuruma.core.style.GuiThemeRegistryImpl;
 import dev.kuruma.core.style.StyleServiceImpl;
 import dev.kuruma.core.style.StyleSlot;
@@ -236,6 +241,12 @@ public final class CompositionRoot {
             services.register(Themes.class, themeHost);
             LocalizationService lang = new ClasspathLocalization("/assets/kuruma/lang", "en_us", modules.moduleIds());
             services.register(LocalizationService.class, lang);
+
+            StartScreenHost startScreens = new StartScreenHost(services,
+                new MinecraftScreenSurface(() -> services.require(LocalizationService.class)));
+            registerStartScreens(startScreens, modules);
+            services.register(StartScreens.class, startScreens);
+            config.addSection(startScreens);
 
             registerGuiThemes(guiThemes, modules);
             registerHudStyles(hudStyles, modules, services);
@@ -401,6 +412,21 @@ public final class CompositionRoot {
             }
         }
         LOGGER.info("GUI themes installed: {}", registry.size());
+    }
+
+    /** Registers every start screen style the modules contribute; a broken provider does not stop the others. */
+    private static void registerStartScreens(StartScreenHost host, ModuleSource modules) {
+        for (ModuleSource.Entry<StartScreenStyleProvider> entry
+            : modules.find(StartScreenStyleProvider.class, StartScreenStyleProvider.ENTRYPOINT)) {
+            try {
+                for (StartScreenStyle style : entry.provider().provideStyles()) {
+                    host.register(style);
+                }
+            } catch (RuntimeException e) {
+                LOGGER.error("Module '{}' failed to register its start screen styles", entry.modId(), e);
+            }
+        }
+        LOGGER.info("Start screen styles installed: {}", host.size());
     }
 
     /** Registers every HUD style the modules contribute; a broken provider does not stop the others. */

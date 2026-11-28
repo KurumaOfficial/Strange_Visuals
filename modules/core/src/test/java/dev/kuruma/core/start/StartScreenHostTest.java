@@ -1,0 +1,140 @@
+package dev.kuruma.core.start;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.start.StartScreenContext;
+import dev.kuruma.api.start.StartScreenStyle;
+import dev.kuruma.api.start.StartScreens;
+import dev.kuruma.core.client.OverrideRegistry;
+import dev.kuruma.core.service.DefaultServiceRegistry;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.screens.Screen;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** The start screen choice: vanilla by default, saved and read back, the switch back, and the leave guard. */
+class StartScreenHostTest {
+
+    private final List<String> calls = new ArrayList<>();
+    private final Overrides overrides = new OverrideRegistry();
+    private StartScreenHost host;
+    private int saves;
+
+    @BeforeEach
+    void setUp() {
+        DefaultServiceRegistry services = new DefaultServiceRegistry();
+        services.register(Overrides.class, overrides);
+        host = new StartScreenHost(services, new StartScreenHost.ScreenSurface() {
+            @Override
+            public void show(Screen screen) {
+                calls.add("show");
+            }
+
+            @Override
+            public void showTitle() {
+                calls.add("title");
+            }
+
+            @Override
+            public void leave(Screen from) {
+                calls.add("leave");
+            }
+
+            @Override
+            public void confirmLeave(Screen from, Runnable leave) {
+                calls.add("vanilla question");
+            }
+        });
+        host.listen(() -> saves++);
+        host.register(new Style("style6"));
+        host.register(new Style("style7"));
+    }
+
+    @Test
+    void vanillaIsTheDefaultAndListedFirst() {
+        assertEquals(StartScreens.VANILLA, host.selectedId());
+        assertEquals(List.of("vanilla", "style6", "style7"), host.options().stream().map(option -> option.id()).toList());
+        assertNull(host.titleScreen());
+        assertNull(host.pauseScreen());
+    }
+
+    @Test
+    void anUnknownStyleIsRefused() {
+        host.select("style9");
+        assertEquals(StartScreens.VANILLA, host.selectedId());
+        assertEquals(0, saves);
+        assertThrows(IllegalArgumentException.class, () -> host.register(new Style("style6")));
+        assertThrows(IllegalArgumentException.class, () -> host.register(new Style("vanilla")));
+    }
+
+    @Test
+    void theChoiceAndBackgroundsAreSavedAndRead() {
+        List<String> heard = new ArrayList<>();
+        host.addListener(heard::add);
+        host.select("style7");
+        host.chooseBackground("style6", "fire");
+        assertEquals(List.of("style7"), heard);
+        assertEquals(2, saves);
+        JsonObject block = new JsonObject();
+        host.write(block);
+        assertEquals(JsonParser.parseString("{\"selected\":\"style7\",\"last\":\"style7\",\"backgrounds\":{\"style6\":\"fire\"}}"), block);
+        host.read(JsonParser.parseString("{\"selected\":\"style6\",\"backgrounds\":{\"style6\":\"calma\"}}").getAsJsonObject());
+        assertEquals("style6", host.selectedId());
+        assertEquals("calma", host.background("style6", "cherry"));
+        assertEquals("cherry", host.background("style7", "cherry"));
+        host.read(JsonParser.parseString("{\"selected\":\"style9\"}").getAsJsonObject());
+        assertEquals(StartScreens.VANILLA, host.selectedId());
+    }
+
+    @Test
+    void vanillaAndBackSwitchTheChoiceAndShowTheTitle() {
+        host.select("style7");
+        host.useVanilla();
+        assertEquals(StartScreens.VANILLA, host.selectedId());
+        assertEquals("style.start.style7.name", host.restorableNameKey());
+        host.restore();
+        assertEquals("style7", host.selectedId());
+        assertEquals(List.of("title", "title"), calls);
+    }
+
+    @Test
+    void leavingAsksOnlyWhileTheGuardHolds() {
+        host.leave(null);
+        overrides.set(OverrideSlots.LEAVE_GUARD, () -> false);
+        host.leave(null);
+        overrides.set(OverrideSlots.LEAVE_GUARD, () -> true);
+        host.leave(null);
+        host.select("style6");
+        host.leave(null);
+        assertEquals(List.of("leave", "leave", "vanilla question", "show"), calls);
+    }
+
+    private record Style(String id) implements StartScreenStyle {
+        @Override
+        public String nameKey() {
+            return "style.start." + id + ".name";
+        }
+
+        @Override
+        public Screen titleScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen pauseScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
+            return null;
+        }
+    }
+}

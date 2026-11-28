@@ -19,6 +19,7 @@ import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.api.setting.Settings;
+import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.api.style.StyleService;
 import java.util.List;
 
@@ -86,6 +87,10 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private StyleService styles;
     private final DynamicSelectSetting clientName = settings().unpersisted().when(() -> branding != null)
         .dynamicSelect("clientname", ClientBranding.DEFAULT_ID, () -> branding == null ? List.of() : branding.options());
+    private StartScreens startScreens;
+    /** The main and pause menus: vanilla's or an installed start screen style (ADR-0170). */
+    private final DynamicSelectSetting startScreen = settings().unpersisted().when(() -> startScreens != null)
+        .dynamicSelect("startscreen", StartScreens.VANILLA, () -> startScreens == null ? List.of() : startScreens.options());
     private final EnumSetting<DesignPreset> guiDesign = settings()
         .when(() -> styles != null && styles.activeGuiSupportsDesign())
         .enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE);
@@ -216,6 +221,12 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         styles = services.require(StyleService.class);
         clientName.set(branding.selectedId());
         clientName.addListener(branding::select);
+        startScreens = services.get(StartScreens.class).orElse(null);
+        if (startScreens != null) {
+            startScreen.set(startScreens.selectedId());
+            startScreen.addListener(startScreens::select);
+            startScreens.addListener(startScreen::set);
+        }
     }
 
     @Override

@@ -77,6 +77,20 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** A whole texture in a rounded box, tinted by its colour: pictures with cut corners. */
+    public static final RenderPipeline ROUND_SPRITE = RenderPipeline.builder()
+        .withLocation(id("pipeline/round_sprite"))
+        .withVertexShader(id("core/shape"))
+        .withFragmentShader(id("core/round_sprite"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     /**
      * The style 4 style's panels in its LiquidGlass theme: the screen behind refracted and blurred
      * (style4_glass). Sampler0 is the screen just before the panel ({@link GlassBackdrop}),

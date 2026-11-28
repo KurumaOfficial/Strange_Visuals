@@ -1,0 +1,43 @@
+package dev.kuruma.api.start;
+
+import dev.kuruma.api.setting.SelectOption;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.client.gui.screens.Screen;
+
+/**
+ * The start screens the player chose: one installed {@link StartScreenStyle}, or vanilla's own.
+ * Registered by the composition root; the choice is kept in the client config. Client thread.
+ */
+public interface StartScreens {
+
+    /** The id of the choice that keeps vanilla's screens. */
+    String VANILLA = "vanilla";
+
+    /** Vanilla first, then every installed style; option id is the style id. */
+    List<SelectOption> options();
+
+    /** The chosen id: a style's, or {@link #VANILLA}. */
+    String selectedId();
+
+    /** Chooses {@code id}; an id that is not installed is refused with a warning and changes nothing. */
+    void select(String id);
+
+    /** Hears every change of the choice, with the new id. */
+    void addListener(Consumer<String> listener);
+
+    /** The chosen style's main menu, or {@code null} to keep vanilla's title screen. */
+    Screen titleScreen();
+
+    /** The chosen style's pause menu, or {@code null} to keep vanilla's. */
+    Screen pauseScreen();
+
+    /** The name key of the style vanilla's title screen offers to go back to, or {@code null} if none is installed. */
+    String restorableNameKey();
+
+    /** Chooses again the style used before vanilla, or the first installed one, and shows its main menu. */
+    void restore();
+
+    /** Leaves the world from {@code from}, asking first when the leave guard holds. */
+    void leave(Screen from);
+}

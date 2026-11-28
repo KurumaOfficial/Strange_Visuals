@@ -1,0 +1,4 @@
+accessWidener v2 named
+
+# PvP Safe reads the boss bars on screen; the map is package-private and has no getter.
+accessible field net/minecraft/client/gui/components/BossHealthOverlay events Ljava/util/Map;

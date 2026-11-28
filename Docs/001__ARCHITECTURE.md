@@ -43,11 +43,11 @@
 
 | Модуль | Вид | Содержимое |
 |---|---|---|
-| `api` | `api` | `setting` — настройки; `feature` — функции и `FeatureProvider`; `style` — стили; `service` — `ServiceRegistry`; `runtime` — `KurumaRuntime`; `client` — тик, ввод, меню, `Overrides`/`OverrideSlots`, `ClientTheme`, `VanillaHud`; `hud` — модель HUD (ADR-0010); `gui` — контракты стиля GUI (с оверлеями стиля: `GuiOverlayRenderer`, `ChatBarView`, `ItemPreviewView`, `CosmeticsView`, сервис `GuiOverlays`); `anim` — `Easing`, `ColorCycles`; `client` также `WorldRender`, `PlayerDecorations`, `Cosmetics`, `Jumps`, `TotemPops`, `Sounds`, `Attacks`, `WorldProjection`, `ClientCommands`, `HandTransform`, `CrystalLook` (ADR-0015…0017) |
-| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`); мир — `WorldPipelines`, `WorldTexture` (ADR-0016); общие текстуры частиц и плоские частицы GUI `GuiParticles` (ADR-0019); эффекты на руке `HandEffects` (ADR-0020); общая раскладка полосы переводчика `ChatBarLayout` |
-| `core` | `core` | `CompositionRoot`; `feature` — `FeatureManager`; `style` — `StyleSlot`; `config` — `ConfigService`, `ConfigSection`, выбор имени клиента (ADR-0070); `hud` — `HudHost`, независимые позиции для представлений одного типа (ADR-0071); `gui` — `GuiOverlaysImpl` (оверлеи активного стиля GUI); `client` — тик, ввод, `OverrideRegistry`, `DefaultTheme`, диспетчеры событий и мира; `perf` — `Timings`; `module` — обнаружение модулей |
+| `api` | `api` | `setting` — настройки; `feature` — функции и `FeatureProvider`; `style` — стили; `service` — `ServiceRegistry`; `runtime` — `KurumaRuntime`; `client` — тик, ввод, меню, `Overrides`/`OverrideSlots`, `ClientTheme`, `VanillaHud`; `hud` — модель HUD (ADR-0010); `start` — стартовые экраны (`StartScreenStyle`, `StartScreens`, ADR-0170); `gui` — контракты стиля GUI (с оверлеями стиля: `GuiOverlayRenderer`, `ChatBarView`, `ItemPreviewView`, `CosmeticsView`, сервис `GuiOverlays`); `anim` — `Easing`, `ColorCycles`; `client` также `WorldRender`, `PlayerDecorations`, `Cosmetics`, `Jumps`, `TotemPops`, `Sounds`, `Attacks`, `WorldProjection`, `ClientCommands`, `HandTransform`, `CrystalLook` (ADR-0015…0017) |
+| `render` | `render` | `dev.kuruma.render` — `Draw`, `Fonts`, `GuiTexture`, фигуры SDF, матовые панели, атласы TrueType, пулы элементов (ADR-0009, `007__RENDER.md`); GIF — `GifImage`, `GifPlayer`, текстура кадров `FrameTexture`, скруглённая картинка `Draw.roundSprite` (ADR-0171); мир — `WorldPipelines`, `WorldTexture` (ADR-0016); общие текстуры частиц и плоские частицы GUI `GuiParticles` (ADR-0019); эффекты на руке `HandEffects` (ADR-0020); общая раскладка полосы переводчика `ChatBarLayout` |
+| `core` | `core` | `CompositionRoot`; `feature` — `FeatureManager`; `style` — `StyleSlot`; `config` — `ConfigService`, `ConfigSection`, выбор имени клиента (ADR-0070); `start` — `StartScreenHost`, выбор стартовых экранов (ADR-0170); `hud` — `HudHost`, независимые позиции для представлений одного типа (ADR-0071); `gui` — `GuiOverlaysImpl` (оверлеи активного стиля GUI); `client` — тик, ввод, `OverrideRegistry`, `DefaultTheme`, диспетчеры событий и мира; `perf` — `Timings`; `module` — обнаружение модулей |
 | `hooks` | `hooks` | `RuntimeBridge`; миксины (полный список — `006__RUNTIME.md`, §5); встроенный пакет звуков |
-| `features-client` | `features` | Client и Other без рендера: keybind, language, theme, aspectratio, nofire, nameprotect, hitsounds, handtweaks, fakeplayer |
+| `features-client` | `features` | Client и Other без рендера: keybind, language, theme, aspectratio, nofire, nameprotect, hitsounds, handtweaks, fakeplayer, pvpsafe (ADR-0173) |
 | `features-world` | `features` | fog, time, light, bright, gps |
 | `features-hud` | `features` | функции категории HUD — только данные элементов; не зависит от `render` |
 | `features-visuals` | `features` | мир и частицы (зависит от `render`): blockhighlight, hitboxes, chinahat, halo (ADR-0091), glint (ADR-0092), jumpcircles, targetrender, trails, hitparticles, totemparticles, hitbubbles, ambientparticles, killeffect, endcrystal, trinket (поверх инвентаря, ADR-0019), handsshader (ADR-0020), hitwaves и footprints (ADR-0086); движок частиц `particles/` (ADR-0016) |
@@ -58,6 +58,7 @@
 | `gui-style5` | `gui-style` | стиль меню 5: раскладки `style5` (общий каталог) и `style5_panel` (Linken, ADR-0076, ADR-0079) |
 | `gui-style6` | `gui-style` | стиль меню 6 (`style6`; Pulse): общий экран дока `DockMenuScreen` и строки `DockRows` в `render` (ADR-0081) |
 | `gui-style7` | `gui-style` | стиль меню 7 (`style7`; Rain): экран `Style7MenuScreen` и строки `Style7Rows` в `render`, рисование стиля 7 (`Style7Look`, `Style7Blur`, `Style7Font`) там же (ADR-0083) |
+| `menu-screens` | `menu-style` | стартовые экраны: главное меню, пауза и вопрос перед выходом; стиль 6 с движущимися GIF-фонами и выбором темы (ADR-0170–0172); выбор — общая настройка `theme.startscreen`, ванильные экраны — вариант |
 | `hud-style1` | `hud-style` | раскладки HUD 1, 5, 6 и 7 на общих карточных рендерерах стиля 1 (ADR-0076, ADR-0082, ADR-0084); имя — по базовому стилю (ADR-0085) |
 | `hud-style2` | `hud-style` | раскладки HUD `style2` (ADR-0023), `style8` и `style8_classic` (ADR-0075) |
 | `hud-style4` | `hud-style` | стиль HUD 4 (`style4`; System DLC, ADR-0028) |
@@ -79,8 +80,10 @@
 
 Функции, которым нужен `render` (рисование в мире), живут в `features-visuals`; остальные — по
 категориям, без зависимости от рендера.
-Модулей главного меню пока нет: у SOUP его нет. Вид `menu-style` заведён, чтобы первый стиль
-главного меню добавился так же, как любой другой модуль.
+Стили стартовых экранов (главное меню, пауза, вопрос перед выходом) живут в одном модуле вида
+`menu-style` — `menu-screens`, каждый в своём пакете `styleN` (ADR-0170). Контракт — `api/start`,
+выбор и хранение — `core/start/StartScreenHost`, хуки — `MinecraftMixin`, `TitleScreenMixin`,
+`PauseScreenMixin`, `ScreenMixin`.
 
 ## 4. Как добавить модуль
 

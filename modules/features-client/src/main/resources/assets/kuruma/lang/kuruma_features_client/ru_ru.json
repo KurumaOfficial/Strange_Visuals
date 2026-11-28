@@ -124,6 +124,8 @@
   "feature.theme.name": "Тема",
   "setting.theme.clientname.name": "Название клиента",
   "setting.theme.clientname.desc": "Имя в меню и на водяном знаке",
+  "setting.theme.startscreen.name": "Стартовые экраны",
+  "setting.theme.startscreen.desc": "Главное меню, меню паузы и вопрос перед выходом: ванильные или в стиле",
   "setting.theme.guidesign.name": "Дизайн меню",
   "setting.theme.guidesign.desc": "Панели, шрифты и акцент выбранной раскладки меню",
   "setting.theme.guidesign.option.native": "Как в раскладке",
@@ -874,5 +876,7 @@
   "setting.nofire.style7totem.name": "Отключить анимацию тотема",
   "setting.nofire.style7totem.desc": "Нет тотема на экране при срабатывании",
   "setting.nofire.style7bossbar.name": "Убрать босс бар",
-  "setting.nofire.style7bossbar.desc": "Скрыть полосы боссов"
+  "setting.nofire.style7bossbar.desc": "Скрыть полосы боссов",
+  "feature.pvpsafe.name": "PvP Safe",
+  "feature.pvpsafe.desc": "Спрашивать перед выходом с сервера в режиме PvP"
 }

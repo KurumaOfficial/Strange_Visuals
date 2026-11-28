@@ -32,5 +32,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new PotionTrackerFeature());
         registry.register(new UseTrackerFeature());
         registry.register(new ItemPickupFeature());
+        registry.register(new PvpSafeFeature());
     }
 }

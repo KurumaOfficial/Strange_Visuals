@@ -124,6 +124,8 @@
   "feature.theme.name": "Theme",
   "setting.theme.clientname.name": "Client name",
   "setting.theme.clientname.desc": "Display name used in the menu and on the watermark",
+  "setting.theme.startscreen.name": "Start screens",
+  "setting.theme.startscreen.desc": "Main menu, pause menu and the question before leaving: vanilla's or a style's",
   "setting.theme.guidesign.name": "Menu design",
   "setting.theme.guidesign.desc": "Surface, typography and accent of the active menu layout",
   "setting.theme.guidesign.option.native": "Layout default",
@@ -874,5 +876,7 @@
   "setting.nofire.style7totem.name": "No totem animation",
   "setting.nofire.style7totem.desc": "No totem over the screen when it pops",
   "setting.nofire.style7bossbar.name": "No boss bar",
-  "setting.nofire.style7bossbar.desc": "Hide boss bars"
+  "setting.nofire.style7bossbar.desc": "Hide boss bars",
+  "feature.pvpsafe.name": "PvP Safe",
+  "feature.pvpsafe.desc": "Ask before leaving the server in PvP mode"
 }

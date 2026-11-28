@@ -1,0 +1,17 @@
+{
+  "style.start.style6.name": "Pulse",
+  "startscreen.style6.singleplayer": "Одиночная игра",
+  "startscreen.style6.multiplayer": "Сетевая игра",
+  "startscreen.style6.themes.title": "Выберите тему",
+  "startscreen.style6.themes.note": "Выберите понравившуюся вам тему и нажмите на нее",
+  "startscreen.style6.themes.active": "Активная: ",
+  "startscreen.style6.themes.reset": "Восстановить дефолт",
+  "startscreen.style6.pause.title": "Меню",
+  "startscreen.style6.pause.back": "Вернуться к игре",
+  "startscreen.style6.pause.keys": "Кейбинд менеджер",
+  "startscreen.style6.pause.leave": "Сохранить и выйти",
+  "startscreen.style6.leave.title": "Выход с сервера",
+  "startscreen.style6.leave.question": "Вы уверены что хотите выйти с сервера в режиме PvP?",
+  "startscreen.style6.leave.cancel": "Отмена",
+  "startscreen.style6.leave.confirm": "Выйти"
+}

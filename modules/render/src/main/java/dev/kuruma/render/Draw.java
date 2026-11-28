@@ -286,6 +286,44 @@ public final class Draw {
         }
     }
 
+    /** The current picture of an animated texture stretched over the box, tinted with {@code color}. */
+    public static void sprite(
+        GuiGraphics graphics, FrameTexture texture, float x, float y, float width, float height, int color
+    ) {
+        TextureSetup setup = texture.setup();
+        if (width <= 0 || height <= 0 || color >>> 24 == 0 || setup == null) {
+            return;
+        }
+        TexturedElement element = GuiFrame.TEXTURED.next();
+        element.begin(graphics.pose(), GuiFrame.scissor(graphics), setup, color);
+        element.add(x, y, x + width, y + height, 0, 0, 1, 1);
+        if (element.finish()) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
+    /**
+     * A whole texture stretched over a box with rounded corners, tinted with {@code color}; the
+     * corners are cut with the shapes' anti-aliased edge ({@link GuiPipelines#ROUND_SPRITE}).
+     */
+    public static void roundSprite(
+        GuiGraphics graphics, GuiTexture texture, float x, float y, float width, float height, float radius, int color
+    ) {
+        if (width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        TextureSetup setup = texture.setup();
+        if (setup == null) {
+            roundRect(graphics, x, y, width, height, radius, MISSING);
+            return;
+        }
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.ROUND_SPRITE, setup, graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, color, color, color, color)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** A whole texture over the box with {@code pipeline}, which takes position, texture and colour. */
     static void textureQuad(GuiGraphics graphics, com.mojang.blaze3d.pipeline.RenderPipeline pipeline, TextureSetup setup,
                             float x, float y, float width, float height, int color) {

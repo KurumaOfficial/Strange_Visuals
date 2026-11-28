@@ -4,6 +4,8 @@ import dev.kuruma.api.client.Cosmetics;
 import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.start.StartScreens;
+import dev.kuruma.hooks.RuntimeBridge;
 import dev.kuruma.hooks.gui.PauseCosmeticsLayout;
 import dev.kuruma.hooks.gui.PauseCosmeticsWidget;
 import dev.kuruma.hooks.gui.PauseKeysRow;
@@ -23,8 +25,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Keeps the vanilla pause actions, adds the active GUI style's key manager above the leave button
- * when the style has one, and the active style's cosmetic panel beside them.
+ * Keeps the vanilla pause actions, leaves through the start screen host (which asks first while the
+ * leave guard holds), adds the active GUI style's key manager above the leave button when the style
+ * has one, and the active style's cosmetic panel beside them.
  */
 @Mixin(PauseScreen.class)
 abstract class PauseScreenMixin extends Screen {
@@ -38,8 +41,27 @@ abstract class PauseScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void kuruma$init(CallbackInfo callback) {
+        kuruma$guardLeave();
         kuruma$keys();
         kuruma$cosmetics();
+    }
+
+    /**
+     * Puts a leave button of the same text and place in front of vanilla's, which leaves through the
+     * start screen host: it asks first while the leave guard holds (PvP Safe), then leaves as
+     * vanilla's does.
+     */
+    private void kuruma$guardLeave() {
+        StartScreens start = RuntimeBridge.startScreens();
+        if (!showPauseMenu || start == null || disconnectButton == null) {
+            return;
+        }
+        Button vanilla = disconnectButton;
+        removeWidget(vanilla);
+        disconnectButton = addRenderableWidget(Button.builder(vanilla.getMessage(), button -> {
+            button.active = false;
+            start.leave(this);
+        }).bounds(vanilla.getX(), vanilla.getY(), vanilla.getWidth(), vanilla.getHeight()).build());
     }
 
     private void kuruma$keys() {

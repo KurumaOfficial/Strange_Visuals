@@ -11,6 +11,7 @@ import dev.kuruma.api.client.OverrideSlots.TabView;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.hooks.mixin.ChatScreenAccessor;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -354,6 +355,33 @@ public final class RuntimeBridge {
             return false;
         }
         return KurumaRuntime.services().require(ClientInput.class).pressed(code);
+    }
+
+    /**
+     * The screen to show in place of {@code screen}: the chosen start screen style's main menu for
+     * vanilla's title screen and its pause menu for vanilla's pause menu with buttons (ADR-0170);
+     * otherwise {@code screen} itself.
+     */
+    public static net.minecraft.client.gui.screens.Screen startScreen(net.minecraft.client.gui.screens.Screen screen) {
+        StartScreens start = startScreens();
+        if (start == null || screen == null) {
+            return screen;
+        }
+        net.minecraft.client.gui.screens.Screen replacement = null;
+        if (screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            replacement = start.titleScreen();
+        } else if (screen instanceof net.minecraft.client.gui.screens.PauseScreen pause && pause.showsPauseMenu()) {
+            replacement = start.pauseScreen();
+        }
+        return replacement == null ? screen : replacement;
+    }
+
+    /** The start screen choice, or {@code null} before the runtime is ready. */
+    public static StartScreens startScreens() {
+        if (!KurumaRuntime.isReady()) {
+            return null;
+        }
+        return KurumaRuntime.services().get(StartScreens.class).orElse(null);
     }
 
     /** The value overriding {@code slot}, or {@code null} while vanilla's applies or the runtime is not ready. */

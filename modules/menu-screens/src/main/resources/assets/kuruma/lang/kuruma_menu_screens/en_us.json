@@ -1,0 +1,17 @@
+{
+  "style.start.style6.name": "Pulse",
+  "startscreen.style6.singleplayer": "Singleplayer",
+  "startscreen.style6.multiplayer": "Multiplayer",
+  "startscreen.style6.themes.title": "Choose a theme",
+  "startscreen.style6.themes.note": "Pick the theme you like and click it",
+  "startscreen.style6.themes.active": "Active: ",
+  "startscreen.style6.themes.reset": "Restore default",
+  "startscreen.style6.pause.title": "Menu",
+  "startscreen.style6.pause.back": "Back to Game",
+  "startscreen.style6.pause.keys": "Keybind manager",
+  "startscreen.style6.pause.leave": "Save and Quit",
+  "startscreen.style6.leave.title": "Leaving the server",
+  "startscreen.style6.leave.question": "Are you sure you want to leave the server in PvP mode?",
+  "startscreen.style6.leave.cancel": "Cancel",
+  "startscreen.style6.leave.confirm": "Leave"
+}
