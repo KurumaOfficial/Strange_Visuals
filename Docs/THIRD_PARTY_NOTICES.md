@@ -141,6 +141,10 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/hitbubbles/style6_bubble2.png` | Там же, `assets/pulse/textures/bubble_2.png`, побайтно | Не указаны | Пузырь удара Pulse, вариант «Пузырь 2», ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/style6_particles/star.png`, `circle.png`, `twirl.png`, `flare.png` | Там же, `assets/pulse/textures/particle/{star,circle,twirl,flare}.png`, побайтно | Не указаны | Частицы Pulse (удар, тотем, прыжок), ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style6_jump.png` | Там же, `assets/pulse/textures/jump.png`, побайтно | Не указаны | Круг прыжка Pulse, ADR-0100 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/emotes/rig/default.bobj`, `slim.bobj` | Там же, `assets/pulse/emotes/bobj/{default,slim}.bobj`, побайтно | Не указаны | Риги игрока для эмоций, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/emotes/clips/*.bobj` (14), `emotes/props/*.bobj` (2), `emotes/index.json` | Там же, `assets/pulse/cache/emote_bundle.json`: поля `bobj`, `props[].obj` побайтно; индекс собран из `action`, `duration`, `looping` | Не указаны | Эмоции Pulse; извлекает `tools/emotes/extract_assets.py`, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/textures/emote/icon/*.png` (14), `textures/emote/prop/*.png` (2) | Там же, поля `icon_base64` и `props[].texture`, побайтно (декодирование base64) | Не указаны | Значки колеса и текстуры реквизита, ADR-0183 |
+| `modules/features-visuals/src/main/resources/assets/kuruma/sounds/emote/{mog,nowkie}.ogg` | Там же, поле `audio_base64` (MP3), перекодировано ffmpeg в Ogg Vorbis `-q:a 8` | Не указаны | Музыка двух эмоций, ADR-0183 |
 
 ## Rain Visuals
 

@@ -36,6 +36,19 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** Ring sectors and discs of a selection wheel, see {@link Wheel}. */
+    public static final RenderPipeline WHEEL = RenderPipeline.builder()
+        .withLocation(id("pipeline/wheel"))
+        .withVertexShader(id("core/wheel"))
+        .withFragmentShader(id("core/wheel"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(WheelElement.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     /** Rounded boxes showing the blurred scene behind them, sampled from {@link Backdrop}. */
     public static final RenderPipeline FROSTED = RenderPipeline.builder()
         .withLocation(id("pipeline/frosted"))
