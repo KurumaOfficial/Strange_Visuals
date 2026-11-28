@@ -118,6 +118,14 @@ public abstract class GameRendererMixin {
         RuntimeBridge.afterHand();
     }
 
+    /** Once the world, the hand and the entity outlines are on the screen, before the GUI. */
+    @Inject(method = "render", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/LevelRenderer;doEntityOutline()V", shift = At.Shift.AFTER))
+    private void kuruma$worldFinished(net.minecraft.client.DeltaTracker deltaTracker, boolean advanceGameTime,
+                                      CallbackInfo callbackInfo) {
+        RuntimeBridge.worldFinished();
+    }
+
     /** Hands the world a view matrix swayed by the view sway, if one is set (SmoothCamera). */
     @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V"))

@@ -142,6 +142,28 @@ SOFTWARE.
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/style6_particles/star.png`, `circle.png`, `twirl.png`, `flare.png` | Там же, `assets/pulse/textures/particle/{star,circle,twirl,flare}.png`, побайтно | Не указаны | Частицы Pulse (удар, тотем, прыжок), ADR-0100 |
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/jumpcircles/style6_jump.png` | Там же, `assets/pulse/textures/jump.png`, побайтно | Не указаны | Круг прыжка Pulse, ADR-0100 |
 
+### Шейдеры руки и неба Pulse
+
+Решение владельца 2026-11-28 ([ADR-0180](ADR/0180-style6-shader-sources.md)): шейдеры берутся
+как есть, изменены только комментарии; вывод совпадает с эталоном побитно
+(`tools/verify/style6_shader_port_check.py`). Риск по правам принят владельцем.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_silhouette.vsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette.vsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Вершинный шейдер узора руки, ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_nebula.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette_nebula.fsh`, код без изменений, правлены комментарии | Не указаны; первоисточник не установлен | Решение владельца 2026-11-28. Узор «Небула», ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_stars.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette_starfield.fsh`, код без изменений, правлены комментарии | Не указаны. Объёмный цикл — Star Nest (Pablo Roman Andrioli, Shadertoy `XlfGRj`, MIT); функция `field`, поперечное движение и облака — неназванная производная, автор и лицензия не установлены | Решение владельца 2026-11-28. Узор «Звёзды», ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_web.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette_cobweb.fsh`, код без изменений, правлены комментарии | Не указаны; первоисточник не установлен | Решение владельца 2026-11-28. Узор «Паутина», ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_plasma.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette_plasma.fsh`, код без изменений, правлены комментарии | Не указаны; первоисточник не установлен | Решение владельца 2026-11-28. Узор «Плазма», ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_solid.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette_solid.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. След руки, ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_mask.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/core/hand_silhouette_mask.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Маска обводки руки, ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_hand_outline.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/hand_outline.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Обводка руки, ADR-0178 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/skybox.fsh`, код без изменений, правлены комментарии | Не указаны. Режим BlackHole — по комментарию файла перенос `BlackHole_AccretionDisc_Stars` из шейдерпака iterationT 3.2.0, лицензия iterationT не установлена; режимы 0–5 — первоисточник не установлен | Решение владельца 2026-11-28. Шейдер неба, семь режимов, ADR-0179 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_bright.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_bright.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_down.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_downsample.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_up.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_upsample.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style6_sky_composite.fsh` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders/post/bh_bloom_composite.fsh`, код без изменений, правлены комментарии | Не указаны (снимок Pulse) | Решение владельца 2026-11-28. Свечение BlackHole, ADR-0179 |
+
 ## Rain Visuals
 
 В `fabric.mod.json` снимка Rain указана лицензия CC0-1.0; по правилу проекта берутся поведение и

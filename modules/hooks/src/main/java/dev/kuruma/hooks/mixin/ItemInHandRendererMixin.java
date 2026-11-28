@@ -30,6 +30,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * ({@code applyItemArmTransform}, the fifth call) and then, for whacking items, swings it
  * ({@code swingArm}, the third call). A replacing swing takes both places, as the reference's did.
  *
+ * <p>Around each first-person item the layers of {@link OverrideSlots#HAND_ITEM_LAYERS} are drawn, with
+ * the item's own pose and collector; they may leave vanilla's item out.
+ *
  * <p>When a hand pass listener asks for split hands ({@link dev.kuruma.api.client.HandPass}), each
  * hand is drawn to the screen as soon as it is submitted and reported, before the next one.
  */
@@ -113,7 +116,16 @@ abstract class ItemInHandRendererMixin {
             // Both item paths go directly to the end of vanilla's per-hand pose scope after this draw.
             transform.itemPose(pose, hand, stack, arm, entity.getUseItem());
         }
-        original.call(renderer, entity, stack, context, pose, collector, light);
+        dev.kuruma.api.client.HandItemLayers layers = RuntimeBridge.override(OverrideSlots.HAND_ITEM_LAYERS);
+        if (layers == null) {
+            original.call(renderer, entity, stack, context, pose, collector, light);
+            return;
+        }
+        layers.beforeItem(entity, stack, context, pose, collector, hand);
+        if (layers.drawsItem()) {
+            original.call(renderer, entity, stack, context, pose, collector, light);
+        }
+        layers.afterItem(entity, stack, context, pose, collector, hand);
     }
 
     /** Takes out the hands' lag behind the view's pitch (ordinal 0) and yaw (ordinal 1) when hidden. */

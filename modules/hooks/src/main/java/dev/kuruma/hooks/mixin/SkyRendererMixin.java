@@ -18,4 +18,10 @@ abstract class SkyRendererMixin {
         WeatherLevels weather = VisualWeatherEnvironment.active(level);
         return weather == null ? vanilla.call(level, partialTick) : weather.rain();
     }
+
+    /** Paints a procedural sky over the sky disc just drawn, if one is set (SkyColor). */
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderSkyDisc", at = @At("TAIL"))
+    private void kuruma$skyShader(int color, org.spongepowered.asm.mixin.injection.callback.CallbackInfo callbackInfo) {
+        dev.kuruma.hooks.RuntimeBridge.drawSkyShader();
+    }
 }

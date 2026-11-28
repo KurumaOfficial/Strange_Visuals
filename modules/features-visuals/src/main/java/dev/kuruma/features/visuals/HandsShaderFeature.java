@@ -36,7 +36,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     private final long start = System.nanoTime();
 
-    public enum Variant { STYLE1, STYLE2, STYLE4 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
 
     /** Style 2's modes: its glass, or a shader theme. */
     /** Style 2's glass, its shader theme, or its theme per held item ("Custom Shader"). */
@@ -46,6 +46,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final BooleanSupplier style4 = () -> variant.value() == Variant.STYLE4;
+    private final BooleanSupplier style6 = () -> variant.value() == Variant.STYLE6;
     private final GroupSetting mode = settings().when(style1).group("mode");
     private final EnumSetting<Shader> main = settings().in(mode).enumValue("mainshader", Shader.class, Shader.GLASS);
     private final BooleanSetting dual = settings().in(mode).bool("dualshadermode", true);
@@ -187,6 +188,42 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
         .floating("style4speed", 0.5f, 0.1f, 2f, 1);
     private final FloatSetting style4Position = settings().in(style4Group).when(() -> style4Solid.getAsBoolean() && !style4Animate.get())
         .floating("style4position", 0f, 0f, 1f, 2);
+    // The sixth style's pattern, outline and trail on the held item (ADR-0178), with its defaults.
+    private final GroupSetting style6Group = settings().when(style6).group("style6");
+    private final BooleanSetting style6Pattern = settings().in(style6Group).bool("style6pattern", false);
+    private final BooleanSetting style6Outline = settings().in(style6Group).bool("style6outline", false);
+    private final EnumSetting<dev.kuruma.render.HandSilhouettes.Pattern> style6PatternType = settings().in(style6Group)
+        .when(style6Pattern::get).enumValue("style6patterntype", dev.kuruma.render.HandSilhouettes.Pattern.class,
+            dev.kuruma.render.HandSilhouettes.Pattern.NEBULA);
+    private final BooleanSetting style6Trail = settings().in(style6Group).bool("style6trail", false);
+    private final FloatSetting style6TrailLength = settings().in(style6Group).when(style6Trail::get)
+        .steppedFloat("style6traillength", 0.9f, 0.5f, 0.97f, 0.01f);
+    private final FloatSetting style6TrailDensity = settings().in(style6Group).when(style6Trail::get)
+        .steppedFloat("style6traildensity", 0.8f, 0.1f, 2.0f, 0.05f);
+    private final FloatSetting style6Speed = settings().in(style6Group).when(style6Pattern::get)
+        .steppedFloat("style6speed", 1.0f, 0.1f, 3.0f, 0.1f);
+    private final FloatSetting style6Opacity = settings().in(style6Group).when(style6Pattern::get)
+        .steppedFloat("style6opacity", 0.5f, 0.1f, 1.0f, 0.05f);
+    private final BooleanSetting style6PatternOnly = settings().in(style6Group).when(style6Pattern::get)
+        .bool("style6patternonly", false);
+    private final BooleanSupplier style6Colored = () -> style6Pattern.get() || style6Outline.get() || style6Trail.get();
+    private final BooleanSetting style6ClientColor = settings().in(style6Group).when(style6Colored)
+        .bool("style6clientcolor", true);
+    private final ColorSetting style6Color = settings().in(style6Group)
+        .when(() -> style6Colored.getAsBoolean() && !style6ClientColor.get()).color("style6color", 0xFFFFFFFF);
+    private final Style6HandLayers style6Layers = new Style6HandLayers(
+        () -> style6.getAsBoolean() && !EffectLimits.of(this.overrides).skipHandShaders(), this::style6Rgb, new Style6HandLayers.Look() {
+            @Override public boolean pattern() { return style6Pattern.get(); }
+            @Override public boolean outline() { return style6Outline.get(); }
+            @Override public boolean trail() { return style6Trail.get(); }
+            @Override public dev.kuruma.render.HandSilhouettes.Pattern patternType() { return style6PatternType.value(); }
+            @Override public float speed() { return style6Speed.get(); }
+            @Override public float opacity() { return style6Opacity.get(); }
+            @Override public boolean patternOnly() { return style6PatternOnly.get(); }
+            @Override public float trailLength() { return style6TrailLength.get(); }
+            @Override public float trailDensity() { return style6TrailDensity.get(); }
+        });
+    private dev.kuruma.api.client.ClientTheme theme;
     private boolean style4Hand;
     private boolean style2Hand;
     /** This frame paints each hand on its own: their items have different themes. */
@@ -224,13 +261,24 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     public void onEnable(ServiceRegistry services) {
         pass = services.require(HandPass.class);
         overrides = services.require(Overrides.class);
+        theme = services.require(dev.kuruma.api.client.ClientTheme.class);
         pass.add(this);
+        overrides.set(dev.kuruma.api.client.OverrideSlots.HAND_ITEM_LAYERS, style6Layers);
+    }
+
+    /** The sixth style's colour: the client's accent or the chosen colour, RGB. */
+    private int style6Rgb() {
+        int argb = style6ClientColor.get() && theme != null ? theme.accent() : style6Color.get();
+        return argb & 0xFFFFFF;
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
         if (pass != null) {
             pass.remove(this);
+        }
+        if (overrides != null) {
+            overrides.clear(dev.kuruma.api.client.OverrideSlots.HAND_ITEM_LAYERS);
         }
     }
 
@@ -243,6 +291,10 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     @Override
     public void beforeHand() {
+        if (style6.getAsBoolean()) {
+            style6Layers.beginFrame();
+            return;
+        }
         if (style4.getAsBoolean()) {
             var player = Minecraft.getInstance().player;
             style4Hand = handDrawn() && !EffectLimits.of(overrides).skipHandShaders()
@@ -271,6 +323,9 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     @Override
     public void afterHand() {
+        if (style6.getAsBoolean()) {
+            return;
+        }
         if (style2.getAsBoolean()) {
             if (style2Hand) {
                 style2Hand = false;

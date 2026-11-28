@@ -2,6 +2,7 @@ package dev.kuruma.features.world;
 
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.SkyShader;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
@@ -11,9 +12,13 @@ import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 
 /**
- * Moves the sky and the fog that blends into it towards a chosen colour.
+ * Moves the sky and the fog that blends into it towards a chosen colour; and, with any preset, can
+ * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179).
  */
 public final class SkyColorFeature extends Feature {
+
+    /** The sixth style's skies, in its order: the index is the sky shader's mode. */
+    public enum SkyShaderMode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE }
 
     /** Style 2's presets and style 5's alpha-driven mode. */
     public enum Preset {
@@ -34,6 +39,23 @@ public final class SkyColorFeature extends Feature {
     private final BooleanSetting weather = settings().when(() -> preset.value() != Preset.STYLE5).bool("weather", false);
     private final ColorSetting style5Color = settings().when(() -> preset.value() == Preset.STYLE5)
         .color("style5color", 0xB4783CC8);
+    private final BooleanSetting skyShader = settings().bool("skyshader", false);
+    private final EnumSetting<SkyShaderMode> skyShaderMode = settings().when(skyShader::get)
+        .enumValue("skyshadermode", SkyShaderMode.class, SkyShaderMode.NEBULA);
+    private final FloatSetting skyShaderSpeed = settings().when(skyShader::get)
+        .steppedFloat("skyshaderspeed", 1.0f, 0.0f, 5.0f, 0.05f);
+    private final SkyShaderClock clock = new SkyShaderClock();
+    private final SkyShader sky = new SkyShader() {
+        @Override
+        public int mode() {
+            return skyShaderMode.value().ordinal();
+        }
+
+        @Override
+        public float advance() {
+            return clock.advance(System.currentTimeMillis(), skyShaderSpeed.get());
+        }
+    };
     private Overrides overrides;
 
     public SkyColorFeature() {
@@ -43,6 +65,7 @@ public final class SkyColorFeature extends Feature {
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
+        clock.restart();
         apply();
     }
 
@@ -55,6 +78,7 @@ public final class SkyColorFeature extends Feature {
     public void onDisable(ServiceRegistry services) {
         if (overrides != null) {
             overrides.clear(OverrideSlots.SKY_COLOR);
+            overrides.clear(OverrideSlots.SKY_SHADER);
         }
         overrides = null;
     }
@@ -62,6 +86,13 @@ public final class SkyColorFeature extends Feature {
     private void apply() {
         if (overrides == null) {
             return;
+        }
+        if (skyShader.get()) {
+            if (overrides.get(OverrideSlots.SKY_SHADER) != sky) {
+                overrides.set(OverrideSlots.SKY_SHADER, sky);
+            }
+        } else if (overrides.get(OverrideSlots.SKY_SHADER) != null) {
+            overrides.clear(OverrideSlots.SKY_SHADER);
         }
         Preset mode = preset.value();
         int rgb;

@@ -18,6 +18,8 @@ public final class OverrideSlots {
         new OverrideSlot<>("visual_weather", WeatherLevels.class);
     /** The sky's colour blended towards a chosen one (SkyColor). */
     public static final OverrideSlot<SkyColorValue> SKY_COLOR = new OverrideSlot<>("sky_color", SkyColorValue.class);
+    /** A procedural sky over vanilla's sky disc (SkyColor). */
+    public static final OverrideSlot<SkyShader> SKY_SHADER = new OverrideSlot<>("sky_shader", SkyShader.class);
     /**
      * Dropped items lie flat instead of floating and turning, at this scale (ItemPhysics); in the
      * air they spin flat.
@@ -112,6 +114,10 @@ public final class OverrideSlots {
     /** Names shown as something else in every text: the player's and, optionally, others. */
     /** How the first-person hands are held and swung (HandTweaks). */
     public static final OverrideSlot<HandTransform> HAND_TRANSFORM = new OverrideSlot<>("hand_transform", HandTransform.class);
+
+    /** What is drawn with the first-person item: a pattern over it, its outline and its trail (HandsShader). */
+    public static final OverrideSlot<HandItemLayers> HAND_ITEM_LAYERS =
+        new OverrideSlot<>("hand_item_layers", HandItemLayers.class);
 
     /** How end crystals are drawn (EndCrystal). */
     public static final OverrideSlot<CrystalLook> CRYSTAL_LOOK = new OverrideSlot<>("crystal_look", CrystalLook.class);
