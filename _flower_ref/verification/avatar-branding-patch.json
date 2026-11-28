@@ -1,0 +1,17 @@
+{
+  "source": "C:\\WhiteLord\\IntelLab\\projects\\flower-offline-1.21.11\\native\\client-offline.dll",
+  "original_sha256": "15d2f9c89f33e407c57b44d9767993fcf73c74693cecf4c41046d64e491f5f01",
+  "output": "C:\\WhiteLord\\IntelLab\\projects\\flower-easyend-1.21.11\\native\\client-offline.dll",
+  "sha256": "3a5e4f61882e304e7f7a3ee716092c67c523363d6c356b557e9ca8d008cdfc55",
+  "watermark": "Crack by EasyEnd",
+  "watermark_block_rva": "0xa1a49",
+  "watermark_resume_rva": "0xa1aa2",
+  "watermark_label_rva": "0x4a9e76",
+  "watermark_cache_rva": "0x4ac108",
+  "text_sha256": "22bc611bc66a6d5cf03d6278d002450b9376156d3f552735106d2a17d7bd5e27",
+  "profile_unchanged": "FlowerPlayer",
+  "avatar_tooltip": "EasyEnd",
+  "avatar_copy_rva": "0x179db",
+  "avatar_string_rva": "0x4a9e88",
+  "account_profile_data_unchanged": true
+}

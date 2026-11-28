@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ru.pulse.mixin",
+  "plugin": "ru.pulse.mixin.PulseMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChunkRendererRegionMixin",
+    "ModelCommandRendererMixin",
+    "ModelPartMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "verified_utc": "2026-11-19T14:06:16.071116+00:00",
+  "minecraft": "1.21.11",
+  "fabric_loader": "0.19.3",
+  "game_pid": 21392,
+  "java_version": "21.0.11",
+  "java_source": "Separately installed system Java, not the launcher JRE.",
+  "relocation_test": {
+    "folder_has_spaces": true,
+    "folder_has_cyrillic": true,
+    "java_argument_file_ascii_only": true,
+    "classpath_and_assets_relative": true,
+    "tlauncher_on_path": false,
+    "appdata_isolated": true,
+    "hkcu_isolated": true,
+    "browser_disabled_for_test": true
+  },
+  "startup_exit_code": 0,
+  "native_markers": [
+    "renderer initialized (manual=1)",
+    "JNI init OK",
+    "overlay mode: in-frame"
+  ],
+  "asset_objects": 4591,
+  "verified_asset_bytes": 448631426,
+  "app_local_vc_runtime_files": [
+    "msvcp140.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll"
+  ],
+  "java_bundled": false,
+  "python_or_gradle_required_to_play": false,
+  "tested_on_separate_physical_pc": false,
+  "tested_in_clean_virtual_machine": false
+}

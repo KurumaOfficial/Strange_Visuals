@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ru.pulse.mixin",
+  "plugin": "ru.pulse.mixin.PulseMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "PreferredGraphicsApiMixin",
+    "render.frame.GameRendererFrameMixin",
+    "render.frame.LevelRendererFrameMixin",
+    "render.frame.MinecraftFrameMixin",
+    "render.frame.GuiFrameMixin",
+    "render.frame.PanoramaFrameMixin",
+    "render.access.FrontendGpuDeviceAccessor",
+    "render.access.GuiRendererAccessor",
+    "render.access.GameRendererFrameAccessor",
+    "render.access.FeatureRenderDispatcherAccessor",
+    "render.access.PreparedFrameAccessor",
+    "render.access.RenderSystemAccessor",
+    "render.access.RenderTypeAccessor",
+    "render.access.RenderSetupAccessor",
+    "render.access.TextureBindingAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

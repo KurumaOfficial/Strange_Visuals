@@ -1,0 +1,36 @@
+{
+  "verified_utc": "2026-11-19T14:57:36.261465+00:00",
+  "avatar_tooltip": "EasyEnd",
+  "replacement_scope": "Only the local display string in the avatar tooltip; account data unchanged.",
+  "source_string_is_msvc_sso": true,
+  "source_string_rva": "0x4a9e88",
+  "copy_constructor_call_preserved": true,
+  "pe_checksum_verified": true,
+  "text_integrity_stamp_verified": true,
+  "identical_core_in_dll_and_portable": true,
+  "core_sha256": "3a5e4f61882e304e7f7a3ee716092c67c523363d6c356b557e9ca8d008cdfc55",
+  "dll_sha256": "80f984d62470dfb450607ce0f5553daf35458b5434cbd54de76fa432262231d3",
+  "bootstrap_text_unchanged": true,
+  "dll_test": {
+    "pid": 25232,
+    "mods_empty": true,
+    "load_accepted": true,
+    "native_markers": [
+      "renderer initialized (manual=1)",
+      "JNI init OK",
+      "overlay mode: in-frame"
+    ]
+  },
+  "portable_test": {
+    "pid": 23176,
+    "state": "running",
+    "java_version": "21.0.11",
+    "native_markers": [
+      "renderer initialized (manual=1)",
+      "JNI init OK",
+      "overlay mode: in-frame"
+    ]
+  },
+  "visual_tooltip_confirmation": "User confirmed EasyEnd in both DLL and portable test windows.",
+  "visual_tooltip_confirmed": true
+}

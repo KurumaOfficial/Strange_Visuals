@@ -1,0 +1,21 @@
+﻿[
+    {
+        "case":  "JAVA_HOME",
+        "version":  "21.0.11",
+        "executable":  "C:\\Program Files\\Java\\jdk-21.0.11\\bin\\java.exe"
+    },
+    {
+        "case":  "Java 25 in JAVA_HOME, Java 21 on PATH",
+        "version":  "21.0.11",
+        "executable":  "C:\\Program Files\\Java\\jdk-21.0.11\\bin\\java.exe"
+    },
+    {
+        "case":  "Explicit Java 25 rejected",
+        "passed":  true
+    },
+    {
+        "case":  "No Java on PATH or in JAVA_HOME",
+        "version":  "21.0.11",
+        "executable":  "C:\\Program Files\\Java\\jdk-21.0.11\\bin\\java.exe"
+    }
+]

@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ru.pulse.mixin",
+  "plugin": "ru.pulse.mixin.PulseMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EntityMixin",
+    "LevelExtractorMixin",
+    "WorldRendererMixin",
+    "accessor.RenderLayerAccessor",
+    "accessor.WorldRendererEntityOutlineAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

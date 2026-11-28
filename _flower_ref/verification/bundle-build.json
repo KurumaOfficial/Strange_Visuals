@@ -1,0 +1,25 @@
+{
+  "asset_index": "29",
+  "asset_index_sha256": "2564a27a7cead80ab5adae9002714c5deba49a7d35a7791d88b793ea53212115",
+  "logical_assets": 4591,
+  "unique_objects": 4591,
+  "sha1_verified_objects": 4591,
+  "verified_asset_bytes": 448631426,
+  "classpath_entries": 85,
+  "native_runtime": [
+    {
+      "path": "native/msvcp140.dll",
+      "sha256": "1e57a6df9e3742e31a1c6d9bff81ebeeae8a7de3b45a26e5079d5e1cce54cd98"
+    },
+    {
+      "path": "native/vcruntime140.dll",
+      "sha256": "a06c9ea4f815dac75d2c99684d433fbfc782010fae887837a03f085a29a217e8"
+    },
+    {
+      "path": "native/vcruntime140_1.dll",
+      "sha256": "6d3a6cde6fc4d3c79aabf785c04d2736a3e2fd9b0366c9b741f054a13ecd939e"
+    }
+  ],
+  "java_bundled": false,
+  "external_launcher_required": false
+}

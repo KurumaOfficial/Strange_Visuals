@@ -1,0 +1,2 @@
+{"schemaVersion":1,"id":"flower_easyend","version":"1.1.0","name":"EasyEnd Flower Client","environment":"client","entrypoints":{"client":["local.flower.offline.NativeClient"]},"mixins":["flower-offline.mixins.json"],"depends":{"fabricloader":">=0.19.3","minecraft":"1.21.11","java":">=21"}}
+

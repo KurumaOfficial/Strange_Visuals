@@ -1,0 +1,6 @@
+classTweaker	v1	official
+# Pulse: GL-бэкенд renderpearl для сырого GL (дизайн 10, D4; ru.pulse.render.gpu.gl.GlAccess).
+# В 26.3 эти классы package-private; RenderSystem.getDevice()/createCommandEncoder() отдают обёртки
+# FrontendGpuDevice/FrontendCommandEncoder, GL-объекты лежат за ними.
+accessible	class	com/mojang/renderpearl/backend/opengl/GlDevice
+accessible	class	com/mojang/renderpearl/backend/opengl/GlCommandEncoder

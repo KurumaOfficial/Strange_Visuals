@@ -1,0 +1,53 @@
+{
+  "kill.sever": {
+    "sounds": ["pulse:kill/sever"]
+  },
+  "kill.prison_open": {
+    "sounds": ["pulse:kill/prison_open"]
+  },
+  "kill.prison_close": {
+    "sounds": ["pulse:kill/prison_close"]
+  },
+  "kill.shahed_left": {
+    "sounds": ["pulse:kill/shahed_left"]
+  },
+  "kill.shahed_right": {
+    "sounds": ["pulse:kill/shahed_right"]
+  },
+  "weather.rain": {
+    "sounds": [{"name": "pulse:weather/rain", "stream": true}]
+  },
+  "weather.rain_inside": {
+    "sounds": [{"name": "pulse:weather/rain_inside", "stream": true}]
+  },
+  "weather.storm": {
+    "sounds": [{"name": "pulse:weather/storm", "stream": true}]
+  },
+  "weather.snow": {
+    "sounds": [{"name": "pulse:weather/snow", "stream": true}]
+  },
+  "weather.blizzard": {
+    "sounds": [{"name": "pulse:weather/blizzard", "stream": true}]
+  },
+  "weather.blizzard_inside": {
+    "sounds": [{"name": "pulse:weather/blizzard_inside", "stream": true}]
+  },
+  "weather.halloween": {
+    "sounds": [{"name": "pulse:weather/halloween", "stream": true}]
+  },
+  "weather.autumn": {
+    "sounds": [{"name": "pulse:weather/autumn", "stream": true}]
+  },
+  "weather.leaves": {
+    "sounds": ["pulse:weather/leaves1", "pulse:weather/leaves2"]
+  },
+  "weather.gust": {
+    "sounds": ["pulse:weather/gust1", "pulse:weather/gust2", "pulse:weather/gust3"]
+  },
+  "weather.bell": {
+    "sounds": ["pulse:weather/bell"]
+  },
+  "weather.moan": {
+    "sounds": ["pulse:weather/moan1", "pulse:weather/moan2"]
+  }
+}

@@ -1,0 +1,3 @@
+{"required":true,"package":"local.flower.offline.mixin","compatibilityLevel":"JAVA_21","client":["ClientReadyMixin","WindowTitleMixin"],"injectors":{"defaultRequire":1}}
+
+
