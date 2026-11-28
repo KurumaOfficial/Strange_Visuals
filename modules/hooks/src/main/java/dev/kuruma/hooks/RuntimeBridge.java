@@ -110,6 +110,7 @@ public final class RuntimeBridge {
     public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
         if (KurumaRuntime.isReady()) {
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
+            dev.kuruma.render.ProceduralSky.worldProjection(projection);
             var rings = override(OverrideSlots.TARGET_RINGS);
             if (rings != null) {
                 rings.beginFrame();
@@ -119,6 +120,22 @@ public final class RuntimeBridge {
             dev.kuruma.render.PlayerBoneEffect.worldFrame(true);
             KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
                 .frame(view, projection, net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position());
+        }
+    }
+
+    /** Paints the procedural sky over vanilla's sky disc, when a feature sets one. */
+    public static void drawSkyShader() {
+        dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);
+        if (sky != null) {
+            dev.kuruma.render.ProceduralSky.draw(sky.mode(), sky.advance());
+        }
+    }
+
+    /** The world, the hand and the entity outlines of this frame are on the screen. */
+    public static void worldFinished() {
+        dev.kuruma.api.client.HandItemLayers layers = override(OverrideSlots.HAND_ITEM_LAYERS);
+        if (layers != null) {
+            layers.worldFinished();
         }
     }
 

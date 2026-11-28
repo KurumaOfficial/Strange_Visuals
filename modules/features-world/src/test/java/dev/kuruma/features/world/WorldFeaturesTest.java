@@ -185,6 +185,47 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void skyShaderIsItsOwnSwitchWithSevenModesAndASpeed() {
+        SkyColorFeature sky = new SkyColorFeature();
+        Setting<Boolean> shader = setting(sky, "skyshader");
+        Setting<SkyColorFeature.SkyShaderMode> mode = setting(sky, "skyshadermode");
+        Setting<Float> speed = setting(sky, "skyshaderspeed");
+        assertFalse(shader.value());
+        assertFalse(mode.isVisible());
+        assertFalse(speed.isVisible());
+        assertEquals(1.0f, speed.value());
+        assertEquals(SkyColorFeature.SkyShaderMode.NEBULA, mode.value());
+        assertEquals(java.util.List.of("NEBULA", "AURORA", "GALAXY", "SUNSET", "LAVA", "COSMOS", "BLACK_HOLE"),
+            java.util.Arrays.stream(SkyColorFeature.SkyShaderMode.values()).map(Enum::name).toList());
+
+        sky.onEnable(services);
+        assertNull(overrides.get(OverrideSlots.SKY_SHADER));
+        shader.set(true);
+        sky.onTick(services);
+        assertTrue(mode.isVisible());
+        assertTrue(speed.isVisible());
+        dev.kuruma.api.client.SkyShader painted = overrides.get(OverrideSlots.SKY_SHADER);
+        assertEquals(0, painted.mode());
+        mode.set(SkyColorFeature.SkyShaderMode.BLACK_HOLE);
+        assertEquals(6, painted.mode());
+        assertEquals(0.0f, painted.advance());
+        // The colour works on beside the shader, with every preset.
+        assertEquals(new OverrideSlots.SkyColorValue(0x87CEEB, 1.0f, false), overrides.get(OverrideSlots.SKY_COLOR));
+        setting(sky, "preset").set(SkyColorFeature.Preset.STYLE5);
+        sky.onTick(services);
+        assertTrue(overrides.get(OverrideSlots.SKY_SHADER) == painted);
+
+        shader.set(false);
+        sky.onTick(services);
+        assertNull(overrides.get(OverrideSlots.SKY_SHADER));
+        shader.set(true);
+        sky.onTick(services);
+        sky.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.SKY_SHADER));
+        assertNull(overrides.get(OverrideSlots.SKY_COLOR));
+    }
+
+    @Test
     void style5SkyUsesColourOpacityAndKeepsTheOtherModesSettings() {
         SkyColorFeature sky = new SkyColorFeature();
         Setting<Integer> style5 = setting(sky, "style5color");
