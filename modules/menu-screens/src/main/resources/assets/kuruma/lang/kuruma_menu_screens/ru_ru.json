@@ -41,5 +41,10 @@
   "startscreen.style7.settings": "Settings",
   "startscreen.style7.welcome": "Добро пожаловать, ",
   "startscreen.style7.slide": "Slide to exit",
-  "startscreen.style7.release": "Release to exit"
+  "startscreen.style7.release": "Release to exit",
+  "style.start.style8.name": "Strange 2.0",
+  "startscreen.style8.singleplayer": "Одиночная игра",
+  "startscreen.style8.multiplayer": "Сетевая игра",
+  "startscreen.style8.settings": "Настройки",
+  "startscreen.style8.quit": "Выход"
 }

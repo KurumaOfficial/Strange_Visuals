@@ -4,7 +4,7 @@
 Исходники лежат в `_strange_ref/2.0/StrangeVisuals-1.21.11/source/`.
 Границы этой сверки — точки входа, 14 записей `clickgui/ModuleRegistry.java`
 и элементы `hud/HudManager.java`. Снимок содержит лицензию MIT.
-Код, шейдеры и ассеты в Kuruma в рамках сверки не добавлялись.
+Код, шейдеры и ассеты в Kuruma в рамках сверки не добавлялись (с 2026-11-28 шейдеры неба, рук и меню добавлены по решению владельца, ADR-0216).
 
 ## Интерфейс
 
@@ -48,21 +48,30 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Better Animations | `smoothinterface`: чат, таб, камера, слоты и предмет на курсоре; раскрытие и закрытие контейнера пружиной и вспышка нажатого слота (`smoothinventory`) | [ADR-0193](../ADR/0193-container-open-close-and-slot-light.md) |
 | Cosmetics | `lightwear`: Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость — девять предметов панели ESC | геометрия совпала со Strange во всех 522 800 проверенных вершинах, [ADR-0191](../ADR/0191-worn-light-cosmetics.md) |
 
+### Перенесено (2026-11-28, `agent/strange2-3`)
+
+| Strange 2.0 | Код Kuruma | Примечание |
+| --- | --- | --- |
+| Better Hands | `hands` с вариантом `STYLE8` (`Style8HandFx`): контуры None, Line, Glow, Aura, Energy; следы None, Soft, Long, Smoke; цвет, силы контура 0,2–2,5 и следа 0,2–3 | Шейдеры эталона побайтно по решению владельца ([ADR-0216](../ADR/0216-style8-sky-and-hands-held-back.md), [ADR-0218](../ADR/0218-style8-better-hands.md)); 120 случаев — все пиксели совпали; ревизия качества — [ADR-0219](../ADR/0219-style8-shader-review.md) |
+| Shaders (11 небес) | `skycolor`, `skyshadervariant = STYLE8`: Veil, Facet, Inkwell, Halo, Drift, Cirrus, Rift, Lattice, Tide, Nebula, Corona; скорость, прозрачность, звёзды, размер узора, цвет | Текст эталона, вход по оси камеры и ранний возврат ниже горизонта (замер); 88 случаев, все байты совпали ([ADR-0219](../ADR/0219-style8-shader-review.md)) |
+| Custom Screens: главное меню | `menu-screens`, пакет `style8`: фон `menu_background.fsh` (Cosmos), знак, название, слоган, ряды, карточка игрока | [ADR-0220](../ADR/0220-style8-start-screens.md) |
+| Custom Screens: пауза | ванильная пауза без кнопок «Отзыв» и «Нашли ошибку» (`PauseScreenMixin`) | [ADR-0220](../ADR/0220-style8-start-screens.md) |
+
 ### Перенесено частично
 
 | Strange 2.0 | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | ClickGUI | Classic и Beta (`gui-style3`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`); Corner Rounding 0–10 (5) и переключатели Colour Watermark/Hotbar/Potions/Keybinds — группа `theme.style8surfaces`, читают HUD `style8`, `style8_classic` и меню Beta ([ADR-0217](../ADR/0217-style8-surfaces.md)) | Accent Colour = общий акцент клиента (`ClientTheme`), отдельной настройки нет. Радиус на уровне ≠ 5 — пропорция к радиусу каждой поверхности, не пиксели трёх конвейеров Strange |
-| Better Hands | поза и масштаб в общем редакторе HUD | контуры Line/Glow/Aura/Energy, следы Soft/Long/Smoke, силы контура и следа: написаны и сверены офскрин с эталоном (120 случаев, все пиксели), но не влиты — гейт `verifyProvenance`, ждут решения владельца ([ADR-0216](../ADR/0216-style8-sky-and-hands-held-back.md)) |
+
 | Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
-| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions` | свои экраны загрузки, списка серверов, настроек, паузы и главного меню (B-START) |
+| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions`; главное меню и пауза — выше | свои экраны загрузки, списка серверов и настроек; режимы фона меню (картинка, панорама) |
 
 ### Нет в Kuruma
 
 | Strange 2.0 | Что нужно | База для переноса |
 | --- | --- | --- |
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
-| Shaders | 11 процедурных небес (Veil…Corona), скорость, звёзды, масштаб узора, дождь Fast/Quality | Небеса написаны и сверены офскрин (55 случаев, все байты), встроены в `SkyColorFeature` как `skyshaderstyle = STYLE8`, но не влиты — гейт `verifyProvenance`, ждут решения владельца ([ADR-0216](../ADR/0216-style8-sky-and-hands-held-back.md)); дождь Fast/Quality не сверялся |
+| Shaders | 11 небес — выше | дождь Fast/Quality (не сверялся) |
 
 Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)
 вне объёма.

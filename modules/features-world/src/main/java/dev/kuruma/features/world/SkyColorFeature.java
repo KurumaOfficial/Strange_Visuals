@@ -10,11 +10,13 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import java.util.function.BooleanSupplier;
 
 /**
  * Moves the sky and the fog that blends into it towards a chosen colour; and, with any preset, can
  * paint one of the sixth style's procedural skies over vanilla's sky disc (ADR-0179, ADR-0201) or one of the
- * seventh style's skies in place of vanilla's whole sky (ADR-0211).
+ * seventh style's skies in place of vanilla's whole sky (ADR-0211), or one of the eighth style's eleven over the
+ * disc (ADR-0216).
  *
  * <p>The atmosphere ({@code atmosphere}, ADR-0207) is a pass over the whole world image before the
  * hand: a procedural sky in one of ten looks with aurora and clouds, a wet ground with ripples and
@@ -25,11 +27,17 @@ public final class SkyColorFeature extends Feature {
     /** The sixth style's skies, in its order: the index is the sky shader's mode; Halloween is from 2.0 (ADR-0201). */
     public enum SkyShaderMode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE, HALLOWEEN }
 
-    /** Whose skies the shader paints: the sixth style's over the sky disc, or the seventh's instead of the sky. */
-    public enum SkyShaderVariant { STYLE6, STYLE7 }
+    /**
+     * Whose skies the shader paints: the sixth style's over the sky disc, the seventh's instead of the
+     * sky, or the eighth's over the sky disc (ADR-0216).
+     */
+    public enum SkyShaderVariant { STYLE6, STYLE7, STYLE8 }
 
     /** The seventh style's skies, in its order: the index is the sky shader's mode. */
     public enum Style7SkyMode { SKY, CINEMATIC, NIGHTFALL, THEMED }
+
+    /** The eighth style's skies, in its order: the index is the shader's look. */
+    public enum Style8Look { VEIL, FACET, INKWELL, HALO, DRIFT, CIRRUS, RIFT, LATTICE, TIDE, NEBULA, CORONA }
 
     /** The atmosphere's sky looks, in the pass's order: the index is its look number. */
     public enum AtmosphereLook {
@@ -68,8 +76,22 @@ public final class SkyColorFeature extends Feature {
     private final FloatSetting style7SkyFog = settings()
         .when(() -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE7)
         .steppedFloat("style7skyfog", 1.0f, 0.0f, 1.0f, 0.01f);
-    private final FloatSetting skyShaderSpeed = settings().when(skyShader::get)
+    private final FloatSetting skyShaderSpeed = settings()
+        .when(() -> skyShader.get() && skyShaderVariant.value() != SkyShaderVariant.STYLE8)
         .steppedFloat("skyshaderspeed", 1.0f, 0.0f, 5.0f, 0.05f);
+    private final BooleanSupplier style8Sky = () -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE8;
+    // The eighth style's sky (ADR-0216), with its defaults, ranges and steps.
+    private final EnumSetting<Style8Look> style8Look = settings().when(style8Sky)
+        .enumValue("style8look", Style8Look.class, Style8Look.VEIL);
+    private final FloatSetting style8Speed = settings().when(style8Sky)
+        .steppedFloat("style8speed", 1.0f, 0.1f, 3.0f, 0.05f);
+    private final FloatSetting style8Opacity = settings().when(style8Sky)
+        .steppedFloat("style8opacity", 1.0f, 0.0f, 1.0f, 0.01f);
+    private final FloatSetting style8Stars = settings().when(style8Sky)
+        .steppedFloat("style8stars", 0.75f, 0.0f, 1.0f, 0.01f);
+    private final FloatSetting style8Scale = settings().when(style8Sky)
+        .steppedFloat("style8scale", 1.0f, 0.4f, 2.5f, 0.05f);
+    private final ColorSetting style8Color = settings().when(style8Sky).color("style8color", 0xFFAFC6FF);
     private final BooleanSetting atmosphere = settings().bool("atmosphere", false);
     private final EnumSetting<AtmosphereLook> atmosphereLook = settings().when(atmosphere::get)
         .enumValue("atmospherelook", AtmosphereLook.class, AtmosphereLook.REALISTIC);
@@ -106,9 +128,19 @@ public final class SkyColorFeature extends Feature {
 
         @Override
         public float advance() {
-            // The sixth style moves at most 0.1 s a frame; the seventh's time is the wall clock's.
-            return clock.advance(System.currentTimeMillis(), skyShaderSpeed.get(),
+            // The sixth and the eighth style move at most 0.1 s a frame; the seventh's time is the wall clock's.
+            return clock.advance(System.currentTimeMillis(),
+                skyShaderVariant.value() == SkyShaderVariant.STYLE8 ? style8Speed.get() : skyShaderSpeed.get(),
                 replacesSky() ? Float.MAX_VALUE : SkyShaderClock.MAX_STEP);
+        }
+
+        @Override
+        public Style8 style8() {
+            if (skyShaderVariant.value() != SkyShaderVariant.STYLE8) {
+                return null;
+            }
+            return new Style8(style8Look.value().ordinal(), style8Opacity.get(), style8Stars.get(), style8Scale.get(),
+                style8Color.get() & 0xFFFFFF);
         }
 
         @Override

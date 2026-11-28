@@ -127,8 +127,20 @@ public final class RuntimeBridge {
     public static void drawSkyShader() {
         dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);
         if (sky != null && !sky.replacesSky()) {
-            dev.kuruma.render.ProceduralSky.draw(sky.mode(), sky.advance());
+            dev.kuruma.api.client.SkyShader.Style8 style8 = sky.style8();
+            if (style8 != null) {
+                dev.kuruma.render.ProceduralSky.drawStyle8(style8.look(), sky.advance(), style8.opacity(), style8.stars(),
+                    style8.scale(), style8.rgb());
+            } else {
+                dev.kuruma.render.ProceduralSky.draw(sky.mode(), sky.advance());
+            }
         }
+    }
+
+    /** Whether the eighth style's sky is painted: vanilla then leaves out its sunrise glow and the dark disc (ADR-0216). */
+    public static boolean style8SkyActive() {
+        dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);
+        return sky != null && sky.style8() != null;
     }
 
     /**

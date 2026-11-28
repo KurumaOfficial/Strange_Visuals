@@ -107,3 +107,19 @@ allow modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fs
 allow modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/skybox.fsh token structure only (4 of 364 lines alike): the published sine-free hash and value noise both use; the file is the atmosphere pass taken by the owner's decision (ADR-0208), not this one
 allow modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fsh pulse:_pulse2_ref/assets/pulse/shaders/post/skybox.fsh token structure only (4 of 364 lines alike): the published sine-free hash and value noise both use; the file is the atmosphere pass taken by the owner's decision (ADR-0208), not this one
 allow modules/render/src/main/resources/assets/kuruma/shaders/core/style6_progress_ring.fsh pulse:_pulse2_ref/assets/pulse/shaders/fragment/progress_ring.fsh taken by the owner's decision of 2026-11-28 (ADR-0178, ADR-0196): code unchanged but its inputs, licence in THIRD_PARTY_NOTICES, output matches to 1.25e-6
+
+# The eighth style's sky and hand shaders (Strange 2.0, MIT) taken as they are by the owner's decision of
+# 2026-11-28, after the quality review of ADR-0219: "take the shaders as they are if they are optimised and
+# well written". Text of the reference; only the inputs differ (the sky's per-pixel direction; the hand
+# shaders are byte for byte, their own vertex shader style8_hand.vsh gives them `uv`), plus one early return in
+# the sky (ADR-0219, measured). tools/verify/style8_sky_port_check.py (88 cases) and style8_hands_port_check.py
+# (120 cases) prove every pixel identical to the reference's. Licence in THIRD_PARTY_NOTICES.
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style8_sky.fsh strange:_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/shaders/core/shader_sky.fsh taken by the owner's decision of 2026-11-28 (ADR-0216, ADR-0219), MIT licence in THIRD_PARTY_NOTICES, output proven identical
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style8_hand_outline.fsh strange:_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/shaders/core/hand_outline.fsh taken by the owner's decision of 2026-11-28 (ADR-0216, ADR-0219), MIT licence in THIRD_PARTY_NOTICES, byte for byte
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style8_hand_trail.fsh strange:_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/shaders/core/hand_trail.fsh taken by the owner's decision of 2026-11-28 (ADR-0216, ADR-0219), MIT licence in THIRD_PARTY_NOTICES, byte for byte
+
+# The eighth style's main menu background (ADR-0220): the reference's menu_background.fsh, names of four functions changed (verifyModNames), under
+# the same decision and licence; its vertex shader style8_screen.vsh is Kuruma's.
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style8_menu_background.fsh strange:_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/shaders/core/menu_background.fsh taken by the owner's decision of 2026-11-28 (ADR-0216, ADR-0219, ADR-0220), MIT licence in THIRD_PARTY_NOTICES, text of the reference, only four function names and their comments (another mod's name) renamed
+# The same text appears in the older legacy snapshot of the same project (cosmos_composite.fsh); the 2.0 release that the owner's decision covers carries it under MIT, so the match is the same decision, not a second source.
+allow modules/render/src/main/resources/assets/kuruma/shaders/core/style8_menu_background.fsh strange:_strange_ref/legacy-hud/src/client/resources/assets/strange/shaders/core/cosmos_composite.fsh same text as the MIT-licensed menu_background.fsh of the 2.0 release, taken by the owner's decision of 2026-11-28 (ADR-0216, ADR-0220)

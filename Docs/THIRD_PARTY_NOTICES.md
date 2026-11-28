@@ -118,6 +118,22 @@ SOFTWARE.
 |---|---|---|---|
 | `assets/kuruma/textures/branding/client_mark.png` | `origin/codex/references`, снимок `0f4becbc`, `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/logo.png` | MIT, © 2026 StrangeVisuals Team & Contributors. Копия лицензии есть в `META-INF/licenses/client-mark.txt` модуля `render` | Владелец попросил использовать этот знак во всех стилях. ADR-0073 |
 
+## Шейдеры Strange 2.0 (небо, обводка и след рук)
+
+Решение владельца 2026-11-28 ([ADR-0216](ADR/0216-style8-sky-and-hands-held-back.md)): «взять шейдеры
+как есть, если они достаточно оптимизированы и хорошо написаны». Ревизия качества — в
+[ADR-0219](ADR/0219-style8-shader-review.md): шейдеры берутся текстом эталона. Снимок Strange 2.0 в ветке
+референсов (`5f039690`, `_strange_ref/2.0/StrangeVisuals-1.21.11`) содержит `LICENSE` — **MIT, © 2026
+StrangeVisuals Team & Contributors** (проверено по файлу в корне снимка и в `source/`; он побайтно
+совпадает с копией `META-INF/licenses/style8-shaders.txt` модуля `render`, которую требует MIT при
+распространении). Строки `allow` в `provenance.txt` ссылаются на это решение.
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/style8_sky.fsh` | `_strange_ref/2.0/…/assets/strangevisuals/shaders/core/shader_sky.fsh` — текст эталона; правки: вход (направление пикселя считается в шейдере по осям камеры и проекции, а не берётся из вершинного этапа куба) и один ранний возврат ниже горизонта (цвет пола без расчёта неба; ADR-0219, замер) | MIT, © 2026 StrangeVisuals Team & Contributors | Небо Strange 2.0: 11 небес (ADR-0216). `tools/verify/style8_sky_port_check.py`: 88 случаев, все байты 8-битной цели совпали |
+| `…/shaders/core/style8_hand_outline.fsh`, `style8_hand_trail.fsh` | `…/shaders/core/hand_outline.fsh`, `hand_trail.fsh` — **побайтно**; вершинный шейдер `style8_screen.vsh` свой (выдаёт `uv`) | MIT, © 2026 StrangeVisuals Team & Contributors | Контур и след рук Better Hands (ADR-0216, ADR-0218). `tools/verify/style8_hands_port_check.py`: 120 случаев, все пиксели совпали |
+| `…/shaders/core/style8_menu_background.fsh` | `…/shaders/core/menu_background.fsh` — текст эталона; изменены только имена четырёх функций `renderPulse…` → `renderAlt…` и их комментарии (название чужого мода, `verifyModNames`; на вывод не влияет); вершинный шейдер `style8_screen.vsh` свой | MIT, © 2026 StrangeVisuals Team & Contributors | Фон главного меню стиля 8, пресеты, по умолчанию Cosmos (ADR-0220) |
+
 ## Частицы System
 
 | Что | Источник | Права | Основание |

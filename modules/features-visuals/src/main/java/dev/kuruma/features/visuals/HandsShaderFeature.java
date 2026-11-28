@@ -14,6 +14,7 @@ import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.render.HandEffects;
+import dev.kuruma.render.Style8HandFx;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Items;
@@ -36,7 +37,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     private final long start = System.nanoTime();
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE8 }
 
     /** Style 2's modes: its glass, or a shader theme. */
     /** Style 2's glass, its shader theme, or its theme per held item ("Custom Shader"). */
@@ -47,6 +48,7 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
     private final BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final BooleanSupplier style4 = () -> variant.value() == Variant.STYLE4;
     private final BooleanSupplier style6 = () -> variant.value() == Variant.STYLE6;
+    private final BooleanSupplier style8 = () -> variant.value() == Variant.STYLE8;
     private final GroupSetting mode = settings().when(style1).group("mode");
     private final EnumSetting<Shader> main = settings().in(mode).enumValue("mainshader", Shader.class, Shader.GLASS);
     private final BooleanSetting dual = settings().in(mode).bool("dualshadermode", true);
@@ -223,7 +225,20 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
             @Override public float trailLength() { return style6TrailLength.get(); }
             @Override public float trailDensity() { return style6TrailDensity.get(); }
         });
+    // The eighth style's outline and trail on the hand (ADR-0218), with its defaults, ranges and steps.
+    private final GroupSetting style8Group = settings().when(style8).group("style8");
+    private final EnumSetting<Style8HandFx.Outline> style8Outline = settings().in(style8Group)
+        .enumValue("style8outline", Style8HandFx.Outline.class, Style8HandFx.Outline.ENERGY);
+    private final EnumSetting<Style8HandFx.Trail> style8Trail = settings().in(style8Group)
+        .enumValue("style8trail", Style8HandFx.Trail.class, Style8HandFx.Trail.SMOKE);
+    private final ColorSetting style8Color = settings().in(style8Group).color("style8color", 0xFFAFC6FF);
+    private final FloatSetting style8Strength = settings().in(style8Group)
+        .steppedFloat("style8strength", 1.2f, 0.2f, 2.5f, 0.05f);
+    private final FloatSetting style8TrailStrength = settings().in(style8Group)
+        .steppedFloat("style8trailstrength", 1.2f, 0.2f, 3.0f, 0.05f);
     private dev.kuruma.api.client.ClientTheme theme;
+    /** The eighth style's buffers are held (they are freed when the variant is left or the feature is off). */
+    private boolean style8Held;
     private boolean style4Hand;
     private boolean style2Hand;
     /** This frame paints each hand on its own: their items have different themes. */
@@ -280,6 +295,10 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
         if (overrides != null) {
             overrides.clear(dev.kuruma.api.client.OverrideSlots.HAND_ITEM_LAYERS);
         }
+        if (style8Held) {
+            style8Held = false;
+            Style8HandFx.release();
+        }
     }
 
     /** Whether vanilla draws the first-person hand this frame at all. */
@@ -289,8 +308,23 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
             && minecraft.gameMode != null && minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR;
     }
 
+    /** The eighth style's look as chosen. */
+    private Style8HandFx.Look style8Look() {
+        return new Style8HandFx.Look(style8Outline.value(), style8Trail.value(), style8Strength.get(),
+            style8TrailStrength.get(), style8Color.get() & 0xFFFFFF);
+    }
+
     @Override
     public void beforeHand() {
+        if (style8.getAsBoolean()) {
+            style8Held = true;
+            Style8HandFx.beforeHand(handDrawn() && !EffectLimits.of(overrides).skipHandShaders() && style8Look().visible());
+            return;
+        }
+        if (style8Held) {
+            style8Held = false;
+            Style8HandFx.release();
+        }
         if (style6.getAsBoolean()) {
             style6Layers.beginFrame();
             return;
@@ -323,6 +357,10 @@ public final class HandsShaderFeature extends Feature implements HandPass.Listen
 
     @Override
     public void afterHand() {
+        if (style8.getAsBoolean()) {
+            Style8HandFx.afterHand(style8Look());
+            return;
+        }
         if (style6.getAsBoolean()) {
             return;
         }
