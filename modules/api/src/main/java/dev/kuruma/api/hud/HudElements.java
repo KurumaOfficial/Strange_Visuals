@@ -70,6 +70,10 @@ public final class HudElements {
     public static final HudElementType<TotemBarView> TOTEM_BAR =
         new HudElementType<>("totembar", TotemBarView.class, 0, 0);
 
+    /** Placed by its renderer at the top centre, at 0.08 of the screen's height (ADR-0187). */
+    public static final HudElementType<KillStreakView> KILL_STREAK =
+        new HudElementType<>("killstreak", KillStreakView.class, 0, 0);
+
     /**
      * Drawn across the whole screen by its renderer: the arrow by the crosshair, the marker where the
      * waypoint is. Over the other elements, so a marker or edge card is never hidden by one.
