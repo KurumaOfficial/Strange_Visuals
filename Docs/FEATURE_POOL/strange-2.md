@@ -44,6 +44,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Hit Effect | `hitparticles`, варианты Impact, Shock, Bubble и существующий Slash | [ADR-0095](../ADR/0095-strike-marks.md) |
 | Kill Effect | `killeffect`, варианты Shatter, Soul, Portal и Tornado | [ADR-0097](../ADR/0097-death-styles-and-world-lens.md) |
 | Target ESP | `targetrender`, вариант `RIG` с Orbit, Cubes и Sweep | [ADR-0096](../ADR/0096-target-rig.md) |
+| Cosmetics | `lightwear`: Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость — девять предметов панели ESC | геометрия совпала со Strange во всех 522 800 проверенных вершинах, [ADR-0191](../ADR/0191-worn-light-cosmetics.md) |
 
 ### Перенесено частично
 
@@ -61,7 +62,6 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Strange 2.0 | Что нужно | База для переноса |
 | --- | --- | --- |
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
-| Cosmetics | Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes), цвет, размер, скорость | `Cosmetics`, меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
 | Shaders | 11 процедурных небес (Veil…Corona), скорость, звёзды, масштаб узора, дождь Fast/Quality | `SkyColorFeature`; проверить совместимость с туманом, погодой и проходами Minecraft |
 
 Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)

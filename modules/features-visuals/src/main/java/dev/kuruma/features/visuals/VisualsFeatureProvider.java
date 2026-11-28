@@ -15,6 +15,7 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new KurumaCapeFeature());
         registry.register(new ShoulderParrotFeature());
         registry.register(new ModelCosmeticsFeature());
+        registry.register(new LightwearFeature());
         registry.register(new JumpCirclesFeature());
         registry.register(new TargetRenderFeature());
         registry.register(new FriendsTargetRenderFeature());
