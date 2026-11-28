@@ -229,6 +229,8 @@ Mio — чит-клиент; снимок восстановлен декомп�
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.vsh` | Ветка референсов, `_flower_ref/client-offline.dll.strings.txt`, строки 29191–29196 (вершинный шейдер `skyfx`) | Не указана | Решение владельца 2026-11-28. Экранный треугольник атмосферы, ADR-0207 |
 | `modules/render/src/main/resources/assets/kuruma/shaders/core/atmosphere.fsh` | Там же, строки 29197–29602 (фрагментный шейдер `skyfx`) | Не указана. `hash12`/`hash13`/`hash31` — по виду «Hash without Sine» Dave Hoskins (MIT, Shadertoy `4djSRW`); остальное — первоисточник не установлен | Решение владельца 2026-11-28. Небо 10 стилей, мокрый мир, объёмный туман, ADR-0207 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/player_glow.vsh` | Ветка референсов, `_flower_ref/client-offline.dll.strings.txt`, строки 29191–29196 (тот же экранный треугольник `skyfx`) | Не указана | Решение владельца 2026-11-28. Треугольник свечения игроков, ADR-0210 |
+| `modules/render/src/main/resources/assets/kuruma/shaders/core/player_glow.fsh` | Там же, строки 29603–29613 (программа `glow`, восстановлена `tools/verify/strings_glsl.py`) | Не указана | Решение владельца 2026-11-28. Свечение по мипам маски; возвращена `}`, два uniform собраны в блок `PlayerGlow`, добавлен комментарий; тело не менялось. Вывод сверен с эталоном побитно (`tools/verify/player_glow_port_check.py`), ADR-0210 |
 
 ## Чего здесь нет
 
