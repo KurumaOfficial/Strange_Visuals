@@ -151,6 +151,41 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void style8FogMixesItsColourAndSetsEveryDistanceFromItsRange() {
+        FogFeature fog = new FogFeature();
+        setting(fog, "variant").set(FogFeature.Variant.STYLE8);
+        fog.onEnable(services);
+        FogValue value = overrides.get(OverrideSlots.FOG);
+        assertEquals(FogValue.style8(120.0f, 0xFF33406B), value);
+        assertEquals(120.0f * 0.35f, value.start());
+        assertEquals(120.0f, value.distance());
+        assertTrue(value.style8());
+
+        setting(fog, "style8range").set(1000.0f);
+        fog.onTick(services);
+        assertEquals(320.0f, overrides.get(OverrideSlots.FOG).distance());
+        setting(fog, "style8range").set(9.0f);
+        fog.onTick(services);
+        assertEquals(8.0f, overrides.get(OverrideSlots.FOG).distance());
+        fog.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.FOG));
+    }
+
+    @Test
+    void style8TimesPinTheReferenceTicks() {
+        TimeFeature feature = new TimeFeature();
+        feature.onEnable(services);
+        long[][] expected = {{23_200L}, {1_500L}, {12_200L}, {13_400L}};
+        TimeFeature.Preset[] presets = {TimeFeature.Preset.STYLE8_DAWN, TimeFeature.Preset.STYLE8_MORNING,
+            TimeFeature.Preset.STYLE8_SUNSET, TimeFeature.Preset.STYLE8_DUSK};
+        for (int i = 0; i < presets.length; i++) {
+            setting(feature, "preset").set(presets[i]);
+            assertEquals(expected[i][0], overrides.get(OverrideSlots.DAY_TIME));
+        }
+        feature.onDisable(services);
+    }
+
+    @Test
     void style4TimePinsAnExactTickAndKeepsTheOlderPresets() {
         TimeFeature feature = new TimeFeature();
         setting(feature, "time").set(7.5f);

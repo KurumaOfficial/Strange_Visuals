@@ -274,5 +274,16 @@
   "setting.fog.style6clientcolor.name": "Client colour",
   "setting.fog.style6clientcolor.desc": "Fog in the client colour",
   "setting.fog.style6color.name": "Custom colour",
-  "setting.fog.style6color.desc": "Colour of the fog"
+  "setting.fog.style6color.desc": "Colour of the fog",
+  "setting.time.preset.option.style8_dawn": "Strange 2.0 dawn",
+  "setting.time.preset.option.style8_morning": "Strange 2.0 morning",
+  "setting.time.preset.option.style8_sunset": "Strange 2.0 sunset",
+  "setting.time.preset.option.style8_dusk": "Strange 2.0 dusk",
+  "setting.fog.variant.option.style8": "Strange 2.0",
+  "setting.fog.style8.name": "Strange 2.0",
+  "setting.fog.style8.desc": "The Ambience fog from Strange Visuals 2.0",
+  "setting.fog.style8range.name": "Fog range",
+  "setting.fog.style8range.desc": "Blocks at which the fog becomes solid; it starts at 35 % of this",
+  "setting.fog.style8color.name": "Fog colour",
+  "setting.fog.style8color.desc": "Mixed three quarters into the fog's own colour"
 }

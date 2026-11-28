@@ -67,4 +67,34 @@ public interface InterfaceMotion {
     default boolean pushInventoryItem(Matrix3x2fStack pose, int slot, float x, float y) {
         return false;
     }
+
+    /**
+     * Steps the container screen's opening or closing and returns its scale about the screen's
+     * centre for this frame; 1 leaves it alone. Called once a frame before the screen draws.
+     */
+    default float containerScale(Screen screen) {
+        return 1.0f;
+    }
+
+    /** The container screen asked to close: {@code true} keeps it open while it shrinks away. */
+    default boolean holdContainerClose(Screen screen) {
+        return false;
+    }
+
+    /** Whether a held close has finished; the screen then closes for real. */
+    default boolean containerCloseDone(Screen screen) {
+        return false;
+    }
+
+    /** The screen went away, by whatever path: forgets a held close. */
+    default void containerRemoved(Screen screen) {
+    }
+
+    /**
+     * How far the light that bursts from a clicked slot has run, 0 to 1, or a negative value when
+     * the slot has none. The hook draws it in the client's accent.
+     */
+    default float slotBurst(int slot) {
+        return -1.0f;
+    }
 }

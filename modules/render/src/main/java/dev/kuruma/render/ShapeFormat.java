@@ -78,6 +78,9 @@ final class ShapeFormat {
      */
     static final int MODE_GLOW = -1;
 
+    /** A round light filling the circle the box holds, falling off as f²(0.6 + 0.4 f) from the centre. */
+    static final int MODE_RADIAL = -2;
+
     /** Frosted pipeline only: the blurred scene without a tint. */
     static final int MODE_PLAIN_BLUR = 4;
 

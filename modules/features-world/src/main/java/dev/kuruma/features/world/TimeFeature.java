@@ -38,7 +38,9 @@ public final class TimeFeature extends Feature {
         HOURS(-1), DAY(1000), SUNSET(12000), SUNRISE(23000), NIGHT(18000), MIDNIGHT(13000), NOON(6000), STYLE4(-1),
         STYLE5_SUNSET(13_000), STYLE5_NIGHT(14_000),
         /** The sixth style's sunset and midnight; its day, night and dawn are DAY, NIGHT and SUNRISE. */
-        STYLE6_SUNSET(12_500), STYLE6_MIDNIGHT(22_000);
+        STYLE6_SUNSET(12_500), STYLE6_MIDNIGHT(22_000),
+        /** Style 8's dawn, morning, sunset and dusk; its noon and midnight are NOON and NIGHT (ADR-0192). */
+        STYLE8_DAWN(23_200), STYLE8_MORNING(1_500), STYLE8_SUNSET(12_200), STYLE8_DUSK(13_400);
 
         private final long ticks;
 
