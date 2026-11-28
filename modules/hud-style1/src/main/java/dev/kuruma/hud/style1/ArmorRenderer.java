@@ -65,7 +65,7 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
 
     private void drawSlots(GuiGraphics graphics, ArmorView view, int x, int y, float opacity) {
         Font font = Minecraft.getInstance().font;
-        boolean percent = style6 && view.style6Durability() == ArmorView.Durability.PERCENT;
+        ArmorView.Durability mode = style6 ? view.style6Durability() : ArmorView.Durability.BAR;
         for (int i = 0; i < ArmorView.SLOTS; i++) {
             ItemStack stack = view.stack(i);
             if (stack.isEmpty()) {
@@ -73,22 +73,26 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
             }
             int itemX = x + i * 20;
             graphics.renderItem(stack, itemX, y);
-            if (percent && stack.getMaxDamage() > 0 && graphics instanceof ItemDecorations decorations) {
+            if (mode != ArmorView.Durability.BAR && stack.getMaxDamage() > 0
+                && graphics instanceof ItemDecorations decorations) {
                 decorations.kuruma$renderDecorationsWithoutBar(font, stack, itemX, y);
-                drawPercent(graphics, font, stack, itemX, y, opacity);
+                if (mode != ArmorView.Durability.HIDDEN) {
+                    drawLeft(graphics, font, stack, itemX, y, opacity, mode == ArmorView.Durability.NUMBERS);
+                }
             } else {
                 graphics.renderItemDecorations(font, stack, itemX, y);
             }
         }
     }
 
-    private static void drawPercent(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, float opacity) {
+    private static void drawLeft(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, float opacity,
+                                 boolean points) {
         int percent = remainingPercent(stack.getMaxDamage(), stack.getDamageValue());
         int color = Argb.fade(percentColor(percent), opacity);
         if ((color >>> 24) < 4) {
             return; // The vanilla font treats a near-zero alpha as opaque.
         }
-        String label = percent + "%";
+        String label = points ? String.valueOf(remainingPoints(stack.getMaxDamage(), stack.getDamageValue())) : percent + "%";
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(x, y + 12).scale(PERCENT_SCALE, PERCENT_SCALE);
@@ -97,6 +101,11 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         } finally {
             graphics.pose().popMatrix();
         }
+    }
+
+    /** The uses left, from none to the most the piece has. */
+    static int remainingPoints(int maxDamage, int damage) {
+        return maxDamage - Math.clamp(damage, 0, maxDamage);
     }
 
     static int remainingPercent(int maxDamage, int damage) {
