@@ -1,7 +1,15 @@
 #version 330
 
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
+
+layout(std140) uniform Projection {
+    mat4 ProjMat;
+};
 
 // A ground quad for the frost print (ADR-0203): position and quad coordinate passed on.
 in vec3 Position;

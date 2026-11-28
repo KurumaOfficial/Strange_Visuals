@@ -160,6 +160,10 @@ def frost_cases():
                       fragment_shader=(REFERENCE / "core/jump_frost.fsh").read_text(encoding="utf-8"))
     new = CTX.program(vertex_shader=CLIENT_QUAD,
                       fragment_shader=(CLIENT / "style6_jump_frost.fsh").read_text(encoding="utf-8"))
+    # The client's own pair must compile and link as the game loads it (no #moj_import there).
+    CTX.program(vertex_shader=(CLIENT / "style6_jump_frost.vsh").read_text(encoding="utf-8"),
+                fragment_shader=(CLIENT / "style6_jump_frost.fsh").read_text(encoding="utf-8")).release()
+    print("frost: the client's vertex and fragment shaders link")
     width, height = 256, 256
     colours = [(0.62, 0.86, 1.0, 1.0), (1.0, 1.0, 1.0, 0.5), (0.95, 0.27, 0.53, 0.8)]
     for progress in (0.0, 0.05, 0.2, 0.45, 0.7, 0.9, 1.0):
