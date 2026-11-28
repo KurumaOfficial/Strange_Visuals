@@ -7,15 +7,21 @@ import dev.kuruma.api.client.ClientCommands;
 import dev.kuruma.api.client.ConfigSection;
 import dev.kuruma.api.client.ConfigSections;
 import dev.kuruma.api.client.LocalWaypoints;
+import dev.kuruma.api.client.WaypointIcon;
+import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.hud.GpsView.WaypointHint;
+import dev.kuruma.api.hud.GpsView.WaypointLook;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.Settings;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -27,6 +33,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,10 +45,24 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/waypoints");
     private static final String ENTRIES = "entries";
     private static final double RANGE_SQUARED = 20.0 * 20.0;
+    /** The card stands this far above its point, as its reference sets it over the block. */
+    static final double CARD_LIFT = 1.5;
+    /** Over this many blocks past the fade distance a point comes back to full opacity. */
+    static final double FADE_SPAN = 4.0;
+    /** The death point's colour, the sources' red (220, 53, 69). */
+    static final int DEATH_COLOR = 0xFFDC3545;
+    private static final Comparator<Seen> FARTHEST_FIRST = Comparator.comparingDouble(Seen::distance).reversed();
 
     private final EnumSetting<Arrow> arrow;
     private final ColorSetting arrowColor;
     private final ColorSetting textColor;
+    private final EnumSetting<WaypointLook> look;
+    private final FloatSetting scale;
+    private final BooleanSetting fade;
+    private final FloatSetting fadeDistance;
+    private final BooleanSetting deathPoint;
+    private boolean wasDead;
+    private final List<Seen> seen = new ArrayList<>();
     private final Supplier<Scope> currentScope;
     private final List<Point> points = new ArrayList<>();
     private final List<WaypointHint> visible = new ArrayList<>();
@@ -65,6 +86,20 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         arrow = options.enumValue("waypointarrow", Arrow.class, Arrow.FLAT);
         arrowColor = options.color("waypointarrowcolor", 0xFFFFFFFF);
         textColor = options.color("waypointtextcolor", 0xFFFFFFFF);
+        look = options.enumValue("waypointlook", WaypointLook.class, WaypointLook.STYLE4);
+        var placed = options.when(() -> look.value() != WaypointLook.STYLE4);
+        scale = placed.floating("waypointscale", 1.0f, 0.5f, 1.5f, 2);
+        fade = placed.bool("waypointfade", true);
+        fadeDistance = placed.when(fade::get).floating("waypointfadedistance", 3.0f, 0.0f, 10.0f, 0);
+        deathPoint = options.bool("waypointdeath", false);
+    }
+
+    WaypointLook look() {
+        return look.value();
+    }
+
+    float scale() {
+        return scale.get();
     }
 
     void install(ServiceRegistry services) {
@@ -99,7 +134,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
                 var value = new Entry(name(text(entry, "name")),
                     position(text(entry, "x"), text(entry, "y"), text(entry, "z")),
                     entry.has("color") ? parseColor(text(entry, "color")) : null,
-                    !entry.has("visible") || entry.get("visible").getAsBoolean());
+                    !entry.has("visible") || entry.get("visible").getAsBoolean(), icon(entry));
                 if (find(world, value.name()) == null) {
                     points.add(new Point(world, value));
                 }
@@ -107,6 +142,19 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
                 LOGGER.warn("Ignoring an invalid waypoint in the client config", exception);
             }
         }
+    }
+
+    /** The stored symbol; none when absent, and none with a warning when the id is unknown. */
+    private static WaypointIcon icon(JsonObject entry) {
+        if (!entry.has("icon")) {
+            return null;
+        }
+        String id = text(entry, "icon");
+        WaypointIcon icon = WaypointIcon.byId(id);
+        if (icon == null) {
+            LOGGER.warn("Ignoring the unknown waypoint icon '{}' in the client config", id);
+        }
+        return icon;
     }
 
     private static String text(JsonObject entry, String key) {
@@ -136,6 +184,9 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
                 entry.addProperty("color", String.format(Locale.ROOT, "#%06X", value.color() & 0xFFFFFF));
             }
             entry.addProperty("visible", value.visible());
+            if (value.icon() != null) {
+                entry.addProperty("icon", value.icon().id());
+            }
             entries.add(entry);
         }
         block.add(ENTRIES, entries);
@@ -186,7 +237,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
             return Result.DUPLICATE;
         }
         Integer color = updated.color() == null ? null : updated.color() | 0xFF000000;
-        var value = new Entry(name, updated.position(), color, updated.visible());
+        var value = new Entry(name, updated.position(), color, updated.visible(), updated.icon());
         if (previous == null) {
             points.add(new Point(expected, value));
             changed();
@@ -225,6 +276,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         lastLevel = null;
         scope = null;
         radius = 25.0f;
+        wasDead = false;
     }
 
     void tick(Minecraft client) {
@@ -235,7 +287,15 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         }
         visible.clear();
         var player = client.player;
-        if (scope == null || player == null || client.getCameraEntity() != player) {
+        if (scope == null || player == null) {
+            return;
+        }
+        boolean dead = player.isDeadOrDying();
+        if (dead && !wasDead && deathPoint.get()) {
+            markDeath(scope, player.position(), localization.get("message.gps.waypointdeathname"));
+        }
+        wasDead = dead;
+        if (client.getCameraEntity() != player) {
             return;
         }
 
@@ -243,6 +303,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         Vec3 eye = camera.position();
         float reach = (float) Math.min(1.0, player.getDeltaMovement().horizontalDistance() * 2.5);
         radius = Mth.lerp(0.26f, radius, Mth.lerp(reach, 25.0f, 45.0f));
+        seen.clear();
         for (Point point : points) {
             Entry value = point.entry();
             if (!value.visible() || !scope.equals(point.scope())
@@ -262,9 +323,92 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
             }
             int color = value.color() == null ? arrowColor.get() : value.color();
             String label = String.format(Locale.ROOT, localization.get("message.gps.waypointlabel"), value.name(), Math.round(distance));
-            visible.add(new WaypointHint((float) Mth.atan2(-dx, dz), radius, color, textColor.get(),
-                label, arrow.value() == Arrow.SHADED));
+            double toPoint = player.position().distanceTo(destination);
+            double toCard = player.position().distanceTo(destination.add(0, CARD_LIFT, 0));
+            String words = String.format(Locale.ROOT, localization.get(distanceKey(toCard)), meters(toCard));
+            var hint = new WaypointHint((float) Mth.atan2(-dx, dz), radius, color, textColor.get(),
+                label, arrow.value() == Arrow.SHADED, value.name(), value.icon(), words,
+                Long.toString(panelMeters(toPoint)), destination);
+            seen.add(new Seen(hint, toPoint));
         }
+        seen.sort(FARTHEST_FIRST);
+        for (Seen point : seen) {
+            visible.add(point.hint());
+        }
+        seen.clear();
+    }
+
+    /**
+     * Where a seen point shows this frame for the card and panel looks: the card over the point by
+     * {@link #CARD_LIFT}, the panel on it; faded out within the fade distance of the player and
+     * back to full over the next {@link #FADE_SPAN} blocks, when that is chosen.
+     */
+    boolean place(WaypointHint point, Vector3f out, WorldProjection projection, float partial) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || projection == null) {
+            return false;
+        }
+        Vec3 at = point.position();
+        double lift = look.value() == WaypointLook.STYLE6 ? CARD_LIFT : 0;
+        if (!projection.project(at.x, at.y + lift, at.z, out)) {
+            return false;
+        }
+        double x = Mth.lerp(partial, player.xo, player.getX());
+        double y = Mth.lerp(partial, player.yo, player.getY());
+        double z = Mth.lerp(partial, player.zo, player.getZ());
+        double distance = Math.sqrt(at.distanceToSqr(x, y, z));
+        float alpha = fade.get() ? fadeAlpha(distance, fadeDistance.get()) : 1;
+        out.z = alpha;
+        return alpha > 0;
+    }
+
+    /**
+     * Keeps one death point per world and dimension: a new one, or the earlier death point moved
+     * here. A point of the player's own under that name stays as it is, and the death is not marked.
+     */
+    Result markDeath(Scope where, Vec3 at, String name) {
+        Point earlier = find(where, name);
+        if (earlier != null && earlier.entry().icon() != WaypointIcon.DEATH) {
+            LOGGER.warn("Not marking the death: the point '{}' is the player's own", earlier.entry().name());
+            return Result.DUPLICATE;
+        }
+        Entry original = earlier == null ? null : earlier.entry();
+        return save(where, original, new Entry(name, at, DEATH_COLOR, true, WaypointIcon.DEATH));
+    }
+
+    /** Hidden within {@code hidden} blocks, full from {@link #FADE_SPAN} blocks further, linear between. */
+    static float fadeAlpha(double distance, double hidden) {
+        if (distance <= hidden) {
+            return 0;
+        }
+        return (float) Math.min(1.0, (distance - hidden) / FADE_SPAN);
+    }
+
+    /** The panel's whole metres: rounded to a tenth first, then to a whole, as its reference does. */
+    static long panelMeters(double distance) {
+        return Math.round(Math.round(distance * 10) / 10.0);
+    }
+
+    /** The card's metres, as the words show them: whole, or the lower bound below one. */
+    static long meters(double distance) {
+        return distance < 1 ? 1 : Math.round(distance);
+    }
+
+    /** The lang key of the card's distance in words: below one metre, or by the plural of the whole metres. */
+    static String distanceKey(double distance) {
+        if (distance < 1) {
+            return "message.gps.waypointdistance.under";
+        }
+        long whole = Math.round(distance);
+        long tens = whole % 100;
+        long units = whole % 10;
+        if (units == 1 && tens != 11) {
+            return "message.gps.waypointdistance.one";
+        }
+        if (units >= 2 && units <= 4 && (tens < 12 || tens > 14)) {
+            return "message.gps.waypointdistance.few";
+        }
+        return "message.gps.waypointdistance.many";
     }
 
     private void command(List<String> args, boolean gpsEnabled) {
@@ -332,7 +476,7 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         }
         Entry value = found.entry();
         if (toggle) {
-            var updated = new Entry(value.name(), value.position(), value.color(), !value.visible());
+            var updated = new Entry(value.name(), value.position(), value.color(), !value.visible(), value.icon());
             if (save(world, value, updated) == Result.SAVED) {
                 say(value.visible() ? "message.gps.waypointhidden" : "message.gps.waypointshown", value.name());
             }
@@ -418,5 +562,8 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
     }
 
     private record Point(Scope scope, Entry entry) {
+    }
+
+    private record Seen(WaypointHint hint, double distance) {
     }
 }

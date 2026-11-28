@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.hud.HudView;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.SurfaceLook;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,12 +17,16 @@ import net.minecraft.client.gui.GuiGraphics;
 final class Style1HudStyle implements HudStyle {
 
     enum Layout {
-        STYLE1("style1"), STYLE5("style5"), STYLE6("style6"), STYLE7("style7");
+        STYLE1("style1", SurfaceLook.STYLE1), STYLE5("style5", SurfaceLook.STYLE5), STYLE6("style6", SurfaceLook.STYLE6),
+        STYLE7("style7", SurfaceLook.STYLE7);
 
         final String id;
+        /** The layout's own design, for what the shared renderers draw in it. */
+        final SurfaceLook look;
 
-        Layout(String id) {
+        Layout(String id, SurfaceLook look) {
             this.id = id;
+            this.look = look;
         }
     }
 
@@ -37,7 +42,7 @@ final class Style1HudStyle implements HudStyle {
         this.unit = new Style6Unit(theme);
         Map<HudElementType<?>, HudRenderer<?>> map = new HashMap<>();
         // Shared by the four layouts.
-        put(map, HudElements.GPS, new GpsRenderer(theme));
+        put(map, HudElements.GPS, new GpsRenderer(theme, layout.look));
         put(map, HudElements.BOSS_BARS, new BossBarsRenderer(theme));
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));

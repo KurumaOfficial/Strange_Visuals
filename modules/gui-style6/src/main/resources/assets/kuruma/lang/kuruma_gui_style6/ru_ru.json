@@ -37,6 +37,7 @@
   "gui.style6.waypoints.edit": "Редактирование метки",
   "gui.style6.waypoints.name": "Название",
   "gui.style6.waypoints.color": "Цвет (#RRGGBB, необязательно)",
+  "gui.style6.waypoints.icon": "Значок",
   "gui.style6.waypoints.shown": "Метка видна",
   "gui.style6.waypoints.hidden": "Метка скрыта",
   "gui.style6.waypoints.save": "Сохранить",

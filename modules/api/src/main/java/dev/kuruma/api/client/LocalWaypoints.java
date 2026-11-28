@@ -9,8 +9,16 @@ public interface LocalWaypoints {
     record Scope(String world, String dimension) {
     }
 
-    /** A null colour inherits the GPS arrow colour. */
-    record Entry(String name, Vec3 position, Integer color, boolean visible) {
+    /**
+     * A null colour inherits the GPS arrow colour. A null icon is a point without a chosen symbol,
+     * as every point saved before icons existed: each look then shows its own plain marker.
+     */
+    record Entry(String name, Vec3 position, Integer color, boolean visible, WaypointIcon icon) {
+
+        /** A point without a chosen symbol. */
+        public Entry(String name, Vec3 position, Integer color, boolean visible) {
+            this(name, position, color, visible, null);
+        }
     }
 
     enum Result { SAVED, DUPLICATE, MISSING, INVALID, UNAVAILABLE }
