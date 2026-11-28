@@ -16,6 +16,7 @@ import dev.kuruma.api.gui.MenuMemory;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.ItemThemesSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
@@ -28,6 +29,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -172,6 +174,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         static final float WIDTH = 150;
         static final float MIN = 30;
         static final float MAX = 100;
+        /** The note under a shared key: one line of small text. */
+        static final float SHARED_LINE = 11;
+        static final float SHARED_TEXT = 6.5f;
         final Card card;
         final boolean keyOnly;
         final boolean leftSide;
@@ -188,6 +193,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float cardMiddle;
         float keyX;
         float keyY;
+        private int sharedFor = Integer.MIN_VALUE;
+        private String shared = "";
 
         Popover(Card card, boolean leftSide, ArrowAt arrowAt) {
             this.card = card;
@@ -224,7 +231,36 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         }
 
         float height() {
-            return keyOnly ? MIN : Math.clamp(content() + 8, MIN, MAX);
+            return keyOnly ? MIN + (shared().isEmpty() ? 0 : SHARED_LINE) : Math.clamp(content() + 8, MIN, MAX);
+        }
+
+        /**
+         * As style 6's 2.0 bind window: when other features have the same key, the window says so -
+         * they act together. Rebuilt only when the key changes.
+         */
+        String shared() {
+            if (!keyOnly) {
+                return "";
+            }
+            int code = catalog.bind(card.feature.id());
+            if (code != sharedFor) {
+                sharedFor = code;
+                StringBuilder names = new StringBuilder();
+                if (code != KeyBindSetting.UNBOUND) {
+                    for (Feature other : catalog.all()) {
+                        if (other != card.feature && catalog.bind(other.id()) == code) {
+                            names.append(names.isEmpty() ? "" : ", ").append(lang(other.nameKey()));
+                        }
+                    }
+                }
+                shared = names.isEmpty() ? "" : widgetText("bindshared").formatted(names);
+            }
+            return shared;
+        }
+
+        /** Top of the key row in the bind window: centred, or at the top with the note on a shared key. */
+        float keyRowTop() {
+            return shared().isEmpty() ? y + (height() - 20) / 2 : y + 5;
         }
 
         float viewport() {
@@ -248,7 +284,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         boolean place(float panelX, float panelY) {
             if (keyOnly) {
                 x = keyX + 6 - WIDTH / 2;
-                y = keyY - MIN - 4;
+                y = keyY - height() - 4;
                 return true;
             }
             int index = shownCards.indexOf(card);
@@ -338,7 +374,12 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             paint.graphics().pose().pushMatrix();
             paint.graphics().pose().translate(cx, cy).scale(s, s).translate(-cx, -cy);
             if (keyOnly) {
-                rows.getFirst().draw(paint, tones, x + 3, y + (height - 20) / 2, WIDTH - 6, mx, my, a);
+                rows.getFirst().draw(paint, tones, x + 3, keyRowTop(), WIDTH - 6, mx, my, a);
+                String note = shared();
+                if (!note.isEmpty()) {
+                    DockRows.label(paint, SHARED_TEXT, DockRows.fit(paint, SHARED_TEXT, note, WIDTH - 2 * 11),
+                        x + 11, y + 25, DockTones.fade(tones.text, a * 0.55f));
+                }
             } else {
                 clip(x, y + 7, WIDTH, height - 13);
                 float rowY = y + 5 - scroll.to(scrollTarget, 0.15, DockAnim.OUT_QUAD).get();
@@ -448,12 +489,18 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
                 return false;
             }
             if (keyOnly) {
-                return rows.getFirst().click(mx, my, x + 3, y + (height() - 20) / 2, WIDTH - 6, button) || inside(px, py);
+                return rows.getFirst().click(mx, my, x + 3, keyRowTop(), WIDTH - 6, button) || inside(px, py);
             }
             float rowY = y + 5 - scroll.get();
             for (DockRow row : rows) {
                 if (!row.shown()) {
                     continue;
+                }
+                // As style 6's 2.0 panel: a middle click on a row puts its setting back to the default.
+                if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && row.setting != null && !row.listening()
+                    && Row.inside(mx, my, x + 3, rowY, WIDTH - 6, row.height())) {
+                    row.setting.reset();
+                    return true;
                 }
                 if (row.click(mx, my, x + 3, rowY, WIDTH - 6, button)) {
                     return true;
@@ -538,6 +585,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private DesignPreset design;
     private long lastFrame;
     private float frames = 1;
+    /** When the screen was made: the key that opened it must not start the search. */
+    private final long openedAt = System.nanoTime();
 
     public DockMenuScreen(GuiThemeContext context, MenuPaint paint, String widgetPrefix) {
         super(context);
@@ -1499,6 +1548,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return true;
         }
         int key = event.key();
+        if (search.typing() && searchKey(key)) {
+            return true;
+        }
         if (search.key(key, event.hasShiftDown(), event.hasControlDown(), DockRows.CLIPBOARD)) {
             refresh();
             return true;
@@ -1551,6 +1603,62 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return true;
         }
         return super.keyPressed(event);
+    }
+
+    /**
+     * As style 6's 2.0 search: Tab completes the query to the best match's name, Enter goes to the best
+     * match - its category, the card scrolled into view - and closes the search.
+     */
+    private boolean searchKey(int key) {
+        boolean enter = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
+        if (key != GLFW.GLFW_KEY_TAB && !enter) {
+            return false;
+        }
+        Card best = bestMatch();
+        if (best == null) {
+            return false;
+        }
+        if (!enter) {
+            search.text(best.name);
+            refresh();
+            return true;
+        }
+        search.text("");
+        search.focus(false);
+        for (Tab category : tabs) {
+            if (category.cards.contains(best)) {
+                tab = category;
+            }
+        }
+        closePopovers();
+        refresh();
+        int index = shownCards.indexOf(best);
+        float cardTop = index / 2 * CARD_STEP;
+        listScrollTarget = Math.clamp(cardTop - (LIST_HEIGHT - CARD_HEIGHT) / 2, 0, maxListScroll());
+        return true;
+    }
+
+    /** The shown card whose name starts with the query, else the first shown; null when none shows. */
+    private Card bestMatch() {
+        if (page != Page.FEATURES || shownCards.isEmpty() || search.text().isBlank()) {
+            return null;
+        }
+        String query = search.text().strip().toLowerCase(Locale.ROOT);
+        for (Card card : shownCards) {
+            if (card.name.toLowerCase(Locale.ROOT).startsWith(query)) {
+                return card;
+            }
+        }
+        return shownCards.getFirst();
+    }
+
+    /**
+     * As style 6's 2.0 menu: a letter or digit typed on the features page with nothing else taking text
+     * opens the search with it - except in the first 150 ms, so the key that opened the menu is not typed.
+     */
+    private boolean startsSearch(int code) {
+        return page == Page.FEATURES && !search.typing() && !closing && Character.isLetterOrDigit(code)
+            && System.nanoTime() - openedAt > 150_000_000L;
     }
 
     /** As style 6's arrow keys: the next or previous page of the dock, wrapping round. */
@@ -1630,6 +1738,12 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return true;
         }
         if (page == Page.WAYPOINTS && waypoints.type(code)) {
+            return true;
+        }
+        if (startsSearch(code)) {
+            search.focus(true);
+            search.type(code);
+            refresh();
             return true;
         }
         return super.charTyped(event);

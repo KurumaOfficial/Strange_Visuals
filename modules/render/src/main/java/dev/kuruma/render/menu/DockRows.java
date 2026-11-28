@@ -836,8 +836,16 @@ final class DockRows {
                 return false;
             }
             int key = event.key();
-            set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_ESCAPE ? KeyBindSetting.UNBOUND : key);
             active = false;
+            if (label != null) {
+                // A feature's own key, as style 6's 2.0 bind window: Delete or Backspace removes it, Escape
+                // leaves it as it was.
+                if (key != GLFW.GLFW_KEY_ESCAPE) {
+                    set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE ? KeyBindSetting.UNBOUND : key);
+                }
+                return true;
+            }
+            set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_ESCAPE ? KeyBindSetting.UNBOUND : key);
             return true;
         }
 
