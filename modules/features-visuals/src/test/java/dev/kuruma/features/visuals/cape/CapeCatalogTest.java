@@ -89,4 +89,33 @@ final class CapeCatalogTest {
         assertThrows(IllegalArgumentException.class, () -> new CapeCatalog.Frames(44, 34, 0, 3));
         assertNull(new CapeCatalog.Entry("cape_hd", 2048, 1024, null).frames());
     }
+
+    @Test
+    void framesWithTheirOwnDelaysFollowThem() {
+        var frames = new CapeCatalog.Frames(64, 32, 3, 1, java.util.List.of(100, 300, 50));
+        assertEquals(0, frames.at(0));
+        assertEquals(0, frames.at(99));
+        assertEquals(1, frames.at(100));
+        assertEquals(1, frames.at(399));
+        assertEquals(2, frames.at(400));
+        assertEquals(0, frames.at(450));
+        assertEquals(1, frames.at(450 + 100));
+        assertThrows(IllegalArgumentException.class, () -> new CapeCatalog.Frames(64, 32, 3, 1, java.util.List.of(100, 300)));
+        assertThrows(IllegalArgumentException.class, () -> new CapeCatalog.Frames(64, 32, 2, 1, java.util.List.of(100, 0)));
+    }
+
+    @Test
+    void framesThatAreWholeLayoutsFillTheCanvasOneToOne() {
+        var whole = new CapeCatalog.Entry("a", 64, 64, new CapeCatalog.Frames(64, 32, 2, 1, java.util.List.of(50, 50)));
+        assertTrue(whole.frames().wholeLayout());
+        assertEquals(64, whole.canvasWidth());
+        assertEquals(32, whole.canvasHeight());
+        var big = new CapeCatalog.Entry("b", 512, 768, new CapeCatalog.Frames(512, 256, 3, 2));
+        assertEquals(512, big.canvasWidth());
+        assertEquals(256, big.canvasHeight());
+        var area = new CapeCatalog.Entry("c", 22, 34, new CapeCatalog.Frames(22, 17, 2, 2));
+        assertFalse(area.frames().wholeLayout());
+        assertEquals(64, area.canvasWidth());
+        assertEquals(32, area.canvasHeight());
+    }
 }

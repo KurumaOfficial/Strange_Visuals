@@ -345,8 +345,9 @@ public final class PauseCosmeticsWidget extends AbstractWidget {
         return text(on ? "cosmetics.on" : "cosmetics.off");
     }
 
+    /** The text for {@code key}; a key that begins with {@code =} is a name that is shown as it is. */
     private String text(String key) {
-        return lang.get(key);
+        return key.startsWith("=") ? key.substring(1) : lang.get(key);
     }
 
     private record Control(Role role, String label, String value, boolean selected, int swatch, Runnable action) {}

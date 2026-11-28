@@ -1,8 +1,10 @@
 package dev.kuruma.core.start;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -115,6 +117,98 @@ class StartScreenHostTest {
         host.leave(null);
         // These test styles have no question of their own (null), as style 7 has none: vanilla's is asked.
         assertEquals(List.of("leave", "leave", "vanilla question", "vanilla question"), calls);
+    }
+
+    @Test
+    void aStyleWithoutABackdropOrLoadingScreenLeavesBothToVanilla() {
+        host.select("style6");
+        assertFalse(host.paintsBackdrop(null));
+        assertFalse(host.paintsLoading());
+        host.renderPanorama(null, 1, 1, 0);
+        host.renderLoading(null, 1, 1, 0, 0, 1, 1, false);
+        host.select(StartScreens.VANILLA);
+        assertFalse(host.paintsBackdrop(null));
+        assertFalse(host.paintsLoading());
+    }
+
+    @Test
+    void theChosenStylePaintsTheBackdropAndLoadingScreenAndOnlyWhileChosen() {
+        List<String> drawn = new ArrayList<>();
+        host.register(new Painter("style2", drawn, false));
+        host.select("style2");
+        assertTrue(host.paintsBackdrop(null));
+        assertTrue(host.paintsLoading());
+        host.renderPanorama(null, 10, 20, 0.5f);
+        host.renderDarkening(null, 0, 0, 10, 20);
+        host.renderLoading(null, 10, 20, 0.25f, 7, 0.5f, 0.75f, true);
+        assertEquals(List.of("panorama 10x20", "darkening 10x20", "loading 0.25 0.5 0.75 true"), drawn);
+        host.select("style6");
+        assertFalse(host.paintsBackdrop(null));
+        assertFalse(host.paintsLoading());
+    }
+
+    @Test
+    void aStyleThatFailsWhileDrawingIsLeftToVanillaFromThenOn() {
+        List<String> drawn = new ArrayList<>();
+        host.register(new Painter("style2", drawn, true));
+        host.select("style2");
+        assertTrue(host.paintsBackdrop(null));
+        host.renderPanorama(null, 10, 20, 0);
+        assertFalse(host.paintsBackdrop(null));
+        assertFalse(host.paintsLoading());
+        host.renderLoading(null, 10, 20, 0, 0, 1, 1, false);
+        assertEquals(List.of(), drawn);
+    }
+
+    private record Painter(String id, List<String> drawn, boolean fails) implements StartScreenStyle {
+        @Override
+        public String nameKey() {
+            return "style.start." + id + ".name";
+        }
+
+        @Override
+        public Screen titleScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen pauseScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
+            return null;
+        }
+
+        @Override
+        public boolean paintsBackdrop(Screen screen) {
+            return true;
+        }
+
+        @Override
+        public void renderPanorama(net.minecraft.client.gui.GuiGraphics graphics, int width, int height, float partialTick) {
+            if (fails) {
+                throw new IllegalStateException("no panorama");
+            }
+            drawn.add("panorama " + width + "x" + height);
+        }
+
+        @Override
+        public void renderDarkening(net.minecraft.client.gui.GuiGraphics graphics, int x, int y, int width, int height) {
+            drawn.add("darkening " + width + "x" + height);
+        }
+
+        @Override
+        public boolean paintsLoading() {
+            return true;
+        }
+
+        @Override
+        public void renderLoading(net.minecraft.client.gui.GuiGraphics graphics, int width, int height, float progress,
+                                  long millis, float alpha, float backgroundAlpha, boolean reloading) {
+            drawn.add("loading " + progress + " " + alpha + " " + backgroundAlpha + " " + reloading);
+        }
     }
 
     private record Style(String id) implements StartScreenStyle {

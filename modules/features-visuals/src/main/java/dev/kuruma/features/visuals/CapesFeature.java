@@ -1,6 +1,7 @@
 package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.Cosmetics;
+import dev.kuruma.api.client.Cosmetics.Category;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -8,8 +9,14 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.StringSetting;
 import dev.kuruma.features.visuals.cape.CapeCatalog;
 import dev.kuruma.features.visuals.cape.CapeSkin;
+import dev.kuruma.features.visuals.cape.FolderCapes;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
@@ -25,17 +32,27 @@ import org.slf4j.LoggerFactory;
  * category; one cape is worn at a time, and the setting keeps which. Wearing one takes the Kuruma
  * cape off, and putting the Kuruma cape on takes this one off.
  *
- * <p>A cape's texture is made when it is worn and freed when it is taken off, so a worn cape is the
- * only one in video memory.
+ * <p>The player's own PNG and GIF pictures in the capes folder join the list as items named after
+ * their files (ADR-0233); the folder is looked at again every two seconds, and an item opens the
+ * folder. A cape's texture is made when it is worn and freed when it is taken off, so a worn cape is
+ * the only one in video memory.
  */
 public final class CapesFeature extends Feature {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/cosmetics");
     private static final String KURUMA_CAPE = "kurumacape";
+    private static final String FOLDER_ITEM = "capefolder";
+    private static final int RESCAN_TICKS = 40;
+    private static final Category CAPES = new Category("capes", "cosmetics.category.capes");
 
     private final StringSetting slot = settings().string("cape", "", 64);
     private List<CapeCatalog.Entry> catalog = List.of();
     private FeatureCatalog features;
+    private Cosmetics cosmetics;
+    private Path folder = Path.of("config", "kuruma", "capes");
+    private final Map<String, FolderCapes.Cape> folderCapes = new LinkedHashMap<>();
+    private long folderPrint = Long.MIN_VALUE;
+    private int folderTicks;
     private CapeSkin worn;
     private String failed;
     private boolean kurumaWorn;
@@ -68,28 +85,84 @@ public final class CapesFeature extends Feature {
             return;
         }
         features = services.require(FeatureCatalog.class);
-        var cosmetics = services.require(Cosmetics.class);
+        cosmetics = services.require(Cosmetics.class);
+        folder = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("kuruma").resolve("capes")
+            .toAbsolutePath().normalize();
         for (CapeCatalog.Entry entry : catalog) {
-            cosmetics.register(new Cosmetics.Category("capes", "cosmetics.category.capes"),
+            cosmetics.register(CAPES,
                 new Cosmetics.Item(entry.id(), "cosmetics.cape." + entry.id(), "cosmetics.cape.desc", List.of(),
-                    () -> entry.id().equals(slot.value()), on -> wear(entry, on),
+                    () -> entry.id().equals(slot.value()), on -> wear(entry.id(), on),
                     (Cosmetics.AvatarAppearance) this::apply));
         }
+        cosmetics.register(CAPES, new Cosmetics.Item(FOLDER_ITEM, "cosmetics.cape.folder", "cosmetics.cape.folder.desc",
+            List.of(), () -> false, on -> openFolder(), (Cosmetics.AvatarAppearance) state -> { }));
+        rescan();
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
+        if (++folderTicks >= RESCAN_TICKS) {
+            folderTicks = 0;
+            rescan();
+        }
         sync();
     }
 
-    private void wear(CapeCatalog.Entry entry, boolean on) {
+    /** Opens the capes folder, made first if it is not there. */
+    private void openFolder() {
+        try {
+            Files.createDirectories(folder);
+            Util.getPlatform().openPath(folder);
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("The capes folder {} cannot be opened", folder, e);
+        }
+    }
+
+    /** Makes the list of the player's own capes follow the folder: new files appear, removed ones go. */
+    private void rescan() {
+        long print = FolderCapes.fingerprint(folder);
+        if (print == folderPrint || cosmetics == null) {
+            return;
+        }
+        folderPrint = print;
+        List<FolderCapes.Cape> found = FolderCapes.scan(folder);
+        for (String id : new ArrayList<>(folderCapes.keySet())) {
+            cosmetics.remove(id);
+        }
+        folderCapes.clear();
+        for (FolderCapes.Cape cape : found) {
+            if (folderCapes.putIfAbsent(cape.id(), cape) != null) {
+                continue;
+            }
+            cosmetics.register(CAPES, new Cosmetics.Item(cape.id(), "=" + cape.name(), "cosmetics.cape.file.desc",
+                List.of(), () -> cape.id().equals(slot.value()), on -> wear(cape.id(), on),
+                (Cosmetics.AvatarAppearance) this::apply));
+        }
+        if (failed != null) {
+            failed = null;
+        }
+        if (worn != null && !catalogHas(worn.entry().id()) && !folderCapes.containsKey(worn.entry().id())) {
+            release();
+        }
+    }
+
+    private boolean catalogHas(String id) {
+        for (CapeCatalog.Entry entry : catalog) {
+            if (entry.id().equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void wear(String id, boolean on) {
         if (on) {
-            slot.set(entry.id());
+            slot.set(id);
             if (features != null) {
                 features.setEnabled(KURUMA_CAPE, false);
                 kurumaWorn = false;
             }
-        } else if (entry.id().equals(slot.value())) {
+        } else if (id.equals(slot.value())) {
             slot.set("");
         }
         sync();
@@ -123,6 +196,16 @@ public final class CapesFeature extends Feature {
                 }
                 return;
             }
+        }
+        FolderCapes.Cape own = folderCapes.get(id);
+        if (own != null) {
+            try {
+                worn = FolderCapes.open(own);
+            } catch (IOException | RuntimeException e) {
+                failed = id;
+                LOGGER.error("Cape file '{}' cannot be read; it is not drawn", own.file(), e);
+            }
+            return;
         }
         failed = id;
         LOGGER.warn("Cape '{}' is not in the catalog; it is not drawn", id);

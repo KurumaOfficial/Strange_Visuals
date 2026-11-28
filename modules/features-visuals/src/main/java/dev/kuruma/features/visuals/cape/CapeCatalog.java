@@ -27,26 +27,55 @@ public final class CapeCatalog {
     private static final int LAYOUT_HEIGHT = 32;
 
     /**
-     * Frames stacked down the picture, each {@code width} by {@code height} pixels and shown for
-     * {@code ticks} ticks: a frame covers the cape's 22 by 17 area of the layout, enlarged by
-     * {@code width / 22}.
+     * Frames stacked down the picture, each {@code width} by {@code height} pixels. A frame that is not a
+     * whole layout (64 by 32 in any enlargement) covers the cape's 22 by 17 area of the layout, enlarged by
+     * {@code width / 22}. The frames are shown for {@code ticks} ticks each, or, when {@code delays} is
+     * not empty, each for its own time in milliseconds (a GIF's).
      */
-    public record Frames(int width, int height, int count, int ticks) {
+    public record Frames(int width, int height, int count, int ticks, List<Integer> delays) {
 
         public Frames {
             if (width <= 0 || height <= 0 || count <= 0 || ticks <= 0) {
                 throw new IllegalArgumentException("Frames " + width + "x" + height + " x" + count + " for " + ticks);
             }
+            delays = List.copyOf(delays);
+            if (!delays.isEmpty() && (delays.size() != count || delays.stream().anyMatch(d -> d <= 0))) {
+                throw new IllegalArgumentException("Delays " + delays + " for " + count + " frames");
+            }
+        }
+
+        /** Frames that all show for {@code ticks} ticks. */
+        public Frames(int width, int height, int count, int ticks) {
+            this(width, height, count, ticks, List.of());
         }
 
         /** The frame shown at {@code millis}. */
         public int at(long millis) {
-            return (int) (millis / 50L / ticks % count);
+            if (delays.isEmpty()) {
+                return (int) (millis / 50L / ticks % count);
+            }
+            long total = 0;
+            for (int delay : delays) {
+                total += delay;
+            }
+            long into = millis % total;
+            for (int i = 0; i < count; i++) {
+                if (into < delays.get(i)) {
+                    return i;
+                }
+                into -= delays.get(i);
+            }
+            return count - 1;
         }
 
         /** How many times larger than the 22 by 17 cape the frames are, at least one. */
         public int scale() {
             return Math.max(1, width / CAPE_WIDTH);
+        }
+
+        /** Whether a frame is a whole layout, 64 by 32 in some enlargement, and not just the cape's area. */
+        public boolean wholeLayout() {
+            return width * LAYOUT_HEIGHT == height * LAYOUT_WIDTH;
         }
     }
 
@@ -58,11 +87,15 @@ public final class CapeCatalog {
          * any other is placed in the layout's 64 by 32 enlarged by its width over 22.
          */
         public int canvasWidth() {
-            return fitsLayout() ? width : LAYOUT_WIDTH * scale();
+            return fitsLayout() ? width : wholeFrames() ? frames.width() : LAYOUT_WIDTH * scale();
         }
 
         public int canvasHeight() {
-            return fitsLayout() ? height : LAYOUT_HEIGHT * scale();
+            return fitsLayout() ? height : wholeFrames() ? frames.height() : LAYOUT_HEIGHT * scale();
+        }
+
+        private boolean wholeFrames() {
+            return frames != null && frames.wholeLayout();
         }
 
         /** Whether the picture is already laid out like the game's capes. */

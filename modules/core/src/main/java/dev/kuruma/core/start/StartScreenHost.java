@@ -19,6 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +45,7 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     private final ScreenSurface surface;
     private final Map<String, StartScreenStyle> styles = new LinkedHashMap<>();
     private final Map<String, String> backgrounds = new LinkedHashMap<>();
+    private final java.util.Set<String> faulty = new java.util.HashSet<>();
     private final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
     private String selected = VANILLA;
     private String last = "";
@@ -146,6 +148,70 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
         } catch (RuntimeException e) {
             LOGGER.error("Start screen style '{}' failed to build its pause menu; vanilla's is shown", style.id(), e);
             return null;
+        }
+    }
+
+    // --- backdrop and loading screen (ADR-0232) ---------------------------------------------------
+
+    /** The style whose backdrop or loading screen failed to draw: it is logged once and left to vanilla after. */
+    private void fault(StartScreenStyle style, RuntimeException e) {
+        if (faulty.add(style.id())) {
+            LOGGER.error("Start screen style '{}' failed to draw its backdrop or loading screen; vanilla's are used from now on",
+                style.id(), e);
+        }
+    }
+
+    private StartScreenStyle drawing() {
+        StartScreenStyle style = active();
+        return style == null || faulty.contains(style.id()) ? null : style;
+    }
+
+    @Override
+    public boolean paintsBackdrop(Screen screen) {
+        StartScreenStyle style = drawing();
+        return style != null && style.paintsBackdrop(screen);
+    }
+
+    @Override
+    public void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
+        StartScreenStyle style = drawing();
+        if (style != null) {
+            try {
+                style.renderPanorama(graphics, width, height, partialTick);
+            } catch (RuntimeException e) {
+                fault(style, e);
+            }
+        }
+    }
+
+    @Override
+    public void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
+        StartScreenStyle style = drawing();
+        if (style != null) {
+            try {
+                style.renderDarkening(graphics, x, y, width, height);
+            } catch (RuntimeException e) {
+                fault(style, e);
+            }
+        }
+    }
+
+    @Override
+    public boolean paintsLoading() {
+        StartScreenStyle style = drawing();
+        return style != null && style.paintsLoading();
+    }
+
+    @Override
+    public void renderLoading(GuiGraphics graphics, int width, int height, float progress, long millis, float alpha,
+                              float backgroundAlpha, boolean reloading) {
+        StartScreenStyle style = drawing();
+        if (style != null) {
+            try {
+                style.renderLoading(graphics, width, height, progress, millis, alpha, backgroundAlpha, reloading);
+            } catch (RuntimeException e) {
+                fault(style, e);
+            }
         }
     }
 
