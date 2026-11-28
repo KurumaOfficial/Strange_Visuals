@@ -53,6 +53,10 @@ final class Style4HudStyle implements HudStyle {
         put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(look));
         put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(look.theme,
             dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.DIRECTION, new dev.kuruma.render.hud.DirectionCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.METRICS, new dev.kuruma.render.hud.MetricsCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(look.theme));
         this.renderers = Map.copyOf(map);
     }

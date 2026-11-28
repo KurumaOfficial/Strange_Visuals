@@ -76,6 +76,13 @@ public final class HudElements {
     public static final HudElementType<KeystrokesView> KEYSTROKES =
         new HudElementType<>("keystrokes", KeystrokesView.class, 10, 200);
 
+    /** The facing in words and degrees; moved by the user. */
+    public static final HudElementType<DirectionView> DIRECTION =
+        new HudElementType<>("direction", DirectionView.class, 10, 240);
+    /** Frames per second, ping and the like as a list; its right edge stays where the user left it. */
+    public static final HudElementType<MetricsView> METRICS =
+        new HudElementType<>("metrics", MetricsView.class, -110, 130);
+
     /**
      * Placed by its renderer at the top centre, at 0.08 of the screen's height, over the other
      * elements while it shows (ADR-0187).
