@@ -31,6 +31,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
     public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
+    /** A feature's own pointer takes the mouse's turns before the free-look camera and the player do. */
+    public static final OverrideSlot<LookCapture> LOOK_CAPTURE = new OverrideSlot<>("look_capture", LookCapture.class);
     /** The field-of-view transition controlled by the Zoom feature. */
     public static final OverrideSlot<ZoomCamera> ZOOM_CAMERA = new OverrideSlot<>("zoom_camera", ZoomCamera.class);
     /** Optional positioning of the third-person camera. */
@@ -76,6 +78,9 @@ public final class OverrideSlots {
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
     /** The opacity of living models a feature submits itself (KillEffect's souls); vanilla's colour when absent. */
     public static final OverrideSlot<ModelFade> MODEL_FADE = new OverrideSlot<>("model_fade", ModelFade.class);
+    /** The local player's model plays an animation the feature draws itself (emotes). */
+    public static final OverrideSlot<AvatarAnimation> AVATAR_ANIMATION =
+        new OverrideSlot<>("avatar_animation", AvatarAnimation.class);
     /** Body colour after an attack by the local player. */
     public static final OverrideSlot<HitColor> HIT_COLOR = new OverrideSlot<>("hit_color", HitColor.class);
     /** Limits on the client's own effects, for frame rate (Optimization); none when absent. */

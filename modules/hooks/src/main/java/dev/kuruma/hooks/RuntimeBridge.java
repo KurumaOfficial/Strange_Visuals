@@ -474,6 +474,21 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Lets a playing animation pose the model's parts, after vanilla and the arm pose. */
+    public static void animateParts(net.minecraft.client.renderer.entity.state.HumanoidRenderState state,
+                                    net.minecraft.client.model.HumanoidModel<?> model) {
+        dev.kuruma.api.client.AvatarAnimation animation = override(dev.kuruma.api.client.OverrideSlots.AVATAR_ANIMATION);
+        if (animation != null && animation.animates(state)) {
+            animation.pose(state, model);
+        }
+    }
+
+    /** Whether a feature draws this model's animation itself, so vanilla leaves out its body and held items. */
+    public static boolean animated(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+        dev.kuruma.api.client.AvatarAnimation animation = override(dev.kuruma.api.client.OverrideSlots.AVATAR_ANIMATION);
+        return animation != null && animation.animates(state);
+    }
+
     /** Whether the item preview replaces the tooltip of the hovered slot's stack. */
     public static boolean previewReplacesTooltip(net.minecraft.world.inventory.Slot hovered) {
         dev.kuruma.api.client.ItemPreview preview = override(dev.kuruma.api.client.OverrideSlots.ITEM_PREVIEW);
@@ -676,6 +691,7 @@ public final class RuntimeBridge {
         }
         KurumaRuntime.services().require(HudSurface.class)
             .render(graphics, Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.ChatScreen);
+        KurumaRuntime.services().require(dev.kuruma.api.client.HudOverlays.class).render(graphics);
     }
 
     /**

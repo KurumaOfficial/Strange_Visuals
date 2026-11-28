@@ -3,6 +3,7 @@ package dev.kuruma.hooks.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.FreeLookCamera;
+import dev.kuruma.api.client.LookCapture;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.ZoomCamera;
 import dev.kuruma.hooks.RuntimeBridge;
@@ -17,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Sends mouse turns to the free-look camera instead of the player while it is held, and forwards
+ * Sends mouse turns to an open feature pointer, else to the free-look camera while it is held,
+ * instead of the player, and forwards
  * fresh mouse button presses to the runtime as {@link KeyboardHandlerMixin} does keys, so a feature
  * bound to a mouse button acts on it.
  *
@@ -30,8 +32,11 @@ abstract class MouseHandlerMixin {
 
     @WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
     private void kuruma$turn(LocalPlayer player, double yaw, double pitch, Operation<Void> original) {
+        LookCapture capture = RuntimeBridge.override(OverrideSlots.LOOK_CAPTURE);
         FreeLookCamera free = RuntimeBridge.override(OverrideSlots.FREE_LOOK);
-        if (free != null) {
+        if (capture != null) {
+            capture.turn(yaw, pitch);
+        } else if (free != null) {
             free.turn(yaw, pitch);
         } else {
             original.call(player, yaw, pitch);

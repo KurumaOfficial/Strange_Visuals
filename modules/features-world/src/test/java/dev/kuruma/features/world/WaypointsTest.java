@@ -182,4 +182,30 @@ final class WaypointsTest {
         assertEquals(1, store.entries(nether).size());
         assertEquals(Result.UNAVAILABLE, store.markDeath(overworld, new Vec3(1, 40, 1), "Death"));
     }
+
+    @Test
+    void pointKeysNumberNewPointsAndRemoveTheNewestOfTheScope() {
+        Scope overworld = new Scope("local:a", "minecraft:overworld");
+        Scope nether = new Scope("local:a", "minecraft:the_nether");
+        var scope = new AtomicReference<>(overworld);
+        var store = new Waypoints(Settings.of("gps"), scope::get);
+        var home = new Entry("2", new Vec3(0, 0, 0), null, true);
+        assertEquals(Result.SAVED, store.save(overworld, null, home));
+
+        var first = store.addByKey(overworld, new Vec3(4, 70, -9), Waypoints.KeyPlace.TARGET);
+        assertEquals(new Entry("1", new Vec3(4, 70, -9), Waypoints.TARGET_COLOR, true, WaypointIcon.FAST), first);
+        var second = store.addByKey(overworld, new Vec3(-1, 64, 3), Waypoints.KeyPlace.PLAYER);
+        assertEquals(new Entry("3", new Vec3(-1, 64, 3), null, true, null), second);
+        assertEquals(List.of(home, first, second), store.entries(overworld));
+
+        assertEquals(second, store.removeNewest(overworld));
+        assertEquals(first, store.removeNewest(overworld));
+        assertEquals(List.of(home), store.entries(overworld));
+
+        scope.set(nether);
+        assertNull(store.removeNewest(nether));
+        assertEquals("1", store.addByKey(nether, new Vec3(0, 40, 0), Waypoints.KeyPlace.PLAYER).name());
+        assertNull(store.addByKey(overworld, new Vec3(0, 40, 0), Waypoints.KeyPlace.PLAYER));
+        assertTrue(store.entries(overworld).isEmpty());
+    }
 }

@@ -1,0 +1,117 @@
+[
+  {
+    "key": "mog",
+    "action": "Ill_mog_you_bake",
+    "duration": 40,
+    "loop": true,
+    "props": [],
+    "sound": "mog"
+  },
+  {
+    "key": "nowkie",
+    "action": "nowkie_bake",
+    "duration": 290,
+    "loop": false,
+    "props": [],
+    "sound": "nowkie"
+  },
+  {
+    "key": "topless",
+    "action": "Action",
+    "duration": 15,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "scuba",
+    "action": "emote_scuba",
+    "duration": 46,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "floss",
+    "action": "emote_floss",
+    "duration": 32,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "griddy",
+    "action": "emote_get_griddy",
+    "duration": 121,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "twerk",
+    "action": "emote_twerk",
+    "duration": 14,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "squatkick",
+    "action": "emote_squat_kick",
+    "duration": 232,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "orangejustice",
+    "action": "emote_orange_justice",
+    "duration": 130,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "gangnam",
+    "action": "emote_gangnam_style",
+    "duration": 18,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "crying",
+    "action": "emote_crying",
+    "duration": 27,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "sixseven",
+    "action": "emote_67",
+    "duration": 46,
+    "loop": false,
+    "props": [
+      "sixseven_0",
+      "sixseven_1"
+    ],
+    "sound": null
+  },
+  {
+    "key": "ldance",
+    "action": "emote_l_dance",
+    "duration": 16,
+    "loop": true,
+    "props": [],
+    "sound": null
+  },
+  {
+    "key": "hype",
+    "action": "emote_hype",
+    "duration": 68,
+    "loop": true,
+    "props": [],
+    "sound": null
+  }
+]

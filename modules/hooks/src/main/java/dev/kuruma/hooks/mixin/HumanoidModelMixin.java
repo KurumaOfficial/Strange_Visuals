@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets a feature pose the arms once vanilla has posed a humanoid model. */
+/** Lets a feature pose the arms, and a playing animation every part, once vanilla has posed a humanoid model. */
 @Mixin(HumanoidModel.class)
 abstract class HumanoidModelMixin {
 
@@ -26,5 +26,6 @@ abstract class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void kuruma$poseArms(HumanoidRenderState state, CallbackInfo ci) {
         RuntimeBridge.poseArms(state, rightArm, leftArm);
+        RuntimeBridge.animateParts(state, (HumanoidModel<?>) (Object) this);
     }
 }
