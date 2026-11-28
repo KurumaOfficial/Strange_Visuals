@@ -7,6 +7,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.KeystrokesView;
+import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.FloatSetting;
@@ -20,7 +21,6 @@ import net.minecraft.client.Options;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -50,6 +50,7 @@ public final class KeystrokesFeature extends Feature implements KeystrokesView {
     private final IntPredicate clicks = this::clicked;
     private final String[] labels = new String[Key.values().length];
     private final Object[] labelSources = new Object[Key.values().length];
+    private LocalizationService lang;
     private KeyPresses presses;
 
     public KeystrokesFeature() {
@@ -63,6 +64,7 @@ public final class KeystrokesFeature extends Feature implements KeystrokesView {
     @Override
     public void onEnable(ServiceRegistry services) {
         presses = services.require(KeyPresses.class);
+        lang = services.require(LocalizationService.class);
         presses.addListener(clicks);
         services.require(Hud.class).show(HudElements.KEYSTROKES, this);
     }
@@ -136,20 +138,21 @@ public final class KeystrokesFeature extends Feature implements KeystrokesView {
 
     /**
      * Refreshes the names of the keys: a key's when the component of its binding changes (vanilla keeps
-     * one per key), the mouse buttons' when the language does; nothing is built while neither changes.
+     * one per key), the mouse buttons' when the language does (Kuruma's own text, not the game's);
+     * nothing is built while neither changes.
      */
     @Override
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
-        Language language = Language.getInstance();
         for (Key key : Key.values()) {
             int index = key.ordinal();
             if (key == Key.JUMP) {
                 labels[index] = "";
             } else if (key.mouse()) {
-                if (labelSources[index] != language) {
-                    labelSources[index] = language;
-                    labels[index] = language.getOrDefault(key == Key.ATTACK ? "feature.keystrokes.attack"
+                String code = lang.language();
+                if (!code.equals(labelSources[index])) {
+                    labelSources[index] = code;
+                    labels[index] = lang.get(key == Key.ATTACK ? "feature.keystrokes.attack"
                         : "feature.keystrokes.use");
                 }
             } else {

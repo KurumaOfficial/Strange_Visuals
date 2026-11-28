@@ -132,6 +132,7 @@ SOFTWARE.
 | Что | Источник | Права | Основание |
 |---|---|---|---|
 | `modules/render/src/main/resources/assets/kuruma/fonts/style6_icons.ttf` | Ветка референсов, `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/font/pulse_icons.ttf`, побайтно | Не указаны (шрифт значков Pulse) | Значки раскладки и дизайна Pulse, ADR-0081. Набор значков локальных меток во всех раскладках, ADR-0163 |
+| `modules/render/src/main/resources/assets/kuruma/fonts/style6_gui_icons.ttf` | Ветка референсов, `_pulse2_ref/assets/pulse/font/pulse-gui-icons.ttf` (Pulse 2.0 «Aethereal»), побайтно | Не указаны (шрифт значков Pulse) | Набор значков интерфейса 2.0 (184 глифа U+E000–E0B7) для дока стиля 6: страницы, поиск, клавиша, корзина; ADR-0199 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style6/backdrop.png` | Там же, `assets/pulse/textures/shadow.png`, побайтно | Не указаны | Затемнение за меню Pulse, ADR-0081 |
 | `modules/render/src/main/resources/assets/kuruma/textures/style6/arrow.png` | Там же, `assets/pulse/textures/clickgui/arrow.png`: альфа-канал без изменений, цвет заменён белым, чтобы стрелку красил дизайн | Не указаны | Стрелка окон настроек, ADR-0081. Указатель карточки метки в дизайне Pulse, ADR-0163 |
 

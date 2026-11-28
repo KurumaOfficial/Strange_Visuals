@@ -743,6 +743,10 @@ final class DockRows {
 
     /** Style 6's key element: a badge with the key's name that blinks while it listens. */
     static final class Bind extends DockRow {
+        private static final float TRASH = 12;
+        private static final float TRASH_GLYPH_SIZE = 9;
+        private static final String TRASH_GLYPH = "\ue029";
+
         private final IntSupplier value;
         private final IntConsumer set;
         private final String label;
@@ -753,6 +757,10 @@ final class DockRows {
         private float badgeX;
         private float badgeY;
         private float badgeWidth;
+        private final DockAnim trashLit = new DockAnim(0);
+        private boolean trashHovered;
+        private float trashX;
+        private float trashY;
 
         Bind(Setting<?> setting, IntSupplier value, IntConsumer set, MenuWidgetHost host) {
             this(setting, value, set, null, host);
@@ -794,6 +802,22 @@ final class DockRows {
                 hovered = over;
             }
             float room = badgeX - (x + INSET) - 4;
+            boolean trash = trashShown();
+            if (trash) {
+                // As style 6's 2.0 key window: a bin beside the key takes it off.
+                trashX = badgeX - 4 - TRASH;
+                trashY = badgeY + 7 - TRASH / 2;
+                room = trashX - (x + INSET) - 4;
+                boolean overTrash = Row.inside(mouseX, mouseY, trashX, trashY, TRASH, TRASH);
+                if (overTrash != trashHovered) {
+                    trashLit.to(overTrash ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
+                    trashHovered = overTrash;
+                }
+                float glyphTop = trashY + TRASH / 2 - Fonts.lineHeight(FontFamily.STYLE6_GUI_ICONS, TRASH_GLYPH_SIZE) / 2;
+                float glyphLeft = trashX + (TRASH - Fonts.width(FontFamily.STYLE6_GUI_ICONS, TRASH_GLYPH_SIZE, TRASH_GLYPH)) / 2;
+                paint.glyph(FontFamily.STYLE6_GUI_ICONS, TRASH_GLYPH_SIZE, TRASH_GLYPH, glyphLeft, glyphTop,
+                    DockTones.fade(DockTones.mix(tones.dim, tones.hover, trashLit.get()), alpha));
+            }
             label(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, nameTop, DockTones.fade(tones.text, alpha));
             badge(paint, tones, badgeX, badgeY, badgeWidth, 14, lit.get(), alpha);
             float textAlpha = alpha;
@@ -808,13 +832,24 @@ final class DockRows {
                 DockTones.fade(tones.text, textAlpha));
         }
 
+        /** The bin shows on a feature's own key while it has one and is not waiting for the next. */
+        private boolean trashShown() {
+            return label != null && !active && value.getAsInt() != KeyBindSetting.UNBOUND;
+        }
+
         @Override
         boolean points(double mouseX, double mouseY) {
-            return active || Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14);
+            return active || Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14)
+                || trashShown() && Row.inside(mouseX, mouseY, trashX, trashY, TRASH, TRASH);
         }
 
         @Override
         boolean click(double mouseX, double mouseY, float x, float y, float width, int button) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && trashShown()
+                && Row.inside(mouseX, mouseY, trashX, trashY, TRASH, TRASH)) {
+                set.accept(KeyBindSetting.UNBOUND);
+                return true;
+            }
             if (Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14) && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 active = !active;
                 blink.set(1);
