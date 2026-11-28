@@ -55,7 +55,7 @@
 | TimeChanger | `TimeFeature` | тики Dawn и Dusk не сверены |
 | Trails | `TrailsFeature` | стили «Линия» и «Новый» |
 | WorldParticles | `AmbientParticlesFeature` | «Кубы 3D», типы Rain |
-| WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Остаются клавиши создания и удаления. Авто-метки FunTime вне объёма |
+| WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Клавиши создания на месте игрока (`waypointkey`, место `PLAYER`) и удаления последней точки (`waypointremovekey`) готовы ([ADR-0182](../ADR/0182-waypoint-keys.md)). Авто-метки FunTime вне объёма |
 | Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
 | PickUpLogger | `itempickup` | Прямой подбор готов, особый сценарий роста содержимого шалкеров открыт. [ADR-0149](../ADR/0149-local-item-pickups.md) |
 
