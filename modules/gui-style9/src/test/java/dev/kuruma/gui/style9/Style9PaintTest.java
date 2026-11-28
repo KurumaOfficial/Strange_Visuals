@@ -45,6 +45,7 @@ class Style9PaintTest {
         assertEquals(90 << 24 | 0xC794F4, paint.enabled());
         assertEquals(15 << 24 | 0xC794F4, paint.gradientBottom());
         assertEquals(0x64200D30, paint.tint());
+        assertEquals(Style9Paint.CARD, paint.main());
         assertEquals(0xFFE1E1E1, paint.text());
         assertEquals(0xFFFFFFFF, paint.enabledText());
     }

@@ -28,6 +28,7 @@ final class Style9Paint extends MenuPaint {
     static final int ENABLED_ALPHA = 90;
     static final int GRADIENT_ALPHA = 15;
     static final int TINT = 0x64200D30;
+    static final int CARD = 0xFF2A1F38;
     static final int TEXT = 0xFFE1E1E1;
     static final int ENABLED_TEXT = 0xFFFFFFFF;
     /** The text size: the reference's 16-point Arial drawn at half size, a line of 9 units. */
@@ -106,9 +107,10 @@ final class Style9Paint extends MenuPaint {
         return colors.mainGui();
     }
 
+    /** A card of a shared page: deep violet, so the lavender accent reads on it. */
     @Override
     public int main() {
-        return colors.guiRect();
+        return native9() ? CARD : colors.guiRect();
     }
 
     @Override
