@@ -52,10 +52,11 @@ final class Style6PotionsRenderer implements HudRenderer<PotionsView> {
             return;
         }
         long now = System.currentTimeMillis();
-        float width = 112;
+        boolean named = view.showNames();
+        float width = named ? 112 : 64;
         float rows = 0;
         for (int i = 0; i < view.size(); i++) {
-            width = Math.max(width, Style6Card.INSET * 2 + 8 + 2.5f + card.nameWidth(view.label(i)) + 8
+            width = Math.max(width, Style6Card.INSET * 2 + 8 + 2.5f + (named ? card.nameWidth(view.label(i)) : 0) + 8
                 + card.badgeWidth(view.duration(i)));
             rows += view.appear(i, now);
         }
@@ -104,10 +105,17 @@ final class Style6PotionsRenderer implements HudRenderer<PotionsView> {
                     Math.round(x + Style6Card.INSET), Math.round(middle - 4), 8, 8, Argb.fade(0xFFFFFFFF, opacity * shown));
                 int nameColor = view.coloredEffects() ? (view.beneficial(i) ? GOOD : BAD) : card.text;
                 int timeColor = view.ending(i) ? HudKit.mix(card.text, BAD, HudKit.blink(now, 1000, 8)) : card.text;
-                card.name(graphics, view.label(i), x + Style6Card.INSET + 8 + 2.5f, rowY,
-                    Argb.fade(nameColor | 0xFF000000, opacity * shown));
+                if (view.showNames()) {
+                    card.name(graphics, view.label(i), x + Style6Card.INSET + 8 + 2.5f, rowY,
+                        Argb.fade(nameColor | 0xFF000000, opacity * shown));
+                }
                 card.badge(graphics, view.duration(i), x + width - Style6Card.INSET, rowY,
                     Argb.fade(timeColor, shown));
+                float left = view.durationProgress(i);
+                if (view.timeBar().on(false) && left > 0) {
+                    Draw.rect(graphics, x + Style6Card.INSET, middle + 6.5f, (width - Style6Card.INSET * 2) * left, 0.5f,
+                        Argb.fade(view.coloredEffects() ? nameColor | 0xFF000000 : card.accentTop, opacity * shown));
+                }
                 rowY += (Style6Card.ROW + Style6Card.ROW_GAP) * shown;
             }
         }

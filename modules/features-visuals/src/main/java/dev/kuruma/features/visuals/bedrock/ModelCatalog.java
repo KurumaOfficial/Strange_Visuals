@@ -27,12 +27,13 @@ public final class ModelCatalog {
     public static final String TEXTURES = "/assets/kuruma/textures/cosmetics/models/";
 
     /** What a model is worn as; one model per slot is worn at a time. */
-    public enum Slot { HAT, WINGS, PET, BACK }
+    public enum Slot { HAT, WINGS, PET, BACK, SHIELD }
 
-    /** The part of the player the model follows. */
+    /** The part of the player the model follows (the head, the body or the left arm). */
     public enum Attach {
         HEAD(0.0f),
-        BODY(-0.3f);
+        BODY(-0.3f),
+        LEFT_ARM(-0.25f);
 
         private final float lift;
 

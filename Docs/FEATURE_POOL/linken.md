@@ -38,6 +38,8 @@
 | ~~`SelfNametags`~~ | `NameTagsFeature` (`showself`) | [карточка](linken-self-nametags.md) |
 | ~~`ShulkerTooltip`~~ | `ShulkerPreviewFeature` (`previewmode`) | всегда или по клавише |
 | ~~`ItemHelper`~~ | `render/hud/SlotHighlight`, `HotBarFeature` (`highlightitems`) | пульс над яблоками и зельем исцеления во всех раскладках, над предметом и под счётчиком ([ADR-0160](../ADR/0160-shared-slot-highlights.md)); [кадры](../evidence/2026-11-23/linken-item-helper/README.md) |
+| ~~`TargetEsp`~~ | `TargetRenderFeature` (вариант `STYLE5`), `Style5TargetEsp` | четыре режима: Original, Ghosts, Circles, Crystals; 20 блоков, глубина, только в прямой видимости ([ADR-0221](../ADR/0221-style5-target-esp.md)) |
+| ~~`KillEffect`~~ | `KillEffectFeature` (вариант `STYLE5`), `Style5KillEffect` | шесть эффектов: молния, гроза, спираль, вспышка, ударная волна, вознесение ([ADR-0222](../ADR/0222-style5-kill-effect.md)) |
 | ~~`KillStreak`~~ | `KillStreakFeature` (`killstreak`), элемент `KILL_STREAK`, `render/hud/KillStreakCard` | карточка, пять уровней с эффектами, голос; шрифты — Inter Kuruma ([ADR-0187](../ADR/0187-kill-streak.md)) |
 | ~~`CameraSettings`~~ | `CameraTweaksFeature` (`smoothtransition`) | — |
 | ~~`Fullbright`~~ | `BrightFeature` | Linken очищает световую карту, Kuruma даёт ту же сцену ночным зрением; кадры не сравнивались |
@@ -60,7 +62,6 @@
 | `CustomHitBox` | `HitboxesFeature` | заливка с прозрачностью, бокс своего игрока, боксы предметов |
 | `CustomVitals` | `HotBarFeature` (`statusbarsmode` DEFAULT/BARS) | стили Stack и Segments, число сегментов, ряд брони |
 | `HitSound` | `HitSoundsFeature` (`BELL`, только криты) | звуки CRIME, NYA, UWU |
-| `KillEffect` | `KillEffectFeature` (молния, ударная волна) | Storm, Spiral, Burst, Ascension |
 | `JumpCircles` | `JumpCirclesFeature` (размер, время) | вид Linken |
 | `Particles` | `AmbientParticlesFeature` (Bloom, Star, Snow, Firefly, Dollar, Cube) | свечение с размером, скорость вращения |
 | `DamageParticles` | `HitParticlesFeature` (Strange: атака, бросок, тип, размер) | вид и цвет Linken, `LegacyImpactParticlesFeature` |
@@ -76,14 +77,13 @@
 
 | Linken | Фактический путь | База для переноса |
 | --- | --- | --- |
-| `TargetEsp` | режимы Original, Ghosts, Circles, Crystals | `TargetRenderFeature` |
-| `CosmeticsModule` | `cosmetic/CosmeticEffects` (44 настройки: сферы, нимб, питомец, «Наруто», скины) | меню паузы ([ADR-0065](../ADR/0065-pause-cosmetics.md)) |
+| `CosmeticsModule` (частично) | `ModelCosmeticsFeature` и общая панель ESC: 21 модель Bedrock — головные, на спину, четыре щита ([ADR-0224](../ADR/0224-extra-cosmetic-models.md)) | сферы, нимб-эффект, питомец «Наруто», скины, «Руди», нимб, рога и двое крыльев эталона (см. ADR-0224) |
 | `Sounds` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`) | новая функция; серия убийств перенесена отдельно (`killstreak`, [ADR-0187](../ADR/0187-kill-streak.md)) |
 | `ScoreboardHealth` | публичный счёт под именем цели (`Server.getHealth`) | `TargetHudFeature` |
 | `AllSkins` | замена текстуры игрока в `PlayerEntityRendererMixin` | ждёт решения владельца |
 | `HitRange` | кольцо вокруг игрока в `EventRender3D.Game` | ждёт решения владельца (боевая подсказка; только обычная дальность и прямая видимость) |
 | `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
-| Стартовые экраны (частично) | главное меню, пауза и вопрос перед выходом — `menu-screens/style5` ([ADR-0188](../ADR/0188-style5-start-screens.md)); загрузка, список серверов, отключение, хаб настроек, паки, музыкальный плеер и приветствие — нет | B-START |
+| Стартовые экраны (частично) | главное меню, пауза и вопрос перед выходом — `menu-screens/style5` ([ADR-0188](../ADR/0188-style5-start-screens.md)); экран потери соединения ([ADR-0225](../ADR/0225-style5-disconnect-screen.md)); загрузка, список серверов, хаб настроек, паки, музыкальный плеер и приветствие — нет | B-START |
 
 ### За пределами визуального переноса
 

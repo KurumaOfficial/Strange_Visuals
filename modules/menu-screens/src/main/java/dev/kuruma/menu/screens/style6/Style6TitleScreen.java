@@ -243,10 +243,10 @@ final class Style6TitleScreen extends UnitScreen {
     private static void drawWide(GuiGraphics graphics, float x, float y, String label, String glyph, float hover) {
         Draw.roundRect(graphics, x, y, WIDE, 24, 8, Style6Kit.mix(Style6Kit.IDLE, Style6Kit.HOVER, hover));
         int ink = Style6Kit.mix(Style6Kit.DIM, Style6Kit.WHITE, hover);
-        float glyphWidth = Style6Kit.width(FontFamily.STYLE6_ICONS, 8, glyph);
+        float glyphWidth = Style6Kit.width(Style6Kit.face(glyph), 8, glyph);
         float total = glyphWidth + 6 + Style6Kit.width(FontFamily.SF_PRO_MEDIUM, 8, label);
         float left = x + (WIDE - total) / 2;
-        Style6Kit.glyph(graphics, 8, glyph, left, y + (24 - Style6Kit.height(FontFamily.STYLE6_ICONS, 8)) / 2, ink);
+        Style6Kit.glyph(graphics, 8, glyph, left, y + (24 - Style6Kit.height(Style6Kit.face(glyph), 8)) / 2, ink);
         Style6Kit.text(graphics, FontFamily.SF_PRO_MEDIUM, 8, label, left + glyphWidth + 6,
             y + (24 - Style6Kit.height(FontFamily.SF_PRO_MEDIUM, 8)) / 2, ink);
     }
@@ -278,7 +278,7 @@ final class Style6TitleScreen extends UnitScreen {
     }
 
     private static float small(String glyph) {
-        return 8 + Style6Kit.width(FontFamily.STYLE6_ICONS, 8, glyph);
+        return 8 + Style6Kit.width(Style6Kit.face(glyph), 8, glyph);
     }
 
     private void drawSmall(GuiGraphics graphics, float x, String glyph, Style6Kit.Hover hover, boolean free, long now,
@@ -290,8 +290,8 @@ final class Style6TitleScreen extends UnitScreen {
             point();
         }
         Draw.roundRect(graphics, x, 16, w, 16, 6, Style6Kit.mix(Style6Kit.IDLE, Style6Kit.HOVER, value));
-        float glyphWidth = Style6Kit.width(FontFamily.STYLE6_ICONS, 8, glyph);
-        Style6Kit.glyph(graphics, 8, glyph, x + (w - glyphWidth) / 2, 16 + (16 - Style6Kit.height(FontFamily.STYLE6_ICONS, 8)) / 2,
+        float glyphWidth = Style6Kit.width(Style6Kit.face(glyph), 8, glyph);
+        Style6Kit.glyph(graphics, 8, glyph, x + (w - glyphWidth) / 2, 16 + (16 - Style6Kit.height(Style6Kit.face(glyph), 8)) / 2,
             Style6Kit.mix(Style6Kit.DIM, Style6Kit.WHITE, value));
         if (free) {
             region(x, 16, w, 16, action);

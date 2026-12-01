@@ -15,6 +15,7 @@ import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.Field;
 import dev.kuruma.render.menu.FriendsPage;
+import dev.kuruma.render.menu.ActivityPage;
 import dev.kuruma.render.menu.ItemThemesPage;
 import dev.kuruma.render.menu.MenuStylePicker;
 import dev.kuruma.render.menu.MenuWidgetHost;
@@ -53,15 +54,16 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
     private static final float LIST_TOP = 64;
     private static final float CARD_WIDTH = 211;
     private static final float SEARCH_X = 110;
-    private static final float SEARCH_WIDTH = 72;
+    private static final float SEARCH_WIDTH = 54;
     private static final float BUTTON = 14;
     /** Presses of Ctrl+C or Ctrl+V closer than this count once, as the other style. */
     private static final long TRANSFER_COOLDOWN_MILLIS = 150;
     private static final GuiTexture PERSON = Paint.texture("person");
     private static final GuiTexture MENU = Paint.texture("menu");
+    private static final GuiTexture CALENDAR = Paint.texture("calendar");
 
     /** What the list shows. */
-    private enum Page { FEATURES, THEMES, FRIENDS, CONFIGS, ITEMS }
+    private enum Page { FEATURES, THEMES, FRIENDS, CONFIGS, ACTIVITY, ITEMS }
     private static final Map<FeatureCategory, GuiTexture> ICONS = new EnumMap<>(FeatureCategory.class);
     private static final String[] STYLE2_THEMES = {
         "white", "black", "transparent_white", "transparent_black", "pink", "purple"};
@@ -86,6 +88,7 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
     private final dev.kuruma.api.client.FeatureTransfer transfer;
     private final Field search = new Field(codePoint -> true, 32);
     private final FriendsPage friendsPage;
+    private final ActivityPage activity;
     private final ProfilesPage profilesPage;
     /** The page of the theme-per-item setting being edited, while it is open. */
     private ItemThemesPage itemsPage;
@@ -113,6 +116,8 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
         this.memory = context.services().require(dev.kuruma.api.gui.MenuMemory.class);
         this.transfer = context.services().require(dev.kuruma.api.client.FeatureTransfer.class);
         this.friendsPage = new FriendsPage(this, context.services().require(dev.kuruma.api.client.Friends.class));
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.profilesPage = new ProfilesPage(this, context.services().require(dev.kuruma.api.client.ConfigProfiles.class));
         for (FeatureCategory category : FeatureCategory.values()) {
             if (catalog.all().stream().anyMatch(feature -> feature.visibleInMenu() && feature.category() == category)) {
@@ -236,6 +241,7 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
             case FEATURES -> drawFeatures(mouseX, mouseY);
             case FRIENDS, CONFIGS -> drawNames(namesPage(), mouseX, mouseY);
             case ITEMS -> drawItems(mouseX, mouseY);
+            case ACTIVITY -> activity.draw(paint, x + 7, y + LIST_TOP, CARD_WIDTH, HEIGHT - LIST_TOP - 7, mouseX, mouseY, 5.5f);
         }
     }
 
@@ -263,8 +269,13 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
     /** The search field and the friends and configs buttons, right of the client's mark. */
     private void drawHeaderControls(int mouseX, int mouseY) {
         search.draw(paint, x + SEARCH_X, y + 10, SEARCH_WIDTH, 12, lang("gui.style2.search"), null);
+        button(CALENDAR, activityX(), Page.ACTIVITY, mouseX, mouseY);
         button(PERSON, friendsX(), Page.FRIENDS, mouseX, mouseY);
         button(MENU, configsX(), Page.CONFIGS, mouseX, mouseY);
+    }
+
+    private float activityX() {
+        return friendsX() - BUTTON - 4;
     }
 
     private float friendsX() {
@@ -318,6 +329,7 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
         return switch (page) {
             case FRIENDS -> lang("gui.style2.friends");
             case CONFIGS -> lang("gui.style2.configs");
+            case ACTIVITY -> lang("gui.style2.activity");
             case ITEMS -> lang(itemsPage.setting().nameKey());
             case THEMES -> tabName(null);
             case FEATURES -> tabName(tab);
@@ -517,6 +529,9 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
             clickTheme(mouseX, mouseY);
             return true;
         }
+        if (shownPage() == Page.ACTIVITY) {
+            return true;
+        }
         if (shownPage() == Page.ITEMS) {
             if (!Row.inside(mouseX, mouseY, x + 7, y + LIST_TOP, CARD_WIDTH, HEIGHT - LIST_TOP - 7)) {
                 itemsPage.stopTyping();
@@ -568,7 +583,8 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
     /** The friends and configs buttons open their page, or go back to the features when it is open. */
     private boolean clickButtons(double mouseX, double mouseY) {
         Page target = Row.inside(mouseX, mouseY, friendsX(), y + 9, BUTTON, BUTTON) ? Page.FRIENDS
-            : Row.inside(mouseX, mouseY, configsX(), y + 9, BUTTON, BUTTON) ? Page.CONFIGS : null;
+            : Row.inside(mouseX, mouseY, configsX(), y + 9, BUTTON, BUTTON) ? Page.CONFIGS
+            : Row.inside(mouseX, mouseY, activityX(), y + 9, BUTTON, BUTTON) ? Page.ACTIVITY : null;
         if (target == null) {
             return false;
         }
@@ -580,6 +596,9 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
     private void show(Page target) {
         if (target != page) {
             page = target;
+            if (target == Page.ACTIVITY) {
+                activity.open();
+            }
             scroll = 0;
             scrollTarget = 0;
         }
@@ -798,6 +817,7 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
             case THEMES -> "themes";
             case FRIENDS -> "friends";
             case CONFIGS -> "configs";
+            case ACTIVITY -> "activity";
             case FEATURES, ITEMS -> "";
         };
         return new MenuState(tab == null ? FeatureCategory.VISUALS : tab, name, search.text(), -scroll);
@@ -812,6 +832,7 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
             case "configs" -> Page.CONFIGS;
+            case "activity" -> Page.ACTIVITY;
             default -> tab == null ? Page.THEMES : Page.FEATURES;
         };
         search.text(state.searchQuery() == null ? "" : state.searchQuery());

@@ -209,7 +209,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     /** The armour panel's pieces and the reference's way of changing their number. */
     private void pieces(TargetHudView view, float frames) {
         pieces.clear();
-        if (preview) {
+        if (!view.showEquipment()) {
+            // Left out: the strip eases away as when nothing is worn.
+        } else if (preview) {
             for (ItemStack stack : SAMPLE_ARMOR) {
                 pieces.add(stack);
             }
@@ -290,7 +292,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         boolean round = round(view);
         // The background's opacity is the target HUD's; its default (0.5) is the reference's full panels.
         float back = Math.min(1, view.backAlpha() * 2) * alpha;
-        usingItem(graphics, view, back, alpha);
+        if (view.showUseProgress()) {
+            usingItem(graphics, view, back, alpha);
+        }
         look.panel(0, 0, drawnWidth, HEIGHT, 8, back);
         look.panel(0, 0, 60, 60, 8, back);
         if (oldShown > 0.001f && oldSkin != null) {

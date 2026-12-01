@@ -14,6 +14,16 @@ public interface ArmorView extends HudView {
         return Durability.BAR;
     }
 
+    /** Whether the four pieces stand in a column instead of a row. */
+    default boolean vertical() {
+        return false;
+    }
+
+    /** Whether the panel or the hotbar slices behind the pieces are drawn. */
+    default boolean background() {
+        return true;
+    }
+
     /** Armour in slot {@code index}: 0 boots, 1 leggings, 2 chestplate, 3 helmet. */
     ItemStack stack(int index);
 

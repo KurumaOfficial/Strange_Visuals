@@ -152,13 +152,14 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
     private float listWidth(PotionsView view) {
         float names = 0;
         float times = 0;
+        boolean named = view.showNames();
         for (int row = 0; row < count; row++) {
-            names = Math.max(names, kit.width(SIZE, name(view, row)));
+            names = Math.max(names, named ? kit.width(SIZE, name(view, row)) : 0);
             times = Math.max(times, kit.width(SIZE, time(view, row)));
         }
-        float rows = PAD_X + names + NAME_ICON_GAP + ICON + ICON_TIME_GAP + times + PAD_X;
+        float rows = PAD_X + names + (named ? NAME_ICON_GAP : 0) + ICON + ICON_TIME_GAP + times + PAD_X;
         float header = view.showHeader() ? PAD_X + kit.width(HEADER_SIZE, kit.tr("potions")) + 8 + HEADER_ICON + PAD_X : 0;
-        return Math.max(MIN_LIST_WIDTH, Math.max(rows, header));
+        return Math.max(named ? MIN_LIST_WIDTH : 0, Math.max(rows, header));
     }
 
     @Override
@@ -177,7 +178,8 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float x = box.x() + row % columns * (cardWidth + gap);
             float y = box.y() + row / columns * (cardHeight + gap);
             if (kit.layout() == Style2HudLayout.LEGACY) {
-                card(graphics, x, y, texture(view, row), time(view, row), progress(view, row), opacity);
+                card(graphics, x, y, texture(view, row), time(view, row), progress(view, row),
+                    view.timeBar().on(true), opacity);
             } else {
                 float appear = preview ? 1 : view.appear(order[row], now);
                 capsule(graphics, view, row, x, y, opacity * appear);
@@ -194,15 +196,17 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         if (icons == null || icons.visible()) {
             effect(graphics, texture(view, row), x + cardWidth * 0.5f - 6, y + 5, 13, opacity);
         }
-        float trackHeight = cardHeight - 31;
-        float barX = x + (cardWidth - 2) * 0.5f;
-        float barY = y + 20;
-        Kit.round(graphics, barX, barY, 2, trackHeight, 1, kit.text(54, opacity));
-        float filled = trackHeight * progress(view, row);
-        boolean harmful = !preview && !view.beneficial(order[row]);
-        int tint = view.coloredEffects() && harmful ? 0xFFFF5C5C : kit.accent();
-        if (filled > 0) {
-            Kit.round(graphics, barX, barY + trackHeight - filled, 2, filled, 1, Kit.with(tint, 224, opacity));
+        if (view.timeBar().on(true)) {
+            float trackHeight = cardHeight - 31;
+            float barX = x + (cardWidth - 2) * 0.5f;
+            float barY = y + 20;
+            Kit.round(graphics, barX, barY, 2, trackHeight, 1, kit.text(54, opacity));
+            float filled = trackHeight * progress(view, row);
+            boolean harmful = !preview && !view.beneficial(order[row]);
+            int tint = view.coloredEffects() && harmful ? 0xFFFF5C5C : kit.accent();
+            if (filled > 0) {
+                Kit.round(graphics, barX, barY + trackHeight - filled, 2, filled, 1, Kit.with(tint, 224, opacity));
+            }
         }
         String time = time(view, row);
         int size = kit.layout() == Style2HudLayout.MODERN ? 6 : 5;
@@ -211,14 +215,16 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
     }
 
     private void card(GuiGraphics graphics, float x, float y, Identifier texture, String time, float progress,
-                      float opacity) {
+                      boolean bar, float opacity) {
         kit.clientRect(graphics, ClientTheme.TintedPanel.POTIONS, x, y, CARD_WIDTH, CARD_HEIGHT, opacity);
         effect(graphics, texture, x + CARD_WIDTH / 2 - 6, y + 4, 12, opacity);
-        float barX = x + CARD_WIDTH / 2 - 1.5f;
-        float barY = y + 18;
-        Kit.round(graphics, barX, barY, 3, 20, 1, kit.text(55, opacity));
-        float fill = 20 * progress;
-        Kit.round(graphics, barX, barY + (20 - fill), 3, fill, 1, kit.text(225, opacity));
+        if (bar) {
+            float barX = x + CARD_WIDTH / 2 - 1.5f;
+            float barY = y + 18;
+            Kit.round(graphics, barX, barY, 3, 20, 1, kit.text(55, opacity));
+            float fill = 20 * progress;
+            Kit.round(graphics, barX, barY + (20 - fill), 3, fill, 1, kit.text(225, opacity));
+        }
         kit.text(graphics, 4, time, x + CARD_WIDTH / 2 - kit.width(4, time) / 2, y + 42.5f, kit.text(215, opacity));
     }
 
@@ -236,14 +242,28 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float textY = rowY + ROW / 2 + 2.5f;
             float timeX = x + width - PAD_X - kit.width(SIZE, time);
             float maxName = Math.max(10, timeX - (x + PAD_X) - ICON - NAME_ICON_GAP - ICON_TIME_GAP);
-            String name = kit.trim(name(view, row), maxName, SIZE);
+            boolean named = view.showNames();
+            String name = named ? kit.trim(name(view, row), maxName, SIZE) : "";
             // Coloured effects: green for good ones, red for bad ones, as the element asks (ADR-0026).
             int nameColor = !preview && view.coloredEffects()
                 ? Kit.with(view.beneficial(order[row]) ? 0x55FF55 : 0xFF5555, 220, opacity) : kit.text(220, opacity);
-            kit.text(graphics, SIZE, name, x + PAD_X, textY, nameColor);
-            float iconX = Math.min(x + PAD_X + kit.width(SIZE, name) + NAME_ICON_GAP, timeX - ICON_TIME_GAP - ICON);
+            if (named) {
+                kit.text(graphics, SIZE, name, x + PAD_X, textY, nameColor);
+            }
+            float iconX = Math.min(x + PAD_X + (named ? kit.width(SIZE, name) + NAME_ICON_GAP : 0),
+                timeX - ICON_TIME_GAP - ICON);
             effect(graphics, texture(view, row), iconX, rowY + ROW / 2 - ICON / 2f, ICON, opacity);
             kit.text(graphics, SIZE, time, timeX, textY, kit.text(170, opacity));
+            if (view.timeBar().on(false)) {
+                float barWidth = width - PAD_X * 2;
+                Kit.round(graphics, x + PAD_X, rowY + ROW - 2, barWidth, 1.2f, 0.6f, kit.text(54, opacity));
+                float filled = barWidth * progress(view, row);
+                if (filled > 0.6f) {
+                    boolean harmful = !preview && !view.beneficial(order[row]);
+                    int tint = view.coloredEffects() && harmful ? 0xFFFF5C5C : kit.accent();
+                    Kit.round(graphics, x + PAD_X, rowY + ROW - 2, filled, 1.2f, 0.6f, Kit.with(tint, 224, opacity));
+                }
+            }
             rowY += ROW;
         }
     }

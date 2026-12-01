@@ -28,6 +28,7 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
     private final ItemStack[] worn = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
     private long last;
     private boolean empty;
+    private boolean column;
 
     ArmorRenderer(Look look) {
         this.look = look;
@@ -40,6 +41,7 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         last = now;
         float factor = 1 - (float) Math.exp(-10 * seconds);
         float width = 5;
+        column = view.vertical();
         empty = true;
         for (int slot = 0; slot < ArmorView.SLOTS; slot++) {
             ItemStack stack = view.stack(slot);
@@ -59,13 +61,21 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         }
         if (empty) {
             if (box.editing()) {
-                Look.size(box, PREVIEW_WIDTH, HEIGHT);
+                if (column) {
+                    Look.size(box, HEIGHT, PREVIEW_WIDTH);
+                } else {
+                    Look.size(box, PREVIEW_WIDTH, HEIGHT);
+                }
             } else {
                 box.size(0, 0);
             }
             return;
         }
-        Look.size(box, width, HEIGHT);
+        if (column) {
+            Look.size(box, HEIGHT, width);
+        } else {
+            Look.size(box, width, HEIGHT);
+        }
     }
 
     @Override
@@ -75,12 +85,18 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
         }
         look.begin(graphics, box);
         float width = box.width() / Look.scale();
-        look.panel(0, 0, width, HEIGHT, 8, 1);
-        float x = 5.3f;
+        float height = box.height() / Look.scale();
+        if (view.background()) {
+            look.panel(0, 0, width, height, 8, 1);
+        }
+        // Upright, the helmet is on top and the pieces go down the plate instead of along it.
+        float at = 5.3f;
         for (int slot = ArmorView.SLOTS - 1; slot >= 0; slot--) {
+            float x = column ? (HEIGHT - ITEM) / 2 : at;
+            float y = column ? at : 5;
             if (empty) {
-                look.panel(x, 7, ITEM, ITEM, 4, 0.3f);
-                x += SLOT;
+                look.panel(x, column ? y : 7, ITEM, ITEM, 4, 0.3f);
+                at += SLOT;
                 continue;
             }
             float part = shown[slot];
@@ -89,13 +105,13 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
             }
             ItemStack stack = worn[slot];
             graphics.pose().pushMatrix();
-            graphics.pose().translate(x + ITEM / 2, 5 + ITEM / 2).scale(part).translate(-(x + ITEM / 2), -(5 + ITEM / 2));
-            look.item(stack, x, 5, ITEM);
+            graphics.pose().translate(x + ITEM / 2, y + ITEM / 2).scale(part).translate(-(x + ITEM / 2), -(y + ITEM / 2));
+            look.item(stack, x, y, ITEM);
             if (stack.isDamageableItem()) {
-                look.durability(stack, x + 1, 5 + ITEM + 2, 26, 2);
+                look.durability(stack, x + 1, y + ITEM + 2, 26, 2);
             }
             graphics.pose().popMatrix();
-            x += SLOT * part;
+            at += SLOT * part;
         }
         look.end();
     }

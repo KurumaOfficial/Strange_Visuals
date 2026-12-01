@@ -6,6 +6,9 @@ import dev.kuruma.api.hud.CooldownsView;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudIconStyle;
+import dev.kuruma.api.hud.TimeBarMode;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.service.ServiceRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +28,8 @@ import net.minecraft.world.item.ItemStack;
 public final class CooldownsFeature extends Feature implements CooldownsView {
 
     private final HeaderSettings header = new HeaderSettings(settings());
+    private final BooleanSetting names = settings().bool("itemnames", true);
+    private final EnumSetting<TimeBarMode> timeBar = settings().enumValue("timebar", TimeBarMode.class, TimeBarMode.STYLE);
     private final Style6ScaleSetting style6Scale = new Style6ScaleSetting(settings());
     private final HudIconStyle icons;
     private final List<Entry> entries = new ArrayList<>();
@@ -56,6 +61,16 @@ public final class CooldownsFeature extends Feature implements CooldownsView {
     @Override
     public float style6Scale() {
         return style6Scale.get();
+    }
+
+    @Override
+    public boolean showNames() {
+        return names.get();
+    }
+
+    @Override
+    public TimeBarMode timeBar() {
+        return timeBar.value();
     }
 
     @Override

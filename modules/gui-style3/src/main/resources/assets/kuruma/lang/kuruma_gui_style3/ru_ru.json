@@ -28,5 +28,6 @@
   "gui.style3.themes": "Темы",
   "gui.style3.unbound": "Не назначена",
   "gui.style3.menu_style": "Стиль меню",
-  "gui.style3.palette": "Палитра"
+  "gui.style3.palette": "Палитра",
+  "gui.style3.activity": "Активность"
 }

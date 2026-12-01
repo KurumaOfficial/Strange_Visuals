@@ -33,7 +33,7 @@ final class RippleJumpsTest {
     @Test
     @SuppressWarnings("unchecked")
     void frostIsTheSixthModeWithItsOwnSizeDurationAndColour() {
-        assertEquals(java.util.List.of("CIRCLE", "PARTICLES", "CIRCLE_AND_PARTICLES", "BLOCK_WAVE", "SHADER_WAVE", "FROST"),
+        assertEquals(java.util.List.of("CIRCLE", "PARTICLES", "CIRCLE_AND_PARTICLES", "BLOCK_WAVE", "SHADER_WAVE", "FROST", "LOTUS"),
             java.util.Arrays.stream(RippleJumps.Mode.values()).map(Enum::name).toList());
         JumpCirclesFeature feature = new JumpCirclesFeature();
         ((EnumSetting<JumpCirclesFeature.Variant>) feature.setting("variant").orElseThrow()).set(JumpCirclesFeature.Variant.STYLE6);
@@ -53,6 +53,27 @@ final class RippleJumpsTest {
         assertEquals(2.5f, duration.get());
         assertEquals(RippleJumps.FROST_COLOR, color.value());
         assertEquals(true, feature.setting("style6firstperson").orElseThrow().isVisible());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void lotusHasItsOwnSizeDurationAndColourShownOnlyInThatMode() {
+        JumpCirclesFeature feature = new JumpCirclesFeature();
+        ((EnumSetting<JumpCirclesFeature.Variant>) feature.setting("variant").orElseThrow()).set(JumpCirclesFeature.Variant.STYLE6);
+        var mode = (EnumSetting<RippleJumps.Mode>) feature.setting("style6mode").orElseThrow();
+        var size = (FloatSetting) feature.setting("style6lotussize").orElseThrow();
+        var duration = (FloatSetting) feature.setting("style6lotusduration").orElseThrow();
+        var color = feature.setting("style6lotuscolor").orElseThrow();
+        assertFalse(size.isVisible());
+        assertFalse(color.isVisible());
+        mode.set(RippleJumps.Mode.LOTUS);
+        assertTrue(size.isVisible());
+        assertTrue(duration.isVisible());
+        assertTrue(color.isVisible());
+        assertFalse(feature.setting("style6frostsize").orElseThrow().isVisible());
+        assertEquals(1.0f, size.get());
+        assertEquals(3.0f, duration.get());
+        assertEquals(RippleJumps.LOTUS_COLOR, color.value());
     }
 
     @Test

@@ -19,6 +19,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new ScoreboardFeature());
         registry.register(new NotificationsFeature(icons));
         registry.register(new KillStreakFeature());
+        registry.register(new PlayerBadgeFeature());
         registry.register(new HotKeysFeature(icons));
         registry.register(new CooldownsFeature(icons));
         registry.register(new InventoryFeature(icons));
@@ -35,6 +36,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new KeystrokesFeature());
         registry.register(new DirectionFeature());
         registry.register(new MetricsFeature());
+        registry.register(new FallDamageFeature());
         registry.register(new CrossHairFeature());
         registry.register(new TotemPopFeature());
         registry.register(new ItemOverlayFeature());

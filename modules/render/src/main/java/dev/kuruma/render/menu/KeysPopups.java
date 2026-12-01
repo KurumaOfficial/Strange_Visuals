@@ -16,7 +16,7 @@ final class KeysPopups {
 
     private static final float PAD = 8;
     private static final float INNER = 112;
-    private static final String ADD = "";
+    private static final String ADD = "\uE075";
 
     private KeysPopups() {
     }
@@ -333,7 +333,7 @@ final class KeysPopups {
         void content(double mx, double my, float alpha) {
             FadingPaint paint = screen.paint();
             KeysKit.Tones kit = screen.kit();
-            title("", kit.dim, screen.text("keys.quick"), alpha);
+            title("\uE0B7", kit.dim, screen.text("keys.quick"), alpha);
             note(screen.text("keys.quick.note"), alpha);
             float fieldY = y + 6 + heading(screen.text("keys.quick.note")) + 6;
             if (captured && Row.inside(mx, my, x + PAD, fieldY, INNER, 19)) {
@@ -443,7 +443,7 @@ final class KeysPopups {
         void content(double mx, double my, float alpha) {
             FadingPaint paint = screen.paint();
             KeysKit.Tones kit = screen.kit();
-            title("", kit.accent, screen.text("keys.add.title"), alpha);
+            title("\uE051", kit.accent, screen.text("keys.add.title"), alpha);
             note(screen.text("keys.add.note"), alpha);
             float fieldX = x + PAD;
             float fieldY = fieldY();
@@ -589,7 +589,7 @@ final class KeysPopups {
         void content(double mx, double my, float alpha) {
             FadingPaint paint = screen.paint();
             KeysKit.Tones kit = screen.kit();
-            title("", kit.red, screen.text("keys.reset.title"), alpha);
+            title("\uE0AA", kit.red, screen.text("keys.reset.title"), alpha);
             note(screen.text("keys.reset.note"), alpha);
             float rowY = y + 6 + heading(screen.text("keys.reset.note")) + 6;
             float first = confirmWidth();

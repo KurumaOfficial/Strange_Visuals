@@ -41,5 +41,10 @@
   "startscreen.style7.settings": "Settings",
   "startscreen.style7.welcome": "Добро пожаловать, ",
   "startscreen.style7.slide": "Slide to exit",
-  "startscreen.style7.release": "Release to exit"
+  "startscreen.style7.release": "Release to exit",
+  "startscreen.style5.disconnect.sub": "Сервер разорвал подключение",
+  "startscreen.style5.disconnect.reason": "ПРИЧИНА",
+  "startscreen.style5.disconnect.list": "К списку серверов",
+  "startscreen.style5.disconnect.menu": "В главное меню",
+  "startscreen.style5.disconnect.reconnect": "Переподключиться"
 }
