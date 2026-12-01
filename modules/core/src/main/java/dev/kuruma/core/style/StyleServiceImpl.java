@@ -38,8 +38,14 @@ public final class StyleServiceImpl implements StyleService {
         this.hud = Objects.requireNonNull(hud, "hud");
         this.defaultGui = Objects.requireNonNull(defaultGui, "defaultGui");
         this.defaultHud = Objects.requireNonNull(defaultHud, "defaultHud");
-        gui.addListener(theme -> notifyListeners(guiListeners, "gui", theme.id()));
-        hud.addListener(style -> notifyListeners(hudListeners, "hud", style.id()));
+        gui.addListener(theme -> {
+            LOGGER.info("GUI style is now '{}'", theme.id());
+            notifyListeners(guiListeners, "gui", theme.id());
+        });
+        hud.addListener(style -> {
+            LOGGER.info("HUD style is now '{}'", style.id());
+            notifyListeners(hudListeners, "hud", style.id());
+        });
     }
 
     @Override
