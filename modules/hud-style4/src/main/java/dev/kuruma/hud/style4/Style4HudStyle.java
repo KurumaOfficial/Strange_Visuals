@@ -61,6 +61,16 @@ final class Style4HudStyle implements HudStyle {
             dev.kuruma.render.SurfaceLook.STYLE4));
         put(map, HudElements.PLAYER_BADGE, new dev.kuruma.render.hud.PlayerBadgeCard(look.theme,
             dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.INDICATOR, new dev.kuruma.render.hud.IndicatorCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
+        put(map, HudElements.PLAYER_MODEL, new dev.kuruma.render.hud.PlayerModelCard(look.theme,
+            dev.kuruma.render.SurfaceLook.STYLE4));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(look.theme));
         this.renderers = Map.copyOf(map);
     }

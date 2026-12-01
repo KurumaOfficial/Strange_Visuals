@@ -41,7 +41,8 @@
 | AutoRespawn, MiddleClick, NameProtect | `autorespawn`, `addfriend`, `nameprotect` | — |
 | CustomDeathText, ExtraScreenshot, SkinFlicker, SoundBlocker, NoNarrator | — | новые мелкие функции |
 | HUD: Armor, Chat, Effects, Inventory, ModuleList, Position, Totems, Watermark | общие представления HUD | вид Mio |
-| HUD: Direction, Graph, Indicator, LagOMeter, Metrics, PlayerModel, Welcomer | — | новые элементы HUD |
+| HUD: Direction, Metrics | `direction`, `metrics` (HUD, ADR-0229) | сделано 2026-12-01 во всех раскладках; счётчики сундуков и шалкеров эталона не перенесены |
+| HUD: Graph, Indicator, LagOMeter, PlayerModel, Welcomer | `graph`, `indicator`, `lagmeter`, `playermodel`, `welcomer` (HUD, ADR-0230) | сделано 2026-12-01 во всех раскладках; только собственные эффекты, тишина обновлений времени сервера, своя модель |
 | HUD: Music | — | решение по медиа |
 
 ## Вне объёма

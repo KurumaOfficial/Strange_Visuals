@@ -48,6 +48,11 @@ public final class ServerTickMeter implements ServerTicks, ServerTimeUpdates {
     }
 
     @Override
+    public long millisSinceUpdate() {
+        return last < 0 ? 0 : Math.max(0, clock.getAsLong() - last);
+    }
+
+    @Override
     public float tps() {
         if (count == 0) {
             return 20;

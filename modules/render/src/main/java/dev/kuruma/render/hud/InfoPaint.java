@@ -65,6 +65,13 @@ final class InfoPaint {
             Argb.fade(palette.outline(), alpha));
     }
 
+    /** A small filled bar of {@code color} in the layout's surface shape, faded by {@code alpha}. */
+    void fill(GuiGraphics graphics, float x, float y, float width, float height, int color, float alpha) {
+        if (width > 0) {
+            design.panel(graphics, x, y, width, height, Math.min(1, height / 2), Argb.fade(color, alpha), 0);
+        }
+    }
+
     /** {@code text} with its line's top at {@code y}. */
     void text(GuiGraphics graphics, CharSequence text, float x, float y, int color, float alpha) {
         design.text(graphics, FontFamily.INTER, SIZE, text, x, y, Argb.fade(color, alpha));

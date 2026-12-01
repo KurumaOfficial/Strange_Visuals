@@ -36,6 +36,11 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new KeystrokesFeature());
         registry.register(new DirectionFeature());
         registry.register(new MetricsFeature());
+        registry.register(new GraphFeature());
+        registry.register(new IndicatorFeature());
+        registry.register(new LagMeterFeature());
+        registry.register(new WelcomerFeature());
+        registry.register(new PlayerModelFeature());
         registry.register(new FallDamageFeature());
         registry.register(new CrossHairFeature());
         registry.register(new TotemPopFeature());
