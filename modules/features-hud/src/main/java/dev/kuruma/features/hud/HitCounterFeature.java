@@ -44,6 +44,7 @@ public final class HitCounterFeature extends Feature implements HitCounterView, 
     private final BooleanSetting breakOnMiss = settings().bool("breakonmiss", true);
     private final EnumSetting<Placement> placement = settings()
         .enumValue("placement", Placement.class, Placement.UNDER_CROSSHAIR);
+    private final Style6ScaleSetting style6Scale = new Style6ScaleSetting(settings());
     private final BooleanSetting clientColor = settings().bool("clientcolor", true);
     private final ColorSetting color = settings().when(() -> !clientColor.get()).color("color", 0xFF78C8FF);
 
@@ -65,6 +66,16 @@ public final class HitCounterFeature extends Feature implements HitCounterView, 
 
     public HitCounterFeature() {
         super("hitcounter", FeatureCategory.HUD);
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Scale.install(services);
+    }
+
+    @Override
+    public float style6Scale() {
+        return style6Scale.get();
     }
 
     @Override

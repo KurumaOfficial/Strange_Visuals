@@ -168,6 +168,7 @@
   "setting.skycolor.skyshadermode.option.lava": "Lava",
   "setting.skycolor.skyshadermode.option.cosmos": "Cosmos",
   "setting.skycolor.skyshadermode.option.black_hole": "BlackHole",
+  "setting.skycolor.skyshadermode.option.halloween": "Halloween",
   "setting.skycolor.skyshaderspeed.name": "Shader speed",
   "setting.skycolor.skyshaderspeed.desc": "How fast the sky moves; 0 holds it still",
   "setting.skycolor.skyshadervariant.name": "Shader look",

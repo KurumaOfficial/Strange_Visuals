@@ -12,6 +12,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.GuiTexture;
+import dev.kuruma.render.HsvColor;
 import dev.kuruma.render.Style5HudPanel;
 import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.hud.SlotHighlight;
@@ -34,6 +35,8 @@ final class Kit {
     /** The reference eases a theme change by 0.08 a frame at 60 frames a second. */
     private static final float CHANGE_MILLIS = 1000f / 60f / 0.08f;
     private static final String TEXTURES = "/assets/kuruma/textures/hud/style2/";
+    /** The share of the accent's saturation the eighth style's glass keeps. */
+    static final float GLASS_SATURATION = 0.62f;
 
     static final GuiTexture COORD = texture("coord");
     static final GuiTexture INVENTORY = texture("invent");
@@ -60,6 +63,8 @@ final class Kit {
     private int background;
     private int clientRect;
     private boolean blurBehind;
+    /** This frame's glass tint, from the accent ({@link #glassTint}). */
+    private int glass = 0xFFFFFF;
     private boolean neon;
 
     Kit(Style2HudLayout layout, ClientTheme theme, LocalizationService lang, Overrides overrides) {
@@ -103,6 +108,7 @@ final class Kit {
         text = mix(previous.text(), current.text(), t);
         main = mix(previous.guiRect() | 0xFF000000, current.guiRect() | 0xFF000000, t);
         background = mix(previous.mainGui(), current.mainGui(), t);
+        glass = glassTint(accent());
         if (look != null || layout == Style2HudLayout.CLASSIC) {
             neon = false;
             int fill = look == null ? current.rect() | 0xFF000000 : current.rect();
@@ -241,12 +247,23 @@ final class Kit {
 
     /** The reference's client rect: the backing of every element. */
     void clientRect(GuiGraphics graphics, float x, float y, float width, float height, float opacity) {
+        clientRect(graphics, null, x, y, width, height, opacity);
+    }
+
+    /**
+     * The client rect of an element whose glass tint the player can switch off ({@code panel}; null
+     * for an element whose glass is always tinted). Only the eighth style's own glass is tinted.
+     */
+    void clientRect(GuiGraphics graphics, ClientTheme.TintedPanel panel, float x, float y, float width, float height,
+                    float opacity) {
         if (width <= 0 || height <= 0 || opacity <= 0.01f || noBacking()) {
             return;
         }
-        float radius = layout == Style2HudLayout.CLASSIC ? 2 : layout == Style2HudLayout.MODERN ? 5 : 3;
+        float radius = cornerRadius(layout, theme.cornerLevel());
         if (blurBehind) {
-            Draw.blurred(graphics, x, y, width, height, radius, opacity);
+            boolean tinted = layout == Style2HudLayout.MODERN && look == SurfaceLook.STYLE2
+                && (panel == null || theme.tintsPanel(panel));
+            Draw.blurred(graphics, x, y, width, height, radius, opacity, tinted ? glass : 0xFFFFFF);
         }
         int fill = fade(clientRect, opacity);
         if (look == null) {
@@ -263,6 +280,24 @@ final class Kit {
                 ? with(accent(), 112, opacity) : fade(current.outline(), opacity);
             look.panel(graphics, x, y, width, height, radius, fill, edge);
         }
+    }
+
+    /**
+     * The radius of a layout's client rect: style 2's own 3, and for the eighth style's layouts
+     * their radius at the default corner level (5 and 2) in proportion to {@code cornerLevel}.
+     */
+    static float cornerRadius(Style2HudLayout layout, int cornerLevel) {
+        float scale = cornerLevel / (float) ClientTheme.CORNER_LEVEL_DEFAULT;
+        return switch (layout) {
+            case MODERN -> 5 * scale;
+            case CLASSIC -> 2 * scale;
+            case LEGACY -> 3;
+        };
+    }
+
+    /** The eighth style's glass tint of an accent ({@code 0xRRGGBB}): its hue at 62 % of its saturation, full value. */
+    static int glassTint(int accent) {
+        return HsvColor.glassTint(accent & 0xFFFFFF, GLASS_SATURATION);
     }
 
     /** A filled box, as the reference's rounded rectangle. */
@@ -307,6 +342,22 @@ final class Kit {
             result = result.substring(0, result.length() - 1);
         }
         return result + "...";
+    }
+
+    /**
+     * The reference's ring of dots: round dots 0.92 of the ring's width across, along its middle line,
+     * from the top clockwise to {@code end} of the way round, at least six and 72 for a full turn.
+     */
+    static void dotArc(GuiGraphics graphics, float cx, float cy, float outer, float inner, float end, int color) {
+        int steps = Math.max(6, (int) (72 * end));
+        float dot = (outer - inner) * 0.92f;
+        float middle = (outer + inner) / 2;
+        for (int i = 0; i <= steps; i++) {
+            double angle = -Math.PI / 2 + end * (i / (float) steps) * Math.PI * 2;
+            float dotX = cx + (float) Math.cos(angle) * middle - dot / 2;
+            float dotY = cy + (float) Math.sin(angle) * middle - dot / 2;
+            round(graphics, dotX, dotY, dot, dot, dot / 2, color);
+        }
     }
 
     /** An item drawn at {@code scale} with its top left corner at the given point. */

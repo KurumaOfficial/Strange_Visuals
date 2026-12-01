@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.ArmorView;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.style.StyleService;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,8 @@ public final class ArmorFeature extends Feature implements ArmorView {
 
     private final EnumSetting<Durability> style6Durability = settings().when(this::style6Active)
         .enumValue("style6durability", Durability.class, Durability.BAR);
+    private final BooleanSetting vertical = settings().bool("vertical", false);
+    private final BooleanSetting background = settings().bool("background", true);
     private final HotBarFeature hotBar;
     private dev.kuruma.api.feature.FeatureCatalog catalog;
     private StyleService styles;
@@ -44,6 +47,16 @@ public final class ArmorFeature extends Feature implements ArmorView {
 
     private boolean style6Active() {
         return styles != null && "style6".equals(styles.activeHudTheme());
+    }
+
+    @Override
+    public boolean vertical() {
+        return vertical.get();
+    }
+
+    @Override
+    public boolean background() {
+        return background.get();
     }
 
     @Override

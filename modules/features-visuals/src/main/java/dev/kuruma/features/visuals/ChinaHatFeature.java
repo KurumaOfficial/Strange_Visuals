@@ -35,7 +35,8 @@ import org.joml.Vector3f;
  * theme, with an outline; hidden on oneself in first person, as there.
  *
  * <p>The sixth style's hat ({@link GradientConeHat}, ADR-0100): a cone as wide as the player's box
- * whose hue swings along the brim, translucent towards the brim, with an optional outline.
+ * whose hue swings along the brim, translucent towards the brim, with an optional outline; from 2.0 also
+ * a witch's pointed hat (a flat brim round a tall narrow crown).
  */
 public final class ChinaHatFeature extends Feature {
 
@@ -44,6 +45,9 @@ public final class ChinaHatFeature extends Feature {
 
     /** Degrees a second the two-colour style 2 hat turns at speed 1: the reference's per-frame step at 60 frames a second. */
     private static final float SPIN_PER_SECOND = 15.0f;
+
+    /** The sixth style's hat shape: the cone, or the witch's pointed hat from 2.0 (ADR-0206). */
+    public enum Shape { CHINESE, WITCH }
 
     public enum ColorMode { SYNC, CUSTOM }
 
@@ -103,6 +107,7 @@ public final class ChinaHatFeature extends Feature {
     private final Style2Hat style2Hat = new Style2Hat();
     // The sixth style's hat, with its defaults.
     private final GroupSetting style6Group = settings().when(() -> variant.value() == Variant.STYLE6).group("style6");
+    private final EnumSetting<Shape> style6Shape = settings().in(style6Group).enumValue("style6shape", Shape.class, Shape.CHINESE);
     private final FloatSetting style6Height = settings().in(style6Group).steppedFloat("style6height", 0.3f, 0.1f, 0.6f, 0.05f);
     private final FloatSetting style6Alpha = settings().in(style6Group).steppedFloat("style6alpha", 0.5f, 0.1f, 1.0f, 0.05f);
     private final dev.kuruma.api.setting.BooleanSetting style6Outline = settings().in(style6Group).bool("style6outline", true);
@@ -254,7 +259,8 @@ public final class ChinaHatFeature extends Feature {
             }
             model.head.translateAndRotate(pose);
             int color = style6ClientColor.get() ? theme.accent() : style6Color.get();
-            coneHat.submit(pose, collector, state, color, style6Height.get(), style6Alpha.get(), style6Outline.get());
+            coneHat.submit(pose, collector, state, color, style6Height.get(), style6Alpha.get(), style6Outline.get(),
+                style6Shape.value() == Shape.WITCH ? GradientConeHat.Shape.WITCH : GradientConeHat.Shape.CONE);
             return;
         }
         model.head.translateAndRotate(pose);

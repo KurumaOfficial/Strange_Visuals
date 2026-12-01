@@ -39,7 +39,8 @@ final class Style7PotionsRenderer implements HudRenderer<PotionsView> {
             }
             int name = view.coloredEffects() ? (view.beneficial(i) ? GOOD : BAD) : card.tones.title;
             int time = view.ending(i) ? HudKit.mix(card.tones.title, BAD, HudKit.blink(now, 1000, 8)) : card.tones.title;
-            rows.add(new Style7Card.Data(view.label(i), new Style7Card.Effect(view.effect(i)), view.duration(i), name, time));
+            rows.add(new Style7Card.Data(view.label(i), new Style7Card.Effect(view.effect(i)), view.duration(i), name, time,
+                view.showNames(), view.timeBar().on(false) ? view.durationProgress(i) : -1));
         }
         card.sync(rows);
     }

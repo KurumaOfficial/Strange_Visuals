@@ -41,12 +41,16 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     private static final int RAIL_X = 461;
     private static final int RAIL_WIDTH = 27;
     private static final List<String> RAIL_MARKS = List.of("V", "W", "P", "C", "O", "H", "T");
-    private static final List<Page> NAVIGATION = List.of(Page.FEATURES, Page.THEMES, Page.FRIENDS, Page.CONFIGS);
+    private static final List<Page> NAVIGATION =
+        List.of(Page.FEATURES, Page.THEMES, Page.FRIENDS, Page.CONFIGS, Page.ACTIVITY);
+    /** The header tabs are 57 wide, 61 apart, so the activity tab fits beside the others. */
+    private static final int TAB_WIDTH = 57;
+    private static final int TAB_STEP = 61;
 
     public enum Layout {
         STYLE3(496, 271, 122, 1, 181, 22, 4, new Panel(8, 44, 181, 193), new Panel(8, 243, 181, 20),
             new Panel(207, 49, 226, 209), new Panel(201, 40, 247, 223)),
-        STYLE5(552, 298, 210, 2, 138, 36, 7, new Panel(12, 70, 283, 176), new Panel(12, 39, 283, 20),
+        STYLE5(552, 298, 182, 2, 138, 36, 7, new Panel(12, 70, 283, 176), new Panel(12, 39, 283, 20),
             new Panel(312, 49, 225, 197), new Panel(305, 39, 235, 207));
 
         final int width;
@@ -82,7 +86,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     }
 
     private enum Page {
-        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ITEMS("items");
+        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ACTIVITY("activity"), ITEMS("items");
 
         private final String key;
 
@@ -102,6 +106,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     private final Panel settingsBounds;
     private final MenuOptionPane settings;
     private final NamesPage friends;
+    private final ActivityPage activity;
     private final NamesPage profiles;
     private final ThemesPage themes;
     private final List<Feature> features = new ArrayList<>();
@@ -146,6 +151,8 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
         this.transfer = context.services().require(FeatureTransfer.class);
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
         this.themes = new ThemesPage(this, context, this);
         for (FeatureCategory kind : FeatureCategory.values()) {
@@ -241,17 +248,17 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             Page target = NAVIGATION.get(i);
             int x = navX(i);
             boolean active = page == target || page == Page.ITEMS && target == Page.FEATURES;
-            int fill = active ? paint.main() : MenuPaint.alpha(paint.main(), hover(x, 9, 62, 21) ? 190 : 85);
-            paint.panel(x, 9, 62, 21, 5, fill);
-            centered(7, widgetText(target.key), x + 31, 22, active ? paint.accent() : paint.text());
+            int fill = active ? paint.main() : MenuPaint.alpha(paint.main(), hover(x, 9, TAB_WIDTH, 21) ? 190 : 85);
+            paint.panel(x, 9, TAB_WIDTH, 21, 5, fill);
+            centered(7, widgetText(target.key), x + TAB_WIDTH / 2, 22, active ? paint.accent() : paint.text());
         }
         int hudTab = navX(NAVIGATION.size());
-        paint.panel(hudTab, 9, 62, 21, 5, MenuPaint.alpha(paint.main(), hover(hudTab, 9, 62, 21) ? 190 : 85));
-        centered(7, widgetText("hud"), hudTab + 31, 22, paint.text());
+        paint.panel(hudTab, 9, TAB_WIDTH, 21, 5, MenuPaint.alpha(paint.main(), hover(hudTab, 9, TAB_WIDTH, 21) ? 190 : 85));
+        centered(7, widgetText("hud"), hudTab + TAB_WIDTH / 2, 22, paint.text());
     }
 
     private int navX(int index) {
-        return layout.firstTab + index * 66;
+        return layout.firstTab + index * TAB_STEP;
     }
 
     private void drawCategories() {
@@ -357,6 +364,10 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             contentHeight = names.draw(paint, left, top, pointerX, pointerY);
         } else if (page == Page.ITEMS) {
             contentHeight = items.draw(paint, left, top, layout.content.y() + 22, layout.content.height() - 22, pointerX, pointerY);
+        } else if (page == Page.ACTIVITY) {
+            activity.draw(paint, left, layout.content.y() + 24, layout.content.width() - 10,
+                layout.content.height() - 26, pointerX, pointerY, 7);
+            contentHeight = 0;
         } else {
             contentHeight = themes.draw(paint, left, top, layout.content.y() + 22, layout.content.bottom(), pointerX,
                 pointerY);
@@ -420,12 +431,12 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
 
     private boolean pressNavigation(double x, double y) {
         for (int i = 0; i < NAVIGATION.size(); i++) {
-            if (inside(x, y, navX(i), 9, 62, 21)) {
+            if (inside(x, y, navX(i), 9, TAB_WIDTH, 21)) {
                 show(NAVIGATION.get(i));
                 return true;
             }
         }
-        if (inside(x, y, navX(NAVIGATION.size()), 9, 62, 21)) {
+        if (inside(x, y, navX(NAVIGATION.size()), 9, TAB_WIDTH, 21)) {
             context.client().setScreen(new ChatScreen("", false));
             return true;
         }
@@ -470,6 +481,8 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             if (items.click(x, y, left, pageTop(), button)) {
                 show(Page.FEATURES);
             }
+        } else if (page == Page.ACTIVITY) {
+            return;
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && x >= left && x < left + ThemesPage.CARD_WIDTH) {
             themes.choose(y - pageTop());
         }
@@ -671,6 +684,9 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             settings.release();
             contentScroll = 0;
             page = target;
+            if (target == Page.ACTIVITY) {
+                activity.open();
+            }
         }
     }
 
@@ -752,6 +768,7 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
             case "configs" -> Page.CONFIGS;
+            case "activity" -> Page.ACTIVITY;
             default -> Page.FEATURES;
         };
         search.text(state.searchQuery() == null ? "" : state.searchQuery());

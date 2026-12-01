@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 /**
  * The start screens the player chose: one installed {@link StartScreenStyle}, or vanilla's own.
@@ -32,6 +33,12 @@ public interface StartScreens {
 
     /** The chosen style's pause menu, or {@code null} to keep vanilla's. */
     Screen pauseScreen();
+
+    /**
+     * The chosen style's screen for a lost connection, or {@code null} to keep vanilla's; see
+     * {@link StartScreenStyle#disconnectScreen}.
+     */
+    Screen disconnectScreen(Component title, Component reason, boolean toServerList, Runnable back, Runnable reconnect);
 
     /** The name key of the style vanilla's title screen offers to go back to, or {@code null} if none is installed. */
     String restorableNameKey();

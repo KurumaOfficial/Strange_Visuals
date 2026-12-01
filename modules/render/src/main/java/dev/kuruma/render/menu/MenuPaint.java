@@ -87,6 +87,11 @@ public abstract class MenuPaint {
     /** Draws a widget glyph supplied by this style. */
     public abstract void icon(String id, float x, float y, float width, float height, int color);
 
+    /** A glyph of an icon face with the top of its line at {@code top}. */
+    public void glyph(FontFamily family, float size, String value, float x, float top, int color) {
+        Draw.text(graphics, family, size, value, x, top, color);
+    }
+
     public void text(float size, String value, float x, float y, int color) {
         Draw.baselineText(graphics, FontFamily.INTER_MEDIUM, size, value, x, y, color);
     }

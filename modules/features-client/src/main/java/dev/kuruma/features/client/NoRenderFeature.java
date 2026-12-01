@@ -35,14 +35,14 @@ import java.util.function.Consumer;
  * container screens, off by default here so saved settings look as before. The feature keeps its
  * id {@code nofire} so saved settings stay. The sixth style's Render Tweaks (ADR-0100) choose from
  * nine at once: weather, hurt shake, fire, totem, scoreboard, boss bar, withered hearts, underwater
- * bubbles and player glow.
+ * bubbles and player glow; 2.0 adds vanilla's status effect icons, off by default (ADR-0204).
  */
 public final class NoRenderFeature extends Feature {
 
     public enum Variant { CUSTOM, STYLE4, STYLE6, STYLE7 }
 
-    /** The sixth style's Render Tweaks, in its order. */
-    public enum Tweak { WEATHER, HURT_SHAKE, FIRE, TOTEM, SCOREBOARD, BOSS_BAR, WITHER_HEARTS, BUBBLES, PLAYER_GLOW }
+    /** The sixth style's Render Tweaks, in its order; the status effect icons are from 2.0. */
+    public enum Tweak { WEATHER, HURT_SHAKE, FIRE, TOTEM, SCOREBOARD, BOSS_BAR, WITHER_HEARTS, BUBBLES, PLAYER_GLOW, STATUS_EFFECTS }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.CUSTOM);
     private final BooleanSetting hide = settings().when(this::custom).bool("hidefire", false);
@@ -143,6 +143,9 @@ public final class NoRenderFeature extends Feature {
         }
         if (chosen.contains(Tweak.PLAYER_GLOW)) {
             effects.add(OverlayEffect.PLAYER_GLOW);
+        }
+        if (chosen.contains(Tweak.STATUS_EFFECTS)) {
+            effects.add(OverlayEffect.STATUS_EFFECTS);
         }
         return effects;
     }

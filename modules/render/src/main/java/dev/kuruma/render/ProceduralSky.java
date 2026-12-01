@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * The sixth style's procedural sky (ADR-0179): one of seven skies painted over the whole screen
+ * The sixth style's procedural sky (ADR-0179, ADR-0201): one of eight skies painted over the whole screen
  * just after vanilla's sky disc, from the camera's axes and the world projection's field of view.
  * The black hole is then bloomed: the screen is copied, its bright parts taken at half size, taken
  * down to 1/32 and back up with tent filters, and added back at 0.85. Render thread.
@@ -32,7 +32,7 @@ import org.lwjgl.system.MemoryStack;
 public final class ProceduralSky {
 
     /** The skies, in the reference's order: the index is the shader's mode. */
-    public enum Mode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE }
+    public enum Mode { NEBULA, AURORA, GALAXY, SUNSET, LAVA, COSMOS, BLACK_HOLE, HALLOWEEN }
 
     private static final int SKY_UNIFORM_SIZE = 64;
     private static final int BLOOM_UNIFORM_SIZE = 16;

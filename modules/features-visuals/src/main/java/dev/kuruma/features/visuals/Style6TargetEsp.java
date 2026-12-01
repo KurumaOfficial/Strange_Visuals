@@ -44,8 +44,12 @@ final class Style6TargetEsp {
     /** Below this, a vector is taken as having no direction. */
     private static final double TINY = 9.99999658950374E-4;
     private static final double TURN = 6.283185895793643;
+    /** The scanner band's half widths, core and halo, at a model 1.8 blocks tall, and its pull towards the camera. */
+    private static final float SCAN_CORE = 0.05f;
+    private static final float SCAN_HALO = 0.22f;
+    private static final float SCAN_PULL = 0.998f;
 
-    enum Mode { GHOSTS, CIRCLE, SQUARE, ORBIT, RINGS, RIBBONS }
+    enum Mode { GHOSTS, CIRCLE, SQUARE, ORBIT, RINGS, RIBBONS, SCANNER }
 
     enum Shape { ARROWS, DIAMONDS, CUBES }
 
@@ -321,7 +325,7 @@ final class Style6TargetEsp {
             case RIBBONS -> entity == ribbon;
             case GHOSTS -> BLOOM.type(WorldPipelines.Blend.ADD, true) != null;
             case SQUARE -> TARGET.type(WorldPipelines.Blend.TRANSLUCENT, true) != null;
-            case CIRCLE, ORBIT -> true;
+            case CIRCLE, ORBIT, SCANNER -> true;
             case RINGS -> false;
         };
     }
@@ -339,6 +343,8 @@ final class Style6TargetEsp {
             orbit(frame, entity, mark, shown);
         } else if (mode == Mode.RIBBONS) {
             ribbons(frame, entity, shown, now);
+        } else if (mode == Mode.SCANNER) {
+            scanner(frame, entity, mark, shown);
         }
     }
 
@@ -352,6 +358,48 @@ final class Style6TargetEsp {
         PoseStack.Pose pose() {
             return context.pose().last();
         }
+    }
+
+    /**
+     * The scanner: a glowing band travelling up and down the target's model (ADR-0244). The model's quads are
+     * taken in the pose it is drawn in this frame and painted by the scanner shader, depth-tested against the
+     * world, so a target behind a wall shows nothing; marks reach no further than 20 blocks.
+     */
+    private void scanner(Frame frame, LivingEntity entity, Mark mark, float shown) {
+        FormBody body = FormBody.of(entity, true, frame.partial());
+        if (body == null) {
+            return;
+        }
+        Vec3 feet = entity.getPosition(frame.partial());
+        Vec3 eye = frame.eye();
+        float x = (float) (feet.x - eye.x);
+        float y = (float) (feet.y - eye.y);
+        float z = (float) (feet.z - eye.z);
+        java.nio.ByteBuffer vertices = dev.kuruma.render.ModelForms.allocate(dev.kuruma.render.ModelForms.Shader.SCANNER,
+            body.quads * 6);
+        int[] order = {0, 1, 2, 0, 2, 3};
+        for (int q = 0; q < body.quads; q++) {
+            for (int c : order) {
+                vertices.putFloat(x + body.x(q, c)).putFloat(y + body.y(q, c)).putFloat(z + body.z(q, c))
+                    .putFloat(body.u(q, c)).putFloat(body.v(q, c));
+            }
+        }
+        float height = entity.getBbHeight();
+        float plane = y + height * scannerPhase(mark.phase);
+        float scale = height / 1.8f;
+        int color = color(frame.look(), entity);
+        java.nio.ByteBuffer uniforms = java.nio.ByteBuffer.allocateDirect(128).order(java.nio.ByteOrder.nativeOrder());
+        com.mojang.blaze3d.buffers.Std140Builder.intoBuffer(uniforms).putMat4f(frame.context().pose().last().pose())
+            .putVec4((color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f, shown)
+            .putVec4(plane, SCAN_CORE * scale, SCAN_HALO * scale, 1.0f).putVec4(0.0f, 0.0f, 0.0f, 0.0f)
+            .putVec4(SCAN_PULL, 0.0f, 0.0f, 0.0f);
+        dev.kuruma.render.ModelForms.drawOnce(dev.kuruma.render.ModelForms.Shader.SCANNER,
+            dev.kuruma.render.ModelForms.Pass.PREMULTIPLIED, vertices, body.quads * 6, body.skin, uniforms);
+    }
+
+    /** Where the scanner stands on the model, 0 at the feet to 1 over the head: a smooth there-and-back. */
+    static float scannerPhase(double phase) {
+        return (float) (0.5 - 0.5 * Math.cos(phase));
     }
 
     /** Spin (degrees) and phase (radians) move on by the frame's time at the mode's speed. */

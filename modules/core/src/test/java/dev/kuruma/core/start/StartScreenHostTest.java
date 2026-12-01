@@ -120,6 +120,16 @@ class StartScreenHostTest {
     }
 
     @Test
+    void aLostConnectionStaysVanillasUnlessTheStyleBuildsItsOwn() {
+        assertNull(host.disconnectScreen(null, null, true, () -> { }, null), "vanilla's choice");
+        host.select("style6");
+        assertNull(host.disconnectScreen(null, null, true, () -> { }, null), "a style that gives none");
+        host.register(new Broken());
+        host.select("broken");
+        assertNull(host.disconnectScreen(null, null, false, () -> { }, null), "a style that fails is logged, vanilla's is shown");
+    }
+
+    @Test
     void aStyleWithoutABackdropOrLoadingScreenLeavesBothToVanilla() {
         host.select("style6");
         assertFalse(host.paintsBackdrop(null));
@@ -208,6 +218,40 @@ class StartScreenHostTest {
         public void renderLoading(net.minecraft.client.gui.GuiGraphics graphics, int width, int height, float progress,
                                   long millis, float alpha, float backgroundAlpha, boolean reloading) {
             drawn.add("loading " + progress + " " + alpha + " " + backgroundAlpha + " " + reloading);
+        }
+    }
+
+    private record Broken() implements StartScreenStyle {
+        @Override
+        public String id() {
+            return "broken";
+        }
+
+        @Override
+        public String nameKey() {
+            return "style.start.broken.name";
+        }
+
+        @Override
+        public Screen titleScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen pauseScreen(StartScreenContext context) {
+            return null;
+        }
+
+        @Override
+        public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
+            return null;
+        }
+
+        @Override
+        public Screen disconnectScreen(StartScreenContext context, net.minecraft.network.chat.Component title,
+                                       net.minecraft.network.chat.Component reason, boolean toServerList, Runnable back,
+                                       Runnable reconnect) {
+            throw new IllegalStateException("broken on purpose");
         }
     }
 

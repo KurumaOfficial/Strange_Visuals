@@ -58,6 +58,18 @@ public final class HsvColor {
         return wheel(hueOf(rgb, top, spread), saturation * (1.0f - amount), Math.min(1.0f, value + (1.0f - value) * amount));
     }
 
+    /**
+     * The eighth style's glass tint of {@code rgb}: its hue, {@code saturationScale} of its
+     * saturation, at full value.
+     */
+    public static int glassTint(int rgb, float saturationScale) {
+        int top = topChannel(rgb);
+        float value = level(rgb, top);
+        float spread = value - Math.min(level(rgb, 0), Math.min(level(rgb, 1), level(rgb, 2)));
+        float saturation = value <= 0.0f ? 0.0f : spread / value;
+        return wheel(hueOf(rgb, top, spread), saturation * saturationScale, 1.0f);
+    }
+
     private static float level(int rgb, int channel) {
         return (rgb >> 16 - 8 * channel & 0xFF) / 255.0f;
     }

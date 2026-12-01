@@ -130,6 +130,11 @@ final class FadingPaint extends MenuPaint {
     }
 
     @Override
+    public void glyph(dev.kuruma.render.FontFamily family, float size, String value, float x, float top, int color) {
+        inner.glyph(family, size, value, x, top, f(color));
+    }
+
+    @Override
     public void text(float size, String value, float x, float y, int color) {
         inner.text(size, value, x, y, f(color));
     }

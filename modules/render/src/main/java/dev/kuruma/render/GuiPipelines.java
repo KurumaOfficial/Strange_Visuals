@@ -246,6 +246,45 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /** Style 6's progress ring around an item: one quad for the track, one for the rest (style6_progress_ring). */
+    public static final RenderPipeline STYLE6_RING = RenderPipeline.builder()
+        .withLocation(id("pipeline/style6_progress_ring"))
+        .withVertexShader(id("core/style6_progress_ring"))
+        .withFragmentShader(id("core/style6_progress_ring"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /** The checkerboard under the alpha track of style 6's colour picker (style6_checker, ADR-0255). */
+    public static final RenderPipeline STYLE6_CHECKER = RenderPipeline.builder()
+        .withLocation(id("pipeline/style6_checker"))
+        .withVertexShader(id("core/style6_effect"))
+        .withFragmentShader(id("core/style6_checker"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
+    /** The running shine over a card of style 6 (style6_shine, ADR-0255). */
+    public static final RenderPipeline STYLE6_SHINE = RenderPipeline.builder()
+        .withLocation(id("pipeline/style6_shine"))
+        .withVertexShader(id("core/style6_effect"))
+        .withFragmentShader(id("core/style6_shine"))
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     private GuiPipelines() {
     }
 

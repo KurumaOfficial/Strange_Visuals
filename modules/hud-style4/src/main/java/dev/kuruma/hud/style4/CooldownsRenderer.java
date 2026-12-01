@@ -73,12 +73,13 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
         }
         long now = System.currentTimeMillis();
         float icon = view.icons().visible() ? 27 : 0;
-        float widest = 225;
+        boolean named = view.showNames();
+        float widest = named ? 225 : 120;
         float rows = 0;
         boolean first = true;
         for (int row = 0; row < count; row++) {
             float timeBox = Math.max(40, look.width(SIZE, time(view, row)) + 8);
-            widest = Math.max(widest, icon + look.width(SIZE, name(view, row)) + 7 + timeBox);
+            widest = Math.max(widest, icon + (named ? look.width(SIZE, name(view, row)) : 0) + 7 + timeBox);
             float shown = appear(view, row, now);
             if (shown > 0.001f) {
                 rows += (first ? 0 : Look.ROW_GAP * shown) + Look.ROW * shown;
@@ -122,7 +123,9 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
                 x += 20 + 7;
             }
             float textY = rowY + (rowHeight - SIZE) * 0.5f;
-            look.text(SIZE, name(view, row), x, textY, Look.NAME, eased);
+            if (view.showNames()) {
+                look.text(SIZE, name(view, row), x, textY, Look.NAME, eased);
+            }
             String time = time(view, row);
             float timeWidth = look.width(SIZE, time);
             float timeBox = Math.max(40, timeWidth + 8);
@@ -131,8 +134,10 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             float lineX = x;
             float lineWidth = width - 10 - lineX;
             float lineY = rowY + rowHeight + 1.5f;
-            look.fill(lineX, lineY, lineWidth, 2, 1, Argb.fade(0x26FFFFFF, eased));
-            if (fill > 0.001f) {
+            if (view.timeBar().on(true)) {
+                look.fill(lineX, lineY, lineWidth, 2, 1, Argb.fade(0x26FFFFFF, eased));
+            }
+            if (view.timeBar().on(true) && fill > 0.001f) {
                 look.fill(lineX, lineY, Math.max(2, lineWidth * fill), 2, 1, Argb.fade(0xB3FFFFFF, eased));
             }
             graphics.pose().popMatrix();

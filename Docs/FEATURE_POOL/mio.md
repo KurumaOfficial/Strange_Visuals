@@ -14,12 +14,12 @@
 только по назначению модуля; перед переносом каждой строки нужно восстановить её настройки
 по байткоду. Параллельный перенос агента `port-pulse-mio` здесь не учтён.
 
-## Нет в Kuruma — интерфейс
+## Интерфейс (статус на 2026-11-28)
 
 | Mio | Что нужно |
 | --- | --- |
-| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | стиль GUI `mio`, выбор шрифта |
-| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | стиль HUD `mio` |
+| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | сделано 2026-11-28: стиль GUI `style9` (ADR-0226), оформление и шрифт Liberation Sans (ADR-0227). Не перенесены: перекраска цветов настройками стиля, звуки наведения, китайский язык меню, перетаскивание панелей |
+| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | сделано 2026-11-28: раскладка HUD `style9` на общих карточках в дизайне `STYLE9` (ADR-0228). Собственные карточки референса не воспроизведены |
 
 ## Нет в Kuruma — визуальные кандидаты
 

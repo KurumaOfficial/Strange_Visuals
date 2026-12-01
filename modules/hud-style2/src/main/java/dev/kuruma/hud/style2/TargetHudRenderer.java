@@ -145,8 +145,12 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
 
     private void card(GuiGraphics graphics, TargetHudView view, boolean round, float width, float health, float progress,
                       float opacity, float boxOpacity) {
-        usingItem(graphics, view, opacity);
-        held(graphics, view, width, opacity);
+        if (view.showUseProgress()) {
+            usingItem(graphics, view, opacity);
+        }
+        if (view.showEquipment()) {
+            held(graphics, view, width, opacity);
+        }
         kit.clientRect(graphics, 0, 0, width, HEIGHT, boxOpacity);
         // The background's opacity is the target HUD's; at its default (0.5) the reference's 150.
         Kit.round(graphics, 0, 0, width, HEIGHT, 5, kit.background(Math.min(255, Math.round(view.backAlpha() * 300)), opacity));
@@ -189,7 +193,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         }
         String name = preview ? kit.tr("target_preview") : kit.trim(view.name(), maxName, SIZE);
         kit.text(graphics, SIZE, name, textX, nameY, text);
-        for (int slot = 0; slot < 4; slot++) {
+        for (int slot = 0; slot < 4 && view.showEquipment(); slot++) {
             Kit.item(graphics, preview ? PREVIEW_ARMOR[slot] : view.armor(slot), textX + slot * ARMOR_STEP, armorY,
                 ARMOR_SCALE);
         }
@@ -247,9 +251,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             fade));
         float cx = x + CIRCLE / 2;
         float cy = y + CIRCLE / 2;
-        arc(graphics, cx, cy, CIRCLE / 2, CIRCLE / 2 - 2.5f, 1, kit.text(38, fade));
+        Kit.dotArc(graphics, cx, cy, CIRCLE / 2, CIRCLE / 2 - 2.5f, 1, kit.text(38, fade));
         if (view.useProgress() > 0.005f) {
-            arc(graphics, cx, cy, CIRCLE / 2, CIRCLE / 2 - 2.5f, Math.min(1, view.useProgress()), kit.text(235, fade));
+            Kit.dotArc(graphics, cx, cy, CIRCLE / 2, CIRCLE / 2 - 2.5f, Math.min(1, view.useProgress()), kit.text(235, fade));
         }
         Kit.item(graphics, item, cx - 6, cy - 6, 0.75f);
     }
@@ -276,21 +280,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         float outer = CIRCLE / 2;
         float inner = outer - 3.5f;
         Kit.round(graphics, x + 3, y + 3, CIRCLE - 6, CIRCLE - 6, (CIRCLE - 6) / 2, kit.background(110, opacity));
-        arc(graphics, cx, cy, outer, inner, 1, kit.text(38, opacity));
+        Kit.dotArc(graphics, cx, cy, outer, inner, 1, kit.text(38, opacity));
         if (progress > 0.005f) {
-            arc(graphics, cx, cy, outer, inner, progress, kit.text(235, opacity));
-        }
-    }
-
-    private static void arc(GuiGraphics graphics, float cx, float cy, float outer, float inner, float end, int color) {
-        int steps = Math.max(6, (int) (72 * end));
-        float dot = (outer - inner) * 0.92f;
-        float middle = (outer + inner) / 2;
-        for (int i = 0; i <= steps; i++) {
-            double angle = -Math.PI / 2 + end * (i / (float) steps) * Math.PI * 2;
-            float dotX = cx + (float) Math.cos(angle) * middle - dot / 2;
-            float dotY = cy + (float) Math.sin(angle) * middle - dot / 2;
-            Kit.round(graphics, dotX, dotY, dot, dot, dot / 2, color);
+            Kit.dotArc(graphics, cx, cy, outer, inner, progress, kit.text(235, opacity));
         }
     }
 

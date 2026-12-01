@@ -20,5 +20,9 @@ final class ArmorStyle6SettingsTest {
         var mode = (EnumSetting<Durability>) setting;
         mode.set(Durability.PERCENT);
         assertEquals(Durability.PERCENT, armor.style6Durability());
+        mode.set(Durability.NUMBERS);
+        assertEquals(Durability.NUMBERS, armor.style6Durability());
+        mode.set(Durability.HIDDEN);
+        assertEquals(Durability.HIDDEN, armor.style6Durability());
     }
 }

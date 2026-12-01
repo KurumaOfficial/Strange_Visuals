@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -212,6 +213,20 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
             } catch (RuntimeException e) {
                 fault(style, e);
             }
+        }
+    }
+
+    @Override
+    public Screen disconnectScreen(Component title, Component reason, boolean toServerList, Runnable back, Runnable reconnect) {
+        StartScreenStyle style = active();
+        if (style == null) {
+            return null;
+        }
+        try {
+            return style.disconnectScreen(this, title, reason, toServerList, back, reconnect);
+        } catch (RuntimeException e) {
+            LOGGER.error("Start screen style '{}' failed to build its disconnect screen; vanilla's is shown", style.id(), e);
+            return null;
         }
     }
 

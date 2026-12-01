@@ -71,7 +71,7 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
     }
 
     /** What the content area shows. */
-    enum Kind { ALL, FRIENDS, FAVOURITES, CONFIGS, CATEGORY, ITEMS }
+    enum Kind { ALL, FRIENDS, FAVOURITES, CONFIGS, CATEGORY, ITEMS, ACTIVITY }
 
     /** Presses of Ctrl+C or Ctrl+V closer than this count once, as in the other styles. */
     private static final long TRANSFER_COOLDOWN_MILLIS = 150;
@@ -92,6 +92,8 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
     private final Field search = new Field(codePoint -> true, 32);
     private final NamesPage friendsPage;
     private final NamesPage configsPage;
+    private final dev.kuruma.render.menu.ActivityPage activityPage;
+    private final ActivityCanvas activityCanvas = new ActivityCanvas();
     private final Map<String, Motion.Smooth> scrolls = new HashMap<>();
     private Kind kind = Kind.ALL;
     private FeatureCategory category;
@@ -121,10 +123,15 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
         ConfigProfiles profiles = context.services().require(ConfigProfiles.class);
         this.friendsPage = new FriendsPage(this, friends);
         this.configsPage = new ConfigsPage(this, profiles);
+        this.activityPage = new dev.kuruma.render.menu.ActivityPage(
+            context.services().require(dev.kuruma.api.client.ActivityLog.class), context.localization(),
+            () -> context.features().isEnabled("playtime"));
         buildSide();
-        top.add(new TopButton(990, Kind.CONFIGS, Ui.icon("configs")));
-        top.add(new TopButton(1025, Kind.FRIENDS, Ui.icon("friends")));
-        top.add(new TopButton(1060, Kind.FAVOURITES, Ui.icon("favourite")));
+        top.add(new TopButton(990, 15, Kind.CONFIGS, Ui.icon("configs")));
+        top.add(new TopButton(1025, 15, Kind.FRIENDS, Ui.icon("friends")));
+        top.add(new TopButton(1060, 15, Kind.FAVOURITES, Ui.icon("favourite")));
+        // The activity page sits beside the language switch: the top row is taken by the name field.
+        top.add(new TopButton(67, HEIGHT - 45, Kind.ACTIVITY, Ui.icon("activity")));
     }
 
     /** The reference's page list: all, friends, the categories (a sub-category closer under its parent), configs. */
@@ -224,6 +231,9 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
             }
             kind = next;
             category = nextCategory;
+            if (next == Kind.ACTIVITY) {
+                activityPage.open();
+            }
             friendsPage.field.typing = false;
             configsPage.field.typing = false;
         }
@@ -408,6 +418,11 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
 
     /** Draws the page; returns the description under the pointer, if any. */
     private String drawContent(float mx, float my, float seconds) {
+        if (kind == Kind.ACTIVITY) {
+            activityCanvas.begin(ui, alpha);
+            activityPage.draw(activityCanvas, GRID_X + 10, GRID_Y, GRID_WIDTH - 20, GRID_HEIGHT - 6, mx, my, 16);
+            return null;
+        }
         if (kind == Kind.ITEMS) {
             itemsPage.draw(ui, GRID_X, GRID_Y, GRID_WIDTH, GRID_HEIGHT - 6, mx, my, seconds, alpha);
             return null;
@@ -735,6 +750,7 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
             case ALL -> "all";
             case CATEGORY -> "";
             case ITEMS -> "all";
+            case ACTIVITY -> "activity";
         };
         return new MenuState(category == null ? FeatureCategory.VISUALS : category, tab, search.text,
             gridScroll().target());
@@ -747,6 +763,7 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
             case "configs" -> show(Kind.CONFIGS, null);
             case "favourites" -> show(Kind.FAVOURITES, null);
             case "all" -> show(Kind.ALL, null);
+            case "activity" -> show(Kind.ACTIVITY, null);
             default -> show(Kind.CATEGORY, state.category());
         }
         search.text = state.searchQuery() == null ? "" : state.searchQuery();
@@ -828,31 +845,33 @@ final class Style4Screen extends BrandedMenuScreen implements MenuStateCarrier {
         }
     }
 
-    /** An icon button of the top right: 30 by 30 at y 15, picking its page. */
+    /** An icon button, 30 by 30, picking its page: the top right row, and one at the foot of the left column. */
     private final class TopButton {
         private final float x;
+        private final float y;
         private final Kind page;
         private final GuiTexture icon;
         final Motion.Press press = new Motion.Press(1.08f, 0.95f);
 
-        TopButton(float x, Kind page, GuiTexture icon) {
+        TopButton(float x, float y, Kind page, GuiTexture icon) {
             this.x = x;
+            this.y = y;
             this.page = page;
             this.icon = icon;
         }
 
         void draw(float mx, float my, float seconds) {
-            press.hover(Card.inside(mx, my, x, 15, 30, 30));
+            press.hover(Card.inside(mx, my, x, y, 30, 30));
             float s = press.update(seconds);
             ui.push();
-            ui.scaleAbout(x + 15, 30, s);
-            ui.panel(x, 15, 30, 30, 8, alpha);
-            ui.icon(icon, x + 7, 22, 16, Ui.WHITE, alpha * (kind == page ? 1 : 0.6f));
+            ui.scaleAbout(x + 15, y + 15, s);
+            ui.panel(x, y, 30, 30, 8, alpha);
+            ui.icon(icon, x + 7, y + 7, 16, Ui.WHITE, alpha * (kind == page ? 1 : 0.6f));
             ui.pop();
         }
 
         boolean press(float mx, float my, int button) {
-            if (button == 0 && Card.inside(mx, my, x, 15, 30, 30)) {
+            if (button == 0 && Card.inside(mx, my, x, y, 30, 30)) {
                 press.press(true);
                 show(kind == page ? Kind.ALL : page, null);
                 return true;

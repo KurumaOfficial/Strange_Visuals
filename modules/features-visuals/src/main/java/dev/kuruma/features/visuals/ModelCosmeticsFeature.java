@@ -95,6 +95,7 @@ public final class ModelCosmeticsFeature extends Feature {
                 case WINGS -> "wings";
                 case PET -> "pets";
                 case BACK -> "backpacks";
+                case SHIELD -> "shields";
             };
             cosmetics.register(new Cosmetics.Category(category, "cosmetics.category." + category),
                 new Cosmetics.Item(entry.id(), "cosmetics.model." + entry.id(), "cosmetics.model.desc", List.of(),
@@ -163,7 +164,11 @@ public final class ModelCosmeticsFeature extends Feature {
         model3d.pose().update(motion(player, now), now);
         var drawer = model3d.drawer(doll);
         drawer.prepare(light, entry.frames() == null ? 0.0f : entry.frames().offset(now));
-        place(pose, entry, entry.attach() == ModelCatalog.Attach.HEAD ? model.head : model.body);
+        place(pose, entry, switch (entry.attach()) {
+            case HEAD -> model.head;
+            case BODY -> model.body;
+            case LEFT_ARM -> model.leftArm;
+        });
         collector.submitCustomGeometry(pose, type, drawer);
     }
 

@@ -62,6 +62,10 @@
       "kind": "gui-style"
     },
     {
+      "name": "gui-style9",
+      "kind": "gui-style"
+    },
+    {
       "name": "menu-screens",
       "kind": "menu-style"
     },

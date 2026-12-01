@@ -66,18 +66,30 @@ public final class KeysScreen extends BrandedMenuScreen {
         final float height;
         final float labelX;
         final float labelY;
+        final MouseSprites sprites;
         final Hover hover = new Hover();
 
-        Zone(int index, float x, float y, float pixelsWide, float pixelsHigh, float labelX, float labelY) {
+        /**
+         * A button of the mouse. {@code x}, {@code y}, {@code pixelsWide} and {@code pixelsHigh} are the cell the
+         * button has in the frame's own pixels; the picture is centred on it and has the size its file gives.
+         */
+        Zone(int index, float x, float y, float pixelsWide, float pixelsHigh, float labelX, float labelY,
+             MouseSprites sprites) {
             this.code = index;
-            this.x = x;
-            this.y = y;
-            this.width = pixelsWide / 2;
-            this.height = pixelsHigh / 2;
+            this.sprites = sprites;
+            this.width = sprites.width();
+            this.height = sprites.height();
+            this.x = x + pixelsWide / 2 - width;
+            this.y = y + pixelsHigh / 2 - height;
             this.labelX = labelX;
             this.labelY = labelY;
         }
     }
+
+    /** The mouse body, in the frame's pixels: the cell of its picture. */
+    private static final MouseSprites BODY = new MouseSprites("body", 243, 371);
+    private static final float BODY_CELL_X = 134.83f + 115 / 2f;
+    private static final float BODY_CELL_Y = 141.55f + 179 / 2f;
 
     private final GuiThemeContext context;
     private final FeatureCatalog catalog;
@@ -137,14 +149,15 @@ public final class KeysScreen extends BrandedMenuScreen {
         }
         welcomeGone = memory.keysWelcomeClosed();
         buildKeyboard();
-        // Style 6's mouse: the left and right buttons, the wheel and four side buttons.
-        zones.add(new Zone(0, 114.08f, 48.03f, 73, 117, 145, 106));
-        zones.add(new Zone(1, 198.04f, 48.03f, 73, 117, 239, 106));
-        zones.add(new Zone(2, 181.04f, 84.14f, 22, 48, 192, 107));
-        zones.add(new Zone(3, 92.96f, 210, 39, 88, 111, 255));
-        zones.add(new Zone(4, 110.34f, 153.5f, 31, 82, 124, 193));
-        zones.add(new Zone(5, 252.5f, 210, 39, 88, 271, 255));
-        zones.add(new Zone(6, 242.79f, 153.5f, 31, 82, 259, 193));
+        // Style 6's mouse: the left and right buttons, the wheel and four side buttons, drawn from the
+        // drawing's pictures, each in the cell it had in the frame, which the body's cut-outs confirm.
+        zones.add(new Zone(0, 114.08f, 48.03f, 73, 117, 145, 106, new MouseSprites("m1", 154, 242)));
+        zones.add(new Zone(1, 198.04f, 48.03f, 73, 117, 239, 106, new MouseSprites("m2", 154, 242)));
+        zones.add(new Zone(2, 181.04f, 84.14f, 22, 48, 192, 107, new MouseSprites("m3", 48, 99)));
+        zones.add(new Zone(3, 92.96f, 210, 39, 88, 111, 255, new MouseSprites("m4", 82, 183)));
+        zones.add(new Zone(4, 110.34f, 153.5f, 31, 82, 124, 193, new MouseSprites("m5", 64, 170)));
+        zones.add(new Zone(5, 252.5f, 210, 39, 88, 271, 255, new MouseSprites("m6", 82, 183)));
+        zones.add(new Zone(6, 242.79f, 153.5f, 31, 82, 259, 193, new MouseSprites("m7", 64, 170)));
     }
 
     // --- layout ----------------------------------------------------------------------------------
@@ -415,7 +428,7 @@ public final class KeysScreen extends BrandedMenuScreen {
     }
 
     private float[] backBox() {
-        float glyphWidth = KeysKit.glyphWidth("", KeysKit.NORMAL);
+        float glyphWidth = KeysKit.glyphWidth("\uE054", KeysKit.NORMAL);
         float height = Math.max(KeysKit.glyphHeight(KeysKit.NORMAL), paint.lineHeight(KeysKit.NORMAL));
         backBox[0] = BOARD_X + 8;
         backBox[1] = BOARD_Y - 74;
@@ -432,14 +445,14 @@ public final class KeysScreen extends BrandedMenuScreen {
             DockTones.mix(kit.panel, kit.keyHover, hover));
         int color = DockTones.mix(kit.white, kit.accent, hover);
         float middle = box[1] + box[3] / 2;
-        KeysKit.glyph(paint, "", KeysKit.NORMAL, box[0], middle - KeysKit.glyphHeight(KeysKit.NORMAL) / 2, color);
+        KeysKit.glyph(paint, "\uE054", KeysKit.NORMAL, box[0], middle - KeysKit.glyphHeight(KeysKit.NORMAL) / 2, color);
         DockRows.middleMedium(paint, KeysKit.NORMAL, text("keys.back"), box[0] + box[4] + 4, middle, color);
     }
 
     private void drawHeader(double mx, double my) {
         float titleSize = 12;
         float middle = BOARD_Y - 14;
-        String glyph = "";
+        String glyph = "\uE053";
         KeysKit.glyph(paint, glyph, titleSize, BOARD_X + 8, middle - KeysKit.glyphHeight(titleSize) / 2, kit.dim);
         DockRows.middleMedium(paint, titleSize, text("keys.title"),
             BOARD_X + 8 + KeysKit.glyphWidth(glyph, titleSize) + 4, middle, kit.white);
@@ -457,7 +470,7 @@ public final class KeysScreen extends BrandedMenuScreen {
             shine.set(0).restart(1, 2.4, t -> t);
         }
         KeysKit.runningLight(paint, buttonX, buttonY, TAB_BUTTON, 16, 4, shine.get(), kit.white, 100 / 255f);
-        String glyphQuick = "";
+        String glyphQuick = "\uE0B7";
         float glyphWidth = KeysKit.glyphWidth(glyphQuick, KeysKit.NORMAL);
         String label = text("keys.quick");
         float total = glyphWidth + 2 + paint.measure(KeysKit.SMALL, label);
@@ -508,7 +521,7 @@ public final class KeysScreen extends BrandedMenuScreen {
         float hover = reset.update(this, Row.inside(mx, my, buttonX, buttonY, TAB_BUTTON, 16));
         paint.rect(buttonX, buttonY, TAB_BUTTON, 16, 4, DockTones.mix(kit.panel, kit.red, hover));
         int ink = DockTones.mix(kit.dim, kit.white, hover);
-        String glyph = "";
+        String glyph = "\uE0AA";
         float glyphWidth = KeysKit.glyphWidth(glyph, KeysKit.NORMAL);
         String label = text("keys.reset");
         float total = glyphWidth + 4 + paint.measure(KeysKit.SMALL, label);
@@ -557,7 +570,7 @@ public final class KeysScreen extends BrandedMenuScreen {
     private void drawAllBinds(double mx, double my) {
         float x = allX();
         paint.rect(x, BOARD_Y, SIDE, BOARD_HEIGHT, 8, kit.panel);
-        String glyph = "";
+        String glyph = "\uE057";
         float middle = BOARD_Y + 16;
         KeysKit.glyph(paint, glyph, KeysKit.NORMAL, x + 8, middle - KeysKit.glyphHeight(KeysKit.NORMAL) / 2, kit.dim);
         DockRows.middleMedium(paint, KeysKit.NORMAL, text("keys.all"), x + 8 + KeysKit.glyphWidth(glyph, KeysKit.NORMAL) + 4,
@@ -627,8 +640,11 @@ public final class KeysScreen extends BrandedMenuScreen {
     private void drawMouse(double mx, double my) {
         float x = mouseX();
         paint.rect(x, BOARD_Y, SIDE, BOARD_HEIGHT, 8, kit.panel);
-        paint.rect(x + 27, BOARD_Y + 13, 74, 126, 32, kit.key);
-        paint.border(x + 27, BOARD_Y + 13, 74, 126, 32, 0.8f, KeysKit.at(kit.dim, 0.48f));
+        float bodyWidth = BODY.width();
+        float bodyHeight = BODY.height();
+        float bodyX = zoneX(BODY_CELL_X - bodyWidth);
+        float bodyY = zoneY(BODY_CELL_Y - bodyHeight);
+        piece(BODY, bodyX, bodyY, bodyWidth, bodyHeight, kit.key, KeysKit.at(kit.dim, 0.48f));
         Zone over = zoneAt(mx, my);
         if (over != null) {
             point();
@@ -637,9 +653,8 @@ public final class KeysScreen extends BrandedMenuScreen {
             boolean bound = boundTo(zone.code) != null;
             float hover = zone.hover.update(this, zone == over);
             int tint = bound ? kit.accent : DockTones.mix(kit.panel, kit.keyHover, hover);
-            paint.rect(zoneX(zone.x), zoneY(zone.y), zone.width, zone.height, zoneRadius(zone), tint);
-            paint.border(zoneX(zone.x), zoneY(zone.y), zone.width, zone.height, zoneRadius(zone),
-                0.55f, KeysKit.at(kit.dim, bound ? 0 : 0.42f));
+            piece(zone.sprites, zoneX(zone.x), zoneY(zone.y), zone.width, zone.height, tint,
+                KeysKit.at(kit.dim, bound ? 0 : 0.42f));
         }
         for (Zone zone : zones) {
             float lit = Math.max(boundTo(zone.code) != null ? 1 : 0, zone.hover.get());
@@ -648,8 +663,10 @@ public final class KeysScreen extends BrandedMenuScreen {
         }
     }
 
-    private static float zoneRadius(Zone zone) {
-        return Math.min(9, zone.width * 0.35f);
+    /** A piece of the mouse: its fill in {@code tint} and its outline over that. */
+    private void piece(MouseSprites sprites, float x, float y, float width, float height, int tint, int line) {
+        Draw.sprite(paint.graphics(), sprites.fill, x, y, width, height, DockTones.fade(tint, paint.fade));
+        Draw.sprite(paint.graphics(), sprites.outline, x, y, width, height, DockTones.fade(line, paint.fade));
     }
 
     /** The topmost bindable region under the pointer. */
@@ -658,7 +675,8 @@ public final class KeysScreen extends BrandedMenuScreen {
             Zone zone = zones.get(i);
             float x = zoneX(zone.x);
             float y = zoneY(zone.y);
-            if (Row.inside(mx, my, x, y, zone.width, zone.height)) {
+            if (Row.inside(mx, my, x, y, zone.width, zone.height)
+                && zone.sprites.solid((float) ((mx - x) / zone.width), (float) ((my - y) / zone.height))) {
                 return zone;
             }
         }
@@ -667,7 +685,7 @@ public final class KeysScreen extends BrandedMenuScreen {
 
     /** The welcome note's box: left, width, glyph width, glyph height, title and body heights, height. */
     private float[] welcomeBox(List<String> title, List<String> body) {
-        float glyphWidth = KeysKit.glyphWidth("", KeysKit.NORMAL);
+        float glyphWidth = KeysKit.glyphWidth("\uE04E", KeysKit.NORMAL);
         float glyphHeight = KeysKit.glyphHeight(KeysKit.NORMAL);
         float titleHeight = KeysKit.linesHeight(paint, KeysKit.NORMAL, title.size(), 2);
         float bodyHeight = KeysKit.linesHeight(paint, KeysKit.SMALL, body.size(), 2);
@@ -713,7 +731,7 @@ public final class KeysScreen extends BrandedMenuScreen {
         paint.rect(box[0] - 6, top - 5, box[1] + 12, box[6] + 10, 6, KeysKit.at(kit.panel, alpha));
         float textX = box[0] + box[2] + 4;
         float textTop = top + (box[6] - box[5]) / 2;
-        KeysKit.glyph(paint, "", KeysKit.NORMAL, box[0], textTop + (paint.lineHeight(KeysKit.NORMAL) - box[3]) / 2,
+        KeysKit.glyph(paint, "\uE04E", KeysKit.NORMAL, box[0], textTop + (paint.lineHeight(KeysKit.NORMAL) - box[3]) / 2,
             KeysKit.at(kit.accent, alpha));
         KeysKit.lines(paint, KeysKit.NORMAL, title, textX, textTop, 2, KeysKit.at(kit.white, alpha), true);
         KeysKit.lines(paint, KeysKit.SMALL, body, textX, textTop + box[4] + 4, 2, KeysKit.at(kit.dim, alpha), false);

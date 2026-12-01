@@ -5,7 +5,7 @@ import java.util.Arrays;
 /**
  * The characters every glyph atlas holds: Latin with Latin-1, Cyrillic and common punctuation -
  * everything the English and Russian localisations and typical player names need - and the
- * private-use glyphs of the style 6 icon face.
+ * private-use glyphs of the style 6 icon faces.
  *
  * <p>Each character has a dense slot number, so per-character tables are flat arrays and a lookup is
  * one array read. A character outside the set draws as {@link #FALLBACK}.
@@ -26,6 +26,7 @@ final class CharacterSet {
         {0x2116, 0x2117},
         {0x2122, 0x2123},
         {0x2190, 0x2195},
+        {0xE000, 0xE0B8},
         {0xE900, 0xE941},
     };
 

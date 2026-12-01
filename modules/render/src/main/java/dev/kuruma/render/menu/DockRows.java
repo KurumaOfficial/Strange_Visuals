@@ -19,6 +19,7 @@ import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.StringSetting;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.render.Style6Effects;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -743,6 +744,10 @@ final class DockRows {
 
     /** Style 6's key element: a badge with the key's name that blinks while it listens. */
     static final class Bind extends DockRow {
+        private static final float TRASH = 12;
+        private static final float TRASH_GLYPH_SIZE = 9;
+        private static final String TRASH_GLYPH = "\ue029";
+
         private final IntSupplier value;
         private final IntConsumer set;
         private final String label;
@@ -753,6 +758,10 @@ final class DockRows {
         private float badgeX;
         private float badgeY;
         private float badgeWidth;
+        private final DockAnim trashLit = new DockAnim(0);
+        private boolean trashHovered;
+        private float trashX;
+        private float trashY;
 
         Bind(Setting<?> setting, IntSupplier value, IntConsumer set, MenuWidgetHost host) {
             this(setting, value, set, null, host);
@@ -794,6 +803,22 @@ final class DockRows {
                 hovered = over;
             }
             float room = badgeX - (x + INSET) - 4;
+            boolean trash = trashShown();
+            if (trash) {
+                // As style 6's 2.0 key window: a bin beside the key takes it off.
+                trashX = badgeX - 4 - TRASH;
+                trashY = badgeY + 7 - TRASH / 2;
+                room = trashX - (x + INSET) - 4;
+                boolean overTrash = Row.inside(mouseX, mouseY, trashX, trashY, TRASH, TRASH);
+                if (overTrash != trashHovered) {
+                    trashLit.to(overTrash ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
+                    trashHovered = overTrash;
+                }
+                float glyphTop = trashY + TRASH / 2 - Fonts.lineHeight(FontFamily.STYLE6_GUI_ICONS, TRASH_GLYPH_SIZE) / 2;
+                float glyphLeft = trashX + (TRASH - Fonts.width(FontFamily.STYLE6_GUI_ICONS, TRASH_GLYPH_SIZE, TRASH_GLYPH)) / 2;
+                paint.glyph(FontFamily.STYLE6_GUI_ICONS, TRASH_GLYPH_SIZE, TRASH_GLYPH, glyphLeft, glyphTop,
+                    DockTones.fade(DockTones.mix(tones.dim, tones.hover, trashLit.get()), alpha));
+            }
             label(paint, TEXT, fit(paint, TEXT, name(), room), x + INSET, nameTop, DockTones.fade(tones.text, alpha));
             badge(paint, tones, badgeX, badgeY, badgeWidth, 14, lit.get(), alpha);
             float textAlpha = alpha;
@@ -808,13 +833,24 @@ final class DockRows {
                 DockTones.fade(tones.text, textAlpha));
         }
 
+        /** The bin shows on a feature's own key while it has one and is not waiting for the next. */
+        private boolean trashShown() {
+            return label != null && !active && value.getAsInt() != KeyBindSetting.UNBOUND;
+        }
+
         @Override
         boolean points(double mouseX, double mouseY) {
-            return active || Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14);
+            return active || Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14)
+                || trashShown() && Row.inside(mouseX, mouseY, trashX, trashY, TRASH, TRASH);
         }
 
         @Override
         boolean click(double mouseX, double mouseY, float x, float y, float width, int button) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && trashShown()
+                && Row.inside(mouseX, mouseY, trashX, trashY, TRASH, TRASH)) {
+                set.accept(KeyBindSetting.UNBOUND);
+                return true;
+            }
             if (Row.inside(mouseX, mouseY, badgeX, badgeY, badgeWidth, 14) && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 active = !active;
                 blink.set(1);
@@ -836,8 +872,16 @@ final class DockRows {
                 return false;
             }
             int key = event.key();
-            set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_ESCAPE ? KeyBindSetting.UNBOUND : key);
             active = false;
+            if (label != null) {
+                // A feature's own key, as style 6's 2.0 bind window: Delete or Backspace removes it, Escape
+                // leaves it as it was.
+                if (key != GLFW.GLFW_KEY_ESCAPE) {
+                    set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE ? KeyBindSetting.UNBOUND : key);
+                }
+                return true;
+            }
+            set.accept(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_ESCAPE ? KeyBindSetting.UNBOUND : key);
             return true;
         }
 
@@ -1152,6 +1196,9 @@ final class DockRows {
         private static final float FIELD_HEIGHT = 41.5f;
         private static final float RAIL = 4;
         private static final float GAP = 7;
+        /** The two tones of the alpha track's checkerboard. */
+        private static final int CHECK_LIGHT = 0xFF8F8F99;
+        private static final int CHECK_DARK = 0xFF5C5C66;
         private final Supplier<Integer> value;
         private final IntConsumer set;
         private final String label;
@@ -1160,6 +1207,7 @@ final class DockRows {
         private float lineHeight = 8.5f;
         private boolean shading;
         private boolean hueing;
+        private boolean alphaing;
         private float hue = Float.NaN;
         private float swatchX;
         private float swatchY;
@@ -1197,7 +1245,7 @@ final class DockRows {
         }
 
         private float pickerHeight() {
-            return titleHeight() + FIELD_HEIGHT + GAP + RAIL + PAD * 2;
+            return titleHeight() + FIELD_HEIGHT + GAP + RAIL + GAP + RAIL + PAD * 2;
         }
 
         @Override
@@ -1225,7 +1273,7 @@ final class DockRows {
             if (Float.isNaN(hue) || hsb[1] > 0.001f && hsb[2] > 0.001f) {
                 hue = hsb[0];
             }
-            if (shading || hueing) {
+            if (shading || hueing || alphaing) {
                 drag(mouseX, mouseY);
                 hsb = hsb();
             }
@@ -1268,7 +1316,23 @@ final class DockRows {
             hueRail(paint, innerX, railY, FIELD_WIDTH, RAIL, shown);
             paint.rect(innerX + hue * FIELD_WIDTH - 1.5f, railY + RAIL / 2 - 3.5f, 3, 7, 1.5f,
                 DockTones.fade(0xFFFFFFFF, shown));
+            float alphaY = railY + RAIL + GAP;
+            alphaRail(paint, innerX, alphaY, FIELD_WIDTH, RAIL, value.get(), shown);
+            paint.rect(innerX + (value.get() >>> 24) / 255f * FIELD_WIDTH - 1.5f, alphaY + RAIL / 2 - 3.5f, 3, 7, 1.5f,
+                DockTones.fade(0xFFFFFFFF, shown));
             paint.graphics().pose().popMatrix();
+        }
+
+        /**
+         * The alpha track: a checkerboard under a gradient from clear to the colour, both cut by the track's
+         * rounding (the checkerboard is the 2.0 reference's shader, ADR-0255).
+         */
+        private static void alphaRail(MenuPaint paint, float x, float y, float width, float height, int argb, float alpha) {
+            Style6Effects.checkerboard(paint.graphics(), x, y, width, height, 2, 2,
+                DockTones.fade(CHECK_LIGHT, alpha), DockTones.fade(CHECK_DARK, alpha));
+            int clear = DockTones.fade(argb & 0xFFFFFF, alpha);
+            int solid = DockTones.fade(0xFF000000 | argb, alpha);
+            paint.shape(x, y, width, height, 2, 2, 2, 2, clear, solid, solid, clear);
         }
 
         /** A rainbow rail: six gradient spans, the ends rounded. */
@@ -1300,10 +1364,13 @@ final class DockRows {
             float innerX = pickerX + PAD;
             float fieldY = pickerY + PAD + titleHeight();
             float railY = fieldY + FIELD_HEIGHT + GAP;
+            float alphaY = railY + RAIL + GAP;
             if (Row.inside(mouseX, mouseY, innerX, fieldY, FIELD_WIDTH, FIELD_HEIGHT)) {
                 shading = true;
-            } else if (Row.inside(mouseX, mouseY, innerX, railY - 4, FIELD_WIDTH, RAIL + 8)) {
+            } else if (Row.inside(mouseX, mouseY, innerX, railY - 3, FIELD_WIDTH, RAIL + 6)) {
                 hueing = true;
+            } else if (Row.inside(mouseX, mouseY, innerX, alphaY - 3, FIELD_WIDTH, RAIL + 6)) {
+                alphaing = true;
             }
             drag(mouseX, mouseY);
             return true;
@@ -1321,6 +1388,9 @@ final class DockRows {
             } else if (hueing) {
                 hue = Math.clamp((float) (mouseX - innerX) / FIELD_WIDTH, 0, 1);
                 store(hue, hsb[1], hsb[2]);
+            } else if (alphaing) {
+                int opacity = Math.round(Math.clamp((float) (mouseX - innerX) / FIELD_WIDTH, 0, 1) * 255);
+                set.accept(opacity << 24 | value.get() & 0xFFFFFF);
             }
         }
 
@@ -1328,6 +1398,7 @@ final class DockRows {
         void release() {
             shading = false;
             hueing = false;
+            alphaing = false;
         }
 
         @Override
@@ -1340,7 +1411,7 @@ final class DockRows {
 
         @Override
         boolean points(double mouseX, double mouseY) {
-            if (shading || hueing || Row.inside(mouseX, mouseY, swatchX, swatchY, 14, 14)) {
+            if (shading || hueing || alphaing || Row.inside(mouseX, mouseY, swatchX, swatchY, 14, 14)) {
                 return true;
             }
             if (!opened || opening.get() < 0.5f) {
@@ -1350,7 +1421,8 @@ final class DockRows {
             float fieldY = pickerY + PAD + titleHeight();
             float railY = fieldY + FIELD_HEIGHT + GAP;
             return Row.inside(mouseX, mouseY, innerX, fieldY, FIELD_WIDTH, FIELD_HEIGHT)
-                || Row.inside(mouseX, mouseY, innerX, railY - 4, FIELD_WIDTH, RAIL + 8);
+                || Row.inside(mouseX, mouseY, innerX, railY - 3, FIELD_WIDTH, RAIL + 6)
+                || Row.inside(mouseX, mouseY, innerX, railY + RAIL + GAP - 3, FIELD_WIDTH, RAIL + 6);
         }
 
         @Override

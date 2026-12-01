@@ -24,14 +24,18 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
 
     @Override
     public void measure(ArmorView view, HudBox box) {
-        box.size(WIDTH, HEIGHT);
+        // Upright, the same plate stands on its end.
+        box.size(view.vertical() ? HEIGHT : WIDTH, view.vertical() ? WIDTH : HEIGHT);
     }
 
     @Override
     public void draw(GuiGraphics graphics, ArmorView view, HudBox box) {
         kit.update();
         float opacity = box.opacity();
-        kit.clientRect(graphics, box.x(), box.y(), WIDTH, HEIGHT, opacity);
+        boolean column = view.vertical();
+        if (view.background()) {
+            kit.clientRect(graphics, box.x(), box.y(), column ? HEIGHT : WIDTH, column ? WIDTH : HEIGHT, opacity);
+        }
         float itemX = box.x() + 3;
         float itemY = box.y() + 3;
         for (int slot = 0; slot < ArmorView.SLOTS; slot++) {
@@ -48,7 +52,11 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
                         Kit.fade(durability(percent), opacity));
                 }
             }
-            itemX += 19;
+            if (column) {
+                itemY += 19;
+            } else {
+                itemX += 19;
+            }
         }
     }
 

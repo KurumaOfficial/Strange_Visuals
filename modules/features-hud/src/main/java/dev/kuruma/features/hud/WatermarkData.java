@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  */
 final class WatermarkData implements WatermarkView {
 
-    /** The role part's text: the reference's role for anyone not on its lists. */
+    /** The role part's text for a player the build's roles file does not list (ADR-0239). */
     static final String ROLE = "USER";
     private static final String SINGLEPLAYER = "Singleplayer";
     private static final int PARTS = Part.values().length;
@@ -32,6 +32,7 @@ final class WatermarkData implements WatermarkView {
     private final WatermarkFeature feature;
     private final StringBuilder[] texts = new StringBuilder[PARTS];
     private final StringBuilder[] widest = new StringBuilder[PARTS];
+    private final RoleDirectory roles = RoleDirectory.bundled();
     private final CpuSampler cpuSampler = new CpuSampler(task -> ForkJoinPool.commonPool().execute(task),
         WatermarkData::processCpuSource);
     private float fps;
@@ -43,7 +44,6 @@ final class WatermarkData implements WatermarkView {
             texts[index] = new StringBuilder(32);
             widest[index] = new StringBuilder(32);
         }
-        // The reference fetched roles from its own server; without one everyone is a user.
         texts[Part.ROLE.ordinal()].append(ROLE);
         widest[Part.ROLE.ordinal()].append(ROLE);
     }
@@ -82,6 +82,11 @@ final class WatermarkData implements WatermarkView {
             : minecraft.getUser().getName();
         replace(texts[Part.USER.ordinal()], user);
         replace(widest[Part.USER.ordinal()], user);
+
+        RoleDirectory.Role role = roles.roleOf(
+            minecraft.player != null ? minecraft.player.getUUID() : minecraft.getUser().getProfileId(), user);
+        replace(texts[Part.ROLE.ordinal()], role == null ? ROLE : role.name());
+        replace(widest[Part.ROLE.ordinal()], texts[Part.ROLE.ordinal()]);
     }
 
     void pauseCpuSampling() {

@@ -33,5 +33,7 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new UseTrackerFeature());
         registry.register(new ItemPickupFeature());
         registry.register(new PvpSafeFeature());
+        registry.register(new PlayTimeFeature());
+        registry.register(new HeldItemFadeFeature());
     }
 }

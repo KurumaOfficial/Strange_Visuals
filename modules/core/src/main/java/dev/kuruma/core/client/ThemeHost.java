@@ -35,6 +35,16 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public int cornerLevel() {
+        return current.cornerLevel();
+    }
+
+    @Override
+    public boolean tintsPanel(TintedPanel panel) {
+        return current.tintsPanel(panel);
+    }
+
+    @Override
     public boolean inventoryBlur() {
         return current.inventoryBlur();
     }

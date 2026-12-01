@@ -111,6 +111,17 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final BooleanSetting style7Glow = settings().in(style7Colors).bool("style7glow", false);
     private final IntSetting style7GlowStrength = settings().in(style7Colors).when(style7Glow::get)
         .integer("style7glowlevel", 1, 1, 3);
+    /**
+     * The eighth style's corner rounding and glass tints (its ClickGUI module, ADR-0217): shown while
+     * a surface of that style is on screen, the style 3 menu or the style 8 HUD layouts.
+     */
+    private final GroupSetting style8Surfaces = settings().when(this::style8Surfaces).group("style8surfaces");
+    private final IntSetting cornerRounding = settings().in(style8Surfaces)
+        .integer("cornerrounding", CORNER_LEVEL_DEFAULT, 0, 10);
+    private final BooleanSetting tintWatermark = settings().in(style8Surfaces).bool("tintwatermark", true);
+    private final BooleanSetting tintHotbar = settings().in(style8Surfaces).bool("tinthotbar", true);
+    private final BooleanSetting tintPotions = settings().in(style8Surfaces).bool("tintpotions", true);
+    private final BooleanSetting tintKeybinds = settings().in(style8Surfaces).bool("tintkeybinds", true);
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Mode> mode = settings().in(appearance).enumValue("thememode", Mode.class, Mode.DARK);
     private final BooleanSetting soft = settings().in(appearance).when(() -> mode.value().ordinal() <= Mode.LIGHT.ordinal())
@@ -273,6 +284,30 @@ public final class ThemeFeature extends Feature implements ClientTheme {
 
     private static boolean usesStyle7(DesignPreset design, String layout) {
         return design == DesignPreset.STYLE7 || design == DesignPreset.NATIVE && "style7".equals(layout);
+    }
+
+    /** Whether a surface of the eighth style is in use: the style 3 menu or a style 8 HUD layout. */
+    private boolean style8Surfaces() {
+        if (styles == null) {
+            return false;
+        }
+        String hud = styles.activeHudTheme();
+        return "style3".equals(styles.activeGuiTheme()) || "style8".equals(hud) || "style8_classic".equals(hud);
+    }
+
+    @Override
+    public int cornerLevel() {
+        return cornerRounding.get();
+    }
+
+    @Override
+    public boolean tintsPanel(TintedPanel panel) {
+        return switch (panel) {
+            case WATERMARK -> tintWatermark.get();
+            case HOTBAR -> tintHotbar.get();
+            case POTIONS -> tintPotions.get();
+            case KEYBINDS -> tintKeybinds.get();
+        };
     }
 
     /** Whether the active HUD draws in the style 5 design: chosen, or the style 5 layout's own. */

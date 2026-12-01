@@ -16,6 +16,7 @@ import dev.kuruma.api.gui.MenuMemory;
 import dev.kuruma.api.gui.MenuState;
 import dev.kuruma.api.gui.MenuStateCarrier;
 import dev.kuruma.api.setting.ItemThemesSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.render.BrandMark;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
@@ -81,15 +82,16 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private static final float TEXT = 7;
     private static final GuiTexture BACKDROP = GuiTexture.classpath("/assets/kuruma/textures/style6/backdrop.png");
     private static final GuiTexture ARROW = GuiTexture.classpath("/assets/kuruma/textures/style6/arrow.png");
-    private static final String SEARCH_GLYPH = "";
-    private static final String KEY_GLYPH = "";
+    private static final String SEARCH_GLYPH = "";
+    private static final String KEY_GLYPH = "";
 
     /** The pages, in the dock's order; the HUD button opens the HUD editor instead of a page. */
     private enum Page {
-        FEATURES("features", ""), WAYPOINTS("waypoints", ""), THEMES("themes", ""), FRIENDS("friends", ""),
-        CONFIGS("configs", ""), HUD("hud", ""), ITEMS("items", null);
+        FEATURES("features", ""), WAYPOINTS("waypoints", ""), THEMES("themes", ""), FRIENDS("friends", ""),
+        CONFIGS("configs", ""),
+        ACTIVITY("activity", ""), HUD("hud", ""), ITEMS("items", null);
 
-        static final Page[] DOCK = {FEATURES, WAYPOINTS, THEMES, FRIENDS, CONFIGS, HUD};
+        static final Page[] DOCK = {FEATURES, WAYPOINTS, THEMES, FRIENDS, CONFIGS, ACTIVITY, HUD};
 
         final String key;
         final String glyph;
@@ -172,6 +174,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         static final float WIDTH = 150;
         static final float MIN = 30;
         static final float MAX = 100;
+        /** The note under a shared key: one line of small text. */
+        static final float SHARED_LINE = 11;
+        static final float SHARED_TEXT = 6.5f;
         final Card card;
         final boolean keyOnly;
         final boolean leftSide;
@@ -188,6 +193,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float cardMiddle;
         float keyX;
         float keyY;
+        private int sharedFor = Integer.MIN_VALUE;
+        private String shared = "";
 
         Popover(Card card, boolean leftSide, ArrowAt arrowAt) {
             this.card = card;
@@ -224,7 +231,36 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         }
 
         float height() {
-            return keyOnly ? MIN : Math.clamp(content() + 8, MIN, MAX);
+            return keyOnly ? MIN + (shared().isEmpty() ? 0 : SHARED_LINE) : Math.clamp(content() + 8, MIN, MAX);
+        }
+
+        /**
+         * As style 6's 2.0 bind window: when other features have the same key, the window says so -
+         * they act together. Rebuilt only when the key changes.
+         */
+        String shared() {
+            if (!keyOnly) {
+                return "";
+            }
+            int code = catalog.bind(card.feature.id());
+            if (code != sharedFor) {
+                sharedFor = code;
+                List<String> names = new ArrayList<>();
+                if (code != KeyBindSetting.UNBOUND) {
+                    for (Feature other : catalog.all()) {
+                        if (other != card.feature && catalog.bind(other.id()) == code) {
+                            names.add(lang(other.nameKey()));
+                        }
+                    }
+                }
+                shared = names.isEmpty() ? "" : widgetText("bindshared").formatted(String.join(", ", names));
+            }
+            return shared;
+        }
+
+        /** Top of the key row in the bind window: centred, or at the top with the note on a shared key. */
+        float keyRowTop() {
+            return shared().isEmpty() ? y + (height() - 20) / 2 : y + 5;
         }
 
         float viewport() {
@@ -248,7 +284,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         boolean place(float panelX, float panelY) {
             if (keyOnly) {
                 x = keyX + 6 - WIDTH / 2;
-                y = keyY - MIN - 4;
+                y = keyY - height() - 4;
                 return true;
             }
             int index = shownCards.indexOf(card);
@@ -338,7 +374,12 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             paint.graphics().pose().pushMatrix();
             paint.graphics().pose().translate(cx, cy).scale(s, s).translate(-cx, -cy);
             if (keyOnly) {
-                rows.getFirst().draw(paint, tones, x + 3, y + (height - 20) / 2, WIDTH - 6, mx, my, a);
+                rows.getFirst().draw(paint, tones, x + 3, keyRowTop(), WIDTH - 6, mx, my, a);
+                String note = shared();
+                if (!note.isEmpty()) {
+                    DockRows.label(paint, SHARED_TEXT, DockRows.fit(paint, SHARED_TEXT, note, WIDTH - 2 * 11),
+                        x + 11, y + 25, DockTones.fade(tones.text, a * 0.55f));
+                }
             } else {
                 clip(x, y + 7, WIDTH, height - 13);
                 float rowY = y + 5 - scroll.to(scrollTarget, 0.15, DockAnim.OUT_QUAD).get();
@@ -448,12 +489,18 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
                 return false;
             }
             if (keyOnly) {
-                return rows.getFirst().click(mx, my, x + 3, y + (height() - 20) / 2, WIDTH - 6, button) || inside(px, py);
+                return rows.getFirst().click(mx, my, x + 3, keyRowTop(), WIDTH - 6, button) || inside(px, py);
             }
             float rowY = y + 5 - scroll.get();
             for (DockRow row : rows) {
                 if (!row.shown()) {
                     continue;
+                }
+                // As style 6's 2.0 panel: a middle click on a row puts its setting back to the default.
+                if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && row.setting != null && !row.listening()
+                    && Row.inside(mx, my, x + 3, rowY, WIDTH - 6, row.height())) {
+                    row.setting.reset();
+                    return true;
                 }
                 if (row.click(mx, my, x + 3, rowY, WIDTH - 6, button)) {
                     return true;
@@ -486,6 +533,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private final DockRows.EditMarks searchMarks = new DockRows.EditMarks();
     private final DockRows.Caret searchCaret = new DockRows.Caret();
     private final NamesPage friends;
+    private final ActivityPage activity;
     private final NamesPage profiles;
     private final ThemesPage themes;
     private final DockWaypointsPage waypoints;
@@ -538,6 +586,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     private DesignPreset design;
     private long lastFrame;
     private float frames = 1;
+    /** When the screen was made: the key that opened it must not start the search. */
+    private final long openedAt = System.nanoTime();
 
     public DockMenuScreen(GuiThemeContext context, MenuPaint paint, String widgetPrefix) {
         super(context);
@@ -548,6 +598,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         this.transfer = context.services().require(FeatureTransfer.class);
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
         this.themes = new ThemesPage(this, context, this);
         this.waypoints = new DockWaypointsPage(context, this);
@@ -846,11 +898,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         paint.gradient(x, y, SEARCH_WIDTH, SEARCH_HEIGHT, 8.5f, DockTones.lift(tones.fieldTop, lift),
             DockTones.lift(tones.fieldBottom, lift));
         float glyphSize = 6;
-        float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, glyphSize, SEARCH_GLYPH);
+        float glyphWidth = Fonts.width(FontFamily.STYLE6_GUI_ICONS, glyphSize, SEARCH_GLYPH);
         int iconColor = DockTones.mix(DockTones.mix(tones.dim, tones.text, searchHover.get()), tones.text,
             searchFocus.get());
         float lineHeight = paint.lineHeight(TEXT);
-        glyph(SEARCH_GLYPH, glyphSize, x + 10 - glyphWidth / 2 + 2, y + SEARCH_HEIGHT / 2 - lineHeight / 2 + 0.5f,
+        glyph(FontFamily.STYLE6_GUI_ICONS, SEARCH_GLYPH, glyphSize, x + 10 - glyphWidth / 2 + 2, y + SEARCH_HEIGHT / 2 - lineHeight / 2 + 0.5f,
             iconColor);
         float textX = x + 20;
         float textTop = y + SEARCH_HEIGHT / 2 - lineHeight / 2 - 0.5f;
@@ -895,7 +947,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         String eyedropper = "\ue926";
         float size = 8;
         float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, size, eyedropper);
-        glyph(eyedropper, size, x + (15 - glyphWidth) / 2, y + 11.5f - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size),
+        glyph(FontFamily.STYLE6_ICONS, eyedropper, size, x + (15 - glyphWidth) / 2, y + 11.5f - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size),
             DockTones.lift(tones.dim, Math.round(colourHover.get() * 40)));
     }
 
@@ -948,14 +1000,14 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         float keyShown = card.keyShown.get();
         if (bindable && keyShown > 0.01f) {
             int color = DockTones.fade(DockTones.mix(tones.dim, tones.hover, card.keyHover.get()), keyShown);
-            glyph(KEY_GLYPH, 12, keyX, keyY + 6 - Fonts.lineHeight(FontFamily.STYLE6_ICONS, 12) / 2, color);
+            glyph(FontFamily.STYLE6_GUI_ICONS, KEY_GLYPH, 12, keyX, keyY + 6 - Fonts.lineHeight(FontFamily.STYLE6_GUI_ICONS, 12) / 2, color);
         }
         DockRows.toggleSwitch(paint, tones, switchX, switchY, on, 1);
     }
 
-    /** A style 6 icon glyph with the top of its line at {@code top}. */
-    private void glyph(String value, float size, float x, float top, int color) {
-        Draw.text(paint.graphics(), FontFamily.STYLE6_ICONS, size, value, x, top, DockTones.fade(color, paint.fade));
+    /** A style 6 icon glyph of {@code family} with the top of its line at {@code top}. */
+    private void glyph(FontFamily family, String value, float size, float x, float top, int color) {
+        Draw.text(paint.graphics(), family, size, value, x, top, DockTones.fade(color, paint.fade));
     }
 
     private void scrollbar(float x, float y, float trackHeight, float content, float view, float scrolled,
@@ -977,6 +1029,11 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         clip(x + INSET, clipTop, WIDTH - 2 * INSET, clipBottom - clipTop);
         if (shownPage == Page.WAYPOINTS) {
             waypoints.draw(paint, x + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, mx, my);
+            paint.graphics().disableScissor();
+            return;
+        }
+        if (shownPage == Page.ACTIVITY) {
+            activity.draw(paint, x + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, mx, my, 8);
             paint.graphics().disableScissor();
             return;
         }
@@ -1068,8 +1125,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             DockTones.mix(DockTones.lift(tones.surfaceTop, lift), tones.accentBottom, sel));
         int color = DockTones.mix(DockTones.mix(tones.dim, tones.dimHover, hover * (1 - sel)), tones.text, sel);
         float size = 12;
-        float glyphWidth = Fonts.width(FontFamily.STYLE6_ICONS, size, button.page.glyph);
-        glyph(button.page.glyph, size, x + 11 - glyphWidth / 2, y + 11 - Fonts.lineHeight(FontFamily.STYLE6_ICONS, size) / 2,
+        float glyphWidth = Fonts.width(FontFamily.STYLE6_GUI_ICONS, size, button.page.glyph);
+        glyph(FontFamily.STYLE6_GUI_ICONS, button.page.glyph, size, x + 11 - glyphWidth / 2, y + 11 - Fonts.lineHeight(FontFamily.STYLE6_GUI_ICONS, size) / 2,
             color);
     }
 
@@ -1411,6 +1468,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             waypoints.click(X0 + INSET, clipTop + 2, WIDTH - 2 * INSET, clipBottom - clipTop - 4, x, y, button);
             return;
         }
+        if (page == Page.ACTIVITY) {
+            return;
+        }
         int left = Math.round(X0 + (WIDTH - ThemesPage.CARD_WIDTH) / 2f);
         float top = clipTop + 2 - pageScroll;
         if (names != null) {
@@ -1499,6 +1559,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return true;
         }
         int key = event.key();
+        if (search.typing() && searchKey(key)) {
+            return true;
+        }
         if (search.key(key, event.hasShiftDown(), event.hasControlDown(), DockRows.CLIPBOARD)) {
             refresh();
             return true;
@@ -1551,6 +1614,61 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             return true;
         }
         return super.keyPressed(event);
+    }
+
+    /**
+     * As style 6's 2.0 search: Tab completes the query to the best match's name, Enter goes to the best
+     * match - its category, the card scrolled into view - and closes the search.
+     */
+    private boolean searchKey(int key) {
+        boolean enter = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
+        if (key != GLFW.GLFW_KEY_TAB && !enter) {
+            return false;
+        }
+        Card best = bestMatch();
+        if (best == null) {
+            return false;
+        }
+        if (!enter) {
+            search.text(best.name);
+            refresh();
+            return true;
+        }
+        search.text("");
+        search.focus(false);
+        for (Tab category : tabs) {
+            if (category.cards.contains(best)) {
+                tab = category;
+            }
+        }
+        closePopovers();
+        refresh();
+        int index = shownCards.indexOf(best);
+        float cardTop = index / 2 * CARD_STEP;
+        listScrollTarget = Math.clamp(cardTop - (LIST_HEIGHT - CARD_HEIGHT) / 2, 0, maxListScroll());
+        return true;
+    }
+
+    /** The shown card whose name starts with the query, else the first shown; null when none shows. */
+    private Card bestMatch() {
+        if (page != Page.FEATURES) {
+            return null;
+        }
+        List<String> names = new ArrayList<>(shownCards.size());
+        for (Card card : shownCards) {
+            names.add(card.name);
+        }
+        int index = DockLogic.bestMatch(names, search.text());
+        return index < 0 ? null : shownCards.get(index);
+    }
+
+    /**
+     * As style 6's 2.0 menu: a letter or digit typed on the features page with nothing else taking text
+     * opens the search with it - except in the first 150 ms, so the key that opened the menu is not typed.
+     */
+    private boolean startsSearch(int code) {
+        return page == Page.FEATURES && !search.typing() && !closing && Character.isLetterOrDigit(code)
+            && System.nanoTime() - openedAt > 150_000_000L;
     }
 
     /** As style 6's arrow keys: the next or previous page of the dock, wrapping round. */
@@ -1632,6 +1750,12 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         if (page == Page.WAYPOINTS && waypoints.type(code)) {
             return true;
         }
+        if (startsSearch(code)) {
+            search.focus(true);
+            search.type(code);
+            refresh();
+            return true;
+        }
         return super.charTyped(event);
     }
 
@@ -1678,6 +1802,9 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         page = target;
         if (target == Page.WAYPOINTS) {
             waypoints.refresh();
+        }
+        if (target == Page.ACTIVITY) {
+            activity.open();
         }
         pageScroll = 0;
         slideDirection = direction;
@@ -1742,6 +1869,7 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             case "waypoints" -> Page.WAYPOINTS;
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
+            case "activity" -> Page.ACTIVITY;
             case "configs" -> Page.CONFIGS;
             default -> Page.FEATURES;
         };

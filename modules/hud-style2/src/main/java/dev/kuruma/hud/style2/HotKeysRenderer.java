@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style2;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.HotKeysView;
 import dev.kuruma.api.hud.HudBox;
@@ -90,7 +91,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
         float x = box.x();
         float y = box.y();
         float width = box.width();
-        kit.clientRect(graphics, x, y, width, box.height(), opacity);
+        kit.clientRect(graphics, ClientTheme.TintedPanel.KEYBINDS, x, y, width, box.height(), opacity);
         float header = kit.header(graphics, x, y, width, headerHeight, kit.tr("binds"), Kit.KEYBOARD, kit.text(210, opacity),
             view.showHeader(), view.darkenHeader(), view.icons(), opacity);
         float rowY = y + header + PAD_Y;

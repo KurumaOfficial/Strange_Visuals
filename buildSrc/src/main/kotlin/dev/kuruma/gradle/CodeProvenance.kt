@@ -29,7 +29,7 @@ object CodeProvenance {
     /** One token: as written ([text]), as compared for structure ([shape]), and its line. */
     data class Token(val text: String, val shape: String, val line: Int)
 
-    /** A reference project: [location] is `dir:<path in the references tree>` or `git:<branch>`. */
+    /** A reference project: [location] is `dir:<path in the references tree>[,<path>…]` (snapshots of one project) or `git:<branch>`. */
     data class Reference(val name: String, val location: String, val forbidden: Boolean, val reason: String)
 
     /** An accepted match: [debt] ones are copies still to be rewritten and are reported on every build. */

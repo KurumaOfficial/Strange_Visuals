@@ -15,7 +15,16 @@ import org.joml.Vector3f;
 
 /** Depth-tested lightning, wave and spark visuals for the shared kill event. */
 final class Style6DeathVisuals {
-    enum Mode { LIGHTNING, SHOCKWAVE, SPIRIT }
+    enum Mode {
+        LIGHTNING, SHOCKWAVE, SPIRIT,
+        /** The effects that stand a copy of the dead model in the world ({@link KillFormEffect}). */
+        BURN, FREEZE, SINGULARITY;
+
+        /** Whether this mode is one of the model-copy effects. */
+        boolean form() {
+            return this == BURN || this == FREEZE || this == SINGULARITY;
+        }
+    }
 
     static final int VOLLEY_SIZE = 24;
     static final int LIMIT = 5;
@@ -53,7 +62,7 @@ final class Style6DeathVisuals {
                 random.nextFloat(-0.18f, 0.18f), sparkColor, random.nextBoolean());
             nextSpark = (nextSpark + 1) % sparks.length;
         }
-        if (mode == Mode.SPIRIT) {
+        if (mode == Mode.SPIRIT || mode.form()) {
             return;
         }
         double ground = ground(current, position);
