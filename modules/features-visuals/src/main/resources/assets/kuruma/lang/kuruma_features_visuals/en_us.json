@@ -1563,6 +1563,7 @@
   "setting.playeranimations.autothirdperson.desc": "Switch to the view from behind when turned on",
   "setting.playeranimations.mode.option.xb": "XB",
   "setting.playeranimations.mode.option.low": "Low",
+  "setting.playeranimations.mode.option.hi": "Wave",
   "setting.jumpcircles.variant.name": "Variant",
   "setting.jumpcircles.variant.desc": "Jump effects from SOUP, Strange, System or Pulse",
   "setting.jumpcircles.style2.name": "Strange",

@@ -36,14 +36,15 @@ import org.lwjgl.glfw.GLFW;
  *       left, like a gamepad's buttons; a 3 s cycle at speed 1.
  *   <li>Low: both arms hang forward between the legs and swing together; a 0.7 s cycle at speed 1.
  *       (The reference names this mode with a crude word.)
+ *   <li>Hi: the left arm goes up and waves, a keyframed clip of 4.2 s played once on each press (ADR-0279).
  * </ul>
  *
  * <p>Turning it on can switch to the view from behind, and turning it off switches back.
  */
 public final class PlayerAnimationsFeature extends Feature implements ArmPose, WorldRender.Listener {
 
-    /** The animation played. */
-    public enum Mode { XB, LOW }
+    /** The animation played. {@code HI} is last so that saved choices keep their meaning. */
+    public enum Mode { XB, LOW, HI }
 
     // The player model's arm pivots and the living renderer's offset, in blocks.
     private static final float PIVOT_X_RIGHT = -5f / 16f;
@@ -65,6 +66,18 @@ public final class PlayerAnimationsFeature extends Feature implements ArmPose, W
     private final FloatSetting amplitude = settings().floating("amplitude", 0.30f, 0.05f, 0.6f);
     private final FloatSetting letterScale = settings().floating("letterscale", 1.0f, 0.5f, 2.0f);
     private final BooleanSetting autoThirdPerson = settings().bool("autothirdperson", true);
+
+    /** The wave clip's name and file, and the blend in and out of the clip. */
+    private static final String HI_FILE = "/assets/kuruma/animations/arm_wave.animation.json";
+    private static final String HI_NAME = "say_hi";
+    private static final float HI_BLEND = 0.15f;
+    /** The speed at which the clip runs as authored. */
+    private static final float HI_SPEED = 0.7f;
+
+    private ArmClip hi;
+    private long hiStart = Long.MIN_VALUE;
+    private boolean hiHeld;
+    private final float[] hiSample = new float[6];
 
     private Overrides overrides;
     private WorldRender world;
@@ -134,6 +147,8 @@ public final class PlayerAnimationsFeature extends Feature implements ArmPose, W
         if (playing(Mode.XB)) {
             poseXb(rightArm, true);
             poseXb(leftArm, false);
+        } else if (mode.value() == Mode.HI) {
+            poseHi(leftArm, rightArm);
         } else if (playing(Mode.LOW)) {
             float t = phase(700f);
             float swing = (float) (Math.sin(t) * 0.26f);
@@ -145,6 +160,60 @@ public final class PlayerAnimationsFeature extends Feature implements ArmPose, W
             leftArm.yRot = 0.12f;
             leftArm.zRot = -0.08f - roll;
         }
+    }
+
+    /**
+     * Plays the wave on the press of the key: the clip's rotation (degrees) and position (pixels) are added
+     * to the arm the clip names, with the angles turned into the model's axes - x and y mirrored, z as it
+     * is, because the left arm's outward is negative z in both - and the lift going up as a smaller y.
+     */
+    private void poseHi(ModelPart leftArm, ModelPart rightArm) {
+        long now = System.currentTimeMillis();
+        boolean held = held();
+        if (held && !hiHeld) {
+            hiStart = now;
+        }
+        hiHeld = held;
+        if (hiStart == Long.MIN_VALUE) {
+            return;
+        }
+        if (hi == null) {
+            hi = ArmClip.load(HI_FILE, HI_NAME);
+        }
+        float seconds = (now - hiStart) / 1000f * speed.get() / HI_SPEED;
+        float weight = hiWeight(seconds, hi.length());
+        if (weight <= 0) {
+            if (seconds > hi.length()) {
+                hiStart = Long.MIN_VALUE;
+            }
+            return;
+        }
+        applyHi("left_arm", leftArm, seconds, weight);
+        applyHi("right_arm", rightArm, seconds, weight);
+    }
+
+    private void applyHi(String bone, ModelPart arm, float seconds, float weight) {
+        if (!hi.moves(bone)) {
+            return;
+        }
+        hi.sample(bone, seconds, hiSample);
+        arm.xRot += -(float) Math.toRadians(hiSample[0]) * weight;
+        arm.yRot += -(float) Math.toRadians(hiSample[1]) * weight;
+        arm.zRot += (float) Math.toRadians(hiSample[2]) * weight;
+        arm.x += hiSample[3] * weight;
+        arm.y += -hiSample[4] * weight;
+        arm.z += -hiSample[5] * weight;
+    }
+
+    /** How much of the clip shows at {@code seconds}: it eases in over the first 0.15 s and out over the last. */
+    static float hiWeight(float seconds, float length) {
+        if (seconds < 0 || seconds >= length + HI_BLEND) {
+            return 0;
+        }
+        float in = Math.min(1, seconds / HI_BLEND);
+        float out = seconds <= length ? 1 : 1 - (seconds - length) / HI_BLEND;
+        float share = Math.min(in, out);
+        return share * share * (3 - 2 * share);
     }
 
     private void poseXb(ModelPart arm, boolean right) {
