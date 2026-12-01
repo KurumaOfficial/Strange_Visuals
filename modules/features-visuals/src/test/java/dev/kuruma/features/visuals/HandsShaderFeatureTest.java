@@ -95,4 +95,41 @@ class HandsShaderFeatureTest {
         assertTrue(color.isVisible());
         assertFalse(opacity.isVisible());
     }
+
+    @Test
+    void style8HasTheReferencesLooksDefaultsAndRanges() {
+        HandsShaderFeature feature = new HandsShaderFeature();
+        @SuppressWarnings("unchecked")
+        Setting<HandsShaderFeature.Variant> variant =
+            (Setting<HandsShaderFeature.Variant>) feature.setting("variant").orElseThrow();
+        String[] ids = {"style8outline", "style8trail", "style8color", "style8strength", "style8trailstrength"};
+        Setting<?> group = feature.setting("style8outline").orElseThrow().group().orElseThrow();
+        for (String id : ids) {
+            assertEquals(group, feature.setting(id).orElseThrow().group().orElseThrow(), id);
+        }
+        assertFalse(group.isVisible());
+        variant.set(HandsShaderFeature.Variant.STYLE8);
+        assertTrue(group.isVisible());
+        assertEquals(java.util.List.of("NONE", "LINE", "GLOW", "AURA", "ENERGY"),
+            java.util.Arrays.stream(dev.kuruma.render.Style8HandFx.Outline.values()).map(Enum::name).toList());
+        assertEquals(java.util.List.of("NONE", "SOFT", "LONG", "SMOKE"),
+            java.util.Arrays.stream(dev.kuruma.render.Style8HandFx.Trail.values()).map(Enum::name).toList());
+        assertEquals(dev.kuruma.render.Style8HandFx.Outline.ENERGY, feature.setting("style8outline").orElseThrow().value());
+        assertEquals(dev.kuruma.render.Style8HandFx.Trail.SMOKE, feature.setting("style8trail").orElseThrow().value());
+        assertEquals(0xFFAFC6FF, (int) (Integer) feature.setting("style8color").orElseThrow().value());
+        dev.kuruma.api.setting.FloatSetting strength = (dev.kuruma.api.setting.FloatSetting) feature.setting("style8strength").orElseThrow();
+        assertEquals(1.2f, strength.get());
+        assertEquals(0.2f, strength.min());
+        assertEquals(2.5f, strength.max());
+        strength.set(0.2f + 0.05f * 1.4f);
+        assertEquals(0.25f, strength.get(), 1e-5f);
+        dev.kuruma.api.setting.FloatSetting trail = (dev.kuruma.api.setting.FloatSetting) feature.setting("style8trailstrength").orElseThrow();
+        assertEquals(1.2f, trail.get());
+        assertEquals(0.2f, trail.min());
+        assertEquals(3.0f, trail.max());
+        trail.set(0.2f + 0.05f * 1.4f);
+        assertEquals(0.25f, trail.get(), 1e-5f);
+        variant.set(HandsShaderFeature.Variant.STYLE6);
+        assertFalse(group.isVisible());
+    }
 }

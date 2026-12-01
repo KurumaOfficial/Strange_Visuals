@@ -39,6 +39,19 @@ abstract class PauseScreenMixin extends Screen {
         super(title);
     }
 
+    /**
+     * The eighth style's pause menu is vanilla's without the feedback and bug report buttons
+     * (ADR-0220): that row is not built while the style is chosen.
+     */
+    @Inject(method = "addFeedbackButtons", at = @At("HEAD"), cancellable = true)
+    private static void kuruma$noFeedbackButtons(Screen screen, net.minecraft.client.gui.layouts.GridLayout.RowHelper rows,
+                                                 CallbackInfo callback) {
+        StartScreens start = RuntimeBridge.startScreens();
+        if (start != null && "style8".equals(start.selectedId())) {
+            callback.cancel();
+        }
+    }
+
     @Inject(method = "init", at = @At("TAIL"))
     private void kuruma$init(CallbackInfo callback) {
         kuruma$guardLeave();

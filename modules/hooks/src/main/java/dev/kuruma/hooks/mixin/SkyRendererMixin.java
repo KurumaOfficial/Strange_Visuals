@@ -24,4 +24,21 @@ abstract class SkyRendererMixin {
     private void kuruma$skyShader(int color, org.spongepowered.asm.mixin.injection.callback.CallbackInfo callbackInfo) {
         dev.kuruma.hooks.RuntimeBridge.drawSkyShader();
     }
+
+    /** The eighth style's sky has no sunrise glow (ADR-0216). */
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true)
+    private void kuruma$noSunriseGlow(com.mojang.blaze3d.vertex.PoseStack pose, float sunAngle, int color,
+                                      org.spongepowered.asm.mixin.injection.callback.CallbackInfo callbackInfo) {
+        if (dev.kuruma.hooks.RuntimeBridge.style8SkyActive()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    /** Nor the dark disc below the horizon (ADR-0216). */
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderDarkDisc", at = @At("HEAD"), cancellable = true)
+    private void kuruma$noDarkDisc(org.spongepowered.asm.mixin.injection.callback.CallbackInfo callbackInfo) {
+        if (dev.kuruma.hooks.RuntimeBridge.style8SkyActive()) {
+            callbackInfo.cancel();
+        }
+    }
 }

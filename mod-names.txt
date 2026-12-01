@@ -31,6 +31,7 @@ skip modules/core/src/main/resources/dev/kuruma/core/config/legacy-ids.json the 
 skip modules/core/src/test/resources/dev/kuruma/core/config/legacy-*.json old configs and their expected upgrade, test data of the migration
 skip modules/core/src/test/java/dev/kuruma/core/config/LegacyIdsTest.java tests of the migration spell the old ids it reads
 skip modules/render/src/main/resources/META-INF/licenses/client-mark.txt the MIT licence of the client mark must keep its copyright line verbatim
+skip modules/render/src/main/resources/META-INF/licenses/style8-shaders.txt the MIT licence of the eighth style's shaders must keep its copyright line verbatim (ADR-0219)
 
 # Foreign APIs and ordinary words.
 allow System modules/** java.lang.System
@@ -78,6 +79,7 @@ allow rainLevel modules/hooks/** Minecraft rain level
 allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/SkyRendererMixin.java weather
 allow rain modules/render/src/main/java/dev/kuruma/render/Style7Sky.java weather: the rain level the seventh style's skies are painted with
 allow uRain modules/render/src/main/resources/assets/kuruma/shaders/core/style7_sky_*.fsh weather: the rain level uniform of the seventh style's skies
+allow rain modules/render/src/main/resources/assets/kuruma/shaders/core/style8_menu_background.fsh weather: the rain streaks of the monsoon preset (the reference's text, ADR-0220)
 allow rainBrightness modules/hooks/src/main/java/dev/kuruma/hooks/RuntimeBridge.java Minecraft SkyRenderState field
 allow rain modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java weather
 allow getRainLevel modules/hooks/** Minecraft method

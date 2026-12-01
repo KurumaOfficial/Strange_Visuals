@@ -70,6 +70,30 @@ public final class HsvColor {
         return wheel(hueOf(rgb, top, spread), saturation * saturationScale, 1.0f);
     }
 
+    /**
+     * {@code rgb} with its value raised to {@code minimum} where lower, hue and saturation kept:
+     * a colour that cannot go dark.
+     */
+    public static int atLeastValue(int rgb, float minimum) {
+        int top = topChannel(rgb);
+        float value = level(rgb, top);
+        float spread = value - Math.min(level(rgb, 0), Math.min(level(rgb, 1), level(rgb, 2)));
+        return wheel(hueOf(rgb, top, spread), value <= 0.0f ? 0.0f : spread / value, Math.max(minimum, value));
+    }
+
+    /**
+     * A neighbour of {@code rgb} on the HSV wheel: the hue moved on by {@code turns} of the wheel,
+     * saturation and value multiplied (neither goes past 1).
+     */
+    public static int neighbour(int rgb, float turns, float saturationScale, float valueScale) {
+        int top = topChannel(rgb);
+        float value = level(rgb, top);
+        float spread = value - Math.min(level(rgb, 0), Math.min(level(rgb, 1), level(rgb, 2)));
+        float saturation = value <= 0.0f ? 0.0f : spread / value;
+        return wheel(hueOf(rgb, top, spread) + turns, Math.min(1.0f, saturation * saturationScale),
+            Math.min(1.0f, value * valueScale));
+    }
+
     private static float level(int rgb, int channel) {
         return (rgb >> 16 - 8 * channel & 0xFF) / 255.0f;
     }

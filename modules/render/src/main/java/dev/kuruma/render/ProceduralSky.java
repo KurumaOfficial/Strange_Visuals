@@ -2,6 +2,7 @@ package dev.kuruma.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -40,6 +41,9 @@ public final class ProceduralSky {
     static final float BLOOM_STRENGTH = 0.85f;
 
     private static final RenderPipeline SKY = pass("style6_sky").withUniform("Sky", UniformType.UNIFORM_BUFFER).build();
+    private static final int STYLE8_UNIFORM_SIZE = 64;
+    private static final RenderPipeline STYLE8 = pass("style8_sky").withBlend(BlendFunction.TRANSLUCENT)
+        .withUniform("Uniforms", UniformType.UNIFORM_BUFFER).withUniform("Rig", UniformType.UNIFORM_BUFFER).build();
     private static final RenderPipeline BRIGHT = pass("style6_sky_bright").withSampler("InSampler").build();
     private static final RenderPipeline DOWN = pass("style6_sky_down").withSampler("InSampler").build();
     private static final RenderPipeline UP = pass("style6_sky_up").withSampler("LowSampler").withSampler("HighSampler").build();
@@ -56,12 +60,14 @@ public final class ProceduralSky {
     private static float projectionXScale;
     private static GpuBuffer skyUniform;
     private static GpuBuffer bloomUniform;
+    private static GpuBuffer style8Uniform;
+    private static GpuBuffer style8Rig;
 
     private ProceduralSky() {
     }
 
     private static RenderPipeline.Builder pass(String shader) {
-        return RenderPipeline.builder()
+        return RenderPipeline.builder().withoutBlend()
             .withLocation(GuiPipelines.id("pipeline/" + shader))
             .withVertexShader("core/screenquad")
             .withFragmentShader(GuiPipelines.id("core/" + shader))
@@ -69,7 +75,6 @@ public final class ProceduralSky {
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withColorWrite(true, true)
             .withCull(false)
-            .withoutBlend()
             .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
     }
 
@@ -128,6 +133,86 @@ public final class ProceduralSky {
         if (mode == Mode.BLACK_HOLE.ordinal()) {
             bloom(main);
         }
+    }
+
+    /**
+     * Paints the eighth style's sky (ADR-0216): {@code look} (0 to 10) at {@code time}, over the main
+     * target, blended in at {@code opacity}. Nothing is drawn before a world projection was taken.
+     *
+     * @param stars how many stars show, 0 to 1
+     * @param scale the pattern's size
+     * @param rgb the chosen colour, {@code 0xRRGGBB}: kept at least 45 % bright, with a second colour
+     *            beside it on the colour wheel derived from it
+     */
+    public static void drawStyle8(int look, float time, float opacity, float stars, float scale, int rgb) {
+        Minecraft minecraft = Minecraft.getInstance();
+        RenderTarget main = minecraft.getMainRenderTarget();
+        Camera camera = minecraft.gameRenderer.getMainCamera();
+        GpuTextureView view = main.getColorTextureView();
+        if (camera == null || view == null || projectionYScale == 0.0f || projectionXScale == 0.0f) {
+            return;
+        }
+        Quaternionf rotation = camera.rotation();
+        rotation.transform(0.0f, 0.0f, -1.0f, FORWARD);
+        rotation.transform(1.0f, 0.0f, 0.0f, RIGHT);
+        rotation.transform(0.0f, 1.0f, 0.0f, UP_AXIS);
+        int accent = style8Accent(rgb);
+        int secondary = style8Secondary(accent);
+        if (style8Uniform == null) {
+            style8Uniform = block("kuruma style 8 sky uniforms");
+            style8Rig = block("kuruma style 8 sky rig");
+        }
+        // The shader's own block: size, time; opacity, stars, look, pattern size; the two colours.
+        fill(style8Uniform, builder -> {
+            builder.putVec4(main.width, main.height, time, 0.0f);
+            builder.putVec4(opacity, stars, look, scale);
+            putColour(builder, accent);
+            putColour(builder, secondary);
+        });
+        // The camera's: how far the screen's edge looks from the centre, and its axes.
+        fill(style8Rig, builder -> {
+            builder.putVec4(1.0f / projectionYScale, projectionYScale / projectionXScale, 0.0f, 0.0f);
+            builder.putVec4(FORWARD.x, FORWARD.y, FORWARD.z, 0.0f);
+            builder.putVec4(RIGHT.x, RIGHT.y, RIGHT.z, 0.0f);
+            builder.putVec4(UP_AXIS.x, UP_AXIS.y, UP_AXIS.z, 0.0f);
+        });
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
+            .createRenderPass(() -> "kuruma style 8 sky", view, OptionalInt.empty())) {
+            pass.setPipeline(STYLE8);
+            pass.setUniform("Uniforms", style8Uniform);
+            pass.setUniform("Rig", style8Rig);
+            pass.draw(0, 3);
+        }
+    }
+
+    private static GpuBuffer block(String label) {
+        return RenderSystem.getDevice().createBuffer(() -> label, GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST,
+            STYLE8_UNIFORM_SIZE);
+    }
+
+    private static void fill(GpuBuffer block, java.util.function.Consumer<Std140Builder> contents) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            Std140Builder builder = Std140Builder.onStack(stack, STYLE8_UNIFORM_SIZE);
+            contents.accept(builder);
+            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(block.slice(), builder.get());
+        }
+    }
+
+    private static void putColour(Std140Builder builder, int rgb) {
+        builder.putVec4((rgb >> 16 & 0xFF) / 255.0f, (rgb >> 8 & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, 1.0f);
+    }
+
+    /** The darkest value the eighth style's sky colour is allowed. */
+    static final float STYLE8_MIN_VALUE = 0.45f;
+
+    /** The chosen colour as the eighth style's sky uses it: never darker than a value of 0.45. */
+    static int style8Accent(int rgb) {
+        return HsvColor.atLeastValue(rgb & 0xFFFFFF, STYLE8_MIN_VALUE);
+    }
+
+    /** The eighth style's second sky colour: the accent's hue moved on by 0.085 of a turn, saturation times 0.9, value times 1.02. */
+    static int style8Secondary(int accent) {
+        return HsvColor.neighbour(accent, 0.085f, 0.9f, 1.02f);
     }
 
     private static void bloom(RenderTarget main) {
