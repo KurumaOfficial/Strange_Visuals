@@ -929,5 +929,19 @@
   "setting.playermodel.background.name": "Фон",
   "setting.playermodel.background.desc": "Рисовать плашку за моделью",
   "setting.playermodel.follow.name": "Наклон головы",
-  "setting.playermodel.follow.desc": "Наклонять голову модели вслед за взглядом вверх и вниз"
+  "setting.playermodel.follow.desc": "Наклонять голову модели вслед за взглядом вверх и вниз",
+  "setting.crosshair.style9hit.name": "Маркер попадания стиля 9",
+  "setting.crosshair.style9hit.desc": "Четыре косые чёрточки, которые разлетаются и гаснут после удара, поверх любого прицела",
+  "setting.crosshair.style9hiton.name": "Включить",
+  "setting.crosshair.style9hiton.desc": "Рисовать маркер попадания",
+  "setting.crosshair.style9hitsize.name": "Длина",
+  "setting.crosshair.style9hitsize.desc": "Длина каждой чёрточки",
+  "setting.crosshair.style9hitgap.name": "Зазор",
+  "setting.crosshair.style9hitgap.desc": "Расстояние чёрточек от центра",
+  "setting.crosshair.style9hitthickness.name": "Толщина",
+  "setting.crosshair.style9hitthickness.desc": "Толщина чёрточек в пикселях",
+  "setting.crosshair.style9hitseconds.name": "Длительность",
+  "setting.crosshair.style9hitseconds.desc": "Сколько секунд маркер остаётся после удара",
+  "setting.crosshair.style9hitcolor.name": "Цвет",
+  "setting.crosshair.style9hitcolor.desc": "Цвет чёрточек"
 }

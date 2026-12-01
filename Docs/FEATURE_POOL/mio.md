@@ -31,7 +31,7 @@
 | Blur | размытие меню и инвентаря в `theme` | — |
 | Borders | — | граница мира, новая |
 | BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок |
-| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | — |
+| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259); сам прицел Mio не перенесён |
 | FreeLook, NoBob, Zoom | `freelook`, `nofire` (`systemwalkbob`), `zoom` | — |
 | Glint | — | цвет зачарования, новая |
 | Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |

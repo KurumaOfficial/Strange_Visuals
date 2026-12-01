@@ -929,5 +929,19 @@
   "setting.playermodel.background.name": "Background",
   "setting.playermodel.background.desc": "Draw the plate behind the model",
   "setting.playermodel.follow.name": "Follow pitch",
-  "setting.playermodel.follow.desc": "Tip the model's head with the way you look up and down"
+  "setting.playermodel.follow.desc": "Tip the model's head with the way you look up and down",
+  "setting.crosshair.style9hit.name": "Style 9 hit marker",
+  "setting.crosshair.style9hit.desc": "Four diagonal ticks that fly outward and fade after a landed attack, over any crosshair look",
+  "setting.crosshair.style9hiton.name": "Enabled",
+  "setting.crosshair.style9hiton.desc": "Draw the hit marker",
+  "setting.crosshair.style9hitsize.name": "Length",
+  "setting.crosshair.style9hitsize.desc": "Length of each tick",
+  "setting.crosshair.style9hitgap.name": "Gap",
+  "setting.crosshair.style9hitgap.desc": "Distance of the ticks from the centre",
+  "setting.crosshair.style9hitthickness.name": "Thickness",
+  "setting.crosshair.style9hitthickness.desc": "Thickness of the ticks in pixels",
+  "setting.crosshair.style9hitseconds.name": "Duration",
+  "setting.crosshair.style9hitseconds.desc": "Seconds the marker stays after a hit",
+  "setting.crosshair.style9hitcolor.name": "Colour",
+  "setting.crosshair.style9hitcolor.desc": "Colour of the ticks"
 }
