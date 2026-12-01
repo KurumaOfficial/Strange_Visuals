@@ -3,6 +3,7 @@ package dev.kuruma.api.start;
 import dev.kuruma.api.setting.SelectOption;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -47,4 +48,20 @@ public interface StartScreens {
 
     /** Leaves the world from {@code from}, asking first when the leave guard holds. */
     void leave(Screen from);
+
+    /** Whether the chosen style paints the backdrop of {@code screen}, in place of vanilla's. */
+    boolean paintsBackdrop(Screen screen);
+
+    /** The chosen style's panorama; call only when {@link #paintsBackdrop} held for the screen. */
+    void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick);
+
+    /** The chosen style's darkening; call only when {@link #paintsBackdrop} held for the screen. */
+    void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height);
+
+    /** Whether the chosen style paints the loading screen in place of vanilla's. */
+    boolean paintsLoading();
+
+    /** The chosen style's loading screen; see {@link StartScreenStyle#renderLoading}. */
+    void renderLoading(GuiGraphics graphics, int width, int height, float progress, long millis, float alpha,
+                       float backgroundAlpha, boolean reloading);
 }

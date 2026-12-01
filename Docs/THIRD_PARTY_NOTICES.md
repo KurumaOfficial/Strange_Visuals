@@ -113,6 +113,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Strange Legacy
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style2/panorama/panorama_0…5.png` | Strange Visuals 1.6.0, `assets/back.png` (1920×1080): шесть граней 1024² получены нарезкой и размытием скриптом `tools/start/style2_panorama.py` по формуле эталона | Ассеты Strange Visuals (All rights reserved); перенос по решению владельца | Фон-панорама стартовых экранов стиля 2 (ADR-0232), 2026-11-28 |
+
 ## Знак Strange 2.0
 
 | Что | Источник | Права | Основание |

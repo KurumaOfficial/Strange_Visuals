@@ -50,11 +50,22 @@ public final class CapeSkin implements AutoCloseable {
             }
             image = NativeImage.read(NativeImage.Format.RGBA, in);
         }
+        return of(entry, image);
+    }
+
+    /**
+     * Makes the cape of {@code entry} from its picture, which the skin takes over (and frees when it is
+     * closed, or at once when this throws).
+     *
+     * @throws IOException when the picture is not the size the entry says
+     */
+    public static CapeSkin of(CapeCatalog.Entry entry, NativeImage image) throws IOException {
+        RenderSystem.assertOnRenderThread();
         if (image.getWidth() != entry.width() || image.getHeight() != entry.height()) {
             int w = image.getWidth();
             int h = image.getHeight();
             image.close();
-            throw new IOException(entry.resource() + " is " + w + "x" + h + ", not " + entry.width() + "x" + entry.height());
+            throw new IOException(entry.id() + " is " + w + "x" + h + ", not " + entry.width() + "x" + entry.height());
         }
         Identifier id = Identifier.fromNamespaceAndPath("kuruma", "cosmetics/capes/" + entry.id());
         String label = "kuruma cape " + entry.id();

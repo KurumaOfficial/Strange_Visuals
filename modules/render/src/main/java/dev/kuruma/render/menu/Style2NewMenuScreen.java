@@ -79,7 +79,7 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
     private static final int CHIP_WIDTH = 56;
     private static final int CHIP_GAP = 4;
     private static final int DESCRIPTION_TOP = SEARCH_Y + SEARCH_HEIGHT + 12;
-    private static final float DESCRIPTION_SIZE = 7.5f;
+    private static final float DESCRIPTION_SIZE = 7f;
     private static final float DESCRIPTION_LINE = 10;
     private static final int SWITCH_WIDTH = 52;
     private static final int SWITCH_HEIGHT = 16;
@@ -89,8 +89,8 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
     /** The reference raises its opening value by 0.03 and lowers its closing one by 0.035 per 60th of a second. */
     private static final float OPEN_NS = 1_000_000_000f / 60f / 0.03f;
     private static final float CLOSE_NS = 1_000_000_000f / 60f / 0.035f;
-    private static final float TITLE = 8.5f;
-    private static final float NAME = 7.5f;
+    private static final float TITLE = 8f;
+    private static final float NAME = 7f;
     private static final float SHAKE_NS = 450_000_000f;
 
     private enum Page {
@@ -654,8 +654,8 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
         int ruColor = ru ? onText : MenuPaint.alpha(paint.text(), Math.round(160 + 30 * switchHoverRu));
         int enColor = !ru ? onText : MenuPaint.alpha(paint.text(), Math.round(160 + 30 * switchHoverEn));
         float baseline = pillY + pillHeight / 2 + 2.3f;
-        paint.text(6.5f, "RU", segmentX(0) + (SWITCH_SEGMENT - paint.measure(6.5f, "RU")) / 2, baseline, ruColor);
-        paint.text(6.5f, "EN", segmentX(1) + (SWITCH_SEGMENT - paint.measure(6.5f, "EN")) / 2, baseline, enColor);
+        paint.text(6f, "RU", segmentX(0) + (SWITCH_SEGMENT - paint.measure(6f, "RU")) / 2, baseline, ruColor);
+        paint.text(6f, "EN", segmentX(1) + (SWITCH_SEGMENT - paint.measure(6f, "EN")) / 2, baseline, enColor);
     }
 
     /** Sets the interface language through the language feature's own setting, which stores it. */
