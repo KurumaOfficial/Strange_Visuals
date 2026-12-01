@@ -46,5 +46,10 @@
   "startscreen.style8.singleplayer": "Одиночная игра",
   "startscreen.style8.multiplayer": "Сетевая игра",
   "startscreen.style8.settings": "Настройки",
-  "startscreen.style8.quit": "Выход"
+  "startscreen.style8.quit": "Выход",
+  "startscreen.style5.disconnect.sub": "Сервер разорвал подключение",
+  "startscreen.style5.disconnect.reason": "ПРИЧИНА",
+  "startscreen.style5.disconnect.list": "К списку серверов",
+  "startscreen.style5.disconnect.menu": "В главное меню",
+  "startscreen.style5.disconnect.reconnect": "Переподключиться"
 }

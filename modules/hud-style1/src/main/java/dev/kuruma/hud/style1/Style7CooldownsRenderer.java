@@ -45,7 +45,7 @@ final class Style7CooldownsRenderer implements HudRenderer<CooldownsView> {
             int value = view.secondsLeft(i) <= 5 && view.progress(i) > 0
                 ? HudKit.mix(card.tones.title, 0xFF8CD98C, HudKit.blink(now, 1000, 8)) : card.tones.title;
             rows.add(new Style7Card.Data(view.name(i).getString(), new Style7Card.Item(view.stack(i)), time(ticks),
-                card.tones.title, value));
+                card.tones.title, value, view.showNames(), view.timeBar().on(false) ? view.progress(i) : -1));
         }
         card.sync(rows);
     }

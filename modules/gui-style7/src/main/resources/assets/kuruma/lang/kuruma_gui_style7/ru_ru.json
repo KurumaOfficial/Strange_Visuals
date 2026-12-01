@@ -48,5 +48,7 @@
   "gui.style7.themes": "Темы",
   "gui.style7.unbound": "Не назначена",
   "style.gui.style7.desc": "Окно с боковой панелью страниц, карточки модулей в две колонки и настройки внутри карточек",
-  "style.gui.style7.name": "Rain"
+  "style.gui.style7.name": "Rain",
+  "gui.style7.activity": "Активность",
+  "gui.style7.category.activity.desc": "Время игры по дням"
 }

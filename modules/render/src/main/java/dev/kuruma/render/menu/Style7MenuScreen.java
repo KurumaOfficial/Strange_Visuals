@@ -79,7 +79,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     private static final float CATEGORY_SHIFT = 17;
     private static final int PER_PAGE = 4;
 
-    private enum Kind { FEATURES, CONFIGS, FRIENDS, THEMES, HUD }
+    private enum Kind { FEATURES, CONFIGS, FRIENDS, THEMES, ACTIVITY, HUD }
 
     /** A sidebar entry: a feature category or one of Kuruma's other pages. */
     private final class Entry {
@@ -202,6 +202,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     private final FeatureTransfer transfer;
     private final String widgetPrefix;
     private final Style7NamesPanel friends;
+    private final ActivityPage activity;
     private final Style7NamesPanel profiles;
     private final ThemesPage themes;
     private final Style7PalettePopup palettePopup;
@@ -262,6 +263,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         this.catalog = context.features();
         this.transfer = context.services().require(FeatureTransfer.class);
         this.friends = new Style7NamesPanel(new FriendsPage(this, context.services().require(Friends.class)), false);
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.profiles = new Style7NamesPanel(new ProfilesPage(this, context.services().require(ConfigProfiles.class)), true);
         this.themes = new ThemesPage(this, context, this);
         this.palettePopup = Style7PalettePopup.create(catalog, this, () -> select(entryOf(Kind.THEMES)));
@@ -279,6 +282,14 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         }
         for (int i = 0; i < featurePages.size(); i += PER_PAGE) {
             pages.add(new ArrayList<>(featurePages.subList(i, Math.min(featurePages.size(), i + PER_PAGE))));
+        }
+        // The sidebar holds four entries a page: the activity page takes the free place of the last
+        // category page, or a page of its own when that one is full.
+        Entry activityEntry = new Entry(Kind.ACTIVITY, null, "M", Style7Font.ICON);
+        if (!pages.isEmpty() && pages.getLast().size() < PER_PAGE) {
+            pages.getLast().add(activityEntry);
+        } else {
+            pages.add(new ArrayList<>(List.of(activityEntry)));
         }
         pages.add(List.of(new Entry(Kind.CONFIGS, null, "e", Style7Font.ICON), new Entry(Kind.FRIENDS, null, "w", Style7Font.ICON),
             new Entry(Kind.THEMES, null, "u", Style7Font.ICON2), new Entry(Kind.HUD, null, "F", Style7Font.ICON)));
@@ -650,7 +661,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         }
         switch (current.kind) {
             case FEATURES -> drawModules(graphics, current, alpha, shift);
-            case CONFIGS, FRIENDS, THEMES -> drawShared(graphics, alpha, shift);
+            case CONFIGS, FRIENDS, THEMES, ACTIVITY -> drawShared(graphics, alpha, shift);
             case HUD -> {
             }
         }
@@ -954,6 +965,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             pageHeight = items.draw(paint, left, pageTop, top, h, mx, my);
         } else if (current.kind == Kind.THEMES) {
             pageHeight = themes.draw(paint, left, pageTop, top, top + h, mx, my);
+        } else if (current.kind == Kind.ACTIVITY) {
+            activity.draw(paint, CONTENT_LEFT, top, CONTENT_WIDTH, h, mx, my, 8);
+            pageHeight = 0;
         } else {
             Style7NamesPanel names = namesPanel();
             if (names != null) {
@@ -1179,6 +1193,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
         Entry selected = next != null ? next : current;
         if (entry == selected) {
             return;
+        }
+        if (entry.kind == Kind.ACTIVITY) {
+            activity.open();
         }
         closeEverything();
         next = entry;
@@ -1538,6 +1555,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             case CONFIGS -> "configs";
             case FRIENDS -> "friends";
             case THEMES -> "themes";
+            case ACTIVITY -> "activity";
             default -> "features";
         };
         return new MenuState(category, tab, search.text(), 0);
@@ -1551,7 +1569,8 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             if (entry.kind == Kind.FEATURES && entry.category == state.category() && "features".equals(tab)
                 || entry.kind == Kind.CONFIGS && "configs".equals(tab)
                 || entry.kind == Kind.FRIENDS && "friends".equals(tab)
-                || entry.kind == Kind.THEMES && "themes".equals(tab)) {
+                || entry.kind == Kind.THEMES && "themes".equals(tab)
+                || entry.kind == Kind.ACTIVITY && "activity".equals(tab)) {
                 target = entry;
                 break;
             }

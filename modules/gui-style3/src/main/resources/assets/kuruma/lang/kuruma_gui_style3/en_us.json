@@ -28,5 +28,6 @@
   "gui.style3.themes": "Themes",
   "gui.style3.unbound": "Unbound",
   "gui.style3.menu_style": "Menu style",
-  "gui.style3.palette": "Palette"
+  "gui.style3.palette": "Palette",
+  "gui.style3.activity": "Activity"
 }

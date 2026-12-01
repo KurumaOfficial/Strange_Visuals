@@ -146,7 +146,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
             graphics.pose().translate(centerX, centerY);
             graphics.pose().scale(scale, scale);
             graphics.pose().translate(-width / 2, -height / 2);
-            usingItem(graphics, view, height, alpha);
+            if (view.showUseProgress()) {
+                usingItem(graphics, view, height, alpha);
+            }
             if (style7) {
                 style7(graphics, view, bar / BAR_UNITS, alpha);
             } else if (style6) {
@@ -257,7 +259,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         HudKit.boldText(graphics, 14, hp, Math.clamp(34 + bar - textWidth / 2, 34, 95 - textWidth), 21,
             Argb.fade(Style1Palette.text(1), alpha));
         face(graphics, view, 5, 5.5f, 25, 3, alpha);
-        equipment(graphics, view.equipment(), width, alpha, view.backAlpha());
+        if (view.showEquipment()) {
+            equipment(graphics, view.equipment(), width, alpha, view.backAlpha());
+        }
     }
 
     private static void equipment(GuiGraphics graphics, List<ItemStack> items, float width, float alpha, float backAlpha) {
@@ -349,7 +353,9 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
                 Argb.fade(accent, alpha), Argb.fade(accentBottom, alpha), Argb.fade(accentBottom, alpha));
             absorption(graphics, view, barX, barY, filled, barHeight, 2, alpha);
         }
-        equipment(graphics, view.equipment(), STYLE6_WIDTH, alpha, view.backAlpha());
+        if (view.showEquipment()) {
+            equipment(graphics, view.equipment(), STYLE6_WIDTH, alpha, view.backAlpha());
+        }
     }
 
     /**
@@ -425,7 +431,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         float itemsWidth = items.size() * item + Math.max(items.size() - 1, 0) * gap;
         float itemX = left + Math.max(room - itemsWidth, 0) * 0.5f;
         float itemY = barY + barHeight + m * 0.45f;
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; i < items.size() && view.showEquipment(); i++) {
             float x = itemX + i * (item + gap);
             if (items.get(i).isEmpty()) {
                 Style7Look.centeredText(graphics, Style7Font.ICON, "i", x + item * 0.5f, itemY + (item - item * 0.7f) / 2,

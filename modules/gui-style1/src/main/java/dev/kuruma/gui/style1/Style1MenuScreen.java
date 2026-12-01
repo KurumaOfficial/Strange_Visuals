@@ -96,10 +96,17 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     /** Floating windows, the topmost last; closing ones stay until their animation ends. */
     private final List<MenuWindow> windows = new ArrayList<>();
     private final dev.kuruma.api.gui.MenuMemory memory;
+    private static final dev.kuruma.render.GuiTexture STATS_ICON =
+        dev.kuruma.render.GuiTexture.classpath("/assets/kuruma/textures/gui/calendar.png");
     private static final dev.kuruma.render.GuiTexture HOME_ICON =
         dev.kuruma.render.GuiTexture.classpath("/assets/kuruma/textures/gui/home.png");
     private final FriendsCard friendsCard;
     private final ProfilesCard profilesCard;
+    private final StatsCard statsCard;
+    private final Motion statsHover = Motion.decelerate(200, 0.15f);
+    private final Motion statsSelect = Motion.decelerate(200, 1);
+    /** Whether the activity calendar is shown instead of a category (never together with the home page). */
+    private boolean stats;
     private final Motion homeHover = Motion.decelerate(200, 0.15f);
     private final Motion homeSelect = Motion.decelerate(200, 1);
     /** Whether the home page (friends and configs) is shown instead of a category. */
@@ -121,8 +128,12 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         this.transfer = context.services().require(dev.kuruma.api.client.FeatureTransfer.class);
         this.friendsCard = new FriendsCard(context.services().require(dev.kuruma.api.client.Friends.class), this);
         this.profilesCard = new ProfilesCard(context.services().require(dev.kuruma.api.client.ConfigProfiles.class));
+        this.statsCard = new StatsCard(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            () -> context.features().isEnabled("playtime"));
         homeHover.direction(false);
         homeSelect.direction(false);
+        statsHover.direction(false);
+        statsSelect.direction(false);
         List<Feature> features = new ArrayList<>(context.features().all());
         features.sort(Comparator.comparingInt((Feature f) -> f.settingList().size()).reversed());
         for (Feature feature : features) {
@@ -226,7 +237,10 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         drawBackground();
         drawRail();
         drawHomeButton();
-        if (onHome()) {
+        drawStatsButton();
+        if (onStats()) {
+            drawStats();
+        } else if (onHome()) {
             drawHome();
         } else {
             drawCards();
@@ -256,6 +270,7 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         ui.fill(menuX + 32, menuY + 28, 1, 207 - 2, 0, Style1Colors.outline(0.5f, 1));
         ui.fill(menuX + 1, menuY + 27, 321, 1, 0, Style1Colors.outline(0.5f, 1));
         String title = searching ? ui.lang.get("gui.style1.search")
+            : onStats() ? ui.lang.get("activity.title")
             : home ? ui.lang.get("gui.style1.home") : ui.lang.get(category.nameKey());
         float titleX = menuX + 60 + search.progress() * 61;
         float titleWidth = Ui.width(TITLE_SIZE, title);
@@ -331,6 +346,38 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         return home && !searching;
     }
 
+    /** The activity page shows while no search is running. */
+    private boolean onStats() {
+        return stats && !searching;
+    }
+
+    private float statsButtonY() {
+        return menuY + 214;
+    }
+
+    /** The calendar button under the category icons: grows on hover, takes the accent when open. */
+    private void drawStatsButton() {
+        float x = railX() - 3;
+        float y = statsButtonY();
+        statsHover.direction(ui.hovered(x, y, 17, 17));
+        statsSelect.direction(onStats());
+        float select = statsSelect.value();
+        ui.pushScale(x + 17 / 2.0f, y + 17 / 2.0f, 1.0f + statsHover.value());
+        ui.box(x, y, 17, 17, 3, 2, 1, Style1Colors.guiRect(0.5f), Style1Colors.mix(Style1Colors.outline(), ui.accent, select));
+        ui.sprite(STATS_ICON, x + 3, y + 3, 11, 11, Style1Colors.mix(Style1Colors.description(), ui.accent | 0xFF000000, select));
+        ui.pop();
+    }
+
+    /** The activity page, in the content area where the home page's cards would be. */
+    private void drawStats() {
+        ui.clip(menuX + CONTENT_X, menuY + CONTENT_Y, WIDTH - CONTENT_X, HEIGHT - CONTENT_Y - 1);
+        statsCard.x = menuX + 41;
+        statsCard.y = menuY + 32;
+        statsCard.width = 270;
+        statsCard.render(ui);
+        ui.unclip();
+    }
+
     /** The house button left of the search field, as the reference: grows on hover, takes the accent when open. */
     private void drawHomeButton() {
         float x = menuX + 8;
@@ -383,7 +430,7 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     }
 
     private void drawRail() {
-        FeatureCategory current = searching || home ? null : category;
+        FeatureCategory current = searching || home || stats ? null : category;
         if (current != railCategory) {
             if (current != null) {
                 int index = current.ordinal();
@@ -576,8 +623,21 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         }
         if (button == 0 && Ui.inside(mouseX, mouseY, menuX + 8, menuY + 5, 17, 17)) {
             home = true;
+            stats = false;
             searching = false;
             search.typing = false;
+            return true;
+        }
+        if (button == 0 && Ui.inside(mouseX, mouseY, railX() - 3, statsButtonY(), 17, 17)) {
+            if (!stats && !interfaceSound(InterfaceEvent.CATEGORY_SWITCH)) {
+                sound("change_category", 2.0f, 1.3f);
+            }
+            statsCard.open();
+            stats = true;
+            home = false;
+            searching = false;
+            search.typing = false;
+            stopHomeTyping();
             return true;
         }
         if (button == 0 && Ui.inside(mouseX, mouseY, menuX, menuY, WIDTH, HEADER)) {
@@ -630,6 +690,7 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
                     category = CATEGORIES[i];
                     searching = false;
                     home = false;
+                    stats = false;
                     return true;
                 }
             }
@@ -656,6 +717,7 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         if (!search.text.isEmpty()) {
             searching = true;
             home = false;
+            stats = false;
         }
     }
 
@@ -832,6 +894,7 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
                 beforeSearch = category;
                 searching = true;
                 home = false;
+                stats = false;
             }
             return true;
         }
@@ -966,7 +1029,7 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
 
     @Override
     public MenuState captureState() {
-        return new MenuState(category, home ? "home" : "", search.text, scroll[scrollSlot()]);
+        return new MenuState(category, stats ? "stats" : home ? "home" : "", search.text, scroll[scrollSlot()]);
     }
 
     @Override
@@ -975,6 +1038,10 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         search.text = state.searchQuery() == null ? "" : state.searchQuery();
         searching = !search.text.isEmpty();
         home = "home".equals(state.tab());
+        stats = "stats".equals(state.tab());
+        if (stats) {
+            statsCard.open();
+        }
         scroll[scrollSlot()] = (float) state.scroll();
     }
 }

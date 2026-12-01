@@ -40,7 +40,8 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void kuruma$translatorKey(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
-        if (RuntimeBridge.translatorKey(event.key(), event.hasControlDown())) {
+        if (RuntimeBridge.translatorKey(event.key(), event.hasControlDown())
+            || input.getValue().isEmpty() && RuntimeBridge.hudKey(event.key(), event.hasControlDown(), event.hasShiftDown())) {
             callbackInfo.setReturnValue(true);
         }
     }

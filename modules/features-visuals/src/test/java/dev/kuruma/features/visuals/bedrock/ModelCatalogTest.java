@@ -41,7 +41,7 @@ final class ModelCatalogTest {
     @Test
     void everyModelReadsWithItsTextureAndNames() throws IOException {
         List<ModelCatalog.Entry> entries = ModelCatalog.read();
-        assertEquals(84, entries.size());
+        assertEquals(105, entries.size());
         Map<ModelCatalog.Slot, Integer> perSlot = new EnumMap<>(ModelCatalog.Slot.class);
         Set<String> ids = new HashSet<>();
         JsonObject ru = lang("ru_ru");
@@ -71,8 +71,8 @@ final class ModelCatalogTest {
                 assertNotNull(animations.clip(WearerMotion.IDLE), entry.id());
             }
         }
-        assertEquals(Map.of(ModelCatalog.Slot.HAT, 25, ModelCatalog.Slot.WINGS, 20, ModelCatalog.Slot.PET, 24,
-            ModelCatalog.Slot.BACK, 15), perSlot);
+        assertEquals(Map.of(ModelCatalog.Slot.HAT, 36, ModelCatalog.Slot.WINGS, 20, ModelCatalog.Slot.PET, 24,
+            ModelCatalog.Slot.BACK, 21, ModelCatalog.Slot.SHIELD, 4), perSlot);
         assertTrue(ids.containsAll(HALLOWEEN));
         assertTrue(quads > 10_000, "quads " + quads);
     }
@@ -97,6 +97,26 @@ final class ModelCatalogTest {
         // Frame 3 of 10 (64 of 640 rows each) at 5 ticks a frame: 15 ticks in.
         assertEquals(0.3f, new ModelCatalog.Frames(10, 64, 640, 5).offset(750L), 1.0e-6f);
         assertEquals(0.0f, new ModelCatalog.Frames(10, 64, 640, 5).offset(2500L), 1.0e-6f);
+    }
+
+    @Test
+    void theSecondSetKeepsTheAnchorLiftsOfItsSource() throws IOException {
+        var byId = new java.util.HashMap<String, ModelCatalog.Entry>();
+        for (var entry : ModelCatalog.read()) {
+            byId.put(entry.id(), entry);
+        }
+        var crown = byId.get("hat_crown");
+        assertEquals(ModelCatalog.Attach.HEAD, crown.attach());
+        assertEquals(0.47f, crown.y(), 1.0e-6f, "the head anchor adds 0.5 to the source's -0.03");
+        var belt = byId.get("back_tactical_belt");
+        assertEquals(ModelCatalog.Attach.BODY, belt.attach());
+        assertEquals(-0.42f, belt.y(), 1.0e-6f, "the body lift is the shared one, not baked in");
+        var shield = byId.get("shield_knight");
+        assertEquals(ModelCatalog.Slot.SHIELD, shield.slot());
+        assertEquals(ModelCatalog.Attach.LEFT_ARM, shield.attach());
+        assertEquals(-0.25f, shield.x(), 1.0e-6f, "-0.15 and the arm's 0.10 clearance");
+        assertEquals(-30.0f, shield.roll());
+        assertEquals(-0.25f, ModelCatalog.Attach.LEFT_ARM.lift());
     }
 
     private static JsonObject json(String resource) throws IOException {

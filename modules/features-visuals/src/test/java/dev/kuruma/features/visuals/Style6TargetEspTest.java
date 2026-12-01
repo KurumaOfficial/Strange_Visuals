@@ -106,4 +106,13 @@ final class Style6TargetEspTest {
         double expected = (2 * 0.025 + 1 * 0.05) / 9.0;
         assertEquals(expected, history.x, 1e-6);
     }
+
+    @Test
+    void scannerStandsAtTheFeetAndTurnsAtTheHead() {
+        assertEquals(0.0f, Style6TargetEsp.scannerPhase(0.0), 1e-6f);
+        assertEquals(0.5f, Style6TargetEsp.scannerPhase(Math.PI / 2.0), 1e-6f);
+        assertEquals(1.0f, Style6TargetEsp.scannerPhase(Math.PI), 1e-6f);
+        assertEquals(0.0f, Style6TargetEsp.scannerPhase(2.0 * Math.PI), 1e-6f);
+        assertEquals("SCANNER", Style6TargetEsp.Mode.values()[Style6TargetEsp.Mode.values().length - 1].name());
+    }
 }

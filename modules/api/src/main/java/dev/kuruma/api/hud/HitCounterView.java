@@ -6,7 +6,7 @@ package dev.kuruma.api.hud;
  *
  * <p>The animations run in the frame: call {@link #frame} once per frame before reading the rest.
  */
-public interface HitCounterView extends HudView {
+public interface HitCounterView extends HudView, Style6Scalable {
 
     /** Where the counter sits. */
     enum Placement { UNDER_CROSSHAIR, ABOVE_HOTBAR }

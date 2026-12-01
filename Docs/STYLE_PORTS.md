@@ -35,7 +35,7 @@
 | 6 | Pulse Visuals | `style6` | `style6` | `gui-style6`; HUD — раскладка в `hud-style1` |
 | 7 | Rain Visuals | `style7` | `style7` | `gui-style7`; HUD — раскладка в `hud-style1` |
 | 8 | Strange 2.0 (HUD) | — | `style8`, `style8_classic` | раскладки в `hud-style2` |
-| 9 | Mio | — | — | ещё нет |
+| 9 | Mio | `style9` | `style9` | `gui-style9`; HUD — раскладка в `hud-style1` |
 
 Варианты внутри функций называются так же: `Variant.STYLE2` — вид функции по стилю 2,
 `Style4Hitboxes` — хитбоксы по стилю 4, пресет оформления `DesignPreset.STYLE7` — оформление
@@ -61,7 +61,8 @@
 | Linken HUD | `hud-style` | тот же снимок | раскладка `style5` с центральным водяным знаком, новым хотбаром и биндами. Остальные общие элементы используют тот же дизайн ([ADR-0076](ADR/0076-linken-layouts.md)); восемь стилей и три формы панелей дизайна Linken во всех раскладках HUD ([ADR-0080](ADR/0080-linken-hud-styles.md)) |
 | Rain GUI | `gui-style` | `_rain_ref/RainVisuals/` | Раскладка `style7` с карточками модулей в две колонки, локальными страницами конфигов и друзей и дизайном `STYLE7` для всех раскладок. [ADR-0083](ADR/0083-rain-layout.md) · [ADR-0147](ADR/0147-style7-local-pages.md) |
 | Rain HUD | `hud-style` | `_rain_ref/RainVisuals/` | раскладка `style7` в `hud-style1`: карточка Rain для KeyBinds, Potions и Cooldowns, водяной знак, цель, броня, координаты и уведомления Rain, остальное — общие карточки в дизайне Rain ([ADR-0084](ADR/0084-rain-hud-layout.md)) |
-| Mio GUI и HUD | `gui-style`, `hud-style` | `_mio_ref/mio-sources/` | в плане, только визуальные части |
+| Mio GUI | `gui-style` | `_mio_ref/mio-sources/` | модуль `gui-style9`: ряд панелей по категориям, строки с градиентом, настройки раскрываются на месте; дизайн `STYLE9` для всех раскладок ([ADR-0226](ADR/0226-style9-menu.md), [ADR-0227](ADR/0227-style9-look.md)) |
+| Mio HUD | `hud-style` | `_mio_ref/mio-sources/` | раскладка `style9` в `hud-style1`: общие карточки в дизайне `STYLE9`; собственные элементы референса — в остатке ([ADR-0228](ADR/0228-style9-hud.md)) |
 
 Classic GUI уже есть в Kuruma по уточнению владельца.
 Пути Strange 2.0 и Linken относятся к ветке `origin/codex/references`.

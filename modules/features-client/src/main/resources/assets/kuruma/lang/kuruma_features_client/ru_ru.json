@@ -135,6 +135,7 @@
   "setting.theme.guidesign.option.style5": "Linken",
   "setting.theme.guidesign.option.style6": "Pulse",
   "setting.theme.guidesign.option.style7": "Rain",
+  "setting.theme.guidesign.option.style9": "Mio",
   "setting.theme.style3menuclose.name": "Закрытие меню Beta",
   "setting.theme.style3menuclose.desc": "Уменьшить меню или рассыпать его на осколки в мире",
   "setting.theme.style3menuclose.option.zoom_out": "Уменьшение",
@@ -163,6 +164,7 @@
   "setting.theme.huddesign.option.style5": "Linken",
   "setting.theme.huddesign.option.style6": "Pulse",
   "setting.theme.huddesign.option.style7": "Rain",
+  "setting.theme.huddesign.option.style9": "Mio",
   "setting.theme.style5hud.name": "HUD Linken",
   "setting.theme.style5hud.desc": "Вид панелей HUD в дизайне Linken",
   "setting.theme.style5hudstyle.name": "Стиль HUD",
@@ -916,5 +918,13 @@
   "setting.nofire.style7bossbar.name": "Убрать босс бар",
   "setting.nofire.style7bossbar.desc": "Скрыть полосы боссов",
   "feature.pvpsafe.name": "PvP Safe",
-  "feature.pvpsafe.desc": "Спрашивать перед выходом с сервера в режиме PvP"
+  "feature.pvpsafe.desc": "Спрашивать перед выходом с сервера в режиме PvP",
+  "feature.playtime.name": "Время игры",
+  "feature.playtime.desc": "Считать время игры по дням на этом компьютере для календаря активности в меню",
+  "feature.helditemfade.name": "Прозрачность предмета в руке",
+  "feature.helditemfade.desc": "Рисовать предмет в руке полупрозрачным: по умолчанию тотем бессмертия, по желанию любой предмет",
+  "setting.helditemfade.opacity.name": "Непрозрачность",
+  "setting.helditemfade.opacity.desc": "Насколько предмет непрозрачен, в процентах. 0 скрывает, 100 как в игре",
+  "setting.helditemfade.allitems.name": "Все предметы",
+  "setting.helditemfade.allitems.desc": "Делать прозрачным любой предмет в руках, а не только тотем бессмертия"
 }

@@ -40,9 +40,10 @@ final class Style7ArmorRenderer implements HudRenderer<ArmorView> {
         Minecraft minecraft = Minecraft.getInstance();
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
-        box.size(82, 22);
+        boolean column = view.vertical();
+        box.size(column ? 22 : 82, column ? 82 : 22);
         box.pin((screenWidth - 182) / 2 + 190 + (view.rightHanded() ? 0 : 28),
-            screenHeight - 22 - (view.styledHotbar() ? 8 : 0));
+            screenHeight - 22 - (view.styledHotbar() ? 8 : 0) - (column ? 60 : 0));
     }
 
     /** Style 7's durability colour by the share left. */
@@ -55,13 +56,19 @@ final class Style7ArmorRenderer implements HudRenderer<ArmorView> {
         int x = (int) box.x();
         int y = (int) box.y();
         float alpha = box.opacity();
-        if (view.styledHotbar()) {
-            SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
-            tones.update(look, theme);
-            tones.panelGlow(graphics, x, y, 82, 22, Style7Card.MARGIN, Style7Card.SCALE, alpha, look.glowLevel(theme));
-            Style7Look.hudBlurred(graphics, x, y, 82, 22, Style7Card.MARGIN,
-                Style7Tones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha));
-        } else {
+        boolean column = view.vertical();
+        if (view.styledHotbar() || column) {
+            // The hotbar's texture is a row; upright, the plate is style 7's panel whatever the hotbar is.
+            if (view.background()) {
+                SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE7);
+                tones.update(look, theme);
+                float width = column ? 22 : 82;
+                float height = column ? 82 : 22;
+                tones.panelGlow(graphics, x, y, width, height, Style7Card.MARGIN, Style7Card.SCALE, alpha, look.glowLevel(theme));
+                Style7Look.hudBlurred(graphics, x, y, width, height, Style7Card.MARGIN,
+                    Style7Tones.withAlpha(tones.panel, (tones.panel >>> 24) / 255.0f * alpha));
+            }
+        } else if (view.background()) {
             int tint = Math.round(alpha * 255) << 24 | 0xFFFFFF;
             graphics.blit(RenderPipelines.GUI_TEXTURED, HOTBAR, x, y, 0, 0, 61, 22, 182, 22, tint);
             graphics.blit(RenderPipelines.GUI_TEXTURED, HOTBAR, x + 60, y, 160, 0, 22, 22, 182, 22, tint);
@@ -73,10 +80,17 @@ final class Style7ArmorRenderer implements HudRenderer<ArmorView> {
             if (stack.isEmpty()) {
                 continue;
             }
-            int slotX = x + i * 20 + 3;
-            durability(graphics, minecraft.font, stack, slotX, y - 7, alpha);
-            graphics.renderItem(stack, slotX, y + 3);
-            graphics.renderItemDecorations(minecraft.font, stack, slotX, y + 3);
+            int slotX = column ? x + 3 : x + i * 20 + 3;
+            int slotY = column ? y + i * 20 + 3 : y + 3;
+            // Upright, the figure sits over the item's lower edge: the rows are too close for one above it.
+            if (!column) {
+                durability(graphics, minecraft.font, stack, slotX, y - 7, alpha);
+            }
+            graphics.renderItem(stack, slotX, slotY);
+            graphics.renderItemDecorations(minecraft.font, stack, slotX, slotY);
+            if (column) {
+                durability(graphics, minecraft.font, stack, slotX, slotY + 9, alpha);
+            }
         }
     }
 

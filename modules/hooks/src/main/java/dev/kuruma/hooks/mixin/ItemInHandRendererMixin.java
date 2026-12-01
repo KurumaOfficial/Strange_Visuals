@@ -118,14 +118,33 @@ abstract class ItemInHandRendererMixin {
         }
         dev.kuruma.api.client.HandItemLayers layers = RuntimeBridge.override(OverrideSlots.HAND_ITEM_LAYERS);
         if (layers == null) {
-            original.call(renderer, entity, stack, context, pose, collector, light);
+            kuruma$drawItem(renderer, entity, stack, context, pose, collector, light, original);
             return;
         }
         layers.beforeItem(entity, stack, context, pose, collector, hand);
         if (layers.drawsItem()) {
-            original.call(renderer, entity, stack, context, pose, collector, light);
+            kuruma$drawItem(renderer, entity, stack, context, pose, collector, light, original);
         }
         layers.afterItem(entity, stack, context, pose, collector, hand);
+    }
+
+    /** Vanilla's item, faded when a feature asks for it ({@link OverrideSlots#HAND_ITEM_FADE}). */
+    @Unique
+    private static void kuruma$drawItem(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack,
+                                        ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector,
+                                        int light, Operation<Void> original) {
+        dev.kuruma.api.client.HandItemFade fade = RuntimeBridge.override(OverrideSlots.HAND_ITEM_FADE);
+        float opacity = fade == null ? 1.0f : fade.opacity(stack);
+        if (opacity >= 1.0f) {
+            original.call(renderer, entity, stack, context, pose, collector, light);
+        } else if (opacity > 0.0f) {
+            dev.kuruma.hooks.HeldItemFade.begin(opacity);
+            try {
+                original.call(renderer, entity, stack, context, pose, collector, light);
+            } finally {
+                dev.kuruma.hooks.HeldItemFade.end();
+            }
+        }
     }
 
     /** Takes out the hands' lag behind the view's pitch (ordinal 0) and yaw (ordinal 1) when hidden. */
