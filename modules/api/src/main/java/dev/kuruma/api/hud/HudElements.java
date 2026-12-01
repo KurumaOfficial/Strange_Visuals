@@ -86,6 +86,29 @@ public final class HudElements {
     public static final HudElementType<PlayerBadgeView> PLAYER_BADGE =
         new HudElementType<>("playerbadge", PlayerBadgeView.class, 10, 74);
 
+    /** The facing in words and degrees; moved by the user. */
+    public static final HudElementType<DirectionView> DIRECTION =
+        new HudElementType<>("direction", DirectionView.class, 10, 310);
+    /** Frames per second, ping and the like as a list; its right edge stays where the user left it. */
+    public static final HudElementType<MetricsView> METRICS =
+        new HudElementType<>("metrics", MetricsView.class, -110, 130);
+
+    /** A line graph of the last readings of one number; its right edge stays where the user left it. */
+    public static final HudElementType<GraphView> GRAPH =
+        new HudElementType<>("graph", GraphView.class, -170, 200);
+    /** Timers with a bar for a few of the player's own effects; moved by the user. */
+    public static final HudElementType<IndicatorView> INDICATOR =
+        new HudElementType<>("indicator", IndicatorView.class, 10, 350);
+    /** The "server not responding" notice; centred horizontally by its renderer, moved up and down by the user. */
+    public static final HudElementType<BannerView> LAG_METER =
+        new HudElementType<>("lagmeter", BannerView.class, 0, 70);
+    /** The greeting after joining; centred horizontally by its renderer, moved up and down by the user. */
+    public static final HudElementType<BannerView> WELCOMER =
+        new HudElementType<>("welcomer", BannerView.class, 0, 30);
+    /** The player's own model in a card; moved by the user. */
+    public static final HudElementType<PlayerModelView> PLAYER_MODEL =
+        new HudElementType<>("playermodel", PlayerModelView.class, -70, 270);
+
     /**
      * Placed by its renderer at the top centre, at 0.08 of the screen's height, over the other
      * elements while it shows (ADR-0187).

@@ -53,7 +53,21 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(kit));
         put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(kit.theme(),
             dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.DIRECTION, new dev.kuruma.render.hud.DirectionCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.METRICS, new dev.kuruma.render.hud.MetricsCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
         put(map, HudElements.PLAYER_BADGE, new dev.kuruma.render.hud.PlayerBadgeCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.INDICATOR, new dev.kuruma.render.hud.IndicatorCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(kit.theme(),
+            dev.kuruma.render.SurfaceLook.STYLE2));
+        put(map, HudElements.PLAYER_MODEL, new dev.kuruma.render.hud.PlayerModelCard(kit.theme(),
             dev.kuruma.render.SurfaceLook.STYLE2));
         this.renderers = Map.copyOf(map);
         this.itemDecorator = new Style2ItemDecorator(kit);

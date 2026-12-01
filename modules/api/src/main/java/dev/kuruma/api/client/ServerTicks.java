@@ -8,4 +8,12 @@ public interface ServerTicks {
      * ticks, averaged over the last few; 20 until there are two of them.
      */
     float tps();
+
+    /**
+     * Milliseconds since the server's last time update, 0 before the first one. The server sends one a
+     * second, so a long silence means the server or the connection has stopped answering.
+     */
+    default long millisSinceUpdate() {
+        return 0;
+    }
 }

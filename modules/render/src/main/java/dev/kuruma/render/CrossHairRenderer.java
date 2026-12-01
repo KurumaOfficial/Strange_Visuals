@@ -81,11 +81,15 @@ public final class CrossHairRenderer implements HudRenderer<CrossHairView> {
             // The centre of the framebuffer, exactly, in GUI units.
             float scale = (float) window.getGuiScale();
             PlainCrossHair.draw(graphics, view, window.getWidth() / 2.0f / scale, window.getHeight() / 2.0f / scale, 2.0f / scale);
+            HitMarkerOverlay.draw(graphics, view, window.getGuiScaledWidth() / 2.0f, window.getGuiScaledHeight() / 2.0f,
+                System.currentTimeMillis());
             return;
         }
         if (view.style().style2()) {
             var window = Minecraft.getInstance().getWindow();
             style2.draw(graphics, view, window.getGuiScaledWidth() / 2.0f, window.getGuiScaledHeight() / 2.0f);
+            HitMarkerOverlay.draw(graphics, view, window.getGuiScaledWidth() / 2.0f, window.getGuiScaledHeight() / 2.0f,
+                System.currentTimeMillis());
             return;
         }
         long now = System.currentTimeMillis();
@@ -122,6 +126,8 @@ public final class CrossHairRenderer implements HudRenderer<CrossHairView> {
                 Draw.progressArc(graphics, centerX, centerY, inner, outer, strength, from, to);
             }
         }
+        var screen = Minecraft.getInstance().getWindow();
+        HitMarkerOverlay.draw(graphics, view, screen.getGuiScaledWidth() / 2.0f, screen.getGuiScaledHeight() / 2.0f, now);
     }
 
     /**

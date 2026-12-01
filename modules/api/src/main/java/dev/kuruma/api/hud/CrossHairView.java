@@ -31,6 +31,18 @@ public interface CrossHairView extends HudView {
     /** The sixth style's cross; read only for {@link Style#STYLE6}. */
     PlainCross plainCross();
 
+    /**
+     * The ninth style's hit marker, drawn over whichever crosshair is chosen: four diagonal ticks that
+     * fly outward and fade for {@code seconds} after a landed attack. The sizes are in GUI pixels.
+     */
+    record HitMarker(boolean enabled, float size, float gap, int thickness, float seconds, int color) {
+    }
+
+    /** The ninth style's hit marker as set; off unless the user turned it on. */
+    default HitMarker hitMarker9() {
+        return new HitMarker(false, 6, 3, 1, 0.5f, 0xFFFF5050);
+    }
+
     /** Whether the entity under the crosshair is a living one, whatever its state. */
     boolean overLivingEntity();
 

@@ -10,6 +10,17 @@ class ServerTickMeterTest {
     private final ServerTickMeter meter = new ServerTickMeter(() -> now);
 
     @Test
+    void silenceCountsFromTheLastUpdate() {
+        assertEquals(0, meter.millisSinceUpdate());
+        now = 5000;
+        meter.timeUpdate();
+        now = 7300;
+        assertEquals(2300, meter.millisSinceUpdate());
+        meter.reset();
+        assertEquals(0, meter.millisSinceUpdate());
+    }
+
+    @Test
     void twentyBeforeTwoUpdates() {
         assertEquals(20, meter.tps());
         meter.timeUpdate();

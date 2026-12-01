@@ -20,6 +20,7 @@
 | --- | --- |
 | ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | сделано 2026-11-28: стиль GUI `style9` (ADR-0226), оформление и шрифт Liberation Sans (ADR-0227). Не перенесены: перекраска цветов настройками стиля, звуки наведения, китайский язык меню, перетаскивание панелей |
 | HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | сделано 2026-11-28: раскладка HUD `style9` на общих карточках в дизайне `STYLE9` (ADR-0228). Собственные карточки референса не воспроизведены |
+| Страница «Активность» (ADR-0237) | сделано 2026-12-01: кнопка и страница в меню стиля 9 (ADR-0258); значок игрока рисуется раскладкой HUD `style9` |
 
 ## Нет в Kuruma — визуальные кандидаты
 
@@ -30,7 +31,7 @@
 | Blur | размытие меню и инвентаря в `theme` | — |
 | Borders | — | граница мира, новая |
 | BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок |
-| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | — |
+| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259); сам прицел Mio не перенесён |
 | FreeLook, NoBob, Zoom | `freelook`, `nofire` (`systemwalkbob`), `zoom` | — |
 | Glint | — | цвет зачарования, новая |
 | Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |
@@ -41,7 +42,8 @@
 | AutoRespawn, MiddleClick, NameProtect | `autorespawn`, `addfriend`, `nameprotect` | — |
 | CustomDeathText, ExtraScreenshot, SkinFlicker, SoundBlocker, NoNarrator | — | новые мелкие функции |
 | HUD: Armor, Chat, Effects, Inventory, ModuleList, Position, Totems, Watermark | общие представления HUD | вид Mio |
-| HUD: Direction, Graph, Indicator, LagOMeter, Metrics, PlayerModel, Welcomer | — | новые элементы HUD |
+| HUD: Direction, Metrics | `direction`, `metrics` (HUD, ADR-0229) | сделано 2026-12-01 во всех раскладках; счётчики сундуков и шалкеров эталона не перенесены |
+| HUD: Graph, Indicator, LagOMeter, PlayerModel, Welcomer | `graph`, `indicator`, `lagmeter`, `playermodel`, `welcomer` (HUD, ADR-0230) | сделано 2026-12-01 во всех раскладках; только собственные эффекты, тишина обновлений времени сервера, своя модель |
 | HUD: Music | — | решение по медиа |
 
 ## Вне объёма

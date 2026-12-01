@@ -119,6 +119,19 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
         .when(() -> style2.getAsBoolean() && targetHighlight.get()).color("critcolor", 0xFFFFD25F);
     private final ColorSetting hitColor = settings().in(style2Group)
         .when(() -> style2.getAsBoolean() && hitMarker.get()).color("hitcolor", 0xFFFF4646);
+    // The ninth style's hit marker: a group of its own, shown with every crosshair look.
+    private final GroupSetting style9HitGroup = settings().group("style9hit");
+    private final BooleanSetting style9HitOn = settings().in(style9HitGroup).bool("style9hiton", false);
+    private final FloatSetting style9HitSize = settings().in(style9HitGroup).when(style9HitOn::get)
+        .steppedFloat("style9hitsize", 6, 3, 14, 1);
+    private final FloatSetting style9HitGap = settings().in(style9HitGroup).when(style9HitOn::get)
+        .steppedFloat("style9hitgap", 3, 1, 12, 1);
+    private final IntSetting style9HitThickness = settings().in(style9HitGroup).when(style9HitOn::get)
+        .integer("style9hitthickness", 1, 1, 4);
+    private final FloatSetting style9HitSeconds = settings().in(style9HitGroup).when(style9HitOn::get)
+        .steppedFloat("style9hitseconds", 0.5f, 0.2f, 3.0f, 0.1f);
+    private final ColorSetting style9HitColor = settings().in(style9HitGroup).when(style9HitOn::get)
+        .color("style9hitcolor", 0xFFFF5050);
     // The sixth style's cross, with its defaults.
     private final GroupSetting style6Group = settings().when(sixth).group("style6");
     private final FloatSetting style6Length = settings().in(style6Group).steppedFloat("style6length", 3, 1, 15, 1);
@@ -418,6 +431,12 @@ public final class CrossHairFeature extends Feature implements CrossHairView {
     public float attackCharge() {
         var player = Minecraft.getInstance().player;
         return player == null ? 1 : player.getAttackStrengthScale(0.5f);
+    }
+
+    @Override
+    public HitMarker hitMarker9() {
+        return new HitMarker(style9HitOn.get(), style9HitSize.get(), style9HitGap.get(), style9HitThickness.get(),
+            style9HitSeconds.get(), style9HitColor.get());
     }
 
     @Override
