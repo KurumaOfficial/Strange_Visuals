@@ -32,5 +32,8 @@
   "gui.style2.hud": "HUD",
   "gui.style2.hint_search": "TAB or Ctrl+F - search",
   "gui.style2.hint_switch": "Ctrl+Left/Right - switch GUI",
-  "gui.style2.activity": "Activity"
+  "gui.style2.activity": "Activity",
+  "gui.style2.menu_style": "Menu style",
+  "gui.style2.hud_style": "HUD style",
+  "gui.style2.palette": "Palette"
 }

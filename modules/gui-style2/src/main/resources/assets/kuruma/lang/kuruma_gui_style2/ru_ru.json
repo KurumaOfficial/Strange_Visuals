@@ -32,5 +32,8 @@
   "gui.style2.hud": "HUD",
   "gui.style2.hint_search": "TAB или Ctrl+F - поиск",
   "gui.style2.hint_switch": "Ctrl+←/→ - смена GUI",
-  "gui.style2.activity": "Активность"
+  "gui.style2.activity": "Активность",
+  "gui.style2.menu_style": "Стиль меню",
+  "gui.style2.hud_style": "Стиль HUD",
+  "gui.style2.palette": "Палитра"
 }
