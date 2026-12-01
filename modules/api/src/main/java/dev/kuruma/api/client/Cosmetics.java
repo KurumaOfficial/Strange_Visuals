@@ -36,7 +36,11 @@ public interface Cosmetics {
         void apply(AvatarRenderState state);
     }
 
-    /** Labels use the client's localization. Render callbacks are only called for equipped items. */
+    /**
+     * Labels use the client's localization; a name key that begins with {@code =} is shown as it is, without
+     * the {@code =}, for a name that comes from the player (a file's name). Render callbacks are only called
+     * for equipped items.
+     */
     record Item(String id, String nameKey, String descriptionKey, List<Setting<?>> settings,
                 BooleanSupplier equipped, Consumer<Boolean> equip, Appearance appearance) {
         public Item {
@@ -57,6 +61,13 @@ public interface Cosmetics {
     }
 
     void register(Category category, Item item);
+
+    /**
+     * Takes an item out again, for a list that follows something outside the client (a folder of capes).
+     *
+     * @return whether the item was registered
+     */
+    boolean remove(String itemId);
 
     /** The registered categories, in insertion order. */
     List<Category> categories();

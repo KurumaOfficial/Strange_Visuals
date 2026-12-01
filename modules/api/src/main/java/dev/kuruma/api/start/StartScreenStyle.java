@@ -1,6 +1,7 @@
 package dev.kuruma.api.start;
 
 import dev.kuruma.api.style.Style;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -31,6 +32,42 @@ public interface StartScreenStyle extends Style {
      * @return the style's question, or {@code null} for vanilla's, for a style that has none of its own
      */
     Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave);
+
+    // --- backdrop and loading screen (ADR-0232) -------------------------------------------------------
+
+    /**
+     * Whether the style paints the backdrop of {@code screen} (its panorama and darkening) in place of
+     * vanilla's. The default leaves every screen to vanilla.
+     */
+    default boolean paintsBackdrop(Screen screen) {
+        return false;
+    }
+
+    /**
+     * The panorama behind a menu the style {@linkplain #paintsBackdrop claims}, over the whole
+     * {@code width} by {@code height} GUI pixels; vanilla's blur follows it.
+     */
+    default void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
+    }
+
+    /** The darkening over a claimed menu's backdrop, in the box {@code x, y, width, height}. */
+    default void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
+    }
+
+    /** Whether the style paints the loading screen (the game starting, a resource reload) in place of vanilla's. */
+    default boolean paintsLoading() {
+        return false;
+    }
+
+    /**
+     * The loading screen, drawn over everything: {@code progress} of the reload 0 to 1,
+     * {@code millis} the animation clock, {@code alpha} the opacity of the logo, bar and texts,
+     * {@code backgroundAlpha} the opacity of the backdrop (lower while a menu shows through),
+     * {@code reloading} whether it is a reload in a running game and not the start.
+     */
+    default void renderLoading(GuiGraphics graphics, int width, int height, float progress, long millis, float alpha,
+                               float backgroundAlpha, boolean reloading) {
+    }
 
     /**
      * The screen shown when the server ends the connection, in place of vanilla's; {@code null} keeps

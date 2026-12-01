@@ -45,6 +45,18 @@ public final class CosmeticsRegistry implements Cosmetics {
     }
 
     @Override
+    public boolean remove(String itemId) {
+        if (!ids.remove(itemId)) {
+            return false;
+        }
+        items.values().forEach(list -> list.removeIf(item -> item.id().equals(itemId)));
+        modelParts.removeIf(item -> item.id().equals(itemId));
+        avatarLooks.removeIf(item -> item.id().equals(itemId));
+        failed.remove(itemId);
+        return true;
+    }
+
+    @Override
     public List<Category> categories() {
         return List.copyOf(categories.values());
     }
