@@ -52,6 +52,7 @@
     "LivingEntityRendererMixin",
     "LivingEntityRenderStateMixin",
     "LoadingOverlayMixin",
+    "MessageScreenBackdropMixin",
     "MinecraftMixin",
     "ModelFeatureRendererMixin",
     "MouseHandlerMixin",

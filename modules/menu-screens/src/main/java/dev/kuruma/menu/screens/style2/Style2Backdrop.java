@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
-import net.minecraft.client.renderer.texture.CubeMapTexture;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,8 +47,8 @@ final class Style2Backdrop {
         // Not while the game is still reloading its resources (its loading overlay is up): the faces are not readable yet.
         if (panorama == null && !failed && Minecraft.getInstance().getOverlay() == null) {
             try {
-                // Registered here and loaded at once: the game registers its own only before the first reload.
-                Minecraft.getInstance().getTextureManager().registerAndLoad(FACES, new CubeMapTexture(FACES));
+                // Registered here and loaded at once (from the class path): the game registers its own only before the first reload.
+                Minecraft.getInstance().getTextureManager().registerAndLoad(FACES, new Style2PanoramaTexture(FACES));
                 panorama = new PanoramaRenderer(new CubeMap(FACES));
             } catch (RuntimeException e) {
                 failed = true;

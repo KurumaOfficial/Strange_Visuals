@@ -199,12 +199,13 @@ final class Style2TitleScreen extends Screen {
             Style2Kit.replace(palette.text(), (int) (alpha * 200)));
     }
 
-    /** The gamepad glyph: a body, two grips, a cross on the left and three buttons on the right. */
+    /** The gamepad glyph: a body, two grips, a cross on the left and three buttons on the right, dark on the body. */
     private static void gamepad(GuiGraphics graphics, float cx, float cy, int color) {
         Draw.roundRect(graphics, cx - 6.0f, cy - 3.5f, 12.0f, 7.0f, 2.0f, color);
         Draw.roundRect(graphics, cx - 5.5f - 1.5f, cy - 2.5f, 3.0f, 5.0f, 1.5f, color);
         Draw.roundRect(graphics, cx + 5.5f - 1.5f, cy - 2.5f, 3.0f, 5.0f, 1.5f, color);
-        int dim = Style2Kit.replace(color, 80);
+        // Punched out of the body in a dark shade; in the body's own colour they would not show at all.
+        int dim = Style2Kit.replace(0x000000, (int) (((color >>> 24) & 0xFF) * 0.6f));
         Draw.roundRect(graphics, cx - 4.0f - 0.75f, cy - 2.0f, 1.5f, 4.0f, 0.5f, dim);
         Draw.roundRect(graphics, cx - 4.0f - 2.0f, cy - 0.75f, 4.0f, 1.5f, 0.5f, dim);
         float r = 1.2f;

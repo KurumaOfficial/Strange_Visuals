@@ -1,6 +1,5 @@
 package dev.kuruma.menu.screens.style2;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -125,11 +124,12 @@ final class Style2Loading {
 
     private static void lines(GuiGraphics graphics, Layout at, float progress, float alpha, boolean reloading,
                               String status) {
-        var font = Minecraft.getInstance().font;
+        // Drawn with the style's own text, not the game's font: the game's text shader is not ready yet while
+        // the game is still starting, and a draw then only logs a shader error.
         String percent = Math.round(progress * 100.0F) + "%";
-        graphics.drawString(font, status, at.centreX() - font.width(status) / 2, at.statusY(),
+        Style2Kit.centered(graphics, 7, status, at.centreX(), at.statusY() + 8.0f,
             Style2Kit.at(reloading ? 0xE3ECF9 : 0xEDF1F8, alpha));
-        graphics.drawString(font, percent, at.centreX() - font.width(percent) / 2, at.percentY(),
+        Style2Kit.centered(graphics, 6, percent, at.centreX(), at.percentY() + 7.0f,
             Style2Kit.at(0xB8C3D4, alpha * 0.92F));
     }
 }

@@ -19,5 +19,5 @@
 
 ## Проверка
 
-`TetrisGameTest`, `PacmanGameTest`, `Style2ScreenMathTest`; кадры игр —
-`Docs/evidence/2026-11-28/strange-legacy-2/`.
+`TetrisGameTest`, `PacmanGameTest`, `Style2ScreenMathTest`; кадры игр, девлогов и меню игр —
+`Docs/evidence/2026-12-01/strange-legacy-3/` (02–05).
