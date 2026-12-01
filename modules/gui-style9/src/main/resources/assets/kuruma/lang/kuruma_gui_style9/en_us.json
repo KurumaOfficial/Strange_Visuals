@@ -1,4 +1,5 @@
 {
+  "gui.style9.activity": "Activity",
   "gui.style9.configs": "Configs",
   "gui.style9.configs.active": "ACTIVE",
   "gui.style9.configs.hint": "Click load · RMB rename",

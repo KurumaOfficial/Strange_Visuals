@@ -18,6 +18,7 @@ import dev.kuruma.api.setting.ItemThemesSetting;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.menu.BrandedMenuScreen;
 import dev.kuruma.render.menu.Field;
+import dev.kuruma.render.menu.ActivityPage;
 import dev.kuruma.render.menu.FriendsPage;
 import dev.kuruma.render.menu.ItemThemesPage;
 import dev.kuruma.render.menu.MenuPaint;
@@ -74,7 +75,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     private static final long CLOSE_NS = 160_000_000L;
 
     private enum Page {
-        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ITEMS("items");
+        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ACTIVITY("activity"), ITEMS("items");
 
         private final String key;
 
@@ -84,7 +85,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     }
 
     /** The page buttons beside the search, left to right; {@code null} is the HUD editor. */
-    private static final Page[] CHIPS = {Page.THEMES, Page.FRIENDS, Page.CONFIGS, null};
+    private static final Page[] CHIPS = {Page.THEMES, Page.FRIENDS, Page.CONFIGS, Page.ACTIVITY, null};
 
     private final class Column {
         final FeatureCategory category;
@@ -126,6 +127,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     private final Field search = new Field(ignored -> true, 48);
     private final NamesPage friends;
     private final NamesPage profiles;
+    private final ActivityPage activity;
     private final ThemesPage themes;
     private final List<Column> columns = new ArrayList<>();
     private final Map<String, String> widgetKeys = new HashMap<>();
@@ -158,6 +160,8 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         this.memory = context.services().require(MenuMemory.class);
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         this.themes = new ThemesPage(this, context, this);
         List<FeatureCategory> kinds = new ArrayList<>();
         for (FeatureCategory kind : FeatureCategory.values()) {
@@ -166,7 +170,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             }
         }
         int columnsWidth = Math.max(PANEL_WIDTH, kinds.size() * (PANEL_WIDTH + PANEL_GAP) - PANEL_GAP);
-        int bottomWidth = SEARCH_WIDTH + 4 * (CHIP_WIDTH + CHIP_GAP) + 16;
+        int bottomWidth = SEARCH_WIDTH + 2 * (CHIPS.length - CHIPS.length / 2) * (CHIP_WIDTH + CHIP_GAP) + 16;
         designWidth = Math.max(columnsWidth, bottomWidth);
         centerX = designWidth / 2f;
         int left = (designWidth - columnsWidth) / 2;
@@ -399,6 +403,9 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             contentHeight = names.draw(paint, left, top, pointerX, pointerY);
         } else if (page == Page.ITEMS) {
             contentHeight = items.draw(paint, left, top, clipTop, clipBottom - clipTop, pointerX, pointerY);
+        } else if (page == Page.ACTIVITY) {
+            activity.draw(paint, x + 8, clipTop, PAGE_WIDTH - 16, clipBottom - clipTop, pointerX, pointerY, 7);
+            contentHeight = 0;
         } else {
             contentHeight = themes.draw(paint, left, top, clipTop, clipBottom, pointerX, pointerY);
         }
@@ -679,6 +686,9 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             releaseAll();
             contentScroll = 0;
             page = target;
+            if (target == Page.ACTIVITY) {
+                activity.open();
+            }
         }
     }
 
@@ -751,6 +761,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
             case "configs" -> Page.CONFIGS;
+            case "activity" -> Page.ACTIVITY;
             default -> Page.FEATURES;
         };
         search.text(state.searchQuery() == null ? "" : state.searchQuery());
