@@ -32,6 +32,10 @@ final class Style5Kit {
     static final float BUTTON_RADIUS = 8;
     static final float WINDOW_RADIUS = 12;
 
+    private static final GuiTexture ART = GuiTexture.classpath("/assets/kuruma/textures/start/style5/background.png");
+    private static final float ART_WIDTH = 1270;
+    private static final float ART_HEIGHT = 999;
+
     static final GuiTexture PLAYERS = icon("players");
     static final GuiTexture PERSON = icon("person");
     static final GuiTexture GEAR = icon("gear");
@@ -42,6 +46,18 @@ final class Style5Kit {
 
     private static GuiTexture icon(String name) {
         return GuiTexture.classpath("/assets/kuruma/textures/start/style5/icons/" + name + ".png").mipmapped();
+    }
+
+    /**
+     * The main menu's tower art covering a screen {@code wide} by {@code high} units, without the drift, under
+     * a dark veil; the backdrop of the screens that stand in front of a world that is not there yet.
+     */
+    static void backdrop(GuiGraphics graphics, float wide, float high) {
+        float cover = Math.max(wide / ART_WIDTH, high / ART_HEIGHT);
+        float w = ART_WIDTH * cover;
+        float h = ART_HEIGHT * cover;
+        Draw.sprite(graphics, ART, (wide - w) / 2, (high - h) / 2, w, h, 0xFFFFFFFF);
+        Draw.rect(graphics, 0, 0, wide, high, 0xB8060908);
     }
 
     /** A hover that eases out over 130 ms either way and turns back from where it is. */
@@ -85,6 +101,23 @@ final class Style5Kit {
             Draw.sprite(graphics, icon, x + 16, middle - iconSize / 2, iconSize, iconSize, primary ? INK : MUTED);
             Draw.text(graphics, face, size, label, x + 16 + iconSize + 12, textTop, labelColor);
         }
+    }
+
+    /** A button with a centred label and no icon: the primary in the accent, the others in the dark material. */
+    static void textButton(GuiGraphics graphics, float x, float y, float w, float h, boolean primary, CharSequence label,
+                           float hover, boolean danger) {
+        float top = y - hover;
+        if (primary) {
+            Draw.roundRect(graphics, x + 4, top + h - 6, w - 8, 12, 8, Argb.fade(ACCENT, (60 + 40 * hover) / 255f));
+            Draw.roundRect(graphics, x, top, w, h, BUTTON_RADIUS, brighter(ACCENT, 0.07f * hover));
+            Draw.roundRect(graphics, x + BUTTON_RADIUS, top + 1, w - 2 * BUTTON_RADIUS, 1, 0.5f, 0x5AFFFFFF);
+        } else {
+            material(graphics, x, top, w, h, BUTTON_RADIUS, hover, danger);
+        }
+        FontFamily face = primary ? FontFamily.INTER_BOLD : FontFamily.INTER_MEDIUM;
+        int color = primary ? INK : danger ? Argb.mix(DANGER, 0xFFFFFFFF, hover * 0.3f) : Argb.mix(TEXT3, TEXT, hover);
+        Draw.text(graphics, face, 12.5f, label, x + (w - Fonts.width(face, 12.5f, label)) / 2,
+            top + (h - Fonts.lineHeight(face, 12.5f)) / 2, color);
     }
 
     /** The dark material: a falling gradient, a faint top line and a border that brightens on hover. */

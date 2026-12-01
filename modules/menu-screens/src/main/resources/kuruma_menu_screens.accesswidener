@@ -1,0 +1,9 @@
+accessWidener v2 named
+
+# Style 5's pack list reads the model of vanilla's resource pack screen and opens its folder; the connecting
+# screen's status text and the loading screen's tracker have no getter.
+accessible field net/minecraft/client/gui/screens/packs/PackSelectionScreen model Lnet/minecraft/client/gui/screens/packs/PackSelectionModel;
+accessible field net/minecraft/client/gui/screens/packs/PackSelectionScreen packDir Ljava/nio/file/Path;
+accessible field net/minecraft/client/gui/screens/ConnectScreen status Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/client/gui/screens/LevelLoadingScreen loadTracker Lnet/minecraft/client/multiplayer/LevelLoadTracker;
+accessible field net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen lastScreen Lnet/minecraft/client/gui/screens/Screen;
