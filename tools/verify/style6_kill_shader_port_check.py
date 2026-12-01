@@ -41,10 +41,53 @@ ATTRIBUTES = [("Position", 3), ("UV0", 2), ("Pivot", 3), ("Aux", 4), ("Edge", 3)
 WIDTH = HEIGHT = 192
 
 
+FOG = """layout(std140) uniform Fog {
+    vec4 FogColor;
+    float FogEnvironmentalStart;
+    float FogEnvironmentalEnd;
+    float FogRenderDistanceStart;
+    float FogRenderDistanceEnd;
+    float FogSkyEnd;
+    float FogCloudsEnd;
+};
+float linear_fog_value(float vertexDistance, float fogStart, float fogEnd) {
+    if (vertexDistance <= fogStart) {
+        return 0.0;
+    } else if (vertexDistance >= fogEnd) {
+        return 1.0;
+    }
+    return (vertexDistance - fogStart) / (fogEnd - fogStart);
+}
+float total_fog_value(float sphericalVertexDistance, float cylindricalVertexDistance, float environmentalStart, float environmantalEnd, float renderDistanceStart, float renderDistanceEnd) {
+    return max(linear_fog_value(sphericalVertexDistance, environmentalStart, environmantalEnd), linear_fog_value(cylindricalVertexDistance, renderDistanceStart, renderDistanceEnd));
+}
+float fog_spherical_distance(vec3 pos) {
+    return length(pos);
+}
+float fog_cylindrical_distance(vec3 pos) {
+    float distXZ = length(pos.xz);
+    float distY = abs(pos.y);
+    return max(distXZ, distY);
+}
+"""
+GLOBALS = """layout(std140) uniform Globals {
+    ivec3 CameraBlockPos;
+    vec3 CameraOffset;
+    vec2 ScreenSize;
+    float GlintAlpha;
+    float GameTime;
+    int MenuBlurRadius;
+    int UseRgss;
+};
+"""
+
+
 def reference_source(name):
     text = (REFERENCE / name).read_text(encoding="utf-8")
     return (text.replace("#include <minecraft:dynamictransforms.glsl>", DYNAMIC)
-            .replace("#include <minecraft:projection.glsl>", PROJECTION))
+            .replace("#include <minecraft:projection.glsl>", PROJECTION)
+            .replace("#include <minecraft:fog.glsl>", FOG)
+            .replace("#include <minecraft:globals.glsl>", GLOBALS))
 
 
 def perspective(fov, aspect, near, far):
@@ -248,6 +291,37 @@ print("-- echo")
 pair("echo", [0.0], echo_params, (0.01, 0.1, 0.3, 0.5, 0.8, 0.97), (1, 2, 3), reference="trail_echo",
      client="style6_trail_echo", attributes=[("Position", 3), ("UV0", 2), ("FaceUV", 2)], extra=2,
      block_name="EchoParams")
+
+def glint_check():
+    """The glint shader (ADR-0263): the reference's block is PulseGlint, the client's GlintBlock; every pattern,
+    colour mode, scale, texture size and fog gets the same vertices and numbers in both."""
+    ref = CTX.program(vertex_shader=reference_source("enchant_glint.vsh"),
+                      fragment_shader=reference_source("enchant_glint.fsh"))
+    new = CTX.program(vertex_shader=(CLIENT / "style6_enchant_glint.vsh").read_text(encoding="utf-8"),
+                      fragment_shader=(CLIENT / "style6_enchant_glint.fsh").read_text(encoding="utf-8"))
+    print("glint: the client's vertex and fragment shaders link")
+    dynamic, projection = std140_transforms()
+    fog = struct.pack("4f", 0.5, 0.5, 0.5, 1.0) + struct.pack("6f", 0.0, 7.0, 2.0, 9.0, 12.0, 20.0) + b"\0" * 8
+    attributes = [("Position", 3), ("UV0", 2), ("Pad", 2)]
+    skin = CTX.texture((4, 4), 4, np.zeros((4, 4, 4), dtype="f4").tobytes(), dtype="f4")
+    for seed in (1, 2):
+        data = simple_vertices(np.random.default_rng(seed), 260, 2)
+        for pattern in range(3):
+            for mode, (texels, scale, time) in ((0, (1024.0, 1.0, 0.7)), (1, (64.0, 1.0, 3.3)), (2, (1024.0, 2.5, 11.9)),
+                                                (1, (1024.0, 0.25, 40.2)), (0, (64.0, 3.0, 7.7)), (2, (64.0, 1.0, 120.4))):
+                block = struct.pack("4f", 0.9, 0.4, 0.2, 1.3) + struct.pack("4f", 0.1, 0.5, 1.0, 0.0) \
+                    + struct.pack("4f", mode, pattern, time, 0.0) + struct.pack("4f", texels, texels, 0.25 * scale, 0.0)
+                globals_ = struct.pack("3i", 0, 0, 0) + b"\0" * 4 + struct.pack("3f", 0, 0, 0) + b"\0" * 4 \
+                    + struct.pack("2f", 1920.0, 1080.0) + struct.pack("2f", 0.8, time) + struct.pack("2i", 0, 0)
+                images = [draw(program, data,
+                               [("DynamicTransforms", dynamic), ("Projection", projection), ("Fog", fog),
+                                ("Globals", globals_), (name, block)], skin, attributes)
+                          for program, name in ((ref, "PulseGlint"), (new, "GlintBlock"))]
+                compare(f"glint seed={seed} pattern={pattern} mode={mode} texels={texels} scale={scale} t={time}", *images)
+
+
+print("-- glint")
+glint_check()
 
 if FAILURES:
     print(f"{len(FAILURES)} of {len(CASES)} DIFFERENT")

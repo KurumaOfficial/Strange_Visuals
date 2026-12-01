@@ -29,6 +29,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<Float> ITEM_PHYSICS = new OverrideSlot<>("item_physics", Float.class);
     /** The enchantment glint drawn with another texture, tinted and its pattern scaled (Glint). */
     public static final OverrideSlot<GlintLook> GLINT = new OverrideSlot<>("glint", GlintLook.class);
+    /** The enchantment glint drawn by its own shader instead of vanilla's texture (ADR-0263). */
+    public static final OverrideSlot<GlintShaderLook> GLINT_SHADER =
+        new OverrideSlot<>("glintshader", GlintShaderLook.class);
     /** How the chat handles repeats, history and local display options (ChatHelper). */
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
@@ -241,6 +244,16 @@ public final class OverrideSlots {
      * pattern's scale multiplied by {@code scale}.
      */
     public record GlintLook(net.minecraft.resources.Identifier texture, float red, float green, float blue, float scale) {
+    }
+
+    /**
+     * The glint drawn by the shader: colours as ARGB (their alpha weakens the light), {@code mode} 0 static, 1
+     * gradient, 2 pearl, {@code pattern} 0 silk, 1 snake, 2 pixels, a speed and a pattern scale (1 is the
+     * default), a brightness, whether it is laid over vanilla's glint instead of replacing it and whether every
+     * piece of gear with durability glints, enchanted or not.
+     */
+    public record GlintShaderLook(int colorA, int colorB, int mode, int pattern, float speed, float scale,
+                                  float brightness, boolean overVanilla, boolean allGear) {
     }
 
     /**

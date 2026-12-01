@@ -99,7 +99,8 @@ TapeMouse.
 ([ADR-0241](../ADR/0241-armor-color.md)), типы следа «Пунктирный», «Затухающий» и «Эхо»
 ([ADR-0242](../ADR/0242-style6-trail-types.md)), прыжок «Лотос»
 ([ADR-0243](../ADR/0243-style6-jump-lotus.md)), «Сканер» Target ESP
-([ADR-0244](../ADR/0244-style6-target-scanner.md)). Остаются (новое или изменённое в 2.0): шейдерная
+([ADR-0244](../ADR/0244-style6-target-scanner.md)), блеск Custom Enchant в Glint
+([ADR-0263](../ADR/0263-style6-custom-enchant-glint.md)). Остаются (новое или изменённое в 2.0): шейдерная
 Weather, Totem Effect (Феникс, Душа, Сбой, Оковы, Джокер), Kill Effect «Тюремное царство» и «Шахед»
-(шейдеры `kill_prison` и `kill_shahed` в снимке есть, геометрии нет), Custom Enchant, Hand Animations.
+(шейдеры `kill_prison` и `kill_shahed` в снимке есть, геометрии нет), Hand Animations.
 HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за оформлением HUD.

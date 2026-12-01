@@ -44,6 +44,7 @@
     "ItemEntityRendererMixin",
     "ItemInHandRendererMixin",
     "ItemRendererMixin",
+    "ItemStackFoilMixin",
     "KeyboardHandlerMixin",
     "LayerRenderStateMixin",
     "LevelRendererMixin",
