@@ -40,6 +40,14 @@ public final class ModelForms {
 
     /** The vertex layouts, made before the shaders that use them. */
     private static final class Formats {
+        // The registration lives here, not in ModelForms: the enum Shader needs these formats while it
+        // initialises, and ModelForms builds an EnumMap of Shader in its own initialiser, so a call back into
+        // ModelForms from here read an enum that was still half made (a crash on first use in the game).
+        private static VertexFormatElement element(int id, int count) {
+            return VertexFormatElement.register(id, 0, VertexFormatElement.Type.FLOAT,
+                VertexFormatElement.Usage.GENERIC, count);
+        }
+
         static final VertexFormatElement PIVOT = element(20, 3);
         static final VertexFormatElement AUX = element(21, 4);
         static final VertexFormatElement EDGE = element(22, 3);
@@ -115,11 +123,6 @@ public final class ModelForms {
     private static int paramsSize;
 
     private ModelForms() {
-    }
-
-    private static VertexFormatElement element(int id, int count) {
-        return VertexFormatElement.register(id, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC,
-            count);
     }
 
     /** A native-order buffer for {@code vertices} vertices of {@code shader}. */
