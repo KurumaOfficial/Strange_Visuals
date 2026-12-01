@@ -221,6 +221,13 @@ class StartScreenHostTest {
         }
     }
 
+    @Test
+    void theOtherScreensStayVanillasWithoutAStyleOrAScreen() {
+        assertNull(host.replacement(null), "no screen");
+        host.select("style6");
+        assertNull(host.replacement(null), "no screen, a style chosen");
+    }
+
     private record Broken() implements StartScreenStyle {
         @Override
         public String id() {

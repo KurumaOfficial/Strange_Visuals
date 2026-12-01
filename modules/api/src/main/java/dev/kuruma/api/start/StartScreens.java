@@ -40,6 +40,14 @@ public interface StartScreens {
      */
     Screen disconnectScreen(Component title, Component reason, boolean toServerList, Runnable back, Runnable reconnect);
 
+    /**
+     * The chosen style's screen for the vanilla {@code screen} the game is about to show, when it is one of
+     * the connecting, loading, server list, settings, resource pack, key binding, language or credits
+     * screens and the style has its own; otherwise {@code null} to keep vanilla's. The vanilla screen is
+     * handed to the style, which lets it keep connecting, loading and saving as vanilla does.
+     */
+    Screen replacement(Screen screen);
+
     /** The name key of the style vanilla's title screen offers to go back to, or {@code null} if none is installed. */
     String restorableNameKey();
 

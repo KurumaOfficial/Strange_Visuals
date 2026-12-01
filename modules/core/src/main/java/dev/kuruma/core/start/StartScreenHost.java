@@ -20,7 +20,16 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -228,6 +237,50 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
             LOGGER.error("Start screen style '{}' failed to build its disconnect screen; vanilla's is shown", style.id(), e);
             return null;
         }
+    }
+
+    @Override
+    public Screen replacement(Screen screen) {
+        StartScreenStyle style = active();
+        if (style == null || screen == null) {
+            return null;
+        }
+        try {
+            if (screen instanceof ConnectScreen) {
+                return style.connectScreen(this, screen);
+            }
+            if (screen instanceof LevelLoadingScreen) {
+                return style.loadingScreen(this, screen);
+            }
+            if (screen instanceof JoinMultiplayerScreen) {
+                return style.serverListScreen(this, screen);
+            }
+            if (screen instanceof OptionsScreen) {
+                return style.settingsScreen(this, screen);
+            }
+            if (screen instanceof PackSelectionScreen && isResourcePackTitle(screen)) {
+                return style.packsScreen(this, screen);
+            }
+            if (screen instanceof KeyBindsScreen) {
+                return style.keybindsScreen(this, screen);
+            }
+            if (screen instanceof LanguageSelectScreen) {
+                return style.languageScreen(this, screen);
+            }
+            if (screen instanceof CreditsAndAttributionScreen) {
+                return style.creditsScreen(this, screen);
+            }
+        } catch (RuntimeException e) {
+            LOGGER.error("Start screen style '{}' failed to build its screen for {}; vanilla's is shown", style.id(),
+                screen.getClass().getSimpleName(), e);
+        }
+        return null;
+    }
+
+    /** The resource pack list and the data pack list of world creation are one class; only the first has this title. */
+    private static boolean isResourcePackTitle(Screen screen) {
+        return screen.getTitle().getContents() instanceof TranslatableContents translatable
+            && "resourcePack.title".equals(translatable.getKey());
     }
 
     @Override

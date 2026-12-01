@@ -431,6 +431,8 @@ public final class RuntimeBridge {
             replacement = start.pauseScreen();
         } else if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen disconnected) {
             replacement = disconnectScreen(start, disconnected);
+        } else {
+            replacement = start.replacement(screen);
         }
         return replacement == null ? screen : replacement;
     }

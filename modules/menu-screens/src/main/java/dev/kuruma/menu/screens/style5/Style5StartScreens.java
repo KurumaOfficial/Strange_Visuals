@@ -38,6 +38,46 @@ public final class Style5StartScreens implements StartScreenStyle {
     }
 
     @Override
+    public Screen connectScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5ProgressScreen(context, vanilla, Style5ProgressScreen.Kind.CONNECT);
+    }
+
+    @Override
+    public Screen loadingScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5ProgressScreen(context, vanilla, Style5ProgressScreen.Kind.LOADING);
+    }
+
+    @Override
+    public Screen serverListScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5ServerListScreen(context, vanilla);
+    }
+
+    @Override
+    public Screen settingsScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5SettingsScreen(context, vanilla);
+    }
+
+    @Override
+    public Screen packsScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5PacksScreen(context, vanilla);
+    }
+
+    @Override
+    public Screen keybindsScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5KeybindsScreen(context, vanilla);
+    }
+
+    @Override
+    public Screen languageScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5LanguageScreen(context, vanilla);
+    }
+
+    @Override
+    public Screen creditsScreen(StartScreenContext context, Screen vanilla) {
+        return new Style5CreditsScreen(context, vanilla);
+    }
+
+    @Override
     public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
         return new Style5LeaveScreen(context, back, leave);
     }

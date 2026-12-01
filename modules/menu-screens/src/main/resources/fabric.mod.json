@@ -18,5 +18,6 @@
     "kuruma_api": "${version}",
     "kuruma_core": "${version}",
     "kuruma_render": "${version}"
-  }
+  },
+  "accessWidener": "kuruma_menu_screens.accesswidener"
 }

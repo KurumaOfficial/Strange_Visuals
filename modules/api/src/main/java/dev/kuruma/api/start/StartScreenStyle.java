@@ -83,4 +83,48 @@ public interface StartScreenStyle extends Style {
                                     Runnable back, Runnable reconnect) {
         return null;
     }
+
+    /**
+     * The screen shown in place of vanilla's connecting screen; {@code null} keeps vanilla's. The style
+     * draws; vanilla's screen stays the one that connects, ticks and cancels, so a style forwards
+     * {@code tick}, {@code init} and {@code removed} to {@code vanilla} and leaves through its Cancel button.
+     */
+    default Screen connectScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the screen that shows a world or dimension loading; {@code null} keeps vanilla's. */
+    default Screen loadingScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the multiplayer server list; {@code null} keeps vanilla's. */
+    default Screen serverListScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the settings hub (vanilla's options screen); {@code null} keeps vanilla's. */
+    default Screen settingsScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the resource pack list; {@code null} keeps vanilla's. */
+    default Screen packsScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the key bindings list; {@code null} keeps vanilla's. */
+    default Screen keybindsScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the language list; {@code null} keeps vanilla's. */
+    default Screen languageScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
+
+    /** As {@link #connectScreen}, for the credits and attribution screen; {@code null} keeps vanilla's. */
+    default Screen creditsScreen(StartScreenContext context, Screen vanilla) {
+        return null;
+    }
 }

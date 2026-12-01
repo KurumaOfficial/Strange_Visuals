@@ -1563,6 +1563,7 @@
   "setting.playeranimations.autothirdperson.desc": "При включении переключает на вид сзади",
   "setting.playeranimations.mode.option.xb": "XB",
   "setting.playeranimations.mode.option.low": "Махи вниз",
+  "setting.playeranimations.mode.option.hi": "Приветствие рукой",
   "setting.jumpcircles.variant.name": "Вариант",
   "setting.jumpcircles.variant.desc": "Эффекты прыжка SOUP, Strange, System или Pulse",
   "setting.jumpcircles.style2.name": "Strange",
