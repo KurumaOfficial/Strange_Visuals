@@ -25,19 +25,60 @@ class HandClipSetTest {
                     assertNotNull(set.clip(name), choice + " " + name);
                 }
                 for (int combo = 0; combo < 3; combo++) {
-                    assertNotNull(set.clip(HandClipPlayer.attackClip(kind, combo, false)), choice + " attack " + kind);
+                    for (boolean left : new boolean[] {false, true}) {
+                        assertNotNull(set.clip(HandClipPlayer.attackClip(kind, combo, false, left)),
+                            choice + " attack " + kind);
+                    }
                 }
             }
             assertNotNull(set.clip("attack_critical"), choice.name());
             assertNotNull(set.clip("hand_out"), choice.name());
             for (HandClipPlayer.Use use : HandClipPlayer.Use.values()) {
                 for (boolean left : new boolean[] {false, true}) {
-                    for (String name : HandClipPlayer.useClips(use, left)) {
-                        if (name != null) {
-                            assertNotNull(set.clip(name), choice + " " + name);
+                    for (int stage = 0; stage < 3; stage++) {
+                        for (String name : HandClipPlayer.useClips(use, left, stage)) {
+                            if (name != null) {
+                                assertNotNull(set.clip(name), choice + " " + name);
+                            }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    void theNewActionClipsAreInBothSetsAndTheMovementOnesInTheFirst() {
+        for (HandClipSet.Choice choice : HandClipSet.Choice.values()) {
+            HandClipSet set = choice.get();
+            for (HandClipPlayer.Moment moment : HandClipPlayer.Moment.values()) {
+                String name = HandClipPlayer.momentClip(moment, false);
+                if (name != null && moment != HandClipPlayer.Moment.JUMP && moment != HandClipPlayer.Moment.LAND
+                    && moment != HandClipPlayer.Moment.MOUNT) {
+                    assertNotNull(set.clip(name), choice + " " + name);
+                }
+            }
+            for (HandClipPlayer.Kind kind : HandClipPlayer.Kind.values()) {
+                for (boolean left : new boolean[] {false, true}) {
+                    assertNotNull(set.clip(HandClipPlayer.inspectClip(kind, left, set)), choice + " inspect " + kind);
+                }
+            }
+            assertNotNull(set.clip("hand_in"), choice.name());
+            assertNotNull(set.clip("hand_in_spear"), choice.name());
+        }
+        HandClipSet first = HandClipSet.Choice.SET1.get();
+        for (HandClipPlayer.Move move : HandClipPlayer.Move.values()) {
+            for (boolean swap : new boolean[] {false, true}) {
+                String name = HandClipPlayer.baseClip(move, swap);
+                if (name != null) {
+                    assertNotNull(first.clip(name), name);
+                }
+            }
+        }
+        for (HandClipPlayer.Moment moment : HandClipPlayer.Moment.values()) {
+            String name = HandClipPlayer.momentClip(moment, false);
+            if (name != null) {
+                assertNotNull(first.clip(name), name);
             }
         }
     }

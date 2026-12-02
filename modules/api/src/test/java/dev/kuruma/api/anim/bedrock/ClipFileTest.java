@@ -22,6 +22,18 @@ class ClipFileTest {
     }
 
     @Test
+    void theDualHandedTagIsReadFromTheTimelineAndNotMistakenForALongerOne() {
+        List<ClipFile.Clip> clips = read("""
+            {"animations": {
+              "a": {"timeline": {"0.0": "anim_speed_1.1;dual_handed;use_keyframes_v2;"}},
+              "b": {"timeline": {"0.0": "dual_handed_if_has_off_item;"}},
+              "c": {}}}""");
+        assertTrue(clips.get(0).dualHanded());
+        assertTrue(!clips.get(1).dualHanded());
+        assertTrue(!clips.get(2).dualHanded());
+    }
+
+    @Test
     void theLengthIsTheGivenOneOrTheLastKeyAndTheSpeedComesFromTheTimeline() {
         List<ClipFile.Clip> clips = read("""
             {"animations": {
