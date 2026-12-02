@@ -169,4 +169,63 @@ class BundleVerifierTest {
             verify(rootJson(), mapOf("api.jar" to hooks, "core.jar" to bare)),
         )
     }
+
+    // --- the style selection of a bundle (ADR-0366) --------------------------------------------
+
+    private val onlyStyle6 = StyleSelection.fromProperties("style6", "style6", null, null, ModuleCatalog.load(File("../modules.json")))
+
+    private fun styledRoot(hash: String?) = rootJson().toString(Charsets.UTF_8).let {
+        if (hash == null) it else it.dropLast(1) + """, "custom": { "kuruma:styles": { "hash": "$hash" } } }"""
+    }.toByteArray()
+
+    private fun styledCore(resource: String?, extra: Map<String, String> = emptyMap()) = module(
+        "kuruma_core", listOf("minecraft", "kuruma_api"),
+        files = mapOf("dev/kuruma/core/C.class" to "c") + extra +
+            (if (resource == null) emptyMap() else mapOf(StyleSelection.RESOURCE to resource)),
+    )
+
+    private fun verifyStyled(root: ByteArray, core: ByteArray, wanted: StyleSelection = onlyStyle6, absentPackages: Set<String> = emptySet()) =
+        BundleVerifier.verify(
+            bundle(root, mapOf("api.jar" to api, "core.jar" to core)),
+            expectation.copy(styles = wanted, absentPackages = absentPackages),
+        )
+
+    @Test
+    fun `a bundle whose root and core carry the requested selection is sound`() {
+        assertEquals(emptyList<String>(), verifyStyled(styledRoot(onlyStyle6.hash()), styledCore(onlyStyle6.json())))
+    }
+
+    @Test
+    fun `a missing or foreign style record is reported`() {
+        val everything = StyleSelection.ALL
+        assertEquals(
+            listOf("root fabric.mod.json has no custom 'kuruma:styles' hash", "no nested jar holds ${StyleSelection.RESOURCE}"),
+            verifyStyled(styledRoot(null), styledCore(null)),
+        )
+        assertEquals(
+            listOf(
+                "root style hash ${everything.hash()} is not the hash of the requested selection (${onlyStyle6})",
+                "META-INF/jars/core.jar: ${StyleSelection.RESOURCE} offers (all styles) but the build asked for (${onlyStyle6})",
+            ),
+            verifyStyled(styledRoot(everything.hash()), styledCore(everything.json())),
+        )
+    }
+
+    @Test
+    fun `a hand edited resource is reported`() {
+        val widened = onlyStyle6.json().replace("\"style6\"", "\"style6\", \"style3\"")
+        val problems = verifyStyled(styledRoot(onlyStyle6.hash()), styledCore(widened))
+
+        assertEquals(true, problems.any { it.contains("does not match its own hash") }) { problems.toString() }
+    }
+
+    @Test
+    fun `files of a dropped style module are reported`() {
+        val leaking = styledCore(onlyStyle6.json(), mapOf("dev/kuruma/gui/style3/Style3GuiProvider.class" to "x"))
+
+        assertEquals(
+            listOf("META-INF/jars/core.jar holds 'dev/kuruma/gui/style3/Style3GuiProvider.class' of a style module this build leaves out"),
+            verifyStyled(styledRoot(onlyStyle6.hash()), leaking, absentPackages = setOf("dev/kuruma/gui/style3/")),
+        )
+    }
 }

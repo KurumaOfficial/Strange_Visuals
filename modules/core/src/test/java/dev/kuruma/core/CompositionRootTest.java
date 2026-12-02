@@ -23,6 +23,7 @@ import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.style.StyleService;
 import dev.kuruma.core.config.ConfigService;
 import dev.kuruma.core.module.ModuleSource;
+import dev.kuruma.core.style.StylePolicy;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -108,6 +109,95 @@ class CompositionRootTest {
         CompositionRoot root = CompositionRoot.start(directory, modules, clock::get);
         started.add(root);
         return root;
+    }
+
+    private CompositionRoot start(StylePolicy policy) {
+        CompositionRoot root = CompositionRoot.start(directory, modules, clock::get, policy);
+        started.add(root);
+        return root;
+    }
+
+    private static GuiTheme guiTheme(String id) {
+        return new GuiTheme() {
+            @Override
+            public String id() {
+                return id;
+            }
+
+            @Override
+            public String nameKey() {
+                return "gui.theme." + id + ".name";
+            }
+
+            @Override
+            public String descriptionKey() {
+                return "gui.theme." + id + ".desc";
+            }
+
+            @Override
+            public dev.kuruma.api.gui.GuiOverlayRenderer overlays() {
+                return null;
+            }
+
+            public net.minecraft.client.gui.screens.Screen createScreen(dev.kuruma.api.gui.GuiThemeContext context) {
+                return null;
+            }
+        };
+    }
+
+    private record HudLayout(String id) implements dev.kuruma.api.hud.HudStyle {
+        @Override
+        public String nameKey() {
+            return "hud.style." + id + ".name";
+        }
+
+        @Override
+        public <V extends dev.kuruma.api.hud.HudView> dev.kuruma.api.hud.HudRenderer<V> renderer(
+            dev.kuruma.api.hud.HudElementType<V> type) {
+            return null;
+        }
+
+        @Override
+        public void drawGuide(net.minecraft.client.gui.GuiGraphics graphics, float x, float y, float width, float height) {
+        }
+    }
+
+    /** Every module of the full build on the class path, as in a development run: the ids of all styles. */
+    private void installEveryStyle() {
+        modules.add(GuiThemeProvider.class, "kuruma_gui_all", () -> List.of(
+            guiTheme("style1"), guiTheme("style2"), guiTheme("style2_new"), guiTheme("style3"), guiTheme("style4"),
+            guiTheme("style5"), guiTheme("style5_panel"), guiTheme("style6"), guiTheme("style7"), guiTheme("style9")));
+        modules.add(HudStyleProvider.class, "kuruma_hud_all", services -> List.of(
+            new HudLayout("style1"), new HudLayout("style5"), new HudLayout("style6"), new HudLayout("style7"),
+            new HudLayout("style9"), new HudLayout("style2"), new HudLayout("style8"), new HudLayout("style8_classic"),
+            new HudLayout("style4")));
+        modules.add(dev.kuruma.api.start.StartScreenStyleProvider.class, "kuruma_start_all", () -> List.of(
+            startStyle("style2"), startStyle("style5"), startStyle("style6"), startStyle("style7"), startStyle("style8")));
+    }
+
+    private static dev.kuruma.api.start.StartScreenStyle startStyle(String id) {
+        return new dev.kuruma.api.start.StartScreenStyle() {
+            @Override
+            public String id() {
+                return id;
+            }
+
+            @Override
+            public String nameKey() {
+                return "style.start." + id + ".name";
+            }
+
+            @Override
+            public net.minecraft.client.gui.screens.Screen titleScreen(dev.kuruma.api.start.StartScreenContext context) {
+                return null;
+            }
+        };
+    }
+
+    private void writeConfig(String styles) throws IOException {
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(CompositionRoot.CONFIG_FILE),
+            "{\"schemaVersion\":" + ConfigService.SCHEMA_VERSION + ",\"styles\":" + styles + "}", StandardCharsets.UTF_8);
     }
 
     private JsonObject configFile() throws IOException {
@@ -264,5 +354,114 @@ class CompositionRootTest {
 
         assertThrows(IllegalStateException.class, () -> CompositionRoot.start(directory, modules, clock::get));
         assertTrue(KurumaRuntime.isReady(), "the failed second start must not disturb the running one");
+    }
+
+    // --- a build that offers only some styles (ADR-0365, ADR-0366) ---------------------------------
+
+    @Test
+    void aBuildOfStyle6OffersOnlyStyle6OnEverySurfaceEvenWithEveryModuleOnTheClassPath() {
+        installEveryStyle();
+        start(StylePolicy.of(List.of("style6"), List.of("style6"), List.of("style6")));
+
+        ServiceRegistry services = KurumaRuntime.services();
+        StyleService styles = services.require(StyleService.class);
+        assertEquals(List.of("style6"), styles.availableGuiThemes());
+        assertEquals(List.of("style6"), styles.availableHudThemes());
+        assertEquals(List.of("style6"), styles.guiThemeOptions().stream().map(option -> option.id()).toList());
+        assertEquals(List.of("style6"), styles.hudThemeOptions().stream().map(option -> option.id()).toList());
+        assertEquals("style6", styles.activeGuiTheme());
+        assertEquals("style6", styles.activeHudTheme());
+        assertEquals("style6", styles.defaultGuiTheme());
+        assertEquals(List.of("style6"), services.require(dev.kuruma.api.gui.GuiThemeRegistry.class).themes().stream()
+            .map(GuiTheme::id).toList());
+        assertTrue(services.require(dev.kuruma.api.gui.GuiThemeRegistry.class).find("style1").isEmpty());
+        assertEquals(List.of("vanilla", "style6"), services.require(dev.kuruma.api.start.StartScreens.class).options().stream()
+            .map(option -> option.id()).toList());
+    }
+
+    @Test
+    void aForbiddenStyleCannotBeSelectedByAnyPath() {
+        installEveryStyle();
+        start(StylePolicy.of(List.of("style6"), List.of("style6"), List.of("style6")));
+
+        ServiceRegistry services = KurumaRuntime.services();
+        StyleService styles = services.require(StyleService.class);
+        assertFalse(styles.setActiveGuiTheme("style1"));
+        assertFalse(styles.setActiveGuiTheme("style2_new"));
+        assertFalse(styles.setActiveHudTheme("style9"));
+        assertEquals("style6", styles.activeGuiTheme());
+        assertEquals("style6", styles.activeHudTheme());
+        var startScreens = services.require(dev.kuruma.api.start.StartScreens.class);
+        startScreens.select("style5");
+        assertEquals("vanilla", startScreens.selectedId());
+    }
+
+    @Test
+    void aSeveralStyleBuildListsThemInOrderAndTheFirstOfItsListIsTheDefault() {
+        installEveryStyle();
+        start(StylePolicy.of(List.of("style9", "style2", "style4"), List.of("style4", "style8"), null));
+
+        StyleService styles = KurumaRuntime.services().require(StyleService.class);
+        assertEquals(List.of("style2", "style2_new", "style4", "style9"), styles.availableGuiThemes());
+        assertEquals(List.of("style4", "style8", "style8_classic"), styles.availableHudThemes());
+        assertEquals("style9", styles.activeGuiTheme());
+        assertEquals("style4", styles.activeHudTheme());
+        assertEquals("style9", styles.defaultGuiTheme());
+        // start screens were not restricted here: every one is offered
+        assertEquals(6, KurumaRuntime.services().require(dev.kuruma.api.start.StartScreens.class).options().size());
+    }
+
+    @Test
+    void anOldConfigWithAForbiddenStyleFallsBackToTheFirstAllowedOneAndIsRepaired() throws IOException {
+        writeConfig("{\"gui\":\"style3\",\"hud\":\"style1\"}");
+        installEveryStyle();
+        CompositionRoot root = start(StylePolicy.of(List.of("style6", "style7"), List.of("style7", "style6"), null));
+
+        StyleService styles = KurumaRuntime.services().require(StyleService.class);
+        assertEquals("style6", styles.activeGuiTheme());
+        assertEquals("style7", styles.activeHudTheme());
+
+        root.shutdown();
+        JsonObject saved = configFile().getAsJsonObject("styles");
+        assertEquals("style6", saved.get("gui").getAsString(), "the forbidden id does not stay in the file");
+        assertEquals("style7", saved.get("hud").getAsString());
+    }
+
+    @Test
+    void aStoredStyleThatTheBuildOffersIsKept() throws IOException {
+        writeConfig("{\"gui\":\"style7\",\"hud\":\"style7\"}");
+        installEveryStyle();
+        start(StylePolicy.of(List.of("style6", "style7"), List.of("style6", "style7"), null));
+
+        StyleService styles = KurumaRuntime.services().require(StyleService.class);
+        assertEquals("style7", styles.activeGuiTheme());
+        assertEquals("style7", styles.activeHudTheme());
+    }
+
+    @Test
+    void aBuildWhoseRecordCannotBeTrustedOffersNoStyle() {
+        installEveryStyle();
+        start(StylePolicy.denyAll());
+
+        ServiceRegistry services = KurumaRuntime.services();
+        StyleService styles = services.require(StyleService.class);
+        assertTrue(styles.availableGuiThemes().isEmpty());
+        assertTrue(styles.availableHudThemes().isEmpty());
+        assertEquals("", styles.activeGuiTheme());
+        assertFalse(services.isRegistered(MenuService.class), "no GUI style: the menu key does nothing");
+        assertEquals(List.of("vanilla"), services.require(dev.kuruma.api.start.StartScreens.class).options().stream()
+            .map(option -> option.id()).toList());
+    }
+
+    @Test
+    void theUnrestrictedBuildOffersEveryStyle() {
+        installEveryStyle();
+        start();
+
+        StyleService styles = KurumaRuntime.services().require(StyleService.class);
+        assertEquals(10, styles.availableGuiThemes().size());
+        assertEquals(9, styles.availableHudThemes().size());
+        assertEquals("style1", styles.activeGuiTheme());
+        assertEquals(6, KurumaRuntime.services().require(dev.kuruma.api.start.StartScreens.class).options().size());
     }
 }

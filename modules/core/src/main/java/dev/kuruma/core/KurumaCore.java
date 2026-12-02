@@ -1,6 +1,7 @@
 package dev.kuruma.core;
 
 import dev.kuruma.core.module.FabricModuleSource;
+import dev.kuruma.core.style.StylePolicy;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -17,7 +18,9 @@ public final class KurumaCore implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Path configDirectory = FabricLoader.getInstance().getConfigDir().resolve(CONFIG_DIRECTORY);
-        CompositionRoot root = CompositionRoot.start(configDirectory, new FabricModuleSource(), System::currentTimeMillis);
+        FabricModuleSource modules = new FabricModuleSource();
+        CompositionRoot root = CompositionRoot.start(
+            configDirectory, modules, System::currentTimeMillis, StylePolicy.load(modules));
         Runtime.getRuntime().addShutdownHook(new Thread(root::shutdown, SHUTDOWN_THREAD));
     }
 }
