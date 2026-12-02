@@ -220,7 +220,7 @@ public final class ItemThemesPage {
         }
         String cut = text;
         while (cut.length() > 1 && paint.measure(size, cut + "...") > room) {
-            cut = cut.substring(0, cut.length() - 1);
+            cut = cut.substring(0, cut.offsetByCodePoints(cut.length(), -1));
         }
         return cut + "...";
     }

@@ -297,7 +297,7 @@ final class ItemThemesWindow implements MenuWindow {
         }
         String cut = text;
         while (cut.length() > 1 && Ui.width(size, cut + "...") > room) {
-            cut = cut.substring(0, cut.length() - 1);
+            cut = cut.substring(0, cut.offsetByCodePoints(cut.length(), -1));
         }
         return cut + "...";
     }
