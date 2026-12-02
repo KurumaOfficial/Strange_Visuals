@@ -42,9 +42,14 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
 
     @Override
     public void draw(GuiGraphics graphics, SaturationView view, HudBox box) {
+        if (!view.showEmpty() && view.saturation() <= 0) {
+            return;
+        }
         float u = 1 / Look.scale();
         look.beginAt(graphics, box.x(), box.y(), box.opacity());
-        look.panel(0, 0, WIDTH * u, BAND * u, BAND * u / 2, 0.3f);
+        if (view.showEmpty()) {
+            look.panel(0, 0, WIDTH * u, BAND * u, BAND * u / 2, 0.3f);
+        }
         float progress = Math.max(0, Math.min(1, view.saturation() / 20f));
         int color = view.numberColor() | 0xFF000000;
         if (progress > 0.001f) {

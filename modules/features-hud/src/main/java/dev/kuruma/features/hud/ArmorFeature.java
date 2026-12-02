@@ -24,6 +24,7 @@ public final class ArmorFeature extends Feature implements ArmorView {
 
     private final EnumSetting<Durability> style6Durability = settings().when(this::style6Active)
         .enumValue("style6durability", Durability.class, Durability.BAR);
+    private final BooleanSetting showDamage = settings().when(this::style7Active).bool("showdamage", true);
     private final BooleanSetting vertical = settings().bool("vertical", false);
     private final BooleanSetting background = settings().bool("background", true);
     private final HotBarFeature hotBar;
@@ -47,6 +48,15 @@ public final class ArmorFeature extends Feature implements ArmorView {
 
     private boolean style6Active() {
         return styles != null && "style6".equals(styles.activeHudTheme());
+    }
+
+    private boolean style7Active() {
+        return styles != null && "style7".equals(styles.activeHudTheme());
+    }
+
+    @Override
+    public boolean showDamage() {
+        return showDamage.get();
     }
 
     @Override

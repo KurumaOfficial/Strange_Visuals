@@ -233,7 +233,7 @@ public final class MenuShatter implements WorldRender.Listener {
                         float spinX, float spinY, float spinZ, float delay) {
     }
 
-    private static final class Snapshot extends AbstractTexture {
+    static final class Snapshot extends AbstractTexture {
         Snapshot(GpuTexture source, Crop area, int targetHeight) {
             var device = RenderSystem.getDevice();
             texture = device.createTexture(() -> "kuruma style 3 menu snapshot",

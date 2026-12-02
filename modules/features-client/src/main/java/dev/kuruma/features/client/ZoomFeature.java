@@ -14,9 +14,9 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
-/** Held optical zoom with style 4, style 5 and sixth-style (ADR-0100) transitions. */
+/** Held optical zoom with style 4, style 5, sixth-style (ADR-0100) and seventh-style (ADR-0402) transitions. */
 public final class ZoomFeature extends Feature implements ZoomCamera {
-    enum Mode { STYLE4, STYLE5, STYLE6 }
+    enum Mode { STYLE4, STYLE5, STYLE6, STYLE7 }
 
     private final KeyBindSetting key = settings().keyBind("key", GLFW.GLFW_KEY_C);
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.STYLE4);
@@ -32,7 +32,17 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     private final FloatSetting smoothness = settings().when(() -> mode.value() == Mode.STYLE5)
         .steppedFloat("style5smoothness", 0.89f, Style5ZoomMotion.MIN_SMOOTHNESS, Style5ZoomMotion.MAX_SMOOTHNESS, 0.01f);
     private final IntSetting style6Fov = settings().when(() -> mode.value() == Mode.STYLE6).integer("style6fov", 50, 5, 120);
+    private final FloatSetting style7Zoom = settings().when(() -> mode.value() == Mode.STYLE7)
+        .steppedFloat("style7zoom", 5.0f, 2.0f, 15.0f, 0.1f);
+    private final FloatSetting style7Scroll = settings().when(() -> mode.value() == Mode.STYLE7)
+        .steppedFloat("style7scroll", 1.0f, 0.1f, 5.0f, 0.1f);
+    private final BooleanSetting style7Cinematic = settings().when(() -> mode.value() == Mode.STYLE7)
+        .bool("style7cinematic", false);
     private final HalfLifeZoom halfLife = new HalfLifeZoom();
+    private final Style7ZoomMotion style7 = new Style7ZoomMotion();
+    /** Whether this feature turned the cinematic camera on for the hold, and what the option was. */
+    private boolean cinematicOn;
+    private boolean cinematicWas;
     private final ZoomMotion motion = new ZoomMotion();
     private final Style5ZoomMotion style5 = new Style5ZoomMotion();
     private float style5Factor = 1.0f;
@@ -56,6 +66,7 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         motion.clearTransition();
         halfLife.reset();
         resetStyle5();
+        resetStyle7(Minecraft.getInstance());
     }
 
     @Override
@@ -78,9 +89,14 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
             motion.clearTransition();
             resetStyle5();
             halfLife.reset();
+            resetStyle7(minecraft);
             return;
         }
-        if (mode.value() == Mode.STYLE6) {
+        if (mode.value() == Mode.STYLE7) {
+            boolean held = held(minecraft);
+            style7.frame(System.nanoTime(), held, style7Zoom.get());
+            cinematic(minecraft, held && style7Cinematic.get());
+        } else if (mode.value() == Mode.STYLE6) {
             halfLife.frame(System.nanoTime(), held(minecraft), minecraft.options.fov().get(), style6Fov.get());
         } else if (style4Mode()) {
             motion.advance(System.nanoTime(), held(minecraft), speed.get());
@@ -96,11 +112,17 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
             case STYLE4 -> motion.factor();
             case STYLE5 -> style5Factor;
             case STYLE6 -> halfLife.factor();
+            case STYLE7 -> style7.factor();
         };
     }
 
     @Override
     public boolean scroll(double delta) {
+        if (mode.value() == Mode.STYLE7) {
+            Minecraft minecraft = Minecraft.getInstance();
+            return delta != 0.0 && Double.isFinite(delta) && canZoom(minecraft) && held(minecraft)
+                && style7.scroll(delta, style7Scroll.get());
+        }
         if (mode.value() == Mode.STYLE6) {
             Minecraft minecraft = Minecraft.getInstance();
             return delta != 0.0 && Double.isFinite(delta) && canZoom(minecraft) && held(minecraft) && halfLife.scroll(delta);
@@ -128,6 +150,26 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         motion.reset(fov.get());
         halfLife.reset();
         resetStyle5();
+        resetStyle7(Minecraft.getInstance());
+    }
+
+    private void resetStyle7(Minecraft minecraft) {
+        style7.reset();
+        cinematic(minecraft, false);
+    }
+
+    /** The cinematic camera while the zoom is held, with the player's own choice put back after it. */
+    private void cinematic(Minecraft minecraft, boolean wanted) {
+        if (wanted == cinematicOn || minecraft == null || minecraft.options == null) {
+            return;
+        }
+        if (wanted) {
+            cinematicWas = minecraft.options.smoothCamera;
+            minecraft.options.smoothCamera = true;
+        } else {
+            minecraft.options.smoothCamera = cinematicWas;
+        }
+        cinematicOn = wanted;
     }
 
     private void resetStyle5() {

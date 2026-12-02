@@ -109,3 +109,11 @@ hud-style2:style2 TotemBarView.picture the sixth layout alone draws a row of ico
 hud-style2:style8 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
 hud-style2:style8_classic TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
 hud-style4:style4 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style1:style1 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style1:style5 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style1:style6 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style1:style9 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style2:style2 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style2:style8 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style2:style8_classic ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)
+hud-style4:style4 ArmorView.showDamage setting of the seventh layout only: the menu offers it while that layout is active (when(style7Active)); the others show durability by the item's own bar (style 6: style6Durability)

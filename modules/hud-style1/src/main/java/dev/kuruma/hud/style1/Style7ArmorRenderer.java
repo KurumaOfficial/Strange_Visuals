@@ -83,12 +83,12 @@ final class Style7ArmorRenderer implements HudRenderer<ArmorView> {
             int slotX = column ? x + 3 : x + i * 20 + 3;
             int slotY = column ? y + i * 20 + 3 : y + 3;
             // Upright, the figure sits over the item's lower edge: the rows are too close for one above it.
-            if (!column) {
+            if (!column && view.showDamage()) {
                 durability(graphics, minecraft.font, stack, slotX, y - 7, alpha);
             }
             graphics.renderItem(stack, slotX, slotY);
             graphics.renderItemDecorations(minecraft.font, stack, slotX, slotY);
-            if (column) {
+            if (column && view.showDamage()) {
                 durability(graphics, minecraft.font, stack, slotX, slotY + 9, alpha);
             }
         }

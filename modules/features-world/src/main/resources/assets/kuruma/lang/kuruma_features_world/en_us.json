@@ -370,6 +370,8 @@
   "setting.time.preset.option.style8_morning": "Strange 2.0 morning",
   "setting.time.preset.option.style8_sunset": "Strange 2.0 sunset",
   "setting.time.preset.option.style8_dusk": "Strange 2.0 dusk",
+  "setting.time.preset.option.style7_dawn": "Rain dawn",
+  "setting.time.preset.option.style7_dusk": "Rain dusk",
   "setting.fog.variant.option.style8": "Strange 2.0",
   "setting.fog.style8.name": "Strange 2.0",
   "setting.fog.style8.desc": "The Ambience fog from Strange Visuals 2.0",

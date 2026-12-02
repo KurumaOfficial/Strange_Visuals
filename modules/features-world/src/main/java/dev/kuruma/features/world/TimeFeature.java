@@ -45,6 +45,11 @@ public final class TimeFeature extends Feature {
         STYLE6_SUNSET(12_500), STYLE6_MIDNIGHT(22_000),
         /** Style 8's dawn, morning, sunset and dusk; its noon and midnight are NOON and NIGHT (ADR-0192). */
         STYLE8_DAWN(23_200), STYLE8_MORNING(1_500), STYLE8_SUNSET(12_200), STYLE8_DUSK(13_400),
+        /**
+         * Style 7's dawn and dusk (ADR-0402). Its day, noon and midnight are DAY, NOON and NIGHT, and its night is
+         * MIDNIGHT: the ticks are the ones the earlier presets have, under the names of the other style.
+         */
+        STYLE7_DAWN(23_041), STYLE7_DUSK(12_610),
         /** The computer's clock (ADR-0209): its time of day, moved on every tick. */
         REAL_TIME(-1);
 
