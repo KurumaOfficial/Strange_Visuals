@@ -76,9 +76,12 @@ public final class TimeFeature extends Feature {
         VANILLA, FAST, QUALITY
     }
 
-    /** What the shader weather shows (ADR-0369): the weather the client shows, or a fixed blizzard. */
+    /**
+     * What the shader weather shows (ADR-0369, ADR-0407): the weather the client shows, or a fixed blizzard, Halloween or autumn.
+     */
     enum ShaderMode {
-        SHOWN(OverrideSlots.WeatherSpecial.NONE), BLIZZARD(OverrideSlots.WeatherSpecial.BLIZZARD);
+        SHOWN(OverrideSlots.WeatherSpecial.NONE), BLIZZARD(OverrideSlots.WeatherSpecial.BLIZZARD),
+        HALLOWEEN(OverrideSlots.WeatherSpecial.HALLOWEEN), AUTUMN(OverrideSlots.WeatherSpecial.AUTUMN);
 
         private final OverrideSlots.WeatherSpecial special;
 
@@ -109,9 +112,8 @@ public final class TimeFeature extends Feature {
     private final BooleanSetting smooth = settings().bool("smooth", false);
     private final BooleanSetting smoothWeather = settings().when(() -> weather.value() != WeatherPreset.SERVER)
         .bool("smoothweather", false);
-    private final BooleanSetting weatherSoundsOn = settings().when(() -> weather.value() != WeatherPreset.SERVER)
-        .bool("weathersounds", false);
-    private final FloatSetting weatherVolume = settings().when(() -> weather.value() != WeatherPreset.SERVER && weatherSoundsOn.get())
+    private final BooleanSetting weatherSoundsOn = settings().when(this::soundsAvailable).bool("weathersounds", false);
+    private final FloatSetting weatherVolume = settings().when(() -> soundsAvailable() && weatherSoundsOn.get())
         .steppedFloat("weathervolume", 1.0f, 0.1f, 2.0f, 0.1f);
     private final WeatherSounds weatherSounds = new WeatherSounds();
     private final EnumSetting<DownpourLook> downpourLook = settings().enumValue("downpourlook", DownpourLook.class, DownpourLook.VANILLA);
@@ -135,7 +137,32 @@ public final class TimeFeature extends Feature {
         .steppedFloat("shaderweatherfog", 1.0f, 0.0f, 2.0f, 0.1f);
     private final EnumSetting<ShaderDetail> shaderDetail = settings().when(shaderWeather::get)
         .enumValue("shaderweatherdetail", ShaderDetail.class, ShaderDetail.HALF);
-    private final Consumer<Object> shaderListener = value -> applyDownpour();
+    private final BooleanSetting shaderTracks = settings().when(shaderWeather::get).bool("shaderweathertracks", true);
+    private final IntSetting shaderWisps = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.HALLOWEEN)
+        .integer("shaderweatherwisps", 6, 0, 8);
+    private final FloatSetting shaderEmbers = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.HALLOWEEN)
+        .steppedFloat("shaderweatherembers", 1.0f, 0.0f, 2.0f, 0.1f);
+    private final BooleanSetting shaderFoliage = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .bool("shaderweatherfoliage", true);
+    private final BooleanSetting shaderLitter = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .bool("shaderweatherlitter", true);
+    private final BooleanSetting shaderTone = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .bool("shaderweathertone", true);
+    private final FloatSetting shaderLeaves = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .steppedFloat("shaderweatherleaves", 1.0f, 0.0f, 2.0f, 0.1f);
+    private final BooleanSetting shaderShafts = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .bool("shaderweathershafts", true);
+    private final FloatSetting shaderAutumnCover = settings()
+        .when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .steppedFloat("shaderweatherautumncover", 0.55f, 0.0f, 1.0f, 0.05f);
+    private final EnumSetting<OverrideSlots.AutumnRain> shaderAutumnRain = settings()
+        .when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
+        .enumValue("shaderweatherautumnrain", OverrideSlots.AutumnRain.class, OverrideSlots.AutumnRain.INTERMITTENT);
+    private final AutumnRainCycle autumnRain = new AutumnRainCycle(System.nanoTime());
+    private final Consumer<Object> shaderListener = value -> {
+        applyDownpour();
+        applyWeather(weather.value());
+    };
     private final Consumer<DownpourLook> downpourLookListener = value -> applyDownpour();
     private final Consumer<Float> downpourStrengthListener = value -> applyDownpour();
     private final Consumer<Integer> downpourColorListener = value -> applyDownpour();
@@ -190,8 +217,19 @@ public final class TimeFeature extends Feature {
         shaderClouds.addListener(shaderListener);
         shaderFog.addListener(shaderListener);
         shaderDetail.addListener(shaderListener);
+        shaderTracks.addListener(shaderListener);
+        shaderWisps.addListener(shaderListener);
+        shaderEmbers.addListener(shaderListener);
+        shaderFoliage.addListener(shaderListener);
+        shaderLitter.addListener(shaderListener);
+        shaderTone.addListener(shaderListener);
+        shaderLeaves.addListener(shaderListener);
+        shaderShafts.addListener(shaderListener);
+        shaderAutumnCover.addListener(shaderListener);
+        shaderAutumnRain.addListener(shaderListener);
         glide.reset();
         weatherGlide.reset();
+        autumnRain.restart();
         apply();
         applyWeather(weather.value());
         applyDownpour();
@@ -218,6 +256,16 @@ public final class TimeFeature extends Feature {
         shaderClouds.removeListener(shaderListener);
         shaderFog.removeListener(shaderListener);
         shaderDetail.removeListener(shaderListener);
+        shaderTracks.removeListener(shaderListener);
+        shaderWisps.removeListener(shaderListener);
+        shaderEmbers.removeListener(shaderListener);
+        shaderFoliage.removeListener(shaderListener);
+        shaderLitter.removeListener(shaderListener);
+        shaderTone.removeListener(shaderListener);
+        shaderLeaves.removeListener(shaderListener);
+        shaderShafts.removeListener(shaderListener);
+        shaderAutumnCover.removeListener(shaderListener);
+        shaderAutumnRain.removeListener(shaderListener);
         glide.reset();
         weatherGlide.reset();
         weatherLevel = null;
@@ -234,8 +282,40 @@ public final class TimeFeature extends Feature {
         overrides = null;
     }
 
+    /**
+     * Dev only, {@code -Dkuruma.weathermodefile=PATH}: the first word of the file (SHOWN, BLIZZARD, HALLOWEEN or AUTUMN) sets the
+     * shader weather's mode, an optional second (INTERMITTENT, CONTINUOUS, NONE) the autumn's rain, looked at once a second, so that one run of the game can show every mode (ADR-0410). Without the
+     * property nothing is read.
+     */
+    private static final java.nio.file.Path MODE_FILE = System.getProperty("kuruma.weathermodefile") == null ? null
+        : java.nio.file.Path.of(System.getProperty("kuruma.weathermodefile"));
+    private int modeFileIn;
+
+    private void readModeFile() {
+        if (MODE_FILE == null || --modeFileIn > 0) {
+            return;
+        }
+        modeFileIn = 20;
+        try {
+            String[] words = java.nio.file.Files.readString(MODE_FILE).trim().split("\\s+");
+            ShaderMode wanted = ShaderMode.valueOf(words[0]);
+            if (wanted != shaderMode.value()) {
+                shaderMode.set(wanted);
+            }
+            if (words.length > 1) {
+                OverrideSlots.AutumnRain rain = OverrideSlots.AutumnRain.valueOf(words[1]);
+                if (rain != shaderAutumnRain.value()) {
+                    shaderAutumnRain.set(rain);
+                }
+            }
+        } catch (java.io.IOException | IllegalArgumentException ignored) {
+            // No file yet, or a word that is no mode: leave things as they are.
+        }
+    }
+
     @Override
     public void onTick(ServiceRegistry services) {
+        readModeFile();
         if (preset.value() == Preset.REAL_TIME) {
             apply();
         }
@@ -246,6 +326,10 @@ public final class TimeFeature extends Feature {
             }
         } else {
             glide.reset();
+        }
+        if (seasonWeather() == autumnRain) {
+            autumnRain.mode(shaderAutumnRain.value());
+            autumnRain.tick();
         }
         stepWeather();
         soundWeather();
@@ -276,6 +360,16 @@ public final class TimeFeature extends Feature {
      */
     private void soundWeather() {
         net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (weatherSoundsOn.get() && overrides != null && shaderWeather.get() && shaderMode.value() != ShaderMode.SHOWN) {
+            // The shader weather's fixed weathers (ADR-0407): each has its own loop; an autumn in rain has the downpour's.
+            WeatherSounds.Kind fixed = switch (shaderMode.value()) {
+                case BLIZZARD -> WeatherSounds.Kind.BLIZZARD;
+                case HALLOWEEN -> WeatherSounds.Kind.HALLOWEEN;
+                default -> autumnRain.precipitation() > AUTUMN_RAIN_SOUND ? WeatherSounds.Kind.DOWNPOUR : WeatherSounds.Kind.AUTUMN;
+            };
+            weatherSounds.tick(minecraft, fixed, weatherVolume.get());
+            return;
+        }
         WeatherPreset preset = weather.value();
         WeatherSounds.Kind kind = !weatherSoundsOn.get() || overrides == null ? null : switch (preset) {
             case RAIN -> WeatherSounds.Kind.DOWNPOUR;
@@ -288,11 +382,38 @@ public final class TimeFeature extends Feature {
         weatherSounds.tick(minecraft, falling > 0.0f ? kind : null, weatherVolume.get() * falling);
     }
 
+    /** How hard it must rain in an autumn for the downpour's recording to replace the autumn's. */
+    private static final float AUTUMN_RAIN_SOUND = 0.15f;
+
+    /** Whether the weather sounds can be asked for: a weather preset, or one of the shader weather's fixed weathers. */
+    private boolean soundsAvailable() {
+        return weather.value() != WeatherPreset.SERVER || shaderWeather.get() && shaderMode.value() != ShaderMode.SHOWN;
+    }
+
+    /**
+     * The weather that Halloween and autumn fix (ADR-0407): Halloween is dry; autumn rains by its schedule or not at all. Null
+     * for the other modes, and when the shader weather is off.
+     */
+    private OverrideSlots.WeatherLevels seasonWeather() {
+        if (!shaderWeather.get()) {
+            return null;
+        }
+        return switch (shaderMode.value()) {
+            case HALLOWEEN -> VisualWeather.CLEAR;
+            case AUTUMN -> shaderAutumnRain.value() == OverrideSlots.AutumnRain.NONE ? VisualWeather.CLEAR : autumnRain;
+            default -> null;
+        };
+    }
+
     private void applyWeather(WeatherPreset preset) {
         if (overrides == null) {
             return;
         }
-        if (preset.weather == null) {
+        OverrideSlots.WeatherLevels fixed = seasonWeather();
+        if (fixed != null) {
+            weatherGlide.reset();
+            overrides.set(OverrideSlots.VISUAL_WEATHER, fixed);
+        } else if (preset.weather == null) {
             weatherGlide.reset();
             overrides.clear(OverrideSlots.VISUAL_WEATHER);
         } else if (smoothWeather.get()) {
@@ -316,7 +437,10 @@ public final class TimeFeature extends Feature {
             overrides.clear(OverrideSlots.DOWNPOUR_LOOK);
             overrides.set(OverrideSlots.SHADER_WEATHER, new OverrideSlots.ShaderWeatherLook(shaderMode.value().special,
                 shaderStrength.get(), shaderWind.get(), shaderPuddles.get(), shaderReflections.get() && shaderPuddles.get(),
-                shaderLens.get(), shaderClouds.get(), shaderFog.get(), shaderDetail.value().detail));
+                shaderLens.get(), shaderClouds.get(), shaderFog.get(), shaderDetail.value().detail,
+                new OverrideSlots.SeasonLook(shaderTracks.get(), shaderWisps.get(), shaderEmbers.get(), shaderFoliage.get(),
+                    shaderLitter.get(), shaderTone.get(), shaderLeaves.get(), shaderShafts.get(), shaderAutumnCover.get(),
+                    shaderAutumnRain.value())));
             return;
         }
         overrides.clear(OverrideSlots.SHADER_WEATHER);
@@ -352,7 +476,7 @@ public final class TimeFeature extends Feature {
     /** Once a tick the smooth weather moves towards the preset, from the new level's after a change. */
     private void stepWeather() {
         WeatherPreset preset = weather.value();
-        if (overrides == null || preset.weather == null || !smoothWeather.get()) {
+        if (overrides == null || preset.weather == null || !smoothWeather.get() || seasonWeather() != null) {
             return;
         }
         var level = clientLevel();

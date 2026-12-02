@@ -18,7 +18,7 @@ import net.minecraft.util.RandomSource;
 final class WeatherSounds {
 
     /** The weather this plays for. */
-    enum Kind { DOWNPOUR, THUNDER, SNOW, HALLOWEEN }
+    enum Kind { DOWNPOUR, THUNDER, SNOW, BLIZZARD, HALLOWEEN, AUTUMN }
 
     /** The one-shot recordings that now and then come over the Halloween loop, and the quiet between them in ticks. */
     private static final String[] ACCENTS = {"weather/bell", "weather/moan", "weather/gust", "weather/leaves"};
@@ -52,7 +52,9 @@ final class WeatherSounds {
             case DOWNPOUR -> outside ? "weather/downpour" : "weather/downpour_inside";
             case THUNDER -> outside ? "weather/storm" : "weather/downpour_inside";
             case SNOW -> outside ? "weather/snow" : null;
+            case BLIZZARD -> outside ? "weather/blizzard" : "weather/blizzard_inside";
             case HALLOWEEN -> outside ? "weather/halloween" : null;
+            case AUTUMN -> outside ? "weather/autumn" : null;
         };
     }
 

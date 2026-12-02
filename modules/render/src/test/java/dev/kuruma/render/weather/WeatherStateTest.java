@@ -108,4 +108,106 @@ class WeatherStateTest {
         assertTrue(state.latticeY[0] < -20.0, "downpour falls");
         assertTrue(state.latticeY[1] > state.latticeY[0], "snow falls slower");
     }
+
+    @Test
+    void halloweenAndAutumnComeInAndGoOutLikeTheOtherWeathers() {
+        WeatherState state = new WeatherState(8);
+        WeatherState.Wanted w = new WeatherState.Wanted();
+        w.spooky = true;
+        run(state, w, 4.0f, 0.05f);
+        assertTrue(state.spooky > 0.95f);
+        assertEquals(0.0f, state.autumn, 1.0e-6f);
+        assertTrue(state.windX != 0.0f || state.windZ != 0.0f, "a breeze");
+        w.spooky = false;
+        w.autumn = true;
+        run(state, w, 6.0f, 0.05f);
+        assertTrue(state.spooky < 0.01f && state.autumn > 0.95f);
+        assertEquals(state.autumn, state.autumnSky(), 1.0e-4f, "a dry autumn has its sky");
+        // The clouds are carried by the wind, modulo twice their pattern's 256 blocks.
+        run(state, w, 600.0f, 0.1f);
+        assertTrue(state.cloudX >= 0.0f && state.cloudX < 512.0f && state.cloudZ >= 0.0f && state.cloudZ < 512.0f);
+        assertTrue(state.cloudX != 0.0f || state.cloudZ != 0.0f);
+    }
+
+    @Test
+    void autumnsSkyGivesWayToRainAndSnow() {
+        WeatherState state = new WeatherState(9);
+        WeatherState.Wanted w = downpour(1.0f, 0.0f, false);
+        w.autumn = true;
+        run(state, w, 6.0f, 0.05f);
+        assertTrue(state.autumn > 0.95f && state.autumnSky() < 0.05f);
+        w.precipitation = 0.0f;
+        run(state, w, 6.0f, 0.05f);
+        assertTrue(state.autumnSky() > 0.95f);
+    }
+
+    @Test
+    void embersRiseAndLeavesFall() {
+        assertTrue(WeatherState.fallSpeed(2, 0.0f) < 0.0f);
+        assertTrue(WeatherState.fallSpeed(3, 0.0f) > 0.0f && WeatherState.fallSpeed(3, 0.0f) < WeatherState.fallSpeed(0, 0.0f));
+        WeatherState state = new WeatherState(10);
+        run(state, downpour(0.0f, 0.0f, false), 2.0f, 0.05f);
+        double ember = state.latticeY[2];
+        double leaf = state.latticeY[3];
+        state.step(1.0f, downpour(0.0f, 0.0f, false), 0, 0);
+        assertEquals(1.0, state.latticeY[2] - ember, 1.0e-6, "embers rise");
+        assertEquals(-1.1, state.latticeY[3] - leaf, 1.0e-6, "leaves fall");
+    }
+
+    @Test
+    void wispsFloatOverTheGroundNearTheCameraFadeInAndOutAndAreFewerWhenFewerAreAsked() {
+        WeatherState state = new WeatherState(12);
+        WeatherState.Wanted w = new WeatherState.Wanted();
+        w.spooky = true;
+        WeatherState.Ground ground = (x, z) -> 64.0;
+        float peak = 0.0f;
+        for (float t = 0; t < 60.0f; t += 0.05f) {
+            state.step(0.05f, w, 0, 0);
+            state.wisps(0.05f, 0.0, 66.0, 0.0, 6, ground);
+            for (int i = 0; i < WeatherState.WISPS; i++) {
+                if (state.wispLight[i] > 0.0f) {
+                    assertTrue(i < 6, "only the asked slots live");
+                    double distance = Math.hypot(state.wispX[i], state.wispZ[i]);
+                    assertTrue(distance < 40.0, "near: " + distance);
+                    assertTrue(state.wispY[i] > 63.5 && state.wispY[i] < 67.5, "about a block over the ground: " + state.wispY[i]);
+                    peak = Math.max(peak, state.wispLight[i]);
+                }
+            }
+        }
+        assertTrue(peak > 0.6f && peak <= 1.0f, "peak " + peak);
+        assertTrue(state.wispCount >= 1 && state.wispCount <= 6);
+        // Asked for none, they fade and go.
+        for (float t = 0; t < 10.0f; t += 0.05f) {
+            state.step(0.05f, w, 0, 0);
+            state.wisps(0.05f, 0.0, 66.0, 0.0, 0, ground);
+        }
+        assertEquals(0, state.wispCount);
+        // Halloween gone: none, whatever is asked.
+        w.spooky = false;
+        for (float t = 0; t < 20.0f; t += 0.05f) {
+            state.step(0.05f, w, 0, 0);
+            state.wisps(0.05f, 0.0, 66.0, 0.0, 8, ground);
+        }
+        assertEquals(0, state.wispCount);
+    }
+
+    @Test
+    void aStepOfWispsAllocatesNothing() {
+        WeatherState state = new WeatherState(13);
+        WeatherState.Wanted w = new WeatherState.Wanted();
+        w.spooky = true;
+        WeatherState.Ground ground = (x, z) -> 64.0;
+        for (int i = 0; i < 4000; i++) {
+            state.step(0.05f, w, 0, 0);
+            state.wisps(0.05f, 0.0, 66.0, 0.0, 8, ground);
+        }
+        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long thread = Thread.currentThread().threadId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 20_000; i++) {
+            state.step(0.05f, w, 0, 0);
+            state.wisps(0.05f, 0.0, 66.0, 0.0, 8, ground);
+        }
+        assertTrue(bean.getThreadAllocatedBytes(thread) - before < 4096);
+    }
 }

@@ -22,6 +22,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.kuruma.api.client.OverrideSlots.SeasonLook;
 import dev.kuruma.api.client.OverrideSlots.ShaderWeatherLook;
 import dev.kuruma.api.client.OverrideSlots.WeatherDetail;
 import dev.kuruma.api.client.OverrideSlots.WeatherLevels;
@@ -41,6 +42,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.biome.Biome;
 import org.joml.Matrix4f;
@@ -134,6 +138,13 @@ public final class ShaderWeather {
     private static ByteBufferBuilder boltBytes;
     private static NoiseAtlas.Lease noise;
     private static FrameDepth.Lease terrain;
+    private static SnowTracks tracks;
+    private static final TrackTextures TRACK_TEXTURES = new TrackTextures();
+    private static float trackSampleIn;
+    private static float mobSampleIn;
+    private static int trackIdle;
+    private static boolean footprints;
+    private static final WeatherState.Ground GROUND = (x, z) -> COLUMNS.topAt(x, z);
     private static long lastNanos = System.nanoTime();
     private static int idle;
     private static int splashNext;
@@ -158,7 +169,8 @@ public final class ShaderWeather {
     /** Whether the weather shows something now (the pass would draw); the hook asks before it spends anything else. */
     static boolean showing() {
         return STATE.downpour > THRESHOLD || STATE.storm > THRESHOLD || STATE.snow > THRESHOLD || STATE.blizzard > THRESHOLD
-            || STATE.wet > THRESHOLD || STATE.cover > THRESHOLD || STATE.flash > THRESHOLD;
+            || STATE.wet > THRESHOLD || STATE.cover > THRESHOLD || STATE.flash > THRESHOLD || STATE.spooky > THRESHOLD
+            || STATE.autumn > THRESHOLD;
     }
 
     /**
@@ -183,9 +195,11 @@ public final class ShaderWeather {
         wanted(level, look, shown, camera);
         STATE.step(seconds, WANTED, camera.x, camera.z);
         ownClouds = look.clouds()
-            && Math.max(STATE.downpour * 0.8f + STATE.storm * 0.2f, STATE.snow * 0.86f + STATE.blizzard * 0.14f) > 0.05f;
+            && Math.max(STATE.downpour * 0.8f + STATE.storm * 0.2f, STATE.snow * 0.86f + STATE.blizzard * 0.14f) > 0.05f
+            || STATE.spooky > 0.05f || STATE.autumnSky() > 0.05f && autumnCover(look.season()) > 0.05f;
         postWanted = false;
         if (!showing()) {
+            footprints = false;
             if (++idle == IDLE_FRAMES) {
                 idleRelease();
             }
@@ -204,7 +218,11 @@ public final class ShaderWeather {
         if (noiseView == null || heights == null) {
             return;
         }
-        boolean surface = STATE.wet > THRESHOLD || STATE.cover > THRESHOLD || STATE.flash > THRESHOLD;
+        SeasonLook season = look.season();
+        footprints(minecraft, level, season, camera, seconds);
+        STATE.wisps(seconds, camera.x, camera.y, camera.z, season.wisps(), GROUND);
+        boolean surface = STATE.wet > THRESHOLD || STATE.cover > THRESHOLD || STATE.flash > THRESHOLD
+            || STATE.autumn > THRESHOLD || STATE.wispCount > 0;
         if (surface && terrain == null) {
             terrain = FrameDepth.request(FrameDepth.Point.TERRAIN);
         } else if (!surface && terrain != null) {
@@ -228,12 +246,14 @@ public final class ShaderWeather {
             case QUARTER -> 4;
         };
         int fogDown = scale * 2;
-        boolean particles = STATE.downpour > THRESHOLD || STATE.snow > THRESHOLD;
-        boolean haze = STATE.blizzard > THRESHOLD;
+        boolean particles = STATE.downpour > THRESHOLD || STATE.snow > THRESHOLD || STATE.spooky > THRESHOLD
+            || STATE.autumn > THRESHOLD;
+        boolean haze = STATE.blizzard > THRESHOLD || STATE.spooky > THRESHOLD || STATE.autumnSky() > THRESHOLD;
         float sunAngle = minecraft.gameRenderer.getMainCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial)
             * Mth.DEG_TO_RAD;
         Sky sky = sky(minecraft, level, partial, sunAngle);
 
+        postSeason(season, sky);
         writeScene(look, viewProjection, camera, sky, indoor, surface, terrainView != null, target.width, target.height);
         writeVolume(volumeParticles, 0, look, camera, sky, scale, fogDown, pixelAngle, indoor);
         writeVolume(volumeFog, 1, look, camera, sky, scale, fogDown, pixelAngle, indoor);
@@ -264,8 +284,8 @@ public final class ShaderWeather {
                 pass.bindTexture("SceneDepth", depth, nearest);
                 pass.bindTexture("TerrainDepth", terrainView != null ? terrainView : depth, nearest);
                 pass.bindTexture("Heights", heights, nearest);
-                pass.bindTexture("Tracks", dummyView, nearest);
-                pass.bindTexture("TrackCoarse", dummyView, nearest);
+                pass.bindTexture("Tracks", footprints ? TRACK_TEXTURES.fine() : dummyView, nearest);
+                pass.bindTexture("TrackCoarse", footprints ? TRACK_TEXTURES.coarse() : dummyView, nearest);
                 pass.bindTexture("NoiseAtlas", noiseView, NoiseAtlas.sampler());
                 pass.setUniform(SCENE_BLOCK, sceneBuffer);
                 pass.draw(0, 3);
@@ -345,6 +365,11 @@ public final class ShaderWeather {
         post.f("Flash", STATE.flash);
         post.v3("FlashColor", WeatherState.FLASH_COLOR[0], WeatherState.FLASH_COLOR[1], WeatherState.FLASH_COLOR[2]);
         post.f("Lens", lens);
+        post.f("Spooky", STATE.spooky);
+        post.f("AutumnSky", STATE.autumnSky());
+        post.f("AutumnGlow", postGlow);
+        post.f("AutumnLite", 0.0f);
+        post.f("AutumnLight", postLight);
         GpuDevice device = RenderSystem.getDevice();
         CommandEncoder encoder = device.createCommandEncoder();
         encoder.writeToBuffer(postBuffer.slice(), post.bytes());
@@ -368,7 +393,19 @@ public final class ShaderWeather {
         w.strength = look.strength();
         w.wind = look.wind();
         w.blizzard = look.special() == WeatherSpecial.BLIZZARD;
-        if (w.blizzard) {
+        w.spooky = look.special() == WeatherSpecial.HALLOWEEN;
+        w.autumn = look.special() == WeatherSpecial.AUTUMN;
+        if (w.spooky) {
+            // Halloween is dry whatever the level says.
+            w.precipitation = 0.0f;
+            w.thunder = 0.0f;
+            w.snowing = false;
+        } else if (w.autumn) {
+            // Autumn rains by the schedule of the time feature (the shown weather), never by the level's.
+            w.precipitation = shown == null ? 0.0f : shown.precipitation();
+            w.thunder = 0.0f;
+            w.snowing = false;
+        } else if (w.blizzard) {
             w.precipitation = 1.0f;
             w.thunder = 0.0f;
             w.snowing = true;
@@ -397,6 +434,16 @@ public final class ShaderWeather {
         float sunY;
         float daylight;
         float skyLight;
+        /** Halloween's moon: the real one at night, held above the horizon by day. */
+        float moonX;
+        float moonY;
+        float moonZ;
+        /** The warm sun of autumn with the hour in it. */
+        float sunR;
+        float sunG;
+        float sunB;
+        /** How much the sun is up, 0 to 1 (autumn's light by day only). */
+        float sunUp;
     }
 
     private static final Sky SKY = new Sky();
@@ -415,6 +462,18 @@ public final class ShaderWeather {
         SKY.sunY = (float) Math.cos(sunAngle);
         SKY.daylight = Mth.clamp((SKY.sunY + 0.08f) / 0.28f, 0.0f, 1.0f);
         SKY.skyLight = 0.2f + 0.8f * SKY.daylight;
+        float night = Mth.clamp((-SKY.sunY - 0.3f) / 0.15f, 0.0f, 1.0f);
+        float moonY = Math.max(-SKY.sunY, 0.3f);
+        float moonZ = 0.45f * (1.0f - night);
+        float moonLength = (float) Math.sqrt(SKY.sunX * SKY.sunX + moonY * moonY + moonZ * moonZ);
+        SKY.moonX = -SKY.sunX / moonLength;
+        SKY.moonY = moonY / moonLength;
+        SKY.moonZ = moonZ / moonLength;
+        float low = Mth.clamp((SKY.sunY - 0.05f) / 0.45f, 0.0f, 1.0f);
+        SKY.sunUp = Mth.clamp((SKY.sunY + 0.05f) / 0.3f, 0.0f, 1.0f);
+        SKY.sunR = SKY.sunUp;
+        SKY.sunG = SKY.sunUp * (0.62f + 0.26f * low);
+        SKY.sunB = SKY.sunUp * (0.30f + 0.32f * low);
         return SKY;
     }
 
@@ -443,7 +502,29 @@ public final class ShaderWeather {
         b.v3("SkyColor", sky.skyR, sky.skyG, sky.skyB);
         b.v3("FogColor", sky.fogR, sky.fogG, sky.fogB);
         b.v3("SunDir", sky.sunX, sky.sunY, 0.0f);
-        b.v3("MoonDir", -sky.sunX, -sky.sunY, 0.0f);
+        if (STATE.spooky > THRESHOLD) {
+            b.v3("MoonDir", sky.moonX, sky.moonY, sky.moonZ);
+        } else {
+            b.v3("MoonDir", -sky.sunX, -sky.sunY, 0.0f);
+        }
+        SeasonLook season = look.season();
+        b.f("Spooky", STATE.spooky);
+        b.f("Autumn", STATE.autumn);
+        b.f("AutumnSky", STATE.autumnSky());
+        b.f("Foliage", season.foliage() ? 1.0f : 0.0f);
+        b.f("Litter", season.litter() ? 1.0f : 0.0f);
+        b.f("AutumnGlow", season.tone() ? 1.0f : 0.0f);
+        b.v2("AutumnDeck", autumnDeck(camera.x, 0), autumnDeck(camera.z, 1));
+        b.f("AutumnCover", autumnCover(season));
+        b.f("CloudHeight", cloudHeight(camera));
+        b.v3("SunLight", sky.sunR, sky.sunG, sky.sunB);
+        b.i("WispCount", STATE.wispCount);
+        for (int i = 0; i < STATE.wispCount; i++) {
+            b.v4(i, "Wisps", (float) (STATE.wispX[i] - camera.x), (float) (STATE.wispY[i] - camera.y),
+                (float) (STATE.wispZ[i] - camera.z), STATE.wispLight[i]);
+            float[] tint = WeatherState.WISP_TINTS[STATE.wispTint[i]];
+            b.v4(i, "WispTints", tint[0], tint[1], tint[2], 0.0f);
+        }
         b.f("Daylight", sky.daylight);
         b.f("SkyLight", sky.skyLight);
         b.f("Flash", STATE.flash);
@@ -459,10 +540,124 @@ public final class ShaderWeather {
                 (float) (SPLASH_Z[i] - camera.z), age);
         }
         b.v2("Wind", STATE.windX, STATE.windZ);
-        b.f("TrackDepth", 0.12f);
-        b.f("Footprints", 0.0f);
-        b.f("TrackFill", 60.0f);
+        b.f("TrackDepth", trackDepth());
+        b.f("Footprints", footprints ? 1.0f : 0.0f);
+        b.f("TrackFill", SnowTracks.FILL);
+        if (tracks != null) {
+            b.putIVec2(b.offset("TrackMin"), tracks.minTexelX(), tracks.minTexelZ());
+            b.f("TrackClock", tracks.clock());
+        }
         b.f("Masked", masked ? 1.0f : 0.0f);
+    }
+
+    /** The camera in the coordinates of autumn's clouds: blocks over 256 minus what the wind has carried the clouds, modulo 2. */
+    private static float autumnDeck(double position, int axis) {
+        double carried = axis == 0 ? STATE.cloudX : STATE.cloudZ;
+        return (float) mod((position - carried) / 256.0, 2.0);
+    }
+
+    /** How much of the sky autumn's clouds cover: the setting between the rains, all of it in rain. */
+    private static float autumnCover(SeasonLook season) {
+        float set = season.autumnCover();
+        return set + (1.0f - set) * Math.max(STATE.downpour, STATE.storm);
+    }
+
+    /** The plane autumn's clouds lie in, in blocks above the camera: the level of the game's own clouds (192). */
+    private static float cloudHeight(Vector3d camera) {
+        return (float) Math.max(40.0, 192.0 - camera.y);
+    }
+
+    /** How deep a foot presses in: the thickness of the lying snow, more of it as more has fallen. */
+    private static float trackDepth() {
+        float t = Mth.clamp((STATE.cover - 0.15f) / 0.85f, 0.0f, 1.0f);
+        return 0.04f + 0.10f * t * t * (3.0f - 2.0f * t);
+    }
+
+    // ---------------------------------------------------------------- footprints
+
+    /**
+     * Keeps the footprints (ADR-0407): while snow lies and the setting is on, the snowfall clock runs, the window follows the
+     * camera, and every 0.05 s the players, and every 0.25 s the mobs near by, leave prints where their feet press the snow.
+     * No snow, or the setting off: nothing is made, and what was made is given back after a few seconds.
+     */
+    private static void footprints(Minecraft minecraft, ClientLevel level, SeasonLook season, Vector3d camera, float seconds) {
+        boolean wanted = season.tracks() && STATE.cover > 0.1f;
+        if (!wanted) {
+            footprints = false;
+            if (tracks != null && ++trackIdle >= IDLE_FRAMES) {
+                releaseTracks();
+            }
+            return;
+        }
+        trackIdle = 0;
+        if (tracks == null) {
+            tracks = new SnowTracks();
+            trackSampleIn = 0.0f;
+            mobSampleIn = 0.0f;
+        }
+        tracks.advance(seconds, STATE.snow);
+        tracks.moveTo((int) Math.floor(camera.x), (int) Math.floor(camera.z));
+        trackSampleIn -= seconds;
+        if (trackSampleIn <= 0.0f) {
+            trackSampleIn = 0.05f;
+            mobSampleIn -= 0.05f;
+            boolean mobs = mobSampleIn <= 0.0f;
+            if (mobs) {
+                mobSampleIn = 0.25f;
+            }
+            tracks.beginPass();
+            for (int i = 0, n = level.players().size(); i < n; i++) {
+                walk(level.players().get(i), camera);
+            }
+            if (mobs) {
+                for (Entity entity : level.entitiesForRendering()) {
+                    if (entity instanceof LivingEntity && !(entity instanceof Player)) {
+                        walk(entity, camera);
+                    }
+                }
+            }
+            tracks.endPass();
+        }
+        if (tracks.live()) {
+            TRACK_TEXTURES.upload(tracks);
+            footprints = TRACK_TEXTURES.made();
+        } else {
+            footprints = false;
+        }
+    }
+
+    /** One look at an entity: does it stand on lying snow, on the top of a column the map knows. */
+    private static void walk(Entity entity, Vector3d camera) {
+        double dx = entity.getX() - camera.x;
+        double dz = entity.getZ() - camera.z;
+        if (dx * dx + dz * dz > 34.0 * 34.0) {
+            return;
+        }
+        boolean pressing = entity.onGround() && !entity.isPassenger() && !entity.isInWater() && !entity.isSpectator();
+        if (pressing) {
+            int bx = (int) Math.floor(entity.getX());
+            int bz = (int) Math.floor(entity.getZ());
+            double top = COLUMNS.topAt(bx, bz);
+            int flags = COLUMNS.flagsAt(bx, bz);
+            pressing = !Double.isNaN(top) && Math.abs(entity.getY() - top) < 0.6
+                && (flags & (ColumnMap.FLAG_WATER | ColumnMap.FLAG_LAVA | ColumnMap.FLAG_LEAVES)) == 0;
+        }
+        tracks.walker(entity.getId(), entity.getX(), entity.getZ(), entity.getBbWidth(), pressing);
+    }
+
+    private static void releaseTracks() {
+        footprints = false;
+        TRACK_TEXTURES.close();
+        tracks = null;
+    }
+
+    /** The sky of this frame's autumn and tone for the post pass. */
+    private static float postGlow;
+    private static float postLight;
+
+    private static void postSeason(SeasonLook season, Sky sky) {
+        postGlow = season.tone() ? 1.0f : 0.0f;
+        postLight = sky.sunUp * sky.daylight;
     }
 
     private static void camera(Std140Block b, Vector3d camera) {
@@ -510,8 +705,14 @@ public final class ShaderWeather {
             STATE.windZ * 0.45f, 0.014f, 0.05f, 0.0f, 0.55f, 26.0f, STATE.downpour, camera);
         layer(b, 1, 1.2f, 1.2f, 1.2f, 0.30f * look.strength(), STATE.windX * 0.8f, -WeatherState.fallSpeed(1, 0.0f),
             STATE.windZ * 0.8f, 0.028f, 0.07f, 0.3f, 0.9f, 22.0f, STATE.snow, camera);
-        layer(b, 2, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, camera);
-        layer(b, 3, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, camera);
+        SeasonLook season = look.season();
+        float embers = STATE.spooky * (season.embers() > 0.0f ? 1.0f : 0.0f);
+        layer(b, 2, 2.6f, 2.2f, 2.6f, 0.07f * season.embers(), STATE.windX * 0.8f, -WeatherState.fallSpeed(2, 0.0f),
+            STATE.windZ * 0.8f, 0.035f, 0.12f, 0.5f, 1.0f, 30.0f, embers, camera);
+        float rainy = Math.max(STATE.downpour, STATE.storm);
+        float leaves = STATE.autumn * (1.0f - 0.7f * rainy) * (season.leaves() > 0.0f ? 1.0f : 0.0f);
+        layer(b, 3, 2.4f, 2.0f, 2.4f, 0.2f * season.leaves(), STATE.windX * 0.8f, -WeatherState.fallSpeed(3, 0.0f),
+            STATE.windZ * 0.8f, 0.11f, 0.0f, 0.9f, 1.0f, 34.0f, leaves, camera);
         float night = 1.0f - sky.daylight;
         float ambientR = (sky.fogR + sky.skyR) * 0.5f * 1.15f + 0.012f;
         float ambientG = (sky.fogG + sky.skyG) * 0.5f * 1.15f + 0.012f;
@@ -529,7 +730,20 @@ public final class ShaderWeather {
         b.v2("Wind", STATE.windX, STATE.windZ);
         b.v2("Sweep", STATE.sweepX, STATE.sweepZ);
         b.v3("SunDir", sky.sunX, sky.sunY, 0.0f);
-        b.v3("SunLight", 0.0f, 0.0f, 0.0f);
+        b.v3("SunLight", sky.sunR, sky.sunG, sky.sunB);
+        b.f("Spooky", STATE.spooky);
+        b.f("AutumnSky", STATE.autumnSky());
+        b.f("Shafts", season.shafts() ? 1.0f : 0.0f);
+        b.v2("AutumnDeck", autumnDeck(camera.x, 0), autumnDeck(camera.z, 1));
+        b.f("AutumnCover", autumnCover(season));
+        b.f("CloudHeight", cloudHeight(camera));
+        b.i("WispCount", STATE.wispCount);
+        for (int i = 0; i < STATE.wispCount; i++) {
+            b.v4(i, "Wisps", (float) (STATE.wispX[i] - camera.x), (float) (STATE.wispY[i] - camera.y),
+                (float) (STATE.wispZ[i] - camera.z), STATE.wispLight[i]);
+            float[] tint = WeatherState.WISP_TINTS[STATE.wispTint[i]];
+            b.v4(i, "WispTints", tint[0], tint[1], tint[2], 0.0f);
+        }
         b.v3("AirLight", ambientR, ambientG, ambientB);
     }
 
@@ -715,6 +929,7 @@ public final class ShaderWeather {
     /** A while with nothing to show: the column map, the atlas and the snapshot are given back. */
     private static void idleRelease() {
         COLUMNS.close();
+        releaseTracks();
         if (noise != null) {
             noise.close();
             noise = null;

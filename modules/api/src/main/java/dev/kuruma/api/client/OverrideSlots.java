@@ -260,7 +260,38 @@ public final class OverrideSlots {
         /** The weather the client shows: rain, storm or snow by the preset or the level. */
         NONE,
         /** Snow in a gale: white haze, drifting snow along the ground, snow plastered on the windward walls. */
-        BLIZZARD
+        BLIZZARD,
+        /** Halloween (ADR-0407): a blood moon and ragged clouds, ground fog, wisps that light it, embers, a purple and pumpkin tone. */
+        HALLOWEEN,
+        /** Autumn (ADR-0407): gold and red foliage, fallen and falling leaves, clouds with gaps, warm sun with its rays, rain now and then. */
+        AUTUMN
+    }
+
+    /** How often an autumn has rain (ADR-0407): spells of rain between dry ones, rain all the time, or none. */
+    public enum AutumnRain {
+        INTERMITTENT, CONTINUOUS, NONE
+    }
+
+    /**
+     * What the footprints, Halloween and autumn of the shader weather show (ADR-0407).
+     *
+     * @param tracks whether players and mobs leave footprints in lying snow and falling snow fills them
+     * @param wisps how many wisps float over the ground in Halloween, 0 to 8
+     * @param embers how many embers rise in Halloween, 0 to 2 (1 is the standard amount)
+     * @param foliage whether crowns and grass go gold, orange and red in autumn
+     * @param litter whether fallen leaves lie on the ground and the water in autumn
+     * @param tone whether autumn warms the light and shades the faces (clouds' shadows on the ground)
+     * @param leaves how many leaves swirl in the air in autumn, 0 to 2 (1 is the standard amount)
+     * @param shafts whether sun rays stand in the gaps of autumn clouds
+     * @param autumnCover how much of the sky autumn's clouds cover between the rains, 0 to 1
+     * @param autumnRain how often it rains in autumn
+     */
+    public record SeasonLook(boolean tracks, int wisps, float embers, boolean foliage, boolean litter, boolean tone,
+                             float leaves, boolean shafts, float autumnCover, AutumnRain autumnRain) {
+
+        /** Footprints on, no wisps, embers, leaves or autumn effects set. */
+        public static final SeasonLook PLAIN = new SeasonLook(true, 0, 1.0f, true, true, true, 1.0f, true, 0.55f,
+            AutumnRain.INTERMITTENT);
     }
 
     /** How large the volumetric particles are drawn compared with the screen. */
@@ -285,10 +316,11 @@ public final class OverrideSlots {
      * @param clouds whether heavy clouds replace the sky in rain and snow
      * @param fog how thick the haze of the weather is, 0 to 2
      * @param detail the size of the particle buffers
+     * @param season footprints, Halloween and autumn (ADR-0407)
      */
     public record ShaderWeatherLook(WeatherSpecial special, float strength, float wind, boolean puddles,
                                     boolean reflections, boolean lens, boolean clouds, float fog,
-                                    WeatherDetail detail) {
+                                    WeatherDetail detail, SeasonLook season) {
     }
 
     public record WorldTintValue(float red, float green, float blue) {
