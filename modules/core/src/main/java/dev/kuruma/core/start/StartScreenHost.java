@@ -10,6 +10,7 @@ import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.start.StartScreenContext;
 import dev.kuruma.api.start.StartScreenStyle;
 import dev.kuruma.api.start.StartScreens;
+import dev.kuruma.api.start.StartStatus;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,6 +58,7 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     private final Map<String, String> backgrounds = new LinkedHashMap<>();
     private final java.util.Set<String> faulty = new java.util.HashSet<>();
     private final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
+    private final List<Runnable> backgroundListeners = new CopyOnWriteArrayList<>();
     private String selected = VANILLA;
     private String last = "";
     private Runnable changed = () -> { };
@@ -118,6 +120,17 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
                 listener.accept(id);
             } catch (RuntimeException e) {
                 LOGGER.error("Listener failed on start screen change to '{}'", id, e);
+            }
+        }
+        notifyBackground();
+    }
+
+    private void notifyBackground() {
+        for (Runnable listener : backgroundListeners) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                LOGGER.error("Listener failed on start screen background change", e);
             }
         }
     }
@@ -223,6 +236,65 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
                 fault(style, e);
             }
         }
+    }
+
+    @Override
+    public boolean blursBackdrop(Screen screen) {
+        StartScreenStyle style = drawing();
+        return style == null || style.blursBackdrop(screen);
+    }
+
+    @Override
+    public boolean paintsStatus(Screen screen) {
+        StartScreenStyle style = drawing();
+        return style != null && style.paintsStatus(screen);
+    }
+
+    @Override
+    public void renderStatus(GuiGraphics graphics, int width, int height, StartStatus status, float partialTick) {
+        StartScreenStyle style = drawing();
+        if (style != null) {
+            try {
+                style.renderStatus(graphics, width, height, status, partialTick);
+            } catch (RuntimeException e) {
+                fault(style, e);
+            }
+        }
+    }
+
+    @Override
+    public List<SelectOption> backgroundOptions() {
+        StartScreenStyle style = active();
+        return style == null ? List.of() : style.backgroundOptions();
+    }
+
+    @Override
+    public String backgroundId() {
+        StartScreenStyle style = active();
+        if (style == null || style.backgroundOptions().isEmpty()) {
+            return "";
+        }
+        return background(style.id(), style.defaultBackground());
+    }
+
+    @Override
+    public void selectBackground(String id) {
+        StartScreenStyle style = active();
+        if (style == null || style.backgroundOptions().stream().noneMatch(option -> option.id().equals(id))) {
+            LOGGER.warn("Start screen background '{}' is not offered by the chosen style; the choice stays '{}'", id,
+                backgroundId());
+            return;
+        }
+        String before = backgroundId();
+        chooseBackground(style.id(), id);
+        if (!id.equals(before)) {
+            notifyBackground();
+        }
+    }
+
+    @Override
+    public void addBackgroundListener(Runnable listener) {
+        backgroundListeners.add(Objects.requireNonNull(listener, "listener"));
     }
 
     @Override

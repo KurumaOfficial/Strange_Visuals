@@ -57,20 +57,29 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Custom Screens: главное меню | `menu-screens`, пакет `style8`: фон `menu_background.fsh` (Cosmos), знак, название, слоган, ряды, карточка игрока | [ADR-0220](../ADR/0220-style8-start-screens.md) |
 | Custom Screens: пауза | ванильная пауза без кнопок «Отзыв» и «Нашли ошибку» (`PauseScreenMixin`) | [ADR-0220](../ADR/0220-style8-start-screens.md) |
 
+### Перенесено (2026-12-02, `agent/strange2-rest`)
+
+| Strange 2.0 | Код Kuruma | Примечание |
+| --- | --- | --- |
+| Custom Screens: экраны загрузки и подключения | `menu-screens/style8` `Style8Status`, миксины `ConnectScreenStatusMixin`, `ProgressScreenStatusMixin`, `LevelLoadingScreenStatusMixin`; кнопка «Отмена» остаётся игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
+| Custom Screens: настройки, список серверов, пауза над миром | фон `Style8Backdrop` за всеми меню вне мира, стекло с акцентом над миром у паузы и настроек; список серверов — ванильный на фоне стиля | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
+| Режимы фона меню | общая настройка `theme.startscreenbackground`: 15 шейдеров, картинка игрока (`config/kuruma/menu_backgrounds`), панорама игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
+| Shaders: дождь Fast / Quality | вариант `downpourlook` функции `time` (+ `downpourstrength`, `downpourcolor`): капли `Style8Downpour` и мокрая земля `Style8WetPass` на шейдере эталона побайтно | [ADR-0290](../ADR/0290-style8-rain.md) |
+
 ### Перенесено частично
 
 | Strange 2.0 | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | ClickGUI | Classic и Beta (`gui-style3`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`); Corner Rounding 0–10 (5) и переключатели Colour Watermark/Hotbar/Potions/Keybinds — группа `theme.style8surfaces`, читают HUD `style8`, `style8_classic` и меню Beta ([ADR-0217](../ADR/0217-style8-surfaces.md)) | Accent Colour = общий акцент клиента (`ClientTheme`), отдельной настройки нет. Радиус на уровне ≠ 5 — пропорция к радиусу каждой поверхности, не пиксели трёх конвейеров Strange |
 | Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
-| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions`; главное меню и пауза — выше | свои экраны загрузки, списка серверов и настроек; режимы фона меню (картинка, панорама) |
+| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions`; главное меню, пауза, загрузка, подключение, фон — выше | сетка карточек списка серверов (свой экран эталона, 1147 строк; список остаётся ванильным на фоне стиля), шесть наборов панорам эталона (≈ 42 МБ) |
 
 ### Нет в Kuruma
 
 | Strange 2.0 | Что нужно | База для переноса |
 | --- | --- | --- |
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
-| Shaders | 11 небес — выше | дождь Fast/Quality (не сверялся) |
+| Shaders | 11 небес и дождь Fast/Quality — выше | подкраска брызг дождя (`RainSplashParticle`) |
 
 Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)
 вне объёма.

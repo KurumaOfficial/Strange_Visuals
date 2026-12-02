@@ -91,6 +91,10 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     /** The main and pause menus: vanilla's or an installed start screen style (ADR-0170). */
     private final DynamicSelectSetting startScreen = settings().unpersisted().when(() -> startScreens != null)
         .dynamicSelect("startscreen", StartScreens.VANILLA, () -> startScreens == null ? List.of() : startScreens.options());
+    /** The background of the chosen start screen style's menus, when the style offers a choice (ADR-0289). */
+    private final DynamicSelectSetting startScreenBackground = settings().unpersisted()
+        .when(() -> startScreens != null && !startScreens.backgroundOptions().isEmpty())
+        .dynamicSelect("startscreenbackground", "default", () -> startScreens == null ? List.of() : startScreens.backgroundOptions());
     private final EnumSetting<DesignPreset> guiDesign = settings()
         .when(() -> styles != null && styles.activeGuiSupportsDesign())
         .enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE);
@@ -237,6 +241,21 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             startScreen.set(startScreens.selectedId());
             startScreen.addListener(startScreens::select);
             startScreens.addListener(startScreen::set);
+            showBackground();
+            startScreenBackground.addListener(id -> {
+                if (!id.isEmpty() && !id.equals(startScreens.backgroundId())) {
+                    startScreens.selectBackground(id);
+                }
+            });
+            startScreens.addBackgroundListener(this::showBackground);
+        }
+    }
+
+    /** Shows the chosen style's background in the setting, when the style offers any. */
+    private void showBackground() {
+        String id = startScreens.backgroundId();
+        if (!id.isEmpty()) {
+            startScreenBackground.set(id);
         }
     }
 

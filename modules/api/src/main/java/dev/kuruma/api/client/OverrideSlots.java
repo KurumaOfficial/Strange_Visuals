@@ -22,6 +22,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<SkyShader> SKY_SHADER = new OverrideSlot<>("sky_shader", SkyShader.class);
     /** The atmosphere pass over the world image, before the hand: sky looks, wet world, volumetric fog (SkyColor). */
     public static final OverrideSlot<AtmosphereValue> ATMOSPHERE = new OverrideSlot<>("atmosphere", AtmosphereValue.class);
+    /** The eighth style's rain (ADR-0290): falling drops in place of vanilla's and a wet, rippling ground. */
+    public static final OverrideSlot<DownpourLook> DOWNPOUR_LOOK = new OverrideSlot<>("downpour_look", DownpourLook.class);
     /**
      * Dropped items lie flat instead of floating and turning, at this scale (ItemPhysics); in the
      * air they spin flat.
@@ -220,6 +222,17 @@ public final class OverrideSlots {
      */
     public record AtmosphereValue(int look, float sky, float wet, float aurora, float clouds, float fog, float fogHeight,
                                   float fogTexture, float fogRays, float fogDistance, int horizon, int zenith) {
+    }
+
+    /**
+     * The eighth style's rain in a downpour (ADR-0290).
+     *
+     * @param quality whether the ground reflects at its fuller quality (more drops, more ripple layers,
+     *     longer reflection rays), else the fast one
+     * @param strength how strongly the ground shows the rain and how bright the drops are, 0.2 to 2
+     * @param color the tint of the ripples and drops, RGB
+     */
+    public record DownpourLook(boolean quality, float strength, int color) {
     }
 
     public record WorldTintValue(float red, float green, float blue) {

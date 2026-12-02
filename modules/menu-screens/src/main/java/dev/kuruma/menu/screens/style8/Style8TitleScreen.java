@@ -11,7 +11,6 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
 import dev.kuruma.render.HsvColor;
-import dev.kuruma.render.Style8MenuBackground;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -174,7 +173,7 @@ final class Style8TitleScreen extends Screen {
             }
             return;
         }
-        Style8MenuBackground.draw(visible, Style8MenuBackground.COSMOS, 1.0f, 0.35f, 1.0f, theme.accent() & 0xFFFFFF);
+        Style8Backdrop.picture(graphics, width, height, visible);
         Draw.gradientRect(graphics, 0, 0, width, height, 0, 0x00000000, 0x00000000, 0x66020403, 0x66020403);
         drawMark(graphics, visible);
         drawBrand(graphics, visible);

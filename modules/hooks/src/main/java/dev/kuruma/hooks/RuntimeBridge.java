@@ -75,6 +75,32 @@ public final class RuntimeBridge {
         services.require(dev.kuruma.api.client.WorldRender.class).render(pose, buffers,
             camera.position(), frustum,
             minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        OverrideSlots.DownpourLook rain = overrides.get(OverrideSlots.DOWNPOUR_LOOK);
+        if (rain != null && minecraft.level != null) {
+            dev.kuruma.render.Style8Downpour.draw(pose, buffers, camera.position(), rain, rainLevel(minecraft.level));
+        }
+    }
+
+    /**
+     * How hard it pours as the player sees it: the local weather chosen, else the level's own; 0 to 1. Zero while
+     * the chosen weather is snow: the eighth style's rain is rain, snow stays vanilla's.
+     */
+    private static float rainLevel(net.minecraft.client.multiplayer.ClientLevel level) {
+        OverrideSlots.WeatherLevels weather = VisualWeatherEnvironment.active(level);
+        if (weather == null) {
+            return level.getRainLevel(1.0F);
+        }
+        return weather.snow() ? 0.0F : weather.precipitation();
+    }
+
+    /** Whether the eighth style's rain stands in for vanilla's precipitation now (ADR-0290): chosen, and not snow. */
+    public static boolean ownDownpour() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!KurumaRuntime.isReady() || override(OverrideSlots.DOWNPOUR_LOOK) == null || minecraft.level == null) {
+            return false;
+        }
+        OverrideSlots.WeatherLevels weather = VisualWeatherEnvironment.active(minecraft.level);
+        return weather == null || !weather.snow();
     }
 
     /** Adds death effect models to the current entity pass. */
@@ -994,10 +1020,41 @@ public final class RuntimeBridge {
             sunDegrees * net.minecraft.util.Mth.DEG_TO_RAD);
     }
 
+    private static final Matrix4f DOWNPOUR_VIEW_PROJECTION = new Matrix4f();
+    private static final org.joml.Vector3d DOWNPOUR_CAMERA = new org.joml.Vector3d();
+    private static final org.joml.Vector3d DOWNPOUR_PLAYER = new org.joml.Vector3d();
+
+    /**
+     * Draws the eighth style's wet ground over the world image when rain is chosen (ADR-0290): only under
+     * an overworld sky, and not while the effect limits skip screen filters.
+     */
+    private static void drawDownpour() {
+        OverrideSlots.DownpourLook rain = override(OverrideSlots.DOWNPOUR_LOOK);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (rain == null || minecraft.level == null) {
+            dev.kuruma.render.Style8WetPass.release();
+            return;
+        }
+        var limits = override(OverrideSlots.EFFECT_LIMITS);
+        if ((limits != null && limits.skipScreenFilters())
+            || minecraft.level.dimensionType().skybox() != net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD
+            || !KurumaRuntime.services().require(dev.kuruma.api.client.WorldProjection.class)
+                .lastFrame(DOWNPOUR_VIEW_PROJECTION, DOWNPOUR_CAMERA)) {
+            return;
+        }
+        var player = minecraft.player;
+        if (player != null) {
+            DOWNPOUR_PLAYER.set(player.getX(), player.getY(), player.getZ());
+        }
+        dev.kuruma.render.Style8WetPass.apply(rain, rainLevel(minecraft.level), DOWNPOUR_VIEW_PROJECTION, DOWNPOUR_CAMERA,
+            player == null ? null : DOWNPOUR_PLAYER, player != null && player.onGround());
+    }
+
     /** Vanilla is about to draw the first-person hand (ADR-0020). */
     public static void beforeHand() {
         if (KurumaRuntime.isReady()) {
             drawAtmosphere();
+            drawDownpour();
             dev.kuruma.render.PlayerBoneEffect.worldFrame(false);
             var outline = override(OverrideSlots.PLAYER_OUTLINES);
             dev.kuruma.render.PlayerOutlineEffect.composite(outline == null ? null : outline.look());

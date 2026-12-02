@@ -46,7 +46,9 @@ abstract class WeatherEffectRendererMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void kuruma$precipitation(MultiBufferSource buffers, Vec3 camera, WeatherRenderState state, CallbackInfo callbackInfo) {
-        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.PRECIPITATION)) {
+        // The eighth style's rain draws its own drops (ADR-0290).
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.PRECIPITATION)
+            || RuntimeBridge.ownDownpour()) {
             callbackInfo.cancel();
         }
     }

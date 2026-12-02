@@ -126,6 +126,8 @@
   "setting.theme.clientname.desc": "Имя в меню и на водяном знаке",
   "setting.theme.startscreen.name": "Стартовые экраны",
   "setting.theme.startscreen.desc": "Главное меню, меню паузы и вопрос перед выходом: ванильные или в стиле",
+  "setting.theme.startscreenbackground.name": "Фон меню",
+  "setting.theme.startscreenbackground.desc": "Картина за меню выбранного стиля: шейдер, ваша картинка или панорама игры",
   "setting.theme.guidesign.name": "Дизайн меню",
   "setting.theme.guidesign.desc": "Панели, шрифты и акцент выбранной раскладки меню",
   "setting.theme.guidesign.option.native": "Как в раскладке",
