@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.setting.MultiSelectSetting;
 import java.util.function.Consumer;
@@ -40,7 +41,7 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
     static final int LIMIT = 5;
     static final long DURATION_MILLIS = 3000L;
     private static final long WATCH_MILLIS = 5_000L;
-    private static final double RANGE_SQUARED = 20.0 * 20.0;
+    private static final double RANGE_SQUARED = MarkRange.SQUARED;
     /** Packed full-bright light, as the reference draws. */
     private static final int FULL_BRIGHT = 15728880;
     /** The spirit's tint: 0.85, 0.9, 1.0 of white. */

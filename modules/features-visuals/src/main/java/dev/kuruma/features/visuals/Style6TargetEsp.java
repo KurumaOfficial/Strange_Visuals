@@ -3,6 +3,7 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.TargetRings;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldPipelines;
@@ -35,7 +36,7 @@ import org.joml.Vector3d;
 final class Style6TargetEsp {
 
     /** Farthest a mark shows, squared: the owner's 20 blocks (the reference: 100). */
-    static final double MAX_DISTANCE_SQUARED = 20.0 * 20.0;
+    static final double MAX_DISTANCE_SQUARED = MarkRange.SQUARED;
     /** A fade's length, from wherever it stands. */
     static final double FADE_MILLIS = 500.0;
     /** Points along each ribbon, and the last index. */

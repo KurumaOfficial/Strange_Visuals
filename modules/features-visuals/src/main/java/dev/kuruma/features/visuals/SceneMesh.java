@@ -31,6 +31,14 @@ final class SceneMesh {
         size += floats;
     }
 
+    /**
+     * The array the vertices are kept in, longer than {@link #count()} vertices as a rule: for a draw that copies them at
+     * once ({@code ModelForms.packScratch}) instead of taking a copy of its own every frame. Valid until the next add.
+     */
+    float[] data() {
+        return data;
+    }
+
     /** The vertices so far, in an array of exactly their length. */
     float[] toArray() {
         return Arrays.copyOf(data, size);

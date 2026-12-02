@@ -252,6 +252,39 @@ public final class ModelForms {
         return buffer;
     }
 
+    /**
+     * The first {@code count} vertices of {@code floats} written into {@link #scratchVertices} for a draw made at once
+     * ({@link #drawOnce}), with the bytes {@link #pack} would give: the same memory every call and one bulk copy, so a
+     * frame that rebuilds its model makes no direct buffer and no array (ADR-0323). {@code floats} may be longer than
+     * {@code count} vertices. Valid until the next call of {@link #scratchVertices}; render thread only.
+     */
+    public static ByteBuffer packScratch(Shader shader, float[] floats, int count) {
+        int per = shader.stride() / 4;
+        ByteBuffer buffer = scratchVertices(shader, count);
+        buffer.asFloatBuffer().put(floats, 0, count * per);
+        buffer.position(count * shader.stride());
+        return buffer;
+    }
+
+    /**
+     * As {@link #packScratch}, with the winding of each whole triangle reversed (its second and third vertex swapped),
+     * the bytes {@code pack(shader, reversed(floats, per), count)} give, without the copy of the array.
+     */
+    public static ByteBuffer packScratchReversed(Shader shader, float[] floats, int count) {
+        int per = shader.stride() / 4;
+        ByteBuffer buffer = scratchVertices(shader, count);
+        java.nio.FloatBuffer out = buffer.asFloatBuffer();
+        int triangles = count / 3;
+        for (int t = 0; t < triangles; t++) {
+            int at = t * 3 * per;
+            out.put(floats, at, per).put(floats, at + 2 * per, per).put(floats, at + per, per);
+        }
+        int done = triangles * 3;
+        out.put(floats, done * per, (count - done) * per);
+        buffer.position(count * shader.stride());
+        return buffer;
+    }
+
     /** Vertices kept on the graphics card between frames. */
     public static final class Mesh implements AutoCloseable {
 

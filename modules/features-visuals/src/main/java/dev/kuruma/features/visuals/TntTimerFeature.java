@@ -1,6 +1,7 @@
 package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.anim.Tween;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -34,9 +35,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class TntTimerFeature extends Feature implements WorldRender.Listener, InfoCardView {
 
-    private static final double MAX_RANGE = 20;
+    private static final double MAX_RANGE = MarkRange.BLOCKS;
 
-    private final FloatSetting range = settings().steppedFloat("range", 8f, 2f, 20f, 1f);
+    private final FloatSetting range = settings().steppedFloat("range", 8f, 2f, MarkRange.BLOCKS, 1f);
     private final FloatSetting size = settings().steppedFloat("size", 0.03f, 0.012f, 0.08f, 0.001f);
     private final BooleanSetting card = settings().bool("card", true);
     private final FloatSetting cardScale = settings().when(card::get).steppedFloat("cardscale", 1.0f, 0.8f, 2.0f, 0.1f);

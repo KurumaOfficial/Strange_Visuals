@@ -1,6 +1,7 @@
 package dev.kuruma.api.client;
 
 import java.nio.file.Path;
+import net.minecraft.sounds.SoundSource;
 
 /** The client's sounds. */
 public interface Sounds {
@@ -29,6 +30,32 @@ public interface Sounds {
 
     default void play(String name) {
         play(name, 1, 1);
+    }
+
+    /**
+     * One of the client's sounds ({@code sounds.json} events of the client's namespace) that is not placed in the world: it
+     * comes from no point and does not weaken with distance, in the game's {@code category}, so that category's slider moves it.
+     * The caller settles its own loudness by distance if it wants any. Client thread (ADR-0352).
+     */
+    void playFlat(String event, SoundSource category, float volume, float pitch);
+
+    /** A recording of the client's namespace that loops, not placed in the world, from silence up to {@code volume}. Client thread. */
+    Loop loop(String event, SoundSource category, float volume);
+
+    /** A looping sound that fades in and out by its own ticks. */
+    interface Loop {
+
+        /** The volume it fades to, by a twentieth a tick. */
+        void fadeTo(float volume);
+
+        /** Fades to silence and stops itself. */
+        void fadeOut();
+
+        /** Stops at once. */
+        void stopNow();
+
+        /** Whether it has stopped. */
+        boolean isStopped();
     }
 
     /**

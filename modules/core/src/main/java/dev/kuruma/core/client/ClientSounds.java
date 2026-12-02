@@ -8,11 +8,17 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 
-/** Plays the client's sounds through the world, at the player; its WAV sounds straight to the system. */
+/**
+ * Plays the client's sounds through the world, at the player; those that are not placed in the world (a recording of a scene,
+ * the weather) as {@link #flat} and {@link FadingLoop}, the one place that sets their properties; its WAV sounds straight to the
+ * system.
+ */
 public final class ClientSounds implements Sounds {
 
     private final Overrides overrides;
@@ -73,6 +79,24 @@ public final class ClientSounds implements Sounds {
         }
         minecraft.level.playSound(minecraft.player, minecraft.player.blockPosition(), event(name), SoundSource.BLOCKS,
             volume, pitch);
+    }
+
+    @Override
+    public void playFlat(String event, SoundSource category, float volume, float pitch) {
+        Minecraft.getInstance().getSoundManager().play(flat(event, category, volume, pitch));
+    }
+
+    /** The sound {@link #playFlat} plays: relative, without attenuation, from no point, once. */
+    static SimpleSoundInstance flat(String event, SoundSource category, float volume, float pitch) {
+        return new SimpleSoundInstance(Identifier.fromNamespaceAndPath("kuruma", event), category, volume, pitch,
+            RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+    }
+
+    @Override
+    public Loop loop(String event, SoundSource category, float volume) {
+        FadingLoop loop = new FadingLoop(event, category, volume);
+        Minecraft.getInstance().getSoundManager().play(loop);
+        return loop;
     }
 
     private SoundEvent event(String name) {

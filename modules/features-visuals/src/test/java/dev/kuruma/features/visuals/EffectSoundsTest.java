@@ -23,6 +23,48 @@ final class EffectSoundsTest {
     }
 
     @Test
+    void theSettingsReachTheEffectsAsTheyWereWritten() {
+        EffectSounds sounds = new EffectSounds();
+        assertTrue(sounds.files());
+        sounds.configure(true, 0.5f, EffectSounds.Source.VANILLA);
+        assertTrue(!sounds.files());
+        sounds.configure(false, 1.0f, EffectSounds.Source.FILES);
+        assertTrue(sounds.files());
+    }
+
+    @Test
+    void aFileIsAFlatSoundOfThePlayersCategoryAtTheSettingsVolumeScaledByDistance() {
+        RecordingSounds recorded = new RecordingSounds();
+        EffectSounds sounds = new EffectSounds();
+        sounds.bind(recorded);
+        sounds.configure(true, 0.5f, EffectSounds.Source.FILES);
+        sounds.playFile("kill/prison_open", 1.0f, 1.0f, 0.0);
+        sounds.playFile("kill/shahed_left", 0.8f, 1.1f, 20.0 * 20.0);
+        assertEquals(2, recorded.flats.size());
+        RecordingSounds.Flat near = recorded.flats.get(0);
+        assertEquals("kill/prison_open", near.event());
+        assertEquals(net.minecraft.sounds.SoundSource.PLAYERS, near.category());
+        assertEquals(0.5f, near.volume());
+        assertEquals(1.0f, near.pitch());
+        RecordingSounds.Flat far = recorded.flats.get(1);
+        assertEquals(0.8f * 0.5f * EffectSounds.FAR_GAIN, far.volume(), 1.0e-6f);
+        assertEquals(1.1f, far.pitch());
+    }
+
+    @Test
+    void aFileIsSilentWhenSoundsAreOffOrQuietOrHaveNoService() {
+        RecordingSounds recorded = new RecordingSounds();
+        EffectSounds sounds = new EffectSounds();
+        sounds.playFile("kill/prison_open", 1.0f, 1.0f, 0.0);
+        sounds.bind(recorded);
+        sounds.configure(false, 1.0f, EffectSounds.Source.FILES);
+        sounds.playFile("kill/prison_open", 1.0f, 1.0f, 0.0);
+        sounds.configure(true, 0.0f, EffectSounds.Source.FILES);
+        sounds.playFile("kill/prison_open", 1.0f, 1.0f, 0.0);
+        assertTrue(recorded.flats.isEmpty());
+    }
+
+    @Test
     void theDroneComesFromTheSideTheFileIsNamedFor() {
         // The drone's file for a side is named for where its sound starts: the left file is louder on the left while it comes.
         int left = 0;

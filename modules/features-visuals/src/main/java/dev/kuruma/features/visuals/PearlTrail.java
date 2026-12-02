@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.setting.BooleanSetting;
@@ -17,7 +18,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnder
 /** A short depth-tested star trail emitted at visible positions of the local player's pearls. */
 final class PearlTrail {
 
-    private static final double RANGE = 20.0;
+    static final double RANGE = MarkRange.BLOCKS;
 
     private final GroupSetting group;
     private final BooleanSetting rainbow;

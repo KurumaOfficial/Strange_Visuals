@@ -252,15 +252,15 @@ final class KillSceneEffect {
         if (count == 0) {
             return;
         }
-        float[] vertices = rig.vertices();
-        try (ModelForms.Mesh solid = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON, vertices, count), count);
-             ModelForms.Mesh hull = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON,
-                 ModelForms.reversed(vertices, ModelForms.PRISON_FLOATS), count), count)) {
-            ModelForms.draw(ModelForms.Shader.PRISON, ModelForms.Pass.SOLID, solid, 0, count, null,
-                prisonBlock(scene, 0, camera, pixelAngle, t).get());
-            ModelForms.draw(ModelForms.Shader.PRISON, ModelForms.Pass.OUTLINE, hull, 0, count, null,
-                prisonBlock(scene, 1, camera, pixelAngle, t).get());
-        }
+        // The model is new every frame (the eyes follow the camera), so it is written to the shared scratch and drawn at
+        // once: no mesh made and closed twice a frame, no direct buffer, no copy of the array (ADR-0323).
+        float[] vertices = rig.data();
+        ModelForms.drawOnce(ModelForms.Shader.PRISON, ModelForms.Pass.SOLID,
+            ModelForms.packScratch(ModelForms.Shader.PRISON, vertices, count), count, null,
+            prisonBlock(scene, 0, camera, pixelAngle, t).get());
+        ModelForms.drawOnce(ModelForms.Shader.PRISON, ModelForms.Pass.OUTLINE,
+            ModelForms.packScratchReversed(ModelForms.Shader.PRISON, vertices, count), count, null,
+            prisonBlock(scene, 1, camera, pixelAngle, t).get());
     }
 
     // ---- the drone --------------------------------------------------------------------------------

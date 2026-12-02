@@ -4,6 +4,7 @@ import dev.kuruma.api.client.BodyGlow;
 import dev.kuruma.api.client.ClientEntities;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.PlayerOutlines;
@@ -73,7 +74,7 @@ public final class PlayerOutlinesFeature extends Feature implements PlayerOutlin
             var game = Minecraft.getInstance();
             var player = game.player;
             return player != null && game.getCameraEntity() == player && entity.level() == player.level()
-                && player.distanceToSqr(entity) <= 20 * 20 && !entity.isInvisibleTo(player)
+                && MarkRange.within(player.distanceToSqr(entity)) && !entity.isInvisibleTo(player)
                 && (entity != player ? player.hasLineOfSight(entity) : !game.options.getCameraType().isFirstPerson());
         }
 
@@ -151,12 +152,12 @@ public final class PlayerOutlinesFeature extends Feature implements PlayerOutlin
         }
         var mc = Minecraft.getInstance();
         var self = mc.player;
-        if (self == null || mc.level == null || mc.getCameraEntity() != self || avatar.distanceToCameraSq > 400
-            || avatar.isInvisible || avatar.isInvisibleToPlayer || avatar.isSpectator) {
+        if (self == null || mc.level == null || mc.getCameraEntity() != self
+            || avatar.distanceToCameraSq > MarkRange.SQUARED || avatar.isInvisible || avatar.isInvisibleToPlayer || avatar.isSpectator) {
             return false;
         }
         if (!(mc.level.getEntity(avatar.id) instanceof Player player) || !player.isAlive()
-            || ClientEntities.fakePlayer(player) || self.distanceToSqr(player) > 400) {
+            || ClientEntities.fakePlayer(player) || self.distanceToSqr(player) > MarkRange.SQUARED) {
             return false;
         }
         return (player != self || !mc.options.getCameraType().isFirstPerson()) && (showFriends.get() || !friends.isFriend(player));

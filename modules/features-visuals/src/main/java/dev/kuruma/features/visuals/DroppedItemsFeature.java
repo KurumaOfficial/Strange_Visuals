@@ -1,6 +1,7 @@
 package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -36,7 +37,7 @@ public final class DroppedItemsFeature extends Feature implements WorldRender.Li
     private enum Shape { BOX, CORNERS }
     private enum Caption { TEXT, PLATE }
 
-    private static final double RANGE = 20.0;
+    private static final double RANGE = MarkRange.BLOCKS;
     private static final double CLUSTER_RADIUS_SQUARED = 4.0;
 
     private final EnumSetting<Shape> shape = settings().enumValue("shape", Shape.class, Shape.CORNERS);

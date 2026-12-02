@@ -3,6 +3,7 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldPipelines;
@@ -49,7 +50,7 @@ final class Style5TargetEsp {
     }
 
     /** Farthest a mark shows, squared: the owner's 20 blocks (the reference: 30). */
-    static final double MAX_DISTANCE_SQUARED = 20.0 * 20.0;
+    static final double MAX_DISTANCE_SQUARED = MarkRange.SQUARED;
     /** How long a target the crosshair left stays marked. */
     static final long HOLD_MILLIS = 1000L;
     static final double FADE_MILLIS = 300.0;

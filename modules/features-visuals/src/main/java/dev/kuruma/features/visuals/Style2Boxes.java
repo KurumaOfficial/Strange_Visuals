@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldPipelines;
 import dev.kuruma.render.WorldTexture;
@@ -49,7 +50,7 @@ final class Style2Boxes {
     private static final WorldTexture GLOW = WorldTexture.classpath("/assets/kuruma/textures/targetrender/style2/glow.png");
     private static final long HIT_FADE = 420L;
     /** The reference's Entity ESP limit: boxes only, within 20 blocks. */
-    private static final double LIMITED_RANGE = 20.0;
+    static final double LIMITED_RANGE = MarkRange.BLOCKS;
     private static final int GREEN = 0xFF00FF00;
 
     private final Map<Integer, Long> hits = new HashMap<>();

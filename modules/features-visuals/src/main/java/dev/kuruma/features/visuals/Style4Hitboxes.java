@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldBoxOutline;
 import dev.kuruma.render.WorldPipelines;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 /** A depth-tested recolor of Minecraft's debug boxes, with locally observed hover and impact. */
 final class Style4Hitboxes {
 
-    private static final double RANGE_SQUARED = 20.0 * 20.0;
+    private static final double RANGE_SQUARED = MarkRange.SQUARED;
     private static final float HOVER_MILLIS = 1000f;
     private final List<Entity> visible = new ArrayList<>();
     private final Map<Player, Hover> hovers = new IdentityHashMap<>();

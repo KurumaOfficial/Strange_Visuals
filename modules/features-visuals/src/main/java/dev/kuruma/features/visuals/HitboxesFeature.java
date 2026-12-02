@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.Style2ShaderTheme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.PlayerBones;
@@ -81,7 +82,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final ColorSetting style2Color = settings().in(style2Group).color("style2color", 0xFF83A6E8);
     private final BooleanSetting hitColorize = settings().in(style2Group).bool("hitcolorize", true);
     private final ColorSetting hitColor = settings().in(style2Group).when(hitColorize::get).color("hitcolor", 0xFFFF6E6E);
-    private final dev.kuruma.api.setting.FloatSetting range = settings().in(style2Group).floating("range", 20, 8, 20);
+    private final dev.kuruma.api.setting.FloatSetting range = settings().in(style2Group).floating("range", MarkRange.BLOCKS, 8, MarkRange.BLOCKS);
     private final dev.kuruma.api.setting.FloatSetting glowSize = settings().in(style2Group)
         .when(() -> style2Mode.value() != Style2Boxes.Mode.BOX).floating("glowsize", 1.0f, 0.5f, 2.5f);
     private final Style2Boxes style2Boxes = new Style2Boxes();

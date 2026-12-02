@@ -90,6 +90,56 @@ class ModelFormsScratchTest {
         assertTrue(perFrame <= 64, "heap bytes per frame: " + perFrame);
     }
 
+    @Test
+    void scratchPackIsTheBytesOfPackAndOfPackReversed() {
+        ModelForms.Shader shader = ModelForms.Shader.PRISON;
+        int per = shader.stride() / 4;
+        java.util.Random random = new java.util.Random(7);
+        // 600 whole triangles, a count that is not a multiple of three, and an array longer than the vertices drawn
+        for (int count : new int[] {1800, 1801, 1802, 7, 3, 0}) {
+            float[] floats = new float[(count + 40) * per];
+            for (int i = 0; i < floats.length; i++) {
+                floats[i] = random.nextFloat() * 100.0f - 50.0f;
+            }
+            // The draw used to be given an array of exactly its vertices; the scratch path reads the longer one.
+            float[] exact = java.util.Arrays.copyOf(floats, count * per);
+            ByteBuffer solid = ModelForms.pack(shader, exact, count);
+            ByteBuffer hull = ModelForms.pack(shader, ModelForms.reversed(exact, per), count);
+            solid.flip();
+            hull.flip();
+            ByteBuffer scratchSolid = ModelForms.packScratch(shader, floats, count);
+            assertEquals(count * shader.stride(), scratchSolid.position());
+            scratchSolid.flip();
+            assertEquals(solid, scratchSolid, "solid, " + count);
+            ByteBuffer scratchHull = ModelForms.packScratchReversed(shader, floats, count);
+            assertEquals(count * shader.stride(), scratchHull.position());
+            scratchHull.flip();
+            assertEquals(hull, scratchHull, "reversed, " + count);
+        }
+    }
+
+    @Test
+    void scratchPackMakesNoDirectBufferAndNoGarbageOnceItHasItsSize() {
+        ModelForms.Shader shader = ModelForms.Shader.PRISON;
+        float[] floats = new float[6000 * shader.stride() / 4];
+        for (int i = 0; i < 20_000; i++) {
+            ModelForms.packScratch(shader, floats, 6000);
+            ModelForms.packScratchReversed(shader, floats, 6000);
+        }
+        BufferPoolMXBean pool = direct();
+        long buffers = pool.getCount();
+        long before = allocated();
+        int frames = 2_000;
+        for (int i = 0; i < frames; i++) {
+            ModelForms.packScratch(shader, floats, 6000);
+            ModelForms.packScratchReversed(shader, floats, 6000);
+        }
+        long perFrame = (allocated() - before) / frames;
+        assertTrue(pool.getCount() - buffers < 20, "direct buffers made: " + (pool.getCount() - buffers));
+        // Two views of the buffer and nothing proportional to the 6000 vertices (576 KB each in the old path).
+        assertTrue(perFrame <= 256, "heap bytes per frame: " + perFrame);
+    }
+
     /** What one scanner frame does with its buffers: a vertex run of a model and one uniform block. */
     private static void fillFrame(Matrix4f pose, ModelForms.Shader shader) {
         ByteBuffer vertices = ModelForms.scratchVertices(shader, 1200);
