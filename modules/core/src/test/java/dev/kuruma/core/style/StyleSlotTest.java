@@ -123,4 +123,15 @@ class StyleSlotTest {
         assertEquals(List.of("neon"), heard);
         assertEquals(Optional.of(STYLE1), slot.active());
     }
+
+    @Test
+    void stylesStandInTheOrderOfTheirIdsWhateverTheRegistrationOrder() {
+        for (String id : List.of("style9", "style2_new", "style10", "style5_panel", "style1", "style2", "style5")) {
+            slot.register(new Look(id));
+        }
+        assertEquals(List.of("style1", "style2", "style2_new", "style5", "style5_panel", "style9", "style10"),
+            slot.available().stream().map(Look::id).toList());
+        assertEquals(slot.available().stream().map(Look::id).toList(),
+            slot.options().stream().map(SelectOption::id).toList());
+    }
 }

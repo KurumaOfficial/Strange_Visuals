@@ -60,7 +60,13 @@ public final class StyleSlot<S extends Style> implements StyleSelection<S> {
         if (find(id) != null) {
             throw new IllegalArgumentException("Duplicate " + surface + " style id: " + id);
         }
-        styles.add(style);
+        // Fabric hands the modules over in the order it found them, which differs from run to run; the styles
+        // stand in the order of their ids, so the menu list and the Ctrl+Left/Right walk do not shuffle (ADR-0303).
+        int at = styles.size();
+        while (at > 0 && StyleOrder.compare(styles.get(at - 1).id(), id) > 0) {
+            at--;
+        }
+        styles.add(at, style);
         List<SelectOption> rebuilt = new ArrayList<>(styles.size());
         for (S registered : styles) {
             rebuilt.add(new SelectOption(registered.id(), registered.nameKey()));

@@ -49,7 +49,7 @@ import org.lwjgl.glfw.GLFW;
  * category (a placeholder in its code), here it does nothing; its theme drop-down, promo field and
  * hand-drawn settings rows are the client's own shared widgets here - the themes, friends and
  * configs open from buttons beside the search as a page two panels wide, the HUD editor from the
- * fourth button (every Kuruma layout has them, ADR-0026); Ctrl+Left/Right swaps this layout with
+ * fourth button (every Kuruma layout has them, ADR-0026); Ctrl+Alt+Left/Right swaps this layout with
  * the classic one as the reference does.
  */
 public final class Style2NewMenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
@@ -214,7 +214,7 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
     private float switchHoverEn;
 
     /**
-     * @param ownId the id of this layout, and {@code pairId} the id of the layout Ctrl+Left/Right
+     * @param ownId the id of this layout, and {@code pairId} the id of the layout Ctrl+Alt+Left/Right
      *     swaps it with
      */
     public Style2NewMenuScreen(GuiThemeContext context, MenuPaint paint, String widgetPrefix, String ownId,
@@ -969,7 +969,8 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
         if (event.hasControlDown() && controlKey(key)) {
             return true;
         }
-        return MenuStylePicker.pair(event, context, this, ownId, pairId) || super.keyPressed(event);
+        return MenuStylePicker.pair(event, context, this, ownId, pairId) || MenuStylePicker.key(event, context, this)
+            || super.keyPressed(event);
     }
 
     /** Enter in the search: the first feature found is switched, as the reference. */

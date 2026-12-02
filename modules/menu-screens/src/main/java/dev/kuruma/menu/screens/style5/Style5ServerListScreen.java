@@ -1,6 +1,7 @@
 package dev.kuruma.menu.screens.style5;
 
 import dev.kuruma.api.start.StartScreenContext;
+import dev.kuruma.menu.screens.ServerPolling;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +41,20 @@ final class Style5ServerListScreen extends Style5ListScreen {
     protected void init() {
         vanilla.init(width, height);
         super.init();
+        askPending();
+    }
+
+    /**
+     * The game starts the question to a server from the row it draws, and this screen draws no such rows,
+     * so it asks the servers still in the state {@code INITIAL} itself (ADR-0285, as style 8's list does).
+     */
+    private void askPending() {
+        ServerList list = servers.getServers();
+        List<ServerData> all = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            all.add(list.get(i));
+        }
+        ServerPolling.askPending(servers, minecraft, all);
     }
 
     @Override
@@ -50,6 +65,7 @@ final class Style5ServerListScreen extends Style5ListScreen {
     @Override
     public void tick() {
         super.tick();
+        askPending();
         if (++ticks % 10 == 0) {
             refresh();
         }

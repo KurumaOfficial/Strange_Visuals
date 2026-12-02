@@ -1,0 +1,45 @@
+# Default keys of every function setting (ADR-0287). The test DefaultKeysTest of each features-* module
+# reads this file: every key setting with a default must be listed here with the same key, no key is
+# listed twice, and a key the game itself uses by default must carry a `shares` line with the reason.
+#
+#   kuruma  <GLFW constant>  <feature>.<setting>
+#   vanilla <GLFW constant>  <game action>
+#   shares  <feature>.<setting>  <game action>  <reason>
+#
+# Functions that are switched on by a key (the key of the function itself, not a setting) have no default:
+# they start unbound.
+
+kuruma GLFW_KEY_0 keybind.openmenu
+kuruma GLFW_MOUSE_BUTTON_MIDDLE addfriend.key
+kuruma GLFW_KEY_LEFT_ALT freelook.key
+kuruma GLFW_KEY_C zoom.key
+kuruma GLFW_KEY_B emotes.key
+kuruma GLFW_KEY_X playeranimations.key
+kuruma GLFW_KEY_G graffiti.key
+
+# The game's own defaults that Kuruma's defaults could meet.
+vanilla GLFW_KEY_C saveToolbarActivator
+vanilla GLFW_KEY_X loadToolbarActivator
+vanilla GLFW_KEY_P socialInteractions
+vanilla GLFW_MOUSE_BUTTON_MIDDLE pickItem
+vanilla GLFW_KEY_E inventory
+vanilla GLFW_KEY_Q drop
+vanilla GLFW_KEY_F swapOffhand
+vanilla GLFW_KEY_T chat
+vanilla GLFW_KEY_L advancements
+vanilla GLFW_KEY_TAB playerList
+vanilla GLFW_KEY_SPACE jump
+vanilla GLFW_KEY_LEFT_SHIFT sneak
+vanilla GLFW_KEY_LEFT_CONTROL sprint
+vanilla GLFW_KEY_W forward
+vanilla GLFW_KEY_A left
+vanilla GLFW_KEY_S back
+vanilla GLFW_KEY_D right
+vanilla GLFW_KEY_SLASH command
+vanilla GLFW_KEY_F2 screenshot
+vanilla GLFW_KEY_F5 togglePerspective
+vanilla GLFW_KEY_F11 fullscreen
+
+shares zoom.key saveToolbarActivator the game's action works only together with a digit key in creative; the key is the usual one for zoom
+shares playeranimations.key loadToolbarActivator the game's action works only together with a digit key in creative
+shares addfriend.key pickItem the function acts on a player under the crosshair, which has nothing for the game to pick

@@ -31,7 +31,6 @@ Target ESP Pulse 2.0: режим «Сканер» — светящаяся по�
 
 ## Проверка
 
-`Style6TargetEspTest.scannerStandsAtTheFeetAndTurnsAtTheHead`; игровой кадр —
-`Docs/evidence/2026-11-28/pulse2-features-3/`.
+`Style6TargetEspTest.scannerStandsAtTheFeetAndTurnsAtTheHead`; игровой кадр — `Docs/evidence/2026-12-02/pulse2-rest-2/` (`05_scanner_a.jpg`, `05_scanner_b.jpg`); прежняя ссылка на `2026-11-28/pulse2-features-3` вела в несуществующий каталог (исправлено 2026-12-02).
 
 **Статус проверки (игра, 2026-12-02):** «Сканер» снят в игре (`05_scanner_a/b`; [кадры](../evidence/2026-12-02/pulse2-rest-2/)).

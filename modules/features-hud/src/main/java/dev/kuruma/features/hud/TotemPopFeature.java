@@ -44,7 +44,7 @@ public final class TotemPopFeature extends Feature {
 
     private final FloatSetting size = settings().floating("size", 0.4f, 0.1f, 1);
     private final FloatSetting volume = settings().floating("volume", 1, 0, 1);
-    private final KeyBindSetting fakeKey = settings().keyBind("fakekey", GLFW.GLFW_KEY_P);
+    private final KeyBindSetting fakeKey = settings().keyBind("fakekey", KeyBindSetting.UNBOUND);
     private final BooleanSetting showMessage = settings().bool("showmessage", true);
     private final BooleanSetting inChat = settings().when(showMessage::get).bool("inchat", true);
     private final dev.kuruma.api.setting.EnumSetting<MessageStyle> messageStyle = settings()
