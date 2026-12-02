@@ -111,34 +111,45 @@ public final class HudBox {
         startY = y;
     }
 
+    /** Whether the renderer asked for a first place this frame ({@link #startAt}). */
     public boolean startsAt() {
         return startsAt;
     }
 
+    /** The left edge asked for by {@link #startAt}. */
     public float startLeft() {
         return startX;
     }
 
+    /** The top edge asked for by {@link #startAt}. */
     public float startTop() {
         return startY;
     }
 
+    /** Whether only the vertical place is the renderer's this frame ({@link #pinY}); the horizontal is the user's. */
     public boolean pinnedYOnly() {
         return pinnedYOnly;
     }
 
+    /**
+     * Whether only the horizontal place is the renderer's this frame ({@link #pinX}); the vertical is the user's. Not
+     * the pinned x value, which is {@link #pinnedLeft()}.
+     */
     public boolean pinnedX() {
         return pinnedXOnly;
     }
 
+    /** Whether the whole place is the renderer's this frame ({@link #pin}). */
     public boolean pinned() {
         return pinned;
     }
 
+    /** The left edge the renderer decided, for {@link #pin} and {@link #pinX}. */
     public float pinnedLeft() {
         return pinnedX;
     }
 
+    /** The top edge the renderer decided, for {@link #pin} and {@link #pinY}. Not the flag, which is {@link #pinnedYOnly()}. */
     public float pinnedY() {
         return pinnedY;
     }
@@ -151,6 +162,7 @@ public final class HudBox {
         growsLeft = true;
     }
 
+    /** Whether {@link #growLeftOnRightHalf} was asked this frame. */
     public boolean growsLeft() {
         return growsLeft;
     }
@@ -160,6 +172,7 @@ public final class HudBox {
         fitsHorizontally = true;
     }
 
+    /** Whether {@link #fitHorizontally} was asked this frame. */
     public boolean fitsHorizontally() {
         return fitsHorizontally;
     }
