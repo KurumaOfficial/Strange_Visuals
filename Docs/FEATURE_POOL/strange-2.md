@@ -62,7 +62,8 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Strange 2.0 | Код Kuruma | Примечание |
 | --- | --- | --- |
 | Custom Screens: экраны загрузки и подключения | `menu-screens/style8` `Style8Status`, миксины `ConnectScreenStatusMixin`, `ProgressScreenStatusMixin`, `LevelLoadingScreenStatusMixin`; кнопка «Отмена» остаётся игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
-| Custom Screens: настройки, список серверов, пауза над миром | фон `Style8Backdrop` за всеми меню вне мира, стекло с акцентом над миром у паузы и настроек; список серверов — ванильный на фоне стиля | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
+| Custom Screens: настройки, пауза над миром | фон `Style8Backdrop` за всеми меню вне мира, стекло с акцентом над миром у паузы и настроек | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
+| Custom Screens: список серверов | `Style8ServerListScreen` и `Style8ServerGrid`: сетка карточек 3–4 в ряд, страницы, пинг/игроки/значок/описание из `ServerData` ванильным `ServerStatusPinger`, локальные игры ванильного поиска, правка/удаление/прямое подключение ванильными окнами | [ADR-0292](../ADR/0292-style8-server-list.md) |
 | Режимы фона меню | общая настройка `theme.startscreenbackground`: 15 шейдеров, картинка игрока (`config/kuruma/menu_backgrounds`), панорама игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
 | Shaders: дождь Fast / Quality | вариант `downpourlook` функции `time` (+ `downpourstrength`, `downpourcolor`): капли `Style8Downpour` и мокрая земля `Style8WetPass` на шейдере эталона побайтно | [ADR-0290](../ADR/0290-style8-rain.md) |
 

@@ -928,5 +928,7 @@
   "setting.helditemfade.opacity.name": "Непрозрачность",
   "setting.helditemfade.opacity.desc": "Насколько предмет непрозрачен, в процентах. 0 скрывает, 100 как в игре",
   "setting.helditemfade.allitems.name": "Все предметы",
-  "setting.helditemfade.allitems.desc": "Делать прозрачным любой предмет в руках, а не только тотем бессмертия"
+  "setting.helditemfade.allitems.desc": "Делать прозрачным любой предмет в руках, а не только тотем бессмертия",
+  "setting.helditemfade.popopacity.name": "Непрозрачность всплывающего тотема",
+  "setting.helditemfade.popopacity.desc": "Насколько непрозрачен тотем, всплывающий поверх экрана, в процентах. 0 скрывает, 100 как в игре (по умолчанию)"
 }

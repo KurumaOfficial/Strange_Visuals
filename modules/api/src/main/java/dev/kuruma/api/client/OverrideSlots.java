@@ -143,6 +143,13 @@ public final class OverrideSlots {
     public static final OverrideSlot<HandItemFade> HAND_ITEM_FADE =
         new OverrideSlot<>("hand_item_fade", HandItemFade.class);
 
+    /**
+     * How opaque the totem that pops up over the screen is drawn (HeldItemFade, ADR-0293): asked for the
+     * item the pop-up shows; an item other than the totem of undying is asked as well and may answer one.
+     */
+    public static final OverrideSlot<HandItemFade> TOTEM_POP_FADE =
+        new OverrideSlot<>("totem_pop_fade", HandItemFade.class);
+
     /** How end crystals are drawn (EndCrystal). */
     public static final OverrideSlot<CrystalLook> CRYSTAL_LOOK = new OverrideSlot<>("crystal_look", CrystalLook.class);
 

@@ -12,11 +12,12 @@ import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * Style 8's start screens (ADR-0220, ADR-0289): its main menu on a shader background, the same background
+ * Style 8's start screens (ADR-0220, ADR-0289, ADR-0292): its main menu on a shader background, the same background
  * (the player's choice: a shader, their own picture, the game's panorama) behind every menu outside a world
  * and the connection and loading screens in its look, dark glass over a world for the pause menu and the
  * settings. Its pause menu is vanilla's with the feedback and bug report buttons taken out (a hook in the
  * pause screen, which asks which style is chosen), and it has no leave question of its own, so vanilla's is kept.
+ * The server list is its own grid of cards ({@link Style8ServerListScreen}).
  */
 public final class Style8StartScreens implements StartScreenStyle {
 
@@ -43,6 +44,11 @@ public final class Style8StartScreens implements StartScreenStyle {
     @Override
     public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
         return null;
+    }
+
+    @Override
+    public Screen serverListScreen(StartScreenContext context, Screen vanilla) {
+        return new Style8ServerListScreen(context, vanilla);
     }
 
     // ---- backdrop, status screens, background choice (ADR-0289) ----

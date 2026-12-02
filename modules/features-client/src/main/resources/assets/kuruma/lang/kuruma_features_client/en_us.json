@@ -928,5 +928,7 @@
   "setting.helditemfade.opacity.name": "Opacity",
   "setting.helditemfade.opacity.desc": "How opaque the item is, in percent. 0 hides it, 100 is vanilla",
   "setting.helditemfade.allitems.name": "All items",
-  "setting.helditemfade.allitems.desc": "Fade every item in your hands, not only the Totem of Undying"
+  "setting.helditemfade.allitems.desc": "Fade every item in your hands, not only the Totem of Undying",
+  "setting.helditemfade.popopacity.name": "Totem pop-up opacity",
+  "setting.helditemfade.popopacity.desc": "How opaque the totem that pops up over the screen is, in percent. 0 hides it, 100 is vanilla (the default)"
 }
