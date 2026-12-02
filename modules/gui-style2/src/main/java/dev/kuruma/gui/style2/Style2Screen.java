@@ -711,7 +711,8 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
             search.focus(true);
             return true;
         }
-        return MenuStylePicker.key(event, context, this) || super.keyPressed(event);
+        return MenuStylePicker.pair(event, context, this, Style2GuiTheme.ID, "style2_new")
+            || MenuStylePicker.key(event, context, this) || super.keyPressed(event);
     }
 
     /** The feature card under the pointer in the features list, or {@code null}. */
