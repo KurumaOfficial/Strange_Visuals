@@ -21,9 +21,13 @@ public final class HudElements {
         POTIONS.placedAs("potions_slot_2", 122, 40),
         POTIONS.placedAs("potions_slot_3", 10, 102),
         POTIONS.placedAs("potions_slot_4", 122, 102));
-    /** Placed by its renderer beside the hotbar. */
+    /**
+     * Style 1 and its siblings pin it beside the hotbar and ignore the position; the others draw it where it
+     * is placed, so it starts in the top row after the inventory card (390 + 162) instead of at (0, 0) on the
+     * watermark (ADR-0288).
+     */
     public static final HudElementType<ArmorView> ARMOR =
-        new HudElementType<>("armor", ArmorView.class, 0, 0);
+        new HudElementType<>("armor", ArmorView.class, 570, 10);
     /** Placed by its renderer at the top centre. */
     public static final HudElementType<BossBarsView> BOSS_BARS =
         new HudElementType<>("bossbars", BossBarsView.class, 0, 0);
