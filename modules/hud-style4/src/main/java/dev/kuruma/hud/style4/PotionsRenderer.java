@@ -96,16 +96,13 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
                 across += (CARD_WIDTH + CARD_GAP) * appear(view, row, now);
             }
             Look.size(box, Math.max(across - CARD_GAP, 1), CARD_HEIGHT);
+            place(view, box);
             return;
         }
-        float icon = view.icons().visible() ? 27 : 0;
-        boolean named = view.showNames();
-        float widest = named ? 225 : 120;
+        float widest = view.showNames() ? 225 : 120;
         float rows = 0;
         boolean first = true;
         for (int row = 0; row < count; row++) {
-            float timeBox = Math.max(40, look.width(SIZE, time(view, row)) + 8);
-            widest = Math.max(widest, icon + (named ? look.width(SIZE, label(view, row)) : 0) + 7 + timeBox);
             float shown = appear(view, row, now);
             if (shown > 0.001f) {
                 rows += (first ? 0 : Look.ROW_GAP * shown) + Look.ROW * shown;
@@ -114,6 +111,14 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         }
         width = widest + 20;
         Look.size(box, width, Look.listHeight(Math.max(rows, 26), view.showHeader()));
+        place(view, box);
+    }
+
+    /** The first place of the effects' list (ADR-0348); the separate slots keep their own. */
+    private void place(PotionsView view, HudBox box) {
+        if (view.arrangement() != PotionsView.Arrangement.SEPARATE) {
+            TopRowStart.place(box, TopRowStart.Card.EFFECTS);
+        }
     }
 
     @Override
@@ -155,12 +160,13 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float textY = rowY + (rowHeight - SIZE) * 0.5f;
             int nameColor = !preview && view.coloredEffects()
                 ? (view.beneficial(order[row]) ? GOOD : BAD) : Look.NAME;
-            if (view.showNames()) {
-                look.text(SIZE, label(view, row), x, textY, nameColor, eased);
-            }
             String time = time(view, row);
             float timeWidth = look.width(SIZE, time);
             float timeBox = Math.max(40, timeWidth + 8);
+            if (view.showNames()) {
+                // The card keeps its width (ADR-0348): a long name is cut before the time.
+                look.text(SIZE, look.trim(label(view, row), SIZE, width - 10 - timeBox - 7 - x), x, textY, nameColor, eased);
+            }
             float timeX = width - 10 - timeBox + (timeBox - timeWidth) * 0.5f;
             look.text(SIZE, time, timeX, textY - 1, Look.WHITE, eased * blink(view, row, now));
             if (view.timeBar().on(false)) {

@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
  */
 final class InventoryRenderer implements HudRenderer<InventoryView> {
 
-    private static final float WIDTH = 260;
+    static final float WIDTH = 260;
     private static final float CELL = 24;
     private static final float CELL_GAP = 3;
     private static final float GRID = 3 * CELL + 2 * CELL_GAP;
@@ -30,6 +30,7 @@ final class InventoryRenderer implements HudRenderer<InventoryView> {
     @Override
     public void measure(InventoryView view, HudBox box) {
         Look.size(box, WIDTH, Look.listHeight(GRID, view.showHeader()));
+        TopRowStart.place(box, TopRowStart.Card.INVENTORY);
     }
 
     @Override

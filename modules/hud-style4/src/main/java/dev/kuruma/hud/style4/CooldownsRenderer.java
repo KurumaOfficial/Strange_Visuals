@@ -72,14 +72,10 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             }
         }
         long now = System.currentTimeMillis();
-        float icon = view.icons().visible() ? 27 : 0;
-        boolean named = view.showNames();
-        float widest = named ? 225 : 120;
+        float widest = view.showNames() ? 225 : 120;
         float rows = 0;
         boolean first = true;
         for (int row = 0; row < count; row++) {
-            float timeBox = Math.max(40, look.width(SIZE, time(view, row)) + 8);
-            widest = Math.max(widest, icon + (named ? look.width(SIZE, name(view, row)) : 0) + 7 + timeBox);
             float shown = appear(view, row, now);
             if (shown > 0.001f) {
                 rows += (first ? 0 : Look.ROW_GAP * shown) + Look.ROW * shown;
@@ -88,6 +84,7 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
         }
         width = widest + 20;
         Look.size(box, width, Look.listHeight(Math.max(rows, 26), view.showHeader()));
+        TopRowStart.place(box, TopRowStart.Card.COOLDOWNS);
     }
 
     @Override
@@ -123,12 +120,13 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
                 x += 20 + 7;
             }
             float textY = rowY + (rowHeight - SIZE) * 0.5f;
-            if (view.showNames()) {
-                look.text(SIZE, name(view, row), x, textY, Look.NAME, eased);
-            }
             String time = time(view, row);
             float timeWidth = look.width(SIZE, time);
             float timeBox = Math.max(40, timeWidth + 8);
+            if (view.showNames()) {
+                // The card keeps its width (ADR-0348): a long name is cut before the time.
+                look.text(SIZE, look.trim(name(view, row), SIZE, width - 10 - timeBox - 7 - x), x, textY, Look.NAME, eased);
+            }
             look.text(SIZE, time, width - 10 - timeBox + (timeBox - timeWidth) * 0.5f, textY - 1, Look.WHITE, eased);
             float fill = Math.max(0, Math.min(1, preview ? PREVIEW_FILL[row] : view.progress(order[row])));
             float lineX = x;
