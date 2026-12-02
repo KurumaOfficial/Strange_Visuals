@@ -2,7 +2,6 @@ package dev.kuruma.render;
 
 import com.mojang.blaze3d.buffers.Std140Builder;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -61,7 +60,7 @@ public final class JumpLotusFlowers {
         Vector3f up = new Vector3f(pose.m01(), pose.m11(), pose.m21()).normalize();
         ModelForms.Shader shader = ModelForms.Shader.LOTUS;
         // The ground glow first, then the petals, the heart last.
-        ByteBuffer ground = ModelForms.allocate(shader, 6);
+        ByteBuffer ground = ModelForms.scratchVertices(shader, 6);
         quad(ground, x, y + 0.015f, z, new Vector3f(1.0f, 0.0f, 0.0f), new Vector3f(0.0f, 0.0f, 1.0f), size * 1.25f,
             new Vector3f(0.0f, 1.0f, 0.0f));
         ModelForms.drawOnce(shader, ModelForms.Pass.GLOW, ground, 6, null,
@@ -70,7 +69,7 @@ public final class JumpLotusFlowers {
         for (int count : PETALS) {
             petals += count;
         }
-        ByteBuffer buffer = ModelForms.allocate(shader, petals * SEGMENTS * 6);
+        ByteBuffer buffer = ModelForms.scratchVertices(shader, petals * SEGMENTS * 6);
         int vertices = 0;
         for (int tier = 0; tier < PETALS.length; tier++) {
             float open = bloom(tier, progress);
@@ -83,7 +82,7 @@ public final class JumpLotusFlowers {
         }
         ModelForms.drawOnce(shader, ModelForms.Pass.GLOW, buffer, vertices, null,
             uniforms(rotation, PART_PETALS, progress, seconds, seed, argb));
-        ByteBuffer core = ModelForms.allocate(shader, 6);
+        ByteBuffer core = ModelForms.scratchVertices(shader, 6);
         quad(core, x, y + size * 0.3f, z, right, up, size * 0.5f, new Vector3f(right).cross(up));
         ModelForms.drawOnce(shader, ModelForms.Pass.GLOW, core, 6, null,
             uniforms(rotation, PART_CORE, progress, seconds, seed, argb));
@@ -160,7 +159,7 @@ public final class JumpLotusFlowers {
     }
 
     private static ByteBuffer uniforms(Matrix4f rotation, int part, float progress, float seconds, float seed, int argb) {
-        ByteBuffer buffer = ByteBuffer.allocateDirect(UNIFORM_BYTES).order(ByteOrder.nativeOrder());
+        ByteBuffer buffer = ModelForms.scratchUniforms(UNIFORM_BYTES);
         Std140Builder.intoBuffer(buffer).putMat4f(rotation).putInt(part).putFloat(progress).putFloat(seconds)
             .putFloat(seed).putVec4((argb >> 16 & 0xFF) / 255.0f, (argb >> 8 & 0xFF) / 255.0f, (argb & 0xFF) / 255.0f,
                 (argb >>> 24) / 255.0f);

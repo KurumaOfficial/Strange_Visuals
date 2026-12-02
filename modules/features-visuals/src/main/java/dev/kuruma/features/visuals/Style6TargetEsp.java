@@ -375,8 +375,8 @@ final class Style6TargetEsp {
         float x = (float) (feet.x - eye.x);
         float y = (float) (feet.y - eye.y);
         float z = (float) (feet.z - eye.z);
-        java.nio.ByteBuffer vertices = dev.kuruma.render.ModelForms.allocate(dev.kuruma.render.ModelForms.Shader.SCANNER,
-            body.quads * 6);
+        java.nio.ByteBuffer vertices = dev.kuruma.render.ModelForms.scratchVertices(
+            dev.kuruma.render.ModelForms.Shader.SCANNER, body.quads * 6);
         int[] order = {0, 1, 2, 0, 2, 3};
         for (int q = 0; q < body.quads; q++) {
             for (int c : order) {
@@ -388,7 +388,7 @@ final class Style6TargetEsp {
         float plane = y + height * scannerPhase(mark.phase);
         float scale = height / 1.8f;
         int color = color(frame.look(), entity);
-        java.nio.ByteBuffer uniforms = java.nio.ByteBuffer.allocateDirect(128).order(java.nio.ByteOrder.nativeOrder());
+        java.nio.ByteBuffer uniforms = dev.kuruma.render.ModelForms.scratchUniforms(128);
         com.mojang.blaze3d.buffers.Std140Builder.intoBuffer(uniforms).putMat4f(frame.context().pose().last().pose())
             .putVec4((color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f, shown)
             .putVec4(plane, SCAN_CORE * scale, SCAN_HALO * scale, 1.0f).putVec4(0.0f, 0.0f, 0.0f, 0.0f)
