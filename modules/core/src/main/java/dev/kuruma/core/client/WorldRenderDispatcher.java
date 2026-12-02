@@ -20,6 +20,9 @@ import org.slf4j.LoggerFactory;
  * render types were used, and only those are flushed afterwards, so vanilla's own pending batches
  * keep their order.
  *
+ * <p>With {@link #deferToLate} asked for, the main pass only notes the frame ({@link #hold}) and the late stage draws it
+ * ({@link #renderHeld}); with nothing asked for the path is the one it always was: one flag read per frame.
+ *
  * <p>A listener that fails is no longer called; its feature (the one whose code added it) is turned
  * off on the next tick through {@link FeatureFailures} (ADR-0146). The pose stack is put back to
  * where it was before the listener, and the batches it was writing are ended on their own, so a
@@ -38,6 +41,13 @@ public final class WorldRenderDispatcher implements WorldRender {
     /** The render types the listener being called has asked for this frame. */
     private final Set<RenderType> current = new LinkedHashSet<>();
     private final FeatureFailures failures;
+    /** The features that hold the drawing back to the late stage (ADR-0379); usually none. */
+    private final Set<Object> deferrers = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private boolean deferred;
+    private boolean held;
+    private Vec3 heldCamera;
+    private net.minecraft.client.renderer.culling.Frustum heldFrustum;
+    private float heldPartialTick;
 
     public WorldRenderDispatcher(FeatureFailures failures) {
         this.failures = Objects.requireNonNull(failures, "failures");
@@ -64,6 +74,56 @@ public final class WorldRenderDispatcher implements WorldRender {
                        net.minecraft.client.renderer.culling.Frustum frustum, float partialTick) {
         // The world is drawn once every frame in game, HUD hidden or not: the frame clock lives here.
         dev.kuruma.core.perf.Timings.frame();
+        draw(pose, buffers, camera, frustum, partialTick);
+    }
+
+    @Override
+    public void deferToLate(Object owner, boolean wanted) {
+        Objects.requireNonNull(owner, "owner");
+        if (wanted) {
+            deferrers.add(owner);
+        } else {
+            deferrers.remove(owner);
+            if (deferrers.isEmpty()) {
+                held = false;
+            }
+        }
+        deferred = !deferrers.isEmpty();
+    }
+
+    @Override
+    public boolean deferred() {
+        return deferred;
+    }
+
+    @Override
+    public void hold(Vec3 camera, net.minecraft.client.renderer.culling.Frustum frustum, float partialTick) {
+        dev.kuruma.core.perf.Timings.frame();
+        heldCamera = camera;
+        heldFrustum = frustum;
+        heldPartialTick = partialTick;
+        held = true;
+    }
+
+    @Override
+    public boolean renderHeld(PoseStack pose, MultiBufferSource.BufferSource buffers) {
+        if (!held) {
+            return false;
+        }
+        held = false;
+        draw(pose, buffers, heldCamera, heldFrustum, heldPartialTick);
+        heldFrustum = null;
+        return true;
+    }
+
+    @Override
+    public void dropHeld() {
+        held = false;
+        heldFrustum = null;
+    }
+
+    private void draw(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera,
+                      net.minecraft.client.renderer.culling.Frustum frustum, float partialTick) {
         if (listeners.isEmpty()) {
             return;
         }

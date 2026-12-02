@@ -105,6 +105,7 @@ import dev.kuruma.core.start.StartScreenHost;
 import dev.kuruma.core.style.GuiThemeRegistryImpl;
 import dev.kuruma.core.style.StyleServiceImpl;
 import dev.kuruma.core.style.StylePolicy;
+import dev.kuruma.core.style.StyleVariantLimits;
 import dev.kuruma.core.style.StyleSlot;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -279,6 +280,7 @@ public final class CompositionRoot {
             services.register(GuiThemeRegistry.class, guiThemes);
 
             int providers = registerFeatures(features, modules);
+            StyleVariantLimits.apply(features.all(), policy);
             if (guiStyles.available().isEmpty()) {
                 LOGGER.warn("No GUI style is installed; the menu key does nothing");
             } else {

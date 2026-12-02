@@ -12,6 +12,7 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.render.WorldFogBlur;
+import dev.kuruma.render.frame.DeferredWorld;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,12 @@ public final class FogBlurFeature extends Feature {
     private final FloatSetting distance = settings().when(() -> !dof()).steppedFloat("distance", 50, 0, 200, 10);
     private final BooleanSetting linearSampling = settings().bool("linearsampling", true);
     private final BooleanSetting lateLayers = settings().bool("latelayers", true);
+    /**
+     * Whether the mod's own world drawing (marks, trajectories, damage numbers, outlines, effects) is blurred with the
+     * world. Off by default: it is drawn after the blur and stays sharp (ADR-0379). Only the late blur has a say: the
+     * early one runs before the mod's drawing and leaves it sharp anyway.
+     */
+    private final BooleanSetting blurGeometry = settings().when(lateLayers::get).bool("blurgeometry", false);
     private final BooleanSetting rainbow = settings().when(() -> !dof()).bool("rainbow", false);
     private final ColorSetting color = settings().when(() -> !dof() && !rainbow.get()).color("color", 0x4178AAFF);
     private final FloatSetting rainbowOpacity = settings().when(() -> !dof() && rainbow.get()).steppedFloat("rainbowopacity", 30, 1, 100, 1);
@@ -49,6 +56,7 @@ public final class FogBlurFeature extends Feature {
 
     private final WorldFogBlur renderer = new WorldFogBlur();
     private final WorldRender.DepthEffect lateBlur = this::render;
+    private final WorldRender.DepthEffect sharpDraw = this::drawSharp;
     private ServiceRegistry services;
     private WorldFogBlur.Look look;
     private long retryAt;
@@ -60,6 +68,7 @@ public final class FogBlurFeature extends Feature {
         super("fogblur", FeatureCategory.VISUALS);
         settingList().forEach(setting -> setting.addListener(ignored -> updateLook()));
         lateLayers.addListener(ignored -> place());
+        blurGeometry.addListener(ignored -> place());
     }
 
     @Override
@@ -73,20 +82,40 @@ public final class FogBlurFeature extends Feature {
         place();
     }
 
-    /** Puts the blur where the setting says: in the late stage, or in the main pass. Nothing is held while off. */
+    /**
+     * Puts the blur where the setting says: in the late stage, or in the main pass. Nothing is held while off. In the
+     * late stage the mod's own world drawing waits for the blur and is drawn after it, unless it is to be blurred too.
+     */
     private void place() {
         if (services == null) {
             return;
         }
         Overrides overrides = services.require(Overrides.class);
         LatePasses late = services.require(LatePasses.class);
+        WorldRender world = services.require(WorldRender.class);
         if (lateLayers.get()) {
             overrides.clear(OverrideSlots.FOG_BLUR);
             late.add(LatePasses.Stage.BLUR, lateBlur);
+            keepGeometrySharp(late, world, !blurGeometry.get());
         } else {
             late.remove(lateBlur);
+            keepGeometrySharp(late, world, false);
             overrides.set(OverrideSlots.FOG_BLUR, this::render);
         }
+    }
+
+    private void keepGeometrySharp(LatePasses late, WorldRender world, boolean sharp) {
+        world.deferToLate(this, sharp);
+        if (sharp) {
+            late.add(LatePasses.Stage.AFTER_BLUR, sharpDraw);
+        } else {
+            late.remove(sharpDraw);
+        }
+    }
+
+    /** Draws the world drawing the main pass held back, over the blurred world. */
+    private void drawSharp(RenderTarget target, float far, float yaw, float pitch) {
+        DeferredWorld.instance().draw(services.require(WorldRender.class));
     }
 
     @Override
@@ -101,8 +130,12 @@ public final class FogBlurFeature extends Feature {
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.FOG_BLUR);
         services.require(LatePasses.class).remove(lateBlur);
+        keepGeometrySharp(services.require(LatePasses.class), services.require(WorldRender.class), false);
         this.services = null;
-        Minecraft.getInstance().execute(renderer::close);
+        Minecraft.getInstance().execute(() -> {
+            renderer.close();
+            DeferredWorld.instance().close();
+        });
     }
 
     private void render(RenderTarget target, float far, float yaw, float pitch) {

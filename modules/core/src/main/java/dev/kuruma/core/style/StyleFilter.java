@@ -67,6 +67,26 @@ public final class StyleFilter {
     }
 
     /**
+     * Whether a design that paints in the palette of style {@code styleId} is on offer: the style itself, or a layout
+     * of it, is allowed. {@code style2_new} offers the palette of style 2, though it does not offer the layout
+     * {@code style2} (ADR-0378).
+     */
+    public boolean allowsPalette(String styleId) {
+        if (tokens == null) {
+            return true;
+        }
+        if (allows(styleId)) {
+            return true;
+        }
+        for (String token : tokens) {
+            if (token.startsWith(styleId + "_")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Where {@code id} stands in the list of preference: the index of the first id of the list that covers it;
      * 0 for every style when unrestricted; {@link Integer#MAX_VALUE} when the build does not allow it.
      */

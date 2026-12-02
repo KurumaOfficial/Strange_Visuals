@@ -171,7 +171,7 @@ public final class PauseCosmeticsWidget extends AbstractWidget {
     }
 
     private static <E extends Enum<E>> void cycle(EnumSetting<E> setting) {
-        int next = (setting.value().ordinal() + 1) % setting.options().size();
+        int next = (setting.options().indexOf(setting.value()) + 1) % setting.options().size();
         setting.set(setting.options().get(next));
     }
 

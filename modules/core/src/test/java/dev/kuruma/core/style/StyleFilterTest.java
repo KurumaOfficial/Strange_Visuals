@@ -58,4 +58,16 @@ class StyleFilterTest {
         assertThrows(IllegalArgumentException.class, () -> StyleFilter.only(List.of("")));
         assertThrows(IllegalArgumentException.class, () -> StyleFilter.only(java.util.Arrays.asList("style1", null)));
     }
+
+    @Test
+    void aDesignIsOnOfferWhenItsStyleOrALayoutOfItIsAllowed() {
+        StyleFilter filter = StyleFilter.only(List.of("style3", "style2_new", "style6"));
+        assertTrue(filter.allowsPalette("style3"));
+        assertTrue(filter.allowsPalette("style6"));
+        assertTrue(filter.allowsPalette("style2"), "a layout of style 2 is on offer, so is its palette");
+        assertFalse(filter.allowsPalette("style1"));
+        assertFalse(filter.allowsPalette("style20"), "a longer number is another style");
+        assertTrue(StyleFilter.all().allowsPalette("style9"));
+        assertFalse(StyleFilter.none().allowsPalette("style1"));
+    }
 }

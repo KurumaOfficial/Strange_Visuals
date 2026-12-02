@@ -19,7 +19,12 @@ public interface LatePasses {
         /** Layers that belong to the world and that the blur below blurs with it: volumetric weather, volumetric fire. */
         LAYERS,
         /** The distance blur of the world (Fog Blur, depth of field). */
-        BLUR
+        BLUR,
+        /**
+         * What stays sharp over the blurred world: the mod's own world drawing, which Fog Blur leaves unblurred
+         * unless told to blur it (ADR-0379). Runs after {@link #BLUR}; added passes draw on top of the blurred world.
+         */
+        AFTER_BLUR
     }
 
     /** Adds {@code pass} to {@code stage}; the same pass is not added twice. */

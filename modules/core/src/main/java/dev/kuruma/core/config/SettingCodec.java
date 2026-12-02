@@ -168,9 +168,17 @@ public final class SettingCodec {
         if (!(json instanceof JsonPrimitive primitive) || !primitive.isString()) {
             return Result.REJECTED;
         }
-        E constant = byName(setting.options(), primitive.getAsString());
+        E constant = byName(List.of(setting.enumType().getEnumConstants()), primitive.getAsString());
         if (constant == null) {
             return Result.REJECTED;
+        }
+        if (!setting.isAllowed(constant)) {
+            // An interface style this build does not offer (ADR-0378): never taken from a file, the setting
+            // falls back and the file is rewritten.
+            LOGGER.warn("Config value {} of '{}' is not part of this build; using {}",
+                primitive.getAsString(), setting.nameKey(), setting.fallback());
+            setting.set(setting.fallback());
+            return Result.REPAIRED;
         }
         setting.set(constant);
         return Result.APPLIED;

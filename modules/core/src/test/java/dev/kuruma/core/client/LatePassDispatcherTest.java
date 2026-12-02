@@ -41,6 +41,16 @@ class LatePassDispatcherTest {
     }
 
     @Test
+    void whatStaysSharpRunsAfterTheBlur() {
+        late.add(Stage.AFTER_BLUR, pass("marks"));
+        late.add(Stage.BLUR, pass("blur"));
+        late.add(Stage.LAYERS, pass("weather"));
+        assertTrue(late.wanted(Stage.AFTER_BLUR));
+        late.run(null, 256f, 0f, 0f);
+        assertEquals(List.of("weather", "blur", "marks"), calls);
+    }
+
+    @Test
     void aPassRemovedIsNotCalledAndTheStageEmpties() {
         WorldRender.DepthEffect blur = pass("blur");
         late.add(Stage.BLUR, blur);
