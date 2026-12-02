@@ -6,7 +6,11 @@ Every program, texture and block is made before the clock starts; what is timed 
 chain, the context finished after each run. The context is this machine's software renderer, so the numbers are not a
 graphics card's: they compare two chains on the same context.
 
-    python3 tools/verify/frame_cost_bench.py REFERENCE_SHADER_DIR CLIENT_SHADER_DIR
+    python3 tools/verify/frame_cost_bench.py REFERENCE_SHADER_DIR CLIENT_SHADER_DIR [REFERENCE_CORE_DIR CLIENT_CORE_DIR NOISE_ATLAS BLAST_DIR]
+
+With the four extra arguments it also times the drone blast volume (ADR-0376): the reference's two passes at half resolution over
+the whole screen, the client's at half resolution over the rectangle of the blast's bounds, and the client's at quarter
+resolution, at 1920 x 1080 for several moments of the blast and three cameras.
 """
 import statistics
 import struct
@@ -141,6 +145,85 @@ def reference_chain(ref, color, depth_tex, far, strength, distance, tint):
     return run
 
 
+def shahed_section(reference_core, client_core, noise_path, blast_dir):
+    """Times the blast volume chain (fire pass into a low-resolution target, up pass onto a frame) at 1920 x 1080."""
+    import shahed_volume_lib as vol
+
+    width, height = 1920, 1080
+    progs = vol.programs(CTX, reference_core, client_core)
+    noise = vol.noise_texture(CTX, noise_path)
+    print(f"drone blast volume, {width}x{height}, median of {RUNS} runs (fire pass + up pass, no read-back):")
+    print(f"  {'camera':6s} {'moment':>6s} {'reference half, full screen':>28s} {'client half, rect':>18s} {'client quarter, rect':>21s}  rect % of screen")
+    for camera, (position, target) in (("near", ((2.8, 1.62, -4.6), (0.0, 2.5, 0.0))), ("mid", ((6.0, 1.62, -9.0), (0.0, 3.0, 0.0))),
+                                       ("far", ((13.0, 2.0, -15.0), (0.0, 4.0, 0.0)))):
+        frame = vol.Frame(width, height, position, target)
+        depth_ref = vol.depth_texture(CTX, frame.depth_reversed)
+        depth_new = vol.depth_texture(CTX, frame.depth)
+        for moment in ("0030", "0120", "0300", "0480"):
+            template = vol.load_block(f"{blast_dir}/blast_031_{moment}.bin")
+
+            def chain(which, scale, use_rect):
+                reference = which == "ref"
+                lw, lh = -(-width // scale), -(-height // scale)
+                block = vol.fire_block(template, frame, reference, scale)
+                rect = vol.screen_rect(frame, block, scale) if use_rect else (0, 0, width, height)
+                if rect is None:
+                    return None, 0.0
+                x0, y0, x1, y1 = rect
+                low = CTX.texture((lw, lh), 4, dtype="f4")
+                low_fbo = CTX.framebuffer(color_attachments=[low])
+                low.filter = (moderngl.NEAREST, moderngl.NEAREST)
+                frame_tex = CTX.texture((width, height), 4, dtype="f1")
+                frame_fbo = CTX.framebuffer(color_attachments=[frame_tex])
+                fire = progs["ref_fire" if reference else "fire"]
+                up = progs["ref_up" if reference else "up"]
+                fire_buf = CTX.buffer(block)
+                up_buf = CTX.buffer(vol.up_block(frame, reference, scale))
+                fire["ShahedFire"].binding = 0
+                fire["SceneDepth"].value = 0
+                fire["NoiseAtlas"].value = 1
+                up["ShahedUp"].binding = 1
+                up["Volume"].value = 0
+                up["SceneDepth"].value = 1
+                depth = depth_ref if reference else depth_new
+                fire_vao = CTX.vertex_array(fire, [])
+                up_vao = CTX.vertex_array(up, [])
+
+                def run():
+                    low_fbo.use()
+                    low_fbo.clear(0.0, 0.0, 0.0, 0.0)
+                    CTX.disable(moderngl.BLEND)
+                    low_fbo.scissor = (x0 // scale, y0 // scale, (x1 + scale - 1) // scale - x0 // scale,
+                                       (y1 + scale - 1) // scale - y0 // scale)
+                    fire_buf.bind_to_uniform_block(0)
+                    depth.use(0)
+                    noise.use(1)
+                    fire_vao.render(moderngl.TRIANGLES, vertices=3)
+                    low_fbo.scissor = None
+                    frame_fbo.use()
+                    frame_fbo.scissor = (x0, y0, x1 - x0, y1 - y0)
+                    CTX.enable(moderngl.BLEND)
+                    CTX.blend_func = moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA
+                    up_buf.bind_to_uniform_block(1)
+                    low.use(0)
+                    depth.use(1)
+                    up_vao.render(moderngl.TRIANGLES, vertices=3)
+                    CTX.disable(moderngl.BLEND)
+                    frame_fbo.scissor = None
+
+                return run, (x1 - x0) * (y1 - y0) / (width * height) * 100.0
+
+            ref_run, _ = chain("ref", 2, False)
+            half_run, share = chain("client", 2, True)
+            quarter_run, _ = chain("client", 4, True)
+            if half_run is None:
+                continue
+            print(f"  {camera:6s} {int(moment) / 100:5.2f}s {timed(ref_run):25.1f} ms {timed(half_run):15.1f} ms "
+                  f"{timed(quarter_run):18.1f} ms  {share:5.1f}")
+        depth_ref.release()
+        depth_new.release()
+
+
 def main():
     reference_dir, client_dir = Path(sys.argv[1]), Path(sys.argv[2])
     ref = {}
@@ -185,6 +268,8 @@ void main() {
         CTX.disable(moderngl.DEPTH_TEST)
 
     print(f"  one 32-bit depth snapshot at {W}x{H}, as a full-screen pass (upper bound): {timed(snapshot):.2f} ms")
+    if len(sys.argv) >= 7:
+        shahed_section(*sys.argv[3:7])
 
 
 if __name__ == "__main__":
