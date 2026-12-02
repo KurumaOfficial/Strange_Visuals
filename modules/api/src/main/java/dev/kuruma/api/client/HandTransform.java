@@ -1,9 +1,12 @@
 package dev.kuruma.api.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -111,5 +114,51 @@ public interface HandTransform {
      */
     default int swingDuration(int vanilla, int itemTicks) {
         return (int) (vanilla * swingDuration());
+    }
+
+    /** One first-person hand that a transform may draw itself, with what vanilla would have drawn it with. */
+    interface HandDraw {
+        AbstractClientPlayer player();
+
+        InteractionHand hand();
+
+        /** The side of the screen the hand is on (the main hand's, swapped when the hands are). */
+        HumanoidArm arm();
+
+        ItemStack stack();
+
+        /** Vanilla's swing progress of this hand, 0 when it is not swinging. */
+        float swingProgress();
+
+        /** Vanilla's equip progress of this hand: 0 raised, 1 lowered. */
+        float equipProgress();
+
+        PoseStack pose();
+
+        SubmitNodeCollector collector();
+
+        int light();
+
+        /**
+         * Draws {@link #stack()} at the pose as it stands, through the layers and the fade vanilla's own item
+         * goes through ({@link OverrideSlots#HAND_ITEM_LAYERS}, {@link OverrideSlots#HAND_ITEM_FADE}) and
+         * after {@link HandTransform#itemPose}.
+         */
+        void item(ItemDisplayContext context);
+    }
+
+    /** Whether this transform draws the hands itself this frame ({@link #drawHand}); asked before each hand. */
+    default boolean drawsHands() {
+        return false;
+    }
+
+    /**
+     * Draws the hand and the item in it in place of vanilla's: the transform places and draws both through
+     * {@code draw}. Asked for each hand drawn before vanilla places it, except for a hand holding a map.
+     *
+     * @return {@code true} when the hand was drawn and vanilla's drawing is to be skipped
+     */
+    default boolean drawHand(HandDraw draw) {
+        return false;
     }
 }

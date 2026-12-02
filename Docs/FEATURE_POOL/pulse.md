@@ -109,5 +109,5 @@ TapeMouse.
 пункты из отчёта `pulse2-rest-3` (см. README кадров).
 Остаются (новое или изменённое в 2.0): шейдерная Weather ([ADR-0269](../ADR/0269-style6-shader-weather-decision.md): не делать без
 перестройки кадрового графа), Kill Effect «Тюремное царство» и «Шахед» ([ADR-0267](../ADR/0267-style6-kill-prison-shahed-not-done.md):
-разобраны, не сделаны), Hand Animations ([ADR-0268](../ADR/0268-style6-hand-animations-not-done.md): разобраны, не сделаны).
+разобраны, не сделаны), Hand Animations сделаны режимом «Клипы рук» Hand Tweaks ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md); решение «не делать» [ADR-0268](../ADR/0268-style6-hand-animations-not-done.md) снято; остаток — [ADR-0309](../ADR/0309-hand-clip-actions.md)).
 HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за оформлением HUD.
