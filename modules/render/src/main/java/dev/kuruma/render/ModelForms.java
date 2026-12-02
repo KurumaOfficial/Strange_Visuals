@@ -31,7 +31,7 @@ import org.joml.Vector4f;
 /**
  * Draws the sixth style's effects built from custom triangles with their own shaders (ADR-0240 and
  * after): the kill effects that stand a copy of the dead model in the world (burning, freezing, a
- * black hole), the lotus jump flower and the trail's echo. The triangles are uploaded with their
+ * black hole), the lotus jump flower, the trail's echo and the totem pop's wings and soul. The triangles are uploaded with their
  * extra attributes (pivots, random numbers, tints, normals, face coordinates); the vertex shader moves
  * them from the effect's progress, the fragment shader paints them. Parameters travel in one uniform
  * block per shader, laid out by it. Depth-tested against the world, translucent. Render thread.
@@ -40,6 +40,14 @@ public final class ModelForms {
 
     /** The vertex layouts, made before the shaders that use them. */
     private static final class Formats {
+        // The registration lives here, not in ModelForms: the enum Shader needs these formats while it
+        // initialises, and ModelForms builds an EnumMap of Shader in its own initialiser, so a call back into
+        // ModelForms from here read an enum that was still half made (a crash on first use in the game).
+        private static VertexFormatElement element(int id, int count) {
+            return VertexFormatElement.register(id, 0, VertexFormatElement.Type.FLOAT,
+                VertexFormatElement.Usage.GENERIC, count);
+        }
+
         static final VertexFormatElement PIVOT = element(20, 3);
         static final VertexFormatElement AUX = element(21, 4);
         static final VertexFormatElement EDGE = element(22, 3);
@@ -84,7 +92,9 @@ public final class ModelForms {
         BURN("kill_burn", "KillFormParams", Formats.KILL, true),
         LOTUS("jump_lotus", "LotusParams", Formats.LOTUS, false),
         ECHO("trail_echo", "EchoParams", Formats.ECHO, true),
-        SCANNER("target_scanner", "ScannerParams", Formats.SKIN, true);
+        SCANNER("target_scanner", "ScannerParams", Formats.SKIN, true),
+        PHOENIX("totem_phoenix", "TotemParams", Formats.KILL, false),
+        SOUL("totem_soul", "TotemParams", Formats.KILL, true);
 
         final String file;
         final String block;
@@ -115,11 +125,6 @@ public final class ModelForms {
     private static int paramsSize;
 
     private ModelForms() {
-    }
-
-    private static VertexFormatElement element(int id, int count) {
-        return VertexFormatElement.register(id, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC,
-            count);
     }
 
     /** A native-order buffer for {@code vertices} vertices of {@code shader}. */

@@ -40,4 +40,30 @@ final class GlintFeatureTest {
         assertEquals(0.0f, look.blue());
         assertEquals(GlintFeature.scale(3), look.scale());
     }
+
+    @Test
+    void theShaderLookCarriesTheModeAndPatternByTheirOrderInTheShader() {
+        var look = GlintFeature.shaderLook(0xFF112233, 0xFF445566, GlintFeature.ColorMode.PEARL,
+            GlintFeature.Pattern.PIXELS, 2.0f, 1.5f, 0.8f, true, false);
+        assertEquals(2, look.mode());
+        assertEquals(2, look.pattern());
+        assertEquals(0xFF112233, look.colorA());
+        assertEquals(0xFF445566, look.colorB());
+        assertEquals(true, look.overVanilla());
+        assertEquals(false, look.allGear());
+        assertEquals(0, GlintFeature.ColorMode.STATIC.ordinal());
+        assertEquals(1, GlintFeature.ColorMode.GRADIENT.ordinal());
+        assertEquals(0, GlintFeature.Pattern.SILK.ordinal());
+        assertEquals(1, GlintFeature.Pattern.SNAKE.ordinal());
+    }
+
+    @Test
+    void theShaderLookIsOffByDefaultAndItsSettingsHaveTheirDefaults() {
+        var feature = new GlintFeature();
+        assertEquals(GlintFeature.Look.CLASSIC, ((dev.kuruma.api.setting.EnumSetting<?>) feature.setting("look").orElseThrow()).value());
+        assertEquals(1.0f, ((dev.kuruma.api.setting.FloatSetting) feature.setting("style6speed").orElseThrow()).get());
+        assertEquals(1.0f, ((dev.kuruma.api.setting.FloatSetting) feature.setting("style6scale").orElseThrow()).get());
+        assertEquals(false, ((dev.kuruma.api.setting.BooleanSetting) feature.setting("style6over").orElseThrow()).get());
+        assertEquals(false, ((dev.kuruma.api.setting.BooleanSetting) feature.setting("style6allgear").orElseThrow()).get());
+    }
 }

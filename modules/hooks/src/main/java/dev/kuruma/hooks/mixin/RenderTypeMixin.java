@@ -1,9 +1,14 @@
 package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.render.GlintShader;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
@@ -20,6 +25,32 @@ abstract class RenderTypeMixin {
     @Inject(method = "draw(Lcom/mojang/blaze3d/vertex/MeshData;)V", at = @At("HEAD"))
     private void kuruma$prepareGlint(com.mojang.blaze3d.vertex.MeshData mesh, CallbackInfo callbackInfo) {
         RuntimeBridge.prepareGlint(((RenderType) (Object) this).pipeline());
+        RuntimeBridge.prepareGlintShader((RenderType) (Object) this);
+    }
+
+    /** The glint's own shader replaces vanilla's pipeline in the draw (ADR-0263). */
+    @WrapOperation(method = "draw(Lcom/mojang/blaze3d/vertex/MeshData;)V", at = @At(value = "INVOKE",
+        target = "Lcom/mojang/blaze3d/systems/RenderPass;setPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V"))
+    private void kuruma$glintPipeline(RenderPass pass, RenderPipeline pipeline, Operation<Void> original) {
+        if (RuntimeBridge.glintShaderMode() == 1) {
+            original.call(pass, GlintShader.pipeline());
+            pass.setUniform(GlintShader.BLOCK, RuntimeBridge.glintBlock());
+        } else {
+            original.call(pass, pipeline);
+        }
+    }
+
+    /** With the glint laid over vanilla's, the same quads are drawn a second time with the shader. */
+    @WrapOperation(method = "draw(Lcom/mojang/blaze3d/vertex/MeshData;)V", at = @At(value = "INVOKE",
+        target = "Lcom/mojang/blaze3d/systems/RenderPass;drawIndexed(IIII)V"))
+    private void kuruma$glintOver(RenderPass pass, int baseVertex, int firstIndex, int count, int instances,
+                                  Operation<Void> original) {
+        original.call(pass, baseVertex, firstIndex, count, instances);
+        if (RuntimeBridge.glintShaderMode() == 2) {
+            pass.setPipeline(GlintShader.pipeline());
+            pass.setUniform(GlintShader.BLOCK, RuntimeBridge.glintBlock());
+            pass.drawIndexed(baseVertex, firstIndex, count, instances);
+        }
     }
 
     @ModifyArg(method = "draw(Lcom/mojang/blaze3d/vertex/MeshData;)V", at = @At(value = "INVOKE",

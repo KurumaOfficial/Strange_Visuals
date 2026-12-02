@@ -6,6 +6,7 @@ import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.EnumSetting;
 import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
@@ -21,18 +22,23 @@ import dev.kuruma.features.visuals.particles.Physics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 
 /**
  * The reference's TotemParticles: a totem pop - real, or TotemPop's pretend one - throws this
  * client's particles from the entity's middle in place of vanilla's, a burst and then a stream
- * for a while. Vanilla colouring gives each particle the yellows and greens of the totem's own.
+ * for a while. Vanilla colouring gives each particle the yellows and greens of the totem's own. A 3D
+ * effect can be played with it (ADR-0264): fiery wings or a soul leaving the body.
  */
 public final class TotemParticlesFeature extends Feature implements WorldRender.Listener, TotemPops.Listener {
 
     public enum ColorMode { SYNC, VANILLA, CUSTOM }
 
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
+
+    /** The 3D effect played with the particles. */
+    public enum Form { NONE, PHOENIX, SOUL }
 
     public enum ColorAnimation { WAVE, VERTEX }
 
@@ -68,7 +74,12 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
     private final FloatSetting linkDistance = settings().when(() -> looks.contains(ParticleLook.NETWORK))
         .floating("linkdistance", 1.0f, 0.5f, 2.0f);
 
+    private final EnumSetting<Form> form = settings().enumValue("form", Form.class, Form.NONE);
+    private final ColorSetting formColor = settings().when(() -> form.value() != Form.NONE)
+        .color("formcolor", 0xFFFF7A1E);
+
     private final ParticleSystem style4 = new ParticleSystem();
+    private final TotemFormEffect forms = new TotemFormEffect();
     private final List<Emitter> emitters = new ArrayList<>();
     private WorldRender world;
     private TotemPops pops;
@@ -103,10 +114,15 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
         pops = null;
         style4.clear();
         emitters.clear();
+        forms.clear();
     }
 
     @Override
     public boolean popped(Entity entity) {
+        if (form.value() != Form.NONE) {
+            forms.start(Minecraft.getInstance().level, entity,
+                form.value() == Form.SOUL ? TotemFormEffect.Kind.SOUL : TotemFormEffect.Kind.PHOENIX, formColor.get());
+        }
         emitters.add(new Emitter(entity, duration.get()));
         for (int i = 0; i < count.get(); i++) {
             spawn(entity);
@@ -125,6 +141,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
         }
         emitters.removeIf(emitter -> emitter.ticksLeft <= 0 || emitter.entity.isRemoved());
         style4.tick();
+        forms.tick(Minecraft.getInstance().level);
     }
 
     /** The totem's own colours: a quarter yellowish, the rest green. */
@@ -165,6 +182,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
 
     @Override
     public void render(WorldRender.Context context) {
+        forms.render(context, Minecraft.getInstance().level);
         if (style4.isEmpty()) {
             return;
         }

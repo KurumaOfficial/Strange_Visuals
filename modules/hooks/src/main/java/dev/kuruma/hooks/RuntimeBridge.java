@@ -292,6 +292,50 @@ public final class RuntimeBridge {
         return look == null ? view : Minecraft.getInstance().getTextureManager().getTexture(look.texture()).getTextureView();
     }
 
+    private static int glintShaderMode;
+    private static com.mojang.blaze3d.buffers.GpuBufferSlice glintBlock;
+
+    /**
+     * Before a glint draw opens its render pass: when the glint is drawn by its own shader, writes the
+     * shader's block (an upload, not allowed while a pass is open) and sets the mode: 1 replaces vanilla's
+     * pipeline, 2 is drawn over it, 0 leaves the draw alone.
+     */
+    public static void prepareGlintShader(net.minecraft.client.renderer.rendertype.RenderType type) {
+        glintShaderMode = 0;
+        glintBlock = null;
+        if (type.pipeline() != net.minecraft.client.renderer.RenderPipelines.GLINT) {
+            return;
+        }
+        dev.kuruma.api.client.OverrideSlots.GlintShaderLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT_SHADER);
+        if (look == null) {
+            return;
+        }
+        boolean item = type == net.minecraft.client.renderer.rendertype.RenderTypes.glint()
+            || type == net.minecraft.client.renderer.rendertype.RenderTypes.glintTranslucent();
+        glintBlock = dev.kuruma.render.GlintShader.write(look.colorA(), look.colorB(), look.mode(), look.pattern(),
+            look.speed(), look.scale(), look.brightness(), dev.kuruma.render.GlintShader.texels(item));
+        glintShaderMode = look.overVanilla() ? 2 : 1;
+    }
+
+    /** What {@link #prepareGlintShader} decided for the draw in progress. */
+    public static int glintShaderMode() {
+        return glintShaderMode;
+    }
+
+    /** The shader's block for the draw in progress. */
+    public static com.mojang.blaze3d.buffers.GpuBufferSlice glintBlock() {
+        return glintBlock;
+    }
+
+    /** Whether every piece of gear with durability glints, as the glint shader's look asks. */
+    public static boolean glintsWithoutEnchantments(net.minecraft.world.item.ItemStack stack) {
+        if (!stack.isDamageableItem()) {
+            return false;
+        }
+        dev.kuruma.api.client.OverrideSlots.GlintShaderLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT_SHADER);
+        return look != null && look.allGear();
+    }
+
     /** The glint pattern's scale, multiplied by the Glint spread when one is set. */
     public static float glintScale(float scale) {
         dev.kuruma.api.client.OverrideSlots.GlintLook look = override(dev.kuruma.api.client.OverrideSlots.GLINT);
