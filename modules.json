@@ -35,51 +35,63 @@
     },
     {
       "name": "gui-style1",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style1"]
     },
     {
       "name": "gui-style2",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style2", "style2_new"]
     },
     {
       "name": "gui-style3",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style3"]
     },
     {
       "name": "gui-style4",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style4"]
     },
     {
       "name": "gui-style5",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style5", "style5_panel"]
     },
     {
       "name": "gui-style6",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style6"]
     },
     {
       "name": "gui-style7",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style7"]
     },
     {
       "name": "gui-style9",
-      "kind": "gui-style"
+      "kind": "gui-style",
+      "styles": ["style9"]
     },
     {
       "name": "menu-screens",
-      "kind": "menu-style"
+      "kind": "menu-style",
+      "styles": ["style2", "style5", "style6", "style7", "style8"]
     },
     {
       "name": "hud-style1",
-      "kind": "hud-style"
+      "kind": "hud-style",
+      "styles": ["style1", "style5", "style6", "style7", "style9"]
     },
     {
       "name": "hud-style2",
-      "kind": "hud-style"
+      "kind": "hud-style",
+      "styles": ["style2", "style8", "style8_classic"]
     },
     {
       "name": "hud-style4",
-      "kind": "hud-style"
+      "kind": "hud-style",
+      "styles": ["style4"]
     }
   ]
 }

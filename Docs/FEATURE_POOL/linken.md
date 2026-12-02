@@ -51,7 +51,7 @@
 | `ViewModel` | `HandTweaksFeature`: поза и масштаб по осям, покачивание Punchy | клипы Punchy подключены набором «Клипы рук» ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md), [0325](../ADR/0325-hand-clips-equip-and-moves.md)–[0328](../ADR/0328-hand-clips-in-game-2.md)); `PunchyConfigScreen` и поправки по предметам не перенесены |
 | `HandSwap` | `HandTweaksFeature` (`swaphandkey`, `swapafterattack`) | уведомление о смене руки |
 | `Freelook` | `FreeLookFeature` | выбор «удержание / переключение» |
-| `FogBlur` | `FogBlurFeature`, все восемь настроек | точка при Improved Transparency, облака, осадки, поздние частицы ([ADR-0077](../ADR/0077-linken-fog-blur.md)) |
+| `FogBlur` | `FogBlurFeature`, все девять настроек (с «Поздние слои») | сделано: размытие на позднем проходе после облаков, осадков и частиц, работает при Improved Transparency ([ADR-0359](../ADR/0359-frame-graph-extension.md), [0360](../ADR/0360-fogblur-late-layers.md)); не проверены в игре дождь, снег и частицы ([ADR-0077](../ADR/0077-linken-fog-blur.md)) |
 | `Optimization` | `OptimizationFeature` | уровни Low/Medium/Ultra, отсечение сущностей, предел дальности |
 | `ItemPhysics` | `ItemPhysicsFeature` (`itemscale`) | скорость вращения |
 | `ItemRadius` | `ItemRadiusFeature` | набор Linken: глаз эндера, сахар, незеритовый лом, драконья ловушка, сушёная ламинария, снежок, взрывное зелье с радиусом; цвет на предмет и цвет близости |
@@ -442,9 +442,9 @@ Aurora берёт три фазы акцента из общего `ClientTheme`
 ([ADR-0026](../ADR/0026-style-parity.md)).
 
 1. **Клипы Punchy** подключены режимом «Клипы рук» (ADR-0307–0310, 0325–0328). Остаток: поправки позы по предметам из `tuning_template.json`, пустая ладонь, карты в режиме клипов, питомцы; движение в наборе Punchy отсутствует (клипов нет).
-2. **Поздние слои FogBlur.** Сверить облака, погоду, частицы и композит
-   Improved Transparency. Точка после их отрисовки должна сохранять
-   глубину мира и резкость основной разметки.
+2. **Поздние слои FogBlur.** Сделано в [ADR-0360](../ADR/0360-fogblur-late-layers.md): размытие после
+   облаков, осадков и частиц. Остаток: кадры с дождём, снегом и частицами, Improved Transparency; резкая
+   разметка мода (сейчас размывается вместе с миром, как и раньше).
 
 ## Остаток Linken, 2026-12-02 (ветка `agent/linken-rest`)
 
@@ -460,6 +460,6 @@ Aurora берёт три фазы акцента из общего `ClientTheme`
 | Target ESP Ghosts, Circles, Crystals; дальность 20 блоков | проверены в игре (`C-01`–`C-06`, `A-05`, `A-07`–`A-10`) | ADR-0221 |
 | Эффекты убийства | молния, гроза, ударная волна и вознесение различимы в игре кадрами с первого тика ([0297](../ADR/0297-style5-kill-effects-check.md)) | ADR-0222 |
 | Кнопка «Переподключиться» («Join again») | проверена в игре: потеря связи, затем повторное подключение ([0299](../ADR/0299-style5-loading-reconnect-check.md)); модели косметики — не проверены | ADR-0225, ADR-0224 |
-| FogBlur поздние слои | оценено: нужна перестройка кадрового графа, не делалось | [0223](../ADR/0223-fogblur-late-layers-assessment.md) |
+| FogBlur поздние слои | сделано на позднем проходе ([0359](../ADR/0359-frame-graph-extension.md), [0360](../ADR/0360-fogblur-late-layers.md)); оценка — [0223](../ADR/0223-fogblur-late-layers-assessment.md) | [0360](../ADR/0360-fogblur-late-layers.md) |
 | Диакритика латиницы в Inter, надпись пустого списка серверов | исправлено, проверено кадрами `servers-empty.jpg`, `servers-rows-diacritics.jpg` в `Docs/evidence/2026-12-02/linken-rest-2/` | [0296](../ADR/0296-font-diacritics-empty-servers.md) |
 | Косметика: сферы (`orbitspheres`) | сделано, сборка и тест, кадры в игре; питомец, «Наруто», «Руди», скины, компаньоны — не переносятся (отдельные движки или отсутствуют в снимке) | [0300](../ADR/0300-orbit-spheres.md) |

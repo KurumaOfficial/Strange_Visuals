@@ -51,8 +51,12 @@ enum class ModuleKind(val jsonName: String, val required: Boolean, val debugOnly
     }
 }
 
-/** One entry of `modules.json`. Everything else about a module is derived from its name. */
-data class ModuleSpec(val name: String, val kind: ModuleKind) {
+/**
+ * One entry of `modules.json`. Everything else about a module is derived from its name, except the
+ * ids of the styles a style module registers ([styles], ADR-0365): a build that allows only some
+ * styles drops the modules none of whose styles it allows.
+ */
+data class ModuleSpec(val name: String, val kind: ModuleKind, val styles: List<String> = emptyList()) {
     val projectPath: String get() = ":modules:$name"
     val modId: String get() = "kuruma_" + name.replace('-', '_')
     val packageRoot: String get() = "dev.kuruma." + name.replace('-', '.')
@@ -94,7 +98,9 @@ class ModuleCatalog private constructor(val modules: List<ModuleSpec>) {
         const val SCHEMA_VERSION = 1
         private val NAME = Regex("[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*")
         private val ROOT_KEYS = setOf("schemaVersion", "modules")
-        private val MODULE_KEYS = setOf("name", "kind")
+        private val MODULE_KEYS = setOf("name", "kind", "styles")
+        /** The id of a style: the number, then an optional layout suffix (`style2_new`). */
+        val STYLE_ID = Regex("style[0-9]+(_[a-z][a-z0-9]*)*")
 
         fun load(file: File): ModuleCatalog {
             require(file.isFile) { "module catalog not found: $file" }
@@ -130,11 +136,27 @@ class ModuleCatalog private constructor(val modules: List<ModuleSpec>) {
             require(NAME.matches(name)) {
                 "$where: name '$name' must be lowercase words separated by '-', each starting with a letter"
             }
-            val spec = ModuleSpec(name, ModuleKind.fromJson(requireString(entry, "kind", where)))
+            val kind = ModuleKind.fromJson(requireString(entry, "kind", where))
+            val spec = ModuleSpec(name, kind, parseStyles(entry, kind, where))
             require(SourceVersion.isName(spec.packageRoot)) {
                 "$where: name '$name' does not map to a legal Java package (${spec.packageRoot})"
             }
             return spec
+        }
+
+        private fun parseStyles(entry: JsonObject, kind: ModuleKind, where: String): List<String> {
+            val element = entry.get("styles") ?: run {
+                require(StyleSurface.of(kind) == null) { "$where: a ${kind.jsonName} module must list the ids of its 'styles'" }
+                return emptyList()
+            }
+            require(StyleSurface.of(kind) != null) { "$where: only style modules have 'styles', not kind ${kind.jsonName}" }
+            require(element.isJsonArray && element.asJsonArray.size() > 0) { "$where: 'styles' must be a non-empty array" }
+            val ids = element.asJsonArray.map { item ->
+                require(item.isJsonPrimitive && item.asJsonPrimitive.isString) { "$where: 'styles' holds strings only" }
+                item.asString.also { require(STYLE_ID.matches(it)) { "$where: style id '$it' must look like style2 or style2_new" } }
+            }
+            require(ids.toSet().size == ids.size) { "$where: 'styles' lists an id twice" }
+            return ids
         }
 
         private fun validate(modules: List<ModuleSpec>) {
@@ -146,6 +168,12 @@ class ModuleCatalog private constructor(val modules: List<ModuleSpec>) {
                 throw IllegalArgumentException(
                     "kind '${kind.jsonName}' allows one module, found: ${specs.joinToString { it.name }}"
                 )
+            }
+            for (surface in StyleSurface.entries) {
+                modules.filter { StyleSurface.of(it.kind) == surface }.flatMap { module -> module.styles.map { it to module.name } }
+                    .groupBy({ it.first }, { it.second }).filterValues { it.size > 1 }.forEach { (id, owners) ->
+                        throw IllegalArgumentException("${surface.key} style '$id' is registered by ${owners.joinToString()}")
+                    }
             }
             for (outer in modules) {
                 val nested = modules.firstOrNull { it !== outer && it.packageRoot.startsWith(outer.packageRoot + ".") }

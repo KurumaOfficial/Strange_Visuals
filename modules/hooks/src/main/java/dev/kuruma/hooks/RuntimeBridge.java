@@ -135,6 +135,9 @@ public final class RuntimeBridge {
 
     /** Hands the projection service the matrices the world is about to be drawn with. */
     public static void worldMatrices(org.joml.Matrix4f view, org.joml.Matrix4f projection) {
+        dev.kuruma.render.frame.FrameDepth.beginFrame();
+        dev.kuruma.render.frame.FrameScratch.endFrame();
+        dev.kuruma.render.frame.NoiseAtlas.beginFrame();
         if (KurumaRuntime.isReady()) {
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
             dev.kuruma.render.ProceduralSky.worldProjection(projection);
@@ -466,6 +469,11 @@ public final class RuntimeBridge {
         net.minecraft.client.multiplayer.ServerData server = Minecraft.getInstance().getCurrentServer();
         if (server != null) {
             lastServer = server;
+        }
+        if (Minecraft.getInstance().level == null) {
+            dev.kuruma.render.frame.FrameDepth.releaseAll();
+            dev.kuruma.render.frame.FrameScratch.releaseAll();
+            dev.kuruma.render.frame.NoiseAtlas.releaseAll();
         }
         if (!KurumaRuntime.isReady()) {
             return;
@@ -1051,9 +1059,43 @@ public final class RuntimeBridge {
             player == null ? null : DOWNPOUR_PLAYER, player != null && player.onGround());
     }
 
+    /**
+     * The late world stage (ADR-0359): the whole world is on the main target and the depth buffer is still the
+     * world's. Runs the passes features added, ahead of the atmosphere, the rain, the outlines and the tint, so that
+     * the blur of the world meets them as vanilla's own layers do. Skipped in a panoramic shot and while the
+     * optimisation setting leaves screen shaders out.
+     */
+    private static void runLatePasses() {
+        var latePasses = KurumaRuntime.services().require(dev.kuruma.api.client.LatePasses.class);
+        if (!latePasses.wanted(dev.kuruma.api.client.LatePasses.Stage.LAYERS)
+            && !latePasses.wanted(dev.kuruma.api.client.LatePasses.Stage.BLUR)) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        var renderer = minecraft.gameRenderer;
+        if (minecraft.level == null || renderer.isPanoramicMode()
+            || OverrideSlots.EffectLimits.of(KurumaRuntime.services().require(Overrides.class)).skipScreenFilters()) {
+            return;
+        }
+        var camera = renderer.getMainCamera();
+        latePasses.run(minecraft.getMainRenderTarget(), renderer.getDepthFar(), camera.yRot(), camera.xRot());
+    }
+
+    /** The main pass is over: the scene is drawn and the particles, clouds and precipitation are not (ADR-0359). */
+    public static void sceneDrawn() {
+        dev.kuruma.render.frame.FrameDepth.capture(dev.kuruma.render.frame.FrameDepth.Point.SCENE);
+    }
+
+    /** The opaque terrain is drawn and the entities are not (ADR-0359). */
+    public static void terrainDrawn() {
+        dev.kuruma.render.frame.FrameDepth.capture(dev.kuruma.render.frame.FrameDepth.Point.TERRAIN);
+    }
+
     /** Vanilla is about to draw the first-person hand (ADR-0020). */
     public static void beforeHand() {
+        dev.kuruma.render.frame.FrameDepth.capture(dev.kuruma.render.frame.FrameDepth.Point.FRAME);
         if (KurumaRuntime.isReady()) {
+            runLatePasses();
             drawAtmosphere();
             drawDownpour();
             dev.kuruma.render.PlayerBoneEffect.worldFrame(false);

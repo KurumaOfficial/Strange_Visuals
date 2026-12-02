@@ -1,8 +1,10 @@
 package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import dev.kuruma.api.client.LatePasses;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
@@ -14,7 +16,11 @@ import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** The distance-masked style 5 blur, independent of vanilla atmospheric fog. */
+/**
+ * The distance-masked style 5 blur, independent of vanilla atmospheric fog. It blurs the world either in the late
+ * stage of the frame, after the clouds, the precipitation and the particles (ADR-0360), or, with {@code latelayers}
+ * off, in vanilla's main pass, where it blurs the terrain and the entities and the mod's own world drawing stays sharp.
+ */
 public final class FogBlurFeature extends Feature {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/fogblur");
@@ -23,6 +29,7 @@ public final class FogBlurFeature extends Feature {
     private final FloatSetting strength = settings().steppedFloat("strength", 6, 1, 20, 1);
     private final FloatSetting distance = settings().when(() -> !dof()).steppedFloat("distance", 50, 0, 200, 10);
     private final BooleanSetting linearSampling = settings().bool("linearsampling", true);
+    private final BooleanSetting lateLayers = settings().bool("latelayers", true);
     private final BooleanSetting rainbow = settings().when(() -> !dof()).bool("rainbow", false);
     private final ColorSetting color = settings().when(() -> !dof() && !rainbow.get()).color("color", 0x4178AAFF);
     private final FloatSetting rainbowOpacity = settings().when(() -> !dof() && rainbow.get()).steppedFloat("rainbowopacity", 30, 1, 100, 1);
@@ -41,6 +48,8 @@ public final class FogBlurFeature extends Feature {
     private final BooleanSetting focusNear = settings().when(depthOfField::get).bool("focusnear", true);
 
     private final WorldFogBlur renderer = new WorldFogBlur();
+    private final WorldRender.DepthEffect lateBlur = this::render;
+    private ServiceRegistry services;
     private WorldFogBlur.Look look;
     private long retryAt;
     private boolean warned;
@@ -50,6 +59,7 @@ public final class FogBlurFeature extends Feature {
     public FogBlurFeature() {
         super("fogblur", FeatureCategory.VISUALS);
         settingList().forEach(setting -> setting.addListener(ignored -> updateLook()));
+        lateLayers.addListener(ignored -> place());
     }
 
     @Override
@@ -59,12 +69,30 @@ public final class FogBlurFeature extends Feature {
         focusedAt = 0;
         retryAt = 0;
         warned = false;
-        services.require(Overrides.class).set(OverrideSlots.FOG_BLUR, this::render);
+        this.services = services;
+        place();
+    }
+
+    /** Puts the blur where the setting says: in the late stage, or in the main pass. Nothing is held while off. */
+    private void place() {
+        if (services == null) {
+            return;
+        }
+        Overrides overrides = services.require(Overrides.class);
+        LatePasses late = services.require(LatePasses.class);
+        if (lateLayers.get()) {
+            overrides.clear(OverrideSlots.FOG_BLUR);
+            late.add(LatePasses.Stage.BLUR, lateBlur);
+        } else {
+            late.remove(lateBlur);
+            overrides.set(OverrideSlots.FOG_BLUR, this::render);
+        }
     }
 
     @Override
     public void onTick(ServiceRegistry services) {
-        if (Minecraft.getInstance().level == null || Minecraft.useShaderTransparency()) {
+        // Improved Transparency composites after the main pass: only the late stage can blur its result.
+        if (Minecraft.getInstance().level == null || !lateLayers.get() && Minecraft.useShaderTransparency()) {
             renderer.close();
         }
     }
@@ -72,6 +100,8 @@ public final class FogBlurFeature extends Feature {
     @Override
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.FOG_BLUR);
+        services.require(LatePasses.class).remove(lateBlur);
+        this.services = null;
         Minecraft.getInstance().execute(renderer::close);
     }
 

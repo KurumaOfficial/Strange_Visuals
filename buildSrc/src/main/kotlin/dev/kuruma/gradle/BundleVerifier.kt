@@ -10,6 +10,15 @@ data class BundleExpectation(
     val rootId: String,
     val moduleIds: Set<String>,
     val allowedExternalIds: Set<String>,
+    /**
+     * The style selection the bundle was built for; when set, the root metadata and the core's
+     * `build_styles.json` must both carry its hash (ADR-0366).
+     */
+    val styles: StyleSelection? = null,
+    /** Package paths (`dev/kuruma/gui/style3/`) of modules the selection dropped: no nested jar may hold a file there. */
+    val absentPackages: Set<String> = emptySet(),
+    /** Resource paths of dropped modules: no nested jar may hold them. */
+    val absentResources: Set<String> = emptySet(),
 )
 
 /** Structural verification of a jar-in-jar bundle. Pure: no Gradle types, no side effects. */
@@ -20,7 +29,12 @@ object BundleVerifier {
     private const val METADATA = "fabric.mod.json"
     private const val NESTED_PREFIX = "META-INF/jars/"
 
-    private class NestedMod(val entryName: String, val metadata: FabricModMetadata?, val files: Set<String>)
+    private class NestedMod(
+        val entryName: String,
+        val metadata: FabricModMetadata?,
+        val files: Set<String>,
+        val stylesResource: ByteArray? = null,
+    )
 
     /** @return human readable problems; empty when the bundle is sound */
     fun verify(bundle: File, expectation: BundleExpectation): List<String> {
@@ -46,6 +60,8 @@ object BundleVerifier {
             checkModuleSet(nested, expectation, problems)
             checkDependencies(nested, expectation, problems)
             checkDuplicates(nested, problems)
+            checkAbsent(nested, expectation, problems)
+            if (expectation.styles != null) checkStyles(root, nested, expectation, expectation.styles, problems)
         }
         return problems
     }
@@ -68,24 +84,26 @@ object BundleVerifier {
     private fun readNested(entryName: String, bytes: ByteArray, problems: MutableList<String>): NestedMod {
         val files = linkedSetOf<String>()
         var metadataBytes: ByteArray? = null
+        var stylesBytes: ByteArray? = null
         ZipInputStream(ByteArrayInputStream(bytes)).use { stream ->
             while (true) {
                 val entry = stream.nextEntry ?: break
                 if (entry.isDirectory) continue
                 files += entry.name
                 if (entry.name == METADATA) metadataBytes = stream.readBytes()
+                if (entry.name == StyleSelection.RESOURCE) stylesBytes = stream.readBytes()
             }
         }
         val raw = metadataBytes
         if (raw == null) {
             problems += "$entryName has no $METADATA"
-            return NestedMod(entryName, null, files)
+            return NestedMod(entryName, null, files, stylesBytes)
         }
         val metadata = parse(raw, entryName, problems)
         metadata?.mixinConfigs?.filterNot { it in files }?.forEach {
             problems += "$entryName references mixin config '$it', which it does not contain"
         }
-        return NestedMod(entryName, metadata, files)
+        return NestedMod(entryName, metadata, files, stylesBytes)
     }
 
     private fun checkModuleSet(nested: List<NestedMod>, expectation: BundleExpectation, problems: MutableList<String>) {
@@ -125,6 +143,49 @@ object BundleVerifier {
                 problems += "duplicate $what '$file' in ${jars.joinToString()}"
             }
         }
+    }
+
+    private fun checkAbsent(nested: List<NestedMod>, expectation: BundleExpectation, problems: MutableList<String>) {
+        for (mod in nested) {
+            for (file in mod.files) {
+                if (expectation.absentPackages.any { file.startsWith(it) }) {
+                    problems += "${mod.entryName} holds '$file' of a style module this build leaves out"
+                } else if (file in expectation.absentResources) {
+                    problems += "${mod.entryName} holds the resource '$file' of a style module this build leaves out"
+                }
+            }
+        }
+    }
+
+    /** The root metadata, the core's resource and the selection the build asked for tell one story. */
+    private fun checkStyles(
+        root: FabricModMetadata,
+        nested: List<NestedMod>,
+        expectation: BundleExpectation,
+        wanted: StyleSelection,
+        problems: MutableList<String>,
+    ) {
+        if (root.stylesHash == null) {
+            problems += "root fabric.mod.json has no custom '${StyleSelection.METADATA_KEY}' hash"
+        } else if (root.stylesHash != wanted.hash()) {
+            problems += "root style hash ${root.stylesHash} is not the hash of the requested selection (${wanted})"
+        }
+        val core = nested.firstOrNull { mod -> mod.metadata?.id in expectation.moduleIds && mod.stylesResource != null }
+        if (core == null) {
+            problems += "no nested jar holds ${StyleSelection.RESOURCE}"
+            return
+        }
+        val parsed = try {
+            StyleSelection.parseJson(String(core.stylesResource!!, Charsets.UTF_8))
+        } catch (e: IllegalArgumentException) {
+            problems += "${core.entryName}: ${e.message}"
+            return
+        }
+        if (!parsed.consistent) problems += "${core.entryName}: ${StyleSelection.RESOURCE} does not match its own hash"
+        if (parsed.selection.hash() != wanted.hash()) {
+            problems += "${core.entryName}: ${StyleSelection.RESOURCE} offers (${parsed.selection}) but the build asked for (${wanted})"
+        }
+        if (parsed.hash != root.stylesHash) problems += "${core.entryName}: the style hash of the core differs from the root's"
     }
 
     private fun parse(bytes: ByteArray, where: String, problems: MutableList<String>): FabricModMetadata? =

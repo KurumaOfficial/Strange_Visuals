@@ -17,6 +17,7 @@ import dev.kuruma.api.client.Cosmetics;
 import dev.kuruma.api.client.FeatureTransfer;
 import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.client.HandPass;
+import dev.kuruma.api.client.LatePasses;
 import dev.kuruma.api.client.InventoryOverlays;
 import dev.kuruma.api.client.Jumps;
 import dev.kuruma.api.client.HudOverlays;
@@ -70,6 +71,7 @@ import dev.kuruma.core.client.ItemPickupDispatcher;
 import dev.kuruma.core.client.FriendCommand;
 import dev.kuruma.core.client.FriendList;
 import dev.kuruma.core.client.HandPassDispatcher;
+import dev.kuruma.core.client.LatePassDispatcher;
 import dev.kuruma.core.client.InputDispatcher;
 import dev.kuruma.core.client.InventoryOverlayDispatcher;
 import dev.kuruma.core.client.JumpDispatcher;
@@ -102,6 +104,7 @@ import dev.kuruma.core.start.MinecraftScreenSurface;
 import dev.kuruma.core.start.StartScreenHost;
 import dev.kuruma.core.style.GuiThemeRegistryImpl;
 import dev.kuruma.core.style.StyleServiceImpl;
+import dev.kuruma.core.style.StylePolicy;
 import dev.kuruma.core.style.StyleSlot;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -146,16 +149,23 @@ public final class CompositionRoot {
         this.mcpIntegrations = mcpIntegrations;
     }
 
+    /** Starts the runtime with every style on offer: the form tests use. The game starts it with the build's policy. */
+    static CompositionRoot start(Path configDirectory, ModuleSource modules, LongSupplier clock) {
+        return start(configDirectory, modules, clock, StylePolicy.unrestricted());
+    }
+
     /**
      * Starts the client runtime.
      *
      * @param configDirectory directory of {@value #CONFIG_FILE}; created on the first write
      * @param modules where the optional modules are found
      * @param clock milliseconds, used to pace the config writes
+     * @param policy the styles this build offers (ADR-0366); the registries take no other
      * @throws IllegalStateException if a runtime is already published
      */
-    public static CompositionRoot start(Path configDirectory, ModuleSource modules, LongSupplier clock) {
+    public static CompositionRoot start(Path configDirectory, ModuleSource modules, LongSupplier clock, StylePolicy policy) {
         Objects.requireNonNull(configDirectory, "configDirectory");
+        Objects.requireNonNull(policy, "policy");
         Objects.requireNonNull(modules, "modules");
         Objects.requireNonNull(clock, "clock");
 
@@ -165,9 +175,9 @@ public final class CompositionRoot {
         try {
             FeatureManager features = new FeatureManager(services);
             features.onSuspended(feature -> announceSuspended(services, feature));
-            GuiThemeRegistryImpl guiThemes = new GuiThemeRegistryImpl();
-            StyleSlot<GuiTheme> guiStyles = new StyleSlot<>(GUI_SURFACE, PREFERRED_GUI_STYLE);
-            StyleSlot<HudStyle> hudStyles = new StyleSlot<>(HUD_SURFACE, PREFERRED_HUD_STYLE);
+            GuiThemeRegistryImpl guiThemes = new GuiThemeRegistryImpl(policy.gui());
+            StyleSlot<GuiTheme> guiStyles = new StyleSlot<>(GUI_SURFACE, PREFERRED_GUI_STYLE, policy.gui());
+            StyleSlot<HudStyle> hudStyles = new StyleSlot<>(HUD_SURFACE, PREFERRED_HUD_STYLE, policy.hud());
             Map<String, StyleSelection<?>> styles = new LinkedHashMap<>();
             styles.put(GUI_SURFACE, guiStyles);
             styles.put(HUD_SURFACE, hudStyles);
@@ -210,6 +220,7 @@ public final class CompositionRoot {
             services.register(Cosmetics.class, new CosmeticsRegistry());
             services.register(InventoryOverlays.class, new InventoryOverlayDispatcher(features));
             services.register(HandPass.class, new HandPassDispatcher(features));
+            services.register(LatePasses.class, new LatePassDispatcher(features));
             services.register(Jumps.class, new JumpDispatcher());
             services.register(Consumptions.class, new ConsumptionDispatcher());
             services.register(ItemPickups.class, new ItemPickupDispatcher());
@@ -252,7 +263,7 @@ public final class CompositionRoot {
             services.register(LocalizationService.class, lang);
 
             StartScreenHost startScreens = new StartScreenHost(services,
-                new MinecraftScreenSurface(() -> services.require(LocalizationService.class)));
+                new MinecraftScreenSurface(() -> services.require(LocalizationService.class)), policy.start());
             registerStartScreens(startScreens, modules);
             services.register(StartScreens.class, startScreens);
             config.addSection(startScreens);
@@ -263,7 +274,7 @@ public final class CompositionRoot {
                 guiStyles.register(theme);
             }
             StyleService styleService = new StyleServiceImpl(
-                guiStyles, hudStyles, PREFERRED_GUI_STYLE, PREFERRED_HUD_STYLE);
+                guiStyles, hudStyles, guiStyles.defaultId(), hudStyles.defaultId());
             services.register(StyleService.class, styleService);
             services.register(GuiThemeRegistry.class, guiThemes);
 
@@ -302,6 +313,7 @@ public final class CompositionRoot {
             KurumaRuntime.markReady();
 
             reportReady(features, guiStyles, hudStyles, providers);
+            warnAboutEmptySurfaces(policy, guiStyles, hudStyles, startScreens);
             return new CompositionRoot(features, config, io, notifications, startMcp(modules, features, config));
         } catch (RuntimeException | Error failure) {
             io.shutdownNow();
@@ -469,6 +481,20 @@ public final class CompositionRoot {
         FeatureManager features, StyleSelection<?> guiStyles, StyleSelection<?> hudStyles, int providers) {
         LOGGER.info("Kuruma runtime ready: {} features from {} modules", features.all().size(), providers);
         LOGGER.info("Active styles: gui '{}', hud '{}'", styleId(guiStyles), styleId(hudStyles));
+    }
+
+    /** A build that allows styles whose modules are not there offers less than it says; the log says so. */
+    private static void warnAboutEmptySurfaces(
+        StylePolicy policy, StyleSelection<?> guiStyles, StyleSelection<?> hudStyles, StartScreenHost startScreens) {
+        if (policy.gui().restricted() && guiStyles.available().isEmpty()) {
+            LOGGER.warn("This build allows the GUI styles {} but none is installed", policy.gui());
+        }
+        if (policy.hud().restricted() && hudStyles.available().isEmpty()) {
+            LOGGER.warn("This build allows the HUD styles {} but none is installed", policy.hud());
+        }
+        if (policy.start().restricted() && startScreens.size() == 0) {
+            LOGGER.info("No start screen style of this build is installed; vanilla's screens are used");
+        }
     }
 
     private static String styleId(StyleSelection<?> selection) {

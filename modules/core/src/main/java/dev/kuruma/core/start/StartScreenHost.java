@@ -11,6 +11,7 @@ import dev.kuruma.api.start.StartScreenContext;
 import dev.kuruma.api.start.StartScreenStyle;
 import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.api.start.StartStatus;
+import dev.kuruma.core.style.StyleFilter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -58,6 +59,7 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
 
     private final ServiceRegistry services;
     private final ScreenSurface surface;
+    private final StyleFilter filter;
     private final Map<String, StartScreenStyle> styles = new LinkedHashMap<>();
     private final Map<String, String> backgrounds = new LinkedHashMap<>();
     private final Set<String> faulty = new HashSet<>();
@@ -68,13 +70,26 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     private Runnable changed = () -> { };
 
     public StartScreenHost(ServiceRegistry services, ScreenSurface surface) {
-        this.services = Objects.requireNonNull(services, "services");
-        this.surface = Objects.requireNonNull(surface, "surface");
+        this(services, surface, StyleFilter.all());
     }
 
-    /** Adds an installed style; a second style with the same id, or the reserved id, is refused. */
+    /** @param filter the start screen styles the build offers (ADR-0366); any other style is not registered */
+    public StartScreenHost(ServiceRegistry services, ScreenSurface surface, StyleFilter filter) {
+        this.services = Objects.requireNonNull(services, "services");
+        this.surface = Objects.requireNonNull(surface, "surface");
+        this.filter = Objects.requireNonNull(filter, "filter");
+    }
+
+    /**
+     * Adds an installed style; a second style with the same id, or the reserved id, is refused. A style the build
+     * does not offer is left out with a note in the log.
+     */
     public void register(StartScreenStyle style) {
         String id = style.id();
+        if (!VANILLA.equals(id) && !filter.allows(id)) {
+            LOGGER.info("The start screen style '{}' is not part of this build and is not registered", id);
+            return;
+        }
         if (!ID.matcher(id).matches() || VANILLA.equals(id)) {
             throw new IllegalArgumentException("Start screen style id '" + id + "' is not allowed");
         }

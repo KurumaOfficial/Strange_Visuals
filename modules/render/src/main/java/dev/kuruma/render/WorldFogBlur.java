@@ -11,16 +11,20 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.kuruma.render.frame.FrameScratch;
+import dev.kuruma.render.frame.Surface;
 import java.util.OptionalInt;
 import net.minecraft.client.renderer.GameRenderer;
 import org.lwjgl.system.MemoryStack;
 
-/** Two reduced-resolution passes followed by a depth-masked, colour-only composite. */
+/**
+ * Two reduced-resolution passes followed by a depth-masked, colour-only composite. The two reduced textures are
+ * scratch textures of the frame ({@link FrameScratch}), taken for one render and given back, so another effect that
+ * needs the same size shares them and none is held while the effect is off (ADR-0359).
+ */
 public final class WorldFogBlur implements AutoCloseable {
 
     /** Stable options from the current feature settings. */
@@ -74,8 +78,6 @@ public final class WorldFogBlur implements AutoCloseable {
         .withBlend(BlendFunction.TRANSLUCENT).build();
 
     private final FogBlurKernel kernel = new FogBlurKernel();
-    private Surface horizontal;
-    private Surface vertical;
     private GpuBuffer horizontalKernel;
     private GpuBuffer verticalKernel;
     private GpuBuffer mask;
@@ -84,6 +86,8 @@ public final class WorldFogBlur implements AutoCloseable {
     private float kernelStrength = Float.NaN;
     private float kernelScale;
     private boolean kernelPaired;
+    private int kernelWidth;
+    private int kernelHeight;
 
     private static RenderPipeline.Builder passBuilder(String name, String uniform) {
         return RenderPipeline.builder().withLocation(GuiPipelines.id("pipeline/" + name))
@@ -105,21 +109,29 @@ public final class WorldFogBlur implements AutoCloseable {
         int height = Math.max(1, Math.round(target.height * scale));
         GpuDevice device = RenderSystem.getDevice();
         CommandEncoder commands = device.createCommandEncoder();
-        fit(device, width, height, color.texture().getFormat());
+        buffers(device);
         updateKernels(commands, strength, width / (float) target.width, look.linearSampling(), width, height);
-        blur(commands, color, horizontal.view(), horizontalKernel);
-        blur(commands, horizontal.view(), vertical.view(), verticalKernel);
-        composite(commands, color, depth, look, far, yaw, pitch);
+        Surface horizontal = FrameScratch.take(width, height, color.texture().getFormat());
+        Surface vertical = null;
+        try {
+            vertical = FrameScratch.take(width, height, color.texture().getFormat());
+            blur(commands, color, horizontal.view(), horizontalKernel);
+            blur(commands, horizontal.view(), vertical.view(), verticalKernel);
+            composite(commands, color, depth, vertical.view(), look, far, yaw, pitch);
+        } finally {
+            FrameScratch.give(horizontal);
+            if (vertical != null) {
+                FrameScratch.give(vertical);
+            }
+        }
     }
 
-    private void fit(GpuDevice device, int width, int height, TextureFormat format) {
-        if (horizontal != null && horizontal.matches(width, height, format)) {
+    /** The two kernel blocks and the mask block, made on first use. */
+    private void buffers(GpuDevice device) {
+        if (mask != null) {
             return;
         }
-        close();
         try {
-            horizontal = Surface.create(device, "kuruma fog world horizontal", width, height, format);
-            vertical = Surface.create(device, "kuruma fog world vertical", width, height, format);
             horizontalKernel = buffer(device, "kuruma fog horizontal kernel", FogBlurKernel.BYTES);
             verticalKernel = buffer(device, "kuruma fog vertical kernel", FogBlurKernel.BYTES);
             mask = buffer(device, "kuruma fog depth mask settings", MASK_BYTES);
@@ -134,7 +146,8 @@ public final class WorldFogBlur implements AutoCloseable {
     }
 
     private void updateKernels(CommandEncoder commands, float strength, float scale, boolean paired, int width, int height) {
-        if (strength == kernelStrength && scale == kernelScale && paired == kernelPaired) {
+        if (strength == kernelStrength && scale == kernelScale && paired == kernelPaired && width == kernelWidth
+            && height == kernelHeight) {
             return;
         }
         kernel.compute(strength, scale, paired);
@@ -143,6 +156,8 @@ public final class WorldFogBlur implements AutoCloseable {
         kernelStrength = strength;
         kernelScale = scale;
         kernelPaired = paired;
+        kernelWidth = width;
+        kernelHeight = height;
     }
 
     private void uploadKernel(CommandEncoder commands, GpuBuffer destination, float x, float y) {
@@ -164,8 +179,8 @@ public final class WorldFogBlur implements AutoCloseable {
         }
     }
 
-    private void composite(CommandEncoder commands, GpuTextureView color, GpuTextureView depth, Look look, float far,
-                           float yaw, float pitch) {
+    private void composite(CommandEncoder commands, GpuTextureView color, GpuTextureView depth, GpuTextureView blurred,
+                           Look look, float far, float yaw, float pitch) {
         if (maskStale(look, maskLook, far, maskFar)) {
             uploadMask(commands, look, far, yaw, pitch);
             maskLook = look;
@@ -173,7 +188,7 @@ public final class WorldFogBlur implements AutoCloseable {
         }
         try (var pass = commands.createRenderPass(() -> "kuruma fog depth composite", color, OptionalInt.empty())) {
             pass.setPipeline(COMPOSITE);
-            pass.bindTexture("Blurred", vertical.view(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.bindTexture("Blurred", blurred, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.bindTexture("SceneDepth", depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.setUniform(MASK, mask);
             pass.draw(0, 3);
@@ -208,14 +223,6 @@ public final class WorldFogBlur implements AutoCloseable {
 
     @Override
     public void close() {
-        if (horizontal != null) {
-            horizontal.close();
-            horizontal = null;
-        }
-        if (vertical != null) {
-            vertical.close();
-            vertical = null;
-        }
         if (horizontalKernel != null) {
             horizontalKernel.close();
             horizontalKernel = null;
@@ -230,28 +237,5 @@ public final class WorldFogBlur implements AutoCloseable {
         }
         kernelStrength = Float.NaN;
         maskLook = null;
-    }
-
-    private record Surface(GpuTexture texture, GpuTextureView view) {
-
-        static Surface create(GpuDevice device, String name, int width, int height, TextureFormat format) {
-            var texture = device.createTexture(() -> name, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING,
-                format, width, height, 1, 1);
-            try {
-                return new Surface(texture, device.createTextureView(texture));
-            } catch (RuntimeException | Error failure) {
-                texture.close();
-                throw failure;
-            }
-        }
-
-        boolean matches(int width, int height, TextureFormat format) {
-            return texture.getWidth(0) == width && texture.getHeight(0) == height && texture.getFormat() == format;
-        }
-
-        void close() {
-            view.close();
-            texture.close();
-        }
     }
 }
