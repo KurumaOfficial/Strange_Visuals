@@ -43,19 +43,19 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
     private static final List<String> RAIL_MARKS = List.of("V", "W", "P", "C", "O", "H", "T");
     private static final List<Page> NAVIGATION =
         List.of(Page.FEATURES, Page.THEMES, Page.FRIENDS, Page.CONFIGS, Page.ACTIVITY);
-    /** The header tabs are 57 wide, 61 apart, so the activity tab fits beside the others. */
-    private static final int TAB_WIDTH = 57;
-    private static final int TAB_STEP = 61;
 
     public enum Layout {
-        STYLE3(496, 271, 122, 1, 181, 22, 4, new Panel(8, 44, 181, 193), new Panel(8, 243, 181, 20),
+        STYLE3(496, 271, 100, 54, 58, 1, 181, 22, 4, new Panel(8, 44, 181, 193), new Panel(8, 243, 181, 20),
             new Panel(207, 49, 226, 209), new Panel(201, 40, 247, 223)),
-        STYLE5(552, 298, 182, 2, 138, 36, 7, new Panel(12, 70, 283, 176), new Panel(12, 39, 283, 20),
+        STYLE5(552, 298, 182, 57, 61, 2, 138, 36, 7, new Panel(12, 70, 283, 176), new Panel(12, 39, 283, 20),
             new Panel(312, 49, 225, 197), new Panel(305, 39, 235, 207));
 
         final int width;
         final int height;
         final int firstTab;
+        /** The header tabs: wide, and apart, so the six of them end before the rail and the brand mark. */
+        final int tabWidth;
+        final int tabStep;
         final int cardsPerRow;
         final int cardWidth;
         final int cardHeight;
@@ -65,11 +65,13 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
         final Panel content;
         final Panel inspector;
 
-        Layout(int width, int height, int firstTab, int cardsPerRow, int cardWidth, int cardHeight, int gap,
+        Layout(int width, int height, int firstTab, int tabWidth, int tabStep, int cardsPerRow, int cardWidth, int cardHeight, int gap,
                Panel list, Panel search, Panel content, Panel inspector) {
             this.width = width;
             this.height = height;
             this.firstTab = firstTab;
+            this.tabWidth = tabWidth;
+            this.tabStep = tabStep;
             this.cardsPerRow = cardsPerRow;
             this.cardWidth = cardWidth;
             this.cardHeight = cardHeight;
@@ -248,17 +250,18 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             Page target = NAVIGATION.get(i);
             int x = navX(i);
             boolean active = page == target || page == Page.ITEMS && target == Page.FEATURES;
-            int fill = active ? paint.main() : MenuPaint.alpha(paint.main(), hover(x, 9, TAB_WIDTH, 21) ? 190 : 85);
-            paint.panel(x, 9, TAB_WIDTH, 21, 5, fill);
-            centered(7, widgetText(target.key), x + TAB_WIDTH / 2, 22, active ? paint.accent() : paint.text());
+            int fill = active ? paint.main() : MenuPaint.alpha(paint.main(), hover(x, 9, layout.tabWidth, 21) ? 190 : 85);
+            paint.panel(x, 9, layout.tabWidth, 21, 5, fill);
+            tabLabel(widgetText(target.key), x, active ? paint.accent() : paint.text());
         }
         int hudTab = navX(NAVIGATION.size());
-        paint.panel(hudTab, 9, TAB_WIDTH, 21, 5, MenuPaint.alpha(paint.main(), hover(hudTab, 9, TAB_WIDTH, 21) ? 190 : 85));
-        centered(7, widgetText("hud"), hudTab + TAB_WIDTH / 2, 22, paint.text());
+        paint.panel(hudTab, 9, layout.tabWidth, 21, 5,
+            MenuPaint.alpha(paint.main(), hover(hudTab, 9, layout.tabWidth, 21) ? 190 : 85));
+        tabLabel(widgetText("hud"), hudTab, paint.text());
     }
 
     private int navX(int index) {
-        return layout.firstTab + index * TAB_STEP;
+        return layout.firstTab + index * layout.tabStep;
     }
 
     private void drawCategories() {
@@ -431,12 +434,12 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
 
     private boolean pressNavigation(double x, double y) {
         for (int i = 0; i < NAVIGATION.size(); i++) {
-            if (inside(x, y, navX(i), 9, TAB_WIDTH, 21)) {
+            if (inside(x, y, navX(i), 9, layout.tabWidth, 21)) {
                 show(NAVIGATION.get(i));
                 return true;
             }
         }
-        if (inside(x, y, navX(NAVIGATION.size()), 9, TAB_WIDTH, 21)) {
+        if (inside(x, y, navX(NAVIGATION.size()), 9, layout.tabWidth, 21)) {
             context.client().setScreen(new ChatScreen("", false));
             return true;
         }
@@ -714,6 +717,12 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
 
     private static boolean inside(double px, double py, float x, float y, float width, float height) {
         return px >= x && py >= y && px < x + width && py < y + height;
+    }
+
+    /** A header tab's label, centred and shrunk to the tab (a longer translation never leaves it). */
+    private void tabLabel(String text, int tabX, int color) {
+        float size = dev.kuruma.render.Fonts.fitSize(7, paint.measure(7, text), layout.tabWidth - 6);
+        centered(size, text, tabX + layout.tabWidth / 2f, 22, color);
     }
 
     private void centered(float size, String text, float x, float baseline, int color) {

@@ -1542,7 +1542,7 @@
   "setting.jumphit.thirdpersononly.name": "Third Person Only",
   "setting.jumphit.thirdpersononly.desc": "Only when the camera is outside",
   "setting.jumphit.mode.option.wave": "Wave",
-  "setting.jumphit.mode.option.style6": "Pulse",
+  "setting.jumphit.mode.option.pulse": "Pulse",
   "setting.jumphit.mode.option.circles": "Circles",
   "setting.jumphit.mode.option.explosion": "Explosion",
   "feature.ghost.name": "Ghost",

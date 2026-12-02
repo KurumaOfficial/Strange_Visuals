@@ -1542,7 +1542,7 @@
   "setting.jumphit.thirdpersononly.name": "Только 3 лицо",
   "setting.jumphit.thirdpersononly.desc": "Только когда камера снаружи",
   "setting.jumphit.mode.option.wave": "Волна",
-  "setting.jumphit.mode.option.style6": "Пульс",
+  "setting.jumphit.mode.option.pulse": "Пульс",
   "setting.jumphit.mode.option.circles": "Круги",
   "setting.jumphit.mode.option.explosion": "Взрыв",
   "feature.ghost.name": "Призрак",

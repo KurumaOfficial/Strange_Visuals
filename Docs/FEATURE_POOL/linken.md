@@ -20,12 +20,12 @@
 
 | Linken | Код Kuruma | Примечание |
 | --- | --- | --- |
-| ~~`AspectRatio`~~ | `AspectRatioFeature` (`linkenratio`) | отдельный диапазон и шаг, раздел «Соотношение сторон» |
-| ~~`Zoom`~~ | `ZoomFeature` (режим `LINKEN`) | множитель угла и переход по тикам |
-| ~~`SwingAnimation`~~ | `HandTweaksFeature` (`LINKEN_*`, `linkenpower`), `LinkenHandSwing` | семь пресетов и сила |
-| ~~`SkyChanger`~~ | `SkyColorFeature` (`linkencolor`) | смешивание RGBA с ванильным небом |
-| ~~`TimeChanger`~~ | `TimeFeature` (пресеты `LINKEN_*`, `weather`, группа `glyphs`), `LineGlyphs` | время, локальная погода, глифы с глубиной; [кадр](../evidence/2026-11-23/linken-glyphs/README.md) |
-| ~~`BlockOverlay`~~ | `BlockHighlightFeature` (`LINKEN`), `LinkenBlockOutline` | девять палитр, заливка, шейдер, скорость, прозрачности (ADR-0078) |
+| ~~`AspectRatio`~~ | `AspectRatioFeature` (`style5ratio`) | отдельный диапазон и шаг, раздел «Соотношение сторон» |
+| ~~`Zoom`~~ | `ZoomFeature` (режим `STYLE5`) | множитель угла и переход по тикам |
+| ~~`SwingAnimation`~~ | `HandTweaksFeature` (`STYLE5_*`, `style5power`), `Style5HandSwing` | семь пресетов и сила |
+| ~~`SkyChanger`~~ | `SkyColorFeature` (`style5color`) | смешивание RGBA с ванильным небом |
+| ~~`TimeChanger`~~ | `TimeFeature` (пресеты `STYLE5_*`, `weather`, группа `glyphs`), `LineGlyphs` | время, локальная погода, глифы с глубиной; [кадр](../evidence/2026-11-23/linken-glyphs/README.md) |
+| ~~`BlockOverlay`~~ | `BlockHighlightFeature` (`STYLE5`), `Style5BlockOutline` | девять палитр, заливка, шейдер, скорость, прозрачности (ADR-0078) |
 | ~~`HitColor`~~ | `HitColorFeature` | цвет, прозрачность, окраска брони |
 | ~~`FortniteDamage`~~ | `DamageNumbersFeature` | размер, время, подъём, цвет темы, цвет, цвет крита (у эталона один стиль) |
 | ~~`MotionBlur`~~ | `ScreenFiltersFeature` (`motionblur`, `motionblurintensity`) | кадр ещё не сверен |
@@ -70,8 +70,8 @@
 | `FakePlayer` | `FakePlayerFeature` (копия экипировки, тотем) | имя, длительность, клавиша переноса |
 | `StreamerMode` | `NameProtectFeature` | скрытие анархии, доната, монет, ников друзей |
 | `TotemCounter`, `TotemTracker` | `ConsumableFeature`, `TotemPopFeature` | оформление и таймер Linken |
-| `UI` | раскладки `linken` и `linken_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | Boost FPS; пользовательские радиус, фон, прозрачность и масштаб не сверены |
-| `Elements` | раскладка HUD `linken`; DynamicIsland — вид «Динамический остров» функции `notifications` во всех раскладках ([ADR-0186](../ADR/0186-notification-island.md)) | медиаплеер острова (нет источника медиа) |
+| `UI` | раскладки `style5` и `style5_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | Boost FPS; пользовательские радиус, фон, прозрачность и масштаб не сверены |
+| `Elements` | раскладка HUD `style5`; DynamicIsland — вид «Динамический остров» функции `notifications` во всех раскладках ([ADR-0186](../ADR/0186-notification-island.md)) | медиаплеер острова (нет источника медиа) |
 
 ### Нет в Kuruma
 
@@ -125,7 +125,7 @@ Cleave, Whirl, Cascade и Orbit. Фактическая точка вызова 
 из видимой основной руки. Сохранённые идентификаторы прежних пресетов
 и ванильное начальное значение доступны в том же списке.
 
-`LinkenHandSwingTest` проверяет матричные позиции семи пресетов,
+`Style5HandSwingTest` проверяет матричные позиции семи пресетов,
 зеркальность для левой руки, прогресс экипировки в покое, выбор руки
 и шаг силы. Точка вызова проверена по байткоду ванильного рендера
 Minecraft 1.21.4 и 1.21.11. На 32 770 точках двух кривых значения синуса
@@ -154,11 +154,11 @@ Minecraft 1.21.4 и 1.21.11. На 32 770 точках двух кривых зн
 При употреблении еды или зелья остаются вертикальное смещение и масштаб.
 
 Обычный режим по умолчанию читает прежние настройки, включая
-`systemviewmodel` и отображение правой и левой рук. Срез охватывает
+`style4viewmodel` и отображение правой и левой рук. Срез охватывает
 ручные настройки ViewModel. Анимации Punchy в Linken используют свою
 точку входа и требуют отдельной сверки.
 
-`LinkenItemPoseTest` покрывает позу после ванильного поворота, настройки
+`Style5ItemPoseTest` покрывает позу после ванильного поворота, настройки
 обеих рук, еду и зелья, конечный нулевой масштаб и возврат к прежним
 настройкам. Сверка по игровым кадрам остаётся открытой.
 
@@ -208,7 +208,7 @@ Minecraft 1.21.4 и 1.21.11. На 32 770 точках двух кривых зн
 режимом со своими параметрами.
 
 Множитель вычисляется через существующий слот `ZOOM_CAMERA` и применяется
-в `GameRenderer.getFov`. `LinkenZoomMotionTest` покрывает кривую,
+в `GameRenderer.getFov`. `Style5ZoomMotionTest` покрывает кривую,
 разворот при отпускании, сброс, видимость настроек и сохранение значений
 обоих режимов. Формулы перехода и множителя совпали с эталоном на
 36 288 000 числовых отсчётах. Сверка по игровым кадрам остаётся открытой.
@@ -266,7 +266,7 @@ Minecraft 1.21.4 и 1.21.11. На 32 770 точках двух кривых зн
 
 `modules/impl/render/TimeChanger.java` фиксирует тик суток на клиенте. В Kuruma рассвет
 и день используют общие пресеты `SUNRISE` (23 000) и `DAY` (1 000). «Закат Linken»
-(`LINKEN_SUNSET`, 13 000) и «Ночь Linken» (`LINKEN_NIGHT`, 14 000) выбираются в той же
+(`STYLE5_SUNSET`, 13 000) и «Ночь Linken» (`STYLE5_NIGHT`, 14 000) выбираются в той же
 настройке `time.preset`. Эталон Linken открывается на пресете Day. В общем `time` начальный
 вариант — «По часам».
 

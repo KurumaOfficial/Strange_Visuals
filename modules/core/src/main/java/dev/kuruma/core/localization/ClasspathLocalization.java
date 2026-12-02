@@ -37,11 +37,13 @@ import org.slf4j.LoggerFactory;
 public final class ClasspathLocalization implements LocalizationService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/lang");
+    private static final int REPORT_LIMIT = 512;
 
     private final String directory;
     private final ClassLoader loader;
     private final List<String> modules;
     private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private final java.util.Set<String> reported = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private volatile Map<String, String> translations;
     private volatile String language;
 
@@ -67,7 +69,26 @@ public final class ClasspathLocalization implements LocalizationService {
 
     @Override
     public String get(String key) {
-        return translations.getOrDefault(key, key);
+        String text = translations.get(key);
+        if (text != null) {
+            return text;
+        }
+        reportMissing(key);
+        return key;
+    }
+
+    /**
+     * A key without text is shown raw; the first request for each is logged once (up to
+     * {@value #REPORT_LIMIT} keys), so a play-through shows them in the log. Text that is no key,
+     * with a space or without a dot, is not reported.
+     */
+    private void reportMissing(String key) {
+        if (key == null || key.indexOf(' ') >= 0 || key.indexOf('.') < 0 || reported.size() >= REPORT_LIMIT) {
+            return;
+        }
+        if (reported.add(key)) {
+            LOGGER.warn("Missing translation '{}' for '{}'", key, language);
+        }
     }
 
     @Override

@@ -14,8 +14,8 @@
 
 | Pulse | Код Kuruma | Примечание |
 | --- | --- | --- |
-| ~~`ClickGuiScreen`~~ (вкладки, категории, поиск, панель настроек) | `gui-pulse`, пресет дизайна `PULSE` ([ADR-0081](../ADR/0081-pulse-dock-layout.md)) | шрифт SF Pro Display |
-| ~~HUD `PulseHudRenderer`, Watermark~~ | раскладка `pulse` в `hud-soup`: Hot Keys, Potions, Cooldowns, остров водяного знака ([ADR-0082](../ADR/0082-pulse-hud-layout.md)) | остальные элементы — общие карточки в дизайне Pulse |
+| ~~`ClickGuiScreen`~~ (вкладки, категории, поиск, панель настроек) | `gui-style6`, пресет дизайна `STYLE6` ([ADR-0081](../ADR/0081-pulse-dock-layout.md)) | шрифт SF Pro Display |
+| ~~HUD `PulseHudRenderer`, Watermark~~ | раскладка `style6` в `hud-style1`: Hot Keys, Potions, Cooldowns, остров водяного знака ([ADR-0082](../ADR/0082-pulse-hud-layout.md)) | остальные элементы — общие карточки в дизайне Pulse |
 | ~~ArrowNametag~~ | `ArrowNametagFeature` | без прохода сквозь стены, до 20 блоков |
 | ~~TNTTimer~~ | `TntTimerFeature` | над самим ТНТ, прямая видимость, до 20 блоков |
 | ~~NoFluid~~ | `NoRenderFeature` (`wateroverlay`) | снятие подводного тумана не взято — открывает дальний обзор |

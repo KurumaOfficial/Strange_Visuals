@@ -47,9 +47,12 @@ public final class HudElements {
     /** Starts 105 units in from the right edge. */
     public static final HudElementType<ModulesListView> MODULES_LIST =
         new HudElementType<>("moduleslist", ModulesListView.class, -105, 3);
-    /** Its renderer keeps it at the bottom; the user moves it sideways. */
+    /**
+     * The renderers of style 1 and its siblings keep it at the bottom and the user moves it sideways; the
+     * others draw it where it is placed, so it starts below the watermark (10, 10) instead of on top of it.
+     */
     public static final HudElementType<PlayerInfoView> PLAYER_INFO =
-        new HudElementType<>("playerinfo", PlayerInfoView.class, 3, 0);
+        new HudElementType<>("playerinfo", PlayerInfoView.class, 3, 42);
     public static final HudElementType<TargetHudView> TARGET_HUD =
         new HudElementType<>("targethud", TargetHudView.class, 10, 40);
     /** Pinned to the screen centre by its renderer. */
