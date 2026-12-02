@@ -48,7 +48,7 @@ TargetHud, CrossHair) и связанных функций (TotemPop, ItemOverla
   зависело от частоты кадров.
 - **ItemOverlay**: число перезарядки, как у SOUP, — доля оставшегося времени, а не секунды.
   Шрифт количества у SOUP — SF Pro (лицензия Apple не позволяет распространять); у нас Inter Bold.
-- **TotemPop**: прозрачность тотема не перенесена (B-HUD-TOTEM).
+- **TotemPop**: прозрачность тотема сделана позже настройкой `popopacity` функции `helditemfade` (B-HUD-TOTEM, [ADR-0293](0293-totem-pop-opacity.md)).
 - **TabList** ждёт системы друзей (B-HUD-TAB).
 
 ## Последствия
