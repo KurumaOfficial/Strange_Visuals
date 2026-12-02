@@ -14,6 +14,21 @@ import net.minecraft.network.chat.Component;
  *
  * <p>Each call builds a new screen. A style draws, lays out and animates; leaving, the leave guard,
  * the chosen background and the switch back to vanilla go through the {@link StartScreenContext}.
+ *
+ * <p>A style gives a vanilla screen its look in one of three ways, and chooses per screen:
+ * <ul>
+ * <li><b>its own screen</b> in place of vanilla's ({@link #titleScreen}, {@link #pauseScreen}, {@link #leaveScreen},
+ * {@link #disconnectScreen}, and for a screen vanilla opens itself {@link #connectScreen}, {@link #loadingScreen},
+ * {@link #serverListScreen}, {@link #settingsScreen}, {@link #packsScreen}, {@link #keybindsScreen},
+ * {@link #languageScreen}, {@link #creditsScreen}): the style owns layout, widgets and input, and hands vanilla's
+ * screen the lifecycle it must keep;</li>
+ * <li><b>a painted backdrop</b> behind vanilla's screen ({@link #paintsBackdrop}, {@link #renderPanorama},
+ * {@link #renderDarkening}, {@link #blursBackdrop}) and the loading overlay ({@link #paintsLoading});</li>
+ * <li><b>a painted status</b> on vanilla's connecting, progress and level loading screens ({@link #paintsStatus},
+ * {@link #renderStatus}): the style draws the heading, step and bar, and vanilla's own widgets (cancel) stay.</li>
+ * </ul>
+ * Where a style has its own screen for a vanilla screen, that screen is shown and vanilla's is never drawn, so its
+ * painted status is never asked: a style answers for one way or the other, and the own screen wins.
  */
 public interface StartScreenStyle extends Style {
 
@@ -46,14 +61,15 @@ public interface StartScreenStyle extends Style {
     }
 
     /**
-     * The panorama behind a menu the style {@linkplain #paintsBackdrop claims}, over the whole
-     * {@code width} by {@code height} GUI pixels; vanilla's blur follows it.
+     * The panorama behind {@code screen}, a menu the style {@linkplain #paintsBackdrop claims}, over the whole
+     * {@code width} by {@code height} GUI pixels; vanilla's blur follows it. The screen is the one that was asked
+     * about, so a style keeps no state between the question and the drawing.
      */
-    default void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
+    default void renderPanorama(GuiGraphics graphics, Screen screen, int width, int height, float partialTick) {
     }
 
-    /** The darkening over a claimed menu's backdrop, in the box {@code x, y, width, height}. */
-    default void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
+    /** The darkening over the backdrop of the claimed {@code screen}, in the box {@code x, y, width, height}. */
+    default void renderDarkening(GuiGraphics graphics, Screen screen, int x, int y, int width, int height) {
     }
 
     /** Whether the style paints the loading screen (the game starting, a resource reload) in place of vanilla's. */

@@ -196,11 +196,11 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     }
 
     @Override
-    public void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
+    public void renderPanorama(GuiGraphics graphics, Screen screen, int width, int height, float partialTick) {
         StartScreenStyle style = drawing();
         if (style != null) {
             try {
-                style.renderPanorama(graphics, width, height, partialTick);
+                style.renderPanorama(graphics, screen, width, height, partialTick);
             } catch (RuntimeException e) {
                 fault(style, e);
             }
@@ -208,11 +208,11 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     }
 
     @Override
-    public void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
+    public void renderDarkening(GuiGraphics graphics, Screen screen, int x, int y, int width, int height) {
         StartScreenStyle style = drawing();
         if (style != null) {
             try {
-                style.renderDarkening(graphics, x, y, width, height);
+                style.renderDarkening(graphics, screen, x, y, width, height);
             } catch (RuntimeException e) {
                 fault(style, e);
             }

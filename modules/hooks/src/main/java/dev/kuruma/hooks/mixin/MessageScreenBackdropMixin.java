@@ -1,12 +1,10 @@
 package dev.kuruma.hooks.mixin;
 
-import dev.kuruma.api.start.StartScreens;
-import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.StartBackdrop;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,21 +17,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * claim (ADR-0232).
  */
 @Mixin({GenericMessageScreen.class, LevelLoadingScreen.class})
-abstract class MessageScreenBackdropMixin extends Screen {
-
-    protected MessageScreenBackdropMixin(Component title) {
-        super(title);
-    }
+abstract class MessageScreenBackdropMixin {
 
     @Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
     private void kuruma$backdrop(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
-        StartScreens start = RuntimeBridge.startScreens();
-        if (start != null && start.paintsBackdrop(this)) {
-            start.renderPanorama(graphics, width, height, partialTick);
-            if (start.blursBackdrop(this)) {
-                renderBlurredBackground(graphics);
-            }
-            start.renderDarkening(graphics, 0, 0, width, height);
+        if (StartBackdrop.paint((Screen) (Object) this, graphics, partialTick)) {
             callback.cancel();
         }
     }

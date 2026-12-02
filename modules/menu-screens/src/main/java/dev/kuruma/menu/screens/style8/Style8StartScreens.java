@@ -5,6 +5,7 @@ import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.start.StartScreenStyle;
 import dev.kuruma.api.start.StartStatus;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
@@ -53,12 +54,8 @@ public final class Style8StartScreens implements StartScreenStyle {
 
     // ---- backdrop, status screens, background choice (ADR-0289) ----
 
-    /** The screen whose backdrop is being painted: set by the claim, which the hooks ask just before painting. */
-    private Screen painting;
-
     @Override
     public boolean paintsBackdrop(Screen screen) {
-        painting = screen;
         return Style8Backdrop.claims(screen);
     }
 
@@ -68,19 +65,18 @@ public final class Style8StartScreens implements StartScreenStyle {
     }
 
     @Override
-    public void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
-        if (painting == null || !Style8Backdrop.isInWorldGlass(painting) || net.minecraft.client.Minecraft.getInstance().level == null) {
+    public void renderPanorama(GuiGraphics graphics, Screen screen, int width, int height, float partialTick) {
+        if (!Style8Backdrop.isInWorldGlass(screen) || Minecraft.getInstance().level == null) {
             Style8Backdrop.picture(graphics, width, height, 1.0F);
         }
     }
 
     @Override
-    public void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
-        if (net.minecraft.client.Minecraft.getInstance().level != null && painting != null
-            && Style8Backdrop.isInWorldGlass(painting)) {
+    public void renderDarkening(GuiGraphics graphics, Screen screen, int x, int y, int width, int height) {
+        if (Minecraft.getInstance().level != null && Style8Backdrop.isInWorldGlass(screen)) {
             Style8Backdrop.glass(graphics, x, y, width, height);
         } else {
-            Style8Backdrop.veil(graphics, x, y, width, height, painting != null && paintsStatus(painting));
+            Style8Backdrop.veil(graphics, x, y, width, height, paintsStatus(screen));
         }
     }
 

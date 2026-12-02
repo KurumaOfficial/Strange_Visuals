@@ -46,12 +46,12 @@ public final class Style2StartScreens implements StartScreenStyle {
     }
 
     @Override
-    public void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
+    public void renderPanorama(GuiGraphics graphics, Screen screen, int width, int height, float partialTick) {
         Style2Backdrop.panorama(graphics, width, height);
     }
 
     @Override
-    public void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
+    public void renderDarkening(GuiGraphics graphics, Screen screen, int x, int y, int width, int height) {
         Style2Backdrop.darkening(graphics, x, y, width, height);
     }
 

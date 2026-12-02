@@ -60,11 +60,11 @@ public interface StartScreens {
     /** Whether the chosen style paints the backdrop of {@code screen}, in place of vanilla's. */
     boolean paintsBackdrop(Screen screen);
 
-    /** The chosen style's panorama; call only when {@link #paintsBackdrop} held for the screen. */
-    void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick);
+    /** The chosen style's panorama behind {@code screen}; call only when {@link #paintsBackdrop} held for it. */
+    void renderPanorama(GuiGraphics graphics, Screen screen, int width, int height, float partialTick);
 
-    /** The chosen style's darkening; call only when {@link #paintsBackdrop} held for the screen. */
-    void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height);
+    /** The chosen style's darkening over the backdrop of {@code screen}; call only when {@link #paintsBackdrop} held for it. */
+    void renderDarkening(GuiGraphics graphics, Screen screen, int x, int y, int width, int height);
 
     /** Whether the chosen style paints the loading screen in place of vanilla's. */
     boolean paintsLoading();
