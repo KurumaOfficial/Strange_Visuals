@@ -378,6 +378,211 @@ print("-- totem joker")
 pair("joker", [0.0, 1.0, 2.0], joker_params, (0.1, 0.5, 1.0, 1.4, 1.7, 2.0, 2.6, 3.4), (1, 2, 3), reference="totem_joker",
      client="style6_totem_joker", block_name="TotemParams")
 
+
+
+# ---- the prison and the drone (ADR-0270, ADR-0271): scenes with their own vertex layouts ----------------
+
+def with_define(source, define):
+    """The shader text with a #define after its #version line, as the client's pipeline adds it."""
+    if not define:
+        return source
+    head, rest = source.split("\n", 1)
+    return f"{head}\n#define {define}\n{rest}"
+
+
+def scene_programs(reference, client, define=None):
+    ref = CTX.program(vertex_shader=with_define(reference_source(f"{reference}.vsh"), define),
+                      fragment_shader=with_define(reference_source(f"{reference}.fsh"), define))
+    new = CTX.program(vertex_shader=with_define((CLIENT / f"{client}.vsh").read_text(encoding="utf-8"), define),
+                      fragment_shader=with_define((CLIENT / f"{client}.fsh").read_text(encoding="utf-8"), define))
+    return ref, new
+
+
+def unit(rng):
+    v = rng.normal(size=3)
+    return v / np.linalg.norm(v)
+
+
+PRISON_ATTRIBUTES = [("Position", 3), ("Normal", 3), ("Face", 4), ("Mat", 4), ("Look", 4), ("Hull", 3), ("Local", 3)]
+GROUND_ATTRIBUTES = [("Position", 3), ("UV0", 2)]
+DRONE_ATTRIBUTES = [("Position", 3), ("Normal", 3), ("Mat", 4), ("Local", 3)]
+
+
+def prison_vertices(rng, count):
+    """Random triangles of every material the prison paints, with the fields each material reads."""
+    rows = []
+    for k in range(count):
+        material = k % 6
+        centre = rng.uniform((-0.9, 0.0, -0.9), (0.9, 2.0, 0.9))
+        normal = unit(rng)
+        seed = rng.uniform()
+        if material == 0:
+            face = (0.0, 0.0, 0.3, 0.3)
+            mat = (0.0, seed, float(rng.choice([0, 11, 12, 13])), rng.uniform())
+            look = (rng.uniform(-1, 1), rng.uniform(-1, 1), 0.0, 0.0)
+        elif material == 1:
+            face = (0.0, 0.0, 0.08, 0.9)
+            mat = (1.0, seed, float(rng.choice([-1, 0])), rng.uniform())
+            look = (0.0, 0.0, 0.0, rng.uniform())
+        elif material == 2:
+            face = (0.0, 0.0, 0.45, 0.45)
+            mat = (2.0, seed, float(rng.integers(1, 7)), rng.uniform())
+            look = (rng.uniform(-1, 1), rng.uniform(-1, 1), float(rng.choice([-9, -1, -0.3, 0.2, 0.9, 9])), 0.0)
+        elif material == 3:
+            face = (0.0, 0.0, 1.9, 2.6)
+            mat = (3.0, seed, float(rng.choice([1, 0, -1])), 0.0)
+            look = (0.55, 0.42, rng.uniform(0, 0.9), 0.0)
+        elif material == 4:
+            face = (0.0, 0.0, 0.55, 0.42)
+            mat = (4.0, seed, rng.uniform(), rng.uniform())
+            look = (rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0, 0.4), 0.0)
+        else:
+            face = (0.0, 0.0, 0.05, 0.6)
+            mat = (5.0, seed, 0.0, 0.0)
+            look = (0.0, 0.0, 0.0, 0.0)
+        for corner in range(3):
+            position = centre + rng.uniform(-0.3, 0.3, 3)
+            f = list(face)
+            if material == 3:
+                f[0], f[1] = rng.uniform(-1.8, 1.8), rng.uniform(-2.4, 2.4)
+            elif material == 4:
+                f[0], f[1] = rng.uniform(-0.55, 0.55), rng.uniform(-0.42, 0.42)
+            elif material == 1:
+                f[0], f[1] = rng.uniform(-0.08, 0.08), rng.uniform(-0.9, 0.9)
+            elif material == 5:
+                f[0], f[1] = rng.uniform(-0.05, 0.05), rng.uniform(-0.6, 0.6)
+            else:
+                f[0], f[1] = rng.uniform(-f[2], f[2]), rng.uniform(-f[3], f[3])
+            rows.append(np.concatenate([position, normal, f, mat, look, unit(rng), rng.uniform(-1, 1, 3)]).astype("f4"))
+    return np.array(rows, dtype="f4")
+
+
+def ground_vertices(rng, count):
+    rows = []
+    for _ in range(count):
+        centre = rng.uniform((-2.5, 0.0, -2.5), (2.5, 0.0, 2.5))
+        for _ in range(3):
+            position = centre + np.array([rng.uniform(-0.5, 0.5), 0.0, rng.uniform(-0.5, 0.5)])
+            rows.append(np.concatenate([position, rng.uniform(0, 1, 2)]).astype("f4"))
+    return np.array(rows, dtype="f4")
+
+
+def drone_vertices(rng, count):
+    """Triangles of every material and piece of the drone in its own axes, a rest position as Local."""
+    rows = []
+    for k in range(count):
+        material = k % 5
+        piece = int(rng.integers(0, 12))
+        centre = rng.uniform((-1.8, -0.3, -1.3), (1.8, 0.3, 1.3))
+        normal = unit(rng)
+        mat = (float(material), float(piece), rng.uniform(), 0.0)
+        for corner in range(3):
+            position = centre + rng.uniform(-0.2, 0.2, 3)
+            rows.append(np.concatenate([position, normal, mat, position]).astype("f4"))
+    return np.array(rows, dtype="f4")
+
+
+def scene_check(label, reference, client, attributes, make_vertices, blocks, define=None, block_name=None, seeds=(1, 2)):
+    ref, new = scene_programs(reference, client, define)
+    print(f"{label}: the client's vertex and fragment shaders link")
+    skin = CTX.texture((4, 4), 4, np.zeros((4, 4, 4), dtype="f4").tobytes(), dtype="f4")
+    dynamic, projection = std140_transforms()
+    for seed in seeds:
+        data = make_vertices(np.random.default_rng(seed), 300)
+        for index, payload in enumerate(blocks(seed)):
+            for variant, angle in enumerate((0.0, 1.9)):
+                images = [draw(program, data,
+                               [("DynamicTransforms", dynamic), ("Projection", projection),
+                                (block_name, payload(world(angle)))], skin, attributes)
+                          for program in (ref, new)]
+                compare(f"{label} seed={seed} case={index} view={variant}", *images)
+
+
+def prison_block(part, dissolve=0.0, tearing=0.0, crack=(0.2, -0.1, 3.0, 1.0), crater=0.9, ambient=0.9, pixel=0.0016):
+    def build(world_matrix):
+        data = bytearray(240)
+        data[0:64] = world_matrix
+        struct.pack_into("i", data, 64, part)
+        struct.pack_into("3f", data, 80, 0.0, 1.3, 4.0)
+        struct.pack_into("2f", data, 92, pixel, 1.7)
+        struct.pack_into("f", data, 100, 0.37)
+        struct.pack_into("3f", data, 112, 0.4, 0.8, 0.45)
+        struct.pack_into("2f", data, 124, ambient, dissolve)
+        struct.pack_into("4f", data, 144, *crack)
+        struct.pack_into("f", data, 160, crater)
+        seams = [(i + 0.3 * math.sin(i * 7.7)) * math.tau / 12 for i in range(12)]
+        struct.pack_into("12f", data, 176, *seams)
+        struct.pack_into("f", data, 224, tearing)
+        return bytes(data)
+    return build
+
+
+def prison_blocks(seed):
+    cases = []
+    for part in (0, 1):
+        for dissolve, tearing, ambient in ((0.0, 0.0, 0.9), (0.45, 0.6, 0.5), (0.9, 1.0, 1.0)):
+            cases.append(prison_block(part, dissolve, tearing, ambient=ambient))
+    return cases
+
+
+def prison_ground_blocks(seed):
+    return [prison_block(2, crack=crack, crater=crater, ambient=ambient)
+            for crack, crater, ambient in (((0.2, -0.1, 1.5, 0.6), 0.5, 0.9), ((0.0, 0.0, 4.5, 1.0), 0.9, 0.4),
+                                           ((-0.3, 0.2, 7.0, 0.05), 1.1, 1.0), ((0.0, 0.0, 3.0, 0.0), 0.9, 1.0))]
+
+
+def shahed_block(part, tau, paint=0.0, appear=1.0, blur=0.0):
+    def build(world_matrix):
+        data = bytearray(960)
+        data[0:64] = world_matrix
+        rng = np.random.default_rng(5)
+        for piece in range(12):
+            m = np.eye(4, dtype="f4")
+            if piece == 7:
+                m[:] = 0.0
+            else:
+                m = translation(*rng.uniform(-0.4, 0.4, 3)) @ m
+                c, s = math.cos(0.3 * piece), math.sin(0.3 * piece)
+                m[0, 0], m[0, 2], m[2, 0], m[2, 2] = c, -s, s, c
+            data[64 + 64 * piece:128 + 64 * piece] = m.tobytes()
+        struct.pack_into("i", data, 832, part)
+        struct.pack_into("3f", data, 848, 0.0, 1.3, 4.0)
+        struct.pack_into("3f", data, 864, 0.4, 0.8, 0.45)
+        struct.pack_into("7f", data, 876, 0.85, appear, tau, paint, 1.1, blur, 0.0)
+        struct.pack_into("4f", data, 912, 0.2, -0.1, 1.6, 0.9)
+        struct.pack_into("4f", data, 928, -0.1, 0.1, 0.8, 0.9)
+        struct.pack_into("3f", data, 944, 0.8, 0.7, 0.29)
+        return bytes(data)
+    return build
+
+
+def shahed_blocks(seed):
+    cases = []
+    for part in (0, 1):
+        for tau, paint, appear, blur in ((-1.0, 0.0, 1.0, 1.2), (-1.0, 1.0, 0.5, 0.2), (0.0, 0.0, 1.0, 0.0),
+                                         (0.3, 1.0, 1.0, 0.0), (2.5, 0.0, 1.0, 0.0)):
+            cases.append(shahed_block(part, tau, paint, appear, blur))
+    return cases
+
+
+def shahed_ground_blocks(seed):
+    return [shahed_block(2, tau, paint) for tau, paint in ((-0.5, 0.0), (0.0, 0.0), (0.05, 1.0), (0.6, 0.0), (2.0, 0.0),
+                                                            (5.0, 1.0))]
+
+
+print("-- prison: gate, cube, ribbons, spikes and their outline")
+scene_check("prison", "kill_prison", "style6_kill_prison", PRISON_ATTRIBUTES, prison_vertices, prison_blocks,
+            block_name="PrisonParams")
+print("-- prison: cracks on the ground")
+scene_check("prison ground", "kill_prison", "style6_kill_prison", GROUND_ATTRIBUTES, ground_vertices,
+            prison_ground_blocks, define="GROUND_FORMAT", block_name="PrisonParams")
+print("-- drone")
+scene_check("drone", "kill_shahed", "style6_kill_shahed", DRONE_ATTRIBUTES, drone_vertices, shahed_blocks,
+            block_name="ShahedParams")
+print("-- drone: scorch and crater on the ground")
+scene_check("drone ground", "kill_shahed", "style6_kill_shahed", GROUND_ATTRIBUTES, ground_vertices,
+            shahed_ground_blocks, define="GROUND_FORMAT", block_name="ShahedParams")
+
 if FAILURES:
     print(f"{len(FAILURES)} of {len(CASES)} DIFFERENT")
     sys.exit(1)
