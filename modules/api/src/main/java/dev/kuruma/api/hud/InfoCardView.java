@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>The fade runs in the frame: call {@link #frame} once per frame before reading the rest.
  */
-public interface InfoCardView extends HudView {
+public interface InfoCardView extends HudView, Style6Blurred {
 
     /** Advances the fade to {@code nowMillis}; call once per frame. */
     void frame(long nowMillis);

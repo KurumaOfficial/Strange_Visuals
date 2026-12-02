@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.UseProgressView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.HudBlur;
 import dev.kuruma.render.Style6Ring;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +59,13 @@ final class Style6UseProgressRenderer implements HudRenderer<UseProgressView> {
         float cx = x + size / 2;
         float cy = y + size / 2;
         card.use(alpha);
-        Draw.gradientRect(graphics, x, y, size, size, size / 2, card.top, card.top, card.bottom, card.bottom);
+        int fillTop = card.top;
+        int fillBottom = card.bottom;
+        if (view.style6Blur() && HudBlur.panel(graphics, x, y, size, size, size / 2, alpha)) {
+            fillTop = Argb.fade(fillTop, HudBlur.FILL);
+            fillBottom = Argb.fade(fillBottom, HudBlur.FILL);
+        }
+        Draw.gradientRect(graphics, x, y, size, size, size / 2, fillTop, fillTop, fillBottom, fillBottom);
         Draw.outline(graphics, x, y, size, size, size / 2, 0.5f, Argb.fade(HAIRLINE, alpha));
         float progress = sample ? 0.6f : view.progress();
         Style6Ring.draw(graphics, cx, cy, RING_RADIUS * scale, RING_THICKNESS * scale, progress,

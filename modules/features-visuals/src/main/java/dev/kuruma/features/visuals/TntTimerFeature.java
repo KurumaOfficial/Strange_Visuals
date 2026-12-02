@@ -5,6 +5,7 @@ import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.InfoCardView;
@@ -38,6 +39,7 @@ public final class TntTimerFeature extends Feature implements WorldRender.Listen
     private static final double MAX_RANGE = MarkRange.BLOCKS;
 
     private final FloatSetting range = settings().steppedFloat("range", 8f, 2f, MarkRange.BLOCKS, 1f);
+    private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final FloatSetting size = settings().steppedFloat("size", 0.03f, 0.012f, 0.08f, 0.001f);
     private final BooleanSetting card = settings().bool("card", true);
     private final FloatSetting cardScale = settings().when(card::get).steppedFloat("cardscale", 1.0f, 0.8f, 2.0f, 0.1f);
@@ -55,6 +57,16 @@ public final class TntTimerFeature extends Feature implements WorldRender.Listen
 
     public TntTimerFeature() {
         super("tnttimer", FeatureCategory.VISUALS);
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Blur.install(services);
+    }
+
+    @Override
+    public boolean style6Blur() {
+        return style6Blur.get();
     }
 
     @Override

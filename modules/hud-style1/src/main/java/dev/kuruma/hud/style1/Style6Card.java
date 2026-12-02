@@ -5,6 +5,7 @@ import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.render.HudBlur;
 import dev.kuruma.render.SurfaceLook;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -41,6 +42,10 @@ final class Style6Card {
     int badgeInnerTop;
     int badgeInnerBottom;
     int accentTop;
+    /** Whether this card blurs the frame under it (the view's setting, ADR-0382); set before {@link #frame}. */
+    boolean blur;
+    /** The opacity {@link #use} was given: the blur layer's. */
+    private float shown = 1;
     /**
      * The header icon: the reference passes the accent's top and bottom, (115, 83, 255) and
      * (70, 46, 174), and its text drawer paints their channel average, (92, 64, 214).
@@ -53,6 +58,7 @@ final class Style6Card {
 
     /** Reads the colours for this frame, faded by {@code opacity}. */
     void use(float opacity) {
+        shown = opacity;
         SurfaceLook look = SurfaceLook.resolve(theme.hudDesign(), SurfaceLook.STYLE6);
         regular = look.font(FontFamily.INTER);
         medium = look.font(FontFamily.INTER_MEDIUM);
@@ -104,7 +110,13 @@ final class Style6Card {
     void frame(GuiGraphics graphics, float x, float y, float width, float height, boolean header, boolean darken,
                String glyph, String name, boolean icon) {
         int panelTop = header && !darken ? bottom : top;
-        Draw.gradientRect(graphics, x, y, width, height, 8, panelTop, panelTop, bottom, bottom);
+        int fillTop = panelTop;
+        int fillBottom = bottom;
+        if (blur && HudBlur.panel(graphics, x, y, width, height, 8, shown)) {
+            fillTop = Argb.fade(panelTop, HudBlur.FILL);
+            fillBottom = Argb.fade(bottom, HudBlur.FILL);
+        }
+        Draw.gradientRect(graphics, x, y, width, height, 8, fillTop, fillTop, fillBottom, fillBottom);
         if (!header) {
             return;
         }

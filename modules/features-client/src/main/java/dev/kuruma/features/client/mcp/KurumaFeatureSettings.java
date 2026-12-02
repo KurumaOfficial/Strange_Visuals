@@ -24,7 +24,8 @@ final class KurumaFeatureSettings implements McpTools.FeatureSettings {
             "viewdistance", "simulation", "shadows", "vsync", "hudblur", "screenshaders", "handshaders", "moduleparticles",
             "particlemultiplier", "worldeffects", "trailbloom")),
         new AllowedFeature("screenfilters", List.of("saturation", "exposure", "gamma", "contrast", "brightness", "vignette",
-            "grain", "tint", "tintstrength"))
+            "grain", "tint", "tintstrength")),
+        new AllowedFeature("elementblur", List.of("elements"))
     );
     private static final List<String> FEATURE_IDS = ALLOWED.stream().map(AllowedFeature::id).toList();
 

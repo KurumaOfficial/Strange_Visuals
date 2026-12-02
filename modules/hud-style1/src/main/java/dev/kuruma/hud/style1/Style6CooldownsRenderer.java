@@ -56,6 +56,7 @@ final class Style6CooldownsRenderer implements HudRenderer<CooldownsView> {
         float width = box.width();
         float opacity = box.opacity();
         card.use(opacity);
+        card.blur = view.style6Blur();
         boolean header = view.showHeader();
         card.frame(graphics, x, y, width, box.height(), header, view.darkenHeader(), "", "Cooldowns", view.icons().visible());
         float rowY = y + Style6Card.rowsTop(header);
