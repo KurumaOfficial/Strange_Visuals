@@ -7,6 +7,7 @@ import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Sounds;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -25,6 +26,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -131,6 +134,15 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         .keyBind("handclipinspect", KeyBindSetting.UNBOUND);
     private final KeyBindSetting clipCycleKey = settings().when(this::clipsViewModel)
         .keyBind("handclipcycle", KeyBindSetting.UNBOUND);
+    private final BooleanSetting clipTuning = settings().when(this::clipsViewModel).bool("handcliptuning", true);
+    private final BooleanSetting clipSounds = settings().when(this::clipsViewModel).bool("handclipsounds", true);
+    private final FloatSetting clipSoundVolume = settings().when(() -> clipsViewModel() && clipSounds.get())
+        .steppedFloat("handclipsoundvolume", 1f, 0.1f, 2f, 0.05f);
+    /** G in the reference, which is the graffiti function's key here, so it starts unbound (ADR-0388). */
+    private final KeyBindSetting clipSwordReworkKey = settings().when(this::clipsViewModel)
+        .keyBind("handclipswordrework", KeyBindSetting.UNBOUND);
+    private final KeyBindSetting clipSwordOldKey = settings().when(this::clipsViewModel)
+        .keyBind("handclipswordold", GLFW.GLFW_KEY_J);
     private final BooleanSetting style4ViewModel = settings().when(this::defaultViewModel).bool("style4viewmodel", false);
     private final GroupSetting viewModelSettings = settings().when(this::style4Model).group("style4model");
     private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::style4Model)
@@ -184,6 +196,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final HandClipPlayer clipPlayer = new HandClipPlayer();
     private final HandEquip clipEquip = new HandEquip();
     private boolean clipInspecting;
+    private int clipSword;
+    private Sounds sounds;
+    private final float[] armTune = new float[HandTuning.ARM_OUT];
     private boolean clipWasOnGround = true;
     private double clipAirSince;
     private boolean clipWasFishing;
@@ -260,6 +275,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         overrides = services.require(Overrides.class);
         keys = services.require(KeyPresses.class);
         attacks = services.require(Attacks.class);
+        sounds = services.require(Sounds.class);
+        clipPlayer.setCues(this::playCue);
         lastManualSwapTick = -1;
         keys.addListener(swapOnPress);
         attacks.addListener(this);
@@ -277,6 +294,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (attacks != null) {
             attacks.removeListener(this);
         }
+        clipPlayer.setCues(null);
+        sounds = null;
         mirroredArm = false;
         style4Motion.reset();
         resetMovement();
@@ -360,6 +379,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         clipPlayer.reset();
         clipEquip.reset();
         clipInspecting = false;
+        clipSword = HandClipPlayer.SWORD_NONE;
         clipWasFishing = false;
         clipWasRiding = false;
         clipWasOnGround = true;
@@ -419,14 +439,24 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         int ticks = player.isUsingItem() ? player.getTicksUsingItem() : 0;
         HandClipPlayer.Moment moment = momentOf(player, now);
         HandClipPlayer.Move move = clipMoves.get() ? moveOf(player) : HandClipPlayer.Move.NONE;
-        if (clipInspecting && (swung || mining || player.isUsingItem() || player.getInventory().getSelectedSlot()
-            != clipLastSlot || move == HandClipPlayer.Move.SPRINT || moment != HandClipPlayer.Moment.NONE)) {
+        if ((clipInspecting || clipSword != HandClipPlayer.SWORD_NONE) && (swung || mining || player.isUsingItem()
+            || player.getInventory().getSelectedSlot() != clipLastSlot || move == HandClipPlayer.Move.SPRINT
+            || moment != HandClipPlayer.Moment.NONE)) {
             clipInspecting = false;
+            clipSword = HandClipPlayer.SWORD_NONE;
         }
         clipLastSlot = player.getInventory().getSelectedSlot();
         clipPlayer.update(now, clipSet.value().get(), clipSpeed.get(), clipMirror.get(),
             new HandClipPlayer.Input(swung, mining, use, useLeft, kind, critical, mainArm == HumanoidArm.LEFT,
-                move, moment, ticks, clipInspecting));
+                move, moment, ticks, clipInspecting, clipSword));
+    }
+
+    /** A cue of a playing clip: its recording, if it has one, flat at the game's master volume (ADR-0389). */
+    private void playCue(String cue) {
+        String event = HandClipSounds.event(cue);
+        if (event != null && clipSounds.get() && sounds != null) {
+            sounds.playFlat(event, SoundSource.MASTER, clipSoundVolume.get(), 1.0f);
+        }
     }
 
     /** Uses of the item that swing the hand and have a clip of their own. */
@@ -464,7 +494,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
         boolean strafe = Math.abs(player.xxa) > Math.abs(player.zza) * 1.5f;
         if (player.isSprinting()) {
-            return strafe ? (player.xxa > 0 ? HandClipPlayer.Move.SPRINT_LEFT : HandClipPlayer.Move.SPRINT_RIGHT)
+            return sprintStrafes(player.xxa, player.zza) ? (player.xxa > 0 ? HandClipPlayer.Move.SPRINT_LEFT : HandClipPlayer.Move.SPRINT_RIGHT)
                 : HandClipPlayer.Move.SPRINT;
         }
         if (!walking) {
@@ -477,6 +507,15 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             return player.xxa > 0 ? HandClipPlayer.Move.WALK_LEFT : HandClipPlayer.Move.WALK_RIGHT;
         }
         return player.zza < 0 ? HandClipPlayer.Move.WALK_BACK : HandClipPlayer.Move.WALK;
+    }
+
+    /**
+     * Whether a sprint leans to a side: the sideways push is at least half the forward one. Sprinting needs a forward push,
+     * and the game normalises a diagonal to equal parts, so a test that asks for far more sideways than forward (the first
+     * one, ADR-0325) never held while sprinting (ADR-0387).
+     */
+    static boolean sprintStrafes(float sideways, float forward) {
+        return sideways != 0 && Math.abs(sideways) * 2.0f >= Math.abs(forward);
     }
 
     /** The single events of this frame: a jump, a landing, casting and reeling the rod, mounting. */
@@ -577,6 +616,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     public boolean drawHand(HandDraw draw) {
         AbstractClientPlayer player = draw.player();
         boolean right = draw.arm() == HumanoidArm.RIGHT;
+        int side = right ? 0 : 1;
         int at = HandClipRig.offset(right);
         float[] shown = clipPlayer.shown();
         float strength = clipStrength.get();
@@ -587,30 +627,50 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         HandClipSet clips = clipSet.value().get();
         String rise = kindOf(draw.stack()) == HandClipPlayer.Kind.SPEAR && clips.clip("hand_in_spear") != null
             ? "hand_in_spear" : "hand_in";
-        if (clipEquip.pose(System.nanoTime() / 1.0e9, right ? 0 : 1, draw.equipProgress(), clips, rise,
+        if (clipEquip.pose(System.nanoTime() / 1.0e9, side, draw.equipProgress(), clips, rise,
             clipSpeed.get(), equipBones)) {
             for (int i = 0; i < HandClipRig.ARM_VALUES; i++) {
                 clipBones[i] += equipBones[at + i];
             }
         }
+        HandTuning.Profile tuning = clipTuning.get() ? clipSet.value().tuning().of(draw.stack()) : null;
+        float[] tune = null;
+        if (tuning != null) {
+            HandTuning.armValues(tuning.arm(right), clipPlayer.tuningShown(side), armTune);
+            tune = armTune;
+        }
         PoseStack pose = draw.pose();
         pose.pushPose();
-        HandClipRig.placeArm(pose, right, clipBones, 0);
+        HandClipRig.placeArm(pose, right, clipBones, 0, tune);
         if (!player.isInvisible()) {
-            drawArm(draw, right);
+            drawArm(draw, right, tune == null ? 1.0f : tune[6]);
         }
-        if (!draw.stack().isEmpty()) {
+        if (!draw.stack().isEmpty() && !clipPlayer.itemHidden(side)) {
             pose.pushPose();
             HandClipRig.placeItem(pose, right, clipBones, 0);
-            draw.item(right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+            if (tuning != null) {
+                HandTuning.layItem(pose, tuning.item(right), right);
+            }
+            ItemDisplayContext context = right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                : ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+            if (draw.stack().has(DataComponents.MAP_ID)) {
+                draw.map();
+            } else {
+                draw.item(context);
+            }
             pose.popPose();
         }
         pose.popPose();
         return true;
     }
 
+    @Override
+    public boolean drawsMaps() {
+        return clipsViewModel();
+    }
+
     /** Draws the arm model with its shoulder at the pose's origin, taking out the offset and tilt the model part has. */
-    private static void drawArm(HandDraw draw, boolean right) {
+    private static void drawArm(HandDraw draw, boolean right, float size) {
         AbstractClientPlayer player = draw.player();
         AvatarRenderer<AbstractClientPlayer> renderer = Minecraft.getInstance().getEntityRenderDispatcher()
             .getPlayerRenderer(player);
@@ -618,6 +678,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         var initial = part.getInitialPose();
         PoseStack pose = draw.pose();
         pose.pushPose();
+        if (size != 1.0f) {
+            pose.scale(size, size, size);
+        }
         pose.mulPose(Axis.ZP.rotation(right ? -0.1f : 0.1f));
         pose.translate(-initial.x() / 16.0f, -initial.y() / 16.0f, -initial.z() / 16.0f);
         Identifier skin = player.getSkin().body().texturePath();
@@ -635,6 +698,19 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (clipsViewModel() && firstPerson(Minecraft.getInstance())) {
             if (clipInspectKey.isBound() && code == clipInspectKey.get()) {
                 clipInspecting = !clipInspecting;
+                clipSword = HandClipPlayer.SWORD_NONE;
+            }
+            boolean sword = kindOf(Minecraft.getInstance().player == null ? ItemStack.EMPTY
+                : Minecraft.getInstance().player.getMainHandItem()) == HandClipPlayer.Kind.SWORD;
+            if (sword && clipSwordReworkKey.isBound() && code == clipSwordReworkKey.get()) {
+                clipSword = clipSword == HandClipPlayer.SWORD_REWORK ? HandClipPlayer.SWORD_NONE
+                    : HandClipPlayer.SWORD_REWORK;
+                clipInspecting = false;
+            }
+            if (sword && clipSwordOldKey.isBound() && code == clipSwordOldKey.get()) {
+                clipSword = clipSword == HandClipPlayer.SWORD_OLD ? HandClipPlayer.SWORD_NONE
+                    : HandClipPlayer.SWORD_OLD;
+                clipInspecting = false;
             }
             if (clipCycleKey.isBound() && code == clipCycleKey.get()) {
                 HandClipSet.Choice[] sets = HandClipSet.Choice.values();

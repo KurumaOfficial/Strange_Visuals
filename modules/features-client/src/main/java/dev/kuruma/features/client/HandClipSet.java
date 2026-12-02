@@ -14,14 +14,25 @@ final class HandClipSet {
 
     /** The sets that are shipped, in menu order. */
     enum Choice {
-        SET1("/assets/kuruma/handclips/set1.animation.json"),
-        SET2("/assets/kuruma/handclips/set2.animation.json");
+        SET1("/assets/kuruma/handclips/set1.animation.json", "/assets/kuruma/handclips/set1.tuning.json"),
+        SET2("/assets/kuruma/handclips/set2.animation.json", "/assets/kuruma/handclips/set2.tuning.json");
 
         private final String resource;
+        private final String tuningResource;
         private HandClipSet loaded;
+        private HandTuning tuning;
 
-        Choice(String resource) {
+        Choice(String resource, String tuningResource) {
             this.resource = resource;
+            this.tuningResource = tuningResource;
+        }
+
+        /** The set's pose corrections by item, read on first use (ADR-0386). */
+        synchronized HandTuning tuning() {
+            if (tuning == null) {
+                tuning = HandTuning.read(tuningResource);
+            }
+            return tuning;
         }
 
         /** The set, read on first use. */
@@ -50,6 +61,11 @@ final class HandClipSet {
 
     int size() {
         return clips.size();
+    }
+
+    /** Every clip of the set, in no order. */
+    java.util.Collection<ClipFile.Clip> all() {
+        return clips.values();
     }
 
     static HandClipSet read(String resource) {

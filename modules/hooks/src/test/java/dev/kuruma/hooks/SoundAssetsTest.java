@@ -49,7 +49,14 @@ final class SoundAssetsTest {
         "weather/downpour.ogg", "d963b78400cfd100a5ef1dadc994919da41f1c3402d67cfee1dd801a6ea33560",
         "weather/downpour_inside.ogg", "8a8172cb02044fed8f30f06801aa0dabc8ae93e0fdaa88e032e894e0506a08f0",
         "weather/snow.ogg", "cb0479b5c55955751388b6e918f439bcf1518f0dfea36cff44096f95152981e4",
-        "weather/storm.ogg", "09aad1d251d5c2c7ef4f4def99615719e84f68c80c531f38793ced40023a0a01"
+        "weather/storm.ogg", "09aad1d251d5c2c7ef4f4def99615719e84f68c80c531f38793ced40023a0a01",
+        // The hand clips' cues (ADR-0389), from the second hand-clip set's reference.
+        "handclip/firstspinv2.ogg", "5de54e27ac70280233b1c263ab74c0344f1812d3a8583d0b8cdcf16db302086e",
+        "handclip/lastspinv2.ogg", "cbfd146397595b63114c5079136dde879195aa4b613667fb05a7f1f9931bcbdf",
+        "handclip/load_bow.ogg", "02cca7cadc4a298eb85fe382d75becedf02bbfb7d73b5c9bfb560fa2d07df087",
+        "handclip/move3.ogg", "0d348118fdb01d6433c219db65e83efbf392d95341c8473d254d2a9d5283f89a",
+        "handclip/spin2.ogg", "0346333e3d3abd1a90309b2e3abe633edbb4edeac7afe40e4dab095f0133fe82",
+        "handclip/sword-attack2.ogg", "93b1c2751625659d6a9b09d0f2d64734e3beac1564afbc785320cca359449174"
     };
 
     /** The sixth style's hit sounds, WAV as in the reference. */
