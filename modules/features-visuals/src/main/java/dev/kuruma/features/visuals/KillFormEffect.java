@@ -1,6 +1,5 @@
 package dev.kuruma.features.visuals;
 
-import com.mojang.blaze3d.buffers.Std140Builder;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.ModelForms;
 import java.nio.ByteBuffer;
@@ -243,12 +242,8 @@ final class KillFormEffect {
 
     private ByteBuffer holeUniforms(Form form, int part, float progress, float seconds, float radius, Vector3f camera,
                                     float axisX, float axisY, float flash) {
-        Std140Builder block = Std140Builder.intoBuffer(uniformBuffer());
-        block.putMat4f(world).putInt(part).putFloat(progress).putFloat(form.body.height)
-            .putVec3(form.centre).putVec3(form.normal).putFloat(seconds).putFloat(form.seed)
-            .putVec4(red(form.argb), green(form.argb), blue(form.argb), alpha(form.argb))
-            .putFloat(radius).putVec3(camera).putVec2(axisX, axisY).putFloat(flash);
-        return block.get();
+        return KillFormBlocks.hole(uniformBuffer(), world, part, progress, form.body.height, form.centre, form.normal, seconds,
+            form.seed, form.argb, radius, camera, axisX, axisY, flash);
     }
 
     // ---- freeze ---------------------------------------------------------------------------------
@@ -477,10 +472,7 @@ final class KillFormEffect {
     }
 
     private ByteBuffer freezeUniforms(Form form, float progress) {
-        Std140Builder block = Std140Builder.intoBuffer(uniformBuffer());
-        block.putMat4f(world).putFloat(progress).putFloat(form.seconds).putFloat(form.body.height)
-            .putVec4(red(form.argb), green(form.argb), blue(form.argb), alpha(form.argb));
-        return block.get();
+        return KillFormBlocks.freeze(uniformBuffer(), world, progress, form.seconds, form.body.height, form.argb);
     }
 
     // ---- burn -----------------------------------------------------------------------------------
@@ -569,11 +561,8 @@ final class KillFormEffect {
     }
 
     private ByteBuffer burnUniforms(Form form, float progress, Vector3f camera) {
-        Std140Builder block = Std140Builder.intoBuffer(uniformBuffer());
-        block.putMat4f(world).putFloat(progress).putFloat(form.seconds).putFloat(form.seed).putFloat(form.body.height)
-            .putVec3(form.wind).putVec3(form.sweep).putVec2(form.keyRange[0], form.keyRange[1]).putFloat(BURN_VOXEL)
-            .putVec3(camera).putVec4(red(form.argb), green(form.argb), blue(form.argb), alpha(form.argb));
-        return block.get();
+        return KillFormBlocks.burn(uniformBuffer(), world, progress, form.seconds, form.seed, form.body.height, form.wind,
+            form.sweep, form.keyRange[0], form.keyRange[1], BURN_VOXEL, camera, form.argb);
     }
 
     // ---- shared ---------------------------------------------------------------------------------
@@ -586,22 +575,6 @@ final class KillFormEffect {
     static float smooth(float from, float to, float value) {
         float t = Math.clamp((value - from) / (to - from), 0.0f, 1.0f);
         return t * t * (3.0f - 2.0f * t);
-    }
-
-    private static float red(int argb) {
-        return (argb >> 16 & 0xFF) / 255.0f;
-    }
-
-    private static float green(int argb) {
-        return (argb >> 8 & 0xFF) / 255.0f;
-    }
-
-    private static float blue(int argb) {
-        return (argb & 0xFF) / 255.0f;
-    }
-
-    private static float alpha(int argb) {
-        return (argb >>> 24) / 255.0f;
     }
 
     /** Float maths without the double detour. */
