@@ -112,3 +112,5 @@ allow pulseTheme modules/** whether a pulse theme is chosen
 allow edgePulse modules/** a pulsing edge
 allow HIT_PULSE_MILLIS modules/** how long the hit marker pulses
 allow dangerAndColourFollowPulse modules/features-visuals/** test name: the TNT timer pulses
+
+allow getRainLevel modules/render/src/main/java/dev/kuruma/render/weather/ShaderWeather.java Minecraft API (Level.getRainLevel)

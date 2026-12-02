@@ -85,6 +85,17 @@ abstract class LevelRendererMixin {
         RuntimeBridge.renderWorld(pose, buffers, kuruma$frustum);
     }
 
+    /** Vanilla's clouds stay out while the shader weather's own deck covers the sky (ADR-0369). */
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "method_62205", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/CloudRenderer;render(ILnet/minecraft/client/CloudStatus;FLnet/minecraft/world/phys/Vec3;JF)V"))
+    private void kuruma$ownClouds(net.minecraft.client.renderer.CloudRenderer renderer, int color, net.minecraft.client.CloudStatus status,
+                                  float height, net.minecraft.world.phys.Vec3 camera, long time, float partial,
+                                  com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+        if (!RuntimeBridge.shaderWeatherClouds()) {
+            original.call(renderer, color, status, height, camera, time, partial);
+        }
+    }
+
     /** Leaves mobs out of the frame when hidden (the seventh style's Render Tweaks). */
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "extractVisibleEntities", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;shouldRender(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"))

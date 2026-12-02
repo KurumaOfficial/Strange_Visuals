@@ -15,9 +15,14 @@ final class NoiseVolume {
     static final int SIZE = 64;
     static final int VOXELS = SIZE * SIZE * SIZE;
 
-    /** Where the channels sit once made: the mean and the standard deviation of the values in 0..1. */
+    /**
+     * Where the channels sit once made: the mean and the standard deviation of the values in 0..1. The Perlin spread was 0.07 in
+     * ADR-0359 and is 0.10 since the weather (ADR-0371): with 0.07 a soaked ground carried puddles on 11 % of its top faces and a half-wet
+     * one on 0.2 %, with 0.10 on 21 % and 3 % (NoiseWeatherLevelsTest), which is what the puddle level of weather_scene.fsh
+     * (0.86 dry to 0.6 soaked) was made for; the shaders' own thresholds (0.45 to 0.95 for the autumn litter) need values this wide too.
+     */
     static final double PERLIN_MEAN = 0.46;
-    static final double PERLIN_SPREAD = 0.07;
+    static final double PERLIN_SPREAD = 0.10;
     static final double WORLEY_MEAN = 0.475;
     static final double WORLEY_SPREAD = 0.075;
 
