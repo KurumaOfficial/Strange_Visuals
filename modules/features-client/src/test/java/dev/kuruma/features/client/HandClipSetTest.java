@@ -52,7 +52,7 @@ class HandClipSetTest {
         for (HandClipSet.Choice choice : HandClipSet.Choice.values()) {
             HandClipSet set = choice.get();
             for (HandClipPlayer.Moment moment : HandClipPlayer.Moment.values()) {
-                String name = HandClipPlayer.momentClip(moment, false);
+                String name = HandClipPlayer.momentClip(moment);
                 if (name != null && moment != HandClipPlayer.Moment.JUMP && moment != HandClipPlayer.Moment.LAND
                     && moment != HandClipPlayer.Moment.MOUNT) {
                     assertNotNull(set.clip(name), choice + " " + name);
@@ -76,7 +76,7 @@ class HandClipSetTest {
             }
         }
         for (HandClipPlayer.Moment moment : HandClipPlayer.Moment.values()) {
-            String name = HandClipPlayer.momentClip(moment, false);
+            String name = HandClipPlayer.momentClip(moment);
             if (name != null) {
                 assertNotNull(first.clip(name), name);
             }

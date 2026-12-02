@@ -96,7 +96,8 @@ final class Style8ServerGrid {
 
     /**
      * {@code text} cut so that it is no wider than {@code room} (as {@code measure} measures a string), with an
-     * ellipsis in place of what was cut; the text itself when it fits.
+     * ellipsis in place of what was cut; the text itself when it fits. The cut falls between characters, never
+     * inside an emoji or another character of two chars, which server names are full of.
      */
     static String fit(String text, float room, java.util.function.ToDoubleFunction<String> measure) {
         if (measure.applyAsDouble(text) <= room) {
@@ -105,7 +106,7 @@ final class Style8ServerGrid {
         String ellipsis = "...";
         int end = text.length();
         while (end > 0 && measure.applyAsDouble(text.substring(0, end).stripTrailing() + ellipsis) > room) {
-            end--;
+            end = text.offsetByCodePoints(end, -1);
         }
         return end <= 0 ? ellipsis : text.substring(0, end).stripTrailing() + ellipsis;
     }

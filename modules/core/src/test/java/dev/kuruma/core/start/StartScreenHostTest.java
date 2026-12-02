@@ -136,7 +136,7 @@ class StartScreenHostTest {
         host.select("style6");
         assertFalse(host.paintsBackdrop(null));
         assertFalse(host.paintsLoading());
-        host.renderPanorama(null, 1, 1, 0);
+        host.renderPanorama(null, null, 1, 1, 0);
         host.renderLoading(null, 1, 1, 0, 0, 1, 1, false);
         host.select(StartScreens.VANILLA);
         assertFalse(host.paintsBackdrop(null));
@@ -150,8 +150,8 @@ class StartScreenHostTest {
         host.select("style2");
         assertTrue(host.paintsBackdrop(null));
         assertTrue(host.paintsLoading());
-        host.renderPanorama(null, 10, 20, 0.5f);
-        host.renderDarkening(null, 0, 0, 10, 20);
+        host.renderPanorama(null, null, 10, 20, 0.5f);
+        host.renderDarkening(null, null, 0, 0, 10, 20);
         host.renderLoading(null, 10, 20, 0.25f, 7, 0.5f, 0.75f, true);
         assertEquals(List.of("panorama 10x20", "darkening 10x20", "loading 0.25 0.5 0.75 true"), drawn);
         host.select("style6");
@@ -165,11 +165,15 @@ class StartScreenHostTest {
         host.register(new Painter("style2", drawn, true));
         host.select("style2");
         assertTrue(host.paintsBackdrop(null));
-        host.renderPanorama(null, 10, 20, 0);
+        host.renderPanorama(null, null, 10, 20, 0);
         assertFalse(host.paintsBackdrop(null));
         assertFalse(host.paintsLoading());
         host.renderLoading(null, 10, 20, 0, 0, 1, 1, false);
         assertEquals(List.of(), drawn);
+        host.select(StartScreens.VANILLA);
+        host.select("style2");
+        assertTrue(host.paintsBackdrop(null), "chosen again, the style is given another try");
+        assertTrue(host.paintsLoading());
     }
 
     @Test
@@ -247,7 +251,8 @@ class StartScreenHostTest {
         }
 
         @Override
-        public void renderPanorama(net.minecraft.client.gui.GuiGraphics graphics, int width, int height, float partialTick) {
+        public void renderPanorama(net.minecraft.client.gui.GuiGraphics graphics, Screen screen, int width, int height,
+                                   float partialTick) {
             if (fails) {
                 throw new IllegalStateException("no panorama");
             }
@@ -255,7 +260,8 @@ class StartScreenHostTest {
         }
 
         @Override
-        public void renderDarkening(net.minecraft.client.gui.GuiGraphics graphics, int x, int y, int width, int height) {
+        public void renderDarkening(net.minecraft.client.gui.GuiGraphics graphics, Screen screen, int x, int y, int width,
+                                    int height) {
             drawn.add("darkening " + width + "x" + height);
         }
 

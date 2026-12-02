@@ -146,10 +146,10 @@ final class HandClipPlayer {
             combo = phase == Phase.ATTACK ? combo + 1 : 0;
             String name = attackClip(in.kind(), combo, in.critical(), in.mainLeft());
             begin(now, Phase.ATTACK, name, mirror && in.mainLeft() && !isSidedAttack(in.kind()), in.mainLeft());
-        } else if (in.moment() != Moment.NONE && has(momentClip(in.moment(), in.mainLeft()))
+        } else if (in.moment() != Moment.NONE && has(momentClip(in.moment()))
             && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.MOMENT || phase == Phase.INSPECT
                 || phase == Phase.ATTACK && rod(in.moment()))) {
-            begin(now, Phase.MOMENT, momentClip(in.moment(), in.mainLeft()), false, in.mainLeft());
+            begin(now, Phase.MOMENT, momentClip(in.moment()), false, in.mainLeft());
         } else if (in.inspecting() && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.INSPECT)) {
             if (phase != Phase.INSPECT) {
                 begin(now, Phase.INSPECT, inspectClip(in.kind(), in.mainLeft(), set), false, in.mainLeft());
@@ -327,10 +327,6 @@ final class HandClipPlayer {
         };
     }
 
-    static String attackClip(Kind kind, int combo, boolean critical) {
-        return attackClip(kind, combo, critical, false);
-    }
-
     static String attackClip(Kind kind, int combo, boolean critical, boolean left) {
         switch (kind) {
             case EMPTY:
@@ -393,7 +389,7 @@ final class HandClipPlayer {
     }
 
     /** The clip a single event plays. */
-    static String momentClip(Moment moment, boolean mainLeft) {
+    static String momentClip(Moment moment) {
         return switch (moment) {
             case JUMP -> "handanim_moves_jump";
             case LAND -> "handanim_moves_land";

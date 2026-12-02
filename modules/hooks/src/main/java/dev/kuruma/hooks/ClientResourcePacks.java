@@ -23,18 +23,17 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.world.flag.FeatureFlagSet;
 
 /**
- * Gives vanilla's sound engine the client's sounds: built-in resource packs, always on, one for each
- * module that ships {@code assets/kuruma/sounds.json} or {@code assets/kuruma/sounds/}, that show
- * vanilla those of the module and nothing else. Only one module may ship {@code sounds.json} (the
- * bundle forbids duplicate resources); a sound of another module is played by its file. Textures, languages and shaders keep their own loaders, so the
- * pack cannot change how anything else is found. Without Fabric API, mod resources are not in the
- * resource manager otherwise.
+ * The client's built-in resource packs, always on: one sound pack for each module that ships
+ * {@code assets/kuruma/sounds.json} or {@code assets/kuruma/sounds/}, which shows vanilla's sound engine those of
+ * the module and nothing else, and one font pack for each module that ships {@code assets/kuruma/font/}, which shows
+ * vanilla only its fonts ({@code font/emoji_*.json}) and the pictures they name ({@code textures/emoji/}): the chat's
+ * emoji are glyphs of those fonts, so wrapping, fading and clipping are the game's own.
  *
- * <p>The same way a module that ships {@code assets/kuruma/font/} gets a second pack that shows vanilla
- * only its fonts ({@code font/emoji_*.json}) and the pictures they name ({@code textures/emoji/}): the
- * chat's emoji are glyphs of those fonts, so wrapping, fading and clipping are the game's own.
+ * <p>Only one module may ship {@code sounds.json} (the bundle forbids duplicate resources); a sound of another module
+ * is played by its file. Textures, languages and shaders keep their own loaders, so a pack cannot change how
+ * anything else is found. Without Fabric API, mod resources are not in the resource manager otherwise.
  */
-public final class SoundPack implements RepositorySource {
+public final class ClientResourcePacks implements RepositorySource {
 
     private static final String NAMESPACE = "kuruma";
     private static final String SOUNDS_JSON = "assets/" + NAMESPACE + "/sounds.json";
@@ -51,10 +50,10 @@ public final class SoundPack implements RepositorySource {
                 boolean sounds = Files.isRegularFile(root.resolve(SOUNDS_JSON)) || Files.isDirectory(root.resolve(SOUNDS_DIR));
                 boolean fonts = Files.isDirectory(root.resolve(FONT_DIR));
                 if (sounds) {
-                    output.accept(pack(root, mod.getMetadata().getId(), "_sounds", "Kuruma client sounds", SoundPack::sound));
+                    output.accept(pack(root, mod.getMetadata().getId(), "_sounds", "Kuruma client sounds", ClientResourcePacks::sound));
                 }
                 if (fonts) {
-                    output.accept(pack(root, mod.getMetadata().getId(), "_fonts", "Kuruma client fonts", SoundPack::font));
+                    output.accept(pack(root, mod.getMetadata().getId(), "_fonts", "Kuruma client fonts", ClientResourcePacks::font));
                 }
                 if (sounds || fonts) {
                     break;

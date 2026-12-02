@@ -217,13 +217,13 @@ final class Style5ProgressScreen extends UnitScreen {
         return tracker != null && tracker.hasProgress() ? tracker.serverProgress() : -1;
     }
 
-    /** A ring with an accent arc of about 110 degrees going round it. */
     /** The card's left, top, width and height on a screen of {@code wide} by {@code high}. */
     private static float[] cardBox(float wide, float high, boolean tall) {
         float h = tall ? 268 : 206;
         return new float[] {(wide - CARD_WIDTH) / 2, high / 2 - h * 0.54f, CARD_WIDTH, h};
     }
 
+    /** A ring with an accent arc of about 110 degrees going round it. */
     private static void spinner(GuiGraphics graphics, float cx, float cy, long now) {
         float radius = 18;
         float thick = 3;

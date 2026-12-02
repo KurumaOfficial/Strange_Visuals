@@ -247,7 +247,7 @@ final class ItemsPage {
         if (ui.width(size, text) <= room) {
             return text;
         }
-        for (int end = text.length(); end > 0; end--) {
+        for (int end = text.length(); end > 0; end = text.offsetByCodePoints(end, -1)) {
             String cut = text.substring(0, end) + "...";
             if (ui.width(size, cut) <= room) {
                 return cut;

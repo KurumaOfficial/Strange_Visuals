@@ -4,14 +4,13 @@ import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.api.client.ScreenOverlay;
 import dev.kuruma.api.start.PausePanelHost;
-import dev.kuruma.api.start.StartScreens;
-import dev.kuruma.hooks.gui.PauseCosmetics;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.StartBackdrop;
+import dev.kuruma.hooks.gui.PauseCosmetics;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,29 +23,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 abstract class ScreenMixin {
 
-    @Shadow
-    public int width;
-
-    @Shadow
-    public int height;
-
-    @Shadow
-    protected abstract void renderBlurredBackground(GuiGraphics graphics);
-
     /**
      * Gives a menu the chosen start screen style's backdrop in place of vanilla's: its panorama, vanilla's
      * blur over it, its darkening (ADR-0232). Only the menus the style claims; the rest stay vanilla's.
      */
     @Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
     private void kuruma$backdrop(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
-        StartScreens start = RuntimeBridge.startScreens();
-        Screen screen = (Screen) (Object) this;
-        if (start != null && start.paintsBackdrop(screen)) {
-            start.renderPanorama(graphics, width, height, partialTick);
-            if (start.blursBackdrop(screen)) {
-                renderBlurredBackground(graphics);
-            }
-            start.renderDarkening(graphics, 0, 0, width, height);
+        if (StartBackdrop.paint((Screen) (Object) this, graphics, partialTick)) {
             callback.cancel();
         }
     }

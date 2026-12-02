@@ -2,12 +2,12 @@ package dev.kuruma.hooks;
 
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.ParticleLooks;
-import dev.kuruma.api.runtime.KurumaRuntime;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 
 /**
  * Changes how chosen vanilla particles look as the particle engine creates them: how many of them
@@ -23,11 +23,7 @@ public final class ParticleTweaks {
     }
 
     private static ParticleLooks.Look look(ParticleOptions options) {
-        if (!KurumaRuntime.isReady()) {
-            return null;
-        }
-        ParticleLooks looks = KurumaRuntime.services().require(dev.kuruma.api.client.Overrides.class)
-            .get(OverrideSlots.PARTICLE_LOOKS);
+        ParticleLooks looks = RuntimeBridge.override(OverrideSlots.PARTICLE_LOOKS);
         return looks == null ? null : looks.byType().get(options.getType());
     }
 
@@ -85,8 +81,7 @@ public final class ParticleTweaks {
             particle.setPower(look.speed());
             // Portal particles glide along a fixed path in a fixed time, not by velocity: they are sped up
             // by living for a shorter or longer time.
-            if (options.getType() == net.minecraft.core.particles.ParticleTypes.PORTAL
-                || options.getType() == net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL) {
+            if (options.getType() == ParticleTypes.PORTAL || options.getType() == ParticleTypes.REVERSE_PORTAL) {
                 int lifetime = particle.getLifetime();
                 particle.setLifetime(Math.max(1, Math.round(lifetime / look.speed())));
             }

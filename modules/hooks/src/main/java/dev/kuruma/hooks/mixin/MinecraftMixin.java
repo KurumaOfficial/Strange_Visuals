@@ -1,8 +1,8 @@
 package dev.kuruma.hooks.mixin;
 
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.hooks.ClientResourcePacks;
 import dev.kuruma.hooks.RuntimeBridge;
-import dev.kuruma.hooks.SoundPack;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Ends every vanilla client tick with a runtime tick, adds the client's sounds to the resource packs
+ * Ends every vanilla client tick with a runtime tick, adds the client's built-in resource packs (sounds, fonts)
  * and puts the chosen start screens in place of vanilla's title and pause menus.
  */
 @Mixin(Minecraft.class)
@@ -25,9 +25,9 @@ public abstract class MinecraftMixin {
 
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/server/packs/repository/PackRepository;<init>([Lnet/minecraft/server/packs/repository/RepositorySource;)V"))
-    private RepositorySource[] kuruma$sounds(RepositorySource[] sources) {
+    private RepositorySource[] kuruma$builtInPacks(RepositorySource[] sources) {
         RepositorySource[] extended = java.util.Arrays.copyOf(sources, sources.length + 1);
-        extended[sources.length] = new SoundPack();
+        extended[sources.length] = new ClientResourcePacks();
         return extended;
     }
 

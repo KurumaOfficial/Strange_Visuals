@@ -31,27 +31,17 @@ public final class Style2StartScreens implements StartScreenStyle {
     }
 
     @Override
-    public Screen pauseScreen(StartScreenContext context) {
-        return null;
-    }
-
-    @Override
-    public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
-        return null;
-    }
-
-    @Override
     public boolean paintsBackdrop(Screen screen) {
         return Style2Backdrop.claims(screen);
     }
 
     @Override
-    public void renderPanorama(GuiGraphics graphics, int width, int height, float partialTick) {
+    public void renderPanorama(GuiGraphics graphics, Screen screen, int width, int height, float partialTick) {
         Style2Backdrop.panorama(graphics, width, height);
     }
 
     @Override
-    public void renderDarkening(GuiGraphics graphics, int x, int y, int width, int height) {
+    public void renderDarkening(GuiGraphics graphics, Screen screen, int x, int y, int width, int height) {
         Style2Backdrop.darkening(graphics, x, y, width, height);
     }
 

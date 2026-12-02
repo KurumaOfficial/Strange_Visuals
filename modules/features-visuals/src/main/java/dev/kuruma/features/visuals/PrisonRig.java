@@ -1,5 +1,7 @@
 package dev.kuruma.features.visuals;
 
+import static dev.kuruma.api.anim.Smoothstep.smooth;
+
 import dev.kuruma.render.ModelForms;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -116,11 +118,6 @@ final class PrisonRig {
     }
 
     // ---- small helpers -----------------------------------------------------------------------------
-
-    static float smooth(float from, float to, float value) {
-        float t = Math.clamp((value - from) / (to - from), 0.0f, 1.0f);
-        return t * t * (3.0f - 2.0f * t);
-    }
 
     private static float easeOutBack(float x) {
         float k = x - 1.0f;
@@ -244,39 +241,35 @@ final class PrisonRig {
         int sectors = 24;
         Vector3f p = new Vector3f();
         Vector3f n = new Vector3f();
-        float gazeX = 0.0f;
-        float gazeY = 0.0f;
         Vector3f toEye = new Vector3f(eye).sub(centre);
         float dx = toEye.dot(right);
         float dy = toEye.dot(up);
         float len = (float) Math.sqrt(dx * dx + dy * dy) + 1.0e-4f;
         float reach = Math.min(1.0f, len / 3.0f);
-        gazeX = dx / len * reach;
-        gazeY = dy / len * reach;
-        float[][] ring = new float[sectors + 1][];
+        float gazeX = dx / len * reach;
+        float gazeY = dy / len * reach;
         for (int i = 0; i < rings; i++) {
             float r0 = 0.985f * i / rings;
             float r1 = 0.985f * (i + 1) / rings;
             for (int j = 0; j < sectors; j++) {
                 float a0 = j * TAU / sectors;
                 float a1 = (j + 1) * TAU / sectors;
-                eyeVertex(r0, a0, scale, open, gazeX, gazeY, run, p, n, 0);
-                eyeVertex(r1, a0, scale, open, gazeX, gazeY, run, p, n, 0);
-                eyeVertex(r1, a1, scale, open, gazeX, gazeY, run, p, n, 0);
-                eyeVertex(r0, a0, scale, open, gazeX, gazeY, run, p, n, 0);
-                eyeVertex(r1, a1, scale, open, gazeX, gazeY, run, p, n, 0);
-                eyeVertex(r0, a1, scale, open, gazeX, gazeY, run, p, n, 0);
+                eyeVertex(r0, a0, scale, open, gazeX, gazeY, run, p, n);
+                eyeVertex(r1, a0, scale, open, gazeX, gazeY, run, p, n);
+                eyeVertex(r1, a1, scale, open, gazeX, gazeY, run, p, n);
+                eyeVertex(r0, a0, scale, open, gazeX, gazeY, run, p, n);
+                eyeVertex(r1, a1, scale, open, gazeX, gazeY, run, p, n);
+                eyeVertex(r0, a1, scale, open, gazeX, gazeY, run, p, n);
             }
         }
     }
 
     private void eyeVertex(float rho, float a, float scale, float open, float gazeX, float gazeY, float run,
-                           Vector3f p, Vector3f n, int unused) {
+                           Vector3f p, Vector3f n) {
         float x = EYE_X * rho * (float) Math.cos(a);
         float y = EYE_Y * rho * (float) Math.sin(a);
         float bulge = 0.24f;
         float zz = bulge * (float) Math.sqrt(Math.max(0.0f, 1.0f - rho * rho)) + HALF_THICK;
-        float k = 0.985f;
         float denom = (float) Math.sqrt(Math.max(1.0e-3f, 1.0f - rho * rho));
         float nx = bulge * x / (EYE_X * EYE_X) / denom;
         float ny = bulge * y / (EYE_Y * EYE_Y) / denom;
@@ -285,7 +278,7 @@ final class PrisonRig {
         put(p, n, x, y, EYE_X, EYE_Y, 4.0f, 0.0f, 0.3f, open, gazeX, gazeY, 0.25f * EYE_Y * run, 0.0f, n, 0.0f, 0.0f, 0.0f);
     }
 
-    /** The ribbon of wedge {@code i} for time {@code t}: control points, widths. */
+    /** The ribbon's four control points and the scratch vectors the wedge methods work in. */
     private final Vector3f[] ctl = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
     private final Vector3f scratchA = new Vector3f();
     private final Vector3f scratchB = new Vector3f();
@@ -416,12 +409,8 @@ final class PrisonRig {
     }
 
     private void slab(int i, float morph, float retract, float length, float gateScale, float run, float s, int kind) {
-        int na = kind == 0 ? 8 : kind == 1 ? 3 : 8;
-        int nb = kind == 0 ? 3 : kind == 1 ? 1 : 1;
-        if (kind == 1) {
-            na = 3;
-            nb = 1;
-        }
+        int na = kind == 1 ? 3 : 8;
+        int nb = kind == 0 ? 3 : 1;
         Vector3f[][] grid = new Vector3f[na + 1][nb + 1];
         float[][][] uvs = new float[na + 1][nb + 1][3];
         for (int a = 0; a <= na; a++) {
@@ -685,7 +674,7 @@ final class PrisonRig {
     }
 
     float dieScale(float t) {
-        return easeOutBack(smooth(DIE_APPEAR, DIE_APPEAR + 0.45f, t)) * (1.0f - 0.0f);
+        return easeOutBack(smooth(DIE_APPEAR, DIE_APPEAR + 0.45f, t));
     }
 
     private Quaternionf dieTurn(float t) {
