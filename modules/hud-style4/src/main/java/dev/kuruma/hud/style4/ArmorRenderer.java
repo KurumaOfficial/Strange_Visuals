@@ -3,6 +3,8 @@ package dev.kuruma.hud.style4;
 import dev.kuruma.api.hud.ArmorView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.render.hud.ArmorStart;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
@@ -12,9 +14,10 @@ import net.minecraft.world.item.ItemStack;
  * its 33 in or out (exponential, 10 a second) so the panel never jumps. The layout editor shows the
  * four places as faint panels while nothing is worn.
  *
- * <p>{@link ArmorView#rightHanded()} and {@link ArmorView#styledHotbar()} place style 1's armour next to
- * its own hotbar; this style is placed freely in the layout editor, so they do not apply here
- * (ADR-0026, expected residuals).
+ * <p>The plate is placed freely in the layout editor; until the user moves it, it starts beside the
+ * hotbar on the side of the main hand ({@link ArmorView#rightHanded()}, ADR-0333). This style always draws
+ * its own plate, so {@link ArmorView#styledHotbar()}, which chooses between style 1's vanilla hotbar
+ * slices and its panel, changes nothing here.
  */
 final class ArmorRenderer implements HudRenderer<ArmorView> {
 
@@ -69,13 +72,18 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
             } else {
                 box.size(0, 0);
             }
-            return;
-        }
-        if (column) {
+        } else if (column) {
             Look.size(box, HEIGHT, width);
         } else {
             Look.size(box, width, HEIGHT);
         }
+        var window = Minecraft.getInstance().getWindow();
+        start(view, box, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+    }
+
+    /** Where the plate starts, once measured: beside the hotbar on the side of the main hand (ADR-0333). */
+    void start(ArmorView view, HudBox box, int screenWidth, int screenHeight) {
+        box.startAt(ArmorStart.x(screenWidth, view.rightHanded(), box.width()), ArmorStart.y(screenHeight, box.height()));
     }
 
     @Override
