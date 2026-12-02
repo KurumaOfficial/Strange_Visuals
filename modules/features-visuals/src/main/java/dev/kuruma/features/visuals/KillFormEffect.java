@@ -4,7 +4,6 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.ModelForms;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -233,7 +232,7 @@ final class KillFormEffect {
 
     /** A square of half side {@code half} round {@code centre} spanned by unit vectors, texture coordinates -1 to 1. */
     private static ByteBuffer quad(Vector3f centre, Vector3f a, Vector3f b, float half) {
-        ByteBuffer buffer = ModelForms.allocate(ModelForms.Shader.SINGULARITY, 6);
+        ByteBuffer buffer = ModelForms.scratchVertices(ModelForms.Shader.SINGULARITY, 6);
         float[][] corner = {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}};
         for (float[] c : corner) {
             ModelForms.put(buffer, centre.x + (a.x * c[0] + b.x * c[1]) * half, centre.y + (a.y * c[0] + b.y * c[1]) * half,
@@ -436,7 +435,7 @@ final class KillFormEffect {
         ModelForms.draw(ModelForms.Shader.FREEZE, ModelForms.Pass.SOLID, form.mesh, 0, form.mesh.count(), form.body.skin,
             uniforms);
         float front = form.body.height * (-0.05f + 1.15f * smooth(0.0f, 0.32f, progress));
-        ByteBuffer spikes = ModelForms.allocate(ModelForms.Shader.FREEZE, form.spikes.length * 12);
+        ByteBuffer spikes = ModelForms.scratchVertices(ModelForms.Shader.FREEZE, form.spikes.length * 12);
         int count = 0;
         for (float[] spike : form.spikes) {
             float grow = progress >= SHATTER ? 1.0f : smooth(0.0f, 0.12f, (front - spike[1]) / Math.max(0.1f, form.body.height) * 6.0f);
@@ -579,8 +578,9 @@ final class KillFormEffect {
 
     // ---- shared ---------------------------------------------------------------------------------
 
+    /** The block of a draw that is made at once; the same memory every call (ADR-0319). */
     private static ByteBuffer uniformBuffer() {
-        return ByteBuffer.allocateDirect(UNIFORM_BYTES).order(ByteOrder.nativeOrder());
+        return ModelForms.scratchUniforms(UNIFORM_BYTES);
     }
 
     static float smooth(float from, float to, float value) {

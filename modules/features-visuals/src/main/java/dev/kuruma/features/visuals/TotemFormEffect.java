@@ -4,7 +4,6 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.ModelForms;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -340,8 +339,9 @@ final class TotemFormEffect {
         return cells;
     }
 
+    /** The block of a draw that is made at once; the same memory every call (ADR-0319). */
     private static ByteBuffer uniformBuffer() {
-        return ByteBuffer.allocateDirect(UNIFORM_BYTES).order(ByteOrder.nativeOrder());
+        return ModelForms.scratchUniforms(UNIFORM_BYTES);
     }
 
     private static float channel(int argb, int shift) {

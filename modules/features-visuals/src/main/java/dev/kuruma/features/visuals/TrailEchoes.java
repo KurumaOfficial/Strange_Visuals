@@ -4,7 +4,6 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.ModelForms;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -86,7 +85,7 @@ final class TrailEchoes {
                 continue;
             }
             world.set(pose).translate((float) (echo.x - camera.x), (float) (echo.y - camera.y), (float) (echo.z - camera.z));
-            ByteBuffer uniforms = ByteBuffer.allocateDirect(UNIFORM_BYTES).order(ByteOrder.nativeOrder());
+            ByteBuffer uniforms = ModelForms.scratchUniforms(UNIFORM_BYTES);
             Std140Builder.intoBuffer(uniforms).putMat4f(world)
                 .putVec4((argb >> 16 & 0xFF) / 255.0f, (argb >> 8 & 0xFF) / 255.0f, (argb & 0xFF) / 255.0f,
                     (argb >>> 24) / 255.0f)

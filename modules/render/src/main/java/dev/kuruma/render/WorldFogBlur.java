@@ -166,7 +166,7 @@ public final class WorldFogBlur implements AutoCloseable {
 
     private void composite(CommandEncoder commands, GpuTextureView color, GpuTextureView depth, Look look, float far,
                            float yaw, float pitch) {
-        if (look != maskLook || far != maskFar || look.rainbow()) {
+        if (maskStale(look, maskLook, far, maskFar)) {
             uploadMask(commands, look, far, yaw, pitch);
             maskLook = look;
             maskFar = far;
@@ -178,6 +178,15 @@ public final class WorldFogBlur implements AutoCloseable {
             pass.setUniform(MASK, mask);
             pass.draw(0, 3);
         }
+    }
+
+    /**
+     * Whether the mask block must be written again: its look or the far plane is not what it holds, or it runs a
+     * rainbow, which moves with the clock. Compared by value: depth of field makes a new look every frame
+     * (ADR-0321), and one that came out the same is not written again.
+     */
+    static boolean maskStale(Look look, Look held, float far, float heldFar) {
+        return far != heldFar || look.rainbow() || !look.equals(held);
     }
 
     private void uploadMask(CommandEncoder commands, Look look, float far, float yaw, float pitch) {

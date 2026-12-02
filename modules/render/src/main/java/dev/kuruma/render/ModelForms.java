@@ -172,6 +172,47 @@ public final class ModelForms {
         return ByteBuffer.allocateDirect(vertices * shader.stride()).order(ByteOrder.nativeOrder());
     }
 
+    private static ByteBuffer vertexScratch;
+    private static ByteBuffer uniformScratch;
+
+    /**
+     * A cleared native-order buffer for {@code vertices} vertices of {@code shader}, for a draw of this frame only
+     * ({@link #drawOnce}): the same memory every call, grown when a draw needs more, so a frame makes no direct
+     * allocation (ADR-0319). It is valid until the next call of this method: write it, hand it to {@code drawOnce},
+     * and only then ask again. Render thread only.
+     */
+    public static ByteBuffer scratchVertices(Shader shader, int vertices) {
+        vertexScratch = scratch(vertexScratch, vertices * shader.stride());
+        return vertexScratch;
+    }
+
+    /**
+     * A cleared native-order buffer of at least {@code bytes} for one std140 block, the same memory every call
+     * (ADR-0319); {@code Std140Builder.intoBuffer} writes it from the start. It is zeroed as a fresh buffer is, so
+     * the padding between members holds what it always held. The draw reads it at once, so it is valid until the
+     * next call of this method. Render thread only.
+     */
+    public static ByteBuffer scratchUniforms(int bytes) {
+        ByteBuffer block = scratch(uniformScratch, bytes);
+        uniformScratch = block;
+        int at = 0;
+        for (; at + Long.BYTES <= bytes; at += Long.BYTES) {
+            block.putLong(at, 0L);
+        }
+        for (; at < bytes; at++) {
+            block.put(at, (byte) 0);
+        }
+        return block;
+    }
+
+    /** {@code held} cleared with its limit at {@code bytes}, as a fresh buffer of that size would be; or a larger one. */
+    private static ByteBuffer scratch(ByteBuffer held, int bytes) {
+        if (held == null || held.capacity() < bytes) {
+            held = ByteBuffer.allocateDirect(Math.max(bytes, 512)).order(ByteOrder.nativeOrder());
+        }
+        return held.clear().limit(bytes);
+    }
+
     /** Appends one vertex of a kill effect's layout. */
     public static void put(ByteBuffer buffer, float x, float y, float z, float u, float v, float pivotX, float pivotY,
                            float pivotZ, float aux0, float aux1, float aux2, float aux3, float edge0, float edge1,
