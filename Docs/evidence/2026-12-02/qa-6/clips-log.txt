@@ -1,0 +1,6 @@
+QA6DBG clip begin use_bow_right USE_LOOP
+QA6DBG cue load_bow event=handclip/load_bow on=true vol=1.0
+QA6DBG clip begin use_bow_shoot_right MOMENT
+QA6DBG cue load_bow event=handclip/load_bow on=true vol=1.0
+QA6DBG clip begin use_trident USE_LOOP
+QA6DBG clip begin use_trident_throw MOMENT
