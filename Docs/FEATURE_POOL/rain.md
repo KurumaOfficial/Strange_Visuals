@@ -15,8 +15,8 @@
 
 | Rain | Код Kuruma | Примечание |
 | --- | --- | --- |
-| ~~`ClickGuiScreen`~~ (окно, боковая панель, карточки в две колонки) | `gui-rain`, пресет дизайна `RAIN` ([ADR-0083](../ADR/0083-rain-layout.md)) | страницы конфигов и друзей — ниже; облачные конфиги и аккаунты вне объёма |
-| ~~HUD: Keybinds, PotionEffects, ItemCooldowns, Watermark, TargetHUD, CoordinatesHUD, Notify~~ | раскладка `rain` в `hud-soup` ([ADR-0084](../ADR/0084-rain-hud-layout.md)); координаты — через `PlayerInfoFeature` | медиа — ниже |
+| ~~`ClickGuiScreen`~~ (окно, боковая панель, карточки в две колонки) | `gui-style7`, пресет дизайна `STYLE7` ([ADR-0083](../ADR/0083-rain-layout.md)) | страницы конфигов и друзей — ниже; облачные конфиги и аккаунты вне объёма |
+| ~~HUD: Keybinds, PotionEffects, ItemCooldowns, Watermark, TargetHUD, CoordinatesHUD, Notify~~ | раскладка `style7` в `hud-style1` ([ADR-0084](../ADR/0084-rain-hud-layout.md)); координаты — через `PlayerInfoFeature` | медиа — ниже |
 | ~~AspectRatio, Fullbright, ItemPhysic, ColorSaturation, CustomFog~~ | `AspectRatioFeature`, `BrightFeature`, `ItemPhysicsFeature`, `ScreenFiltersFeature`, `FogFeature` (дальность, плотность, цвет) | — |
 | ~~BlockOverlay, BodyGlow, ThirdName~~ | `BlockHighlightFeature`, режим ауры в `PlayerOutlinesFeature`, `NameTagsFeature` (`showself`) | аура своего игрока проверена в клиенте. [ADR-0086](../ADR/0086-rain-world-visuals.md) |
 | ~~AutoRespawn, ChangeHand, ChatHistory, ChatTranslation, Cooldowns~~ | `AutoRespawnFeature`, `HandTweaksFeature` (`swaphandkey`, `swapafterattack`), `ChatHelperFeature`, `core/client/ChatTranslator` (входящие и отправка), `ItemOverlayFeature` | — |
