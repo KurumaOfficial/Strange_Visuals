@@ -122,6 +122,8 @@
   "startscreen.style5.servers.add": "Add server",
   "startscreen.style5.servers.offline": "Can't connect",
   "startscreen.style5.servers.pinging": "Pinging...",
+  "startscreen.style5.servers.empty": "No servers yet. Add one or connect directly.",
+  "startscreen.style5.servers.nomatch": "Nothing matches the search.",
   "startscreen.style5.connect.title": "Connecting to the server",
   "startscreen.style5.loading.title": "Loading the world"
 }

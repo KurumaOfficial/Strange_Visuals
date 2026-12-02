@@ -3,8 +3,10 @@ package dev.kuruma.render;
 import java.util.Arrays;
 
 /**
- * The characters every glyph atlas holds: Latin with Latin-1, Cyrillic and common punctuation -
- * everything the English and Russian localisations and typical player names need - and the
+ * The characters every glyph atlas holds: Latin with Latin-1 and both Latin Extended blocks (Czech,
+ * Polish, Turkish, Romanian, Vietnamese names), Greek, Cyrillic with its historic and Ukrainian letters
+ * and common punctuation - everything the English and Russian localisations and typical player and
+ * server names need - and the
  * private-use glyphs of the style 6 icon faces.
  *
  * <p>Each character has a dense slot number, so per-character tables are flat arrays and a lookup is
@@ -18,8 +20,10 @@ final class CharacterSet {
     /** First and end (exclusive) code point of every range, in ascending order. */
     private static final int[][] RANGES = {
         {0x20, 0x7F},
-        {0xA0, 0x100},
-        {0x400, 0x460},
+        {0xA0, 0x250},
+        {0x370, 0x400},
+        {0x400, 0x500},
+        {0x1E00, 0x1F00},
         {0x2010, 0x2028},
         {0x2030, 0x203B},
         {0x20AC, 0x20AD},
