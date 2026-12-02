@@ -106,6 +106,11 @@ public final class HandDrawing implements HandTransform.HandDraw {
         submitItem(renderer, player, stack, context, pose, collector, light, hand, ItemInHandRenderer::renderItem);
     }
 
+    @Override
+    public void map() {
+        ((dev.kuruma.hooks.mixin.ItemInHandRendererInvoker) renderer).kuruma$renderMap(pose, collector, light, stack);
+    }
+
     /** The item's layers before and after {@code draw}, which is left out when a layer takes the item over. */
     public static void submitItem(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack,
                                   ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector, int light,

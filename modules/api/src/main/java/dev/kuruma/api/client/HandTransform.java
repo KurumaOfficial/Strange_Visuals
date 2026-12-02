@@ -145,6 +145,17 @@ public interface HandTransform {
          * after {@link HandTransform#itemPose}.
          */
         void item(ItemDisplayContext context);
+
+        /**
+         * Draws {@link #stack()}, a filled map, as vanilla draws a map held in one hand (the canvas and its frame), at the
+         * pose as it stands. The transform lays the pose; vanilla's own map placement is not made (ADR-0388).
+         */
+        void map();
+    }
+
+    /** Whether this transform draws a hand that holds a map itself ({@link HandDraw#map()}). */
+    default boolean drawsMaps() {
+        return false;
     }
 
     /** Whether this transform draws the hands itself this frame ({@link #drawHand}); asked before each hand. */
@@ -154,7 +165,7 @@ public interface HandTransform {
 
     /**
      * Draws the hand and the item in it in place of vanilla's: the transform places and draws both through
-     * {@code draw}. Asked for each hand drawn before vanilla places it, except for a hand holding a map.
+     * {@code draw}. Asked for each hand drawn before vanilla places it, except for a hand holding a map unless {@link #drawsMaps()}.
      *
      * @return {@code true} when the hand was drawn and vanilla's drawing is to be skipped
      */

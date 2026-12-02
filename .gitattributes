@@ -7,3 +7,5 @@
 *.bobj -whitespace
 # Hand clip sets are stored as the reference ships them (CRLF in the first one).
 modules/features-client/src/main/resources/assets/kuruma/handclips/*.animation.json -text -whitespace
+# Their tuning tables too (CRLF in the first one); a test pins the bytes.
+modules/features-client/src/main/resources/assets/kuruma/handclips/*.tuning.json -text -whitespace

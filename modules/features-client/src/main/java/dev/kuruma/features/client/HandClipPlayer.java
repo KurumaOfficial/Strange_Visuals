@@ -44,16 +44,38 @@ final class HandClipPlayer {
      * @param moment an event of this frame that plays a clip once
      * @param usedTicks how many ticks the item in use has been used
      * @param inspecting the player asked to look at the item
+     * @param sword which of the sword's two own looks the player asked for ({@link #SWORD_NONE},
+     *     {@link #SWORD_REWORK}, {@link #SWORD_OLD}); only a sword has them
      */
     record Input(boolean swung, boolean mining, Use use, boolean useLeft, Kind kind, boolean critical,
-                 boolean mainLeft, Move move, Moment moment, int usedTicks, boolean inspecting) {
+                 boolean mainLeft, Move move, Moment moment, int usedTicks, boolean inspecting, int sword) {
         static final Input IDLE = new Input(false, false, Use.NONE, false, Kind.EMPTY, false, false);
 
         Input(boolean swung, boolean mining, Use use, boolean useLeft, Kind kind, boolean critical,
               boolean mainLeft) {
-            this(swung, mining, use, useLeft, kind, critical, mainLeft, Move.NONE, Moment.NONE, 0, false);
+            this(swung, mining, use, useLeft, kind, critical, mainLeft, Move.NONE, Moment.NONE, 0, false, 0);
+        }
+
+        Input(boolean swung, boolean mining, Use use, boolean useLeft, Kind kind, boolean critical,
+              boolean mainLeft, Move move, Moment moment, int usedTicks, boolean inspecting) {
+            this(swung, mining, use, useLeft, kind, critical, mainLeft, move, moment, usedTicks, inspecting, 0);
         }
     }
+
+    /** The sword's own looks: none, the reworked one (G in the reference), the classic one (J). */
+    static final int SWORD_NONE = 0;
+    static final int SWORD_REWORK = 1;
+    static final int SWORD_OLD = 2;
+
+    /** Where a clip's cues go: the name of the cue that is due. */
+    @FunctionalInterface
+    interface Cues {
+        void cue(String name);
+    }
+
+    /** How long the arm's tuning takes to leave when a clip starts and to come back when it is over, seconds. */
+    static final float TUNING_OUT = 0.18f;
+    static final float TUNING_IN = 0.48f;
 
     private enum Phase {
         IDLE, ATTACK, MINE_START, MINE_LOOP, MINE_END, USE_START, USE_LOOP, USE_END, MOMENT, INSPECT, BASE
@@ -86,6 +108,18 @@ final class HandClipPlayer {
     private int usedTicks;
     private boolean useLeft;
     private Kind actionKind = Kind.EMPTY;
+    private Cues cues;
+    /** Where the clip was at the last frame, in clip seconds, to find the cues that came since. */
+    private float cueFrom = -1;
+    private float clipTime;
+    /** How far each arm's tuning is gone (0 whole, 1 gone), moved by time; right arm first. */
+    private final float[] tuningAway = new float[2];
+    private double lastNow = Double.NaN;
+
+    /** Where the cues of the clips go ({@code null}: nowhere, and the cues are not looked for). */
+    void setCues(Cues cues) {
+        this.cues = cues;
+    }
 
     /** Forgets what was playing: the arms are at rest. */
     void reset() {
@@ -96,6 +130,11 @@ final class HandClipPlayer {
         useKind = Use.NONE;
         useStage = 0;
         usedTicks = 0;
+        cueFrom = -1;
+        clipTime = 0;
+        tuningAway[0] = 0;
+        tuningAway[1] = 0;
+        lastNow = Double.NaN;
         java.util.Arrays.fill(shown, 0);
     }
 
@@ -150,9 +189,11 @@ final class HandClipPlayer {
             && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.MOMENT || phase == Phase.INSPECT
                 || phase == Phase.ATTACK && rod(in.moment()))) {
             begin(now, Phase.MOMENT, momentClip(in.moment()), false, in.mainLeft());
-        } else if (in.inspecting() && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.INSPECT)) {
+        } else if ((in.inspecting() || in.sword() != SWORD_NONE)
+            && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.INSPECT)) {
             if (phase != Phase.INSPECT) {
-                begin(now, Phase.INSPECT, inspectClip(in.kind(), in.mainLeft(), set), false, in.mainLeft());
+                begin(now, Phase.INSPECT, inspectClip(in.kind(), in.mainLeft(), set, in.sword()), false,
+                    in.mainLeft());
             }
         } else if (phase == Phase.INSPECT) {
             begin(now, Phase.IDLE, null, false, false);
@@ -168,6 +209,35 @@ final class HandClipPlayer {
             }
         }
         pose(now, speed);
+        moveTuning(now);
+    }
+
+    /**
+     * How much of its tuning an arm shows (0 none, 1 whole): a clip that plays takes the tuning off the arm it moves (both
+     * arms for a {@code dual_handed} clip) in {@link #TUNING_OUT} seconds, unless it carries {@code keep_arm_tuning} at that
+     * moment, and it comes back over {@link #TUNING_IN} seconds (ADR-0386).
+     */
+    float tuningShown(int arm) {
+        float away = tuningAway[arm];
+        return 1.0f - away * away * (3.0f - 2.0f * away);
+    }
+
+    /** Whether the item of arm {@code arm} (0 right, 1 left) is not drawn: the playing clip hides the other hand's. */
+    boolean itemHidden(int arm) {
+        return clip != null && clip.hidesItem(clipTime) && arm == (actingLeft ? 0 : 1);
+    }
+
+    private void moveTuning(double now) {
+        double dt = Double.isNaN(lastNow) ? 0 : Math.min(0.25, Math.max(0, now - lastNow));
+        lastNow = now;
+        for (int a = 0; a < 2; a++) {
+            boolean takesIt = clip != null && !clip.keepsArmTuning(clipTime)
+                && (clip.dualHanded() || arm == BOTH || arm == a);
+            float target = takesIt ? 1.0f : 0.0f;
+            float step = (float) (dt / (takesIt ? TUNING_OUT : TUNING_IN));
+            float away = tuningAway[a];
+            tuningAway[a] = target > away ? Math.min(target, away + step) : Math.max(target, away - step);
+        }
     }
 
     /** The arms' pose of the last {@link #update}: the right arm's values, then the left arm's. */
@@ -216,6 +286,8 @@ final class HandClipPlayer {
         clip = chosen;
         mirrored = chosen != null && mirror;
         arm = armOf(chosen);
+        cueFrom = -1.0e-4f;
+        clipTime = 0;
         if (chosen == null && next != Phase.IDLE) {
             phase = Phase.IDLE;
         }
@@ -228,6 +300,9 @@ final class HandClipPlayer {
         double length = clip.length() / (clip.speed() * speed);
         if (now - started < length || phase == Phase.MINE_LOOP || phase == Phase.USE_LOOP || phase == Phase.BASE) {
             return;
+        }
+        if (cues != null && clip.hasSounds()) {
+            fireCues(clip, cueFrom, clip.length());
         }
         switch (phase) {
             case MINE_START -> next(now, miningClips(actionKind)[1], Phase.MINE_LOOP);
@@ -251,6 +326,8 @@ final class HandClipPlayer {
         started = now;
         phase = chosen == null ? Phase.IDLE : next;
         clip = chosen;
+        cueFrom = -1.0e-4f;
+        clipTime = 0;
     }
 
     private void pose(double now, float speed) {
@@ -260,6 +337,11 @@ final class HandClipPlayer {
             float time = clip.loop() && clip.length() > 0 ? (float) (seconds % clip.length())
                 : (float) Math.min(seconds, clip.length());
             fill(current, clip, time, mirrored, arm);
+            clipTime = time;
+            if (cues != null && clip.hasSounds()) {
+                fireCues(clip, cueFrom, time);
+            }
+            cueFrom = time;
         }
         float blend = blendStarted < 0 ? 1 : (float) ((now - blendStarted) / BLEND);
         if (blend >= 1) {
@@ -269,6 +351,20 @@ final class HandClipPlayer {
         float eased = blend * blend * (3 - 2 * Math.max(blend, 0));
         for (int i = 0; i < shown.length; i++) {
             shown[i] = before[i] + (current[i] - before[i]) * eased;
+        }
+    }
+
+    /** Sends the cues in ({@code from}, {@code to}] to {@link #cues}; a loop that came round gives the end and then the start. */
+    private void fireCues(ClipFile.Clip played, float from, float to) {
+        float[] times = played.soundTimes();
+        String[] names = played.soundNames();
+        boolean wrapped = to < from;
+        for (int i = 0; i < times.length; i++) {
+            float at = times[i];
+            boolean due = wrapped ? at > from || at <= to : at > from && at <= to;
+            if (due) {
+                cues.cue(names[i]);
+            }
         }
     }
 
@@ -425,9 +521,20 @@ final class HandClipPlayer {
 
     /** The clip of looking at the item in the hand; the sided ones are named by the main arm. */
     static String inspectClip(Kind kind, boolean mainLeft, HandClipSet set) {
+        return inspectClip(kind, mainLeft, set, SWORD_NONE);
+    }
+
+    /**
+     * As {@link #inspectClip(Kind, boolean, HandClipSet)}: a sword has two looks of its own ({@code sword}), the reworked
+     * one named by the main arm and the classic one with no side; with none asked for it looks like any other item.
+     */
+    static String inspectClip(Kind kind, boolean mainLeft, HandClipSet set, int sword) {
         String side = mainLeft ? "left" : "right";
+        if (kind == Kind.SWORD && sword == SWORD_OLD && set != null && set.clip("sword_inspect_old") != null) {
+            return "sword_inspect_old";
+        }
         String name = switch (kind) {
-            case SWORD -> "sword_inspect_rework_" + side;
+            case SWORD -> sword == SWORD_REWORK ? "sword_inspect_rework_" + side : "new_inspect_" + side;
             case PICKAXE -> "new_inspect_pickaxe_" + side;
             case SPEAR, TRIDENT -> "new_inspect_spear";
             default -> "new_inspect_" + side;

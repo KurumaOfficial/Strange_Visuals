@@ -92,4 +92,32 @@ class HandClipSetTest {
         assertTrue(HandClipSet.Choice.SET2.get().clip("hand_in").bones().containsKey("itemgrip_right"));
         assertEquals(1.0f, HandClipSet.Choice.SET1.get().clip("swiming").speed(), 1.0e-6f);
     }
+
+    @Test
+    void everyCueOfEveryClipIsRecordedOrKnownToBeSilentAndEveryRecordingExists() throws Exception {
+        java.util.Set<String> used = new java.util.HashSet<>();
+        for (HandClipSet.Choice choice : HandClipSet.Choice.values()) {
+            for (ClipFile.Clip clip : choice.get().all()) {
+                for (String cue : clip.soundNames()) {
+                    used.add(cue);
+                    assertTrue(HandClipSounds.RECORDED.contains(cue) || HandClipSounds.UNRECORDED.contains(cue),
+                        choice + " " + clip.name() + " asks for an unknown cue " + cue);
+                }
+            }
+        }
+        assertEquals(used, java.util.stream.Stream.concat(HandClipSounds.RECORDED.stream(),
+            HandClipSounds.UNRECORDED.stream()).collect(java.util.stream.Collectors.toSet()));
+        java.nio.file.Path sounds = java.nio.file.Path.of("..", "hooks", "src", "main", "resources", "assets", "kuruma");
+        var table = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(sounds.resolve("sounds.json"),
+            java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        for (String cue : HandClipSounds.RECORDED) {
+            String event = HandClipSounds.event(cue);
+            assertNotNull(event, cue);
+            assertTrue(table.has(event), event + " is not in sounds.json");
+            assertTrue(java.nio.file.Files.size(sounds.resolve("sounds").resolve(event + ".ogg")) > 0, cue);
+        }
+        for (String cue : HandClipSounds.UNRECORDED) {
+            assertEquals(null, HandClipSounds.event(cue), cue);
+        }
+    }
 }

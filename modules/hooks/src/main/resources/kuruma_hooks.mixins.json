@@ -43,6 +43,7 @@
     "InventoryScreenMixin",
     "ItemEntityRenderStateMixin",
     "ItemEntityRendererMixin",
+    "ItemInHandRendererInvoker",
     "ItemInHandRendererMixin",
     "ItemRendererMixin",
     "ItemStackFoilMixin",

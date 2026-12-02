@@ -17,6 +17,7 @@ kuruma GLFW_KEY_B emotes.key
 kuruma GLFW_KEY_X playeranimations.key
 kuruma GLFW_KEY_G graffiti.key
 kuruma GLFW_KEY_PERIOD emoji.key
+kuruma GLFW_KEY_J handtweaks.handclipswordold
 
 # The game's own defaults that Kuruma's defaults could meet.
 vanilla GLFW_KEY_C saveToolbarActivator
