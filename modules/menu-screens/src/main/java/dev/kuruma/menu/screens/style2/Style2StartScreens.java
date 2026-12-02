@@ -31,16 +31,6 @@ public final class Style2StartScreens implements StartScreenStyle {
     }
 
     @Override
-    public Screen pauseScreen(StartScreenContext context) {
-        return null;
-    }
-
-    @Override
-    public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
-        return null;
-    }
-
-    @Override
     public boolean paintsBackdrop(Screen screen) {
         return Style2Backdrop.claims(screen);
     }

@@ -24,14 +24,4 @@ public final class Style7StartScreens implements StartScreenStyle {
     public Screen titleScreen(StartScreenContext context) {
         return new Style7TitleScreen(context);
     }
-
-    @Override
-    public Screen pauseScreen(StartScreenContext context) {
-        return null;
-    }
-
-    @Override
-    public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
-        return null;
-    }
 }

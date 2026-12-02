@@ -38,16 +38,6 @@ public final class Style8StartScreens implements StartScreenStyle {
     }
 
     @Override
-    public Screen pauseScreen(StartScreenContext context) {
-        return null;
-    }
-
-    @Override
-    public Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
-        return null;
-    }
-
-    @Override
     public Screen serverListScreen(StartScreenContext context, Screen vanilla) {
         return new Style8ServerListScreen(context, vanilla);
     }

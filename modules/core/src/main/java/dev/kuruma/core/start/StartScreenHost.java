@@ -12,10 +12,12 @@ import dev.kuruma.api.start.StartScreenStyle;
 import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.api.start.StartStatus;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -41,7 +43,9 @@ import org.slf4j.LoggerFactory;
  * backgrounds are saved in the {@value #SECTION_KEY} block of the client config.
  *
  * <p>A style that fails to build a screen is logged with its stack trace and vanilla's screen is
- * shown in its place for that open; the next open tries the style again.
+ * shown in its place for that open; the next open tries the style again. A style that fails while drawing
+ * a backdrop, the loading screen or a status screen is logged once and left to vanilla's for those, until
+ * the player chooses it again.
  */
 public final class StartScreenHost implements StartScreens, StartScreenContext, ConfigSection {
 
@@ -56,7 +60,7 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     private final ScreenSurface surface;
     private final Map<String, StartScreenStyle> styles = new LinkedHashMap<>();
     private final Map<String, String> backgrounds = new LinkedHashMap<>();
-    private final java.util.Set<String> faulty = new java.util.HashSet<>();
+    private final Set<String> faulty = new HashSet<>();
     private final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> backgroundListeners = new CopyOnWriteArrayList<>();
     private String selected = VANILLA;
@@ -111,6 +115,7 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
             return;
         }
         selected = id;
+        faulty.remove(id);
         if (!VANILLA.equals(id)) {
             last = id;
         }
@@ -176,10 +181,13 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
 
     // --- backdrop and loading screen (ADR-0232) ---------------------------------------------------
 
-    /** The style whose backdrop or loading screen failed to draw: it is logged once and left to vanilla after. */
+    /**
+     * The style whose backdrop, loading screen or status screen failed to draw: it is logged once and left to vanilla
+     * after, until it is chosen again.
+     */
     private void fault(StartScreenStyle style, RuntimeException e) {
         if (faulty.add(style.id())) {
-            LOGGER.error("Start screen style '{}' failed to draw its backdrop or loading screen; vanilla's are used from now on",
+            LOGGER.error("Start screen style '{}' failed to draw its backdrop, loading or status screen; vanilla's are used until it is chosen again",
                 style.id(), e);
         }
     }

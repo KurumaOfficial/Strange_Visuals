@@ -170,6 +170,10 @@ class StartScreenHostTest {
         assertFalse(host.paintsLoading());
         host.renderLoading(null, 10, 20, 0, 0, 1, 1, false);
         assertEquals(List.of(), drawn);
+        host.select(StartScreens.VANILLA);
+        host.select("style2");
+        assertTrue(host.paintsBackdrop(null), "chosen again, the style is given another try");
+        assertTrue(host.paintsLoading());
     }
 
     @Test

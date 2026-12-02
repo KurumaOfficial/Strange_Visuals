@@ -37,18 +37,23 @@ public interface StartScreenStyle extends Style {
 
     /**
      * The pause menu, shown wherever vanilla would show its pause menu with buttons; {@code null}
-     * keeps vanilla's, for a style that has none of its own.
+     * keeps vanilla's, which is the default for a style that has none of its own.
      */
-    Screen pauseScreen(StartScreenContext context);
+    default Screen pauseScreen(StartScreenContext context) {
+        return null;
+    }
 
     /**
      * The question before leaving the world while the leave guard holds.
      *
      * @param back the screen to return to when the player stays
      * @param leave leaves the world when the player confirms
-     * @return the style's question, or {@code null} for vanilla's, for a style that has none of its own
+     * @return the style's question, or {@code null} for vanilla's, which is the default for a style that has none
+     *     of its own
      */
-    Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave);
+    default Screen leaveScreen(StartScreenContext context, Screen back, Runnable leave) {
+        return null;
+    }
 
     // --- backdrop and loading screen (ADR-0232) -------------------------------------------------------
 
