@@ -45,6 +45,7 @@ public final class RuntimeBridge {
 
     static {
         dev.kuruma.render.Fonts.textFilter(RuntimeBridge::filterText);
+        dev.kuruma.render.Fonts.textFilterState(() -> override(OverrideSlots.NAME_PROTECT));
     }
 
     private RuntimeBridge() {

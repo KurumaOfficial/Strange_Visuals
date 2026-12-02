@@ -34,6 +34,7 @@ public final class Fonts {
     private static boolean releasePending;
 
     private static volatile UnaryOperator<CharSequence> filter = UnaryOperator.identity();
+    private static volatile java.util.function.Supplier<Object> filterState = () -> null;
 
     private Fonts() {
     }
@@ -44,6 +45,19 @@ public final class Fonts {
      */
     public static void textFilter(UnaryOperator<CharSequence> textFilter) {
         filter = java.util.Objects.requireNonNull(textFilter, "textFilter");
+    }
+
+    /**
+     * Sets what tells that the filter's answers may have changed: an object whose identity changes with the filter's
+     * settings. Measured widths that are kept between frames ({@link dev.kuruma.render.hud.WidestText}) are kept for one state only.
+     */
+    public static void textFilterState(java.util.function.Supplier<Object> state) {
+        filterState = java.util.Objects.requireNonNull(state, "state");
+    }
+
+    /** The filter's state now; see {@link #textFilterState}. */
+    public static Object filterState() {
+        return filterState.get();
     }
 
     /** {@code text} as the installed filter shows it. */

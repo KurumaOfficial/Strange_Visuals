@@ -6,11 +6,10 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.ModulesListView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
-import java.util.ArrayList;
-import java.util.Comparator;
+import dev.kuruma.render.hud.WidestText;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -26,20 +25,19 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
     private static final float PADDING = 4;
     private static final float STRIP = 2.5f;
 
+    private static final ToDoubleFunction<String> WIDTH = name -> HudKit.boldWidth(SIZE, name);
+
     private final ClientTheme theme;
-    private final Map<String, Float> rows = new HashMap<>();
+    /** Where each line is, in units from the element's top: the row it glides to, by the line's key. */
+    private Map<String, float[]> rows = new HashMap<>();
+    private Map<String, float[]> following = new HashMap<>();
+    private final WidestText widest = new WidestText();
+    private int[] order = new int[16];
+    private float[] widths = new float[16];
     private long lastFrame;
 
     ModulesListRenderer(ClientTheme theme) {
         this.theme = theme;
-    }
-
-    private static float maxWidth(ModulesListView view) {
-        float max = 0;
-        for (String name : view.candidates()) {
-            max = Math.max(max, HudKit.boldWidth(SIZE, name));
-        }
-        return max;
     }
 
     @Override
@@ -54,8 +52,53 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         if (visible == 0) {
             box.size(HudKit.boldWidth(SIZE, view.placeholder()) + 10, 16);
         } else {
-            box.size(maxWidth(view) + PADDING * 2 + (view.sideLine() ? STRIP : 0), visible * LINE);
+            box.size(widest.of(view.candidates(), Style1Palette.look(), WIDTH) + PADDING * 2 + (view.sideLine() ? STRIP : 0), visible * LINE);
         }
+    }
+
+    /**
+     * Puts the lines that show (appear 0.01 or more) into {@link #order}, longest first or with most settings first,
+     * lines as long as each other keeping the order they have; their widths go to {@link #widths} in the same places.
+     * An insertion sort on the arrays, so a frame measures each name once and allocates nothing (ADR-0322).
+     *
+     * @return how many lines show
+     */
+    int arrange(ModulesListView view, long now) {
+        int count = 0;
+        for (int i = 0; i < view.size(); i++) {
+            if (view.appear(i, now) >= 0.01f) {
+                if (count == order.length) {
+                    order = java.util.Arrays.copyOf(order, count * 2);
+                    widths = java.util.Arrays.copyOf(widths, count * 2);
+                }
+                order[count] = i;
+                widths[count] = HudKit.boldWidth(SIZE, view.name(i));
+                count++;
+            }
+        }
+        boolean bySettings = view.sortMode() != ModulesListView.SortMode.LENGTH;
+        for (int i = 1; i < count; i++) {
+            int index = order[i];
+            float width = widths[i];
+            int settings = bySettings ? view.settingCount(index) : 0;
+            int j = i - 1;
+            while (j >= 0 && (bySettings ? view.settingCount(order[j]) < settings : widths[j] < width)) {
+                order[j + 1] = order[j];
+                widths[j + 1] = widths[j];
+                j--;
+            }
+            order[j + 1] = index;
+            widths[j + 1] = width;
+        }
+        return count;
+    }
+
+    int[] order() {
+        return order;
+    }
+
+    float[] widths() {
+        return widths;
     }
 
     @Override
@@ -67,13 +110,8 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         lastFrame = nanos;
         float opacity = box.opacity();
 
-        List<Integer> order = new ArrayList<>();
-        for (int i = 0; i < view.size(); i++) {
-            if (view.appear(i, now) >= 0.01f) {
-                order.add(i);
-            }
-        }
-        if (order.isEmpty()) {
+        int count = arrange(view, now);
+        if (count == 0) {
             rows.clear();
             String text = view.placeholder();
             if (view.showBackground()) {
@@ -83,35 +121,35 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
             HudKit.boldText(graphics, SIZE, text, box.x() + 5, box.y() + 5.5f, Argb.fade(Style1Palette.text(1), opacity));
             return;
         }
-        Comparator<Integer> longest = view.sortMode() == ModulesListView.SortMode.LENGTH
-            ? Comparator.comparingDouble(i -> -HudKit.boldWidth(SIZE, view.name(i)))
-            : Comparator.comparingInt(i -> -view.settingCount(i));
-        order.sort(longest);
-
         float step = 1 - (float) Math.pow(0.7, frameTicks);
-        Map<String, Float> next = new HashMap<>();
-        for (int row = 0; row < order.size(); row++) {
-            String key = view.key(order.get(row));
-            float current = rows.getOrDefault(key, 0f);
-            next.put(key, current + (row * LINE - current) * step);
+        following.clear();
+        for (int row = 0; row < count; row++) {
+            String key = view.key(order[row]);
+            float[] y = rows.get(key);
+            if (y == null) {
+                y = new float[1];
+            }
+            y[0] = y[0] + (row * LINE - y[0]) * step;
+            following.put(key, y);
         }
-        rows.clear();
-        rows.putAll(next);
+        Map<String, float[]> placed = rows;
+        rows = following;
+        following = placed;
 
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         boolean right = box.x() > screenWidth / 2f;
         boolean strip = view.sideLine();
         float total = box.width();
         int accent = Style1Palette.accent(theme);
-        for (int row = 0; row < order.size(); row++) {
-            int index = order.get(row);
+        for (int row = 0; row < count; row++) {
+            int index = order[row];
             String name = view.name(index);
             float progress = view.appear(index, now);
             float alpha = progress * opacity;
-            float textWidth = HudKit.boldWidth(SIZE, name);
+            float textWidth = widths[row];
             float background = textWidth + PADDING * 2;
             float lineWidth = background + (strip ? STRIP : 0);
-            float y = box.y() + rows.get(view.key(index));
+            float y = box.y() + rows.get(view.key(index))[0];
             float backgroundX;
             float stripX;
             if (right) {
