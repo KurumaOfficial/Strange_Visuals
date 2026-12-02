@@ -64,6 +64,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Custom Screens: экраны загрузки и подключения | `menu-screens/style8` `Style8Status`, миксины `ConnectScreenStatusMixin`, `ProgressScreenStatusMixin`, `LevelLoadingScreenStatusMixin`; кнопка «Отмена» остаётся игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
 | Custom Screens: настройки, список серверов, пауза над миром | фон `Style8Backdrop` за всеми меню вне мира, стекло с акцентом над миром у паузы и настроек; список серверов — ванильный на фоне стиля | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
 | Режимы фона меню | общая настройка `theme.startscreenbackground`: 15 шейдеров, картинка игрока (`config/kuruma/menu_backgrounds`), панорама игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
+| Shaders: дождь Fast / Quality | вариант `downpourlook` функции `time` (+ `downpourstrength`, `downpourcolor`): капли `Style8Downpour` и мокрая земля `Style8WetPass` на шейдере эталона побайтно | [ADR-0290](../ADR/0290-style8-rain.md) |
 
 ### Перенесено частично
 
@@ -78,7 +79,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Strange 2.0 | Что нужно | База для переноса |
 | --- | --- | --- |
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
-| Shaders | 11 небес — выше | дождь Fast/Quality (не сверялся) |
+| Shaders | 11 небес и дождь Fast/Quality — выше | подкраска брызг дождя (`RainSplashParticle`) |
 
 Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)
 вне объёма.

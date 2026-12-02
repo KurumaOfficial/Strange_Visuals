@@ -65,6 +65,11 @@ public final class TimeFeature extends Feature {
         }
     }
 
+    /** How rain looks (ADR-0290): vanilla's, or the eighth style's drops and wet ground, fast or fuller. */
+    enum DownpourLook {
+        VANILLA, FAST, QUALITY
+    }
+
     /** Day-time ticks per hour of the setting. */
     static final long TICKS_PER_HOUR = 1000L;
 
@@ -75,6 +80,14 @@ public final class TimeFeature extends Feature {
     private final BooleanSetting smooth = settings().bool("smooth", false);
     private final BooleanSetting smoothWeather = settings().when(() -> weather.value() != WeatherPreset.SERVER)
         .bool("smoothweather", false);
+    private final EnumSetting<DownpourLook> downpourLook = settings().enumValue("downpourlook", DownpourLook.class, DownpourLook.VANILLA);
+    private final FloatSetting downpourStrength = settings().when(() -> downpourLook.value() != DownpourLook.VANILLA)
+        .steppedFloat("downpourstrength", 1.0f, 0.2f, 2.0f, 0.05f);
+    private final ColorSetting downpourColor = settings().when(() -> downpourLook.value() != DownpourLook.VANILLA)
+        .color("downpourcolor", 0xFFBFD4FF);
+    private final Consumer<DownpourLook> downpourLookListener = value -> applyDownpour();
+    private final Consumer<Float> downpourStrengthListener = value -> applyDownpour();
+    private final Consumer<Integer> downpourColorListener = value -> applyDownpour();
     private final WeatherGlide weatherGlide = new WeatherGlide();
     private net.minecraft.client.multiplayer.ClientLevel weatherLevel;
     private final DayTimeGlide glide = new DayTimeGlide();
@@ -112,10 +125,14 @@ public final class TimeFeature extends Feature {
         weather.addListener(weatherListener);
         smooth.addListener(smoothListener);
         smoothWeather.addListener(smoothWeatherListener);
+        downpourLook.addListener(downpourLookListener);
+        downpourStrength.addListener(downpourStrengthListener);
+        downpourColor.addListener(downpourColorListener);
         glide.reset();
         weatherGlide.reset();
         apply();
         applyWeather(weather.value());
+        applyDownpour();
     }
 
     @Override
@@ -126,6 +143,9 @@ public final class TimeFeature extends Feature {
         weather.removeListener(weatherListener);
         smooth.removeListener(smoothListener);
         smoothWeather.removeListener(smoothWeatherListener);
+        downpourLook.removeListener(downpourLookListener);
+        downpourStrength.removeListener(downpourStrengthListener);
+        downpourColor.removeListener(downpourColorListener);
         glide.reset();
         weatherGlide.reset();
         weatherLevel = null;
@@ -135,6 +155,7 @@ public final class TimeFeature extends Feature {
         if (overrides != null) {
             overrides.clear(OverrideSlots.DAY_TIME);
             overrides.clear(OverrideSlots.VISUAL_WEATHER);
+            overrides.clear(OverrideSlots.DOWNPOUR_LOOK);
         }
         overrides = null;
     }
@@ -187,6 +208,19 @@ public final class TimeFeature extends Feature {
         } else {
             weatherGlide.reset();
             overrides.set(OverrideSlots.VISUAL_WEATHER, preset.weather);
+        }
+    }
+
+    /** Publishes the eighth style's rain, or takes it back when vanilla's is chosen (ADR-0290). */
+    private void applyDownpour() {
+        if (overrides == null) {
+            return;
+        }
+        if (downpourLook.value() == DownpourLook.VANILLA) {
+            overrides.clear(OverrideSlots.DOWNPOUR_LOOK);
+        } else {
+            overrides.set(OverrideSlots.DOWNPOUR_LOOK, new OverrideSlots.DownpourLook(downpourLook.value() == DownpourLook.QUALITY,
+                downpourStrength.get(), downpourColor.get() & 0xFFFFFF));
         }
     }
 
