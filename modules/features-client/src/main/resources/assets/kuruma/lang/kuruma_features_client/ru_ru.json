@@ -993,6 +993,8 @@
   "setting.emoji.key.desc": "С зажатым Ctrl в чате открывает и закрывает палитру эмодзи",
   "setting.emoji.button.name": "Кнопка палитры",
   "setting.emoji.button.desc": "Кнопка в конце строки чата открывает палитру эмодзи",
+  "setting.emoji.suggest.name": "Подсказка при наборе",
+  "setting.emoji.suggest.desc": "Двоеточие и буква при наборе показывают подходящие имена эмодзи; стрелки выбирают, Tab или Enter подставляют код, Esc прячет список",
   "setting.emoji.characters.name": "Эмодзи-символы",
   "setting.emoji.characters.desc": "Показывать картинками и эмодзи, которые игроки присылают символами; меняется только показ",
   "setting.emoji.recent.name": "Недавние эмодзи",

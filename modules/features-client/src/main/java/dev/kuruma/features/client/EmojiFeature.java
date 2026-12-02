@@ -31,7 +31,9 @@ import org.lwjgl.glfw.GLFW;
  * ({@code :joy:}) as a picture, and the emoji characters players send as the same pictures; the chat
  * screen has a button and a hotkey (Ctrl and the key) for a palette whose cells put the code into the
  * input line. Only the display changes: the message the chat keeps and copies, and what is sent, are
- * the text, so other players see the code.
+ * the text, so other players see the code. While a code is being typed (a colon and at least one letter before the
+ * cursor) a hint over the input lists the matching names; Up and Down choose, Tab or Enter put the name between colons in
+ * place of what was typed, Escape hides the list ({@link EmojiSuggestions}).
  *
  * <p>The pictures are glyphs of three fonts, {@code emoji_12}, {@code emoji_14} and {@code emoji_19} (the
  * sizes of the reference's pictures), so the game wraps, fades and clips them with the text. The font of the
@@ -51,21 +53,29 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
     private static final int VIEW = VISIBLE_ROWS * EmojiGrid.CELL;
     private static final int PANEL_HEIGHT = TITLE + VIEW + FOOTER;
     private static final float PICTURE_SCALE = 1.5f;
+    private static final int HINT_ROW = 12;
+    private static final int HINT_PICTURE = 14;
     private static final int GLFW_ESCAPE = GLFW.GLFW_KEY_ESCAPE;
 
     private final KeyBindSetting key = settings().keyBind("key", GLFW.GLFW_KEY_PERIOD);
     private final BooleanSetting button = settings().bool("button", true);
     private final BooleanSetting characters = settings().bool("characters", true);
+    private final BooleanSetting suggest = settings().bool("suggest", true);
     private final StringSetting recentCodes = settings().when(() -> false).string("recent", "", 160);
     private final Consumer<Boolean> rescale = value -> rescaleChat();
     private final EmojiCatalog catalog = EmojiCatalog.shared();
     private final Component[] pictures = new Component[catalog.size()];
     private final List<String> recent = new ArrayList<>();
+    private final EmojiSuggestions suggestions = new EmojiSuggestions(catalog);
     private Overrides overrides;
     private LocalizationService localization;
     private ClientTheme theme;
     private boolean open;
     private float scroll;
+    /** The hint's width and where its left edge is from the input's, measured when the hint last changed. */
+    private int hintWidth;
+    private int hintAnchor;
+    private int hintMeasured = -1;
 
     public EmojiFeature() {
         super("emoji", FeatureCategory.CLIENT);
@@ -78,6 +88,7 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
         theme = services.require(ClientTheme.class);
         loadRecent();
         characters.addListener(rescale);
+        suggestions.clear();
         overrides.set(OverrideSlots.CHAT_EMOJI, this);
         rescaleChat();
     }
@@ -86,6 +97,7 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
     public void onDisable(ServiceRegistry services) {
         characters.removeListener(rescale);
         open = false;
+        suggestions.clear();
         if (overrides != null) {
             overrides.clear(OverrideSlots.CHAT_EMOJI);
         }
@@ -215,9 +227,10 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int mouseX, int mouseY, int width, int height) {
+    public void draw(GuiGraphics graphics, int mouseX, int mouseY, int width, int height, EditBox input) {
         int accent = theme.accent();
         int line = 0xFF000000 | accent;
+        drawHint(graphics, mouseX, mouseY, width, input, accent);
         boolean over = overButton(mouseX, mouseY, width, height);
         if (button.get()) {
             int x = width - BUTTON - 2;
@@ -274,6 +287,14 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
 
     @Override
     public boolean click(double mouseX, double mouseY, int mouseButton, int width, int height, EditBox input) {
+        int row = hintRowAt(mouseX, mouseY, width, input);
+        if (row >= 0) {
+            if (mouseButton == 0) {
+                suggestions.select(row);
+                accept(input);
+            }
+            return true;
+        }
         if (overButton(mouseX, mouseY, width, height)) {
             if (mouseButton == 0) {
                 toggle();
@@ -311,9 +332,12 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
     }
 
     @Override
-    public boolean key(int pressed, boolean control) {
+    public boolean key(int pressed, boolean control, EditBox input) {
         if (control && key.isBound() && pressed == key.get()) {
             toggle();
+            return true;
+        }
+        if (hintKey(pressed, control, input)) {
             return true;
         }
         if (open && pressed == GLFW_ESCAPE) {
@@ -335,6 +359,106 @@ public final class EmojiFeature extends Feature implements ChatEmoji {
     @Override
     public void closed() {
         open = false;
+        suggestions.clear();
+    }
+
+    // --- hint while typing a code --------------------------------------------------------------------
+
+    @Override
+    public void edited(EditBox input) {
+        if (suggest.get()) {
+            suggestions.update(input.getValue(), input.getCursorPosition());
+        } else {
+            suggestions.clear();
+        }
+    }
+
+    private boolean hintKey(int pressed, boolean control, EditBox input) {
+        if (control || !suggest.get() || !suggestions.visible()) {
+            return false;
+        }
+        if (pressed == GLFW.GLFW_KEY_UP) {
+            suggestions.move(-1);
+        } else if (pressed == GLFW.GLFW_KEY_DOWN) {
+            suggestions.move(1);
+        } else if (pressed == GLFW.GLFW_KEY_TAB || pressed == GLFW.GLFW_KEY_ENTER || pressed == GLFW.GLFW_KEY_KP_ENTER) {
+            accept(input);
+        } else if (pressed == GLFW_ESCAPE) {
+            suggestions.dismiss();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /** Replaces the code being typed with the chosen name between colons and puts it first among the recent ones. */
+    private void accept(EditBox input) {
+        int chosen = suggestions.selected();
+        EmojiCatalog.Entry entry = suggestions.entry(chosen);
+        String label = suggestions.label(chosen);
+        input.setCursorPosition(suggestions.end());
+        input.setHighlightPos(suggestions.start());
+        input.insertText(label);
+        remember(entry);
+    }
+
+    /** Measures the labels and the place of the code in the input; once per change of the hint, not per frame. */
+    private void measureHint(EditBox input) {
+        Font font = Minecraft.getInstance().font;
+        int widest = 0;
+        for (int i = 0; i < suggestions.count(); i++) {
+            widest = Math.max(widest, font.width(suggestions.label(i)));
+        }
+        hintWidth = widest + HINT_PICTURE + 2 * PAD;
+        hintAnchor = input.getScreenX(suggestions.start()) - input.getX();
+        hintMeasured = suggestions.version();
+    }
+
+    private int hintX(int width, EditBox input) {
+        return Math.max(2, Math.min(input.getX() + hintAnchor, width - hintWidth - 2));
+    }
+
+    private int hintY(EditBox input) {
+        return input.getY() - 2 - (suggestions.count() * HINT_ROW + 2);
+    }
+
+    /** The line of the hint under this point, or -1. */
+    private int hintRowAt(double x, double y, int width, EditBox input) {
+        if (!suggest.get() || !suggestions.visible() || hintMeasured != suggestions.version()) {
+            return -1;
+        }
+        int left = hintX(width, input);
+        double local = y - hintY(input) - 1;
+        if (x < left || x >= left + hintWidth || local < 0) {
+            return -1;
+        }
+        int row = (int) (local / HINT_ROW);
+        return row < suggestions.count() ? row : -1;
+    }
+
+    private void drawHint(GuiGraphics graphics, int mouseX, int mouseY, int width, EditBox input, int accent) {
+        if (!suggest.get() || !suggestions.visible()) {
+            return;
+        }
+        if (hintMeasured != suggestions.version()) {
+            measureHint(input);
+        }
+        Font font = Minecraft.getInstance().font;
+        int count = suggestions.count();
+        int left = hintX(width, input);
+        int top = hintY(input);
+        int hovered = hintRowAt(mouseX, mouseY, width, input);
+        graphics.fill(left, top, left + hintWidth, top + count * HINT_ROW + 2, 0xE8101014);
+        graphics.renderOutline(left, top, hintWidth, count * HINT_ROW + 2, 0xFF000000 | accent);
+        for (int i = 0; i < count; i++) {
+            int rowTop = top + 1 + i * HINT_ROW;
+            boolean chosen = i == suggestions.selected();
+            if (chosen || i == hovered) {
+                graphics.fill(left + 1, rowTop, left + hintWidth - 1, rowTop + HINT_ROW, (accent & 0xFFFFFF) | (chosen ? 0x77000000 : 0x33000000));
+            }
+            drawPicture(graphics, suggestions.entry(i), left + PAD, rowTop + 1.5f, 1.0f);
+            graphics.drawString(font, suggestions.label(i), left + PAD + HINT_PICTURE, rowTop + 2, chosen ? 0xFFFFFFFF : 0xFFCCCCCC, false);
+        }
     }
 
     // --- recent --------------------------------------------------------------------------------------

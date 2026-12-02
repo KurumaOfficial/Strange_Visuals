@@ -30,10 +30,18 @@ public final class ChatEmojis {
         return emoji == null ? 0 : emoji.inputReserve();
     }
 
-    public static void draw(GuiGraphics graphics, int mouseX, int mouseY, int width, int height) {
+    public static void draw(GuiGraphics graphics, int mouseX, int mouseY, int width, int height, EditBox input) {
         ChatEmoji emoji = RuntimeBridge.override(OverrideSlots.CHAT_EMOJI);
         if (emoji != null) {
-            emoji.draw(graphics, mouseX, mouseY, width, height);
+            emoji.draw(graphics, mouseX, mouseY, width, height, input);
+        }
+    }
+
+    /** The input's text or cursor may have changed. */
+    public static void edited(EditBox input) {
+        ChatEmoji emoji = RuntimeBridge.override(OverrideSlots.CHAT_EMOJI);
+        if (emoji != null) {
+            emoji.edited(input);
         }
     }
 
@@ -42,9 +50,9 @@ public final class ChatEmojis {
         return emoji != null && emoji.click(mouseX, mouseY, button, width, height, input);
     }
 
-    public static boolean key(int key, boolean control) {
+    public static boolean key(int key, boolean control, EditBox input) {
         ChatEmoji emoji = RuntimeBridge.override(OverrideSlots.CHAT_EMOJI);
-        return emoji != null && emoji.key(key, control);
+        return emoji != null && emoji.key(key, control, input);
     }
 
     public static boolean scroll(double mouseX, double mouseY, double amount, int width, int height) {
