@@ -21,6 +21,9 @@ public interface ModulesListView extends HudView {
 
     boolean gradientSideLine();
 
+    /** Whether a line starts with its category's icon, or the layout decides (ADR-0356). */
+    CategoryIconMode categoryIcons();
+
     int size();
 
     /** A stable key of line {@code index}, to follow it as the order changes. */

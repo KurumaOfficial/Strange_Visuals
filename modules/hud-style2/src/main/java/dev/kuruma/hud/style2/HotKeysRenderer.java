@@ -40,6 +40,8 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
     private final float minWidth;
     private boolean preview;
     private int count;
+    /** Whether a row keeps room for its category's icon (the layout's own look, unless the setting says otherwise; ADR-0356). */
+    private boolean room = true;
 
     HotKeysRenderer(Kit kit) {
         this.kit = kit;
@@ -60,10 +62,11 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
     public void measure(HotKeysView view, HudBox box) {
         preview = view.size() == 0 && box.editing();
         count = preview ? PREVIEW_NAMES.length : view.size();
+        room = view.categoryIcons().shown(true);
         float nameBlock = 0;
         float keys = 0;
         for (int i = 0; i < count; i++) {
-            nameBlock = Math.max(nameBlock, kit.width(SIZE, name(view, i)) + NAME_ICON_GAP + ROW_ICON);
+            nameBlock = Math.max(nameBlock, kit.width(SIZE, name(view, i)) + (room ? NAME_ICON_GAP + ROW_ICON : 0));
             keys = Math.max(keys, kit.width(SIZE, key(view, i)));
         }
         float rows = PAD_X + nameBlock + ICON_BIND_GAP + keys + PAD_X;
@@ -116,11 +119,11 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
                      FeatureCategory category, float opacity, dev.kuruma.api.hud.HudIconStyle icons) {
         float textY = y + rowHeight / 2 + 2.5f;
         float keyX = x + width - PAD_X - kit.width(SIZE, key);
-        float maxName = Math.max(10, keyX - (x + PAD_X) - ROW_ICON - NAME_ICON_GAP - ICON_BIND_GAP);
+        float maxName = Math.max(10, keyX - (x + PAD_X) - (room ? ROW_ICON + NAME_ICON_GAP : 0) - ICON_BIND_GAP);
         String shown = kit.trim(name, maxName, SIZE);
         kit.text(graphics, SIZE, shown, x + PAD_X, textY, kit.text(220, opacity));
         float iconX = x + PAD_X + kit.width(SIZE, shown) + NAME_ICON_GAP;
-        if (icons == null || icons.visible()) {
+        if (room && (icons == null || icons.visible())) {
             Kit.image(graphics, Kit.icon(category), iconX, y + rowHeight / 2 - ROW_ICON / 2, ROW_ICON, ROW_ICON,
                 kit.iconTint(icons, kit.text(210, opacity), opacity, System.currentTimeMillis()));
         }

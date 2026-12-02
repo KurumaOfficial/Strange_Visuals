@@ -12,6 +12,9 @@ public interface HotKeysView extends HudView, Style6Scalable {
 
     HudIconStyle icons();
 
+    /** Whether a line starts with its category's icon, or the layout decides (ADR-0356). */
+    CategoryIconMode categoryIcons();
+
     int size();
 
     String name(int index);

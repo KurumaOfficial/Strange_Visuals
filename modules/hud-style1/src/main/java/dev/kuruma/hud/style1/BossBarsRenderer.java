@@ -1,6 +1,7 @@
 package dev.kuruma.hud.style1;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.hud.BossBarColorMode;
 import dev.kuruma.api.hud.BossBarsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
@@ -38,7 +39,7 @@ final class BossBarsRenderer implements HudRenderer<BossBarsView> {
         float centerX = box.x() + WIDTH / 2;
         float y = box.y();
         for (int i = 0; i < view.size(); i++) {
-            int color = color(view.color(i));
+            int color = color(view.colorMode(), view.color(i), Style1Palette.accent(theme));
             float progress = Math.clamp(view.progress(i), 0, 1);
             float barX = centerX - WIDTH / 2;
             Draw.roundRect(graphics, barX, y + 10, WIDTH, BAR, 1.75f, Argb.fade(Style1Palette.rect(0.8f), opacity));
@@ -51,6 +52,14 @@ final class BossBarsRenderer implements HudRenderer<BossBarsView> {
                 Argb.fade(Style1Palette.text(1), opacity));
             y += STEP;
         }
+    }
+
+    /**
+     * The bar's colour: the boss's own, as this layout does by itself, or with the setting at the theme's colour the
+     * accent (ADR-0355).
+     */
+    static int color(BossBarColorMode mode, BossEvent.BossBarColor color, int accent) {
+        return mode.bossColor(true) ? color(color) : accent | 0xFF000000;
     }
 
     /** The reference's bar colours; yellow and white take their chat colour. */

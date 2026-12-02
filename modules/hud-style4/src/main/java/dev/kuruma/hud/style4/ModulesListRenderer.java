@@ -57,8 +57,13 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         return lineOf(view, look.width(SIZE, name));
     }
 
+    /** What the category icon and the gap after it take in front of the name; none with the icons setting off (ADR-0356). */
+    private static float lead(ModulesListView view) {
+        return view.categoryIcons().shown(true) ? ICON + 6 : 0;
+    }
+
     private static float lineOf(ModulesListView view, float nameWidth) {
-        return 8 + ICON + 6 + nameWidth + 9 + (view.sideLine() ? STRIP + 3 : 0);
+        return 8 + lead(view) + nameWidth + 9 + (view.sideLine() ? STRIP + 3 : 0);
     }
 
     /**
@@ -151,6 +156,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         float screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         boolean right = box.x() + box.width() / 2 > screenWidth / 2;
         int accent = look.accent();
+        float lead = lead(view);
         seen.clear();
         for (int row = 0; row < count; row++) {
             int index = order[row];
@@ -188,8 +194,10 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
                 text = tint | 0xFF000000;
             }
             float textY = Look.centered(SIZE, y + HEIGHT / 2);
-            look.icon(icon(category), content + 8, textY + 0.5f, ICON, look.iconColor(null, Look.WHITE, now), shown * 0.8f);
-            look.text(SIZE, name, content + 8 + ICON + 6, textY, text, shown);
+            if (lead > 0) {
+                look.icon(icon(category), content + 8, textY + 0.5f, ICON, look.iconColor(null, Look.WHITE, now), shown * 0.8f);
+            }
+            look.text(SIZE, name, content + 8 + lead, textY, text, shown);
             graphics.pose().popMatrix();
         }
         places.keySet().retainAll(seen);

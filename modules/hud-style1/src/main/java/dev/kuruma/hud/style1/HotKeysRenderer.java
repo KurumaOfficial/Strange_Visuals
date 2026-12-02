@@ -11,7 +11,8 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The reference's HotKeys: a header with the title and a key icon, then "name - key" per bound
- * feature; in the All mode switched-on features are bold, in the Active mode lines grow in and out.
+ * feature; in the All mode switched-on features are bold, in the Active mode lines grow in and out. With the category
+ * icons setting on, each line starts with its category's icon (ADR-0356).
  */
 final class HotKeysRenderer implements HudRenderer<HotKeysView> {
 
@@ -42,17 +43,18 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
     public void measure(HotKeysView view, HudBox box) {
         long now = System.currentTimeMillis();
         float lineHeight = style5 ? 13 : LINE;
+        float lead = CategoryIcons.lead(CategoryIcons.shown(view.categoryIcons()) && view.icons().visible());
         float width = 80;
         float height = view.showHeader() ? HEADER + 7 : 7;
         for (int i = 0; i < view.size(); i++) {
             if (style5) {
                 float line = nameWidth(view, i) + HudKit.width(LINE_SIZE, view.key(i));
-                width = Math.max(width, (float) Math.ceil(line + 27));
+                width = Math.max(width, (float) Math.ceil(line + 27 + lead));
             } else {
                 String tail = " - " + view.key(i);
                 float line = bold(view, i) ? HudKit.boldWidth(LINE_SIZE, view.name(i) + tail)
                     : HudKit.width(LINE_SIZE, view.name(i) + tail);
-                width = Math.max(width, (int) (line + 15));
+                width = Math.max(width, (int) (line + 15 + lead));
             }
             float rowHeight = view.activeOnly() ? lineHeight * view.appear(i, now) : lineHeight;
             height += style5 ? (int) rowHeight : rowHeight;
@@ -81,6 +83,9 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             HudKit.panel(graphics, x, y, width, height, 4, 4, 4, 4, Style1Palette.rect(0.7f), opacity);
         }
         float centerX = x + width / 2;
+        // The category icon in front of the name, when the setting asks for it and the HUD's icons are on (ADR-0356).
+        boolean categories = CategoryIcons.shown(view.categoryIcons()) && view.icons().visible();
+        float lead = CategoryIcons.lead(categories);
         float lineHeight = style5 ? 13 : LINE;
         float offset = view.showHeader() ? (int) (HEADER + 7) : 7;
         for (int i = 0; i < view.size(); i++) {
@@ -90,10 +95,14 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             graphics.pose().translate(centerX, lineY);
             graphics.pose().scale(1, scale);
             graphics.pose().translate(-centerX, -lineY);
+            if (categories) {
+                CategoryIcons.draw(graphics, view.category(i), x + 6, lineY - 0.5f,
+                    Argb.fade(HudKit.iconColor(view.icons(), theme, now), opacity));
+            }
             if (bold(view, i)) {
-                HudKit.boldText(graphics, LINE_SIZE, view.name(i), x + 6, lineY + 1, text);
+                HudKit.boldText(graphics, LINE_SIZE, view.name(i), x + 6 + lead, lineY + 1, text);
             } else {
-                HudKit.text(graphics, LINE_SIZE, view.name(i), x + 6, lineY + 1, text);
+                HudKit.text(graphics, LINE_SIZE, view.name(i), x + 6 + lead, lineY + 1, text);
             }
             if (style5) {
                 String key = view.key(i);
@@ -103,7 +112,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
                     Argb.fade(Style1Palette.outline(0.6f, 1), opacity));
                 HudKit.text(graphics, LINE_SIZE, key, edge - keyWidth - 4, lineY + 1, text);
             } else {
-                HudKit.text(graphics, LINE_SIZE, " - " + view.key(i), x + 6 + nameWidth(view, i), lineY + 1, text);
+                HudKit.text(graphics, LINE_SIZE, " - " + view.key(i), x + 6 + lead + nameWidth(view, i), lineY + 1, text);
             }
             graphics.pose().popMatrix();
             offset += view.activeOnly() ? (int) (scale * lineHeight) : lineHeight;

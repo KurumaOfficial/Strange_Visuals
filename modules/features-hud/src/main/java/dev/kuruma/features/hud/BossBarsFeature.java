@@ -8,10 +8,12 @@ import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.BossBarColorMode;
 import dev.kuruma.api.hud.BossBarsView;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.EnumSetting;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -22,6 +24,8 @@ import net.minecraft.world.BossEvent;
 /** The reference's BossBars: the server's boss bars, drawn in place of vanilla's. */
 public final class BossBarsFeature extends Feature implements BossBarsView {
 
+    private final EnumSetting<BossBarColorMode> colorMode =
+        settings().enumValue("colormode", BossBarColorMode.class, BossBarColorMode.STYLE);
     private final List<LerpingBossEvent> bars = new ArrayList<>();
     private Overrides overrides;
 
@@ -74,5 +78,10 @@ public final class BossBarsFeature extends Feature implements BossBarsView {
     @Override
     public BossEvent.BossBarColor color(int index) {
         return bars.get(index).getColor();
+    }
+
+    @Override
+    public BossBarColorMode colorMode() {
+        return colorMode.value();
     }
 }

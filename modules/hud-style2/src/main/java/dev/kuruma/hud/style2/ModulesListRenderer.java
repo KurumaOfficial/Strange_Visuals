@@ -43,18 +43,24 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
     private int count;
     private boolean preview;
     private boolean placeholder;
+    /** Whether the lines carry their category's icon (the layout's own look, unless the setting says otherwise; ADR-0356). */
+    private boolean icons = true;
 
     ModulesListRenderer(Kit kit) {
         this.kit = kit;
     }
 
+    /** What the category icon takes in front of the name: 10 of the 24 units a card adds to its name's width. */
+    private static final float ICON_LEAD = 10;
+
     private float cardWidth(String name) {
-        return kit.width(SIZE, name) + 24;
+        return kit.width(SIZE, name) + (icons ? 24 : 24 - ICON_LEAD);
     }
 
     @Override
     public void measure(ModulesListView view, HudBox box) {
         long now = System.currentTimeMillis();
+        icons = view.categoryIcons().shown(true);
         float strip = view.sideLine() ? STRIP_ROOM : 0;
         count = 0;
         for (int i = 0; i < view.size(); i++) {
@@ -150,8 +156,10 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
                 int tint = view.gradientSideLine() ? line : ColorCycles.accentFade(accent, row * 70, now);
                 textColor = Kit.with(tint, 230, opacity);
             }
-            Kit.image(graphics, Kit.icon(category), content + 4.5f, y + 2.7f, ICON, ICON, kit.text(210, opacity));
-            kit.text(graphics, SIZE, name, content + 14.5f, y + 8.65f, textColor);
+            if (icons) {
+                Kit.image(graphics, Kit.icon(category), content + 4.5f, y + 2.7f, ICON, ICON, kit.text(210, opacity));
+            }
+            kit.text(graphics, SIZE, name, content + (icons ? 14.5f : 4.5f), y + 8.65f, textColor);
             y += ITEM_STEP;
         }
     }

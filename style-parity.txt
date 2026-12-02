@@ -85,27 +85,15 @@ hud-style2:style8_classic TargetHudView.health the same quantity as baseHealth()
 hud-style4:style4 TargetHudView.health the same quantity as baseHealth() + absorption(), which this layout shows
 
 # Decoration and animation the reference does not have (ADR-0336); information is never left out.
-hud-style2:style2 BossBarsView.color decoration: the layout fills every bar with the theme colour, as its reference
-hud-style2:style8 BossBarsView.color decoration: the layout fills every bar with the theme colour, as its reference
-hud-style2:style8_classic BossBarsView.color decoration: the layout fills every bar with the theme colour, as its reference
-hud-style1:style1 HotKeysView.category decoration: lines show name and key only, no category icon, as the reference
-hud-style1:style5 HotKeysView.category decoration: lines show name and key only, no category icon, as the reference
-hud-style1:style6 HotKeysView.category decoration: lines show name and key only, no category icon, as the reference
-hud-style1:style1 ModulesListView.category decoration: this list has no category icons, as the reference
-hud-style1:style5 ModulesListView.category decoration: this list has no category icons, as the reference
-hud-style1:style6 ModulesListView.category decoration: this list has no category icons, as the reference
-hud-style1:style7 ModulesListView.category decoration: this list has no category icons, as the reference
 hud-style2:style2 ModulesListView.key animation: lines of this layout do not slide to new places, as the reference
 hud-style2:style8 ModulesListView.key animation: lines of this layout do not slide to new places, as the reference
 hud-style2:style8_classic ModulesListView.key animation: lines of this layout do not slide to new places, as the reference
 hud-style1:style9 CooldownsView.ticksLeft the same time as secondsLeft(), which this layout reads
 hud-style1:style9 CrossHairView.shown read through hasContent(): the core draws the element only while shown() is true
-hud-style1:style9 HotKeysView.category decoration: lines show name and key only, no category icon, as the reference
 hud-style1:style9 InventoryView.style6Background setting of the sixth layout only: the menu offers it while that layout is active (when(style6Active)), so there is nothing to read here
 hud-style1:style9 InventoryView.style6Scale setting of the sixth layout only: the menu offers it while that layout is active (when(style6Active)), so there is nothing to read here
 hud-style1:style9 InventoryView.style6SlotBackground setting of the sixth layout only: the menu offers it while that layout is active (when(style6Active)), so there is nothing to read here
 hud-style1:style9 ItemOverlayView.itemScale applied by the core (HudHost.itemScale) to every item in every layout
-hud-style1:style9 ModulesListView.category decoration: this list has no category icons, as the reference
 hud-style1:style9 SaturationView.shown read through hasContent(): the core draws the element only while shown() is true
 hud-style1:style9 TargetHudView.baseHealth the same quantity as health(), which this layout shows (absorption included, capped at the maximum)
 hud-style2:style2 WatermarkView.widestText sizing: each part is sized by the text it shows now, as the reference
