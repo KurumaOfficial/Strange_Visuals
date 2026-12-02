@@ -1433,6 +1433,8 @@
   "setting.fogblur.distance.desc": "Где начинается размытие относительно дальности прорисовки",
   "setting.fogblur.linearsampling.name": "Линейная выборка",
   "setting.fogblur.linearsampling.desc": "Объединяет соседние выборки, сокращая обращения к текстуре",
+  "setting.fogblur.latelayers.name": "Размывать облака, осадки и частицы",
+  "setting.fogblur.latelayers.desc": "Включено: размытие идёт после облаков, осадков и частиц и работает с улучшенной прозрачностью; собственные рисунки мода в мире размываются вместе с миром. Выключено: размываются только блоки и существа, рисунки мода остаются резкими",
   "setting.fogblur.rainbow.name": "Радужный оттенок",
   "setting.fogblur.rainbow.desc": "Плавно меняет цвета далёкой дымки",
   "setting.fogblur.color.name": "Цвет дымки",

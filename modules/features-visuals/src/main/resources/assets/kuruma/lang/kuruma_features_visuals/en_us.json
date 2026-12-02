@@ -1442,6 +1442,8 @@
   "setting.fogblur.distance.desc": "How far into the scene the blur starts, relative to the view distance",
   "setting.fogblur.linearsampling.name": "Linear sampling",
   "setting.fogblur.linearsampling.desc": "Combine adjacent blur samples to reduce texture reads",
+  "setting.fogblur.latelayers.name": "Blur clouds, rain and particles",
+  "setting.fogblur.latelayers.desc": "On: the blur comes after the clouds, the precipitation and the particles and works with Improved Transparency; the mod's own drawing in the world is blurred with the world. Off: only the terrain and the entities are blurred and the mod's drawing stays sharp",
   "setting.fogblur.rainbow.name": "Rainbow tint",
   "setting.fogblur.rainbow.desc": "Animate the colours of the distant mist",
   "setting.fogblur.color.name": "Fog tint",

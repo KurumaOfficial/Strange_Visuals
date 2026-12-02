@@ -46,4 +46,27 @@ class FogBlurKernelTest {
             }
         }
     }
+
+    /**
+     * The numbers {@code tools/verify/fog_blur_port_check.py} feeds the shader from its own port of this kernel; if the
+     * kernel changes, the script's port changes with it.
+     */
+    @Test
+    void keepsTheValuesTheVerificationScriptPorts() {
+        var kernel = new FogBlurKernel();
+        kernel.compute(6, FogBlurKernel.scale(6), true);
+        assertEquals(6, kernel.count());
+        assertEquals(0.075420f, kernel.center(), 1e-6f);
+        assertEquals(1.487143f, kernel.offset(0), 1e-5f);
+        assertEquals(3.470029f, kernel.offset(1), 1e-5f);
+        assertEquals(0.144558f, kernel.weight(0), 1e-5f);
+        assertEquals(0.121959f, kernel.weight(1), 1e-5f);
+        kernel.compute(6, FogBlurKernel.scale(6), false);
+        assertEquals(12, kernel.count());
+        assertEquals(0.074138f, kernel.weight(0), 1e-5f);
+        kernel.compute(14, FogBlurKernel.scale(14), true);
+        assertEquals(10, kernel.count());
+        assertEquals(0.047976f, kernel.center(), 1e-6f);
+        assertEquals(0.094311f, kernel.weight(0), 1e-5f);
+    }
 }
