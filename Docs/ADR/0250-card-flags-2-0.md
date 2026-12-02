@@ -62,4 +62,4 @@ Cooldowns — «Названия предметов» и «Полоска вре
 ## Проверка
 
 `CardFlagsTest` (значения по умолчанию, чтение настроек, `TimeBarMode.on`); сборка с гейтами
-(`verifyStyleParity`, `verifyModNames`, `verifyProvenance`). Полная сборка с гейтами (`build`, 163 задачи) зелёная. Игровые кадры этого среза будут в `Docs/evidence/2026-11-28/pulse2-ui-3/` и записаны здесь отдельным коммитом; до тех пор поведение в игре не проверено.
+(`verifyStyleParity`, `verifyModNames`, `verifyProvenance`). Полная сборка с гейтами (`build`, 163 задачи) зелёная. Игра (2026-12-02): карточки Potions и Armor видны на кадрах (`sheet_soul`, `04_armor_front`); остальные флаги отдельно не снимались. [кадры](../evidence/2026-12-02/pulse2-rest-2/).

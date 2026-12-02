@@ -323,6 +323,26 @@ def glint_check():
 print("-- glint")
 glint_check()
 
+
+def phoenix_params(world_matrix, seconds, seed):
+    # mat4 WorldMat, float time, vec3 cameraLocal, vec4 color (std140: the vec3 starts at 80, the vec4 at 96)
+    return world_matrix + struct.pack("f", seconds) + b"\0" * 12 + struct.pack("3f", 0.0, 1.3, 4.0) + b"\0" * 4 \
+        + struct.pack("4f", 1.0, 0.48, 0.12, 0.9)
+
+
+def soul_params(world_matrix, seconds, seed):
+    # mat4 WorldMat, float time, float height, float seed, vec3 back (at 80), vec4 color (at 96)
+    return world_matrix + struct.pack("3f", seconds, 1.8, seed * 0.17) + b"\0" * 4 + struct.pack("3f", 0.6, 0.0, -0.8) \
+        + b"\0" * 4 + struct.pack("4f", 0.5, 0.85, 1.0, 0.9)
+
+
+print("-- totem phoenix")
+pair("phoenix", [0.0, 1.0], phoenix_params, (0.1, 0.5, 1.0, 1.6, 2.2, 3.0, 3.7), (1, 2, 3), reference="totem_phoenix",
+     client="style6_totem_phoenix", block_name="TotemParams")
+print("-- totem soul")
+pair("soul", [0.0, 1.0, 2.0], soul_params, (0.05, 0.3, 0.7, 0.95, 1.1, 1.4, 1.8), (1, 2, 3), reference="totem_soul",
+     client="style6_totem_soul", block_name="TotemParams")
+
 if FAILURES:
     print(f"{len(FAILURES)} of {len(CASES)} DIFFERENT")
     sys.exit(1)

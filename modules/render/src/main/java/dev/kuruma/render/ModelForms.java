@@ -31,7 +31,7 @@ import org.joml.Vector4f;
 /**
  * Draws the sixth style's effects built from custom triangles with their own shaders (ADR-0240 and
  * after): the kill effects that stand a copy of the dead model in the world (burning, freezing, a
- * black hole), the lotus jump flower and the trail's echo. The triangles are uploaded with their
+ * black hole), the lotus jump flower, the trail's echo and the totem pop's wings and soul. The triangles are uploaded with their
  * extra attributes (pivots, random numbers, tints, normals, face coordinates); the vertex shader moves
  * them from the effect's progress, the fragment shader paints them. Parameters travel in one uniform
  * block per shader, laid out by it. Depth-tested against the world, translucent. Render thread.
@@ -92,7 +92,9 @@ public final class ModelForms {
         BURN("kill_burn", "KillFormParams", Formats.KILL, true),
         LOTUS("jump_lotus", "LotusParams", Formats.LOTUS, false),
         ECHO("trail_echo", "EchoParams", Formats.ECHO, true),
-        SCANNER("target_scanner", "ScannerParams", Formats.SKIN, true);
+        SCANNER("target_scanner", "ScannerParams", Formats.SKIN, true),
+        PHOENIX("totem_phoenix", "TotemParams", Formats.KILL, false),
+        SOUL("totem_soul", "TotemParams", Formats.KILL, true);
 
         final String file;
         final String block;

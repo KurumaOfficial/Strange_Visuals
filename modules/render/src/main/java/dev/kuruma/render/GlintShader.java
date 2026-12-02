@@ -66,8 +66,7 @@ public final class GlintShader {
         if (!item) {
             return ENTITY_TEXELS;
         }
-        var atlas = Minecraft.getInstance().getTextureManager().getTexture(AtlasIds.ITEMS);
-        return atlas.getTexture().getWidth(0);
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ITEMS).getTexture().getWidth(0);
     }
 
     /** The colour's red, green and blue weakened by its alpha: the glint adds light, a clear colour is less of it. */
