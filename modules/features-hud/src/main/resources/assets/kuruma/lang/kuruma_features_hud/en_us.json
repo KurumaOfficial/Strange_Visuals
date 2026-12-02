@@ -947,5 +947,20 @@
   "setting.totembar.icon.name": "Icon",
   "setting.totembar.icon.desc": "The row of totems in the sixth layout: drawn, or the 9 by 9 pictures",
   "setting.totembar.icon.option.drawn": "Drawn",
-  "setting.totembar.icon.option.picture": "Picture"
+  "setting.totembar.icon.option.picture": "Picture",
+  "setting.bossbars.colormode.name": "Bar Colour",
+  "setting.bossbars.colormode.desc": "What colour the filled part of a boss bar takes",
+  "setting.bossbars.colormode.option.style": "By layout",
+  "setting.bossbars.colormode.option.theme": "Theme colour",
+  "setting.bossbars.colormode.option.boss": "Boss colour",
+  "setting.moduleslist.categoryicons.name": "Category Icons",
+  "setting.moduleslist.categoryicons.desc": "Show the feature's category icon before each line",
+  "setting.moduleslist.categoryicons.option.style": "By layout",
+  "setting.moduleslist.categoryicons.option.on": "On",
+  "setting.moduleslist.categoryicons.option.off": "Off",
+  "setting.hotkeys.categoryicons.name": "Category Icons",
+  "setting.hotkeys.categoryicons.desc": "Show the feature's category icon before each line",
+  "setting.hotkeys.categoryicons.option.style": "By layout",
+  "setting.hotkeys.categoryicons.option.on": "On",
+  "setting.hotkeys.categoryicons.option.off": "Off"
 }

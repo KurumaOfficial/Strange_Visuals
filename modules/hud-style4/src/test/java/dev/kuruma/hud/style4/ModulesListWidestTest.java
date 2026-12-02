@@ -35,6 +35,7 @@ class ModulesListWidestTest {
         @Override public boolean gradientText() { return false; }
         @Override public boolean sideLine() { return side; }
         @Override public boolean gradientSideLine() { return false; }
+        @Override public dev.kuruma.api.hud.CategoryIconMode categoryIcons() { return dev.kuruma.api.hud.CategoryIconMode.STYLE; }
         @Override public int size() { return 0; }
         @Override public String key(int index) { return names.get(index); }
         @Override public String name(int index) { return names.get(index); }

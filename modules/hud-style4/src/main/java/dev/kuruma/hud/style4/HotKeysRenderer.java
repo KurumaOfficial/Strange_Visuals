@@ -113,7 +113,7 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             graphics.pose().translate(width / 2, rowY + rowHeight / 2).scale(grow).translate(-width / 2, -(rowY + rowHeight / 2));
             float textY = rowY + (rowHeight - SIZE) * 0.5f;
             float x = 10;
-            if (view.icons().visible()) {
+            if (view.icons().visible() && view.categoryIcons().shown(true)) {
                 FeatureCategory category = preview ? PREVIEW_CATEGORIES[i] : view.category(i);
                 look.icon(icon(category), x, textY, ICON, look.iconColor(view.icons(), Look.WHITE, now), alpha * 0.8f);
                 x += ICON + 5;

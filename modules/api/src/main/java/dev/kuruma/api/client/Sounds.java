@@ -56,6 +56,9 @@ public interface Sounds {
 
         /** Whether it has stopped. */
         boolean isStopped();
+
+        /** How many game ticks it has been playing, from the one the sound engine first ticked it (ADR-0357). */
+        int ageTicks();
     }
 
     /**

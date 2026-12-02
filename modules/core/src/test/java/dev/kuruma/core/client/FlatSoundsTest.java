@@ -59,6 +59,16 @@ final class FlatSoundsTest {
     }
 
     @Test
+    void aLoopCountsTheTicksItHasBeenPlayingForTheCycleTurns() {
+        FadingLoop loop = new FadingLoop("weather/snow", SoundSource.WEATHER, 0.5f);
+        assertEquals(0, loop.ageTicks());
+        for (int tick = 0; tick < 37; tick++) {
+            loop.tick();
+        }
+        assertEquals(37, loop.ageTicks());
+    }
+
+    @Test
     void aLoopRisesToItsVolumeByATwentiethATickAndFollowsTheNewOne() {
         FadingLoop loop = new FadingLoop("weather/snow", SoundSource.WEATHER, 0.12f);
         loop.tick();

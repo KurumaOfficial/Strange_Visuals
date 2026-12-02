@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.CategoryIconMode;
 import dev.kuruma.api.hud.HotKeysView;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
@@ -26,6 +27,8 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     public enum Mode { ACTIVE, ALL }
 
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.ALL);
+    private final EnumSetting<CategoryIconMode> categoryIcons =
+        settings().enumValue("categoryicons", CategoryIconMode.class, CategoryIconMode.STYLE);
     private final GroupSetting header = settings().group("header");
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
@@ -124,6 +127,11 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     @Override
     public HudIconStyle icons() {
         return icons;
+    }
+
+    @Override
+    public CategoryIconMode categoryIcons() {
+        return categoryIcons.value();
     }
 
     @Override

@@ -38,3 +38,7 @@
 
 Тесты: `HudHostStartPlaceTest` (core), `ArmorStartTest` (render, hud-style4), `ParityDebtTest` (hud-style2),
 `ScoreboardScoresTest` (hud-style1) — зелёные; `verifyStyleParity` зелёный. Кадры — `Docs/evidence/2026-12-02/parity-debt/`.
+
+## Дополнение 2026-12-02: решение владельца
+
+Владелец (08:56) решил: цвет полосы босса и значки категорий в списках — настройки, не украшение. Сделаны [ADR-0355](../ADR/0355-boss-bar-colour-setting.md) и [ADR-0356](../ADR/0356-category-icons-setting-in-lists.md); строки `BossBarsView.color` (3), `HotKeysView.category` (4), `ModulesListView.category` (5) убраны из `style-parity.txt`, остаток — 89 строк. Скольжение строк `ModulesListView.key` остаётся украшением.

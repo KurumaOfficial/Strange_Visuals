@@ -15,6 +15,9 @@ public interface BossBarsView extends HudView {
 
     BossEvent.BossBarColor color(int index);
 
+    /** What colour the filled part takes: the theme's, the boss's, or the layout's own choice (ADR-0355). */
+    BossBarColorMode colorMode();
+
     @Override
     default boolean hasContent() {
         return size() > 0;

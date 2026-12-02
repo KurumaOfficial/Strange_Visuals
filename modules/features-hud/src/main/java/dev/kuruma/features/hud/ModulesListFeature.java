@@ -3,6 +3,7 @@ package dev.kuruma.features.hud;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.CategoryIconMode;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.ModulesListView;
@@ -27,6 +28,8 @@ public final class ModulesListFeature extends Feature implements ModulesListView
     private static final FeatureCategory[] GROUPED = {FeatureCategory.HUD, FeatureCategory.WORLD};
 
     private final EnumSetting<SortMode> sortMode = settings().enumValue("sortmode", SortMode.class, SortMode.LENGTH);
+    private final EnumSetting<CategoryIconMode> categoryIcons =
+        settings().enumValue("categoryicons", CategoryIconMode.class, CategoryIconMode.STYLE);
     private final GroupSetting appearance = settings().group("appearance");
     private final BooleanSetting background = settings().in(appearance).bool("showbackground", true);
     private final BooleanSetting lowercase = settings().in(appearance).bool("lowercase", false);
@@ -149,6 +152,11 @@ public final class ModulesListFeature extends Feature implements ModulesListView
     @Override
     public boolean gradientSideLine() {
         return gradientSideLine.get();
+    }
+
+    @Override
+    public CategoryIconMode categoryIcons() {
+        return categoryIcons.value();
     }
 
     @Override

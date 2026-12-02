@@ -35,6 +35,7 @@ class ModulesListArrangeTest {
         @Override public boolean gradientText() { return false; }
         @Override public boolean sideLine() { return false; }
         @Override public boolean gradientSideLine() { return false; }
+        @Override public dev.kuruma.api.hud.CategoryIconMode categoryIcons() { return dev.kuruma.api.hud.CategoryIconMode.STYLE; }
         @Override public int size() { return names.size(); }
         @Override public String key(int index) { return "k" + index; }
         @Override public String name(int index) { return names.get(index); }

@@ -31,8 +31,10 @@ final class Style7HotKeysRenderer implements HudRenderer<HotKeysView> {
                 continue;
             }
             int text = !view.activeOnly() && !view.active(i) ? card.tones.title(0.6f) : card.tones.title;
-            rows.add(new Style7Card.Data(view.name(i), new Style7Card.Glyph(Style7Icons.font(view.category(i)),
-                Style7Icons.glyph(view.category(i))), view.key(i), text, card.tones.title));
+            // This card has its glyph by itself; the setting can take it away (ADR-0356).
+            Style7Card.Leading glyph = view.categoryIcons().shown(true) ? new Style7Card.Glyph(
+                Style7Icons.font(view.category(i)), Style7Icons.glyph(view.category(i))) : null;
+            rows.add(new Style7Card.Data(view.name(i), glyph, view.key(i), text, card.tones.title));
         }
         card.sync(rows);
     }

@@ -947,5 +947,20 @@
   "setting.totembar.icon.name": "Значок",
   "setting.totembar.icon.desc": "Ряд тотемов в шестой раскладке: рисованный или картинки 9 на 9",
   "setting.totembar.icon.option.drawn": "Рисованный",
-  "setting.totembar.icon.option.picture": "Картинка"
+  "setting.totembar.icon.option.picture": "Картинка",
+  "setting.bossbars.colormode.name": "Цвет полосы",
+  "setting.bossbars.colormode.desc": "Каким цветом закрашена заполненная часть полосы босса",
+  "setting.bossbars.colormode.option.style": "По раскладке",
+  "setting.bossbars.colormode.option.theme": "Цвет темы",
+  "setting.bossbars.colormode.option.boss": "Цвет босса",
+  "setting.moduleslist.categoryicons.name": "Значки категорий",
+  "setting.moduleslist.categoryicons.desc": "Значок категории функции перед каждой строкой",
+  "setting.moduleslist.categoryicons.option.style": "По раскладке",
+  "setting.moduleslist.categoryicons.option.on": "Включены",
+  "setting.moduleslist.categoryicons.option.off": "Выключены",
+  "setting.hotkeys.categoryicons.name": "Значки категорий",
+  "setting.hotkeys.categoryicons.desc": "Значок категории функции перед каждой строкой",
+  "setting.hotkeys.categoryicons.option.style": "По раскладке",
+  "setting.hotkeys.categoryicons.option.on": "Включены",
+  "setting.hotkeys.categoryicons.option.off": "Выключены"
 }

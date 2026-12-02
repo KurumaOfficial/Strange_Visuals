@@ -16,7 +16,8 @@ import net.minecraft.client.gui.GuiGraphics;
 /**
  * The reference's ModulesList: a pill per line, longest first, sliding in from the near edge as
  * it fades in and gliding to its new row when the order changes, with an accent strip along the
- * edge of the screen it is closer to.
+ * edge of the screen it is closer to. With the category icons setting on, each line starts with its category's icon
+ * (ADR-0356).
  */
 final class ModulesListRenderer implements HudRenderer<ModulesListView> {
 
@@ -52,7 +53,8 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         if (visible == 0) {
             box.size(HudKit.boldWidth(SIZE, view.placeholder()) + 10, 16);
         } else {
-            box.size(widest.of(view.candidates(), Style1Palette.look(), WIDTH) + PADDING * 2 + (view.sideLine() ? STRIP : 0), visible * LINE);
+            box.size(widest.of(view.candidates(), Style1Palette.look(), WIDTH) + PADDING * 2 + (view.sideLine() ? STRIP : 0)
+                + CategoryIcons.lead(CategoryIcons.shown(view.categoryIcons())), visible * LINE);
         }
     }
 
@@ -139,6 +141,8 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         boolean right = box.x() > screenWidth / 2f;
         boolean strip = view.sideLine();
+        // The category icon in front of the name, when the setting asks for it (ADR-0356).
+        float lead = CategoryIcons.lead(CategoryIcons.shown(view.categoryIcons()));
         float total = box.width();
         int accent = Style1Palette.accent(theme);
         for (int row = 0; row < count; row++) {
@@ -147,7 +151,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
             float progress = view.appear(index, now);
             float alpha = progress * opacity;
             float textWidth = widths[row];
-            float background = textWidth + PADDING * 2;
+            float background = textWidth + PADDING * 2 + lead;
             float lineWidth = background + (strip ? STRIP : 0);
             float y = box.y() + rows.get(view.key(index))[0];
             float backgroundX;
@@ -176,7 +180,11 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
             } else {
                 textColor = Style1Palette.text(1);
             }
-            HudKit.boldText(graphics, SIZE, name, backgroundX + PADDING, y + 4, Argb.fade(textColor, alpha));
+            if (lead > 0) {
+                CategoryIcons.draw(graphics, view.category(index), backgroundX + PADDING, y + (LINE - CategoryIcons.SIZE) / 2,
+                    Argb.fade(textColor, alpha));
+            }
+            HudKit.boldText(graphics, SIZE, name, backgroundX + PADDING + lead, y + 4, Argb.fade(textColor, alpha));
             graphics.pose().popMatrix();
         }
     }

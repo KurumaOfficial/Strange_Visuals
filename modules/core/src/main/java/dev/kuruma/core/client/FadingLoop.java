@@ -20,6 +20,7 @@ final class FadingLoop extends AbstractTickableSoundInstance implements Sounds.L
     private float target;
     private boolean fading;
     private boolean stopped;
+    private int age;
 
     FadingLoop(String event, SoundSource category, float volume) {
         super(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("kuruma", event)), category,
@@ -50,6 +51,7 @@ final class FadingLoop extends AbstractTickableSoundInstance implements Sounds.L
 
     @Override
     public void tick() {
+        age++;
         float goal = fading ? 0.0f : target;
         if (volume < goal) {
             volume = Math.min(goal, volume + FADE_PER_TICK);
@@ -65,6 +67,11 @@ final class FadingLoop extends AbstractTickableSoundInstance implements Sounds.L
     @Override
     public boolean isStopped() {
         return stopped || super.isStopped();
+    }
+
+    @Override
+    public int ageTicks() {
+        return age;
     }
 
     /** The volume now, before the game scales it by its sound's own. */
