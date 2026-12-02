@@ -9,15 +9,14 @@ import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.menu.screens.ServerPolling;
 import dev.kuruma.render.HsvColor;
 import java.io.ByteArrayInputStream;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -38,7 +37,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
 
@@ -224,39 +222,13 @@ final class Style8ServerListScreen extends Screen {
         return index < 0 ? null : items.get(index);
     }
 
-    /**
-     * Asks every server not yet asked, as the game's list does when it first draws a server: the same
-     * pinger, the same states and the same texts when the name cannot be found or the server does not
-     * answer. The question itself goes out on a worker thread, because finding the address can block.
-     */
+    /** Asks every server not yet asked, as the game's list does when it first draws a server (ADR-0285). */
     private void askPending() {
+        List<ServerData> pending = new ArrayList<>();
         for (Item item : items) {
-            ServerData data = item.data();
-            if (data == null || data.state() != ServerData.State.INITIAL) {
-                continue;
-            }
-            data.setState(ServerData.State.PINGING);
-            data.ping = -1L;
-            data.motd = CommonComponents.EMPTY;
-            data.status = CommonComponents.EMPTY;
-            Util.backgroundExecutor().execute(() -> ask(data));
+            pending.add(item.data());
         }
-    }
-
-    private void ask(ServerData data) {
-        try {
-            vanilla.getPinger().pingServer(data, () -> minecraft.execute(() -> vanilla.getServers().save()), () -> {
-                data.setState(data.protocol == SharedConstants.getCurrentVersion().protocolVersion()
-                    ? ServerData.State.SUCCESSFUL : ServerData.State.INCOMPATIBLE);
-                minecraft.execute(() -> vanilla.getServers().save());
-            }, EventLoopGroupHolder.remote(minecraft.options.useNativeTransport()));
-        } catch (UnknownHostException e) {
-            data.setState(ServerData.State.UNREACHABLE);
-            data.motd = Component.translatable("multiplayer.status.cannot_resolve").withColor(0xFFFF5555);
-        } catch (Exception e) {
-            data.setState(ServerData.State.UNREACHABLE);
-            data.motd = Component.translatable("multiplayer.status.cannot_connect").withColor(0xFFFF5555);
-        }
+        ServerPolling.askPending(vanilla, minecraft, pending);
     }
 
     // ---- layout of the bottom row ------------------------------------------------------------------
