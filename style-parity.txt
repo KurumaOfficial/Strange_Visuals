@@ -109,3 +109,9 @@ hud-style2:style2 TotemBarView.picture the sixth layout alone draws a row of ico
 hud-style2:style8 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
 hud-style2:style8_classic TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
 hud-style4:style4 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+
+# Style 9's elements are bare text (ADR-0399): no card, no header band, no icon tile.
+hud-style1:style9 InventoryView.darkenHeader the reference's inventory has no header band to darken; the title is a line of bare text
+hud-style1:style9 InventoryView.icons the reference's inventory has no header icon; the title is a line of bare text
+hud-style1:style9 NotificationsView.icons the reference's notifications are bare lines with no bell
+hud-style1:style9 PotionsView.darkenHeader the reference's effects list has no header band to darken; the header is a line of bare text

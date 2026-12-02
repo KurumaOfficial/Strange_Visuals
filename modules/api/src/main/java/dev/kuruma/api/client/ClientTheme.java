@@ -101,6 +101,11 @@ public interface ClientTheme {
         return Style9Colors.DEFAULT;
     }
 
+    /** How style 9's HUD text takes its colour, as the player set it (ADR-0399); one colour by default. */
+    default Style9HudColor style9HudColor() {
+        return Style9HudColor.DEFAULT;
+    }
+
     /** The menu sounds of style 9, as the player set them (ADR-0396); silent by default. */
     default Style9Sounds style9Sounds() {
         return Style9Sounds.OFF;
