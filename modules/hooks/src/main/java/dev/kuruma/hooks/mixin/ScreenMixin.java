@@ -43,7 +43,9 @@ abstract class ScreenMixin {
         Screen screen = (Screen) (Object) this;
         if (start != null && start.paintsBackdrop(screen)) {
             start.renderPanorama(graphics, width, height, partialTick);
-            renderBlurredBackground(graphics);
+            if (start.blursBackdrop(screen)) {
+                renderBlurredBackground(graphics);
+            }
             start.renderDarkening(graphics, 0, 0, width, height);
             callback.cancel();
         }

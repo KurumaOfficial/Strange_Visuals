@@ -64,4 +64,25 @@ public interface StartScreens {
     /** The chosen style's loading screen; see {@link StartScreenStyle#renderLoading}. */
     void renderLoading(GuiGraphics graphics, int width, int height, float progress, long millis, float alpha,
                        float backgroundAlpha, boolean reloading);
+
+    /** Whether vanilla's blur goes over the chosen style's backdrop of {@code screen}; see {@link StartScreenStyle#blursBackdrop}. */
+    boolean blursBackdrop(Screen screen);
+
+    /** Whether the chosen style draws the status screen {@code screen}; see {@link StartScreenStyle#paintsStatus}. */
+    boolean paintsStatus(Screen screen);
+
+    /** The chosen style's status screen content; call only when {@link #paintsStatus} held for the screen. */
+    void renderStatus(GuiGraphics graphics, int width, int height, StartStatus status, float partialTick);
+
+    /** The backgrounds the chosen style offers (id and lang key), or none; the choice is {@link #backgroundId()}. */
+    List<SelectOption> backgroundOptions();
+
+    /** The chosen style's background: the player's choice, else the style's own default; empty when it offers none. */
+    String backgroundId();
+
+    /** Chooses {@code id} among {@link #backgroundOptions()}; an id the style does not offer is refused with a warning. */
+    void selectBackground(String id);
+
+    /** Hears every change of the backgrounds on offer or of the choice (a style chosen, a background chosen). */
+    void addBackgroundListener(Runnable listener);
 }

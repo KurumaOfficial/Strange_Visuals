@@ -30,7 +30,9 @@ abstract class MessageScreenBackdropMixin extends Screen {
         StartScreens start = RuntimeBridge.startScreens();
         if (start != null && start.paintsBackdrop(this)) {
             start.renderPanorama(graphics, width, height, partialTick);
-            renderBlurredBackground(graphics);
+            if (start.blursBackdrop(this)) {
+                renderBlurredBackground(graphics);
+            }
             start.renderDarkening(graphics, 0, 0, width, height);
             callback.cancel();
         }

@@ -1,6 +1,8 @@
 package dev.kuruma.api.start;
 
+import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.style.Style;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -82,5 +84,42 @@ public interface StartScreenStyle extends Style {
     default Screen disconnectScreen(StartScreenContext context, Component title, Component reason, boolean toServerList,
                                     Runnable back, Runnable reconnect) {
         return null;
+    }
+
+    // --- blur, status screens and the background choice (ADR-0289) --------------------------------------
+
+    /**
+     * Whether vanilla's blur goes over the backdrop of a screen the style
+     * {@linkplain #paintsBackdrop claims}. The default keeps it; a style whose backdrop is already a finished
+     * picture (a shader) says no.
+     */
+    default boolean blursBackdrop(Screen screen) {
+        return true;
+    }
+
+    /**
+     * Whether the style draws the status screen {@code screen} (a connection being made, a world being
+     * loaded or saved: vanilla's connect, progress and level loading screens) in place of vanilla's texts and
+     * bar. The widgets of the screen (the cancel button) stay vanilla's.
+     */
+    default boolean paintsStatus(Screen screen) {
+        return false;
+    }
+
+    /** The status screen's content, over its {@linkplain #paintsBackdrop backdrop}; see {@link StartStatus}. */
+    default void renderStatus(GuiGraphics graphics, int width, int height, StartStatus status, float partialTick) {
+    }
+
+    /**
+     * The backgrounds the player may choose for this style in the shared appearance settings (id and lang key of
+     * each), or none. The id is stored through {@link StartScreenContext#chooseBackground}.
+     */
+    default List<SelectOption> backgroundOptions() {
+        return List.of();
+    }
+
+    /** The id of the background the style uses before any choice; one of {@link #backgroundOptions()}. */
+    default String defaultBackground() {
+        return "";
     }
 }

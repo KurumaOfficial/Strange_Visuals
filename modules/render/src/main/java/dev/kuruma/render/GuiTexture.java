@@ -33,14 +33,19 @@ public final class GuiTexture {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/render");
 
     private final String resource;
+    /** The file the picture is read from, or {@code null} for one of the class path. */
+    private final java.nio.file.Path file;
     private final boolean mipmapped;
     private TextureSetup setup;
     private GpuTextureView view;
     private DynamicTexture dynamic;
     private boolean failed;
+    private int width;
+    private int height;
 
-    private GuiTexture(String resource, boolean mipmapped) {
+    private GuiTexture(String resource, java.nio.file.Path file, boolean mipmapped) {
         this.resource = resource;
+        this.file = file;
         this.mipmapped = mipmapped;
     }
 
@@ -53,12 +58,34 @@ public final class GuiTexture {
         if (!resource.startsWith("/")) {
             throw new IllegalArgumentException("Texture location must be absolute: " + resource);
         }
-        return new GuiTexture(resource, false);
+        return new GuiTexture(resource, null, false);
+    }
+
+    /**
+     * A picture the player put on disk: PNG, or JPEG, GIF or BMP (the first frame), of any size. Decoded
+     * and uploaded on the first draw like a class path picture; one that cannot be read is reported once
+     * and drawn as a magenta box.
+     */
+    public static GuiTexture file(java.nio.file.Path file) {
+        Objects.requireNonNull(file, "file");
+        return new GuiTexture(file.toString(), file, false);
     }
 
     /** The same image with its mip chain, for an image drawn far smaller than its pixels. */
     public GuiTexture mipmapped() {
-        return mipmapped ? this : new GuiTexture(resource, true);
+        return mipmapped ? this : new GuiTexture(resource, file, true);
+    }
+
+    /** The width of the picture in pixels, loading it first; 0 when it cannot be loaded. Render thread only. */
+    public int width() {
+        setup();
+        return width;
+    }
+
+    /** The height of the picture in pixels, loading it first; 0 when it cannot be loaded. Render thread only. */
+    public int height() {
+        setup();
+        return height;
     }
 
     /** The texture to sample, or {@code null} when it cannot be loaded. Render thread only. */
@@ -94,12 +121,14 @@ public final class GuiTexture {
 
     private void load() {
         RenderSystem.assertOnRenderThread();
-        try (InputStream in = GuiTexture.class.getResourceAsStream(resource)) {
+        try (InputStream in = open()) {
             if (in == null) {
                 fail(null);
                 return;
             }
-            NativeImage image = NativeImage.read(NativeImage.Format.RGBA, in);
+            NativeImage image = file == null ? NativeImage.read(NativeImage.Format.RGBA, in) : readFile(in);
+            width = image.getWidth();
+            height = image.getHeight();
             if (mipmapped) {
                 view = uploadMipmapped(image);
                 setup = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR, true));
@@ -111,6 +140,30 @@ public final class GuiTexture {
         } catch (IOException e) {
             fail(e);
         }
+    }
+
+    private InputStream open() throws IOException {
+        return file == null ? GuiTexture.class.getResourceAsStream(resource) : java.nio.file.Files.newInputStream(file);
+    }
+
+    /** A picture of the player's: a PNG as it is, any other format the platform reads through its image decoder. */
+    private static NativeImage readFile(InputStream in) throws IOException {
+        byte[] bytes = in.readAllBytes();
+        boolean png = bytes.length > 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
+        if (png) {
+            return NativeImage.read(NativeImage.Format.RGBA, new java.io.ByteArrayInputStream(bytes));
+        }
+        java.awt.image.BufferedImage decoded = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+        if (decoded == null) {
+            throw new IOException("Not a picture this client can read");
+        }
+        NativeImage image = new NativeImage(NativeImage.Format.RGBA, decoded.getWidth(), decoded.getHeight(), false);
+        for (int y = 0; y < decoded.getHeight(); y++) {
+            for (int x = 0; x < decoded.getWidth(); x++) {
+                image.setPixel(x, y, decoded.getRGB(x, y));
+            }
+        }
+        return image;
     }
 
     /** Uploads {@code image} and each halving of it down to one pixel; closes the images. */

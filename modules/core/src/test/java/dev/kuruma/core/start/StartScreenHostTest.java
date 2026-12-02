@@ -12,7 +12,9 @@ import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.start.StartScreenContext;
 import dev.kuruma.api.start.StartScreenStyle;
+import dev.kuruma.api.setting.SelectOption;
 import dev.kuruma.api.start.StartScreens;
+import dev.kuruma.api.start.StartStatus;
 import dev.kuruma.core.client.OverrideRegistry;
 import dev.kuruma.core.service.DefaultServiceRegistry;
 import java.util.ArrayList;
@@ -170,6 +172,54 @@ class StartScreenHostTest {
         assertEquals(List.of(), drawn);
     }
 
+    @Test
+    void aStyleThatOffersNoBackgroundsHasNoChoice() {
+        assertEquals(List.of(), host.backgroundOptions());
+        assertEquals("", host.backgroundId());
+        host.select("style6");
+        assertEquals(List.of(), host.backgroundOptions());
+        assertEquals("", host.backgroundId());
+        host.selectBackground("fire");
+        assertEquals("", host.backgroundId(), "a style with no backgrounds refuses one");
+    }
+
+    @Test
+    void theBackgroundsAreTheChosenStylesAndTheChoiceIsKeptAndHeard() {
+        List<String> drawn = new ArrayList<>();
+        host.register(new Painter("style2", drawn, false));
+        List<String> heard = new ArrayList<>();
+        host.addBackgroundListener(() -> heard.add(host.backgroundId()));
+        host.select("style2");
+        assertEquals(List.of("one", "two"), host.backgroundOptions().stream().map(SelectOption::id).toList());
+        assertEquals("one", host.backgroundId(), "the style's own default before any choice");
+        host.selectBackground("two");
+        assertEquals("two", host.backgroundId());
+        assertEquals("two", host.background("style2", "one"));
+        host.selectBackground("three");
+        assertEquals("two", host.backgroundId(), "a background the style does not offer changes nothing");
+        host.select("style6");
+        host.select("style2");
+        assertEquals("two", host.backgroundId(), "the choice is kept per style");
+        assertEquals(List.of("one", "two", "", "two"), heard);
+        assertTrue(saves > 0);
+    }
+
+    @Test
+    void theStatusScreenAndTheBlurFollowTheChosenStyle() {
+        List<String> drawn = new ArrayList<>();
+        host.register(new Painter("style2", drawn, false));
+        assertFalse(host.paintsStatus(null));
+        assertTrue(host.blursBackdrop(null), "vanilla's blur stays unless a style turns it off");
+        host.select("style2");
+        assertTrue(host.paintsStatus(null));
+        assertFalse(host.blursBackdrop(null));
+        host.renderStatus(null, 10, 20, new StartStatus(null, null, -1.0F, 5L), 0.5f);
+        assertEquals(List.of("status 10x20 -1.0 5"), drawn);
+        host.select("style6");
+        assertFalse(host.paintsStatus(null));
+        assertTrue(host.blursBackdrop(null));
+    }
+
     private record Painter(String id, List<String> drawn, boolean fails) implements StartScreenStyle {
         @Override
         public String nameKey() {
@@ -207,6 +257,32 @@ class StartScreenHostTest {
         @Override
         public void renderDarkening(net.minecraft.client.gui.GuiGraphics graphics, int x, int y, int width, int height) {
             drawn.add("darkening " + width + "x" + height);
+        }
+
+        @Override
+        public boolean blursBackdrop(Screen screen) {
+            return false;
+        }
+
+        @Override
+        public boolean paintsStatus(Screen screen) {
+            return true;
+        }
+
+        @Override
+        public void renderStatus(net.minecraft.client.gui.GuiGraphics graphics, int width, int height, StartStatus status,
+                                 float partialTick) {
+            drawn.add("status " + width + "x" + height + " " + status.progress() + " " + status.millis());
+        }
+
+        @Override
+        public List<SelectOption> backgroundOptions() {
+            return List.of(new SelectOption("one", "bg.one"), new SelectOption("two", "bg.two"));
+        }
+
+        @Override
+        public String defaultBackground() {
+            return "one";
         }
 
         @Override
