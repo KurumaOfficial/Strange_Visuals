@@ -3,6 +3,7 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.BlockCracks;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
@@ -32,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class BreakHighlightFeature extends Feature implements WorldRender.Listener {
 
-    static final int MAX_RANGE = 20;
+    static final int MAX_RANGE = MarkRange.BLOCKS;
     private static final double GROW = 1e-3;
 
     private final ColorSetting ownColor = settings().color("owncolor", 0xFF66FFB3);

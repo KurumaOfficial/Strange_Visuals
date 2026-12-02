@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -29,7 +30,7 @@ import org.joml.Vector3f;
  */
 final class Style9Trail {
 
-    static final double RANGE = 20.0;
+    static final double RANGE = MarkRange.BLOCKS;
     static final int MAX_POINTS = 400;
     static final double MIN_STEP_SQR = 0.0225;
     private static final int HUE_STEPS = 48;

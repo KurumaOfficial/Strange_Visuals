@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -40,7 +41,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 /** A local, depth-tested preview of the flight of the held projectile. */
 public final class TrajectoriesFeature extends Feature implements WorldRender.Listener {
 
-    private static final double RANGE = 20.0;
+    static final double RANGE = MarkRange.BLOCKS;
     private static final int MAX_TICKS = 60;
     private static final int RING_STEPS = 32;
     private static final double RING_RADIUS = 0.5;
