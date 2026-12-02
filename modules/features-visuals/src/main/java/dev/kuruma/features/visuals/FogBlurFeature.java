@@ -21,19 +21,31 @@ public final class FogBlurFeature extends Feature {
     private static final long RETRY_AFTER_NANOS = 5_000_000_000L;
 
     private final FloatSetting strength = settings().steppedFloat("strength", 6, 1, 20, 1);
-    private final FloatSetting distance = settings().steppedFloat("distance", 50, 0, 200, 10);
+    private final FloatSetting distance = settings().when(() -> !dof()).steppedFloat("distance", 50, 0, 200, 10);
     private final BooleanSetting linearSampling = settings().bool("linearsampling", true);
-    private final BooleanSetting rainbow = settings().bool("rainbow", false);
-    private final ColorSetting color = settings().when(() -> !rainbow.get()).color("color", 0x4178AAFF);
-    private final FloatSetting rainbowOpacity = settings().when(rainbow::get).steppedFloat("rainbowopacity", 30, 1, 100, 1);
-    private final FloatSetting rainbowSaturation = settings().when(rainbow::get).steppedFloat("rainbowsaturation", 70, 0, 100, 1);
+    private final BooleanSetting rainbow = settings().when(() -> !dof()).bool("rainbow", false);
+    private final ColorSetting color = settings().when(() -> !dof() && !rainbow.get()).color("color", 0x4178AAFF);
+    private final FloatSetting rainbowOpacity = settings().when(() -> !dof() && rainbow.get()).steppedFloat("rainbowopacity", 30, 1, 100, 1);
+    private final FloatSetting rainbowSaturation = settings().when(() -> !dof() && rainbow.get()).steppedFloat("rainbowsaturation", 70, 0, 100, 1);
     private final FloatSetting rainbowBrightness = settings().when(rainbow::get)
         .steppedFloat("rainbowbrightness", 100, 0, 100, 1);
+
+    // Depth of field (the ninth style's Ambience, ADR-0314): sharp around the focus, blurred in front and behind.
+    private final BooleanSetting depthOfField = settings().bool("depthoffield", false);
+    private final BooleanSetting focusAuto = settings().when(depthOfField::get).bool("focusauto", true);
+    private final FloatSetting focusDistance = settings().when(depthOfField::get)
+        .steppedFloat("focusdistance", 12, 1, 100, 1);
+    private final FloatSetting focusRange = settings().when(depthOfField::get).steppedFloat("focusrange", 4, 0.5f, 40, 0.5f);
+    private final FloatSetting focusTransition = settings().when(depthOfField::get)
+        .steppedFloat("focustransition", 16, 1, 80, 1);
+    private final BooleanSetting focusNear = settings().when(depthOfField::get).bool("focusnear", true);
 
     private final WorldFogBlur renderer = new WorldFogBlur();
     private WorldFogBlur.Look look;
     private long retryAt;
     private boolean warned;
+    private float focused = Float.NaN;
+    private long focusedAt;
 
     public FogBlurFeature() {
         super("fogblur", FeatureCategory.VISUALS);
@@ -43,6 +55,8 @@ public final class FogBlurFeature extends Feature {
     @Override
     public void onEnable(ServiceRegistry services) {
         updateLook();
+        focused = Float.NaN;
+        focusedAt = 0;
         retryAt = 0;
         warned = false;
         services.require(Overrides.class).set(OverrideSlots.FOG_BLUR, this::render);
@@ -66,7 +80,7 @@ public final class FogBlurFeature extends Feature {
             return;
         }
         try {
-            renderer.render(target, look, far, yaw, pitch);
+            renderer.render(target, depthOfField.get() ? look.withFocus(focus()) : look, far, yaw, pitch);
             retryAt = 0;
             warned = false;
         } catch (RuntimeException failure) {
@@ -79,8 +93,34 @@ public final class FogBlurFeature extends Feature {
         }
     }
 
+    private boolean dof() {
+        return depthOfField.get();
+    }
+
+    /** Smooths a focus distance towards {@code target} over about a fifth of a second. */
+    static float follow(float current, float target, float seconds) {
+        if (Float.isNaN(current)) {
+            return target;
+        }
+        return current + (target - current) * (1.0f - (float) Math.exp(-Math.max(0.0f, seconds) / 0.2f));
+    }
+
+    private WorldFogBlur.Focus focus() {
+        float wanted = focusDistance.get();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (focusAuto.get() && minecraft.hitResult != null && minecraft.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.MISS
+            && minecraft.getCameraEntity() != null) {
+            wanted = (float) Math.min(100.0, minecraft.hitResult.getLocation().distanceTo(minecraft.getCameraEntity().getEyePosition()));
+        }
+        long now = System.nanoTime();
+        focused = follow(focused, wanted, focusedAt == 0 ? 0.0f : (now - focusedAt) / 1e9f);
+        focusedAt = now;
+        return new WorldFogBlur.Focus(focused, focusRange.get(), focusTransition.get(), focusNear.get());
+    }
+
     private void updateLook() {
-        look = new WorldFogBlur.Look(strength.get(), distance.get(), linearSampling.get(), color.get(), rainbow.get(),
+        look = new WorldFogBlur.Look(strength.get(), distance.get(), linearSampling.get(), color.get(),
+            rainbow.get() && !depthOfField.get(),
             rainbowOpacity.get() / 100, rainbowSaturation.get() / 100, rainbowBrightness.get() / 100);
     }
 }

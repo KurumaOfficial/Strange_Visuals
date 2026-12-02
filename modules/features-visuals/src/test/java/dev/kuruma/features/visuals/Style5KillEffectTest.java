@@ -33,7 +33,9 @@ final class Style5KillEffectTest {
         assertFalse(feature.setting("effect").orElseThrow().isVisible());
         assertEquals(Style5KillEffect.Mode.LIGHTNING, feature.setting("style5mode").orElseThrow().value());
         var values = KillEffectFeature.Variant.values();
-        assertEquals(KillEffectFeature.Variant.STYLE5, values[values.length - 1]);
+        // The ninth style's ash burst was added after it (ADR-0313).
+        assertEquals(KillEffectFeature.Variant.STYLE5, values[values.length - 2]);
+        assertEquals(KillEffectFeature.Variant.STYLE9, values[values.length - 1]);
         assertEquals(6, Style5KillEffect.Mode.values().length);
     }
 

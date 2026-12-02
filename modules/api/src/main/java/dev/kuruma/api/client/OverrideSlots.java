@@ -124,6 +124,10 @@ public final class OverrideSlots {
     public static final OverrideSlot<WorldSoundVolumes> WORLD_SOUND_VOLUMES =
         new OverrideSlot<>("world_sound_volumes", WorldSoundVolumes.class);
 
+    /** Tint, size, speed and amount of chosen kinds of vanilla particles. */
+    public static final OverrideSlot<ParticleLooks> PARTICLE_LOOKS =
+        new OverrideSlot<>("particle_looks", ParticleLooks.class);
+
     /** {@code true} when a feature draws the outline of the looked-at block instead of vanilla. */
     public static final OverrideSlot<Boolean> BLOCK_OUTLINE_HIDDEN =
         new OverrideSlot<>("block_outline_hidden", Boolean.class);

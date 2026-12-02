@@ -25,6 +25,8 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new FriendsTargetRenderFeature());
         registry.register(new TrailsFeature());
         registry.register(new BordersFeature());
+        registry.register(new ParticleTweaksFeature());
+        registry.register(new BreakHighlightFeature());
         registry.register(new HitParticlesFeature());
         registry.register(new HitColorFeature());
         registry.register(new DamageNumbersFeature());

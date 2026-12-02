@@ -49,6 +49,7 @@
     "KeyboardHandlerMixin",
     "LayerRenderStateMixin",
     "LevelLoadingScreenStatusMixin",
+    "LevelRendererCracksMixin",
     "LevelRendererMixin",
     "LightTextureMixin",
     "LivingEntityMixin",

@@ -25,12 +25,48 @@ public final class WorldFogBlur implements AutoCloseable {
 
     /** Stable options from the current feature settings. */
     public record Look(float strength, float distance, boolean linearSampling, int color, boolean rainbow,
-                       float rainbowOpacity, float rainbowSaturation, float rainbowBrightness) {
+                       float rainbowOpacity, float rainbowSaturation, float rainbowBrightness, Focus focus) {
+
+        public Look(float strength, float distance, boolean linearSampling, int color, boolean rainbow,
+                    float rainbowOpacity, float rainbowSaturation, float rainbowBrightness) {
+            this(strength, distance, linearSampling, color, rainbow, rainbowOpacity, rainbowSaturation, rainbowBrightness, null);
+        }
+
+        /** The same look with its depth of field replaced. */
+        public Look withFocus(Focus focus) {
+            return new Look(strength, distance, linearSampling, color, rainbow, rainbowOpacity, rainbowSaturation,
+                rainbowBrightness, focus);
+        }
+    }
+
+    /**
+     * Depth of field: what lies within {@code range} blocks of {@code distance} blocks (measured along the view
+     * axis) stays sharp; beyond it the blur comes in over {@code transition} blocks, in front of it too when
+     * {@code near} is set. Replaces the far-only mask while it is given.
+     */
+    public record Focus(float distance, float range, float transition, boolean near) {
+    }
+
+    /** The view-space depth, in blocks, of a stored depth value under the game's perspective projection. */
+    public static float viewDepth(float stored, float near, float far) {
+        double n = near;
+        double f = far;
+        return (float) (n * f / (f - stored * (f - n)));
+    }
+
+    /** How much of the blur shows at {@code depth} blocks: 0 in the sharp zone, 1 well outside it. */
+    public static float focusCoverage(Focus focus, float depth) {
+        float offset = depth - focus.distance();
+        if (offset < 0.0f) {
+            offset = focus.near() ? -offset : 0.0f;
+        }
+        float t = (offset - focus.range()) / Math.max(focus.transition(), 0.001f);
+        return Math.max(0.0f, Math.min(1.0f, t));
     }
 
     private static final String KERNEL = "FogKernel";
     private static final String MASK = "FogMask";
-    private static final int MASK_BYTES = 64;
+    private static final int MASK_BYTES = 80;
     private static final RenderPipeline GAUSSIAN = passBuilder("fog_gaussian", KERNEL)
         .withSampler("Source").withoutBlend().build();
     private static final RenderPipeline COMPOSITE = passBuilder("fog_depth_mask", MASK)
@@ -146,7 +182,7 @@ public final class WorldFogBlur implements AutoCloseable {
 
     private void uploadMask(CommandEncoder commands, Look look, float far, float yaw, float pitch) {
         float distance = look.distance() / 100f;
-        int tint = look.color();
+        int tint = look.focus() == null ? look.color() : 0;
         float time = look.rainbow() ? (System.nanoTime() % 48_000_000_000L) / 48_000_000_000f : 0;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             var packed = Std140Builder.onStack(stack, MASK_BYTES)
@@ -154,6 +190,9 @@ public final class WorldFogBlur implements AutoCloseable {
                 .putVec4((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f, (tint >>> 24) / 255f)
                 .putVec4(look.rainbowSaturation(), look.rainbowBrightness(), look.rainbowOpacity(), look.rainbow() ? 1 : 0)
                 .putVec4(time, yaw / 360f, pitch / 180f, 0f);
+            Focus focus = look.focus();
+            packed.putVec4(focus == null ? 0f : focus.distance(), focus == null ? 0f : focus.range(),
+                focus == null ? 0f : focus.transition(), focus == null ? 0f : focus.near() ? 2f : 1f);
             commands.writeToBuffer(mask.slice(), packed.get());
         }
     }

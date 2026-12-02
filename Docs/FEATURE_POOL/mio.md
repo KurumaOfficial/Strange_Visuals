@@ -26,16 +26,16 @@
 
 | Mio | База Kuruma | Примечание |
 | --- | --- | --- |
-| Ambience | `time`, `fog` | — |
+| Ambience | `time`, `fog`, `fogblur` | глубина резкости сделана 2026-12-02 режимом «Глубина резкости» функции Fog Blur (ADR-0314); время, погода, яркость уже есть |
 | Animations, Swing, ViewModel | `handtweaks` | — |
 | Blur | размытие меню и инвентаря в `theme` | — |
 | Borders | `borders` | сделано 2026-12-02: границы чанков сеткой в пределах 20 блоков (ADR-0262) |
-| BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок; сверка 2026-12-02: не сделано, нужен аксессор прогресса ломания |
+| BreakHighlight | `breakhighlight` | сделано 2026-12-02 (ADR-0312): рамка на гранях растёт с прогрессом ломания; свой блок и чужие в пределах 20 блоков при прямой видимости; прогресс читается интерфейсом `BlockCracks` у `LevelRenderer` |
 | Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259); сам прицел Mio не перенесён |
 | FreeLook, NoBob, Zoom | `freelook`, `nofire` (`style4walkbob`), `zoom` | — |
 | Glint | `glint` (`GlintFeature`) | цвет зачарования |
 | Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |
-| KillEffects, Particles, Trails, Trajectories | `killeffect`, `ambientparticles`, `trails`, `trajectories` | сверка [2026-12-02](../audit/2026-12-02-mio-visuals.md): Trails — вариант стиля 9 (ADR-0260), Trajectories — вариант стиля 9 (ADR-0261); KillEffects (молния, частицы) уже есть, пепельный всплеск не перенесён; Particles (подстройка ванильных частиц по типам) — нужен хук, не сделано |
+| KillEffects, Particles, Trails, Trajectories | `killeffect`, `particletweaks`, `trails`, `trajectories` | сверка [2026-12-02](../audit/2026-12-02-mio-visuals.md): Trails — вариант стиля 9 (ADR-0260), Trajectories — вариант стиля 9 (ADR-0261); KillEffects: молния и частицы уже были, пепельный всплеск — вариант `STYLE9` (ADR-0313); Particles — функция `particletweaks` (ADR-0311): цвет, размер, скорость и количество ванильных частиц по семи видам |
 | NameTags, NoRender, NoEffects | `nametags`, `nofire` | NameTags: вид таблички уже есть, здоровье, пинг, режим игры и чары — вне объёма (сверх ванильной таблички) |
 | Skybox, Tooltips, Waypoints | `skycolor`, `shulkerpreview`, `gps` | — |
 | BetterChat, AntiSpam, ChatFilter, ExtraTab | `chathelper`, `tablist` | — |

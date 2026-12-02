@@ -47,7 +47,8 @@ import net.minecraft.world.phys.Vec3;
  * Visuals' Kill Effect ({@link Style2KillEffect}), on a kill seen to land and on totem pops.
  * Additional styles are the death bursts ({@link DeathBursts}), the sixth style's spirit
  * ({@link SpiritKillEffect}), the seventh style's rising souls ({@link SoulEffect}) and the fifth
- * style's lights in the accent ({@link Style5KillEffect}, ADR-0222).
+ * style's lights in the accent ({@link Style5KillEffect}, ADR-0222) and the ninth style's ash burst
+ * ({@link Style9Ash}, ADR-0313).
  */
 public final class KillEffectFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -82,7 +83,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
      */
     public enum Variant {
         STYLE1(null), STYLE2(null), SHATTER(DeathBursts.Style.SHATTER), SPIRIT(null), SOUL(DeathBursts.Style.SOUL),
-        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO), SOULS(null), STYLE5(null);
+        PORTAL(DeathBursts.Style.PORTAL), TORNADO(DeathBursts.Style.TORNADO), SOULS(null), STYLE5(null), STYLE9(null);
 
         final DeathBursts.Style burst;
 
@@ -173,6 +174,13 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final EnumSetting<Style5KillEffect.Mode> style5Mode = settings().in(style5Group)
         .enumValue("style5mode", Style5KillEffect.Mode.class, Style5KillEffect.Mode.LIGHTNING);
     private final Style5KillEffect style5Effect = new Style5KillEffect();
+    private final GroupSetting style9Group = settings().when(this::style9).group("style9");
+    private final EnumSetting<Style9Ash.Mode> style9Mode = settings().in(style9Group)
+        .enumValue("style9mode", Style9Ash.Mode.class, Style9Ash.Mode.ASH);
+    private final IntSetting style9Amount = settings().in(style9Group).when(() -> style9Mode.value() != Style9Ash.Mode.LIGHTNING)
+        .integer("style9amount", 40, Style9Ash.MIN_AMOUNT, Style9Ash.MAX_AMOUNT);
+    private final FloatSetting style9Spread = settings().in(style9Group).when(() -> style9Mode.value() != Style9Ash.Mode.LIGHTNING)
+        .steppedFloat("style9spread", 1.0f, 0.5f, 3.0f, 0.1f);
     private final GroupSetting effect = settings().when(this::style1).group("effect");
     private final EnumSetting<EffectType> effectType = settings().in(effect).enumValue("effecttype", EffectType.class, EffectType.PARTICLES);
     private final EnumSetting<EffectType> friendEffectType = settings().in(effect)
@@ -199,7 +207,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final IntSetting amount = settings().in(behavior).integer("amount", 30, 10, 70);
     private final FloatSetting linkDistance = settings().when(() -> style1() && particles() && looks.contains(ParticleLook.NETWORK))
         .floating("linkdistance", 1, 0.5f, 2);
-    private final GroupSetting sound = settings().when(this::style1).group("sound");
+    private final GroupSetting sound = settings().when(() -> style1() || style9()).group("sound");
     private final BooleanSetting enableSound = settings().in(sound).bool("enablesound", false);
     private final EnumSetting<KillSound> soundType = settings().in(sound).when(enableSound::get)
         .enumValue("soundtype", KillSound.class, KillSound.NEPTUNE);
@@ -240,6 +248,10 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
 
     private boolean souls() {
         return variant.value() == Variant.SOULS;
+    }
+
+    private boolean style9() {
+        return variant.value() == Variant.STYLE9;
     }
 
     private boolean style5() {
@@ -514,7 +526,14 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         Vec3 at = entity.position().add(0, entity.getBbHeight() / 2.0, 0);
-        if ((friend ? friendEffectType.value() : effectType.value()) == EffectType.PARTICLES) {
+        if (style9()) {
+            if (style9Mode.value() != Style9Ash.Mode.LIGHTNING) {
+                Style9Ash.burst(Minecraft.getInstance().level, at, style9Amount.get(), style9Spread.get());
+            }
+            if (style9Mode.value() != Style9Ash.Mode.ASH) {
+                thunder(at);
+            }
+        } else if ((friend ? friendEffectType.value() : effectType.value()) == EffectType.PARTICLES) {
             burst(at);
         } else {
             thunder(at);
