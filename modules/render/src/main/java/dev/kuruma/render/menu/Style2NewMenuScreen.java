@@ -94,7 +94,7 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
     private static final float SHAKE_NS = 450_000_000f;
 
     private enum Page {
-        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ITEMS("items");
+        FEATURES("features"), THEMES("themes"), FRIENDS("friends"), CONFIGS("configs"), ACTIVITY("activity"), ITEMS("items");
 
         private final String key;
 
@@ -104,7 +104,7 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
     }
 
     /** The page buttons beside the search, left to right; {@code null} is the HUD editor. */
-    private static final Page[] CHIPS = {Page.THEMES, Page.FRIENDS, Page.CONFIGS, null};
+    private static final Page[] CHIPS = {Page.THEMES, Page.FRIENDS, Page.CONFIGS, Page.ACTIVITY, null};
 
     private static final class Entry {
         final Feature feature;
@@ -181,6 +181,7 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
     private final NamesPage friends;
     private final NamesPage profiles;
     private final ThemesPage themes;
+    private final ActivityPage activity;
     private final List<Column> columns = new ArrayList<>();
     private final int designWidth;
     private final float centerX;
@@ -231,6 +232,8 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
         this.friends = new FriendsPage(this, context.services().require(Friends.class));
         this.profiles = new ProfilesPage(this, context.services().require(ConfigProfiles.class));
         this.themes = new ThemesPage(this, context, this);
+        this.activity = new ActivityPage(context.services().require(dev.kuruma.api.client.ActivityLog.class),
+            context.localization(), () -> context.features().isEnabled("playtime"));
         List<FeatureCategory> kinds = new ArrayList<>();
         for (FeatureCategory kind : FeatureCategory.values()) {
             if (catalog.all().stream().anyMatch(feature -> feature.visibleInMenu() && feature.category() == kind)) {
@@ -720,6 +723,9 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
             contentHeight = names.draw(paint, left, top, pointerX, pointerY);
         } else if (page == Page.ITEMS) {
             contentHeight = items.draw(paint, left, top, clipTop, clipBottom - clipTop, pointerX, pointerY);
+        } else if (page == Page.ACTIVITY) {
+            contentHeight = 0;
+            activity.draw(paint, x + 6, clipTop + 2, PAGE_WIDTH - 12, clipBottom - clipTop - 4, pointerX, pointerY, 5.5f);
         } else {
             contentHeight = themes.draw(paint, left, top, clipTop, clipBottom, pointerX, pointerY);
         }
@@ -862,6 +868,9 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
         }
         NamesPage names = namesPage();
         int left = pageLeft();
+        if (page == Page.ACTIVITY) {
+            return;
+        }
         if (names != null) {
             names.click(x, y, left, pageTop(), button);
         } else if (page == Page.ITEMS) {
@@ -1102,6 +1111,9 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
             }
             contentScroll = 0;
             page = target;
+            if (target == Page.ACTIVITY) {
+                activity.open();
+            }
         }
     }
 
@@ -1191,6 +1203,7 @@ public final class Style2NewMenuScreen extends BrandedMenuScreen implements Menu
             case "themes" -> Page.THEMES;
             case "friends" -> Page.FRIENDS;
             case "configs" -> Page.CONFIGS;
+            case "activity" -> Page.ACTIVITY;
             default -> Page.FEATURES;
         };
         search.text(state.searchQuery() == null ? "" : state.searchQuery());
