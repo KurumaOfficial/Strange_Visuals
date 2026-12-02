@@ -29,14 +29,14 @@
 | Ambience | `time`, `fog` | — |
 | Animations, Swing, ViewModel | `handtweaks` | — |
 | Blur | размытие меню и инвентаря в `theme` | — |
-| Borders | — | граница мира, новая |
-| BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок |
+| Borders | `borders` | сделано 2026-12-02: границы чанков сеткой в пределах 20 блоков (ADR-0262) |
+| BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок; сверка 2026-12-02: не сделано, нужен аксессор прогресса ломания |
 | Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259); сам прицел Mio не перенесён |
 | FreeLook, NoBob, Zoom | `freelook`, `nofire` (`systemwalkbob`), `zoom` | — |
 | Glint | — | цвет зачарования, новая |
 | Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |
-| KillEffects, Particles, Trails, Trajectories | `killeffect`, `ambientparticles`, `trails`, `trajectories` | — |
-| NameTags, NoRender, NoEffects | `nametags`, `nofire` | — |
+| KillEffects, Particles, Trails, Trajectories | `killeffect`, `ambientparticles`, `trails`, `trajectories` | сверка [2026-12-02](../audit/2026-12-02-mio-visuals.md): Trails — вариант стиля 9 (ADR-0260), Trajectories — вариант стиля 9 (ADR-0261); KillEffects (молния, частицы) уже есть, пепельный всплеск не перенесён; Particles (подстройка ванильных частиц по типам) — нужен хук, не сделано |
+| NameTags, NoRender, NoEffects | `nametags`, `nofire` | NameTags: вид таблички уже есть, здоровье, пинг, режим игры и чары — вне объёма (сверх ванильной таблички) |
 | Skybox, Tooltips, Waypoints | `skycolor`, `shulkerpreview`, `gps` | — |
 | BetterChat, AntiSpam, ChatFilter, ExtraTab | `chathelper`, `tablist` | — |
 | AutoRespawn, MiddleClick, NameProtect | `autorespawn`, `addfriend`, `nameprotect` | — |

@@ -55,7 +55,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     public enum Style { SOLID, FADED, INVERT }
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7, STYLE9 }
 
     /** What the seventh style leaves behind: footprints, a ribbon with edge lines, or a glow along the path. */
     public enum Style7Mode { STEPS, LINE, SPRITES }
@@ -79,6 +79,18 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     private final ColorSetting style7Color = settings().in(style7Group)
         .when(() -> style7Mode.value() != Style7Mode.STEPS && !style7ClientColor.get()).color("style7color", 0xFFFFFFFF);
     private final Style7Trail style7Trail = new Style7Trail();
+    private final GroupSetting style9Group = settings().when(this::style9).group("style9trail");
+    private final BooleanSetting style9Self = settings().in(style9Group).bool("style9self", true);
+    private final BooleanSetting style9Projectiles = settings().in(style9Group).bool("style9projectiles", true);
+    private final FloatSetting style9Width = settings().in(style9Group).steppedFloat("style9width", 2.0f, 1.0f, 6.0f, 0.5f);
+    private final FloatSetting style9Hold = settings().in(style9Group).steppedFloat("style9hold", 1.0f, 0.0f, 5.0f, 0.1f);
+    private final FloatSetting style9Fade = settings().in(style9Group).steppedFloat("style9fade", 1.0f, 0.2f, 3.0f, 0.1f);
+    private final BooleanSetting style9Rainbow = settings().in(style9Group).bool("style9rainbow", true);
+    private final FloatSetting style9Period = settings().in(style9Group).when(style9Rainbow::get)
+        .steppedFloat("style9period", 3.0f, 0.5f, 8.0f, 0.1f);
+    private final ColorSetting style9Color = settings().in(style9Group).when(() -> !style9Rainbow.get())
+        .color("style9color", 0xFFC794F4);
+    private final Style9Trail style9Trail = new Style9Trail();
     private final Footprints footprints = new Footprints(settings(), this::style7Steps);
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
@@ -166,6 +178,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
             clearStyle4Trail();
             footprints.clear();
             style7Trail.clear();
+            style9Trail.clear();
         });
         style7Mode.addListener(ignored -> {
             footprints.clear();
@@ -179,6 +192,16 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
 
     private boolean style7() {
         return variant.value() == Variant.STYLE7;
+    }
+
+    private boolean style9() {
+        return variant.value() == Variant.STYLE9;
+    }
+
+    private Style9Trail.Look style9Look() {
+        return new Style9Trail.Look(style9Self.get(), style9Projectiles.get(), style9Width.get(),
+            Math.round(style9Hold.get() * 1000.0f), Math.round(style9Fade.get() * 1000.0f), style9Rainbow.get(),
+            Math.round(style9Period.get() * 1000.0f), style9Color.get());
     }
 
     private boolean style7Steps() {
@@ -222,6 +245,7 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         walkTrail.clear();
         footprints.clear();
         style7Trail.clear();
+        style9Trail.clear();
     }
 
     /** The players with trails now: the local player and, if wanted, friends in the world. */
@@ -248,6 +272,9 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
+        if (style9()) {
+            return;
+        }
         pearls.tick(minecraft, limits);
         walkTrail.tick(overrides);
         if (style7()) {
@@ -351,6 +378,17 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
     public void render(WorldRender.Context context) {
         Minecraft minecraft = Minecraft.getInstance();
         EffectLimits limits = EffectLimits.of(overrides);
+        if (style9()) {
+            if (limits.limitWorldEffects()) {
+                style9Trail.clear();
+                return;
+            }
+            long now = System.currentTimeMillis();
+            Style9Trail.Look look = style9Look();
+            style9Trail.record(minecraft, now, context.partialTick(), look);
+            style9Trail.render(context, now, look);
+            return;
+        }
         pearls.render(minecraft, context, limits);
         if (style7()) {
             if (style7Mode.value() == Style7Mode.STEPS) {

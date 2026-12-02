@@ -288,6 +288,7 @@ Mio — чит-клиент; снимок восстановлен декомп�
 |---|---|---|---|
 | `modules/features-visuals/src/main/resources/assets/kuruma/textures/glint/shine.png` | Ветка референсов, `_mio_ref/mio-sources/src/main/resources/assets/mio/textures/shine.png`, побайтно (SHA-256 `2af6ca63…85edaa`) | Не указаны | Владелец разрешил брать ассеты эталонов, риск принят им. Текстура блеска `glint`, ADR-0092 |
 | Цвета, размеры строк и поведение Click GUI (`UIModule`: `#C794F4` с альфами 130/30/115/90/15, затемнение (32, 13, 48) при 100, текст (225, 225, 225); строка модуля 4 + текст, градиент слева направо, цвет включённого въезжает слева, «+»/«−»), тень текста 0,7 | `_mio_ref/mio-sources/src/main/java/me/mioclient/UIModule.java` и классы оформления в том же снимке, только чтение | Не указаны | Только поведение, формулы и числа; код не переносится. Стиль 9, ADR-0226/0227, 2026-11-28 |
+| Поведение Trails, Trajectories и Borders: след линией с оттенком по возрасту точки, удержание и затухание; диск радиуса 0,25 с альфой 60 и кольцом на грани падения; границы чанков по `ChunkPos` | `_mio_ref/mio-sources/src/main/java/me/mioclient/{TrailsModule,TrajectoriesModule,BordersModule}.java`, только чтение | Не указаны | Только поведение и числа; ассеты не берутся, код не переносится. Стиль 9, ADR-0260–0262, 2026-12-02 |
 
 ## FlowerLegit («EasyEnd Flower Client»)
 

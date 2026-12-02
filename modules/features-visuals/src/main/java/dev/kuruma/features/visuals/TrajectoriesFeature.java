@@ -8,6 +8,10 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.render.WorldPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -42,11 +46,31 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
     private static final double RING_RADIUS = 0.5;
     private static final int PATH_COLOR = 0xE0FFFFFF;
 
-    private final BooleanSetting landing = settings().bool("landing", true);
-    private final ColorSetting color = settings().when(landing::get).color("landingcolor", 0xFF83C5FF);
+    /** The standard look, or the ninth style's: a coloured path and a filled disc where it lands. */
+    public enum Variant { STYLE1, STYLE9 }
+
+    static final float DISC_RADIUS = 0.25f;
+    static final int DISC_ALPHA = 60;
+
+    private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final BooleanSetting landing = settings().when(this::style1).bool("landing", true);
+    private final ColorSetting color = settings().when(() -> style1() && landing.get()).color("landingcolor", 0xFF83C5FF);
+    private final GroupSetting style9Group = settings().when(this::style9).group("style9trajectory");
+    private final FloatSetting style9PathWidth = settings().in(style9Group).steppedFloat("style9pathwidth", 1.6f, 1.0f, 4.0f, 0.1f);
+    private final ColorSetting style9PathColor = settings().in(style9Group).color("style9pathcolor", 0xFFFFFFFF);
+    private final FloatSetting style9RingWidth = settings().in(style9Group).steppedFloat("style9ringwidth", 1.7f, 1.0f, 4.0f, 0.1f);
+    private final ColorSetting style9RingColor = settings().in(style9Group).color("style9ringcolor", 0xFFC794F4);
 
     public TrajectoriesFeature() {
         super("trajectories", FeatureCategory.VISUALS);
+    }
+
+    private boolean style1() {
+        return variant.value() == Variant.STYLE1;
+    }
+
+    private boolean style9() {
+        return variant.value() == Variant.STYLE9;
     }
 
     @Override
@@ -110,7 +134,16 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
                     point = point.lerp(end, Math.min(1.0, 0.2 / travel));
                 }
                 if (point.distanceToSqr(end) > 1e-8) {
-                    segment(lines, pose, point, end, camera, PATH_COLOR, 1.6f);
+                    segment(lines, pose, point, end, camera, style9() ? style9PathColor.get() : PATH_COLOR,
+                        style9() ? style9PathWidth.get() : 1.6f);
+                }
+                if (impact && style9()) {
+                    var face = hit.getDirection();
+                    Vec3 surface = end.add(face.getStepX() * 0.01, face.getStepY() * 0.01, face.getStepZ() * 0.01);
+                    if (clip(level, eye, surface).getType() == HitResult.Type.MISS) {
+                        drawDisc(context, pose, surface, camera, face.getAxis());
+                    }
+                    return;
                 }
                 if (impact) {
                     if (landing.get() && color.get() >>> 24 != 0) {
@@ -201,9 +234,38 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
         }
     }
 
+    /** A translucent disc with a ring round it, flat on the face the flight ends on. */
+    private void drawDisc(WorldRender.Context context, PoseStack.Pose pose, Vec3 center,
+                          Vec3 camera, Direction.Axis axis) {
+        int rgb = style9RingColor.get();
+        int fill = (rgb & 0x00FFFFFF) | Math.round(DISC_ALPHA * (rgb >>> 24) / 255.0f) << 24;
+        VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_QUADS);
+        Vec3 middle = center.subtract(camera);
+        Vec3 previous = ringPoint(center, axis, 0.0, DISC_RADIUS).subtract(camera);
+        for (int i = 1; i <= RING_STEPS; i++) {
+            Vec3 next = ringPoint(center, axis, i * Math.TAU / RING_STEPS, DISC_RADIUS).subtract(camera);
+            quads.addVertex(pose, (float) middle.x, (float) middle.y, (float) middle.z).setColor(fill);
+            quads.addVertex(pose, (float) previous.x, (float) previous.y, (float) previous.z).setColor(fill);
+            quads.addVertex(pose, (float) next.x, (float) next.y, (float) next.z).setColor(fill);
+            quads.addVertex(pose, (float) middle.x, (float) middle.y, (float) middle.z).setColor(fill);
+            previous = next;
+        }
+        VertexConsumer ring = context.buffers().getBuffer(RenderTypes.linesTranslucent());
+        Vec3 last = ringPoint(center, axis, 0.0, DISC_RADIUS);
+        for (int i = 1; i <= RING_STEPS; i++) {
+            Vec3 next = ringPoint(center, axis, i * Math.TAU / RING_STEPS, DISC_RADIUS);
+            segment(ring, pose, last, next, camera, rgb, style9RingWidth.get());
+            last = next;
+        }
+    }
+
     private static Vec3 ringPoint(Vec3 center, Direction.Axis axis, double angle) {
-        double u = Mth.cos(angle) * RING_RADIUS;
-        double v = Mth.sin(angle) * RING_RADIUS;
+        return ringPoint(center, axis, angle, RING_RADIUS);
+    }
+
+    private static Vec3 ringPoint(Vec3 center, Direction.Axis axis, double angle, double radius) {
+        double u = Mth.cos(angle) * radius;
+        double v = Mth.sin(angle) * radius;
         return switch (axis) {
             case X -> center.add(0, u, v);
             case Y -> center.add(u, 0, v);
