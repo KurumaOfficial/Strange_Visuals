@@ -16,7 +16,8 @@ public interface PlayerNameplates {
     /** The observed player's nameplate data, or null while no custom label should be drawn. */
     PlayerTag visibleTag(int playerId);
 
-    record Format(float size, float backgroundAlpha, boolean fixedSize, boolean serverPrefix) {
+    /** @param textShadow whether the name and the score are drawn with a dark shadow */
+    record Format(float size, float backgroundAlpha, boolean fixedSize, boolean serverPrefix, boolean textShadow) {
     }
 
     interface PlayerTag {

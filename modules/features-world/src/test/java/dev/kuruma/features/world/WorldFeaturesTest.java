@@ -186,6 +186,17 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void style7TimesPinTheReferenceTicks() {
+        TimeFeature feature = new TimeFeature();
+        feature.onEnable(services);
+        setting(feature, "preset").set(TimeFeature.Preset.STYLE7_DAWN);
+        assertEquals(23_041L, overrides.get(OverrideSlots.DAY_TIME));
+        setting(feature, "preset").set(TimeFeature.Preset.STYLE7_DUSK);
+        assertEquals(12_610L, overrides.get(OverrideSlots.DAY_TIME));
+        feature.onDisable(services);
+    }
+
+    @Test
     void style4TimePinsAnExactTickAndKeepsTheOlderPresets() {
         TimeFeature feature = new TimeFeature();
         setting(feature, "time").set(7.5f);

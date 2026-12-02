@@ -1,10 +1,13 @@
 package dev.kuruma.render.menu;
 
+import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.ClientTheme.MenuBlur;
 import dev.kuruma.api.client.ConfigProfiles;
 import dev.kuruma.api.client.FeatureTransfer;
 import dev.kuruma.api.client.Friends;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
+import dev.kuruma.api.client.WorldProjection;
+import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -248,6 +251,9 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
     private double pointerX;
     private double pointerY;
     private boolean closing;
+    /** The menu is to be copied for the world (ADR-0399): it stays whole until the frame that is copied is drawn. */
+    private ClientTheme.MenuGhost ghostClose;
+    private boolean ghostAsked;
     private boolean draggingBar;
     private float barGrab;
     private float[] barState;
@@ -363,6 +369,15 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
             palettePopup.draw(graphics, tones, pointerX, pointerY);
         }
         graphics.pose().popMatrix();
+        if (ghostClose != null && !ghostAsked) {
+            ghostAsked = true;
+            float panelWidth = WIDTH * scale;
+            float panelHeight = HEIGHT * scale;
+            MenuGhost.request(this, context.services().require(WorldRender.class),
+                context.services().require(WorldProjection.class), originX - panelWidth / 2, originY - panelHeight / 2,
+                panelWidth, panelHeight, ghostClose.hold(), ghostClose.fade(), ghostClose.distance(), super::onClose);
+            closing = true;
+        }
     }
 
     /** Style 7's {@code SelectionTransition}: out over 70 ms, the new category in over 90 ms. */
@@ -1528,8 +1543,14 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
 
     @Override
     public void onClose() {
-        if (!closing) {
-            closing = true;
+        if (!closing && ghostClose == null) {
+            Minecraft game = Minecraft.getInstance();
+            ClientTheme.MenuGhost ghost = game.level != null && game.player != null ? context.theme().menuGhost() : null;
+            if (ghost != null) {
+                ghostClose = ghost;
+            } else {
+                closing = true;
+            }
             closeEverything();
             for (Entry entry : entries) {
                 for (Card card : entry.cards) {
@@ -1543,6 +1564,7 @@ public final class Style7MenuScreen extends BrandedMenuScreen implements MenuSta
 
     @Override
     public void removed() {
+        MenuGhost.cancel(this);
         interfaceSound(InterfaceEvent.MENU_CLOSE);
         super.removed();
     }

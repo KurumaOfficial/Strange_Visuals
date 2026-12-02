@@ -36,6 +36,7 @@ public final class NameTagsFeature extends Feature implements PlayerNameplates {
     private final BooleanSetting hands = settings().bool("showhands", true);
     private final GroupSetting display = settings().group("display");
     private final BooleanSetting fixed = settings().in(display).bool("fixedsize", false);
+    private final BooleanSetting shadow = settings().in(display).bool("textshadow", true);
     private final BooleanSetting showFriends = settings().in(display).bool("showfriends", true);
     private final BooleanSetting prefix = settings().in(display).bool("serverprefix", false);
     private final BooleanSetting self = settings().in(display).bool("showself", false);
@@ -52,10 +53,11 @@ public final class NameTagsFeature extends Feature implements PlayerNameplates {
         background.addListener(update);
         fixed.addListener(update);
         prefix.addListener(update);
+        shadow.addListener(update);
     }
 
     private Format readFormat() {
-        return new Format(size.get(), background.get(), fixed.get(), prefix.get());
+        return new Format(size.get(), background.get(), fixed.get(), prefix.get(), shadow.get());
     }
 
     @Override

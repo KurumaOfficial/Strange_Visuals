@@ -18,6 +18,12 @@ public interface SaturationView extends HudView {
      */
     boolean overStatusBars();
 
+    /**
+     * Whether the empty part of the row is shown: the faint icons or track behind the filled ones. With
+     * it off, only the saturation itself is drawn, and nothing at all while it is 0.
+     */
+    boolean showEmpty();
+
     /** Whether the food bar is on screen: a player who can starve. */
     boolean shown();
 

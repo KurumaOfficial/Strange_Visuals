@@ -28,45 +28,50 @@
 | SoundsController | `modulesounds`, звуки мира | Фейерверки, возврат трезубца, раздельные бросок и разбивание пузырьков опыта и подбор сфер. [ADR-0150](../ADR/0150-world-sound-controls.md) |
 | InterfaceAnimation | `SmoothInterfaceFeature` (чат, таб, инвентарь и хотбар) | Настраиваемая длительность рамки в общем HUD. [ADR-0151](../ADR/0151-dock-waypoints-and-hotbar.md) |
 | CustomSky | `skycolor`, `skyshadervariant=STYLE7`, режимы `style7skymode` (Небесный, Кинематографичный, Сумеречный, Тематический), туман `style7skyfog` | Небо заменяет весь ванильный проход неба, шейдеры эталона совпадают побитно. [ADR-0211](../ADR/0211-style7-sky-shaders.md) |
+| Menu3D | `ThemeFeature` (группа `style7world`), `MenuGhost`, `Style7MenuScreen` | Это не трёхмерное главное меню, а закрытое меню настроек, остающееся висеть в мире; рядом со стилем 3 «Осколки» ([MenuShatter](../../modules/render/src/main/java/dev/kuruma/render/menu/MenuShatter.java)). Только меню стиля 7. [ADR-0399](../ADR/0399-style7-menu-left-in-the-world.md) |
 
 ## Перенесено частично
 
 | Rain | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | GUI Rain | Раскладка `style7`, локальные страницы конфигов и друзей, быстрый выбор пресетов и своего цвета с плавным переходом. [ADR-0147](../ADR/0147-style7-local-pages.md) · [ADR-0148](../ADR/0148-style7-color-presets.md) | — |
-| ArmorHUD | `ArmorFeature` | переключатель «Отображать прочность» |
-| Saturation | `SaturationFeature` | «Отображать пустоту» |
+| ArmorHUD | `ArmorFeature` | Всё перенесено: «Отображать прочность» — `armor.showdamage` в раскладке стиля 7, остальные раскладки показывают прочность полоской предмета. [ADR-0402](../ADR/0402-style7-presets-and-small-settings.md) |
+| Saturation | `SaturationFeature` | Всё перенесено: «Отображать пустоту» — `saturation.showempty` во всех раскладках ([ADR-0401](../ADR/0401-saturation-empty-and-nofluid-lava.md)). Не взято: подъём пузырей воздуха над рядом и значки «Голода» |
 | Interface | `ThemeFeature` | темы Rain |
 | FakePlayer | `FakePlayerFeature` | никнейм |
 | HitSounds | `HitSoundsFeature` (только криты, громкость) | звуки Rain не сверены |
-| Blink («визуальные слепки игрока») | `GhostFeature` | заливка, пунктир, время жизни Rain |
+| Blink («визуальные слепки игрока») | `GhostFeature` (`time` остаётся до 3 с) | пунктир; время до 5 с не сделано; заливка своя (`shaderfill`) ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | CustomHitBox | `HitboxesFeature` | заливка, пунктирная обводка, разрыв, эффект урона, «только игроки» |
 | HitBubbles | `HitBubblesFeature` | вид Rain |
 | HitParticles | `HitParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Взрыв/Отскоки», 9 типов, гравитация, количество, размер, сила, время жизни. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
-| HitColor | `HitColorFeature` | «Плавность» |
+| HitColor | `HitColorFeature` | «Плавность» не берётся: у вспышки Kuruma своя огибающая ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
 | JumpCircle | `JumpCirclesFeature` (размер, время, появление, уход) | вид Rain |
-| NameTags | `NameTagsFeature` | тени текста |
-| NoFluid | `NoRenderFeature` (`wateroverlay`) | «Под лавой»; снятие подводного тумана вне объёма |
-| Perspective | `CameraTweaksFeature`, `FreeLookFeature` | режим удержания |
-| Predicts | `TrajectoriesFeature` | выбор оружия (арбалет, лук, перл, трезубец) |
-| ScoreBoard | `ScoreboardFeature`, `NoRenderFeature` | «Убрать числа», размер |
+| NameTags | `NameTagsFeature` | Всё перенесено: «Добавить тени» — `nametags.textshadow`; «Убрать фон» — `alpha` = 0 ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
+| NoFluid | `NoRenderFeature` (`wateroverlay`, `lavafog`) | «Под лавой» — `nofire.lavafog` ([ADR-0401](../ADR/0401-saturation-empty-and-nofluid-lava.md)); снятие подводного тумана вне объёма |
+| Perspective | `CameraTweaksFeature`, `FreeLookFeature` (`activation` = удержание или переключение) | Всё перенесено: «режим удержания» уже был ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
+| Predicts | `TrajectoriesFeature` (группа `weapons`) | Всё перенесено: выбор оружия — арбалет, лук, перл, трезубец ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
+| ScoreBoard | `ScoreboardFeature` (`showscores`), `NoRenderFeature` | «Убрать числа» перенесено ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)); нет «Размера» панели |
 | SwingAnimation | `HandTweaksFeature` | пресет и сила Rain |
-| TimeChanger | `TimeFeature` | тики Dawn и Dusk не сверены |
+| TimeChanger | `TimeFeature` (`STYLE7_DAWN` 23041, `STYLE7_DUSK` 12610) | Всё перенесено: тики сверены с эталоном ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | Trails | `TrailsFeature`, вариант `STYLE7`, режим `style7mode` | Всё перенесено: «Линия» и «Новый» рядом со следами шагов. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | WorldParticles | `AmbientParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Частицы» (8 картинок) и «Кубы 3D». [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | WayPoint | `GpsFeature` (точки, вид `STYLE7`, `waypointscale`, `waypointfade`, `waypointfadedistance`) | Перенесены панель Rain с изогнутым указателем, размер, затухание вблизи и метка смерти. [ADR-0163](../ADR/0163-waypoint-icons-and-world-looks.md). Клавиши создания на месте игрока (`waypointkey`, место `PLAYER`) и удаления последней точки (`waypointremovekey`) готовы ([ADR-0182](../ADR/0182-waypoint-keys.md)). Авто-метки FunTime вне объёма |
-| Zoom | `ZoomFeature` | кинематографическая камера, сила скролла |
+| Zoom | `ZoomFeature`, режим `STYLE7` | Перенесены кратность, сила скролла, кинематографическая камера ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)). Нет увеличения интерфейса (Ctrl+Shift+клавиша) |
 | PickUpLogger | `itempickup` (прямой подбор, рост содержимого шалкеров `shulkers`) | Фильтр «Только донат предметы». [ADR-0149](../ADR/0149-local-item-pickups.md) · [ADR-0215](../ADR/0215-shulker-pickups.md) |
 | Главное меню (`ui/mainmenu`) | `menu-screens`, стиль `style7`: 11 фонов, название, приветствие, четыре стеклянные кнопки, смена фона, переход к ванильному меню, «Slide to exit» | Аккаунты, ссылки на каналы эталона и его звук — вне объёма; «Mods» открывает папку модов; паузы и вопроса перед выходом у эталона нет — ванильные. [ADR-0213](../ADR/0213-style7-start-screen.md) |
+
+## Не переносится
+
+| Rain | Что это | Решение |
+| --- | --- | --- |
+| FrameSync | ограничитель частоты кадров («до частоты монитора») с индикатором FPS | не визуальная функция; в снимке эталона не подключена (нет вызовов); пропуск кадров ухудшает вид; нужное есть в ванильном лимите, VSync и MCP. [ADR-0400](../ADR/0400-framesync-not-transferred.md) |
 
 ## Нет в Kuruma
 
 | Rain | Что это | База для переноса |
 | --- | --- | --- |
-| Menu3D | закрытое меню остаётся в мире и гаснет | новая |
-| FrameSync | ограничение кадров частотой монитора | `OptimizationFeature` |
 | MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
 | CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |
 | Эмоции (`emote/EmoteController`, колесо `ui/emote/EmoteWheel`) | локальные эмоции и колесо | Каталог эмоций эталон скачивает со своего сервера (`social/emote/EmoteCatalog`); в снимке нет ни одной эмоции. Перенос — через `emotes` (ADR-0183), когда будет источник анимаций; причины — [ADR-0214](../ADR/0214-style7-emotes-not-transferred.md) |

@@ -14,6 +14,11 @@ public interface ArmorView extends HudView {
         return Durability.BAR;
     }
 
+    /** Whether style 7 writes the points left of each piece over it, in green, yellow or red. */
+    default boolean showDamage() {
+        return true;
+    }
+
     /** Whether the four pieces stand in a column instead of a row. */
     default boolean vertical() {
         return false;

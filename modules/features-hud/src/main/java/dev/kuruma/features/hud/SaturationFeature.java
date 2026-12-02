@@ -15,6 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 public final class SaturationFeature extends Feature implements SaturationView {
 
     private final BooleanSetting showNumber = settings().bool("shownumber", true);
+    private final BooleanSetting showEmpty = settings().bool("showempty", true);
     private final ColorSetting color = settings().when(() -> showNumber.get()).color("color", 0xFFFFAA00);
     private float saturation;
     private boolean shown;
@@ -62,6 +63,11 @@ public final class SaturationFeature extends Feature implements SaturationView {
     @Override
     public boolean overStatusBars() {
         return overBars;
+    }
+
+    @Override
+    public boolean showEmpty() {
+        return showEmpty.get();
     }
 
     @Override

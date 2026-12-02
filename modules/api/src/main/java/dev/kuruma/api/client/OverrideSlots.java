@@ -481,6 +481,8 @@ public final class OverrideSlots {
         UNDERWATER_PARTICLES,
         /** The water texture over the view while the camera is under water (style 6's NoFluid overlay). */
         WATER_OVERLAY,
+        /** The thick fog with the camera inside lava: the view takes the atmospheric fog instead (style 7's NoFluid). */
+        LAVA_FOG,
         /** The first-person hands' lag behind the view when it turns (the seventh style's tweak). */
         HAND_SWAY,
         /** Mobs (every entity with its own mind: animals, monsters, villagers) not drawn. */

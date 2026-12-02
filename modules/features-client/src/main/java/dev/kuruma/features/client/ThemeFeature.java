@@ -152,6 +152,19 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .steppedFloat("style9rightclickvolume", 0.5f, 0f, 1f, 0.05f);
     private Style9Colors style9ColorsNow = Style9Colors.DEFAULT;
     private Style9Sounds style9SoundsNow = Style9Sounds.OFF;
+
+    /**
+     * The style 7 menu left hanging in the world when it closes (ADR-0399): off at first, as in its reference; shown
+     * while the style 7 click menu is the active one.
+     */
+    private final GroupSetting style7World = settings().when(this::style7Menu).group("style7world");
+    private final BooleanSetting style7WorldMenu = settings().in(style7World).bool("style7menu3d", false);
+    private final FloatSetting style7WorldHold = settings().in(style7World).when(style7WorldMenu::get)
+        .floating("style7menu3dhold", 2.5f, 0.5f, 5.0f);
+    private final FloatSetting style7WorldFade = settings().in(style7World).when(style7WorldMenu::get)
+        .floating("style7menu3dfade", 1.0f, 0.25f, 3.0f);
+    private final FloatSetting style7WorldDistance = settings().in(style7World).when(style7WorldMenu::get)
+        .floating("style7menu3ddistance", 2.0f, 1.0f, 4.0f);
     /**
      * The eighth style's corner rounding and glass tints (its ClickGUI module, ADR-0217): shown while
      * a surface of that style is on screen, the style 3 menu or the style 8 HUD layouts.
@@ -372,6 +385,10 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         return design == DesignPreset.STYLE9 || design == DesignPreset.NATIVE && "style9".equals(layout);
     }
 
+    private boolean style7Menu() {
+        return styles != null && "style7".equals(styles.activeGuiTheme());
+    }
+
     private boolean style7Design() {
         return usesStyle7(guiDesign.value(), styles == null ? null : styles.activeGuiTheme())
             || usesStyle7(hudDesign.value(), styles == null ? null : styles.activeHudTheme());
@@ -464,6 +481,12 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public MenuClose menuClose() {
         return menuClose.value();
+    }
+
+    @Override
+    public MenuGhost menuGhost() {
+        return style7WorldMenu.get()
+            ? new MenuGhost(style7WorldHold.get(), style7WorldFade.get(), style7WorldDistance.get()) : null;
     }
 
     @Override

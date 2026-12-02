@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 /**
  * Style 2's Saturation HUD, which style 1 does not have: a second row of vanilla food icons
  * just above the food bar, one full icon per two saturation points, and the saturation to one
- * decimal above its right end. It looks like vanilla in every style, so this style draws it for
+ * decimal above its right end. Without the empty icons only the filled ones are drawn. It looks like vanilla in every style, so this style draws it for
  * all of them. Over a style's status bars it moves up above the food bar.
  */
 final class SaturationRenderer implements HudRenderer<SaturationView> {
@@ -46,10 +46,16 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         int right = graphics.guiWidth() / 2 + 91;
         int rowY = row(view, graphics.guiHeight());
         int filled = (int) Math.ceil(view.saturation());
+        boolean empty = view.showEmpty();
+        if (!empty && filled <= 0) {
+            return;
+        }
         for (int i = 0; i < 10; i++) {
             int x = right - i * 8 - 9;
             int icon = i * 2 + 1;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, rowY, 9, 9, white);
+            if (empty || icon <= filled) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, rowY, 9, 9, white);
+            }
             if (icon < filled) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, x, rowY, 9, 9, white);
             } else if (icon == filled) {

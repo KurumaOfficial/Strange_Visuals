@@ -370,6 +370,8 @@
   "setting.time.preset.option.style8_morning": "Утро Strange 2.0",
   "setting.time.preset.option.style8_sunset": "Закат Strange 2.0",
   "setting.time.preset.option.style8_dusk": "Сумерки Strange 2.0",
+  "setting.time.preset.option.style7_dawn": "Рассвет Rain",
+  "setting.time.preset.option.style7_dusk": "Сумерки Rain",
   "setting.fog.variant.option.style8": "Strange 2.0",
   "setting.fog.style8.name": "Strange 2.0",
   "setting.fog.style8.desc": "Туман Ambience из Strange Visuals 2.0",

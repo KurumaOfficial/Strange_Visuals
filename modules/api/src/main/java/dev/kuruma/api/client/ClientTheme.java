@@ -32,6 +32,21 @@ public interface ClientTheme {
     }
 
     /**
+     * What the style 7 click menu leaves behind in the world when it is closed in a world (ADR-0399).
+     *
+     * @param hold seconds it stays whole
+     * @param fade seconds it then takes to fade out
+     * @param distance blocks in front of the camera at which it hangs
+     */
+    record MenuGhost(float hold, float fade, float distance) {
+    }
+
+    /** The picture of the closed style 7 menu left hanging in the world, or {@code null} when it is not left. */
+    default MenuGhost menuGhost() {
+        return null;
+    }
+
+    /**
      * The HUD panels of the eighth style whose glass tint the player can switch off; every other
      * panel of that style is always tinted.
      */
