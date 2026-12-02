@@ -1,6 +1,6 @@
 # ADR-0271 — Kill Effect «Шахед» стиля 6 (Pulse 2.0)
 
-Принято 2026-12-02. Снимает решение «не делать» из [ADR-0267](0267-style6-kill-prison-shahed-not-done.md) для «Шахеда»; общая часть сцен — [ADR-0272](0272-style6-kill-scenes-common.md).
+Принято 2026-12-02. **Дополнение 2026-12-02:** для объёмного огня и столба готовы копия глубины сцены (`FrameDepth.Point.SCENE`), поздний этап кадра (`LatePasses`, этап `LAYERS`), общие цели половинного разрешения (`FrameScratch`) и атлас шума (`NoiseAtlas`) — [ADR-0359](0359-frame-graph-extension.md). Сами шейдеры огня и столба ещё не подключены. Снимает решение «не делать» из [ADR-0267](0267-style6-kill-prison-shahed-not-done.md) для «Шахеда»; общая часть сцен — [ADR-0272](0272-style6-kill-scenes-common.md).
 
 ## Сверка с эталоном
 

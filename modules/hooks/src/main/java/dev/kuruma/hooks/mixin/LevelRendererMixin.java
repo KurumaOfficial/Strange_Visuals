@@ -62,6 +62,20 @@ abstract class LevelRendererMixin {
         kuruma$frustum = frustum;
     }
 
+    /** The opaque terrain is down and nothing else: the depth snapshot of the terrain (ADR-0359). */
+    @Inject(method = "method_62214", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V",
+        ordinal = 0, shift = At.Shift.AFTER))
+    private void kuruma$terrainDrawn(CallbackInfo callbackInfo) {
+        RuntimeBridge.terrainDrawn();
+    }
+
+    /** The main pass is over: the depth snapshot of the scene before particles, clouds and precipitation (ADR-0359). */
+    @Inject(method = "method_62214", at = @At("TAIL"))
+    private void kuruma$sceneDrawn(CallbackInfo callbackInfo) {
+        RuntimeBridge.sceneDrawn();
+    }
+
     @Inject(method = "method_62214", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V",
         ordinal = 2, shift = At.Shift.AFTER))
