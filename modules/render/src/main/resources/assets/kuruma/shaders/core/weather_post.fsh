@@ -5,7 +5,7 @@
 
 layout(std140) uniform WeatherPost {
     float Time;
-    float Rain;
+    float Downpour;
     float Storm;
     float Snow;
     float Blizzard;
@@ -151,10 +151,10 @@ void main() {
         c *= mix(vec3(1.0), shade, AutumnLight * 0.9 * (1.0 - smoothstep(0.65, 0.8, l)));
         l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     }
-    float desat = 0.16 * Rain + 0.24 * Storm + 0.1 * Snow + 0.18 * Blizzard;
+    float desat = 0.16 * Downpour + 0.24 * Storm + 0.1 * Snow + 0.18 * Blizzard;
     c = mix(c, vec3(l), clamp(desat, 0.0, 0.6));
     // дождь холодит кадр; снег и так холодный — ему чуть-чуть, иначе всё уходит в голубое
-    c *= mix(vec3(1.0), vec3(0.93, 0.97, 1.05), clamp(Rain + Snow * 0.35, 0.0, 1.0) * 0.8);
+    c *= mix(vec3(1.0), vec3(0.93, 0.97, 1.05), clamp(Downpour + Snow * 0.35, 0.0, 1.0) * 0.8);
     c *= 1.0 - 0.1 * Storm;
     if (AutumnSky > 0.001 && (AutumnGlow > 0.5 || AutumnLite > 0.5)) {
         // тёплый свет, тени чуть глубже, краски чуть гуще

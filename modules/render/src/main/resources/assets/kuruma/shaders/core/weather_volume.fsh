@@ -2,15 +2,15 @@
 
 // 1.21.11: проход на весь экран пайплайном с vanilla core/screenquad; юниформы 1.21.4 собраны в блок WeatherVolume
 // (пишет WeatherRenderer), ProjMat/ModelViewMat — ванильные Projection/DynamicTransforms.
-// 26.3: глубина reversed-Z (небо — 0.0), NDC z — по устройству (pulse:depth.glsl, RENDERPEARL_DEPTH_IS_ZERO_TO_ONE); InvViewProj —
+// 26.3: глубина reversed-Z (небо — 0.0), NDC z — по устройству (depth.glsl, RENDERPEARL_DEPTH_IS_ZERO_TO_ONE); InvViewProj —
 // обратная reversed-Z матрица, которой нарисован кадр.
 // 26.3: 3D-текстур в пайплайнах нет — шум 64³ (R — fbm Перлина, G — fbm Ворли) читается из 2D-атласа NoiseAtlas
-// (pulse:pulse_noise3d.glsl; noise3d(p) — то же, что выборка 3D-шума с LINEAR и REPEAT; docs/port/shaders-java-contract.md §8).
+// (noise3d.glsl; noise3d(p) — то же, что выборка 3D-шума с LINEAR и REPEAT; docs/port/shaders-java-contract.md §8).
 
 // Kuruma: the game's depth is the usual one (sky 1.0, nearer is smaller), the reference's is reversed (ADR-0369).
-const float PULSE_DEPTH_FAR = 1.0;
+const float DEPTH_FAR = 1.0;
 
-float pulse_depth_to_ndc(float deviceDepth) {
+float depth_to_ndc(float deviceDepth) {
     return deviceDepth * 2.0 - 1.0;
 }
 // 26.3 pipelines cannot sample 3D textures. The tiling 64^3 RG8 noise volume (former NoiseVolume:
@@ -54,7 +54,7 @@ layout(std140) uniform WeatherVolume {
     vec4 LayerOrigin[4];  // xyz — камера в едущей решётке, w — дальность слоя
     vec4 LayerVel[4];     // xyz — скорость частиц, w — радиус частицы
     vec4 LayerShape[4];   // x — выдержка, y — колыхание, z — непрозрачность, w — сила слоя
-    vec3 RainLight;
+    vec3 DownpourLight;
     vec3 SnowLight;
     vec3 EmberColor;
     float Flash;
@@ -154,7 +154,7 @@ float worley(vec3 p) {
 }
 
 vec3 unproject(vec2 ndc, float depth) {
-    vec4 p = InvViewProj * vec4(ndc, pulse_depth_to_ndc(depth), 1.0);
+    vec4 p = InvViewProj * vec4(ndc, depth_to_ndc(depth), 1.0);
     return p.xyz / p.w;
 }
 
@@ -368,7 +368,7 @@ void layer(int k, vec3 dir, float sceneDist, inout vec4 acc, inout vec3 glow) {
                     if (k == 0) {
                         // дождь: штрих тоньше к концам, у камеры гаснет
                         float a = shape.z * cover * profile * (1.0 - s * s) * far * smoothstep(0.3, 1.4, tr);
-                        vec3 col = RainLight * (0.8 + 0.4 * h.z) + FlashColor * Flash * 0.9;
+                        vec3 col = DownpourLight * (0.8 + 0.4 * h.z) + FlashColor * Flash * 0.9;
                         acc.rgb += (1.0 - acc.a) * col * a;
                         acc.a += (1.0 - acc.a) * a;
                     } else if (k == 1) {
@@ -568,7 +568,7 @@ void main() {
     ivec2 px = min(ivec2(gl_FragCoord.xy * Scale), full - 1);
     float depth = texelFetch(SceneDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(full) * 2.0 - 1.0;
-    vec3 dir = normalize(unproject(ndc, PULSE_DEPTH_FAR));
+    vec3 dir = normalize(unproject(ndc, DEPTH_FAR));
     float dist = depth >= 1.0 ? 1.0e4 : length(unproject(ndc, depth));
     WorldLight = texelFetch(Lightmap, ivec2(0, 15), 0).rgb;
     if (Pass == 1) {

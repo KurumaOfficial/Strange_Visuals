@@ -2,15 +2,15 @@
 
 // 1.21.11: проход на весь экран пайплайном с vanilla core/screenquad; юниформы 1.21.4 собраны в блок WeatherScene
 // (пишет WeatherRenderer), ProjMat/ModelViewMat — ванильные Projection/DynamicTransforms.
-// 26.3: глубина reversed-Z (небо — 0.0), NDC z — по устройству (pulse:depth.glsl, RENDERPEARL_DEPTH_IS_ZERO_TO_ONE); InvViewProj —
+// 26.3: глубина reversed-Z (небо — 0.0), NDC z — по устройству (depth.glsl, RENDERPEARL_DEPTH_IS_ZERO_TO_ONE); InvViewProj —
 // обратная reversed-Z матрица, которой нарисован кадр.
 // 26.3: 3D-текстур в пайплайнах нет — шум 64³ (R — fbm Перлина, G — fbm Ворли) читается из 2D-атласа NoiseAtlas
-// (pulse:pulse_noise3d.glsl; noise3d(p) — то же, что выборка 3D-шума с LINEAR и REPEAT; docs/port/shaders-java-contract.md §8).
+// (noise3d.glsl; noise3d(p) — то же, что выборка 3D-шума с LINEAR и REPEAT; docs/port/shaders-java-contract.md §8).
 
 // Kuruma: the game's depth is the usual one (sky 1.0, nearer is smaller), the reference's is reversed (ADR-0369).
-const float PULSE_DEPTH_FAR = 1.0;
+const float DEPTH_FAR = 1.0;
 
-float pulse_depth_to_ndc(float deviceDepth) {
+float depth_to_ndc(float deviceDepth) {
     return deviceDepth * 2.0 - 1.0;
 }
 // 26.3 pipelines cannot sample 3D textures. The tiling 64^3 RG8 noise volume (former NoiseVolume:
@@ -49,7 +49,7 @@ layout(std140) uniform WeatherScene {
     ivec2 HeightMin;    // угол окна карты столбцов в мире
     float Time;
     vec2 DeckScroll;    // снос туч ветром
-    float Rain;         // сила дождя 0..1
+    float Downpour;         // сила дождя 0..1
     float Wet;          // насколько промок мир 0..1 (копится, пока идёт дождь)
     float Snow;         // сила снегопада
     float Cover;        // снежный покров 0..1 (копится)
@@ -184,13 +184,13 @@ float luma(vec3 c) {
 }
 
 vec3 unproject(vec2 ndc, float depth) {
-    vec4 p = InvViewProj * vec4(ndc, pulse_depth_to_ndc(depth), 1.0);
+    vec4 p = InvViewProj * vec4(ndc, depth_to_ndc(depth), 1.0);
     return p.xyz / p.w;
 }
 
 /** Глубина вдоль взгляда (w клипа) у точки экрана с глубиной depth. */
 float viewW(vec2 ndc, float depth) {
-    return 1.0 / (InvViewProj * vec4(ndc, pulse_depth_to_ndc(depth), 1.0)).w;
+    return 1.0 / (InvViewProj * vec4(ndc, depth_to_ndc(depth), 1.0)).w;
 }
 
 ivec2 columnOf(vec3 rel) {
@@ -296,10 +296,10 @@ vec3 ambientSky() {
 
 /** Цвет дымки: в дождь — туман мира, в снег — холодная серая мгла, в метель темнее, не белая. */
 vec3 hazeColor() {
-    vec3 rain = mix(FogColor, SkyColor, 0.25);
+    vec3 downpour = mix(FogColor, SkyColor, 0.25);
     vec3 snow = mix(FogColor, vec3(0.6, 0.65, 0.72) * SkyLight, 0.55);
     vec3 blizzard = mix(FogColor, vec3(0.5, 0.55, 0.62) * SkyLight, 0.6);
-    vec3 col = mix(rain, mix(snow, blizzard, Blizzard), clamp(Snow + Blizzard, 0.0, 1.0));
+    vec3 col = mix(downpour, mix(snow, blizzard, Blizzard), clamp(Snow + Blizzard, 0.0, 1.0));
     // осень: влажная дымка, чуть тёплая
     col = mix(col, mix(FogColor, vec3(0.76, 0.72, 0.66) * SkyLight, 0.3), AutumnSky);
     return col + FlashColor * Flash * 0.12;
@@ -307,7 +307,7 @@ vec3 hazeColor() {
 
 /** Тяжёлые тучи ливня и снегопада; у осени свои — AutumnCover. */
 float deckCover() {
-    return Clouds * (1.0 - AutumnSky) * clamp(max(Rain * 0.8 + Storm * 0.2, Snow * 0.86 + Blizzard * 0.14), 0.0, 1.0);
+    return Clouds * (1.0 - AutumnSky) * clamp(max(Downpour * 0.8 + Storm * 0.2, Snow * 0.86 + Blizzard * 0.14), 0.0, 1.0);
 }
 
 /** Слой туч: rgb — цвет, a — покрытие. Плоскость высоко над миром, ближе к горизонту плотнее. */
@@ -347,7 +347,7 @@ vec4 cloudDeck(vec3 d, float cover) {
 }
 
 /** Ливень у горизонта: широкие мутные завесы от туч до земли. */
-float rainShafts(vec3 d) {
+float downpourShafts(vec3 d) {
     float az = atan(d.z, d.x) / 6.2831853;
     float n = perlin(vec3(az * 6.0, d.y * 0.7 + Time * 0.02, Time * 0.008));
     return smoothstep(0.5, 0.82, n) * (1.0 - smoothstep(0.0, 0.2, d.y)) * smoothstep(-0.1, 0.0, d.y);
@@ -469,7 +469,7 @@ vec3 skyColor(vec3 d, vec3 base) {
     vec4 deck = cloudDeck(d, deckCover());
     col = mix(col, deck.rgb, deck.a);
     if (AutumnSky > 0.001) col = autumnSky(d, col);
-    float shafts = rainShafts(d) * Rain * Clouds;
+    float shafts = downpourShafts(d) * Downpour * Clouds;
     col = mix(col, FogColor * 0.88, shafts * 0.4);
     // снег и метель: к горизонту небо тонет в мгле
     col = mix(col, hazeColor(), (Snow * 0.2 + Blizzard * 0.5) * (1.0 - smoothstep(0.0, 0.4, d.y)));
@@ -615,7 +615,7 @@ float snowRelief(vec2 p) {
 }
 
 float overcastSky() {
-    return clamp(max(Snow, Rain) * 0.85 + Blizzard * 0.3, 0.0, 1.0);
+    return clamp(max(Snow, Downpour) * 0.85 + Blizzard * 0.3, 0.0, 1.0);
 }
 
 /**
@@ -1201,7 +1201,7 @@ vec3 surface(vec3 scene, vec3 P, vec3 N, float dist, vec3 V, float foot) {
         if (top > 0.5 && SplashCount > 0 && puddle > 0.01 && !water) rings = stepRings(P) * puddle;
         if (top > 0.5) {
             vec2 g = vec2(0.0);
-            if (Rain > 0.01 && near > 0.0 && puddle > 0.01) g = ripples(L.xz, Time) * 0.09 * Rain * near * puddle;
+            if (Downpour > 0.01 && near > 0.0 && puddle > 0.01) g = ripples(L.xz, Time) * 0.09 * Downpour * near * puddle;
             g += rings.xy * 0.22;
             // мокрая земля без луж — шероховатая, блик размыт шумом
             vec2 grain = (vec2(perlin(vec3(L.xz * 0.5, 0.11)), perlin(vec3(L.xz * 0.5, 0.77))) - 0.5) * 0.35 * (1.0 - puddle);
@@ -1234,8 +1234,8 @@ vec3 surface(vec3 scene, vec3 P, vec3 N, float dist, vec3 V, float foot) {
         }
 
         // брызги на земле
-        if (top > 0.5 && Rain > 0.01 && dist < 30.0 && !water) {
-            color += ambientSky() * splashes(L.xz, Time) * Rain * exposed * (1.0 - smoothstep(14.0, 30.0, dist)) * 0.9;
+        if (top > 0.5 && Downpour > 0.01 && dist < 30.0 && !water) {
+            color += ambientSky() * splashes(L.xz, Time) * Downpour * exposed * (1.0 - smoothstep(14.0, 30.0, dist)) * 0.9;
         }
 
         // струйки по стенам
@@ -1297,7 +1297,7 @@ vec3 surface(vec3 scene, vec3 P, vec3 N, float dist, vec3 V, float foot) {
 
 /** Дымка осадков; стелющийся туман Хэллоуина считает weather_volume. */
 vec3 fog(vec3 color, vec3 P, float dist) {
-    float dens = FogScale * (0.0032 * Rain + 0.0055 * Storm + 0.0085 * Snow + 0.036 * Blizzard + 0.003 * Spooky
+    float dens = FogScale * (0.0032 * Downpour + 0.0055 * Storm + 0.0085 * Snow + 0.036 * Blizzard + 0.003 * Spooky
             + 0.0018 * AutumnSky);
     float d = max(dist - Indoor * 6.0, 0.0);
     float amount = 1.0 - exp(-dens * d);
@@ -1315,8 +1315,8 @@ void main() {
     vec3 scene = texelFetch(SceneColor, px, 0).rgb;
     float depth = texelFetch(SceneDepth, px, 0).r;
     vec2 ndc = uv * 2.0 - 1.0;
-    vec3 dir = normalize(unproject(ndc, PULSE_DEPTH_FAR));
-    PixelRay = length(normalize(unproject(ndc + vec2(2.0 / size.x, 0.0), PULSE_DEPTH_FAR)) - dir);
+    vec3 dir = normalize(unproject(ndc, DEPTH_FAR));
+    PixelRay = length(normalize(unproject(ndc + vec2(2.0 / size.x, 0.0), DEPTH_FAR)) - dir);
 
     vec3 color;
     if (depth >= 1.0) {

@@ -39,7 +39,7 @@ class Std140BlockTest {
              Std140Block bolt = Std140Block.parse(ShaderWeather.source("weather_bolt.vsh"), "WeatherBolt")) {
             assertEquals(848, volume.size());
             assertEquals(144, volume.offset("LayerCell"));
-            assertEquals(400, volume.offset("RainLight"));
+            assertEquals(400, volume.offset("DownpourLight"));
             assertEquals(832, volume.offset("WispCount"));
             assertEquals(80, merge.size());
             assertEquals(64, merge.offset("Scale"));
@@ -54,7 +54,7 @@ class Std140BlockTest {
         try (Std140Block merge = Std140Block.parse(ShaderWeather.source("weather_merge.fsh"), "WeatherMerge")) {
             merge.putMat4(merge.offset("InvViewProj"), new Matrix4f().translation(1.0f, 2.0f, 3.0f));
             merge.f("Scale", 2.0f);
-            merge.f("Rain", 0.5f);
+            merge.f("Downpour", 0.5f);
             ByteBuffer bytes = merge.bytes();
             assertEquals(0, bytes.position());
             assertEquals(80, bytes.limit());

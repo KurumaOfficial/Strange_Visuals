@@ -76,11 +76,14 @@ def block_layout(source, name):
     return offsets, (at + 15) // 16 * 16
 
 
+ALIASES = {"Rain": "Downpour", "RainLight": "DownpourLight"}      # the client's names of the reference's uniform members (ADR-0369)
+
+
 def pack(source, name, values):
     offsets, size = block_layout(source, name)
     data = bytearray(size)
     for key, value in values.items():
-        at, t, stride = offsets[key]
+        at, t, stride = offsets[key if key in offsets else ALIASES[key]]
         if t == "mat4":
             data[at:at + 64] = np.asarray(value, dtype="<f4").T.tobytes()  # column-major
         elif t in ("int", "ivec2", "ivec3", "ivec4"):

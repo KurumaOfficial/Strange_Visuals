@@ -242,7 +242,7 @@ public final class ShaderWeather {
         merge.f("Scale", scale);
         merge.f("FogDown", fogDown);
         merge.f("FogPass", haze ? 1.0f : 0.0f);
-        merge.f("Rain", STATE.downpour);
+        merge.f("Downpour", STATE.downpour);
 
         CommandEncoder encoder = device.createCommandEncoder();
         encoder.writeToBuffer(sceneBuffer.slice(), scene.bytes());
@@ -338,7 +338,7 @@ public final class ShaderWeather {
         }
         post.bytes();
         post.f("Time", (float) STATE.clock);
-        post.f("Rain", STATE.downpour);
+        post.f("Downpour", STATE.downpour);
         post.f("Storm", STATE.storm);
         post.f("Snow", STATE.snow);
         post.f("Blizzard", STATE.blizzard);
@@ -428,7 +428,7 @@ public final class ShaderWeather {
         b.putIVec2(b.offset("HeightMin"), COLUMNS.minX(), COLUMNS.minZ());
         b.f("Time", (float) STATE.clock);
         b.v2("DeckScroll", STATE.deckX, STATE.deckZ);
-        b.f("Rain", STATE.downpour);
+        b.f("Downpour", STATE.downpour);
         b.f("Wet", STATE.wet);
         b.f("Snow", STATE.snow);
         b.f("Cover", STATE.cover);
@@ -516,7 +516,7 @@ public final class ShaderWeather {
         float ambientR = (sky.fogR + sky.skyR) * 0.5f * 1.15f + 0.012f;
         float ambientG = (sky.fogG + sky.skyG) * 0.5f * 1.15f + 0.012f;
         float ambientB = (sky.fogB + sky.skyB) * 0.5f * 1.15f + 0.012f;
-        b.v3("RainLight", ambientR * 1.1f + 0.05f * night, ambientG * 1.1f + 0.06f * night, ambientB * 1.1f + 0.09f * night);
+        b.v3("DownpourLight", ambientR * 1.1f + 0.05f * night, ambientG * 1.1f + 0.06f * night, ambientB * 1.1f + 0.09f * night);
         b.v3("SnowLight", 0.82f * sky.skyLight + 0.10f * night, 0.88f * sky.skyLight + 0.12f * night,
             0.98f * sky.skyLight + 0.18f * night);
         b.v3("EmberColor", 1.0f, 0.45f, 0.12f);

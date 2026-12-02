@@ -17,6 +17,9 @@ The edits (adapt() below):
   3. `#include <pulse:pulse_noise3d.glsl>`: the include file's text, as is (the atlas is the client's NoiseAtlas).
   4. The height map (`Heights`) is RGBA8 here, not a two-channel float: two bytes of height, one of flags (heightCell).
   5. The snow track maps are RGBA8 holding a float's four bytes (trackFloat).
+  6. Identifiers that carry a mod's name are renamed whole-word (RENAMES): PULSE_DEPTH_FAR -> DEPTH_FAR, pulse_depth_to_ndc ->
+     depth_to_ndc, the uniform members Rain -> Downpour and RainLight -> DownpourLight, rainShafts -> downpourShafts, rain ->
+     downpour; the include names in comments lose their `pulse:` prefix. The formulas do not change.
 """
 import re
 import sys
@@ -97,6 +100,29 @@ EDITS = {
 }
 
 
+# Names of other mods stay out of the code (ADR-0085), so identifiers that carry one are renamed, whole words only, after the edits
+# above; formulas are untouched. name -> new name, count in the five files together: (shader file -> count). A count that is off
+# stops the script. The Java names the uniform members by the new names (ADR-0369).
+RENAMES = [
+    ("PULSE_DEPTH_FAR", "DEPTH_FAR"),
+    ("pulse_depth_to_ndc", "depth_to_ndc"),
+    ("RainLight", "DownpourLight"),
+    ("Rain", "Downpour"),
+    ("rainShafts", "downpourShafts"),
+    ("rain", "downpour"),
+]
+TEXT_RENAMES = [("pulse:pulse_noise3d.glsl", "noise3d.glsl"), ("pulse:depth.glsl", "depth.glsl")]
+NOISE_RENAME = ("pulse_noise3d", "noise3d")
+
+
+def rename(text):
+    for old, new in TEXT_RENAMES:
+        text = text.replace(old, new)
+    for old, new in RENAMES:
+        text = re.sub(r"\b" + re.escape(old) + r"\b", new, text)
+    return text
+
+
 def adapt(name, text, include_dir):
     """The reference's text of shader `name` as the client's file must read."""
     for old, new, count in EDITS[name]:
@@ -107,8 +133,9 @@ def adapt(name, text, include_dir):
     noise = (include_dir / "pulse_noise3d.glsl").read_text(encoding="utf-8")
     noise = re.sub(r"#ifndef PULSE_NOISE3D_GLSL\n#define PULSE_NOISE3D_GLSL\n\n", "", noise)
     noise = re.sub(r"\n#endif\n?$", "\n", noise)
-    return (text.replace("@DEPTH", DEPTH_BLOCK.rstrip("\n")).replace("@NOISE", noise.rstrip("\n"))
+    text = (text.replace("@DEPTH", DEPTH_BLOCK.rstrip("\n")).replace("@NOISE", noise.rstrip("\n"))
             .replace("@HEIGHT", HEIGHT_CELL).replace("@TRACKS", TRACK_FLOAT))
+    return rename(text)
 
 
 def main():

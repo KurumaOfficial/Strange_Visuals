@@ -2,13 +2,13 @@
 
 // 1.21.11: проход на весь экран пайплайном с vanilla core/screenquad; юниформы 1.21.4 собраны в блок WeatherMerge
 // (пишет WeatherRenderer), ProjMat/ModelViewMat — ванильные Projection/DynamicTransforms.
-// 26.3: глубина reversed-Z (небо — 0.0), NDC z — по устройству (pulse:depth.glsl, RENDERPEARL_DEPTH_IS_ZERO_TO_ONE); InvViewProj —
+// 26.3: глубина reversed-Z (небо — 0.0), NDC z — по устройству (depth.glsl, RENDERPEARL_DEPTH_IS_ZERO_TO_ONE); InvViewProj —
 // обратная reversed-Z матрица, которой нарисован кадр.
 
 // Kuruma: the game's depth is the usual one (sky 1.0, nearer is smaller), the reference's is reversed (ADR-0369).
-const float PULSE_DEPTH_FAR = 1.0;
+const float DEPTH_FAR = 1.0;
 
-float pulse_depth_to_ndc(float deviceDepth) {
+float depth_to_ndc(float deviceDepth) {
     return deviceDepth * 2.0 - 1.0;
 }
 
@@ -17,7 +17,7 @@ layout(std140) uniform WeatherMerge {
     float Scale;       // во сколько раз буфер частиц меньше экрана
     float FogDown;     // во сколько раз буфер тумана меньше экрана
     float FogPass;     // 1 — был проход тумана (Хэллоуин, позёмка)
-    float Rain;
+    float Downpour;
 };
 
 // Weather: объём из уменьшенных буферов (weather_volume) — на кадр. Частицы (половина
@@ -40,7 +40,7 @@ out vec4 fragColor;
 
 /** Расстояние вдоль взгляда по глубине: w после обратной проекции — 1 / глубина. */
 float linear(vec2 ndc, float depth) {
-    return 1.0 / (InvViewProj * vec4(ndc, pulse_depth_to_ndc(depth), 1.0)).w;
+    return 1.0 / (InvViewProj * vec4(ndc, depth_to_ndc(depth), 1.0)).w;
 }
 
 /** Расстояние до мира под центром текселя уменьшенного буфера — там же его мерил weather_volume. */
@@ -108,8 +108,8 @@ void main() {
     vec4 v = particles(center, full);
 
     vec3 scene = texelFetch(SceneColor, px, 0).rgb;
-    if (v.a > 0.02 && Rain > 0.01) {
-        vec2 shift = vec2(0.0025, -0.004) * v.a * Rain;
+    if (v.a > 0.02 && Downpour > 0.01) {
+        vec2 shift = vec2(0.0025, -0.004) * v.a * Downpour;
         scene = texture(SceneColor, clamp(uv + shift, vec2(0.0), vec2(1.0))).rgb;
     }
     if (FogPass > 0.5) {
