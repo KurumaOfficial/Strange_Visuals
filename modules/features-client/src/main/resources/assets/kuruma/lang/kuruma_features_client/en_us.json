@@ -1125,5 +1125,20 @@
   "emoji.title": "Emoji",
   "emoji.recent": "Recent",
   "emoji.all": "All",
-  "emoji.hint": "Click to insert, Shift keeps it open"
+  "emoji.hint": "Click to insert, Shift keeps it open",
+  "setting.hitsounds.soundtype.option.style7_bell": "Bell (Rain)",
+  "setting.hitsounds.soundtype.option.style7_bonk": "Bonk (Rain)",
+  "setting.hitsounds.soundtype.option.style7_bubble": "Bubble (Rain)",
+  "setting.hitsounds.soundtype.option.style7_pop": "Pop (Rain)",
+  "setting.hitsounds.soundtype.option.style7_uwu": "UwU (Rain)",
+  "setting.hitsounds.soundtype.option.style7_vk": "VK (Rain)",
+  "setting.fakeplayer.nickname.name": "Nickname",
+  "setting.fakeplayer.nickname.desc": "The name shown above the copy; empty keeps the default",
+  "setting.handtweaks.swingtype.option.style7_1": "Rain 1",
+  "setting.handtweaks.swingtype.option.style7_2": "Rain 2",
+  "setting.handtweaks.swingtype.option.style7_3": "Rain 3",
+  "setting.handtweaks.swingtype.option.style7_4": "Rain 4",
+  "setting.handtweaks.swingtype.option.style7_5": "Rain 5",
+  "setting.handtweaks.style7strength.name": "Rain Swing Strength",
+  "setting.handtweaks.style7strength.desc": "How far swings 2, 3 and 4 of Rain reach; 20 is the least"
 }

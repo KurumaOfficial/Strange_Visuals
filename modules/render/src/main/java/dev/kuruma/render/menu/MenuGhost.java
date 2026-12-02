@@ -46,6 +46,11 @@ public final class MenuGhost implements WorldRender.Listener {
     private long started;
     private float hold;
     private float fade;
+    /** Where the menu lies in the snapshot texture (set with each capture). */
+    private float uLeft;
+    private float uRight;
+    private float vTop;
+    private float vBottom;
 
     private MenuGhost() {
     }
@@ -125,6 +130,10 @@ public final class MenuGhost implements WorldRender.Listener {
             copy.close();
             throw failure;
         }
+        uLeft = copy.uLeft;
+        uRight = copy.uRight;
+        vTop = copy.vTop;
+        vBottom = copy.vBottom;
         started = System.nanoTime();
         hold = request.hold;
         fade = request.fade;
@@ -166,11 +175,11 @@ public final class MenuGhost implements WorldRender.Listener {
         Matrix4f pose = context.pose().last().pose();
         VertexConsumer buffer = context.buffers().getBuffer(type);
         int color = alpha << 24 | 0xFFFFFF;
-        buffer.addVertex(pose, x, y, z).setColor(color).setUv(0, 1);
-        buffer.addVertex(pose, x + right.x, y + right.y, z + right.z).setColor(color).setUv(1, 1);
+        buffer.addVertex(pose, x, y, z).setColor(color).setUv(uLeft, vTop);
+        buffer.addVertex(pose, x + right.x, y + right.y, z + right.z).setColor(color).setUv(uRight, vTop);
         buffer.addVertex(pose, x + right.x + down.x, y + right.y + down.y, z + right.z + down.z).setColor(color)
-            .setUv(1, 0);
-        buffer.addVertex(pose, x + down.x, y + down.y, z + down.z).setColor(color).setUv(0, 0);
+            .setUv(uRight, vBottom);
+        buffer.addVertex(pose, x + down.x, y + down.y, z + down.z).setColor(color).setUv(uLeft, vBottom);
     }
 
     private void finish(Minecraft game) {

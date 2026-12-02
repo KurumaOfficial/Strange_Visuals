@@ -57,7 +57,14 @@ final class SoundAssetsTest {
         "handclip/load_bow.ogg", "02cca7cadc4a298eb85fe382d75becedf02bbfb7d73b5c9bfb560fa2d07df087",
         "handclip/move3.ogg", "0d348118fdb01d6433c219db65e83efbf392d95341c8473d254d2a9d5283f89a",
         "handclip/spin2.ogg", "0346333e3d3abd1a90309b2e3abe633edbb4edeac7afe40e4dab095f0133fe82",
-        "handclip/sword-attack2.ogg", "93b1c2751625659d6a9b09d0f2d64734e3beac1564afbc785320cca359449174"
+        "handclip/sword-attack2.ogg", "93b1c2751625659d6a9b09d0f2d64734e3beac1564afbc785320cca359449174",
+        // The seventh style's hit sounds (ADR-0415).
+        "style7_bell.ogg", "e0a8c3b3c525c72e9cca50e5336f20393f6035b920d36d65111247ede1871156",
+        "style7_bonk.ogg", "1e4b214369419583a5e379763ebd327ef054eab5bbfba2854f2ad3becd6e1630",
+        "style7_bubble.ogg", "cada9afbfae3b4ee26c597a95d5f7c5136ddd8e7e0ac8cee128803718b1420b2",
+        "style7_pop.ogg", "5df1bf34ddf86980f7cbc97afbb37ac7024b0658e8236a1fcca55b73560e52e7",
+        "style7_uwu.ogg", "fda56fc5eefae28581a76de319346062e4a82f8de05857050a3711225c8d11bf",
+        "style7_vk.ogg", "a57804a2646332fba81e41fad11b0735614d25e899d11d90aa91223c59d6b1b5"
     };
 
     /** The sixth style's hit sounds, WAV as in the reference. */

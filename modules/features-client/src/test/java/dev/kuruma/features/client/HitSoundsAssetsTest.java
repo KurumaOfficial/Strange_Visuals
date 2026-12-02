@@ -57,9 +57,10 @@ final class HitSoundsAssetsTest {
         HitSoundsFeature.HitSound[] all = HitSoundsFeature.HitSound.values();
         int first = HitSoundsFeature.HitSound.STYLE6_BELL.ordinal();
         assertEquals(HitSoundsFeature.HitSound.STYLE2_HIT_5.ordinal() + 1, first);
-        assertEquals(HitSoundsFeature.HitSound.STYLE6_HIT_3, all[all.length - 1]);
-        assertEquals(9, all.length - first);
-        for (int i = first; i < all.length; i++) {
+        int last = HitSoundsFeature.HitSound.STYLE6_HIT_3.ordinal();
+        assertEquals(HitSoundsFeature.HitSound.STYLE7_BELL, all[last + 1]);
+        assertEquals(9, last + 1 - first);
+        for (int i = first; i <= last; i++) {
             assertTrue(all[i].wav(), all[i] + " must play as a WAV");
             if (all[i] != HitSoundsFeature.HitSound.STYLE6_MOAN) {
                 assertTrue(Files.size(WAVS.resolve(all[i].sound + ".wav")) > 0, "no WAV for " + all[i]);
