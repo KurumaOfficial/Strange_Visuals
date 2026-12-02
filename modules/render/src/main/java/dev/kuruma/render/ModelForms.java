@@ -54,6 +54,11 @@ public final class ModelForms {
         static final VertexFormatElement TINT = element(23, 3);
         static final VertexFormatElement NORMAL = element(24, 3);
         static final VertexFormatElement FACE = element(25, 2);
+        static final VertexFormatElement FACE4 = element(26, 4);
+        static final VertexFormatElement MAT = element(27, 4);
+        static final VertexFormatElement LOOK = element(28, 4);
+        static final VertexFormatElement HULL = element(29, 3);
+        static final VertexFormatElement LOCAL = element(30, 3);
         /** Position, uv, pivot, aux, edge, tint: the kill effects. */
         static final VertexFormat KILL = VertexFormat.builder()
             .add("Position", VertexFormatElement.POSITION)
@@ -62,6 +67,23 @@ public final class ModelForms {
             .add("Aux", AUX)
             .add("Edge", EDGE)
             .add("Tint", TINT)
+            .build();
+        /** Position, normal, face, material, look, hull, local: the prison's model (ADR-0270). */
+        static final VertexFormat PRISON = VertexFormat.builder()
+            .add("Position", VertexFormatElement.POSITION)
+            .add("Normal", NORMAL)
+            .add("Face", FACE4)
+            .add("Mat", MAT)
+            .add("Look", LOOK)
+            .add("Hull", HULL)
+            .add("Local", LOCAL)
+            .build();
+        /** Position, normal, material, local: the drone and its fragments (ADR-0271). */
+        static final VertexFormat DRONE = VertexFormat.builder()
+            .add("Position", VertexFormatElement.POSITION)
+            .add("Normal", NORMAL)
+            .add("Mat", MAT)
+            .add("Local", LOCAL)
             .build();
         /** Position, uv, normal: the lotus. */
         static final VertexFormat LOTUS = VertexFormat.builder()
@@ -97,18 +119,30 @@ public final class ModelForms {
         SOUL("totem_soul", "TotemParams", Formats.KILL, true),
         CHAINS("totem_chains", "TotemParams", Formats.KILL, false),
         GLITCH("totem_glitch", "TotemParams", Formats.KILL, true),
-        JOKER("totem_joker", "TotemParams", Formats.KILL, true);
+        JOKER("totem_joker", "TotemParams", Formats.KILL, true),
+        /** The prison's gate, cube, ribbons and spikes; the ground pass is the same files built for position and uv. */
+        PRISON("kill_prison", "PrisonParams", Formats.PRISON, false),
+        PRISON_GROUND("kill_prison", "PrisonParams", Formats.SKIN, false, "GROUND_FORMAT"),
+        /** The drone and its fragments; the ground pass is the same files built for position and uv. */
+        SHAHED("kill_shahed", "ShahedParams", Formats.DRONE, false),
+        SHAHED_GROUND("kill_shahed", "ShahedParams", Formats.SKIN, false, "GROUND_FORMAT");
 
         final String file;
         final String block;
         final VertexFormat format;
         final boolean sampler;
+        final String define;
 
         Shader(String file, String block, VertexFormat format, boolean sampler) {
+            this(file, block, format, sampler, null);
+        }
+
+        Shader(String file, String block, VertexFormat format, boolean sampler, String define) {
             this.file = file;
             this.block = block;
             this.format = format;
             this.sampler = sampler;
+            this.define = define;
         }
 
         /** Bytes of one vertex. */
@@ -117,8 +151,11 @@ public final class ModelForms {
         }
     }
 
-    /** How a draw writes: the body writes depth, the glows do not; flames blend premultiplied. */
-    public enum Pass { SOLID, GLOW, PREMULTIPLIED }
+    /**
+     * How a draw writes: the body writes depth, the glows do not; flames blend premultiplied; the outline
+     * pass culls front faces, so that a hull drawn with reversed triangles shows only its far side.
+     */
+    public enum Pass { SOLID, GLOW, PREMULTIPLIED, OUTLINE }
 
     private static final Vector4f WHITE = new Vector4f(1.0f, 1.0f, 1.0f, 1.0f);
     private static final Vector3f NO_OFFSET = new Vector3f();
@@ -144,6 +181,34 @@ public final class ModelForms {
             .putFloat(aux0).putFloat(aux1).putFloat(aux2).putFloat(aux3)
             .putFloat(edge0).putFloat(edge1).putFloat(edge2)
             .putFloat(red).putFloat(green).putFloat(blue);
+    }
+
+    /** Floats in one vertex of the prison's layout. */
+    public static final int PRISON_FLOATS = 3 + 3 + 4 + 4 + 4 + 3 + 3;
+    /** Floats in one vertex of the drone's layout. */
+    public static final int DRONE_FLOATS = 3 + 3 + 4 + 3;
+    /** Floats in one vertex of the ground layout. */
+    public static final int GROUND_FLOATS = 5;
+
+    /** A copy of triangles of {@code floats} floats per vertex with each triangle's winding reversed. */
+    public static float[] reversed(float[] vertices, int floats) {
+        float[] out = vertices.clone();
+        int triangles = vertices.length / floats / 3;
+        for (int t = 0; t < triangles; t++) {
+            int b = t * 3 * floats;
+            System.arraycopy(vertices, b + floats, out, b + 2 * floats, floats);
+            System.arraycopy(vertices, b + 2 * floats, out, b + floats, floats);
+        }
+        return out;
+    }
+
+    /** {@code floats} written into a new native buffer of {@code shader}'s layout, not yet flipped. */
+    public static ByteBuffer pack(Shader shader, float[] floats, int count) {
+        ByteBuffer buffer = allocate(shader, count);
+        for (int i = 0; i < count * (shader.stride() / 4); i++) {
+            buffer.putFloat(floats[i]);
+        }
+        return buffer;
     }
 
     /** Vertices kept on the graphics card between frames. */
@@ -185,7 +250,7 @@ public final class ModelForms {
 
     private static RenderPipeline build(Shader shader, Pass pass) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
-            .withLocation(GuiPipelines.id("pipeline/style6_" + shader.file + "_" + pass.name().toLowerCase()))
+            .withLocation(GuiPipelines.id("pipeline/style6_" + shader.name().toLowerCase() + "_" + pass.name().toLowerCase()))
             .withVertexShader(GuiPipelines.id("core/style6_" + shader.file))
             .withFragmentShader(GuiPipelines.id("core/style6_" + shader.file))
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
@@ -195,8 +260,11 @@ public final class ModelForms {
                 ? new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA) : BlendFunction.TRANSLUCENT)
             .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
             .withDepthWrite(pass == Pass.SOLID)
-            .withCull(false)
+            .withCull(pass == Pass.OUTLINE)
             .withVertexFormat(shader.format, VertexFormat.Mode.TRIANGLES);
+        if (shader.define != null) {
+            builder.withShaderDefine(shader.define);
+        }
         if (shader.sampler) {
             builder.withSampler("Sampler0");
         }

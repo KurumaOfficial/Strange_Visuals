@@ -18,11 +18,18 @@ final class Style6DeathVisuals {
     enum Mode {
         LIGHTNING, SHOCKWAVE, SPIRIT,
         /** The effects that stand a copy of the dead model in the world ({@link KillFormEffect}). */
-        BURN, FREEZE, SINGULARITY;
+        BURN, FREEZE, SINGULARITY,
+        /** The scenes with their own models, ground and time of day ({@link KillSceneEffect}). */
+        PRISON, SHAHED;
 
         /** Whether this mode is one of the model-copy effects. */
         boolean form() {
             return this == BURN || this == FREEZE || this == SINGULARITY;
+        }
+
+        /** Whether this mode is one of the scenes. */
+        boolean scene() {
+            return this == PRISON || this == SHAHED;
         }
     }
 
@@ -62,7 +69,7 @@ final class Style6DeathVisuals {
                 random.nextFloat(-0.18f, 0.18f), sparkColor, random.nextBoolean());
             nextSpark = (nextSpark + 1) % sparks.length;
         }
-        if (mode == Mode.SPIRIT || mode.form()) {
+        if (mode == Mode.SPIRIT || mode.form() || mode.scene()) {
             return;
         }
         double ground = ground(current, position);

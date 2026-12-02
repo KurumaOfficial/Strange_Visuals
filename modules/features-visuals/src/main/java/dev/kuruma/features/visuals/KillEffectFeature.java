@@ -162,6 +162,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final SpiritKillEffect spiritEffect = new SpiritKillEffect(spiritTargets);
     private final Style6DeathVisuals style6Death = new Style6DeathVisuals();
     private final KillFormEffect forms = new KillFormEffect();
+    private final KillSceneEffect scenes = new KillSceneEffect();
     private final java.util.function.Consumer<LivingEntity> spiritDeath = this::startStyle6Death;
 
     private final GroupSetting soulsGroup = settings().when(this::souls).group("souls");
@@ -338,6 +339,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         spiritEffect.clear();
         style6Death.clear();
         forms.clear();
+        scenes.clear();
         soulEffect.clear();
         style4.clear();
         style2Effect.clear();
@@ -374,6 +376,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             spiritEffect.clear();
             style6Death.clear();
             forms.clear();
+            scenes.clear();
         }
         if (!style5()) {
             style5Effect.clear();
@@ -389,9 +392,11 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
                 formDuration.get());
             case SINGULARITY -> forms.start(minecraft.level, target, KillFormEffect.Kind.SINGULARITY,
                 singularityColor.get(), formDuration.get());
+            case PRISON -> scenes.start(minecraft.level, target, KillSceneEffect.Kind.PRISON);
+            case SHAHED -> scenes.start(minecraft.level, target, KillSceneEffect.Kind.SHAHED);
             default -> { }
         }
-        if (mode != Style6DeathVisuals.Mode.SPIRIT && !mode.form() || spiritVolley.get()) {
+        if (mode != Style6DeathVisuals.Mode.SPIRIT && !mode.form() && !mode.scene() || spiritVolley.get()) {
             int sparks = spiritVolley.get() ? dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides)
                 .particles(Style6DeathVisuals.VOLLEY_SIZE) : 0;
             style6Death.start(minecraft.level, target, mode, sparks, spiritVolleyColor.get());
@@ -431,6 +436,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (spirit()) {
             style6Death.tick(minecraft.level);
             forms.tick(minecraft.level);
+            scenes.tick(minecraft.level);
             spiritEffect.tick(minecraft, spiritDeath);
             return;
         }
@@ -563,6 +569,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (spirit()) {
             style6Death.render(context, Minecraft.getInstance().level, spiritColor.get());
             forms.render(context, Minecraft.getInstance().level);
+            scenes.render(context, Minecraft.getInstance().level);
             return;
         }
         if (souls()) {

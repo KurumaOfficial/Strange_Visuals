@@ -1,0 +1,299 @@
+package dev.kuruma.features.visuals;
+
+import dev.kuruma.api.client.WorldRender;
+import dev.kuruma.render.ModelForms;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/**
+ * The kill effects that are whole scenes standing where the target died (ADR-0270, ADR-0271): the prison (a gate
+ * with an eye, ribbons, a cube that falls, cracks the ground and turns to stone) and the drone (it dives, hits, and
+ * leaves soot, a crater and thrown soil). Each has its own shaders, its own model and a few seconds of scenario; both
+ * are lit by the time of day and lie on the ground's real height. At most {@value #LIMIT} at once. Render thread.
+ */
+final class KillSceneEffect {
+
+    /** The scenes this class plays. */
+    enum Kind { PRISON, SHAHED }
+
+    static final int LIMIT = 2;
+    private static final int PRISON_BYTES = 240;
+    private static final int SHAHED_BYTES = 960;
+
+    private final Scene[] scenes = new Scene[LIMIT];
+    private final Matrix4f world = new Matrix4f();
+    private DroneShape.Model droneModel;
+    private ClientLevel level;
+    private int next;
+
+    boolean isEmpty() {
+        for (Scene scene : scenes) {
+            if (scene != null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void clear() {
+        for (int i = 0; i < scenes.length; i++) {
+            close(i);
+        }
+        level = null;
+        next = 0;
+    }
+
+    private void close(int slot) {
+        if (scenes[slot] != null) {
+            scenes[slot].close();
+            scenes[slot] = null;
+        }
+    }
+
+    /** Starts {@code kind} where {@code target}, which has just died, stood. */
+    void start(ClientLevel current, LivingEntity target, Kind kind) {
+        if (current == null) {
+            return;
+        }
+        if (current != level) {
+            clear();
+            level = current;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        Vec3 viewer = minecraft.gameRenderer.getMainCamera().position();
+        double x = target.getX();
+        double z = target.getZ();
+        double ground = SceneGround.groundY(current, x, target.getY(), z);
+        float towardsX = (float) (x - viewer.x);
+        float towardsZ = (float) (z - viewer.z);
+        float seed = (float) Math.random();
+        Scene scene = new Scene(kind, x, ground, z, System.nanoTime());
+        scene.light.update(current, BlockPos.containing(x, ground + 0.5, z), current.getRainLevel(1.0f));
+        float[] floor = SceneGround.build(current, x, ground, z);
+        if (floor.length > 0) {
+            scene.ground = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON_GROUND, floor, floor.length / ModelForms.GROUND_FLOATS),
+                floor.length / ModelForms.GROUND_FLOATS);
+        }
+        if (kind == Kind.PRISON) {
+            scene.prison = new PrisonRig(seed, towardsX, towardsZ);
+            current.playLocalSound(x, ground, z, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 1.4f, 0.55f, false);
+        } else {
+            if (droneModel == null) {
+                droneModel = DroneShape.body();
+            }
+            scene.shahed = new ShahedRig(seed, towardsX, towardsZ, droneModel);
+            float[] body = droneModel.vertices();
+            scene.body = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, body, body.length / ModelForms.DRONE_FLOATS),
+                body.length / ModelForms.DRONE_FLOATS);
+            float[] prop = DroneShape.propeller();
+            scene.prop = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, prop, prop.length / ModelForms.DRONE_FLOATS),
+                prop.length / ModelForms.DRONE_FLOATS);
+            current.playLocalSound(x + scene.shahed.heading.x * 14.0, ground + 8.0, z + scene.shahed.heading.z * 14.0,
+                SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 3.0f, 0.6f, false);
+        }
+        close(next);
+        scenes[next] = scene;
+        next = (next + 1) % LIMIT;
+    }
+
+    /** Ends the scenes that have run their course and plays the sounds and sparks of their great moments. */
+    void tick(ClientLevel current) {
+        if (level != null && level != current) {
+            clear();
+            return;
+        }
+        long now = System.nanoTime();
+        for (int i = 0; i < scenes.length; i++) {
+            Scene scene = scenes[i];
+            if (scene == null) {
+                continue;
+            }
+            float t = scene.seconds(now);
+            if (t >= scene.duration()) {
+                close(i);
+                continue;
+            }
+            if (scene.kind == Kind.PRISON) {
+                if (!scene.torn && t >= PrisonRig.TEAR_FIRST) {
+                    scene.torn = true;
+                    level.playLocalSound(scene.x, scene.y + 2.0, scene.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS,
+                        2.0f, 0.5f, false);
+                }
+                if (!scene.landed && t >= PrisonRig.LAND) {
+                    scene.landed = true;
+                    level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.6f, 0.45f,
+                        false);
+                    level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS,
+                        1.2f, 1.6f, false);
+                }
+                if (!scene.ended && t >= PrisonRig.DISSOLVE_START) {
+                    scene.ended = true;
+                    level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.6f, 0.6f,
+                        false);
+                }
+            } else if (!scene.landed && t >= ShahedRig.HIT) {
+                scene.landed = true;
+                level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0f,
+                    0.8f, false);
+                level.addParticle(ParticleTypes.EXPLOSION_EMITTER, scene.x, scene.y + 0.6, scene.z, 0.0, 0.0, 0.0);
+                java.util.Random random = new java.util.Random();
+                for (int k = 0; k < 26; k++) {
+                    double a = random.nextDouble() * Math.PI * 2.0;
+                    double s = 0.05 + random.nextDouble() * 0.3;
+                    level.addParticle(k % 3 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, scene.x, scene.y + 0.5, scene.z,
+                        Math.cos(a) * s, 0.1 + random.nextDouble() * 0.25, Math.sin(a) * s);
+                }
+            }
+        }
+    }
+
+    void render(WorldRender.Context context, ClientLevel current) {
+        if (level == null || level != current) {
+            return;
+        }
+        long now = System.nanoTime();
+        Vec3 camera = context.camera();
+        Matrix4f pose = context.pose().last().pose();
+        Minecraft minecraft = Minecraft.getInstance();
+        float pixelAngle = (float) Math.toRadians(minecraft.options.fov().get()) / Math.max(1, minecraft.getWindow().getHeight());
+        for (Scene scene : scenes) {
+            if (scene == null) {
+                continue;
+            }
+            float t = scene.seconds(now);
+            if (t >= scene.duration()) {
+                continue;
+            }
+            world.set(pose).translate((float) (scene.x - camera.x), (float) (scene.y - camera.y), (float) (scene.z - camera.z));
+            Vector3f local = new Vector3f((float) (camera.x - scene.x), (float) (camera.y - scene.y),
+                (float) (camera.z - scene.z));
+            float dt = Math.clamp((now - scene.lastFrame) / 1.0e9f, 0.001f, 0.2f);
+            scene.lastFrame = now;
+            if (scene.kind == Kind.PRISON) {
+                drawPrison(scene, t, local, pixelAngle);
+            } else {
+                drawShahed(scene, t, local, pixelAngle, dt);
+            }
+        }
+    }
+
+    // ---- the prison -------------------------------------------------------------------------------
+
+    private SceneBlock prisonBlock(Scene scene, int part, Vector3f camera, float pixelAngle, float time) {
+        PrisonRig rig = scene.prison;
+        SceneBlock block = new SceneBlock(PRISON_BYTES);
+        block.matAt(0, world).intAt(64, part).vec3At(80, camera).floatAt(92, pixelAngle).floatAt(96, time)
+            .floatAt(100, rig.seed).vec3At(112, scene.light.direction).floatAt(124, scene.light.ambient)
+            .floatAt(128, rig.dissolve).vec4At(144, 0.0f, 0.0f, rig.crackReach, rig.crackAlpha).floatAt(160, rig.crater)
+            .floatAt(224, rig.tearing);
+        for (int i = 0; i < PrisonRig.WEDGES; i++) {
+            block.floatAt(176 + i * 4, rig.seams[i]);
+        }
+        return block;
+    }
+
+    private void drawPrison(Scene scene, float t, Vector3f camera, float pixelAngle) {
+        PrisonRig rig = scene.prison;
+        rig.build(t, camera);
+        if (scene.ground != null && rig.crackAlpha > 0.002f) {
+            ModelForms.draw(ModelForms.Shader.PRISON_GROUND, ModelForms.Pass.PREMULTIPLIED, scene.ground, 0,
+                scene.ground.count(), null, prisonBlock(scene, 2, camera, pixelAngle, t).get());
+        }
+        int count = rig.count();
+        if (count == 0) {
+            return;
+        }
+        float[] vertices = rig.vertices();
+        try (ModelForms.Mesh solid = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON, vertices, count), count);
+             ModelForms.Mesh hull = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON,
+                 ModelForms.reversed(vertices, ModelForms.PRISON_FLOATS), count), count)) {
+            ModelForms.draw(ModelForms.Shader.PRISON, ModelForms.Pass.SOLID, solid, 0, count, null,
+                prisonBlock(scene, 0, camera, pixelAngle, t).get());
+            ModelForms.draw(ModelForms.Shader.PRISON, ModelForms.Pass.OUTLINE, hull, 0, count, null,
+                prisonBlock(scene, 1, camera, pixelAngle, t).get());
+        }
+    }
+
+    // ---- the drone --------------------------------------------------------------------------------
+
+    private SceneBlock shahedBlock(Scene scene, int part, Vector3f camera, float pixelAngle, float blur) {
+        ShahedRig rig = scene.shahed;
+        SceneBlock block = new SceneBlock(SHAHED_BYTES);
+        block.matAt(0, world);
+        for (int i = 0; i < DroneShape.PIECES; i++) {
+            block.matAt(64 + 64 * i, rig.pieces[i]);
+        }
+        block.intAt(832, part).vec3At(848, camera).vec3At(864, scene.light.direction).floatAt(876, scene.light.ambient)
+            .floatAt(880, rig.appear).floatAt(884, rig.tau).floatAt(888, rig.paint).floatAt(892, rig.propAngle)
+            .floatAt(896, blur).vec4At(912, 0.0f, 0.0f, rig.scorchRadius, rig.groundAlpha)
+            .vec4At(928, 0.0f, 0.0f, rig.craterRadius, rig.groundAlpha).floatAt(944, rig.debris).floatAt(948, rig.glow)
+            .floatAt(952, rig.seed);
+        return block;
+    }
+
+    private void drawShahed(Scene scene, float t, Vector3f camera, float pixelAngle, float dt) {
+        ShahedRig rig = scene.shahed;
+        rig.update(t);
+        float blur = Math.clamp(rig.propSpeed * dt, 0.0f, 2.6f);
+        if (scene.ground != null && rig.groundAlpha > 0.002f) {
+            ModelForms.draw(ModelForms.Shader.SHAHED_GROUND, ModelForms.Pass.PREMULTIPLIED, scene.ground, 0,
+                scene.ground.count(), null, shahedBlock(scene, 2, camera, pixelAngle, blur).get());
+        }
+        ModelForms.draw(ModelForms.Shader.SHAHED, ModelForms.Pass.SOLID, scene.body, 0, scene.body.count(), null,
+            shahedBlock(scene, 0, camera, pixelAngle, blur).get());
+        ModelForms.draw(ModelForms.Shader.SHAHED, ModelForms.Pass.PREMULTIPLIED, scene.prop, 0, scene.prop.count(), null,
+            shahedBlock(scene, 1, camera, pixelAngle, blur).get());
+    }
+
+    /** One scene standing: where, which, and its pieces on the graphics card. */
+    private static final class Scene {
+        final Kind kind;
+        final double x;
+        final double y;
+        final double z;
+        final long start;
+        final SceneLight light = new SceneLight();
+        PrisonRig prison;
+        ShahedRig shahed;
+        ModelForms.Mesh ground;
+        ModelForms.Mesh body;
+        ModelForms.Mesh prop;
+        long lastFrame;
+        boolean torn;
+        boolean landed;
+        boolean ended;
+
+        Scene(Kind kind, double x, double y, double z, long start) {
+            this.kind = kind;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.start = start;
+            this.lastFrame = start;
+        }
+
+        float seconds(long now) {
+            return Math.max(0.0f, (now - start) / 1.0e9f);
+        }
+
+        float duration() {
+            return kind == Kind.PRISON ? PrisonRig.DURATION : ShahedRig.DURATION;
+        }
+
+        void close() {
+            for (ModelForms.Mesh mesh : new ModelForms.Mesh[] {ground, body, prop}) {
+                if (mesh != null) {
+                    mesh.close();
+                }
+            }
+        }
+    }
+}
