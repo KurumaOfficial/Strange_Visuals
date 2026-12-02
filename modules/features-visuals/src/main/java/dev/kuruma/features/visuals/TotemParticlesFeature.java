@@ -29,7 +29,7 @@ import net.minecraft.world.entity.Entity;
  * The reference's TotemParticles: a totem pop - real, or TotemPop's pretend one - throws this
  * client's particles from the entity's middle in place of vanilla's, a burst and then a stream
  * for a while. Vanilla colouring gives each particle the yellows and greens of the totem's own. A 3D
- * effect can be played with it (ADR-0264): fiery wings or a soul leaving the body.
+ * effect can be played with it (ADR-0264): fiery wings, a soul leaving the body, chains that break, a glitch or a deck of cards.
  */
 public final class TotemParticlesFeature extends Feature implements WorldRender.Listener, TotemPops.Listener {
 
@@ -38,7 +38,7 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
     public enum ColorCount { SOLO, DUO, TRIPLE, QUARTET }
 
     /** The 3D effect played with the particles. */
-    public enum Form { NONE, PHOENIX, SOUL }
+    public enum Form { NONE, PHOENIX, SOUL, CHAINS, GLITCH, JOKER }
 
     public enum ColorAnimation { WAVE, VERTEX }
 
@@ -75,8 +75,17 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
         .floating("linkdistance", 1.0f, 0.5f, 2.0f);
 
     private final EnumSetting<Form> form = settings().enumValue("form", Form.class, Form.NONE);
-    private final ColorSetting formColor = settings().when(() -> form.value() != Form.NONE)
+    private final ColorSetting formColor = settings().when(() -> form.value() == Form.PHOENIX)
         .color("formcolor", 0xFFFF7A1E);
+    /** Each effect has its own colour, so that the soul is pale blue and the glitch is not flame orange. */
+    private final ColorSetting soulColor = settings().when(() -> form.value() == Form.SOUL)
+        .color("soulcolor", 0xFFA8D8FF);
+    private final ColorSetting chainsColor = settings().when(() -> form.value() == Form.CHAINS)
+        .color("chainscolor", 0xFFB060FF);
+    private final ColorSetting glitchColor = settings().when(() -> form.value() == Form.GLITCH)
+        .color("glitchcolor", 0xFF40FFC8);
+    private final ColorSetting jokerColor = settings().when(() -> form.value() == Form.JOKER)
+        .color("jokercolor", 0xFFC8283C);
 
     private final ParticleSystem style4 = new ParticleSystem();
     private final TotemFormEffect forms = new TotemFormEffect();
@@ -120,8 +129,21 @@ public final class TotemParticlesFeature extends Feature implements WorldRender.
     @Override
     public boolean popped(Entity entity) {
         if (form.value() != Form.NONE) {
-            forms.start(Minecraft.getInstance().level, entity,
-                form.value() == Form.SOUL ? TotemFormEffect.Kind.SOUL : TotemFormEffect.Kind.PHOENIX, formColor.get());
+            TotemFormEffect.Kind kind = switch (form.value()) {
+                case SOUL -> TotemFormEffect.Kind.SOUL;
+                case CHAINS -> TotemFormEffect.Kind.CHAINS;
+                case GLITCH -> TotemFormEffect.Kind.GLITCH;
+                case JOKER -> TotemFormEffect.Kind.JOKER;
+                default -> TotemFormEffect.Kind.PHOENIX;
+            };
+            int argb = switch (kind) {
+                case SOUL -> soulColor.get();
+                case CHAINS -> chainsColor.get();
+                case GLITCH -> glitchColor.get();
+                case JOKER -> jokerColor.get();
+                default -> formColor.get();
+            };
+            forms.start(Minecraft.getInstance().level, entity, kind, argb);
         }
         emitters.add(new Emitter(entity, duration.get()));
         for (int i = 0; i < count.get(); i++) {

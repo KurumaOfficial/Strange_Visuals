@@ -101,9 +101,13 @@ TapeMouse.
 ([ADR-0243](../ADR/0243-style6-jump-lotus.md)), «Сканер» Target ESP
 ([ADR-0244](../ADR/0244-style6-target-scanner.md)), блеск Custom Enchant в Glint
 ([ADR-0263](../ADR/0263-style6-custom-enchant-glint.md)), Totem Effect «Феникс» и «Душа» в Totem Particles
-([ADR-0264](../ADR/0264-style6-totem-effect.md); «Феникс» снят в игре, «Душа» не подтверждена). Игровая проверка
-2026-12-02 ([кадры](../evidence/2026-12-02/pulse2-rest-2/)): «Сингулярность», «Пунктирный», «Сканер», блеск, правка HUD,
-менеджер клавиш, блик и дорожка альфы подтверждены; «Сгорание», «Заморозка», «Затухающий» не запускались.
-Остаются (новое или изменённое в 2.0): шейдерная Weather, Totem Effect «Сбой», «Оковы», «Джокер», Kill Effect «Тюремное царство» и «Шахед»
-(шейдеры `kill_prison` и `kill_shahed` в снимке есть, геометрии нет), Hand Animations.
+([ADR-0264](../ADR/0264-style6-totem-effect.md); «Феникс» и «Душа» сняты в игре), «Оковы» и «Сбой»
+([ADR-0265](../ADR/0265-style6-totem-shackles-glitch.md)), «Джокер» ([ADR-0266](../ADR/0266-style6-totem-joker.md)); у каждого эффекта
+свой цвет по умолчанию (у «Души» бледно-голубой). Игровая проверка 2026-12-02
+([кадры](../evidence/2026-12-02/pulse2-rest-2/), [ещё кадры](../evidence/2026-12-02/pulse2-rest-3/)): «Сингулярность», «Пунктирный», «Сканер», блеск, правка HUD,
+менеджер клавиш, блик и дорожка альфы; новым запуском — «Оковы», «Сбой», «Джокер», «Душа», средняя кнопка в правке HUD и другие
+пункты из отчёта `pulse2-rest-3` (см. README кадров).
+Остаются (новое или изменённое в 2.0): шейдерная Weather ([ADR-0269](../ADR/0269-style6-shader-weather-decision.md): не делать без
+перестройки кадрового графа), Kill Effect «Тюремное царство» и «Шахед» ([ADR-0267](../ADR/0267-style6-kill-prison-shahed-not-done.md):
+разобраны, не сделаны), Hand Animations ([ADR-0268](../ADR/0268-style6-hand-animations-not-done.md): разобраны, не сделаны).
 HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за оформлением HUD.
