@@ -181,6 +181,11 @@ final class PrisonRig {
         return mesh.toArray();
     }
 
+    /** The vertices of the last {@link #build} in the rig's own array ({@link #count()} of them, no copy): for drawing at once. */
+    float[] data() {
+        return mesh.data();
+    }
+
     int count() {
         return mesh.count();
     }
@@ -408,11 +413,35 @@ final class PrisonRig {
         result.lerp(pd, morph);
     }
 
+    /** The slab's points and their parameters, the largest a slab needs (8 by 3 quads), written afresh by every slab. */
+    private static final int GRID_A = 9;
+    private static final int GRID_B = 4;
+    private final Vector3f[][] grid = newGrid();
+    private final float[][][] uvs = new float[GRID_A][GRID_B][3];
+    /** The four corners of the quad being written, in the order its winding needs, and the vectors of its normal. */
+    private final Vector3f[] quadPoints = new Vector3f[4];
+    private final float[][] quadUvs = new float[4][];
+    private final Vector3f normalOf = new Vector3f();
+    private final Vector3f edgeA = new Vector3f();
+    private final Vector3f edgeB = new Vector3f();
+    private static final int[] QUAD_ORDER = {0, 1, 2, 3};
+    private static final int[] QUAD_ORDER_FLIPPED = {0, 3, 2, 1};
+    /** A quad's two triangles over its four corners. */
+    private static final int[] TRIANGLES = {0, 1, 2, 0, 2, 3};
+
+    private static Vector3f[][] newGrid() {
+        Vector3f[][] cells = new Vector3f[GRID_A][GRID_B];
+        for (Vector3f[] row : cells) {
+            for (int b = 0; b < row.length; b++) {
+                row[b] = new Vector3f();
+            }
+        }
+        return cells;
+    }
+
     private void slab(int i, float morph, float retract, float length, float gateScale, float run, float s, int kind) {
         int na = kind == 1 ? 3 : 8;
         int nb = kind == 0 ? 3 : 1;
-        Vector3f[][] grid = new Vector3f[na + 1][nb + 1];
-        float[][][] uvs = new float[na + 1][nb + 1][3];
         for (int a = 0; a <= na; a++) {
             for (int b = 0; b <= nb; b++) {
                 float fa = a / (float) na;
@@ -429,35 +458,29 @@ final class PrisonRig {
                 uvs[a][b][0] = u;
                 uvs[a][b][1] = vv;
                 uvs[a][b][2] = ss;
-                grid[a][b] = new Vector3f();
                 slabPoint(i, u, vv, ss, morph, retract, gateScale, grid[a][b]);
             }
         }
         // which way the quads' winding must go to face outward
         float[] mid = uvs[na / 2][nb / 2];
-        float[] da = switch (kind) {
-            case 1 -> new float[] {0.0f, 0.05f, 0.0f};
-            default -> new float[] {0.05f, 0.0f, 0.0f};
-        };
-        float[] db = switch (kind) {
-            case 0 -> new float[] {0.0f, 0.05f, 0.0f};
-            default -> new float[] {0.0f, 0.0f, 0.05f};
-        };
-        float[] away = switch (kind) {
-            case 0 -> new float[] {0.0f, 0.0f, s * 0.1f};
-            case 1 -> new float[] {0.1f, 0.0f, 0.0f};
-            case 2 -> new float[] {0.0f, -0.1f, 0.0f};
-            default -> new float[] {0.0f, 0.1f, 0.0f};
-        };
+        // the probes: a step along the slab's first and second parameter and one out of its face
+        float daX = kind == 1 ? 0.0f : 0.05f;
+        float daY = kind == 1 ? 0.05f : 0.0f;
+        float dbY = kind == 0 ? 0.05f : 0.0f;
+        float dbZ = kind == 0 ? 0.0f : 0.05f;
+        float awayX = kind == 1 ? 0.1f : 0.0f;
+        float awayY = kind == 2 ? -0.1f : kind == 3 ? 0.1f : 0.0f;
+        float awayZ = kind == 0 ? s * 0.1f : 0.0f;
         slabPoint(i, mid[0], mid[1], mid[2], morph, retract, gateScale, pa);
-        slabPoint(i, mid[0] + away[0], mid[1] + away[1], mid[2] + away[2], morph, retract, gateScale, pb);
-        slabPoint(i, mid[0] + da[0], mid[1] + da[1], mid[2] + da[2], morph, retract, gateScale, pc);
-        slabPoint(i, mid[0] + db[0], mid[1] + db[1], mid[2] + db[2], morph, retract, gateScale, pd);
+        slabPoint(i, mid[0] + awayX, mid[1] + awayY, mid[2] + awayZ, morph, retract, gateScale, pb);
+        slabPoint(i, mid[0] + daX, mid[1] + daY, mid[2] + 0.0f, morph, retract, gateScale, pc);
+        slabPoint(i, mid[0] + 0.0f, mid[1] + dbY, mid[2] + dbZ, morph, retract, gateScale, pd);
         pb.sub(pa);
         pc.sub(pa);
         pd.sub(pa);
-        boolean flip = new Vector3f(pc).cross(pd).dot(pb) < 0.0f;
+        boolean flip = normalOf.set(pc).cross(pd).dot(pb) < 0.0f;
         boolean ribbon = morph > 0.0f;
+        int[] order = flip ? QUAD_ORDER_FLIPPED : QUAD_ORDER;
         for (int a = 0; a < na; a++) {
             for (int b = 0; b < nb; b++) {
                 Vector3f p00 = grid[a][b];
@@ -468,9 +491,9 @@ final class PrisonRig {
                 float[] q10 = uvs[a + 1][b];
                 float[] q11 = uvs[a + 1][b + 1];
                 float[] q01 = uvs[a][b + 1];
-                Vector3f n = new Vector3f(p10).sub(p00).cross(new Vector3f(p01).sub(p00));
+                Vector3f n = normalOf.set(p10).sub(p00).cross(edgeB.set(p01).sub(p00));
                 if (n.lengthSquared() < 1.0e-12f) {
-                    n.set(new Vector3f(p11).sub(p10).cross(new Vector3f(p01).sub(p11)));
+                    n.set(edgeA.set(p11).sub(p10).cross(edgeB.set(p01).sub(p11)));
                 }
                 if (n.lengthSquared() < 1.0e-12f) {
                     continue;
@@ -480,18 +503,25 @@ final class PrisonRig {
                     n.negate();
                 }
                 float flag = kind == 0 ? (s > 0 ? 1.0f : 0.0f) : -1.0f;
-                Vector3f[] ps = flip ? new Vector3f[] {p00, p01, p11, p10} : new Vector3f[] {p00, p10, p11, p01};
-                float[][] qs = flip ? new float[][] {q00, q01, q11, q10} : new float[][] {q00, q10, q11, q01};
-                int[] tri = {0, 1, 2, 0, 2, 3};
-                for (int k : tri) {
-                    float[] q = qs[k];
+                // the corners p00, p10, p11, p01 (p00, p01, p11, p10 when the winding is flipped), with their parameters
+                quadPoints[0] = p00;
+                quadPoints[1] = p10;
+                quadPoints[2] = p11;
+                quadPoints[3] = p01;
+                quadUvs[0] = q00;
+                quadUvs[1] = q10;
+                quadUvs[2] = q11;
+                quadUvs[3] = q01;
+                for (int k : TRIANGLES) {
+                    float[] q = quadUvs[order[k]];
+                    Vector3f point = quadPoints[order[k]];
                     plane(q[0], mid(i) + q[1] * half(i), xy);
                     if (ribbon) {
                         float hw = Math.max(ribbonHalfWidth(q[0], retract), 1.0e-3f);
-                        put(ps[k], n, q[1] * hw, (q[0] - 0.5f) * length, hw, length * 0.5f, 1.0f, seed + i * 0.071f, 0.0f,
+                        put(point, n, q[1] * hw, (q[0] - 0.5f) * length, hw, length * 0.5f, 1.0f, seed + i * 0.071f, 0.0f,
                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f - smooth(0.1f, 0.9f, morph), n, q[1], q[0] * 2.0f - 1.0f, 0.0f);
                     } else {
-                        put(ps[k], n, xy[0], xy[1], GATE_X, GATE_Y, 3.0f, 0.0f, flag, 0.0f, EYE_X, EYE_Y, 1.1f * run, 0.0f,
+                        put(point, n, xy[0], xy[1], GATE_X, GATE_Y, 3.0f, 0.0f, flag, 0.0f, EYE_X, EYE_Y, 1.1f * run, 0.0f,
                             n, q[1], q[0] * 2.0f - 1.0f, 0.0f);
                     }
                 }
@@ -515,6 +545,9 @@ final class PrisonRig {
     }
 
     // ---- boxes (chunks of the gate, small cubes at ribbons' ends) -------------------------------------
+
+    /** The corners of a face's two triangles, in units of its half sizes. */
+    private static final int[][] BOX_CORNERS = {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}};
 
     /**
      * A box with its axes {@code ax, ay, az} (a right-handed set) and half sizes; each face carries its own
@@ -543,8 +576,7 @@ final class PrisonRig {
                 float ha = half[ia];
                 float hb = half[ib];
                 float seedHere = faceSeed + (k * 2 + (sign + 1) / 2) * 0.0137f;
-                int[][] corner = {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}};
-                for (int[] c : corner) {
+                for (int[] c : BOX_CORNERS) {
                     p.set(centreAt).fma(sign * half[k], axes[k]).fma(c[0] * ha, axes[ia]).fma(c[1] * hb, axes[ib]);
                     hull.set(axes[k]).mul(sign * half[k]).fma(c[0] * ha, axes[ia]).fma(c[1] * hb, axes[ib]).normalize();
                     put(p, n, c[0] * ha, c[1] * hb, ha, hb, material, seedHere, eyeCode, open, gazeX, gazeY, 0.0f, 0.0f,
@@ -657,6 +689,9 @@ final class PrisonRig {
         {{0, 0, -1}, {0, 1, 0}, {1, 0, 0}}, {{0, 0, 1}, {0, 1, 0}, {-1, 0, 0}},
         {{1, 0, 0}, {0, 0, -1}, {0, 1, 0}}, {{1, 0, 0}, {0, 0, 1}, {0, -1, 0}},
         {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, {{-1, 0, 0}, {0, 1, 0}, {0, 0, -1}}};
+    /** The two triangles of a sample cell by the offsets of their corners from its first sample, along a and along b. */
+    private static final int[] DIE_CORNER_A = {0, 1, 1, 0, 1, 0};
+    private static final int[] DIE_CORNER_B = {0, 0, 1, 0, 1, 1};
     private static final float[] SAMPLES = {-1.0f, -0.97f, -0.9f, -0.82f, -0.5f, 0.0f, 0.5f, 0.82f, 0.9f, 0.97f, 1.0f};
 
     /** Where the cube stands and how it is turned at scene time {@code t}. */
@@ -701,6 +736,8 @@ final class PrisonRig {
         Vector3f nn = new Vector3f();
         Vector3f p = new Vector3f();
         Vector3f local = new Vector3f();
+        Vector3f nl = new Vector3f();
+        Vector3f turned = new Vector3f();
         float inner = 1.0f - DIE_ROUND;
         float[] e = new float[3];
         for (int f = 0; f < 6; f++) {
@@ -714,10 +751,9 @@ final class PrisonRig {
             int n = SAMPLES.length - 1;
             for (int a = 0; a < n; a++) {
                 for (int b = 0; b < n; b++) {
-                    int[][] corner = {{a, b}, {a + 1, b}, {a + 1, b + 1}, {a, b}, {a + 1, b + 1}, {a, b + 1}};
-                    for (int[] c : corner) {
-                        float sa = SAMPLES[c[0]];
-                        float sb = SAMPLES[c[1]];
+                    for (int k = 0; k < DIE_CORNER_A.length; k++) {
+                        float sa = SAMPLES[a + DIE_CORNER_A[k]];
+                        float sb = SAMPLES[b + DIE_CORNER_B[k]];
                         // the cube's surface point, then rounded: the inner box's nearest point plus a radius outwards
                         local.set(an).mul(sa).fma(sb, bn).add(nn);
                         float ix = Math.clamp(local.x, -inner, inner);
@@ -727,11 +763,11 @@ final class PrisonRig {
                         e[1] = local.y - iy;
                         e[2] = local.z - iz;
                         float len = (float) Math.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
-                        Vector3f nl = new Vector3f(len > 1.0e-6f ? e[0] / len : nn.x, len > 1.0e-6f ? e[1] / len : nn.y,
+                        nl.set(len > 1.0e-6f ? e[0] / len : nn.x, len > 1.0e-6f ? e[1] / len : nn.y,
                             len > 1.0e-6f ? e[2] / len : nn.z);
                         p.set(ix + nl.x * DIE_ROUND, iy + nl.y * DIE_ROUND, iz + nl.z * DIE_ROUND).mul(DIE_HALF * scale);
                         p.rotate(q).add(centreAt);
-                        Vector3f world = new Vector3f(nl).rotate(q);
+                        Vector3f world = turned.set(nl).rotate(q);
                         put(p, world, sa * DIE_HALF, sb * DIE_HALF, DIE_HALF, DIE_HALF, 2.0f, faceSeed, DOTS[f], open, gazeX * 0.8f,
                             gazeY * 0.8f, stoneLevel, 0.0f, world, local.x, local.y, local.z);
                     }

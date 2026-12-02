@@ -1,20 +1,24 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.render.ModelForms;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * A std140 uniform block written at explicit byte offsets, which is how the scene shaders' blocks are laid
  * out (a float after a three-component vector shares its sixteen bytes, which the game's own builder does not do).
+ * The memory is {@link ModelForms#scratchUniforms}: the same cleared buffer every time (ADR-0319, ADR-0323), so a block is
+ * handed to its draw at once and the next one is made only after that. Render thread only.
  */
 final class SceneBlock {
 
     private final ByteBuffer buffer;
+    private final int bytes;
 
     SceneBlock(int bytes) {
-        buffer = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder());
+        this.bytes = bytes;
+        this.buffer = ModelForms.scratchUniforms(bytes);
     }
 
     SceneBlock floatAt(int offset, float value) {
@@ -49,7 +53,6 @@ final class SceneBlock {
 
     /** The whole block, ready to be handed to the draw. */
     ByteBuffer get() {
-        buffer.clear();
-        return buffer;
+        return buffer.clear().limit(bytes);
     }
 }
