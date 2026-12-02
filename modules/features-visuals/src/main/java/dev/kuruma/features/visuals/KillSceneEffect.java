@@ -87,34 +87,40 @@ final class KillSceneEffect {
         float towardsZ = (float) (z - viewer.z);
         float seed = (float) Math.random();
         Scene scene = new Scene(kind, x, ground, z, System.nanoTime());
-        scene.light.update(current, BlockPos.containing(x, ground + 0.5, z), current.getRainLevel(1.0f));
-        float[] floor = SceneGround.build(current, x, ground, z);
-        if (floor.length > 0) {
-            scene.ground = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON_GROUND, floor, floor.length / ModelForms.GROUND_FLOATS),
-                floor.length / ModelForms.GROUND_FLOATS);
-        }
-        if (kind == Kind.PRISON) {
-            scene.prison = new PrisonRig(seed, towardsX, towardsZ);
-            if (sounds.files()) {
-                sounds.playFile("kill/prison_open", x, ground, z, 1.0f, 1.0f);
+        try {
+            scene.light.update(current, BlockPos.containing(x, ground + 0.5, z), current.getRainLevel(1.0f));
+            float[] floor = SceneGround.build(current, x, ground, z);
+            if (floor.length > 0) {
+                scene.ground = ModelForms.upload(ModelForms.pack(ModelForms.Shader.PRISON_GROUND, floor, floor.length / ModelForms.GROUND_FLOATS),
+                    floor.length / ModelForms.GROUND_FLOATS);
+            }
+            if (kind == Kind.PRISON) {
+                scene.prison = new PrisonRig(seed, towardsX, towardsZ);
+                if (sounds.files()) {
+                    sounds.playFile("kill/prison_open", x, ground, z, 1.0f, 1.0f);
+                } else {
+                    sounds.play(current, x, ground, z, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 1.4f, 0.55f);
+                }
             } else {
-                sounds.play(current, x, ground, z, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 1.4f, 0.55f);
+                if (droneModel == null) {
+                    droneModel = DroneShape.body();
+                }
+                scene.shahed = new ShahedRig(seed, towardsX, towardsZ, droneModel);
+                float[] body = droneModel.vertices();
+                scene.body = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, body, body.length / ModelForms.DRONE_FLOATS),
+                    body.length / ModelForms.DRONE_FLOATS);
+                float[] prop = DroneShape.propeller();
+                scene.prop = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, prop, prop.length / ModelForms.DRONE_FLOATS),
+                    prop.length / ModelForms.DRONE_FLOATS);
+                if (!sounds.files()) {
+                    sounds.play(current, x + scene.shahed.heading.x * 14.0, ground + 8.0, z + scene.shahed.heading.z * 14.0,
+                        SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 3.0f, 0.6f);
+                }
             }
-        } else {
-            if (droneModel == null) {
-                droneModel = DroneShape.body();
-            }
-            scene.shahed = new ShahedRig(seed, towardsX, towardsZ, droneModel);
-            float[] body = droneModel.vertices();
-            scene.body = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, body, body.length / ModelForms.DRONE_FLOATS),
-                body.length / ModelForms.DRONE_FLOATS);
-            float[] prop = DroneShape.propeller();
-            scene.prop = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, prop, prop.length / ModelForms.DRONE_FLOATS),
-                prop.length / ModelForms.DRONE_FLOATS);
-            if (!sounds.files()) {
-                sounds.play(current, x + scene.shahed.heading.x * 14.0, ground + 8.0, z + scene.shahed.heading.z * 14.0,
-                    SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 3.0f, 0.6f);
-            }
+        } catch (RuntimeException failure) {
+            // Meshes already on the graphics card would be nobody's: the scene was never stored.
+            scene.close();
+            throw failure;
         }
         close(next);
         scenes[next] = scene;
