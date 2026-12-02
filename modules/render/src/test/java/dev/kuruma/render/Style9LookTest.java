@@ -38,7 +38,7 @@ class Style9LookTest {
     void colourIsTheLavenderOfTheReferenceWhateverTheClientAccent() {
         assertEquals(0xFFC794F4, SurfaceLook.STYLE9.accent(THEME));
         assertEquals(0xFFE1E1E1, SurfaceLook.STYLE9.paletteFor(THEME).text());
-        assertSame(SurfaceLook.STYLE9.paletteFor(THEME), SurfaceLook.STYLE9.palette(THEME.palette()));
+        assertEquals(SurfaceLook.STYLE9.paletteFor(THEME), SurfaceLook.STYLE9.palette(THEME.palette()));
     }
 
     @Test

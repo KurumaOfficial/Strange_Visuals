@@ -53,7 +53,7 @@ final class Style1HudStyle implements HudStyle {
         put(map, HudElements.SCOREBOARD, new ScoreboardRenderer(theme));
         put(map, HudElements.CONSUMABLE, new ConsumableRenderer(theme));
         put(map, HudElements.CROSSHAIR, new dev.kuruma.render.CrossHairRenderer(theme));
-        put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme));
+        put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme, layout == Layout.STYLE9));
         put(map, HudElements.SATURATION, new SaturationRenderer());
         put(map, HudElements.KILL_STREAK, new KillStreakCard(theme, layout.look));
         put(map, HudElements.DIRECTION, new DirectionCard(theme, layout.look));

@@ -85,6 +85,16 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public dev.kuruma.api.client.Style9Colors style9Colors() {
+        return current.style9Colors();
+    }
+
+    @Override
+    public dev.kuruma.api.client.Style9Sounds style9Sounds() {
+        return current.style9Sounds();
+    }
+
+    @Override
     public Style5HudVariant style5HudVariant() {
         return current.style5HudVariant();
     }

@@ -296,5 +296,110 @@
       "kuruma:weather/moan1",
       "kuruma:weather/moan2"
     ]
+  },
+  "style9/blip": {
+    "sounds": [
+      "kuruma:style9/blip"
+    ]
+  },
+  "style9/blip2": {
+    "sounds": [
+      "kuruma:style9/blip2"
+    ]
+  },
+  "style9/bodysplat": {
+    "sounds": [
+      "kuruma:style9/bodysplat"
+    ]
+  },
+  "style9/click": {
+    "sounds": [
+      "kuruma:style9/click"
+    ]
+  },
+  "style9/cod": {
+    "sounds": [
+      "kuruma:style9/cod"
+    ]
+  },
+  "style9/css": {
+    "sounds": [
+      "kuruma:style9/css"
+    ]
+  },
+  "style9/hl2": {
+    "sounds": [
+      "kuruma:style9/hl2"
+    ]
+  },
+  "style9/hover": {
+    "sounds": [
+      "kuruma:style9/hover"
+    ]
+  },
+  "style9/icq": {
+    "sounds": [
+      "kuruma:style9/icq"
+    ]
+  },
+  "style9/kaban": {
+    "sounds": [
+      "kuruma:style9/kaban"
+    ]
+  },
+  "style9/pickup": {
+    "sounds": [
+      "kuruma:style9/pickup"
+    ]
+  },
+  "style9/pickup2": {
+    "sounds": [
+      "kuruma:style9/pickup2"
+    ]
+  },
+  "style9/quake": {
+    "sounds": [
+      "kuruma:style9/quake"
+    ]
+  },
+  "style9/rclick": {
+    "sounds": [
+      "kuruma:style9/rclick"
+    ]
+  },
+  "style9/rise": {
+    "sounds": [
+      "kuruma:style9/rise"
+    ]
+  },
+  "style9/stalker": {
+    "sounds": [
+      "kuruma:style9/stalker"
+    ]
+  },
+  "style9/steam": {
+    "sounds": [
+      "kuruma:style9/steam"
+    ]
+  },
+  "style9/toolbox": {
+    "sounds": [
+      "kuruma:style9/toolbox"
+    ]
+  },
+  "style9/vk": {
+    "sounds": [
+      "kuruma:style9/vk"
+    ]
+  },
+  "style9/warning": {
+    "sounds": [
+      "kuruma:style9/warning"
+    ]
+  },
+  "style9/whatsapp": {
+    "sounds": [
+      "kuruma:style9/whatsapp"
+    ]
   }
 }

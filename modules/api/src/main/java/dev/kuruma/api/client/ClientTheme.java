@@ -96,6 +96,16 @@ public interface ClientTheme {
         return 0;
     }
 
+    /** The colours of style 9, as the player set them (ADR-0395); the reference's by default. */
+    default Style9Colors style9Colors() {
+        return Style9Colors.DEFAULT;
+    }
+
+    /** The menu sounds of style 9, as the player set them (ADR-0396); silent by default. */
+    default Style9Sounds style9Sounds() {
+        return Style9Sounds.OFF;
+    }
+
     enum Style7Preset {
         CLASSIC(0xFFFFFFFF), RED(0xFFFF4048), BLUE(0xFF3C80FF), GREEN(0xFF35D875),
         VIOLET(0xFF9A54FF), AMBER(0xFFFFB52E), CUSTOM(0xFFFFFFFF);

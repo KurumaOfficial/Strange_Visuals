@@ -18,6 +18,9 @@ import net.minecraft.client.gui.GuiGraphics;
  * it fades in and gliding to its new row when the order changes, with an accent strip along the
  * edge of the screen it is closer to. With the category icons setting on, each line starts with its category's icon
  * (ADR-0356).
+ *
+ * <p>In style 9 ({@code reference}) the lines read as the reference's bare text (ADR-0398): without a gradient the text
+ * has the colour the theme gives the style's HUD text, with a soft shadow under it.
  */
 final class ModulesListRenderer implements HudRenderer<ModulesListView> {
 
@@ -37,8 +40,15 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
     private float[] widths = new float[16];
     private long lastFrame;
 
+    private final boolean reference;
+
     ModulesListRenderer(ClientTheme theme) {
+        this(theme, false);
+    }
+
+    ModulesListRenderer(ClientTheme theme, boolean reference) {
         this.theme = theme;
+        this.reference = reference;
     }
 
     @Override
@@ -178,11 +188,15 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
             if (view.gradientText()) {
                 textColor = view.gradientSideLine() ? lineColor : HudKit.fade(accent, now, row * 70);
             } else {
-                textColor = Style1Palette.text(1);
+                textColor = reference ? theme.style9Colors().hudText() : Style1Palette.text(1);
             }
             if (lead > 0) {
                 CategoryIcons.draw(graphics, view.category(index), backgroundX + PADDING, y + (LINE - CategoryIcons.SIZE) / 2,
                     Argb.fade(textColor, alpha));
+            }
+            if (reference) {
+                HudKit.boldText(graphics, SIZE, name, backgroundX + PADDING + lead + 0.5f, y + 4.5f,
+                    Argb.fade(0xFF000000, alpha * 0.6f));
             }
             HudKit.boldText(graphics, SIZE, name, backgroundX + PADDING + lead, y + 4, Argb.fade(textColor, alpha));
             graphics.pose().popMatrix();

@@ -18,8 +18,8 @@
 
 | Mio | Что нужно |
 | --- | --- |
-| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | сделано 2026-11-28: стиль GUI `style9` (ADR-0226), оформление и шрифт Liberation Sans (ADR-0227). Не перенесены: перекраска цветов настройками стиля, звуки наведения, китайский язык меню, перетаскивание панелей |
-| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | сделано 2026-11-28: раскладка HUD `style9` на общих карточках в дизайне `STYLE9` (ADR-0228). Собственные карточки референса не воспроизведены |
+| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | сделано 2026-11-28: стиль GUI `style9` (ADR-0226), оформление и шрифт Liberation Sans (ADR-0227). сделано 2026-12-02: перекраска цветов настройками темы ([ADR-0395](../ADR/0395-style9-recolour.md)), звуки наведения и щелчков ([ADR-0396](../ADR/0396-style9-menu-sounds.md)), перетаскивание панелей с сохранением в конфиге ([ADR-0397](../ADR/0397-style9-draggable-panels.md)). Не перенесён китайский язык меню |
+| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | сделано 2026-11-28: раскладка HUD `style9` на общих карточках в дизайне `STYLE9` (ADR-0228). Список модулей в цвете текста HUD с тенью ([ADR-0398](../ADR/0398-style9-hud-text-and-remainder.md)); остальные собственные карточки референса (голый текст) не воспроизведены |
 | Страница «Активность» (ADR-0237) | сделано 2026-12-01: кнопка и страница в меню стиля 9 (ADR-0258); значок игрока рисуется раскладкой HUD `style9` |
 
 ## Нет в Kuruma — визуальные кандидаты

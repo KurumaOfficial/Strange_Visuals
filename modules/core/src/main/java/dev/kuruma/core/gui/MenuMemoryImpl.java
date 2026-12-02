@@ -26,6 +26,7 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
     static final String DOCK = "dock";
     static final String RECENT_KEYS = "recentkeys";
     static final String KEYS_WELCOME = "keyswelcome";
+    static final String PANELS = "panels";
     private static final Set<String> SIDES = Set.of("bottom", "left", "right");
 
     private final Set<String> expanded = new LinkedHashSet<>();
@@ -33,6 +34,7 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
     private final Runnable favouriteAdded;
     private final List<Integer> recentKeys = new ArrayList<>();
     private final List<Integer> recentKeysView = Collections.unmodifiableList(recentKeys);
+    private final java.util.Map<String, float[]> panels = new java.util.LinkedHashMap<>();
     private String dockSide = "bottom";
     private boolean keysWelcomeClosed;
     private Runnable changed = () -> { };
@@ -122,6 +124,36 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
     }
 
     @Override
+    public float[] panelAt(String panelId) {
+        return panels.get(panelId);
+    }
+
+    @Override
+    public void setPanelAt(String panelId, float x, float y) {
+        Objects.requireNonNull(panelId, "panelId");
+        if (!Float.isFinite(x) || !Float.isFinite(y)) {
+            return;
+        }
+        float[] now = panels.get(panelId);
+        if (now == null) {
+            panels.put(panelId, new float[] {x, y});
+            changed.run();
+        } else if (now[0] != x || now[1] != y) {
+            now[0] = x;
+            now[1] = y;
+            changed.run();
+        }
+    }
+
+    @Override
+    public void forgetPanels() {
+        if (!panels.isEmpty()) {
+            panels.clear();
+            changed.run();
+        }
+    }
+
+    @Override
     public boolean keysWelcomeClosed() {
         return keysWelcomeClosed;
     }
@@ -156,6 +188,17 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
         }
         keysWelcomeClosed = stored.get(KEYS_WELCOME) instanceof JsonPrimitive closed && closed.isBoolean()
             && closed.getAsBoolean();
+        panels.clear();
+        if (stored.get(PANELS) instanceof JsonObject placed) {
+            for (var entry : placed.entrySet()) {
+                if (entry.getValue() instanceof JsonArray pair && pair.size() == 2
+                    && pair.get(0) instanceof JsonPrimitive x && x.isNumber()
+                    && pair.get(1) instanceof JsonPrimitive y && y.isNumber()
+                    && Float.isFinite(x.getAsFloat()) && Float.isFinite(y.getAsFloat())) {
+                    panels.put(entry.getKey(), new float[] {x.getAsFloat(), y.getAsFloat()});
+                }
+            }
+        }
     }
 
     private static void readIds(JsonObject stored, String key, Set<String> into) {
@@ -182,6 +225,16 @@ public final class MenuMemoryImpl implements MenuMemory, ConfigSection {
         recentKeys.forEach(keys::add);
         block.add(RECENT_KEYS, keys);
         block.addProperty(KEYS_WELCOME, keysWelcomeClosed);
+        if (!panels.isEmpty()) {
+            JsonObject placed = new JsonObject();
+            panels.forEach((id, at) -> {
+                JsonArray pair = new JsonArray();
+                pair.add(at[0]);
+                pair.add(at[1]);
+                placed.add(id, pair);
+            });
+            block.add(PANELS, placed);
+        }
     }
 
     @Override
