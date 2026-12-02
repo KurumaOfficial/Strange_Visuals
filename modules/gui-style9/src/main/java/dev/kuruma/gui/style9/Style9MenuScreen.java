@@ -5,6 +5,8 @@ import dev.kuruma.api.client.ConfigProfiles;
 import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.FeatureTransfer;
 import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.Style9Sound;
+import dev.kuruma.api.client.Style9Sounds;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
@@ -37,6 +39,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.sounds.SoundSource;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -50,9 +53,14 @@ import org.lwjgl.glfw.GLFW;
  * editor sit in a row under the panels, which every layout has (ADR-0026); a page opens as a panel
  * two columns wide over the row.
  *
- * <p>Departures from the reference, each for the one shared pool of features: its menu has no
- * themes, friends or configs pages, and its panels are free-floating windows that the player
- * drags - here they stand in a row that fits the screen at every window size.
+ * <p>Panels are free-floating windows, as in the reference (ADR-0397): the left button on a header picks a panel up
+ * and drops it where the pointer is let go (the place is kept in the config), the right button on a header rolls the
+ * panel up or down, the middle button sends every panel back to the row it starts in. A panel that was picked up
+ * is drawn over the others. Hovering a row and pressing in the menu may play the sounds chosen in the theme
+ * (ADR-0396).
+ *
+ * <p>Departure from the reference, for the one shared pool of features: its menu has no themes, friends or
+ * configs pages.
  */
 final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarrier, MenuWidgetHost {
 
@@ -89,7 +97,10 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
 
     private final class Column {
         final FeatureCategory category;
-        final int x;
+        final int homeX;
+        float x;
+        float y = TOP;
+        boolean collapsed;
         final List<Style9FeatureLine> lines = new ArrayList<>();
         final List<Style9FeatureLine> shown = new ArrayList<>();
         float scroll;
@@ -98,6 +109,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
 
         Column(FeatureCategory category, int x) {
             this.category = category;
+            this.homeX = x;
             this.x = x;
         }
 
@@ -111,7 +123,7 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         }
 
         float viewport() {
-            return Math.min(VIEW, content());
+            return collapsed ? 0 : Math.min(VIEW, content());
         }
 
         float maxScroll() {
@@ -130,6 +142,14 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     private final ActivityPage activity;
     private final ThemesPage themes;
     private final List<Column> columns = new ArrayList<>();
+    /** The panels from the lowest to the topmost: the order they are drawn in, and, from the end, the order they are hit in. */
+    private final List<Column> stack = new ArrayList<>();
+    private Column dragging;
+    private float grabX;
+    private float grabY;
+    private float pickedX;
+    private float pickedY;
+    private Style9FeatureLine soundedRow;
     private final Map<String, String> widgetKeys = new HashMap<>();
     private final int designWidth;
     private final float centerX;
@@ -175,7 +195,14 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         centerX = designWidth / 2f;
         int left = (designWidth - columnsWidth) / 2;
         for (int i = 0; i < kinds.size(); i++) {
-            columns.add(new Column(kinds.get(i), left + i * (PANEL_WIDTH + PANEL_GAP)));
+            Column column = new Column(kinds.get(i), left + i * (PANEL_WIDTH + PANEL_GAP));
+            float[] kept = memory.panelAt(column.category.name());
+            if (kept != null) {
+                column.x = Math.clamp(kept[0], 0, Math.max(0, designWidth - PANEL_WIDTH));
+                column.y = Math.clamp(kept[1], 0, DESIGN_HEIGHT - HEADER);
+            }
+            columns.add(column);
+            stack.add(column);
         }
         build();
     }
@@ -255,12 +282,13 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         graphics.pose().pushMatrix();
         graphics.pose().translate(originX, originY).scale(scale, scale);
         Style9FeatureLine hovered = null;
-        for (Column column : columns) {
-            Style9FeatureLine over = drawColumn(graphics, column);
+        for (int i = 0; i < stack.size(); i++) {
+            Style9FeatureLine over = drawColumn(graphics, stack.get(i));
             if (over != null) {
                 hovered = over;
             }
         }
+        hoverSound(hovered);
         drawDescription(hovered);
         drawBottom();
         if (page != Page.FEATURES) {
@@ -289,16 +317,20 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         column.scroll = Math.clamp(column.scroll, 0, max);
         column.shownScroll = Math.clamp(settle(ease(column.shownScroll, column.scroll, 0.3f), column.scroll), 0, max);
         float view = column.viewport();
-        column.height = HEADER + Math.max(view, Style9Item.ROW);
-        int x = column.x;
+        column.height = column.collapsed ? HEADER : HEADER + Math.max(view, Style9Item.ROW);
+        float x = column.x;
+        float y0 = column.y;
         if (context.theme().menuBlur() == MenuBlur.STYLE) {
-            Draw.blurred(graphics, x, TOP, PANEL_WIDTH, column.height, 0);
+            Draw.blurred(graphics, x, y0, PANEL_WIDTH, column.height, 0);
         }
-        paint.rect(x, TOP, PANEL_WIDTH, HEADER, 0, paint.header());
-        paint.rect(x, TOP + HEADER, PANEL_WIDTH, column.height - HEADER, 0, paint.body());
+        paint.rect(x, y0, PANEL_WIDTH, HEADER, 0, paint.header());
         String title = lang(column.category.nameKey());
-        paint.line(title, x + (PANEL_WIDTH - paint.width(title)) / 2, TOP + 3.2f, paint.text());
-        float top = TOP + HEADER;
+        paint.line(title, x + (PANEL_WIDTH - paint.width(title)) / 2, y0 + 3.2f, paint.text());
+        if (column.collapsed) {
+            return null;
+        }
+        paint.rect(x, y0 + HEADER, PANEL_WIDTH, column.height - HEADER, 0, paint.body());
+        float top = y0 + HEADER;
         if (column.shown.isEmpty()) {
             if (!search.text().isBlank()) {
                 String text = widgetText("no_match");
@@ -306,9 +338,10 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             }
             return null;
         }
-        graphics.enableScissor(x, (int) top, x + PANEL_WIDTH, (int) Math.ceil(top + view));
+        graphics.enableScissor((int) x, (int) top, (int) x + PANEL_WIDTH, (int) Math.ceil(top + view));
         Style9FeatureLine hovered = null;
-        boolean pointing = page == Page.FEATURES && inside(pointerX, pointerY, x, top, PANEL_WIDTH, view);
+        boolean pointing = page == Page.FEATURES && dragging == null && inside(pointerX, pointerY, x, top, PANEL_WIDTH, view)
+            && columnAt(pointerX, pointerY) == column;
         float y = top - column.shownScroll;
         for (Style9FeatureLine line : column.shown) {
             float height = line.height();
@@ -322,6 +355,46 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         }
         graphics.disableScissor();
         return hovered;
+    }
+
+    /** Plays the chosen hover sound when the pointer comes onto another feature row. */
+    private void hoverSound(Style9FeatureLine hovered) {
+        if (hovered == soundedRow) {
+            return;
+        }
+        soundedRow = hovered;
+        if (hovered != null) {
+            Style9Sounds chosen = context.theme().style9Sounds();
+            menuSound(chosen.hover(), chosen.hoverVolume());
+        }
+    }
+
+    /** Plays one of the menu's chosen sounds; nothing when it is off. Client thread, no allocation. */
+    private void menuSound(Style9Sound sound, float volume) {
+        String event = sound.event();
+        if (event != null && volume > 0) {
+            context.sounds().playFlat(event, SoundSource.MASTER, volume, 1.0f);
+        }
+    }
+
+    private void clickSound(int button) {
+        Style9Sounds chosen = context.theme().style9Sounds();
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            menuSound(chosen.leftClick(), chosen.leftClickVolume());
+        } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            menuSound(chosen.rightClick(), chosen.rightClickVolume());
+        }
+    }
+
+    /** The topmost panel under the point, or {@code null}. */
+    private Column columnAt(double px, double py) {
+        for (int i = stack.size() - 1; i >= 0; i--) {
+            Column column = stack.get(i);
+            if (inside(px, py, column.x, column.y, PANEL_WIDTH, column.height)) {
+                return column;
+            }
+        }
+        return null;
     }
 
     /** The hovered feature's description, above the panels. */
@@ -440,24 +513,21 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         search.focus(false);
         Style9FeatureLine target = null;
         float targetY = 0;
-        Column targetColumn = null;
-        for (Column column : columns) {
-            float top = TOP + HEADER;
-            float view = column.viewport();
-            if (!inside(x, y, column.x, top, PANEL_WIDTH, view)) {
-                continue;
-            }
-            float lineY = top - column.shownScroll;
-            for (Style9FeatureLine line : column.shown) {
-                if (y >= lineY && y < lineY + line.height()) {
-                    target = line;
-                    targetY = lineY;
-                    targetColumn = column;
-                    break;
+        Column hit = columnAt(x, y);
+        boolean header = hit != null && y < hit.y + HEADER;
+        if (hit != null && !header) {
+            float top = hit.y + HEADER;
+            if (inside(x, y, hit.x, top, PANEL_WIDTH, hit.viewport())) {
+                float lineY = top - hit.shownScroll;
+                for (Style9FeatureLine line : hit.shown) {
+                    if (y >= lineY && y < lineY + line.height()) {
+                        target = line;
+                        targetY = lineY;
+                        break;
+                    }
+                    lineY += line.height();
                 }
-                lineY += line.height();
             }
-            break;
         }
         for (Column column : columns) {
             for (Style9FeatureLine line : column.shown) {
@@ -469,10 +539,45 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
                 }
             }
         }
-        if (target != null && targetColumn != null) {
-            target.press(x, y, targetColumn.x, targetY, PANEL_WIDTH, button);
+        if (header) {
+            pressHeader(hit, x, y, button);
+            clickSound(button);
+        } else if (target != null) {
+            clickSound(button);
+            target.press(x, y, hit.x, targetY, PANEL_WIDTH, button);
         }
         return true;
+    }
+
+    /** A press on a panel's header: pick it up, roll it, or send all panels home (ADR-0397). */
+    private void pressHeader(Column column, double x, double y, int button) {
+        switch (button) {
+            case GLFW.GLFW_MOUSE_BUTTON_LEFT -> {
+                stack.remove(column);
+                stack.add(column);
+                dragging = column;
+                grabX = (float) x - column.x;
+                grabY = (float) y - column.y;
+                pickedX = column.x;
+                pickedY = column.y;
+            }
+            case GLFW.GLFW_MOUSE_BUTTON_RIGHT -> {
+                column.collapsed = !column.collapsed;
+                stack.remove(column);
+                stack.add(column);
+            }
+            case GLFW.GLFW_MOUSE_BUTTON_MIDDLE -> {
+                memory.forgetPanels();
+                for (Column each : columns) {
+                    each.x = each.homeX;
+                    each.y = TOP;
+                }
+                columns.forEach(stack::remove);
+                stack.addAll(columns);
+            }
+            default -> {
+            }
+        }
     }
 
     private boolean pressChip(double x, double y) {
@@ -517,8 +622,13 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
         if (page != Page.FEATURES) {
             return true;
         }
+        if (dragging != null) {
+            dragging.x = Math.clamp((float) x - grabX, 0, Math.max(0, designWidth - PANEL_WIDTH));
+            dragging.y = Math.clamp((float) y - grabY, 0, DESIGN_HEIGHT - HEADER);
+            return true;
+        }
         for (Column column : columns) {
-            float lineY = TOP + HEADER - column.shownScroll;
+            float lineY = column.y + HEADER - column.shownScroll;
             for (Style9FeatureLine line : column.shown) {
                 line.drag(x, y, column.x, lineY, PANEL_WIDTH);
                 lineY += line.height();
@@ -534,6 +644,12 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     }
 
     private void releaseAll() {
+        if (dragging != null) {
+            if (dragging.x != pickedX || dragging.y != pickedY) {
+                memory.setPanelAt(dragging.category.name(), dragging.x, dragging.y);
+            }
+            dragging = null;
+        }
         for (Column column : columns) {
             column.lines.forEach(Style9FeatureLine::release);
         }
@@ -549,13 +665,12 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             }
             return true;
         }
-        for (Column column : columns) {
-            if (inside(x, y, column.x, TOP, PANEL_WIDTH, column.height)) {
-                column.scroll = Math.clamp(column.scroll - (float) scrollY * SCROLL_STEP, 0, column.maxScroll());
-                return true;
-            }
+        Column column = columnAt(x, y);
+        if (column == null) {
+            return false;
         }
-        return false;
+        column.scroll = Math.clamp(column.scroll - (float) scrollY * SCROLL_STEP, 0, column.maxScroll());
+        return true;
     }
 
     private Style9FeatureLine listening() {
@@ -635,17 +750,16 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
 
     /** The feature whose line, or whose unfolded settings, are under the pointer. */
     private Feature pointedFeature() {
-        for (Column column : columns) {
-            if (!inside(pointerX, pointerY, column.x, TOP + HEADER, PANEL_WIDTH, column.viewport())) {
-                continue;
+        Column column = columnAt(pointerX, pointerY);
+        if (column == null || !inside(pointerX, pointerY, column.x, column.y + HEADER, PANEL_WIDTH, column.viewport())) {
+            return null;
+        }
+        float lineY = column.y + HEADER - column.shownScroll;
+        for (Style9FeatureLine line : column.shown) {
+            if (pointerY >= lineY && pointerY < lineY + line.height()) {
+                return line.feature();
             }
-            float lineY = TOP + HEADER - column.shownScroll;
-            for (Style9FeatureLine line : column.shown) {
-                if (pointerY >= lineY && pointerY < lineY + line.height()) {
-                    return line.feature();
-                }
-                lineY += line.height();
-            }
+            lineY += line.height();
         }
         return null;
     }

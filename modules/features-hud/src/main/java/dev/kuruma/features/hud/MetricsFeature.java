@@ -19,14 +19,15 @@ import net.minecraft.world.item.ItemStack;
  * durability of the item in the main hand. Each reading is a setting; a reading with nothing to
  * say, such as the ping on a single-player world, is left out.
  *
- * <p>The reference's counters of chests and shulker boxes are not here: they count the containers
- * of the loaded world, which the game does not show.
+ * <p>The reference's counters of chests and shulker boxes are here in the form the owner's rules allow
+ * (ADR-0394): only containers within {@code MarkRange.BLOCKS} blocks with a straight line from the eyes, counted
+ * by {@link ContainerTally}; both are off by default, and nothing is counted while both are off.
  */
 public final class MetricsFeature extends Feature implements MetricsView {
 
     /** Ticks the speed is averaged over. */
     static final int SPEED_WINDOW = 10;
-    private static final int LINES = 6;
+    private static final int LINES = 8;
 
     private final BooleanSetting fps = settings().bool("fps", true);
     private final BooleanSetting ping = settings().bool("ping", true);
@@ -35,6 +36,9 @@ public final class MetricsFeature extends Feature implements MetricsView {
     private final BooleanSetting blocksPerSecond = settings().when(speed::get).bool("bps", false);
     private final BooleanSetting brand = settings().bool("serverbrand", true);
     private final BooleanSetting durability = settings().bool("durability", false);
+    private final BooleanSetting chests = settings().bool("chests", false);
+    private final BooleanSetting doubleChests = settings().when(chests::get).bool("doublechests", true);
+    private final BooleanSetting shulkers = settings().bool("shulkers", false);
 
     private final String[] labels = new String[LINES];
     private final String[] values = new String[LINES];
@@ -45,6 +49,7 @@ public final class MetricsFeature extends Feature implements MetricsView {
     private int size;
     private LocalizationService lang;
     private ServerTicks serverTicks;
+    private final ContainerTally tally = new ContainerTally();
 
     public MetricsFeature() {
         super("metrics", FeatureCategory.HUD);
@@ -56,6 +61,7 @@ public final class MetricsFeature extends Feature implements MetricsView {
         serverTicks = services.require(ServerTicks.class);
         stepCount = 0;
         stepNext = 0;
+        tally.clear();
         services.require(Hud.class).show(HudElements.METRICS, this);
     }
 
@@ -63,6 +69,7 @@ public final class MetricsFeature extends Feature implements MetricsView {
     public void onDisable(ServiceRegistry services) {
         services.require(Hud.class).hide(HudElements.METRICS);
         size = 0;
+        tally.clear();
     }
 
     /** Blocks per second over the last ticks: the mean of the horizontal steps, times twenty. */
@@ -83,8 +90,10 @@ public final class MetricsFeature extends Feature implements MetricsView {
         var player = minecraft.player;
         if (player == null) {
             size = 0;
+            tally.clear();
             return;
         }
+        tally.tick(minecraft, chests.get() || shulkers.get());
         steps[stepNext] = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
         stepNext = (stepNext + 1) % SPEED_WINDOW;
         stepCount = Math.min(stepCount + 1, SPEED_WINDOW);
@@ -115,6 +124,12 @@ public final class MetricsFeature extends Feature implements MetricsView {
         if (durability.get() && held.isDamageableItem()) {
             line = put(line, "feature.metrics.durability", held.getMaxDamage() - held.getDamageValue() + "/"
                 + held.getMaxDamage(), held.getBarColor() | 0xFF000000);
+        }
+        if (chests.get()) {
+            line = put(line, "feature.metrics.chests", Integer.toString(tally.chests(doubleChests.get())), 0);
+        }
+        if (shulkers.get()) {
+            line = put(line, "feature.metrics.shulkers", Integer.toString(tally.shulkers()), 0);
         }
         size = line;
     }

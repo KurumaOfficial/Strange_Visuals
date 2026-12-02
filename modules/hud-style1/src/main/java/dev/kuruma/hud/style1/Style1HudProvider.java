@@ -56,6 +56,11 @@ public final class Style1HudProvider implements HudStyleProvider {
         }
 
         @Override
+        public dev.kuruma.api.client.Style9Colors style9Colors() {
+            return source.style9Colors();
+        }
+
+        @Override
         public MenuBlur menuBlur() {
             return source.menuBlur();
         }
@@ -105,6 +110,11 @@ public final class Style1HudProvider implements HudStyleProvider {
         @Override
         public int style7GlowLevel() {
             return source.style7GlowLevel();
+        }
+
+        @Override
+        public dev.kuruma.api.client.Style9Colors style9Colors() {
+            return source.style9Colors();
         }
 
         @Override

@@ -4,6 +4,9 @@ import dev.kuruma.api.client.ClientBranding;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.Palette;
+import dev.kuruma.api.client.Style9Colors;
+import dev.kuruma.api.client.Style9Sound;
+import dev.kuruma.api.client.Style9Sounds;
 import dev.kuruma.api.client.PanelTheme;
 import dev.kuruma.api.client.Themes;
 import dev.kuruma.api.feature.Feature;
@@ -123,6 +126,32 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final BooleanSetting style7Glow = settings().in(style7Colors).bool("style7glow", false);
     private final IntSetting style7GlowStrength = settings().in(style7Colors).when(style7Glow::get)
         .integer("style7glowlevel", 1, 1, 3);
+    /**
+     * The colours of the ninth style's menu and HUD text (ADR-0395) and the sounds of its menu (ADR-0396). They are
+     * shown while a surface of that style is chosen; the defaults are the colours the style has always had.
+     */
+    private final GroupSetting style9Colors = settings().when(this::style9Design).group("style9colors");
+    private final ColorSetting style9Header = settings().in(style9Colors).color("style9header", Style9Colors.DEFAULT.header());
+    private final ColorSetting style9Body = settings().in(style9Colors).color("style9body", Style9Colors.DEFAULT.body());
+    private final ColorSetting style9Button = settings().in(style9Colors).color("style9button", Style9Colors.DEFAULT.button());
+    private final ColorSetting style9Enabled = settings().in(style9Colors).color("style9enabled", Style9Colors.DEFAULT.enabled());
+    private final ColorSetting style9Gradient = settings().in(style9Colors).color("style9gradient", Style9Colors.DEFAULT.gradient());
+    private final ColorSetting style9HudText = settings().in(style9Colors).color("style9hudtext", Style9Colors.DEFAULT.hudText());
+    private final GroupSetting style9SoundGroup = settings().when(this::style9Gui).group("style9sounds");
+    private final EnumSetting<Style9Sound> style9Hover = settings().in(style9SoundGroup)
+        .enumValue("style9hover", Style9Sound.class, Style9Sound.NONE);
+    private final FloatSetting style9HoverVolume = settings().in(style9SoundGroup).when(() -> style9Hover.value() != Style9Sound.NONE)
+        .steppedFloat("style9hovervolume", 0.5f, 0f, 1f, 0.05f);
+    private final EnumSetting<Style9Sound> style9Click = settings().in(style9SoundGroup)
+        .enumValue("style9click", Style9Sound.class, Style9Sound.NONE);
+    private final FloatSetting style9ClickVolume = settings().in(style9SoundGroup).when(() -> style9Click.value() != Style9Sound.NONE)
+        .steppedFloat("style9clickvolume", 0.5f, 0f, 1f, 0.05f);
+    private final EnumSetting<Style9Sound> style9RightClick = settings().in(style9SoundGroup)
+        .enumValue("style9rightclick", Style9Sound.class, Style9Sound.NONE);
+    private final FloatSetting style9RightClickVolume = settings().in(style9SoundGroup).when(() -> style9RightClick.value() != Style9Sound.NONE)
+        .steppedFloat("style9rightclickvolume", 0.5f, 0f, 1f, 0.05f);
+    private Style9Colors style9ColorsNow = Style9Colors.DEFAULT;
+    private Style9Sounds style9SoundsNow = Style9Sounds.OFF;
     /**
      * The eighth style's corner rounding and glass tints (its ClickGUI module, ADR-0217): shown while
      * a surface of that style is on screen, the style 3 menu or the style 8 HUD layouts.
@@ -302,6 +331,45 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     @Override
     public int style7GlowLevel() {
         return style7Glow.get() ? style7GlowStrength.get() : 0;
+    }
+
+    @Override
+    public Style9Colors style9Colors() {
+        Style9Colors now = style9ColorsNow;
+        if (now.header() != style9Header.get() || now.body() != style9Body.get() || now.button() != style9Button.get()
+            || now.enabled() != style9Enabled.get() || now.gradient() != style9Gradient.get()
+            || now.hudText() != style9HudText.get()) {
+            now = new Style9Colors(style9Header.get(), style9Body.get(), style9Button.get(), style9Enabled.get(),
+                style9Gradient.get(), style9HudText.get());
+            style9ColorsNow = now;
+        }
+        return now;
+    }
+
+    @Override
+    public Style9Sounds style9Sounds() {
+        Style9Sounds now = style9SoundsNow;
+        if (now.hover() != style9Hover.value() || now.hoverVolume() != style9HoverVolume.get()
+            || now.leftClick() != style9Click.value() || now.leftClickVolume() != style9ClickVolume.get()
+            || now.rightClick() != style9RightClick.value() || now.rightClickVolume() != style9RightClickVolume.get()) {
+            now = new Style9Sounds(style9Hover.value(), style9HoverVolume.get(), style9Click.value(),
+                style9ClickVolume.get(), style9RightClick.value(), style9RightClickVolume.get());
+            style9SoundsNow = now;
+        }
+        return now;
+    }
+
+    /** Whether a surface of the ninth style is chosen: its menu or HUD layout, or its design on another layout. */
+    private boolean style9Design() {
+        return style9Gui() || usesStyle9(hudDesign.value(), styles == null ? null : styles.activeHudTheme());
+    }
+
+    private boolean style9Gui() {
+        return usesStyle9(guiDesign.value(), styles == null ? null : styles.activeGuiTheme());
+    }
+
+    private static boolean usesStyle9(DesignPreset design, String layout) {
+        return design == DesignPreset.STYLE9 || design == DesignPreset.NATIVE && "style9".equals(layout);
     }
 
     private boolean style7Design() {

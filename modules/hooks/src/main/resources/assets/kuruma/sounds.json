@@ -326,5 +326,55 @@
     "sounds": [
       "kuruma:handclip/sword-attack2"
     ]
+  },
+  "style9/blip": {
+    "sounds": [
+      "kuruma:style9/blip"
+    ]
+  },
+  "style9/blip2": {
+    "sounds": [
+      "kuruma:style9/blip2"
+    ]
+  },
+  "style9/bodysplat": {
+    "sounds": [
+      "kuruma:style9/bodysplat"
+    ]
+  },
+  "style9/click": {
+    "sounds": [
+      "kuruma:style9/click"
+    ]
+  },
+  "style9/hover": {
+    "sounds": [
+      "kuruma:style9/hover"
+    ]
+  },
+  "style9/pickup": {
+    "sounds": [
+      "kuruma:style9/pickup"
+    ]
+  },
+  "style9/pickup2": {
+    "sounds": [
+      "kuruma:style9/pickup2"
+    ]
+  },
+  "style9/rclick": {
+    "sounds": [
+      "kuruma:style9/rclick"
+    ]
+  },
+  "style9/toolbox": {
+    "sounds": [
+      "kuruma:style9/toolbox"
+    ]
+  },
+  "style9/warning": {
+    "sounds": [
+      "kuruma:style9/warning"
+    ]
   }
 }

@@ -2,6 +2,7 @@ package dev.kuruma.gui.style9;
 
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.Palette;
+import dev.kuruma.api.client.Style9Colors;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
@@ -39,12 +40,15 @@ final class Style9Paint extends MenuPaint {
     private SurfaceLook look = SurfaceLook.STYLE9;
     private Palette colors = look.palette(null);
     private int accent = 0xFF000000 | LAVENDER;
+    /** The colours the player set (ADR-0395); the reference's until they change them. */
+    private Style9Colors tones = Style9Colors.DEFAULT;
 
     @Override
     public void update(ClientTheme theme, long now) {
         look = SurfaceLook.resolve(theme.guiDesign(), SurfaceLook.STYLE9);
         accent = look.accent(theme);
         colors = look.paletteFor(theme);
+        tones = theme.style9Colors();
     }
 
     @Override
@@ -69,22 +73,22 @@ final class Style9Paint extends MenuPaint {
 
     /** The panel header. */
     int header() {
-        return native9() ? alpha(accent, HEADER_ALPHA) : colors.guiRect2();
+        return native9() ? tones.header() : colors.guiRect2();
     }
 
     /** The panel body. */
     int body() {
-        return native9() ? alpha(accent, BODY_ALPHA) : colors.rect();
+        return native9() ? tones.body() : colors.rect();
     }
 
     /** The left end of a feature's gradient. */
     int button() {
-        return native9() ? alpha(accent, BUTTON_ALPHA) : alpha(colors.guiRect(), 160);
+        return native9() ? tones.button() : alpha(colors.guiRect(), 160);
     }
 
     /** The fill of a feature that is on, or of a switch that is on. */
     int enabled() {
-        return native9() ? alpha(accent, ENABLED_ALPHA) : alpha(accent, 120);
+        return native9() ? tones.enabled() : alpha(accent, 120);
     }
 
     /** Text of a feature that is on. */
@@ -99,7 +103,7 @@ final class Style9Paint extends MenuPaint {
 
     /** The bottom of the gradient over the tint. */
     int gradientBottom() {
-        return alpha(accent, GRADIENT_ALPHA);
+        return native9() ? tones.gradient() : alpha(accent, GRADIENT_ALPHA);
     }
 
     @Override
