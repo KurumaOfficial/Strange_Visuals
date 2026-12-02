@@ -72,8 +72,8 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Strange 2.0 | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | ClickGUI | Classic и Beta (`gui-style3`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`); Corner Rounding 0–10 (5) и переключатели Colour Watermark/Hotbar/Potions/Keybinds — группа `theme.style8surfaces`, читают HUD `style8`, `style8_classic` и меню Beta ([ADR-0217](../ADR/0217-style8-surfaces.md)) | Accent Colour = общий акцент клиента (`ClientTheme`), отдельной настройки нет. Радиус на уровне ≠ 5 — пропорция к радиусу каждой поверхности, не пиксели трёх конвейеров Strange |
-| Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись |
-| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions`; главное меню, пауза, загрузка, подключение, фон — выше | сетка карточек списка серверов (свой экран эталона, 1147 строк; список остаётся ванильным на фоне стиля), шесть наборов панорам эталона (≈ 42 МБ) |
+| Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись — не переносятся по решению владельца |
+| Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions`; главное меню, пауза, загрузка, подключение, фон, список серверов (сетка карточек, [ADR-0292](../ADR/0292-style8-server-list.md)) — выше | шесть наборов панорам эталона (≈ 42 МБ) — не переносятся; в игре не подтверждены экран загрузки уровня, экран прогресса и панорама игры ([ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md)) |
 
 ### Нет в Kuruma
 
@@ -82,7 +82,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 | Media Player | обложка, панель медиаплеера, 3D-текст песен (`LyricsHud`) | после решения по источникам медиаданных; в [Strange Legacy](strange-legacy.md) музыкальная панель ждёт решения о SMTC |
 | Shaders | 11 небес и дождь Fast/Quality — выше | подкраска брызг дождя (`RainSplashParticle`) |
 
-Главное меню (`MainMenuScreen`) — B-START. Менеджер аккаунтов и макросы (`macro/*`)
+Главное меню (`MainMenuScreen`) перенесено ([ADR-0220](../ADR/0220-style8-start-screens.md)). Менеджер аккаунтов и макросы (`macro/*`)
 вне объёма.
 
 `Custom Screens` создаётся в `ModuleRegistry`, но отсутствует в `MODULES`.

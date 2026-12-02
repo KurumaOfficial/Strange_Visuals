@@ -1,7 +1,7 @@
 # ADR-0290 — Дождь Fast / Quality стиля 8 (Strange 2.0) в функции «Время»
 
 **Статус:** принято · 2026-12-02. Продолжает [ADR-0216](0216-style8-sky-and-hands-held-back.md) (шейдеры эталона —
-как есть, MIT) и [ADR-0168](0168-pulse-smooth-weather.md) (погода клиента в `TimeFeature`).
+как есть, MIT) и [ADR-0168](0168-style6-smooth-weather.md) (погода клиента в `TimeFeature`).
 
 ## Сверка с эталоном
 

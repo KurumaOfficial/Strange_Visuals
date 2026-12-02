@@ -48,7 +48,7 @@
 
 | Linken | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
-| `ViewModel` | `HandTweaksFeature`: поза и масштаб по осям, покачивание Punchy | полный риг Punchy с клипами использования и смены экипировки, `PunchyConfigScreen` |
+| `ViewModel` | `HandTweaksFeature`: поза и масштаб по осям, покачивание Punchy | клипы Punchy подключены набором «Клипы рук» ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md), [0325](../ADR/0325-hand-clips-equip-and-moves.md)–[0328](../ADR/0328-hand-clips-in-game-2.md)); `PunchyConfigScreen` и поправки по предметам не перенесены |
 | `HandSwap` | `HandTweaksFeature` (`swaphandkey`, `swapafterattack`) | уведомление о смене руки |
 | `Freelook` | `FreeLookFeature` | выбор «удержание / переключение» |
 | `FogBlur` | `FogBlurFeature`, все восемь настроек | точка при Improved Transparency, облака, осадки, поздние частицы ([ADR-0077](../ADR/0077-linken-fog-blur.md)) |
@@ -83,7 +83,7 @@
 | `AllSkins` | замена текстуры игрока в `PlayerEntityRendererMixin` | ждёт решения владельца |
 | `HitRange` | кольцо вокруг игрока в `EventRender3D.Game` | ждёт решения владельца (боевая подсказка; только обычная дальность и прямая видимость) |
 | `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
-| Стартовые экраны (частично) | главное меню, пауза и вопрос перед выходом — `menu-screens/style5` ([ADR-0188](../ADR/0188-style5-start-screens.md)); экран потери соединения ([ADR-0225](../ADR/0225-style5-disconnect-screen.md)); загрузка, список серверов, хаб настроек, паки, музыкальный плеер и приветствие — нет | B-START |
+| Стартовые экраны: музыкальный плеер | остальное сделано в `menu-screens/style5`: главное меню, пауза, вопрос перед выходом ([ADR-0188](../ADR/0188-style5-start-screens.md)), экран потери соединения ([ADR-0225](../ADR/0225-style5-disconnect-screen.md)), хаб настроек, авторы, язык, клавиши, паки, подключение, загрузка, список серверов ([ADR-0273](../ADR/0273-style5-start-screen-hooks.md)–[0278](../ADR/0278-server-list.md)), приветствие ([ADR-0280](../ADR/0280-style5-welcome-stroke.md)), загрузка уровня и «Переподключиться» проверены ([ADR-0299](../ADR/0299-style5-loading-reconnect-check.md)) | музыкальный плеер — решение по медиа (SMTC) |
 
 ### За пределами визуального переноса
 
