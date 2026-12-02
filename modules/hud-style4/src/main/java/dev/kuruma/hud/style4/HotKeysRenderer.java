@@ -67,14 +67,10 @@ final class HotKeysRenderer implements HudRenderer<HotKeysView> {
             box.size(0, 0);
             return;
         }
-        float icon = view.icons().visible() ? ICON + 5 : 0;
-        float widest = Look.LIST_WIDTH;
-        for (int i = 0; i < count; i++) {
-            float keyBox = Math.max(20, look.width(SIZE, key(view, i)) + 8);
-            widest = Math.max(widest, 10 + icon + look.width(SIZE, name(view, i)) + 10 + keyBox + 10);
-        }
-        width = widest;
+        // The card keeps its width (ADR-0348): a long name is cut before the key, as it is drawn.
+        width = Look.LIST_WIDTH;
         Look.size(box, width, Look.listHeight(rows(view), view.showHeader()));
+        TopRowStart.place(box, TopRowStart.Card.BINDS);
     }
 
     /** The rows' height: each row and the gap after the one before, by how far it has appeared. */
