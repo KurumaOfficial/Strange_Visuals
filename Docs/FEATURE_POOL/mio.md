@@ -33,7 +33,7 @@
 | BreakHighlight | `blockhighlight` | только ломаемый своим игроком блок |
 | Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259); сам прицел Mio не перенесён |
 | FreeLook, NoBob, Zoom | `freelook`, `nofire` (`style4walkbob`), `zoom` | — |
-| Glint | — | цвет зачарования, новая |
+| Glint | `glint` (`GlintFeature`) | цвет зачарования |
 | Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |
 | KillEffects, Particles, Trails, Trajectories | `killeffect`, `ambientparticles`, `trails`, `trajectories` | — |
 | NameTags, NoRender, NoEffects | `nametags`, `nofire` | — |
