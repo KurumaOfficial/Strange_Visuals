@@ -101,9 +101,23 @@ public final class RuntimeBridge {
         return weather.snow() ? 0.0F : weather.precipitation();
     }
 
+    /** Whether the shader weather is chosen: it draws the drops where they land itself, so vanilla's splash particles stay out (ADR-0369). */
+    public static boolean shaderWeather() {
+        return KurumaRuntime.isReady() && Minecraft.getInstance().level != null && override(OverrideSlots.SHADER_WEATHER) != null;
+    }
+
+    /** Whether the shader weather's own cloud deck covers the sky: vanilla's clouds are not drawn then (ADR-0369). */
+    public static boolean shaderWeatherClouds() {
+        return dev.kuruma.render.weather.ShaderWeather.ownsClouds();
+    }
+
     /** Whether the eighth style's rain stands in for vanilla's precipitation now (ADR-0290): chosen, and not snow. */
     public static boolean ownDownpour() {
         Minecraft minecraft = Minecraft.getInstance();
+        if (KurumaRuntime.isReady() && minecraft.level != null && override(OverrideSlots.SHADER_WEATHER) != null) {
+            // The shader weather draws rain and snow both (ADR-0369).
+            return true;
+        }
         if (!KurumaRuntime.isReady() || override(OverrideSlots.DOWNPOUR_LOOK) == null || minecraft.level == null) {
             return false;
         }
@@ -1104,6 +1118,46 @@ public final class RuntimeBridge {
             && !OverrideSlots.EffectLimits.of(KurumaRuntime.services().require(Overrides.class)).skipScreenFilters();
     }
 
+    private static final Matrix4f WEATHER_VIEW_PROJECTION = new Matrix4f();
+    private static final org.joml.Vector3d WEATHER_CAMERA = new org.joml.Vector3d();
+    private static boolean weatherAttached;
+    private static final dev.kuruma.api.client.WorldRender.DepthEffect WEATHER_PASS = (target, far, yaw, pitch) -> {
+        var look = override(OverrideSlots.SHADER_WEATHER);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (look == null || minecraft.level == null || !KurumaRuntime.services()
+            .require(dev.kuruma.api.client.WorldProjection.class).lastFrame(WEATHER_VIEW_PROJECTION, WEATHER_CAMERA)) {
+            return;
+        }
+        dev.kuruma.render.weather.ShaderWeather.layers(target, look, VisualWeatherEnvironment.active(minecraft.level),
+            WEATHER_VIEW_PROJECTION, WEATHER_CAMERA);
+    };
+    private static final dev.kuruma.api.client.HandPass.Listener WEATHER_POST = () ->
+        dev.kuruma.render.weather.ShaderWeather.post(Minecraft.getInstance().getMainRenderTarget());
+
+    /**
+     * Keeps the shader weather's pass in the late stage while the look is set and the world is an overworld one
+     * (ADR-0369); takes it out, and frees what it holds, when it is not. One boolean compared per frame when off.
+     */
+    private static void syncShaderWeather() {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean wanted = override(OverrideSlots.SHADER_WEATHER) != null && minecraft.level != null
+            && minecraft.level.dimensionType().skybox() == net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD;
+        if (wanted == weatherAttached) {
+            return;
+        }
+        var services = KurumaRuntime.services();
+        weatherAttached = wanted;
+        if (wanted) {
+            services.require(dev.kuruma.api.client.LatePasses.class)
+                .add(dev.kuruma.api.client.LatePasses.Stage.LAYERS, WEATHER_PASS);
+            services.require(dev.kuruma.api.client.HandPass.class).add(WEATHER_POST);
+        } else {
+            services.require(dev.kuruma.api.client.LatePasses.class).remove(WEATHER_PASS);
+            services.require(dev.kuruma.api.client.HandPass.class).remove(WEATHER_POST);
+            dev.kuruma.render.weather.ShaderWeather.release();
+        }
+    }
+
     /** The main pass is over: the scene is drawn and the particles, clouds and precipitation are not (ADR-0359). */
     public static void sceneDrawn() {
         dev.kuruma.render.frame.FrameDepth.capture(dev.kuruma.render.frame.FrameDepth.Point.SCENE);
@@ -1118,7 +1172,14 @@ public final class RuntimeBridge {
     public static void beforeHand() {
         dev.kuruma.render.frame.FrameDepth.capture(dev.kuruma.render.frame.FrameDepth.Point.FRAME);
         if (KurumaRuntime.isReady()) {
+            syncShaderWeather();
             runLatePasses();
+            if (dev.kuruma.render.frame.FrameDepthProbe.ENABLED) {
+                Minecraft minecraft = Minecraft.getInstance();
+                dev.kuruma.render.frame.FrameDepthProbe.apply(minecraft.getMainRenderTarget(),
+                    net.minecraft.client.renderer.GameRenderer.PROJECTION_Z_NEAR,
+                    minecraft.gameRenderer.getDepthFar());
+            }
             drawAtmosphere();
             drawDownpour();
             dev.kuruma.render.PlayerBoneEffect.worldFrame(false);

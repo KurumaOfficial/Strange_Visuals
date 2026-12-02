@@ -71,6 +71,29 @@ public final class TimeFeature extends Feature {
         VANILLA, FAST, QUALITY
     }
 
+    /** What the shader weather shows (ADR-0369): the weather the client shows, or a fixed blizzard. */
+    enum ShaderMode {
+        SHOWN(OverrideSlots.WeatherSpecial.NONE), BLIZZARD(OverrideSlots.WeatherSpecial.BLIZZARD);
+
+        private final OverrideSlots.WeatherSpecial special;
+
+        ShaderMode(OverrideSlots.WeatherSpecial special) {
+            this.special = special;
+        }
+    }
+
+    /** The size of the shader weather's particle buffers against the screen (ADR-0369). */
+    enum ShaderDetail {
+        FULL(OverrideSlots.WeatherDetail.FULL), HALF(OverrideSlots.WeatherDetail.HALF),
+        QUARTER(OverrideSlots.WeatherDetail.QUARTER);
+
+        private final OverrideSlots.WeatherDetail detail;
+
+        ShaderDetail(OverrideSlots.WeatherDetail detail) {
+            this.detail = detail;
+        }
+    }
+
     /** Day-time ticks per hour of the setting. */
     static final long TICKS_PER_HOUR = 1000L;
 
@@ -91,6 +114,23 @@ public final class TimeFeature extends Feature {
         .steppedFloat("downpourstrength", 1.0f, 0.2f, 2.0f, 0.05f);
     private final ColorSetting downpourColor = settings().when(() -> downpourLook.value() != DownpourLook.VANILLA)
         .color("downpourcolor", 0xFFBFD4FF);
+    private final BooleanSetting shaderWeather = settings().bool("shaderweather", false);
+    private final EnumSetting<ShaderMode> shaderMode = settings().when(shaderWeather::get)
+        .enumValue("shaderweathermode", ShaderMode.class, ShaderMode.SHOWN);
+    private final FloatSetting shaderStrength = settings().when(shaderWeather::get)
+        .steppedFloat("shaderweatherstrength", 1.0f, 0.2f, 2.0f, 0.05f);
+    private final FloatSetting shaderWind = settings().when(shaderWeather::get)
+        .steppedFloat("shaderweatherwind", 1.0f, 0.0f, 2.0f, 0.1f);
+    private final BooleanSetting shaderPuddles = settings().when(shaderWeather::get).bool("shaderweatherpuddles", true);
+    private final BooleanSetting shaderReflections = settings().when(() -> shaderWeather.get() && shaderPuddles.get())
+        .bool("shaderweatherreflections", true);
+    private final BooleanSetting shaderLens = settings().when(shaderWeather::get).bool("shaderweatherlens", true);
+    private final BooleanSetting shaderClouds = settings().when(shaderWeather::get).bool("shaderweatherclouds", true);
+    private final FloatSetting shaderFog = settings().when(shaderWeather::get)
+        .steppedFloat("shaderweatherfog", 1.0f, 0.0f, 2.0f, 0.1f);
+    private final EnumSetting<ShaderDetail> shaderDetail = settings().when(shaderWeather::get)
+        .enumValue("shaderweatherdetail", ShaderDetail.class, ShaderDetail.HALF);
+    private final Consumer<Object> shaderListener = value -> applyDownpour();
     private final Consumer<DownpourLook> downpourLookListener = value -> applyDownpour();
     private final Consumer<Float> downpourStrengthListener = value -> applyDownpour();
     private final Consumer<Integer> downpourColorListener = value -> applyDownpour();
@@ -135,6 +175,16 @@ public final class TimeFeature extends Feature {
         downpourLook.addListener(downpourLookListener);
         downpourStrength.addListener(downpourStrengthListener);
         downpourColor.addListener(downpourColorListener);
+        shaderWeather.addListener(shaderListener);
+        shaderMode.addListener(shaderListener);
+        shaderStrength.addListener(shaderListener);
+        shaderWind.addListener(shaderListener);
+        shaderPuddles.addListener(shaderListener);
+        shaderReflections.addListener(shaderListener);
+        shaderLens.addListener(shaderListener);
+        shaderClouds.addListener(shaderListener);
+        shaderFog.addListener(shaderListener);
+        shaderDetail.addListener(shaderListener);
         glide.reset();
         weatherGlide.reset();
         apply();
@@ -153,6 +203,16 @@ public final class TimeFeature extends Feature {
         downpourLook.removeListener(downpourLookListener);
         downpourStrength.removeListener(downpourStrengthListener);
         downpourColor.removeListener(downpourColorListener);
+        shaderWeather.removeListener(shaderListener);
+        shaderMode.removeListener(shaderListener);
+        shaderStrength.removeListener(shaderListener);
+        shaderWind.removeListener(shaderListener);
+        shaderPuddles.removeListener(shaderListener);
+        shaderReflections.removeListener(shaderListener);
+        shaderLens.removeListener(shaderListener);
+        shaderClouds.removeListener(shaderListener);
+        shaderFog.removeListener(shaderListener);
+        shaderDetail.removeListener(shaderListener);
         glide.reset();
         weatherGlide.reset();
         weatherLevel = null;
@@ -164,6 +224,7 @@ public final class TimeFeature extends Feature {
             overrides.clear(OverrideSlots.DAY_TIME);
             overrides.clear(OverrideSlots.VISUAL_WEATHER);
             overrides.clear(OverrideSlots.DOWNPOUR_LOOK);
+            overrides.clear(OverrideSlots.SHADER_WEATHER);
         }
         overrides = null;
     }
@@ -238,11 +299,22 @@ public final class TimeFeature extends Feature {
         }
     }
 
-    /** Publishes the eighth style's rain, or takes it back when vanilla's is chosen (ADR-0290). */
+    /**
+     * Publishes the shader weather (ADR-0369) or, without it, the eighth style's rain, or takes both back when vanilla's
+     * is chosen (ADR-0290). The shader weather draws rain and snow itself, so it stands in for the eighth style's rain.
+     */
     private void applyDownpour() {
         if (overrides == null) {
             return;
         }
+        if (shaderWeather.get()) {
+            overrides.clear(OverrideSlots.DOWNPOUR_LOOK);
+            overrides.set(OverrideSlots.SHADER_WEATHER, new OverrideSlots.ShaderWeatherLook(shaderMode.value().special,
+                shaderStrength.get(), shaderWind.get(), shaderPuddles.get(), shaderReflections.get() && shaderPuddles.get(),
+                shaderLens.get(), shaderClouds.get(), shaderFog.get(), shaderDetail.value().detail));
+            return;
+        }
+        overrides.clear(OverrideSlots.SHADER_WEATHER);
         if (downpourLook.value() == DownpourLook.VANILLA) {
             overrides.clear(OverrideSlots.DOWNPOUR_LOOK);
         } else {

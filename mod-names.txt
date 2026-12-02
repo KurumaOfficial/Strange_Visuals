@@ -112,3 +112,17 @@ allow pulseTheme modules/** whether a pulse theme is chosen
 allow edgePulse modules/** a pulsing edge
 allow HIT_PULSE_MILLIS modules/** how long the hit marker pulses
 allow dangerAndColourFollowPulse modules/features-visuals/** test name: the TNT timer pulses
+
+# Pulse 2.0 shader weather (ADR-0369): the taken shaders keep the reference's own identifiers, and the Java names its uniform members.
+allow PULSE_DEPTH_FAR modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh identifier of the taken reference shader, kept as is (ADR-0369)
+allow pulse_depth_to_ndc modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh identifier of the taken reference shader, kept as is (ADR-0369)
+allow pulse_noise3d modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh the include's name in the taken reference shader, kept as is (ADR-0369)
+allow Rain modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh uniform member of the taken reference shader, kept as is (ADR-0369)
+allow rain modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh identifier of the taken reference shader, kept as is (ADR-0369)
+allow rainShafts modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh identifier of the taken reference shader, kept as is (ADR-0369)
+allow RainLight modules/render/src/main/resources/assets/kuruma/shaders/core/weather_*.fsh uniform member of the taken reference shader, kept as is (ADR-0369)
+allow Rain modules/render/src/main/java/dev/kuruma/render/weather/ShaderWeather.java the name of a uniform member of the taken shaders' blocks (ADR-0369)
+allow RainLight modules/render/src/main/java/dev/kuruma/render/weather/ShaderWeather.java the name of a uniform member of the taken shaders' blocks (ADR-0369)
+allow getRainLevel modules/render/src/main/java/dev/kuruma/render/weather/ShaderWeather.java Minecraft API (Level.getRainLevel)
+allow Rain modules/render/src/test/java/dev/kuruma/render/weather/Std140BlockTest.java the name of a uniform member of the taken shaders' blocks (ADR-0369)
+allow RainLight modules/render/src/test/java/dev/kuruma/render/weather/Std140BlockTest.java the name of a uniform member of the taken shaders' blocks (ADR-0369)

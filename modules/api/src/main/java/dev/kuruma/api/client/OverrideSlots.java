@@ -25,6 +25,13 @@ public final class OverrideSlots {
     /** The eighth style's rain (ADR-0290): falling drops in place of vanilla's and a wet, rippling ground. */
     public static final OverrideSlot<DownpourLook> DOWNPOUR_LOOK = new OverrideSlot<>("downpour_look", DownpourLook.class);
     /**
+     * The shader weather (ADR-0369): rain, storm, snow and blizzard drawn into the world image by five shaders, with
+     * wet ground, puddles, snow cover, volumetric particles and lightning. It takes the weather the client shows
+     * ({@link #VISUAL_WEATHER} or the level's own) and replaces vanilla's precipitation while it is set.
+     */
+    public static final OverrideSlot<ShaderWeatherLook> SHADER_WEATHER =
+        new OverrideSlot<>("shader_weather", ShaderWeatherLook.class);
+    /**
      * Dropped items lie flat instead of floating and turning, at this scale (ItemPhysics); in the
      * air they spin flat.
      */
@@ -246,6 +253,42 @@ public final class OverrideSlots {
      * @param color the tint of the ripples and drops, RGB
      */
     public record DownpourLook(boolean quality, float strength, int color) {
+    }
+
+    /** A weather the shader weather shows whatever the level or the weather preset says. */
+    public enum WeatherSpecial {
+        /** The weather the client shows: rain, storm or snow by the preset or the level. */
+        NONE,
+        /** Snow in a gale: white haze, drifting snow along the ground, snow plastered on the windward walls. */
+        BLIZZARD
+    }
+
+    /** How large the volumetric particles are drawn compared with the screen. */
+    public enum WeatherDetail {
+        /** At the screen's resolution. */
+        FULL,
+        /** At half the screen's width and height; the fog layer at a quarter. */
+        HALF,
+        /** At a quarter, the fog layer at an eighth. */
+        QUARTER
+    }
+
+    /**
+     * The shader weather's look (ADR-0369).
+     *
+     * @param special a fixed weather in place of the one shown, or {@link WeatherSpecial#NONE}
+     * @param strength how dense the falling rain and snow are, 0.2 to 2
+     * @param wind how hard the wind slants the rain, carries the snow and drifts the blizzard, 0 to 2
+     * @param puddles whether the wet ground gathers puddles
+     * @param reflections whether puddles and wet ground reflect the world (rays through the depth image)
+     * @param lens whether drops run on the camera in a downpour
+     * @param clouds whether heavy clouds replace the sky in rain and snow
+     * @param fog how thick the haze of the weather is, 0 to 2
+     * @param detail the size of the particle buffers
+     */
+    public record ShaderWeatherLook(WeatherSpecial special, float strength, float wind, boolean puddles,
+                                    boolean reflections, boolean lens, boolean clouds, float fog,
+                                    WeatherDetail detail) {
     }
 
     public record WorldTintValue(float red, float green, float blue) {

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
 import net.minecraft.client.renderer.state.WeatherRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +43,16 @@ abstract class WeatherEffectRendererMixin {
     private float kuruma$rainPresentation(ClientLevel level, float partialTick, Operation<Float> vanilla) {
         WeatherLevels weather = VisualWeatherEnvironment.active(level);
         return weather == null ? vanilla.call(level, partialTick) : weather.rain();
+    }
+
+    /** Vanilla's drops and smoke over the ground: the shader weather draws its own splashes (ADR-0369); sounds stay vanilla's. */
+    @WrapOperation(method = "tickRainParticles", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
+    private void kuruma$groundSplash(ClientLevel level, ParticleOptions particle, double x, double y, double z, double dx, double dy,
+                                     double dz, Operation<Void> vanilla) {
+        if (!RuntimeBridge.shaderWeather()) {
+            vanilla.call(level, particle, x, y, z, dx, dy, dz);
+        }
     }
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
