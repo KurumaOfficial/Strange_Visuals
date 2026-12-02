@@ -10,6 +10,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.Util;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Asking the servers of a list the way the game's own list does (ADR-0285). The game starts the question
@@ -18,6 +20,8 @@ import net.minecraft.util.Util;
  * same texts when the name cannot be found or the server does not answer.
  */
 public final class ServerPolling {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/servers");
 
     private ServerPolling() {
     }
@@ -57,9 +61,11 @@ public final class ServerPolling {
                 minecraft.execute(() -> vanilla.getServers().save());
             }, EventLoopGroupHolder.remote(minecraft.options.useNativeTransport()));
         } catch (UnknownHostException e) {
+            // A name that does not exist is the player's own entry; the row says so.
             data.setState(ServerData.State.UNREACHABLE);
             data.motd = Component.translatable("multiplayer.status.cannot_resolve").withColor(0xFFFF5555);
         } catch (Exception e) {
+            LOGGER.warn("Could not ask the server '{}' for its status", data.ip, e);
             data.setState(ServerData.State.UNREACHABLE);
             data.motd = Component.translatable("multiplayer.status.cannot_connect").withColor(0xFFFF5555);
         }
