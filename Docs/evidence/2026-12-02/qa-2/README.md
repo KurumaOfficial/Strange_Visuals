@@ -43,11 +43,11 @@
 
 | Стартовый стиль | Пауза | Заголовок |
 | --- | --- | --- |
-| style2 | [кадр](pause-start-style2.jpg) — ванильная + косметика (по замыслу: у эталона нет паузы) | см. T2 ниже |
-| style5 | [кадр](pause-start-style5.jpg) — своя «Menu» | T5 ниже |
-| style6 | [кадр](pause-start-style6.jpg) — своя, тёмное стекло | T6 ниже |
-| style7 | [кадр](pause-start-style7.jpg) — ванильная (по замыслу) | T7 ниже |
-| style8 | [кадр](pause-start-style8.jpg) — ванильная без «Feedback»/«Report Bugs» (по замыслу, ADR-0289) | T8 ниже |
+| style2 | [кадр](pause-start-style2.jpg) — ванильная + косметика (по замыслу: у эталона нет паузы) | [кадр](title-start-style2.jpg) — Strange Legacy, приветствие, 4 кнопки |
+| style5 | [кадр](pause-start-style5.jpg) — своя «Menu» | не снят |
+| style6 | [кадр](pause-start-style6.jpg) — своя, тёмное стекло | [кадр](title-start-style6.jpg) — Kuruma, тёмный фон, 4 кнопки |
+| style7 | [кадр](pause-start-style7.jpg) — ванильная (по замыслу) | [кадр](title-start-style7.jpg) — тот же экран Kuruma, что у style6 |
+| style8 | [кадр](pause-start-style8.jpg) — ванильная без «Feedback»/«Report Bugs» (по замыслу, ADR-0289) | не снят |
 
 ## Kill Effect (вариант «Pulse») и Trajectories
 
