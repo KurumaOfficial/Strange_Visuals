@@ -23,6 +23,16 @@ final class EffectSoundsTest {
     }
 
     @Test
+    void theSettingsReachTheEffectsAsTheyWereWritten() {
+        EffectSounds sounds = new EffectSounds();
+        assertTrue(sounds.files());
+        sounds.configure(true, 0.5f, EffectSounds.Source.VANILLA);
+        assertTrue(!sounds.files());
+        sounds.configure(false, 1.0f, EffectSounds.Source.FILES);
+        assertTrue(sounds.files());
+    }
+
+    @Test
     void theDroneComesFromTheSideTheFileIsNamedFor() {
         // The drone's file for a side is named for where its sound starts: the left file is louder on the left while it comes.
         int left = 0;

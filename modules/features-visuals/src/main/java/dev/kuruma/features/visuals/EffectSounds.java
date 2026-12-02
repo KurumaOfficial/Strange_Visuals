@@ -12,7 +12,10 @@ import net.minecraft.util.RandomSource;
 /**
  * The sounds of the sixth style's kill effects: whether they play at all, how loud, and the client's own files
  * ({@code sounds.json} events of the client's namespace) beside the game's. One object for every effect of the variant,
- * so the two settings (ADR-0315) reach every sound the same way. Render thread.
+ * so the two settings (ADR-0315) reach every sound the same way. Main thread only: the settings are written from the
+ * feature's tick and from the kill event it handles (the attack dispatcher checks each tick), and read by the effects'
+ * tick and render, all on the game's thread, so the fields are plain ones (a {@code volatile} would suggest a thread
+ * that is not there; code that plays from another thread must hop to the game's thread first).
  */
 final class EffectSounds {
 
@@ -24,9 +27,9 @@ final class EffectSounds {
     static final float FAR_GAIN = 0.45f;
     static final double NEAR = 6.0;
 
-    private volatile boolean enabled = true;
-    private volatile float volume = 1.0f;
-    private volatile Source source = Source.FILES;
+    private boolean enabled = true;
+    private float volume = 1.0f;
+    private Source source = Source.FILES;
 
     void configure(boolean enabled, float volume, Source source) {
         this.enabled = enabled;
