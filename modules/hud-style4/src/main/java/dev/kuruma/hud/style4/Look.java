@@ -166,6 +166,14 @@ final class Look {
         return paint.width(size, text);
     }
 
+    /**
+     * What decides how {@link #width} measures, apart from the text filter: the design the frame is painted in
+     * (it picks the font). The same object, the same measure.
+     */
+    Object measureKey() {
+        return paint.look();
+    }
+
     /** The width of a styled text: its parts' advances. */
     float width(float size, Component text) {
         return width(size, text.getString());

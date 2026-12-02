@@ -6,6 +6,7 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.ModulesListView;
+import dev.kuruma.render.hud.WidestText;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -35,6 +36,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
         FeatureCategory.VISUALS, FeatureCategory.CLIENT, FeatureCategory.WORLD, FeatureCategory.OTHER, FeatureCategory.HUD};
 
     private final Look look;
+    private final WidestText widestName = new WidestText();
     private final Map<String, Float> places = new HashMap<>();
     /** The keys drawn this frame, kept between frames so a frame allocates nothing. */
     private final java.util.Set<String> seen = new java.util.HashSet<>();
@@ -52,7 +54,24 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
     }
 
     private float lineWidth(ModulesListView view, String name) {
-        return 8 + ICON + 6 + look.width(SIZE, name) + 9 + (view.sideLine() ? STRIP + 3 : 0);
+        return lineOf(view, look.width(SIZE, name));
+    }
+
+    private static float lineOf(ModulesListView view, float nameWidth) {
+        return 8 + ICON + 6 + nameWidth + 9 + (view.sideLine() ? STRIP + 3 : 0);
+    }
+
+    /**
+     * The width of the line of the widest name the list could show. The names are measured again only when they, the
+     * design that measures them or the text filter change, not every frame (ADR-0324). Every step of a line's width
+     * is a rounding that keeps order, so the widest line is the line of the widest name: the number a measuring of
+     * every line gives.
+     */
+    float widestLine(ModulesListView view) {
+        if (view.candidates().isEmpty()) {
+            return 0;
+        }
+        return lineOf(view, widestName.of(view.candidates(), look.measureKey(), name -> look.width(SIZE, name)));
     }
 
     @Override
@@ -70,10 +89,7 @@ final class ModulesListRenderer implements HudRenderer<ModulesListView> {
                 add(i, lineWidth(view, view.candidates().get(i)), 0);
             }
         }
-        float widest = 0;
-        for (String candidate : view.candidates()) {
-            widest = Math.max(widest, lineWidth(view, candidate));
-        }
+        float widest = widestLine(view);
         placeholder = count == 0 && !view.placeholder().isEmpty();
         if (placeholder) {
             boxWidth = Math.max(widest, 9 + look.width(SIZE, view.placeholder()) + 9);
