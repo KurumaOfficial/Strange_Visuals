@@ -36,3 +36,6 @@
   своей стороны, и предмет в ней стоит в хвате независимо от клипа.
 - Ключи `timeline` кроме скорости (`keep_arm_tuning`, `hide_item`, `start_mesh_animation`, звуки `sound_effects`).
 - Карты в руках идут ванильным путём.
+
+## Продолжение
+Hand_in, движение, копьё, трезубец, удочка, рог, ножницы, огниво, броски, осмотр, dual_handed — [ADR-0325](0325-hand-clips-equip-and-moves.md), [0326](0326-hand-clips-items-and-dual-hands.md); остаток и проверка — [0328](0328-hand-clips-in-game-2.md).

@@ -16,10 +16,19 @@ import dev.kuruma.api.anim.bedrock.KeyChannel;
 final class HandClipPlayer {
 
     /** The kind of tool in the hand that acts. */
-    enum Kind { EMPTY, SWORD, AXE, PICKAXE, SHOVEL, HOE, OTHER }
+    enum Kind { EMPTY, SWORD, AXE, PICKAXE, SHOVEL, HOE, SPEAR, TRIDENT, MACE, SHEARS, FLINT, THROWN, ROD, OTHER }
 
     /** What using an item looks like. */
-    enum Use { NONE, EAT, DRINK, BOW, SHIELD, CROSSBOW, OTHER }
+    enum Use { NONE, EAT, DRINK, BOW, SHIELD, CROSSBOW, HORN, TRIDENT, SPEAR, OTHER }
+
+    /** How the player moves, which the arms follow when nothing else is playing. */
+    enum Move {
+        NONE, STAND, WALK, WALK_BACK, WALK_LEFT, WALK_RIGHT, SPRINT, SPRINT_LEFT, SPRINT_RIGHT, FALL, CLIMB,
+        SWIM, SWIM_SURFACE, CRAWL, ROW, RIDE, RIDE_STILL
+    }
+
+    /** A single event that plays a clip once. */
+    enum Moment { NONE, JUMP, LAND, MOUNT, CAST, REEL }
 
     /**
      * What the player does this frame.
@@ -31,13 +40,31 @@ final class HandClipPlayer {
      * @param kind the tool in the hand that swings or breaks
      * @param critical a swing that would be a critical hit
      * @param mainLeft the main arm is the left one
+     * @param move how the player moves
+     * @param moment an event of this frame that plays a clip once
+     * @param usedTicks how many ticks the item in use has been used
+     * @param inspecting the player asked to look at the item
      */
     record Input(boolean swung, boolean mining, Use use, boolean useLeft, Kind kind, boolean critical,
-                 boolean mainLeft) {
+                 boolean mainLeft, Move move, Moment moment, int usedTicks, boolean inspecting) {
         static final Input IDLE = new Input(false, false, Use.NONE, false, Kind.EMPTY, false, false);
+
+        Input(boolean swung, boolean mining, Use use, boolean useLeft, Kind kind, boolean critical,
+              boolean mainLeft) {
+            this(swung, mining, use, useLeft, kind, critical, mainLeft, Move.NONE, Moment.NONE, 0, false);
+        }
     }
 
-    private enum Phase { IDLE, ATTACK, MINE_START, MINE_LOOP, MINE_END, USE_START, USE_LOOP, USE_END }
+    private enum Phase {
+        IDLE, ATTACK, MINE_START, MINE_LOOP, MINE_END, USE_START, USE_LOOP, USE_END, MOMENT, INSPECT, BASE
+    }
+
+    /** Ticks of use after which releasing a trident throws it, and a bow shoots. */
+    static final int TRIDENT_CHARGE = 10;
+    static final int BOW_CHARGE = 3;
+
+    /** The clip drives both arms. */
+    private static final int BOTH = -1;
 
     /** How long one pose blends into the next when the clip changes, seconds. */
     static final float BLEND = 0.12f;
@@ -49,10 +76,14 @@ final class HandClipPlayer {
     private Phase phase = Phase.IDLE;
     private ClipFile.Clip clip;
     private boolean mirrored;
+    private int arm = BOTH;
+    private boolean actingLeft;
     private double started;
     private double blendStarted = -1;
     private int combo;
     private Use useKind = Use.NONE;
+    private int useStage;
+    private int usedTicks;
     private boolean useLeft;
     private Kind actionKind = Kind.EMPTY;
 
@@ -63,6 +94,8 @@ final class HandClipPlayer {
         blendStarted = -1;
         combo = 0;
         useKind = Use.NONE;
+        useStage = 0;
+        usedTicks = 0;
         java.util.Arrays.fill(shown, 0);
     }
 
@@ -75,21 +108,29 @@ final class HandClipPlayer {
         advance(now, speed);
         boolean usingNow = in.use() != Use.NONE && in.use() != Use.OTHER;
         if (usingNow) {
-            if (phase != Phase.USE_START && phase != Phase.USE_LOOP || useKind != in.use()) {
+            int stage = stageOf(in.use(), in.usedTicks());
+            if (phase != Phase.USE_START && phase != Phase.USE_LOOP || useKind != in.use() || stage != useStage) {
                 useKind = in.use();
+                useStage = stage;
                 useLeft = in.useLeft();
-                String[] use = useClips(in.use(), in.useLeft());
+                String[] use = useClips(in.use(), in.useLeft(), stage);
                 boolean start = has(use[0]);
                 begin(now, start ? Phase.USE_START : Phase.USE_LOOP, start ? use[0] : use[1],
-                    mirror && in.useLeft() && !isSided(in.use()));
+                    mirror && in.useLeft() && !isSided(in.use()), in.useLeft());
             }
+            usedTicks = in.usedTicks();
         } else if (phase == Phase.USE_START || phase == Phase.USE_LOOP) {
-            String[] use = useClips(useKind, useLeft);
+            String[] use = useClips(useKind, useLeft, useStage);
+            String release = releaseClip(useKind, useLeft, usedTicks);
+            boolean useLeftBefore = useLeft;
             useKind = Use.NONE;
+            useStage = 0;
             if (has(use[2])) {
-                begin(now, Phase.USE_END, use[2], mirrored);
+                begin(now, Phase.USE_END, use[2], mirrored, actingLeft);
+            } else if (has(release)) {
+                begin(now, Phase.MOMENT, release, false, useLeftBefore);
             } else {
-                begin(now, Phase.IDLE, null, false);
+                begin(now, Phase.IDLE, null, false, false);
             }
         } else if (in.mining()) {
             if (phase != Phase.MINE_START && phase != Phase.MINE_LOOP) {
@@ -97,13 +138,34 @@ final class HandClipPlayer {
                 String[] mining = miningClips(in.kind());
                 boolean start = has(mining[0]);
                 begin(now, start ? Phase.MINE_START : Phase.MINE_LOOP, start ? mining[0] : mining[1],
-                    mirror && in.mainLeft());
+                    mirror && in.mainLeft(), in.mainLeft());
             }
         } else if (phase == Phase.MINE_START || phase == Phase.MINE_LOOP) {
-            begin(now, Phase.MINE_END, miningClips(actionKind)[2], mirrored);
-        } else if (in.swung() && phase != Phase.USE_END && phase != Phase.MINE_END) {
+            begin(now, Phase.MINE_END, miningClips(actionKind)[2], mirrored, actingLeft);
+        } else if (in.swung() && !rod(in.moment()) && phase != Phase.USE_END && phase != Phase.MINE_END) {
             combo = phase == Phase.ATTACK ? combo + 1 : 0;
-            begin(now, Phase.ATTACK, attackClip(in.kind(), combo, in.critical()), mirror && in.mainLeft());
+            String name = attackClip(in.kind(), combo, in.critical(), in.mainLeft());
+            begin(now, Phase.ATTACK, name, mirror && in.mainLeft() && !isSidedAttack(in.kind()), in.mainLeft());
+        } else if (in.moment() != Moment.NONE && has(momentClip(in.moment(), in.mainLeft()))
+            && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.MOMENT || phase == Phase.INSPECT
+                || phase == Phase.ATTACK && rod(in.moment()))) {
+            begin(now, Phase.MOMENT, momentClip(in.moment(), in.mainLeft()), false, in.mainLeft());
+        } else if (in.inspecting() && (phase == Phase.IDLE || phase == Phase.BASE || phase == Phase.INSPECT)) {
+            if (phase != Phase.INSPECT) {
+                begin(now, Phase.INSPECT, inspectClip(in.kind(), in.mainLeft(), set), false, in.mainLeft());
+            }
+        } else if (phase == Phase.INSPECT) {
+            begin(now, Phase.IDLE, null, false, false);
+        }
+        if (phase == Phase.IDLE || phase == Phase.BASE) {
+            String want = baseClip(in.move(), mirror && in.mainLeft());
+            String current = phase == Phase.BASE && clip != null ? clip.name() : null;
+            if (!has(want)) {
+                want = null;
+            }
+            if (!java.util.Objects.equals(want, current)) {
+                begin(now, want == null ? Phase.IDLE : Phase.BASE, want, mirror && in.mainLeft(), in.mainLeft());
+            }
         }
         pose(now, speed);
     }
@@ -122,11 +184,30 @@ final class HandClipPlayer {
         return use == Use.BOW || use == Use.CROSSBOW;
     }
 
+    /** Casting and reeling the rod come with a swing of the hand, which they replace. */
+    private static boolean rod(Moment moment) {
+        return moment == Moment.CAST || moment == Moment.REEL;
+    }
+
+    /** Clips written once for each arm: they are named by the side and never mirrored. */
+    private static boolean isSidedAttack(Kind kind) {
+        return kind == Kind.SHEARS || kind == Kind.FLINT;
+    }
+
+    /** The spear's charge pose: it changes as the use goes on. */
+    static int stageOf(Use use, int ticks) {
+        if (use != Use.SPEAR) {
+            return 0;
+        }
+        return ticks < 10 ? 0 : ticks < 25 ? 1 : 2;
+    }
+
     private boolean has(String name) {
         return name != null && set != null && set.clip(name) != null;
     }
 
-    private void begin(double now, Phase next, String name, boolean mirror) {
+    private void begin(double now, Phase next, String name, boolean mirror, boolean left) {
+        actingLeft = left;
         System.arraycopy(shown, 0, before, 0, shown.length);
         blendStarted = now;
         started = now;
@@ -134,6 +215,7 @@ final class HandClipPlayer {
         ClipFile.Clip chosen = name == null || set == null ? null : set.clip(name);
         clip = chosen;
         mirrored = chosen != null && mirror;
+        arm = armOf(chosen);
         if (chosen == null && next != Phase.IDLE) {
             phase = Phase.IDLE;
         }
@@ -144,7 +226,7 @@ final class HandClipPlayer {
             return;
         }
         double length = clip.length() / (clip.speed() * speed);
-        if (now - started < length || phase == Phase.MINE_LOOP || phase == Phase.USE_LOOP) {
+        if (now - started < length || phase == Phase.MINE_LOOP || phase == Phase.USE_LOOP || phase == Phase.BASE) {
             return;
         }
         switch (phase) {
@@ -159,8 +241,13 @@ final class HandClipPlayer {
         }
     }
 
+    private int armOf(ClipFile.Clip chosen) {
+        return chosen == null || chosen.dualHanded() ? BOTH : actingLeft || chosen.name().endsWith("_left") ? 1 : 0;
+    }
+
     private void next(double now, String name, Phase next) {
         ClipFile.Clip chosen = name == null || set == null ? null : set.clip(name);
+        arm = armOf(chosen);
         started = now;
         phase = chosen == null ? Phase.IDLE : next;
         clip = chosen;
@@ -172,7 +259,7 @@ final class HandClipPlayer {
             double seconds = (now - started) * clip.speed() * speed;
             float time = clip.loop() && clip.length() > 0 ? (float) (seconds % clip.length())
                 : (float) Math.min(seconds, clip.length());
-            fill(current, clip, time, mirrored);
+            fill(current, clip, time, mirrored, arm);
         }
         float blend = blendStarted < 0 ? 1 : (float) ((now - blendStarted) / BLEND);
         if (blend >= 1) {
@@ -191,7 +278,15 @@ final class HandClipPlayer {
      * change sign.
      */
     static void fill(float[] out, ClipFile.Clip clip, float time, boolean mirror) {
+        fill(out, clip, time, mirror, BOTH);
+    }
+
+    /** As {@link #fill(float[], ClipFile.Clip, float, boolean)}, for one arm only (0 right, 1 left) or both ({@code -1}). */
+    static void fill(float[] out, ClipFile.Clip clip, float time, boolean mirror, int only) {
         for (int arm = 0; arm < 2; arm++) {
+            if (only != BOTH && only != arm) {
+                continue;
+            }
             boolean right = arm == 0;
             boolean fromRight = right != mirror;
             int at = HandClipRig.offset(right);
@@ -227,14 +322,33 @@ final class HandClipPlayer {
             case SWORD -> new String[] {"new_mining_st_start", "new_mining_st_loop", "new_mining_st_end"};
             case AXE -> new String[] {"new_mining_sideways_start", "new_mining_sideways_loop", "new_mining_sideways_end"};
             case SHOVEL -> new String[] {"new_mining_digging_start", "new_mining_digging_loop", "new_mining_digging_end"};
-            case PICKAXE, HOE, OTHER ->
+            case PICKAXE, HOE, SPEAR, TRIDENT, MACE, SHEARS, FLINT, THROWN, ROD, OTHER ->
                 new String[] {"new_mining_forward_start", "new_mining_forward_loop", "new_mining_forward_end"};
         };
     }
 
     static String attackClip(Kind kind, int combo, boolean critical) {
-        if (kind == Kind.EMPTY) {
-            return "new_punch_attack";
+        return attackClip(kind, combo, critical, false);
+    }
+
+    static String attackClip(Kind kind, int combo, boolean critical, boolean left) {
+        switch (kind) {
+            case EMPTY:
+                return "new_punch_attack";
+            case SPEAR:
+                return "attack_spear_v2";
+            case TRIDENT:
+                return "attack_3";
+            case MACE:
+                return "attack_mace";
+            case SHEARS:
+                return left ? "shears_left" : "shears_right";
+            case FLINT:
+                return left ? "set_fire_left" : "set_fire_right";
+            case THROWN:
+                return "throw_item";
+            default:
+                break;
         }
         if (critical) {
             return "attack_critical";
@@ -249,7 +363,15 @@ final class HandClipPlayer {
 
     /** Start, loop and end clip of using an item, each {@code null} when the use does not have it. */
     static String[] useClips(Use use, boolean left) {
+        return useClips(use, left, 0);
+    }
+
+    /** As {@link #useClips(Use, boolean)}, with the stage of a charge that has stages (the spear's). */
+    static String[] useClips(Use use, boolean left, int stage) {
         return switch (use) {
+            case HORN -> new String[] {null, "use_horn", null};
+            case TRIDENT -> new String[] {null, "use_trident", null};
+            case SPEAR -> new String[] {null, "use_spear_pose_" + (stage + 1), null};
             case EAT -> new String[] {"eat_start", "eat_loop", "eat_end"};
             case DRINK -> new String[] {"drink_start", "drink_loop", "drink_end"};
             case BOW -> new String[] {null, left ? "use_bow_left" : "use_bow_right", null};
@@ -257,5 +379,63 @@ final class HandClipPlayer {
             case CROSSBOW -> new String[] {null, left ? "use_crossbow_left" : "use_crossbow_right", null};
             case NONE, OTHER -> new String[] {null, null, null};
         };
+    }
+
+    /** The clip that plays once when a charged use is let go, or {@code null}. */
+    static String releaseClip(Use use, boolean left, int ticks) {
+        if (use == Use.TRIDENT && ticks >= TRIDENT_CHARGE) {
+            return "use_trident_throw";
+        }
+        if (use == Use.BOW && ticks >= BOW_CHARGE) {
+            return left ? "use_bow_shoot_left" : "use_bow_shoot_right";
+        }
+        return null;
+    }
+
+    /** The clip a single event plays. */
+    static String momentClip(Moment moment, boolean mainLeft) {
+        return switch (moment) {
+            case JUMP -> "handanim_moves_jump";
+            case LAND -> "handanim_moves_land";
+            case MOUNT -> "newhorse_riding_mount";
+            case CAST -> "throw_fishing_rod";
+            case REEL -> "pull_fishing_rod";
+            case NONE -> null;
+        };
+    }
+
+    /** The clip that loops while the player moves in a way, written for the right arm; {@code swap} turns left to right. */
+    static String baseClip(Move move, boolean swap) {
+        return switch (move) {
+            case NONE -> null;
+            case STAND -> "disable_handanim_moves_idle";
+            case WALK -> "disable_handanim_moves_walk";
+            case WALK_BACK -> "disable_handanim_moves_walk_backward";
+            case WALK_LEFT -> swap ? "disable_handanim_moves_walk_right" : "disable_handanim_moves_walk_left";
+            case WALK_RIGHT -> swap ? "disable_handanim_moves_walk_left" : "disable_handanim_moves_walk_right";
+            case SPRINT -> "handanim_moves_sprint";
+            case SPRINT_LEFT -> swap ? "handanim_moves_sprint_right" : "handanim_moves_sprint_left";
+            case SPRINT_RIGHT -> swap ? "handanim_moves_sprint_left" : "handanim_moves_sprint_right";
+            case FALL -> "disable_handanim_moves_fall";
+            case CLIMB -> "climb";
+            case SWIM -> "swiming";
+            case SWIM_SURFACE -> "swiming_above";
+            case CRAWL -> "crawl";
+            case ROW -> "rowing";
+            case RIDE -> "newhorse_riding_loop";
+            case RIDE_STILL -> "newhorse_riding_idle";
+        };
+    }
+
+    /** The clip of looking at the item in the hand; the sided ones are named by the main arm. */
+    static String inspectClip(Kind kind, boolean mainLeft, HandClipSet set) {
+        String side = mainLeft ? "left" : "right";
+        String name = switch (kind) {
+            case SWORD -> "sword_inspect_rework_" + side;
+            case PICKAXE -> "new_inspect_pickaxe_" + side;
+            case SPEAR, TRIDENT -> "new_inspect_spear";
+            default -> "new_inspect_" + side;
+        };
+        return set != null && set.clip(name) != null ? name : "new_inspect_" + side;
     }
 }

@@ -12,17 +12,23 @@ import java.util.Map;
  * that has its own bones (ADR-0176) or a rig that names them (ADR-0307) matches them afterwards.
  *
  * <p>An animation without {@code animation_length} lasts until its last keyframe. The play speed is read from
- * an {@code anim_speed_<factor>;} entry of the animation's {@code timeline} (1 when there is none).
+ * an {@code anim_speed_<factor>;} entry of the animation's {@code timeline} (1 when there is none); the
+ * {@code dual_handed;} tag of the timeline is {@link Clip#dualHanded()}.
  */
 public final class ClipFile {
 
     /** What one animation does to one bone; a channel it leaves alone is {@code null}. */
     public record Bone(KeyChannel rotation, KeyChannel position, KeyChannel scale) {}
 
-    /** One animation: whether it loops, its length in seconds, its speed factor and its bones in file order. */
-    public record Clip(String name, boolean loop, float length, float speed, Map<String, Bone> bones) {}
+    /**
+     * One animation: whether it loops, its length in seconds, its speed factor, whether its timeline marks it
+     * {@code dual_handed} (both arms play it; without the mark only the arm that acts does) and its bones in file order.
+     */
+    public record Clip(String name, boolean loop, float length, float speed, boolean dualHanded,
+                       Map<String, Bone> bones) {}
 
     private static final String SPEED = "anim_speed_";
+    private static final String DUAL_HANDED = "dual_handed";
 
     private ClipFile() {
     }
@@ -51,7 +57,8 @@ public final class ClipFile {
             boolean loop = animation.has("loop") && animation.get("loop").isJsonPrimitive()
                 && animation.get("loop").getAsJsonPrimitive().isBoolean() && animation.get("loop").getAsBoolean();
             float length = animation.has("animation_length") ? animation.get("animation_length").getAsFloat() : last;
-            clips.add(new Clip(entry.getKey(), loop, length, speed(animation.get("timeline")), bones));
+            JsonElement timeline = animation.get("timeline");
+            clips.add(new Clip(entry.getKey(), loop, length, speed(timeline), hasTag(timeline, DUAL_HANDED), bones));
         }
         return clips;
     }
@@ -78,5 +85,22 @@ public final class ClipFile {
             }
         }
         return 1.0f;
+    }
+
+    private static boolean hasTag(JsonElement timeline, String tag) {
+        if (timeline == null || !timeline.isJsonObject()) {
+            return false;
+        }
+        for (var entry : timeline.getAsJsonObject().entrySet()) {
+            if (!entry.getValue().isJsonPrimitive()) {
+                continue;
+            }
+            for (String token : entry.getValue().getAsString().split(";")) {
+                if (token.equals(tag)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

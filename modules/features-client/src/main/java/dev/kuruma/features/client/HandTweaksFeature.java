@@ -124,6 +124,13 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final FloatSetting clipStrength = settings().when(this::clipsViewModel)
         .steppedFloat("handclipstrength", 1f, 0f, 2f, 0.05f);
     private final BooleanSetting clipMirror = settings().when(this::clipsViewModel).bool("handclipmirror", true);
+    private final BooleanSetting clipMoves = settings().when(this::clipsViewModel).bool("handclipmoves", true);
+    private final BooleanSetting clipWalk = settings().when(() -> clipsViewModel() && clipMoves.get())
+        .bool("handclipwalk", false);
+    private final KeyBindSetting clipInspectKey = settings().when(this::clipsViewModel)
+        .keyBind("handclipinspect", KeyBindSetting.UNBOUND);
+    private final KeyBindSetting clipCycleKey = settings().when(this::clipsViewModel)
+        .keyBind("handclipcycle", KeyBindSetting.UNBOUND);
     private final BooleanSetting style4ViewModel = settings().when(this::defaultViewModel).bool("style4viewmodel", false);
     private final GroupSetting viewModelSettings = settings().when(this::style4Model).group("style4model");
     private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::style4Model)
@@ -175,6 +182,13 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final IntPredicate swapOnPress = this::keyPressed;
     private final PunchyMovement punchyMovement = new PunchyMovement();
     private final HandClipPlayer clipPlayer = new HandClipPlayer();
+    private final HandEquip clipEquip = new HandEquip();
+    private boolean clipInspecting;
+    private boolean clipWasOnGround = true;
+    private double clipAirSince;
+    private boolean clipWasFishing;
+    private boolean clipWasRiding;
+    private int clipLastSlot = -1;
     private final float[] clipBones = new float[HandClipRig.ARM_VALUES];
     private final float[] equipBones = new float[HandClipRig.ARM_VALUES * 2];
     private final HandLandingMotion landingMotion = new HandLandingMotion();
@@ -194,7 +208,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         swingType.addListener(ignored -> style4Motion.reset());
         style4MainOnly.addListener(ignored -> style4Motion.reset());
         viewModelMode.addListener(ignored -> resetMovement());
-        clipSet.addListener(ignored -> clipPlayer.reset());
+        clipSet.addListener(ignored -> {
+            clipPlayer.reset();
+            clipEquip.reset();
+        });
         punchyLanding.addListener(ignored -> landingMotion.reset());
         settings().in(viewModelSettings).when(this::style4Model).action("style4modelreset", () -> {
             rightModel.reset();
@@ -341,6 +358,11 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     private void resetMovement() {
         clipPlayer.reset();
+        clipEquip.reset();
+        clipInspecting = false;
+        clipWasFishing = false;
+        clipWasRiding = false;
+        clipWasOnGround = true;
         punchyMovement.reset();
         landingMotion.reset();
         movementPlayer = null;
@@ -362,7 +384,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
         boolean started = player.swinging && player.swingingArm == InteractionHand.MAIN_HAND
             && (!lastSwinging || player.swingTime < lastSwingTime);
-        boolean placing = minecraft.options.keyUse.isDown() && !minecraft.options.keyAttack.isDown();
+        boolean placing = minecraft.options.keyUse.isDown() && !minecraft.options.keyAttack.isDown()
+            && !swingsOnUse(kindOf(player.getMainHandItem()));
         if (started && !placing) {
             swingPending = true;
         }
@@ -391,9 +414,99 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
         boolean critical = player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
             && !player.isInWater() && !player.isPassenger();
-        clipPlayer.update(System.nanoTime() / 1.0e9, clipSet.value().get(), clipSpeed.get(), clipMirror.get(),
-            new HandClipPlayer.Input(swung, mining, use, useLeft, kindOf(acting), critical,
-                mainArm == HumanoidArm.LEFT));
+        double now = System.nanoTime() / 1.0e9;
+        HandClipPlayer.Kind kind = kindOf(acting);
+        int ticks = player.isUsingItem() ? player.getTicksUsingItem() : 0;
+        HandClipPlayer.Moment moment = momentOf(player, now);
+        HandClipPlayer.Move move = clipMoves.get() ? moveOf(player) : HandClipPlayer.Move.NONE;
+        if (clipInspecting && (swung || mining || player.isUsingItem() || player.getInventory().getSelectedSlot()
+            != clipLastSlot || move == HandClipPlayer.Move.SPRINT || moment != HandClipPlayer.Moment.NONE)) {
+            clipInspecting = false;
+        }
+        clipLastSlot = player.getInventory().getSelectedSlot();
+        clipPlayer.update(now, clipSet.value().get(), clipSpeed.get(), clipMirror.get(),
+            new HandClipPlayer.Input(swung, mining, use, useLeft, kind, critical, mainArm == HumanoidArm.LEFT,
+                move, moment, ticks, clipInspecting));
+    }
+
+    /** Uses of the item that swing the hand and have a clip of their own. */
+    private static boolean swingsOnUse(HandClipPlayer.Kind kind) {
+        return kind == HandClipPlayer.Kind.SHEARS || kind == HandClipPlayer.Kind.FLINT
+            || kind == HandClipPlayer.Kind.THROWN;
+    }
+
+    /** How the player moves, as far as the arms follow it. */
+    private HandClipPlayer.Move moveOf(LocalPlayer player) {
+        var vehicle = player.getVehicle();
+        if (vehicle instanceof net.minecraft.world.entity.vehicle.boat.AbstractBoat) {
+            return player.zza != 0 ? HandClipPlayer.Move.ROW : HandClipPlayer.Move.NONE;
+        }
+        if (vehicle instanceof net.minecraft.world.entity.animal.equine.AbstractHorse) {
+            return vehicle.getDeltaMovement().horizontalDistanceSqr() > 0.0025
+                ? HandClipPlayer.Move.RIDE : HandClipPlayer.Move.RIDE_STILL;
+        }
+        if (vehicle != null || player.isFallFlying() || player.isSleeping()) {
+            return HandClipPlayer.Move.NONE;
+        }
+        if (player.isSwimming()) {
+            return player.isUnderWater() ? HandClipPlayer.Move.SWIM : HandClipPlayer.Move.SWIM_SURFACE;
+        }
+        if (player.isVisuallyCrawling()) {
+            return player.getDeltaMovement().horizontalDistanceSqr() > 1.0e-4 ? HandClipPlayer.Move.CRAWL
+                : HandClipPlayer.Move.NONE;
+        }
+        if (player.onClimbable() && !player.onGround() && Math.abs(player.getDeltaMovement().y) > 0.01) {
+            return HandClipPlayer.Move.CLIMB;
+        }
+        boolean walking = clipWalk.get();
+        if (!player.onGround() && !player.getAbilities().flying && !player.isInWater()) {
+            return walking && player.getDeltaMovement().y < -0.5 ? HandClipPlayer.Move.FALL : HandClipPlayer.Move.NONE;
+        }
+        boolean strafe = Math.abs(player.xxa) > Math.abs(player.zza) * 1.5f;
+        if (player.isSprinting()) {
+            return strafe ? (player.xxa > 0 ? HandClipPlayer.Move.SPRINT_LEFT : HandClipPlayer.Move.SPRINT_RIGHT)
+                : HandClipPlayer.Move.SPRINT;
+        }
+        if (!walking) {
+            return HandClipPlayer.Move.NONE;
+        }
+        if (player.xxa == 0 && player.zza == 0) {
+            return HandClipPlayer.Move.STAND;
+        }
+        if (strafe) {
+            return player.xxa > 0 ? HandClipPlayer.Move.WALK_LEFT : HandClipPlayer.Move.WALK_RIGHT;
+        }
+        return player.zza < 0 ? HandClipPlayer.Move.WALK_BACK : HandClipPlayer.Move.WALK;
+    }
+
+    /** The single events of this frame: a jump, a landing, casting and reeling the rod, mounting. */
+    private HandClipPlayer.Moment momentOf(LocalPlayer player, double now) {
+        HandClipPlayer.Moment moment = HandClipPlayer.Moment.NONE;
+        boolean onGround = player.onGround();
+        boolean fishing = player.fishing != null;
+        boolean riding = player.getVehicle() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse;
+        if (clipWasOnGround && !onGround && player.getDeltaMovement().y > -0.01 && !player.isInWater()
+            && !player.onClimbable()) {
+            moment = HandClipPlayer.Moment.JUMP;
+            clipAirSince = now;
+        } else if (!clipWasOnGround && onGround && now - clipAirSince > 0.3 && !player.isInWater()) {
+            moment = HandClipPlayer.Moment.LAND;
+        }
+        if (clipWasOnGround && !onGround && moment == HandClipPlayer.Moment.NONE) {
+            clipAirSince = now;
+        }
+        if (!clipMoves.get()) {
+            moment = HandClipPlayer.Moment.NONE;
+        }
+        if (fishing != clipWasFishing) {
+            moment = fishing ? HandClipPlayer.Moment.CAST : HandClipPlayer.Moment.REEL;
+        } else if (riding && !clipWasRiding && clipMoves.get()) {
+            moment = HandClipPlayer.Moment.MOUNT;
+        }
+        clipWasOnGround = onGround;
+        clipWasFishing = fishing;
+        clipWasRiding = riding;
+        return moment;
     }
 
     private static HandClipPlayer.Use useOf(ItemStack stack) {
@@ -404,6 +517,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             case BOW -> HandClipPlayer.Use.BOW;
             case BLOCK -> HandClipPlayer.Use.SHIELD;
             case CROSSBOW -> HandClipPlayer.Use.CROSSBOW;
+            case TOOT_HORN -> HandClipPlayer.Use.HORN;
+            case TRIDENT -> HandClipPlayer.Use.TRIDENT;
+            case SPEAR -> HandClipPlayer.Use.SPEAR;
             default -> HandClipPlayer.Use.OTHER;
         };
     }
@@ -427,6 +543,29 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (stack.is(ItemTags.HOES)) {
             return HandClipPlayer.Kind.HOE;
         }
+        if (stack.is(ItemTags.SPEARS)) {
+            return HandClipPlayer.Kind.SPEAR;
+        }
+        if (stack.is(Items.TRIDENT)) {
+            return HandClipPlayer.Kind.TRIDENT;
+        }
+        if (stack.is(Items.MACE)) {
+            return HandClipPlayer.Kind.MACE;
+        }
+        if (stack.is(Items.SHEARS)) {
+            return HandClipPlayer.Kind.SHEARS;
+        }
+        if (stack.is(Items.FLINT_AND_STEEL)) {
+            return HandClipPlayer.Kind.FLINT;
+        }
+        if (stack.is(Items.FISHING_ROD)) {
+            return HandClipPlayer.Kind.ROD;
+        }
+        if (stack.is(Items.EGG) || stack.is(Items.SNOWBALL) || stack.is(Items.ENDER_PEARL)
+            || stack.is(Items.ENDER_EYE) || stack.is(Items.EXPERIENCE_BOTTLE) || stack.is(Items.SPLASH_POTION)
+            || stack.is(Items.LINGERING_POTION) || stack.is(Items.WIND_CHARGE)) {
+            return HandClipPlayer.Kind.THROWN;
+        }
         return HandClipPlayer.Kind.OTHER;
     }
 
@@ -444,11 +583,12 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         for (int i = 0; i < HandClipRig.ARM_VALUES; i++) {
             clipBones[i] = shown[at + i] * strength;
         }
-        float equip = draw.equipProgress();
-        ClipFile.Clip lower = equip > 0 ? clipSet.value().get().clip("hand_out") : null;
-        if (lower != null) {
-            java.util.Arrays.fill(equipBones, 0);
-            HandClipPlayer.fill(equipBones, lower, equip * lower.length(), false);
+        java.util.Arrays.fill(equipBones, 0);
+        HandClipSet clips = clipSet.value().get();
+        String rise = kindOf(draw.stack()) == HandClipPlayer.Kind.SPEAR && clips.clip("hand_in_spear") != null
+            ? "hand_in_spear" : "hand_in";
+        if (clipEquip.pose(System.nanoTime() / 1.0e9, right ? 0 : 1, draw.equipProgress(), clips, rise,
+            clipSpeed.get(), equipBones)) {
             for (int i = 0; i < HandClipRig.ARM_VALUES; i++) {
                 clipBones[i] += equipBones[at + i];
             }
@@ -492,6 +632,15 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     }
 
     private boolean keyPressed(int code) {
+        if (clipsViewModel() && firstPerson(Minecraft.getInstance())) {
+            if (clipInspectKey.isBound() && code == clipInspectKey.get()) {
+                clipInspecting = !clipInspecting;
+            }
+            if (clipCycleKey.isBound() && code == clipCycleKey.get()) {
+                HandClipSet.Choice[] sets = HandClipSet.Choice.values();
+                clipSet.set(sets[(clipSet.value().ordinal() + 1) % sets.length]);
+            }
+        }
         if (swapKey.isBound() && code == swapKey.get()) {
             Minecraft minecraft = Minecraft.getInstance();
             if (firstPerson(minecraft)) {
