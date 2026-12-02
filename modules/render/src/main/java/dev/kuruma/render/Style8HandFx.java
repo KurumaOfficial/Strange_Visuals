@@ -16,6 +16,7 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -29,6 +30,11 @@ import org.lwjgl.system.MemoryStack;
  *
  * <p>{@link #beforeHand} runs just before vanilla clears the depth buffer for the hand, {@link
  * #afterHand} once the hand is drawn.
+ *
+ * <p>The outline's fragment shader takes up to 128 samples at every pixel, far from the hand too, where they are all
+ * zero. Before it runs, four small passes find the pixels it cannot change (none of the hand or its trail within the
+ * furthest sample) and the outline pass is not run on them (ADR-0390); the pixels it is not run on get, from the pass
+ * before, exactly what it would have written there.
  */
 public final class Style8HandFx {
 
@@ -73,8 +79,43 @@ public final class Style8HandFx {
     /** The trail's colour is the outline's with the hue moved on this many degrees. */
     static final float TRAIL_HUE_SHIFT = 30.0f;
 
-    private static final RenderPipeline TRAIL = pipeline("style8_hand_trail", 3);
-    private static final RenderPipeline OUTLINE = pipeline("style8_hand_outline", 2);
+    /** The block mask is one pixel to 8 x 8 of the screen. */
+    static final int BLOCK = 8;
+    /** The most blocks the mask is widened by; an outline that reaches further is drawn without culling. */
+    static final int MAX_CULL_BLOCKS = 16;
+    private static final int GROW_UNIFORM_SIZE = 16;
+
+    private static final RenderPipeline TRAIL = pipeline("style8_hand_trail", 3, true);
+    private static final RenderPipeline OUTLINE = pipeline("style8_hand_outline", 2, true);
+    private static final RenderPipeline CULL_REDUCE = pipeline("style8_hand_cull_reduce", 1, false);
+    private static final RenderPipeline CULL_GROW = pipeline("style8_hand_cull_grow", 1, true);
+    /** Writes the culling depth (0 where nothing is near, 1 where something is) and the scene as colour. */
+    private static final RenderPipeline CULL_DEPTH = RenderPipeline.builder()
+        .withLocation(GuiPipelines.id("pipeline/style8_hand_cull_depth"))
+        .withVertexShader(GuiPipelines.id("core/style8_screen"))
+        .withFragmentShader(GuiPipelines.id("core/style8_hand_cull_depth"))
+        .withDepthWrite(true)
+        .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+        .withCull(false)
+        .withoutBlend()
+        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withSampler("Sampler0")
+        .withSampler("Sampler1")
+        .build();
+    /** The outline pass for the pixels the culling depth lets through: strictly nearer than the depth it is tested against. */
+    private static final RenderPipeline OUTLINE_CULLED = RenderPipeline.builder()
+        .withLocation(GuiPipelines.id("pipeline/style8_hand_outline_culled"))
+        .withVertexShader(GuiPipelines.id("core/style8_screen_depth"))
+        .withFragmentShader(GuiPipelines.id("core/style8_hand_outline"))
+        .withDepthWrite(false)
+        .withDepthTestFunction(DepthTestFunction.LESS_DEPTH_TEST)
+        .withCull(false)
+        .withoutBlend()
+        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withUniform("Uniforms", UniformType.UNIFORM_BUFFER)
+        .withSampler("Sampler0")
+        .withSampler("Sampler1")
+        .build();
 
     /** The four screen-sized targets and the two uniform blocks, made together and dropped together. */
     private static final class Buffers {
@@ -89,6 +130,11 @@ public final class Style8HandFx {
         TextureTarget trailLast;
         final GpuBuffer trailBlock;
         final GpuBuffer outlineBlock;
+        /** The block mask (one pixel to 8 x 8 of the screen) and its widened copy, and the widening's two uniform blocks. */
+        final TextureTarget maskA;
+        final TextureTarget maskB;
+        final GpuBuffer growAcross;
+        final GpuBuffer growDown;
 
         Buffers(int width, int height) {
             this.width = width;
@@ -102,6 +148,12 @@ public final class Style8HandFx {
             encoder.clearColorTexture(trailLast.getColorTexture(), 0);
             trailBlock = block("trail", TRAIL_UNIFORM_SIZE);
             outlineBlock = block("outline", OUTLINE_UNIFORM_SIZE);
+            int maskWidth = (width + BLOCK - 1) / BLOCK;
+            int maskHeight = (height + BLOCK - 1) / BLOCK;
+            maskA = new TextureTarget("kuruma style 8 hand mask a", maskWidth, maskHeight, false);
+            maskB = new TextureTarget("kuruma style 8 hand mask b", maskWidth, maskHeight, false);
+            growAcross = block("grow across", GROW_UNIFORM_SIZE);
+            growDown = block("grow down", GROW_UNIFORM_SIZE);
         }
 
         private static GpuBuffer block(String what, int size) {
@@ -116,11 +168,13 @@ public final class Style8HandFx {
         }
 
         void drop() {
-            for (TextureTarget target : List.of(worldDepth, handFrame, trailNow, trailLast)) {
+            for (TextureTarget target : List.of(worldDepth, handFrame, trailNow, trailLast, maskA, maskB)) {
                 target.destroyBuffers();
             }
             trailBlock.close();
             outlineBlock.close();
+            growAcross.close();
+            growDown.close();
         }
     }
 
@@ -133,7 +187,7 @@ public final class Style8HandFx {
     }
 
     /** A full-screen pass over {@code samplers} sampler inputs, named Sampler0 and on, and the block "Uniforms". */
-    private static RenderPipeline pipeline(String shader, int samplers) {
+    private static RenderPipeline pipeline(String shader, int samplers, boolean uniforms) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(GuiPipelines.id("pipeline/" + shader))
             .withVertexShader(GuiPipelines.id("core/style8_screen"))
@@ -142,8 +196,10 @@ public final class Style8HandFx {
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withCull(false)
             .withoutBlend()
-            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-            .withUniform("Uniforms", UniformType.UNIFORM_BUFFER);
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
+        if (uniforms) {
+            builder.withUniform("Uniforms", UniformType.UNIFORM_BUFFER);
+        }
         for (int unit = 0; unit < samplers; unit++) {
             builder.withSampler("Sampler" + unit);
         }
@@ -215,9 +271,85 @@ public final class Style8HandFx {
             builder.putVec4(0.0f, 0.0f, 0.0f, 0.0f);
             builder.putVec4(0.0f, 0.0f, 0.0f, 0.0f);
         });
-        pass(encoder, "outline", main.getColorTextureView(), OUTLINE, b.outlineBlock, linear,
-            b.handFrame.getColorTextureView(), b.trailNow.getColorTextureView());
+        int blocks = cullBlocks(look.outline(), strength);
+        if (blocks >= 0) {
+            cull(encoder, b, main.getColorTextureView(), blocks);
+            try (RenderPass pass = encoder.createRenderPass(() -> "kuruma style 8 hand outline", main.getColorTextureView(),
+                OptionalInt.empty(), b.worldDepth.getDepthTextureView(), OptionalDouble.empty())) {
+                pass.setPipeline(OUTLINE_CULLED);
+                pass.bindTexture("Sampler0", b.handFrame.getColorTextureView(), linear);
+                pass.bindTexture("Sampler1", b.trailNow.getColorTextureView(), linear);
+                pass.setUniform("Uniforms", b.outlineBlock);
+                pass.draw(0, 3);
+            }
+        } else {
+            pass(encoder, "outline", main.getColorTextureView(), OUTLINE, b.outlineBlock, linear,
+                b.handFrame.getColorTextureView(), b.trailNow.getColorTextureView());
+        }
         b.swapTrails();
+    }
+
+    /**
+     * The furthest, in pixels, that the outline shader samples the hand's silhouette from a pixel for this look and
+     * strength: the largest ring radius or field reach it uses (the field's jitter is up to 12 %, the aura's reach is 1.6
+     * times, the energy ring is 1.2 times the width; the spiral's points are up to 1.0003 from its centre).
+     */
+    static float sampleReach(Outline outline, float strength) {
+        float width = 1.4f + strength * 1.1f;
+        float far = 10.0f + strength * 14.0f;
+        float reach = switch (outline) {
+            case NONE -> 0.0f;
+            case LINE -> width;
+            case GLOW -> Math.max(width, 1.12f * far);
+            case AURA -> Math.max(width, 1.12f * 1.6f * far);
+            case ENERGY -> Math.max(1.2f * width, 1.12f * far);
+        };
+        return reach * 1.001f;
+    }
+
+    /**
+     * How many blocks of the mask the hand's silhouette is widened by so that a pixel outside the widened mask has no
+     * silhouette within the outline's reach (the reach, one pixel for the linear sample's footprint, rounded up to
+     * blocks, and one block more); {@code -1} when that is more than {@link #MAX_CULL_BLOCKS}: no culling then.
+     */
+    static int cullBlocks(Outline outline, float strength) {
+        float reach = sampleReach(outline, strength);
+        if (!(reach >= 0.0f) || reach > MAX_CULL_BLOCKS * BLOCK) {
+            return -1;
+        }
+        int blocks = (int) Math.ceil((reach + 1.0f) / BLOCK) + 1;
+        return blocks <= MAX_CULL_BLOCKS ? blocks : -1;
+    }
+
+    /**
+     * The four passes that decide where the outline is drawn: the block mask, widened along x and along y by
+     * {@code blocks}, and the depth and scene written over the whole screen. After them the outline pass draws only
+     * where the depth is 1.
+     */
+    private static void cull(CommandEncoder encoder, Buffers b, GpuTextureView main, int blocks) {
+        GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        pass(encoder, "mask", b.maskA.getColorTextureView(), CULL_REDUCE, null, nearest, b.trailNow.getColorTextureView());
+        writeGrow(encoder, b.growAcross, blocks, 1.0f, 0.0f);
+        pass(encoder, "mask across", b.maskB.getColorTextureView(), CULL_GROW, b.growAcross, nearest,
+            b.maskA.getColorTextureView());
+        writeGrow(encoder, b.growDown, blocks, 0.0f, 1.0f);
+        pass(encoder, "mask down", b.maskA.getColorTextureView(), CULL_GROW, b.growDown, nearest,
+            b.maskB.getColorTextureView());
+        try (RenderPass pass = encoder.createRenderPass(() -> "kuruma style 8 hand cull depth", main, OptionalInt.empty(),
+            b.worldDepth.getDepthTextureView(), OptionalDouble.of(1.0))) {
+            pass.setPipeline(CULL_DEPTH);
+            pass.bindTexture("Sampler0", b.maskA.getColorTextureView(), nearest);
+            pass.bindTexture("Sampler1", b.handFrame.getColorTextureView(), nearest);
+            pass.draw(0, 3);
+        }
+    }
+
+    private static void writeGrow(CommandEncoder encoder, GpuBuffer block, int blocks, float stepX, float stepY) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            Std140Builder builder = Std140Builder.onStack(stack, GROW_UNIFORM_SIZE);
+            builder.putVec4(blocks, stepX, stepY, 0.0f);
+            encoder.writeToBuffer(block.slice(), builder.get());
+        }
     }
 
     /** Copies a whole screen-sized texture. */
@@ -243,7 +375,9 @@ public final class Style8HandFx {
             for (int unit = 0; unit < inputs.length; unit++) {
                 pass.bindTexture("Sampler" + unit, inputs[unit], sampler);
             }
-            pass.setUniform("Uniforms", block);
+            if (block != null) {
+                pass.setUniform("Uniforms", block);
+            }
             pass.draw(0, 3);
         }
     }

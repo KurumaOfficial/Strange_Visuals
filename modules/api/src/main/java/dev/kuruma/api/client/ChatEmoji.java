@@ -21,14 +21,26 @@ public interface ChatEmoji {
     /** How many GUI units the chat input is made shorter by, for the palette's button at its end. */
     int inputReserve();
 
-    /** Draws the palette's button and, while it is open, the palette, on a {@code width} by {@code height} chat screen. */
-    void draw(GuiGraphics graphics, int mouseX, int mouseY, int width, int height);
+    /**
+     * Draws the palette's button and, while it is open, the palette, and the hint that lists the names matching a code being
+     * typed in {@code input}, on a {@code width} by {@code height} chat screen.
+     */
+    void draw(GuiGraphics graphics, int mouseX, int mouseY, int width, int height, EditBox input);
 
     /** A press on the chat screen; returns whether the button or the palette took it. */
     boolean click(double mouseX, double mouseY, int button, int width, int height, EditBox input);
 
-    /** A key on the chat screen ({@code control} held or not); returns whether the palette took it. */
-    boolean key(int key, boolean control);
+    /**
+     * A key on the chat screen ({@code control} held or not); returns whether the palette or the hint took it. While the
+     * hint is shown, Up and Down move in it, Tab and Enter put the chosen name into {@code input}, Escape hides it.
+     */
+    boolean key(int key, boolean control, EditBox input);
+
+    /**
+     * The text or the cursor of the chat input may have changed (a character, a key, a click): the hint searches the names
+     * again when they did. Called by events, never by the frame.
+     */
+    void edited(EditBox input);
 
     /** The wheel over the chat screen; returns whether the palette took it. */
     boolean scroll(double mouseX, double mouseY, double amount, int width, int height);

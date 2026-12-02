@@ -41,11 +41,29 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void kuruma$translatorKey(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
-        if (dev.kuruma.hooks.ChatEmojis.key(event.key(), event.hasControlDown())
+        if (dev.kuruma.hooks.ChatEmojis.key(event.key(), event.hasControlDown(), input)
             || RuntimeBridge.translatorKey(event.key(), event.hasControlDown())
             || input.getValue().isEmpty() && RuntimeBridge.hudKey(event.key(), event.hasControlDown(), event.hasShiftDown())) {
             callbackInfo.setReturnValue(true);
         }
+    }
+
+    /** The text changed: the emoji hint searches the names again. */
+    @Inject(method = "onEdited", at = @At("TAIL"))
+    private void kuruma$emojiEdited(String text, CallbackInfo callbackInfo) {
+        dev.kuruma.hooks.ChatEmojis.edited(input);
+    }
+
+    /** A key may have moved the cursor without changing the text. */
+    @Inject(method = "keyPressed", at = @At("RETURN"))
+    private void kuruma$emojiCursorKey(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
+        dev.kuruma.hooks.ChatEmojis.edited(input);
+    }
+
+    /** A click may have moved the cursor without changing the text. */
+    @Inject(method = "mouseClicked", at = @At("RETURN"))
+    private void kuruma$emojiCursorClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
+        dev.kuruma.hooks.ChatEmojis.edited(input);
     }
 
     @ModifyVariable(method = "handleChatInput", at = @At("HEAD"), argsOnly = true)
@@ -126,7 +144,7 @@ public abstract class ChatScreenMixin {
     private void kuruma$translatorBar(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
         RuntimeBridge.translatorBar(graphics, mouseX, mouseY, graphics.guiWidth(), graphics.guiHeight(), input.getValue());
-        dev.kuruma.hooks.ChatEmojis.draw(graphics, mouseX, mouseY, graphics.guiWidth(), graphics.guiHeight());
+        dev.kuruma.hooks.ChatEmojis.draw(graphics, mouseX, mouseY, graphics.guiWidth(), graphics.guiHeight(), input);
     }
 
     @Inject(method = "render", at = @At("RETURN"))

@@ -1097,6 +1097,8 @@
   "setting.emoji.key.desc": "Held with Ctrl in the chat, opens and closes the emoji palette",
   "setting.emoji.button.name": "Palette button",
   "setting.emoji.button.desc": "A button at the end of the chat line opens the emoji palette",
+  "setting.emoji.suggest.name": "Hint while typing",
+  "setting.emoji.suggest.desc": "Typing a colon and a letter lists the emoji names that match; Up and Down choose, Tab or Enter fill in the code, Esc hides the list",
   "setting.emoji.characters.name": "Emoji characters",
   "setting.emoji.characters.desc": "Also show the emoji that players send as characters as pictures; only the display changes",
   "setting.emoji.recent.name": "Recent emoji",

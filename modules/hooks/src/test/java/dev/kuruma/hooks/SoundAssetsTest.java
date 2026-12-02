@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The sixth style's recordings (ADR-0315 to ADR-0318): every file is the reference's, byte for byte; every event of
+ * The sixth style's recordings (ADR-0315 to ADR-0318) and the eighth style's opening sound (ADR-0391): every file is the reference's, byte for byte; every event of
  * {@code sounds.json} points at a file that exists; every event the code names is in {@code sounds.json}.
  */
 final class SoundAssetsTest {
@@ -27,13 +27,14 @@ final class SoundAssetsTest {
     private static final Path ASSETS = Path.of("src", "main", "resources", "assets", "kuruma");
     private static final Path WAVS = Path.of("..", "core", "src", "main", "resources", "assets", "kuruma", "wav");
 
-    /** File and the SHA-256 of the reference's bytes: the kill scenes' and the weather's Ogg files. */
+    /** File and the SHA-256 of the reference's bytes: the kill scenes', the weather's and the server list's Ogg files. */
     private static final String[] OGG = {
         "kill/prison_close.ogg", "c25365c6109744a5fb57d1e3a8b3597a1162b6e6d9c01ad9fcf846765b863faf",
         "kill/prison_open.ogg", "654e0483d65e6e6bcb71d14a5b8139dc4ef71b7f42baad084253fd972946a3f5",
         "kill/sever.ogg", "8b0a85e629ceb3e6505eefb2b57108b596f6da2ffeee7bb1980961e8aaf17e9c",
         "kill/shahed_left.ogg", "d5f2d3ccea5436af87eac62a377045170ee38fcd49caffbf5c8f1a3691010b61",
         "kill/shahed_right.ogg", "6d99149284c175ae023cf55cedb27361bddb18c14d38d8e1ecaee6a029b819e7",
+        "style8/open.ogg", "93c3c7395dae86fe2ab99cf473da94098527501226e22562f8ceed84e6b3fcc8",
         "weather/autumn.ogg", "da31cdf1868a05d227853b5f7a1541b6ced529e547c2b4a49562804d1c7d6d81",
         "weather/bell.ogg", "a66a90664d2f3c0fea97693ca95ee7e3ec9404fe5843c29e14e1428cbca4e8e7",
         "weather/blizzard.ogg", "546a4db862d632fe8737f8ad274088a5a4a14be9ed50bba5120e6ed35bd49707",
@@ -105,6 +106,12 @@ final class SoundAssetsTest {
                 assertTrue(Files.size(file) > 0, event + " has no file " + file);
             }
         }
+    }
+
+    @Test
+    void theServerListOpeningSoundIsAShortFileOfTheClientsNamespace() throws IOException {
+        JsonElement entry = table().getAsJsonObject("style8/open").getAsJsonArray("sounds").get(0);
+        assertEquals("kuruma:style8/open", entry.getAsString());
     }
 
     @Test

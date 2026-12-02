@@ -44,6 +44,7 @@ final class FeatureLangCoverageTest {
         List<String> missing = new ArrayList<>();
         for (Feature feature : features) {
             need(missing, feature.nameKey(), english, russian);
+            need(missing, feature.descriptionKey(), english, russian);
             for (Setting<?> setting : feature.settingList()) {
                 check(missing, setting, english, russian);
             }
@@ -53,6 +54,7 @@ final class FeatureLangCoverageTest {
 
     private static void check(List<String> missing, Setting<?> setting, Set<String> english, Set<String> russian) {
         need(missing, setting.nameKey(), english, russian);
+        need(missing, setting.descriptionKey(), english, russian);
         if (setting instanceof EnumSetting<?> choice) {
             for (Enum<?> option : choice.options()) {
                 need(missing, optionKey(setting.nameKey(), option.name()), english, russian);

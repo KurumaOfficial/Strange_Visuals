@@ -431,5 +431,10 @@
     "sounds": [
       "kuruma:style9/whatsapp"
     ]
+  },
+  "style8/open": {
+    "sounds": [
+      "kuruma:style8/open"
+    ]
   }
 }
