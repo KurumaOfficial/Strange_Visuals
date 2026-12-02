@@ -1,7 +1,14 @@
 package dev.kuruma.features.visuals;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import dev.kuruma.api.client.LatePasses;
+import dev.kuruma.api.client.OverrideSlots;
+import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.ModelForms;
+import dev.kuruma.render.ShahedVolume;
+import dev.kuruma.render.frame.NoiseAtlas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -11,13 +18,20 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The kill effects that are whole scenes standing where the target died (ADR-0270, ADR-0271): the prison (a gate
  * with an eye, ribbons, a cube that falls, cracks the ground and turns to stone) and the drone (it dives, hits, and
  * leaves soot, a crater and thrown soil). Each has its own shaders, its own model and a few seconds of scenario; both
  * are lit by the time of day and lie on the ground's real height. At most {@value #LIMIT} at once. Render thread.
+ *
+ * <p>The drone's blast is a volume (ADR-0374, ADR-0375): while a drone scene stands, a pass in the late stage of the frame
+ * marches it and the noise atlas is held; with no drone scene neither exists, no depth is leased (the pass reads the world's
+ * depth where it stands) and nothing runs. Without the pass (screen shaders left out, or a failure) the blast is particles.
  */
 final class KillSceneEffect {
 
@@ -34,15 +48,69 @@ final class KillSceneEffect {
     private static final int PRISON_BYTES = 240;
     private static final int SHAHED_BYTES = 960;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/kill-scenes");
+
     private final Scene[] scenes = new Scene[LIMIT];
     private final EffectSounds sounds;
     private final Matrix4f world = new Matrix4f();
+    private final Matrix4f viewProjection = new Matrix4f();
+    private final Vector3d camera = new Vector3d();
+    private final WorldRender.DepthEffect volumePass = this::drawVolumes;
+    private LatePasses late;
+    private WorldProjection projection;
+    private Overrides overrides;
+    private NoiseAtlas.Lease noise;
+    private ShahedVolume volume;
+    private boolean volumeFailed;
     private DroneShape.Model droneModel;
     private ClientLevel level;
     private int next;
 
     KillSceneEffect(EffectSounds sounds) {
         this.sounds = sounds;
+    }
+
+    /** The services the blast's pass needs; without them the blast is particles. */
+    void bind(LatePasses latePasses, WorldProjection worldProjection, Overrides limits) {
+        late = latePasses;
+        projection = worldProjection;
+        overrides = limits;
+        volumeFailed = false;
+    }
+
+    void unbind() {
+        clear();
+        late = null;
+        projection = null;
+        overrides = null;
+    }
+
+    /** Whether a blast that starts now is drawn as a volume: the pass can run, and nothing has broken it. */
+    private boolean volumeUsable() {
+        return late != null && projection != null && !volumeFailed
+            && (overrides == null || !OverrideSlots.EffectLimits.of(overrides).skipScreenFilters());
+    }
+
+    /** Holds the pass and the noise while a drone scene stands, and lets both go when none does. */
+    private void syncVolume() {
+        boolean wanted = false;
+        for (Scene scene : scenes) {
+            wanted |= scene != null && scene.blast != null;
+        }
+        if (wanted && noise == null && late != null) {
+            noise = NoiseAtlas.request();
+            late.add(LatePasses.Stage.LAYERS, volumePass);
+        } else if (!wanted && noise != null) {
+            if (late != null) {
+                late.remove(volumePass);
+            }
+            noise.close();
+            noise = null;
+            if (volume != null) {
+                volume.close();
+                volume = null;
+            }
+        }
     }
 
     boolean isEmpty() {
@@ -60,6 +128,7 @@ final class KillSceneEffect {
         }
         level = null;
         next = 0;
+        syncVolume();
     }
 
     private void close(int slot) {
@@ -106,6 +175,8 @@ final class KillSceneEffect {
                     droneModel = DroneShape.body();
                 }
                 scene.shahed = new ShahedRig(seed, towardsX, towardsZ, droneModel);
+                scene.blast = new ShahedBlast(seed);
+                scene.volumetric = volumeUsable();
                 float[] body = droneModel.vertices();
                 scene.body = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, body, body.length / ModelForms.DRONE_FLOATS),
                     body.length / ModelForms.DRONE_FLOATS);
@@ -125,6 +196,7 @@ final class KillSceneEffect {
         close(next);
         scenes[next] = scene;
         next = (next + 1) % LIMIT;
+        syncVolume();
     }
 
     /** Ends the scenes that have run their course and plays the sounds and sparks of their great moments. */
@@ -142,6 +214,7 @@ final class KillSceneEffect {
             float t = scene.seconds(now);
             if (t >= scene.duration()) {
                 close(i);
+                syncVolume();
                 continue;
             }
             boolean files = sounds.files();
@@ -183,15 +256,69 @@ final class KillSceneEffect {
                         sounds.play(level, scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS,
                             4.0f, 0.8f);
                     }
-                    level.addParticle(ParticleTypes.EXPLOSION_EMITTER, scene.x, scene.y + 0.6, scene.z, 0.0, 0.0, 0.0);
-                    java.util.Random random = new java.util.Random();
-                    for (int k = 0; k < 26; k++) {
-                        double a = random.nextDouble() * Math.PI * 2.0;
-                        double s = 0.05 + random.nextDouble() * 0.3;
-                        level.addParticle(k % 3 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, scene.x, scene.y + 0.5, scene.z,
-                            Math.cos(a) * s, 0.1 + random.nextDouble() * 0.25, Math.sin(a) * s);
+                    // The volume is the blast; particles only stand in for it when the volume cannot be drawn.
+                    if (!volumeUsable()) {
+                        scene.volumetric = false;
+                        sparks(scene);
                     }
                 }
+            }
+        }
+    }
+
+    /** The blast as particles: the stand-in used when the volume cannot be drawn. */
+    private void sparks(Scene scene) {
+        level.addParticle(ParticleTypes.EXPLOSION_EMITTER, scene.x, scene.y + 0.6, scene.z, 0.0, 0.0, 0.0);
+        java.util.Random random = new java.util.Random();
+        for (int k = 0; k < 26; k++) {
+            double a = random.nextDouble() * Math.PI * 2.0;
+            double s = 0.05 + random.nextDouble() * 0.3;
+            level.addParticle(k % 3 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, scene.x, scene.y + 0.5, scene.z,
+                Math.cos(a) * s, 0.1 + random.nextDouble() * 0.25, Math.sin(a) * s);
+        }
+    }
+
+    /**
+     * The late-stage pass: each drone scene's blast, marched and brought onto the main target. The world's depth is the
+     * target's own at this point, so no copy of it is taken.
+     */
+    private void drawVolumes(RenderTarget target, float far, float yaw, float pitch) {
+        if (volumeFailed || level == null || projection == null || !projection.lastFrame(viewProjection, camera)) {
+            return;
+        }
+        long now = System.nanoTime();
+        for (Scene scene : scenes) {
+            if (scene == null || scene.blast == null) {
+                continue;
+            }
+            float tau = scene.seconds(now) - ShahedRig.HIT;
+            if (!scene.volumetric || !ShahedBlast.running(tau)) {
+                continue;
+            }
+            ShahedBlast blast = scene.blast;
+            blast.update(tau);
+            ShahedVolume.Params p = blast.params;
+            p.cameraX = (float) (camera.x - scene.x);
+            p.cameraY = (float) (camera.y - scene.y);
+            p.cameraZ = (float) (camera.z - scene.z);
+            p.ambient = scene.light.ambient;
+            p.lightX = scene.light.direction.x;
+            p.lightY = scene.light.direction.y;
+            p.lightZ = scene.light.direction.z;
+            try {
+                if (volume == null) {
+                    volume = new ShahedVolume();
+                }
+                volume.draw(target, viewProjection, (float) (scene.x - camera.x), (float) (scene.y - camera.y),
+                    (float) (scene.z - camera.z), p);
+            } catch (RuntimeException failure) {
+                volumeFailed = true;
+                LOGGER.warn("The drone blast volume failed; later blasts are particles", failure);
+                if (volume != null) {
+                    volume.close();
+                    volume = null;
+                }
+                return;
             }
         }
     }
@@ -304,6 +431,10 @@ final class KillSceneEffect {
         final SceneLight light = new SceneLight();
         PrisonRig prison;
         ShahedRig shahed;
+        /** The drone's blast numbers; null for the prison. */
+        ShahedBlast blast;
+        /** Whether the blast was started as a volume (not as the particles that stand in for it). */
+        boolean volumetric;
         ModelForms.Mesh ground;
         ModelForms.Mesh body;
         ModelForms.Mesh prop;

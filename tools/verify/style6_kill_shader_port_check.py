@@ -9,10 +9,17 @@ channel of every pixel must be identical. The reference shaders are written for 
 (explicit locations, #include of the game's two uniform blocks); the includes are replaced by the
 same two blocks the client's files spell out. The client's own pairs must also link as written.
 
-    python3 tools/verify/style6_kill_shader_port_check.py REFERENCE_SHADER_DIR CLIENT_SHADER_DIR
+    python3 tools/verify/style6_kill_shader_port_check.py REFERENCE_SHADER_DIR CLIENT_SHADER_DIR [NOISE_ATLAS BLAST_DIR]
 
 REFERENCE_SHADER_DIR is the snapshot's assets/pulse/shaders/core, CLIENT_SHADER_DIR the client's
 assets/kuruma/shaders/core. Prints one line per case and ALL IDENTICAL, or the first difference.
+
+With NOISE_ATLAS (the game's noise atlas, raw RGBA, written by NoiseVolumeTest when KURUMA_NOISE_DUMP names a file) and
+BLAST_DIR (the blast's blocks, written by ShahedBlastTest when KURUMA_BLAST_DUMP names a directory) it also checks the
+drone's blast volume (ADR-0374): the two screen passes `kill_shahed_fire` and `kill_shahed_up`. Those are not
+bit-identical by nature: the reference's depth is reversed and the client's is the game's ordinary one, so the two sides get
+depth images and inverse matrices of their own convention (shahed_volume_lib.py) and the results agree to float rounding. A case passes when no channel of
+the up pass on the same volume differs by more than 1/255 or the whole chain by more than 2/255 (the volume, which\nis not clamped and whose flash values go several times above 1, is held to 3/255); the number of chain pixels off by more than\n1/255 is reported.
 """
 import math
 import struct
@@ -583,7 +590,58 @@ print("-- drone: scorch and crater on the ground")
 scene_check("drone ground", "kill_shahed", "style6_kill_shahed", GROUND_ATTRIBUTES, ground_vertices,
             shahed_ground_blocks, define="GROUND_FORMAT", block_name="ShahedParams")
 
+# ---- the blast volume (ADR-0374): reversed depth against the ordinary one ------------------------------------------
+if len(sys.argv) >= 5:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import shahed_volume_lib as vol
+
+    print("-- blast volume: fire pass, up pass and the chain, reversed depth against ordinary depth")
+    LIMITS = {"fire": 3.0 / 255.0, "up": 1.0 / 255.0, "chain": 2.0 / 255.0}
+    off_pixels = 0
+    total_pixels = 0
+    noise = vol.noise_texture(CTX, sys.argv[3])
+    programs = vol.programs(CTX, REFERENCE, CLIENT)
+    worst = {"fire": 0.0, "up": 0.0, "chain": 0.0}
+    cases = 0
+    for camera, (position, target) in (("near", ((2.8, 1.62, -4.6), (0.0, 2.5, 0.0))), ("mid", ((6.0, 1.62, -9.0), (0.0, 3.0, 0.0))),
+                                       ("far", ((13.0, 2.0, -15.0), (0.0, 4.0, 0.0)))):
+        frame = vol.Frame(320, 180, position, target)
+        depth_ref = vol.depth_texture(CTX, frame.depth_reversed)
+        depth_new = vol.depth_texture(CTX, frame.depth)
+        for seed in ("031", "077"):
+            for moment in ("0003", "0012", "0030", "0070", "0120", "0200", "0300", "0400", "0480"):
+                template = vol.load_block(f"{sys.argv[4]}/blast_{seed}_{moment}.bin")
+                label = f"blast {camera} seed={seed} tau={int(moment) / 100:g}"
+                for scale in (2,):
+                    low = (-(-frame.width // scale), -(-frame.height // scale))
+                    vr, _ = vol.fire_pass(CTX, programs["ref_fire"], depth_ref, noise, vol.fire_block(template, frame, True, scale), low)
+                    vc, _ = vol.fire_pass(CTX, programs["fire"], depth_new, noise, vol.fire_block(template, frame, False, scale), low)
+                    fire_diff = float(np.abs(vr - vc).max())
+                    # the up pass of each side on one and the same volume (the client's)
+                    ur = vol.up_pass(CTX, programs["ref_up"], depth_ref, vc, vol.up_block(frame, True, scale),
+                                     (frame.width, frame.height), frame.colour)
+                    uc = vol.up_pass(CTX, programs["up"], depth_new, vc, vol.up_block(frame, False, scale),
+                                     (frame.width, frame.height), frame.colour)
+                    up_diff = float(np.abs(ur - uc).max())
+                    _, ir = vol.chain(CTX, programs, "ref", frame, template, noise, scale)
+                    _, ic = vol.chain(CTX, programs, "client", frame, template, noise, scale)
+                    chain_diff = float(np.abs(ir - ic).max())
+                    off_pixels += int((np.abs(ir - ic).max(axis=-1) > 1.0 / 255.0).sum())
+                    total_pixels += ir.shape[0] * ir.shape[1]
+                CASES.append(label)
+                cases += 1
+                for key, value in (("fire", fire_diff), ("up", up_diff), ("chain", chain_diff)):
+                    worst[key] = max(worst[key], value)
+                if fire_diff > LIMITS["fire"] or up_diff > LIMITS["up"] or chain_diff > LIMITS["chain"]:
+                    FAILURES.append(label)
+                    print(f"{label}: DIFFERENT, volume {fire_diff:.5f}, up {up_diff:.5f}, chain {chain_diff:.5f}")
+        depth_ref.release()
+        depth_new.release()
+    print(f"blast volume: {cases} cases; largest channel difference: volume {worst['fire']:.5f} ({worst['fire'] * 255:.2f} of 255), "
+          f"up {worst['up']:.5f} ({worst['up'] * 255:.2f}), chain {worst['chain']:.5f} ({worst['chain'] * 255:.2f}); "
+          f"chain pixels off by more than 1/255: {off_pixels} of {total_pixels}")
+
 if FAILURES:
     print(f"{len(FAILURES)} of {len(CASES)} DIFFERENT")
     sys.exit(1)
-print(f"{len(CASES)} cases, ALL IDENTICAL")
+print(f"{len(CASES)} cases, ALL IDENTICAL" + (" (the blast volume within 1/255, see above)" if len(sys.argv) >= 5 else ""))

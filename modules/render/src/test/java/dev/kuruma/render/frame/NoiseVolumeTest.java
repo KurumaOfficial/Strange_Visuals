@@ -93,4 +93,13 @@ class NoiseVolumeTest {
             assertEquals(VOLUME.worley[at(29, 63, z)], atlas[top * 4 + 1], "the top border is the last row");
         }
     }
+
+    /** With KURUMA_NOISE_DUMP set to a file, writes the atlas as raw RGBA bytes for tools/verify/style6_shahed_volume_study.py. */
+    @Test
+    void theAtlasCanBeDumpedForTheOffscreenChecks() throws java.io.IOException {
+        String file = System.getenv("KURUMA_NOISE_DUMP");
+        if (file != null) {
+            java.nio.file.Files.write(java.nio.file.Path.of(file), NoiseAtlas.pack(VOLUME));
+        }
+    }
 }

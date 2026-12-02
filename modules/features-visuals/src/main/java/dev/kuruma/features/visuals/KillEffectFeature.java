@@ -333,6 +333,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         pops = services.require(TotemPops.class);
         overrides = services.require(Overrides.class);
         projection = services.require(dev.kuruma.api.client.WorldProjection.class);
+        scenes.bind(services.require(dev.kuruma.api.client.LatePasses.class), projection, overrides);
         updateShatterModel();
         world.addListener(this);
         attacks.addListener(this);
@@ -362,7 +363,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         spiritEffect.clear();
         style6Death.clear();
         forms.clear();
-        scenes.clear();
+        scenes.unbind();
         soulEffect.clear();
         style4.clear();
         style2Effect.clear();
