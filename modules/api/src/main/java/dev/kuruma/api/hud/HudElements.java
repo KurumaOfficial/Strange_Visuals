@@ -23,8 +23,8 @@ public final class HudElements {
         POTIONS.placedAs("potions_slot_4", 122, 102));
     /**
      * Style 1 and its siblings pin it beside the hotbar and ignore the position; the others draw it where it
-     * is placed, so it starts in the top row after the inventory card (390 + 162) instead of at (0, 0) on the
-     * watermark (ADR-0288).
+     * is placed, so it starts in the top row, left of the inventory card and right of the screen centre, instead of at
+     * (0, 0) on the watermark (ADR-0288).
      */
     public static final HudElementType<ArmorView> ARMOR =
         new HudElementType<>("armor", ArmorView.class, 570, 10);
@@ -38,8 +38,9 @@ public final class HudElements {
         new HudElementType<>("hotkeys", HotKeysView.class, 300, 10);
     public static final HudElementType<CooldownsView> COOLDOWNS =
         new HudElementType<>("cooldowns", CooldownsView.class, 120, 10);
+    /** Right of the centre (480 +- 60), where the greeting, the lag notice and the boss bars are shown (ADR-0304). */
     public static final HudElementType<InventoryView> INVENTORY =
-        new HudElementType<>("inventory", InventoryView.class, 390, 10);
+        new HudElementType<>("inventory", InventoryView.class, 660, 10);
     public static final HudElementType<ConsumableView> CONSUMABLE =
         new HudElementType<>("consumable", ConsumableView.class, 400, 200);
     /** Placed by its renderer at the bottom centre. */

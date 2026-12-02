@@ -28,8 +28,19 @@ class HudDefaultPlacementTest {
         boolean clearOfWatermark = armorLeft >= HudElements.WATERMARK.defaultX() + 200
             || armorTop >= HudElements.WATERMARK.defaultY() + 30;
         assertTrue(clearOfWatermark, "armour at " + armorLeft + "," + armorTop + " overlaps the watermark");
-        // the cards of the top row are left of it: cooldowns, potions, hot keys and the 162 wide inventory card
-        assertTrue(armorLeft >= HudElements.INVENTORY.defaultX() + 162 || armorTop >= 70,
+        // it is 80 wide and ends before the inventory card starts
+        assertTrue(armorLeft + 80 <= HudElements.INVENTORY.defaultX() || armorTop >= 90,
             "armour at " + armorLeft + "," + armorTop + " overlaps the inventory card");
+    }
+
+    /**
+     * The greeting (y=30), the lag notice (y=70) and the boss bars are centred on a 960 wide screen and about
+     * 120 wide, so the 162 wide inventory card must not reach into 420..540 (ADR-0304).
+     */
+    @Test
+    void inventoryLeavesTheTopCentreToTheBanners() {
+        int left = HudElements.INVENTORY.defaultX();
+        assertTrue(left >= 540 || left + 162 <= 420 || HudElements.INVENTORY.defaultY() >= 110,
+            "inventory at " + left + "," + HudElements.INVENTORY.defaultY() + " overlaps the centred banners");
     }
 }
