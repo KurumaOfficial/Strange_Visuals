@@ -285,6 +285,23 @@ public final class GuiPipelines {
         .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
         .build();
 
+    /**
+     * The blurred frame under a card of style 6 (style6_blur, ADR-0382): the cascade's result, the
+     * first level of {@link HudBlur}, cut by the card's rounded box.
+     */
+    public static final RenderPipeline STYLE6_BLUR = RenderPipeline.builder()
+        .withLocation(id("pipeline/style6_blur"))
+        .withVertexShader(id("core/style6_blur"))
+        .withFragmentShader(id("core/style6_blur"))
+        .withSampler("Sampler0")
+        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withCull(false)
+        .withVertexFormat(ShapeFormat.FORMAT, VertexFormat.Mode.QUADS)
+        .build();
+
     private GuiPipelines() {
     }
 

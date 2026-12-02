@@ -70,7 +70,8 @@ abstract class ItemInHandRendererMixin {
                                  float swingProgress, ItemStack stack, float equipProgress, PoseStack pose,
                                  SubmitNodeCollector collector, int light, CallbackInfo callbackInfo) {
         HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
-        if (transform == null || !transform.drawsHands() || player.isScoping() || stack.has(net.minecraft.core.component.DataComponents.MAP_ID)) {
+        if (transform == null || !transform.drawsHands() || player.isScoping()
+            || stack.has(net.minecraft.core.component.DataComponents.MAP_ID) && !transform.drawsMaps()) {
             return;
         }
         HumanoidArm main = transform.renderedMainArm(player.getMainArm());

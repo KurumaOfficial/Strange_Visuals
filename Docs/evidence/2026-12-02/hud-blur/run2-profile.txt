@@ -1,0 +1,36 @@
+# marks (run 2, 1920x1080 llvmpipe)
+11:32:51 joined
+11:33:51 target
+11:33:55 wall
+11:34:07 m_on1
+11:34:30 m_off1
+11:34:55 m_on2
+11:35:19 m_off2
+11:35:44 end
+
+[11:34:03] [Render thread/INFO] (kuruma/profile) 2.2 FPS, 448.72 ms/frame (median 472.80 ms), render thread 1547.1 KB/frame
+[11:34:09] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 30 frames with cards, mean 30482 us, worst 66007 us, 6.2 cards a frame, 5320 bytes allocated a frame
+[11:34:13] [Render thread/INFO] (kuruma/profile) 3.1 FPS, 321.65 ms/frame (median 309.09 ms), render thread 1329.1 KB/frame
+[11:34:19] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 33 frames with cards, mean 27241 us, worst 55582 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:34:23] [Render thread/INFO] (kuruma/profile) 3.1 FPS, 323.07 ms/frame (median 319.47 ms), render thread 1357.7 KB/frame
+[11:34:29] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 28 frames with cards, mean 28385 us, worst 52078 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:34:33] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 365.30 ms/frame (median 357.75 ms), render thread 1483.8 KB/frame
+[11:34:44] [Render thread/INFO] (kuruma/profile) 2.6 FPS, 379.07 ms/frame (median 362.22 ms), render thread 1473.8 KB/frame
+[11:34:54] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 365.47 ms/frame (median 367.06 ms), render thread 1450.4 KB/frame
+[11:34:56] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 1 frames with cards, mean 23112 us, worst 23112 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:35:04] [Render thread/INFO] (kuruma/profile) 2.8 FPS, 358.16 ms/frame (median 354.54 ms), render thread 1492.9 KB/frame
+[11:35:06] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 29 frames with cards, mean 23357 us, worst 43344 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:35:14] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 368.45 ms/frame (median 383.57 ms), render thread 1453.3 KB/frame
+[11:35:16] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 28 frames with cards, mean 20408 us, worst 31563 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:35:24] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 374.16 ms/frame (median 366.96 ms), render thread 1479.4 KB/frame
+[11:35:34] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 376.22 ms/frame (median 375.66 ms), render thread 1544.4 KB/frame
+[11:35:44] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 10 frames with cards, mean 16371 us, worst 26957 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:35:45] [Render thread/INFO] (kuruma/profile) 2.6 FPS, 385.02 ms/frame (median 378.47 ms), render thread 1576.3 KB/frame
+[11:35:54] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 27 frames with cards, mean 15038 us, worst 21685 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:35:55] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 373.38 ms/frame (median 339.17 ms), render thread 1569.2 KB/frame
+[11:36:04] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 30 frames with cards, mean 12704 us, worst 20548 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:36:05] [Render thread/INFO] (kuruma/profile) 3.0 FPS, 334.68 ms/frame (median 336.94 ms), render thread 1458.2 KB/frame
+[11:36:14] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 28 frames with cards, mean 14785 us, worst 22658 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:36:15] [Render thread/INFO] (kuruma/profile) 2.7 FPS, 364.06 ms/frame (median 373.85 ms), render thread 1524.4 KB/frame
+[11:36:24] [Render thread/INFO] (kuruma/profile) gui/hud-blur (cascade, CPU side): 27 frames with cards, mean 14711 us, worst 25057 us, 8.0 cards a frame, 5320 bytes allocated a frame
+[11:36:26] [Render thread/INFO] (kuruma/profile) 2.6 FPS, 384.04 ms/frame (median 372.25 ms), render thread 1603.7 KB/frame

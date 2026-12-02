@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.ParticleKind;
 import dev.kuruma.api.client.WorldProjection;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.TargetHudView;
@@ -42,6 +43,7 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
     };
 
     private final GroupSetting appearance = settings().group("appearance");
+    private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final EnumSetting<Style> style = settings().in(appearance).enumValue("style", Style.class, Style.DEFAULT);
     private final EnumSetting<DisplayMode> displayMode = settings().in(appearance)
         .enumValue("displaymode", DisplayMode.class, DisplayMode.TWO_D);
@@ -95,6 +97,16 @@ public final class TargetHudFeature extends Feature implements TargetHudView {
 
     public TargetHudFeature() {
         super("targethud", FeatureCategory.HUD);
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Blur.install(services);
+    }
+
+    @Override
+    public boolean style6Blur() {
+        return style6Blur.get();
     }
 
     @Override

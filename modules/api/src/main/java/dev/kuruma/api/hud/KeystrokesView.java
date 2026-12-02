@@ -6,7 +6,7 @@ package dev.kuruma.api.hud;
  *
  * <p>The animations run in the frame: call {@link #frame} once per frame before reading the rest.
  */
-public interface KeystrokesView extends HudView {
+public interface KeystrokesView extends HudView, Style6Blurred {
 
     /** The keys shown, each in its place on a grid three cells wide. */
     enum Key {

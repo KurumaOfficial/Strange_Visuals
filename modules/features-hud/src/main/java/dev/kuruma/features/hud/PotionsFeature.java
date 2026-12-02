@@ -4,6 +4,7 @@ import dev.kuruma.api.client.VanillaHud;
 import dev.kuruma.api.client.VanillaHudElement;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.HudIconStyle;
@@ -29,6 +30,7 @@ public final class PotionsFeature extends Feature implements PotionsView {
     private static final int ENDING_TICKS = 120;
 
     private final GroupSetting header = settings().when(() -> layout() != Arrangement.SEPARATE).group("header");
+    private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
     private final BooleanSetting roman = settings().bool("romannumerals", false);
@@ -77,12 +79,18 @@ public final class PotionsFeature extends Feature implements PotionsView {
 
     @Override
     public void onInstalled(ServiceRegistry services) {
+        style6Blur.install(services);
         style6Scale.install(services);
     }
 
     @Override
     public float style6Scale() {
         return style6Scale.get();
+    }
+
+    @Override
+    public boolean style6Blur() {
+        return style6Blur.get();
     }
 
     @Override
@@ -285,6 +293,11 @@ public final class PotionsFeature extends Feature implements PotionsView {
         @Override
         public float style6Scale() {
             return PotionsFeature.this.style6Scale();
+        }
+
+        @Override
+        public boolean style6Blur() {
+            return PotionsFeature.this.style6Blur();
         }
 
         @Override

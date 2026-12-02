@@ -8,6 +8,7 @@ import dev.kuruma.api.hud.KeystrokesView.Key;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.render.HudBlur;
 import dev.kuruma.render.hud.KeystrokesGrid;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -51,15 +52,17 @@ final class Style6KeystrokesRenderer implements HudRenderer<KeystrokesView> {
         graphics.pose().pushMatrix();
         graphics.pose().translate(box.x(), box.y());
         graphics.pose().scale(scale, scale);
+        // The keys are close together: the blur is made for the grid as one region, each key then cuts its own layer from it.
+        boolean blur = view.style6Blur() && HudBlur.region(graphics, 0, 0, GRID.width(), GRID.height(view), alpha);
         for (Key key : Key.values()) {
             if (view.shown(key)) {
-                key(graphics, view, key, alpha);
+                key(graphics, view, key, alpha, blur);
             }
         }
         graphics.pose().popMatrix();
     }
 
-    private void key(GuiGraphics graphics, KeystrokesView view, Key key, float alpha) {
+    private void key(GuiGraphics graphics, KeystrokesView view, Key key, float alpha, boolean blur) {
         float x = GRID.x(key);
         float y = GRID.y(view, key);
         float width = GRID.width(key);
@@ -67,6 +70,12 @@ final class Style6KeystrokesRenderer implements HudRenderer<KeystrokesView> {
         float pressed = view.pressed(key);
         int top = Argb.mix(card.top, card.accentTop, pressed);
         int bottom = Argb.mix(card.bottom, card.accentTop, pressed);
+        if (blur && HudBlur.layer(graphics, x, y, width, height, RADIUS, alpha)) {
+            // A held key fills with the accent, which shows no blur through.
+            float fill = HudBlur.FILL + (1 - HudBlur.FILL) * pressed;
+            top = Argb.fade(top, fill);
+            bottom = Argb.fade(bottom, fill);
+        }
         Draw.gradientRect(graphics, x, y, width, height, RADIUS, top, top, bottom, bottom);
         Draw.outline(graphics, x, y, width, height, RADIUS, 0.5f, Argb.fade(HAIRLINE, alpha));
         int text = Argb.mix(card.text, card.title, pressed);

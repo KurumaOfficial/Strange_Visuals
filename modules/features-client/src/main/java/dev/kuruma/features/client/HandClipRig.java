@@ -58,9 +58,21 @@ final class HandClipRig {
      * values {@code bones[at..at+5]}: rotation then position. Render thread only.
      */
     static void placeArm(PoseStack pose, boolean right, float[] bones, int at) {
+        placeArm(pose, right, bones, at, null);
+    }
+
+    /**
+     * As {@link #placeArm(PoseStack, boolean, float[], int)}, with the arm's tuning ({@link HandTuning#armValues}): the
+     * move is made before the shoulder is reached, in the model's frame, and the turn and size after the clip's, about the
+     * shoulder. {@code tune} may be {@code null}.
+     */
+    static void placeArm(PoseStack pose, boolean right, float[] bones, int at, float[] tune) {
         float side = right ? -1.0f : 1.0f;
         // The model part's frame has x to the player's left and y down; the view's has x to the right, y up.
         pose.mulPose(FLIP);
+        if (tune != null) {
+            pose.translate(tune[0], tune[1], tune[2]);
+        }
         pose.translate((side * PIVOT_X + bones[at + 3]) / 16.0f, (PIVOT_Y - bones[at + 4]) / 16.0f,
             (PIVOT_Z + bones[at + 5]) / 16.0f);
         float restY = right ? -REST_Y : REST_Y;
@@ -69,6 +81,12 @@ final class HandClipRig {
             (float) Math.toRadians(restZ + bones[at + 2]),
             (float) Math.toRadians(restY + bones[at + 1]),
             (float) Math.toRadians(REST_X + bones[at])));
+        if (tune != null) {
+            if (tune[3] != 0.0f || tune[4] != 0.0f || tune[5] != 0.0f) {
+                pose.mulPose(TURN.rotationXYZ((float) Math.toRadians(tune[3]), (float) Math.toRadians(tune[4]),
+                    (float) Math.toRadians(tune[5])));
+            }
+        }
     }
 
     /**

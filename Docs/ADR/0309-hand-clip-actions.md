@@ -39,3 +39,7 @@
 
 ## Продолжение
 Hand_in, движение, копьё, трезубец, удочка, рог, ножницы, огниво, броски, осмотр, dual_handed — [ADR-0325](0325-hand-clips-equip-and-moves.md), [0326](0326-hand-clips-items-and-dual-hands.md); остаток и проверка — [0328](0328-hand-clips-in-game-2.md).
+
+
+
+**Продолжение 2026-12-02:** поправки по предметам, поза пустой руки, `hide_item`, `keep_arm_tuning`, звуки, карты и клавиши осмотра меча сделаны в [ADR-0386](0386-hand-clips-item-and-arm-poses.md)–[0389](0389-hand-clips-sounds-and-game-check.md); остаток там же.

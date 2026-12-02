@@ -296,5 +296,35 @@
       "kuruma:weather/moan1",
       "kuruma:weather/moan2"
     ]
+  },
+  "handclip/firstspinv2": {
+    "sounds": [
+      "kuruma:handclip/firstspinv2"
+    ]
+  },
+  "handclip/lastspinv2": {
+    "sounds": [
+      "kuruma:handclip/lastspinv2"
+    ]
+  },
+  "handclip/load_bow": {
+    "sounds": [
+      "kuruma:handclip/load_bow"
+    ]
+  },
+  "handclip/move3": {
+    "sounds": [
+      "kuruma:handclip/move3"
+    ]
+  },
+  "handclip/spin2": {
+    "sounds": [
+      "kuruma:handclip/spin2"
+    ]
+  },
+  "handclip/sword-attack2": {
+    "sounds": [
+      "kuruma:handclip/sword-attack2"
+    ]
   }
 }

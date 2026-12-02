@@ -7,7 +7,7 @@ import net.minecraft.world.effect.MobEffect;
  * The player's status effects. Entries are sampled on the tick and keep their place while they
  * fade out; read them through {@link #size()} and the indexed accessors on the render thread.
  */
-public interface PotionsView extends HudView, Style6Scalable {
+public interface PotionsView extends HudView, Style6Scalable, Style6Blurred {
 
     /**
      * How the effects are laid out: each style's own way ({@code STYLE}: columns in style 2, the

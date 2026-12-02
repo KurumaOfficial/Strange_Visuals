@@ -28,6 +28,8 @@ public final class GuiFrame {
         new ElementPool<>("style6 ring", Style6Ring.Element::new, Style6Ring.Element[]::new);
     static final ElementPool<Style6Effects.Element> STYLE6_EFFECTS =
         new ElementPool<>("style6 effect", Style6Effects.Element::new, Style6Effects.Element[]::new);
+    static final ElementPool<HudBlur.Element> STYLE6_BLURS =
+        new ElementPool<>("style6 blur", HudBlur.Element::new, HudBlur.Element[]::new);
     static final ElementPool<WheelElement> WHEEL =
         new ElementPool<>("wheel", WheelElement::new, WheelElement[]::new);
 
@@ -48,6 +50,8 @@ public final class GuiFrame {
         STYLE7_RECTS.reset();
         STYLE6_RINGS.reset();
         STYLE6_EFFECTS.reset();
+        STYLE6_BLURS.reset();
+        HudBlur.release();
         Style7Look.frameFinished();
         GlassBackdrop.frameFinished();
         Fonts.frameFinished();

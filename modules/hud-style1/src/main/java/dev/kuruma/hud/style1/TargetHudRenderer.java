@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.TargetHudView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.HudBlur;
 import dev.kuruma.render.Style7Font;
 import dev.kuruma.render.Style7Look;
 import dev.kuruma.render.Style7Tones;
@@ -292,6 +293,10 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         boolean nativeLook = dev.kuruma.render.SurfaceLook.resolve(theme.hudDesign(),
             dev.kuruma.render.SurfaceLook.STYLE6) == dev.kuruma.render.SurfaceLook.STYLE6;
         float back = alpha * Math.min(1, view.backAlpha() * 2);
+        // With the blur under it the panel lets it show through (ADR-0382); the fade at the name's end follows.
+        if (view.style6Blur() && HudBlur.panel(graphics, 0, 0, STYLE6_WIDTH, STYLE6_HEIGHT, 8, back)) {
+            back *= HudBlur.FILL;
+        }
         Draw.gradientRect(graphics, 0, 0, STYLE6_WIDTH, STYLE6_HEIGHT, 8, Argb.fade(card.top, back),
             Argb.fade(card.top, back), Argb.fade(card.bottom, back), Argb.fade(card.bottom, back));
         float headX = 7;
