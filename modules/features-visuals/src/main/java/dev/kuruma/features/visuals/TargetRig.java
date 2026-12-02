@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,7 +31,7 @@ final class TargetRig {
     private static final float MAX_STEP = 0.05f;
     /** The arc behind the runner's head that is lit, in radians. */
     private static final float RUNNER_LENGTH = 1.3f;
-    private static final double MAX_DISTANCE_SQUARED = 20.0 * 20.0;
+    private static final double MAX_DISTANCE_SQUARED = MarkRange.SQUARED;
 
     private final GlowMesh mesh = new GlowMesh(0, RING_SEGMENTS * 2 + 3 * TAIL + 3 * 5 * 6, RING_SEGMENTS * 2 + 3 + 3 * 6);
     private final Vector3f a = new Vector3f();

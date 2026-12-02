@@ -1,6 +1,7 @@
 package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.ClientEntities;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -159,7 +160,7 @@ public final class ItemRadiusFeature extends Feature implements WorldRender.List
         for (int index = 0; index < players.size(); index++) {
             var other = players.get(index);
             if (other != local && !other.isInvisible() && !other.isInvisibleTo(local) && !other.isSpectator()
-                && !ClientEntities.fakePlayer(other) && local.distanceToSqr(other) <= 400.0 && local.hasLineOfSight(other)
+                && !ClientEntities.fakePlayer(other) && MarkRange.within(local.distanceToSqr(other)) && local.hasLineOfSight(other)
                 && other.distanceToSqr(center) <= radius * radius) {
                 nearby.add(other);
             }

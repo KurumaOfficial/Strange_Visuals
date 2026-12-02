@@ -30,13 +30,20 @@ final class MarkRangeUsersTest {
     @Test
     void theSourcesNameTheSharedBorderNotANumber() throws IOException {
         List<String> users = List.of("Style5TargetEsp", "Style6TargetEsp", "Style9Trail", "PearlTrail", "Style2Boxes",
-            "TrajectoriesFeature", "ArrowNametagFeature", "BreakHighlightFeature", "PlayerOutlinesFeature");
+            "TrajectoriesFeature", "ArrowNametagFeature", "BreakHighlightFeature", "PlayerOutlinesFeature",
+            // the places the review's list missed (ADR-0353)
+            "ItemRadiusFeature", "Style4TargetEsp", "SoulEffect", "TargetRig", "PlayerAura", "Style4Hitboxes",
+            "SpiritKillEffect", "Style7TargetEsp", "HitParticlesFeature", "DroppedItemsFeature", "TntTimerFeature",
+            "Style6WorldParticles", "HitboxesFeature");
+        List<String> ownTwenties = List.of("20.0 * 20.0", "20 * 20", "<= 400", "> 400", "RANGE = 20", "RANGE_SQ = 400",
+            "\"range\", 20", "2f, 20f");
         Path directory = Path.of("src/main/java/dev/kuruma/features/visuals");
         for (String user : users) {
             String source = Files.readString(directory.resolve(user + ".java"));
             assertTrue(source.contains("MarkRange."), user + " does not read MarkRange");
-            assertTrue(!source.contains("20.0 * 20.0") && !source.contains("20 * 20") && !source.contains("> 400)")
-                && !source.contains("RANGE = 20"), user + " keeps a twenty of its own");
+            for (String own : ownTwenties) {
+                assertTrue(!source.contains(own), user + " keeps a twenty of its own: " + own);
+            }
         }
     }
 }

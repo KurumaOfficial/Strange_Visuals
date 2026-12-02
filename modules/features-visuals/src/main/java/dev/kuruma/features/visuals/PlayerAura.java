@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.ClientEntities;
 import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldTexture;
 import net.minecraft.client.Camera;
@@ -29,7 +30,7 @@ final class PlayerAura {
     static final float OUTER_ALPHA = 0.42f;
     static final float INNER_ALPHA = 0.28f;
     private static final double DEPTH_OFFSET = 0.012;
-    private static final double OTHERS_RANGE_SQ = 20.0 * 20.0;
+    private static final double OTHERS_RANGE_SQ = MarkRange.SQUARED;
     private static final WorldTexture GLOW = WorldTexture.classpath("/assets/kuruma/textures/bodyglow/glow.png");
 
     private final Vector3f right = new Vector3f();

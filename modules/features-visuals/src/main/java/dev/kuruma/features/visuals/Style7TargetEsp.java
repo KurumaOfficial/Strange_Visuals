@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldPipelines;
 import dev.kuruma.render.WorldTexture;
@@ -71,7 +72,7 @@ final class Style7TargetEsp {
     static final float RING_FADED = 0.01f;
     static final float RING_OUTLINE = 0.16f;
     static final float RING_LINE_WIDTH = 1.5f;
-    private static final double RANGE_SQ = 20.0 * 20.0;
+    private static final double RANGE_SQ = MarkRange.SQUARED;
     private static final String DIR = "/assets/kuruma/textures/targetrender/style7/";
     private static final WorldTexture CIRCLE = WorldTexture.classpath(DIR + "marker.png");
     private static final WorldTexture SQUARE = WorldTexture.classpath(DIR + "diamond.png");

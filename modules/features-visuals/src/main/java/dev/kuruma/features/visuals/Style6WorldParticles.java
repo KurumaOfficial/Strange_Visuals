@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
@@ -82,7 +83,7 @@ final class Style6WorldParticles {
     private final TexturedParticles classic = new TexturedParticles();
     private final TexturedParticles.Spawn spawn = new TexturedParticles.Spawn();
     private final SparkTrails stars = new SparkTrails();
-    private static final double PROJECTILE_RANGE_SQUARED = 20 * 20;
+    private static final double PROJECTILE_RANGE_SQUARED = MarkRange.SQUARED;
     private static final double REBASE_DISTANCE_SQUARED = 128 * 128;
 
     private long lastSpawn;

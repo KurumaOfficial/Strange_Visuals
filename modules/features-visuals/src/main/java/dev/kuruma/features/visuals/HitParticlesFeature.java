@@ -3,6 +3,7 @@ package dev.kuruma.features.visuals;
 import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.OverrideSlots.EffectLimits;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
@@ -354,7 +355,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
                 resetStyle4(minecraft.level);
             }
             if (target.isAlive() && !target.isInvisible() && !target.isSpectator()
-                && minecraft.player.distanceToSqr(target) <= 400.0 && minecraft.player.hasLineOfSight(target)) {
+                && MarkRange.within(minecraft.player.distanceToSqr(target)) && minecraft.player.hasLineOfSight(target)) {
                 style4Burst(target);
             }
             return;
@@ -451,7 +452,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null || target == null || target.level() != minecraft.level
             || target.isSpectator() || target.isInvisible() || target.isInvisibleTo(player)
-            || player.distanceToSqr(target) > 400.0 || !player.hasLineOfSight(target)) {
+            || player.distanceToSqr(target) > MarkRange.SQUARED || !player.hasLineOfSight(target)) {
             return;
         }
         int count = EffectLimits.of(overrides).particles(style7Count.get());
