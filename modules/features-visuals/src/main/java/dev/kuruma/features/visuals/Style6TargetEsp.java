@@ -366,7 +366,7 @@ final class Style6TargetEsp {
      * world, so a target behind a wall shows nothing; marks reach no further than 20 blocks.
      */
     private void scanner(Frame frame, LivingEntity entity, Mark mark, float shown) {
-        FormBody body = FormBody.of(entity, true, frame.partial());
+        FormBody body = FormBody.frame(entity, frame.partial());
         if (body == null) {
             return;
         }

@@ -54,19 +54,49 @@ final class FormBody {
     }
 
     /** As {@link #of(LivingEntity, boolean)} for the frame {@code partial} of the way between two ticks. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     static FormBody of(LivingEntity entity, boolean live, float partial) {
+        return capture(entity, live, partial, true);
+    }
+
+    /**
+     * The model of {@code entity} in the pose it holds in this frame, for drawing it now and no longer (ADR-0320):
+     * the arrays are the ones every such call writes into, so the body is only good until the next call of this
+     * method or of {@link #of}. Use {@link #of} for a body that is kept.
+     */
+    static FormBody frame(LivingEntity entity, float partial) {
+        return capture(entity, true, partial, false);
+    }
+
+    /** What the next capture writes into; the render thread is the only one to use it. */
+    private static final Capture SCRATCH = new Capture();
+
+    /** Where the next model is taken: arrays of its own when it is {@code keep}t, else the shared ones, emptied. */
+    static Capture target(boolean keep) {
+        if (keep) {
+            return new Capture();
+        }
+        SCRATCH.count = 0;
+        return SCRATCH;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static FormBody capture(LivingEntity entity, boolean live, float partial, boolean keep) {
         var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
         if (!(renderer instanceof LivingEntityRenderer living)) {
             return null;
         }
-        LivingEntityRenderState state = (LivingEntityRenderState) living.createRenderState();
-        state.isBaby = entity.isBaby();
         LivingEntityRenderState own = (LivingEntityRenderState) living.createRenderState(entity, partial);
         Identifier skin = living.getTextureLocation(own);
         EntityModel model = living.getModel();
         model.resetPose();
-        model.setupAnim(live ? own : state);
+        if (live) {
+            model.setupAnim(own);
+        } else {
+            // At rest: a state of nothing, not the entity's own; only a baby is smaller.
+            LivingEntityRenderState state = (LivingEntityRenderState) living.createRenderState();
+            state.isBaby = entity.isBaby();
+            model.setupAnim(state);
+        }
         PoseStack pose = new PoseStack();
         float yaw = net.minecraft.util.Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot);
         pose.mulPose(Axis.YN.rotationDegrees(yaw + 180.0f));
@@ -78,16 +108,10 @@ final class FormBody {
             pose.scale(0.5f, 0.5f, 0.5f);
         }
         pose.translate(0.0, -1.5009998593782101, 0.0);
-        Capture capture = new Capture();
+        Capture capture = target(keep);
         model.renderToBuffer(pose, capture, 15728880, OverlayTexture.NO_OVERLAY, -1);
         model.resetPose();
-        if (capture.count < 4) {
-            return null;
-        }
-        int quads = capture.count / 4;
-        return new FormBody(java.util.Arrays.copyOf(capture.positions, quads * 12),
-            java.util.Arrays.copyOf(capture.uvs, quads * 8), java.util.Arrays.copyOf(capture.normals, quads * 12), quads,
-            skin, entity.getBbHeight(), yaw);
+        return capture.body(skin, entity.getBbHeight(), yaw, keep);
     }
 
     /** Where cells of a quad land: corner {@code c} of the quad, 0 to 3. */
@@ -205,12 +229,25 @@ final class FormBody {
     }
 
     /** Takes vertices from a model's own drawing. */
-    private static final class Capture implements VertexConsumer {
+    static final class Capture implements VertexConsumer {
 
         float[] positions = new float[3 * 4 * 128];
         float[] uvs = new float[2 * 4 * 128];
         float[] normals = new float[3 * 4 * 128];
         int count;
+
+        /** The quads taken, {@code null} when there are none; copied to arrays of their own when {@code copy}. */
+        FormBody body(Identifier skin, float height, float yaw, boolean copy) {
+            if (count < 4) {
+                return null;
+            }
+            int quads = count / 4;
+            if (!copy) {
+                return new FormBody(positions, uvs, normals, quads, skin, height, yaw);
+            }
+            return new FormBody(java.util.Arrays.copyOf(positions, quads * 12), java.util.Arrays.copyOf(uvs, quads * 8),
+                java.util.Arrays.copyOf(normals, quads * 12), quads, skin, height, yaw);
+        }
 
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
