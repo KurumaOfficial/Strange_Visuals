@@ -30,7 +30,9 @@ import net.minecraft.network.chat.Component;
  * options, and quit, which asks to be clicked again within three seconds; a notice at the bottom
  * left. The content rises 22 units and the veil lifts over 450 ms when the menu opens.
  *
- * <p>Departures: the reference's opening animation, music player, social links, account switch and
+ * <p>The reference's opening greeting plays once per run, before the content rises (ADR-0280).
+ *
+ * <p>Departures: the music player, social links, account switch and
  * its own settings hub are left out (options open vanilla's), and the account row does not tell a
  * licensed account from an offline one (1.21.11 no longer says); its Golos, Unbounded and Plex Mono
  * faces are the client's Inter.
@@ -54,7 +56,7 @@ final class Style5TitleScreen extends UnitScreen {
         new Style5Kit.Hover()};
     private final Style5Kit.OneChar glyph = new Style5Kit.OneChar();
     private final String version = SharedConstants.getCurrentVersion().name();
-    private final long opened = System.currentTimeMillis();
+    private long opened = System.currentTimeMillis();
     private float driftX;
     private float driftY;
     private long confirmUntil;
@@ -124,6 +126,14 @@ final class Style5TitleScreen extends UnitScreen {
         beginUnits(graphics, mouseX, mouseY);
         long now = System.currentTimeMillis();
         art(graphics);
+        if (Style5Welcome.active(now)) {
+            // The greeting plays alone, the buttons wait for it: no region is placed.
+            Style5Welcome.render(graphics, wide, high, now);
+            opened = now;
+            endUnits(graphics);
+            super.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
         float intro = 1 - (float) Math.pow(1 - Math.min(1, (now - opened) / (double) INTRO_MILLIS), 3);
         var pose = graphics.pose();
         pose.pushMatrix().translate(0, (1 - intro) * 22);

@@ -17,6 +17,16 @@ class CharacterSetTest {
     }
 
     @Test
+    void latinDiacriticsOfOtherLanguagesAreNotTheFallback() {
+        int fallback = CharacterSet.slot(CharacterSet.FALLBACK);
+        for (char c : "čžšřěůłńśżźąęőűğıİșțăâîđơưạếỳÿŒœǎÑñ".toCharArray()) {
+            assertNotEquals(fallback, CharacterSet.slot(c), "U+" + Integer.toHexString(c));
+        }
+        assertNotEquals(fallback, CharacterSet.slot('ґ'));
+        assertNotEquals(fallback, CharacterSet.slot('Ω'));
+    }
+
+    @Test
     void anythingElseDrawsAsTheFallback() {
         int fallback = CharacterSet.slot(CharacterSet.FALLBACK);
         assertEquals(fallback, CharacterSet.slot(0x4E2D));

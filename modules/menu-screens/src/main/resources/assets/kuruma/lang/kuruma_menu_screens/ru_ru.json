@@ -139,6 +139,8 @@
   "startscreen.style5.servers.add": "Добавить сервер",
   "startscreen.style5.servers.offline": "Нет связи",
   "startscreen.style5.servers.pinging": "Опрос...",
+  "startscreen.style5.servers.empty": "Серверов пока нет. Добавьте сервер или подключитесь напрямую.",
+  "startscreen.style5.servers.nomatch": "Ничего не найдено.",
   "startscreen.style5.connect.title": "Подключение к серверу",
   "startscreen.style5.loading.title": "Загрузка мира"
 }

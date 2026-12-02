@@ -111,6 +111,11 @@ abstract class Style5ListScreen extends UnitScreen {
         return false;
     }
 
+    /** The muted line in the middle of the body while there are no rows (empty for none). */
+    protected String emptyText(String search) {
+        return "";
+    }
+
     /** How many rows stand side by side (headings always take the whole width). */
     protected int columns() {
         return 1;
@@ -354,6 +359,13 @@ abstract class Style5ListScreen extends UnitScreen {
             }
         }
         graphics.disableScissor();
+        String empty = rows.isEmpty() ? emptyText(query.trim()) : "";
+        if (!empty.isEmpty()) {
+            float size = 14;
+            float width = Fonts.width(FontFamily.INTER_MEDIUM, size, empty);
+            Draw.text(graphics, FontFamily.INTER_MEDIUM, size, empty, x + (w - width) / 2,
+                top + (height - Fonts.lineHeight(FontFamily.INTER_MEDIUM, size)) / 2, Style5Kit.MUTED2);
+        }
         if (maxScroll > 0) {
             float track = height - 36;
             float thumb = Math.max(30, track * height / contentHeight);

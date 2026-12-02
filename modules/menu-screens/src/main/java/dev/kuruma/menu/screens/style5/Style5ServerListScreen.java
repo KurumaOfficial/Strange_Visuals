@@ -101,6 +101,11 @@ final class Style5ServerListScreen extends Style5ListScreen {
         }
     }
 
+    @Override
+    protected String emptyText(String search) {
+        return lang.get(search.isEmpty() ? "startscreen.style5.servers.empty" : "startscreen.style5.servers.nomatch");
+    }
+
     private static String firstLine(String text) {
         int end = text.indexOf('\n');
         return (end < 0 ? text : text.substring(0, end)).trim();
