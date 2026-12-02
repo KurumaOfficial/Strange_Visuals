@@ -94,7 +94,10 @@ public final class ModelForms {
         ECHO("trail_echo", "EchoParams", Formats.ECHO, true),
         SCANNER("target_scanner", "ScannerParams", Formats.SKIN, true),
         PHOENIX("totem_phoenix", "TotemParams", Formats.KILL, false),
-        SOUL("totem_soul", "TotemParams", Formats.KILL, true);
+        SOUL("totem_soul", "TotemParams", Formats.KILL, true),
+        CHAINS("totem_chains", "TotemParams", Formats.KILL, false),
+        GLITCH("totem_glitch", "TotemParams", Formats.KILL, true),
+        JOKER("totem_joker", "TotemParams", Formats.KILL, true);
 
         final String file;
         final String block;

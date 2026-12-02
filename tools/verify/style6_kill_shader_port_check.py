@@ -336,12 +336,47 @@ def soul_params(world_matrix, seconds, seed):
         + b"\0" * 4 + struct.pack("4f", 0.5, 0.85, 1.0, 0.9)
 
 
+def chains_params(world_matrix, seconds, seed):
+    # mat4 WorldMat, floats time, height, girth, scale, seed (end at 84), vec3 cameraLocal (at 96), vec4 color (at 112)
+    return world_matrix + struct.pack("5f", seconds, 1.8, 0.35, 1.0 + 0.1 * seed, seed * 0.17) + b"\0" * 12 \
+        + struct.pack("3f", 0.0, 1.3, 4.0) + b"\0" * 4 + struct.pack("4f", 0.7, 0.4, 1.0, 0.9)
+
+
+def glitch_params(draw_pass):
+    def build(world_matrix, seconds, seed):
+        # floats time, height, girth, scale, seed, vec3 cameraLocal (96), float drawPass (108), vec3 ghost (112), vec4 color (128)
+        return world_matrix + struct.pack("5f", seconds, 1.8, 0.35, 1.0, seed * 0.17) + b"\0" * 12 \
+            + struct.pack("3f", 0.0, 1.3, 4.0) + struct.pack("f", draw_pass) + struct.pack("3f", 0.7, 0.0, -0.4) \
+            + b"\0" * 4 + struct.pack("4f", 0.25, 1.0, 0.8, 0.9)
+    return build
+
+
+def joker_params(world_matrix, seconds, seed):
+    # floats time, height, girth, scale, seed, lookYaw (end at 88), vec3 cameraLocal (96), vec4 color (112),
+    # vec4 spriteRect (128), float hasSprite (144)
+    return world_matrix + struct.pack("6f", seconds, 1.8, 0.35, 1.0, seed * 0.17, 0.4 * seed) + b"\0" * 8 \
+        + struct.pack("3f", 0.0, 1.3, 4.0) + b"\0" * 4 + struct.pack("4f", 0.8, 0.15, 0.2, 0.9) \
+        + struct.pack("4f", 0.25, 0.5, 0.3125, 0.5625) + struct.pack("f", seed % 2) + b"\0" * 12
+
+
 print("-- totem phoenix")
 pair("phoenix", [0.0, 1.0], phoenix_params, (0.1, 0.5, 1.0, 1.6, 2.2, 3.0, 3.7), (1, 2, 3), reference="totem_phoenix",
      client="style6_totem_phoenix", block_name="TotemParams")
 print("-- totem soul")
 pair("soul", [0.0, 1.0, 2.0], soul_params, (0.05, 0.3, 0.7, 0.95, 1.1, 1.4, 1.8), (1, 2, 3), reference="totem_soul",
      client="style6_totem_soul", block_name="TotemParams")
+
+print("-- totem chains")
+pair("chains", [0.0, 1.0, 2.0, 3.0], chains_params, (0.05, 0.3, 0.7, 0.85, 1.0, 1.4, 2.0), (1, 2, 3), reference="totem_chains",
+     client="style6_totem_chains", block_name="TotemParams")
+for draw_pass in (0, 1, 2, 3, 5, 6):
+    print(f"-- totem glitch, pass {draw_pass}")
+    pair(f"glitch{draw_pass}", [0.0, 1.0, 2.0, 3.0], glitch_params(draw_pass), (0.05, 0.4, 0.9, 1.2, 1.4), (1, 2),
+         reference="totem_glitch", client="style6_totem_glitch", block_name="TotemParams")
+
+print("-- totem joker")
+pair("joker", [0.0, 1.0, 2.0], joker_params, (0.1, 0.5, 1.0, 1.4, 1.7, 2.0, 2.6, 3.4), (1, 2, 3), reference="totem_joker",
+     client="style6_totem_joker", block_name="TotemParams")
 
 if FAILURES:
     print(f"{len(FAILURES)} of {len(CASES)} DIFFERENT")
