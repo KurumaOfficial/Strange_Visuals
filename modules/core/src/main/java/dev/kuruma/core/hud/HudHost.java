@@ -82,6 +82,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
     private int switchY;
     private int switchWidth;
     private int switchHeight;
+    private int hintY;
 
     /**
      * @param clock milliseconds, for the appear animation
@@ -454,8 +455,27 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             && mouseY < switchY + switchHeight;
         graphics.fill(switchX, switchY, switchX + switchWidth, switchY + switchHeight, hovered ? 0xC0303040 : 0xA0101018);
         graphics.drawString(font, label, switchX + padding, switchY + padding / 2 + 1, grid ? 0xFF8CD98C : 0xFFFFFFFF, false);
-        graphics.drawString(font, hint, (graphics.guiWidth() - font.width(hint)) / 2, switchY + switchHeight + 3,
-            0x90FFFFFF, false);
+        int hintWidth = font.width(hint);
+        int hintX = (graphics.guiWidth() - hintWidth) / 2;
+        if (dragged == null) {
+            // Under the switch, or lower where an element (the armour panel in the top row) already stands.
+            hintY = HudEditorHint.row(switchY + switchHeight + 3, graphics.guiHeight(), font.lineHeight, hintX,
+                hintX + hintWidth, elementBoxes());
+        }
+        graphics.drawString(font, hint, hintX, hintY, 0x90FFFFFF, false);
+    }
+
+    /** The places the shown elements took in their last frame, each {x, y, width, height}. */
+    private List<int[]> elementBoxes() {
+        List<int[]> boxes = new ArrayList<>(entries.size());
+        for (HudEntry<?> entry : entries) {
+            HudBox box = entry.box;
+            if (style == null || entry.failedIn(style) || !entry.appear.forwards() || box.width() <= 0 || box.height() <= 0) {
+                continue;
+            }
+            boxes.add(new int[] {Math.round(box.x()), Math.round(box.y()), Math.round(box.width()), Math.round(box.height())});
+        }
+        return boxes;
     }
 
     @Override
