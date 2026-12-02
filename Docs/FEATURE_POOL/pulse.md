@@ -7,7 +7,7 @@
 граффити `features/graffiti`. Лицензия в снимке не указана: берутся поведение,
 формулы и ассеты с записью в `THIRD_PARTY_NOTICES.md`, код не копируется.
 
-**Статус на 2026-11-28**. В таблицах учтены опубликованные изменения и текущая сверка.
+**Статус на 2026-12-02**. В таблицах учтены опубликованные изменения и текущая сверка; общая картина — [передача 2 декабря](../HANDOFF_2026-12-02.md).
 Критерии закрытия и оставшиеся пакеты собраны в [очереди переноса](../TRANSFER_QUEUE.md).
 
 ## Перенесено
@@ -28,7 +28,7 @@
 | TargetESP | `TargetRenderFeature`, `STYLE6` | Призраки, круг, квадрат, орбита, кольца и ленты. [ADR-0120](../ADR/0120-pulse-target-esp.md) |
 | HitCounter, LowHp, TotemBar | Общие элементы HUD | [ADR-0115](../ADR/0115-shared-combat-status-hud.md); значок тотема в раскладке 6 — «Рисованный» или «Картинка» (две картинки эталона, [ADR-0332](../ADR/0332-totem-bar-picture-icons.md)) |
 | Нимб и экран клавиш | Общая косметика ESC, экран клавиш Dock и ESC | [Нимб](../ADR/0091-halo-cosmetic.md) · [Клавиши](../ADR/0114-style6-key-manager.md) |
-| Косметика `features/cosmetic` (модели GeckoLib) и набор Halloween | `ModelCosmeticsFeature` (`cosmeticmodels`) и свой загрузчик Bedrock `features-visuals/bedrock`: 84 модели бандла — 25 шапок, 20 крыльев, 24 питомца, 15 на спину, из них 21 модель Halloween — в общей косметике ESC, по одной на слот, только на своём игроке | Анимации по состояниям, кадры текстуры. Ключи без режима сглаживаются как у Pulse, `easing` читается. Плащи-картинки бандла и граффити не перенесены. [ADR-0174](../ADR/0174-bedrock-model-cosmetics.md) · [0175](../ADR/0175-bedrock-geometry.md) · [0176](../ADR/0176-bedrock-animations.md) · [0177](../ADR/0177-bedrock-model-rendering.md) |
+| Косметика `features/cosmetic` (модели GeckoLib) и набор Halloween | `ModelCosmeticsFeature` (`cosmeticmodels`) и свой загрузчик Bedrock `features-visuals/bedrock`: 84 модели бандла — 25 шапок, 20 крыльев, 24 питомца, 15 на спину, из них 21 модель Halloween — в общей косметике ESC, по одной на слот, только на своём игроке | Анимации по состояниям, кадры текстуры. Ключи без режима сглаживаются как у Pulse, `easing` читается. Плащи-картинки бандла перенесены ([ADR-0236](../ADR/0236-picture-capes.md)), граффити — локально ([ADR-0184](../ADR/0184-local-graffiti.md)); «Призрак» набора Halloween (только превью, без модели) остаётся открытым. [ADR-0174](../ADR/0174-bedrock-model-cosmetics.md) · [0175](../ADR/0175-bedrock-geometry.md) · [0176](../ADR/0176-bedrock-animations.md) · [0177](../ADR/0177-bedrock-model-rendering.md) |
 | HitBubble, HitboxCustomizer, RenderTweaks | `HitBubblesFeature`, `HitboxesFeature`, `NoRenderFeature` | Текстуры пузырей, углы и заливка, чёрные сердца. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | TabCustomizer, ChatHelper, FreeLook | Общие функции | Подсветка себя и друзей, головы, режимы пинга, сортировка, исправление раскладки команды, удержание и переключение. [ADR-0100](../ADR/0100-pulse-in-existing-features.md) |
 | Inventory HUD | `InventoryFeature` и сетка раскладки Style 6 | Общий фон, фон слотов и масштаб 0,8–2,0 |
@@ -56,7 +56,7 @@
 | --- | --- | --- |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomSounds | `HitSoundsFeature`: Bell, Bonk, Bubble, Pop, свой файл, только криты; с 2 декабря девять записей Pulse побайтно (Bell, UwU, Bonk, Bubble, Pop, Moan из четырёх, Hit 1–3; [ADR-0318](../ADR/0318-style6-hit-sounds.md)) | Звуки тотема, дезориентации, явной пыли, построек и «тише на расстоянии» — у эталона это подмена ванильных звуков файлом из папки игрока, своих файлов нет; у нас общая громкость ванильных звуков (ADR-0150) |
-| JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md), «Иней» из 2.0 ([ADR-0203](../ADR/0203-style6-jump-frost.md)); «Лотос» 2.0 не перенесён |
+| JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md), «Иней» из 2.0 ([ADR-0203](../ADR/0203-style6-jump-frost.md)); «Лотос» 2.0 перенесён ([ADR-0243](../ADR/0243-style6-jump-lotus.md)) |
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
 | Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть. Текстуры Хэллоуина 2.0 — во всех выборах текстуры частиц стиля 6 ([ADR-0202](../ADR/0202-style6-halloween-particles.md)); «Искра» и «Блик объектива» (`sparkle.png`, `particle_flare_001.png`) — там же и в «Виде залпа» «Звёздного залпа» ([ADR-0331](../ADR/0331-pulse-star-textures.md)) |
 | Item Pickup Logger | `itempickup`, общий чат и HUD | Прямой подбор готов, фильтр донат-предметов остаётся отдельным вопросом. [ADR-0149](../ADR/0149-local-item-pickups.md) |
@@ -75,8 +75,7 @@
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
 | Остров Music | медиа | решение по SMTC |
 | Фразы (`features/phrase`, 13 голосовых MP3 в `cache/phrase_bundle.json`) | колесо фраз, пузырь над головой, звук у других игроков | нужен декодер MP3 (играть без перекодирования нечем) и решение по сети; [аудит звуков](../audit/2026-12-02-pulse-sounds.md) |
-| Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |
-| Плащи-картинки бандла | 19 плащей, 3 анимированных: `CapesFeature` (`cosmeticcapes`), ADR-0236 | `Cosmetics` (эмоции и граффити перенесены: ADR-0183, ADR-0184) |
+| Магазин, подарок, баланс и менеджер аккаунтов стартовых экранов (`ui/menu`) | сами стартовые экраны перенесены в `menu-screens` ([ADR-0170](../ADR/0170-start-screens-module.md)–0173) | не переносятся: вне объёма |
 
 ## Вне объёма
 
@@ -117,6 +116,6 @@ Kill Effect «Тюремное царство» и «Шахед» сделаны
 настройки `spiriteffect` варианта «Pulse»; шейдеры эталона как есть (сверка по пикселям, `allow` и `THIRD_PARTY_NOTICES`), геометрия и
 сценарии свои; сцена — только на месте смерти цели, ≤ 20 блоков, в прямой видимости. Не сделано: объёмные шейдеры огня и столба дрона
 (`kill_shahed_fire`, `kill_shahed_up`; нужна перестройка кадрового графа); звуки эталона подключены (ADR-0316), ванильные остаются выбором «Звуки игры».
-Остаются (новое или изменённое в 2.0): шейдерная Weather ([ADR-0269](../ADR/0269-style6-shader-weather-decision.md): не делать без
-перестройки кадрового графа), Hand Animations сделаны режимом «Клипы рук» Hand Tweaks ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md); решение «не делать» [ADR-0268](../ADR/0268-style6-hand-animations-not-done.md) снято; добавлены hand_in, движение, копьё, трезубец, удочка, рог, ножницы, броски, осмотр, dual_handed, смена набора на лету — [ADR-0325](../ADR/0325-hand-clips-equip-and-moves.md)–[0328](../ADR/0328-hand-clips-in-game-2.md); остаток: поправки по предметам, поза пустой руки, питомцы, лазание/плавание/лодка/лошадь без кадра).
+Остаётся открытым из нового или изменённого в 2.0: шейдерная Weather ([ADR-0269](../ADR/0269-style6-shader-weather-decision.md): не делать без
+перестройки кадрового графа) и размытие фона карточек HUD стиля 6; по игровой проверке 2 декабря — цвет частиц «Сгорания» (сине-фиолетовый вместо оранжевого) и кадр «Заморозки» ([qa-2](../audit/2026-12-02-qa-2.md)). Hand Animations сделаны режимом «Клипы рук» Hand Tweaks ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md); решение «не делать» [ADR-0268](../ADR/0268-style6-hand-animations-not-done.md) снято; добавлены hand_in, движение, копьё, трезубец, удочка, рог, ножницы, броски, осмотр, dual_handed, смена набора на лету — [ADR-0325](../ADR/0325-hand-clips-equip-and-moves.md)–[0328](../ADR/0328-hand-clips-in-game-2.md); остаток: поправки по предметам, поза пустой руки, питомцы, лазание/плавание/лодка/лошадь без кадра).
 HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за оформлением HUD.
