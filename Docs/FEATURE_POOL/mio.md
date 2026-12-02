@@ -31,7 +31,7 @@
 | Blur | размытие меню и инвентаря в `theme` | — |
 | Borders | `borders` | сделано 2026-12-02: границы чанков сеткой в пределах 20 блоков (ADR-0262) |
 | BreakHighlight | `breakhighlight` | сделано 2026-12-02 (ADR-0312): рамка на гранях растёт с прогрессом ломания; свой блок и чужие в пределах 20 блоков при прямой видимости; прогресс читается интерфейсом `BlockCracks` у `LevelRenderer` |
-| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259); сам прицел Mio не перенесён |
+| Crosshair, Hitmarker | `crosshair` (`hitmarker`) | Hitmarker сделан 2026-12-01 вариантом стиля 9 над любым прицелом, группа `style9hit` (ADR-0259; подтверждён в игре, ADR-0340); сам прицел Mio не перенесён |
 | FreeLook, NoBob, Zoom | `freelook`, `nofire` (`style4walkbob`), `zoom` | — |
 | Glint | `glint` (`GlintFeature`) | цвет зачарования |
 | Highlight, Shader | `blockhighlight`, `handsshader` | перед переносом проверить, что ничего не видно сквозь стены |
