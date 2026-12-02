@@ -19,10 +19,24 @@ public interface ModuleSource {
      */
     <T> List<Entry<T>> find(Class<T> type, String entrypointKey);
 
-    /** One module's contribution. The mod id names the jar the provider came from, for logs. */
     /** Ids of every Kuruma module that is loaded, the core first. */
     List<String> moduleIds();
 
+    /**
+     * What the root {@code fabric.mod.json} of the bundle records about the styles of the build (ADR-0366).
+     * The default is "no bundle": the modules were found without a root, as in a development run.
+     */
+    default RootStyles rootStyles() {
+        return RootStyles.NOT_BUNDLED;
+    }
+
+    /** The style hash of the root metadata; {@code hash} is {@code null} when the bundle carries none. */
+    record RootStyles(boolean bundled, String hash) {
+
+        public static final RootStyles NOT_BUNDLED = new RootStyles(false, null);
+    }
+
+    /** One module's contribution. The mod id names the jar the provider came from, for logs. */
     record Entry<T>(String modId, T provider) {
 
         public Entry {

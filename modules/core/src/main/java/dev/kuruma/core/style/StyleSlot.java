@@ -28,6 +28,7 @@ public final class StyleSlot<S extends Style> implements StyleSelection<S> {
 
     private final String surface;
     private final String preferredDefaultId;
+    private final StyleFilter filter;
     private final List<S> styles = new ArrayList<>();
     private final List<S> stylesView = Collections.unmodifiableList(styles);
     private final CopyOnWriteArrayList<Consumer<? super S>> listeners = new CopyOnWriteArrayList<>();
@@ -40,17 +41,33 @@ public final class StyleSlot<S extends Style> implements StyleSelection<S> {
      * @param preferredDefaultId id of the style to use when the user has not chosen one
      */
     public StyleSlot(String surface, String preferredDefaultId) {
-        this.surface = Objects.requireNonNull(surface, "surface");
-        this.preferredDefaultId = Objects.requireNonNull(preferredDefaultId, "preferredDefaultId");
+        this(surface, preferredDefaultId, StyleFilter.all());
     }
 
     /**
+     * @param filter the styles the build offers (ADR-0366): any other style is refused at registration, and the
+     *     default is the first installed style of the filter's list instead of {@code preferredDefaultId}
+     */
+    public StyleSlot(String surface, String preferredDefaultId, StyleFilter filter) {
+        this.surface = Objects.requireNonNull(surface, "surface");
+        this.preferredDefaultId = Objects.requireNonNull(preferredDefaultId, "preferredDefaultId");
+        this.filter = Objects.requireNonNull(filter, "filter");
+    }
+
+    /**
+     * A style the build does not offer is left out with a note in the log; this is not an error, the module
+     * that carries it may simply be on the class path.
+     *
      * @throws IllegalArgumentException if the id is malformed or already registered
      * @throws IllegalStateException if registration is over
      */
     public void register(S style) {
         Objects.requireNonNull(style, "style");
         String id = Objects.requireNonNull(style.id(), "style id");
+        if (!filter.allows(id)) {
+            LOGGER.info("The {} style '{}' is not part of this build and is not registered", surface, id);
+            return;
+        }
         if (frozen) {
             throw new IllegalStateException("Registration of " + surface + " styles is over, cannot register '" + id + "'");
         }
@@ -102,7 +119,11 @@ public final class StyleSlot<S extends Style> implements StyleSelection<S> {
     public boolean select(String id) {
         S style = find(Objects.requireNonNull(id, "id"));
         if (style == null) {
-            LOGGER.warn("No {} style '{}' is installed; keeping '{}'", surface, id, idOf(current()));
+            if (!filter.allows(id)) {
+                LOGGER.warn("The {} style '{}' is not part of this build; keeping '{}'", surface, id, idOf(current()));
+            } else {
+                LOGGER.warn("No {} style '{}' is installed; keeping '{}'", surface, id, idOf(current()));
+            }
             return false;
         }
         S previous = current();
@@ -129,9 +150,32 @@ public final class StyleSlot<S extends Style> implements StyleSelection<S> {
         listeners.remove(Objects.requireNonNull(listener, "listener"));
     }
 
+    /**
+     * The id the style falls back to when none is chosen: the first installed style of the build's list when it
+     * restricts the surface, else the preferred default if installed, else the first registered; the preferred
+     * id when nothing is installed.
+     */
+    public String defaultId() {
+        S style = fallback();
+        return style == null ? preferredDefaultId : style.id();
+    }
+
     private S current() {
-        if (selected != null) {
-            return selected;
+        return selected != null ? selected : fallback();
+    }
+
+    private S fallback() {
+        if (filter.restricted()) {
+            S best = null;
+            int bestRank = Integer.MAX_VALUE;
+            for (S candidate : styles) {
+                int rank = filter.rank(candidate.id());
+                if (rank < bestRank) {
+                    best = candidate;
+                    bestRank = rank;
+                }
+            }
+            return best;
         }
         S preferred = find(preferredDefaultId);
         if (preferred != null) {

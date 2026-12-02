@@ -5,6 +5,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
@@ -12,6 +13,8 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -28,6 +31,10 @@ abstract class GenerateBundleMetadataTask : DefaultTask() {
 
     @get:Input
     abstract val loaderVersion: Property<String>
+
+    /** The hash of the style selection the bundle is built for (ADR-0366). */
+    @get:Input
+    abstract val stylesHash: Property<String>
 
     /** Nested mod id -> jar file name, in bundle order. */
     @get:Input
@@ -59,6 +66,9 @@ abstract class GenerateBundleMetadataTask : DefaultTask() {
             addProperty("license", BundleVerifier.ROOT_LICENSE)
             add("depends", depends)
             add("jars", jars)
+            add("custom", JsonObject().apply {
+                add(StyleSelection.METADATA_KEY, JsonObject().apply { addProperty("hash", stylesHash.get()) })
+            })
         }
         val gson = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
         outputFile.get().asFile.writeText(gson.toJson(root) + "\n", Charsets.UTF_8)
@@ -78,20 +88,43 @@ abstract class VerifyBundleTask : DefaultTask() {
     @get:Input
     abstract val allowedExternalIds: ListProperty<String>
 
+    /** The `build_styles.json` text of the selection the bundle was built for. */
+    @get:Input
+    abstract val stylesJson: Property<String>
+
+    /** Package paths (`dev/kuruma/gui/style3/`) of the style modules the build leaves out. */
+    @get:Input
+    abstract val absentPackages: SetProperty<String>
+
+    /** The resource folders of the style modules the build leaves out; none of their files may be in the bundle. */
+    @get:InputFiles
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val absentResourceRoots: ConfigurableFileCollection
+
     @TaskAction
     fun verify() {
         val file = bundle.get().asFile
+        val absentResources = absentResourceRoots.files.filter { it.isDirectory }.flatMap { root ->
+            root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }.toList()
+        }.filter { it != FabricModulePlugin.METADATA_FILE && !it.startsWith("META-INF/") }.toSet()
         val problems = BundleVerifier.verify(
             file,
             BundleExpectation(
                 rootId = BundlePlugin.ROOT_MOD_ID,
                 moduleIds = expectedModuleIds.get(),
                 allowedExternalIds = allowedExternalIds.get().toSet(),
+                styles = StyleSelection.parseJson(stylesJson.get()).selection,
+                absentPackages = absentPackages.get(),
+                absentResources = absentResources,
             ),
         )
         if (problems.isNotEmpty()) {
             throw GradleException("${file.name} failed verification:\n" + problems.joinToString("\n") { " - $it" })
         }
-        logger.lifecycle("{}: {} nested modules verified", file.name, expectedModuleIds.get().size)
+        logger.lifecycle(
+            "{}: {} nested modules verified, styles: {}", file.name, expectedModuleIds.get().size,
+            StyleSelection.parseJson(stylesJson.get()).selection,
+        )
     }
 }

@@ -82,4 +82,20 @@ class GuiThemeRegistryImplTest {
     void anUnknownIdIsRejectedByRequire() {
         assertThrows(IllegalArgumentException.class, () -> registry.require("ghost"));
     }
+
+    @Test
+    void aRegistryOfABuildKeepsOnlyTheThemesItOffers() {
+        GuiThemeRegistryImpl restricted = new GuiThemeRegistryImpl(StyleFilter.only(List.of("style2")));
+        GuiTheme kept = theme("style2");
+        restricted.register(theme("style1"));
+        restricted.register(kept);
+        restricted.register(theme("style2_new"));
+        restricted.register(theme("style3"));
+
+        assertEquals(2, restricted.size());
+        assertTrue(restricted.find("style1").isEmpty());
+        assertSame(kept, restricted.require("style2"));
+        assertThrows(IllegalArgumentException.class, () -> restricted.require("style3"));
+        assertEquals(List.of("style2", "style2_new"), restricted.themes().stream().map(GuiTheme::id).toList());
+    }
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Comparator;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.metadata.CustomValue;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,8 @@ import org.slf4j.LoggerFactory;
 public final class FabricModuleSource implements ModuleSource {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/modules");
+    private static final String ROOT_ID = "kuruma";
+    private static final String STYLES_KEY = "kuruma:styles";
 
     @Override
     public <T> List<Entry<T>> find(Class<T> type, String entrypointKey) {
@@ -38,6 +41,21 @@ public final class FabricModuleSource implements ModuleSource {
             }
         }
         return entries;
+    }
+
+    @Override
+    public RootStyles rootStyles() {
+        return FabricLoader.getInstance().getModContainer(ROOT_ID).map(root -> {
+            CustomValue record = root.getMetadata().getCustomValue(STYLES_KEY);
+            String hash = null;
+            if (record != null && record.getType() == CustomValue.CvType.OBJECT) {
+                CustomValue value = record.getAsObject().get("hash");
+                if (value != null && value.getType() == CustomValue.CvType.STRING) {
+                    hash = value.getAsString();
+                }
+            }
+            return new RootStyles(true, hash);
+        }).orElse(RootStyles.NOT_BUNDLED);
     }
 
     @Override

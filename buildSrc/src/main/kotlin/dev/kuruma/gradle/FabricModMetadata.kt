@@ -12,6 +12,8 @@ data class FabricModMetadata(
     val depends: Set<String>,
     val nestedJars: List<String>,
     val mixinConfigs: List<String>,
+    /** The hash of the style selection in `custom."kuruma:styles"` (ADR-0366); null when absent. */
+    val stylesHash: String? = null,
 ) {
     companion object {
         /** Parses [json]; a malformed document is reported through [IllegalArgumentException]. */
@@ -30,6 +32,8 @@ data class FabricModMetadata(
                 depends = obj.get("depends")?.takeIf { it.isJsonObject }?.asJsonObject?.keySet().orEmpty(),
                 nestedJars = obj.entries("jars") { it.string("file") },
                 mixinConfigs = obj.entries("mixins") { it.string("config") },
+                stylesHash = obj.get("custom")?.takeIf { it.isJsonObject }?.asJsonObject
+                    ?.get(StyleSelection.METADATA_KEY)?.takeIf { it.isJsonObject }?.asJsonObject?.string("hash"),
             )
         }
 

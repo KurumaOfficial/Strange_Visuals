@@ -134,4 +134,49 @@ class StyleSlotTest {
         assertEquals(slot.available().stream().map(Look::id).toList(),
             slot.options().stream().map(SelectOption::id).toList());
     }
+
+    @Test
+    void aStyleTheBuildDoesNotOfferIsNotRegisteredAndCannotBeSelected() {
+        StyleSlot<Look> restricted = new StyleSlot<>("gui", "style1", StyleFilter.only(List.of("style6")));
+        Look style6 = new Look("style6");
+        restricted.register(STYLE1);
+        restricted.register(NEON);
+        restricted.register(style6);
+        restricted.register(new Look("style6_alt"));
+
+        assertEquals(List.of(style6, new Look("style6_alt")), restricted.available());
+        assertEquals(List.of("style6", "style6_alt"), restricted.options().stream().map(SelectOption::id).toList());
+        assertFalse(restricted.select("style1"), "a style of a module that is on the class path but not offered");
+        assertEquals(Optional.of(style6), restricted.active());
+    }
+
+    @Test
+    void theFirstStyleOfTheListIsTheDefaultNotThePreferredOne() {
+        StyleSlot<Look> restricted = new StyleSlot<>("gui", "style1", StyleFilter.only(List.of("style9", "style1")));
+        restricted.register(STYLE1);
+        restricted.register(new Look("style9"));
+
+        assertEquals(Optional.of(new Look("style9")), restricted.active());
+        assertEquals("style9", restricted.defaultId());
+        assertTrue(restricted.select("style1"));
+        assertEquals("style9", restricted.defaultId(), "the default does not follow the choice");
+    }
+
+    @Test
+    void aListWhoseStylesAreNotInstalledLeavesTheSurfaceEmpty() {
+        StyleSlot<Look> restricted = new StyleSlot<>("gui", "style1", StyleFilter.only(List.of("style6")));
+        restricted.register(STYLE1);
+
+        assertEquals(Optional.empty(), restricted.active());
+        assertTrue(restricted.available().isEmpty());
+        assertEquals("style1", restricted.defaultId(), "nothing is installed: the preferred id");
+    }
+
+    @Test
+    void anUnrestrictedSlotDefaultsAsBefore() {
+        slot.register(NEON);
+        assertEquals("neon", slot.defaultId());
+        slot.register(STYLE1);
+        assertEquals("style1", slot.defaultId());
+    }
 }

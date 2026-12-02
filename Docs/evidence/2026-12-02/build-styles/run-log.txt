@@ -1,0 +1,31 @@
+Kuruma bundle offers: gui=style3,style6; hud=style6; start=style3,style6; modules: api, render, core, hooks, features-client, features-world, features-hud, features-visuals, gui-style3, gui-style6, menu-screens, hud-style1
+[Render thread/INFO] (kuruma/styles) This build offers only these styles: gui=style3,style6; hud=style6; start=style3,style6
+[Render thread/INFO] (kuruma/start) The start screen style 'style2' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/start) The start screen style 'style5' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/start) The start screen style 'style7' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/start) The start screen style 'style8' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/core) Start screen styles installed: 1
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style9' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style5' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style5_panel' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style1' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style4' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style7' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style2' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The GUI theme 'style2_new' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/core) GUI themes installed: 2
+[Render thread/INFO] (kuruma/styles) The hud style 'style4' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style2' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style8' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style8_classic' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style1' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style5' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style7' is not part of this build and is not registered
+[Render thread/INFO] (kuruma/styles) The hud style 'style9' is not part of this build and is not registered
+[Render thread/WARN] (kuruma/styles) The gui style 'style4' is not part of this build; keeping 'style3'
+[Render thread/WARN] (kuruma/styles) The hud style 'style4' is not part of this build; keeping 'style6'
+[Render thread/WARN] (kuruma/start) Saved start screen style 'style5' is not installed; vanilla's screens are used
+[Render thread/INFO] (kuruma/core) Active styles: gui 'style3', hud 'style6'
+[Render thread/INFO] (kuruma/styles) GUI style is now 'style6'
+[Render thread/INFO] (kuruma/styles) GUI style is now 'style3'
+[Render thread/INFO] (kuruma/styles) GUI style is now 'style6'

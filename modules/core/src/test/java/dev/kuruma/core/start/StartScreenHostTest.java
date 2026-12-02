@@ -70,6 +70,37 @@ class StartScreenHostTest {
     }
 
     @Test
+    void aHostOfABuildTakesOnlyTheStylesItOffersAndReadsNoOtherChoice() {
+        StartScreenHost restricted = new StartScreenHost(new DefaultServiceRegistry(), new StartScreenHost.ScreenSurface() {
+            @Override
+            public void show(Screen screen) {
+            }
+
+            @Override
+            public void showTitle() {
+            }
+
+            @Override
+            public void leave(Screen from) {
+            }
+
+            @Override
+            public void confirmLeave(Screen from, Runnable leave) {
+            }
+        }, dev.kuruma.core.style.StyleFilter.only(List.of("style7")));
+        restricted.register(new Style("style6"));
+        restricted.register(new Style("style7"));
+
+        assertEquals(List.of("vanilla", "style7"), restricted.options().stream().map(option -> option.id()).toList());
+        restricted.select("style6");
+        assertEquals(StartScreens.VANILLA, restricted.selectedId());
+        // an old config that chose a style the build does not offer
+        restricted.read(JsonParser.parseString("{\"selected\":\"style6\",\"last\":\"style6\"}").getAsJsonObject());
+        assertEquals(StartScreens.VANILLA, restricted.selectedId());
+        assertEquals("style.start.style7.name", restricted.restorableNameKey(), "the way back leads to an offered style");
+    }
+
+    @Test
     void anUnknownStyleIsRefused() {
         host.select("style9");
         assertEquals(StartScreens.VANILLA, host.selectedId());

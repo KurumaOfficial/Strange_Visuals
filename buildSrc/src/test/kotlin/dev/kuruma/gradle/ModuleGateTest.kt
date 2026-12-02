@@ -16,7 +16,7 @@ class ModuleGateTest {
         """{ "schemaVersion": 1, "modules": [
             { "name": "api", "kind": "api" }, { "name": "render", "kind": "render" },
             { "name": "core", "kind": "core" }, { "name": "hooks", "kind": "hooks" },
-            { "name": "features-hud", "kind": "features" }, { "name": "gui-style1", "kind": "gui-style" }
+            { "name": "features-hud", "kind": "features" }, { "name": "gui-style1", "kind": "gui-style", "styles": ["style1"] }
         ] }"""
     )
 

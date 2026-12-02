@@ -95,4 +95,46 @@ class ModuleCatalogTest {
         assertTrue(ModuleKind.entries.none { ModuleKind.DEVTOOLS in it.compileTargets })
         assertTrue(ModuleKind.entries.filter { it.debugOnly } == listOf(ModuleKind.DEVTOOLS))
     }
+
+    @Test
+    fun `style modules list their styles and others do not`() {
+        val styled = """{ "name": "gui-style6", "kind": "gui-style", "styles": ["style6", "style6_alt"] }"""
+        assertEquals(listOf("style6", "style6_alt"), catalog(styled).byName("gui-style6")!!.styles)
+        assertTrue(catalog(module("api", "api")).byName("api")!!.styles.isEmpty())
+
+        assertRejected(
+            """{ "schemaVersion": 1, "modules": [{ "name": "gui-style6", "kind": "gui-style" }] }""",
+            "must list the ids of its 'styles'",
+        )
+        assertRejected(
+            """{ "schemaVersion": 1, "modules": [{ "name": "api", "kind": "api", "styles": ["style6"] }] }""",
+            "only style modules have 'styles'",
+        )
+        assertRejected(
+            """{ "schemaVersion": 1, "modules": [{ "name": "gui-style6", "kind": "gui-style", "styles": ["Style6"] }] }""",
+            "must look like style2 or style2_new",
+        )
+        assertRejected(
+            """{ "schemaVersion": 1, "modules": [{ "name": "gui-style6", "kind": "gui-style", "styles": [] }] }""",
+            "non-empty array",
+        )
+    }
+
+    @Test
+    fun `a style id belongs to one module of its surface`() {
+        assertRejected(
+            """{ "schemaVersion": 1, "modules": [
+                { "name": "gui-style6", "kind": "gui-style", "styles": ["style6"] },
+                { "name": "gui-style7", "kind": "gui-style", "styles": ["style6"] }] }""",
+            "gui style 'style6' is registered by gui-style6, gui-style7",
+        )
+        // the same id on two surfaces is the normal case
+        assertEquals(
+            2,
+            catalog(
+                """{ "name": "gui-style6", "kind": "gui-style", "styles": ["style6"] }""",
+                """{ "name": "hud-style1", "kind": "hud-style", "styles": ["style6"] }""",
+            ).modules.size,
+        )
+    }
 }
