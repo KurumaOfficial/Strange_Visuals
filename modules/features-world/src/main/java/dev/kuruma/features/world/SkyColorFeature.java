@@ -166,6 +166,7 @@ public final class SkyColorFeature extends Feature {
     @Override
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
+        sounds.bind(services.get(dev.kuruma.api.client.Sounds.class).orElse(null));
         clock.restart();
         apply();
     }
@@ -185,7 +186,7 @@ public final class SkyColorFeature extends Feature {
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        sounds.stop(net.minecraft.client.Minecraft.getInstance());
+        sounds.stop();
         if (overrides != null) {
             overrides.clear(OverrideSlots.SKY_COLOR);
             overrides.clear(OverrideSlots.SKY_SHADER);

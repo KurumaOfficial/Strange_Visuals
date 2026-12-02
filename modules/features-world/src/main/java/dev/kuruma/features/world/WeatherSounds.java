@@ -1,12 +1,8 @@
 package dev.kuruma.features.world;
 
+import dev.kuruma.api.client.Sounds;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
@@ -14,22 +10,29 @@ import net.minecraft.util.RandomSource;
  * The ambient loop of the weather the client shows (ADR-0317): a downpour, the storm and snow, each with its recording,
  * and the quieter downpour recording while the player stands under a roof. One loop at a time; it fades in and out over about
  * a second when the weather or the roof changes, and goes in the game's weather sound category, so that category's slider
- * moves it too. Client thread only.
+ * moves it too. The sounds themselves are the client's sound service's ({@link Sounds#loop}, {@link Sounds#playFlat}; ADR-0352);
+ * this keeps the policy: which recording, when the Halloween accents come. Client thread only.
  */
 final class WeatherSounds {
 
     /** The weather this plays for. */
     enum Kind { DOWNPOUR, THUNDER, SNOW, HALLOWEEN }
 
-    private static final float FADE_PER_TICK = 0.05f;
     /** The one-shot recordings that now and then come over the Halloween loop, and the quiet between them in ticks. */
     private static final String[] ACCENTS = {"weather/bell", "weather/moan", "weather/gust", "weather/leaves"};
     private static final int ACCENT_MIN = 160;
     private static final int ACCENT_SPAN = 400;
     private static final float ACCENT_GAIN = 0.7f;
 
-    private Loop loop;
+    private Sounds sounds;
+    private Sounds.Loop loop;
+    private String loopEvent;
     private int accentIn;
+
+    /** Gives the weather the client's sound service; until then it is silent. */
+    void bind(Sounds sounds) {
+        this.sounds = sounds;
+    }
 
     /** The event of the recording for a weather and a place, or {@code null} for silence (snow under a roof). */
     static String event(Kind kind, boolean outside) {
@@ -48,80 +51,47 @@ final class WeatherSounds {
             BlockPos head = BlockPos.containing(minecraft.player.getEyePosition());
             wanted = event(kind, minecraft.level.canSeeSky(head));
         }
-        if (loop != null && (loop.isStopped() || !loop.event.equals(wanted))) {
+        // A recording is wanted only with a level and a player; the world's random is read only for the accents.
+        boolean accents = wanted != null && kind == Kind.HALLOWEEN;
+        follow(wanted, accents, volume, accents ? minecraft.level.random : null);
+    }
+
+    /**
+     * The part of a tick that does not look at the game: keep the loop of {@code wanted} (none when {@code null}) at
+     * {@code volume}, and with {@code accents} now and then play one of the accents ({@code random} is the world's).
+     */
+    void follow(String wanted, boolean accents, float volume, RandomSource random) {
+        if (sounds == null) {
+            return;
+        }
+        if (loop != null && (loop.isStopped() || !loopEvent.equals(wanted))) {
             // A loop that is no longer wanted fades out by its own ticks and stops itself.
             loop.fadeOut();
             loop = null;
+            loopEvent = null;
         }
         if (wanted == null) {
             return;
         }
         if (loop == null) {
-            loop = new Loop(wanted, volume);
-            minecraft.getSoundManager().play(loop);
+            loop = sounds.loop(wanted, SoundSource.WEATHER, volume);
+            loopEvent = wanted;
         } else {
-            loop.target = volume;
+            loop.fadeTo(volume);
         }
-        if (kind == Kind.HALLOWEEN) {
-            if (--accentIn <= 0) {
-                accentIn = ACCENT_MIN + minecraft.level.random.nextInt(ACCENT_SPAN);
-                String accent = ACCENTS[minecraft.level.random.nextInt(ACCENTS.length)];
-                minecraft.getSoundManager().play(new SimpleSoundInstance(Identifier.fromNamespaceAndPath("kuruma", accent),
-                    SoundSource.WEATHER, volume * ACCENT_GAIN, 1.0f, RandomSource.create(), false, 0,
-                    SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
-            }
+        if (accents && --accentIn <= 0) {
+            accentIn = ACCENT_MIN + random.nextInt(ACCENT_SPAN);
+            String accent = ACCENTS[random.nextInt(ACCENTS.length)];
+            sounds.playFlat(accent, SoundSource.WEATHER, volume * ACCENT_GAIN, 1.0f);
         }
     }
 
     /** Stops what plays, at once. */
-    void stop(Minecraft minecraft) {
+    void stop() {
         if (loop != null) {
-            minecraft.getSoundManager().stop(loop);
+            loop.stopNow();
             loop = null;
-        }
-    }
-
-    /** One looping recording, not placed in the world. */
-    private static final class Loop extends AbstractTickableSoundInstance {
-        final String event;
-        float target;
-        private boolean fading;
-        private boolean stopped;
-
-        Loop(String event, float volume) {
-            super(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("kuruma", event)), SoundSource.WEATHER,
-                RandomSource.create());
-            this.event = event;
-            this.target = volume;
-            this.volume = 0.0f;
-            this.looping = true;
-            this.delay = 0;
-            this.attenuation = SoundInstance.Attenuation.NONE;
-            this.relative = true;
-        }
-
-        void fadeOut() {
-            fading = true;
-            target = 0.0f;
-        }
-
-        @Override
-        public void tick() {
-            float goal = fading ? 0.0f : target;
-            if (volume < goal) {
-                volume = Math.min(goal, volume + FADE_PER_TICK);
-            } else if (volume > goal) {
-                volume = Math.max(goal, volume - FADE_PER_TICK);
-            }
-            if (fading && volume <= 0.0f) {
-                stopped = true;
-                stop();
-            }
-        }
-
-        @Override
-        public boolean isStopped() {
-            return stopped || super.isStopped();
+            loopEvent = null;
         }
     }
 }

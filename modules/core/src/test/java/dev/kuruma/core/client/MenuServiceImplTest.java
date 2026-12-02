@@ -86,6 +86,15 @@ class MenuServiceImplTest {
                     }
 
                     @Override
+                    public void playFlat(String event, net.minecraft.sounds.SoundSource category, float volume, float pitch) {
+                    }
+
+                    @Override
+                    public Loop loop(String event, net.minecraft.sounds.SoundSource category, float volume) {
+                        return null;
+                    }
+
+                    @Override
                     public void playWav(String name, float volumePercent) {
                     }
 
