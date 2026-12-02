@@ -32,7 +32,8 @@ public abstract class ChatScreenMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void kuruma$translatorClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
-        if (RuntimeBridge.translatorClick(event.x(), event.y(), event.button(), screen.width, screen.height, input.getValue())
+        if (dev.kuruma.hooks.ChatEmojis.click(event.x(), event.y(), event.button(), screen.width, screen.height, input)
+            || RuntimeBridge.translatorClick(event.x(), event.y(), event.button(), screen.width, screen.height, input.getValue())
             || ChatStacking.copyClicked(event.x(), event.y(), event.button(), screen.height)) {
             callbackInfo.setReturnValue(true);
         }
@@ -40,7 +41,8 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void kuruma$translatorKey(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
-        if (RuntimeBridge.translatorKey(event.key(), event.hasControlDown())
+        if (dev.kuruma.hooks.ChatEmojis.key(event.key(), event.hasControlDown())
+            || RuntimeBridge.translatorKey(event.key(), event.hasControlDown())
             || input.getValue().isEmpty() && RuntimeBridge.hudKey(event.key(), event.hasControlDown(), event.hasShiftDown())) {
             callbackInfo.setReturnValue(true);
         }
@@ -86,13 +88,17 @@ public abstract class ChatScreenMixin {
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void kuruma$handWheel(double x, double y, double horizontal, double vertical,
                                   CallbackInfoReturnable<Boolean> callbackInfo) {
-        if (input.getValue().isEmpty() && RuntimeBridge.scrollHand(x, y, vertical)) {
+        net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
+        if (dev.kuruma.hooks.ChatEmojis.scroll(x, y, vertical, screen.width, screen.height)) {
+            callbackInfo.setReturnValue(true);
+        } else if (input.getValue().isEmpty() && RuntimeBridge.scrollHand(x, y, vertical)) {
             callbackInfo.setReturnValue(true);
         }
     }
 
     @Inject(method = "removed", at = @At("HEAD"))
     private void kuruma$releaseHud(CallbackInfo callbackInfo) {
+        dev.kuruma.hooks.ChatEmojis.closed();
         RuntimeBridge.releaseHud();
     }
 
@@ -112,6 +118,7 @@ public abstract class ChatScreenMixin {
     @Inject(method = "init", at = @At("TAIL"))
     private void kuruma$laidOut(CallbackInfo callbackInfo) {
         kuruma$inputShift = 0;
+        input.setWidth(input.getWidth() - dev.kuruma.hooks.ChatEmojis.inputReserve());
         RuntimeBridge.chatOpened();
     }
 
@@ -119,6 +126,7 @@ public abstract class ChatScreenMixin {
     private void kuruma$translatorBar(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
         RuntimeBridge.translatorBar(graphics, mouseX, mouseY, graphics.guiWidth(), graphics.guiHeight(), input.getValue());
+        dev.kuruma.hooks.ChatEmojis.draw(graphics, mouseX, mouseY, graphics.guiWidth(), graphics.guiHeight());
     }
 
     @Inject(method = "render", at = @At("RETURN"))

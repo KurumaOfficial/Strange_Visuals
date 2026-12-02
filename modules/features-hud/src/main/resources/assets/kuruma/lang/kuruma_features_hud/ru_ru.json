@@ -943,5 +943,9 @@
   "setting.crosshair.style9hitseconds.name": "Длительность",
   "setting.crosshair.style9hitseconds.desc": "Сколько секунд маркер остаётся после удара",
   "setting.crosshair.style9hitcolor.name": "Цвет",
-  "setting.crosshair.style9hitcolor.desc": "Цвет чёрточек"
+  "setting.crosshair.style9hitcolor.desc": "Цвет чёрточек",
+  "setting.totembar.icon.name": "Значок",
+  "setting.totembar.icon.desc": "Ряд тотемов в шестой раскладке: рисованный или картинки 9 на 9",
+  "setting.totembar.icon.option.drawn": "Рисованный",
+  "setting.totembar.icon.option.picture": "Картинка"
 }

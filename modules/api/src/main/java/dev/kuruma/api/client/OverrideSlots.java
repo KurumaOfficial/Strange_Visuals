@@ -36,6 +36,8 @@ public final class OverrideSlots {
         new OverrideSlot<>("glintshader", GlintShaderLook.class);
     /** How the chat handles repeats, history and local display options (ChatHelper). */
     public static final OverrideSlot<ChatValue> CHAT = new OverrideSlot<>("chat", ChatValue.class);
+    /** Emoji in the chat: codes shown as pictures and the palette on the chat screen. */
+    public static final OverrideSlot<ChatEmoji> CHAT_EMOJI = new OverrideSlot<>("chat_emoji", ChatEmoji.class);
     /** A camera looking around on its own; mouse turns go to it (FreeLook). */
     public static final OverrideSlot<FreeLookCamera> FREE_LOOK = new OverrideSlot<>("free_look", FreeLookCamera.class);
     /** A feature's own pointer takes the mouse's turns before the free-look camera and the player do. */

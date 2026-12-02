@@ -22,6 +22,15 @@ public interface TotemBarView extends HudView {
      */
     int raise();
 
+    /**
+     * Whether the icons are the reference's 9 by 9 pictures (a totem in colour, and its outline) rather than the
+     * layout's own drawing of a totem. Only the sixth layout draws a row of icons; the others show a card with
+     * the count and ignore it.
+     */
+    default boolean picture() {
+        return false;
+    }
+
     @Override
     default boolean hasContent() {
         return count() > 0;

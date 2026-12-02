@@ -33,7 +33,23 @@ final class Style6DeathVisuals {
         }
     }
 
+    /** How the star volley is drawn: crosses of lines, or particles of one of the pictures. */
+    enum VolleyLook {
+        LINES(null), STAR(TexturedParticles.Texture.STAR), FLARE(TexturedParticles.Texture.FLARE),
+        SPARKLE(TexturedParticles.Texture.SPARKLE), LENS_FLARE(TexturedParticles.Texture.LENS_FLARE);
+
+        final TexturedParticles.Texture texture;
+
+        VolleyLook(TexturedParticles.Texture texture) {
+            this.texture = texture;
+        }
+    }
+
     static final int VOLLEY_SIZE = 24;
+    /** The picture of a volley spark is this big, in blocks. */
+    static final float PICTURE_SIZE = 0.35f;
+    /** A picture spark's speed against a line spark's reach: with the drag of the particles it ends as far. */
+    static final double PICTURE_SPEED = 0.34;
     static final int LIMIT = 5;
     static final float STRIKE_SECONDS = 1.5f;
     private static final int BOLT_SEGMENTS = 18;
@@ -48,6 +64,8 @@ final class Style6DeathVisuals {
     private final Vector3f d = new Vector3f();
     private final BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos();
     private final EffectSounds sounds;
+    private final TexturedParticles pictures = new TexturedParticles();
+    private final TexturedParticles.Spawn picture = new TexturedParticles.Spawn();
     private ClientLevel level;
     private int nextStrike;
     private int nextSpark;
@@ -57,6 +75,10 @@ final class Style6DeathVisuals {
     }
 
     void start(ClientLevel current, LivingEntity target, Mode mode, int sparkCount, int sparkColor) {
+        start(current, target, mode, sparkCount, sparkColor, VolleyLook.LINES);
+    }
+
+    void start(ClientLevel current, LivingEntity target, Mode mode, int sparkCount, int sparkColor, VolleyLook look) {
         if (current == null) {
             return;
         }
@@ -69,9 +91,22 @@ final class Style6DeathVisuals {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Vec3 sparkCenter = sparkCount > 0 ? position.add(0.0, target.getBbHeight() * 0.5, 0.0) : position;
         for (int i = 0; i < sparkCount; i++) {
-            sparks[nextSpark] = new Spark(sparkCenter, now,
-                random.nextFloat(2.5f, 3.5f), random.nextFloat(-0.18f, 0.18f), random.nextFloat(0.0f, 0.22f),
-                random.nextFloat(-0.18f, 0.18f), sparkColor, random.nextBoolean());
+            float lifetime = random.nextFloat(2.5f, 3.5f);
+            float dx = random.nextFloat(-0.18f, 0.18f);
+            float dy = random.nextFloat(0.0f, 0.22f);
+            float dz = random.nextFloat(-0.18f, 0.18f);
+            if (look.texture != null) {
+                picture.at(sparkCenter.x, sparkCenter.y, sparkCenter.z)
+                    .velocity(dx * PICTURE_SPEED, dy * PICTURE_SPEED, dz * PICTURE_SPEED).color(sparkColor);
+                picture.texture = look.texture;
+                picture.size = PICTURE_SIZE;
+                picture.lifetime = Math.round(lifetime * 20.0f);
+                picture.gravity = 0.0;
+                picture.motion = TexturedParticles.Motion.NO_COLLISION;
+                pictures.spawn(picture);
+                continue;
+            }
+            sparks[nextSpark] = new Spark(sparkCenter, now, lifetime, dx, dy, dz, sparkColor, random.nextBoolean());
             nextSpark = (nextSpark + 1) % sparks.length;
         }
         if (mode == Mode.SPIRIT || mode.form() || mode.scene()) {
@@ -111,6 +146,7 @@ final class Style6DeathVisuals {
             clear();
             return;
         }
+        pictures.tick(current, net.minecraft.client.Minecraft.getInstance().player);
         long now = System.nanoTime();
         boolean stillActive = false;
         for (int i = 0; i < strikes.length; i++) {
@@ -125,12 +161,14 @@ final class Style6DeathVisuals {
             }
             stillActive |= sparks[i] != null;
         }
+        stillActive |= !pictures.isEmpty();
         if (!stillActive) {
             level = null;
         }
     }
 
     void clear() {
+        pictures.clear();
         Arrays.fill(strikes, null);
         Arrays.fill(sparks, null);
         level = null;
@@ -170,6 +208,7 @@ final class Style6DeathVisuals {
             mesh.draw(context);
         }
         drawSparks(context, eye, now);
+        pictures.render(context, net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera());
     }
 
     static float strikeOpacity(float progress) {

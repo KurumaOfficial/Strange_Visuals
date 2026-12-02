@@ -129,3 +129,13 @@ hud-style1:style9 TargetHudView.baseHealth shows health(), health with absorptio
 hud-style2:style2 WatermarkView.widestText the reference sizes each part by the text it shows now
 hud-style2:style8 WatermarkView.widestText the reference sizes each part by the text it shows now
 hud-style2:style8_classic WatermarkView.widestText the reference sizes each part by the text it shows now
+
+# The totem count: only the sixth layout draws a row of icons, so only it has pictures of them; the others show a card with the game's totem and the count.
+hud-style1:style1 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style1:style5 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style1:style7 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style1:style9 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style2:style2 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style2:style8 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style2:style8_classic TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count
+hud-style4:style4 TotemBarView.picture the sixth layout alone draws a row of icons, the pictures replace them; this layout shows a card with the count

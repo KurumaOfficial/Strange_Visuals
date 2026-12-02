@@ -943,5 +943,9 @@
   "setting.crosshair.style9hitseconds.name": "Duration",
   "setting.crosshair.style9hitseconds.desc": "Seconds the marker stays after a hit",
   "setting.crosshair.style9hitcolor.name": "Colour",
-  "setting.crosshair.style9hitcolor.desc": "Colour of the ticks"
+  "setting.crosshair.style9hitcolor.desc": "Colour of the ticks",
+  "setting.totembar.icon.name": "Icon",
+  "setting.totembar.icon.desc": "The row of totems in the sixth layout: drawn, or the 9 by 9 pictures",
+  "setting.totembar.icon.option.drawn": "Drawn",
+  "setting.totembar.icon.option.picture": "Picture"
 }

@@ -160,6 +160,8 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final BooleanSetting spiritVolley = settings().in(spiritGroup).bool("spiritvolley", false);
     private final ColorSetting spiritVolleyColor = settings().in(spiritGroup).when(spiritVolley::get)
         .color("spiritvolleycolor", 0xFFFFAACC);
+    private final EnumSetting<Style6DeathVisuals.VolleyLook> spiritVolleyLook = settings().in(spiritGroup).when(spiritVolley::get)
+        .enumValue("spiritvolleylook", Style6DeathVisuals.VolleyLook.class, Style6DeathVisuals.VolleyLook.LINES);
     /** The sounds of the variant's effects: on or off, how loud, and for the two scenes, files or the game's own. */
     private final BooleanSetting spiritSounds = settings().in(spiritGroup).bool("spiritsounds", true);
     private final FloatSetting spiritVolume = settings().in(spiritGroup).when(spiritSounds::get)
@@ -425,7 +427,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (mode != Style6DeathVisuals.Mode.SPIRIT && !mode.form() && !mode.scene() || spiritVolley.get()) {
             int sparks = spiritVolley.get() ? dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides)
                 .particles(Style6DeathVisuals.VOLLEY_SIZE) : 0;
-            style6Death.start(minecraft.level, target, mode, sparks, spiritVolleyColor.get());
+            style6Death.start(minecraft.level, target, mode, sparks, spiritVolleyColor.get(), spiritVolleyLook.value());
         }
         if (mode == Style6DeathVisuals.Mode.SPIRIT) {
             spiritEffect.start(target);

@@ -35,5 +35,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new PvpSafeFeature());
         registry.register(new PlayTimeFeature());
         registry.register(new HeldItemFadeFeature());
+        registry.register(new EmojiFeature());
     }
 }
