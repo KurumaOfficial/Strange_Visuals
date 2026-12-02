@@ -7,3 +7,6 @@ accessible field net/minecraft/client/gui/screens/packs/PackSelectionScreen pack
 accessible field net/minecraft/client/gui/screens/ConnectScreen status Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/client/gui/screens/LevelLoadingScreen loadTracker Lnet/minecraft/client/multiplayer/LevelLoadTracker;
 accessible field net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen lastScreen Lnet/minecraft/client/gui/screens/Screen;
+# Style 8's server list reads the entries the vanilla list keeps for games on the local network.
+accessible field net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen serverSelectionList Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList;
+accessible field net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry serverData Lnet/minecraft/client/server/LanServer;
