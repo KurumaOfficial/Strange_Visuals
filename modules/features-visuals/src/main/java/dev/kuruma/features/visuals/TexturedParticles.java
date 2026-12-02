@@ -34,7 +34,7 @@ final class TexturedParticles {
 
     /** The four textures in the reference's order, then the 2.0 Halloween set (ADR-0202). */
     enum Texture {
-        STAR, CIRCLE, TWIRL, FLARE, BAT, CANDY, GHOST, PUMPKIN;
+        STAR, CIRCLE, TWIRL, FLARE, BAT, CANDY, GHOST, PUMPKIN, SPARKLE, LENS_FLARE;
 
         final WorldTexture texture = WorldTexture.classpath(
             "/assets/kuruma/textures/style6_particles/" + name().toLowerCase(java.util.Locale.ROOT) + ".png");
@@ -135,6 +135,10 @@ final class TexturedParticles {
 
     int size() {
         return particles.size();
+    }
+
+    boolean isEmpty() {
+        return particles.isEmpty();
     }
 
     void clear() {

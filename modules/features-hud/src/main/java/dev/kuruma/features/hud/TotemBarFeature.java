@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.TotemBarView;
 import dev.kuruma.api.service.ServiceRegistry;
+import dev.kuruma.api.setting.EnumSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -25,7 +26,11 @@ public final class TotemBarFeature extends Feature implements TotemBarView {
     /** One row of vanilla status icons. */
     private static final int ROW = 10;
 
+    /** How the sixth layout draws its icons. */
+    public enum Icon { DRAWN, PICTURE }
+
     private final SaturationFeature saturation;
+    private final EnumSetting<Icon> icon = settings().enumValue("icon", Icon.class, Icon.DRAWN);
     private FeatureCatalog catalog;
     private int count;
     private int held;
@@ -103,5 +108,10 @@ public final class TotemBarFeature extends Feature implements TotemBarView {
     @Override
     public int raise() {
         return raise;
+    }
+
+    @Override
+    public boolean picture() {
+        return icon.value() == Icon.PICTURE;
     }
 }

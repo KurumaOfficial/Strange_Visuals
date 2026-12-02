@@ -37,7 +37,8 @@ final class Style6WorldParticles {
         TWIRL(TexturedParticles.Texture.TWIRL, null), FLARE(TexturedParticles.Texture.FLARE, null),
         CUBE(null, ParticleWireframe.Shape.CUBE), DIAMOND(null, ParticleWireframe.Shape.DIAMOND),
         BAT(TexturedParticles.Texture.BAT, null), CANDY(TexturedParticles.Texture.CANDY, null),
-        GHOST(TexturedParticles.Texture.GHOST, null), PUMPKIN(TexturedParticles.Texture.PUMPKIN, null);
+        GHOST(TexturedParticles.Texture.GHOST, null), PUMPKIN(TexturedParticles.Texture.PUMPKIN, null),
+        SPARKLE(TexturedParticles.Texture.SPARKLE, null), LENS_FLARE(TexturedParticles.Texture.LENS_FLARE, null);
 
         final TexturedParticles.Texture texture;
         final ParticleWireframe.Shape wireframe;

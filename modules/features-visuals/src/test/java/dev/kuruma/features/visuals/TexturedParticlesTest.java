@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
 final class TexturedParticlesTest {
 
     @Test
-    void everyTextureIncludingTheHalloweenSetShipsItsImage() {
-        assertEquals(java.util.List.of("STAR", "CIRCLE", "TWIRL", "FLARE", "BAT", "CANDY", "GHOST", "PUMPKIN"),
+    void everyTextureIncludingTheHalloweenSetAndThe2StarsShipsItsImage() {
+        assertEquals(java.util.List.of("STAR", "CIRCLE", "TWIRL", "FLARE", "BAT", "CANDY", "GHOST", "PUMPKIN", "SPARKLE", "LENS_FLARE"),
             java.util.Arrays.stream(TexturedParticles.Texture.values()).map(Enum::name).toList());
         for (TexturedParticles.Texture texture : TexturedParticles.Texture.values()) {
             String path = "/assets/kuruma/textures/style6_particles/" + texture.name().toLowerCase(java.util.Locale.ROOT) + ".png";

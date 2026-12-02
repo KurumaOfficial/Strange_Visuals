@@ -57,7 +57,7 @@ abstract class ChatComponentMixin {
         target = "Lnet/minecraft/client/GuiMessage;splitLines(Lnet/minecraft/client/gui/Font;I)Ljava/util/List;"))
     private List<FormattedCharSequence> kuruma$showTime(GuiMessage message, Font font, int width,
                                                        Operation<List<FormattedCharSequence>> original) {
-        return original.call(ChatTimestamps.display(message), font, width);
+        return original.call(dev.kuruma.hooks.ChatEmojis.display(ChatTimestamps.display(message)), font, width);
     }
 
     @ModifyConstant(method = {"addMessageToDisplayQueue", "addMessageToQueue", "addRecentChat"}, constant = @Constant(intValue = 100))

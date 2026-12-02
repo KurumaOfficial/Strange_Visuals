@@ -978,5 +978,19 @@
   "setting.helditemfade.allitems.name": "All items",
   "setting.helditemfade.allitems.desc": "Fade every item in your hands, not only the Totem of Undying",
   "setting.helditemfade.popopacity.name": "Totem pop-up opacity",
-  "setting.helditemfade.popopacity.desc": "How opaque the totem that pops up over the screen is, in percent. 0 hides it, 100 is vanilla (the default)"
+  "setting.helditemfade.popopacity.desc": "How opaque the totem that pops up over the screen is, in percent. 0 hides it, 100 is vanilla (the default)",
+  "feature.emoji.name": "Chat Emoji",
+  "feature.emoji.desc": "Show :name: codes and emoji as pictures in the chat, and pick them from a palette",
+  "setting.emoji.key.name": "Palette key",
+  "setting.emoji.key.desc": "Held with Ctrl in the chat, opens and closes the emoji palette",
+  "setting.emoji.button.name": "Palette button",
+  "setting.emoji.button.desc": "A button at the end of the chat line opens the emoji palette",
+  "setting.emoji.characters.name": "Emoji characters",
+  "setting.emoji.characters.desc": "Also show the emoji that players send as characters as pictures; only the display changes",
+  "setting.emoji.recent.name": "Recent emoji",
+  "setting.emoji.recent.desc": "The emoji used last, kept for the palette",
+  "emoji.title": "Emoji",
+  "emoji.recent": "Recent",
+  "emoji.all": "All",
+  "emoji.hint": "Click to insert, Shift keeps it open"
 }

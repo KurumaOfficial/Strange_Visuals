@@ -50,9 +50,9 @@ Pulse 1: 12 WAV в `assets/pulse/sounds/`, `sounds.json` нет (звуки иг
 
 | Что | Сколько | Где у эталона | Решение |
 | --- | --- | --- | --- |
-| `textures/emoji/*.png` + `emoji.json` (Pulse 2.0) | 414 PNG, 177 КБ | выбор эмодзи в чате (`dm`) | **Не перенесено, нет функции**: отдельный срез «эмодзи в чате» (картинки и палитра готовы); добавлено в карточку |
-| `particle/sparkle.png`, `particle/particle_flare_001.png` | 5,7 КБ и 174 КБ | `AeStar`: звёзды WorldParticles и «Звёздный залп» Kill Effect | Не перенесено: у нас звёзды рисуются по-своему; можно добавить вторым текстурным набором звёзд (сверить кадром) |
-| `textures/totem.png`, `totem_empty.png` | 2 КБ | TotemBar над хотбаром (`InGameHudMixin`) | Не перенесено: `TotemBarRenderer` рисует свой значок; сверка вида — остаток карточки |
+| `textures/emoji/*.png` + `emoji.json` (Pulse 2.0) | 414 PNG, 177 КБ | выбор эмодзи в чате (`dm`) | **Перенесено** 2026-12-02: функция `emoji`, палитра в окне чата, 414 PNG побайтно ([ADR-0329](../ADR/0329-chat-emoji-display.md), [0330](../ADR/0330-chat-emoji-palette.md)) |
+| `particle/sparkle.png`, `particle/particle_flare_001.png` | 5,7 КБ и 174 КБ | `AeStar`: звёзды WorldParticles и «Звёздный залп» Kill Effect | **Перенесено** 2026-12-02: «Искра» и «Блик объектива» в общем выборе текстуры частиц и «Вид залпа» ([ADR-0331](../ADR/0331-pulse-star-textures.md)) |
+| `textures/totem.png`, `totem_empty.png` | 2 КБ | TotemBar над хотбаром (`InGameHudMixin`) | **Перенесено** 2026-12-02: настройка «Значок» ряда тотемов стиля 6, вариант «Картинка» ([ADR-0332](../ADR/0332-totem-bar-picture-icons.md)) |
 | `textures/keybind/m1–m8.png`, `kb_beam.png`, `kb_shine.png`, `vec_rad.png` | 12 | экран клавиш | Мышь — `style6/mouse/*` (ADR-0254, обработаны); остальное заменено своим рисунком |
 | `textures/clickgui/*.png` (42) и `font/icons.ttf`, `brands.ttf`, `500.ttf`, `pulseicon.ttf` | 42 + 4 | значки ClickGUI Pulse 1 | Заменены шрифтами значков `style6_icons.ttf` и `style6_gui_icons.ttf` (ADR-0081, 0199), набор значков иной |
 | `textures/pointer.png`, `speaker.png`, `loading*.png`, `pulse_logo.png`, `logo*.png`, `icon.png`, `light.png`, `pulse.png`, `misc/white.png` | 14 | значок пинга, остров Music, заглушки косметики, Discord RPC, фирменные значки | Не переносятся: функции вне объёма (пинг игрока, Music, RPC) или служебные |

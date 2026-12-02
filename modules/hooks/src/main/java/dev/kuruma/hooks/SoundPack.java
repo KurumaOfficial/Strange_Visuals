@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.network.chat.Component;
@@ -28,12 +29,17 @@ import net.minecraft.world.flag.FeatureFlagSet;
  * bundle forbids duplicate resources); a sound of another module is played by its file. Textures, languages and shaders keep their own loaders, so the
  * pack cannot change how anything else is found. Without Fabric API, mod resources are not in the
  * resource manager otherwise.
+ *
+ * <p>The same way a module that ships {@code assets/kuruma/font/} gets a second pack that shows vanilla
+ * only its fonts ({@code font/emoji_*.json}) and the pictures they name ({@code textures/emoji/}): the
+ * chat's emoji are glyphs of those fonts, so wrapping, fading and clipping are the game's own.
  */
 public final class SoundPack implements RepositorySource {
 
     private static final String NAMESPACE = "kuruma";
     private static final String SOUNDS_JSON = "assets/" + NAMESPACE + "/sounds.json";
     private static final String SOUNDS_DIR = "assets/" + NAMESPACE + "/sounds";
+    private static final String FONT_DIR = "assets/" + NAMESPACE + "/font";
 
     @Override
     public void loadPacks(Consumer<Pack> output) {
@@ -42,43 +48,58 @@ public final class SoundPack implements RepositorySource {
                 continue;
             }
             for (Path root : mod.getRootPaths()) {
-                if (Files.isRegularFile(root.resolve(SOUNDS_JSON)) || Files.isDirectory(root.resolve(SOUNDS_DIR))) {
-                    output.accept(pack(root, mod.getMetadata().getId()));
+                boolean sounds = Files.isRegularFile(root.resolve(SOUNDS_JSON)) || Files.isDirectory(root.resolve(SOUNDS_DIR));
+                boolean fonts = Files.isDirectory(root.resolve(FONT_DIR));
+                if (sounds) {
+                    output.accept(pack(root, mod.getMetadata().getId(), "_sounds", "Kuruma client sounds", SoundPack::sound));
+                }
+                if (fonts) {
+                    output.accept(pack(root, mod.getMetadata().getId(), "_fonts", "Kuruma client fonts", SoundPack::font));
+                }
+                if (sounds || fonts) {
                     break;
                 }
             }
         }
     }
 
-    /** One pack per module that ships sounds. */
-    private static Pack pack(Path root, String module) {
-        PackLocationInfo location = new PackLocationInfo(module + "_sounds", Component.literal("Kuruma"),
+    /** One pack per module and kind of resource it ships. */
+    private static Pack pack(Path root, String module, String suffix, String description, Predicate<String> shown) {
+        PackLocationInfo location = new PackLocationInfo(module + suffix, Component.literal("Kuruma"),
             PackSource.BUILT_IN, Optional.empty());
         Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
             @Override
             public PackResources openPrimary(PackLocationInfo info) {
-                return new Sounds(info, root);
+                return new Filtered(info, root, shown);
             }
 
             @Override
             public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
-                return new Sounds(info, root);
+                return new Filtered(info, root, shown);
             }
         };
-        Pack.Metadata metadata = new Pack.Metadata(Component.literal("Kuruma client sounds"),
+        Pack.Metadata metadata = new Pack.Metadata(Component.literal(description),
             PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), java.util.List.of());
         return new Pack(location, resources, metadata, new PackSelectionConfig(true, Pack.Position.TOP, true));
     }
 
-    private static boolean sound(String path) {
+    static boolean sound(String path) {
         return path.equals("sounds.json") || path.startsWith("sounds/") || path.equals("sounds");
     }
 
-    /** The module's files limited to its sounds. */
-    private static final class Sounds extends PathPackResources {
+    static boolean font(String path) {
+        return path.equals("font") || path.startsWith("font/emoji_") || path.equals("textures/emoji")
+            || path.startsWith("textures/emoji/");
+    }
 
-        Sounds(PackLocationInfo location, Path root) {
+    /** The module's files limited to those of one kind. */
+    private static final class Filtered extends PathPackResources {
+
+        private final Predicate<String> shown;
+
+        Filtered(PackLocationInfo location, Path root, Predicate<String> shown) {
             super(location, root);
+            this.shown = shown;
         }
 
         @Override
@@ -88,7 +109,7 @@ public final class SoundPack implements RepositorySource {
 
         @Override
         public IoSupplier<java.io.InputStream> getResource(PackType type, Identifier id) {
-            if (type != PackType.CLIENT_RESOURCES || !NAMESPACE.equals(id.getNamespace()) || !sound(id.getPath())) {
+            if (type != PackType.CLIENT_RESOURCES || !NAMESPACE.equals(id.getNamespace()) || !shown.test(id.getPath())) {
                 return null;
             }
             return super.getResource(type, id);
@@ -96,7 +117,7 @@ public final class SoundPack implements RepositorySource {
 
         @Override
         public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-            if (type == PackType.CLIENT_RESOURCES && NAMESPACE.equals(namespace) && sound(path)) {
+            if (type == PackType.CLIENT_RESOURCES && NAMESPACE.equals(namespace) && shown.test(path)) {
                 super.listResources(type, namespace, path, output);
             }
         }

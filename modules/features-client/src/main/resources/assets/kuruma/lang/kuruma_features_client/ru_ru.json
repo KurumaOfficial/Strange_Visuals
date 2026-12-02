@@ -978,5 +978,19 @@
   "setting.helditemfade.allitems.name": "Все предметы",
   "setting.helditemfade.allitems.desc": "Делать прозрачным любой предмет в руках, а не только тотем бессмертия",
   "setting.helditemfade.popopacity.name": "Непрозрачность всплывающего тотема",
-  "setting.helditemfade.popopacity.desc": "Насколько непрозрачен тотем, всплывающий поверх экрана, в процентах. 0 скрывает, 100 как в игре (по умолчанию)"
+  "setting.helditemfade.popopacity.desc": "Насколько непрозрачен тотем, всплывающий поверх экрана, в процентах. 0 скрывает, 100 как в игре (по умолчанию)",
+  "feature.emoji.name": "Эмодзи в чате",
+  "feature.emoji.desc": "Показывает коды :имя: и эмодзи картинками в чате и даёт палитру выбора",
+  "setting.emoji.key.name": "Клавиша палитры",
+  "setting.emoji.key.desc": "С зажатым Ctrl в чате открывает и закрывает палитру эмодзи",
+  "setting.emoji.button.name": "Кнопка палитры",
+  "setting.emoji.button.desc": "Кнопка в конце строки чата открывает палитру эмодзи",
+  "setting.emoji.characters.name": "Эмодзи-символы",
+  "setting.emoji.characters.desc": "Показывать картинками и эмодзи, которые игроки присылают символами; меняется только показ",
+  "setting.emoji.recent.name": "Недавние эмодзи",
+  "setting.emoji.recent.desc": "Последние выбранные эмодзи для палитры",
+  "emoji.title": "Эмодзи",
+  "emoji.recent": "Недавние",
+  "emoji.all": "Все",
+  "emoji.hint": "Клик вставляет код, Shift оставляет палитру"
 }
