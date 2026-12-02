@@ -47,9 +47,14 @@ final class Style6DeathVisuals {
     private final Vector3f c = new Vector3f();
     private final Vector3f d = new Vector3f();
     private final BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos();
+    private final EffectSounds sounds;
     private ClientLevel level;
     private int nextStrike;
     private int nextSpark;
+
+    Style6DeathVisuals(EffectSounds sounds) {
+        this.sounds = sounds;
+    }
 
     void start(ClientLevel current, LivingEntity target, Mode mode, int sparkCount, int sparkColor) {
         if (current == null) {
@@ -77,11 +82,11 @@ final class Style6DeathVisuals {
             random.nextInt(), now);
         nextStrike = (nextStrike + 1) % strikes.length;
         if (mode == Mode.LIGHTNING) {
-            current.playLocalSound(position.x, ground, position.z, SoundEvents.LIGHTNING_BOLT_THUNDER,
-                SoundSource.WEATHER, 3.0f, 1.2f, false);
+            sounds.play(current, position.x, ground, position.z, SoundEvents.LIGHTNING_BOLT_THUNDER,
+                SoundSource.WEATHER, 3.0f, 1.2f);
         } else {
-            current.playLocalSound(position.x, ground, position.z, SoundEvents.GENERIC_EXPLODE.value(),
-                SoundSource.MASTER, 3.0f, 1.5f, false);
+            sounds.play(current, position.x, ground, position.z, SoundEvents.GENERIC_EXPLODE.value(),
+                SoundSource.MASTER, 3.0f, 1.5f);
         }
     }
 

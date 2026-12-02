@@ -183,5 +183,118 @@
     "sounds": [
       "kuruma:killstreak/rampage"
     ]
+  },
+  "kill/sever": {
+    "sounds": [
+      "kuruma:kill/sever"
+    ]
+  },
+  "kill/prison_open": {
+    "sounds": [
+      "kuruma:kill/prison_open"
+    ]
+  },
+  "kill/prison_close": {
+    "sounds": [
+      "kuruma:kill/prison_close"
+    ]
+  },
+  "kill/shahed_left": {
+    "sounds": [
+      "kuruma:kill/shahed_left"
+    ]
+  },
+  "kill/shahed_right": {
+    "sounds": [
+      "kuruma:kill/shahed_right"
+    ]
+  },
+  "weather/downpour": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/downpour",
+        "stream": true
+      }
+    ]
+  },
+  "weather/downpour_inside": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/downpour_inside",
+        "stream": true
+      }
+    ]
+  },
+  "weather/storm": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/storm",
+        "stream": true
+      }
+    ]
+  },
+  "weather/snow": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/snow",
+        "stream": true
+      }
+    ]
+  },
+  "weather/blizzard": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/blizzard",
+        "stream": true
+      }
+    ]
+  },
+  "weather/blizzard_inside": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/blizzard_inside",
+        "stream": true
+      }
+    ]
+  },
+  "weather/halloween": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/halloween",
+        "stream": true
+      }
+    ]
+  },
+  "weather/autumn": {
+    "sounds": [
+      {
+        "name": "kuruma:weather/autumn",
+        "stream": true
+      }
+    ]
+  },
+  "weather/leaves": {
+    "sounds": [
+      "kuruma:weather/leaves1",
+      "kuruma:weather/leaves2"
+    ]
+  },
+  "weather/gust": {
+    "sounds": [
+      "kuruma:weather/gust1",
+      "kuruma:weather/gust2",
+      "kuruma:weather/gust3"
+    ]
+  },
+  "weather/bell": {
+    "sounds": [
+      "kuruma:weather/bell"
+    ]
+  },
+  "weather/moan": {
+    "sounds": [
+      "kuruma:weather/moan1",
+      "kuruma:weather/moan2"
+    ]
   }
 }

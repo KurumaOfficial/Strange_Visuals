@@ -45,7 +45,11 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         // WAV, straight to the system's audio, unchanged: the two of the 2.0 snapshot, then style 2's.
         BONES("bones"), PUMPKIN("pumpkin"),
         STYLE2_RANDOM(null), STYLE2_FILE(null), STYLE2_HIT_1("hit1"), STYLE2_HIT_2("hit2"), STYLE2_HIT_3("hit3"),
-        STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5");
+        STYLE2_HIT_4("hit4"), STYLE2_HIT_5("hit5"),
+        // The sixth style's own recordings, also WAV: its nine choices, "Moan" being one of four at random (ADR-0318).
+        STYLE6_BELL("style6_bell"), STYLE6_UWU("style6_uwu"), STYLE6_BONK("style6_bonk"), STYLE6_BUBBLE("style6_bubble"),
+        STYLE6_POP("style6_pop"), STYLE6_MOAN(null), STYLE6_HIT_1("style6_hit1"), STYLE6_HIT_2("style6_hit2"),
+        STYLE6_HIT_3("style6_hit3");
 
         final String sound;
 
@@ -61,6 +65,7 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
 
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/hitsounds");
     private static final String[] STYLE2_SOUNDS = {"hit1", "hit2", "hit3", "hit4", "hit5"};
+    static final String[] STYLE6_MOANS = {"style6_moan1", "style6_moan2", "style6_moan3", "style6_moan4"};
 
     private final GroupSetting custom = settings().group("customsound");
     private final BooleanSetting enabled = settings().in(custom).bool("enablecustomsound", false);
@@ -181,8 +186,11 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
             }
             return;
         }
-        String sound = type.value() == HitSound.STYLE2_RANDOM
-            ? STYLE2_SOUNDS[ThreadLocalRandom.current().nextInt(STYLE2_SOUNDS.length)] : type.value().sound;
+        String sound = switch (type.value()) {
+            case STYLE2_RANDOM -> STYLE2_SOUNDS[ThreadLocalRandom.current().nextInt(STYLE2_SOUNDS.length)];
+            case STYLE6_MOAN -> STYLE6_MOANS[ThreadLocalRandom.current().nextInt(STYLE6_MOANS.length)];
+            default -> type.value().sound;
+        };
         sounds.playWav(sound, wavVolume.get());
     }
 

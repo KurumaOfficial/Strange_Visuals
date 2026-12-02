@@ -70,6 +70,10 @@ public final class SkyColorFeature extends Feature {
     private final EnumSetting<SkyShaderMode> skyShaderMode = settings()
         .when(() -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE6)
         .enumValue("skyshadermode", SkyShaderMode.class, SkyShaderMode.NEBULA);
+    private final BooleanSetting halloweenSounds = settings().when(this::halloweenSky).bool("halloweensounds", false);
+    private final FloatSetting halloweenVolume = settings().when(() -> halloweenSky() && halloweenSounds.get())
+        .steppedFloat("halloweenvolume", 1.0f, 0.1f, 2.0f, 0.1f);
+    private final WeatherSounds sounds = new WeatherSounds();
     private final EnumSetting<Style7SkyMode> style7SkyMode = settings()
         .when(() -> skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE7)
         .enumValue("style7skymode", Style7SkyMode.class, Style7SkyMode.SKY);
@@ -169,10 +173,19 @@ public final class SkyColorFeature extends Feature {
     @Override
     public void onTick(ServiceRegistry services) {
         apply();
+        sounds.tick(net.minecraft.client.Minecraft.getInstance(),
+            halloweenSky() && halloweenSounds.get() ? WeatherSounds.Kind.HALLOWEEN : null, halloweenVolume.get());
+    }
+
+    /** Whether the sixth style's sky shader shows its Halloween mode (ADR-0201), which has its own sounds (ADR-0317). */
+    private boolean halloweenSky() {
+        return skyShader.get() && skyShaderVariant.value() == SkyShaderVariant.STYLE6
+            && skyShaderMode.value() == SkyShaderMode.HALLOWEEN;
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
+        sounds.stop(net.minecraft.client.Minecraft.getInstance());
         if (overrides != null) {
             overrides.clear(OverrideSlots.SKY_COLOR);
             overrides.clear(OverrideSlots.SKY_SHADER);

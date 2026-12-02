@@ -80,6 +80,11 @@ public final class TimeFeature extends Feature {
     private final BooleanSetting smooth = settings().bool("smooth", false);
     private final BooleanSetting smoothWeather = settings().when(() -> weather.value() != WeatherPreset.SERVER)
         .bool("smoothweather", false);
+    private final BooleanSetting weatherSoundsOn = settings().when(() -> weather.value() != WeatherPreset.SERVER)
+        .bool("weathersounds", false);
+    private final FloatSetting weatherVolume = settings().when(() -> weather.value() != WeatherPreset.SERVER && weatherSoundsOn.get())
+        .steppedFloat("weathervolume", 1.0f, 0.1f, 2.0f, 0.1f);
+    private final WeatherSounds weatherSounds = new WeatherSounds();
     private final EnumSetting<DownpourLook> downpourLook = settings().enumValue("downpourlook", DownpourLook.class, DownpourLook.VANILLA);
     private final FloatSetting downpourStrength = settings().when(() -> downpourLook.value() != DownpourLook.VANILLA)
         .steppedFloat("downpourstrength", 1.0f, 0.2f, 2.0f, 0.05f);
@@ -149,6 +154,7 @@ public final class TimeFeature extends Feature {
         glide.reset();
         weatherGlide.reset();
         weatherLevel = null;
+        weatherSounds.stop(net.minecraft.client.Minecraft.getInstance());
         draw(false);
         world = null;
         lines.clear();
@@ -174,6 +180,7 @@ public final class TimeFeature extends Feature {
             glide.reset();
         }
         stepWeather();
+        soundWeather();
         draw(glyphs.get());
         if (!glyphs.get()) {
             lines.clear();
@@ -193,6 +200,24 @@ public final class TimeFeature extends Feature {
             }
             drawing = on;
         }
+    }
+
+    /**
+     * The loop of the shown weather's recording (ADR-0317): rain, the storm or snow by the preset, as loud as what falls
+     * on screen, so the smooth weather brings it in and out.
+     */
+    private void soundWeather() {
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        WeatherPreset preset = weather.value();
+        WeatherSounds.Kind kind = !weatherSoundsOn.get() || overrides == null ? null : switch (preset) {
+            case RAIN -> WeatherSounds.Kind.DOWNPOUR;
+            case THUNDER -> WeatherSounds.Kind.THUNDER;
+            case SNOW -> WeatherSounds.Kind.SNOW;
+            default -> null;
+        };
+        OverrideSlots.WeatherLevels shown = kind == null ? null : overrides.get(OverrideSlots.VISUAL_WEATHER);
+        float falling = shown == null ? 0.0f : Math.clamp(shown.precipitation(), 0.0f, 1.0f);
+        weatherSounds.tick(minecraft, falling > 0.0f ? kind : null, weatherVolume.get() * falling);
     }
 
     private void applyWeather(WeatherPreset preset) {

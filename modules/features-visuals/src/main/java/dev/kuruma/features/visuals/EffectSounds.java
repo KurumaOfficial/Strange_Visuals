@@ -1,0 +1,79 @@
+package dev.kuruma.features.visuals;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+
+/**
+ * The sounds of the sixth style's kill effects: whether they play at all, how loud, and the client's own files
+ * ({@code sounds.json} events of the client's namespace) beside the game's. One object for every effect of the variant,
+ * so the two settings (ADR-0315) reach every sound the same way. Render thread.
+ */
+final class EffectSounds {
+
+    /** Where a scene's sounds come from. */
+    enum Source { FILES, VANILLA }
+
+    /** Farther than this a file's sound is at its quietest; the effects stand no farther than 20 blocks anyway. */
+    static final double FAR = 20.0;
+    static final float FAR_GAIN = 0.45f;
+    static final double NEAR = 6.0;
+
+    private volatile boolean enabled = true;
+    private volatile float volume = 1.0f;
+    private volatile Source source = Source.FILES;
+
+    void configure(boolean enabled, float volume, Source source) {
+        this.enabled = enabled;
+        this.volume = volume;
+        this.source = source;
+    }
+
+    boolean files() {
+        return source == Source.FILES;
+    }
+
+    /** A game sound at a point, if sounds are on, at the setting's volume. */
+    void play(ClientLevel level, double x, double y, double z, SoundEvent event, SoundSource category, float gain,
+              float pitch) {
+        if (enabled && level != null) {
+            level.playLocalSound(x, y, z, event, category, gain * volume, pitch, false);
+        }
+    }
+
+    /**
+     * One of the client's own files by its event name. The files are stereo and carry their own panning, so the sound is
+     * not placed in the world: it is quieter the farther the point is from the player instead ({@link #distanceGain}).
+     */
+    void playFile(String event, double x, double y, double z, float gain, float pitch) {
+        if (!enabled) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
+        float scaled = gain * volume * distanceGain(minecraft.player.distanceToSqr(x, y, z));
+        if (scaled <= 0.0f) {
+            return;
+        }
+        minecraft.getSoundManager().play(new SimpleSoundInstance(Identifier.fromNamespaceAndPath("kuruma", event),
+            SoundSource.PLAYERS, scaled, pitch, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0,
+            0.0, true));
+    }
+
+    /** 1 up to {@value #NEAR} blocks, falling in a line to {@value #FAR_GAIN} at {@value #FAR} blocks and beyond. */
+    static float distanceGain(double distanceSquared) {
+        double distance = Math.sqrt(distanceSquared);
+        if (distance <= NEAR) {
+            return 1.0f;
+        }
+        double k = Math.min(1.0, (distance - NEAR) / (FAR - NEAR));
+        return (float) (1.0 - k * (1.0 - FAR_GAIN));
+    }
+}
