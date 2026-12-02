@@ -3,6 +3,7 @@ package dev.kuruma.features.visuals;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.anim.Style4Curves;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.WorldTexture;
 import net.minecraft.client.Camera;
@@ -37,7 +38,7 @@ final class Style4TargetEsp {
 
     static boolean visibleTarget(LocalPlayer player, LivingEntity target) {
         return target != player && target.level() == player.level() && target.isAlive() && !target.isDeadOrDying()
-            && !target.isInvisibleTo(player) && player.distanceToSqr(target) <= 400 && player.hasLineOfSight(target);
+            && !target.isInvisibleTo(player) && MarkRange.within(player.distanceToSqr(target)) && player.hasLineOfSight(target);
     }
 
     void clear() {

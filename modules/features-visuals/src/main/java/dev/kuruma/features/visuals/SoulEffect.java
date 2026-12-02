@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.ModelFade;
 import dev.kuruma.api.client.WorldRender;
 import java.util.Arrays;
@@ -119,7 +120,7 @@ final class SoulEffect implements WorldRender.EntityEffect, ModelFade {
         var player = minecraft.player;
         return player != null && target != player && target.level() == level && !target.isRemoved()
             && !target.isSpectator() && !target.isInvisible() && !target.isInvisibleTo(player)
-            && player.distanceToSqr(target) <= 400.0 && player.hasLineOfSight(target);
+            && MarkRange.within(player.distanceToSqr(target)) && player.hasLineOfSight(target);
     }
 
     private void start(Minecraft minecraft, Player player) {

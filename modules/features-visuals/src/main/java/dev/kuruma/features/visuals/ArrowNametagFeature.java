@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals;
 
+import dev.kuruma.api.client.MarkRange;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ArrowNametagFeature extends Feature implements WorldRender.Listener {
 
-    private static final double MAX_RANGE = 20;
+    static final double MAX_RANGE = MarkRange.BLOCKS;
     private static final float SCALE = 0.025f;
 
     private final FloatSetting range = settings().steppedFloat("range", 16f, 4f, 20f, 1f);

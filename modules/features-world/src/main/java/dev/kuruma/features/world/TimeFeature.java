@@ -3,6 +3,7 @@ package dev.kuruma.features.world;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.VisualWeather;
 import dev.kuruma.api.client.Overrides;
+import dev.kuruma.api.client.Sounds;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
@@ -124,6 +125,7 @@ public final class TimeFeature extends Feature {
     public void onEnable(ServiceRegistry services) {
         overrides = services.require(Overrides.class);
         world = services.get(WorldRender.class).orElse(null);
+        weatherSounds.bind(services.get(Sounds.class).orElse(null));
         time.addListener(applyListener);
         ticks.addListener(ticksListener);
         preset.addListener(presetListener);
@@ -154,7 +156,7 @@ public final class TimeFeature extends Feature {
         glide.reset();
         weatherGlide.reset();
         weatherLevel = null;
-        weatherSounds.stop(net.minecraft.client.Minecraft.getInstance());
+        weatherSounds.stop();
         draw(false);
         world = null;
         lines.clear();

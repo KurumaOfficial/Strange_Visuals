@@ -326,6 +326,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     public void onEnable(ServiceRegistry services) {
         theme = services.require(ClientTheme.class);
         sounds = services.require(Sounds.class);
+        effectSounds.bind(sounds);
         friends = services.require(dev.kuruma.api.client.Friends.class);
         world = services.require(WorldRender.class);
         attacks = services.require(Attacks.class);
