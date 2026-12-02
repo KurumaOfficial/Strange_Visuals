@@ -1,5 +1,7 @@
 package dev.kuruma.features.visuals;
 
+import static dev.kuruma.api.anim.Smoothstep.smooth;
+
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.ModelForms;
 import java.nio.ByteBuffer;
@@ -570,11 +572,6 @@ final class KillFormEffect {
     /** The block of a draw that is made at once; the same memory every call (ADR-0319). */
     private static ByteBuffer uniformBuffer() {
         return ModelForms.scratchUniforms(UNIFORM_BYTES);
-    }
-
-    static float smooth(float from, float to, float value) {
-        float t = Math.clamp((value - from) / (to - from), 0.0f, 1.0f);
-        return t * t * (3.0f - 2.0f * t);
     }
 
     /** Float maths without the double detour. */
