@@ -1,5 +1,7 @@
 package dev.kuruma.features.visuals;
 
+import static dev.kuruma.api.anim.Smoothstep.smooth;
+
 import dev.kuruma.render.ModelForms;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -116,11 +118,6 @@ final class PrisonRig {
     }
 
     // ---- small helpers -----------------------------------------------------------------------------
-
-    static float smooth(float from, float to, float value) {
-        float t = Math.clamp((value - from) / (to - from), 0.0f, 1.0f);
-        return t * t * (3.0f - 2.0f * t);
-    }
 
     private static float easeOutBack(float x) {
         float k = x - 1.0f;

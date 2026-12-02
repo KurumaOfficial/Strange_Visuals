@@ -1,5 +1,7 @@
 package dev.kuruma.features.visuals;
 
+import static dev.kuruma.api.anim.Smoothstep.smooth;
+
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.kuruma.api.client.WorldRender;
 import dev.kuruma.render.Argb;
@@ -87,11 +89,6 @@ final class ShatterGeometry {
 
     static float burstProgress(float age) {
         return Math.clamp((age - 0.28f) / 0.72f, 0.0f, 1.0f);
-    }
-
-    private static float smooth(float from, float to, float value) {
-        float t = Math.clamp((value - from) / (to - from), 0.0f, 1.0f);
-        return t * t * (3.0f - 2.0f * t);
     }
 
     private void cracks(Crack[] cracks, float wind) {

@@ -1,5 +1,6 @@
 package dev.kuruma.features.visuals.lightwear;
 
+import dev.kuruma.api.anim.Smoothstep;
 import dev.kuruma.render.HsvColor;
 
 /**
@@ -63,7 +64,6 @@ public final class WearTone {
 
     /** The cubic Hermite step between two edges. */
     public static float ease(float from, float to, float x) {
-        float t = Math.clamp((x - from) / (to - from), 0.0f, 1.0f);
-        return t * t * (3.0f - 2.0f * t);
+        return Smoothstep.smooth(from, to, x);
     }
 }

@@ -1,5 +1,7 @@
 package dev.kuruma.features.visuals;
 
+import static dev.kuruma.api.anim.Smoothstep.smooth;
+
 import java.util.Random;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -84,11 +86,6 @@ final class ShahedRig {
             velocity[i].set((float) Math.cos(a) * speed, 4.0f + 6.0f * random.nextFloat(), (float) Math.sin(a) * speed);
         }
         update(0.0f);
-    }
-
-    static float smooth(float from, float to, float value) {
-        float t = Math.clamp((value - from) / (to - from), 0.0f, 1.0f);
-        return t * t * (3.0f - 2.0f * t);
     }
 
     /** The drone's centre in the scene at time {@code t} (up to the hit). */
