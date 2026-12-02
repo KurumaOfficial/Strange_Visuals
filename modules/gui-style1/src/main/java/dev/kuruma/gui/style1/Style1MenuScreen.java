@@ -47,7 +47,13 @@ final class Style1MenuScreen extends BrandedMenuScreen implements MenuStateCarri
     private static final float STYLE_ROW = 17;
     private static final float TOOLTIP_SIZE = 16;
     private static final float TOOLTIP_WIDTH = 300;
-    private static final FeatureCategory[] CATEGORIES = FeatureCategory.values();
+    /**
+     * The categories of the rail, in display order. MC Tiers has no functions, and the other layouts leave out a
+     * category without any, so the rail does not list it (ADR-0305); it stays last in the enum, so the indices
+     * of the others are the ordinals.
+     */
+    static final FeatureCategory[] CATEGORIES = java.util.Arrays.stream(FeatureCategory.values())
+        .filter(category -> category != FeatureCategory.MCTIERS).toArray(FeatureCategory[]::new);
     private static final GuiTexture[] ICONS = new GuiTexture[CATEGORIES.length];
 
     static {
