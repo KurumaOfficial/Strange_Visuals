@@ -3,6 +3,7 @@ package dev.kuruma.menu.screens.style8;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.client.Sounds;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.start.StartScreenContext;
 import dev.kuruma.render.Argb;
@@ -102,6 +103,8 @@ final class Style8ServerListScreen extends Screen {
     private long lastFrame = System.nanoTime();
     private long lastClick;
     private boolean vanillaLive;
+    /** The opening sound plays once for a screen, not again on a resize or on coming back from a dialog. */
+    private boolean openSounded;
     private String title = "";
     private String backLabel = "";
     private String emptyLabel = "";
@@ -150,6 +153,11 @@ final class Style8ServerListScreen extends Screen {
         lanLabel = lang.get("startscreen.style8.servers.lan");
         layoutBar();
         openedAt = Util.getMillis();
+        if (!openSounded) {
+            openSounded = true;
+            Style8Sounds.serverListOpened(context.services().require(Sounds.class));
+            Style8Sounds.logKnown(minecraft.getSoundManager());
+        }
         collect();
         askPending();
     }

@@ -296,5 +296,10 @@
       "kuruma:weather/moan1",
       "kuruma:weather/moan2"
     ]
+  },
+  "style8/open": {
+    "sounds": [
+      "kuruma:style8/open"
+    ]
   }
 }
