@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * The characters every glyph atlas holds: Latin with Latin-1 and both Latin Extended blocks (Czech,
- * Polish, Turkish, Romanian, Vietnamese names), Greek, Cyrillic with its historic and Ukrainian letters
+ * Polish, Turkish, Romanian, Vietnamese names), Greek, the whole Cyrillic block with its historic and extra letters
  * and common punctuation - everything the English and Russian localisations and typical player and
  * server names need - and the
  * private-use glyphs of the style 6 icon faces.
