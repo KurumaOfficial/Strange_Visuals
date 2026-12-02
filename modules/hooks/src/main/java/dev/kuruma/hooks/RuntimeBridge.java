@@ -73,9 +73,16 @@ public final class RuntimeBridge {
             && !OverrideSlots.EffectLimits.of(overrides).skipScreenFilters()) {
             fogBlur.render(minecraft.getMainRenderTarget(), renderer.getDepthFar(), camera.yRot(), camera.xRot());
         }
-        services.require(dev.kuruma.api.client.WorldRender.class).render(pose, buffers,
-            camera.position(), frustum,
-            minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        var world = services.require(dev.kuruma.api.client.WorldRender.class);
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        if (world.deferred() && lateStageRuns(minecraft)) {
+            // Fog Blur blurs the world in the late stage and the mod's own drawing is to stay sharp (ADR-0379):
+            // the frame is noted here and drawn after the blur.
+            dev.kuruma.render.frame.DeferredWorld.instance().fog();
+            world.hold(camera.position(), frustum, partialTick);
+        } else {
+            world.render(pose, buffers, camera.position(), frustum, partialTick);
+        }
         OverrideSlots.DownpourLook rain = overrides.get(OverrideSlots.DOWNPOUR_LOOK);
         if (rain != null && minecraft.level != null) {
             dev.kuruma.render.Style8Downpour.draw(pose, buffers, camera.position(), rain, rainLevel(minecraft.level));
@@ -139,6 +146,9 @@ public final class RuntimeBridge {
         dev.kuruma.render.frame.FrameScratch.endFrame();
         dev.kuruma.render.frame.NoiseAtlas.beginFrame();
         if (KurumaRuntime.isReady()) {
+            if (KurumaRuntime.services().require(dev.kuruma.api.client.WorldRender.class).deferred()) {
+                dev.kuruma.render.frame.DeferredWorld.instance().matrices(view, projection);
+            }
             dev.kuruma.render.PlayerOutlineEffect.beginFrame();
             dev.kuruma.render.ProceduralSky.worldProjection(projection);
             var rings = override(OverrideSlots.TARGET_RINGS);
@@ -1066,19 +1076,32 @@ public final class RuntimeBridge {
      * optimisation setting leaves screen shaders out.
      */
     private static void runLatePasses() {
-        var latePasses = KurumaRuntime.services().require(dev.kuruma.api.client.LatePasses.class);
+        var services = KurumaRuntime.services();
+        var latePasses = services.require(dev.kuruma.api.client.LatePasses.class);
+        var world = services.require(dev.kuruma.api.client.WorldRender.class);
         if (!latePasses.wanted(dev.kuruma.api.client.LatePasses.Stage.LAYERS)
-            && !latePasses.wanted(dev.kuruma.api.client.LatePasses.Stage.BLUR)) {
+            && !latePasses.wanted(dev.kuruma.api.client.LatePasses.Stage.BLUR)
+            && !latePasses.wanted(dev.kuruma.api.client.LatePasses.Stage.AFTER_BLUR)) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         var renderer = minecraft.gameRenderer;
-        if (minecraft.level == null || renderer.isPanoramicMode()
-            || OverrideSlots.EffectLimits.of(KurumaRuntime.services().require(Overrides.class)).skipScreenFilters()) {
+        if (!lateStageRuns(minecraft)) {
             return;
         }
         var camera = renderer.getMainCamera();
         latePasses.run(minecraft.getMainRenderTarget(), renderer.getDepthFar(), camera.yRot(), camera.xRot());
+        // A frame held back for this stage that no pass drew is not kept for the next one.
+        world.dropHeld();
+    }
+
+    /**
+     * Whether the late world stage runs this frame: there is a world, it is not a panoramic shot and the optimisation
+     * setting leaves screen shaders in. The main pass asks the same, to know whether it may hold its drawing back.
+     */
+    private static boolean lateStageRuns(Minecraft minecraft) {
+        return minecraft.level != null && !minecraft.gameRenderer.isPanoramicMode()
+            && !OverrideSlots.EffectLimits.of(KurumaRuntime.services().require(Overrides.class)).skipScreenFilters();
     }
 
     /** The main pass is over: the scene is drawn and the particles, clouds and precipitation are not (ADR-0359). */

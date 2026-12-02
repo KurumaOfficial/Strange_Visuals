@@ -71,4 +71,40 @@ public interface WorldRender {
     /** Called by the hooks module once per frame. */
     void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera,
                 net.minecraft.client.renderer.culling.Frustum frustum, float partialTick);
+
+    // --- drawing after the late blur (ADR-0379) ------------------------------------------------
+
+    /**
+     * Asks that the listeners draw after the late blur of the frame, over the blurred world, instead of in the main
+     * pass where the blur would take them with the world. {@code owner} is the feature that asks; every owner that
+     * asked must have taken the request back for the listeners to draw in the main pass again. The owner must run a
+     * pass in {@link LatePasses.Stage#AFTER_BLUR} that calls {@link #renderHeld}.
+     */
+    default void deferToLate(Object owner, boolean wanted) {
+    }
+
+    /** Whether the listeners are held back to the late stage; the hooks module asks it once per frame. */
+    default boolean deferred() {
+        return false;
+    }
+
+    /**
+     * Called by the hooks module in the main pass instead of {@link #render} while {@link #deferred()}: only notes
+     * the frame, nothing is drawn.
+     */
+    default void hold(Vec3 camera, net.minecraft.client.renderer.culling.Frustum frustum, float partialTick) {
+    }
+
+    /**
+     * Draws what {@link #hold} noted, with the world's own matrices set up by the caller, and forgets it.
+     *
+     * @return {@code false} when no frame was held
+     */
+    default boolean renderHeld(PoseStack pose, MultiBufferSource.BufferSource buffers) {
+        return false;
+    }
+
+    /** Forgets a held frame that was not drawn. */
+    default void dropHeld() {
+    }
 }

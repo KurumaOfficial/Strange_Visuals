@@ -464,4 +464,59 @@ class CompositionRootTest {
         assertEquals("style1", styles.activeGuiTheme());
         assertEquals(6, KurumaRuntime.services().require(dev.kuruma.api.start.StartScreens.class).options().size());
     }
+
+    // --- the designs follow the styles (ADR-0378) ---------------------------------------------------
+
+    /** Stands for the theme feature: a design for the menu and one for the HUD. */
+    private static final class DesignProbe extends Feature {
+        private final dev.kuruma.api.setting.EnumSetting<dev.kuruma.api.client.DesignPreset> gui = settings()
+            .enumValue("guidesign", dev.kuruma.api.client.DesignPreset.class, dev.kuruma.api.client.DesignPreset.NATIVE)
+            .styleVariants(dev.kuruma.api.setting.StyleVariants.GUI, dev.kuruma.api.client.DesignPreset::styleId);
+        private final dev.kuruma.api.setting.EnumSetting<dev.kuruma.api.client.DesignPreset> hud = settings()
+            .enumValue("huddesign", dev.kuruma.api.client.DesignPreset.class, dev.kuruma.api.client.DesignPreset.NATIVE)
+            .styleVariants(dev.kuruma.api.setting.StyleVariants.HUD, dev.kuruma.api.client.DesignPreset::styleId);
+
+        private DesignProbe() {
+            super("designprobe", FeatureCategory.CLIENT);
+        }
+    }
+
+    private void writeDesigns(String gui, String hud) throws IOException {
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(CompositionRoot.CONFIG_FILE), "{\"schemaVersion\":" + ConfigService.SCHEMA_VERSION
+            + ",\"features\":{\"designprobe\":{\"enabled\":true,\"settings\":{\"guidesign\":\"" + gui
+            + "\",\"huddesign\":\"" + hud + "\"}}}}", StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void aBuildOfSomeStylesOffersOnlyTheirDesignsAndRepairsAConfigThatNamesOthers() throws IOException {
+        writeDesigns("STYLE4", "STYLE6");
+        DesignProbe probe = new DesignProbe();
+        modules.add(FeatureProvider.class, "kuruma_features_test", registry -> registry.register(probe));
+        installEveryStyle();
+        CompositionRoot root = start(StylePolicy.of(List.of("style3", "style6"), List.of("style6"), null));
+
+        assertEquals(List.of(dev.kuruma.api.client.DesignPreset.NATIVE, dev.kuruma.api.client.DesignPreset.STYLE6),
+            probe.gui.options());
+        assertEquals(dev.kuruma.api.client.DesignPreset.NATIVE, probe.gui.value(), "style 4 is not on offer: the surface's own design");
+        assertEquals(dev.kuruma.api.client.DesignPreset.STYLE6, probe.hud.value(), "style 6 is");
+
+        root.shutdown();
+        JsonObject saved = configFile().getAsJsonObject("features").getAsJsonObject("designprobe").getAsJsonObject("settings");
+        assertEquals("NATIVE", saved.get("guidesign").getAsString(), "the design of a style that is not on offer does not stay in the file");
+        assertEquals("STYLE6", saved.get("huddesign").getAsString());
+    }
+
+    @Test
+    void theFullBuildOffersEveryDesignAndKeepsWhatTheConfigNames() throws IOException {
+        writeDesigns("STYLE4", "STYLE9");
+        DesignProbe probe = new DesignProbe();
+        modules.add(FeatureProvider.class, "kuruma_features_test", registry -> registry.register(probe));
+        installEveryStyle();
+        start();
+
+        assertEquals(List.of(dev.kuruma.api.client.DesignPreset.values()), probe.gui.options());
+        assertEquals(dev.kuruma.api.client.DesignPreset.STYLE4, probe.gui.value());
+        assertEquals(dev.kuruma.api.client.DesignPreset.STYLE9, probe.hud.value());
+    }
 }

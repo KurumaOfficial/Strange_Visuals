@@ -19,6 +19,7 @@ import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.api.setting.MultiColor;
 import dev.kuruma.api.setting.MultiColorSetting;
 import dev.kuruma.api.setting.Settings;
+import dev.kuruma.api.setting.StyleVariants;
 import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.api.style.StyleService;
 import java.util.List;
@@ -95,12 +96,19 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final DynamicSelectSetting startScreenBackground = settings().unpersisted()
         .when(() -> startScreens != null && !startScreens.backgroundOptions().isEmpty())
         .dynamicSelect("startscreenbackground", "default", () -> startScreens == null ? List.of() : startScreens.backgroundOptions());
+    /**
+     * The designs of the menu and of the HUD: the palette of one style on the layout in use. The options are
+     * styles, so a build that offers only some styles offers only those designs (ADR-0378); with one left,
+     * the surface's own, there is nothing to choose and the row is not shown.
+     */
     private final EnumSetting<DesignPreset> guiDesign = settings()
-        .when(() -> styles != null && styles.activeGuiSupportsDesign())
-        .enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE);
+        .when(() -> styles != null && styles.activeGuiSupportsDesign() && this.guiDesign.options().size() > 1)
+        .enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE)
+        .styleVariants(StyleVariants.GUI, DesignPreset::styleId);
     private final EnumSetting<DesignPreset> hudDesign = settings()
-        .when(() -> styles != null && styles.activeHudSupportsDesign())
-        .enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE);
+        .when(() -> styles != null && styles.activeHudSupportsDesign() && this.hudDesign.options().size() > 1)
+        .enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE)
+        .styleVariants(StyleVariants.HUD, DesignPreset::styleId);
     /** Style 5's HUD style and shape, for HUD panels drawn in the style 5 design. */
     private final GroupSetting style5Hud = settings().when(this::style5HudDesign).group("style5hud");
     private final EnumSetting<Style5HudVariant> style5HudVariant = settings().in(style5Hud)

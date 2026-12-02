@@ -1,0 +1,123 @@
+[10:28:19] [Render thread/INFO] (kuruma/profile) 0.9 FPS, 1074.30 ms/frame (median 1040.63 ms), render thread 9834.2 KB/frame
+  world/late-blur                  300197.2 us/frame  median 230857.2 us  avg 300197.2 us  max 579267.9 us    1.0 calls/frame    30.90 KB/frame
+  world/late-after_blur              2892.7 us/frame  median   794.3 us  avg  2892.7 us  max 22519.5 us    1.0 calls/frame    20.75 KB/frame
+  world/flush                        1997.7 us/frame  median   367.4 us  avg  1997.7 us  max 16594.9 us    1.0 calls/frame     5.10 KB/frame
+  world/BordersFeature                693.2 us/frame  median   236.8 us  avg   693.2 us  max  5032.0 us    1.0 calls/frame    12.55 KB/frame
+  world/BlockHighlightFeature          67.5 us/frame  median    17.2 us  avg    67.5 us  max   468.8 us    1.0 calls/frame     1.10 KB/frame
+  world/HitboxesFeature                15.5 us/frame  median     8.9 us  avg    15.5 us  max    73.0 us    1.0 calls/frame     0.02 KB/frame
+[10:28:29] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 592.89 ms/frame (median 533.57 ms), render thread 3310.6 KB/frame
+  world/late-blur                  224140.5 us/frame  median 142954.4 us  avg 224140.5 us  max 548766.3 us    1.0 calls/frame     2.53 KB/frame
+  world/late-after_blur               891.5 us/frame  median   656.7 us  avg   891.5 us  max  2468.8 us    1.0 calls/frame     9.52 KB/frame
+  world/flush                         463.3 us/frame  median   409.8 us  avg   463.3 us  max  1147.6 us    1.0 calls/frame     1.81 KB/frame
+  world/BordersFeature                274.7 us/frame  median   117.4 us  avg   274.7 us  max  1929.0 us    1.0 calls/frame     7.57 KB/frame
+  world/BlockHighlightFeature          18.7 us/frame  median    16.4 us  avg    18.7 us  max    33.1 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 7.3 us/frame  median     6.3 us  avg     7.3 us  max    13.5 us    1.0 calls/frame     0.00 KB/frame
+[10:28:39] [Render thread/INFO] (kuruma/profile) 2.5 FPS, 397.40 ms/frame (median 385.96 ms), render thread 1870.6 KB/frame
+  world/late-blur                   73194.7 us/frame  median 78392.9 us  avg 146389.5 us  max 368924.7 us    0.5 calls/frame     1.22 KB/frame
+  world/late-after_blur               604.4 us/frame  median   476.9 us  avg  1208.8 us  max  3096.6 us    0.5 calls/frame     4.75 KB/frame
+  world/flush                         600.2 us/frame  median   274.8 us  avg   600.2 us  max  2948.3 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 88.7 us/frame  median    50.1 us  avg    88.7 us  max   955.4 us    1.0 calls/frame     7.57 KB/frame
+  world/BlockHighlightFeature          14.4 us/frame  median    14.4 us  avg    14.4 us  max    17.3 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 5.8 us/frame  median     5.8 us  avg     5.8 us  max     6.7 us    1.0 calls/frame     0.00 KB/frame
+[10:28:49] [Render thread/INFO] (kuruma/profile) 2.3 FPS, 432.41 ms/frame (median 433.28 ms), render thread 1372.6 KB/frame
+  world/late-blur                  105056.0 us/frame  median 67102.6 us  avg 168089.6 us  max 383874.7 us    0.6 calls/frame     1.55 KB/frame
+  world/flush                        1144.1 us/frame  median   283.4 us  avg  1144.1 us  max  8408.0 us    1.0 calls/frame     1.78 KB/frame
+  world/late-after_blur               846.0 us/frame  median   790.4 us  avg  1353.6 us  max  3516.4 us    0.6 calls/frame     3.63 KB/frame
+  world/BordersFeature                 52.8 us/frame  median    43.4 us  avg    52.8 us  max   102.5 us    1.0 calls/frame     4.79 KB/frame
+  world/BlockHighlightFeature          14.5 us/frame  median    14.4 us  avg    14.5 us  max    16.4 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 6.7 us/frame  median     6.2 us  avg     6.7 us  max    14.2 us    1.0 calls/frame     0.00 KB/frame
+[10:29:00] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 593.21 ms/frame (median 537.13 ms), render thread 1719.2 KB/frame
+  world/late-blur                  214907.4 us/frame  median 114122.3 us  avg 214907.4 us  max 662995.6 us    1.0 calls/frame     2.43 KB/frame
+  world/late-after_blur               883.8 us/frame  median   420.0 us  avg   883.8 us  max  3947.9 us    1.0 calls/frame     5.79 KB/frame
+  world/flush                         712.3 us/frame  median   261.4 us  avg   712.3 us  max  3806.5 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 53.0 us/frame  median    46.0 us  avg    53.0 us  max   102.2 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          15.4 us/frame  median    15.1 us  avg    15.4 us  max    22.5 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 6.1 us/frame  median     6.1 us  avg     6.1 us  max     7.5 us    1.0 calls/frame     0.00 KB/frame
+[10:29:10] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 590.92 ms/frame (median 568.59 ms), render thread 1652.7 KB/frame
+  world/late-blur                  143339.3 us/frame  median 84911.9 us  avg 143339.3 us  max 363896.7 us    1.0 calls/frame     2.43 KB/frame
+  world/late-after_blur              1647.6 us/frame  median   578.2 us  avg  1647.6 us  max  6618.7 us    1.0 calls/frame     5.79 KB/frame
+  world/flush                        1347.3 us/frame  median   360.4 us  avg  1347.3 us  max  5270.4 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                110.3 us/frame  median    38.6 us  avg   110.3 us  max  1220.8 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          14.6 us/frame  median    14.3 us  avg    14.6 us  max    17.5 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 6.0 us/frame  median     6.0 us  avg     6.0 us  max     7.5 us    1.0 calls/frame     0.00 KB/frame
+[10:29:20] [Render thread/INFO] (kuruma/profile) 1.6 FPS, 631.58 ms/frame (median 561.22 ms), render thread 1671.4 KB/frame
+  world/late-blur                  210721.7 us/frame  median 126869.4 us  avg 210721.7 us  max 749278.5 us    1.0 calls/frame     2.43 KB/frame
+  world/late-after_blur              1460.9 us/frame  median   395.3 us  avg  1460.9 us  max  5138.2 us    1.0 calls/frame     5.79 KB/frame
+  world/flush                        1313.7 us/frame  median   249.5 us  avg  1313.7 us  max  4990.8 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 37.6 us/frame  median    35.1 us  avg    37.6 us  max    55.9 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          16.8 us/frame  median    15.5 us  avg    16.8 us  max    39.3 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 7.0 us/frame  median     6.2 us  avg     7.0 us  max    21.1 us    1.0 calls/frame     0.00 KB/frame
+[10:29:30] [Render thread/INFO] (kuruma/profile) 1.9 FPS, 526.84 ms/frame (median 510.92 ms), render thread 1569.3 KB/frame
+  world/late-blur                  164163.0 us/frame  median 347810.1 us  avg 346566.3 us  max 476251.9 us    0.5 calls/frame     1.15 KB/frame
+  world/flush                         676.4 us/frame  median   250.0 us  avg   676.4 us  max  5634.9 us    1.0 calls/frame     1.78 KB/frame
+  world/late-after_blur               627.8 us/frame  median   406.3 us  avg  1325.4 us  max  5871.7 us    0.5 calls/frame     2.74 KB/frame
+  world/BlockHighlightFeature         171.6 us/frame  median    14.6 us  avg   171.6 us  max  2946.0 us    1.0 calls/frame     0.00 KB/frame
+  world/BordersFeature                 38.6 us/frame  median    34.8 us  avg    38.6 us  max    82.1 us    1.0 calls/frame     3.87 KB/frame
+  world/HitboxesFeature                 6.8 us/frame  median     5.8 us  avg     6.8 us  max    22.7 us    1.0 calls/frame     0.00 KB/frame
+[10:29:40] [Render thread/INFO] (kuruma/profile) 1.8 FPS, 564.65 ms/frame (median 521.45 ms), render thread 1603.4 KB/frame
+  world/flush                         229.8 us/frame  median   219.3 us  avg   229.8 us  max   275.5 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 34.4 us/frame  median    33.4 us  avg    34.4 us  max    60.0 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          15.2 us/frame  median    15.1 us  avg    15.2 us  max    19.9 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 6.2 us/frame  median     5.8 us  avg     6.2 us  max    11.4 us    1.0 calls/frame     0.00 KB/frame
+[10:29:51] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 574.61 ms/frame (median 518.49 ms), render thread 1565.1 KB/frame
+  world/BordersFeature                357.5 us/frame  median    33.8 us  avg   357.5 us  max  5845.6 us    1.0 calls/frame     3.87 KB/frame
+  world/flush                         247.2 us/frame  median   225.0 us  avg   247.2 us  max   351.2 us    1.0 calls/frame     1.78 KB/frame
+  world/BlockHighlightFeature          15.7 us/frame  median    16.0 us  avg    15.7 us  max    17.7 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 6.7 us/frame  median     6.3 us  avg     6.7 us  max    14.2 us    1.0 calls/frame     0.00 KB/frame
+[10:30:01] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 605.56 ms/frame (median 550.58 ms), render thread 1625.9 KB/frame
+  world/flush                         241.8 us/frame  median   236.7 us  avg   241.8 us  max   327.2 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 37.3 us/frame  median    33.7 us  avg    37.3 us  max    77.5 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          15.6 us/frame  median    15.4 us  avg    15.6 us  max    21.2 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 5.8 us/frame  median     6.0 us  avg     5.8 us  max     6.5 us    1.0 calls/frame     0.00 KB/frame
+[10:30:11] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 605.49 ms/frame (median 585.28 ms), render thread 1598.6 KB/frame
+  world/flush                         655.1 us/frame  median   251.7 us  avg   655.1 us  max  7120.8 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 35.7 us/frame  median    34.5 us  avg    35.7 us  max    43.6 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          18.9 us/frame  median    15.8 us  avg    18.9 us  max    36.7 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                11.2 us/frame  median     6.3 us  avg    11.2 us  max    52.4 us    1.0 calls/frame     0.00 KB/frame
+[10:30:22] [Render thread/INFO] (kuruma/profile) 1.7 FPS, 604.02 ms/frame (median 557.19 ms), render thread 1650.3 KB/frame
+  world/flush                         222.7 us/frame  median   215.3 us  avg   222.7 us  max   353.9 us    1.0 calls/frame     1.78 KB/frame
+  world/HitboxesFeature               126.2 us/frame  median     5.6 us  avg   126.2 us  max  2039.3 us    1.0 calls/frame     0.00 KB/frame
+  world/BordersFeature                 34.0 us/frame  median    32.8 us  avg    34.0 us  max    53.7 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          17.0 us/frame  median    15.7 us  avg    17.0 us  max    39.9 us    1.0 calls/frame     0.00 KB/frame
+[10:30:32] [Render thread/INFO] (kuruma/profile) 1.5 FPS, 669.19 ms/frame (median 651.00 ms), render thread 1678.8 KB/frame
+  world/late-blur                  187299.1 us/frame  median 70455.2 us  avg 200677.6 us  max 603428.7 us    0.9 calls/frame     2.31 KB/frame
+  world/BordersFeature                383.7 us/frame  median    34.5 us  avg   383.7 us  max  5249.3 us    1.0 calls/frame     3.87 KB/frame
+  world/flush                         270.7 us/frame  median   249.7 us  avg   270.7 us  max   529.8 us    1.0 calls/frame     1.78 KB/frame
+  world/BlockHighlightFeature          16.1 us/frame  median    15.7 us  avg    16.1 us  max    23.4 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 7.0 us/frame  median     5.7 us  avg     7.0 us  max    25.4 us    1.0 calls/frame     0.00 KB/frame
+[10:30:42] [Render thread/INFO] (kuruma/profile) 1.4 FPS, 734.21 ms/frame (median 664.84 ms), render thread 1668.9 KB/frame
+  world/late-blur                  301189.7 us/frame  median 374365.7 us  avg 301189.7 us  max 759614.5 us    1.0 calls/frame     2.43 KB/frame
+  world/flush                        1581.6 us/frame  median   258.3 us  avg  1581.6 us  max 11567.8 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 37.2 us/frame  median    33.7 us  avg    37.2 us  max    62.1 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          17.5 us/frame  median    14.7 us  avg    17.5 us  max    53.2 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 5.5 us/frame  median     5.7 us  avg     5.5 us  max     6.5 us    1.0 calls/frame     0.00 KB/frame
+[10:30:52] [Render thread/INFO] (kuruma/profile) 1.5 FPS, 656.34 ms/frame (median 626.63 ms), render thread 1680.9 KB/frame
+  world/late-blur                   70638.6 us/frame  median 61196.5 us  avg 70638.6 us  max 134076.9 us    1.0 calls/frame     2.43 KB/frame
+  world/flush                         249.4 us/frame  median   255.7 us  avg   249.4 us  max   287.1 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 37.2 us/frame  median    33.7 us  avg    37.2 us  max    65.6 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          18.9 us/frame  median    15.1 us  avg    18.9 us  max    41.0 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 5.4 us/frame  median     5.6 us  avg     5.4 us  max     5.9 us    1.0 calls/frame     0.00 KB/frame
+[10:31:03] [Render thread/INFO] (kuruma/profile) 1.5 FPS, 673.52 ms/frame (median 677.99 ms), render thread 1705.0 KB/frame
+  world/late-blur                   66121.2 us/frame  median 61347.8 us  avg 66121.2 us  max 101394.1 us    1.0 calls/frame     2.43 KB/frame
+  world/flush                         262.0 us/frame  median   251.7 us  avg   262.0 us  max   338.6 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 34.2 us/frame  median    33.2 us  avg    34.2 us  max    40.8 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          15.8 us/frame  median    15.8 us  avg    15.8 us  max    17.9 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 7.6 us/frame  median     5.4 us  avg     7.6 us  max    38.0 us    1.0 calls/frame     0.00 KB/frame
+[10:31:13] [Render thread/INFO] (kuruma/profile) 1.4 FPS, 739.57 ms/frame (median 675.38 ms), render thread 1654.3 KB/frame
+  world/late-blur                   71866.3 us/frame  median 63703.5 us  avg 71866.3 us  max 125160.6 us    1.0 calls/frame     2.43 KB/frame
+  world/flush                         257.9 us/frame  median   250.3 us  avg   257.9 us  max   340.8 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 42.0 us/frame  median    38.7 us  avg    42.0 us  max    91.0 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          19.2 us/frame  median    17.4 us  avg    19.2 us  max    35.6 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 6.3 us/frame  median     5.6 us  avg     6.3 us  max    14.0 us    1.0 calls/frame     0.00 KB/frame
+[10:31:23] [Render thread/INFO] (kuruma/profile) 1.3 FPS, 780.97 ms/frame (median 707.72 ms), render thread 1727.7 KB/frame
+  world/late-blur                   75510.1 us/frame  median 65816.7 us  avg 75510.1 us  max 141932.6 us    1.0 calls/frame     2.43 KB/frame
+  world/flush                         237.5 us/frame  median   227.2 us  avg   237.5 us  max   313.9 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                 36.8 us/frame  median    33.0 us  avg    36.8 us  max    51.9 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          18.2 us/frame  median    17.3 us  avg    18.2 us  max    30.8 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 7.5 us/frame  median     5.6 us  avg     7.5 us  max    26.2 us    1.0 calls/frame     0.00 KB/frame
+[10:31:33] [Render thread/INFO] (kuruma/profile) 1.3 FPS, 741.83 ms/frame (median 698.46 ms), render thread 1667.4 KB/frame
+  world/late-blur                   70603.2 us/frame  median 64156.7 us  avg 70603.2 us  max 115618.7 us    1.0 calls/frame     2.43 KB/frame
+  world/flush                         232.0 us/frame  median   226.0 us  avg   232.0 us  max   285.8 us    1.0 calls/frame     1.78 KB/frame
+  world/BordersFeature                198.0 us/frame  median    35.8 us  avg   198.0 us  max  2286.9 us    1.0 calls/frame     3.87 KB/frame
+  world/BlockHighlightFeature          20.2 us/frame  median    16.7 us  avg    20.2 us  max    42.3 us    1.0 calls/frame     0.00 KB/frame
+  world/HitboxesFeature                 5.5 us/frame  median     5.4 us  avg     5.5 us  max     6.7 us    1.0 calls/frame     0.00 KB/frame

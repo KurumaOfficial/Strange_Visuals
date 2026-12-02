@@ -533,6 +533,25 @@ class ConfigProfilesTest {
 
     private enum PreviewMode { ALWAYS, HOLD }
 
+    @Test
+    void aProfileThatNamesADesignOfAStyleTheBuildDoesNotOfferGetsTheSurfacesOwnDesign() throws IOException {
+        writeProfile("Other", 10, """
+            {"designs":{"settings":{"guidesign":"STYLE4","huddesign":"STYLE6"}}}
+            """);
+        var designs = new ProfileFeature("designs");
+        var gui = designs.controls().enumValue("guidesign", DesignPreset.class, DesignPreset.NATIVE)
+            .styleVariants(dev.kuruma.api.setting.StyleVariants.GUI, DesignPreset::styleId);
+        var hud = designs.controls().enumValue("huddesign", DesignPreset.class, DesignPreset.NATIVE)
+            .styleVariants(dev.kuruma.api.setting.StyleVariants.HUD, DesignPreset::styleId);
+        gui.limitStyles(style -> style.equals("style6"));
+        hud.limitStyles(style -> style.equals("style6"));
+        Session session = start(designs);
+
+        assertTrue(session.profiles.load("Other"));
+        assertEquals(DesignPreset.NATIVE, gui.value());
+        assertEquals(DesignPreset.STYLE6, hud.value());
+    }
+
     private void writeProfile(String name, int schema, String features) throws IOException {
         Path profiles = Files.createDirectories(directory.resolve("profiles"));
         Files.writeString(profiles.resolve(name.toLowerCase(Locale.ROOT) + ".json"),

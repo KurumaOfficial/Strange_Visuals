@@ -1,0 +1,26 @@
+[10:27:43] [Render thread/INFO] (kuruma/styles) This build offers only these styles: gui=style3,style6; hud=style6; start=style3,style6
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style4' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style7' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style9' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style5' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style5_panel' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style2' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style2_new' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The GUI theme 'style1' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style1' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style5' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style7' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style9' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style2' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style8' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style8_classic' is not part of this build and is not registered
+[10:27:43] [Render thread/INFO] (kuruma/styles) The hud style 'style4' is not part of this build and is not registered
+[10:27:44] [Render thread/INFO] (kuruma/styles) The setting 'setting.theme.guidesign.name' offers only the designs of style3,style6: [NATIVE, STYLE6]
+[10:27:44] [Render thread/INFO] (kuruma/styles) The setting 'setting.theme.huddesign.name' offers only the designs of style6: [NATIVE, STYLE6]
+[10:27:44] [Render thread/WARN] (kuruma/config) Config value 32.0 of 'setting.hitboxes.range.name' was adjusted to 20.0
+[10:27:44] [Render thread/WARN] (kuruma/config) Config value STYLE4 of 'setting.theme.guidesign.name' is not part of this build; using NATIVE
+[10:27:44] [Render thread/WARN] (kuruma/config) Config value "STYLE4" of 'setting.theme.guidesign.name' was adjusted to "NATIVE"
+[10:27:44] [Render thread/WARN] (kuruma/config) Config value STYLE7 of 'setting.theme.huddesign.name' is not part of this build; using NATIVE
+[10:27:44] [Render thread/WARN] (kuruma/config) Config value "STYLE7" of 'setting.theme.huddesign.name' was adjusted to "NATIVE"
+[10:27:44] [Render thread/INFO] (kuruma/core) Kuruma runtime ready: 120 features from 4 modules
+[10:27:44] [Render thread/INFO] (kuruma/core) Active styles: gui 'style6', hud 'style6'

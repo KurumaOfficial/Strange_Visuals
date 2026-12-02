@@ -22,6 +22,6 @@
 
 1. Запуск **собранного бандла** (корневой мод `kuruma` + вложенные jar) в Fabric с корневым хешем не делался: `devrun` грузит модули с classpath без корня, и сверка с корнем не выполняется. Чтение
    `custom."kuruma:styles"` через `ModContainer.getMetadata().getCustomValue` покрыто только компиляцией и сборочной проверкой `verifyBundle` (в корне хеш есть и совпадает). Первое, что стоит проверить на настоящей установке: строка журнала `This build offers only these styles`.
-2. Настройка «Дизайн» (`DesignPreset`) не ограничена ([ADR-0365](0365-style-restricted-build.md)) — решение владельца.
+2. ~~Настройка «Дизайн» (`DesignPreset`) не ограничена~~ — владелец решил ограничить, сделано в [ADR-0378](0378-style-designs-in-restricted-build.md), игра — [ADR-0380](0380-owner-options-2-game-check.md).
 3. Образец `verifyStyleSample` не запускает реестры на самом jar ([ADR-0367](0367-style-build-gates.md)); реестры проверены юнит-тестами и этим запуском.
 4. Кадров для списка «Start screen» в настройках внешнего вида нет: список построен из тех же `StartScreens.options()`, что покрыт `CompositionRootTest` («vanilla, style6»).
