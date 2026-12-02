@@ -66,4 +66,20 @@ class Style8ServerGridTest {
         assertTrue(width.applyAsDouble(cut) <= 60.0, cut);
         assertEquals("...", Style8ServerGrid.fit("abcdef", 3.0F, width));
     }
+
+    @Test
+    void theCutNeverFallsInsideACharacterOfTwoChars() {
+        java.util.function.ToDoubleFunction<String> width = s -> s.length() * 5.0;
+        String name = "ab\uD83D\uDE00cdefgh";
+        for (float room = 10.0F; room < 60.0F; room += 5.0F) {
+            String cut = Style8ServerGrid.fit(name, room, width);
+            for (int i = 0; i < cut.length(); i++) {
+                char c = cut.charAt(i);
+                assertTrue(!Character.isHighSurrogate(c) || i + 1 < cut.length() && Character.isLowSurrogate(cut.charAt(i + 1)),
+                    "room " + room + ": " + cut);
+                assertTrue(!Character.isLowSurrogate(c) || i > 0 && Character.isHighSurrogate(cut.charAt(i - 1)),
+                    "room " + room + ": " + cut);
+            }
+        }
+    }
 }

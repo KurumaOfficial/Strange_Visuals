@@ -504,14 +504,14 @@ abstract class Style5ListScreen extends UnitScreen {
         }
     }
 
-    /** {@code text} cut with an ellipsis to fit {@code limit} units. */
+    /** {@code text} cut with an ellipsis to fit {@code limit} units, between characters and not inside an emoji. */
     static CharSequence fit(FontFamily face, float size, String text, float limit) {
         if (Fonts.width(face, size, text) <= limit) {
             return text;
         }
         int end = text.length();
         while (end > 1 && Fonts.width(face, size, text.substring(0, end) + "...") > limit) {
-            end--;
+            end = text.offsetByCodePoints(end, -1);
         }
         return text.substring(0, end) + "...";
     }
