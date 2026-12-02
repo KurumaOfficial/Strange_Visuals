@@ -47,7 +47,7 @@ final class WeatherSoundsTest {
     @Test
     void aLoopIsStartedInTheWeatherCategoryFollowsTheVolumeAndFadesWhenTheRecordingChanges() {
         RecordingSounds recorded = new RecordingSounds();
-        WeatherSounds weather = new WeatherSounds();
+        WeatherSounds weather = new WeatherSounds(new LoopArbiter());
         weather.bind(recorded);
         RandomSource random = RandomSource.create(5);
         weather.follow("weather/downpour", false, 0.4f, random);
@@ -61,6 +61,12 @@ final class WeatherSoundsTest {
         // Under a roof the other recording takes over: the first fades out by its own ticks, the second starts.
         weather.follow("weather/downpour_inside", false, 0.9f, random);
         assertTrue(loop.fadedOut);
+        // The new one begins when the old one has fallen: one loop at a time (ADR-0357).
+        assertEquals(1, recorded.loops.size());
+        for (int tick = 0; tick < 40; tick++) {
+            recorded.tick();
+        }
+        weather.follow("weather/downpour_inside", false, 0.9f, random);
         assertEquals(2, recorded.loops.size());
         assertEquals("weather/downpour_inside", recorded.loops.get(1).event);
         // No weather: the loop fades, nothing new starts.
@@ -73,7 +79,7 @@ final class WeatherSoundsTest {
     @Test
     void stoppingEndsTheLoopAtOnceAndNoServiceMeansSilence() {
         RecordingSounds recorded = new RecordingSounds();
-        WeatherSounds weather = new WeatherSounds();
+        WeatherSounds weather = new WeatherSounds(new LoopArbiter());
         weather.follow("weather/snow", false, 0.5f, RandomSource.create(1));
         weather.bind(recorded);
         weather.follow("weather/snow", false, 0.5f, RandomSource.create(1));
@@ -86,7 +92,7 @@ final class WeatherSoundsTest {
     @Test
     void theHalloweenAccentsComeAsFlatSoundsOfTheWeatherCategoryAtSevenTenthsOfTheVolume() {
         RecordingSounds recorded = new RecordingSounds();
-        WeatherSounds weather = new WeatherSounds();
+        WeatherSounds weather = new WeatherSounds(new LoopArbiter());
         weather.bind(recorded);
         RandomSource random = RandomSource.create(9);
         for (int tick = 0; tick < 2000; tick++) {
@@ -107,5 +113,45 @@ final class WeatherSoundsTest {
             weather.follow("weather/snow", false, 0.6f, random);
         }
         assertEquals(before, recorded.flats.size());
+    }
+
+    /** The length in ticks of an Ogg Vorbis file: its last page's sample position over the rate in its first header. */
+    private static int ticksOf(Path file) throws IOException {
+        byte[] bytes = Files.readAllBytes(file);
+        int header = indexOf(bytes, new byte[] {1, 'v', 'o', 'r', 'b', 'i', 's'}, 0);
+        int rate = java.nio.ByteBuffer.wrap(bytes, header + 12, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt();
+        int page = -1;
+        for (int at = indexOf(bytes, new byte[] {'O', 'g', 'g', 'S'}, 0); at >= 0;
+             at = indexOf(bytes, new byte[] {'O', 'g', 'g', 'S'}, at + 1)) {
+            page = at;
+        }
+        long samples = java.nio.ByteBuffer.wrap(bytes, page + 6, 8).order(java.nio.ByteOrder.LITTLE_ENDIAN).getLong();
+        return (int) Math.round(samples * 20.0 / rate);
+    }
+
+    private static int indexOf(byte[] bytes, byte[] pattern, int from) {
+        for (int i = from; i <= bytes.length - pattern.length; i++) {
+            int j = 0;
+            while (j < pattern.length && bytes[i + j] == pattern[j]) {
+                j++;
+            }
+            if (j == pattern.length) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    @Test
+    void everyLoopRecordingLastsTheCycleTheArbiterCounts() throws IOException {
+        Path folder = TABLE.resolveSibling("sounds");
+        for (WeatherSounds.Kind kind : WeatherSounds.Kind.values()) {
+            for (boolean outside : new boolean[] {true, false}) {
+                String event = WeatherSounds.event(kind, outside);
+                if (event != null) {
+                    assertEquals(LoopArbiter.CYCLE_TICKS, ticksOf(folder.resolve(event + ".ogg")), event);
+                }
+            }
+        }
     }
 }
