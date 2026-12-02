@@ -7,6 +7,7 @@ layout(std140) uniform FogMask {
     vec4 ConstantTint;
     vec4 Rainbow;
     vec4 PhaseAndView;
+    vec4 Focus;
 };
 in vec2 texCoord;
 out vec4 fragColor;
@@ -18,7 +19,15 @@ vec3 hueColor(float hue) {
 
 void main() {
     float coverage = 1.0;
-    if (PlanesAndEdges.z > 0.0) {
+    if (Focus.w > 0.5) {
+        float stored = texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r;
+        float depth = PlanesAndEdges.x * PlanesAndEdges.y / (PlanesAndEdges.y - stored * (PlanesAndEdges.y - PlanesAndEdges.x));
+        float offset = depth - Focus.x;
+        if (offset < 0.0) {
+            offset = Focus.w > 1.5 ? -offset : 0.0;
+        }
+        coverage = clamp((offset - Focus.y) / max(Focus.z, 0.001), 0.0, 1.0);
+    } else if (PlanesAndEdges.z > 0.0) {
         float depth = texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r;
         float twiceNear = PlanesAndEdges.x * 2.0;
         float distance = twiceNear / (twiceNear + (1.0 - depth) * (PlanesAndEdges.y - PlanesAndEdges.x));
