@@ -2,6 +2,7 @@ package dev.kuruma.features.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.kuruma.api.anim.bedrock.ClipFile;
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.KeyPresses;
@@ -19,7 +20,16 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Settings;
 import java.util.function.IntPredicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -36,7 +46,7 @@ import net.minecraft.world.item.PotionItem;
  * length in ticks of their own.
  */
 public final class HandTweaksFeature extends Feature implements HandTransform, Attacks.Listener {
-    enum ViewModelMode { DEFAULT, STYLE5, PUNCHY }
+    enum ViewModelMode { DEFAULT, STYLE5, PUNCHY, CLIPS }
 
     /** First-person swing choices. */
     public enum SwingType {
@@ -107,6 +117,13 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final EnumSetting<ViewModelMode> viewModelMode = settings()
         .enumValue("viewmodelmode", ViewModelMode.class, ViewModelMode.DEFAULT);
     private final BooleanSetting punchyLanding = settings().when(this::punchyViewModel).bool("punchylanding", false);
+    private final EnumSetting<HandClipSet.Choice> clipSet = settings().when(this::clipsViewModel)
+        .enumValue("handclipset", HandClipSet.Choice.class, HandClipSet.Choice.SET1);
+    private final FloatSetting clipSpeed = settings().when(this::clipsViewModel)
+        .steppedFloat("handclipspeed", 1f, 0.25f, 2.5f, 0.05f);
+    private final FloatSetting clipStrength = settings().when(this::clipsViewModel)
+        .steppedFloat("handclipstrength", 1f, 0f, 2f, 0.05f);
+    private final BooleanSetting clipMirror = settings().when(this::clipsViewModel).bool("handclipmirror", true);
     private final BooleanSetting style4ViewModel = settings().when(this::defaultViewModel).bool("style4viewmodel", false);
     private final GroupSetting viewModelSettings = settings().when(this::style4Model).group("style4model");
     private final BooleanSetting reflectViewModel = settings().in(viewModelSettings).when(this::style4Model)
@@ -157,8 +174,14 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final BooleanSetting swapAfterAttack = settings().in(swapGroup).bool("swapafterattack", false);
     private final IntPredicate swapOnPress = this::keyPressed;
     private final PunchyMovement punchyMovement = new PunchyMovement();
+    private final HandClipPlayer clipPlayer = new HandClipPlayer();
+    private final float[] clipBones = new float[HandClipRig.ARM_VALUES];
+    private final float[] equipBones = new float[HandClipRig.ARM_VALUES * 2];
     private final HandLandingMotion landingMotion = new HandLandingMotion();
     private LocalPlayer movementPlayer;
+    private boolean swingPending;
+    private boolean lastSwinging;
+    private int lastSwingTime;
     private boolean mirroredArm;
     private int lastManualSwapTick;
     private Overrides overrides;
@@ -171,6 +194,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         swingType.addListener(ignored -> style4Motion.reset());
         style4MainOnly.addListener(ignored -> style4Motion.reset());
         viewModelMode.addListener(ignored -> resetMovement());
+        clipSet.addListener(ignored -> clipPlayer.reset());
         punchyLanding.addListener(ignored -> landingMotion.reset());
         settings().in(viewModelSettings).when(this::style4Model).action("style4modelreset", () -> {
             rightModel.reset();
@@ -192,6 +216,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     private boolean punchyViewModel() {
         return viewModelMode.value() == ViewModelMode.PUNCHY;
+    }
+
+    private boolean clipsViewModel() {
+        return viewModelMode.value() == ViewModelMode.CLIPS;
     }
 
     private boolean defaultViewModel() {
@@ -242,6 +270,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void onTick(ServiceRegistry services) {
+        if (clipsViewModel()) {
+            watchSwings(Minecraft.getInstance());
+            return;
+        }
         if (!punchyViewModel()) {
             return;
         }
@@ -260,6 +292,10 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     @Override
     public void beginFrame(LocalPlayer player) {
+        if (clipsViewModel()) {
+            updateClips(player);
+            return;
+        }
         if (!punchyViewModel()) {
             return;
         }
@@ -304,9 +340,155 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     }
 
     private void resetMovement() {
+        clipPlayer.reset();
         punchyMovement.reset();
         landingMotion.reset();
         movementPlayer = null;
+    }
+
+    // ---- hand clips (ADR-0307) ----
+
+    @Override
+    public boolean drawsHands() {
+        return clipsViewModel();
+    }
+
+    /** Notes each swing the main hand begins, however few frames there are between the ticks. */
+    private void watchSwings(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        if (player == null) {
+            lastSwinging = false;
+            return;
+        }
+        boolean started = player.swinging && player.swingingArm == InteractionHand.MAIN_HAND
+            && (!lastSwinging || player.swingTime < lastSwingTime);
+        boolean placing = minecraft.options.keyUse.isDown() && !minecraft.options.keyAttack.isDown();
+        if (started && !placing) {
+            swingPending = true;
+        }
+        lastSwinging = player.swinging;
+        lastSwingTime = player.swingTime;
+    }
+
+    private void updateClips(LocalPlayer player) {
+        Minecraft minecraft = Minecraft.getInstance();
+        syncMovementPlayer(player);
+        HumanoidArm mainArm = renderedMainArm(player.getMainArm());
+        boolean swung = swingPending;
+        swingPending = false;
+        HitResult hit = minecraft.hitResult;
+        boolean mining = !player.isUsingItem() && minecraft.options.keyAttack.isDown() && hit != null
+            && hit.getType() == HitResult.Type.BLOCK && minecraft.gameMode != null && minecraft.gameMode.isDestroying();
+        HandClipPlayer.Use use = HandClipPlayer.Use.NONE;
+        boolean useLeft = false;
+        ItemStack acting = player.getMainHandItem();
+        if (player.isUsingItem()) {
+            ItemStack used = player.getUseItem();
+            use = useOf(used);
+            boolean mainUsed = player.getUsedItemHand() == InteractionHand.MAIN_HAND;
+            useLeft = (mainArm == HumanoidArm.LEFT) == mainUsed;
+            acting = used;
+        }
+        boolean critical = player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
+            && !player.isInWater() && !player.isPassenger();
+        clipPlayer.update(System.nanoTime() / 1.0e9, clipSet.value().get(), clipSpeed.get(), clipMirror.get(),
+            new HandClipPlayer.Input(swung, mining, use, useLeft, kindOf(acting), critical,
+                mainArm == HumanoidArm.LEFT));
+    }
+
+    private static HandClipPlayer.Use useOf(ItemStack stack) {
+        ItemUseAnimation animation = stack.getUseAnimation();
+        return switch (animation) {
+            case EAT -> HandClipPlayer.Use.EAT;
+            case DRINK -> HandClipPlayer.Use.DRINK;
+            case BOW -> HandClipPlayer.Use.BOW;
+            case BLOCK -> HandClipPlayer.Use.SHIELD;
+            case CROSSBOW -> HandClipPlayer.Use.CROSSBOW;
+            default -> HandClipPlayer.Use.OTHER;
+        };
+    }
+
+    static HandClipPlayer.Kind kindOf(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return HandClipPlayer.Kind.EMPTY;
+        }
+        if (stack.is(ItemTags.SWORDS)) {
+            return HandClipPlayer.Kind.SWORD;
+        }
+        if (stack.is(ItemTags.AXES)) {
+            return HandClipPlayer.Kind.AXE;
+        }
+        if (stack.is(ItemTags.PICKAXES)) {
+            return HandClipPlayer.Kind.PICKAXE;
+        }
+        if (stack.is(ItemTags.SHOVELS)) {
+            return HandClipPlayer.Kind.SHOVEL;
+        }
+        if (stack.is(ItemTags.HOES)) {
+            return HandClipPlayer.Kind.HOE;
+        }
+        return HandClipPlayer.Kind.OTHER;
+    }
+
+    /**
+     * Draws a hand through the clips: the arm is laid by the rig at the pose of the playing clip, with the
+     * equip clip over it, and the item sits in the grip.
+     */
+    @Override
+    public boolean drawHand(HandDraw draw) {
+        AbstractClientPlayer player = draw.player();
+        boolean right = draw.arm() == HumanoidArm.RIGHT;
+        int at = HandClipRig.offset(right);
+        float[] shown = clipPlayer.shown();
+        float strength = clipStrength.get();
+        for (int i = 0; i < HandClipRig.ARM_VALUES; i++) {
+            clipBones[i] = shown[at + i] * strength;
+        }
+        float equip = draw.equipProgress();
+        ClipFile.Clip lower = equip > 0 ? clipSet.value().get().clip("hand_out") : null;
+        if (lower != null) {
+            java.util.Arrays.fill(equipBones, 0);
+            HandClipPlayer.fill(equipBones, lower, equip * lower.length(), false);
+            for (int i = 0; i < HandClipRig.ARM_VALUES; i++) {
+                clipBones[i] += equipBones[at + i];
+            }
+        }
+        PoseStack pose = draw.pose();
+        pose.pushPose();
+        HandClipRig.placeArm(pose, right, clipBones, 0);
+        if (!player.isInvisible()) {
+            drawArm(draw, right);
+        }
+        if (!draw.stack().isEmpty()) {
+            pose.pushPose();
+            HandClipRig.placeItem(pose, right, clipBones, 0);
+            draw.item(right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+            pose.popPose();
+        }
+        pose.popPose();
+        return true;
+    }
+
+    /** Draws the arm model with its shoulder at the pose's origin, taking out the offset and tilt the model part has. */
+    private static void drawArm(HandDraw draw, boolean right) {
+        AbstractClientPlayer player = draw.player();
+        AvatarRenderer<AbstractClientPlayer> renderer = Minecraft.getInstance().getEntityRenderDispatcher()
+            .getPlayerRenderer(player);
+        ModelPart part = right ? renderer.getModel().rightArm : renderer.getModel().leftArm;
+        var initial = part.getInitialPose();
+        PoseStack pose = draw.pose();
+        pose.pushPose();
+        pose.mulPose(Axis.ZP.rotation(right ? -0.1f : 0.1f));
+        pose.translate(-initial.x() / 16.0f, -initial.y() / 16.0f, -initial.z() / 16.0f);
+        Identifier skin = player.getSkin().body().texturePath();
+        if (right) {
+            renderer.renderRightHand(pose, draw.collector(), draw.light(), skin,
+                player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
+        } else {
+            renderer.renderLeftHand(pose, draw.collector(), draw.light(), skin,
+                player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+        }
+        pose.popPose();
     }
 
     private boolean keyPressed(int code) {
@@ -420,6 +602,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         boolean right = renderedArm == HumanoidArm.RIGHT;
         if (style5ViewModel()) {
             return main ? (right ? style5MainRight : style5MainLeft) : (right ? style5OffRight : style5OffLeft);
+        }
+        if (clipsViewModel()) {
+            return null;
         }
         if (punchyViewModel()) {
             return main ? punchyMainEditor : punchyOffEditor;

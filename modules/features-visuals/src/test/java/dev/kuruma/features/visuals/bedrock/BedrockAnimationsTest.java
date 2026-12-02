@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import dev.kuruma.api.anim.bedrock.KeyChannel;
+import dev.kuruma.api.anim.bedrock.KeyEasing;
 import org.junit.jupiter.api.Test;
 
 /** Keyframe sampling and the choice of animation, against values worked out by hand. */
@@ -24,11 +26,11 @@ final class BedrockAnimationsTest {
             .getAsJsonObject(), BONES, "test");
     }
 
-    static BedrockAnimations.Channel channel(String json) {
-        return BedrockAnimations.Channel.read(JsonParser.parseString(json), "test");
+    static KeyChannel channel(String json) {
+        return KeyChannel.read(JsonParser.parseString(json), "test");
     }
 
-    static float[] at(BedrockAnimations.Channel channel, float time) {
+    static float[] at(KeyChannel channel, float time) {
         float[] out = new float[3];
         channel.sample(time, out, 0);
         return out;
@@ -70,12 +72,12 @@ final class BedrockAnimationsTest {
         var eased = channel("{\"0\": {\"vector\": [0, 0, 0]}, \"1\": {\"vector\": [10, 10, 10], \"easing\": \"easeInOutQuad\"}}");
         assertEquals(1.25f, at(eased, 0.25f)[0], EPS);
         assertEquals(8.75f, at(eased, 0.75f)[0], EPS);
-        assertEquals(Easing.IN_OUT_QUAD, Easing.named("easeInOutQuad", "test"));
-        assertEquals(Easing.OUT_BOUNCE, Easing.named("easeOutBounce", "test"));
-        assertEquals(Easing.LINEAR, Easing.named("easeSideways", "test"));
-        assertEquals(1.0f, Easing.OUT_BOUNCE.apply(1.0f), EPS);
-        assertEquals(0.0f, Easing.IN_EXPO.apply(0.0f), EPS);
-        assertEquals(0.5f, Easing.IN_OUT_SINE.apply(0.5f), EPS);
+        assertEquals(KeyEasing.IN_OUT_QUAD, KeyEasing.named("easeInOutQuad", "test"));
+        assertEquals(KeyEasing.OUT_BOUNCE, KeyEasing.named("easeOutBounce", "test"));
+        assertEquals(KeyEasing.LINEAR, KeyEasing.named("easeSideways", "test"));
+        assertEquals(1.0f, KeyEasing.OUT_BOUNCE.apply(1.0f), EPS);
+        assertEquals(0.0f, KeyEasing.IN_EXPO.apply(0.0f), EPS);
+        assertEquals(0.5f, KeyEasing.IN_OUT_SINE.apply(0.5f), EPS);
     }
 
     @Test

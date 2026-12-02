@@ -37,7 +37,8 @@ final class HandTweaksOracleTest {
         HandTweaksFeature.SwingType.values()).filter(type -> !type.style6()).toList();
 
     private static boolean recorded(Object option) {
-        return !(option instanceof HandTweaksFeature.SwingType type && type.style6());
+        return !(option instanceof HandTweaksFeature.SwingType type && type.style6())
+            && option != HandTweaksFeature.ViewModelMode.CLIPS;
     }
 
     @BeforeAll
@@ -51,8 +52,8 @@ final class HandTweaksOracleTest {
     void posesTheHandsAsTheEarlierCodeDid() {
         OracleTrace trace = new OracleTrace();
         HandTweaksFeature feature = new HandTweaksFeature();
-        // The trace was recorded before the sixth style's swings (ADR-0167); they are left out of it.
-        List<Setting<?>> settings = feature.settingList().stream().filter(s -> !s.id().startsWith("style6")).toList();
+        // The trace was recorded before the sixth style's swings (ADR-0167) and the hand clips (ADR-0307); they are left out of it.
+        List<Setting<?>> settings = feature.settingList().stream().filter(s -> !s.id().startsWith("style6") && !s.id().startsWith("handclip")).toList();
         trace.settings(settings, HandTweaksOracleTest::recorded);
         for (HandTweaksFeature.SwingType type : RECORDED) {
             trace.line("type", type, type.ordinal(), type.style2(), type.style4(), type.style5(), type.usesSwingSpeed());
@@ -161,6 +162,9 @@ final class HandTweaksOracleTest {
         BooleanSetting landing = (BooleanSetting) feature.setting("punchylanding").orElseThrow();
         List<HandTransform.EditablePose> editors = new ArrayList<>();
         for (HandTweaksFeature.ViewModelMode viewModel : HandTweaksFeature.ViewModelMode.values()) {
+            if (viewModel == HandTweaksFeature.ViewModelMode.CLIPS) {
+                continue; // added after the trace was recorded (ADR-0307); HandClipRigTest covers it
+            }
             for (boolean fourModel : new boolean[] {false, true}) {
                 for (boolean reflect : new boolean[] {true, false}) {
                     for (boolean land : new boolean[] {false, true}) {

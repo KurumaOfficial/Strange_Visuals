@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
+import dev.kuruma.hooks.HandDrawing;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -63,6 +64,25 @@ abstract class ItemInHandRendererMixin {
         kuruma$splitHands = RuntimeBridge.splitHands();
     }
 
+    /** A transform that draws the hand itself takes vanilla's drawing of it (ADR-0307). */
+    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void kuruma$drawHand(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,
+                                 float swingProgress, ItemStack stack, float equipProgress, PoseStack pose,
+                                 SubmitNodeCollector collector, int light, CallbackInfo callbackInfo) {
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        if (transform == null || !transform.drawsHands() || player.isScoping() || stack.has(net.minecraft.core.component.DataComponents.MAP_ID)) {
+            return;
+        }
+        HumanoidArm main = transform.renderedMainArm(player.getMainArm());
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? main : main.getOpposite();
+        ItemInHandRenderer renderer = (ItemInHandRenderer) (Object) this;
+        HandDrawing draw = new HandDrawing(transform, player, hand, arm, stack, swingProgress, equipProgress, pose,
+            collector, light, renderer);
+        if (transform.drawHand(draw)) {
+            callbackInfo.cancel();
+        }
+    }
+
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
         target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
     private void kuruma$offset(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,
@@ -116,35 +136,8 @@ abstract class ItemInHandRendererMixin {
             // Both item paths go directly to the end of vanilla's per-hand pose scope after this draw.
             transform.itemPose(pose, hand, stack, arm, entity.getUseItem());
         }
-        dev.kuruma.api.client.HandItemLayers layers = RuntimeBridge.override(OverrideSlots.HAND_ITEM_LAYERS);
-        if (layers == null) {
-            kuruma$drawItem(renderer, entity, stack, context, pose, collector, light, original);
-            return;
-        }
-        layers.beforeItem(entity, stack, context, pose, collector, hand);
-        if (layers.drawsItem()) {
-            kuruma$drawItem(renderer, entity, stack, context, pose, collector, light, original);
-        }
-        layers.afterItem(entity, stack, context, pose, collector, hand);
-    }
-
-    /** Vanilla's item, faded when a feature asks for it ({@link OverrideSlots#HAND_ITEM_FADE}). */
-    @Unique
-    private static void kuruma$drawItem(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack,
-                                        ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector,
-                                        int light, Operation<Void> original) {
-        dev.kuruma.api.client.HandItemFade fade = RuntimeBridge.override(OverrideSlots.HAND_ITEM_FADE);
-        float opacity = fade == null ? 1.0f : fade.opacity(stack);
-        if (opacity >= 1.0f) {
-            original.call(renderer, entity, stack, context, pose, collector, light);
-        } else if (opacity > 0.0f) {
-            dev.kuruma.hooks.HeldItemFade.begin(opacity);
-            try {
-                original.call(renderer, entity, stack, context, pose, collector, light);
-            } finally {
-                dev.kuruma.hooks.HeldItemFade.end();
-            }
-        }
+        HandDrawing.submitItem(renderer, entity, stack, context, pose, collector, light, hand,
+            (r, e, st, c, p, col, l) -> original.call(r, e, st, c, p, col, l));
     }
 
     /** Takes out the hands' lag behind the view's pitch (ordinal 0) and yaw (ordinal 1) when hidden. */

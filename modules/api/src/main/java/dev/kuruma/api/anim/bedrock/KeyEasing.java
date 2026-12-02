@@ -1,4 +1,4 @@
-package dev.kuruma.features.visuals.bedrock;
+package dev.kuruma.api.anim.bedrock;
 
 import java.util.Locale;
 import org.slf4j.Logger;
@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
  * on): the curves of easings.net, each family's "out" and "in-out" made from its "in" curve.
  * {@link #STEP} holds the previous value until the keyframe is reached.
  */
-enum Easing {
+public enum KeyEasing {
     LINEAR(null, Mode.IN),
     STEP(null, Mode.IN),
     IN_SINE(Curve.SINE, Mode.IN), OUT_SINE(Curve.SINE, Mode.OUT), IN_OUT_SINE(Curve.SINE, Mode.IN_OUT),
@@ -22,7 +22,7 @@ enum Easing {
     IN_BACK(Curve.BACK, Mode.IN), OUT_BACK(Curve.BACK, Mode.OUT), IN_OUT_BACK(Curve.BACK, Mode.IN_OUT),
     IN_BOUNCE(Curve.BOUNCE, Mode.IN), OUT_BOUNCE(Curve.BOUNCE, Mode.OUT), IN_OUT_BOUNCE(Curve.BOUNCE, Mode.IN_OUT);
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/cosmetics");
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/animations");
 
     private enum Mode { IN, OUT, IN_OUT }
 
@@ -31,13 +31,13 @@ enum Easing {
     private final Curve curve;
     private final Mode mode;
 
-    Easing(Curve curve, Mode mode) {
+    KeyEasing(Curve curve, Mode mode) {
         this.curve = curve;
         this.mode = mode;
     }
 
     /** The eased progress for {@code t} in [0, 1]. */
-    float apply(float t) {
+    public float apply(float t) {
         if (curve == null) {
             return t;
         }
@@ -79,7 +79,7 @@ enum Easing {
     }
 
     /** The easing a file names ({@code linear}, {@code step}, {@code easeInOutQuad}, ...); unknown ones ease linearly, reported. */
-    static Easing named(String name, String source) {
+    public static KeyEasing named(String name, String source) {
         String lower = name.toLowerCase(Locale.ROOT);
         if (lower.equals("linear") || lower.equals("catmullrom")) {
             return LINEAR;
@@ -92,7 +92,7 @@ enum Easing {
             Mode mode = rest.startsWith("inout") ? Mode.IN_OUT : rest.startsWith("in") ? Mode.IN : rest.startsWith("out") ? Mode.OUT : null;
             if (mode != null) {
                 String family = rest.substring(mode == Mode.IN_OUT ? 5 : mode == Mode.IN ? 2 : 3);
-                for (Easing easing : values()) {
+                for (KeyEasing easing : values()) {
                     if (easing.curve != null && easing.mode == mode && easing.curve.name().equalsIgnoreCase(family)) {
                         return easing;
                     }
