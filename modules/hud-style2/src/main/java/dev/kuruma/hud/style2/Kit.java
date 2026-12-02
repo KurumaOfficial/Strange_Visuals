@@ -331,14 +331,19 @@ final class Kit {
 
     /** {@code value} cut with "..." to fit {@code maxWidth}, as the reference's trimToWidth. */
     String trim(String value, float maxWidth, int size) {
+        return trim(value, maxWidth, text -> width(size, text));
+    }
+
+    /** {@link #trim(String, float, int)} with the width of a text given by {@code width}. */
+    static String trim(String value, float maxWidth, java.util.function.ToDoubleFunction<String> width) {
         if (value == null) {
             return "";
         }
-        if (width(size, value) <= maxWidth) {
+        if (width.applyAsDouble(value) <= maxWidth) {
             return value;
         }
         String result = value;
-        while (!result.isEmpty() && width(size, result + "...") > maxWidth) {
+        while (!result.isEmpty() && width.applyAsDouble(result + "...") > maxWidth) {
             result = result.substring(0, result.length() - 1);
         }
         return result + "...";
