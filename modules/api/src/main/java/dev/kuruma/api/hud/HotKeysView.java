@@ -1,7 +1,7 @@
 package dev.kuruma.api.hud;
 
 /** Features bound to a key: name and key, all of them or only those switched on. */
-public interface HotKeysView extends HudView, Style6Scalable {
+public interface HotKeysView extends HudView, Style6Scalable, Style6Blurred {
 
     boolean showHeader();
 

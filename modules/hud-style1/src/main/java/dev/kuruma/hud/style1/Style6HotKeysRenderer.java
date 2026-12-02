@@ -44,6 +44,7 @@ final class Style6HotKeysRenderer implements HudRenderer<HotKeysView> {
         float y = box.y();
         float width = box.width();
         card.use(box.opacity());
+        card.blur = view.style6Blur();
         boolean header = view.showHeader();
         card.frame(graphics, x, y, width, box.height(), header, view.darkenHeader(), "", "Hot Keys", view.icons().visible());
         graphics.enableScissor((int) x, (int) (y + (header ? Style6Card.HEADER + 1 : 0)), (int) Math.ceil(x + width),

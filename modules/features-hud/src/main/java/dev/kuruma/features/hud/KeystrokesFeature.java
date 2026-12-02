@@ -4,6 +4,7 @@ import dev.kuruma.api.anim.Tween;
 import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.KeystrokesView;
@@ -39,6 +40,7 @@ public final class KeystrokesFeature extends Feature implements KeystrokesView {
     static final double RELEASE = 0.18;
 
     private final BooleanSetting mouse = settings().bool("mousebuttons", true);
+    private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final BooleanSetting cps = settings().when(mouse::get).bool("cps", true);
     private final BooleanSetting space = settings().bool("space", true);
     private final FloatSetting scale = settings().steppedFloat("scale", 1.0f, 0.8f, 2.0f, 0.1f);
@@ -59,6 +61,16 @@ public final class KeystrokesFeature extends Feature implements KeystrokesView {
             tweens.put(key, new Tween(0));
         }
         Arrays.fill(labels, "");
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Blur.install(services);
+    }
+
+    @Override
+    public boolean style6Blur() {
+        return style6Blur.get();
     }
 
     @Override

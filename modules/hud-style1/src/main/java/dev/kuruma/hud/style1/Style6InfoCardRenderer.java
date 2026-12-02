@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.InfoCardView;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.Fonts;
+import dev.kuruma.render.HudBlur;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -62,7 +63,13 @@ final class Style6InfoCardRenderer implements HudRenderer<InfoCardView> {
         float x = 0;
         float y = 0;
         float width = box.width() / zoom;
-        Draw.gradientRect(graphics, x, y, width, HEIGHT, RADIUS, card.top, card.top, card.bottom, card.bottom);
+        int fillTop = card.top;
+        int fillBottom = card.bottom;
+        if (view.style6Blur() && HudBlur.panel(graphics, x, y, width, HEIGHT, RADIUS, alpha)) {
+            fillTop = Argb.fade(fillTop, HudBlur.FILL);
+            fillBottom = Argb.fade(fillBottom, HudBlur.FILL);
+        }
+        Draw.gradientRect(graphics, x, y, width, HEIGHT, RADIUS, fillTop, fillTop, fillBottom, fillBottom);
         Draw.outline(graphics, x, y, width, HEIGHT, RADIUS, 0.5f, Argb.fade(HAIRLINE, alpha));
         float scale = ICON / 16f;
         graphics.pose().pushMatrix();

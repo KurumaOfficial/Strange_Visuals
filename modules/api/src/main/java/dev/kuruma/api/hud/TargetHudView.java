@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
  * health, equipment and the item being used. While the chat is open it is the player themself, so
  * the element can be placed. Particles burst from it when the target is hurt.
  */
-public interface TargetHudView extends HudView {
+public interface TargetHudView extends HudView, Style6Blurred {
 
     enum Style { DEFAULT, ROUND }
 

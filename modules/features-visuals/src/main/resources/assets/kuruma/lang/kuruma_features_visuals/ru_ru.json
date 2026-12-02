@@ -3773,5 +3773,7 @@
   "setting.killeffect.spiritvolleylook.option.star": "Звезда",
   "setting.killeffect.spiritvolleylook.option.flare": "Лучи",
   "setting.killeffect.spiritvolleylook.option.sparkle": "Искра",
-  "setting.killeffect.spiritvolleylook.option.lens_flare": "Блик объектива"
+  "setting.killeffect.spiritvolleylook.option.lens_flare": "Блик объектива",
+  "setting.tnttimer.style6blur.name": "Размытие фона",
+  "setting.tnttimer.style6blur.desc": "Размывать кадр под этой карточкой в HUD стиля 6"
 }

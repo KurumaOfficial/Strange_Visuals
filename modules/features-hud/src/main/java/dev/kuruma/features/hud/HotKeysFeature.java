@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.CategoryIconMode;
 import dev.kuruma.api.hud.HotKeysView;
 import dev.kuruma.api.hud.Hud;
@@ -27,6 +28,7 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
     public enum Mode { ACTIVE, ALL }
 
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.ALL);
+    private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final EnumSetting<CategoryIconMode> categoryIcons =
         settings().enumValue("categoryicons", CategoryIconMode.class, CategoryIconMode.STYLE);
     private final GroupSetting header = settings().group("header");
@@ -55,12 +57,18 @@ public final class HotKeysFeature extends Feature implements HotKeysView {
 
     @Override
     public void onInstalled(ServiceRegistry services) {
+        style6Blur.install(services);
         style6Scale.install(services);
     }
 
     @Override
     public float style6Scale() {
         return style6Scale.get();
+    }
+
+    @Override
+    public boolean style6Blur() {
+        return style6Blur.get();
     }
 
     @Override

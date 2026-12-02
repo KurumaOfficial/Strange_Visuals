@@ -3,6 +3,7 @@ package dev.kuruma.features.hud;
 import dev.kuruma.api.anim.Tween;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.UseProgressView;
@@ -34,6 +35,7 @@ public final class UseProgressFeature extends Feature implements UseProgressView
     static final int BOW_TICKS = 20;
 
     private final FloatSetting scale = settings().steppedFloat("scale", 1.0f, 0.8f, 2.0f, 0.1f);
+    private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final Tween shown = new Tween(0);
     private ItemStack item = ItemStack.EMPTY;
     private boolean using;
@@ -47,6 +49,16 @@ public final class UseProgressFeature extends Feature implements UseProgressView
 
     public UseProgressFeature() {
         super("useprogress", FeatureCategory.HUD);
+    }
+
+    @Override
+    public void onInstalled(ServiceRegistry services) {
+        style6Blur.install(services);
+    }
+
+    @Override
+    public boolean style6Blur() {
+        return style6Blur.get();
     }
 
     @Override

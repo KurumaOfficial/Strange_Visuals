@@ -3773,5 +3773,7 @@
   "setting.killeffect.spiritvolleylook.option.star": "Star",
   "setting.killeffect.spiritvolleylook.option.flare": "Rays",
   "setting.killeffect.spiritvolleylook.option.sparkle": "Sparkle",
-  "setting.killeffect.spiritvolleylook.option.lens_flare": "Lens flare"
+  "setting.killeffect.spiritvolleylook.option.lens_flare": "Lens flare",
+  "setting.tnttimer.style6blur.name": "Background Blur",
+  "setting.tnttimer.style6blur.desc": "Blur the frame under this card in the Style 6 HUD"
 }

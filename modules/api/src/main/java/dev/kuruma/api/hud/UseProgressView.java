@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>The animations run in the frame: call {@link #frame} once per frame before reading the rest.
  */
-public interface UseProgressView extends HudView {
+public interface UseProgressView extends HudView, Style6Blurred {
 
     /** Advances the animations to {@code nowMillis}; call once per frame. */
     void frame(long nowMillis);
