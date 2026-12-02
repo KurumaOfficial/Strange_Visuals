@@ -9,13 +9,18 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The reference's ScoreBoard: an optional header with the objective's title, then the names in a
- * blurred panel, at least 100 units wide. On the right half of the screen it grows to the left.
+ * blurred panel, at least 100 units wide. On the right half of the screen it grows to the left. The
+ * reference writes the names only; as every layout of the pool shows the objective's scores
+ * (ADR-0026), a line that has a score gets it at the right edge in its own colours, and the panel is
+ * as wide as the longest name with its score (ADR-0336).
  */
 final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     private static final float HEADER = 14;
     private static final float PADDING = 3;
     private static final float TEXT_SIZE = 16;
+    /** Between a name and its score. */
+    private static final float SCORE_GAP = 8;
 
     private final ClientTheme theme;
 
@@ -27,11 +32,17 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
         return view.size() * HudKit.cell(TEXT_SIZE) / 2.16f + PADDING;
     }
 
+    /** What a line takes: its name, and its score after a gap when it has one. */
+    static float lineWidth(float name, float score) {
+        return score > 0 ? name + SCORE_GAP + score : name;
+    }
+
     @Override
     public void measure(ScoreboardView view, HudBox box) {
         float widest = 0;
         for (int i = 0; i < view.size(); i++) {
-            widest = Math.max(widest, HudKit.styledWidth(TEXT_SIZE, view.line(i)));
+            widest = Math.max(widest, lineWidth(HudKit.styledWidth(TEXT_SIZE, view.line(i)),
+                HudKit.styledWidth(TEXT_SIZE, view.score(i))));
         }
         float width = (int) Math.max(widest + PADDING * 2 + 1, 100);
         box.size(width, (int) ((view.showHeader() ? HEADER : 0) + content(view)));
@@ -58,6 +69,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
         float step = (HudKit.cell(TEXT_SIZE) - 2) / 2;
         for (int i = 0; i < view.size(); i++) {
             HudKit.styled(graphics, TEXT_SIZE, view.line(i), x + PADDING, lineY, text);
+            float score = HudKit.styledWidth(TEXT_SIZE, view.score(i));
+            if (score > 0) {
+                HudKit.styled(graphics, TEXT_SIZE, view.score(i), x + width - PADDING - 1 - score, lineY, text);
+            }
             lineY += step;
         }
     }

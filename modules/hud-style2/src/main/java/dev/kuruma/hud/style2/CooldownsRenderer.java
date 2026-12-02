@@ -13,12 +13,23 @@ import net.minecraft.world.item.Items;
  * at the left, a thin bar, the seconds left and a bar filling as the cooldown passes. While the
  * layout is edited and nothing cools down, the reference's two samples stand in. A header card
  * with the title and a clock stands above them unless the element leaves its header out.
+ *
+ * <p>The reference's card has no name; with the element's names setting on (ADR-0026) the item's name is
+ * written dim at the right end of the seconds line, in what is left of it, cut with "..." (ADR-0335). The
+ * card's size does not change.
  */
 final class CooldownsRenderer implements HudRenderer<CooldownsView> {
 
     private static final float WIDTH = 92;
     private static final float HEIGHT = 20;
     private static final float GAP = 4;
+    /** From the card's left edge to the seconds, and the right padding. */
+    private static final float TEXT_X = 22;
+    private static final float PAD_RIGHT = 6;
+    private static final float NAME_GAP = 5;
+    /** A name narrower than this is not worth writing. */
+    private static final float MIN_NAME = 14;
+    private static final int TEXT_SIZE = 4;
     private static final float HEADER = 20;
     /** The client's clock icon (shared with style 1's cooldowns); the reference has none. */
     private static final GuiTexture CLOCK = GuiTexture.classpath("/assets/kuruma/textures/hud/style2/clock.png");
@@ -85,32 +96,54 @@ final class CooldownsRenderer implements HudRenderer<CooldownsView> {
             float x = box.x();
             float y = top + row * (HEIGHT + GAP);
             ItemStack stack;
+            String name;
             int seconds;
             float fill;
             float opacity = box.opacity();
             if (preview) {
                 stack = PREVIEW_ITEMS[row];
+                name = view.showNames() ? stack.getHoverName().getString() : "";
                 seconds = PREVIEW_SECONDS[row];
                 fill = PREVIEW_FILL[row];
             } else {
                 int index = order[row];
                 stack = view.stack(index);
+                name = view.showNames() ? view.name(index).getString() : "";
                 // The reference shows whole seconds rounded up, at least one.
                 seconds = Math.max(1, (view.ticksLeft(index) + 19) / 20);
                 fill = view.progress(index);
                 opacity *= view.appear(index, now);
             }
-            card(graphics, x, y, stack, kit.tr("seconds").replace("%s", Integer.toString(seconds)), fill,
+            card(graphics, x, y, stack, name, kit.tr("seconds").replace("%s", Integer.toString(seconds)), fill,
                 view.timeBar().on(true), opacity);
         }
     }
 
-    private void card(GuiGraphics graphics, float x, float y, ItemStack stack, String time, float fill, boolean bar,
-                      float opacity) {
+    /**
+     * The name a card writes: nothing when {@code name} is empty (the setting is off) or the room left of the
+     * seconds is too small, else the name cut to the room.
+     *
+     * @param room the width between the end of the seconds and the card's right padding
+     */
+    static String shownName(String name, float room, java.util.function.ToDoubleFunction<String> width) {
+        if (name == null || name.isEmpty() || room < MIN_NAME) {
+            return "";
+        }
+        return Kit.trim(name, room, width);
+    }
+
+    private void card(GuiGraphics graphics, float x, float y, ItemStack stack, String name, String time, float fill,
+                      boolean bar, float opacity) {
         kit.clientRect(graphics, x, y, WIDTH, HEIGHT, opacity);
         Kit.item(graphics, stack, x + 5, y + 3, 0.62f);
         Kit.round(graphics, x + 16, y + 4, 1.2f, 12, 0.6f, kit.text(45, opacity));
-        kit.text(graphics, 4, time, x + 22, y + 8.3f, kit.text(230, opacity));
+        kit.text(graphics, TEXT_SIZE, time, x + TEXT_X, y + 8.3f, kit.text(230, opacity));
+        float timeWidth = kit.width(TEXT_SIZE, time);
+        String written = shownName(name, WIDTH - PAD_RIGHT - TEXT_X - timeWidth - NAME_GAP, text -> kit.width(TEXT_SIZE, text));
+        if (!written.isEmpty()) {
+            kit.text(graphics, TEXT_SIZE, written, x + WIDTH - PAD_RIGHT - kit.width(TEXT_SIZE, written), y + 8.3f,
+                kit.text(150, opacity));
+        }
         if (!bar) {
             return;
         }

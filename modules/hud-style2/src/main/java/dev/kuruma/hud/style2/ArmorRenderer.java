@@ -3,13 +3,17 @@ package dev.kuruma.hud.style2;
 import dev.kuruma.api.hud.ArmorView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.render.hud.ArmorStart;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * The reference's armour panel: the four pieces from head to feet, 19 units apart, each damageable
  * one with a thin durability bar under it, light blue when whole, then yellow to green above half
- * and red to yellow below.
+ * and red to yellow below. The plate is placed anywhere; until the user moves it, it starts beside the
+ * hotbar on the side of the main hand (ADR-0333). The layout always draws its own plate, so the choice
+ * between the client's hotbar and the vanilla one ({@link ArmorView#styledHotbar()}) changes nothing here.
  */
 final class ArmorRenderer implements HudRenderer<ArmorView> {
 
@@ -26,6 +30,13 @@ final class ArmorRenderer implements HudRenderer<ArmorView> {
     public void measure(ArmorView view, HudBox box) {
         // Upright, the same plate stands on its end.
         box.size(view.vertical() ? HEIGHT : WIDTH, view.vertical() ? WIDTH : HEIGHT);
+        var window = Minecraft.getInstance().getWindow();
+        start(view, box, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+    }
+
+    /** Where the plate starts, once measured: beside the hotbar on the side of the main hand (ADR-0333). */
+    void start(ArmorView view, HudBox box, int screenWidth, int screenHeight) {
+        box.startAt(ArmorStart.x(screenWidth, view.rightHanded(), box.width()), ArmorStart.y(screenHeight, box.height()));
     }
 
     @Override

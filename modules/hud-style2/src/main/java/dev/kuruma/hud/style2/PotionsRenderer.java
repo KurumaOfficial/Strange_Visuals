@@ -15,7 +15,9 @@ import net.minecraft.resources.Identifier;
  * card per effect with its icon, a vertical bar of the time left out of a minute and a half, and
  * the time - or a list under a header with the potion icon, a row per effect with its name, its
  * icon after the name and the time at the right edge. While the layout is edited and no effect is
- * active, the reference's three samples stand in.
+ * active, the reference's three samples stand in. The reference does not mark an effect that is about
+ * to run out; as every layout of the pool does (ADR-0026), its time here blinks twice a second
+ * ({@link #blink}, ADR-0334).
  */
 final class PotionsRenderer implements HudRenderer<PotionsView> {
 
@@ -107,6 +109,22 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         }
     }
 
+    /**
+     * How much of its brightness the time of an effect keeps at {@code nowMillis}: all of it, or - while the
+     * effect is about to run out - a wave twice a second between 40 and 100 percent.
+     */
+    static float blink(boolean ending, long nowMillis) {
+        if (!ending) {
+            return 1;
+        }
+        return 0.4f + 0.6f * (0.5f + 0.5f * (float) Math.cos(nowMillis / 1000.0 * Math.PI * 4));
+    }
+
+    /** The alpha of row {@code row}'s time: {@code base}, blinking when the effect is ending. */
+    private int timeAlpha(PotionsView view, int row, int base, long now) {
+        return preview ? base : Math.round(base * blink(view.ending(order[row]), now));
+    }
+
     private static long ticks(PotionsView view, int index) {
         int ticks = view.ticksLeft(index);
         return ticks < 0 ? Long.MAX_VALUE : ticks;
@@ -179,15 +197,15 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float y = box.y() + row / columns * (cardHeight + gap);
             if (kit.layout() == Style2HudLayout.LEGACY) {
                 card(graphics, x, y, texture(view, row), time(view, row), progress(view, row),
-                    view.timeBar().on(true), opacity);
+                    view.timeBar().on(true), timeAlpha(view, row, 215, now), opacity);
             } else {
                 float appear = preview ? 1 : view.appear(order[row], now);
-                capsule(graphics, view, row, x, y, opacity * appear);
+                capsule(graphics, view, row, x, y, opacity * appear, now);
             }
         }
     }
 
-    private void capsule(GuiGraphics graphics, PotionsView view, int row, float x, float y, float opacity) {
+    private void capsule(GuiGraphics graphics, PotionsView view, int row, float x, float y, float opacity, long now) {
         if (opacity <= 0.01f) {
             return;
         }
@@ -211,11 +229,11 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         String time = time(view, row);
         int size = kit.layout() == Style2HudLayout.MODERN ? 6 : 5;
         kit.text(graphics, size, time, x + (cardWidth - kit.width(size, time)) * 0.5f, y + cardHeight - 5,
-            kit.text(218, opacity));
+            kit.text(timeAlpha(view, row, 218, now), opacity));
     }
 
     private void card(GuiGraphics graphics, float x, float y, Identifier texture, String time, float progress,
-                      boolean bar, float opacity) {
+                      boolean bar, int timeAlpha, float opacity) {
         kit.clientRect(graphics, ClientTheme.TintedPanel.POTIONS, x, y, CARD_WIDTH, CARD_HEIGHT, opacity);
         effect(graphics, texture, x + CARD_WIDTH / 2 - 6, y + 4, 12, opacity);
         if (bar) {
@@ -225,7 +243,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float fill = 20 * progress;
             Kit.round(graphics, barX, barY + (20 - fill), 3, fill, 1, kit.text(225, opacity));
         }
-        kit.text(graphics, 4, time, x + CARD_WIDTH / 2 - kit.width(4, time) / 2, y + 42.5f, kit.text(215, opacity));
+        kit.text(graphics, 4, time, x + CARD_WIDTH / 2 - kit.width(4, time) / 2, y + 42.5f, kit.text(timeAlpha, opacity));
     }
 
     private void drawList(GuiGraphics graphics, PotionsView view, HudBox box, float opacity) {
@@ -237,6 +255,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         float header = kit.header(graphics, x, y, width, HEADER, kit.tr("potions"), Kit.POTION, Kit.with(0xFFFFFF, 255, opacity),
             view.showHeader(), view.darkenHeader(), view.icons(), opacity);
         float rowY = y + header + PAD_Y;
+        long now = System.currentTimeMillis();
         for (int row = 0; row < count; row++) {
             String time = time(view, row);
             float textY = rowY + ROW / 2 + 2.5f;
@@ -253,7 +272,7 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             float iconX = Math.min(x + PAD_X + (named ? kit.width(SIZE, name) + NAME_ICON_GAP : 0),
                 timeX - ICON_TIME_GAP - ICON);
             effect(graphics, texture(view, row), iconX, rowY + ROW / 2 - ICON / 2f, ICON, opacity);
-            kit.text(graphics, SIZE, time, timeX, textY, kit.text(170, opacity));
+            kit.text(graphics, SIZE, time, timeX, textY, kit.text(timeAlpha(view, row, 170, now), opacity));
             if (view.timeBar().on(false)) {
                 float barWidth = width - PAD_X * 2;
                 Kit.round(graphics, x + PAD_X, rowY + ROW - 2, barWidth, 1.2f, 0.6f, kit.text(54, opacity));
