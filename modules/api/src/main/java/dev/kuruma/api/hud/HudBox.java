@@ -20,6 +20,9 @@ public final class HudBox {
     private boolean fitsHorizontally;
     private boolean pinnedXOnly;
     private boolean pinnedYOnly;
+    private boolean startsAt;
+    private float startX;
+    private float startY;
     private boolean editing;
 
     public float x() {
@@ -96,6 +99,30 @@ public final class HudBox {
         pinnedY = y;
     }
 
+    /**
+     * Places the element where the renderer decides for as long as the user has not moved it from its
+     * first place ({@link HudElementType#defaultX}, {@link HudElementType#defaultY}); once moved, the user's
+     * place counts, and sending the element back to its first place brings this one back. Unlike
+     * {@link #pin} the element can be dragged. Call it from {@code measure}.
+     */
+    public void startAt(float x, float y) {
+        startsAt = true;
+        startX = x;
+        startY = y;
+    }
+
+    public boolean startsAt() {
+        return startsAt;
+    }
+
+    public float startLeft() {
+        return startX;
+    }
+
+    public float startTop() {
+        return startY;
+    }
+
     public boolean pinnedYOnly() {
         return pinnedYOnly;
     }
@@ -142,6 +169,7 @@ public final class HudBox {
         pinned = false;
         pinnedXOnly = false;
         pinnedYOnly = false;
+        startsAt = false;
         growsLeft = false;
         fitsHorizontally = false;
     }
