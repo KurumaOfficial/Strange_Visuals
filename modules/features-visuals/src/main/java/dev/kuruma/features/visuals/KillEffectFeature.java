@@ -159,10 +159,18 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final BooleanSetting spiritVolley = settings().in(spiritGroup).bool("spiritvolley", false);
     private final ColorSetting spiritVolleyColor = settings().in(spiritGroup).when(spiritVolley::get)
         .color("spiritvolleycolor", 0xFFFFAACC);
-    private final SpiritKillEffect spiritEffect = new SpiritKillEffect(spiritTargets);
-    private final Style6DeathVisuals style6Death = new Style6DeathVisuals();
-    private final KillFormEffect forms = new KillFormEffect();
-    private final KillSceneEffect scenes = new KillSceneEffect();
+    /** The sounds of the variant's effects: on or off, how loud, and for the two scenes, files or the game's own. */
+    private final BooleanSetting spiritSounds = settings().in(spiritGroup).bool("spiritsounds", true);
+    private final FloatSetting spiritVolume = settings().in(spiritGroup).when(spiritSounds::get)
+        .steppedFloat("spiritvolume", 1.0f, 0.1f, 2.0f, 0.1f);
+    private final EnumSetting<EffectSounds.Source> sceneSounds = settings().in(spiritGroup)
+        .when(() -> spiritSounds.get() && spiritKind.value().scene())
+        .enumValue("scenesounds", EffectSounds.Source.class, EffectSounds.Source.FILES);
+    private final EffectSounds effectSounds = new EffectSounds();
+    private final SpiritKillEffect spiritEffect = new SpiritKillEffect(spiritTargets, effectSounds);
+    private final Style6DeathVisuals style6Death = new Style6DeathVisuals(effectSounds);
+    private final KillFormEffect forms = new KillFormEffect(effectSounds);
+    private final KillSceneEffect scenes = new KillSceneEffect(effectSounds);
     private final java.util.function.Consumer<LivingEntity> spiritDeath = this::startStyle6Death;
 
     private final GroupSetting soulsGroup = settings().when(this::souls).group("souls");
@@ -383,9 +391,15 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         }
     }
 
+    /** The scenes' ticks and the starts read one set of sound settings. */
+    private void syncSounds() {
+        effectSounds.configure(spiritSounds.get(), spiritVolume.get(), sceneSounds.value());
+    }
+
     private void startStyle6Death(LivingEntity target) {
         Minecraft minecraft = Minecraft.getInstance();
         Style6DeathVisuals.Mode mode = spiritKind.value();
+        syncSounds();
         switch (mode) {
             case BURN -> forms.start(minecraft.level, target, KillFormEffect.Kind.BURN, burnColor.get(), formDuration.get());
             case FREEZE -> forms.start(minecraft.level, target, KillFormEffect.Kind.FREEZE, freezeColor.get(),
@@ -434,6 +448,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             return;
         }
         if (spirit()) {
+            syncSounds();
             style6Death.tick(minecraft.level);
             forms.tick(minecraft.level);
             scenes.tick(minecraft.level);

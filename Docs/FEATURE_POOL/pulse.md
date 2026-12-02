@@ -54,7 +54,7 @@
 | Pulse | Есть в Kuruma | Чего нет |
 | --- | --- | --- |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
-| CustomSounds | `HitSoundsFeature` (Bell, Bonk, Bubble, Pop, свой файл, только криты) | UwU, Moan, Hit1–3 Pulse; звуки тотема, дезориентации, явной пыли, построек; тише на расстоянии |
+| CustomSounds | `HitSoundsFeature`: Bell, Bonk, Bubble, Pop, свой файл, только криты; с 2 декабря девять записей Pulse побайтно (Bell, UwU, Bonk, Bubble, Pop, Moan из четырёх, Hit 1–3; [ADR-0318](../ADR/0318-style6-hit-sounds.md)) | Звуки тотема, дезориентации, явной пыли, построек и «тише на расстоянии» — у эталона это подмена ванильных звуков файлом из папки игрока, своих файлов нет; у нас общая громкость ванильных звуков (ADR-0150) |
 | JumpCircles | `jumpcircles.variant=STYLE6` | круг, частицы, блоковая и [шейдерная волна](../ADR/0125-pulse-jump-shockwave.md), «Иней» из 2.0 ([ADR-0203](../ADR/0203-style6-jump-frost.md)); «Лотос» 2.0 не перенесён |
 | KillEffect | `killeffect.variant=SPIRIT`: дух, молния, ударная волна, выбор целей и звёздный залп | [ADR-0123](../ADR/0123-pulse-kill-effect.md) |
 | Particles и Trails | `HitParticlesFeature`, `TotemParticlesFeature`, `TrailsFeature` | Проверить оставшиеся отличия размеров и событий. Индивидуальные условия, масштабы начала/пика/конца, частицы по телу и ленты уже есть. Текстуры Хэллоуина 2.0 — во всех выборах текстуры частиц стиля 6 ([ADR-0202](../ADR/0202-style6-halloween-particles.md)) |
@@ -73,6 +73,8 @@
 | --- | --- | --- |
 | HitRange | круг дальности удара | ждёт решения владельца (боевая подсказка) |
 | Остров Music | медиа | решение по SMTC |
+| Фразы (`features/phrase`, 13 голосовых MP3 в `cache/phrase_bundle.json`) | колесо фраз, пузырь над головой, звук у других игроков | нужен декодер MP3 (играть без перекодирования нечем) и решение по сети; [аудит звуков](../audit/2026-12-02-pulse-sounds.md) |
+| Эмодзи в чате (Pulse 2.0, 414 картинок `textures/emoji`) | выбор эмодзи | отдельный срез; картинки и палитра в снимке готовы |
 | Главное меню и пауза (`ui/menu`) | стартовые экраны | B-START |
 | Плащи-картинки бандла | 19 плащей, 3 анимированных: `CapesFeature` (`cosmeticcapes`), ADR-0236 | `Cosmetics` (эмоции и граффити перенесены: ADR-0183, ADR-0184) |
 
@@ -107,11 +109,14 @@ TapeMouse.
 ([кадры](../evidence/2026-12-02/pulse2-rest-2/), [ещё кадры](../evidence/2026-12-02/pulse2-rest-3/)): «Сингулярность», «Пунктирный», «Сканер», блеск, правка HUD,
 менеджер клавиш, блик и дорожка альфы; новым запуском — «Оковы», «Сбой», «Джокер», «Душа», средняя кнопка в правке HUD и другие
 пункты из отчёта `pulse2-rest-3` (см. README кадров).
+Звуки эталона подключены 2 декабря: сцены «Тюремное царство» и «Шахед» играют `prison_open|close.ogg` и `shahed_left|right.ogg` побайтно, с настройками «Звуки», «Громкость», «Звуки сцен»
+([ADR-0315](../ADR/0315-kill-effect-sounds-setting.md), [ADR-0316](../ADR/0316-kill-scenes-reference-sounds.md)); звуки погоды (`weather/*`) — в предустановке погоды `time` и небе «Хэллоуин» ([ADR-0317](../ADR/0317-weather-and-halloween-sounds.md));
+не подключены `kill/sever`, `blizzard*`, `autumn` (нет эффекта или погоды); полная сверка ассетов — [аудит](../audit/2026-12-02-pulse-sounds.md).
 Kill Effect «Тюремное царство» и «Шахед» сделаны ([ADR-0270](../ADR/0270-style6-kill-prison.md),
 [ADR-0271](../ADR/0271-style6-kill-shahed.md), [ADR-0272](../ADR/0272-style6-kill-scenes-common.md)): режимы `PRISON` и `SHAHED`
 настройки `spiriteffect` варианта «Pulse»; шейдеры эталона как есть (сверка по пикселям, `allow` и `THIRD_PARTY_NOTICES`), геометрия и
 сценарии свои; сцена — только на месте смерти цели, ≤ 20 блоков, в прямой видимости. Не сделано: объёмные шейдеры огня и столба дрона
-(`kill_shahed_fire`, `kill_shahed_up`; нужна перестройка кадрового графа), звуки эталона (вместо них ванильные).
+(`kill_shahed_fire`, `kill_shahed_up`; нужна перестройка кадрового графа); звуки эталона подключены (ADR-0316), ванильные остаются выбором «Звуки игры».
 Остаются (новое или изменённое в 2.0): шейдерная Weather ([ADR-0269](../ADR/0269-style6-shader-weather-decision.md): не делать без
 перестройки кадрового графа), Hand Animations ([ADR-0268](../ADR/0268-style6-hand-animations-not-done.md): разобраны, не сделаны).
 HUD-функции 2.0 (Keystrokes, Use Progress, Fall Damage) — за оформлением HUD.

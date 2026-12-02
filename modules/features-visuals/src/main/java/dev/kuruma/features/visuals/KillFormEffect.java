@@ -37,9 +37,14 @@ final class KillFormEffect {
     private static final int UNIFORM_BYTES = 256;
 
     private final Form[] forms = new Form[LIMIT];
+    private final EffectSounds sounds;
     private final Matrix4f world = new Matrix4f();
     private ClientLevel level;
     private int next;
+
+    KillFormEffect(EffectSounds sounds) {
+        this.sounds = sounds;
+    }
 
     boolean isEmpty() {
         for (Form form : forms) {
@@ -90,12 +95,12 @@ final class KillFormEffect {
         forms[next] = form;
         next = (next + 1) % LIMIT;
         switch (kind) {
-            case SINGULARITY -> current.playLocalSound(form.x, form.y, form.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS,
-                0.5f, 0.6f, false);
-            case BURN -> current.playLocalSound(form.x, form.y, form.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS,
-                1.0f, 0.8f, false);
-            case FREEZE -> current.playLocalSound(form.x, form.y, form.z, SoundEvents.POWDER_SNOW_PLACE,
-                SoundSource.PLAYERS, 1.2f, 0.9f, false);
+            case SINGULARITY -> sounds.play(current, form.x, form.y, form.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS,
+                0.5f, 0.6f);
+            case BURN -> sounds.play(current, form.x, form.y, form.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS,
+                1.0f, 0.8f);
+            case FREEZE -> sounds.play(current, form.x, form.y, form.z, SoundEvents.POWDER_SNOW_PLACE,
+                SoundSource.PLAYERS, 1.2f, 0.9f);
         }
     }
 
@@ -115,8 +120,7 @@ final class KillFormEffect {
                 close(i);
             } else if (form.kind == Kind.FREEZE && !form.shattered && progress >= SHATTER) {
                 form.shattered = true;
-                level.playLocalSound(form.x, form.y, form.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.8f,
-                    false);
+                sounds.play(level, form.x, form.y, form.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.8f);
             }
         }
     }

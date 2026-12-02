@@ -52,6 +52,38 @@ final class HitSoundsAssetsTest {
         assertFrames(WAVS.resolve("pumpkin.wav"), 19845);
     }
 
+    @Test
+    void theSixthStylesNineChoicesAreWavsAndItsFourMoansExist() throws IOException {
+        HitSoundsFeature.HitSound[] all = HitSoundsFeature.HitSound.values();
+        int first = HitSoundsFeature.HitSound.STYLE6_BELL.ordinal();
+        assertEquals(HitSoundsFeature.HitSound.STYLE2_HIT_5.ordinal() + 1, first);
+        assertEquals(HitSoundsFeature.HitSound.STYLE6_HIT_3, all[all.length - 1]);
+        assertEquals(9, all.length - first);
+        for (int i = first; i < all.length; i++) {
+            assertTrue(all[i].wav(), all[i] + " must play as a WAV");
+            if (all[i] != HitSoundsFeature.HitSound.STYLE6_MOAN) {
+                assertTrue(Files.size(WAVS.resolve(all[i].sound + ".wav")) > 0, "no WAV for " + all[i]);
+            }
+        }
+        assertEquals(4, HitSoundsFeature.STYLE6_MOANS.length);
+        for (String moan : HitSoundsFeature.STYLE6_MOANS) {
+            assertTrue(Files.size(WAVS.resolve(moan + ".wav")) > 0, moan);
+        }
+        // As the snapshot: the hit sounds are 44.1 kHz stereo, the moans 48 kHz stereo; the lengths in frames are its.
+        assertFrames(WAVS.resolve("style6_hit1.wav"), 31104, 2, 44100f);
+        assertFrames(WAVS.resolve("style6_moan3.wav"), 37154, 2, 48000f);
+    }
+
+    private static void assertFrames(Path file, long frames, int channels, float rate) throws IOException {
+        try (var audio = AudioSystem.getAudioInputStream(file.toFile())) {
+            assertEquals(frames, audio.getFrameLength());
+            assertEquals(channels, audio.getFormat().getChannels());
+            assertEquals(rate, audio.getFormat().getSampleRate());
+        } catch (UnsupportedAudioFileException e) {
+            throw new IOException(e);
+        }
+    }
+
     private static void assertFrames(Path file, long frames) throws IOException {
         try (var audio = AudioSystem.getAudioInputStream(file.toFile())) {
             AudioFormat format = audio.getFormat();

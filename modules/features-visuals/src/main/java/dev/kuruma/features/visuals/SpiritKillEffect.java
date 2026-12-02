@@ -58,8 +58,11 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
     private int count;
     private boolean warned;
 
-    SpiritKillEffect(MultiSelectSetting<Target> targets) {
+    private final EffectSounds sounds;
+
+    SpiritKillEffect(MultiSelectSetting<Target> targets, EffectSounds sounds) {
         this.targets = targets;
+        this.sounds = sounds;
     }
 
     /** The reference's kinds: players, then passive animals, then other mobs. */
@@ -155,8 +158,8 @@ final class SpiritKillEffect implements WorldRender.EntityEffect {
     }
 
     void start(LivingEntity entity) {
-        level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SOUL_ESCAPE.value(),
-            SoundSource.PLAYERS, 2.0f, 0.7f, false);
+        sounds.play(level, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SOUL_ESCAPE.value(),
+            SoundSource.PLAYERS, 2.0f, 0.7f);
         Spirit spirit;
         try {
             spirit = Spirit.of(entity, System.currentTimeMillis());

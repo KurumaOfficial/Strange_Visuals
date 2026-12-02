@@ -25,14 +25,25 @@ final class KillSceneEffect {
     enum Kind { PRISON, SHAHED }
 
     static final int LIMIT = 2;
+    /**
+     * The files' timing, from their loudness: the drone's file builds for this many seconds and then is the blast, so it
+     * starts this long before the hit; the prison's closing file peaks after about 0.8 s, which is the landing.
+     */
+    static final float BLAST_LEAD = 1.75f;
+    static final float CLOSE_LEAD = 0.8f;
     private static final int PRISON_BYTES = 240;
     private static final int SHAHED_BYTES = 960;
 
     private final Scene[] scenes = new Scene[LIMIT];
+    private final EffectSounds sounds;
     private final Matrix4f world = new Matrix4f();
     private DroneShape.Model droneModel;
     private ClientLevel level;
     private int next;
+
+    KillSceneEffect(EffectSounds sounds) {
+        this.sounds = sounds;
+    }
 
     boolean isEmpty() {
         for (Scene scene : scenes) {
@@ -84,7 +95,11 @@ final class KillSceneEffect {
         }
         if (kind == Kind.PRISON) {
             scene.prison = new PrisonRig(seed, towardsX, towardsZ);
-            current.playLocalSound(x, ground, z, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 1.4f, 0.55f, false);
+            if (sounds.files()) {
+                sounds.playFile("kill/prison_open", x, ground, z, 1.0f, 1.0f);
+            } else {
+                sounds.play(current, x, ground, z, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 1.4f, 0.55f);
+            }
         } else {
             if (droneModel == null) {
                 droneModel = DroneShape.body();
@@ -96,8 +111,10 @@ final class KillSceneEffect {
             float[] prop = DroneShape.propeller();
             scene.prop = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, prop, prop.length / ModelForms.DRONE_FLOATS),
                 prop.length / ModelForms.DRONE_FLOATS);
-            current.playLocalSound(x + scene.shahed.heading.x * 14.0, ground + 8.0, z + scene.shahed.heading.z * 14.0,
-                SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 3.0f, 0.6f, false);
+            if (!sounds.files()) {
+                sounds.play(current, x + scene.shahed.heading.x * 14.0, ground + 8.0, z + scene.shahed.heading.z * 14.0,
+                    SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 3.0f, 0.6f);
+            }
         }
         close(next);
         scenes[next] = scene;
@@ -121,35 +138,53 @@ final class KillSceneEffect {
                 close(i);
                 continue;
             }
+            boolean files = sounds.files();
             if (scene.kind == Kind.PRISON) {
                 if (!scene.torn && t >= PrisonRig.TEAR_FIRST) {
                     scene.torn = true;
-                    level.playLocalSound(scene.x, scene.y + 2.0, scene.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS,
-                        2.0f, 0.5f, false);
+                    if (!files) {
+                        sounds.play(level, scene.x, scene.y + 2.0, scene.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS,
+                            2.0f, 0.5f);
+                    }
+                }
+                if (files && !scene.cued && t >= PrisonRig.LAND - CLOSE_LEAD) {
+                    scene.cued = true;
+                    sounds.playFile("kill/prison_close", scene.x, scene.y, scene.z, 1.0f, 1.0f);
                 }
                 if (!scene.landed && t >= PrisonRig.LAND) {
                     scene.landed = true;
-                    level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.6f, 0.45f,
-                        false);
-                    level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS,
-                        1.2f, 1.6f, false);
+                    if (!files) {
+                        sounds.play(level, scene.x, scene.y, scene.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.6f, 0.45f);
+                        sounds.play(level, scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS,
+                            1.2f, 1.6f);
+                    }
                 }
                 if (!scene.ended && t >= PrisonRig.DISSOLVE_START) {
                     scene.ended = true;
-                    level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.6f, 0.6f,
-                        false);
+                    if (!files) {
+                        sounds.play(level, scene.x, scene.y, scene.z, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.6f, 0.6f);
+                    }
                 }
-            } else if (!scene.landed && t >= ShahedRig.HIT) {
-                scene.landed = true;
-                level.playLocalSound(scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0f,
-                    0.8f, false);
-                level.addParticle(ParticleTypes.EXPLOSION_EMITTER, scene.x, scene.y + 0.6, scene.z, 0.0, 0.0, 0.0);
-                java.util.Random random = new java.util.Random();
-                for (int k = 0; k < 26; k++) {
-                    double a = random.nextDouble() * Math.PI * 2.0;
-                    double s = 0.05 + random.nextDouble() * 0.3;
-                    level.addParticle(k % 3 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, scene.x, scene.y + 0.5, scene.z,
-                        Math.cos(a) * s, 0.1 + random.nextDouble() * 0.25, Math.sin(a) * s);
+            } else {
+                if (files && !scene.cued && t >= ShahedRig.HIT - BLAST_LEAD) {
+                    scene.cued = true;
+                    sounds.playFile(scene.shahed.side < 0.0f ? "kill/shahed_left" : "kill/shahed_right", scene.x, scene.y,
+                        scene.z, 1.0f, 1.0f);
+                }
+                if (!scene.landed && t >= ShahedRig.HIT) {
+                    scene.landed = true;
+                    if (!files) {
+                        sounds.play(level, scene.x, scene.y, scene.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS,
+                            4.0f, 0.8f);
+                    }
+                    level.addParticle(ParticleTypes.EXPLOSION_EMITTER, scene.x, scene.y + 0.6, scene.z, 0.0, 0.0, 0.0);
+                    java.util.Random random = new java.util.Random();
+                    for (int k = 0; k < 26; k++) {
+                        double a = random.nextDouble() * Math.PI * 2.0;
+                        double s = 0.05 + random.nextDouble() * 0.3;
+                        level.addParticle(k % 3 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, scene.x, scene.y + 0.5, scene.z,
+                            Math.cos(a) * s, 0.1 + random.nextDouble() * 0.25, Math.sin(a) * s);
+                    }
                 }
             }
         }
@@ -270,6 +305,8 @@ final class KillSceneEffect {
         boolean torn;
         boolean landed;
         boolean ended;
+        /** Whether the scene's file for its second half has been started. */
+        boolean cued;
 
         Scene(Kind kind, double x, double y, double z, long start) {
             this.kind = kind;

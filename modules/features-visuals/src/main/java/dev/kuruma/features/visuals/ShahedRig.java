@@ -25,6 +25,8 @@ final class ShahedRig {
     final float seed;
     /** Horizontal unit direction from the hit point to where the drone starts. */
     final Vector3f heading = new Vector3f();
+    /** +1 when the drone starts on the viewer's right and flies to the left, -1 the other way. */
+    final float side;
     final float paint;
     final Matrix4f[] pieces = new Matrix4f[PIECES];
     private final Vector3f[] plateCentres;
@@ -58,7 +60,7 @@ final class ShahedRig {
         }
         d.normalize();
         Vector3f right = new Vector3f(d).cross(0.0f, 1.0f, 0.0f).normalize();
-        float side = random.nextBoolean() ? 1.0f : -1.0f;
+        side = random.nextBoolean() ? 1.0f : -1.0f;
         heading.set(right).mul(0.93f * side).fma(-0.37f, d).normalize();
         paint = seed > 0.5f ? 1.0f : 0.0f;
         scorchRadius = 3.2f + random.nextFloat() * 0.6f;
