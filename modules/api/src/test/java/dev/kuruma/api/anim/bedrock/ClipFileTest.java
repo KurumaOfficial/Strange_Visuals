@@ -58,4 +58,32 @@ class ClipFileTest {
         // A speed that is not positive is not a speed.
         assertEquals(1.0f, clips.get(2).speed(), 1.0e-6f);
     }
+
+    @Test
+    void theItemAndArmMarksAreReadFromTheTimelineInTheOrderTheEntriesAndTheirTextGive() {
+        ClipFile.Clip clip = read("""
+            {"animations": {"a": {"timeline": {
+              "5.0": "show_left_switch_item;hide_offhand_if_empty;",
+              "0.0": "dual_handed;hide_left_switch_item_*;left_switch_item_minecraft:arrow;right_switch_item_minecraft:flint;",
+              "2.5": "show_offhand_if_empty;hide_offhand_if_empty;hide_right_switch_item_;",
+              "x": "left_switch_item_minecraft:stick;",
+              "7.0": "show_right_switch_item_minecraft:torch;"}}}}""").get(0);
+        ClipMarks marks = clip.marks();
+        assertTrue(marks.any());
+        // Within one entry the items it names are set before its hides, so the hide at 0 wins over the arrow named there.
+        assertNull(marks.item(ClipMarks.LEFT, 0.0f));
+        assertTrue(marks.hidden(ClipMarks.LEFT, 0.0f));
+        assertEquals("minecraft:flint", marks.item(ClipMarks.RIGHT, 1.0f));
+        // A hide and a show at the same time: the show wins, the arm is not left out.
+        assertTrue(!marks.offhandArmHidden(2.5f));
+        assertTrue(marks.hidden(ClipMarks.RIGHT, 3.0f));
+        assertNull(marks.item(ClipMarks.RIGHT, 3.0f));
+        // Show with no item names the hand's own item again; the arm hides at 5.
+        assertTrue(!marks.hidden(ClipMarks.LEFT, 5.0f));
+        assertTrue(marks.offhandArmHidden(5.0f));
+        // Show with an item names it; an entry that is not at a time is no entry.
+        assertEquals("minecraft:torch", marks.item(ClipMarks.RIGHT, 7.0f));
+        assertNull(marks.item(ClipMarks.LEFT, 99.0f));
+        assertTrue(!read("{\"animations\": {\"b\": {\"timeline\": {\"0.0\": \"dual_handed;anim_speed_2;\"}}}}").get(0).marks().any());
+    }
 }

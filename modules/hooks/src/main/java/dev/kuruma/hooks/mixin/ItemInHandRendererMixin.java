@@ -64,6 +64,17 @@ abstract class ItemInHandRendererMixin {
         kuruma$splitHands = RuntimeBridge.splitHands();
     }
 
+    /** A transform that moves both arms has the off hand drawn although the game leaves it out (a bow in use, ADR-0441). */
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "renderHandsWithItems", at = @At(value = "FIELD",
+        target = "Lnet/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection;renderOffHand:Z"))
+    private boolean kuruma$bothHands(boolean renderOffHand) {
+        if (renderOffHand) {
+            return true;
+        }
+        HandTransform transform = RuntimeBridge.override(OverrideSlots.HAND_TRANSFORM);
+        return transform != null && transform.drawsBothHands(net.minecraft.client.Minecraft.getInstance().player);
+    }
+
     /** A transform that draws the hand itself takes vanilla's drawing of it (ADR-0307). */
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void kuruma$drawHand(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,

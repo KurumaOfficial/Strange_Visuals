@@ -227,6 +227,29 @@ final class HandClipPlayer {
         return clip != null && clip.hidesItem(clipTime) && arm == (actingLeft ? 0 : 1);
     }
 
+    /**
+     * The id of the item the playing clip puts in arm {@code arm}'s hand (0 right, 1 left; the sides of the screen), or
+     * {@code null} when it names none ({@link dev.kuruma.api.anim.bedrock.ClipMarks}, ADR-0441). A mirrored clip puts it in the other hand.
+     */
+    String markedItem(int arm) {
+        return clip == null ? null : clip.marks().item(mirrored ? 1 - arm : arm, clipTime);
+    }
+
+    /** Whether the playing clip leaves out the item of arm {@code arm}'s hand ({@code hide_<side>_switch_item}). */
+    boolean markedHidden(int arm) {
+        return clip != null && clip.marks().hidden(mirrored ? 1 - arm : arm, clipTime);
+    }
+
+    /** Whether the playing clip leaves out the arm of an empty off hand ({@code hide_offhand_if_empty}). */
+    boolean offhandArmHidden() {
+        return clip != null && clip.marks().offhandArmHidden(clipTime);
+    }
+
+    /** Whether the playing clip moves both arms, so that the off hand is drawn although the game would leave it out. */
+    boolean bothArmsShown() {
+        return clip != null && clip.dualHanded();
+    }
+
     private void moveTuning(double now) {
         double dt = Double.isNaN(lastNow) ? 0 : Math.min(0.25, Math.max(0, now - lastNow));
         lastNow = now;

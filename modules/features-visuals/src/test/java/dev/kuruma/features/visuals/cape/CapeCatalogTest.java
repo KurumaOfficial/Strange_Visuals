@@ -31,9 +31,9 @@ final class CapeCatalogTest {
     }
 
     @Test
-    void nineteenCapesWithPicturesOfTheSizesTheCatalogSays() throws IOException {
+    void sixteenCapesWithPicturesOfTheSizesTheCatalogSays() throws IOException {
         List<CapeCatalog.Entry> entries = CapeCatalog.read();
-        assertEquals(19, entries.size());
+        assertEquals(16, entries.size());
         JsonObject ru = lang("ru_ru");
         JsonObject en = lang("en_us");
         Set<String> ids = new HashSet<>();

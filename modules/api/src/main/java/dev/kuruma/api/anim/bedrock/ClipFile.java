@@ -16,7 +16,8 @@ import java.util.Map;
  * {@code dual_handed;} tag of the timeline is {@link Clip#dualHanded()}. The tags {@code keep_arm_tuning} and
  * {@code hide_item} switch on at the first timeline entry that holds them and stay on to the clip's end
  * ({@link Clip#keepsArmTuning}, {@link Clip#hidesItem}); {@code sound_effects} are the clip's cues
- * ({@link Clip#soundTimes()}, {@link Clip#soundNames()}), in time order (ADR-0389).
+ * ({@link Clip#soundTimes()}, {@link Clip#soundNames()}), in time order (ADR-0389). The marks that change what the hands
+ * show (item switches, the off hand's arm) are {@link Clip#marks()} (ADR-0441).
  */
 public final class ClipFile {
 
@@ -29,11 +30,18 @@ public final class ClipFile {
      */
     public record Clip(String name, boolean loop, float length, float speed, boolean dualHanded,
                        Map<String, Bone> bones, float keepTuningFrom, float hideItemFrom, float[] soundTimes,
-                       String[] soundNames) {
+                       String[] soundNames, ClipMarks marks) {
 
         /** A clip without timeline tags or cues. */
         public Clip(String name, boolean loop, float length, float speed, boolean dualHanded, Map<String, Bone> bones) {
-            this(name, loop, length, speed, dualHanded, bones, NEVER, NEVER, NO_TIMES, NO_NAMES);
+            this(name, loop, length, speed, dualHanded, bones, NEVER, NEVER, NO_TIMES, NO_NAMES, ClipMarks.NONE);
+        }
+
+        /** A clip without the marks that change what the hands show. */
+        public Clip(String name, boolean loop, float length, float speed, boolean dualHanded, Map<String, Bone> bones,
+                    float keepTuningFrom, float hideItemFrom, float[] soundTimes, String[] soundNames) {
+            this(name, loop, length, speed, dualHanded, bones, keepTuningFrom, hideItemFrom, soundTimes, soundNames,
+                ClipMarks.NONE);
         }
 
         /** Whether the arm keeps its item tuning while this clip plays, at clip time {@code time}. */
@@ -100,7 +108,7 @@ public final class ClipFile {
             }
             clips.add(new Clip(entry.getKey(), loop, length, speed(timeline), hasTag(timeline, DUAL_HANDED), bones,
                 firstTime(timeline, KEEP_TUNING), firstTime(timeline, HIDE_ITEM), soundTimes,
-                names.toArray(new String[0])));
+                names.toArray(new String[0]), ClipMarks.read(timeline)));
         }
         return clips;
     }
