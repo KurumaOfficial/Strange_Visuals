@@ -57,7 +57,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         STYLE2_SMOOTH, STYLE2_SWIPE, SWIPE_BACK, SWIPE_D, STYLE2_DOWN, SPIN,
         STYLE4_SMOOTH, STYLE4_PUNCH, STYLE4_SLIDE, STYLE4_SWAG, STYLE4_SELF_BACK,
         STYLE5_CLASSIC, STYLE5_RIPOSTE, STYLE5_LUNGE, STYLE5_CLEAVE, STYLE5_WHIRL, STYLE5_CASCADE, STYLE5_ORBIT,
-        STYLE6_NORMAL, STYLE6_TILT, STYLE6_WAVE, STYLE6_SPIN, STYLE6_GROW, STYLE6_SHRINK, STYLE6_STRETCH;
+        STYLE6_NORMAL, STYLE6_TILT, STYLE6_WAVE, STYLE6_SPIN, STYLE6_GROW, STYLE6_SHRINK, STYLE6_STRETCH,
+        STYLE7_1, STYLE7_2, STYLE7_3, STYLE7_4, STYLE7_5;
 
         boolean style2() {
             return ordinal() >= STYLE2_SMOOTH.ordinal() && ordinal() < STYLE4_SMOOTH.ordinal();
@@ -72,7 +73,11 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         }
 
         boolean style6() {
-            return ordinal() >= STYLE6_NORMAL.ordinal();
+            return ordinal() >= STYLE6_NORMAL.ordinal() && ordinal() < STYLE7_1.ordinal();
+        }
+
+        boolean style7() {
+            return ordinal() >= STYLE7_1.ordinal();
         }
 
         boolean usesSwingSpeed() {
@@ -104,6 +109,9 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         .steppedFloat("style6strength", 5f, 1f, 10f, 0.5f);
     private final IntSetting style6Duration = settings().in(swingGroup).when(this::style6Swing)
         .integer("style6duration", 6, 1, 20);
+    private final FloatSetting style7Strength = settings().in(swingGroup)
+        .when(() -> enableSwing.get() && Style7HandSwing.usesStrength(swingType.value()))
+        .steppedFloat("style7strength", 20f, 20f, 75f, 0.1f);
     private final Style4HandSwing style4Motion = new Style4HandSwing();
     private final GroupSetting translateGroup = settings().when(this::custom).group("customtranslate");
     private final FloatSetting translateX = settings().in(translateGroup).floating("customtranslatex", 0.56f, -2, 2);
@@ -964,6 +972,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             HandSwings.style2(pose, type, progress, side, style2Speed.get(), style2Size.get());
         } else if (!main) {
             return false;
+        } else if (type.style7()) {
+            Style7HandSwing.apply(pose, type, side, progress, style7Strength.get());
         } else if (type.style5()) {
             Style5HandSwing.apply(pose, type, side, progress, equipProgress, style5Power.get());
         } else if (type == SwingType.CUSTOM) {

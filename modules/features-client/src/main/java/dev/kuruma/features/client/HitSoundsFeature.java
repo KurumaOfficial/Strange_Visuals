@@ -49,7 +49,10 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
         // The sixth style's own recordings, also WAV: its nine choices, "Moan" being one of four at random (ADR-0318).
         STYLE6_BELL("style6_bell"), STYLE6_UWU("style6_uwu"), STYLE6_BONK("style6_bonk"), STYLE6_BUBBLE("style6_bubble"),
         STYLE6_POP("style6_pop"), STYLE6_MOAN(null), STYLE6_HIT_1("style6_hit1"), STYLE6_HIT_2("style6_hit2"),
-        STYLE6_HIT_3("style6_hit3");
+        STYLE6_HIT_3("style6_hit3"),
+        // The seventh style's six: game sounds again (Ogg), after the WAV ones (ADR-0415).
+        STYLE7_BELL("style7_bell"), STYLE7_BONK("style7_bonk"), STYLE7_BUBBLE("style7_bubble"), STYLE7_POP("style7_pop"),
+        STYLE7_UWU("style7_uwu"), STYLE7_VK("style7_vk");
 
         final String sound;
 
@@ -59,7 +62,7 @@ public final class HitSoundsFeature extends Feature implements Attacks.Listener 
 
         /** Whether it is played as a WAV, at a volume in percent and without a pitch, not as a game sound. */
         boolean wav() {
-            return ordinal() >= BONES.ordinal();
+            return ordinal() >= BONES.ordinal() && ordinal() < STYLE7_BELL.ordinal();
         }
     }
 

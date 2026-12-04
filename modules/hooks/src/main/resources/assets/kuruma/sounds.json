@@ -436,5 +436,35 @@
     "sounds": [
       "kuruma:style8/open"
     ]
+  },
+  "style7_bell": {
+    "sounds": [
+      "kuruma:style7_bell"
+    ]
+  },
+  "style7_bonk": {
+    "sounds": [
+      "kuruma:style7_bonk"
+    ]
+  },
+  "style7_bubble": {
+    "sounds": [
+      "kuruma:style7_bubble"
+    ]
+  },
+  "style7_pop": {
+    "sounds": [
+      "kuruma:style7_pop"
+    ]
+  },
+  "style7_uwu": {
+    "sounds": [
+      "kuruma:style7_uwu"
+    ]
+  },
+  "style7_vk": {
+    "sounds": [
+      "kuruma:style7_vk"
+    ]
   }
 }

@@ -53,6 +53,8 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
     }
 
     private static final int FAKE_ID = Integer.MIN_VALUE + 1;
+    /** The name above the copy unless the player sets one. */
+    static final String DEFAULT_NAME = "[Fake]";
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final java.util.function.BooleanSupplier training = () -> variant.value() == Variant.STYLE1;
@@ -61,11 +63,21 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
     private final BooleanSetting invisibility = settings().when(training).bool("invisibility", false);
     private final MultiSelectSetting<Armor> armor =
         settings().when(training).multiSelect("armor", Armor.class, List.of(Armor.values()), List.of());
+    private final dev.kuruma.api.setting.StringSetting nickname =
+        settings().when(training).string("nickname", DEFAULT_NAME, 32);
     private final Consumer<Variant> changeVariant = value -> {
         destroy();
         regenTicks = 0;
         deadTicks = 0;
         pending = true;
+    };
+    private final Consumer<String> changeNickname = value -> {
+        if (this.fake != null && variant.value() == Variant.STYLE1) {
+            destroy();
+            regenTicks = 0;
+            deadTicks = 0;
+            pending = true;
+        }
     };
 
     private RemotePlayer fake;
@@ -88,6 +100,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         pops = services.require(TotemPops.class);
         attacks.addListener(this);
         variant.addListener(changeVariant);
+        nickname.addListener(changeNickname);
         pending = true;
     }
 
@@ -97,6 +110,7 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
             attacks.removeListener(this);
         }
         variant.removeListener(changeVariant);
+        nickname.removeListener(changeNickname);
         attacks = null;
         pending = false;
         destroy();
@@ -104,12 +118,18 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         deadTicks = 0;
     }
 
+    /** The nickname as set, trimmed; the default when it is left empty (the reference falls back the same way). */
+    static String displayName(String set) {
+        String trimmed = set == null ? "" : set.strip();
+        return trimmed.isEmpty() ? DEFAULT_NAME : trimmed;
+    }
+
     private void summon(Minecraft minecraft, LocalPlayer player) {
         destroy();
         // A UUID of its own: the level keeps one entity per UUID and would not draw a second one.
         // The skin and the shown skin layers are still the player's.
         boolean snapshot = variant.value() == Variant.STYLE4;
-        String name = snapshot ? "System" : "[Fake]";
+        String name = snapshot ? "System" : displayName(nickname.value());
         fake = new RemotePlayer(minecraft.level, new GameProfile(java.util.UUID.randomUUID(), name)) {
             @Override
             public net.minecraft.world.entity.player.PlayerSkin getSkin() {
