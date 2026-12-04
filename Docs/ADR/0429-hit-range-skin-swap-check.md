@@ -30,3 +30,8 @@
 ## Последствия
 
 Риск слияния — общие файлы: `OverrideSlots` (один слот), `AvatarRendererMixin` (один метод), `WorldVolume` (метод `band`), `VisualsFeatureProvider`, lang `kuruma_features_visuals` (дописаны в конец), документы. Миксин правит тот же класс `AvatarRenderer`, что и меню косметики (`Cosmetics.prepare`): порядок TAIL-хуков не важен, подмена копирует плащ и элитры записи, которую получила.
+
+
+## Поправка (qa-7)
+
+Подмена скинов и кольцо `STYLE5` проверены в игре 2026-12-04: [ADR-0439](0439-qa-7-game-check.md); найденная ошибка текстуры — [ADR-0440](0440-skin-swap-texture-registration.md).

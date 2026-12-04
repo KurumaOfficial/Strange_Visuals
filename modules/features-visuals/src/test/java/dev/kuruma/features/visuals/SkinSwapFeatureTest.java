@@ -58,6 +58,18 @@ final class SkinSwapFeatureTest {
     }
 
     @Test
+    void thePictureIsReadableFromTheClassPathAsTheFeatureReadsIt() throws Exception {
+        // The game's resource manager does not see mod textures (the first game run drew the missing-texture pattern),
+        // so the feature reads the picture from the class path itself: that path must open and be a 64x64 picture.
+        try (var in = SkinSwapFeature.class.getResourceAsStream(SkinSwapFeature.PICTURE)) {
+            assertTrue(in != null, "the picture is not on the class path");
+            var image = javax.imageio.ImageIO.read(in);
+            assertEquals(64, image.getWidth());
+            assertEquals(64, image.getHeight());
+        }
+    }
+
+    @Test
     void theSameSkinGivesTheSameSwapAndAFrameMakesNothing() {
         var feature = new SkinSwapFeature();
         PlayerSkin steve = skin("steve", false, PlayerModelType.WIDE);
@@ -67,18 +79,23 @@ final class SkinSwapFeatureTest {
         assertNotSame(first, other);
         // An equal skin that is another object (a cape worn on the same skin is built anew each frame) is the same entry.
         assertSame(first, feature.swap(skin("steve", false, PlayerModelType.WIDE)));
-        // Warm up, then count: the loop only looks entries up.
-        for (int index = 0; index < 1000; index++) {
-            feature.swap(steve);
+        // Warm up, then count: the loop only looks entries up. The smallest of three rounds counts: a lookup that made an
+        // object would make it in every round, while the compiler's own work on the loop (a few hundred bytes the
+        // first time on a busy machine) does not come back.
+        for (int index = 0; index < 20_000; index++) {
+            feature.swap(index % 2 == 0 ? steve : alex);
         }
-        long before = THREADS.getThreadAllocatedBytes(Thread.currentThread().threadId());
+        long least = Long.MAX_VALUE;
         PlayerSkin last = null;
-        for (int index = 0; index < 10_000; index++) {
-            last = feature.swap(index % 2 == 0 ? steve : alex);
+        for (int round = 0; round < 3; round++) {
+            long before = THREADS.getThreadAllocatedBytes(Thread.currentThread().threadId());
+            for (int index = 0; index < 10_000; index++) {
+                last = feature.swap(index % 2 == 0 ? steve : alex);
+            }
+            least = Math.min(least, THREADS.getThreadAllocatedBytes(Thread.currentThread().threadId()) - before);
         }
-        long made = THREADS.getThreadAllocatedBytes(Thread.currentThread().threadId()) - before;
         assertTrue(last != null);
-        assertEquals(0L, made, "a lookup of a known skin allocates nothing: " + made + " bytes");
+        assertEquals(0L, least, "a lookup of a known skin allocates nothing: " + least + " bytes");
     }
 
     @Test
