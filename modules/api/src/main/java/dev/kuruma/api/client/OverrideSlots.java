@@ -76,6 +76,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
     /** Visual model scaling for visible remote players (PlayerScaler). */
     public static final OverrideSlot<AvatarScale> AVATAR_SCALE = new OverrideSlot<>("avatar_scale", AvatarScale.class);
+    /** The skin picture players are drawn with, in place of their own (SkinSwap). */
+    public static final OverrideSlot<AvatarSkins> AVATAR_SKINS = new OverrideSlot<>("avatar_skins", AvatarSkins.class);
     /** Optional styling of vanilla-eligible player names. */
     public static final OverrideSlot<PlayerNameplates> PLAYER_NAMEPLATES =
         new OverrideSlot<>("player_nameplates", PlayerNameplates.class);

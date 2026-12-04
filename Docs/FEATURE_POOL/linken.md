@@ -43,6 +43,8 @@
 | ~~`KillStreak`~~ | `KillStreakFeature` (`killstreak`), элемент `KILL_STREAK`, `render/hud/KillStreakCard` | карточка, пять уровней с эффектами, голос; шрифты — Inter Kuruma ([ADR-0187](../ADR/0187-kill-streak.md)) |
 | ~~`CameraSettings`~~ | `CameraTweaksFeature` (`smoothtransition`) | — |
 | ~~`Fullbright`~~ | `BrightFeature` | Linken очищает световую карту, Kuruma даёт ту же сцену ночным зрением; кадры не сравнивались |
+| ~~`AllSkins`~~ | `SkinSwapFeature` (`skinswap`), слот `AVATAR_SKINS`, хук в `AvatarRendererMixin`, скин `textures/skins/rudi.png` | подмена картинки тела в состоянии рисования, «Кого»: всех, себя или других. Голова в карточке цели не подменяется. [ADR-0428](../ADR/0428-skin-swap.md) |
+| ~~`HitRange`~~ | `HitRangeFeature` (`hitrange`), вариант `STYLE5`: кольцо 3,32 с мягким свечением, красное при игроке в радиусе | вращение не переносится (кольцо одинаковой ширины выглядит так же), «скрывать за блоками» не переносится (видно только с проверкой глубины, ≤ 20 блоков, прямая видимость). [ADR-0427](../ADR/0427-hit-range-circle.md) |
 
 ### Перенесено частично
 
@@ -80,8 +82,6 @@
 | `CosmeticsModule` (частично) | `ModelCosmeticsFeature` и общая панель ESC: 21 модель Bedrock — головные, на спину, четыре щита ([ADR-0224](../ADR/0224-extra-cosmetic-models.md)) | сферы, нимб-эффект, питомец «Наруто», скины, «Руди», нимб, рога и двое крыльев эталона (см. ADR-0224) |
 | `Sounds` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`) | новая функция; серия убийств перенесена отдельно (`killstreak`, [ADR-0187](../ADR/0187-kill-streak.md)) |
 | `ScoreboardHealth` | публичный счёт под именем цели (`Server.getHealth`) | `TargetHudFeature` |
-| `AllSkins` | замена текстуры игрока в `PlayerEntityRendererMixin` | ждёт решения владельца |
-| `HitRange` | кольцо вокруг игрока в `EventRender3D.Game` | ждёт решения владельца (боевая подсказка; только обычная дальность и прямая видимость) |
 | `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
 | Стартовые экраны: музыкальный плеер | остальное сделано в `menu-screens/style5`: главное меню, пауза, вопрос перед выходом ([ADR-0188](../ADR/0188-style5-start-screens.md)), экран потери соединения ([ADR-0225](../ADR/0225-style5-disconnect-screen.md)), хаб настроек, авторы, язык, клавиши, паки, подключение, загрузка, список серверов ([ADR-0273](../ADR/0273-style5-start-screen-hooks.md)–[0278](../ADR/0278-server-list.md)), приветствие ([ADR-0280](../ADR/0280-style5-welcome-stroke.md)), загрузка уровня и «Переподключиться» проверены ([ADR-0299](../ADR/0299-style5-loading-reconnect-check.md)) | музыкальный плеер — решение по медиа (SMTC) |
 
