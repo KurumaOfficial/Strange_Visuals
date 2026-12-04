@@ -139,7 +139,9 @@ public final class Style9HudColor {
             }
             case RAINBOW -> {
                 // The reference adds five times that distance to the clock before it turns the hue.
-                float turn = (nowMillis + down * STEP_PER_UNIT * steps * 5f) / RAINBOW_MILLIS;
+                // The clock is cut to one turn in whole milliseconds first: a float holds the wall clock only to about
+                // two minutes, which would freeze the hue.
+                float turn = (nowMillis % (long) RAINBOW_MILLIS + down * STEP_PER_UNIT * steps * 5f) / RAINBOW_MILLIS;
                 yield rainbow(base, turn - (float) Math.floor(turn));
             }
             case RAW -> raw(nowMillis, down);

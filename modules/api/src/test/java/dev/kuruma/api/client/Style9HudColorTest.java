@@ -325,6 +325,27 @@ final class Style9HudColorTest {
     }
 
     @Test
+    void everyModeMovesOnTheWallClock() {
+        // The game passes the wall clock, about 1.7 trillion milliseconds. A float holds that only to two minutes, so
+        // a colour computed in floats would stand still for minutes (seen in the game with RAINBOW).
+        long base = 1_764_000_000_000L;
+        assertEquals(0L, base % 6000);
+        assertEquals(0L, base % 2000);
+        assertEquals(0L, base / 50 % 15);
+        Style9HudColor rainbow = of(Mode.RAINBOW, 5, 50, 3, true);
+        assertColor(0xFFFF9999, rainbow.at(LAVENDER, base, 0), "red");
+        assertColor(0xFF99FF99, rainbow.at(LAVENDER, base + 2000, 0), "green two seconds on");
+        assertColor(0xFF9999FF, rainbow.at(LAVENDER, base + 4000, 0), "blue four seconds on");
+        Style9HudColor breathe = of(Mode.BREATHE, 5, 50, 3, true);
+        assertColor(PINK, breathe.at(LAVENDER, base, 0), "second colour at the start of the period");
+        assertColor(LAVENDER, breathe.at(LAVENDER, base + 1000, 0), "base colour in the middle");
+        Style9HudColor raw = of(Mode.RAW, 5, 50, 3, false);
+        assertEquals(RED, raw.at(LAVENDER, base, 0));
+        assertEquals(GREEN, raw.at(LAVENDER, base + 250, 0));
+        assertEquals(BLUE, raw.at(LAVENDER, base + 500, 0));
+    }
+
+    @Test
     void theDefaultKeepsTheBaseColourSame() {
         assertSame(Style9HudColor.DEFAULT, Style9HudColor.DEFAULT);
         assertEquals(LAVENDER, Style9HudColor.DEFAULT.at(LAVENDER, 5_000, 20f));
