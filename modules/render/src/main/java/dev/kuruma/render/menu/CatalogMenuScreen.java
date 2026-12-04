@@ -173,9 +173,19 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
 
     private void place(float animationScale) {
         float fit = Math.min((width - 12f) / layout.width, (height - 12f) / layout.height);
-        scale = Math.max(0.01f, Math.min(1, fit)) * animationScale;
+        float base = Math.min(1, fit);
+        if (layout == Layout.STYLE5) {
+            // Style 5's interface scale: the menu grows or shrinks with it but never past the screen (ADR-0445).
+            base = menuScale(base, context.theme().style5MenuScale(), Math.min(width / (float) layout.width, height / (float) layout.height));
+        }
+        scale = Math.max(0.01f, base) * animationScale;
         originX = (width - layout.width * scale) / 2;
         originY = (height - layout.height * scale) / 2;
+    }
+
+    /** The fitted scale times style 5's interface scale, at most what fills the screen edge to edge. */
+    public static float menuScale(float fitted, float interfaceScale, float screenFit) {
+        return Math.min(fitted * interfaceScale, Math.max(fitted, screenFit));
     }
 
     @Override

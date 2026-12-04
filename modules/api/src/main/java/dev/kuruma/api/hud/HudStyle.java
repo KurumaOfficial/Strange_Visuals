@@ -15,6 +15,14 @@ public interface HudStyle extends Style {
      */
     void drawGuide(GuiGraphics graphics, float x, float y, float width, float height);
 
+    /**
+     * How much larger or smaller than drawn the element appears, about its top left corner: the host scales
+     * what the renderer draws and takes the element's place and size as scaled. Read every frame.
+     */
+    default float elementScale(HudElementType<?> type) {
+        return 1;
+    }
+
     /** How this style decorates items, or {@code null} to leave them to vanilla. */
     default ItemDecorator itemDecorator() {
         return null;

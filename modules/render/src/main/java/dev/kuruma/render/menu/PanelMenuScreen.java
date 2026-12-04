@@ -243,7 +243,10 @@ public final class PanelMenuScreen extends BrandedMenuScreen implements MenuStat
 
     private void place(float animationScale) {
         float fit = Math.min(1, Math.min((width / 2f - EDGE) / centerX, (height / 2f - EDGE) / CENTER_Y));
-        scale = Math.max(0.01f, fit) * animationScale;
+        // Style 5's interface scale, at most what reaches the screen's edges (ADR-0445).
+        float screenFit = Math.min(width / 2f / centerX, height / 2f / CENTER_Y);
+        fit = CatalogMenuScreen.menuScale(Math.max(0.01f, fit), context.theme().style5MenuScale(), screenFit);
+        scale = fit * animationScale;
         originX = width / 2f - centerX * scale;
         originY = height / 2f - CENTER_Y * scale;
     }

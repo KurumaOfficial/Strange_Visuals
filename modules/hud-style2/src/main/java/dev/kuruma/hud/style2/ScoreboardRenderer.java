@@ -18,6 +18,7 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
     private static final int LINE = 9;
 
     private final Kit kit;
+    private final dev.kuruma.render.hud.Style5ScoreboardCard card = new dev.kuruma.render.hud.Style5ScoreboardCard();
     private int contentWidth;
 
     ScoreboardRenderer(Kit kit) {
@@ -26,6 +27,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void measure(ScoreboardView view, HudBox box) {
+        if (kit.theme().style5CustomScoreboard()) {
+            card.measure(view, box, kit.theme());
+            return;
+        }
         Font font = Minecraft.getInstance().font;
         int separator = font.width(": ");
         int width = view.showHeader() ? font.width(view.title()) : 0;
@@ -40,6 +45,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void draw(GuiGraphics graphics, ScoreboardView view, HudBox box) {
+        if (kit.theme().style5CustomScoreboard()) {
+            card.draw(graphics, box, kit.theme());
+            return;
+        }
         kit.update();
         float opacity = box.opacity();
         int alpha = Math.round(255 * opacity);

@@ -199,7 +199,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
                 poseMark.set(pose);
                 try {
                     if (editing || entry.view.hasContent()) {
-                        draw(graphics, entry, entry.appear.value(now), screenWidth, editing);
+                        draw(graphics, pose, entry, entry.appear.value(now), screenWidth, editing);
                     }
                 } catch (RuntimeException e) {
                     pose.set(poseMark);
@@ -212,7 +212,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
     }
 
     private <V extends HudView> void draw(
-        GuiGraphics graphics, HudEntry<V> entry, float opacity, int screenWidth, boolean editing) {
+        GuiGraphics graphics, org.joml.Matrix3x2f pose, HudEntry<V> entry, float opacity, int screenWidth, boolean editing) {
         HudRenderer<V> renderer = entry.renderer(style, styles.available());
         if (renderer == null || entry.drawnByFallback()) {
             entry.reportMissing(style, LOGGER);
@@ -227,18 +227,20 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         float oldWidth = entry.box.width();
         entry.box.resetRequests();
         entry.box.editing(editing);
+        entry.box.scale(style.elementScale(entry.type));
         long started = dev.kuruma.core.perf.Timings.start();
         entry.measure(renderer);
+        float scale = entry.box.scale();
         if (entry.box.growsLeft() && oldWidth > 0 && entry != dragged
-            && oldWidth != entry.box.width() && position.x + oldWidth / 2 > screenWidth / 2.0f) {
-            float right = position.x + oldWidth;
+            && oldWidth != entry.box.width() && position.x + oldWidth * scale / 2 > screenWidth / 2.0f) {
+            float right = position.x + oldWidth * scale;
             if (entry.box.fitsHorizontally()) {
                 right = Math.min(right, screenWidth);
             }
-            position.x = Math.round(right - entry.box.width());
+            position.x = Math.round(right - entry.box.drawnWidth());
         }
         float x = entry.box.fitsHorizontally()
-            ? Math.clamp(position.x, 0, Math.max(0, screenWidth - entry.box.width())) : position.x;
+            ? Math.clamp(position.x, 0, Math.max(0, screenWidth - entry.box.drawnWidth())) : position.x;
         if (entry.box.pinned()) {
             entry.box.position(entry.box.pinnedLeft(), entry.box.pinnedY());
         } else if (entry.box.pinnedX()) {
@@ -252,8 +254,14 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         }
         entry.box.opacity(opacity);
         if (opacity > VISIBLE) {
-            float scale = entry.view instanceof HudScaled scaled ? scaled.scale() : 1.0f;
-            if (scale == 1.0f || !(scale > 0.0f)) {
+            if (scale != 1) {
+                // The style's scale grows the element about its top left corner (ADR-0445).
+                float left = entry.box.x();
+                float top = entry.box.y();
+                pose.translate(left, top).scale(scale, scale).translate(-left, -top);
+            }
+            float viewScale = entry.view instanceof HudScaled scaled ? scaled.scale() : 1.0f;
+            if (viewScale == 1.0f || !(viewScale > 0.0f)) {
                 entry.draw(graphics, renderer);
             } else {
                 // Larger or smaller about the box's centre height and its edge nearer the side of the screen.
@@ -261,13 +269,16 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
                 float pivotX = pivotX(box.x(), box.width(), screenWidth);
                 float pivotY = box.y() + box.height() / 2.0f;
                 graphics.pose().pushMatrix();
-                graphics.pose().translate(pivotX * (1.0f - scale), pivotY * (1.0f - scale));
-                graphics.pose().scale(scale, scale);
+                graphics.pose().translate(pivotX * (1.0f - viewScale), pivotY * (1.0f - viewScale));
+                graphics.pose().scale(viewScale, viewScale);
                 try {
                     entry.draw(graphics, renderer);
                 } finally {
                     graphics.pose().popMatrix();
                 }
+            }
+            if (scale != 1) {
+                pose.set(poseMark);
             }
         }
         if (dev.kuruma.core.perf.Timings.ENABLED) {
@@ -291,8 +302,8 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         HudBox box = dragged.box;
         boolean moveX = !box.pinnedX();
         boolean moveY = !box.pinnedYOnly();
-        int width = Math.round(box.width());
-        int height = Math.round(box.height());
+        int width = Math.round(box.drawnWidth());
+        int height = Math.round(box.drawnHeight());
         int wantedX = mouseX + dragOffsetX;
         int wantedY = mouseY + dragOffsetY;
         int x = Math.max(0, Math.min(wantedX, screenWidth - width));
@@ -334,9 +345,9 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             }
             int otherX = Math.round(other.box.x());
             int otherY = Math.round(other.box.y());
-            int afterX = otherX + Math.round(other.box.width()) + SNAP;
+            int afterX = otherX + Math.round(other.box.drawnWidth()) + SNAP;
             int beforeX = otherX - width - SNAP;
-            int belowY = otherY + Math.round(other.box.height()) + SNAP;
+            int belowY = otherY + Math.round(other.box.drawnHeight()) + SNAP;
             int aboveY = otherY - height - SNAP;
             if (moveX && Math.abs(afterX - wantedX) <= SNAP) {
                 guide(graphics, afterX - 1.5f, 0, 1, screenHeight);
@@ -391,8 +402,8 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             HudEntry<?> entry = entries.get(index);
             HudBox box = entry.box;
             if (entry.appear.forwards() && !entry.failedIn(style) && entry.renderer(style, styles.available()) != null && !box.pinned()
-                && mouseX >= box.x() && mouseX < box.x() + box.width()
-                && mouseY >= box.y() && mouseY < box.y() + box.height()) {
+                && mouseX >= box.x() && mouseX < box.x() + box.drawnWidth()
+                && mouseY >= box.y() && mouseY < box.y() + box.drawnHeight()) {
                 Position position = positions.get(entry.type.id());
                 if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
                     return reset(entry, position);
@@ -497,7 +508,7 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
             if (style == null || entry.failedIn(style) || !entry.appear.forwards() || box.width() <= 0 || box.height() <= 0) {
                 continue;
             }
-            boxes.add(new int[] {Math.round(box.x()), Math.round(box.y()), Math.round(box.width()), Math.round(box.height())});
+            boxes.add(new int[] {Math.round(box.x()), Math.round(box.y()), Math.round(box.drawnWidth()), Math.round(box.drawnHeight())});
         }
         return boxes;
     }
