@@ -13,6 +13,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Plays the client's sounds through the world, at the player; those that are not placed in the world (a recording of a scene,
@@ -20,6 +22,10 @@ import net.minecraft.util.RandomSource;
  * system.
  */
 public final class ClientSounds implements Sounds {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/sounds");
+    /** {@code -Dkuruma.logsounds=true}: every world sound the client asks for is written to the log (a check without an audio device). */
+    private static final boolean LOG_PLAYS = Boolean.getBoolean("kuruma.logsounds");
 
     private final Overrides overrides;
     private final Map<String, SoundEvent> events = new HashMap<>();
@@ -76,6 +82,9 @@ public final class ClientSounds implements Sounds {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
+        }
+        if (LOG_PLAYS) {
+            LOGGER.info("playing sound '{}' volume {} pitch {}", name, volume, pitch);
         }
         minecraft.level.playSound(minecraft.player, minecraft.player.blockPosition(), event(name), SoundSource.BLOCKS,
             volume, pitch);
