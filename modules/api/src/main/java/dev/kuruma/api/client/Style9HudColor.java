@@ -7,7 +7,7 @@ package dev.kuruma.api.client;
  *
  * <ul>
  *   <li>{@link Mode#NONE} - the one colour of {@link Style9Colors#hudText()};
- *   <li>{@link Mode#PULSE} - a swing between it and {@link #second()} every two seconds;
+ *   <li>{@link Mode#BREATHE} - a swing between it and {@link #second()} every two seconds;
  *   <li>{@link Mode#RAINBOW} - the hue turns round while the colour's saturation and brightness stay;
  *   <li>{@link Mode#RAW} - the first {@link #amount()} of the player's own colours, one after the other, in steps of
  *       {@link #steps()} between two neighbours, a step every {@link #speed()} milliseconds; {@link #mix()} blends
@@ -21,7 +21,7 @@ public final class Style9HudColor {
 
     /** The kinds of colouring, in the order of the reference's setting. */
     public enum Mode {
-        NONE, PULSE, RAINBOW, RAW
+        NONE, BREATHE, RAINBOW, RAW
     }
 
     /** The reference's HUD colours: one lavender, the second colour of the pulse, five white custom colours. */
@@ -30,7 +30,7 @@ public final class Style9HudColor {
 
     /** The longest list of own colours the setting offers. */
     public static final int MAX_COLORS = 9;
-    private static final float PULSE_MILLIS = 2000f;
+    private static final float BREATHE_MILLIS = 2000f;
     private static final float RAINBOW_MILLIS = 6000f;
     /** The reference's factor from a line's distance to its steps: ten over the text height plus two. */
     private static final float STEP_PER_UNIT = 10f / 14f;
@@ -125,8 +125,8 @@ public final class Style9HudColor {
     public int at(int base, long nowMillis, float down) {
         return switch (mode) {
             case NONE -> base;
-            case PULSE -> {
-                float phase = (nowMillis + down * STEP_PER_UNIT * steps * 4f) / PULSE_MILLIS;
+            case BREATHE -> {
+                float phase = (nowMillis + down * STEP_PER_UNIT * steps * 4f) / BREATHE_MILLIS;
                 float swing = 0.5f - 0.5f * (float) Math.cos(phase * (Math.PI * 2));
                 yield blend(base, second, swing);
             }

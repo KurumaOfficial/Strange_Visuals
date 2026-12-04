@@ -56,6 +56,12 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
     private final BooleanSetting landing = settings().when(this::style1).bool("landing", true);
     private final ColorSetting color = settings().when(() -> style1() && landing.get()).color("landingcolor", 0xFF83C5FF);
+    /** Which of the four launchers of the seventh style's Predicts have their path drawn (ADR-0402). */
+    private final GroupSetting weapons = settings().group("weapons");
+    private final BooleanSetting crossbow = settings().in(weapons).bool("weaponcrossbow", true);
+    private final BooleanSetting bow = settings().in(weapons).bool("weaponbow", true);
+    private final BooleanSetting pearl = settings().in(weapons).bool("weaponpearl", true);
+    private final BooleanSetting trident = settings().in(weapons).bool("weapontrident", true);
     private final GroupSetting style9Group = settings().when(this::style9).group("style9trajectory");
     private final FloatSetting style9PathWidth = settings().in(style9Group).steppedFloat("style9pathwidth", 1.6f, 1.0f, 4.0f, 0.1f);
     private final ColorSetting style9PathColor = settings().in(style9Group).color("style9pathcolor", 0xFFFFFFFF);
@@ -172,7 +178,7 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
         return level.hasChunk(SectionPos.blockToSectionCoord(block.getX()), SectionPos.blockToSectionCoord(block.getZ()));
     }
 
-    private static Launch launch(LocalPlayer player) {
+    private Launch launch(LocalPlayer player) {
         if (player.isUsingItem()) {
             return launch(player, player.getUseItem());
         }
@@ -180,12 +186,12 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
         return main != null ? main : launch(player, player.getOffhandItem());
     }
 
-    private static Launch launch(LocalPlayer player, ItemStack item) {
+    private Launch launch(LocalPlayer player, ItemStack item) {
         if (item.isEmpty() || player.getCooldowns().isOnCooldown(item)) {
             return null;
         }
         if (item.is(Items.ENDER_PEARL)) {
-            return new Launch(Flight.THROWN, EnderpearlItem.PROJECTILE_SHOOT_POWER, 0);
+            return !pearl.get() ? null : new Launch(Flight.THROWN, EnderpearlItem.PROJECTILE_SHOOT_POWER, 0);
         }
         if (item.is(Items.SNOWBALL)) {
             return new Launch(Flight.THROWN, SnowballItem.PROJECTILE_SHOOT_POWER, 0);
@@ -200,17 +206,20 @@ public final class TrajectoriesFeature extends Feature implements WorldRender.Li
             return new Launch(Flight.WIND, WindChargeItem.PROJECTILE_SHOOT_POWER, 0);
         }
         if (item.is(Items.CROSSBOW)) {
+            if (!crossbow.get()) {
+                return null;
+            }
             var projectiles = item.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
             return projectiles.isEmpty() || projectiles.contains(Items.FIREWORK_ROCKET) ? null : new Launch(Flight.ARROW, 3.15, 0);
         }
         if (player.getUseItem() != item) {
             return null;
         }
-        if (item.is(Items.BOW) && !player.getProjectile(item).isEmpty()) {
+        if (item.is(Items.BOW) && bow.get() && !player.getProjectile(item).isEmpty()) {
             float pull = BowItem.getPowerForTime(player.getTicksUsingItem());
             return pull >= 0.1f ? new Launch(Flight.ARROW, pull * 3.0, 0) : null;
         }
-        if (item.is(Items.TRIDENT) && player.getTicksUsingItem() >= 10
+        if (item.is(Items.TRIDENT) && trident.get() && player.getTicksUsingItem() >= 10
             && EnchantmentHelper.getTridentSpinAttackStrength(item, player) <= 0) {
             return new Launch(Flight.TRIDENT, 2.5, 0);
         }

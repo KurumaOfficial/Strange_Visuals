@@ -44,6 +44,11 @@ public final class MenuShatter implements WorldRender.Listener {
     private RenderType type;
     private Tile[] tiles;
     private long started;
+    /** Where the cropped menu lies in the snapshot, set with each capture (see {@link Snapshot}). */
+    private float uLeft;
+    private float uRight;
+    private float vTop;
+    private float vBottom;
 
     private MenuShatter() {
     }
@@ -118,6 +123,10 @@ public final class MenuShatter implements WorldRender.Listener {
             copy.close();
             throw failure;
         }
+        uLeft = copy.uLeft;
+        uRight = copy.uRight;
+        vTop = copy.vTop;
+        vBottom = copy.vBottom;
         level = game.level;
         world = request.world;
         world.addListener(this);
@@ -160,7 +169,8 @@ public final class MenuShatter implements WorldRender.Listener {
     private void vertex(VertexConsumer buffer, Matrix4f pose, int color, float cx, float cy, float cz,
                         float u, float v, float centerU, float centerV) {
         corner.set(right).mul(u - centerU).fma(v - centerV, down).rotate(rotation);
-        buffer.addVertex(pose, cx + corner.x, cy + corner.y, cz + corner.z).setColor(color).setUv(u, 1 - v);
+        buffer.addVertex(pose, cx + corner.x, cy + corner.y, cz + corner.z).setColor(color)
+            .setUv(uLeft + u * (uRight - uLeft), vTop - v * (vTop - vBottom));
     }
 
     private void finish(Minecraft game) {
@@ -233,21 +243,52 @@ public final class MenuShatter implements WorldRender.Listener {
                         float spinX, float spinY, float spinZ, float delay) {
     }
 
-    private static final class Snapshot extends AbstractTexture {
+    /**
+     * A GPU copy of the main target from its bottom left corner up to the far corner of the crop, with the crop's
+     * place in it given as texture coordinates ({@link #uLeft}…{@link #vBottom}; texture row 0 is the bottom of the
+     * screen).
+     *
+     * <p>The copy starts at the corner on purpose. Vanilla's GL {@code copyTextureToTexture} hands the width and the
+     * height to {@code glBlitNamedFramebuffer} where that call wants the far corner, so a copy that starts anywhere
+     * but (0, 0) in the source or the destination reads a smaller rectangle and stretches it over the destination
+     * (ADR-0404): the menu picture came out enlarged by about a tenth and cut at the top and right. A copy from
+     * (0, 0) to (0, 0) is the same call whether that bug is there or not.
+     */
+    static final class Snapshot extends AbstractTexture {
+        final float uLeft;
+        final float uRight;
+        final float vTop;
+        final float vBottom;
+
         Snapshot(GpuTexture source, Crop area, int targetHeight) {
+            Window window = Window.of(area, targetHeight);
+            uLeft = window.uLeft;
+            uRight = window.uRight;
+            vTop = window.vTop;
+            vBottom = window.vBottom;
             var device = RenderSystem.getDevice();
-            texture = device.createTexture(() -> "kuruma style 3 menu snapshot",
-                GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, source.getFormat(),
-                area.width(), area.height(), 1, 1);
+            texture = device.createTexture(() -> "kuruma menu snapshot",
+                GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, source.getFormat(), window.width,
+                window.height, 1, 1);
             try {
                 textureView = device.createTextureView(texture);
                 sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-                device.createCommandEncoder().copyTextureToTexture(source, texture, 0, 0, 0, area.left,
-                    targetHeight - area.bottom, area.width(), area.height());
+                device.createCommandEncoder().copyTextureToTexture(source, texture, 0, 0, 0, 0, 0, window.width,
+                    window.height);
             } catch (RuntimeException failure) {
                 close();
                 throw failure;
             }
+        }
+    }
+
+    /** The size of the snapshot texture for a crop, and where the crop lies in it (see {@link Snapshot}). */
+    record Window(int width, int height, float uLeft, float uRight, float vTop, float vBottom) {
+        static Window of(Crop area, int targetHeight) {
+            int width = area.right;
+            int height = targetHeight - area.top;
+            return new Window(width, height, area.left / (float) width, 1, 1,
+                (targetHeight - area.bottom) / (float) height);
         }
     }
 }

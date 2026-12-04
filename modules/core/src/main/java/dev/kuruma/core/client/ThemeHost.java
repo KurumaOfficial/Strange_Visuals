@@ -35,6 +35,11 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public MenuGhost menuGhost() {
+        return current.menuGhost();
+    }
+
+    @Override
     public int cornerLevel() {
         return current.cornerLevel();
     }

@@ -31,18 +31,18 @@ public final class PlayerNameplate {
         stack.scale(scale, -scale, scale);
         float y = state.showExtraEars ? -10.0f : 0.0f;
         var name = format.serverPrefix() ? state.nameTag : tag.name();
-        text(stack, nodes, font, name, y, state.lightCoords, foreground, background);
+        text(stack, nodes, font, name, y, state.lightCoords, foreground, background, format.textShadow());
         if (state.scoreText != null) {
-            text(stack, nodes, font, state.scoreText, y + 10, state.lightCoords, 0xFFFFFFFF, background);
+            text(stack, nodes, font, state.scoreText, y + 10, state.lightCoords, 0xFFFFFFFF, background, format.textShadow());
         }
         icons(tag, stack, nodes, y - 10, state.lightCoords);
         stack.popPose();
     }
 
     private static void text(PoseStack stack, SubmitNodeCollector nodes, Font font, Component content, float y,
-                             int light, int color, int background) {
+                             int light, int color, int background, boolean shadow) {
         var glyphs = content.getVisualOrderText();
-        nodes.submitText(stack, -font.width(glyphs) / 2.0f, y, glyphs, true, Font.DisplayMode.NORMAL,
+        nodes.submitText(stack, -font.width(glyphs) / 2.0f, y, glyphs, shadow, Font.DisplayMode.NORMAL,
             light, color, background, 0);
     }
 

@@ -19,4 +19,27 @@ class MenuShatterTest {
         assertTrue(MenuShatter.fade(2.0f) > MenuShatter.fade(2.4f));
         assertEquals(0, MenuShatter.fade(2.6f));
     }
+
+    /** ADR-0404: the snapshot is copied from (0, 0), and the crop is found again by texture coordinates. */
+    @Test
+    void snapshotWindowAddressesExactlyTheCropPixels() {
+        var crop = MenuShatter.crop(65, 30, 510, 300, 640, 360, 1280, 720);
+        assertEquals(new MenuShatter.Crop(130, 60, 1150, 660), crop);
+        var window = MenuShatter.Window.of(crop, 720);
+        assertEquals(1150, window.width());
+        assertEquals(660, window.height());
+        // texture row 0 is the bottom of the screen; the sheet's top edge (v = vTop) is the crop's top row
+        assertEquals(130.0f, window.uLeft() * window.width(), 1.0e-3f);
+        assertEquals(1150.0f, window.uRight() * window.width(), 1.0e-3f);
+        assertEquals(660.0f, window.vTop() * window.height(), 1.0e-3f);
+        assertEquals(720 - 660.0f, window.vBottom() * window.height(), 1.0e-3f);
+        assertEquals(crop.width(), (window.uRight() - window.uLeft()) * window.width(), 1.0e-3f);
+        assertEquals(crop.height(), (window.vTop() - window.vBottom()) * window.height(), 1.0e-3f);
+    }
+
+    @Test
+    void snapshotOfACropAtTheCornerIsTheWholeTexture() {
+        var window = MenuShatter.Window.of(new MenuShatter.Crop(0, 0, 100, 100), 100);
+        assertEquals(new MenuShatter.Window(100, 100, 0, 1, 1, 0), window);
+    }
 }

@@ -34,4 +34,24 @@ class FakePlayerFeatureTest {
         variant.reset();
         assertTrue(training.stream().allMatch(Setting::isVisible));
     }
+
+    /** ADR-0415: the nickname is the player's own; the default view is the old name. */
+    @Test
+    void nicknameDefaultsToTheOldNameAndFallsBackWhenEmpty() {
+        FakePlayerFeature feature = new FakePlayerFeature();
+        @SuppressWarnings("unchecked")
+        Setting<String> nickname = (Setting<String>) feature.setting("nickname").orElseThrow();
+        assertEquals("[Fake]", nickname.value());
+        assertEquals("[Fake]", FakePlayerFeature.displayName(nickname.value()));
+        assertEquals("Dummy", FakePlayerFeature.displayName("  Dummy "));
+        assertEquals("[Fake]", FakePlayerFeature.displayName("   "));
+        assertEquals("[Fake]", FakePlayerFeature.displayName(null));
+        FakePlayerFeature.Variant style4 = FakePlayerFeature.Variant.STYLE4;
+        @SuppressWarnings("unchecked")
+        Setting<FakePlayerFeature.Variant> variant =
+            (Setting<FakePlayerFeature.Variant>) feature.setting("variant").orElseThrow();
+        assertTrue(nickname.isVisible());
+        variant.set(style4);
+        assertFalse(nickname.isVisible());
+    }
 }

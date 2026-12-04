@@ -34,6 +34,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
     private final GroupSetting header = settings().group("header");
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
+    private final BooleanSetting showScores = settings().bool("showscores", true);
     private final List<Component> lines = new ArrayList<>();
     private final List<Component> scores = new ArrayList<>();
     private Component title = Component.empty();
@@ -117,6 +118,6 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
 
     @Override
     public Component score(int index) {
-        return scores.get(index);
+        return showScores.get() ? scores.get(index) : Component.empty();
     }
 }

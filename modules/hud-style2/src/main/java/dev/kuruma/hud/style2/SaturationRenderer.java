@@ -73,10 +73,16 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         int right = graphics.guiWidth() / 2 + 91;
         int rowY = graphics.guiHeight() - 39 - 10;
         int filled = (int) Math.ceil(view.saturation());
+        boolean empty = view.showEmpty();
+        if (!empty && filled <= 0) {
+            return;
+        }
         for (int i = 0; i < 10; i++) {
             int x = right - i * 8 - 9;
             int icon = i * 2 + 1;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, rowY, 9, 9, white);
+            if (empty || icon <= filled) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, rowY, 9, 9, white);
+            }
             if (icon < filled) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, x, rowY, 9, 9, white);
             } else if (icon == filled) {
@@ -94,7 +100,12 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         kit.update();
         float x = box.x();
         float y = box.y();
-        kit.clientRect(graphics, x, y, BAR_WIDTH, BAND, opacity);
+        if (!view.showEmpty() && view.saturation() <= 0) {
+            return;
+        }
+        if (view.showEmpty()) {
+            kit.clientRect(graphics, x, y, BAR_WIDTH, BAND, opacity);
+        }
         float progress = Math.max(0, Math.min(1, view.saturation() / 20f));
         float width = (BAR_WIDTH - 2) * progress;
         int color = view.numberColor() | 0xFF000000;

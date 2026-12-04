@@ -8,6 +8,7 @@ import dev.kuruma.render.Backdrop;
 import dev.kuruma.render.Cosmos;
 import dev.kuruma.render.GlassBackdrop;
 import dev.kuruma.render.HudBlur;
+import dev.kuruma.render.menu.MenuGhost;
 import dev.kuruma.render.menu.MenuShatter;
 import java.util.List;
 import java.util.function.Supplier;
@@ -59,6 +60,7 @@ public abstract class GuiRendererMixin {
     private void kuruma$captureMenu(GpuBufferSlice fog, CallbackInfo callbackInfo) {
         HudBlur.release();
         MenuShatter.afterGui();
+        MenuGhost.afterGui();
     }
 
     @Inject(method = "executeDrawRange", at = @At("HEAD"), cancellable = true)

@@ -32,6 +32,14 @@ final class WeatherSoundsTest {
     }
 
     @Test
+    void theBlizzardHasItsOutsideAndInsideRecordingsAndAutumnItsOwnLoopOutdoors() {
+        assertEquals("weather/blizzard", WeatherSounds.event(WeatherSounds.Kind.BLIZZARD, true));
+        assertEquals("weather/blizzard_inside", WeatherSounds.event(WeatherSounds.Kind.BLIZZARD, false));
+        assertEquals("weather/autumn", WeatherSounds.event(WeatherSounds.Kind.AUTUMN, true));
+        assertNull(WeatherSounds.event(WeatherSounds.Kind.AUTUMN, false));
+    }
+
+    @Test
     void everyPickedEventIsInTheSoundTable() throws IOException {
         JsonObject table = JsonParser.parseString(Files.readString(TABLE, StandardCharsets.UTF_8)).getAsJsonObject();
         for (WeatherSounds.Kind kind : WeatherSounds.Kind.values()) {
