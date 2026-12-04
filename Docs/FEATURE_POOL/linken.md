@@ -79,7 +79,7 @@
 
 | Linken | Фактический путь | База для переноса |
 | --- | --- | --- |
-| `CosmeticsModule` (частично) | `ModelCosmeticsFeature` и общая панель ESC: 21 модель Bedrock — головные, на спину, четыре щита ([ADR-0224](../ADR/0224-extra-cosmetic-models.md)) | сферы, нимб-эффект, питомец «Наруто», скины, «Руди», нимб, рога и двое крыльев эталона (см. ADR-0224) |
+| `CosmeticsModule` (частично) | `ModelCosmeticsFeature` и общая панель ESC: 21 модель Bedrock — головные, на спину, четыре щита ([ADR-0224](../ADR/0224-extra-cosmetic-models.md)) | 2026-12-04: нимб, рога и двое крыльев добавлены ([ADR-0424](../ADR/0424-linken-excluded-models.md)), нимб-тор — `halotorus` ([ADR-0426](../ADR/0426-halo-variants.md)), десять компаньонов — `companions` ([ADR-0425](../ADR/0425-companions.md)); остаток: «Руди», поза «Наруто», ворон и сцена, иглобрюх, волновой плащ ([ADR-0426](../ADR/0426-halo-variants.md)); плащ «Linken» (логотип), плащи laby и показ другим (сеть), `FakeCosmetic` (не косметика, [ADR-0423](../ADR/0423-cosmetics-all-inventory.md)) не переносятся |
 | `Sounds` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`) | новая функция; серия убийств перенесена отдельно (`killstreak`, [ADR-0187](../ADR/0187-kill-streak.md)) |
 | `ScoreboardHealth` | публичный счёт под именем цели (`Server.getHealth`) | `TargetHudFeature` |
 | `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
@@ -92,7 +92,7 @@
 | Локальный ввод, команды и действия игрока | `Sprint`, `MovementHelper`, `ItemScroller`, `FriendHelper`, `ClickGuiWalk`, `PlayerUtils`, `TapeMouse`, `AutoReply` |
 | Служебные функции и диагностика | `DiscordRPC` (перенесён поведением состояний в `discordrpc`, [ADR-0420](../ADR/0420-discord-presence-ipc-connection.md)–[0422](../ADR/0422-discord-presence-states-settings-checks.md); код и нативная библиотека не взяты), `Profiler` |
 | Серверные сценарии, автоматизация или изменение игровых действий | `AutoSwap`, `CrystalOptimizer`, `ShiftTap`, `ElytraSwap`, `FtHelper`, `RwHelper`, `AutoNear`, `AutoRelist`, `AutoResell`, `AutoDuel`, `AuctionHelper`, `AutoSpec`, `CoordInvite`, `ClickPearl`, `CMDDelay`, `ItemPickup`, `LockSlot`, `MineHelper`, `PvpSave`, `PartyModule`, `AutoAccept`, `HwHelper`, `FastExp` |
-| Подмена предметов и показаний, нарушение работы соединения | `FakeCosmetic`, `Crasher` |
+| Подмена предметов и показаний, нарушение работы соединения | `FakeCosmetic` (призрачный предмет, ложная продажа и ложные монеты; не косметика, [ADR-0423](../ADR/0423-cosmetics-all-inventory.md)), `Crasher` |
 | Аккаунты | `AccountSwitcherScreen` |
 
 ### Анимация своего тотема
@@ -464,4 +464,4 @@ Aurora берёт три фазы акцента из общего `ClientTheme`
 | Кнопка «Переподключиться» («Join again») | проверена в игре: потеря связи, затем повторное подключение ([0299](../ADR/0299-style5-loading-reconnect-check.md)); модели косметики — не проверены | ADR-0225, ADR-0224 |
 | FogBlur поздние слои | сделано на позднем проходе ([0359](../ADR/0359-frame-graph-extension.md), [0360](../ADR/0360-fogblur-late-layers.md)); оценка — [0223](../ADR/0223-fogblur-late-layers-assessment.md) | [0360](../ADR/0360-fogblur-late-layers.md) |
 | Диакритика латиницы в Inter, надпись пустого списка серверов | исправлено, проверено кадрами `servers-empty.jpg`, `servers-rows-diacritics.jpg` в `Docs/evidence/2026-12-02/linken-rest-2/` | [0296](../ADR/0296-font-diacritics-empty-servers.md) |
-| Косметика: сферы (`orbitspheres`) | сделано, сборка и тест, кадры в игре; питомец, «Наруто», «Руди», скины, компаньоны — не переносятся (отдельные движки или отсутствуют в снимке) | [0300](../ADR/0300-orbit-spheres.md) |
+| Косметика: сферы (`orbitspheres`) | сделано, сборка и тест, кадры в игре; 2026-12-04 — компаньоны, нимб-тор и четыре исключённые модели сделаны (ADR-0423–0426); «Руди», «Наруто», ворон, иглобрюх, волновой плащ — остаток; Кинцуги, Шрек и Бреда — файлов в снимке нет | [0300](../ADR/0300-orbit-spheres.md) |
