@@ -7,7 +7,7 @@ import dev.kuruma.api.hud.MetricsView;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Style 9's readings list (ADR-0399): the reference's "Metrics" as bare text, a line to a reading - its name in the
+ * Style 9's readings list (ADR-0411): the reference's "Metrics" as bare text, a line to a reading - its name in the
  * colour of the HUD text, the value after it in white, or in the reading's own warning colour when it has one. Its right
  * edge stays where the player left it.
  */

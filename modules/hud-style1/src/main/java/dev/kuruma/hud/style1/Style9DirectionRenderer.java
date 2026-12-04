@@ -7,7 +7,7 @@ import dev.kuruma.api.hud.HudRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Style 9's facing (ADR-0399): the reference's "Direction" as one line of bare text, the side in words in the colour of
+ * Style 9's facing (ADR-0411): the reference's "Direction" as one line of bare text, the side in words in the colour of
  * the HUD text and the degrees after it in white.
  */
 final class Style9DirectionRenderer implements HudRenderer<DirectionView> {

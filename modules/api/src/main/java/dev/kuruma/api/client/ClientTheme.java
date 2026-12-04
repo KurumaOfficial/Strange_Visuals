@@ -116,7 +116,7 @@ public interface ClientTheme {
         return Style9Colors.DEFAULT;
     }
 
-    /** How style 9's HUD text takes its colour, as the player set it (ADR-0399); one colour by default. */
+    /** How style 9's HUD text takes its colour, as the player set it (ADR-0411); one colour by default. */
     default Style9HudColor style9HudColor() {
         return Style9HudColor.DEFAULT;
     }

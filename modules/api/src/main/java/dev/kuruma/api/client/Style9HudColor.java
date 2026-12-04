@@ -1,14 +1,16 @@
 package dev.kuruma.api.client;
 
 /**
- * How style 9's HUD text takes its colour (ADR-0399): the colour of its reference's "Fade" setting. A line is coloured by
+ * How style 9's HUD text takes its colour (ADR-0411, ADR-0435): the colour of its reference's "Fade" setting. A line is coloured by
  * the time and by how far down its element it stands, so the lines of one element run through the colours one after
  * another.
  *
  * <ul>
  *   <li>{@link Mode#NONE} - the one colour of {@link Style9Colors#hudText()};
- *   <li>{@link Mode#BREATHE} - a swing between it and {@link #second()} every two seconds;
- *   <li>{@link Mode#RAINBOW} - the hue turns round while the colour's saturation and brightness stay;
+ *   <li>{@link Mode#BREATHE} - a triangle swing between {@link #second()} (at the start) and it (in the middle) over
+ *       two seconds, as in the reference;
+ *   <li>{@link Mode#RAINBOW} - the hue turns round while the colour's saturation and brightness stay; the length of the
+ *       turn (six seconds) is an assumption, the reference takes it from a setting it keeps out of reach;
  *   <li>{@link Mode#RAW} - the first {@link #amount()} of the player's own colours, one after the other, in steps of
  *       {@link #steps()} between two neighbours, a step every {@link #speed()} milliseconds; {@link #mix()} blends
  *       neighbours, otherwise a step takes the colour whole.
@@ -126,12 +128,18 @@ public final class Style9HudColor {
         return switch (mode) {
             case NONE -> base;
             case BREATHE -> {
-                float phase = (nowMillis + down * STEP_PER_UNIT * steps * 4f) / BREATHE_MILLIS;
-                float swing = 0.5f - 0.5f * (float) Math.cos(phase * (Math.PI * 2));
-                yield blend(base, second, swing);
+                // The reference's pulse is a triangle over two seconds: the second colour at the start of the period,
+                // the base colour in the middle (its two halves each scale the position by two), and a line lower down
+                // is later by its distance times the steps, in milliseconds.
+                double period = (nowMillis + (double) (down * STEP_PER_UNIT * steps)) % BREATHE_MILLIS;
+                if (period < 0) {
+                    period += BREATHE_MILLIS;
+                }
+                yield blend(base, second, (float) Math.abs(period / (BREATHE_MILLIS / 2) - 1.0));
             }
             case RAINBOW -> {
-                float turn = nowMillis / RAINBOW_MILLIS + down * STEP_PER_UNIT * steps / 360f;
+                // The reference adds five times that distance to the clock before it turns the hue.
+                float turn = (nowMillis + down * STEP_PER_UNIT * steps * 5f) / RAINBOW_MILLIS;
                 yield rainbow(base, turn - (float) Math.floor(turn));
             }
             case RAW -> raw(nowMillis, down);
