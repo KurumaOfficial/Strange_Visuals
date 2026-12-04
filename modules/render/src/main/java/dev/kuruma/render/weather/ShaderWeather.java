@@ -222,7 +222,7 @@ public final class ShaderWeather {
         footprints(minecraft, level, season, camera, seconds);
         STATE.wisps(seconds, camera.x, camera.y, camera.z, season.wisps(), GROUND);
         boolean surface = STATE.wet > THRESHOLD || STATE.cover > THRESHOLD || STATE.flash > THRESHOLD
-            || STATE.autumn > THRESHOLD || STATE.wispCount > 0;
+            || STATE.autumn > THRESHOLD && season.touchesSurface() || STATE.wispCount > 0;
         if (surface && terrain == null) {
             terrain = FrameDepth.request(FrameDepth.Point.TERRAIN);
         } else if (!surface && terrain != null) {
@@ -368,7 +368,7 @@ public final class ShaderWeather {
         post.f("Spooky", STATE.spooky);
         post.f("AutumnSky", STATE.autumnSky());
         post.f("AutumnGlow", postGlow);
-        post.f("AutumnLite", 0.0f);
+        post.f("AutumnLite", postLite);
         post.f("AutumnLight", postLight);
         GpuDevice device = RenderSystem.getDevice();
         CommandEncoder encoder = device.createCommandEncoder();
@@ -513,7 +513,7 @@ public final class ShaderWeather {
         b.f("AutumnSky", STATE.autumnSky());
         b.f("Foliage", season.foliage() ? 1.0f : 0.0f);
         b.f("Litter", season.litter() ? 1.0f : 0.0f);
-        b.f("AutumnGlow", season.tone() ? 1.0f : 0.0f);
+        b.f("AutumnGlow", season.tone() && !season.lite() ? 1.0f : 0.0f);
         b.v2("AutumnDeck", autumnDeck(camera.x, 0), autumnDeck(camera.z, 1));
         b.f("AutumnCover", autumnCover(season));
         b.f("CloudHeight", cloudHeight(camera));
@@ -653,10 +653,12 @@ public final class ShaderWeather {
 
     /** The sky of this frame's autumn and tone for the post pass. */
     private static float postGlow;
+    private static float postLite;
     private static float postLight;
 
     private static void postSeason(SeasonLook season, Sky sky) {
-        postGlow = season.tone() ? 1.0f : 0.0f;
+        postGlow = season.tone() && !season.lite() ? 1.0f : 0.0f;
+        postLite = season.tone() && season.lite() ? 1.0f : 0.0f;
         postLight = sky.sunUp * sky.daylight;
     }
 

@@ -26,6 +26,7 @@ import weather_shader_port_check as chk  # noqa: E402
 
 W, H, CTX = chk.W, chk.H, chk.CTX
 RUNS = 3
+AUTUMN_RUNS = 15
 LOOK_CASES = ("rain", "storm", "snow", "blizzard", "night rain")
 SCALES = (("FULL", 1), ("HALF", 2), ("QUARTER", 4))
 
@@ -76,16 +77,17 @@ class World:
         t.repeat_x = t.repeat_y = False
         return t
 
-    def scene_values(self, name, delta=0.0, surface=1.0):
+    def scene_values(self, name, delta=0.0, surface=1.0, override=None):
         v = chk.base_scene_values()
         v.update(chk.CASES[name])
+        v.update(override or {})
         v["Time"] += delta
         v["Surface"] = surface
         return v
 
-    def passes(self, name, scale, fog_down, delta=0.0, surface=1.0, reference=False):
+    def passes(self, name, scale, fog_down, delta=0.0, surface=1.0, reference=False, override=None, post_extra=None):
         """Returns the list of (label, thunk) of one frame's passes and the thunk of the final composite."""
-        v = self.scene_values(name, delta, surface)
+        v = self.scene_values(name, delta, surface, override)
         src = self.reference if reference else self.client
         vp, inv = (self.vp_rev, self.inv_rev) if reference else (self.vp_std, self.inv_std)
         depth, terrain = (self.depth_rev, self.terrain_rev) if reference else (self.depth, self.terrain)
@@ -129,6 +131,7 @@ class World:
             pv = dict(Time=v["Time"], Rain=v["Rain"], Storm=v["Storm"], Snow=v["Snow"], Blizzard=v["Blizzard"], Spooky=v["Spooky"],
                       AutumnSky=v["AutumnSky"], AutumnGlow=v["AutumnGlow"], AutumnLite=0.0, AutumnLight=0.0, Flash=v["Flash"],
                       FlashColor=v["FlashColor"], Lens=0.9 if v["Rain"] > 0 else 0.0)
+            pv.update(chk.POST_ONLY.get(name, {}) if post_extra is None else post_extra)
             out["merge"].filter = (chk.moderngl.LINEAR, chk.moderngl.LINEAR)
             keep("post", chk.run(src["weather_post.fsh"], "WeatherPost", chk.pack(src["weather_post.fsh"], "WeatherPost", pv),
                                  dict(SceneColor=out["merge"]), (W, H), as_texture=True))
@@ -217,10 +220,49 @@ def cost(world):
                 print(f"{case}: {l} = {sum(t.values()) / sum(base.values()) * 100:5.1f}% of the reference chain")
 
 
+AUTUMN_ROWS = (
+    # label, case, scene values over the case, Surface, post values
+    ("full tone (paint, leaves, faces)", "autumn", {}, 1.0, {}),
+    ("light tone (paint, leaves)", "autumn lite", {}, 1.0, None),
+    ("light tone, no paint, no leaves", "autumn lite", dict(Foliage=0, Litter=0), 1.0, None),
+    ("  same, Surface 0 (ADR-0450)", "autumn lite", dict(Foliage=0, Litter=0), 0.0, None),
+    ("full tone, no paint, no leaves", "autumn", dict(Foliage=0, Litter=0), 1.0, {}),
+    ("no tone, no paint, no leaves", "autumn", dict(Foliage=0, Litter=0, AutumnGlow=0), 1.0, {}),
+    ("  same, Surface 0 (ADR-0450)", "autumn", dict(Foliage=0, Litter=0, AutumnGlow=0), 0.0, {}),
+)
+
+
+def cost_autumn(world):
+    """Scene and post only (the other passes do not differ between the rows), rows interleaved, median of AUTUMN_RUNS runs."""
+    print(f"AUTUMN COST at {W}x{H}, scene + post, median of {AUTUMN_RUNS} interleaved runs, ms on this machine's software renderer")
+    prepared = []
+    for label, case, override, surface, post_extra in AUTUMN_ROWS:
+        steps, out = world.passes(case, 2, 4, surface=surface, override=override, post_extra=post_extra)
+        for _, work in steps:
+            work()
+        prepared.append((label, dict(steps), out))
+    samples = {label: {"scene": [], "post": []} for label, _, _ in prepared}
+    for _ in range(AUTUMN_RUNS):
+        for label, steps, _ in prepared:
+            for key in ("scene", "post"):
+                started = time.perf_counter()
+                steps[key]()
+                CTX.finish()
+                samples[label][key].append((time.perf_counter() - started) * 1000.0)
+    base = None
+    for label, _, out in prepared:
+        scene, post = (statistics.median(samples[label][k]) for k in ("scene", "post"))
+        base = base or scene + post
+        print(f"{label:36s} scene {scene:7.1f}  post {post:6.1f}  total {scene + post:7.1f} = {(scene + post) / base * 100:5.1f}% of the full tone")
+        for t in out.values():
+            t.release()
+
+
 def main():
     world = World()
     look(world)
     cost(world)
+    cost_autumn(world)
 
 
 if __name__ == "__main__":

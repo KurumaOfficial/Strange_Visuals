@@ -344,8 +344,21 @@ CASES = {
                       WispCount=2, Daylight=0.4, SkyLight=0.5),
     "autumn": dict(Autumn=1, AutumnSky=1, Foliage=1, Litter=1, AutumnGlow=1, AutumnCover=0.5, CloudHeight=180,
                    AutumnDeck=[0.6, 1.2], Wet=0.0),
+    # the light tone of autumn (ADR-0449): the scene pass keeps no face light and no warm sky (AutumnGlow 0), the post pass
+    # tones the frame by brightness (AutumnLite 1, AutumnLight is how much the sun is up)
+    "autumn lite": dict(Autumn=1, AutumnSky=1, Foliage=1, Litter=1, AutumnGlow=0, AutumnCover=0.5, CloudHeight=180,
+                        AutumnDeck=[0.6, 1.2], Wet=0.0),
     "indoor rain": dict(Rain=1, Wet=1, Indoor=1),
 }
+
+
+# autumn with no paint, no litter and no face light: the scene pass has nothing to change, so the client may skip the surface work
+# (ADR-0450); main() compares Surface = 1 with Surface = 0 on it
+BARE_AUTUMN = dict(Autumn=1, AutumnSky=1, Foliage=0, Litter=0, AutumnGlow=0, AutumnCover=0.5, CloudHeight=180,
+                   AutumnDeck=[0.6, 1.2], Wet=0.0)
+
+# what only the post pass reads, by case (the scene's block has no such members)
+POST_ONLY = {"autumn lite": dict(AutumnLite=1.0, AutumnLight=0.8)}
 
 
 def volume_values(scene, passnumber, scale, inv_view_proj, cam_block, cam_frac, cam_wrap, hmin):
@@ -446,7 +459,7 @@ def main():
                            Tracks=cli_tr, TrackCoarse=cli_co, NoiseAtlas=noise_cli), (W, H))
         ok, _ = compare(f"scene / {name}", out_ref, out_cli, GATE_SCENE)
         ok_all &= ok
-        if name in ("rain", "storm", "snow", "blizzard", "halloween", "autumn", "night rain"):
+        if name in ("rain", "storm", "snow", "blizzard", "halloween", "autumn", "autumn lite", "night rain"):
             vols = {}
             for passnumber, scale in ((0, SCALE), (1, FOG_DOWN)):
                 size = (W // scale, H // scale)
@@ -474,14 +487,27 @@ def main():
                 ok, _ = compare(f"merge / {name}", a, b, GATE_SCENE)
                 ok_all &= ok
         post = dict(Time=scene["Time"], Rain=scene["Rain"], Storm=scene["Storm"], Snow=scene["Snow"], Blizzard=scene["Blizzard"],
-                    Spooky=scene["Spooky"], AutumnSky=scene["AutumnSky"], AutumnGlow=scene["AutumnGlow"], AutumnLite=0.0,
-                    AutumnLight=0.0, Flash=scene["Flash"], FlashColor=scene["FlashColor"], Lens=0.9 if scene["Rain"] > 0 else 0.0)
+                    Spooky=scene["Spooky"], AutumnSky=scene["AutumnSky"], AutumnGlow=scene["AutumnGlow"],
+                    AutumnLite=POST_ONLY.get(name, {}).get("AutumnLite", 0.0),
+                    AutumnLight=POST_ONLY.get(name, {}).get("AutumnLight", 0.0), Flash=scene["Flash"], FlashColor=scene["FlashColor"], Lens=0.9 if scene["Rain"] > 0 else 0.0)
         a = run(ref_scene["weather_post.fsh"], "WeatherPost", pack(ref_scene["weather_post.fsh"], "WeatherPost", post),
                 dict(SceneColor=tex(np.concatenate([color, np.ones((H, W, 1), dtype="<f4")], axis=-1), 4, linear=True)), (W, H))
         b = run(cli_scene["weather_post.fsh"], "WeatherPost", pack(cli_scene["weather_post.fsh"], "WeatherPost", post),
                 dict(SceneColor=tex(np.concatenate([color, np.ones((H, W, 1), dtype="<f4")], axis=-1), 4, linear=True)), (W, H))
         ok, _ = compare(f"post / {name}", a, b, (0.01, 0.0))
         ok_all &= ok
+    # the client may leave the surface work out when autumn has nothing to paint or light: the image must not change (ADR-0450)
+    bare = base_scene_values()
+    bare.update(BARE_AUTUMN)
+    common = dict(CamBlock=cam_block, CamFrac=cam_frac, CamWrap=cam_wrap, HeightMin=hmin, ViewProj=vp_std_rel, InvViewProj=inv_std_rel)
+    outs = []
+    for surface in (1, 0):
+        outs.append(run(cli_scene["weather_scene.fsh"], "WeatherScene",
+                        pack(cli_scene["weather_scene.fsh"], "WeatherScene", dict(bare, Surface=surface, **common)),
+                        dict(SceneColor=color_tex, SceneDepth=cli_depth_tex, TerrainDepth=cli_terrain_tex, Heights=cli_h_tex,
+                             Tracks=cli_tr, TrackCoarse=cli_co, NoiseAtlas=noise_cli), (W, H)))
+    ok, _ = compare("scene / bare autumn Surface 1 vs 0", outs[0], outs[1], (0.0, 0.0))
+    ok_all &= ok
     print("SAME FORMULAS, WITHIN THE GATES" if ok_all else "SOME CASE IS OUTSIDE ITS GATE")
     sys.exit(0 if ok_all else 1)
 
