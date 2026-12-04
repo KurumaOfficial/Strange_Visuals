@@ -31,6 +31,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -148,6 +149,12 @@ public abstract class GuiMixin {
         if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.AIR_BUBBLES)) {
             callbackInfo.cancel();
         }
+    }
+
+    /** The saturation row sits where vanilla's air bubbles do: they ride a row higher while it is drawn (ADR-0434). */
+    @ModifyVariable(method = "renderAirBubbles", at = @At("HEAD"), argsOnly = true, ordinal = 1)
+    private int kuruma$bubblesOverSaturation(int y) {
+        return Boolean.TRUE.equals(RuntimeBridge.override(OverrideSlots.AIR_BUBBLES_LIFT)) ? y - 10 : y;
     }
 
     @Inject(method = "renderVignette", at = @At("HEAD"), cancellable = true)

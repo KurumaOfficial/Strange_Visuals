@@ -36,23 +36,23 @@
 | --- | --- | --- |
 | GUI Rain | Раскладка `style7`, локальные страницы конфигов и друзей, быстрый выбор пресетов и своего цвета с плавным переходом. [ADR-0147](../ADR/0147-style7-local-pages.md) · [ADR-0148](../ADR/0148-style7-color-presets.md) | — |
 | ArmorHUD | `ArmorFeature` | Всё перенесено: «Отображать прочность» — `armor.showdamage` в раскладке стиля 7, остальные раскладки показывают прочность полоской предмета. [ADR-0402](../ADR/0402-style7-presets-and-small-settings.md) |
-| Saturation | `SaturationFeature` | Всё перенесено: «Отображать пустоту» — `saturation.showempty` во всех раскладках ([ADR-0401](../ADR/0401-saturation-empty-and-nofluid-lava.md)). Не взято: подъём пузырей воздуха над рядом и значки «Голода» |
-| Interface | `ThemeFeature` | темы Rain |
+| Saturation | `SaturationFeature` | Всё перенесено: «Отображать пустоту» — `saturation.showempty` во всех раскладках ([ADR-0401](../ADR/0401-saturation-empty-and-nofluid-lava.md)); значки «Голода» (`food_*_hunger` при эффекте) во всех раскладках с рядом иконок и подъём пузырей воздуха на ряд над рядом насыщения (слот `AIR_BUBBLES_LIFT`) — [ADR-0434](../ADR/0434-style7-rest-3-game-check.md) |
+| Interface | `ThemeFeature` (шесть пресетов тем, быстрый выбор в окне) | Всё перенесено: темы Interface уже есть ([ADR-0148](../ADR/0148-style7-color-presets.md)); пункт карточки был устаревшим |
 | FakePlayer | `FakePlayerFeature` | никнейм |
 | HitSounds | `HitSoundsFeature` (только криты, громкость) | звуки Rain не сверены |
-| Blink («визуальные слепки игрока») | `GhostFeature` (`time` остаётся до 3 с) | пунктир; время до 5 с не сделано; заливка своя (`shaderfill`) ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
-| CustomHitBox | `HitboxesFeature` | заливка, пунктирная обводка, разрыв, эффект урона, «только игроки» |
-| HitBubbles | `HitBubblesFeature` | вид Rain |
+| Blink («визуальные слепки игрока») | `GhostFeature` (`time` остаётся до 3 с, `dashed` — бегущий пунктир в режиме «Боксы») | Пунктир перенесён ([ADR-0431](../ADR/0431-style7-custom-hitbox.md)); время до 5 с не сделано; заливка своя (`shaderfill`) ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
+| CustomHitBox | `HitboxesFeature`, вариант `STYLE7` (`Style7Boxes`) | Всё перенесено: заливка ×0,25, пунктир и разрыв, эффект урона, «только игроки», толщина, предел 20 блоков ([ADR-0431](../ADR/0431-style7-custom-hitbox.md)) |
+| HitBubbles | `HitBubblesFeature`, вариант `STYLE7` (`Style7Bubbles`) | Всё перенесено: портал-квадрат с текстурой эталона, цвет клиента или свой ([ADR-0432](../ADR/0432-style7-hit-bubbles-and-jump-circles.md)) |
 | HitParticles | `HitParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Взрыв/Отскоки», 9 типов, гравитация, количество, размер, сила, время жизни. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | HitColor | `HitColorFeature` | «Плавность» не берётся: у вспышки Kuruma своя огибающая ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
-| JumpCircle | `JumpCirclesFeature` (размер, время, появление, уход) | вид Rain |
+| JumpCircle | `JumpCirclesFeature`, вариант `STYLE7` (`Style7JumpCircles`: «Сияющий»/«Кольцо», размер, время жизни, появление, уход) | Всё перенесено ([ADR-0432](../ADR/0432-style7-hit-bubbles-and-jump-circles.md)) |
 | NameTags | `NameTagsFeature` | Всё перенесено: «Добавить тени» — `nametags.textshadow`; «Убрать фон» — `alpha` = 0 ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | NoFluid | `NoRenderFeature` (`wateroverlay`, `lavafog`) | «Под лавой» — `nofire.lavafog` ([ADR-0401](../ADR/0401-saturation-empty-and-nofluid-lava.md)); снятие подводного тумана вне объёма |
 | Perspective | `CameraTweaksFeature`, `FreeLookFeature` (`activation` = удержание или переключение) | Всё перенесено: «режим удержания» уже был ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | Predicts | `TrajectoriesFeature` (группа `weapons`) | Всё перенесено: выбор оружия — арбалет, лук, перл, трезубец ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
-| ScoreBoard | `ScoreboardFeature` (`showscores`), `NoRenderFeature` | «Убрать числа» перенесено ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)); нет «Размера» панели |
+| ScoreBoard | `ScoreboardFeature` (`showscores`, `size`), `NoRenderFeature` | Всё перенесено: «Убрать числа» ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)), «Размер» 0,1–3 одним масштабом в ядре для всех раскладок ([ADR-0433](../ADR/0433-scoreboard-size-hud-scaled.md)) |
 | SwingAnimation | `HandTweaksFeature` | пресет и сила Rain |
 | TimeChanger | `TimeFeature` (`STYLE7_DAWN` 23041, `STYLE7_DUSK` 12610) | Всё перенесено: тики сверены с эталоном ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | Trails | `TrailsFeature`, вариант `STYLE7`, режим `style7mode` | Всё перенесено: «Линия» и «Новый» рядом со следами шагов. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |

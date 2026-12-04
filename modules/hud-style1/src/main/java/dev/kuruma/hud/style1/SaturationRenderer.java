@@ -20,6 +20,9 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
     private static final Identifier EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
     private static final Identifier HALF = Identifier.withDefaultNamespace("hud/food_half");
     private static final Identifier FULL = Identifier.withDefaultNamespace("hud/food_full");
+    private static final Identifier EMPTY_HUNGER = Identifier.withDefaultNamespace("hud/food_empty_hunger");
+    private static final Identifier HALF_HUNGER = Identifier.withDefaultNamespace("hud/food_half_hunger");
+    private static final Identifier FULL_HUNGER = Identifier.withDefaultNamespace("hud/food_full_hunger");
 
     /** Above vanilla's food icons, or above the 9-unit status bars that start 43 units up. */
     private static int row(SaturationView view, int screenHeight) {
@@ -50,16 +53,21 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         if (!empty && filled <= 0) {
             return;
         }
+        // Under the Hunger effect vanilla draws its food icons greened; so does the row.
+        boolean hunger = view.hunger();
+        Identifier emptyIcon = hunger ? EMPTY_HUNGER : EMPTY;
+        Identifier halfIcon = hunger ? HALF_HUNGER : HALF;
+        Identifier fullIcon = hunger ? FULL_HUNGER : FULL;
         for (int i = 0; i < 10; i++) {
             int x = right - i * 8 - 9;
             int icon = i * 2 + 1;
             if (empty || icon <= filled) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, rowY, 9, 9, white);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, emptyIcon, x, rowY, 9, 9, white);
             }
             if (icon < filled) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, x, rowY, 9, 9, white);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fullIcon, x, rowY, 9, 9, white);
             } else if (icon == filled) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HALF, x, rowY, 9, 9, white);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, halfIcon, x, rowY, 9, 9, white);
             }
         }
         if (view.showNumber()) {

@@ -141,6 +141,11 @@ public final class OverrideSlots {
     public static final OverrideSlot<Boolean> BLOCK_OUTLINE_HIDDEN =
         new OverrideSlot<>("block_outline_hidden", Boolean.class);
 
+    /**
+     * Vanilla's air bubbles ride one row (ten pixels) higher, over the saturation row drawn above the food icons
+     * (Saturation, ADR-0434). Set while that row is on screen.
+     */
+    public static final OverrideSlot<Boolean> AIR_BUBBLES_LIFT = new OverrideSlot<>("air_bubbles_lift", Boolean.class);
     /** {@code true} when a feature draws the hitbox view (F3+B) instead of vanilla. */
     public static final OverrideSlot<Boolean> HITBOXES_REPLACED = new OverrideSlot<>("hitboxes_replaced", Boolean.class);
 

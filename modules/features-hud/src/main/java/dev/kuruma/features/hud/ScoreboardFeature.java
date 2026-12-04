@@ -10,9 +10,11 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
+import dev.kuruma.api.hud.HudScaled;
 import dev.kuruma.api.hud.ScoreboardView;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.FloatSetting;
 import dev.kuruma.api.setting.GroupSetting;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -26,7 +28,7 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
 /** The reference's ScoreBoard: the sidebar objective in a panel, drawn in place of vanilla's. */
-public final class ScoreboardFeature extends Feature implements ScoreboardView {
+public final class ScoreboardFeature extends Feature implements ScoreboardView, HudScaled {
 
     private static final Comparator<PlayerScoreEntry> ORDER = Comparator.comparingInt(PlayerScoreEntry::value)
         .reversed().thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
@@ -35,6 +37,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
     private final BooleanSetting showHeader = settings().in(header).bool("showheader", true);
     private final BooleanSetting darkenHeader = settings().in(header).when(() -> showHeader.get()).bool("darkenheader", true);
     private final BooleanSetting showScores = settings().bool("showscores", true);
+    private final FloatSetting size = settings().floating("size", 1.0f, 0.1f, 3.0f, 2);
     private final List<Component> lines = new ArrayList<>();
     private final List<Component> scores = new ArrayList<>();
     private Component title = Component.empty();
@@ -83,6 +86,12 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView {
             scores.add(entry.formatValue(objective.numberFormatOrDefault(
                 net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT)));
         }
+    }
+
+    /** The reference's "Size": every layout draws the sidebar at this factor (ADR-0433). */
+    @Override
+    public float scale() {
+        return size.get();
     }
 
     @Override

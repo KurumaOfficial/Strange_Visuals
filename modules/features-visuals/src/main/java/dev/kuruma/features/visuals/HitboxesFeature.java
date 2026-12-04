@@ -36,6 +36,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>The sixth style ({@link CornerHitboxes}, ADR-0100) replaces the hitbox view with whole boxes or
  * corner strokes, a faint fill and look arrows, in the client colour or its own.
+ *
+ * <p>The seventh style ({@link Style7Boxes}, ADR-0431) boxes players (or mobs too) whether or not the hitbox view
+ * is on: a quarter-opacity fill, a solid or dashed outline, a damage effect towards red.
  */
 public final class HitboxesFeature extends Feature implements WorldRender.Listener, dev.kuruma.api.client.Attacks.Listener, PlayerBones {
 
@@ -45,7 +48,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
 
     private static final float LINE_WIDTH = 2;
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7 }
 
     /** The sixth style's outline: the whole box, or strokes at its corners. */
     public enum OutlineMode { NORMAL, CORNERS }
@@ -112,6 +115,8 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
         .color("style6color", 0xFFFFFFFF);
     private final CornerHitboxes cornerBoxes = new CornerHitboxes();
+    // The seventh style's boxes, with its defaults (ADR-0431).
+    private final Style7Boxes style7Boxes = new Style7Boxes(settings(), () -> variant.value() == Variant.STYLE7);
     private final PlayerMarkers playerMarkers = new PlayerMarkers(settings(), () -> variant.value() == Variant.STYLE4);
     private dev.kuruma.api.client.Attacks attacks;
     private final java.util.List<Entity> visible = new java.util.ArrayList<>();
@@ -153,6 +158,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         attacks = null;
         style2Boxes.reset();
         style4Boxes.clear();
+        style7Boxes.reset();
         Minecraft.getInstance().execute(PlayerBoneEffect::release);
         world = null;
         overrides = null;
@@ -178,6 +184,11 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean debug = debugEnabled(minecraft);
+        if (variant.value() == Variant.STYLE7) {
+            style7Boxes.tick(minecraft);
+        } else {
+            style7Boxes.reset();
+        }
         if (variant.value() == Variant.STYLE4 && (debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
             style4Boxes.tick(minecraft, debug && style4Hover.get(), debug && style4Impact.get(), style4Duration.get());
         } else {
@@ -213,6 +224,10 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        if (variant.value() == Variant.STYLE7) {
+            style7Boxes.render(context, theme);
+            return;
+        }
         boolean debug = debugEnabled(minecraft);
         if (variant.value() == Variant.STYLE4) {
             if ((debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {

@@ -34,7 +34,8 @@ import org.joml.Quaternionf;
  * The reference's HitBubbles: each hit leaves a glowing ring where it struck, facing back along
  * the swing, that grows in, holds, fades out and turns meanwhile. Or style 2's Hit Bubble
  * ({@link Style2HitBubbles}). Or the sixth style's bubble ({@link ExpandingHitBubbles}, ADR-0100),
- * growing out in front of the eyes on every attack.
+ * growing out in front of the eyes on every attack. Or the seventh style's ({@link Style7Bubbles}, ADR-0432): a
+ * portal-like square that tumbles at the side of the target.
  */
 public final class HitBubblesFeature extends Feature implements WorldRender.Listener, Attacks.Listener {
 
@@ -47,7 +48,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     public enum AnimationType { FADE, SCALE, BOTH }
 
     /** Style 1's bubbles, or style 2's Hit Bubble. */
-    public enum Variant { STYLE1, STYLE2, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE6, STYLE7 }
 
     /** How style 2's ring is coloured. */
     public enum Style2Render { TEXTURE, SHADER }
@@ -74,6 +75,12 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
     private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
         .color("style6color", 0xFFFFFFFF);
     private final ExpandingHitBubbles expandingBubbles = new ExpandingHitBubbles();
+    // The seventh style's bubble, with its defaults (ADR-0432).
+    private final GroupSetting style7Group = settings().when(() -> variant.value() == Variant.STYLE7).group("style7");
+    private final BooleanSetting style7ClientColor = settings().in(style7Group).bool("style7clientcolor", false);
+    private final ColorSetting style7Color = settings().in(style7Group).when(() -> !style7ClientColor.get())
+        .color("style7color", 0xFFFFFFFF);
+    private final Style7Bubbles style7Bubbles = new Style7Bubbles();
     private final GroupSetting colors = settings().when(style1).group("colors");
     private final EnumSetting<ColorMode> colorMode = settings().in(colors).enumValue("colormode", ColorMode.class, ColorMode.SYNC);
     private final EnumSetting<ColorCount> colorCount = settings().in(colors).when(this::custom)
@@ -135,6 +142,7 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
         bubbles.clear();
         style2Bubbles.clear();
         expandingBubbles.clear();
+        style7Bubbles.clear();
     }
 
     private static boolean critical(LocalPlayer player) {
@@ -160,6 +168,13 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
             if (target instanceof net.minecraft.world.entity.LivingEntity && target != player
                 && !EffectLimits.of(overrides).skipModuleParticles()) {
                 expandingBubbles.attacked(minecraft);
+            }
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            // The seventh style's bubble comes on every attack of another living entity.
+            if (!EffectLimits.of(overrides).skipModuleParticles()) {
+                style7Bubbles.attacked(minecraft, target);
             }
             return;
         }
@@ -204,6 +219,10 @@ public final class HitBubblesFeature extends Feature implements WorldRender.List
             bubbles.clear();
             style2Bubbles.clear();
             expandingBubbles.clear();
+            style7Bubbles.clear();
+        }
+        if (!style7Bubbles.isEmpty()) {
+            style7Bubbles.render(context, style7ClientColor.get() ? theme.accent() : style7Color.get());
         }
         if (!expandingBubbles.isEmpty()) {
             int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;

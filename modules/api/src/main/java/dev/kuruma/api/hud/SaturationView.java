@@ -24,6 +24,9 @@ public interface SaturationView extends HudView {
      */
     boolean showEmpty();
 
+    /** Whether the player has the Hunger effect: the food icons are then drawn as vanilla draws them, greened (ADR-0434). */
+    boolean hunger();
+
     /** Whether the food bar is on screen: a player who can starve. */
     boolean shown();
 

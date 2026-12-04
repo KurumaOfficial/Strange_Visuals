@@ -48,6 +48,7 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     private final EnumSetting<Style2ShaderTheme> shaderTheme = settings()
         .when(() -> mode.value() == Mode.BOXES && shaderFill.get())
         .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
+    private final BooleanSetting dashed = settings().when(() -> mode.value() == Mode.BOXES).bool("dashed", false);
     private final ColorSetting color = settings().color("color", 0xFF50FF78);
     private final BooleanSetting rainbow = settings().bool("rainbow", false);
     private final BooleanSetting onlyMoving = settings().bool("onlymoving", true);
@@ -242,7 +243,7 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
 
         switch (mode.value()) {
             case PLAYER -> drawSkin(context, player, eye, presented, tint, (int) (210f * opacity));
-            case BOXES -> drawBox(context, presented.move(-eye.x, -eye.y, -eye.z), tint, opacity);
+            case BOXES -> drawBox(context, presented.move(-eye.x, -eye.y, -eye.z), tint, opacity, now);
         }
     }
 
@@ -292,7 +293,9 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         pose.popPose();
     }
 
-    private void drawBox(WorldRender.Context context, AABB bounds, int tint, float opacity) {
+    private void drawBox(WorldRender.Context context, AABB bounds, int tint, float opacity, long now) {
+        boolean dashes = dashed.get();
+        float shift = dashShift(now);
         Matrix4f matrix = context.pose().last().pose();
         int inside = (int) (78f * opacity);
         if (inside > 0) {
@@ -302,11 +305,11 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         VertexConsumer edges = context.buffers().getBuffer(layers.lines());
         int line = (int) (165f * opacity);
         if (line > 0) {
-            outline(edges, matrix, bounds, tint, line);
+            outline(edges, matrix, bounds, tint, line, dashes, shift);
         }
         int halo = (int) (90f * opacity);
         if (halo > 0) {
-            outline(edges, matrix, bounds.inflate(0.02), JumpHitFeature.mixWhite(tint, 0.45f), halo);
+            outline(edges, matrix, bounds.inflate(0.02), JumpHitFeature.mixWhite(tint, 0.45f), halo, dashes, shift);
         }
     }
 
@@ -323,8 +326,69 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
         }
     }
 
-    private static void outline(VertexConsumer lines, Matrix4f matrix, AABB bounds, int tint, int opacity) {
-        JumpHitFeature.outline(lines, matrix, bounds,
-            (tint >>> 16 & 255) / 255f, (tint >>> 8 & 255) / 255f, (tint & 255) / 255f, opacity / 255f);
+    private static void outline(VertexConsumer lines, Matrix4f matrix, AABB bounds, int tint, int opacity,
+                                boolean dashes, float shift) {
+        float red = (tint >>> 16 & 255) / 255f;
+        float green = (tint >>> 8 & 255) / 255f;
+        float blue = (tint & 255) / 255f;
+        float alpha = opacity / 255f;
+        if (!dashes) {
+            JumpHitFeature.outline(lines, matrix, bounds, red, green, blue, alpha);
+            return;
+        }
+        float x1 = (float) bounds.minX;
+        float y1 = (float) bounds.minY;
+        float z1 = (float) bounds.minZ;
+        float x2 = (float) bounds.maxX;
+        float y2 = (float) bounds.maxY;
+        float z2 = (float) bounds.maxZ;
+        dashedEdge(lines, matrix, x1, y1, z1, x2, y1, z1, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x2, y1, z1, x2, y1, z2, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x2, y1, z2, x1, y1, z2, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x1, y1, z2, x1, y1, z1, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x1, y2, z1, x2, y2, z1, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x2, y2, z1, x2, y2, z2, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x2, y2, z2, x1, y2, z2, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x1, y2, z2, x1, y2, z1, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x1, y1, z1, x1, y2, z1, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x2, y1, z1, x2, y2, z1, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x2, y1, z2, x2, y2, z2, red, green, blue, alpha, shift);
+        dashedEdge(lines, matrix, x1, y1, z2, x1, y2, z2, red, green, blue, alpha, shift);
+    }
+
+    /** Length of a dash and the distance from one dash's start to the next's, in blocks. */
+    static final float DASH = 0.05f;
+    static final float DASH_PERIOD = 0.075f;
+    /** How many times a second the dashes run a whole period along the edges. */
+    static final float DASH_RATE = 1.2f;
+
+    /** How far the dashes have run along the edges at {@code now}: a part of a period that grows and wraps. */
+    static float dashShift(long now) {
+        return (float) (now / 1000.0 * DASH_RATE % 1.0) * DASH_PERIOD;
+    }
+
+    /**
+     * An edge as dashes of {@link #DASH} every {@link #DASH_PERIOD}, run {@code shift} along it from the start
+     * (the first dash is cut at the corner); the reference's marching outline.
+     */
+    private static void dashedEdge(VertexConsumer lines, Matrix4f matrix, float x1, float y1, float z1, float x2,
+                                   float y2, float z2, float r, float g, float b, float a, float shift) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float dz = z2 - z1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length <= 0.001f) {
+            return;
+        }
+        for (float at = -shift; at < length; at += DASH_PERIOD) {
+            float from = Math.max(at, 0.0f);
+            float to = Math.min(at + DASH, length);
+            if (to > from) {
+                float t0 = from / length;
+                float t1 = to / length;
+                lines.addVertex(matrix, x1 + dx * t0, y1 + dy * t0, z1 + dz * t0).setColor(r, g, b, a);
+                lines.addVertex(matrix, x1 + dx * t1, y1 + dy * t1, z1 + dz * t1).setColor(r, g, b, a);
+            }
+        }
     }
 }
