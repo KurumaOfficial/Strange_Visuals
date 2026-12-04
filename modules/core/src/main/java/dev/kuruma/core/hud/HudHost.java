@@ -7,6 +7,7 @@ import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudElementType;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.api.hud.HudScaled;
 import dev.kuruma.api.hud.HudStyle;
 import dev.kuruma.api.hud.HudSurface;
 import dev.kuruma.api.hud.HudView;
@@ -251,11 +252,32 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         }
         entry.box.opacity(opacity);
         if (opacity > VISIBLE) {
-            entry.draw(graphics, renderer);
+            float scale = entry.view instanceof HudScaled scaled ? scaled.scale() : 1.0f;
+            if (scale == 1.0f || !(scale > 0.0f)) {
+                entry.draw(graphics, renderer);
+            } else {
+                // Larger or smaller about the box's centre height and its edge nearer the side of the screen.
+                HudBox box = entry.box;
+                float pivotX = pivotX(box.x(), box.width(), screenWidth);
+                float pivotY = box.y() + box.height() / 2.0f;
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(pivotX * (1.0f - scale), pivotY * (1.0f - scale));
+                graphics.pose().scale(scale, scale);
+                try {
+                    entry.draw(graphics, renderer);
+                } finally {
+                    graphics.pose().popMatrix();
+                }
+            }
         }
         if (dev.kuruma.core.perf.Timings.ENABLED) {
             dev.kuruma.core.perf.Timings.end(entry.profileKey(), started);
         }
+    }
+
+    /** The edge of a box that stays put when it is scaled: its right edge on the right half of the screen, else its left. */
+    static float pivotX(float x, float width, int screenWidth) {
+        return x + width / 2.0f > screenWidth / 2.0f ? x + width : x;
     }
 
     @Override

@@ -16,6 +16,7 @@ abstract class LivingEntityRenderStateMixin implements HitColorRenderState, Self
     @Unique private SelfNameTag kuruma$selfNameTag;
     @Unique private boolean kuruma$bodyGlow;
     @Unique private boolean kuruma$ringMask;
+    @Unique private float kuruma$hurtProgress = -1.0f;
 
     @Override
     public boolean kuruma$ringMask() {
@@ -35,6 +36,16 @@ abstract class LivingEntityRenderStateMixin implements HitColorRenderState, Self
     @Override
     public void kuruma$bodyGlow(boolean glow) {
         kuruma$bodyGlow = glow;
+    }
+
+    @Override
+    public float kuruma$hurtProgress() {
+        return kuruma$hurtProgress;
+    }
+
+    @Override
+    public void kuruma$hurtProgress(float progress) {
+        kuruma$hurtProgress = progress;
     }
 
     @Override

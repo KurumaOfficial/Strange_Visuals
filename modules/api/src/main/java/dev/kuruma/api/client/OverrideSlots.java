@@ -6,6 +6,8 @@ import java.util.Set;
 /** Every vanilla value a feature can take over. */
 public final class OverrideSlots {
 
+    /** The red hurt flash of every living entity recoloured and optionally smoothed (HitColor's seventh-style variant). */
+    public static final OverrideSlot<HurtOverlay> HURT_OVERLAY = new OverrideSlot<>("hurt_overlay", HurtOverlay.class);
     /** Atmospheric fog: distance and colour. */
     public static final OverrideSlot<FogValue> FOG = new OverrideSlot<>("fog", FogValue.class);
     /** Distance-masked blur of the rendered world. */
@@ -146,6 +148,11 @@ public final class OverrideSlots {
     public static final OverrideSlot<Boolean> BLOCK_OUTLINE_HIDDEN =
         new OverrideSlot<>("block_outline_hidden", Boolean.class);
 
+    /**
+     * Vanilla's air bubbles ride one row (ten pixels) higher, over the saturation row drawn above the food icons
+     * (Saturation, ADR-0434). Set while that row is on screen.
+     */
+    public static final OverrideSlot<Boolean> AIR_BUBBLES_LIFT = new OverrideSlot<>("air_bubbles_lift", Boolean.class);
     /** {@code true} when a feature draws the hitbox view (F3+B) instead of vanilla. */
     public static final OverrideSlot<Boolean> HITBOXES_REPLACED = new OverrideSlot<>("hitboxes_replaced", Boolean.class);
 

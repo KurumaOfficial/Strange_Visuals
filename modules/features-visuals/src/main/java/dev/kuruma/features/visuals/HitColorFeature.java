@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import dev.kuruma.api.client.Attacks;
 import dev.kuruma.api.client.HitColor;
+import dev.kuruma.api.client.HurtOverlay;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.feature.Feature;
@@ -11,6 +12,8 @@ import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.ColorSetting;
 import dev.kuruma.api.setting.IntSetting;
 import dev.kuruma.render.Argb;
+import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,10 +26,10 @@ import net.minecraft.world.entity.LivingEntity;
  * flashing red is drawn as a flat silhouette in the client colour or its own, its armor too in the
  * "whole" mode, under vanilla's red hurt overlay.
  */
-public final class HitColorFeature extends Feature implements HitColor, Attacks.Listener {
+public final class HitColorFeature extends Feature implements HitColor, HurtOverlay, Attacks.Listener {
 
     /** The fading tint after one's own hits, or the sixth style's flat silhouette while hurt. */
-    public enum Variant { STANDARD, STYLE6 }
+    public enum Variant { STANDARD, STYLE6, STYLE7 }
 
     /** What the sixth style flattens: the body and its armor, or the body only. */
     public enum Style6Mode { WHOLE, SKIN }
@@ -50,6 +53,17 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
     private final BooleanSetting style6ClientColor = settings().in(style6Group).bool("style6clientcolor", true);
     private final ColorSetting style6Color = settings().in(style6Group).when(() -> !style6ClientColor.get())
         .color("style6color", 0xFFFF0000);
+    // The seventh style (ADR-0434): vanilla's hurt flash recoloured, optionally smoothed.
+    private final dev.kuruma.api.setting.GroupSetting style7Group = settings().when(() -> variant.value() == Variant.STYLE7)
+        .group("style7");
+    private final BooleanSetting style7ClientColor = settings().in(style7Group).bool("style7clientcolor", false);
+    private final ColorSetting style7Color = settings().in(style7Group).when(() -> !style7ClientColor.get())
+        .color("style7color", 0xFFFF0000);
+    private final IntSetting style7Alpha = settings().in(style7Group).integer("style7alpha", 255, 0, 255);
+    private final BooleanSetting style7Smooth = settings().in(style7Group).bool("style7smooth", false);
+    private final Int2FloatOpenHashMap hurtProgress = new Int2FloatOpenHashMap();
+    private final Int2LongOpenHashMap hurtUpdated = new Int2LongOpenHashMap();
+    private Overrides overrides;
     private final Flash silhouette = new Silhouette();
     private dev.kuruma.api.client.ClientTheme theme;
     private final TargetFlash[] hits = new TargetFlash[MAX_RECENT_HITS];
@@ -59,6 +73,7 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
 
     public HitColorFeature() {
         super("hitcolor", FeatureCategory.VISUALS);
+        variant.addListener(ignored -> syncOverlay());
     }
 
     @Override
@@ -66,12 +81,31 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
         theme = services.require(dev.kuruma.api.client.ClientTheme.class);
         attacks = services.require(Attacks.class);
         attacks.addListener(this);
-        services.require(Overrides.class).set(OverrideSlots.HIT_COLOR, this);
+        overrides = services.require(Overrides.class);
+        overrides.set(OverrideSlots.HIT_COLOR, this);
+        syncOverlay();
+    }
+
+    private void syncOverlay() {
+        if (overrides == null) {
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            overrides.set(OverrideSlots.HURT_OVERLAY, this);
+        } else {
+            overrides.clear(OverrideSlots.HURT_OVERLAY);
+            hurtProgress.clear();
+            hurtUpdated.clear();
+        }
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.HIT_COLOR);
+        services.require(Overrides.class).clear(OverrideSlots.HURT_OVERLAY);
+        overrides = null;
+        hurtProgress.clear();
+        hurtUpdated.clear();
         if (attacks != null) {
             attacks.removeListener(this);
         }
@@ -115,10 +149,20 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
 
     @Override
     public void onTick(ServiceRegistry services) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!hurtProgress.isEmpty() && minecraft.player != null && minecraft.player.tickCount % 20 == 0) {
+            var iterator = hurtProgress.keySet().iterator();
+            while (iterator.hasNext()) {
+                int id = iterator.nextInt();
+                if (minecraft.level == null || minecraft.level.getEntity(id) == null) {
+                    iterator.remove();
+                    hurtUpdated.remove(id);
+                }
+            }
+        }
         if (level == null) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
         if (level != minecraft.level || minecraft.player == null) {
             clear();
             return;
@@ -148,8 +192,53 @@ public final class HitColorFeature extends Feature implements HitColor, Attacks.
         hits[hitCount] = null;
     }
 
+    /** The flash: the colour (the client's or a chosen one) with the strength as its alpha. */
+    @Override
+    public int color() {
+        int rgb = style7ClientColor.get() && theme != null ? theme.accent() : style7Color.get();
+        return style7Alpha.get() << 24 | rgb & 0xFFFFFF;
+    }
+
+    @Override
+    public boolean smooth() {
+        return style7Smooth.get();
+    }
+
+    /** Rising 15 a second towards 1 while the entity is hurt and falling 8 a second towards 0 after, as the reference. */
+    @Override
+    public float progress(LivingEntity entity) {
+        int id = entity.getId();
+        float was = hurtProgress.get(id);
+        boolean hurt = hurtFlash(entity.hurtTime, entity.deathTime);
+        if (was == 0.0f && !hurt) {
+            return 0.0f;
+        }
+        long now = System.currentTimeMillis();
+        long before = hurtUpdated.getOrDefault(id, now);
+        hurtUpdated.put(id, now);
+        float next = hurtStep(was, hurt, (now - before) / 1000.0f);
+        if (next <= MINIMUM_TINT && !hurt) {
+            hurtProgress.remove(id);
+            hurtUpdated.remove(id);
+            return 0.0f;
+        }
+        hurtProgress.put(id, next);
+        return next;
+    }
+
+    /** One step of the smoothed flash after {@code seconds}: it eases towards 1 when hurt and 0 when not, quicker on the way in. */
+    static float hurtStep(float was, boolean hurt, float seconds) {
+        float target = hurt ? 1.0f : 0.0f;
+        float speed = target > was ? 15.0f : 8.0f;
+        float k = Math.clamp(Math.max(seconds, 0.0f) * speed, 0.0f, 1.0f);
+        return Math.clamp(was + (target - was) * k, 0.0f, 1.0f);
+    }
+
     @Override
     public Flash forEntity(LivingEntity entity) {
+        if (variant.value() == Variant.STYLE7) {
+            return null;
+        }
         if (variant.value() == Variant.STYLE6) {
             return hurtFlash(entity.hurtTime, entity.deathTime) ? silhouette : null;
         }

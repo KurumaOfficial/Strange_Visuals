@@ -1,10 +1,12 @@
 package dev.kuruma.hooks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.BodyGlow;
 import dev.kuruma.api.client.HitColor;
+import dev.kuruma.api.client.HurtOverlay;
 import dev.kuruma.api.client.ModelFade;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.TargetRings;
@@ -20,6 +22,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -48,9 +51,22 @@ abstract class LivingEntityRendererMixin {
         TargetRings rings = RuntimeBridge.override(OverrideSlots.TARGET_RINGS);
         ((TargetRingsRenderState) state).kuruma$ringMask(rings != null && !state.isInvisible
             && !state.isInvisibleToPlayer && rings.marks(entity));
+        HurtOverlay hurt = RuntimeBridge.override(OverrideSlots.HURT_OVERLAY);
+        ((HitColorRenderState) state).kuruma$hurtProgress(hurt != null && hurt.smooth() ? hurt.progress(entity) : -1.0f);
         if (flash != null && !flash.solid() && state instanceof AvatarRenderState) {
             state.hasRedOverlay = false;
         }
+    }
+
+    /** A smoothed hurt flash: the overlay's column follows the entity's progress and the red row stays on while it lasts. */
+    @ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
+    private static int kuruma$smoothHurt(int coords, LivingEntityRenderState state, float whiteProgress) {
+        float progress = ((HitColorRenderState) state).kuruma$hurtProgress();
+        if (progress < 0.0f) {
+            return coords;
+        }
+        return progress <= 0.001f ? OverlayTexture.NO_OVERLAY
+            : OverlayTexture.pack(OverlayTexture.u(Math.min(progress, 1.0f)), OverlayTexture.RED_OVERLAY_V);
     }
 
     @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",

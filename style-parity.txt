@@ -53,6 +53,7 @@ hud-style2:style2 SaturationView.shown read through hasContent(): the core draws
 hud-style2:style8 SaturationView.shown read through hasContent(): the core draws the element only while shown() is true
 hud-style2:style8_classic SaturationView.shown read through hasContent(): the core draws the element only while shown() is true
 hud-style4:style4 SaturationView.shown read through hasContent(): the core draws the element only while shown() is true
+hud-style4:style4 SaturationView.hunger this layout draws the saturation as a bar, not as food icons, so there are no icons to swap for the greened hunger ones (ADR-0434)
 
 # Layout of style 1's armour next to its own hotbar; the other layouts place the armour freely.
 hud-style2:style2 ArmorView.styledHotbar chooses between style 1's vanilla hotbar slices and its panel; this layout always draws its own plate, so there is no second look

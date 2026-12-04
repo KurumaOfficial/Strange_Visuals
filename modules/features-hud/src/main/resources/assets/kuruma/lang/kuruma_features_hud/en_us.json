@@ -1005,5 +1005,7 @@
   "feature.elementblur.name": "Element Blur",
   "feature.elementblur.desc": "Blur of the frame under the cards of the Style 6 HUD: one switch over the background blur each card has",
   "setting.elementblur.elements.name": "Element Blur",
-  "setting.elementblur.elements.desc": "Blur the frame under the HUD cards that ask for it"
+  "setting.elementblur.elements.desc": "Blur the frame under the HUD cards that ask for it",
+  "setting.scoreboard.size.name": "Size",
+  "setting.scoreboard.size.desc": "Draw the scoreboard larger or smaller; it stays at its place, the right edge and the middle in height"
 }

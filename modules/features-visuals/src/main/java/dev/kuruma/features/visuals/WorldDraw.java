@@ -58,6 +58,51 @@ final class WorldDraw {
         line(lines, pose, x1, y1, z2, x1, y2, z2, color, width);
     }
 
+    /** The twelve edges of a box as dashes of {@code dash} long, spread evenly along each edge (see {@link #dashedLine}). */
+    static void dashedBoxLines(VertexConsumer lines, PoseStack.Pose pose, double x1, double y1, double z1,
+                               double x2, double y2, double z2, int color, float width, float dash) {
+        dashedLine(lines, pose, x1, y1, z1, x2, y1, z1, color, width, dash);
+        dashedLine(lines, pose, x2, y1, z1, x2, y1, z2, color, width, dash);
+        dashedLine(lines, pose, x2, y1, z2, x1, y1, z2, color, width, dash);
+        dashedLine(lines, pose, x1, y1, z2, x1, y1, z1, color, width, dash);
+        dashedLine(lines, pose, x1, y2, z1, x2, y2, z1, color, width, dash);
+        dashedLine(lines, pose, x2, y2, z1, x2, y2, z2, color, width, dash);
+        dashedLine(lines, pose, x2, y2, z2, x1, y2, z2, color, width, dash);
+        dashedLine(lines, pose, x1, y2, z2, x1, y2, z1, color, width, dash);
+        dashedLine(lines, pose, x1, y1, z1, x1, y2, z1, color, width, dash);
+        dashedLine(lines, pose, x2, y1, z1, x2, y2, z1, color, width, dash);
+        dashedLine(lines, pose, x2, y1, z2, x2, y2, z2, color, width, dash);
+        dashedLine(lines, pose, x1, y1, z2, x1, y2, z2, color, width, dash);
+    }
+
+    /**
+     * A line as dashes of {@code dash} long (at least 0.01), the first at its start and the last ending at
+     * its end, the gaps between them equal; a line no longer than two dashes is drawn whole.
+     */
+    static void dashedLine(VertexConsumer lines, PoseStack.Pose pose, double x1, double y1, double z1,
+                           double x2, double y2, double z2, int color, float width, float dash) {
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+        double dz = z2 - z1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length < 0.001f) {
+            return;
+        }
+        float segment = Math.max(dash, 0.01f);
+        if (length <= segment * 2.0f) {
+            line(lines, pose, x1, y1, z1, x2, y2, z2, color, width);
+            return;
+        }
+        int count = Style7Boxes.dashCount(length, dash);
+        float stride = segment + (length - segment * count) / (count - 1);
+        for (int i = 0; i < count; i++) {
+            float from = stride * i / length;
+            float to = (i == count - 1 ? length : stride * i + segment) / length;
+            line(lines, pose, x1 + dx * from, y1 + dy * from, z1 + dz * from, x1 + dx * to, y1 + dy * to, z1 + dz * to,
+                color, width);
+        }
+    }
+
     /** Three short segments at each corner, capped at half the adjacent edge. */
     static void cornerLines(VertexConsumer lines, PoseStack.Pose pose, double minX, double minY, double minZ,
                             double maxX, double maxY, double maxZ, int color, float width, float corner) {

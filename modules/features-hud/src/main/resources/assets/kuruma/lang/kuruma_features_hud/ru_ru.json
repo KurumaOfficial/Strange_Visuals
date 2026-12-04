@@ -1005,5 +1005,7 @@
   "feature.elementblur.name": "Размытие элементов",
   "feature.elementblur.desc": "Размытие кадра под карточками HUD стиля 6: общий переключатель над размытием фона каждой карточки",
   "setting.elementblur.elements.name": "Размытие элементов",
-  "setting.elementblur.elements.desc": "Размывать кадр под карточками HUD, которые его просят"
+  "setting.elementblur.elements.desc": "Размывать кадр под карточками HUD, которые его просят",
+  "setting.scoreboard.size.name": "Размер",
+  "setting.scoreboard.size.desc": "Рисовать скорборд крупнее или мельче; он остаётся на месте: по краю у стороны экрана и по середине высоты"
 }

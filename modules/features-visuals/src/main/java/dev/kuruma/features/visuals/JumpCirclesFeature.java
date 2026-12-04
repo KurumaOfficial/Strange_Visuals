@@ -41,7 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * coloured by the accent or by custom colours, as one flowing colour or running round its corners.
  * Or style 2's JumpCircle ({@link Style2JumpCircles}): a spinning circle and a ground scan, on
  * a jump, a totem pop or a kill. Or the sixth style's ({@link RippleJumps}, ADR-0100): a growing
- * circle, a particle burst or a wave through the blocks around.
+ * circle, a particle burst or a wave through the blocks around. Or the seventh style's ({@link Style7JumpCircles},
+ * ADR-0432): a glowing or ringed square that grows and fades on the ground.
  */
 public final class JumpCirclesFeature extends Feature implements WorldRender.Listener {
 
@@ -53,7 +54,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public enum AnimationType { FADE, SCALE, BOTH }
 
-    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6 }
+    public enum Variant { STYLE1, STYLE2, STYLE4, STYLE6, STYLE7 }
 
     public enum Style4Mode { PARTICLES, WAVES }
 
@@ -128,6 +129,18 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         .steppedFloat("style4appear", 150f, 50f, 500f, 50f);
     private final FloatSetting style4Disappear = settings().in(style4Group).when(style4Wave)
         .steppedFloat("style4disappear", 300f, 100f, 800f, 50f);
+    // The seventh style's circle, with its defaults (ADR-0432).
+    private final GroupSetting style7Group = settings().when(() -> variant.value() == Variant.STYLE7).group("style7");
+    private final EnumSetting<Style7JumpCircles.Look> style7Look = settings().in(style7Group)
+        .enumValue("style7look", Style7JumpCircles.Look.class, Style7JumpCircles.Look.GLOW);
+    private final BooleanSetting style7ClientColor = settings().in(style7Group).bool("style7clientcolor", false);
+    private final ColorSetting style7Color = settings().in(style7Group).when(() -> !style7ClientColor.get())
+        .color("style7color", 0xFFFFFFFF);
+    private final FloatSetting style7Size = settings().in(style7Group).steppedFloat("style7size", 2.0f, 1.0f, 6.0f, 0.1f);
+    private final IntSetting style7Life = settings().in(style7Group).integer("style7life", 5, 1, 20);
+    private final IntSetting style7Spawn = settings().in(style7Group).integer("style7spawn", 5, 1, 20);
+    private final IntSetting style7Die = settings().in(style7Group).integer("style7die", 5, 1, 20);
+    private final Style7JumpCircles style7Circles = new Style7JumpCircles();
     private final Style4Particles style4Particles = new Style4Particles();
     private final Style4JumpWaves style4Waves = new Style4JumpWaves();
     private ClientLevel style4Level;
@@ -197,6 +210,7 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         attacks = null;
         circles.clear();
         style2Circles.clear();
+        style7Circles.clear();
         ripples.clear();
         resetStyle4(null);
     }
@@ -219,6 +233,13 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         var player = minecraft.player;
         if (variant.value() == Variant.STYLE6) {
             ripples.jumped(overrides);
+            return;
+        }
+        if (variant.value() == Variant.STYLE7) {
+            if (player != null) {
+                style7Circles.jumped(player.getX(), player.getY(), player.getZ(), style7Size.get(), style7Life.get(),
+                    style7Spawn.get(), style7Die.get());
+            }
             return;
         }
         if (variant.value() == Variant.STYLE4) {
@@ -287,6 +308,17 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
         Minecraft minecraft = Minecraft.getInstance();
         if (variant.value() == Variant.STYLE6) {
             ripples.render(context, projection);
+            return;
+        }
+        if (!style7Circles.isEmpty()) {
+            if (minecraft.level == null || minecraft.player == null) {
+                style7Circles.clear();
+            } else {
+                style7Circles.render(context, style7Look.value(),
+                    style7ClientColor.get() ? theme.accent() | 0xFF000000 : style7Color.get());
+            }
+        }
+        if (variant.value() == Variant.STYLE7) {
             return;
         }
         if (variant.value() == Variant.STYLE4) {
