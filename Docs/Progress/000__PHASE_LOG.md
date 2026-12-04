@@ -2323,3 +2323,5 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 2026-12-04 — слит agent/rain-rest-2 (частично, ADR-0415): исправлена причина увеличенной картинки Menu3D (copyTextureToTexture берёт ширину/высоту как дальний угол), 6 звуков ударов стиля 7, ник FakePlayer, пресеты взмаха стиля 7. Сборка зелёная, в игре не проверено. Остаток в ADR-0415.
 
 2026-12-04 — слит agent/mio-hud (частично, ADR-0411): HUD стиля 9 — голый текст для Watermark, Potions, TotemBar, PlayerInfo, Armor, Inventory, Notifications, Direction, Metrics, Welcomer, LagMeter; режимы цвета (один, «дыхание», радуга, свои цвета). Сборка зелёная; тестов режима цвета и игровой проверки нет.
+
+2026-12-04 — слит agent/discord-rpc (e75d26de): Discord Rich Presence `discordrpc` по IPC без библиотек, сезонная анимация 4×4 кадра, меню/одиночная/сервер, без App ID не подключается, по умолч. выкл. (ADR-0420–0422). Сборка зелёная; с настоящим Discord и на Windows не проверено.
