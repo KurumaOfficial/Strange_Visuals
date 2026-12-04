@@ -125,13 +125,17 @@ public final class RuntimeBridge {
         return weather == null || !weather.snow();
     }
 
-    /** Adds death effect models to the current entity pass. */
+    /** Adds death effect models and the worn companion to the current entity pass. */
     public static void submitDeathEffect(com.mojang.blaze3d.vertex.PoseStack pose,
                                          net.minecraft.client.renderer.state.CameraRenderState camera,
                                          net.minecraft.client.renderer.SubmitNodeCollector collector) {
         var effect = override(OverrideSlots.DEATH_EFFECT_MODEL);
         if (effect != null) {
             effect.submit(pose, camera, collector);
+        }
+        var companion = override(OverrideSlots.COMPANION_MODEL);
+        if (companion != null) {
+            companion.submit(pose, camera, collector);
         }
     }
 

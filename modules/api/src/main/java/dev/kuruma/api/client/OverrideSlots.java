@@ -94,6 +94,9 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** The worn companion creature, submitted in the entity pass beside the death effect (ADR-0425). */
+    public static final OverrideSlot<WorldRender.EntityEffect> COMPANION_MODEL =
+        new OverrideSlot<>("companion_model", WorldRender.EntityEffect.class);
     /** The colour of worn humanoid armor (Armor Color). */
     public static final OverrideSlot<ArmorTint> ARMOR_TINT = new OverrideSlot<>("armor_tint", ArmorTint.class);
     /** The opacity of living models a feature submits itself (KillEffect's souls); vanilla's colour when absent. */
