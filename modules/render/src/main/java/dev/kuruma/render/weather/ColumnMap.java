@@ -72,6 +72,29 @@ public final class ColumnMap {
         return minZ;
     }
 
+    /** Where in {@link #data} the column at world block (x, z) is, or -1 outside the window. */
+    private int offsetOf(int wx, int wz) {
+        if (minX == UNSET || wx < minX || wz < minZ || wx >= minX + SIZE || wz >= minZ + SIZE) {
+            return -1;
+        }
+        return ((wz & (SIZE - 1)) * SIZE + (wx & (SIZE - 1))) * 4;
+    }
+
+    /** The height of the top surface of the column at world block (x, z), or NaN where it is not known or off the window. */
+    public double topAt(int wx, int wz) {
+        int o = offsetOf(wx, wz);
+        if (o < 0) {
+            return Double.NaN;
+        }
+        return decode(((data[o] & 0xFF) << 8) | (data[o + 1] & 0xFF));
+    }
+
+    /** The flags of the top block of the column at (x, z) ({@code FLAG_*}), 0 where it is not known or off the window. */
+    public int flagsAt(int wx, int wz) {
+        int o = offsetOf(wx, wz);
+        return o < 0 ? 0 : data[o + 2] & 0xFF;
+    }
+
     /** The map's texture view, or null before the first update. Do not close it. */
     public GpuTextureView view() {
         return view;

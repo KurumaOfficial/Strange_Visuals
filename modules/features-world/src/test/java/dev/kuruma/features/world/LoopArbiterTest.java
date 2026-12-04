@@ -206,4 +206,36 @@ final class LoopArbiterTest {
         assertTrue(sawNightLoop);
         assertTrue(recorded.flats.size() >= 3, "accents came in the night's turns: " + recorded.flats.size());
     }
+
+    @Test
+    void twoSourcesThatWantTheSameRecordingAreOneLoopAtTheLoudestVolumeAndKeepItWhenOneGoes() {
+        // The Halloween weather and the Halloween sky (ADR-0407): no turns between them, and no second loop.
+        run(2000, HALLOWEEN, HALLOWEEN);
+        assertEquals(1, recorded.loops.size());
+        assertFalse(recorded.loops.get(0).fadedOut, "no turn is taken between equals");
+        assertEquals(0.8f, recorded.loops.get(0).level, 1.0e-5f, "the louder of the two");
+        run(10, HALLOWEEN, null);
+        assertEquals(1, recorded.loops.size());
+        assertFalse(recorded.loops.get(0).fadedOut);
+        // The one that sounded goes while the other still asks: it keeps the loop, uncut.
+        run(1, HALLOWEEN, HALLOWEEN);
+        time.release();
+        assertFalse(recorded.loops.get(0).stoppedNow);
+        run(600, null, HALLOWEEN);
+        assertEquals(1, recorded.loops.size());
+        assertFalse(recorded.loops.get(0).fadedOut);
+        assertEquals(0.6f, recorded.loops.get(0).level, 1.0e-5f);
+        assertTrue(sky.sounding(), "the heir may play the accents");
+        assertFalse(time.sounding());
+    }
+
+    @Test
+    void aBlizzardAndItsInsideRecordingTakeTheOneTurnLikeTheOthers() {
+        run(1, "weather/blizzard", null);
+        assertEquals("weather/blizzard", recorded.loops.get(0).event);
+        run(1, "weather/blizzard_inside", null);
+        assertTrue(recorded.loops.get(0).fadedOut, "a roof over the player: the outside loop falls");
+        run(40, "weather/blizzard_inside", null);
+        assertEquals("weather/blizzard_inside", recorded.loops.get(1).event);
+    }
 }
