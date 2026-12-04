@@ -102,6 +102,14 @@ public final class TimeFeature extends Feature {
         }
     }
 
+    /**
+     * How much of autumn's tone the shader weather draws (ADR-0449): the full one lights the faces of blocks and lays the clouds'
+     * shadows on the ground; the light one warms the frame by brightness alone and costs almost nothing.
+     */
+    enum ShaderTone {
+        FULL, LITE
+    }
+
     /** Day-time ticks per hour of the setting. */
     static final long TICKS_PER_HOUR = 1000L;
 
@@ -148,6 +156,9 @@ public final class TimeFeature extends Feature {
         .bool("shaderweatherlitter", true);
     private final BooleanSetting shaderTone = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
         .bool("shaderweathertone", true);
+    private final EnumSetting<ShaderTone> shaderToneLevel = settings()
+        .when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN && shaderTone.get())
+        .enumValue("shaderweathertonelevel", ShaderTone.class, ShaderTone.FULL);
     private final FloatSetting shaderLeaves = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
         .steppedFloat("shaderweatherleaves", 1.0f, 0.0f, 2.0f, 0.1f);
     private final BooleanSetting shaderShafts = settings().when(() -> shaderWeather.get() && shaderMode.value() == ShaderMode.AUTUMN)
@@ -223,6 +234,7 @@ public final class TimeFeature extends Feature {
         shaderFoliage.addListener(shaderListener);
         shaderLitter.addListener(shaderListener);
         shaderTone.addListener(shaderListener);
+        shaderToneLevel.addListener(shaderListener);
         shaderLeaves.addListener(shaderListener);
         shaderShafts.addListener(shaderListener);
         shaderAutumnCover.addListener(shaderListener);
@@ -262,6 +274,7 @@ public final class TimeFeature extends Feature {
         shaderFoliage.removeListener(shaderListener);
         shaderLitter.removeListener(shaderListener);
         shaderTone.removeListener(shaderListener);
+        shaderToneLevel.removeListener(shaderListener);
         shaderLeaves.removeListener(shaderListener);
         shaderShafts.removeListener(shaderListener);
         shaderAutumnCover.removeListener(shaderListener);
@@ -407,7 +420,7 @@ public final class TimeFeature extends Feature {
                 shaderStrength.get(), shaderWind.get(), shaderPuddles.get(), shaderReflections.get() && shaderPuddles.get(),
                 shaderLens.get(), shaderClouds.get(), shaderFog.get(), shaderDetail.value().detail,
                 new OverrideSlots.SeasonLook(shaderTracks.get(), shaderWisps.get(), shaderEmbers.get(), shaderFoliage.get(),
-                    shaderLitter.get(), shaderTone.get(), shaderLeaves.get(), shaderShafts.get(), shaderAutumnCover.get(),
+                    shaderLitter.get(), shaderTone.get(), shaderToneLevel.value() == ShaderTone.LITE, shaderLeaves.get(), shaderShafts.get(), shaderAutumnCover.get(),
                     shaderAutumnWet.value())));
             return;
         }

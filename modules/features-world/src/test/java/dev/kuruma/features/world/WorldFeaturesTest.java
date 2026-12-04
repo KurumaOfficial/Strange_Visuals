@@ -186,6 +186,27 @@ class WorldFeaturesTest {
     }
 
     @Test
+    void theLightAutumnToneIsAChoiceOfTheTimeFeatureAndReachesTheLook() {
+        TimeFeature feature = new TimeFeature();
+        setting(feature, "shaderweather").set(true);
+        setting(feature, "shaderweathermode").set(TimeFeature.ShaderMode.AUTUMN);
+        feature.onEnable(services);
+        assertFalse(overrides.get(OverrideSlots.SHADER_WEATHER).season().lite());
+
+        setting(feature, "shaderweathertonelevel").set(TimeFeature.ShaderTone.LITE);
+        OverrideSlots.SeasonLook season = overrides.get(OverrideSlots.SHADER_WEATHER).season();
+        assertTrue(season.lite());
+        assertTrue(season.tone());
+        assertTrue(season.touchesSurface());
+
+        setting(feature, "shaderweatherfoliage").set(false);
+        setting(feature, "shaderweatherlitter").set(false);
+        assertFalse(overrides.get(OverrideSlots.SHADER_WEATHER).season().touchesSurface());
+        feature.onDisable(services);
+        assertNull(overrides.get(OverrideSlots.SHADER_WEATHER));
+    }
+
+    @Test
     void style7TimesPinTheReferenceTicks() {
         TimeFeature feature = new TimeFeature();
         feature.onEnable(services);

@@ -293,17 +293,29 @@ public final class OverrideSlots {
      * @param foliage whether crowns and grass go gold, orange and red in autumn
      * @param litter whether fallen leaves lie on the ground and the water in autumn
      * @param tone whether autumn warms the light and shades the faces (clouds' shadows on the ground)
+     * @param lite with {@code tone}: the light tone (ADR-0449), which warms the frame by brightness alone and leaves out the
+     *             light on the faces and the clouds' shadows on the ground; costs almost nothing
      * @param leaves how many leaves swirl in the air in autumn, 0 to 2 (1 is the standard amount)
      * @param shafts whether sun rays stand in the gaps of autumn clouds
      * @param autumnCover how much of the sky autumn's clouds cover between the wet spells, 0 to 1
      * @param autumnWet how often autumn is wet
      */
     public record SeasonLook(boolean tracks, int wisps, float embers, boolean foliage, boolean litter, boolean tone,
-                             float leaves, boolean shafts, float autumnCover, AutumnWet autumnWet) {
+                             boolean lite, float leaves, boolean shafts, float autumnCover, AutumnWet autumnWet) {
 
         /** Footprints on, no wisps, embers, leaves or autumn effects set. */
-        public static final SeasonLook PLAIN = new SeasonLook(true, 0, 1.0f, true, true, true, 1.0f, true, 0.55f,
+        public static final SeasonLook PLAIN = new SeasonLook(true, 0, 1.0f, true, true, true, false, 1.0f, true, 0.55f,
             AutumnWet.INTERMITTENT);
+
+        /**
+         * Whether autumn has anything to change on the surfaces: crowns and grass to paint, leaves to lay on the ground and the
+         * water, or the full tone's light on the faces (ADR-0450). Without any (the light tone or no tone, paint and leaves
+         * off) the surface work stays out and the picture is the same bit for bit; the sky, the haze, the clouds and the
+         * falling leaves are not surface work.
+         */
+        public boolean touchesSurface() {
+            return foliage || litter || tone && !lite;
+        }
     }
 
     /** How large the volumetric particles are drawn compared with the screen. */

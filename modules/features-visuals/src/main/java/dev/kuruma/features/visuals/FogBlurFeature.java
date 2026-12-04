@@ -63,6 +63,8 @@ public final class FogBlurFeature extends Feature {
     private boolean warned;
     private float focused = Float.NaN;
     private long focusedAt;
+    private WorldFogBlur.Look focusedLook;
+    private WorldFogBlur.Look focusedBase;
 
     public FogBlurFeature() {
         super("fogblur", FeatureCategory.VISUALS);
@@ -143,7 +145,7 @@ public final class FogBlurFeature extends Feature {
             return;
         }
         try {
-            renderer.render(target, depthOfField.get() ? look.withFocus(focus()) : look, far, yaw, pitch);
+            renderer.render(target, depthOfField.get() ? focusedLook() : look, far, yaw, pitch);
             retryAt = 0;
             warned = false;
         } catch (RuntimeException failure) {
@@ -168,7 +170,37 @@ public final class FogBlurFeature extends Feature {
         return current + (target - current) * (1.0f - (float) Math.exp(-Math.max(0.0f, seconds) / 0.2f));
     }
 
-    private WorldFogBlur.Focus focus() {
+    /**
+     * The look with the focus of this frame. While the focus holds still (a fixed distance, or the aim on one point) the look of
+     * the frame before is handed back and nothing is made (ADR-0449, audit item P-07); a moving focus makes two small objects
+     * per frame, as before.
+     */
+    private WorldFogBlur.Look focusedLook() {
+        float distance = focusDistanceNow();
+        WorldFogBlur.Look made = withFocus(look, focusedBase, focusedLook, distance, focusRange.get(), focusTransition.get(),
+            focusNear.get());
+        focusedLook = made;
+        focusedBase = look;
+        return made;
+    }
+
+    /**
+     * {@code cached} when it is {@code base} (the very object it was made from, {@code cachedBase}) with exactly this focus,
+     * else {@code base} with a new focus. Makes nothing in the first case.
+     */
+    static WorldFogBlur.Look withFocus(WorldFogBlur.Look base, WorldFogBlur.Look cachedBase, WorldFogBlur.Look cached,
+                                       float distance, float range, float transition, boolean near) {
+        if (cached != null && base == cachedBase) {
+            WorldFogBlur.Focus held = cached.focus();
+            if (held.distance() == distance && held.range() == range && held.transition() == transition && held.near() == near) {
+                return cached;
+            }
+        }
+        return base.withFocus(new WorldFogBlur.Focus(distance, range, transition, near));
+    }
+
+    /** The focus distance of this frame, smoothed towards the aim or the setting. */
+    private float focusDistanceNow() {
         float wanted = focusDistance.get();
         Minecraft minecraft = Minecraft.getInstance();
         if (focusAuto.get() && minecraft.hitResult != null && minecraft.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.MISS
@@ -178,7 +210,7 @@ public final class FogBlurFeature extends Feature {
         long now = System.nanoTime();
         focused = follow(focused, wanted, focusedAt == 0 ? 0.0f : (now - focusedAt) / 1e9f);
         focusedAt = now;
-        return new WorldFogBlur.Focus(focused, focusRange.get(), focusTransition.get(), focusNear.get());
+        return focused;
     }
 
     private void updateLook() {
