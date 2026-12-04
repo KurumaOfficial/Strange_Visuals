@@ -401,7 +401,7 @@ public final class ShaderWeather {
             w.thunder = 0.0f;
             w.snowing = false;
         } else if (w.autumn) {
-            // Autumn rains by the schedule of the time feature (the shown weather), never by the level's.
+            // Autumn showers by the schedule of the time feature (the shown weather), never by the level's.
             w.precipitation = shown == null ? 0.0f : shown.precipitation();
             w.thunder = 0.0f;
             w.snowing = false;
@@ -556,7 +556,7 @@ public final class ShaderWeather {
         return (float) mod((position - carried) / 256.0, 2.0);
     }
 
-    /** How much of the sky autumn's clouds cover: the setting between the rains, all of it in rain. */
+    /** How much of the sky autumn's clouds cover: the setting between the showers, all of it in shower. */
     private static float autumnCover(SeasonLook season) {
         float set = season.autumnCover();
         return set + (1.0f - set) * Math.max(STATE.downpour, STATE.storm);
@@ -709,8 +709,8 @@ public final class ShaderWeather {
         float embers = STATE.spooky * (season.embers() > 0.0f ? 1.0f : 0.0f);
         layer(b, 2, 2.6f, 2.2f, 2.6f, 0.07f * season.embers(), STATE.windX * 0.8f, -WeatherState.fallSpeed(2, 0.0f),
             STATE.windZ * 0.8f, 0.035f, 0.12f, 0.5f, 1.0f, 30.0f, embers, camera);
-        float rainy = Math.max(STATE.downpour, STATE.storm);
-        float leaves = STATE.autumn * (1.0f - 0.7f * rainy) * (season.leaves() > 0.0f ? 1.0f : 0.0f);
+        float showery = Math.max(STATE.downpour, STATE.storm);
+        float leaves = STATE.autumn * (1.0f - 0.7f * showery) * (season.leaves() > 0.0f ? 1.0f : 0.0f);
         layer(b, 3, 2.4f, 2.0f, 2.4f, 0.2f * season.leaves(), STATE.windX * 0.8f, -WeatherState.fallSpeed(3, 0.0f),
             STATE.windZ * 0.8f, 0.11f, 0.0f, 0.9f, 1.0f, 34.0f, leaves, camera);
         float night = 1.0f - sky.daylight;

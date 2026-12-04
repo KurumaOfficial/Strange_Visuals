@@ -268,7 +268,7 @@ public final class OverrideSlots {
     }
 
     /** How often an autumn has rain (ADR-0407): spells of rain between dry ones, rain all the time, or none. */
-    public enum AutumnRain {
+    public enum AutumnWet {
         INTERMITTENT, CONTINUOUS, NONE
     }
 
@@ -283,15 +283,15 @@ public final class OverrideSlots {
      * @param tone whether autumn warms the light and shades the faces (clouds' shadows on the ground)
      * @param leaves how many leaves swirl in the air in autumn, 0 to 2 (1 is the standard amount)
      * @param shafts whether sun rays stand in the gaps of autumn clouds
-     * @param autumnCover how much of the sky autumn's clouds cover between the rains, 0 to 1
-     * @param autumnRain how often it rains in autumn
+     * @param autumnCover how much of the sky autumn's clouds cover between the wet spells, 0 to 1
+     * @param autumnWet how often autumn is wet
      */
     public record SeasonLook(boolean tracks, int wisps, float embers, boolean foliage, boolean litter, boolean tone,
-                             float leaves, boolean shafts, float autumnCover, AutumnRain autumnRain) {
+                             float leaves, boolean shafts, float autumnCover, AutumnWet autumnWet) {
 
         /** Footprints on, no wisps, embers, leaves or autumn effects set. */
         public static final SeasonLook PLAIN = new SeasonLook(true, 0, 1.0f, true, true, true, 1.0f, true, 0.55f,
-            AutumnRain.INTERMITTENT);
+            AutumnWet.INTERMITTENT);
     }
 
     /** How large the volumetric particles are drawn compared with the screen. */

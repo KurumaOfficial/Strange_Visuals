@@ -64,6 +64,10 @@ allow system modules/hooks/src/main/java/dev/kuruma/hooks/VisualWeatherEnvironme
 allow rain modules/api/src/main/java/dev/kuruma/api/client/OverrideSlots.java weather
 allow RAIN modules/api/src/main/java/dev/kuruma/api/client/OverrideSlots.java weather preset
 allow RAIN modules/features-world/src/main/java/dev/kuruma/features/world/TimeFeature.java weather preset
+allow RAIN modules/features-world/src/main/java/dev/kuruma/features/world/AutumnWetCycle.java weather preset (VisualWeather.RAIN)
+allow RAIN modules/features-world/src/test/java/dev/kuruma/features/world/AutumnWetCycleTest.java weather preset (VisualWeather.RAIN)
+allow rain modules/features-world/src/main/java/dev/kuruma/features/world/AutumnWetCycle.java WeatherLevels.rain()
+allow rain modules/features-world/src/test/java/dev/kuruma/features/world/AutumnWetCycleTest.java WeatherLevels.rain()
 allow RAIN modules/hooks/src/main/java/dev/kuruma/hooks/mixin/WeatherEffectRendererMixin.java vanilla Biome.Precipitation.RAIN
 allow rain modules/features-world/src/test/java/dev/kuruma/features/world/DayTimeGlideTest.java weather
 allow RAIN modules/features-world/src/test/java/dev/kuruma/features/world/DayTimeGlideTest.java weather preset

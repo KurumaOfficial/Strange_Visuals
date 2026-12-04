@@ -8,7 +8,7 @@
 
 - `BLIZZARD` — `weather/blizzard` под открытым небом, `weather/blizzard_inside` под крышей (записи уже лежали, событие в `sounds.json` есть);
 - `AUTUMN` — `weather/autumn` под открытым небом, под крышей тишина (как у снега и Хэллоуина; в эталоне записи «внутри» для осени нет);
-- осень под дождём (`AutumnRainCycle.precipitation() > 0,15`) играет запись дождя (`downpour`, под крышей `downpour_inside`) вместо осенней, чтобы у дождя не было двух слоёв.
+- осень под дождём (`AutumnWetCycle.precipitation() > 0,15`) играет запись дождя (`downpour`, под крышей `downpour_inside`) вместо осенней, чтобы у дождя не было двух слоёв.
 
 `TimeFeature.soundWeather` для фиксированных режимов шейдерной погоды (метель, Хэллоуин, осень) берёт запись по режиму, а не по предустановке `weather`; настройки `weathersounds` и `weathervolume` доступны и в этих режимах. Категория «Погода», громкость, затухание по секунде — как у остальных петель. Все `.ogg` по 24 с (`WeatherSoundsTest.everyLoopRecordingLastsTheCycleTheArbiterCounts` читает длины и теперь охватывает метель и осень).
 

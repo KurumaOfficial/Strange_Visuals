@@ -424,9 +424,9 @@
   "setting.time.shaderweathershafts.desc": "Лучи солнца стоят в просветах туч и между деревьями",
   "setting.time.shaderweatherautumncover.name": "Осенние тучи",
   "setting.time.shaderweatherautumncover.desc": "Сколько неба в тучах между дождями: 0 — ясно; в дождь затянуто всё небо",
-  "setting.time.shaderweatherautumnrain.name": "Дождь осенью",
-  "setting.time.shaderweatherautumnrain.desc": "Идёт ли осенью дождь и как подолгу",
-  "setting.time.shaderweatherautumnrain.option.intermittent": "С перерывами",
-  "setting.time.shaderweatherautumnrain.option.continuous": "Без перерыва",
-  "setting.time.shaderweatherautumnrain.option.none": "Без дождя"
+  "setting.time.shaderweatherautumnwet.name": "Дождь осенью",
+  "setting.time.shaderweatherautumnwet.desc": "Идёт ли осенью дождь и как подолгу",
+  "setting.time.shaderweatherautumnwet.option.intermittent": "С перерывами",
+  "setting.time.shaderweatherautumnwet.option.continuous": "Без перерыва",
+  "setting.time.shaderweatherautumnwet.option.none": "Без дождя"
 }

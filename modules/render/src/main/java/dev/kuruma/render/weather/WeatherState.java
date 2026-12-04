@@ -109,7 +109,7 @@ final class WeatherState {
         };
     }
 
-    /** Autumn's sky, 0 to 1: it gives way to what falls (it is the sky of a dry autumn, rain and snow have their own clouds). */
+    /** Autumn's sky, 0 to 1: it gives way to what falls (it is the sky of a dry autumn, shower and snow have their own clouds). */
     float autumnSky() {
         float falling = Math.max(Math.max(downpour, storm), Math.max(snow, blizzard));
         return autumn * (1.0f - Math.min(1.0f, falling));

@@ -130,7 +130,7 @@ class WeatherStateTest {
     }
 
     @Test
-    void autumnsSkyGivesWayToRainAndSnow() {
+    void autumnsSkyGivesWayToPrecipitation() {
         WeatherState state = new WeatherState(9);
         WeatherState.Wanted w = downpour(1.0f, 0.0f, false);
         w.autumn = true;

@@ -5,7 +5,7 @@
 ## Как проверялось
 
 - Сверка шейдеров на стенде (`tools/verify/weather_shader_port_check.py`, EGL): 35 сравнений, расхождение 0,000/255, ни одного пикселя вне допуска. Шейдеры в этом срезе не менялись, поэтому сверка осталась прежней.
-- Тесты на состояние: `SnowTracksTest` (9), `WeatherStateTest` (+5), `AutumnRainCycleTest` (3), `LoopArbiterTest` (+2), `WeatherSoundsTest` (+1); все зелёные в полной сборке.
+- Тесты на состояние: `SnowTracksTest` (9), `WeatherStateTest` (+5), `AutumnWetCycleTest` (3), `LoopArbiterTest` (+2), `WeatherSoundsTest` (+1); все зелёные в полной сборке.
 - Один запуск клиента (второй заход; первый был сорван рельефом, см. ниже): Xvfb :154, 960×540, программный GL (2–3 кадра/с), `-Xmx2G`, доступно 3583 МБ перед запуском. Кадры и порядок — [README](../evidence/2026-12-02/weather-2/README.md).
 
 ## Что видно на кадрах

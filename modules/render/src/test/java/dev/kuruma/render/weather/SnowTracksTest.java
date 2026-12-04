@@ -159,7 +159,7 @@ class SnowTracksTest {
     }
 
     @Test
-    void theWindowFollowsTheCameraInStepsAndClearsWhatEntersItOnly() {
+    void theTrackWindowMovesWithTheCamera() {
         SnowTracks tracks = new SnowTracks();
         tracks.moveTo(0, 0);
         assertEquals(-32, tracks.originBlockX());
