@@ -44,7 +44,7 @@
 | CustomHitBox | `HitboxesFeature`, вариант `STYLE7` (`Style7Boxes`) | Всё перенесено: заливка ×0,25, пунктир и разрыв, эффект урона, «только игроки», толщина, предел 20 блоков ([ADR-0431](../ADR/0431-style7-custom-hitbox.md)) |
 | HitBubbles | `HitBubblesFeature`, вариант `STYLE7` (`Style7Bubbles`) | Всё перенесено: портал-квадрат с текстурой эталона, цвет клиента или свой ([ADR-0432](../ADR/0432-style7-hit-bubbles-and-jump-circles.md)) |
 | HitParticles | `HitParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Взрыв/Отскоки», 9 типов, гравитация, количество, размер, сила, время жизни. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
-| HitColor | `HitColorFeature` | «Плавность» не берётся: у вспышки Kuruma своя огибающая ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
+| HitColor | `HitColorFeature`, вариант `STYLE7` (цвет клиента или свой, прозрачность, «Плавность») | «Плавность» перенесена как перекраска ванильного оверлея урона с нарастанием по ряду и своим прогрессом у каждой сущности ([ADR-0434](../ADR/0434-style7-rest-3-game-check.md)). Не сделано: слой брони у эталона; в игре не снято |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
 | ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение |
 | JumpCircle | `JumpCirclesFeature`, вариант `STYLE7` (`Style7JumpCircles`: «Сияющий»/«Кольцо», размер, время жизни, появление, уход) | Всё перенесено ([ADR-0432](../ADR/0432-style7-hit-bubbles-and-jump-circles.md)) |

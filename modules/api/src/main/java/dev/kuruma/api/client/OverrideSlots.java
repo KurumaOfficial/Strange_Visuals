@@ -6,6 +6,8 @@ import java.util.Set;
 /** Every vanilla value a feature can take over. */
 public final class OverrideSlots {
 
+    /** The red hurt flash of every living entity recoloured and optionally smoothed (HitColor's seventh-style variant). */
+    public static final OverrideSlot<HurtOverlay> HURT_OVERLAY = new OverrideSlot<>("hurt_overlay", HurtOverlay.class);
     /** Atmospheric fog: distance and colour. */
     public static final OverrideSlot<FogValue> FOG = new OverrideSlot<>("fog", FogValue.class);
     /** Distance-masked blur of the rendered world. */

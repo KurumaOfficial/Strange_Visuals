@@ -2660,7 +2660,7 @@
   "setting.hitboxes.style6color.name": "Кастомный цвет",
   "setting.hitboxes.style6color.desc": "Цвет обводки и заливки",
   "setting.hitcolor.variant.name": "Вариант",
-  "setting.hitcolor.variant.desc": "Затухающая вспышка после своих ударов или силуэт Pulse при ванильной вспышке урона",
+  "setting.hitcolor.variant.desc": "Затухающая вспышка после своих ударов или силуэт Pulse при ванильной вспышке урона, или перекрашенная вспышка урона Rain",
   "setting.hitcolor.variant.option.standard": "Стандарт",
   "setting.hitcolor.variant.option.style6": "Pulse",
   "setting.hitcolor.style6.name": "Pulse",
@@ -3837,5 +3837,16 @@
   "setting.jumpcircles.style7die.name": "Длительность ухода",
   "setting.jumpcircles.style7die.desc": "За сколько тиков круг уходит",
   "setting.ghost.dashed.name": "Пунктир",
-  "setting.ghost.dashed.desc": "Рисовать обводку боксов бегущим пунктиром"
+  "setting.ghost.dashed.desc": "Рисовать обводку боксов бегущим пунктиром",
+  "setting.hitcolor.variant.option.style7": "Rain",
+  "setting.hitcolor.style7.name": "Rain",
+  "setting.hitcolor.style7.desc": "Цвет удара из Rain Visuals: красная вспышка урона у любого существа перекрашена, на теле (броня сохраняет ванильную вспышку)",
+  "setting.hitcolor.style7clientcolor.name": "Цвет клиента",
+  "setting.hitcolor.style7clientcolor.desc": "Вспышка цветом клиента",
+  "setting.hitcolor.style7color.name": "Цвет",
+  "setting.hitcolor.style7color.desc": "Цвет вспышки урона",
+  "setting.hitcolor.style7alpha.name": "Прозрачность",
+  "setting.hitcolor.style7alpha.desc": "Сколько цвета модели заменяет вспышка, от 0 до 255",
+  "setting.hitcolor.style7smooth.name": "Плавность",
+  "setting.hitcolor.style7smooth.desc": "Вспышка нарастает и спадает вместе с таймером урона, а не одинакова всё время"
 }

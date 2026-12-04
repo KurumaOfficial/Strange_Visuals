@@ -62,6 +62,7 @@
     "ModelFeatureRendererMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
+    "OverlayTextureMixin",
     "ParticleEngineMixin",
     "PauseScreenMixin",
     "PlayerTabOverlayMixin",

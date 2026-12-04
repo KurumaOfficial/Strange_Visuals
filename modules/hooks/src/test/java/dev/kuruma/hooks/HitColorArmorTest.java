@@ -82,5 +82,14 @@ final class HitColorArmorTest {
         public void kuruma$hitColor(HitColor.Flash flash) {
             this.flash = flash;
         }
+
+        @Override
+        public float kuruma$hurtProgress() {
+            return -1.0f;
+        }
+
+        @Override
+        public void kuruma$hurtProgress(float progress) {
+        }
     }
 }

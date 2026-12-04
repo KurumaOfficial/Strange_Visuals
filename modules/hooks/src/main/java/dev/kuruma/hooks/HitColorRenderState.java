@@ -19,6 +19,11 @@ public interface HitColorRenderState {
     /** Attaches the flash for the living entity represented by this state. */
     void kuruma$hitColor(HitColor.Flash flash);
 
+    /** How far into a smoothed hurt flash the entity is, 0 to 1; negative when the flash is vanilla's. */
+    float kuruma$hurtProgress();
+
+    void kuruma$hurtProgress(float progress);
+
     /** Translucent entity drawing over the white texture, for a flash that flattens the body. */
     static RenderType solidBody() {
         return RenderTypes.entityTranslucent(WHITE);

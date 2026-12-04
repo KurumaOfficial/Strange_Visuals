@@ -2660,7 +2660,7 @@
   "setting.hitboxes.style6color.name": "Custom colour",
   "setting.hitboxes.style6color.desc": "Colour of the outline and the fill",
   "setting.hitcolor.variant.name": "Variant",
-  "setting.hitcolor.variant.desc": "A fading flash after your own hits, or Pulse's silhouette during vanilla's hurt flash",
+  "setting.hitcolor.variant.desc": "A fading flash after your own hits, Pulse's silhouette during vanilla's hurt flash, or Rain's recoloured hurt flash",
   "setting.hitcolor.variant.option.standard": "Standard",
   "setting.hitcolor.variant.option.style6": "Pulse",
   "setting.hitcolor.style6.name": "Pulse",
@@ -3837,5 +3837,16 @@
   "setting.jumpcircles.style7die.name": "Leave time",
   "setting.jumpcircles.style7die.desc": "How long the circle takes to go, in ticks",
   "setting.ghost.dashed.name": "Dashed",
-  "setting.ghost.dashed.desc": "Draw the outline of the boxes as running dashes"
+  "setting.ghost.dashed.desc": "Draw the outline of the boxes as running dashes",
+  "setting.hitcolor.variant.option.style7": "Rain",
+  "setting.hitcolor.style7.name": "Rain",
+  "setting.hitcolor.style7.desc": "Hit colour from Rain Visuals: vanilla's red hurt flash of every entity recoloured, on the body (the armor keeps vanilla's flash)",
+  "setting.hitcolor.style7clientcolor.name": "Client colour",
+  "setting.hitcolor.style7clientcolor.desc": "Flash in the client colour",
+  "setting.hitcolor.style7color.name": "Colour",
+  "setting.hitcolor.style7color.desc": "Colour of the hurt flash",
+  "setting.hitcolor.style7alpha.name": "Opacity",
+  "setting.hitcolor.style7alpha.desc": "How much of the model's colour the flash replaces, 0 to 255",
+  "setting.hitcolor.style7smooth.name": "Smoothness",
+  "setting.hitcolor.style7smooth.desc": "The flash rises and falls with the hurt timer instead of being the same all through it"
 }

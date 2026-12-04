@@ -41,7 +41,7 @@
 2. Discord RPC с сезонной анимацией (§3 п. 2).
 3. Общее меню косметики со всех модов (§3 п. 3).
 4. HitRange и AllSkins (§3 п. 4).
-5. Rain/стиль 7, остаток (ADR-0431–0434, срез `style7-rest-3`): сделаны CustomHitBox (вариант `STYLE7` у Hitboxes), вид HitBubbles и JumpCircle (текстуры эталона), пунктир Blink, «Размер» ScoreBoard (`HudScaled` в ядре), значки голода и подъём пузырей у Saturation; карточка «темы Interface» помечена перенесённой (ADR-0148). Осталось: увеличение GUI при Zoom, «Плавность» HitColor, ItemViewModel «перетаскивание мышью» — см. [ADR-0434](ADR/0434-style7-rest-3-game-check.md).
+5. Rain/стиль 7, остаток (ADR-0431–0434, срез `style7-rest-3`): сделаны CustomHitBox (вариант `STYLE7` у Hitboxes), вид HitBubbles и JumpCircle (текстуры эталона), пунктир Blink, «Размер» ScoreBoard (`HudScaled` в ядре), значки голода и подъём пузырей у Saturation, «Плавность» HitColor (вариант `STYLE7`, перекраска оверлея урона); карточка «темы Interface» помечена перенесённой (ADR-0148). Осталось: увеличение GUI при Zoom, ItemViewModel «перетаскивание мышью» — см. [ADR-0434](ADR/0434-style7-rest-3-game-check.md).
 6. Mio/стиль 9 ([ADR-0411](ADR/0411-style9-own-hud-cards-partial.md)): тесты `Style9HudColor`, Graph/Indicator/PlayerModel голым текстом, кадры; китайский язык меню.
 7. «Клипы рук», остаток ([ADR-0389](ADR/0389-hand-clips-sounds-and-game-check.md)): анимации сеток предметов, подмена предмета на время клипа (стрела при натяжке), двурукая карта, маятник лампы.
 8. Linken: сверка `UI` (Boost FPS, радиус, фон, прозрачность, масштаб) по кадрам.
