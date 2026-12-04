@@ -5,7 +5,7 @@ import dev.kuruma.render.Argb;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * What the HUD of style 9 draws its elements with (ADR-0399): bare text of the colour the theme gives the style's HUD
+ * What the HUD of style 9 draws its elements with (ADR-0411): bare text of the colour the theme gives the style's HUD
  * text (or the colour mode's colour for the line), a soft shadow under it, values in white, no card. The text is the
  * reference's size 15 in half units, a line is 12 high, as the list of modules (ADR-0398).
  *

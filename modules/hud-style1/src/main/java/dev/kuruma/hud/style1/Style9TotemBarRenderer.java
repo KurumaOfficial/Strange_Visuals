@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Style 9's totem count (ADR-0399): the reference's "Totems", the game's totem at full size, 16 by 16, and, when there
+ * Style 9's totem count (ADR-0411): the reference's "Totems", the game's totem at full size, 16 by 16, and, when there
  * is more than one, the count in its lower right corner as bare text - in the colour of the HUD text, in white while a
  * totem is in a hand. The square sits at the right end of the hotbar's row, where the other layouts' totem element is,
  * and rises with it.

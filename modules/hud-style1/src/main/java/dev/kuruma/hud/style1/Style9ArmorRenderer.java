@@ -9,11 +9,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Style 9's armour (ADR-0399): the reference's "Armor", the four pieces as full-size items 18 apart, the head first, in a
+ * Style 9's armour (ADR-0411): the reference's "Armor", the four pieces as full-size items 18 apart, the head first, in a
  * row right of the screen's centre above the status bars (left of it for a left-handed player) or, upright, in a column.
  * What shows of the wear is the player's setting: the item's own bar, the share left in percent or the points left as bare
  * text above the piece (right of it in the column) at 0.7 size in the colour of the piece's bar, or nothing. A background
- * is the style's flat plate behind the pieces. It starts at the reference's place and the player may move it.
+ * is the style's flat plate behind the pieces worn. A slot with no piece leaves no gap, as in the reference. It starts
+ * at the reference's place and the player may move it.
  */
 final class Style9ArmorRenderer implements HudRenderer<ArmorView> {
 
@@ -77,18 +78,29 @@ final class Style9ArmorRenderer implements HudRenderer<ArmorView> {
         long now = System.currentTimeMillis();
         float opacity = box.opacity();
         boolean column = view.vertical();
-        if (view.background()) {
-            Style9Text.plate(graphics, box.x() - 2, box.y() - 2, box.width() + 4, box.height() + 4, opacity);
+        int worn = 0;
+        for (int i = 0; i < ArmorView.SLOTS; i++) {
+            if (!view.stack(i).isEmpty()) {
+                worn++;
+            }
+        }
+        if (view.background() && worn > 0) {
+            float run = worn * CELL - (CELL - ITEM);
+            Style9Text.plate(graphics, box.x() - 2, box.y() - 2, (column ? box.width() : run) + 4,
+                (column ? run : box.height()) + 4, opacity);
         }
         ArmorView.Durability wear = view.style6Durability();
+        int placed = 0;
         for (int i = 0; i < ArmorView.SLOTS; i++) {
             // The view lists the feet first; the reference draws the head first.
             ItemStack stack = view.stack(ArmorView.SLOTS - 1 - i);
             if (stack.isEmpty()) {
                 continue;
             }
-            float slotX = column ? box.x() : box.x() + i * CELL;
-            float slotY = column ? box.y() + i * CELL : box.y() + TEXT_ROOM;
+            // The reference steps on only past a piece that is worn: an empty slot leaves no gap.
+            float slotX = column ? box.x() : box.x() + placed * CELL;
+            float slotY = column ? box.y() + placed * CELL : box.y() + TEXT_ROOM;
+            placed++;
             HudKit.item(graphics, stack, slotX - 1, slotY - 1, 1.0f, wear == ArmorView.Durability.BAR);
             if (!stack.isDamageableItem() || wear == ArmorView.Durability.BAR || wear == ArmorView.Durability.HIDDEN) {
                 continue;

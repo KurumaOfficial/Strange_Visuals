@@ -7,7 +7,7 @@
 разрешённые на серверах, урезанные так, чтобы ничего не было видно сквозь стены и дальше
 обычного. Код только читается, не собирается и не запускается.
 
-**Статус на 2026-12-02.** На 2026-11-24 (по коду `main` `7b089577`,
+**Статус на 2026-12-04** (стиль 9: HUD голым текстом и режимы цвета — ADR-0411, 0435–0438). **Статус на 2026-12-02.** На 2026-11-24 (по коду `main` `7b089577`,
 [сводка полноты](../audit/2026-11-24-completeness.md)) в Kuruma не было перенесено ничего: 201 класс
 `*Module`, нет 59, вне объёма 142. С тех пор сделаны стиль GUI `style9`, раскладка HUD `style9`,
 собственные элементы HUD, страница «Активность» и Hitmarker (таблицы ниже, ADR-0226–0230, 0258, 0259).
@@ -18,8 +18,8 @@
 
 | Mio | Что нужно |
 | --- | --- |
-| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | сделано 2026-11-28: стиль GUI `style9` (ADR-0226), оформление и шрифт Liberation Sans (ADR-0227). сделано 2026-12-02: перекраска цветов настройками темы ([ADR-0395](../ADR/0395-style9-recolour.md)), звуки наведения и щелчков ([ADR-0396](../ADR/0396-style9-menu-sounds.md)), перетаскивание панелей с сохранением в конфиге ([ADR-0397](../ADR/0397-style9-draggable-panels.md)). Не перенесён китайский язык меню |
-| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | сделано 2026-11-28: раскладка HUD `style9` на общих карточках в дизайне `STYLE9` (ADR-0228). Список модулей в цвете текста HUD с тенью ([ADR-0398](../ADR/0398-style9-hud-text-and-remainder.md)); остальные собственные карточки референса (голый текст) не воспроизведены |
+| ClickGUI (`UIModule`, `ColorsModule`, `FontsModule`, `SettingsModule`) | сделано 2026-11-28: стиль GUI `style9` (ADR-0226), оформление и шрифт Liberation Sans (ADR-0227). сделано 2026-12-02: перекраска цветов настройками темы ([ADR-0395](../ADR/0395-style9-recolour.md)), звуки наведения и щелчков ([ADR-0396](../ADR/0396-style9-menu-sounds.md)), перетаскивание панелей с сохранением в конфиге ([ADR-0397](../ADR/0397-style9-draggable-panels.md)). Китайский язык меню не переносится: в эталоне нет переводов, только таблицы глифов шрифта ([ADR-0436](../ADR/0436-style9-armor-effects-assumptions.md)) |
+| HUD (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule`) | сделано 2026-11-28: раскладка HUD `style9` на общих карточках в дизайне `STYLE9` (ADR-0228). Список модулей в цвете текста HUD с тенью ([ADR-0398](../ADR/0398-style9-hud-text-and-remainder.md)); остальные карточки стиля 9 — голый текст по эталону ([ADR-0411](../ADR/0411-style9-own-hud-cards-partial.md), Graph, Indicator, PlayerModel — [ADR-0437](../ADR/0437-style9-graph-indicator-playermodel.md)); режимы цвета «один / пульс / радуга / свои цвета» с тестами ([ADR-0435](../ADR/0435-style9-hud-color-tests-and-reference-check.md)); допущения по броне и эффектам — [ADR-0436](../ADR/0436-style9-armor-effects-assumptions.md) |
 | Страница «Активность» (ADR-0237) | сделано 2026-12-01: кнопка и страница в меню стиля 9 (ADR-0258); значок игрока рисуется раскладкой HUD `style9` |
 
 ## Нет в Kuruma — визуальные кандидаты
