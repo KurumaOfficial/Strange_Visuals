@@ -1,4 +1,4 @@
-# KURUMA VISUALS — MASTER BUILD PROMPT
+# STRANGE VISUALS — MASTER BUILD PROMPT
 
 **Target:** Minecraft `1.21.11` · Fabric · Java 21 · Mojang mappings
 **Repository:** `Kuruma-Visuals`
@@ -21,7 +21,7 @@
 - **Holo RECODE is an unfinished recode of the same 1.21.4 generation.** It is an architectural and
   behavioural reference, **not** a finished product, **not** a codebase to port line-by-line, and
   **not** the target version.
-- **Kuruma targets Minecraft `1.21.11`** with a new, clean, modular architecture.
+- **Strange Visuals targets Minecraft `1.21.11`** with a new, clean, modular architecture.
 - **Code quality and optimisation must be ideal:** no crutches, no stubs, no dead code, no per-frame
   allocations, no visual simplification, no invented parity claims.
 
@@ -30,13 +30,13 @@
 - SOUP — референс первого стиля GUI-меню, первого HUD-стиля, ассетов и базового набора функций.
 - Holo RECODE — незаконченный рекод той же генерации 1.21.4; он не является готовым продуктом и не
   является целевой версией.
-- Kuruma строится на **1.21.11** с новой чистой модульной архитектурой, идеальным качеством кода и
+- Strange Visuals строится на **1.21.11** с новой чистой модульной архитектурой, идеальным качеством кода и
   оптимизацией.
 
 **Reference hierarchy:** SOUP wins for the default first style/assets/base features; Holo RECODE wins
 for the unfinished style/HUD/main-menu architecture lessons; this document wins for the new
 architecture, module law, contracts, phases and acceptance. When SOUP and Holo conflict, SOUP wins
-for default visuals and defaults; Holo wins for architecture history only. Kuruma `1.21.11` is the
+for default visuals and defaults; Holo wins for architecture history only. Strange Visuals `1.21.11` is the
 target in all cases.
 
 **Repository, branches, full document list and reading order:** see **§0.0** below. Do not start
@@ -114,7 +114,7 @@ Read these before Phase 1 and again before the phase that touches the subsystem:
 | `Docs/ASSET_INVENTORY.md` | Phase 2/5 | Fonts, textures, sounds, shaders, provenance, normalisation. |
 | `Docs/PARITY_CONSTANTS.md` | Phase 5/6 | 2,346-line constant ledger; Theme 1/HUD exact numbers. Read the relevant sections fully before Theme 1/HUD Theme 1. |
 | `Docs/PARITY_MATRIX.md` | Phase 4/9 | 50-feature status matrix and INFRA items. |
-| `Docs/SHADER_INVENTORY.md` | Phase 2 | Soup shader inventory and Kuruma consolidation (K1/K2/K3/K5/K6/K7). |
+| `Docs/SHADER_INVENTORY.md` | Phase 2 | Soup shader inventory and Strange Visuals consolidation (K1/K2/K3/K5/K6/K7). |
 | `Docs/SESSION_BOOTSTRAP_PROMPT.md` | Phase 0 | Previous bootstrap prompt; context only. |
 | `Docs/ADR/0001-platform-and-toolchain.md` | Phase 0 | MC 1.21.11, Loader, Loom, Gradle, Java 21, Mojang mappings. |
 | `Docs/ADR/0002-render-pipeline-registration.md` | Phase 2 | Pipeline registration, GUI bridge, SDF pipeline. |
@@ -155,9 +155,9 @@ Read all 15 documents. They are the architecture/sterility history and the origi
 | Recode plans | `Docs/Recode_Progres/001__GUI_THEME_1_RECODE_PLAN.md`, `002__FEATURE_TRANSFER_REGISTRY.md`, `002__SHADER_REGISTRATION_PLAN.md` | Phase 4/5/6 |
 | Sterility | `Docs/000__STERILITY_AUDIT_BRIEF.md`, `002__CODE_STERILITY_AUDIT.md`, `003__SESSION_CODE_STERILITY_AUDIT_2026-03-08.md` | Phase 0 and continuously |
 
-**Hierarchy for legacy Holo material:** owner → Kuruma code/tests → SOUP → this document → Holo
+**Hierarchy for legacy Holo material:** owner → Strange Visuals code/tests → SOUP → this document → Holo
 docs. Holo `DONE`, `BLOCKED`, counters, module inventories and hex values are **not** statuses or
-constants for Kuruma. Known errors are listed in `Docs/HOLO_RECODE/REVIEW.md`; Theme 1/HUD numbers
+constants for Strange Visuals. Known errors are listed in `Docs/HOLO_RECODE/REVIEW.md`; Theme 1/HUD numbers
 must come from `Docs/HOLO_RECODE/004__GUI_HUD_REFERENCE.md` and SOUP `file:line`, never from the raw
 Holo tables.
 
@@ -201,7 +201,7 @@ not the new architecture and not the target Minecraft version.
 | Artifact | Path | Use |
 |---|---|---|
 | Soup goldens | `origin/limbo:tests/golden/soup-1.21.4/` | Reference captures for Theme 1/HUD Theme 1. |
-| Kuruma goldens | `origin/limbo:tests/golden/kuruma-1.21.11/` | Previous candidate captures; re-capture on the new build. |
+| Strange Visuals goldens | `origin/limbo:tests/golden/kuruma-1.21.11/` | Previous candidate captures; re-capture on the new build. |
 | Diff evidence | `origin/limbo:tests/diff/` (if present) | Previous diffs; not authoritative for the new build. |
 | Constant ledger | `origin/limbo:Docs/PARITY_CONSTANTS.md` | Full Theme 1/HUD constants; read the relevant sections fully. |
 | Asset inventory | `origin/limbo:Docs/ASSET_INVENTORY.md` | Provenance and normalisation rules. |
@@ -285,7 +285,7 @@ sufficient.
 
 ## 1. Mission and definition of done
 
-Build **Kuruma Visuals**, a modular Fabric client for Minecraft `1.21.11`, that:
+Build **Strange Visuals**, a modular Fabric client for Minecraft `1.21.11`, that:
 
 1. Reproduces the **first/default Soup Visuals 3.0.0-beta experience** at pixel level: the first
    GUI/main-menu style, the first HUD style, fonts, colours, spacing, animations, tooltips, particles
@@ -302,7 +302,7 @@ Build **Kuruma Visuals**, a modular Fabric client for Minecraft `1.21.11`, that:
    a vanilla fallback.
 4. Ships **50 features / 450 runtime settings**:
    - 49 genuine Soup features (28 client-side feature classes + 21 HUD-side feature classes);
-   - 1 Kuruma extension, `StyleSwitcher`, with 2 dynamic-select settings;
+   - 1 Strange Visuals extension, `StyleSwitcher`, with 2 dynamic-select settings;
    - all defaults, ranges, option lists and behaviours exactly as Appendix A.
 5. Keeps the **feature layer** that already exists in `origin/limbo` as behavioural reference and
    reuses the 71 byte-identical assets identified in `Docs/000__LEGACY_VS_CURRENT_BYTE_AUDIT.md`.
@@ -339,7 +339,7 @@ The repository contains three historical references. They are not equal.
 - **Holo RECODE** = an unfinished recode on the same 1.21.4 generation. It is useful for architecture
   history — style registry, HUD fallback, main menu, sterility lessons — but its empty themes, stubs
   and missing pieces are not a finished target.
-- **Kuruma** = the new `1.21.11` build. It must have ideal code quality and optimisation, a clean
+- **Strange Visuals** = the new `1.21.11` build. It must have ideal code quality and optimisation, a clean
   module law, real theme switching, a real main menu, and evidence for every claim.
 
 Additional references:
@@ -587,9 +587,9 @@ No split packages. No module publishes classes into another module's package.
 | `features-client` | 28 client-side features + `StyleSwitcher` (29 feature classes) | GUI/HUD theme layouts, core implementations, imports of other features |
 | `features-hud` | 21 HUD features, their settings, state and native fallback renderers | Theme-specific renderers; imports of theme modules |
 | `themes-gui-1` | Complete Soup-default GUI theme (Theme 1) | Core imports, feature imports, other theme imports |
-| `themes-gui-2` | Complete Kuruma-minimal GUI theme (Theme 2) | Core imports, feature imports, other theme imports |
+| `themes-gui-2` | Complete Strange Visuals-minimal GUI theme (Theme 2) | Core imports, feature imports, other theme imports |
 | `themes-hud-1` | Complete Soup-default HUD theme, 17 renderers | Core imports, feature imports, other theme imports |
-| `themes-hud-2` | Complete Kuruma-minimal HUD theme, 17 renderers | Core imports, feature imports, other theme imports |
+| `themes-hud-2` | Complete Strange Visuals-minimal HUD theme, 17 renderers | Core imports, feature imports, other theme imports |
 | `mainmenu` | Custom title screen, logo, background, buttons, loading screens, `MainMenuService` implementation | Core imports, hooks imports, theme imports |
 | `devtools` | Debug HTTP API, MCP, frame log, screenshots, debug commands, debug overlay | Anything shipped in release |
 
@@ -672,8 +672,8 @@ Provider classes:
 The legacy tree contained four empty theme modules. They are not a precedent. The new build ships
 exactly:
 
-- **2 GUI themes:** Theme 1 (Soup default) and Theme 2 (Kuruma minimal), both complete.
-- **2 HUD themes:** Theme 1 (Soup default) and Theme 2 (Kuruma minimal), both complete.
+- **2 GUI themes:** Theme 1 (Soup default) and Theme 2 (Strange Visuals minimal), both complete.
+- **2 HUD themes:** Theme 1 (Soup default) and Theme 2 (Strange Visuals minimal), both complete.
 
 Do not create `themes-gui-3`, `themes-hud-3`, `features-part-3/4` or any module that registers an
 empty provider. The architecture supports adding another theme later; the initial build does not
@@ -1565,7 +1565,7 @@ Theme 1 and Theme 2 implement `MenuStateCarrier`. `tab` values: `features`, `hom
 ## 10. GUI Theme 1 — Soup default, exact specification
 
 Theme 1 is the **only Soup-parity GUI theme**. Its default rendering must be pixel-identical to
-genuine Soup Visuals 3.0.0-beta at the tested resolutions and GUI scales. Themes 2 is a Kuruma
+genuine Soup Visuals 3.0.0-beta at the tested resolutions and GUI scales. Themes 2 is a Strange Visuals
 alternative and is not a Soup-parity target.
 
 ### 10.1 Identity and registration
@@ -1902,9 +1902,9 @@ the tooltip or picker.
 
 ---
 
-## 11. GUI Theme 2 — Kuruma Minimal, exact specification
+## 11. GUI Theme 2 — Strange Visuals Minimal, exact specification
 
-Theme 2 is a **complete Kuruma-native alternative**, not a Soup-parity target. It must be fully
+Theme 2 is a **complete Strange Visuals-native alternative**, not a Soup-parity target. It must be fully
 functional: every feature, setting, page and control reachable. It must never affect Theme 1.
 
 ### 11.1 Identity and geometry
@@ -2207,9 +2207,9 @@ HUD Theme 1 acceptance:
 - Positions, drag/snap, scale, z-order and vanilla suppression match.
 - Frame time within noise of the `limbo` HUD implementation; no per-frame allocations.
 
-### 12.4 HUD Theme 2 — Kuruma Minimal
+### 12.4 HUD Theme 2 — Strange Visuals Minimal
 
-Theme 2 is a complete Kuruma-native alternative. It must implement all 17 surfaces with a coherent
+Theme 2 is a complete Strange Visuals-native alternative. It must implement all 17 surfaces with a coherent
 minimal language; it must not leave elements native.
 
 | Token | Value |
@@ -2370,7 +2370,7 @@ Core behavior:
 - Five buttons, stacked vertically:
   1. Singleplayer -> `SelectWorldScreen(this)`
   2. Multiplayer -> `MultiplayerScreen(this)`
-  3. Kuruma Menu -> `MenuService.openMenu()`; if unavailable -> `OptionsScreen(this, client.options)`
+  3. Strange Visuals Menu -> `MenuService.openMenu()`; if unavailable -> `OptionsScreen(this, client.options)`
   4. Options -> `OptionsScreen(this, client.options)`
   5. Quit -> `client.scheduleStop()`
 - Button width `min(200, max(160, screenWidth / 4))`; height 24; spacing 6.
@@ -2498,7 +2498,7 @@ One-shot WARN for each fallback reason. No crash, no blank screen.
 ```
 
 - Both persist.
-- Both have UI controls in the Kuruma menu (Theme 1/2 Home or a Main Menu section).
+- Both have UI controls in the Strange Visuals menu (Theme 1/2 Home or a Main Menu section).
 - Defaults: true/true.
 - If the module is absent, the keys are preserved but unused.
 - No field is hardcoded true in code; the default comes from config/schema.
@@ -2506,7 +2506,7 @@ One-shot WARN for each fallback reason. No crash, no blank screen.
 ### 14.7 Main menu acceptance
 
 - Clean launch shows the custom menu with sound off.
-- All five buttons work; Kuruma Menu opens the active GUI theme.
+- All five buttons work; Strange Visuals Menu opens the active GUI theme.
 - ESC does not close.
 - Toggle off + restart -> vanilla title screen.
 - Toggle loading screen off -> vanilla splash/connect/terrain.
@@ -2527,7 +2527,7 @@ One-shot WARN for each fallback reason. No crash, no blank screen.
 | **Total** | **50** | **450** |
 
 The 49 Soup features are exactly the current `limbo` feature set. `StyleSwitcher` (F004) is the
-Kuruma extension that restores the legacy style layer. The legacy registry counted the same
+Strange Visuals extension that restores the legacy style layer. The legacy registry counted the same
 50 features / 450 settings; the new build closes that record.
 
 ### 15.2 Feature list
@@ -2692,7 +2692,7 @@ Mixins must have `required: true`, `minVersion: "0.8.7"`, `compatibilityLevel: "
 - On press: if `KurumaRuntime` ready and no screen open, read `keybind.openmenu` and open the menu.
 - If the `keybind` feature or its setting is unavailable (feature module removed), use the default
   `GLFW_KEY_0`; the key must still open the menu.
-- Toggle behavior: pressing the key while the Kuruma menu is open closes it.
+- Toggle behavior: pressing the key while the Strange Visuals menu is open closes it.
 - Localise the keybind name/category in `en_us` and `ru_ru`.
 
 ### 16.4 HUD drag and editor
@@ -3066,7 +3066,7 @@ Required:
 | Item | Value |
 |---|---|
 | Reference | Soup Visuals 3.0.0-beta on 1.21.4, same scene |
-| Candidate | Kuruma on 1.21.11, same scene |
+| Candidate | Strange Visuals on 1.21.11, same scene |
 | Resolutions | 854×480, 1920×1080, 2560×1440, 3840×2160 |
 | GUI scales | 1, 2, 3 |
 | Languages | `en_us`, `ru_ru` |
@@ -3464,7 +3464,7 @@ Deliverables:
 Gate:
 
 - Custom menu appears with sound off.
-- Buttons work; Kuruma Menu opens active theme.
+- Buttons work; Strange Visuals Menu opens active theme.
 - Toggles persist; module removal -> vanilla.
 - No hardcoded strings.
 
@@ -3508,8 +3508,8 @@ Gate:
 
 - [ ] 50 features registered: 29 client + 21 HUD, including `style`.
 - [ ] 450 runtime settings; defaults/ranges/options match Appendix A.
-- [ ] 2 complete GUI themes: Theme 1 (Soup default) + Theme 2 (Kuruma minimal).
-- [ ] 2 complete HUD themes: Theme 1 (Soup default) + Theme 2 (Kuruma minimal).
+- [ ] 2 complete GUI themes: Theme 1 (Soup default) + Theme 2 (Strange Visuals minimal).
+- [ ] 2 complete HUD themes: Theme 1 (Soup default) + Theme 2 (Strange Visuals minimal).
 - [ ] `StyleSwitcher` visible in both GUI themes; live switching; persistence; invalid fallback.
 - [ ] Custom main menu + loading screens; toggle persistence; vanilla fallback.
 - [ ] All 17 HUD surfaces implemented in both HUD themes.
@@ -4533,7 +4533,7 @@ Where the legacy registry and the current 1.21.11 source disagreed, the new buil
 
 | Area | Legacy registry | 1.21.11 source / new contract | Resolution |
 |---|---|---|---|
-| F004 | `DONE`; display-name defaults | Absent in `limbo`; Soup has no StyleSwitcher | New Kuruma extension with `guistyle` / `hudstyle`, dynamic ids, `persist(false)` |
+| F004 | `DONE`; display-name defaults | Absent in `limbo`; Soup has no StyleSwitcher | New Strange Visuals extension with `guistyle` / `hudstyle`, dynamic ids, `persist(false)` |
 | Blocked features | 18 blocked | All 18 are implemented in `limbo` and marked `IN_PROGRESS` | Implement in the new build; re-audit parity |
 | F005 Theme | 11 settings, camelCase keys | 12 settings, keys `thememode/soft/colormode/clientcolor/fadespeed/...` | Follow source |
 | F010 HotBar | `Bars`, `showbinds=true`, `experiencebar=true` | `Default`, `showbinds=false`, `experiencebar=false` | Follow source |

@@ -61,7 +61,7 @@
 **Доказательство.** Нормализованное сравнение строк (без пробелов и комментариев, пустые и
 одиночные скобки отброшены) с `refs/_dento_ref/ddnt/src/main/resources/assets/minecraft/shaders/core/`:
 
-| Файл Kuruma | Эталон DENTO | Строк | Совпало |
+| Файл Strange Visuals | Эталон DENTO | Строк | Совпало |
 |---|---|---|---|
 | `system_glass.fsh` | `liquidglass.fsh` | 116 | 73 |
 | `system_face.fsh` | `texture.fsh` | 28 | 18 |
@@ -185,7 +185,7 @@ Rain доступен только через `RainLook` и `RainPaint`.
 в стиль не переносятся»).
 
 **Исправление.** Для каждой раскладки — свой набор значков: Rain — глифы `RainIcons`/`RainFont.ICON*`,
-Pulse — `FontFamily.PULSE_ICONS`, Linken — по решению владельца (собственный набор Kuruma, ADR-0076).
+Pulse — `FontFamily.PULSE_ICONS`, Linken — по решению владельца (собственный набор Strange Visuals, ADR-0076).
 Технически: интерфейс «значки элемента» в `HudKit`/общих рисовальщиках, реализация на раскладку;
 в `SurfaceLook.RAIN` — текст через `RainFont` (тогда F-10 частично закрывается сам). Альтернатива —
 свои рисовальщики этих элементов в раскладке (ADR-0026: «у каждого стиля должен быть свой

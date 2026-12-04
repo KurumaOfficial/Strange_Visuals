@@ -1,7 +1,7 @@
 # Полнота переноса референсов — 2026-11-24
 
 Поручение координатора (агент «completeness»): проверить по коду, что из каждого исходника-референса
-реально перенесено в Kuruma, и привести карточки в порядок.
+реально перенесено в Strange Visuals, и привести карточки в порядок.
 
 **Состояние, на котором проводилась сверка:** ветка `main` на коммите `7b089577`
 («Rain HUD: armor, coordinates and notifications (ADR-0084)»), снимок референсов `bac5fd7b`
@@ -17,15 +17,15 @@
    DENTO, `managers/system/ModuleManager` Linken, `features/modules/ModuleRegistry` Pulse,
    `module/ModuleCatalog` Rain, классы `*Module` Mio с категорией `MioEnum1311`), элементы HUD,
    экраны и стили интерфейса.
-2. **Соответствие в Kuruma** — по коду `modules/**`: класс функции, её настройки (`settings()…`),
+2. **Соответствие в Strange Visuals** — по коду `modules/**`: класс функции, её настройки (`settings()…`),
    варианты (`enum Variant`) и режимы (`enum` под настройкой), раскладки GUI и HUD
    (`modules/gui-*`, `modules/hud-*`). Для SOUP идентификаторы настроек совпадают с ключами
    локализации SOUP, поэтому они сверены скриптом поштучно (все настройки и все значения выборов
    всех 49 модулей). Для остальных источников настройки и режимы сверены выборочно вручную по
    каждой строке; в столбце «Чего нет» перечислено найденное.
-3. **Статусы.** «полностью» — у функции Kuruma есть все настройки и режимы источника (сознательно
+3. **Статусы.** «полностью» — у функции Strange Visuals есть все настройки и режимы источника (сознательно
    не перенесённые мёртвые настройки эталона отмечены); «частично» — часть поведения источника
-   реализована, недостающее перечислено; «нет» — поведения этого источника в Kuruma нет (в столбце
+   реализована, недостающее перечислено; «нет» — поведения этого источника в Strange Visuals нет (в столбце
    «База» указана общая функция, куда его следует добавить по правилу «не дублировать»);
    «вне объёма» — чит, автоматизация, раскрытие скрытого, служебное или решение владельца.
 4. «Полностью» означает наличие кода. Игровая и попиксельная сверка — отдельные записи в карточках
@@ -92,7 +92,7 @@
    CustomSky, Pulse WorldCustomizer (шейдер неба, цветокоррекция). База — `FW/SkyColorFeature`,
    `FV/ScreenFiltersFeature`.
 6. **Масштаб элементов HUD** — у Pulse настройка «Масштаб» есть у Cooldowns, Hotkeys, Inventory,
-   Potions; в Kuruma масштаба отдельного элемента нет (есть только у `consumable` и `targethud`).
+   Potions; в Strange Visuals масштаба отдельного элемента нет (есть только у `consumable` и `targethud`).
    Общая настройка в `core/hud` закроет сразу несколько строк.
 7. **Новые элементы HUD**: Pulse HitCounter, LowHp, TotemBar; Linken DynamicIsland и KillStreak;
    Mio Graph/Metrics/LagOMeter/Direction/PlayerModel.
@@ -110,7 +110,7 @@
 `damagecolor` относятся к режиму `Text`, которого нет в списке выбора SOUP, то есть он недоступен
 и в эталоне).
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | AmbientParticles, Armor, AspectRatio, BlockHighLight, BossBars, Bright, ChinaHat, Consumable, CoolDowns, CrossHair, EndCrystal, FakePlayer, Fog, FriendsTargetRender, Gps, HandTweaks, HandsShader, HitBubbles, HitParticles, HitSounds, Hitboxes, HotBar, HotKeys, Icons, Inventory, ItemOverlay, JumpCircles, KeyBind, KillEffect, Language, Light, ModulesList, NameProtect, NoFire, Notifications, PlayerInfo, Potions, ScoreBoard, TabList, TargetHud, TargetRender, Theme, Time, TotemParticles, Trails, Trinket, Watermark | 47 | одноимённые `*Feature` в `FC/`, `FH/`, `FV/`, `FW/` (id = имя SOUP в нижнем регистре; `FC/NoRenderFeature` = `nofire`) | полностью | TabList: подсветку друзей ещё проверить на сервере с двумя игроками (B-HUD-TAB) |
 | TotemPop | 1 | `FH/TotemPopFeature` | частично | нет прозрачности всплывающего тотема (`alpha`): в 1.21.11 предмет рисуется без прозрачности (B-HUD-TOTEM) |
@@ -124,7 +124,7 @@
 Реестр `ru/strange/client/module/api/Manager` (1.6.0) — 60 модулей; Legacy GUI 1.21.8
 (`strangemap`) — подмножество из 26 модулей. Настройки сверены по каждому модулю.
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | TimeSet, AspectRation, NoRender, FullBright, CustomFog, ScreenFilters, ColorReducer, ContrastBooster, ItemPhysics, ModuleSounds, NameProtect, SmoothCamera | 12 | `FW/TimeFeature`, `FC/AspectRatioFeature`, `FC/NoRenderFeature`, `FW/BrightFeature`, `FW/FogFeature`, `FV/ScreenFiltersFeature`, `FW/ItemPhysicsFeature`, `FC/ModuleSoundsFeature`, `FC/NameProtectFeature`, `FC/SmoothCameraFeature` | полностью | «Скрывать в Tab» NameProtect в эталоне ничего не делает |
 | Optimization | 1 | `FC/OptimizationFeature` | полностью | «Target FX» в эталоне ничего не меняет (ADR-0024) |
@@ -149,10 +149,10 @@
 `clickgui/ModuleRegistry` — 15 объектов `ModuleInfo` (14 в `MODULES` и не попавший в список
 `Custom Screens`), элементы `hud/HudManager`, экраны `ui/*`.
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | Name Tags | 1 | `FV/NameTagsFeature` (`size`, `showhands`) | полностью | — |
-| Filters | 1 | `FV/ScreenFiltersFeature` | полностью | насыщенность Kuruma 0–2,2 (1,0), Strange 0–2,5 (1,2) — сознательно не менялась ради старых конфигов |
+| Filters | 1 | `FV/ScreenFiltersFeature` | полностью | насыщенность Strange Visuals 0–2,2 (1,0), эталона Strange 0–2,5 (1,2) — сознательно не менялась ради старых конфигов |
 | Config | 1 | профили конфига ядра | полностью | — |
 | ClickGUI | 1 | `modules/gui-strange-legacy`, `modules/gui-strange-beta`, `FC/ThemeFeature` (`betamenuclose`) | частично | нет «Corner Rounding», «Accent Colour» и переключателей окраски Watermark/Hotbar/Potions/Keybinds |
 | Better Animations | 1 | `FC/SmoothInterfaceFeature` (чат, таб, инвентарь, камера) | частично | нет пружины открытия и закрытия контейнера и свечения слота |
@@ -166,7 +166,7 @@
 | Cosmetics | 1 | меню паузы (ADR-0065) | нет | нет Crown (Halo, Orbit, Spires), Back (Kagune, Seraph, Tendrils), Aura (Shards, Embers, Runes) |
 | Target ESP | 1 | база `FV/TargetRenderFeature` | нет | нет стилей Orbit, Cubes, Sweep, «React To Hits», «Hold» |
 | Shaders | 1 | база `FW/SkyColorFeature` | нет | нет 11 процедурных небес (Veil…Corona), скорости, звёзд, дождя Fast/Quality |
-| GUI: Classic | 1 | по уточнению владельца есть в Kuruma | полностью | — |
+| GUI: Classic | 1 | по уточнению владельца есть в Strange Visuals | полностью | — |
 | GUI: Beta (`ClickGuiScreen` 496×271) | 1 | `modules/gui-strange-beta` (ADR-0069) | полностью | недостающие настройки ClickGUI — строкой выше |
 | HUD: новый (`HudSurface`) | 1 | `modules/hud-strange-legacy`, раскладка `strange_2` (ADR-0075) | полностью | медиа и 3D-текст — в Media Player |
 | HUD: Classic | 1 | раскладка `strange_classic` (ADR-0075) | полностью | — |
@@ -180,9 +180,9 @@
 обфусцированных классов), GUI `gui/`, HUD `hud/`. Сверка — `Docs/FEATURE_POOL/system.md`
 (ADR-0027…0068); по коду подтверждено наличие каждой функции и варианта `SYSTEM`.
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
-| AspectRatio, BlockOutline, ChatTweaks, CustomFog, CustomTime, FakePlayer, FullBright, HandTweaks, HitParticles, HitboxTweaks, Hud, JumpParticles, MCF, NoOverlay, Particles, Protest, Sounds, SwingAnimation, TabTweaks, TargetESP, Trails, ViewModel, AutoRespawn, CleanHud, ClickGui, CustomTheme, Cape, Parrot | 28 | варианты `SYSTEM` и группы System в `FC/AspectRatioFeature`, `FV/BlockHighlightFeature`, `FC/ChatHelperFeature`, `FW/FogFeature`, `FW/TimeFeature`, `FC/FakePlayerFeature`, `FW/BrightFeature`, `FC/HandTweaksFeature`, `FV/HandsShaderFeature`, `FV/HitParticlesFeature`, `FV/HitboxesFeature`, `FV/JumpCirclesFeature`, `FC/AddFriendFeature`, `FC/NoRenderFeature`, `FV/AmbientParticlesFeature`, `FC/NameProtectFeature`, `FC/ModuleSoundsFeature`, `FH/TabListFeature`, `FV/TargetRenderFeature`, `FV/TrailsFeature`, `FC/AutoRespawnFeature`, `FC/ThemeFeature`, `FV/KurumaCapeFeature`, `FV/ShoulderParrotFeature` | полностью | урезано по правилам: глубина, прямая видимость, 20 блоков; плащ — с текстурой Kuruma |
+| AspectRatio, BlockOutline, ChatTweaks, CustomFog, CustomTime, FakePlayer, FullBright, HandTweaks, HitParticles, HitboxTweaks, Hud, JumpParticles, MCF, NoOverlay, Particles, Protest, Sounds, SwingAnimation, TabTweaks, TargetESP, Trails, ViewModel, AutoRespawn, CleanHud, ClickGui, CustomTheme, Cape, Parrot | 28 | варианты `SYSTEM` и группы System в `FC/AspectRatioFeature`, `FV/BlockHighlightFeature`, `FC/ChatHelperFeature`, `FW/FogFeature`, `FW/TimeFeature`, `FC/FakePlayerFeature`, `FW/BrightFeature`, `FC/HandTweaksFeature`, `FV/HandsShaderFeature`, `FV/HitParticlesFeature`, `FV/HitboxesFeature`, `FV/JumpCirclesFeature`, `FC/AddFriendFeature`, `FC/NoRenderFeature`, `FV/AmbientParticlesFeature`, `FC/NameProtectFeature`, `FC/ModuleSoundsFeature`, `FH/TabListFeature`, `FV/TargetRenderFeature`, `FV/TrailsFeature`, `FC/AutoRespawnFeature`, `FC/ThemeFeature`, `FV/KurumaCapeFeature`, `FV/ShoulderParrotFeature` | полностью | урезано по правилам: глубина, прямая видимость, 20 блоков; плащ — с текстурой Strange Visuals |
 | Zoom, WorldTint, PlayerScaler, PearlParticles, ItemRadius, Waypoints, CamTweaks, NameTags, PlayerOutlines, PlayerESP, ItemESP, Trajectories, Translator | 13 | `FC/ZoomFeature`, `FV/WorldTintFeature`, `FV/PlayerScalerFeature`, `FV/PearlTrail`, `FV/ItemRadiusFeature`, `FW/GpsFeature`, `FC/CameraTweaksFeature`, `FV/NameTagsFeature`, `FV/PlayerOutlinesFeature`, `FV/PlayerMarkers`, `FV/DroppedItemsFeature`, `FV/TrajectoriesFeature`, `CORE/client/ChatTranslator` | полностью | то же урезание |
 | ItemScroller, Sprint | 2 | — | вне объёма | быстрое перемещение предметов; управление спринтом |
 | Бой (14), движение и пакеты (17), игрок (12), сквозь стены (5), Panic | 49 | — | вне объёма | чит-функции, перечень — `FEATURE_POOL/system.md` |
@@ -193,14 +193,14 @@
 ## Linken 2.0
 
 `managers/system/ModuleManager.addModules` — 89 модулей. Настройки каждого визуального модуля
-сверены с кодом Kuruma; подробности по перенесённым — `FEATURE_POOL/linken.md`.
+сверены с кодом Strange Visuals; подробности по перенесённым — `FEATURE_POOL/linken.md`.
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | AspectRatio, Zoom, SwingAnimation, SkyChanger, TimeChanger | 5 | режимы Linken в `FC/AspectRatioFeature`, `FC/ZoomFeature`, `FC/HandTweaksFeature`, `FW/SkyColorFeature`, `FW/TimeFeature` (пресеты и группа `glyphs`) | полностью | — |
 | BlockOverlay, HitColor, FortniteDamage, MotionBlur, NoRender | 5 | `FV/BlockHighlightFeature` (`LINKEN`), `FV/HitColorFeature`, `FV/DamageNumbersFeature`, `FV/ScreenFiltersFeature` (`motionblur`), `FC/NoRenderFeature` | полностью | у FortniteDamage один стиль `FORTNITE`; боссбар NoRender — в варианте System |
 | LowArmorNotify, PotionTracker, UseTracker, ChatHelper, DeathCoords | 5 | `FC/LowArmorNotifyFeature` (порог, интервал, один раз, пять слотов), `FC/PotionTrackerFeature`, `FC/UseTrackerFeature`, `FC/ChatHelperFeature` (`showtime`), `FC/AutoRespawnFeature` (`deathcoords`) | полностью | — |
-| SelfNametags, ShulkerTooltip, ItemHelper, CameraSettings, Fullbright | 5 | `FV/NameTagsFeature` (`showself`), `FV/ShulkerPreviewFeature` (`previewmode`), `modules/render/.../hud/HotbarHighlight`, `FC/CameraTweaksFeature` (`smoothtransition`), `FW/BrightFeature` | полностью | Fullbright Linken очищает световую карту; Kuruma даёт ту же светлую сцену ночным зрением/гаммой — кадр не сравнивался |
+| SelfNametags, ShulkerTooltip, ItemHelper, CameraSettings, Fullbright | 5 | `FV/NameTagsFeature` (`showself`), `FV/ShulkerPreviewFeature` (`previewmode`), `modules/render/.../hud/HotbarHighlight`, `FC/CameraTweaksFeature` (`smoothtransition`), `FW/BrightFeature` | полностью | Fullbright Linken очищает световую карту; Strange Visuals даёт ту же светлую сцену ночным зрением/гаммой — кадр не сравнивался |
 | ViewModel | 1 | `FC/HandTweaksFeature` (`linkenmainmodel`, `linkenoffmodel`, Punchy) | частично | нет полного рига Punchy с клипами использования и смены экипировки, `PunchyConfigScreen` |
 | HandSwap | 1 | `FC/HandTweaksFeature` (`swaphandkey`) | частично | нет уведомления о смене руки |
 | Freelook | 1 | `FC/FreeLookFeature` | частично | нет выбора «удержание / переключение» |
@@ -237,11 +237,11 @@
 
 ## Pulse Visuals 1.21.11 и набор Halloween
 
-`pulse/features/modules/ModuleRegistry` — 87 модулей. Вариантов Pulse в функциях Kuruma нет:
+`pulse/features/modules/ModuleRegistry` — 87 модулей. Вариантов Pulse в функциях Strange Visuals нет:
 перенесены раскладки GUI и HUD (ADR-0081, ADR-0082), `arrownametag`, `tnttimer` и наложение воды
 в `nofire`. Остальные строки сопоставлены с общими функциями по настройкам.
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | ArrowNametag, TNTTimer, NoFluid | 3 | `FV/ArrowNametagFeature`, `FV/TntTimerFeature`, `FC/NoRenderFeature` (`wateroverlay`) | полностью | NoFluid: снятие подводного тумана сознательно не взято (открывает дальний обзор) |
 | AspectRatio, FullBright, ItemPhysic, MotionBlur, SelfNametag, Crosshair, BodyGlow, ChinaHat, HitColor | 9 | `FC/AspectRatioFeature`, `FW/BrightFeature`, `FW/ItemPhysicsFeature`, `FV/ScreenFiltersFeature`, `FV/NameTagsFeature`, `FH/CrossHairFeature` (Lines), `FV/PlayerOutlinesFeature`, `FV/ChinaHatFeature` (Strange), `FV/HitColorFeature` | полностью | по настройкам; вид Pulse не сверен кадрами |
@@ -290,10 +290,10 @@
 
 ## Rain Visuals
 
-`module/ModuleCatalog` — 79 модулей. Вариантов Rain в функциях Kuruma нет: перенесены раскладки
+`module/ModuleCatalog` — 79 модулей. Вариантов Rain в функциях Strange Visuals нет: перенесены раскладки
 GUI и HUD (ADR-0083, ADR-0084). Остальные строки сопоставлены с общими функциями по настройкам.
 
-| Элементы | Кол-во | Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | CoordinatesHUD, ItemCooldowns, Keybinds, Notify, PotionEffects, TargetHUD, Watermark | 7 | раскладка `rain` в `modules/hud-soup` (ADR-0084); `FH/PlayerInfoFeature`, `FH/CooldownsFeature`, `FH/HotKeysFeature`, `FH/NotificationsFeature`, `FH/PotionsFeature`, `FH/TargetHudFeature`, `FH/WatermarkFeature` | полностью | — |
 | AspectRatio, Fullbright, ItemPhysic, ColorSaturation, CustomFog, BlockOverlay, BodyGlow, ThirdName | 8 | `FC/AspectRatioFeature`, `FW/BrightFeature`, `FW/ItemPhysicsFeature`, `FV/ScreenFiltersFeature`, `FW/FogFeature`, `FV/BlockHighlightFeature` (System: переход, заливка, толщина), `FV/PlayerOutlinesFeature`, `FV/NameTagsFeature` (`showself`) | полностью | по настройкам; вид Rain не сверен кадрами |
@@ -333,9 +333,9 @@ GUI и HUD (ADR-0083, ADR-0084). Остальные строки сопоста�
 
 201 класс `*Module` (без базового `Module`). Исходник восстановлен декомпиляцией: имена настроек
 скрыты (`recoveredText$N`), поэтому сверка возможна только по назначению модуля.
-**В Kuruma не перенесено ничего:** нет стиля GUI и HUD Mio и ни одного варианта Mio в функциях.
+**В Strange Visuals не перенесено ничего:** нет стиля GUI и HUD Mio и ни одного варианта Mio в функциях.
 
-| Элементы | Кол-во | База в Kuruma | Статус | Чего нет / причина |
+| Элементы | Кол-во | База в Strange Visuals | Статус | Чего нет / причина |
 |---|---:|---|---|---|
 | RENDER: Ambience, Animations, Blur, Borders, BreakHighlight, Crosshair, FreeLook, Glint, Highlight, Hitmarker, NameTags, NoBob, NoRender, Particles, Shader, Skybox, Tooltips, Trails, Trajectories, ViewModel, Waypoints, Zoom | 22 | `time`/`fog`, `handtweaks`, `theme` (размытие), `blockhighlight`, `crosshair`, `freelook`, `nametags`, `nofire`, `ambientparticles`, `handsshader`, `skycolor`, `shulkerpreview`, `trails`, `trajectories`, `gps`, `zoom`; Glint, Borders, BreakHighlight — новые | нет | Highlight и Shader перед переносом проверить на показ сквозь стены |
 | CLIENT: Colors, Fonts, HUD, Notifications, Settings, UI | 6 | — | нет | стиль GUI Mio (`UIModule`, `ColorsModule`, `FontsModule`) и HUD Mio (`HUDModule`), выбор шрифта |

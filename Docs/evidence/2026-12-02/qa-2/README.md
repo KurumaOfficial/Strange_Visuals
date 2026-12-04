@@ -2,7 +2,7 @@
 
 Клиент Fabric 1.21.11 из ветки `agent/qa-2`, экран 1920×1080 (кадры сжаты до 1600 по ширине, JPEG), программный GL
 (1–3 кадра/с), мир «New World», дисплей 149. Запусков было несколько по ≤300 с; в каждом — один набор конфигурации
-(стиль GUI, раскладка HUD, стартовые экраны, функции) и сценарий заранее. В журналах запусков нет исключений Kuruma, ошибок
+(стиль GUI, раскладка HUD, стартовые экраны, функции) и сценарий заранее. В журналах запусков нет исключений Strange Visuals, ошибок
 шейдеров и миксинов (из ошибок — окружение: OpenAL, Realms). Меню снимались после анимации открытия (9 с после `0`,
 3 с после каждого клика). Порядок стилей в меню (Ctrl+→) выровнен ADR-0303: style1, 2, 2_new, 3, 4, 5, 5_panel, 6, 7, 9.
 
@@ -45,8 +45,8 @@
 | --- | --- | --- |
 | style2 | [кадр](pause-start-style2.jpg) — ванильная + косметика (по замыслу: у эталона нет паузы) | [кадр](title-start-style2.jpg) — Strange Legacy, приветствие, 4 кнопки |
 | style5 | [кадр](pause-start-style5.jpg) — своя «Menu» | не снят |
-| style6 | [кадр](pause-start-style6.jpg) — своя, тёмное стекло | [кадр](title-start-style6.jpg) — Kuruma, тёмный фон, 4 кнопки |
-| style7 | [кадр](pause-start-style7.jpg) — ванильная (по замыслу) | [кадр](title-start-style7.jpg) — тот же экран Kuruma, что у style6 |
+| style6 | [кадр](pause-start-style6.jpg) — своя, тёмное стекло | [кадр](title-start-style6.jpg) — Strange Visuals, тёмный фон, 4 кнопки |
+| style7 | [кадр](pause-start-style7.jpg) — ванильная (по замыслу) | [кадр](title-start-style7.jpg) — тот же экран Strange Visuals, что у style6 |
 | style8 | [кадр](pause-start-style8.jpg) — ванильная без «Feedback»/«Report Bugs» (по замыслу, ADR-0289) | не снят |
 
 ## Kill Effect (вариант «Pulse») и Trajectories

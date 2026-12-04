@@ -1,7 +1,7 @@
-# Kuruma Visuals
+# Strange Visuals
 
 Fabric-клиент для Minecraft `1.21.11` (Java 21, Mojang mappings). Модульная архитектура: каждый
-модуль — отдельный Fabric-мод, все вместе упаковываются в один `kuruma-<version>.jar`.
+модуль — отдельный Fabric-мод, все вместе упаковываются в один `Strange-<version>.jar`.
 
 Реализация пишется с нуля. Код из SOUP, Holo RECODE и предыдущей попытки на 1.21.11 сюда не
 переносится: они служат только референсом поведения и визуала.
@@ -21,6 +21,17 @@ Fabric-клиент для Minecraft `1.21.11` (Java 21, Mojang mappings). Мо�
 
 Состав модулей задаёт один файл — [`modules.json`](modules.json). Какие модули появятся дальше и
 как добавить свой пакет функций или стиль — в [`Docs/001__ARCHITECTURE.md`](Docs/001__ARCHITECTURE.md).
+
+## Название продукта и имя сборки
+
+Продукт называется **Strange Visuals** ([ADR-0459](Docs/ADR/0459-product-name-strange-visuals.md)); «Strange», «Strange Legacy», «Strange Beta» и «Strange 2.0» в документах без слова «Visuals» — это эталоны. В коде продукт называется Kuruma: id мода `kuruma`, пакеты `dev.kuruma`, ключи и ресурсы не меняются.
+
+Сборка по умолчанию выходит как `build/libs/Strange-0.1.0.jar`, а в списке модов бандл называется «Strange Visuals», модули — «Strange Visuals Core», «Strange Visuals GUI: Style 7» и т. д. Имя задаёт свойство `product_name` (`gradle.properties` или `-Pproduct_name=…`); имя файла — первое слово имени, его можно задать отдельно свойством `product_jar`:
+
+```powershell
+.\gradlew.bat build                                                  # Strange-0.1.0.jar, «Strange Visuals»
+.\gradlew.bat build -Pproduct_name="Kuruma Visuals" -Pproduct_jar=kuruma   # kuruma-0.1.0.jar, «Kuruma Visuals»
+```
 
 ## Название клиента
 
@@ -48,7 +59,7 @@ Fabric-клиент для Minecraft `1.21.11` (Java 21, Mojang mappings). Мо�
 .\gradlew.bat bundleJar -Pmodules=api,core   # бандл из выбранных модулей
 ```
 
-Результат — `build/libs/kuruma-0.1.0.jar`. Предупреждения компилятора считаются ошибками.
+Результат — `build/libs/Strange-0.1.0.jar`. Предупреждения компилятора считаются ошибками.
 
 ## Сборка с ограниченным набором стилей
 
@@ -68,7 +79,7 @@ Fabric-клиент для Minecraft `1.21.11` (Java 21, Mojang mappings). Мо�
   Первый стиль списка — стиль по умолчанию.
 - Модули стилей, ни один из которых не разрешён, в jar не попадают. Если модуль несёт несколько раскладок (`hud-style1` — стили 1, 5, 6, 7, 9),
   он остаётся, а лишние раскладки не регистрируются в рантайме.
-- Опечатка в номере стиля — ошибка сборки со списком известных номеров. Результат — обычный `build/libs/kuruma-0.1.0.jar`; в журнале запуска строка
+- Опечатка в номере стиля — ошибка сборки со списком известных номеров. Результат — обычный `build/libs/Strange-0.1.0.jar`; в журнале запуска строка
   `This build offers only these styles: …`.
 - Проверка: каждый `check` собирает ещё и образец (`verifyStyleSample`: только стиль 6) и убеждается, что в нём нет модулей, классов и ресурсов остальных стилей.
 - Честный предел: это ограничение сборки, а не защита от пользователя с декомпилятором (см. ADR-0366, раздел «Что это даёт и чего не даёт»).

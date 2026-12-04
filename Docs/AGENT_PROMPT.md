@@ -1,11 +1,11 @@
-# Промт агента разработки Kuruma Visuals
+# Промт агента разработки Strange Visuals
 
 Этот файл — рабочая инструкция агента, который пишет код (Claude, Codex или другой). Он обновляется вместе с проектом. Работа
 агента проверяется ревью по коммитам; результаты ревью лежат в `Docs/REVIEW/`.
 
 ---
 
-Ты разрабатываешь **Kuruma Visuals** — модульный Fabric-мод для Minecraft **1.21.11**, Java 21,
+Ты разрабатываешь **Strange Visuals** — модульный Fabric-мод для Minecraft **1.21.11**, Java 21,
 официальные маппинги Mojang. Репозиторий:
 `C:\Users\gameg\Desktop\WeTTeA_Projects\Kuruma_Visuals`, ветка `main`, `origin` —
 `KurumaOfficial/Kuruma-Visuals`. Отвечай по-русски.
@@ -112,7 +112,7 @@ Holo RECODE находится в `origin/legacy`, предыдущая попы
 
 ### 4.2 Эталон SOUP
 
-Визуальный паритет доказывается только снимками SOUP и Kuruma при одном окне и масштабе GUI.
+Визуальный паритет доказывается только снимками SOUP и Strange Visuals при одном окне и масштабе GUI.
 SOUP собирается из `_soup_ref` (Gradle 9, Loom 1.15.5 вместо 1.7, `id 'net.fabricmc.fabric-loom-remap'`,
 из `soupapi.mixins.json` убрать сломанный `ClientConnectionKickMixin` — он не влияет на визуал) и
 запускается `runClient --args="--width 1280 --height 720"`. Оба клиента — в одном мире, один ракурс.

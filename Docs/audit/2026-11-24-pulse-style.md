@@ -2,7 +2,7 @@
 
 Агент «pulse-style», ветка `agent/pulse-style`. Источник:
 `refs/_pulse_ref/PulseVisuals-1.21.11/` (код Yarn, имена обфусцированы: классы читаемые,
-поля и методы — одной буквой) и `refs/_pulse_ref/PulseVisuals_Halloween/`. Сторона Kuruma —
+поля и методы — одной буквой) и `refs/_pulse_ref/PulseVisuals_Halloween/`. Сторона Strange Visuals —
 `main` на 7b089577. Карточка источника — [FEATURE_POOL/pulse.md](../FEATURE_POOL/pulse.md),
 решения — [ADR-0081](../ADR/0081-pulse-dock-layout.md) (меню и дизайн) и
 [ADR-0082](../ADR/0082-pulse-hud-layout.md) (HUD).
@@ -11,40 +11,40 @@
 
 Сопоставление по коду: для каждого класса оформления Pulse выписаны константы размеров,
 цвета (`ClickGuiColors` и локальные `Color`), длительности и кривые анимаций (`Easings`),
-затем найден код Kuruma, который рисует то же самое. Кривые Pulse: `Easings.g/h/i` —
+затем найден код Strange Visuals, который рисует то же самое. Кривые Pulse: `Easings.g/h/i` —
 in/out/in-out quad, `j/k/l` — cubic, `m/n/o` — quart, `C` — out-expo, `F` — out-back; у
-Kuruma те же формулы в `render/menu/DockAnim` (сверено по коду).
+Strange Visuals те же формулы в `render/menu/DockAnim` (сверено по коду).
 
 Статусы:
 
 - **есть** — перенесено полностью, расхождений в коде не найдено (попиксельная сверка — только
   там, где она указана);
 - **частично** — перенесено, но найдено конкретное отличие (оно названо);
-- **нет** — в Kuruma нет;
+- **нет** — в Strange Visuals нет;
 - **вне объёма** — не переносится по правилам владельца (автоматизация, чужие серверы,
   скрытая информация) или это не оформление;
 - **зона функций** — визуал мировой функции; её ведут агенты «pulse-features» (доводка) и
   «port-pulse-mio» (новые), здесь только перечислено.
 
-Колонка «Где у Kuruma» даёт путь от `modules/`. `gui-pulse`, `hud-soup` и `_planned/*`
+Колонка «Где у Strange Visuals» даёт путь от `modules/`. `gui-pulse`, `hud-soup` и `_planned/*`
 сейчас переименовывает агент rename (Pulse → стиль 6), пути там поменяются.
 
 ## 2. Общие свойства рендера Pulse (касаются всего GUI и HUD)
 
-| № | Свойство Pulse | Где в Pulse | Kuruma | Статус |
+| № | Свойство Pulse | Где в Pulse | Strange Visuals | Статус |
 |---|---|---|---|---|
-| R1 | Весь GUI и HUD рисуется в собственной единице: 2 пикселя кадра на единицу, **независимо от масштаба GUI Minecraft** (`ScaleUtils.a(2.0)`, `Renderer2D.b(2,2)`); экран меню — `ширина/4 − 205,5`, то есть центр | `ClickGuiScreen.a(...)`, `PulseHudRenderer.a(...)`, `utils/render/ScaleUtils` | Меню: `DockMenuScreen.place()` — масштаб `min(1, вмещается)` в единицах GUI, то есть 1 единица = масштаб GUI пикселей; HUD — в единицах GUI | **частично**: совпадает только при масштабе GUI 2. При 3 и 4 у Kuruma всё в 1,5 и 2 раза крупнее; в маленьком окне Kuruma уменьшает меню, Pulse — нет. Нужно решение (ADR «Отступления» или перенос режима) |
+| R1 | Весь GUI и HUD рисуется в собственной единице: 2 пикселя кадра на единицу, **независимо от масштаба GUI Minecraft** (`ScaleUtils.a(2.0)`, `Renderer2D.b(2,2)`); экран меню — `ширина/4 − 205,5`, то есть центр | `ClickGuiScreen.a(...)`, `PulseHudRenderer.a(...)`, `utils/render/ScaleUtils` | Меню: `DockMenuScreen.place()` — масштаб `min(1, вмещается)` в единицах GUI, то есть 1 единица = масштаб GUI пикселей; HUD — в единицах GUI | **частично**: совпадает только при масштабе GUI 2. При 3 и 4 у Strange Visuals всё в 1,5 и 2 раза крупнее; в маленьком окне Strange Visuals уменьшает меню, Pulse — нет. Нужно решение (ADR «Отступления» или перенос режима) |
 | R2 | Текст «двумя цветами» (`FontRenderer.a(s, x, y, c1, c2, ms)`) на деле рисуется **одним средним цветом**: каналы `(c1 + c2) >>> 1` | `utils/render/font/FontRenderer` | `PulseCard.frame` рисует значок заголовка цветом `c1` = (115, 83, 255); ADR-0082 называет это «градиентом сверху вниз» | **частично**: верный цвет значков заголовков Hot Keys, Potions, Cooldowns — (92, 64, 214), а запись «Отступления» в ADR-0082 неверна (§9.1) |
 | R3 | Позиция текста округляется до 0,5 единицы (= целый пиксель кадра) по X и Y | `FontRenderer.a(MatrixStack, …)` | `Draw.text` прищёлкивает к пикселю только базовую линию по Y; X не округляется (кроме мест с `Math.round`) | **частично**: дробный X даёт размытую выборку атласа на части строк |
 | R4 | Размер шрифта задаётся в пикселях кадра: `Fonts.a[14]` = 7 единиц; полужирный `Fonts.b`, значки `Fonts.d` | `utils/render/Fonts` | `TEXT = 7`, `TITLE = 8` и т. д. — половина индекса | **есть** |
 | R5 | Курсор-«рука» (`GLFW_HAND_CURSOR`) над каждым интерактивным элементом: 42 класса вызывают `MouseUtil.g()`, в конце кадра курсор ставится рукой или стрелкой | `utils/input/MouseUtil.g/i/l` | Курсор не меняется нигде (`requestCursor` не используется) | **есть** с ADR-0105 (`DockMenuScreen`, `DockRow.points`) |
 | R6 | Гашение меню целиком через промежуточный слой `AlphaFramebuffer` + `blit.fsh` | `utils/render/AlphaFramebuffer` | Прозрачность каждого цвета (`FadingPaint`) | **частично**, записано в отступлениях ADR-0081 |
-| R7 | Звуков интерфейса в ClickGUI, HUD, меню у Pulse **нет** (ни одного `playSound` в `ui/*`, `hud/*`; `.wav` Pulse — только звуки ударов CustomSounds) | — | `DockMenuScreen.interfaceSound(...)` — общие звуки профиля интерфейса Kuruma | **есть** (у Pulse пусто; общий профиль звуков Kuruma — не отличие стиля) |
+| R7 | Звуков интерфейса в ClickGUI, HUD, меню у Pulse **нет** (ни одного `playSound` в `ui/*`, `hud/*`; `.wav` Pulse — только звуки ударов CustomSounds) | — | `DockMenuScreen.interfaceSound(...)` — общие звуки профиля интерфейса Strange Visuals | **есть** (у Pulse пусто; общий профиль звуков Strange Visuals — не отличие стиля) |
 | R8 | Кривые и длительности: наведение 0,15 с out-quad, выбор 0,2 с, док 0,3 с, смена страницы 0,35 с out-quart, гашение меню 0,2 с | все элементы | `DockAnim` — те же формулы и числа | **есть** |
 
 ## 3. ClickGUI: экран и общие элементы
 
-| Элемент Pulse | Что рисует, числа | Где у Kuruma | Статус |
+| Элемент Pulse | Что рисует, числа | Где у Strange Visuals | Статус |
 |---|---|---|---|
 | `ClickGuiScreen` | панель 411×243,5, радиус 9,5; затемнение `shadow.png` на весь экран; пять страниц со сдвигом 0,35 с out-quart на ½ экрана + 255,5; ←/→ листают | `render/menu/DockMenuScreen` | **частично**: страниц Pulse «Метки» и «События» нет, на их месте темы и редактор HUD (отступление ADR-0081, B-PULSE-PAGES); масштаб — R1 |
 | `GuiOverlay` | открытие/закрытие 0,2 с | `DockMenuScreen.fade` (out-expo 0,2) | **есть** (способ гашения — R6) |
@@ -60,12 +60,12 @@ Kuruma те же формулы в `render/menu/DockAnim` (сверено по �
 | `SettingsPanelElement`, `SettingsPanelManager`, `ModuleSettingsPanel` | окно 150 шириной, 30…100 высотой, радиус 9,5, стрелка `arrow_v` 6,5×10,5, несколько окон, стрелка вверх/вниз, закрытие соседних | `DockMenuScreen.Popover` | **есть** (окно рядом с доком сбоку — отступление ADR-0081) |
 | `OverlayElement` | общий слой всплывающих окон, затемнение 80/150, 0,15 с | `DockMenuScreen` (оверлей поверх) | **есть** |
 | `ColorPickerElement` | 84,5 шириной, поле 63,5×41,5, шкала 4, отступ 10,5 | `DockRows.Swatch` | **есть** |
-| `InputFieldElement` (общее поле ввода) | см. `SearchElement`, плюс режимы ввода (текст, число, ключ `XXXX-XXXX`, ник с дополнением серым (80,80,110)), placeholder (49,49,69), центрирование | `render/menu/TextEdit` (поиск и текстовые строки дока) | **есть** с ADR-0105; режимы «число», «ключ», дополнение ника — у Kuruma нет таких полей в доке |
+| `InputFieldElement` (общее поле ввода) | см. `SearchElement`, плюс режимы ввода (текст, число, ключ `XXXX-XXXX`, ник с дополнением серым (80,80,110)), placeholder (49,49,69), центрирование | `render/menu/TextEdit` (поиск и текстовые строки дока) | **есть** с ADR-0105; режимы «число», «ключ», дополнение ника — у Strange Visuals нет таких полей в доке |
 | Курсор-рука | R5 | `DockMenuScreen` | **есть** с ADR-0105 |
 
 ## 4. Виджеты настроек (`common/settings/*`)
 
-| Виджет Pulse | Числа Pulse | Kuruma (`render/menu/DockRows`) | Статус |
+| Виджет Pulse | Числа Pulse | Strange Visuals (`render/menu/DockRows`) | Статус |
 |---|---|---|---|
 | `SettingsContainer` | строки ложатся друг на друга на 2; отступы 3/5/10 | `DockRows` / `Popover` | **есть** |
 | `BooleanSettingElement` | 20 высотой, переключатель 18×10 | `Toggle` | **есть** |
@@ -78,7 +78,7 @@ Kuruma те же формулы в `render/menu/DockAnim` (сверено по �
 | `FolderSettingElement` | выбор файла из папки (свои звуки), 25 высотой | — (нет типа настройки «файл») | **нет**; нужен тип настройки в `api` — зона функций (`hitsounds`) |
 | `CommandListSettingElement` | список команд (автокоманды) | — | **вне объёма** (автоматизация чата/сервера) |
 | `RegionListSettingElement` | список регионов (хелперы серверов) | — | **вне объёма** |
-| `ItemColorSettingElement` | цвет предмета: предмет 14 + образец | `ItemThemesSetting` → кнопка, страница тем предметов | **частично**: у Pulse строка-образец прямо в окне, у Kuruma — переход на страницу (общая страница для всех раскладок) |
+| `ItemColorSettingElement` | цвет предмета: предмет 14 + образец | `ItemThemesSetting` → кнопка, страница тем предметов | **частично**: у Pulse строка-образец прямо в окне, у Strange Visuals — переход на страницу (общая страница для всех раскладок) |
 | `ItemIconRenderQueue` | отложенная отрисовка предметов поверх слоя | `Draw`/`GuiFrame` | **есть** по смыслу |
 
 ## 5. Страницы ClickGUI
@@ -97,19 +97,19 @@ Kuruma те же формулы в `render/menu/DockAnim` (сверено по �
 
 ### 5.3 Друзья (`menu/friends/*`)
 
-| Элемент | Числа | Kuruma | Статус |
+| Элемент | Числа | Strange Visuals | Статус |
 |---|---|---|---|
 | `FriendsMenu` | вкладки (друзья, облачные, группы, настройки) от 19, список от 48 | `render/menu/FriendsPage` — общая страница всех раскладок | **частично**: вид Pulse не перенесён |
 | `FriendsListPanel` | поле «Добавить…» с дополнением ника, строки 182,5×37 радиус 9,5, голова 24 | общий список | **нет** вида Pulse |
 | `FriendItemElement` | голова 24, имя, кнопки, 1000 мс | — | **нет** |
-| `GroupsPanel` | группы друзей, 8/9,5 | — | **нет** (групп у Kuruma нет — зона функций) |
+| `GroupsPanel` | группы друзей, 8/9,5 | — | **нет** (групп у Strange Visuals нет — зона функций) |
 | `FriendsSettingsPanel` | настройки друзей | — | **нет** |
 | `FriendProfileOverlay` | профиль 149×67 с фоном `friends_overlay_bg.png`, голова 40 | — | **нет** |
 | `CloudFriend*` | облачные друзья Pulse | — | **вне объёма** (сервер Pulse) |
 
 ### 5.4 Конфиги (`menu/configs/*`)
 
-| Элемент | Числа | Kuruma | Статус |
+| Элемент | Числа | Strange Visuals | Статус |
 |---|---|---|---|
 | `ConfigsMenu` | поиск 117,5×15, кнопки сохранения (значок шрифтом) | `render/menu/ProfilesPage` — общая страница | **частично**: вид Pulse не перенесён |
 | `ConfigItemElement` | строка 36,5, радиус 9,5, имя 11, дата 9, кнопки 19,5; переименование с полем ввода; 400 мс | — | **нет** вида |
@@ -125,7 +125,7 @@ Kuruma те же формулы в `render/menu/DockAnim` (сверено по �
 стрелка `kb_arrow.png`), поиск `KbTextInput`, гашение `KbGuiOverlay` 0,2 с out-quart, цвета
 `KbColors`.
 
-Kuruma: окно клавиши одной функции (`DockMenuScreen` key popover) — **есть**; экрана клавиатуры —
+Strange Visuals: окно клавиши одной функции (`DockMenuScreen` key popover) — **есть**; экрана клавиатуры —
 **нет**. Ассеты для него: `keybind/m1…m8.png`, `kb_arrow.png`, `vec_rad.png` (§14). Экран меняет
 только назначение клавиш функций (`KeyBindSetting`), действия-макросы `AddActionOverlay`
 (команды чата) — **вне объёма**.
@@ -136,11 +136,11 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 
 ## 8. Главное меню, пауза, выход, темы (`ui/menu/*`)
 
-| Элемент | Числа | Kuruma | Статус |
+| Элемент | Числа | Strange Visuals | Статус |
 |---|---|---|---|
 | `PulseMainMenuScreen` | кнопки 256×24 через 6, 32/24 значки, анимации 0,2/0,35/0,4; фон — тема | — (модулей вида `menu-style` нет) | **нет** |
 | `Theme`, `MenuTextures`, `ThemeOverlay` | шесть тем: blueberry, calma, cherry, christmas, fire, summer — GIF-фон + превью; окно выбора 251×158 | — | **нет** (нужен декодер GIF — `GifTexture`) |
-| `PulseGameMenuScreen` | меню паузы 306×150, кнопки 24, 32 | ESC Kuruma + `PauseCosmeticsWidget` | **нет** вида Pulse |
+| `PulseGameMenuScreen` | меню паузы 306×150, кнопки 24, 32 | ESC Strange Visuals + `PauseCosmeticsWidget` | **нет** вида Pulse |
 | `PulseConfirmExitScreen` | 150×24 кнопки | — | **нет** |
 | `PartyEscPanels`, `PauseMenuMods` | панели группы в ESC | — | **вне объёма** (сервер Pulse) |
 | `AltOverlay` | менеджер аккаунтов | — | **вне объёма** (аккаунты) |
@@ -153,11 +153,11 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 
 ### 9.1 Карточки (`hud/components/*`)
 
-| Компонент | Числа Pulse | Kuruma | Статус |
+| Компонент | Числа Pulse | Strange Visuals | Статус |
 |---|---|---|---|
 | `HotKeysComponent` | радиус 8, поля 8,5, шапка 24, значок U+E910 размером 11, имя 8 полужирным, линия 1 (20,20,28), строки 12 шагом 14 от 5, значок значения 13 радиус 6, ширина ≥ 82; 0,2 с out-quad | `hud-soup/PulseHotKeysRenderer`, `PulseCard` | **частично**: цвет значка шапки (R2) — должен быть (92,64,214), сейчас (115,83,255); масштаб элемента «Масштаб» (у Pulse своя настройка на каждый элемент) |
 | `PotionsComponent` | как выше, значок U+E91D, ширина ≥ 112, значок эффекта 8, имя через 2,5, разделитель вредных | `PulsePotionsRenderer` | **частично**: R2; настройка «Показывать донат-зелья» — данные чужого сервера, вне объёма |
-| `CooldownsComponent` | значок U+E906, ширина ≥ 100 (`K = 100`, `Math.max(100·масштаб, содержимое)`), предмет 10, полоса | `PulseCooldownsRenderer` | **частично**: R2; минимальная ширина у Kuruma 112 (ADR-0082 взял её у эффектов), у Pulse — 100 |
+| `CooldownsComponent` | значок U+E906, ширина ≥ 100 (`K = 100`, `Math.max(100·масштаб, содержимое)`), предмет 10, полоса | `PulseCooldownsRenderer` | **частично**: R2; минимальная ширина у Strange Visuals 112 (ADR-0082 взял её у эффектов), у Pulse — 100 |
 | `WatermarkComponent` + острова | пилюля радиусом 12 с полосой вокруг, текст 7; морфинг размера 0,3 с out-cubic; очередь островов | `PulseWatermarkRenderer` | **частично**: только остров по умолчанию (см. 9.2) |
 | `WatermarkSettingsPanel` | окно настроек водяного знака 150×30…120 в редакторе | — | **нет** (см. 9.3) |
 | `TargetHudComponent` | 130×42, радиус 8, голова 22 радиус 4, полоса здоровья (115,83,255)→(70,46,174) с подложкой (17,17,23,153)/(16,16,21,153), «HP / 20,0», свечение (76,46,212,52), красная вспышка удара (255,0,0,≤155) | `hud-soup/TargetHudRenderer` — общая карточка | **нет** вида Pulse |
@@ -172,7 +172,7 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 меняется за 0,3 с out-cubic, содержимое проявляется за 0,2 с и гаснет за 0,15 с; базовый класс
 `Island` — поля 8×4, радиус 12, жизнь 1000 мс, вход out-cubic 0,2, выход in-cubic 0,2.
 
-| Остров | Что показывает | Kuruma | Статус |
+| Остров | Что показывает | Strange Visuals | Статус |
 |---|---|---|---|
 | `DefaultIsland` | знак, имя, части через «/» (30/5/5) | `PulseWatermarkRenderer` | **есть** (знак клиента вместо знака Pulse — отступление) |
 | `ModuleToggleIsland` | включение/выключение функции: имя, переключатель 13×10 радиус 6,5, 9,5 | уведомления — отдельный элемент `NOTIFICATIONS` общим видом | **нет** вида Pulse |
@@ -182,7 +182,7 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 
 ### 9.3 Редактор HUD
 
-| Элемент | Числа | Kuruma | Статус |
+| Элемент | Числа | Strange Visuals | Статус |
 |---|---|---|---|
 | `DraggableManager`, `DraggableComponent` | перетаскивание, рамка 5, 0,15/0,2 с | `core/hud/HudHost` (общий), `SoupHudStyle.drawGuide` | **частично**: редактор общий для всех стилей; вид рамки Pulse не перенесён |
 | `snap/SnapEngine`, `SnapLine` | прилипание 6 к краям и центрам, линии | `HudHost.SNAP = 3` (общий) | **частично**: порог 3 против 6 — в `core`, не стиль |
@@ -190,19 +190,19 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 
 ### 9.4 Модули HUD без компонента
 
-| Модуль | Вид | Kuruma | Статус |
+| Модуль | Вид | Strange Visuals | Статус |
 |---|---|---|---|
 | `LowHpModule` | сердце 14 и подсветка краёв экрана, сердцебиение | — | **нет**, новая функция (port-pulse-mio) |
 | `HitCounterModule` | счётчик серии ударов 22/34 | — | **нет**, новая функция |
-| `TNTTimerModule` | таймер над ТНТ, 8/24 | `features-visuals/TntTimerFeature` | **есть** (ограничения видимости Kuruma) |
+| `TNTTimerModule` | таймер над ТНТ, 8/24 | `features-visuals/TntTimerFeature` | **есть** (ограничения видимости Strange Visuals) |
 | `TotemBarModule` | ряд тотемов 9×9 над хотбаром, `totem.png`/`totem_empty.png` | — | **нет**, новая функция |
 | `SaturationHudModule` | насыщение | `SaturationRenderer` (общий) | вид Pulse не задан отдельным компонентом — **есть** |
 | `EffectNotifyModule` | уведомление о конце эффекта через `NotificationIsland` | `potiontracker`/`notifications` | вид — см. 9.2 |
-| `ClientColorModule` | цвет клиента: режим, один/два цвета, циклы 4000/6000 мс | `theme` (Kuruma) | **частично** — зона функций |
+| `ClientColorModule` | цвет клиента: режим, один/два цвета, циклы 4000/6000 мс | `theme` (Strange Visuals) | **частично** — зона функций |
 
 ## 10. Косметика, эмоции, граффити, фразы
 
-| Что | Pulse | Kuruma | Статус |
+| Что | Pulse | Strange Visuals | Статус |
 |---|---|---|---|
 | Косметика GeckoLib/Bedrock | `features/cosmetic/*`: разбор geometry Bedrock (`GeoModelParser`), анимации, текстуры base64, плащи с кадрами; кэш `cache/bundle.json` (151 предмет) | `api/client/Cosmetics` (категории и предметы), `KurumaCapeFeature`, `ChinaHat` | **нет** движка моделей Bedrock |
 | Набор Halloween | 21 модель: крылья 5, питомцы 10, рюкзаки 3, шапки 3 (`model.json`: geometry 1.12, анимация 1.8, текстура, смещения, превью) + превью граффити | — | **нет**, ждёт движка моделей; ассеты разрешены с записью в NOTICES |
@@ -213,7 +213,7 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 
 ## 11. Рендер-инфраструктура GUI
 
-| Pulse | Kuruma | Статус |
+| Pulse | Strange Visuals | Статус |
 |---|---|---|
 | `Renderer2D` + `GlBackend` + `shape.frag/vert`: прямоугольник с радиусом и четырьмя цветами углов, контур, круг-свечение, текстура | `render/Draw`, шейдер фигур, `ShapeElement` | **есть** по смыслу; горизонтальный градиент четырьмя углами используется Pulse только в выборе цвета |
 | `FontRenderer`, `GlyphMap`: атлас из TTF, X и Y кратно 0,5 | `GlyphAtlas`, `Draw.text` | **частично** (R2, R3) |
@@ -261,18 +261,18 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 `TextureRegistry`, но ни один вызов его не рисует (проверено поиском по всем `*.java`):
 переносить нечего. «Не загружается» — файл не упомянут в коде вовсе.
 
-| Файл (`assets/pulse/…`, корень — `resources/…`) | Размер | Использование в Pulse и статус в Kuruma |
+| Файл (`assets/pulse/…`, корень — `resources/…`) | Размер | Использование в Pulse и статус в Strange Visuals |
 |---|---|---|
 | `resources/fabric.mod.json` | 2.4 КБ | Метаданные Pulse. Не переносится |
 | `resources/pulse.client.mixins.json` | 3.6 КБ | Миксины Pulse. Не переносится (код) |
 | `resources/pulse.mixins.json` | 0.2 КБ | То же |
-| `icon.png` | 16x16 | Значок мода (`fabric.mod.json`) и ключ `icon` в `TextureRegistry` без отрисовки. Не нужен: у Kuruma свой значок |
-| `backgrounds/blueberry.gif` | 220x124 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Kuruma нет (§8) |
-| `backgrounds/calma.gif` | 498x281 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Kuruma нет (§8) |
-| `backgrounds/cherry.gif` | 498x281 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Kuruma нет (§8) |
-| `backgrounds/christmas.gif` | 640x362 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Kuruma нет (§8) |
-| `backgrounds/fire.gif` | 220x122 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Kuruma нет (§8) |
-| `backgrounds/summer.gif` | 500x374 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Kuruma нет (§8) |
+| `icon.png` | 16x16 | Значок мода (`fabric.mod.json`) и ключ `icon` в `TextureRegistry` без отрисовки. Не нужен: у Strange Visuals свой значок |
+| `backgrounds/blueberry.gif` | 220x124 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Strange Visuals нет (§8) |
+| `backgrounds/calma.gif` | 498x281 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Strange Visuals нет (§8) |
+| `backgrounds/cherry.gif` | 498x281 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Strange Visuals нет (§8) |
+| `backgrounds/christmas.gif` | 640x362 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Strange Visuals нет (§8) |
+| `backgrounds/fire.gif` | 220x122 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Strange Visuals нет (§8) |
+| `backgrounds/summer.gif` | 500x374 gif | Фоны тем главного меню Pulse (`ui/menu/Theme`, анимированные GIF через `GifTexture`). **Нет**: главного меню Pulse в Strange Visuals нет (§8) |
 | `cache/bundle.json` | 7.0 МБ | Локальный кэш облачной косметики Pulse: 151 предмет (крылья, питомцы, шапки, рюкзаки, плащи) с моделями Bedrock/GeckoLib, анимациями и текстурами base64. **Нет** (§10) |
 | `cache/emote_bundle.json` | 2.3 МБ | Кэш эмоций (BOBJ-анимации, значки, музыка). **Нет** (§10) |
 | `cache/graffiti_bundle.json` | 10.3 МБ | Кэш граффити (WebP-декали). **Нет** (§10) |
@@ -284,17 +284,17 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 | `font/SFPRODISPLAYMEDIUM.OTF` | 327.6 КБ | Кодом Pulse не загружается. Не переносится |
 | `font/SFPRODISPLAYMEDIUM.ttf` | 423.1 КБ | Кодом Pulse не загружается. Не переносится |
 | `font/SFPRODISPLAYREGULAR.OTF` | 291.9 КБ | Кодом Pulse не загружается. Не переносится |
-| `font/SFPRODISPLAYREGULAR.ttf` | 403.9 КБ | `Fonts.a` — обычный текст всего GUI/HUD. **Перенесено** (`FontFamily.SF_PRO_REGULAR`); в Kuruma побайтно: `render/src/main/resources/assets/kuruma/fonts/sf_pro_display_regular.ttf` |
-| `font/SFProDisplay-Medium-test.ttf` | 4.3 МБ | `Fonts.b` — полужирный текст. **Перенесено** (`FontFamily.SF_PRO_MEDIUM`); в Kuruma побайтно: `render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` |
+| `font/SFPRODISPLAYREGULAR.ttf` | 403.9 КБ | `Fonts.a` — обычный текст всего GUI/HUD. **Перенесено** (`FontFamily.SF_PRO_REGULAR`); в Strange Visuals побайтно: `render/src/main/resources/assets/kuruma/fonts/sf_pro_display_regular.ttf` |
+| `font/SFProDisplay-Medium-test.ttf` | 4.3 МБ | `Fonts.b` — полужирный текст. **Перенесено** (`FontFamily.SF_PRO_MEDIUM`); в Strange Visuals побайтно: `render/src/main/resources/assets/kuruma/fonts/sf_pro_display_medium.ttf` |
 | `font/brands.ttf` | 205.0 КБ | Кодом Pulse не загружается. Не переносится |
 | `font/icons.ttf` | 1.1 МБ | `Fonts.c` загружается, но ни одного вызова отрисовки нет (мёртвый). Не переносится |
-| `font/pulse_icons.ttf` | 19.8 КБ | `Fonts.d` — все значки GUI/HUD. **Перенесено** (`FontFamily.PULSE_ICONS`, U+E900–E940); в Kuruma побайтно: `render/src/main/resources/assets/kuruma/fonts/pulse_icons.ttf` |
+| `font/pulse_icons.ttf` | 19.8 КБ | `Fonts.d` — все значки GUI/HUD. **Перенесено** (`FontFamily.PULSE_ICONS`, U+E900–E940); в Strange Visuals побайтно: `render/src/main/resources/assets/kuruma/fonts/pulse_icons.ttf` |
 | `font/pulseicon.ttf` | 1.3 КБ | Кодом Pulse не загружается. Не переносится |
 | `lang/en_us.json` | 0.1 КБ | Три строки ссылок (Telegram, магазин, поддержка) для меню. Не переносится: ссылки чужого проекта |
 | `lang/ru_ru.json` | 0.1 КБ | То же. Не переносится |
-| `shaders/bloom.frag` | 0.8 КБ | Шейдер GL-бэкенда Pulse (`GlBackend`, свечение). Своё: режим `MODE_GLOW` шейдера фигур Kuruma (ADR-0081). есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `shaders/blur.frag` | 0.7 КБ | Размытие GL-бэкенда. Своё: `Draw.blurred`/`RainBlur`. есть аналог Kuruma (свой код, попиксельно не сверен); у Pulse размытие в ClickGUI не включено — меню рисует только `shadow.png` |
-| `shaders/shape.frag` | 14.0 КБ | Основной шейдер фигур `GlBackend`. есть аналог Kuruma (свой код, попиксельно не сверен) (шейдер фигур Kuruma) |
+| `shaders/bloom.frag` | 0.8 КБ | Шейдер GL-бэкенда Pulse (`GlBackend`, свечение). Своё: режим `MODE_GLOW` шейдера фигур Strange Visuals (ADR-0081). есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `shaders/blur.frag` | 0.7 КБ | Размытие GL-бэкенда. Своё: `Draw.blurred`/`RainBlur`. есть аналог Strange Visuals (свой код, попиксельно не сверен); у Pulse размытие в ClickGUI не включено — меню рисует только `shadow.png` |
+| `shaders/shape.frag` | 14.0 КБ | Основной шейдер фигур `GlBackend`. есть аналог Strange Visuals (свой код, попиксельно не сверен) (шейдер фигур Strange Visuals) |
 | `shaders/shape.vert` | 2.0 КБ | То же |
 | `shaders/shape_compat.vert` | 1.8 КБ | То же (совместимость) |
 | `shaders/core/block_cobweb.fsh` | 1.6 КБ | Мировые наложения BlockOverlay/JumpCircles (космос, паутина, плазма, звёзды) — зона функций (§12) |
@@ -320,19 +320,19 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 | `shaders/core/player_ping_ring.fsh` | 1.4 КБ | Пинг игрока (метка в мире) — зона функций (§12) |
 | `shaders/core/skybox.fsh` | 40.0 КБ | Небо Atmosphere/WorldCustomizer — зона функций (§12) |
 | `shaders/core/skybox.vsh` | 0.3 КБ | Небо Atmosphere/WorldCustomizer — зона функций (§12) |
-| `shaders/fragment/blit.fsh` | 0.1 КБ | Копирование слоя `AlphaFramebuffer`. Своё не нужно: Kuruma гасит цвета (отступление ADR-0081) |
+| `shaders/fragment/blit.fsh` | 0.1 КБ | Копирование слоя `AlphaFramebuffer`. Своё не нужно: Strange Visuals гасит цвета (отступление ADR-0081) |
 | `shaders/fragment/block_cobweb.fsh` | 1.6 КБ | То же, что `core/block_*` для старого бэкенда — зона функций |
 | `shaders/fragment/block_nebula.fsh` | 2.0 КБ | То же, что `core/block_*` для старого бэкенда — зона функций |
 | `shaders/fragment/block_plasma.fsh` | 2.2 КБ | То же, что `core/block_*` для старого бэкенда — зона функций |
 | `shaders/fragment/block_starfield.fsh` | 3.8 КБ | То же, что `core/block_*` для старого бэкенда — зона функций |
-| `shaders/fragment/color_picker.fsh` | 0.8 КБ | Поле насыщенности/яркости выбора цвета. Своё: `DockRows.Swatch` рисует градиентами. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `shaders/fragment/drop_shadow.fsh` | 0.6 КБ | Тень прямоугольника (`Renderer2D`). Своё: `Draw.shadow`/`outerShadow`. есть аналог Kuruma (свой код, попиксельно не сверен) |
+| `shaders/fragment/color_picker.fsh` | 0.8 КБ | Поле насыщенности/яркости выбора цвета. Своё: `DockRows.Swatch` рисует градиентами. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `shaders/fragment/drop_shadow.fsh` | 0.6 КБ | Тень прямоугольника (`Renderer2D`). Своё: `Draw.shadow`/`outerShadow`. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
 | `shaders/fragment/emote_wheel.fsh` | 3.6 КБ | Колесо эмоций и фраз. **Нет** (§10) |
-| `shaders/fragment/gradient.fsh` | 1.2 КБ | Градиент с четырьмя углами. Своё: `Draw.gradientRect`. есть аналог Kuruma (свой код, попиксельно не сверен) |
+| `shaders/fragment/gradient.fsh` | 1.2 КБ | Градиент с четырьмя углами. Своё: `Draw.gradientRect`. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
 | `shaders/fragment/hand_shader.fsh` | 12.8 КБ | CustomHand — зона функций (§12) |
 | `shaders/fragment/hand_trail.fsh` | 2.4 КБ | CustomHand — зона функций (§12) |
 | `shaders/fragment/hand_trail_accumulate.fsh` | 0.8 КБ | CustomHand — зона функций (§12) |
-| `shaders/fragment/hue_bar.fsh` | 0.8 КБ | Радужная шкала выбора цвета. есть аналог Kuruma (свой код, попиксельно не сверен) (`DockRows.Swatch`) |
+| `shaders/fragment/hue_bar.fsh` | 0.8 КБ | Радужная шкала выбора цвета. есть аналог Strange Visuals (свой код, попиксельно не сверен) (`DockRows.Swatch`) |
 | `shaders/fragment/kill_impact.fsh` | 1.6 КБ | KillEffect (в т.ч. inferno, spirit, vortex) — зона функций (§12) |
 | `shaders/fragment/kill_inferno.fsh` | 2.4 КБ | KillEffect (в т.ч. inferno, spirit, vortex) — зона функций (§12) |
 | `shaders/fragment/kill_lightning.fsh` | 1.8 КБ | KillEffect (в т.ч. inferno, spirit, vortex) — зона функций (§12) |
@@ -340,9 +340,9 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 | `shaders/fragment/kill_spirit.fsh` | 2.7 КБ | KillEffect (в т.ч. inferno, spirit, vortex) — зона функций (§12) |
 | `shaders/fragment/kill_vortex.fsh` | 2.0 КБ | KillEffect (в т.ч. inferno, spirit, vortex) — зона функций (§12) |
 | `shaders/fragment/player_ping_ring.fsh` | 1.4 КБ | Пинг — зона функций |
-| `shaders/fragment/rect_glow.fsh` | 0.9 КБ | Свечение прямоугольника. есть аналог Kuruma (свой код, попиксельно не сверен) (`MODE_GLOW`, `Draw.glow`) |
-| `shaders/fragment/round_rect.fsh` | 0.5 КБ | Скруглённый прямоугольник SDF. есть аналог Kuruma (свой код, попиксельно не сверен) (шейдер фигур) |
-| `shaders/fragment/round_rect_outline.fsh` | 0.7 КБ | Контур. есть аналог Kuruma (свой код, попиксельно не сверен) (`Draw.outline`) |
+| `shaders/fragment/rect_glow.fsh` | 0.9 КБ | Свечение прямоугольника. есть аналог Strange Visuals (свой код, попиксельно не сверен) (`MODE_GLOW`, `Draw.glow`) |
+| `shaders/fragment/round_rect.fsh` | 0.5 КБ | Скруглённый прямоугольник SDF. есть аналог Strange Visuals (свой код, попиксельно не сверен) (шейдер фигур) |
+| `shaders/fragment/round_rect_outline.fsh` | 0.7 КБ | Контур. есть аналог Strange Visuals (свой код, попиксельно не сверен) (`Draw.outline`) |
 | `shaders/fragment/round_texture.fsh` | 0.7 КБ | Текстура со скруглением (головы, обложки). Своё: `Draw.face`/скруглённые спрайты — **частично** (скруглённой произвольной текстуры для обложки трека нет, §9.2) |
 | `shaders/post/bh_bloom_blur_h.fsh` | 0.7 КБ | Свечение «чёрной дыры» KillEffect — зона функций |
 | `shaders/post/bh_bloom_blur_v.fsh` | 0.6 КБ | Свечение «чёрной дыры» KillEffect — зона функций |
@@ -356,11 +356,11 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 | `shaders/post/jfa_rings.fsh` | 2.3 КБ | Кольца TargetESP (jump flood) — зона функций |
 | `shaders/post/jfa_step.fsh` | 1.2 КБ | Кольца TargetESP (jump flood) — зона функций |
 | `shaders/post/jump_shockwave.fsh` | 3.3 КБ | Ударная волна прыжка — зона функций |
-| `shaders/post/motion_blur.fsh` | 2.0 КБ | MotionBlur — зона функций (в Kuruma есть `ScreenMotionBlur`) |
+| `shaders/post/motion_blur.fsh` | 2.0 КБ | MotionBlur — зона функций (в Strange Visuals есть `ScreenMotionBlur`) |
 | `shaders/post/skybox.fsh` | 30.6 КБ | Небо — зона функций |
 | `shaders/post/world_color_grading.fsh` | 0.7 КБ | Цветокоррекция мира — зона функций (`WorldTint`) |
 | `shaders/vertex/passthrough.vsh` | 0.2 КБ | Служебный |
-| `sounds/bell.wav` | 149.8 КБ | Звук удара CustomSounds «Bell». Зона функции `hitsounds` (у Kuruma свой `bell.ogg` из SOUP — другой файл). Не перенесено |
+| `sounds/bell.wav` | 149.8 КБ | Звук удара CustomSounds «Bell». Зона функции `hitsounds` (у Strange Visuals свой `bell.ogg` из SOUP — другой файл). Не перенесено |
 | `sounds/bonk.wav` | 77.3 КБ | CustomSounds «Bonk». Зона `hitsounds`. Не перенесено |
 | `sounds/bubble.wav` | 44.3 КБ | CustomSounds «Bubble». Зона `hitsounds`. Не перенесено |
 | `sounds/hit1.wav` | 121.6 КБ | CustomSounds «Hit1». Зона `hitsounds`. Не перенесено |
@@ -373,7 +373,7 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 | `sounds/pop.wav` | 74.8 КБ | CustomSounds «Pop». Зона `hitsounds`. Не перенесено |
 | `sounds/uwu.wav` | 105.3 КБ | CustomSounds «UwU». Зона `hitsounds`. Не перенесено |
 | `textures/arrow.png` | 18x24 | Ключ `arrow` в `TextureRegistry`, отрисовки нет. Не переносится |
-| `textures/bloom.png` | 1000x1000 | Мировые billboard-свечения `RenderUtils` — зона функций. Тот же файл побайтно уже лежит в Kuruma как ассет Strange (совпадение источника) |
+| `textures/bloom.png` | 1000x1000 | Мировые billboard-свечения `RenderUtils` — зона функций. Тот же файл побайтно уже лежит в Strange Visuals как ассет эталона Strange (совпадение источника) |
 | `textures/bubble_1.png` | 1024x1024 | HitBubble — зона функций |
 | `textures/bubble_2.png` | 1024x1024 | HitBubble — зона функций |
 | `textures/glow.png` | 180x180 | BodyGlow и частицы — зона функций |
@@ -469,32 +469,32 @@ Kuruma: окно клавиши одной функции (`DockMenuScreen` key 
 | `textures/ui/inv/clear_button.png` | 10x10 | Кнопка очистки менеджера инвентаря. Вне объёма (автоматизация инвентаря) |
 | `textures/ui/inv/h_clear_button.png` | 10x10 | Кнопка очистки менеджера инвентаря. Вне объёма (автоматизация инвентаря) |
 | `textures/ui/inv/l_clear_button.png` | 10x10 | Кнопка очистки менеджера инвентаря. Вне объёма (автоматизация инвентаря) |
-| `resources/shaders/core/bloom.fsh` | 0.9 КБ | Ванильный формат 1.21 (json + fsh) старого рендера Pulse для GUI. есть аналог Kuruma (свой код, попиксельно не сверен) (шейдер фигур) |
-| `resources/shaders/core/bloom.json` | 1.5 КБ | Ванильный формат 1.21 (json + fsh) старого рендера Pulse для GUI. есть аналог Kuruma (свой код, попиксельно не сверен) (шейдер фигур) |
-| `resources/shaders/core/blur.fsh` | 0.8 КБ | То же — есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/blur.json` | 1.5 КБ | То же — есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/color_picker.fsh` | 0.8 КБ | То же — есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/color_picker.json` | 0.9 КБ | То же — есть аналог Kuruma (свой код, попиксельно не сверен) |
+| `resources/shaders/core/bloom.fsh` | 0.9 КБ | Ванильный формат 1.21 (json + fsh) старого рендера Pulse для GUI. есть аналог Strange Visuals (свой код, попиксельно не сверен) (шейдер фигур) |
+| `resources/shaders/core/bloom.json` | 1.5 КБ | Ванильный формат 1.21 (json + fsh) старого рендера Pulse для GUI. есть аналог Strange Visuals (свой код, попиксельно не сверен) (шейдер фигур) |
+| `resources/shaders/core/blur.fsh` | 0.8 КБ | То же — есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/blur.json` | 1.5 КБ | То же — есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/color_picker.fsh` | 0.8 КБ | То же — есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/color_picker.json` | 0.9 КБ | То же — есть аналог Strange Visuals (свой код, попиксельно не сверен) |
 | `resources/shaders/core/default_vertex.vsh` | 0.2 КБ | Служебный |
-| `resources/shaders/core/hue_bar.fsh` | 0.7 КБ | есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/hue_bar.json` | 0.8 КБ | есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round.fsh` | 1.7 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round.json` | 1.4 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round.vsh` | 0.3 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_rect.fsh` | 0.5 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_rect.json` | 0.9 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_rect_outline.fsh` | 0.7 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_rect_outline.json` | 1.0 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_texture.fsh` | 0.8 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_texture.json` | 1.2 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
-| `resources/shaders/core/round_texture.vsh` | 0.3 КБ | Скругления старого рендера. есть аналог Kuruma (свой код, попиксельно не сверен) |
+| `resources/shaders/core/hue_bar.fsh` | 0.7 КБ | есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/hue_bar.json` | 0.8 КБ | есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round.fsh` | 1.7 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round.json` | 1.4 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round.vsh` | 0.3 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_rect.fsh` | 0.5 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_rect.json` | 0.9 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_rect_outline.fsh` | 0.7 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_rect_outline.json` | 1.0 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_texture.fsh` | 0.8 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_texture.json` | 1.2 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
+| `resources/shaders/core/round_texture.vsh` | 0.3 КБ | Скругления старого рендера. есть аналог Strange Visuals (свой код, попиксельно не сверен) |
 | `resources/shaders/include/common.glsl` | 0.7 КБ | Общие функции шейдеров (SDF). Своё в шейдере фигур |
 
 ### 15.1 Набор Pulse Halloween (`PulseVisuals_Halloween/`)
 
 Каждая папка — один предмет: `model.json` (имя, id, тип, категория, автор, текстура PNG в
 base64, geometry Bedrock 1.12, анимация 1.8, смещения `x/y/z`, `scale`, `height`, превью) и
-`preview.png` (кадры превью столбцом). Статус всех: **нет** — у Kuruma нет движка моделей Bedrock
+`preview.png` (кадры превью столбцом). Статус всех: **нет** — у Strange Visuals нет движка моделей Bedrock
 (§10).
 
 | Категория | Предметы |

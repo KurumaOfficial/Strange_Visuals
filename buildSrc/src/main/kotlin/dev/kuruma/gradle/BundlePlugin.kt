@@ -80,7 +80,7 @@ class BundlePlugin : Plugin<Project> {
             description = "Fails when the code names another mod or client instead of a style number (ADR-0085)."
             repositoryRoot.set(project.layout.projectDirectory)
             files.from(project.fileTree("modules") { include("*/src/**", "*/build.gradle.kts") })
-            files.from(project.files(FabricModulePlugin.CATALOG_FILE, "style-parity.txt"))
+            files.from(project.files(FabricModulePlugin.CATALOG_FILE, "style-parity.txt", "gradle.properties", "build.gradle.kts"))
             rulesFile.set(project.layout.projectDirectory.file("mod-names.txt"))
         }
         project.tasks.named("check") { dependsOn(verifyModNames) }
@@ -180,6 +180,7 @@ class BundlePlugin : Plugin<Project> {
 
         val metadata = project.tasks.register("${name}Metadata", GenerateBundleMetadataTask::class.java) {
             modVersion.set(version)
+            productName.set(ProductName.name(project))
             minecraftVersion.set(project.providers.gradleProperty("minecraft_version"))
             loaderVersion.set(project.providers.gradleProperty("loader_version"))
             stylesHash.set(styles.hash())
@@ -190,7 +191,7 @@ class BundlePlugin : Plugin<Project> {
         val jar = project.tasks.register("${name}Jar", Jar::class.java) {
             group = "build"
             description = "Assembles the $name jar with ${modules.size} nested modules."
-            archiveBaseName.set(ROOT_MOD_ID)
+            archiveBaseName.set(ProductName.jarBase(project))
             archiveVersion.set(version)
             if (classifier != null) archiveClassifier.set(classifier)
             destinationDirectory.set(outputDirectory ?: project.layout.buildDirectory.dir("libs"))

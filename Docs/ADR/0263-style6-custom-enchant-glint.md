@@ -12,7 +12,7 @@ Pulse 2.0, модуль Custom Enchant: блеск зачарований сво
 
 ## Решение
 
-- Новая функция не создавалась: у Kuruma уже есть Glint (ADR-0092, цвет и размах ванильной текстуры). В неё
+- Новая функция не создавалась: у Strange Visuals уже есть Glint (ADR-0092, цвет и размах ванильной текстуры). В неё
   добавлена настройка «Вид» (`look`): «Обычный» (как было) и «Pulse» (`STYLE6`). Настройки вида Pulse
   (`style6mode`, `style6secondcolor`, `style6pattern`, `style6speed`, `style6scale`, `style6brightness`,
   `style6over`, `style6allgear`) видны только при этом виде; цвет `color` общий.

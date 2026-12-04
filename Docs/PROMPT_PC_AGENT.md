@@ -11,7 +11,7 @@
 1. Репозиторий владельца лежит в `C:\Users\gameg\Desktop\WeTTeA_Projects\` (последний бандл — файл `kuruma-*.bundle` с самой поздней датой; если репозитория ещё нет: `git clone <бандл> kuruma` и `git checkout main`). Если владелец уже держит репозиторий на GitHub — работай в нём; спроси, куда пушить, прежде чем пушить.
 2. Прочитай `Docs/HANDOFF_2026-12-04_FINAL.md`, `Docs/HANDOFF_2026-12-02.md` §3, §4, §7, `Docs/000__PROJECT_RULES.md`, `Docs/COPYRIGHT_RISKS.md`, `Docs/PROMPT_NEXT_AI.md` (правила — общие для всех агентов).
 3. Эталоны — ветка `codex/references-next` (снимок `5f039690`), каталоги `_pulse_ref`, `_pulse2_ref`, `_strange_ref`, `_linken_ref`, `_mio_ref`, `_rain_ref`, `_flower_ref`. Если её нет — попроси у владельца.
-4. Сборка: `set JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8`, затем `gradlew.bat build` — должна быть зелёной до правок. Клиент: `gradlew.bat :devrun:runClient -PquickPlay="New World"` (`-Pprofile` — счётчики `Timings`).
+4. Сборка: `set JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8`, затем `gradlew.bat build` — должна быть зелёной до правок. Готовый файл — `build\libs\Strange-<версия>.jar` (имя в списке модов «Strange Visuals»; `-Pproduct_name="…"` и `-Pproduct_jar=…` меняют имя, [ADR-0459](ADR/0459-product-name-strange-visuals.md)). В коде продукт — Kuruma, ничего не переименовывай. Клиент: `gradlew.bat :devrun:runClient -PquickPlay="New World"` (`-Pprofile` — счётчики `Timings`).
 
 ## 1. Медиа (SMTC) — всё, что зависит от Windows
 

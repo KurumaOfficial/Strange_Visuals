@@ -4,7 +4,7 @@
 
 ## Контекст
 
-У Kuruma размытие движения уже есть: `screenfilters` → `motionblur` (Linken, накопление кадров
+У Strange Visuals размытие движения уже есть: `screenfilters` → `motionblur` (Linken, накопление кадров
 мира и руки после руки, ADR и замер — `FEATURE_POOL/linken.md`, `perf/2026-11-23.md`). MotionBlur
 Pulse Visuals (`_pulse_ref/.../visuals/MotionBlurModule.java`, `utils/render/world/MotionBlur.java`,
 шейдер `assets/pulse/shaders/post/motion_blur.fsh`) устроен иначе: это размытие по движению
@@ -64,4 +64,4 @@ Pulse Visuals (`_pulse_ref/.../visuals/MotionBlurModule.java`, `utils/render/wor
 - Время кадра — `System.nanoTime()` в момент прохода, как у Pulse; при 1–2 FPS программного
   рендера шаг ограничен 0,1 с, поэтому в проверочных кадрах размытие слабее, чем при 60 FPS.
 - Размытие по камере у Pulse — отдельная функция; здесь это вид настройки `motionblur`, потому
-  что функция размытия движения у Kuruma уже есть (правило «не дублировать»).
+  что функция размытия движения у Strange Visuals уже есть (правило «не дублировать»).

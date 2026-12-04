@@ -9,7 +9,7 @@
 HUD референса (`HUDModule`, `WatermarkModule`, `ModuleListModule`, `NotificationsModule` и
 элементы Armor, Chat, Effects, Inventory, Position, Totems) — отдельные нарисованные его цветом
 элементы; часть его элементов (Direction, Graph, Indicator, LagOMeter, Metrics, PlayerModel,
-Welcomer, Music) в Kuruma пока нет ([карточка Mio](../FEATURE_POOL/mio.md)). Исходники
+Welcomer, Music) в Strange Visuals пока нет ([карточка Mio](../FEATURE_POOL/mio.md)). Исходники
 восстановлены частично, настройки скрыты (`recoveredText$N`), поэтому раскладка элементов по
 экрану по ним не восстанавливается честно.
 

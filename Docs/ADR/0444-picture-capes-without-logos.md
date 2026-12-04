@@ -23,4 +23,4 @@
 - `CapeCatalogTest` — 16 плащей (три анимированных, как было);
 - [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES.md), [COPYRIGHT_RISKS](../COPYRIGHT_RISKS.md), [ADR-0236](0236-picture-capes.md), [ADR-0423](0423-cosmetics-all-inventory.md) — числа и примечания.
 
-Игрок, у которого в настройке `cape` записан убранный плащ, не получает ни ошибки, ни плаща: `CapesFeature.sync` пишет в журнал одно предупреждение «not in the catalog» и ничего не рисует; выбор любого другого плаща или плаща Kuruma заменяет запись.
+Игрок, у которого в настройке `cape` записан убранный плащ, не получает ни ошибки, ни плаща: `CapesFeature.sync` пишет в журнал одно предупреждение «not in the catalog» и ничего не рисует; выбор любого другого плаща или плаща Strange Visuals заменяет запись.

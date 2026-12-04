@@ -26,6 +26,10 @@ abstract class GenerateBundleMetadataTask : DefaultTask() {
     @get:Input
     abstract val modVersion: Property<String>
 
+    /** The display name of the bundle in the mod list (ADR-0459). */
+    @get:Input
+    abstract val productName: Property<String>
+
     @get:Input
     abstract val minecraftVersion: Property<String>
 
@@ -60,8 +64,8 @@ abstract class GenerateBundleMetadataTask : DefaultTask() {
             addProperty("schemaVersion", 1)
             addProperty("id", BundlePlugin.ROOT_MOD_ID)
             addProperty("version", modVersion.get())
-            addProperty("name", "Kuruma Visuals")
-            addProperty("description", "Modular visual client. This jar only carries the Kuruma modules.")
+            addProperty("name", productName.get())
+            addProperty("description", "Modular visual client. This jar only carries the ${productName.get()} modules.")
             addProperty("environment", BundleVerifier.ROOT_ENVIRONMENT)
             addProperty("license", BundleVerifier.ROOT_LICENSE)
             add("depends", depends)

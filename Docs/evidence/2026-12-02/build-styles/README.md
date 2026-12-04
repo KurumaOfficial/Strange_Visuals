@@ -17,5 +17,5 @@
 | [06-ctrl-right-2](06-ctrl-right-2.jpg) | `Ctrl+→` ещё раз: обход замкнулся на стиле 3, а не ушёл в стили 4, 5, 7, 9 |
 | [07-ctrl-left](07-ctrl-left.jpg) | `Ctrl+←`: снова стиль 6 |
 
-Журнал смены стиля: `GUI style is now 'style6'` → `'style3'` → `'style6'` — ни одного другого номера. В журнале нет исключений Kuruma; из ошибок только окружение (звук `Error starting SoundSystem`, курсор X11).
+Журнал смены стиля: `GUI style is now 'style6'` → `'style3'` → `'style6'` — ни одного другого номера. В журнале нет исключений Strange Visuals; из ошибок только окружение (звук `Error starting SoundSystem`, курсор X11).
 Не проверено запуском: корневой хеш бандла (`custom."kuruma:styles"`) в настоящем загрузчике Fabric — в `devrun` корневого мода нет (это путь «без бандла»); он проверен юнит-тестами `StylePolicyTest` и гейтом `verifyBundle`.

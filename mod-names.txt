@@ -33,6 +33,10 @@ skip modules/core/src/test/java/dev/kuruma/core/config/LegacyIdsTest.java tests 
 skip modules/render/src/main/resources/META-INF/licenses/client-mark.txt the MIT licence of the client mark must keep its copyright line verbatim
 skip modules/render/src/main/resources/META-INF/licenses/style8-shaders.txt the MIT licence of the eighth style's shaders must keep its copyright line verbatim (ADR-0219)
 
+# The product name (ADR-0459). "Strange" is the name of a reference, forbidden in code; it is also the name of the product, by the
+# owner's decision, and it stands only in the value of the product_name property. No Java or Kotlin file may use it.
+allow Strange gradle.properties product name, the owner's decision of 2026-12-02 13:50
+
 # Foreign APIs and ordinary words.
 allow System modules/** java.lang.System
 allow RenderSystem modules/** Mojang blaze3d API

@@ -4,8 +4,8 @@
 
 ## Контекст
 
-В карточке Linken (`FEATURE_POOL/linken.md`) `TargetEsp` числился «нет в Kuruma»: четыре режима
-(Original, Ghosts, Circles, Crystals) рисуют метку на живой цели под прицелом. У Kuruma уже есть
+В карточке Linken (`FEATURE_POOL/linken.md`) `TargetEsp` числился «нет в Strange Visuals»: четыре режима
+(Original, Ghosts, Circles, Crystals) рисуют метку на живой цели под прицелом. У Strange Visuals уже есть
 `TargetRenderFeature` с вариантами `STYLE1`, `STYLE2`, `STYLE4`, `RIG`, `STYLE7`, `STYLE6`; правило
 владельца для меток (ADR-0112) — не дальше 20 блоков, проверка глубины, прямая видимость.
 

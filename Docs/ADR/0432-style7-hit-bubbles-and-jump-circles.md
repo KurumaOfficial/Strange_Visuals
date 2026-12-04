@@ -29,7 +29,7 @@
 
 ## Ассеты
 
-| Файл в Kuruma | Файл эталона | Размер |
+| Файл в Strange Visuals | Файл эталона | Размер |
 | --- | --- | --- |
 | `…/textures/hitbubbles/style7/bubble.png` | `textures/world/hit/bubble.png` | 1024², 314 КБ |
 | `…/textures/jumpcircles/style7/glow.png` | `textures/world/jump_circle/glow.png` | 1424², 859 КБ |

@@ -70,7 +70,7 @@
 серверной команды друзей (Hypixel, BungeeCord Party&Friends и др.).
 
 **Сценарий:** игрок на Hypixel пишет `/friend add Notch` или `/friend accept Notch` — сервер ничего не
-получает, а локальный список друзей Kuruma молча меняется. `/friend clear`, набранная для сервера,
+получает, а локальный список друзей Strange Visuals молча меняется. `/friend clear`, набранная для сервера,
 стирает локальный список.
 
 **Доказательство:** тест `serverFriendCommandIsSwallowed` — `handle("friend add Notch")` и

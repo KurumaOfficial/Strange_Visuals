@@ -33,7 +33,7 @@
 | Поза «Наруто» | Linken: бег с руками назад, наклон корпуса и головы | слот `ARM_POSE` один и занят `PlayerAnimations`; нужен хук на позу всего тела, лучше режимом анимаций |
 | Ворон и сцена | Linken: `Raven`, `voron.png`, `pero.png`, `oblok.png`, `itachi.ogg`, `naruto_shadow_clones.ogg` | подмена текстуры существа и сцена из теней; звук и иллюзии |
 | Иглобрюх | Linken: `PetSkin.PUFFERFISH` | доступ к состоянию «в воде» существа |
-| Волновой плащ | Linken: `CapeSimulation`, `WaveCapeRenderer` | физика ткани на плащах Kuruma и картинках |
+| Волновой плащ | Linken: `CapeSimulation`, `WaveCapeRenderer` | физика ткани на плащах Strange Visuals и картинках |
 | Плащ «Linken», плащи laby | Linken | не переносятся: логотип; сеть |
 
 ## Проверка

@@ -68,13 +68,15 @@ class FabricModulePlugin : Plugin<Project> {
                 "loader_version" to loaderVersion,
             )
             inputs.properties(tokens)
+            val productName = ProductName.name(project)
             inputs.property("module_name", extension.displayName)
+            inputs.property(ProductName.NAME_PROPERTY, productName)
             inputs.property("module_description", extension.description)
             filteringCharset = "UTF-8"
             filesMatching(METADATA_FILE) {
                 expand(
                     tokens + mapOf(
-                        "module_name" to extension.displayName.get(),
+                        "module_name" to ProductName.moduleDisplayName(productName.get(), extension.displayName.get()),
                         "module_description" to extension.description.get(),
                     )
                 )

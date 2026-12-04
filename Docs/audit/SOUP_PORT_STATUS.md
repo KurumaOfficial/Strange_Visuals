@@ -1,12 +1,12 @@
 # Сверка переноса SOUP Visuals 3.0.0-beta
 
 **Дата:** 2026-11-16 · сверял: список модулей `ModuleRepository` SOUP против `Feature` всех модулей
-Kuruma, элементы HUD (`implement/features/draggables`), меню (`implement/menu`), миксины.
+Strange Visuals, элементы HUD (`implement/features/draggables`), меню (`implement/menu`), миксины.
 
 ## Повторная сверка 2026-11-24
 
 Код `main` `7b089577`, скриптом по всем 49 модулям `ModuleRepository`: ключ каждой настройки SOUP
-(`setting.<модуль>.<ключ>.name`) найден среди настроек одноимённой функции Kuruma, значения
+(`setting.<модуль>.<ключ>.name`) найден среди настроек одноимённой функции Strange Visuals, значения
 каждого выбора совпадают с константами её `enum`. Исключения: `totempop.alpha` (прозрачность
 всплывающего тотема, B-HUD-TOTEM) и `hitparticles.healcolor`/`damagecolor` — они относятся к
 режиму `Text`, которого нет в списке выбора SOUP, то есть недоступны и в эталоне. Итог:
