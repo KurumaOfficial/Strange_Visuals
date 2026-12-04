@@ -36,5 +36,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new PlayTimeFeature());
         registry.register(new HeldItemFadeFeature());
         registry.register(new EmojiFeature());
+        registry.register(new DiscordPresenceFeature());
     }
 }
