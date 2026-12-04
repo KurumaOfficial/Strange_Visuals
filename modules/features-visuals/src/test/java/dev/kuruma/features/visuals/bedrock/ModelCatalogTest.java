@@ -41,7 +41,7 @@ final class ModelCatalogTest {
     @Test
     void everyModelReadsWithItsTextureAndNames() throws IOException {
         List<ModelCatalog.Entry> entries = ModelCatalog.read();
-        assertEquals(105, entries.size());
+        assertEquals(109, entries.size());
         Map<ModelCatalog.Slot, Integer> perSlot = new EnumMap<>(ModelCatalog.Slot.class);
         Set<String> ids = new HashSet<>();
         JsonObject ru = lang("ru_ru");
@@ -71,7 +71,7 @@ final class ModelCatalogTest {
                 assertNotNull(animations.clip(WearerMotion.IDLE), entry.id());
             }
         }
-        assertEquals(Map.of(ModelCatalog.Slot.HAT, 36, ModelCatalog.Slot.WINGS, 20, ModelCatalog.Slot.PET, 24,
+        assertEquals(Map.of(ModelCatalog.Slot.HAT, 38, ModelCatalog.Slot.WINGS, 22, ModelCatalog.Slot.PET, 24,
             ModelCatalog.Slot.BACK, 21, ModelCatalog.Slot.SHIELD, 4), perSlot);
         assertTrue(ids.containsAll(HALLOWEEN));
         assertTrue(quads > 10_000, "quads " + quads);
@@ -117,6 +117,34 @@ final class ModelCatalogTest {
         assertEquals(-0.25f, shield.x(), 1.0e-6f, "-0.15 and the arm's 0.10 clearance");
         assertEquals(-30.0f, shield.roll());
         assertEquals(-0.25f, ModelCatalog.Attach.LEFT_ARM.lift());
+    }
+
+    @Test
+    void theFourModelsOfTheSecondSetThatWereLeftOutAreWorn() throws IOException {
+        var byId = new java.util.HashMap<String, ModelCatalog.Entry>();
+        for (var entry : ModelCatalog.read()) {
+            byId.put(entry.id(), entry);
+        }
+        var halo = byId.get("hat_halo_white");
+        assertEquals(ModelCatalog.Slot.HAT, halo.slot());
+        assertEquals(0.5f, halo.y(), 1.0e-6f, "the head anchor adds 0.5 to the source's 0");
+        assertEquals(1.2f, halo.scale(), 1.0e-6f);
+        var horns = byId.get("hat_cow_horns");
+        assertEquals(-31.0f, horns.pitch());
+        assertEquals(0.51f, horns.y(), 1.0e-6f);
+        for (String id : new String[] {"wings_mecha", "wings_dragon_spiked"}) {
+            var wings = byId.get(id);
+            assertEquals(ModelCatalog.Slot.WINGS, wings.slot(), id);
+            assertEquals(ModelCatalog.Attach.BODY, wings.attach(), id);
+            assertTrue(wings.animated(), id);
+            var geometry = BedrockGeometry.read(json(ModelCatalog.MODELS + id + ".geo.json"));
+            var animations = BedrockAnimations.read(json(ModelCatalog.MODELS + id + ".animation.json"), geometry, id);
+            assertEquals(2, animations.clips().size(), id);
+            assertNotNull(animations.clip(WearerMotion.MOVING), id);
+            assertTrue(animations.clip(WearerMotion.IDLE) != animations.clip(WearerMotion.MOVING), id + " idles differently from walking");
+        }
+        assertEquals(0.08f, byId.get("wings_dragon_spiked").y(), 1.0e-6f);
+        assertEquals(0.5f, byId.get("wings_mecha").scale(), 1.0e-6f);
     }
 
     private static JsonObject json(String resource) throws IOException {

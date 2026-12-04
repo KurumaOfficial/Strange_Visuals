@@ -78,6 +78,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<InterfaceMotion> INTERFACE_MOTION = new OverrideSlot<>("interface_motion", InterfaceMotion.class);
     /** Visual model scaling for visible remote players (PlayerScaler). */
     public static final OverrideSlot<AvatarScale> AVATAR_SCALE = new OverrideSlot<>("avatar_scale", AvatarScale.class);
+    /** The skin picture players are drawn with, in place of their own (SkinSwap). */
+    public static final OverrideSlot<AvatarSkins> AVATAR_SKINS = new OverrideSlot<>("avatar_skins", AvatarSkins.class);
     /** Optional styling of vanilla-eligible player names. */
     public static final OverrideSlot<PlayerNameplates> PLAYER_NAMEPLATES =
         new OverrideSlot<>("player_nameplates", PlayerNameplates.class);
@@ -94,6 +96,9 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** The worn companion creature, submitted in the entity pass beside the death effect (ADR-0425). */
+    public static final OverrideSlot<WorldRender.EntityEffect> COMPANION_MODEL =
+        new OverrideSlot<>("companion_model", WorldRender.EntityEffect.class);
     /** The colour of worn humanoid armor (Armor Color). */
     public static final OverrideSlot<ArmorTint> ARMOR_TINT = new OverrideSlot<>("armor_tint", ArmorTint.class);
     /** The opacity of living models a feature submits itself (KillEffect's souls); vanilla's colour when absent. */

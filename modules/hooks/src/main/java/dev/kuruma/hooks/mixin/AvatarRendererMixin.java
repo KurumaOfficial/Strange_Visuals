@@ -2,6 +2,7 @@ package dev.kuruma.hooks.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.AvatarScale;
+import dev.kuruma.api.client.AvatarSkins;
 import dev.kuruma.api.client.ClientEntities;
 import dev.kuruma.api.client.Cosmetics;
 import dev.kuruma.api.client.OverrideSlots;
@@ -28,12 +29,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Adds the decoration layer and applies visual remote-player scaling at the vanilla model transform. */
+/**
+ * Adds the decoration layer, swaps the skin picture in the render state (SkinSwap) and applies visual remote-player scaling
+ * at the vanilla model transform.
+ */
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.world.entity.Avatar, AvatarRenderState, PlayerModel> {
 
     private AvatarRendererMixin(EntityRendererProvider.Context context, PlayerModel model, float shadow) {
         super(context, model, shadow);
+    }
+
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
+        at = @At("TAIL"))
+    private void kuruma$swapSkin(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo callback) {
+        AvatarSkins skins = RuntimeBridge.override(OverrideSlots.AVATAR_SKINS);
+        if (skins != null && state.skin != null) {
+            state.skin = skins.forAvatar(state.id, state.skin);
+        }
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
