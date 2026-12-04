@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 
 /**
- * Style 9's effects list (ADR-0399): the reference's "Effects", a line of bare text for each effect - its name and level
+ * Style 9's effects list (ADR-0411): the reference's "Effects", a line of bare text for each effect - its name and level
  * in the colour of the HUD text, the time left in white after it - one under the other, the new line fading in as it
  * appears. A header line, the effect's picture before the name, a bar of the time left under the line, two columns and
  * the colours by whether the effect helps are the player's settings, as in the other layouts. The layout has no card, so
