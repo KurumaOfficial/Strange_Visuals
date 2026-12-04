@@ -53,6 +53,42 @@ public final class WorldVolume {
         }
     }
 
+    /**
+     * A flat horizontal band between two radii, centred in world space: a ribbon whose width is in blocks
+     * (a line's width is in pixels). Depth tested, both sides, no depth writes.
+     */
+    public void band(WorldRender.Context context, double x, double y, double z, double inner, double outer, int color) {
+        if (color >>> 24 == 0) {
+            return;
+        }
+        var eye = context.camera();
+        bandTriangles(context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_TRIANGLES), context.pose().last(),
+            (float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z), inner, outer, color);
+        context.flush(WorldPipelines.TRANSLUCENT_TRIANGLES);
+    }
+
+    /** The band's triangles, two to each of the segments, around a centre that is already relative to the camera. */
+    static void bandTriangles(VertexConsumer triangles, PoseStack.Pose pose, float centreX, float centreY, float centreZ,
+                              double inner, double outer, int color) {
+        for (int index = 0; index < SEGMENTS; index++) {
+            int next = (index + 1) % SEGMENTS;
+            float innerFromX = centreX + (float) (SIN[index] * inner);
+            float innerFromZ = centreZ - (float) (COS[index] * inner);
+            float outerFromX = centreX + (float) (SIN[index] * outer);
+            float outerFromZ = centreZ - (float) (COS[index] * outer);
+            float innerToX = centreX + (float) (SIN[next] * inner);
+            float innerToZ = centreZ - (float) (COS[next] * inner);
+            float outerToX = centreX + (float) (SIN[next] * outer);
+            float outerToZ = centreZ - (float) (COS[next] * outer);
+            triangles.addVertex(pose, outerFromX, centreY, outerFromZ).setColor(color);
+            triangles.addVertex(pose, innerFromX, centreY, innerFromZ).setColor(color);
+            triangles.addVertex(pose, outerToX, centreY, outerToZ).setColor(color);
+            triangles.addVertex(pose, outerToX, centreY, outerToZ).setColor(color);
+            triangles.addVertex(pose, innerFromX, centreY, innerFromZ).setColor(color);
+            triangles.addVertex(pose, innerToX, centreY, innerToZ).setColor(color);
+        }
+    }
+
     /** A shaded box centred in world space with optional local yaw and pitch in degrees. */
     public void box(WorldRender.Context context, double x, double y, double z, float yaw, float pitch,
                     double halfWidth, double halfHeight, double halfDepth, float width, int edge, int fill) {

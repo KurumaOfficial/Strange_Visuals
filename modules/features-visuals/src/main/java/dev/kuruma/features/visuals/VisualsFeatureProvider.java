@@ -12,6 +12,8 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new HitboxesFeature());
         registry.register(new ChinaHatFeature());
         registry.register(new HaloFeature());
+        registry.register(new HaloSpritesFeature());
+        registry.register(new HaloTorusFeature());
         registry.register(new OrbitSpheresFeature());
         registry.register(new EmotesFeature());
         registry.register(new GraffitiFeature());
@@ -19,6 +21,7 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new ShoulderParrotFeature());
         registry.register(new ModelCosmeticsFeature());
         registry.register(new CapesFeature());
+        registry.register(new CompanionsFeature());
         registry.register(new LightwearFeature());
         registry.register(new JumpCirclesFeature());
         registry.register(new TargetRenderFeature());
@@ -58,5 +61,7 @@ public final class VisualsFeatureProvider implements FeatureProvider {
         registry.register(new GhostFeature());
         registry.register(new PlayerAnimationsFeature());
         registry.register(new HitWavesFeature());
+        registry.register(new HitRangeFeature());
+        registry.register(new SkinSwapFeature());
     }
 }
