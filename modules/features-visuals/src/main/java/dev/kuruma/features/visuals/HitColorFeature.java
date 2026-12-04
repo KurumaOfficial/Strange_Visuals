@@ -61,6 +61,7 @@ public final class HitColorFeature extends Feature implements HitColor, HurtOver
         .color("style7color", 0xFFFF0000);
     private final IntSetting style7Alpha = settings().in(style7Group).integer("style7alpha", 255, 0, 255);
     private final BooleanSetting style7Smooth = settings().in(style7Group).bool("style7smooth", false);
+    private final BooleanSetting style7Armor = settings().in(style7Group).bool("style7armor", true);
     private final Int2FloatOpenHashMap hurtProgress = new Int2FloatOpenHashMap();
     private final Int2LongOpenHashMap hurtUpdated = new Int2LongOpenHashMap();
     private Overrides overrides;
@@ -202,6 +203,11 @@ public final class HitColorFeature extends Feature implements HitColor, HurtOver
     @Override
     public boolean smooth() {
         return style7Smooth.get();
+    }
+
+    @Override
+    public boolean armor() {
+        return style7Armor.get();
     }
 
     /** Rising 15 a second towards 1 while the entity is hurt and falling 8 a second towards 0 after, as the reference. */

@@ -3846,6 +3846,8 @@
   "setting.hitcolor.style7alpha.desc": "Сколько цвета модели заменяет вспышка, от 0 до 255",
   "setting.hitcolor.style7smooth.name": "Плавность",
   "setting.hitcolor.style7smooth.desc": "Вспышка нарастает и спадает вместе с таймером урона, а не одинакова всё время",
+  "setting.hitcolor.style7armor.name": "Наложить на броню",
+  "setting.hitcolor.style7armor.desc": "Броня вспыхивает вместе с телом, при включённой «Плавности» тоже плавно",
   "feature.hitrange.name": "Дальность удара",
   "feature.hitrange.desc": "Круг на земле, показывающий, как далеко достаёт удар (только вид)",
   "setting.hitrange.variant.name": "Вариант",

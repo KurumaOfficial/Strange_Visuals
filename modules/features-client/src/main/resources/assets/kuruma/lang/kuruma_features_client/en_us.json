@@ -1100,6 +1100,8 @@
   "setting.zoom.style7scroll.desc": "How strongly the wheel changes the ratio while zoomed",
   "setting.zoom.style7cinematic.name": "Cinematic Camera",
   "setting.zoom.style7cinematic.desc": "Smooth the camera while zoomed; the game's own choice is put back after",
+  "setting.zoom.style7guizoom.name": "Zoom the Interface",
+  "setting.zoom.style7guizoom.desc": "Hold the zoom key with Control and Shift in an open screen to magnify the interface about the mouse; the wheel changes the factor (1 to 5)",
   "setting.chathelper.fixlayout.name": "Command layout fix",
   "setting.chathelper.fixlayout.desc": "A command typed in the Russian layout (/ыуерщьу) is sent as typed in the English one (/sethome)",
   "setting.nofire.variant.option.style6": "Pulse",

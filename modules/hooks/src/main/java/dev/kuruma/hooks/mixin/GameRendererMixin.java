@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.kuruma.api.client.GuiZoom;
 import dev.kuruma.api.client.HandTransform;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
@@ -14,6 +15,8 @@ import dev.kuruma.api.client.ZoomCamera;
 import dev.kuruma.hooks.RuntimeBridge;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,6 +47,37 @@ public abstract class GameRendererMixin {
         target = "Lnet/minecraft/client/Options;getMenuBackgroundBlurriness()I"))
     private int kuruma$inventoryBlurRadius(int vanilla) {
         return RuntimeBridge.inventoryBlur(Minecraft.getInstance().screen) ? KURUMA_INVENTORY_BLUR_RADIUS : vanilla;
+    }
+
+    /** Steps the magnified interface once a frame, before the mouse is read for the screen (ADR-0453). */
+    @Inject(method = "render", at = @At("HEAD"))
+    private void kuruma$guiZoomFrame(DeltaTracker tracker, boolean advance, CallbackInfo callbackInfo) {
+        GuiZoom zoom = RuntimeBridge.override(OverrideSlots.GUI_ZOOM);
+        if (zoom != null) {
+            zoom.frame();
+        }
+    }
+
+    /**
+     * Scales everything the frame's GUI draws about the zoom's fixed point by putting the scale into the drawing
+     * context's own matrix. Scissors, bounds the blur reads and the mouse position the screen gets all follow it
+     * because they pass through that matrix (ADR-0453).
+     */
+    @WrapOperation(method = "render", at = @At(value = "NEW", target = "(Lnet/minecraft/client/Minecraft;"
+        + "Lnet/minecraft/client/gui/render/state/GuiRenderState;II)Lnet/minecraft/client/gui/GuiGraphics;"))
+    private GuiGraphics kuruma$zoomGui(Minecraft minecraft, GuiRenderState state, int mouseX, int mouseY,
+                                       Operation<GuiGraphics> original) {
+        GuiGraphics graphics = original.call(minecraft, state, mouseX, mouseY);
+        GuiZoom zoom = RuntimeBridge.override(OverrideSlots.GUI_ZOOM);
+        if (zoom != null) {
+            float scale = zoom.scale();
+            if (scale != 1.0f) {
+                float x = zoom.pivotX();
+                float y = zoom.pivotY();
+                graphics.pose().translate(x, y).scale(scale, scale).translate(-x, -y);
+            }
+        }
+        return graphics;
     }
 
     @Inject(method = "renderLevel", at = @At("HEAD"))

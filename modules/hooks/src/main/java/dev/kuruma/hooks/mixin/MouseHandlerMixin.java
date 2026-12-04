@@ -1,8 +1,11 @@
 package dev.kuruma.hooks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kuruma.api.client.FreeLookCamera;
+import dev.kuruma.api.client.GuiZoom;
 import dev.kuruma.api.client.LookCapture;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.ZoomCamera;
@@ -41,6 +44,42 @@ abstract class MouseHandlerMixin {
         } else {
             original.call(player, yaw, pitch);
         }
+    }
+
+    /**
+     * The mouse as the magnified interface sees it: the point of the unmagnified picture under the cursor. Everything a
+     * screen is told about the mouse - clicks, wheel, moves, the position it draws hover with - comes through these two
+     * (ADR-0453).
+     */
+    @ModifyReturnValue(method = "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;)D", at = @At("RETURN"))
+    private double kuruma$zoomedX(double scaled) {
+        GuiZoom zoom = RuntimeBridge.override(OverrideSlots.GUI_ZOOM);
+        float scale = zoom == null ? 1.0f : zoom.scale();
+        return scale == 1.0f ? scaled : zoom.pivotX() + (scaled - zoom.pivotX()) / scale;
+    }
+
+    @ModifyReturnValue(method = "getScaledYPos(Lcom/mojang/blaze3d/platform/Window;)D", at = @At("RETURN"))
+    private double kuruma$zoomedY(double scaled) {
+        GuiZoom zoom = RuntimeBridge.override(OverrideSlots.GUI_ZOOM);
+        float scale = zoom == null ? 1.0f : zoom.scale();
+        return scale == 1.0f ? scaled : zoom.pivotY() + (scaled - zoom.pivotY()) / scale;
+    }
+
+    /** A drag moves the unmagnified picture by the hand's move over the factor. */
+    @ModifyExpressionValue(method = "handleAccumulatedMovement", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/MouseHandler;getScaledXPos(Lcom/mojang/blaze3d/platform/Window;D)D"))
+    private double kuruma$zoomedDragX(double delta) {
+        GuiZoom zoom = RuntimeBridge.override(OverrideSlots.GUI_ZOOM);
+        float scale = zoom == null ? 1.0f : zoom.scale();
+        return scale == 1.0f ? delta : delta / scale;
+    }
+
+    @ModifyExpressionValue(method = "handleAccumulatedMovement", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/MouseHandler;getScaledYPos(Lcom/mojang/blaze3d/platform/Window;D)D"))
+    private double kuruma$zoomedDragY(double delta) {
+        GuiZoom zoom = RuntimeBridge.override(OverrideSlots.GUI_ZOOM);
+        float scale = zoom == null ? 1.0f : zoom.scale();
+        return scale == 1.0f ? delta : delta / scale;
     }
 
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)

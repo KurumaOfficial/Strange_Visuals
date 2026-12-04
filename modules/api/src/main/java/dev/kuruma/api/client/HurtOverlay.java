@@ -16,6 +16,14 @@ public interface HurtOverlay {
     boolean smooth();
 
     /**
+     * Whether the worn armor flashes with the body (ADR-0454). Vanilla draws armor with no overlay at all; when this is on, a
+     * hurt entity's armor is drawn with the same overlay as its body, smoothed or not.
+     */
+    default boolean armor() {
+        return false;
+    }
+
+    /**
      * How far into its flash {@code entity} is, from 0 to 1, once per frame per entity. Only asked when {@link #smooth()}.
      */
     float progress(LivingEntity entity);
