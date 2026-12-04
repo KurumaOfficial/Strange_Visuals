@@ -143,6 +143,11 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private final KeyBindSetting clipCycleKey = settings().when(this::clipsViewModel)
         .keyBind("handclipcycle", KeyBindSetting.UNBOUND);
     private final BooleanSetting clipTuning = settings().when(this::clipsViewModel).bool("handcliptuning", true);
+    private final BooleanSetting clipItems = settings().when(this::clipsViewModel).bool("handclipitems", true);
+    private final BooleanSetting clipPendulum = settings().when(() -> clipsViewModel() && clipTuning.get())
+        .bool("handclippendulum", true);
+    private final BooleanSetting clipParticles = settings().when(() -> clipsViewModel() && clipTuning.get())
+        .bool("handclipparticles", true);
     private final BooleanSetting clipSounds = settings().when(this::clipsViewModel).bool("handclipsounds", true);
     private final FloatSetting clipSoundVolume = settings().when(() -> clipsViewModel() && clipSounds.get())
         .steppedFloat("handclipsoundvolume", 1f, 0.1f, 2f, 0.05f);
@@ -212,6 +217,12 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     private boolean clipWasFishing;
     private boolean clipWasRiding;
     private int clipLastSlot = -1;
+    /** The swing of an item hanging from the main hand and from the off hand (ADR-0443). */
+    private final HandPendulum[] pendulums = {new HandPendulum(), new HandPendulum()};
+    private long pendulumTime;
+    private boolean particleSwinging;
+    private boolean particleUsing;
+    private int particleTick;
     private final float[] clipBones = new float[HandClipRig.ARM_VALUES];
     private final float[] equipBones = new float[HandClipRig.ARM_VALUES * 2];
     private final HandLandingMotion landingMotion = new HandLandingMotion();
@@ -316,6 +327,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     public void onTick(ServiceRegistry services) {
         if (clipsViewModel()) {
             watchSwings(Minecraft.getInstance());
+            giveOffParticles(Minecraft.getInstance());
             return;
         }
         if (!punchyViewModel()) {
@@ -385,6 +397,8 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
 
     private void resetMovement() {
         clipPlayer.reset();
+        pendulums[0].reset();
+        pendulums[1].reset();
         clipEquip.reset();
         clipInspecting = false;
         clipSword = HandClipPlayer.SWORD_NONE;
@@ -457,6 +471,67 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         clipPlayer.update(now, clipSet.value().get(), clipSpeed.get(), clipMirror.get(),
             new HandClipPlayer.Input(swung, mining, use, useLeft, kind, critical, mainArm == HumanoidArm.LEFT,
                 move, moment, ticks, clipInspecting, clipSword));
+        stepPendulums(minecraft, player);
+    }
+
+    /** Once a tick: the particles the table names for the item in the main hand, for what the player is doing (ADR-0443). */
+    private void giveOffParticles(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        if (player == null || !clipParticles.get() || !clipTuning.get() || !firstPerson(minecraft)) {
+            particleSwinging = false;
+            particleUsing = false;
+            return;
+        }
+        boolean swungNow = player.swinging && !particleSwinging;
+        particleSwinging = player.swinging;
+        boolean using = minecraft.options.keyUse.isDown();
+        boolean pressed = using && !particleUsing;
+        particleUsing = using;
+        HandEmitter[] emitters = clipSet.value().tuning().of(player.getMainHandItem()).emitters;
+        if (emitters.length == 0) {
+            return;
+        }
+        HitResult hit = minecraft.hitResult;
+        boolean onBlock = hit != null && hit.getType() == HitResult.Type.BLOCK;
+        int doing = 0;
+        if (player.isSprinting()) {
+            doing |= HandEmitter.SPRINTING;
+        }
+        if (!player.isUsingItem() && minecraft.options.keyAttack.isDown() && onBlock && minecraft.gameMode != null
+            && minecraft.gameMode.isDestroying()) {
+            doing |= HandEmitter.MINING;
+        }
+        if (swungNow) {
+            doing |= HandEmitter.ATTACKING;
+        }
+        if (!player.onGround() && !player.getAbilities().flying && !player.isInWater()) {
+            doing |= HandEmitter.FALLING;
+        }
+        if (pressed && onBlock) {
+            doing |= HandEmitter.USE_ITEM;
+        }
+        if (doing != 0) {
+            HandParticles.emit(player, emitters, doing, particleTick++, onBlock ? hit.getLocation() : null);
+        }
+    }
+
+    /** Moves the swing of what hangs from each hand; a hand with nothing that swings keeps none (ADR-0443). */
+    private void stepPendulums(Minecraft minecraft, LocalPlayer player) {
+        long now = System.nanoTime();
+        float dt = pendulumTime == 0 ? 0 : (now - pendulumTime) / 1.0e9f;
+        pendulumTime = now;
+        boolean on = clipPendulum.get() && clipTuning.get();
+        float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        for (int hand = 0; hand < 2; hand++) {
+            HandPendulum.Spec spec = on ? clipSet.value().tuning().of(hand == 0 ? player.getMainHandItem()
+                : player.getOffhandItem()).swing : null;
+            if (spec == null) {
+                pendulums[hand].reset();
+            } else {
+                pendulums[hand].step(dt, player.getViewYRot(partial), player.getViewXRot(partial),
+                    (float) player.getDeltaMovement().y, player.onGround(), spec);
+            }
+        }
     }
 
     /** A cue of a playing clip: its recording, if it has one, flat at the game's master volume (ADR-0389). */
@@ -623,8 +698,20 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     @Override
     public boolean drawHand(HandDraw draw) {
         AbstractClientPlayer player = draw.player();
+        boolean offHand = draw.hand() == InteractionHand.OFF_HAND;
+        if (player.getMainHandItem().has(DataComponents.MAP_ID) && player.getOffhandItem().isEmpty()) {
+            // A map in the main hand and nothing in the other: the game holds it in both hands, and so do we (ADR-0442).
+            return offHand;
+        }
         boolean right = draw.arm() == HumanoidArm.RIGHT;
         int side = right ? 0 : 1;
+        ItemStack real = draw.stack();
+        boolean marks = clipItems.get();
+        ItemStack held = marks ? HandClipItems.shown(player, draw.hand(), real, clipPlayer.markedItem(side),
+            clipPlayer.markedHidden(side)) : real;
+        if (marks && offHand && real.isEmpty() && clipPlayer.offhandArmHidden()) {
+            return true;
+        }
         int at = HandClipRig.offset(right);
         float[] shown = clipPlayer.shown();
         float strength = clipStrength.get();
@@ -641,7 +728,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
                 clipBones[i] += equipBones[at + i];
             }
         }
-        HandTuning.Profile tuning = clipTuning.get() ? clipSet.value().tuning().of(draw.stack()) : null;
+        HandTuning.Profile tuning = clipTuning.get() ? clipSet.value().tuning().of(held) : null;
         float[] tune = null;
         if (tuning != null) {
             HandTuning.armValues(tuning.arm(right), clipPlayer.tuningShown(side), armTune);
@@ -653,18 +740,22 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         if (!player.isInvisible()) {
             drawArm(draw, right, tune == null ? 1.0f : tune[6]);
         }
-        if (!draw.stack().isEmpty() && !clipPlayer.itemHidden(side)) {
+        if (!held.isEmpty() && !clipPlayer.itemHidden(side)) {
             pose.pushPose();
             HandClipRig.placeItem(pose, right, clipBones, 0);
+            if (tuning != null && tuning.swing != null) {
+                HandPendulum pendulum = pendulums[offHand ? 1 : 0];
+                HandPendulum.swing(pose, pendulum.pitch(), pendulum.roll());
+            }
             if (tuning != null) {
                 HandTuning.layItem(pose, tuning.item(right), right);
             }
             ItemDisplayContext context = right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                 : ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-            if (draw.stack().has(DataComponents.MAP_ID)) {
+            if (held.has(DataComponents.MAP_ID)) {
                 draw.map();
             } else {
-                draw.item(context);
+                draw.item(held, context);
             }
             pose.popPose();
         }
@@ -675,6 +766,12 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
     @Override
     public boolean drawsMaps() {
         return clipsViewModel();
+    }
+
+    /** A bow or crossbow in use takes the game's off hand away; a clip that moves both arms brings it back (ADR-0441). */
+    @Override
+    public boolean drawsBothHands(LocalPlayer player) {
+        return player != null && clipsViewModel() && player.isUsingItem() && clipPlayer.bothArmsShown();
     }
 
     /** Draws the arm model with its shoulder at the pose's origin, taking out the offset and tilt the model part has. */

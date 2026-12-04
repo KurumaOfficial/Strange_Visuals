@@ -147,6 +147,12 @@ public interface HandTransform {
         void item(ItemDisplayContext context);
 
         /**
+         * As {@link #item(ItemDisplayContext)}, for {@code shown} instead of {@link #stack()}: the item a hand clip puts in
+         * the hand for its time (ADR-0441).
+         */
+        void item(ItemStack shown, ItemDisplayContext context);
+
+        /**
          * Draws {@link #stack()}, a filled map, as vanilla draws a map held in one hand (the canvas and its frame), at the
          * pose as it stands. The transform lays the pose; vanilla's own map placement is not made (ADR-0388).
          */
@@ -155,6 +161,14 @@ public interface HandTransform {
 
     /** Whether this transform draws a hand that holds a map itself ({@link HandDraw#map()}). */
     default boolean drawsMaps() {
+        return false;
+    }
+
+    /**
+     * Whether both hands are drawn this frame although the game would draw one (it leaves the off hand out while a bow or
+     * crossbow is used with the main hand): a transform that moves both arms asks for the off hand's arm too.
+     */
+    default boolean drawsBothHands(LocalPlayer player) {
         return false;
     }
 

@@ -56,6 +56,10 @@ final class HandTuning {
         final Pose[] arm = new Pose[2];
         /** The kind the entry names for the item ({@code "TRIDENT"} for a stick), or {@code null}. */
         String kind;
+        /** How the item swings from the hand ({@code physics} of the entry), or {@code null} when it hangs still (ADR-0443). */
+        HandPendulum.Spec swing;
+        /** The particles the item gives off ({@code particle_emitters} of the entry); empty when it gives none (ADR-0443). */
+        HandEmitter[] emitters = HandEmitter.NONE;
 
         Pose item(boolean right) {
             return item[right ? 0 : 1];
@@ -160,7 +164,25 @@ final class HandTuning {
         if (body.has("kind") && body.get("kind").isJsonPrimitive()) {
             profile.kind = body.get("kind").getAsString();
         }
+        profile.swing = swing(body);
+        profile.emitters = HandEmitter.read(body.get("particle_emitters"));
         return profile;
+    }
+
+    /** The swing the entry's {@code physics} list names ({@code FULL_PENDULUM}); the other kinds of physics are not read. */
+    private static HandPendulum.Spec swing(JsonObject body) {
+        if (!body.has("physics") || !body.get("physics").isJsonArray()) {
+            return null;
+        }
+        for (var one : body.getAsJsonArray("physics")) {
+            if (one.isJsonObject() && one.getAsJsonObject().has("name")
+                && "FULL_PENDULUM".equals(one.getAsJsonObject().get("name").getAsString())) {
+                JsonObject n = one.getAsJsonObject();
+                return new HandPendulum.Spec(number(n, "limitDeg", 55.0f), number(n, "force", 0.1f),
+                    number(n, "speed", 1.0f), number(n, "cameraSens", 0.25f), number(n, "gravity", 25.0f));
+            }
+        }
+        return null;
     }
 
     private static void read(JsonObject body, String key, Pose[] into) {
@@ -213,11 +235,22 @@ final class HandTuning {
         Profile byKind = named == null ? null : kinds.get(named);
         Profile built = new Profile();
         built.kind = own == null ? null : own.kind;
+        for (Profile profile : new Profile[] {own, grouped, matched, byKind}) {
+            if (profile == null) {
+                continue;
+            }
+            if (built.swing == null) {
+                built.swing = profile.swing;
+            }
+            if (built.emitters.length == 0) {
+                built.emitters = profile.emitters;
+            }
+        }
         for (int side = 0; side < 2; side++) {
             built.item[side] = first(side, false, own, grouped, matched, byKind);
             built.arm[side] = first(side, true, own, grouped, matched, byKind);
         }
-        return built.empty() && built.kind == null ? NO_PROFILE : built;
+        return built.empty() && built.kind == null && built.swing == null && built.emitters.length == 0 ? NO_PROFILE : built;
     }
 
     private static Pose first(int side, boolean arm, Profile... chain) {
@@ -237,8 +270,13 @@ final class HandTuning {
         if (stack.isEmpty()) {
             return emptyHand;
         }
-        return byItem.computeIfAbsent(stack.getItem(), item -> resolve(
-            BuiltInRegistries.ITEM.getKey(item).toString(), kindName(stack)));
+        Profile found = byItem.get(stack.getItem());
+        if (found == null) {
+            // Only a first sight of the item makes the lookup closure; a frame's lookup is one map read (ADR-0323).
+            found = resolve(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), kindName(stack));
+            byItem.put(stack.getItem(), found);
+        }
+        return found;
     }
 
     /**

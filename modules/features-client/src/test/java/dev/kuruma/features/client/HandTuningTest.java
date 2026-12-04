@@ -95,6 +95,22 @@ class HandTuningTest {
     }
 
     @Test
+    void theLanternHangsFromTheHandAndNothingElseSwings() {
+        for (HandClipSet.Choice choice : HandClipSet.Choice.values()) {
+            HandTuning tuning = choice.tuning();
+            HandTuning.Profile lantern = tuning.resolve("minecraft:lantern", "LANTERN");
+            assertNotNull(lantern.swing, choice.name());
+            assertEquals(55.0f, lantern.swing.limit(), EPS);
+            assertEquals(0.1f, lantern.swing.force(), EPS);
+            assertEquals(1.0f, lantern.swing.speed(), EPS);
+            assertEquals(0.25f, lantern.swing.cameraSens(), EPS);
+            assertEquals(25.0f, lantern.swing.gravity(), EPS);
+            assertNull(tuning.resolve("minecraft:diamond_sword", "SWORD").swing, choice.name());
+            assertNull(tuning.emptyHand().swing, choice.name());
+        }
+    }
+
+    @Test
     void theEmptyHandsArmPoseIsTheTablesAndTheLeftIsTheRightOneTurnedOver() {
         HandTuning tuning = HandClipSet.Choice.SET1.tuning();
         HandTuning.Pose right = tuning.emptyHand().arm(true);

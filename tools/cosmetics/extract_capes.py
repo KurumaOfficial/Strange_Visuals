@@ -1,6 +1,6 @@
 """Extracts the reference's picture capes into Kuruma's assets (ADR-0236).
 
-Reads the cosmetic bundle of the reference snapshot and writes, for each of its 19 capes, the picture
+Reads the cosmetic bundle of the reference snapshot and writes, for each of its capes except the three with the source's emblem, the picture
 (the PNG from the bundle, byte for byte) and one catalog with the picture's size and, for the three
 animated capes, how its frames are laid out. The names of the capes are ours and live in the lang
 files; the script prints them as JSON.
@@ -19,15 +19,16 @@ import sys
 BUNDLE = "_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/cache/bundle.json"
 CAPES = "modules/features-visuals/src/main/resources/assets/kuruma/textures/cosmetics/capes"
 
+# Capes of the bundle that are not taken: pictures with the source's emblem (owner's decision 2026-12-04,
+# ADR-0444). 122 is the pixel cardiogram, 23 and 18 are the two emblem pictures with the source's name and a QR code.
+SKIPPED = {122, 23, 18}
+
 # bundle id -> (our id, Russian name, English name). Order is the order in the cosmetics panel.
 TABLE = [
     (131, "cape_jaguar", "Ягуар", "Jaguar"),
     (130, "cape_stone_beast", "Каменный зверь", "Stone Beast"),
     (87, "cape_potion", "Зелье", "Potion"),
     (72, "cape_easter_egg", "Пасхальное яйцо", "Easter Egg"),
-    (122, "cape_heartbeat", "Кардиограмма", "Heartbeat"),
-    (23, "cape_emblem_dark", "Эмблема тёмная", "Dark Emblem"),
-    (18, "cape_emblem_blue", "Эмблема синяя", "Blue Emblem"),
     (58, "cape_sword", "Меч", "Sword"),
     (59, "cape_glyphs", "Иероглифы", "Glyphs"),
     (60, "cape_crosses", "Кресты", "Crosses"),
@@ -59,7 +60,7 @@ def main(refs, repo):
     with open(os.path.join(refs, BUNDLE), encoding="utf-8") as src:
         bundle = {item["id"]: item for item in json.load(src)["data"] if item["type"] == "cape"}
     listed = {row[0] for row in TABLE}
-    if listed != set(bundle):
+    if listed | SKIPPED != set(bundle) or listed & SKIPPED:
         sys.exit("table and bundle differ: %s" % sorted(listed ^ set(bundle)))
     out_dir = os.path.join(repo, CAPES)
     os.makedirs(out_dir, exist_ok=True)

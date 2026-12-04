@@ -102,8 +102,13 @@ public final class HandDrawing implements HandTransform.HandDraw {
 
     @Override
     public void item(ItemDisplayContext context) {
-        transform.itemPose(pose, hand, stack, arm, player.getUseItem());
-        submitItem(renderer, player, stack, context, pose, collector, light, hand, ItemInHandRenderer::renderItem);
+        item(stack, context);
+    }
+
+    @Override
+    public void item(ItemStack shown, ItemDisplayContext context) {
+        transform.itemPose(pose, hand, shown, arm, player.getUseItem());
+        submitItem(renderer, player, shown, context, pose, collector, light, hand, ItemInHandRenderer::renderItem);
     }
 
     @Override
