@@ -56,17 +56,17 @@ final class Style1HudStyle implements HudStyle {
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(theme, layout == Layout.STYLE9));
         put(map, HudElements.SATURATION, new SaturationRenderer());
         put(map, HudElements.KILL_STREAK, new KillStreakCard(theme, layout.look));
-        put(map, HudElements.DIRECTION, new DirectionCard(theme, layout.look));
-        put(map, HudElements.METRICS, new MetricsCard(theme, layout.look));
         put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(theme, layout.look));
         put(map, HudElements.INDICATOR, new dev.kuruma.render.hud.IndicatorCard(theme, layout.look));
-        put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
-        put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
         put(map, HudElements.PLAYER_MODEL, new dev.kuruma.render.hud.PlayerModelCard(theme, layout.look));
         put(map, HudElements.PLAYER_BADGE, new PlayerBadgeCard(theme, layout.look));
         // Each layout's own; the parity gate reads every arm as one layout (ADR-0145).
         switch (layout) {
             case STYLE1 -> {
+                put(map, HudElements.DIRECTION, new DirectionCard(theme, layout.look));
+                put(map, HudElements.METRICS, new MetricsCard(theme, layout.look));
+                put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
+                put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new PotionsRenderer(theme, false));
@@ -86,6 +86,10 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
             case STYLE5 -> {
+                put(map, HudElements.DIRECTION, new DirectionCard(theme, layout.look));
+                put(map, HudElements.METRICS, new MetricsCard(theme, layout.look));
+                put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
+                put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style5WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new PotionsRenderer(theme, true));
@@ -105,6 +109,10 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
             case STYLE6 -> {
+                put(map, HudElements.DIRECTION, new DirectionCard(theme, layout.look));
+                put(map, HudElements.METRICS, new MetricsCard(theme, layout.look));
+                put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
+                put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
                 put(map, HudElements.INVENTORY, new Style6InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style6WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style6PotionsRenderer(theme));
@@ -124,6 +132,10 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.FALL_DAMAGE, new Style6InfoCardRenderer(theme));
             }
             case STYLE7 -> {
+                put(map, HudElements.DIRECTION, new DirectionCard(theme, layout.look));
+                put(map, HudElements.METRICS, new MetricsCard(theme, layout.look));
+                put(map, HudElements.LAG_METER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
+                put(map, HudElements.WELCOMER, new dev.kuruma.render.hud.BannerCard(theme, layout.look));
                 put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
                 put(map, HudElements.WATERMARK, new Style7WatermarkRenderer(theme));
                 put(map, HudElements.POTIONS, new Style7PotionsRenderer(theme));
@@ -143,20 +155,24 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
             }
             case STYLE9 -> {
-                // Style 9's own look (square flat boxes, lavender, one face) over the shared cards.
-                put(map, HudElements.INVENTORY, new InventoryRenderer(theme));
-                put(map, HudElements.WATERMARK, new WatermarkRenderer(theme));
-                put(map, HudElements.POTIONS, new PotionsRenderer(theme, false));
-                put(map, HudElements.ARMOR, new ArmorRenderer(theme));
-                put(map, HudElements.NOTIFICATIONS, notices(new NotificationsRenderer(theme)));
+                // Style 9's own elements are the reference's bare text (ADR-0399); the rest keep the shared cards in its look.
+                put(map, HudElements.DIRECTION, new Style9DirectionRenderer(theme));
+                put(map, HudElements.METRICS, new Style9MetricsRenderer(theme));
+                put(map, HudElements.LAG_METER, new Style9BannerRenderer(theme));
+                put(map, HudElements.WELCOMER, new Style9BannerRenderer(theme));
+                put(map, HudElements.INVENTORY, new Style9InventoryRenderer(theme));
+                put(map, HudElements.WATERMARK, new Style9WatermarkRenderer(theme));
+                put(map, HudElements.POTIONS, new Style9PotionsRenderer(theme));
+                put(map, HudElements.ARMOR, new Style9ArmorRenderer(theme));
+                put(map, HudElements.NOTIFICATIONS, notices(new Style9NotificationsRenderer(theme)));
                 put(map, HudElements.HOT_KEYS, new HotKeysRenderer(theme, false));
                 put(map, HudElements.COOLDOWNS, new CooldownsRenderer(theme));
                 put(map, HudElements.TARGET_HUD, new TargetHudRenderer(theme, TargetHudRenderer.Card.SHARED, unit));
-                put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(theme));
+                put(map, HudElements.PLAYER_INFO, new Style9PlayerInfoRenderer(theme));
                 put(map, HudElements.HOT_BAR, new HotBarRenderer(theme, false));
                 put(map, HudElements.LOW_HP, new LowHpRenderer(theme));
                 put(map, HudElements.HIT_COUNTER, new HitCounterRenderer(theme));
-                put(map, HudElements.TOTEM_BAR, new TotemBarRenderer(theme));
+                put(map, HudElements.TOTEM_BAR, new Style9TotemBarRenderer(theme));
                 put(map, HudElements.USE_PROGRESS, new UseProgressRenderer(theme));
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));

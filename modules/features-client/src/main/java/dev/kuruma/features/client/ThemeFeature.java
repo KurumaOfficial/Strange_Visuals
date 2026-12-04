@@ -5,6 +5,7 @@ import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.client.DesignPreset;
 import dev.kuruma.api.client.Palette;
 import dev.kuruma.api.client.Style9Colors;
+import dev.kuruma.api.client.Style9HudColor;
 import dev.kuruma.api.client.Style9Sound;
 import dev.kuruma.api.client.Style9Sounds;
 import dev.kuruma.api.client.PanelTheme;
@@ -136,7 +137,37 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     private final ColorSetting style9Button = settings().in(style9Colors).color("style9button", Style9Colors.DEFAULT.button());
     private final ColorSetting style9Enabled = settings().in(style9Colors).color("style9enabled", Style9Colors.DEFAULT.enabled());
     private final ColorSetting style9Gradient = settings().in(style9Colors).color("style9gradient", Style9Colors.DEFAULT.gradient());
-    private final ColorSetting style9HudText = settings().in(style9Colors).color("style9hudtext", Style9Colors.DEFAULT.hudText());
+    private final EnumSetting<Style9HudColor.Mode> style9ColorMode = settings().in(style9Colors)
+        .enumValue("style9colormode", Style9HudColor.Mode.class, Style9HudColor.DEFAULT.mode());
+    private final ColorSetting style9HudText = settings().in(style9Colors)
+        .when(() -> this.style9ColorMode.value() != Style9HudColor.Mode.RAW)
+        .color("style9hudtext", Style9Colors.DEFAULT.hudText());
+    private final ColorSetting style9SecondColor = settings().in(style9Colors)
+        .when(() -> this.style9ColorMode.value() == Style9HudColor.Mode.BREATHE)
+        .color("style9secondcolor", Style9HudColor.DEFAULT.second());
+    private final IntSetting style9FadeOffset = settings().in(style9Colors)
+        .when(() -> this.style9ColorMode.value() != Style9HudColor.Mode.NONE)
+        .integer("style9fadeoffset", Style9HudColor.DEFAULT.steps(), 1, 30);
+    private final IntSetting style9FadeSpeed = settings().in(style9Colors)
+        .when(() -> this.style9ColorMode.value() == Style9HudColor.Mode.RAW)
+        .integer("style9fadespeed", Style9HudColor.DEFAULT.speed(), 20, 100);
+    private final IntSetting style9ColorAmount = settings().in(style9Colors)
+        .when(() -> this.style9ColorMode.value() == Style9HudColor.Mode.RAW)
+        .integer("style9coloramount", Style9HudColor.DEFAULT.amount(), 2, Style9HudColor.MAX_COLORS);
+    private final BooleanSetting style9MixColors = settings().in(style9Colors)
+        .when(() -> this.style9ColorMode.value() == Style9HudColor.Mode.RAW)
+        .bool("style9mixcolors", Style9HudColor.DEFAULT.mix());
+    private final ColorSetting[] style9RawColors = new ColorSetting[Style9HudColor.MAX_COLORS];
+    private Style9HudColor style9HudColorNow = Style9HudColor.DEFAULT;
+
+    {
+        for (int i = 0; i < Style9HudColor.MAX_COLORS; i++) {
+            int shown = i + 1;
+            style9RawColors[i] = settings().in(style9Colors)
+                .when(() -> this.style9ColorMode.value() == Style9HudColor.Mode.RAW && shown <= this.style9ColorAmount.get())
+                .color("style9color" + shown, Style9HudColor.DEFAULT.colorAt(i));
+        }
+    }
     private final GroupSetting style9SoundGroup = settings().when(this::style9Gui).group("style9sounds");
     private final EnumSetting<Style9Sound> style9Hover = settings().in(style9SoundGroup)
         .enumValue("style9hover", Style9Sound.class, Style9Sound.NONE);
@@ -355,6 +386,28 @@ public final class ThemeFeature extends Feature implements ClientTheme {
             now = new Style9Colors(style9Header.get(), style9Body.get(), style9Button.get(), style9Enabled.get(),
                 style9Gradient.get(), style9HudText.get());
             style9ColorsNow = now;
+        }
+        return now;
+    }
+
+    @Override
+    public Style9HudColor style9HudColor() {
+        Style9HudColor now = style9HudColorNow;
+        int amount = style9ColorAmount.get();
+        boolean same = now.mode() == style9ColorMode.value() && now.second() == style9SecondColor.get()
+            && now.steps() == style9FadeOffset.get() && now.speed() == style9FadeSpeed.get() && now.amount() == amount
+            && now.mix() == style9MixColors.get();
+        for (int i = 0; same && i < Style9HudColor.MAX_COLORS; i++) {
+            same = now.colorAt(i) == style9RawColors[i].get();
+        }
+        if (!same) {
+            int[] colors = new int[Style9HudColor.MAX_COLORS];
+            for (int i = 0; i < colors.length; i++) {
+                colors[i] = style9RawColors[i].get();
+            }
+            now = new Style9HudColor(style9ColorMode.value(), style9SecondColor.get(), style9FadeOffset.get(),
+                style9FadeSpeed.get(), amount, style9MixColors.get(), colors);
+            style9HudColorNow = now;
         }
         return now;
     }
