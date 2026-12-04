@@ -2321,3 +2321,5 @@ ModulesList, CrossHair, Armor и PlayerInfo, остальные без данн�
 2026-12-04 — слит agent/weather-2: следы на снегу (игрок и существа), режимы «Хэллоуин» и «Осень» шейдерной погоды, звуки метели/осени через LoopArbiter (ADR-0407–0410). Координатор переименовал AutumnRain→AutumnWet (verifyModNames), убрал отладочный хук файла режима; полная сборка зелёная.
 
 2026-12-04 — слит agent/rain-rest-2 (частично, ADR-0415): исправлена причина увеличенной картинки Menu3D (copyTextureToTexture берёт ширину/высоту как дальний угол), 6 звуков ударов стиля 7, ник FakePlayer, пресеты взмаха стиля 7. Сборка зелёная, в игре не проверено. Остаток в ADR-0415.
+
+2026-12-04 — слит agent/mio-hud (частично, ADR-0411): HUD стиля 9 — голый текст для Watermark, Potions, TotemBar, PlayerInfo, Armor, Inventory, Notifications, Direction, Metrics, Welcomer, LagMeter; режимы цвета (один, «дыхание», радуга, свои цвета). Сборка зелёная; тестов режима цвета и игровой проверки нет.
