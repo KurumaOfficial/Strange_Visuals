@@ -79,6 +79,11 @@ final class Style2HudStyle implements HudStyle {
     }
 
     @Override
+    public float elementScale(HudElementType<?> type) {
+        return dev.kuruma.render.hud.Style5Scale.of(kit.theme(), type);
+    }
+
+    @Override
     public dev.kuruma.api.hud.ItemDecorator itemDecorator() {
         return itemDecorator;
     }

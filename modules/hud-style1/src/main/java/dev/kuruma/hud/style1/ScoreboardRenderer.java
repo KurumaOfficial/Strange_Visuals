@@ -23,6 +23,7 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
     private static final float SCORE_GAP = 8;
 
     private final ClientTheme theme;
+    private final dev.kuruma.render.hud.Style5ScoreboardCard card = new dev.kuruma.render.hud.Style5ScoreboardCard();
 
     ScoreboardRenderer(ClientTheme theme) {
         this.theme = theme;
@@ -39,6 +40,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void measure(ScoreboardView view, HudBox box) {
+        if (theme.style5CustomScoreboard()) {
+            card.measure(view, box, theme);
+            return;
+        }
         float widest = 0;
         for (int i = 0; i < view.size(); i++) {
             widest = Math.max(widest, lineWidth(HudKit.styledWidth(TEXT_SIZE, view.line(i)),
@@ -51,6 +56,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void draw(GuiGraphics graphics, ScoreboardView view, HudBox box) {
+        if (theme.style5CustomScoreboard()) {
+            card.draw(graphics, box, theme);
+            return;
+        }
         Style1Palette.use(theme);
         float x = box.x();
         float y = box.y();

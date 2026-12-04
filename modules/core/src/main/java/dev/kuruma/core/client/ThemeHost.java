@@ -115,6 +115,46 @@ public final class ThemeHost implements ClientTheme, Themes {
     }
 
     @Override
+    public float style5MenuScale() {
+        return current.style5MenuScale();
+    }
+
+    @Override
+    public float style5HudScale() {
+        return current.style5HudScale();
+    }
+
+    @Override
+    public float style5MenuOpacity() {
+        return current.style5MenuOpacity();
+    }
+
+    @Override
+    public boolean style5CustomScoreboard() {
+        return current.style5CustomScoreboard();
+    }
+
+    @Override
+    public float style5ScoreboardRadius() {
+        return current.style5ScoreboardRadius();
+    }
+
+    @Override
+    public int style5ScoreboardBackground() {
+        return current.style5ScoreboardBackground();
+    }
+
+    @Override
+    public boolean style5CustomTab() {
+        return current.style5CustomTab();
+    }
+
+    @Override
+    public int style5TabColor() {
+        return current.style5TabColor();
+    }
+
+    @Override
     public dev.kuruma.api.client.PanelTheme panel() {
         return current.panel();
     }

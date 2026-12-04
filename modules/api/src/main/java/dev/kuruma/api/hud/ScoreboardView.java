@@ -19,6 +19,9 @@ public interface ScoreboardView extends HudView {
     /** The score of line {@code index} in the objective's number format; empty when it shows none. */
     Component score(int index);
 
+    /** The number behind {@link #score}, whatever its format shows; style 5's card hides scores that only order the lines. */
+    int value(int index);
+
     @Override
     default boolean hasContent() {
         return size() > 0;

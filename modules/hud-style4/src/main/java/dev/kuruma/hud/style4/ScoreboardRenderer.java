@@ -23,6 +23,7 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
     private static final int SCORE = 0xFFFF5555;
 
     private final Look look;
+    private final dev.kuruma.render.hud.Style5ScoreboardCard card = new dev.kuruma.render.hud.Style5ScoreboardCard();
     private float width;
 
     ScoreboardRenderer(Look look) {
@@ -36,6 +37,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void measure(ScoreboardView view, HudBox box) {
+        if (look.theme.style5CustomScoreboard()) {
+            card.measure(view, box, look.theme);
+            return;
+        }
         float widest = view.showHeader() ? look.width(TITLE, view.title()) + 20 : 0;
         for (int i = 0; i < view.size(); i++) {
             float score = look.width(SIZE, view.score(i));
@@ -48,6 +53,10 @@ final class ScoreboardRenderer implements HudRenderer<ScoreboardView> {
 
     @Override
     public void draw(GuiGraphics graphics, ScoreboardView view, HudBox box) {
+        if (look.theme.style5CustomScoreboard()) {
+            card.draw(graphics, box, look.theme);
+            return;
+        }
         look.begin(graphics, box);
         float height = box.height() / Look.scale();
         float top = look.listPanel(width, height, "", view.showHeader(), view.darkenHeader());

@@ -119,6 +119,29 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         .enumValue("style5hudstyle", Style5HudVariant.class, Style5HudVariant.CARD);
     private final EnumSetting<Style5HudShape> style5HudShape = settings().in(style5Hud)
         .enumValue("style5hudshape", Style5HudShape.class, Style5HudShape.ROUNDED);
+    /**
+     * Style 5's UI module outside the HUD panels (ADR-0445): the interface scale and the GUI transparency
+     * of the click menu, and the custom scoreboard and player list. Shown while a style 5 surface is on.
+     */
+    private final GroupSetting style5Ui = settings().when(() -> style5HudDesign() || style5GuiDesign()).group("style5ui");
+    private final FloatSetting style5Scale = settings().in(style5Ui)
+        .floating("style5scale", Style5Ui.SCALE_DEFAULT, Style5Ui.SCALE_MIN, Style5Ui.SCALE_MAX, 2);
+    private final IntSetting style5Transparency = settings().in(style5Ui).when(this::style5GuiDesign)
+        .integer("style5transparency", Style5Ui.TRANSPARENCY_MAX, Style5Ui.TRANSPARENCY_MIN, Style5Ui.TRANSPARENCY_MAX);
+    private final BooleanSetting style5CustomScoreboard = settings().in(style5Ui).when(this::style5HudDesign)
+        .bool("style5customscoreboard", false);
+    private final FloatSetting style5ScoreboardRadius = settings().in(style5Ui)
+        .when(() -> style5HudDesign() && style5CustomScoreboard.get())
+        .steppedFloat("style5scoreboardradius", Style5Ui.RADIUS_DEFAULT, 0, Style5Ui.RADIUS_MAX, 0.5f);
+    private final ColorSetting style5ScoreboardBackground = settings().in(style5Ui)
+        .when(() -> style5HudDesign() && style5CustomScoreboard.get())
+        .color("style5scoreboardbackground", Style5Ui.SCOREBOARD_BACKGROUND);
+    private final BooleanSetting style5CustomTab = settings().in(style5Ui).when(this::style5HudDesign)
+        .bool("style5customtab", false);
+    private final ColorSetting style5TabColor = settings().in(style5Ui)
+        .when(() -> style5HudDesign() && style5CustomTab.get())
+        .color("style5tabcolor", Style5Ui.TAB_COLOR);
+    private final Style5Ui.Smoother style5Smoother = new Style5Ui.Smoother();
     private final GroupSetting style7Colors = settings().when(this::style7Design).group("style7colors");
     private final EnumSetting<Style7Preset> style7Preset = settings().in(style7Colors)
         .enumValue("style7preset", Style7Preset.class, Style7Preset.CLASSIC);
@@ -367,6 +390,46 @@ public final class ThemeFeature extends Feature implements ClientTheme {
     }
 
     @Override
+    public float style5MenuScale() {
+        return style5GuiDesign() ? style5Smoother.follow(style5Scale.get(), System.nanoTime()) : 1;
+    }
+
+    @Override
+    public float style5HudScale() {
+        return style5HudDesign() ? style5Smoother.follow(style5Scale.get(), System.nanoTime()) : 1;
+    }
+
+    @Override
+    public float style5MenuOpacity() {
+        return style5GuiDesign() ? Style5Ui.opacity(style5Transparency.get()) : 1;
+    }
+
+    @Override
+    public boolean style5CustomScoreboard() {
+        return style5HudDesign() && style5CustomScoreboard.get();
+    }
+
+    @Override
+    public float style5ScoreboardRadius() {
+        return style5ScoreboardRadius.get();
+    }
+
+    @Override
+    public int style5ScoreboardBackground() {
+        return style5ScoreboardBackground.get();
+    }
+
+    @Override
+    public boolean style5CustomTab() {
+        return style5HudDesign() && style5CustomTab.get();
+    }
+
+    @Override
+    public int style5TabColor() {
+        return style5TabColor.get();
+    }
+
+    @Override
     public int style7Color() {
         Style7Preset preset = style7Preset.value();
         return preset == Style7Preset.CUSTOM ? style7CustomColor.get() | 0xFF000000 : preset.color();
@@ -480,6 +543,14 @@ public final class ThemeFeature extends Feature implements ClientTheme {
         DesignPreset design = hudDesign.value();
         return design == DesignPreset.STYLE5
             || design == DesignPreset.NATIVE && styles != null && "style5".equals(styles.activeHudTheme());
+    }
+
+    /** Whether the click menu draws in the style 5 design: chosen, or the style 5 layouts' own. */
+    private boolean style5GuiDesign() {
+        DesignPreset design = guiDesign.value();
+        return design == DesignPreset.STYLE5
+            || design == DesignPreset.NATIVE && styles != null
+            && ("style5".equals(styles.activeGuiTheme()) || "style5_panel".equals(styles.activeGuiTheme()));
     }
 
     @Override

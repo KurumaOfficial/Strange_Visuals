@@ -40,6 +40,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView, 
     private final FloatSetting size = settings().floating("size", 1.0f, 0.1f, 3.0f, 2);
     private final List<Component> lines = new ArrayList<>();
     private final List<Component> scores = new ArrayList<>();
+    private final List<Integer> values = new ArrayList<>();
     private Component title = Component.empty();
     private Overrides overrides;
 
@@ -60,6 +61,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView, 
         services.require(VanillaHud.class).show(VanillaHudElement.SCOREBOARD);
         lines.clear();
         scores.clear();
+        values.clear();
         overrides = null;
     }
 
@@ -67,6 +69,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView, 
     public void onTick(ServiceRegistry services) {
         lines.clear();
         scores.clear();
+        values.clear();
         title = Component.empty();
         var level = Minecraft.getInstance().level;
         if (level == null) {
@@ -83,6 +86,7 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView, 
         entries.sort(ORDER);
         for (PlayerScoreEntry entry : entries) {
             lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()));
+            values.add(entry.value());
             scores.add(entry.formatValue(objective.numberFormatOrDefault(
                 net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT)));
         }
@@ -123,6 +127,11 @@ public final class ScoreboardFeature extends Feature implements ScoreboardView, 
     @Override
     public Component line(int index) {
         return lines.get(index);
+    }
+
+    @Override
+    public int value(int index) {
+        return values.get(index);
     }
 
     @Override

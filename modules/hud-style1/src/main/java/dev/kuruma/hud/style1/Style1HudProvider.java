@@ -91,6 +91,46 @@ public final class Style1HudProvider implements HudStyleProvider {
         }
 
         @Override
+        public float style5MenuScale() {
+            return source.style5MenuScale();
+        }
+
+        @Override
+        public float style5HudScale() {
+            return source.style5HudScale();
+        }
+
+        @Override
+        public float style5MenuOpacity() {
+            return source.style5MenuOpacity();
+        }
+
+        @Override
+        public boolean style5CustomScoreboard() {
+            return source.style5CustomScoreboard();
+        }
+
+        @Override
+        public float style5ScoreboardRadius() {
+            return source.style5ScoreboardRadius();
+        }
+
+        @Override
+        public int style5ScoreboardBackground() {
+            return source.style5ScoreboardBackground();
+        }
+
+        @Override
+        public boolean style5CustomTab() {
+            return source.style5CustomTab();
+        }
+
+        @Override
+        public int style5TabColor() {
+            return source.style5TabColor();
+        }
+
+        @Override
         public PanelTheme panel() {
             return source.panel();
         }
@@ -135,6 +175,46 @@ public final class Style1HudProvider implements HudStyleProvider {
         @Override
         public Style5HudShape style5HudShape() {
             return source.style5HudShape();
+        }
+
+        @Override
+        public float style5MenuScale() {
+            return source.style5MenuScale();
+        }
+
+        @Override
+        public float style5HudScale() {
+            return source.style5HudScale();
+        }
+
+        @Override
+        public float style5MenuOpacity() {
+            return source.style5MenuOpacity();
+        }
+
+        @Override
+        public boolean style5CustomScoreboard() {
+            return source.style5CustomScoreboard();
+        }
+
+        @Override
+        public float style5ScoreboardRadius() {
+            return source.style5ScoreboardRadius();
+        }
+
+        @Override
+        public int style5ScoreboardBackground() {
+            return source.style5ScoreboardBackground();
+        }
+
+        @Override
+        public boolean style5CustomTab() {
+            return source.style5CustomTab();
+        }
+
+        @Override
+        public int style5TabColor() {
+            return source.style5TabColor();
         }
 
         @Override

@@ -52,7 +52,7 @@
 | --- | --- | --- |
 | `ViewModel` | `HandTweaksFeature`: поза и масштаб по осям, покачивание Punchy | клипы Punchy подключены набором «Клипы рук» ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md), [0325](../ADR/0325-hand-clips-equip-and-moves.md)–[0328](../ADR/0328-hand-clips-in-game-2.md)); `PunchyConfigScreen` и поправки по предметам не перенесены |
 | `HandSwap` | `HandTweaksFeature` (`swaphandkey`, `swapafterattack`) | уведомление о смене руки |
-| `Freelook` | `FreeLookFeature` | выбор «удержание / переключение» |
+| `Freelook` | `FreeLookFeature` (режимы HOLD/TOGGLE, [ADR-0100](../ADR/0100-style6-camera-motion.md)) | строка устарела: режим есть; остальное «частично» сверено по настройкам в [ADR-0446](../ADR/0446-linken-partial-audit.md) |
 | `FogBlur` | `FogBlurFeature`, все девять настроек (с «Поздние слои») | сделано: размытие на позднем проходе после облаков, осадков и частиц, работает при Improved Transparency ([ADR-0359](../ADR/0359-frame-graph-extension.md), [0360](../ADR/0360-fogblur-late-layers.md)); не проверены в игре дождь, снег и частицы ([ADR-0077](../ADR/0077-linken-fog-blur.md)) |
 | `Optimization` | `OptimizationFeature` | уровни Low/Medium/Ultra, отсечение сущностей, предел дальности |
 | `ItemPhysics` | `ItemPhysicsFeature` (`itemscale`) | скорость вращения |
@@ -72,7 +72,7 @@
 | `FakePlayer` | `FakePlayerFeature` (копия экипировки, тотем) | имя, длительность, клавиша переноса |
 | `StreamerMode` | `NameProtectFeature` | скрытие анархии, доната, монет, ников друзей |
 | `TotemCounter`, `TotemTracker` | `ConsumableFeature`, `TotemPopFeature` | оформление и таймер Linken |
-| `UI` | раскладки `style5` и `style5_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | Boost FPS; пользовательские радиус, фон, прозрачность и масштаб не сверены |
+| `UI` | раскладки `style5` и `style5_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | сверено 2026-12-04 ([ADR-0445](../ADR/0445-style5-ui-module.md)): масштаб 0,75–1,5 с плавным ходом, прозрачность GUI 30–100 %, свой скорборд (радиус 0–18, фон), Boost FPS — в эталоне мёртв (всегда Default), настройки нет; не сделано: свой список игроков, масштаб острова, мягкая кромка панелей |
 | `Elements` | раскладка HUD `style5`; DynamicIsland — вид «Динамический остров» функции `notifications` во всех раскладках ([ADR-0186](../ADR/0186-notification-island.md)) | медиаплеер острова (нет источника медиа) |
 
 ### Нет в Kuruma

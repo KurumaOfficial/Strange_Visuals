@@ -13,6 +13,7 @@ public final class HudBox {
     private float width;
     private float height;
     private float opacity = 1.0f;
+    private float scale = 1.0f;
     private boolean pinned;
     private float pinnedX;
     private float pinnedY;
@@ -39,6 +40,26 @@ public final class HudBox {
 
     public float height() {
         return height;
+    }
+
+    /** How far the host scales the element about its top left corner this frame ({@link HudStyle#elementScale}). */
+    public float scale() {
+        return scale;
+    }
+
+    /** The width the element takes on screen: {@link #width} times {@link #scale}. */
+    public float drawnWidth() {
+        return width * scale;
+    }
+
+    /** The height the element takes on screen: {@link #height} times {@link #scale}. */
+    public float drawnHeight() {
+        return height * scale;
+    }
+
+    /** Sets the scale; called by the core before measuring. */
+    public void scale(float scale) {
+        this.scale = scale > 0 ? scale : 1.0f;
     }
 
     /** From 0 (hidden) to 1 (fully shown): the appear animation, to multiply every colour with. */

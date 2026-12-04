@@ -156,6 +156,50 @@ public interface ClientTheme {
     }
 
     /**
+     * Style 5's interface scale (its UI module's "Interface Scale", 0.75 to 1.5) for the click menu, as
+     * it moves toward the chosen value (about a tenth of a second per tenth of the way), or 1 while a
+     * surface of another design is shown. Read it every frame.
+     */
+    default float style5MenuScale() {
+        return 1;
+    }
+
+    /** The same scale for the HUD elements that style 5's panels scale; 1 outside the style 5 HUD design. */
+    default float style5HudScale() {
+        return 1;
+    }
+
+    /** Style 5's "GUI Transparency" as a multiplier of the click menu's alpha, 0.3 to 1; 1 outside the style 5 menu. */
+    default float style5MenuOpacity() {
+        return 1;
+    }
+
+    /** Whether the style 5 design replaces the scoreboard with its own card (its UI module's "Custom Scoreboard"). */
+    default boolean style5CustomScoreboard() {
+        return false;
+    }
+
+    /** The corner radius of that card in GUI units, 0 to 18. */
+    default float style5ScoreboardRadius() {
+        return 9;
+    }
+
+    /** The fill of that card, ARGB; its alpha is the card's opacity. */
+    default int style5ScoreboardBackground() {
+        return 0xB912141A;
+    }
+
+    /** Whether the style 5 design draws the player list on one panel of its own (the UI module's "Custom Tab"). */
+    default boolean style5CustomTab() {
+        return false;
+    }
+
+    /** The fill of that panel, ARGB. */
+    default int style5TabColor() {
+        return 0xCD0F1116;
+    }
+
+    /**
      * A palette the player can pick, as a style's theme picker shows them (the style 2
      * style has a page of them). {@code nameKey} is a localisation key.
      */
