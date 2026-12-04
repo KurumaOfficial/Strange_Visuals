@@ -90,7 +90,7 @@
 | Назначение | Записи Linken |
 | --- | --- |
 | Локальный ввод, команды и действия игрока | `Sprint`, `MovementHelper`, `ItemScroller`, `FriendHelper`, `ClickGuiWalk`, `PlayerUtils`, `TapeMouse`, `AutoReply` |
-| Служебные функции и диагностика | `DiscordRPC`, `Profiler` |
+| Служебные функции и диагностика | `DiscordRPC` (перенесён поведением состояний в `discordrpc`, [ADR-0420](../ADR/0420-discord-presence-ipc-connection.md)–[0422](../ADR/0422-discord-presence-states-settings-checks.md); код и нативная библиотека не взяты), `Profiler` |
 | Серверные сценарии, автоматизация или изменение игровых действий | `AutoSwap`, `CrystalOptimizer`, `ShiftTap`, `ElytraSwap`, `FtHelper`, `RwHelper`, `AutoNear`, `AutoRelist`, `AutoResell`, `AutoDuel`, `AuctionHelper`, `AutoSpec`, `CoordInvite`, `ClickPearl`, `CMDDelay`, `ItemPickup`, `LockSlot`, `MineHelper`, `PvpSave`, `PartyModule`, `AutoAccept`, `HwHelper`, `FastExp` |
 | Подмена предметов и показаний, нарушение работы соединения | `FakeCosmetic`, `Crasher` |
 | Аккаунты | `AccountSwitcherScreen` |
