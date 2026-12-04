@@ -123,3 +123,5 @@ hud-style1:style9 InventoryView.darkenHeader the reference's inventory has no he
 hud-style1:style9 InventoryView.icons the reference's inventory has no header icon; the title is a line of bare text
 hud-style1:style9 NotificationsView.icons the reference's notifications are bare lines with no bell
 hud-style1:style9 PotionsView.darkenHeader the reference's effects list has no header band to darken; the header is a line of bare text
+hud-style1:style9 GraphView.label the reference's graph is the bare line alone: it has no name to draw
+hud-style1:style9 GraphView.value the reference's graph is the bare line alone: it has no reading to draw

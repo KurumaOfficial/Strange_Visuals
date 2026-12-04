@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Style 9's inventory (ADR-0399): the reference's "Inventory", the 27 slots as full-size items, nine to a row and 18
+ * Style 9's inventory (ADR-0411): the reference's "Inventory", the 27 slots as full-size items, nine to a row and 18
  * apart, on the reference's dark plate (10, 10, 10 at 50 of 255) with its outline (the same colour at 100) round it,
  * the count of a stack of more than one as white bare text in the slot's lower right corner. The title is a line of
  * bare text in the colour of the HUD text over the grid when the header is on; the reference has no header band, so the

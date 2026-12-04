@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 /**
- * Style 9's notifications (ADR-0399): the stack as lines of bare text centred on the screen, one under the other, each
+ * Style 9's notifications (ADR-0411): the stack as lines of bare text centred on the screen, one under the other, each
  * fading in and out, in the colour of the HUD text (a message's own colours stay), the reference draws no pill. A message's own
  * colours leave no room for a shadow, so it has none. With nothing to show the example line stands in for the editor.
  */

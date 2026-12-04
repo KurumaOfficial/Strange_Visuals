@@ -8,7 +8,7 @@ import dev.kuruma.api.hud.PlayerInfoView.Reading;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Style 9's readings (ADR-0399): the reference's "Position" and its kind, bare text - the name of the reading ("XYZ ",
+ * Style 9's readings (ADR-0411): the reference's "Position" and its kind, bare text - the name of the reading ("XYZ ",
  * "BPS ", "TPS ") in the colour of the HUD text when the icons are on, as the reference's prefix, then the value in
  * white. The horizontal layout puts the readings side by side - with separators in the mono style, white or in the colour
  * of the text, running through the colours when asked - the vertical one a reading to a line; the split style keeps the

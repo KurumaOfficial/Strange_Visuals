@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Style 9's greeting and "server not responding" notice (ADR-0399): the reference's "Welcomer" and "LagOMeter" as bare
+ * Style 9's greeting and "server not responding" notice (ADR-0411): the reference's "Welcomer" and "LagOMeter" as bare
  * text centred on the screen, the title in the colour of the HUD text - turning red as the danger grows - and the detail
  * under it in white, fading in and out with the view's own fade.
  */

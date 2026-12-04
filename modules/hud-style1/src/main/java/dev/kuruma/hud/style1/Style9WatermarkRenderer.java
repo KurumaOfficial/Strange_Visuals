@@ -11,7 +11,7 @@ import dev.kuruma.render.Draw;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Style 9's watermark (ADR-0399): the reference's one line of bare text, the client's name in the colour of the HUD text
+ * Style 9's watermark (ADR-0411): the reference's one line of bare text, the client's name in the colour of the HUD text
  * and the rest of what the player chose, as values, in white after it. The one-row layout puts the parts side by side
  * with a separator between them (white, or in the colour of the text when the separators are coloured, running through
  * the colours when that is asked); the split layout puts one part to a line. The client's mark is drawn when the icon part
