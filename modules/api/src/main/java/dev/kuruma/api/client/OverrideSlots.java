@@ -53,6 +53,8 @@ public final class OverrideSlots {
     public static final OverrideSlot<LookCapture> LOOK_CAPTURE = new OverrideSlot<>("look_capture", LookCapture.class);
     /** The field-of-view transition controlled by the Zoom feature. */
     public static final OverrideSlot<ZoomCamera> ZOOM_CAMERA = new OverrideSlot<>("zoom_camera", ZoomCamera.class);
+    /** The magnified interface held with the zoom key and its modifiers while a screen is open (ADR-0453). */
+    public static final OverrideSlot<GuiZoom> GUI_ZOOM = new OverrideSlot<>("gui_zoom", GuiZoom.class);
     /** Optional positioning of the third-person camera. */
     public static final OverrideSlot<CameraPlacement> CAMERA_PLACEMENT =
         new OverrideSlot<>("camera_placement", CameraPlacement.class);

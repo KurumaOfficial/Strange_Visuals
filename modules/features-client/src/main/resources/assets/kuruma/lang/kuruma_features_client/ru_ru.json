@@ -1116,6 +1116,8 @@
   "setting.zoom.style7scroll.desc": "Насколько сильно колесо меняет кратность при приближении",
   "setting.zoom.style7cinematic.name": "Кинематографическая камера",
   "setting.zoom.style7cinematic.desc": "Сглаживать камеру при приближении; выбор игры потом возвращается",
+  "setting.zoom.style7guizoom.name": "Увеличение интерфейса",
+  "setting.zoom.style7guizoom.desc": "Удерживайте клавишу зума с Ctrl и Shift в открытом экране: интерфейс увеличивается вокруг мыши, колесо меняет кратность (от 1 до 5)",
   "setting.chathelper.fixlayout.name": "Фикс раскладки команд",
   "setting.chathelper.fixlayout.desc": "Команда, набранная в русской раскладке (/ыуерщьу), отправится как набранная в английской (/sethome)",
   "setting.nofire.variant.option.style6": "Pulse",

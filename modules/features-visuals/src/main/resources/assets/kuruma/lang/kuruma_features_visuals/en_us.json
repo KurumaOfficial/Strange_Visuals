@@ -3846,6 +3846,8 @@
   "setting.hitcolor.style7alpha.desc": "How much of the model's colour the flash replaces, 0 to 255",
   "setting.hitcolor.style7smooth.name": "Smoothness",
   "setting.hitcolor.style7smooth.desc": "The flash rises and falls with the hurt timer instead of being the same all through it",
+  "setting.hitcolor.style7armor.name": "Colour the Armor",
+  "setting.hitcolor.style7armor.desc": "Armor takes the hurt flash with the body, smoothly too when Smoothness is on",
   "feature.hitrange.name": "Hit Range",
   "feature.hitrange.desc": "A ground circle that shows how far a hit reaches (display only)",
   "setting.hitrange.variant.name": "Variant",

@@ -3,6 +3,9 @@ package dev.kuruma.hooks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.kuruma.api.client.HitColor;
+import dev.kuruma.api.client.HurtOverlay;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo.LayerType;
@@ -56,6 +59,42 @@ final class HitColorArmorTest {
 
         assertEquals(TINTED, state.kuruma$hitColor().tint(ORIGINAL));
         assertEquals(ORIGINAL, HitColorRenderState.tintArmor(LayerType.HUMANOID, state, ORIGINAL));
+    }
+
+    @Test
+    void armorTakesTheBodysOverlayOnlyWhileAskedAndVisible() {
+        var state = new ArmorState();
+        HurtOverlay on = new Flash(true);
+        HurtOverlay off = new Flash(false);
+
+        assertEquals(OverlayTexture.NO_OVERLAY, HitColorRenderState.armorOverlay(null, state));
+        assertEquals(OverlayTexture.NO_OVERLAY, HitColorRenderState.armorOverlay(off, state));
+        assertEquals(OverlayTexture.NO_OVERLAY, HitColorRenderState.armorOverlay(on, new Object()));
+        // Not hurt: vanilla's own "no flash" overlay, whatever it is, is what the body gets and the armor gets.
+        assertEquals(net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(state, 0.0f),
+            HitColorRenderState.armorOverlay(on, state));
+        state.hasRedOverlay = true;
+        assertEquals(OverlayTexture.pack(OverlayTexture.u(0.0f), OverlayTexture.RED_OVERLAY_V),
+            HitColorRenderState.armorOverlay(on, state));
+        state.isInvisible = true;
+        assertEquals(OverlayTexture.NO_OVERLAY, HitColorRenderState.armorOverlay(on, state));
+    }
+
+    private record Flash(boolean armor) implements HurtOverlay {
+        @Override
+        public int color() {
+            return 0xFFFF0000;
+        }
+
+        @Override
+        public boolean smooth() {
+            return false;
+        }
+
+        @Override
+        public float progress(LivingEntity entity) {
+            return 0.0f;
+        }
     }
 
     private static final class ArmorFlash implements HitColor.Flash {

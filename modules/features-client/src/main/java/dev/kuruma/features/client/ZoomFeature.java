@@ -1,5 +1,7 @@
 package dev.kuruma.features.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.kuruma.api.client.GuiZoom;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.ZoomCamera;
@@ -14,8 +16,11 @@ import dev.kuruma.api.setting.KeyBindSetting;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
-/** Held optical zoom with style 4, style 5, sixth-style (ADR-0100) and seventh-style (ADR-0402) transitions. */
-public final class ZoomFeature extends Feature implements ZoomCamera {
+/**
+ * Held optical zoom with style 4, style 5, sixth-style (ADR-0100) and seventh-style (ADR-0402) transitions; the seventh
+ * style also magnifies the interface of an open screen while the key is held with Control and Shift (ADR-0453).
+ */
+public final class ZoomFeature extends Feature implements ZoomCamera, GuiZoom {
     enum Mode { STYLE4, STYLE5, STYLE6, STYLE7 }
 
     private final KeyBindSetting key = settings().keyBind("key", GLFW.GLFW_KEY_C);
@@ -38,7 +43,11 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         .steppedFloat("style7scroll", 1.0f, 0.1f, 5.0f, 0.1f);
     private final BooleanSetting style7Cinematic = settings().when(() -> mode.value() == Mode.STYLE7)
         .bool("style7cinematic", false);
+    private final BooleanSetting style7Gui = settings().when(() -> mode.value() == Mode.STYLE7)
+        .bool("style7guizoom", true);
     private final HalfLifeZoom halfLife = new HalfLifeZoom();
+    private final Style7GuiZoomMotion gui = new Style7GuiZoomMotion();
+    private Overrides overrides;
     private final Style7ZoomMotion style7 = new Style7ZoomMotion();
     /** Whether this feature turned the cinematic camera on for the hold, and what the option was. */
     private boolean cinematicOn;
@@ -51,18 +60,27 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         super("zoom", FeatureCategory.VISUALS);
         fov.addListener(motion::target);
         wheel.addListener(ignored -> motion.target(fov.get()));
-        mode.addListener(ignored -> resetMotion());
+        mode.addListener(ignored -> {
+            resetMotion();
+            syncGuiZoom();
+        });
+        style7Gui.addListener(ignored -> syncGuiZoom());
     }
 
     @Override
     public void onEnable(ServiceRegistry services) {
         resetMotion();
-        services.require(Overrides.class).set(OverrideSlots.ZOOM_CAMERA, this);
+        overrides = services.require(Overrides.class);
+        overrides.set(OverrideSlots.ZOOM_CAMERA, this);
+        syncGuiZoom();
     }
 
     @Override
     public void onDisable(ServiceRegistry services) {
         services.require(Overrides.class).clear(OverrideSlots.ZOOM_CAMERA);
+        services.require(Overrides.class).clear(OverrideSlots.GUI_ZOOM);
+        overrides = null;
+        gui.reset();
         motion.clearTransition();
         halfLife.reset();
         resetStyle5();
@@ -120,6 +138,9 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
     public boolean scroll(double delta) {
         if (mode.value() == Mode.STYLE7) {
             Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.screen != null) {
+                return delta != 0.0 && Double.isFinite(delta) && gui.scroll(delta);
+            }
             return delta != 0.0 && Double.isFinite(delta) && canZoom(minecraft) && held(minecraft)
                 && style7.scroll(delta, style7Scroll.get());
         }
@@ -136,6 +157,58 @@ public final class ZoomFeature extends Feature implements ZoomCamera {
         }
         motion.scroll(delta, wheelStep.get());
         return true;
+    }
+
+    /** The interface magnification is installed only while this mode and setting want it: otherwise the hooks find nothing. */
+    private void syncGuiZoom() {
+        if (overrides == null) {
+            return;
+        }
+        gui.reset();
+        if (mode.value() == Mode.STYLE7 && style7Gui.get()) {
+            overrides.set(OverrideSlots.GUI_ZOOM, this);
+        } else {
+            overrides.clear(OverrideSlots.GUI_ZOOM);
+        }
+    }
+
+    @Override
+    public void frame() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen == null || minecraft.getOverlay() != null) {
+            if (gui.zooming() || gui.active()) {
+                gui.reset();
+            }
+            return;
+        }
+        var window = minecraft.getWindow();
+        boolean modifiers = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
+            || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+        modifiers &= InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)
+            || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
+        boolean held = key.isDown(window) && (modifiers || gui.zooming());
+        if (!held && !gui.zooming() && !gui.active()) {
+            return;
+        }
+        // The mouse as drawn, not mapped back: the mapping reads this frame's state.
+        float mouseX = (float) (minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+        float mouseY = (float) (minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        gui.frame(System.nanoTime(), held, mouseX, mouseY);
+    }
+
+    @Override
+    public float scale() {
+        return gui.scale();
+    }
+
+    @Override
+    public float pivotX() {
+        return gui.pivotX();
+    }
+
+    @Override
+    public float pivotY() {
+        return gui.pivotY();
     }
 
     private static boolean canZoom(Minecraft minecraft) {
