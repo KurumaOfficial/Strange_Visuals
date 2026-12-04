@@ -25,12 +25,12 @@ World Customizer Pulse Visuals (`_pulse_ref/.../visuals/WorldCustomizerModule.ja
 
 ## Решение
 
-1. **Цветокоррекция** — в существующей функции `screenfilters` (Kuruma: «фильтры цвета поверх
+1. **Цветокоррекция** — в существующей функции `screenfilters` (Strange Visuals: «фильтры цвета поверх
    изображения мира»), отдельной группой после её фильтров: `grading` (нет), `gradingtint`
    (белый), `vibrance`, `gradingexposure` — значения, пределы и шаги Pulse. Проход —
    `ColorGrade` (`render`) и свой шейдер `kuruma:core/color_grade.fsh` по формулам Pulse;
    пропуск при нейтральных значениях — как у Pulse (`ColorGrade.neutral`, тест `ColorGradeTest`).
-2. **Туман** — в Kuruma уже есть `fog` (дальность и свой цвет); различия перечислены ниже и в
+2. **Туман** — в Strange Visuals уже есть `fog` (дальность и свой цвет); различия перечислены ниже и в
    отчёте агенту сверки функций Pulse (строки «частично» ведёт он).
 3. **«Убрать туман»** не переносится: снятие тумана слепоты и Нижнего мира открывает то, что
    игрок не должен видеть (как и подводный туман NoFluid).
@@ -52,7 +52,7 @@ World Customizer Pulse Visuals (`_pulse_ref/.../visuals/WorldCustomizerModule.ja
 - Место прохода: у Pulse — после `drawEntityOutlinesFramebuffer` в `GameRenderer.render`, у нас —
   `HandPass.afterHand` (после руки, до наложения контуров светящихся сущностей). Контуры
   светящихся сущностей у нас не проходят через цветокоррекцию.
-- Ограничения эффектов Kuruma (`EffectLimits.skipScreenFilters`) отключают и цветокоррекцию.
-- Туман Kuruma (`fog`, вариант SOUP): начало 2 блока, дальность 20–200 блоков, цвет по умолчанию
+- Ограничения эффектов Strange Visuals (`EffectLimits.skipScreenFilters`) отключают и цветокоррекцию.
+- Туман Strange Visuals (`fog`, вариант SOUP): начало 2 блока, дальность 20–200 блоков, цвет по умолчанию
   свой; у Pulse — начало 0, конец 25–250 (доля × 250), цвет клиента по умолчанию, дальность можно
   не трогать, меняя только цвет. Это расширение `fog` оставлено агенту сверки функций Pulse.

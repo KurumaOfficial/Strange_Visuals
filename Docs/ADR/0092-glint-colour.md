@@ -7,7 +7,7 @@
 Glint Mio (`_mio_ref/mio-sources/src/main/java/me/mioclient/GlintModule.java`, миксины
 `mixin/MioType1808` — `RenderLayer.draw`, `mixin/MioType1937` — подмена текстуры,
 `mixin/MioType1835` — `TextureTransform.getGlintTransformation`) красит блеск зачарования.
-Функция чисто визуальная, ничего не раскрывает; аналога в Kuruma нет. Mio — чит-клиент; код
+Функция чисто визуальная, ничего не раскрывает; аналога в Strange Visuals нет. Mio — чит-клиент; код
 только читался. Имена и строки Mio обфусцированы, настройки восстановлены по
 `mio-settings.json` снимка, константы — по байткоду.
 
@@ -54,7 +54,7 @@ Glint Mio (`_mio_ref/mio-sources/src/main/java/me/mioclient/GlintModule.java`, �
   `k₄ = 1`: альфа цвета не используется, как у вектора `(R, G, B)/255`. Проверить нельзя без
   запуска Mio.
 - Mio узнаёт блеск ещё по двум своим конвейерам (блеск на предметах в табличках имён Mio); их у
-  Kuruma нет — подменяется только ванильный `RenderPipelines.GLINT`.
+  Strange Visuals нет — подменяется только ванильный `RenderPipelines.GLINT`.
 - Режим Chams Mio, перекрашивающий блеск, — сквозь стены, вне объёма; его ветка не перенесена.
 - Третий множитель альфы в `MioType1808` (массив `MioType0910`, общий для клиента) не перенесён:
   его источник обфусцирован, а без него альфа ванильная.

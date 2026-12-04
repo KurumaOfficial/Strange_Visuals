@@ -76,7 +76,7 @@ LC_ALL=C.UTF-8 flock /tmp/kv2-gradle.lock ./gradlew build --offline -Pkuruma_sty
 ./gradlew :devrun:runClient -Pkuruma_styles=style6
 ```
 
-Результат — тот же `build/libs/kuruma-0.1.0.jar`. В журнале запуска строки `This build offers only these styles: …` и `Active styles: gui 'style6', hud 'style6'`.
+Результат — тот же `build/libs/Strange-0.1.0.jar`. В журнале запуска строки `This build offers only these styles: …` и `Active styles: gui 'style6', hud 'style6'`.
 Полная сборка и урезанная пересобирают только `core` и бандл: компиляция остальных модулей не зависит от свойств.
 
 ## Как устроено

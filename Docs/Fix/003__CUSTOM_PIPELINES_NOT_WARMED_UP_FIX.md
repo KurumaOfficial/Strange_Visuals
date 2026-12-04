@@ -13,7 +13,7 @@ ERROR (Minecraft) Couldn't compile pipeline kuruma:pipeline/gui_solid: vertex sh
 ERROR (kuruma/render) Kuruma pipeline kuruma:pipeline/gui_solid failed to compile
 ```
 
-Все 12 пайплайнов Kuruma оказывались недееспособными, а их примитивы — пурпурными
+Все 12 пайплайнов Strange Visuals оказывались недееспособными, а их примитивы — пурпурными
 placeholder'ами. Сборка и тесты при этом были зелёными: шейдеры существуют, формат верный.
 
 ## Причина
@@ -35,7 +35,7 @@ placeholder'ами. Сборка и тесты при этом были зелё
 класс-лоадером модуля и кеширует текст на сессию. Прогрев вызывает
 `precompilePipeline(pipeline, shaders)`.
 
-Шейдеры Kuruma намеренно самодостаточны (нет `#moj_import`), поэтому сырой текст — полный шейдер.
+Шейдеры Strange Visuals намеренно самодостаточны (нет `#moj_import`), поэтому сырой текст — полный шейдер.
 Ресурс-пак их не переопределяет: это код мода, а не текстура (`ADR/0007`).
 
 ## Проверка

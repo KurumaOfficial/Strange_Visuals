@@ -97,7 +97,7 @@
 | `ScreenMixin` (панель паузы) | `Screen.init(II)` после `init()`, `rebuildWidgets` → `TAIL` | панель косметики на паузе стартового стиля (`PausePanelHost`, ADR-0170) |
 | `KeyboardHandlerMixin` | `KeyboardHandler.keyPress` → `HEAD` | `RuntimeBridge.press(key)`, при `true` отменяет ванильную обработку |
 | `MouseHandlerMixin` | `MouseHandler.turnPlayer` (поворот); `onButton` → `HEAD` | поворот камеры Фри Лука; нажатие кнопки мыши (без экрана, мышь захвачена) → `RuntimeBridge.press(button)`, при `true` отменяет ванильную обработку — привязки к кнопкам мыши (коды 0–7) работают так же, как к клавишам |
-| `GuiMixin`, `GuiGraphicsMixin`, `GuiRendererMixin`, `GuiRenderStateMixin` | HUD и GUI ванили | HUD Kuruma, скрытие ванильных элементов, оформление предметов (ADR-0010, ADR-0014); в начале отрисовки GUI — копия сцены для матовых панелей и возврат текстур маркеров `Cosmos.guiMarker` на следующий кадр |
+| `GuiMixin`, `GuiGraphicsMixin`, `GuiRendererMixin`, `GuiRenderStateMixin` | HUD и GUI ванили | HUD Strange Visuals, скрытие ванильных элементов, оформление предметов (ADR-0010, ADR-0014); в начале отрисовки GUI — копия сцены для матовых панелей и возврат текстур маркеров `Cosmos.guiMarker` на следующий кадр |
 | `ChatScreenMixin` | экран чата | редактирование HUD |
 | `ChatScreenMixin` (переводчик) | `render` RETURN, `mouseClicked`, `keyPressed`, `handleChatInput` HEAD | `ChatTranslation`: полоса, щелчки, Ctrl+T, перехват отправки |
 | `ChatComponentMixin` | `addMessage` `HEAD`; `clearMessages` | `ChatMessages` (повтор, который склейка добавляет заново, не передаётся второй раз); склейка повторов и история (Chat Helper) |

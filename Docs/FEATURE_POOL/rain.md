@@ -13,7 +13,7 @@
 
 ## Перенесено
 
-| Rain | Код Kuruma | Примечание |
+| Rain | Код Strange Visuals | Примечание |
 | --- | --- | --- |
 | ~~`ClickGuiScreen`~~ (окно, боковая панель, карточки в две колонки) | `gui-style7`, пресет дизайна `STYLE7` ([ADR-0083](../ADR/0083-rain-layout.md)) | страницы конфигов и друзей — ниже; облачные конфиги и аккаунты вне объёма |
 | ~~HUD: Keybinds, PotionEffects, ItemCooldowns, Watermark, TargetHUD, CoordinatesHUD, Notify~~ | раскладка `style7` в `hud-style1` ([ADR-0084](../ADR/0084-rain-hud-layout.md)); координаты — через `PlayerInfoFeature` | медиа — ниже |
@@ -32,7 +32,7 @@
 
 ## Перенесено частично
 
-| Rain | Есть в Kuruma | Чего нет |
+| Rain | Есть в Strange Visuals | Чего нет |
 | --- | --- | --- |
 | GUI Rain | Раскладка `style7`, локальные страницы конфигов и друзей, быстрый выбор пресетов и своего цвета с плавным переходом. [ADR-0147](../ADR/0147-style7-local-pages.md) · [ADR-0148](../ADR/0148-style7-color-presets.md) | — |
 | ArmorHUD | `ArmorFeature` | Всё перенесено: «Отображать прочность» — `armor.showdamage` в раскладке стиля 7, остальные раскладки показывают прочность полоской предмета. [ADR-0402](../ADR/0402-style7-presets-and-small-settings.md) |
@@ -68,7 +68,7 @@
 | --- | --- | --- |
 | FrameSync | ограничитель частоты кадров («до частоты монитора») с индикатором FPS | не визуальная функция; в снимке эталона не подключена (нет вызовов); пропуск кадров ухудшает вид; нужное есть в ванильном лимите, VSync и MCP. [ADR-0400](../ADR/0400-framesync-not-transferred.md) |
 
-## Нет в Kuruma
+## Нет в Strange Visuals
 
 | Rain | Что это | База для переноса |
 | --- | --- | --- |

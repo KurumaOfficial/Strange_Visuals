@@ -15,7 +15,7 @@
 
 ## Образец «только стиль 6»
 
-Каждый `check` собирает ещё один бандл (`build/generated/styleSample/bundle/kuruma-0.1.0-style-sample.jar`) **из тех же jar модулей**, без второй компиляции: выбор зашит (`style6` для GUI, HUD и стартовых экранов),
+Каждый `check` собирает ещё один бандл (`build/generated/styleSample/bundle/Strange-0.1.0-style-sample.jar`) **из тех же jar модулей**, без второй компиляции: выбор зашит (`style6` для GUI, HUD и стартовых экранов),
 `core` берётся из собранного jar с подменой `build_styles.json` (`styleSampleCoreJar`), остальные — те же. `verifyStyleSample` проверяет его так же, как основной бандл, и дополнительно:
 
 - нет модулей `gui-style1…5, 7, 9`, `hud-style2`, `hud-style4` (в нём остаются `gui-style6`, `hud-style1`, `menu-screens` и общие);
@@ -33,8 +33,8 @@
 
 ```
 LC_ALL=C.UTF-8 flock /tmp/kv2-gradle.lock ./gradlew bundleJar verifyBundle --offline -Pkuruma_styles=style6
-unzip -l build/libs/kuruma-0.1.0.jar | grep -c style      # только модули стиля 6 и общие
-unzip -p build/libs/kuruma-0.1.0.jar fabric.mod.json | grep -A2 kuruma:styles
+unzip -l build/libs/Strange-0.1.0.jar | grep -c style      # только модули стиля 6 и общие
+unzip -p build/libs/Strange-0.1.0.jar fabric.mod.json | grep -A2 kuruma:styles
 ```
 
 `verifyBundle` на таком бандле — те же проверки, что и у образца, но на реальной выборке.

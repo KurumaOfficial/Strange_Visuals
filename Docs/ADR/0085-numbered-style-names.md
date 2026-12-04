@@ -4,7 +4,7 @@
 
 ## Контекст
 
-Владелец: в коде Kuruma не должно быть названий других модов и клиентов. До этого решения они были
+Владелец: в коде Strange Visuals не должно быть названий других модов и клиентов. До этого решения они были
 везде: модули (`gui-soup`, `hud-strange-legacy`, `gui-rain`…), пакеты, классы (`SoupPalette`,
 `RainCard`, `StrangeTrails`, `SystemLook`), константы и значения перечислений
 (`Variant.SOUP`, `DesignPreset.RAIN`), id стилей (`soup`, `rain`), id настроек (`strangemode`,
@@ -65,7 +65,7 @@
 дизайна, темы и вариантов функций. Строки, которые раньше были в коде, переехали в lang:
 псевдоним друга (`feature.nameprotect.friendalias` = «SystemFriend»), имя-образец таргет худа
 стиля 4 (`hud.style4.sampleplayer`), встроенное второе имя клиента (`client.name.alternate` =
-«Strange»). Имена модулей в списке модов — «Kuruma GUI: Style 7» и т. п.
+«Strange»). Имена модулей в списке модов — «Strange Visuals GUI: Style 7» и т. п.
 
 ### 4. Совместимость конфигов
 
@@ -116,7 +116,7 @@ id); текст MIT-лицензии знака клиента (строка к�
 - Знание стилей в `api` (`ClientTheme.style5HudVariant`, `OverrideSlots.FogValue.style4`,
   `Style2ShaderTheme`, `Style4Curves`) только переименовано; логика не переносилась.
 - `tools/verify`, `tools/icons`, `tools/fonts` переименованы по номерам, но пути к референсам
-  (`_rain_ref/…`) в них остались: это адреса исходников, не код Kuruma.
+  (`_rain_ref/…`) в них остались: это адреса исходников, не код Strange Visuals.
 
 ## Соответствие старых имён новым
 

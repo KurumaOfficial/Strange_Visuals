@@ -1,10 +1,10 @@
-# Сверка функций Strange 2.0 с Kuruma
+# Сверка функций эталона Strange 2.0 с Strange Visuals
 
 Проверен снимок `0f4becbc` из `origin/codex/references`.
 Исходники лежат в `_strange_ref/2.0/StrangeVisuals-1.21.11/source/`.
 Границы этой сверки — точки входа, 14 записей `clickgui/ModuleRegistry.java`
 и элементы `hud/HudManager.java`. Снимок содержит лицензию MIT.
-Код, шейдеры и ассеты в Kuruma в рамках сверки не добавлялись (с 2026-11-28 шейдеры неба, рук и меню добавлены по решению владельца, ADR-0216).
+Код, шейдеры и ассеты в Strange Visuals в рамках сверки не добавлялись (с 2026-11-28 шейдеры неба, рук и меню добавлены по решению владельца, ADR-0216).
 
 ## Интерфейс
 
@@ -14,11 +14,11 @@
 свои экраны. Закрытие и параметры оформления следует сверять на
 каждом пути отдельно.
 
-По уточнению владельца Classic GUI уже есть в Kuruma. Новый срез GUI —
+По уточнению владельца Classic GUI уже есть в Strange Visuals. Новый срез GUI —
 Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Категории находятся
 на правой рейке, слева — список функций и поиск под ним, по центру —
 настройки выбранной функции. Список функций и панель настроек имеют
-свою прокрутку. Меню Kuruma получает функции из `FeatureCatalog`, открывается через
+свою прокрутку. Меню Strange Visuals получает функции из `FeatureCatalog`, открывается через
 `GuiTheme` и использует `MenuMemory`, `FeatureTransfer` и
 `ConfigProfiles`. Для его выпуска нужен паритет настроек и представлений
 с текущими стилями, включая `GuiOverlayRenderer`, поиск, друзей, профили,
@@ -36,10 +36,10 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 
 ### Перенесено
 
-| Strange 2.0 | Код Kuruma | Примечание |
+| Эталон Strange 2.0 | Код Strange Visuals | Примечание |
 | --- | --- | --- |
 | ~~Name Tags~~ | `NameTagsFeature` (`size`, `showhands`) | штатная видимость, проверка глубины |
-| ~~Filters~~ | `ScreenFiltersFeature`, все десять настроек | насыщенность Kuruma 0–2,2 и 1,0, Strange 0–2,5 и 1,2 — сознательно не менялась ради старых конфигов |
+| ~~Filters~~ | `ScreenFiltersFeature`, все десять настроек | насыщенность Strange Visuals 0–2,2 и 1,0, эталона Strange 0–2,5 и 1,2 — сознательно не менялась ради старых конфигов |
 | ~~Config~~ | профили конфига ядра (`ConfigProfiles`) | — |
 | Hit Effect | `hitparticles`, варианты Impact, Shock, Bubble и существующий Slash | [ADR-0095](../ADR/0095-strike-marks.md) |
 | Kill Effect | `killeffect`, варианты Shatter, Soul, Portal и Tornado | [ADR-0097](../ADR/0097-death-styles-and-world-lens.md) |
@@ -50,7 +50,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 
 ### Перенесено (2026-11-28, `agent/strange2-3`)
 
-| Strange 2.0 | Код Kuruma | Примечание |
+| Эталон Strange 2.0 | Код Strange Visuals | Примечание |
 | --- | --- | --- |
 | Better Hands | `hands` с вариантом `STYLE8` (`Style8HandFx`): контуры None, Line, Glow, Aura, Energy; следы None, Soft, Long, Smoke; цвет, силы контура 0,2–2,5 и следа 0,2–3 | Шейдеры эталона побайтно по решению владельца ([ADR-0216](../ADR/0216-style8-sky-and-hands-held-back.md), [ADR-0218](../ADR/0218-style8-better-hands.md)); 120 случаев — все пиксели совпали; ревизия качества — [ADR-0219](../ADR/0219-style8-shader-review.md); отбраковка пикселей вдали от руки перед проходом контура, без изменения вывода — [ADR-0390](../ADR/0390-style8-hand-outline-culling-built.md) |
 | Shaders (11 небес) | `skycolor`, `skyshadervariant = STYLE8`: Veil, Facet, Inkwell, Halo, Drift, Cirrus, Rift, Lattice, Tide, Nebula, Corona; скорость, прозрачность, звёзды, размер узора, цвет | Текст эталона, вход по оси камеры и ранний возврат ниже горизонта (замер); 88 случаев, все байты совпали ([ADR-0219](../ADR/0219-style8-shader-review.md)) |
@@ -59,7 +59,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 
 ### Перенесено (2026-12-02, `agent/strange2-rest`)
 
-| Strange 2.0 | Код Kuruma | Примечание |
+| Эталон Strange 2.0 | Код Strange Visuals | Примечание |
 | --- | --- | --- |
 | Custom Screens: экраны загрузки и подключения | `menu-screens/style8` `Style8Status`, миксины `ConnectScreenStatusMixin`, `ProgressScreenStatusMixin`, `LevelLoadingScreenStatusMixin`; кнопка «Отмена» остаётся игры | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
 | Custom Screens: настройки, пауза над миром | фон `Style8Backdrop` за всеми меню вне мира, стекло с акцентом над миром у паузы и настроек | [ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md) |
@@ -69,13 +69,13 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 
 ### Перенесено частично
 
-| Strange 2.0 | Есть в Kuruma | Чего нет |
+| Эталон Strange 2.0 | Есть в Strange Visuals | Чего нет |
 | --- | --- | --- |
 | ClickGUI | Classic и Beta (`gui-style3`, [ADR-0069](../ADR/0069-strange-beta-gui.md)), закрытие Shatter/Zoom Out (`theme.betamenuclose`); Corner Rounding 0–10 (5) и переключатели Colour Watermark/Hotbar/Potions/Keybinds — группа `theme.style8surfaces`, читают HUD `style8`, `style8_classic` и меню Beta ([ADR-0217](../ADR/0217-style8-surfaces.md)) | Accent Colour = общий акцент клиента (`ClientTheme`), отдельной настройки нет. Радиус на уровне ≠ 5 — пропорция к радиусу каждой поверхности, не пиксели трёх конвейеров Strange |
 | Fake Player | `FakePlayerFeature` | режим урона Killable/Invincible, здоровье 10–200, повторное появление, подпись — не переносятся по решению владельца |
 | Custom Screens | хотбар и эффекты — элементы HUD `hotbar` и `potions`; главное меню, пауза, загрузка, подключение, фон, список серверов (сетка карточек, [ADR-0292](../ADR/0292-style8-server-list.md)) — выше | шесть наборов панорам эталона (≈ 42 МБ) — не переносятся; в игре не подтверждён только экран прогресса `ProgressScreen`; загрузка уровня и панорама игры — кадры qa-4 ([ADR-0289](../ADR/0289-style8-backdrop-and-status-screens.md), [ADR-0340](../ADR/0340-qa4-game-pass.md)) |
 
-### Нет в Kuruma
+### Нет в Strange Visuals
 
 | Strange 2.0 | Что нужно | База для переноса |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 ### Shatter в Kill Effect
 
 `ClientPlayerInteractionManagerMixin` и `player/KillEffects.java` в Strange 2.0 дают путь
-от атаки до смерти цели. Kuruma следит за восемью недавно атакованными целями в течение
+от атаки до смерти цели. Strange Visuals следит за восемью недавно атакованными целями в течение
 восьми секунд и хранит до четырёх активных эффектов в текущем мире. Эффект срабатывает
 для цели в пределах штатной дальности отрисовки с прямой видимостью. Отсоединение,
 смена мира и выключение варианта очищают состояние.
@@ -120,7 +120,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 следует тихий звук взрыва. Все звуки локальные и используют ресурсы Minecraft.
 
 Группа `shatter` задаёт цвет `shattercolor` (по умолчанию `#AFC6FF`, с прозрачностью геометрии
-в Kuruma), размер `shattersize` (1,0×, 0,5–3,0× с шагом 0,05) и время `shatterduration`
+в Strange Visuals), размер `shattersize` (1,0×, 0,5–3,0× с шагом 0,05) и время `shatterduration`
 (4,5 с, 1,5–8,0 с с шагом 0,1). В конфиге вариант хранится как `"variant": "SHATTER"`.
 
 В Minecraft 1.21.11 модель отправляется в штатную очередь в конце `LevelRenderer.submitEntities`
@@ -148,7 +148,7 @@ Beta. У `ClickGuiScreen` окно 496×271 в единицах GUI. Катег�
 использует компактные сплошные панели от палитры клиента, сдержанный
 акцент и тонкие разделители в духе существующего Classic GUI.
 Данные, выбор расположения и состояние элементов общие. Для обоих
-стилей нужны виды для всех представлений Kuruma по ADR-0026.
+стилей нужны виды для всех представлений Strange Visuals по ADR-0026.
 
 Позиции общего блока и четырёх отдельных слотов уже сохраняются
 независимо. Все слоты используют рендерер эффектов выбранного стиля

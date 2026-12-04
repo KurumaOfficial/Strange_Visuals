@@ -5,7 +5,7 @@
 This document records a factual comparison between:
 
 - the legacy **Holo Visuals RECODE** tree at `origin/legacy` (`aa3217d`, Minecraft 1.21.4), and
-- the current **Kuruma Visuals** tree at `main` (`90244af`, Minecraft 1.21.11).
+- the current **Strange Visuals** tree at `main` (`90244af`, Minecraft 1.21.11).
 
 The goal is to stop estimating “readiness” from feature counts or from the state of GUI Theme 1.
 The comparison answers three questions:
@@ -27,8 +27,8 @@ Reference commits:
 | Tree | Ref | Commit |
 |---|---|---|
 | Legacy Holo RECODE | `origin/legacy` | `aa3217d7f12cbd9179d33229527f66a8f858f30e` |
-| Current Kuruma | `main` | `90244af92d3b8f6476c352283b81209684b87817` |
-| Backup of current Kuruma | `origin/limbo` | `90244af92d3b8f6476c352283b81209684b87817` |
+| Current Strange Visuals | `main` | `90244af92d3b8f6476c352283b81209684b87817` |
+| Backup of current Strange Visuals | `origin/limbo` | `90244af92d3b8f6476c352283b81209684b87817` |
 
 ## 1. Tree totals
 

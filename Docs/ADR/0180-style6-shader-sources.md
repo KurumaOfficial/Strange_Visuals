@@ -14,9 +14,9 @@ reserved). Для подсветки блока шейдеры Pulse поэто�
 ## Решение
 
 Взяты 13 файлов из `_pulse_ref/PulseVisuals-1.21.11/src/main/resources/assets/pulse/shaders`
-(в Kuruma — `modules/render/src/main/resources/assets/kuruma/shaders/core`):
+(в Strange Visuals — `modules/render/src/main/resources/assets/kuruma/shaders/core`):
 
-| Эталон | Kuruma |
+| Эталон | Strange Visuals |
 | --- | --- |
 | `core/hand_silhouette.vsh` | `style6_hand_silhouette.vsh` |
 | `core/hand_silhouette_{nebula,starfield,cobweb,plasma}.fsh` | `style6_hand_{nebula,stars,web,plasma}.fsh` |
@@ -62,4 +62,4 @@ modules/render/src/main/resources/assets/kuruma/shaders/core <игра>/assets/m
 ## Риски
 
 Права на взятые шейдеры у владельца снимка и, частично, у неустановленных авторов; риск принят
-владельцем Kuruma так же, как для шрифтов и ассетов эталонов (правило 10 брифа).
+владельцем Strange Visuals так же, как для шрифтов и ассетов эталонов (правило 10 брифа).

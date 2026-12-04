@@ -1,7 +1,7 @@
-# 005 — Карта переноса функций Holo → Kuruma
+# 005 — Карта переноса функций Holo → Strange Visuals
 
 Источник: `Holo_Visuals_RECODE/Docs/Recode_Progres/002__FEATURE_TRANSFER_REGISTRY.md` (1602 строки,
-50 функций F001–F050 + 16 систем S001–S016) и `Docs/008__FEATURE_CATALOG.md` Kuruma. Это **карта
+50 функций F001–F050 + 16 систем S001–S016) и `Docs/008__FEATURE_CATALOG.md` Strange Visuals. Это **карта
 соответствий**, а не перенос статусов: Holo `DONE` означает «класс написан и подключён», а не
 «визуально совпадает с SOUP». Наш статус — только `VERIFIED` после теста/скриншота.
 
@@ -9,7 +9,7 @@
 
 19 функций: 15 в `features-client`, 4 в `features-world`. Их Holo-аналоги:
 
-| # | Kuruma id | Holo F | Holo-статус | Что брать | Что не брать |
+| # | Strange Visuals id | Holo F | Holo-статус | Что брать | Что не брать |
 |---:|---|---|---|---|---|
 | 1 | `armor` | F006 | DONE | геометрия `82×22`, 4 слота, step `20`, padding `3`, ветка HotBar on/off | Holo-реестр потерял ветку HotBar off |
 | 2 | `aspectratio` | F043 | DONE | 3 настройки, 4 пресета (`16:9 1.7777778`, `5:4 1.25`, `4:3 1.3333334`, `21:9 2.3333333`), хук проекции | Yarn-сигнатуру `getBasicProjectionMatrix` |
@@ -65,7 +65,7 @@ F010 HotBar (5), F036 Gps (12), F049 Trinket (~28).
 | F033 Trails, F027 ChinaHat | world render + entity render |
 | F028/F032 | почти дубликаты: friend-target и target-render |
 
-### Уже покрыто архитектурой Kuruma
+### Уже покрыто архитектурой Strange Visuals
 
 F004 StyleSwitcher и F005 Theme — `StyleService`/палитры; отдельные функции не нужны.
 F002 KeyBind, F034 Bright, F037 Light, F038 Time — уже реализованы.
@@ -111,5 +111,5 @@ evidence | status | notes`
 ## 6. Вывод
 
 Holo-реестр полезен как **список идей и ловушек**, но не как источник статусов и настроек.
-Для Kuruma истина — SOUP-код; для архитектуры — наши ADR. 19 текущих функций закрывают ядро
+Для Strange Visuals истина — SOUP-код; для архитектуры — наши ADR. 19 текущих функций закрывают ядро
 визуала; следующие 31 добавлять по одной, с проверкой SOUP и evidence, а не «пачкой по реестру».

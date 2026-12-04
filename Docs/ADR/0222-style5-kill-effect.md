@@ -5,7 +5,7 @@
 ## Контекст
 
 `KillEffect` Linken рисует шесть эффектов на месте смерти цели, которую игрок ранил недавно. В
-Kuruma `KillEffectFeature` уже имеет варианты `STYLE1`, `STYLE2`, `SHATTER`, `SPIRIT`, `SOUL`,
+Strange Visuals `KillEffectFeature` уже имеет варианты `STYLE1`, `STYLE2`, `SHATTER`, `SPIRIT`, `SOUL`,
 `PORTAL`, `TORNADO`, `SOULS`; в карточке у Linken были молния и ударная волна, остальных не было.
 
 ## Решение

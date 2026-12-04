@@ -12,7 +12,7 @@
 
 ## Перенесено
 
-| Pulse | Код Kuruma | Примечание |
+| Pulse | Код Strange Visuals | Примечание |
 | --- | --- | --- |
 | ~~`ClickGuiScreen`~~ (вкладки, категории, поиск, панель настроек) | `gui-style6`, пресет дизайна `STYLE6` ([ADR-0081](../ADR/0081-pulse-dock-layout.md)) | шрифт SF Pro Display |
 | ~~HUD `PulseHudRenderer`, Watermark~~ | раскладка `style6` в `hud-style1`: Hot Keys, Potions, Cooldowns, остров водяного знака ([ADR-0082](../ADR/0082-pulse-hud-layout.md)) | остальные элементы — общие карточки в дизайне Pulse |
@@ -43,7 +43,7 @@
 | Animations | `SmoothInterfaceFeature`, `variant=STYLE6` | Таб, чат, новые строки и перспектива с длительностями и кривыми Pulse по кадру; хотбар общий. [ADR-0166](../ADR/0166-style6-tab-and-chat-motion.md) |
 | CustomHand | `HandTweaksFeature` (`swingtype=STYLE6_*`, сила и длительность, [ADR-0167](../ADR/0167-style6-hand-swings.md)), `HandsShaderFeature` (`variant=STYLE6`: узор, обводка, след, [ADR-0178](../ADR/0178-style6-hand-shaders.md)) | Узоры Небула, Звёзды, Паутина, Плазма поверх квадов предмета, обводка по маске после `doEntityOutline`, след из 14 поз; шейдеры эталона, вывод совпадает побитно ([ADR-0180](../ADR/0180-style6-shader-sources.md)). Размер и смещения рук — общая поза редактора HUD. `HandShaderRenderer` эталона не вызывается и не перенесён |
 | Use Progress, Keystrokes (Pulse 2.0) | `UseProgressFeature` (`useprogress`), `KeystrokesFeature` (`keystrokes`), элементы HUD во всех раскладках | Кольцо стиля 6 — шейдер `progress_ring` 2.0, вывод совпадает до 1,25·10⁻⁶; «Размытие фона» перенесено на карточки стиля 6 ([ADR-0382](../ADR/0382-style6-hud-background-blur.md)–[0384](../ADR/0384-style6-blur-check-and-cost.md)). [ADR-0196](../ADR/0196-use-progress-hud.md) · [ADR-0197](../ADR/0197-keystrokes-hud.md) · [сверка 2.0](../audit/2026-11-28-pulse2-ui.md) |
-| Док стиля 6 по справке 2.0 | `render/menu/DockMenuScreen`, `DockRows.Bind`, `DockLogic`; шрифт `style6_gui_icons.ttf` | Печать открывает поиск, Tab дополняет, Enter идёт к лучшему совпадению; средний щелчок по строке настройки — сброс; окно клавиши: Delete/Backspace и корзина снимают клавишу, предупреждение об общей клавише; значки интерфейса 2.0 в доке. Раскладка значков по страницам — выбор Kuruma. [ADR-0198](../ADR/0198-dock-2-0-behaviour.md) · [ADR-0199](../ADR/0199-style6-gui-icons.md) |
+| Док стиля 6 по справке 2.0 | `render/menu/DockMenuScreen`, `DockRows.Bind`, `DockLogic`; шрифт `style6_gui_icons.ttf` | Печать открывает поиск, Tab дополняет, Enter идёт к лучшему совпадению; средний щелчок по строке настройки — сброс; окно клавиши: Delete/Backspace и корзина снимают клавишу, предупреждение об общей клавише; значки интерфейса 2.0 в доке. Раскладка значков по страницам — выбор Strange Visuals. [ADR-0198](../ADR/0198-dock-2-0-behaviour.md) · [ADR-0199](../ADR/0199-style6-gui-icons.md) |
 | Armor HUD: прочность (2.0) | `ArmorView.Durability` `NUMBERS`/`HIDDEN`, `hud-style1/ArmorRenderer` | Режимы «Очки» (остаток единиц прочности, цвет по проценту) и «Скрыть» к «Полоска»/«Проценты»; настройка только раскладки стиля 6, как была. [ADR-0200](../ADR/0200-armor-durability-modes.md) |
 | Флаги карточек HUD (2.0) | `TimeBarMode`, `PotionsView`/`CooldownsView`/`ArmorView`/`TargetHudView`/`HitCounterView`, настройки в `features-hud` | «Названия», «Полоска времени», «Вертикально», «Фон», «Предметы и броня», «Прогресс использования», «Масштаб» Hit Counter — общие для всех восьми раскладок. [ADR-0250](../ADR/0250-card-flags-2-0.md) |
 | TNT Timer и Fall Damage как карточки HUD | `InfoCardView`, `TntTimerFeature` (`card`), `FallDamageFeature`, рисунки во всех раскладках | Время ТНТ в прямой видимости и урон от падения «если приземлиться сейчас» по расчёту игры. [ADR-0251](../ADR/0251-tnt-and-fall-cards.md) |
@@ -53,7 +53,7 @@
 
 ## Перенесено частично
 
-| Pulse | Есть в Kuruma | Чего нет |
+| Pulse | Есть в Strange Visuals | Чего нет |
 | --- | --- | --- |
 | BlockOverlay | `BlockHighlightFeature`, стиль 6 | Обычная и четыре шейдерные заливки. [ADR-0121](../ADR/0121-pulse-shader-fills.md) |
 | CustomSounds | `HitSoundsFeature`: Bell, Bonk, Bubble, Pop, свой файл, только криты; с 2 декабря девять записей Pulse побайтно (Bell, UwU, Bonk, Bubble, Pop, Moan из четырёх, Hit 1–3; [ADR-0318](../ADR/0318-style6-hit-sounds.md)) | Звуки тотема, дезориентации, явной пыли, построек и «тише на расстоянии» — у эталона это подмена ванильных звуков файлом из папки игрока, своих файлов нет; у нас общая громкость ванильных звуков (ADR-0150) |
@@ -69,7 +69,7 @@
 | ShulkerPreview | `ShulkerPreviewFeature` | «Только с Shift», название, смещение, показ в мире |
 | StreamerMode | `NameProtectFeature` | скрытие номера анархии и координат |
 
-## Нет в Kuruma
+## Нет в Strange Visuals
 
 | Pulse | Что это | База для переноса |
 | --- | --- | --- |

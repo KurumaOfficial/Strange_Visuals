@@ -6,7 +6,7 @@
 
 Владелец решил перенести косметику Pulse и набор Pulse Halloween: объёмные модели в формате
 Bedrock (GeckoLib), которые видит только свой игрок. Сетевых зависимостей нет, GeckoLib не
-подключается, загрузчик и отрисовка пишутся свои. Косметика Kuruma — одна панель в меню ESC
+подключается, загрузчик и отрисовка пишутся свои. Косметика Strange Visuals — одна панель в меню ESC
 (ADR-0065), там уже есть шапки (`chinahat`, `halo`), плащ и попугай.
 
 Как это устроено у Pulse (`features/cosmetic`, только чтение):
@@ -17,7 +17,7 @@ Bedrock (GeckoLib), которые видит только свой игрок. 
   текстура PNG в base64, `model` (geometry), `animation`, смещение `x y z`, повороты
   `yaw pitch roll`, `scale`, `textureAnimation` (кадры текстуры сверху вниз).
 - Надевается по одной модели на тип: `hat`, `wings`, `pet`, `bodywear`
-  (`CosmeticFeatureRenderer`). Чужим игрокам модели приходят через сервер Pulse — в Kuruma
+  (`CosmeticFeatureRenderer`). Чужим игрокам модели приходят через сервер Pulse — в Strange Visuals
   этого нет и не будет.
 - `pos` 1 — тело, 2 — голова (`ModelPosition`); у шапки с `category` 3 на голове высота
   поднимается на 0,5 (`CosmeticLoader`).

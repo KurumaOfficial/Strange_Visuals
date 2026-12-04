@@ -4,8 +4,9 @@
 
 Каждый модуль — самостоятельный Fabric-мод со своим `fabric.mod.json`, своим пакетом и своими
 ресурсами. Модули не импортируют реализации друг друга: они встречаются через контракты из `api`.
-Игрок получает один файл `kuruma-<version>.jar`, внутри которого модули лежат как вложенные JAR
+Игрок получает один файл `Strange-<version>.jar`, внутри которого модули лежат как вложенные JAR
 (`META-INF/jars/`).
+Имя файла и отображаемое имя бандла и модулей задаёт свойство сборки `product_name` ([ADR-0459](ADR/0459-product-name-strange-visuals.md)); id мода всегда `kuruma`.
 
 ## 2. Виды модулей и закон зависимостей
 
@@ -103,9 +104,11 @@
        implementation(project(path = ":modules:api", configuration = "namedElements"))
    }
    ```
+   Слово `Kuruma` в начале `displayName` — кодовое имя: при сборке его заменяет `product_name`
+   («Strange Visuals HUD Neon»).
 3. `src/main/resources/fabric.mod.json` с плейсхолдерами `${module_id}`, `${version}`,
    `${module_name}`, `${module_description}`, `${minecraft_version}`, `${loader_version}` и блоком
-   `depends`, где перечислены те же модули Kuruma, что и в `dependencies`.
+   `depends`, где перечислены те же модули Strange Visuals, что и в `dependencies`.
 4. Код в пакете `dev.kuruma.hud.neon`.
 
 Остальные модули при этом не меняются. Если шаги 2–3 разойдутся между собой или с законом
@@ -134,7 +137,7 @@
 | `verifyModNames` | `ModNames.kt` | Правило имён (ADR-0085): в `modules/*/src/**`, `modules/*/build.gradle.kts`, `modules.json` и `style-parity.txt` нет названий других модов и клиентов — ни в путях, ни в тексте, а в файлах lang — в ключах. Слова и исключения с причинами — в `mod-names.txt`; исключение, которое больше ничего не покрывает, тоже роняет сборку |
 | `buildLogicTest` | `buildSrc/src/test` | Тесты самих гейтов |
 
-`gradlew build` запускает всё перечисленное. Debug-бандл (`kuruma-<version>-debug.jar`) и
+`gradlew build` запускает всё перечисленное. Debug-бандл (`Strange-<version>-debug.jar`) и
 `verifyDebugBundle` появятся автоматически вместе с первым модулем вида `devtools`: пока его нет,
 debug-бандл был бы копией релизного, поэтому он не собирается.
 

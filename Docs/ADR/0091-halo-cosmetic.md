@@ -5,9 +5,9 @@
 ## Контекст
 
 Nimb Pulse Visuals (`_pulse_ref/.../visuals/NimbModule.java`, слои
-`utils/render/world/BlockOverlayLayers` `f` и `h`) — кольцо над головой своего игрока. В Kuruma
+`utils/render/world/BlockOverlayLayers` `f` и `h`) — кольцо над головой своего игрока. В Strange Visuals
 аналога нет: `chinahat` — конус, у Linken и Strange нимб тоже не перенесён. Головные украшения
-Kuruma живут в меню косметики (ADR-0065), поэтому нимб — новая функция-косметика рядом со шляпой.
+Strange Visuals живут в меню косметики (ADR-0065), поэтому нимб — новая функция-косметика рядом со шляпой.
 
 Поведение Pulse:
 
@@ -50,7 +50,7 @@ Kuruma живут в меню косметики (ADR-0065), поэтому ни
 ## Отступления
 
 - У Pulse событие головы приходит при каждой отрисовке модели игрока (после `setAngles`); здесь
-  нимб подаётся слоем украшений Kuruma (`AvatarRendererMixin` → `DecorationLayer`), а ванильный
+  нимб подаётся слоем украшений Strange Visuals (`AvatarRendererMixin` → `DecorationLayer`), а ванильный
   `AvatarRenderer.shouldRenderLayers` пропускает слои в режиме наблюдателя — в нём нимба нет
   (у Pulse есть).
 - У Pulse нимб — функция в списке VISUALS; здесь — косметика (как шляпа и плащ), включение то же
