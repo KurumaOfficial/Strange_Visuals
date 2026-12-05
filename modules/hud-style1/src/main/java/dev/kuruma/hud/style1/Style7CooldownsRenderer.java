@@ -4,6 +4,7 @@ import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.CooldownsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.api.hud.IntTexts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -22,8 +23,15 @@ final class Style7CooldownsRenderer implements HudRenderer<CooldownsView> {
         this.card = new Style7Card(theme);
     }
 
+    /** The times of the rows by ticks left, each made once (P-10): ten minutes of ticks. */
+    private static final IntTexts TIMES = new IntTexts(12_000, Style7CooldownsRenderer::format);
+
     /** Style 7's {@code formatDuration}. */
     static String time(int ticks) {
+        return TIMES.of(ticks);
+    }
+
+    private static String format(int ticks) {
         float seconds = ticks / 20.0f;
         if (seconds < 10.0f) {
             return String.format(Locale.ROOT, "%.1fs", seconds);

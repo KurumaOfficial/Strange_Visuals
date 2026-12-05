@@ -166,9 +166,16 @@ public final class Style5HudPanel {
             argb(top, topAlpha), argb(top, topAlpha), argb(bottom, bottomAlpha), argb(bottom, bottomAlpha));
     }
 
+    /**
+     * How far a rim fades on both sides, in GUI units (ADR-0470): the reference's {@code border.fsh} blurs its rim in
+     * and out, so a 1-unit rim shows about 2.3 pixels wide at the usual GUI scale (the Card); a sharp ring read harder
+     * than the reference.
+     */
+    static final float RIM_SOFTNESS = 0.6f;
+
     private static void ring(GuiGraphics graphics, float x, float y, float width, float height,
                              float tl, float tr, float br, float bl, float thickness, int color) {
-        Draw.shape(graphics, x, y, width, height, tl, tr, br, bl, 0, thickness, color, color, color, color);
+        Draw.shape(graphics, x, y, width, height, tl, tr, br, bl, RIM_SOFTNESS, thickness, color, color, color, color);
     }
 
     /** The theme background tinted toward the accent by {@code amount}: style 5's {@code hudShade}. */

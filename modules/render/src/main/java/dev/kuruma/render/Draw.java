@@ -324,6 +324,27 @@ public final class Draw {
         }
     }
 
+    /**
+     * A texture registered with the game, such as a track's cover (ADR-0466), stretched over a box with rounded
+     * corners and tinted with {@code color}: {@link #roundSprite} for an {@link net.minecraft.resources.Identifier}.
+     */
+    public static void roundPicture(
+        GuiGraphics graphics, net.minecraft.resources.Identifier picture, float x, float y, float width, float height,
+        float radius, int color
+    ) {
+        if (picture == null || width <= 0 || height <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(picture);
+        TextureSetup setup = TextureSetup.singleTexture(texture.getTextureView(),
+            com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR));
+        ShapeElement element = GuiFrame.SHAPES.next();
+        if (element.set(GuiPipelines.ROUND_SPRITE, setup, graphics.pose(), GuiFrame.scissor(graphics),
+            x, y, width, height, radius, radius, radius, radius, 0, 0, 1.0f, color, color, color, color)) {
+            GuiFrame.submit(graphics, element);
+        }
+    }
+
     /** A whole texture over the box with {@code pipeline}, which takes position, texture and colour. */
     static void textureQuad(GuiGraphics graphics, com.mojang.blaze3d.pipeline.RenderPipeline pipeline, TextureSetup setup,
                             float x, float y, float width, float height, int color) {

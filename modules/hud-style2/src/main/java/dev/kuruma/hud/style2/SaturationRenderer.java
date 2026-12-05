@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style2;
 
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.SaturationView;
@@ -20,6 +21,8 @@ import net.minecraft.resources.Identifier;
  * food bar fills - and the number in the style's font past the bar's right end (ADR-0026).
  */
 final class SaturationRenderer implements HudRenderer<SaturationView> {
+    /** The number, formatted only when it changes (P-10). */
+    private static final CachedFormat NUMBER = new CachedFormat(Locale.ROOT, "%.1f");
 
     private static final Identifier EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
     private static final Identifier HALF = Identifier.withDefaultNamespace("hud/food_half");
@@ -41,7 +44,7 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
     }
 
     private static String number(SaturationView view) {
-        return String.format(Locale.ROOT, "%.1f", view.saturation());
+        return NUMBER.of(view.saturation());
     }
 
     @Override

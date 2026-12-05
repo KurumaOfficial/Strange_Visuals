@@ -3,6 +3,7 @@ package dev.kuruma.features.hud;
 import dev.kuruma.api.anim.Tween;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
@@ -37,6 +38,11 @@ import net.minecraft.core.HolderLookup;
  * at the ground below, so it reveals nothing hidden.
  */
 public final class FallDamageFeature extends Feature implements InfoCardView {
+    /** The fall and the damage texts, rebuilt only when their numbers change (P-16). */
+    private final CachedFormat distanceText = new CachedFormat(Locale.ROOT, "%.1f");
+    private float shownDamage = Float.NaN;
+    private String damageText = "";
+
 
     /** The card shows from this much fall: the first point of damage is not far off. */
     static final double SHOW_FROM = 1.5;
@@ -134,9 +140,13 @@ public final class FallDamageFeature extends Feature implements InfoCardView {
         var resistance = player.getEffect(MobEffects.RESISTANCE);
         float left = reduced(Math.max(raw, 0), resistance == null ? -1 : resistance.getAmplifier(), protection(player));
         float life = player.getHealth() + player.getAbsorptionAmount();
-        value = String.format(Locale.ROOT, "%.1f", distance);
+        value = distanceText.of(distance);
         boolean lethal = left >= life && left > 0;
-        detail = left <= 0 ? "" : lethal ? lang.get("feature.falldamage.lethal") : "-" + points(left) + " HP";
+        if (Float.compare(left, shownDamage) != 0) {
+            shownDamage = left;
+            damageText = "-" + points(left) + " HP";
+        }
+        detail = left <= 0 ? "" : lethal ? lang.get("feature.falldamage.lethal") : damageText;
         danger = left <= 0 ? 0 : Math.clamp(left / Math.max(life, 1), 0, 1);
     }
 

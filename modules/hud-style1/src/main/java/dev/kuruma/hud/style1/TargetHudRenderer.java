@@ -1,6 +1,7 @@
 package dev.kuruma.hud.style1;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.TargetHudView;
@@ -25,6 +26,11 @@ import net.minecraft.world.item.ItemStack;
  * the face or the health bar when the target is hit.
  */
 final class TargetHudRenderer implements HudRenderer<TargetHudView> {
+    /** The health texts of the layouts, formatted only when the health changes (P-10). */
+    private static final CachedFormat HEALTH_SHORT = new CachedFormat(Locale.ROOT, "%.1f", text -> text.replace(".0", ""));
+    private static final CachedFormat HEALTH_LABELLED = new CachedFormat(Locale.ROOT, "%.1f", text -> "HP: " + text.replace(".0", ""));
+    private static final CachedFormat HEALTH_COMMA = new CachedFormat(Locale.ROOT, "%.1f", text -> "HP / " + text.replace('.', ','));
+    private static final CachedFormat HEALTH_US = new CachedFormat(Locale.US, "%.1f");
 
     /** The gold of absorption hearts. */
     private static final int ABSORPTION = 0xFFFFC93C;
@@ -208,7 +214,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
     }
 
     private static String healthText(float health) {
-        return String.format(Locale.ROOT, "%.1f", health).replace(".0", "");
+        return HEALTH_SHORT.of(health);
     }
 
     private static float hurtScale(int hurtTime) {
@@ -315,7 +321,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         } else {
             Draw.roundRect(graphics, headX, headY, head, head, 4, Argb.fade(card.bottom, alpha));
         }
-        String hp = "HP / " + String.format(Locale.ROOT, "%.1f", view.health()).replace('.', ',');
+        String hp = HEALTH_COMMA.of(view.health());
         float nameLine = dev.kuruma.render.Fonts.lineHeight(card.medium, 8);
         float hpLine = dev.kuruma.render.Fonts.lineHeight(card.regular, 6.5f);
         float textTop = headY + head / 2 - (nameLine + 2 + hpLine) / 2;
@@ -416,7 +422,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         Style7Look.hudBlurred(graphics, left, barY, length, barHeight, barRadius,
             Style7Tones.withAlpha(tones.title, (tones.title >>> 24) / 255.0f * alpha));
         absorption(graphics, view, left, barY, length, barHeight, barRadius, alpha);
-        String hp = String.format(Locale.US, "%.1f", view.health());
+        String hp = HEALTH_US.of(view.health());
         float hpWidth = Style7Look.width(Style7Font.MEDIUM, hp, text);
         float unitWidth = Style7Look.width(Style7Font.REGULAR, "hp", unit);
         float block = hpWidth + 1.0f * S + unitWidth;
@@ -459,7 +465,7 @@ final class TargetHudRenderer implements HudRenderer<TargetHudView> {
         accentGlow(graphics, 47, 31, length + 2, 11, 2, 10, alpha);
         accentBar(graphics, 48, 32, length, 9, 2, alpha);
         absorption(graphics, view, 48, 32, length, 9, 2, alpha);
-        HudKit.boldText(graphics, 16, "HP: " + healthText(view.health()), 48, 20.5f, Argb.fade(Style1Palette.text(1), alpha));
+        HudKit.boldText(graphics, 16, HEALTH_LABELLED.of(view.health()), 48, 20.5f, Argb.fade(Style1Palette.text(1), alpha));
         face(graphics, view, 3, 3, 40, 6, alpha);
     }
 

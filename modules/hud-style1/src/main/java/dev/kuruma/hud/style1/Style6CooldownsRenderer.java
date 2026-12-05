@@ -4,6 +4,7 @@ import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.hud.CooldownsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
+import dev.kuruma.api.hud.IntTexts;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.FontFamily;
@@ -24,7 +25,14 @@ final class Style6CooldownsRenderer implements HudRenderer<CooldownsView> {
         this.card = new Style6Card(theme);
     }
 
+    /** The times of the rows, each made once (P-10). */
+    private static final IntTexts TIMES = new IntTexts(3600, Style6CooldownsRenderer::format);
+
     private static String time(int seconds) {
+        return TIMES.of(seconds);
+    }
+
+    private static String format(int seconds) {
         return seconds >= 60 ? seconds / 60 + ":" + String.format("%02d", seconds % 60) : seconds + "s";
     }
 

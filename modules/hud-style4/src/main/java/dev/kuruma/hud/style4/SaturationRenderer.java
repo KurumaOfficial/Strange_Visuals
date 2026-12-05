@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style4;
 
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.SaturationView;
@@ -15,6 +16,8 @@ import net.minecraft.client.gui.GuiGraphics;
  * number, the saturation to one decimal (11, in its colour) after the bar's right end.
  */
 final class SaturationRenderer implements HudRenderer<SaturationView> {
+    /** The number, formatted only when it changes (P-10). */
+    private static final CachedFormat NUMBER = new CachedFormat(Locale.ROOT, "%.1f");
 
     private static final float WIDTH = 81;
     private static final float BAND = 4;
@@ -27,7 +30,7 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
     }
 
     private static String number(SaturationView view) {
-        return String.format(Locale.ROOT, "%.1f", view.saturation());
+        return NUMBER.of(view.saturation());
     }
 
     @Override

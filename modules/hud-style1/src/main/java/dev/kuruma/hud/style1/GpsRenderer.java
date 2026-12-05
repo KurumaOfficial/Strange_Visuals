@@ -2,6 +2,7 @@ package dev.kuruma.hud.style1;
 
 import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.GpsView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
@@ -34,6 +35,8 @@ import org.joml.Matrix3x2fStack;
  * are drawn by {@link WaypointMarks} in the layout's design.
  */
 final class GpsRenderer implements HudRenderer<GpsView> {
+    /** The distance, formatted only when it changes (P-10). */
+    private static final CachedFormat METERS = new CachedFormat(Locale.ROOT, "%.1fm");
 
     private static final GuiTexture FILL = GuiTexture.classpath("/assets/kuruma/textures/hud/gps/arrow_fill.png");
     private static final GuiTexture OUTLINE = GuiTexture.classpath("/assets/kuruma/textures/hud/gps/arrow_outline.png");
@@ -229,7 +232,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
     private static void showDirection(Canvas graphics, GpsView view, float opacity) {
         int bright = Argb.fade(graphics.accent() | 0xFF000000, opacity);
         int shade = dev.kuruma.api.anim.ColorCycles.fade(dark(bright, 0.4f), 0.5f);
-        String meters = String.format(Locale.ROOT, "%.1fm", view.distance());
+        String meters = METERS.of(view.distance());
         int accent = Argb.fade(view.distanceColor(), opacity);
         if (view.arrowShown()) {
             showArrow(graphics, view, meters, bright, shade, accent);

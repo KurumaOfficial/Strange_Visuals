@@ -23,6 +23,14 @@ import net.minecraft.core.BlockPos;
  * it is measured from the server's time updates.
  */
 public final class PlayerInfoFeature extends Feature implements PlayerInfoView {
+    /** The readings' texts, rebuilt only when the shown tenth or block changes (P-16). */
+    private long bpsKey = Long.MIN_VALUE;
+    private String bpsText = "";
+    private long tpsKey = Long.MIN_VALUE;
+    private String tpsText = "";
+    private long xyzKey = Long.MIN_VALUE;
+    private String xyzText = "";
+
 
     private final GroupSetting appearance = settings().group("appearance");
     private final EnumSetting<Layout> layout = settings().in(appearance).enumValue("position", Layout.class, Layout.HORIZONTAL);
@@ -80,11 +88,31 @@ public final class PlayerInfoFeature extends Feature implements PlayerInfoView {
             }
             shown.add(reading);
             texts.add(switch (reading) {
-                case BPS -> tenths(Math.sqrt(player.distanceToSqr(player.xo, player.yo, player.zo)) * 20) + " BPS";
-                case TPS -> tenths(tps) + " TPS";
+                case BPS -> {
+                    double bps = Math.sqrt(player.distanceToSqr(player.xo, player.yo, player.zo)) * 20;
+                    long key = Math.round(bps * 10);
+                    if (key != bpsKey) {
+                        bpsKey = key;
+                        bpsText = tenths(bps) + " BPS";
+                    }
+                    yield bpsText;
+                }
+                case TPS -> {
+                    long key = Math.round((double) tps * 10);
+                    if (key != tpsKey) {
+                        tpsKey = key;
+                        tpsText = tenths(tps) + " TPS";
+                    }
+                    yield tpsText;
+                }
                 case XYZ -> {
                     BlockPos pos = player.blockPosition();
-                    yield pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
+                    long key = pos.asLong();
+                    if (key != xyzKey) {
+                        xyzKey = key;
+                        xyzText = pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
+                    }
+                    yield xyzText;
                 }
             });
         }

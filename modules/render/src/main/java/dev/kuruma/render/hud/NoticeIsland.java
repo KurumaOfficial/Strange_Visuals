@@ -130,6 +130,7 @@ public final class NoticeIsland implements HudRenderer<NotificationsView> {
         float screen = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         box.size(width, HEIGHT);
         box.pin(screen / 2 - width / 2, TOP);
+        box.scaleAboutCentre();
     }
 
     @Override
