@@ -27,13 +27,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
 import org.joml.Quaternionf;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * A creature that follows one's own player - a bat, a parrot, a fairy, a bee, a vex, an axolotl, a
- * fox, a pig, a frog or a slime - drawn with the game's own model of it, on the client only (ADR-0425).
+ * fox, a pig, a frog, a pufferfish or a slime - drawn with the game's own model of it, on the client only (ADR-0425, ADR-0473).
  * Each is an item of the cosmetics menu; one is worn at a time. The creature is a client-side entity
  * that never joins the world: it is ticked here at the game's rate, placed by {@link CompanionMotion}
  * and submitted in the entity pass, so nothing is sent and nothing else sees it.
@@ -251,6 +252,12 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
         motion.step(kind.gait(), player.getX(), player.getY(), player.getZ(), player.yBodyRot, player.onGround(),
             radius.get(), height.get(), speed.get());
         place(kind);
+        if (creature instanceof Pufferfish fish) {
+            int puff = CompanionMotion.puff(creature.tickCount * (TICK_MILLIS / 1000.0));
+            if (fish.getPuffState() != puff) {
+                fish.setPuffState(puff);
+            }
+        }
         creature.setDeltaMovement(motion.moveX, motion.moveY, motion.moveZ);
         try {
             creature.tick();

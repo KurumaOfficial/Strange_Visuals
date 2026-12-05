@@ -17,6 +17,8 @@ public enum CompanionKind {
     FOX("fox", Gait.WALK, () -> EntityType.FOX),
     PIG("pig", Gait.WALK, () -> EntityType.PIG),
     FROG("frog", Gait.WALK, () -> EntityType.FROG),
+    /** Swims round the player in the air and puffs up and down (ADR-0473); the game no longer lays a dry pufferfish on its side. */
+    PUFFERFISH("pufferfish", Gait.FLY, () -> EntityType.PUFFERFISH),
     SLIME("slime", Gait.HOP, () -> EntityType.SLIME);
 
     /** How a companion gets about: circling in the air, following on the ground, or following in hops. */

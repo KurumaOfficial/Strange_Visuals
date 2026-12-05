@@ -3905,6 +3905,7 @@
   "cosmetics.companion.pig": "Pig",
   "cosmetics.companion.frog": "Frog",
   "cosmetics.companion.slime": "Slime",
+  "cosmetics.companion.pufferfish": "Pufferfish",
   "feature.companions.name": "Companions",
   "feature.companions.desc": "A creature that follows your player, picked in the cosmetics menu",
   "setting.companions.worn.name": "Worn companion",
@@ -3966,5 +3967,11 @@
   "setting.halotorus.color.name": "Custom color",
   "setting.halotorus.color.desc": "Colour of the ring when the client colour is off",
   "setting.halotorus.firstperson.name": "In first person",
-  "setting.halotorus.firstperson.desc": "Show the halo in the first-person view"
+  "setting.halotorus.firstperson.desc": "Show the halo in the first-person view",
+  "feature.wavecape.name": "Waving Cape",
+  "feature.wavecape.desc": "The cape moves like cloth: it streams back as you run, lifts as you jump and stirs in the wind",
+  "setting.wavecape.others.name": "Other players' capes",
+  "setting.wavecape.others.desc": "Capes of players nearby (up to 64 blocks) wave too; otherwise only your own",
+  "setting.wavecape.wind.name": "Wind",
+  "setting.wavecape.wind.desc": "A light wave runs down the cape even while you stand still"
 }

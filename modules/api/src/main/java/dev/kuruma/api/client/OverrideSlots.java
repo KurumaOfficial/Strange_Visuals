@@ -98,6 +98,8 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** Players' capes drawn as waving cloth in place of the game's stiff board (ADR-0473). */
+    public static final OverrideSlot<CapeLook> CAPE_LOOK = new OverrideSlot<>("cape_look", CapeLook.class);
     /** The worn companion creature, submitted in the entity pass beside the death effect (ADR-0425). */
     public static final OverrideSlot<WorldRender.EntityEffect> COMPANION_MODEL =
         new OverrideSlot<>("companion_model", WorldRender.EntityEffect.class);

@@ -38,10 +38,35 @@ final class CompanionMotionTest {
             assertEquals(kind, CompanionKind.of(kind.id()));
             assertTrue(ru.has("cosmetics.companion." + kind.id()) && en.has("cosmetics.companion." + kind.id()), kind.id());
         }
-        assertEquals(10, ids.size());
+        assertEquals(11, ids.size());
+        assertEquals(CompanionKind.Gait.FLY, CompanionKind.PUFFERFISH.gait());
         assertNull(CompanionKind.of(""));
         assertNull(CompanionKind.of("nothing"));
         assertTrue(ru.has("cosmetics.category.companions") && en.has("cosmetics.category.companions"));
+    }
+
+    @Test
+    void thePufferfishPuffsThroughAllThreeStatesAndBackInAboutFiveSeconds() {
+        // sin = -1 at 3π/2 / 1.35 s, +1 at π/2 / 1.35 s, 0 at 0 s.
+        assertEquals(0, CompanionMotion.puff(3 * Math.PI / 2 / 1.35));
+        assertEquals(1, CompanionMotion.puff(0.0));
+        assertEquals(2, CompanionMotion.puff(Math.PI / 2 / 1.35));
+        int[] seen = new int[3];
+        int changes = 0;
+        int last = CompanionMotion.puff(0.0);
+        for (int tick = 1; tick <= 93; tick++) {
+            int now = CompanionMotion.puff(tick * 0.05);
+            seen[now]++;
+            if (now != last) {
+                changes++;
+                // Never from flat to full at once.
+                assertEquals(1, Math.abs(now - last));
+            }
+            last = now;
+        }
+        assertTrue(seen[0] > 0 && seen[1] > 0 && seen[2] > 0);
+        // One period (2π / 1.35 ≈ 4.65 s = 93 ticks) passes each of the two band edges twice.
+        assertEquals(4, changes);
     }
 
     @Test

@@ -3905,6 +3905,7 @@
   "cosmetics.companion.pig": "Свинья",
   "cosmetics.companion.frog": "Лягушка",
   "cosmetics.companion.slime": "Слизень",
+  "cosmetics.companion.pufferfish": "Иглобрюх",
   "feature.companions.name": "Компаньоны",
   "feature.companions.desc": "Существо, которое следует за вашим игроком; выбирается в меню косметики",
   "setting.companions.worn.name": "Надетый компаньон",
@@ -3966,5 +3967,11 @@
   "setting.halotorus.color.name": "Свой цвет",
   "setting.halotorus.color.desc": "Цвет кольца, когда цвет клиента выключен",
   "setting.halotorus.firstperson.name": "От первого лица",
-  "setting.halotorus.firstperson.desc": "Показывать нимб в виде от первого лица"
+  "setting.halotorus.firstperson.desc": "Показывать нимб в виде от первого лица",
+  "feature.wavecape.name": "Волновой плащ",
+  "feature.wavecape.desc": "Плащ развевается как ткань: отлетает назад на бегу, подлетает в прыжке, колышется на ветру",
+  "setting.wavecape.others.name": "Плащи других игроков",
+  "setting.wavecape.others.desc": "Плащи игроков рядом (до 64 блоков) тоже развеваются; иначе — только свой",
+  "setting.wavecape.wind.name": "Ветер",
+  "setting.wavecape.wind.desc": "Лёгкая волна бежит по плащу, даже когда игрок стоит"
 }

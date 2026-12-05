@@ -51,6 +51,15 @@ public final class CompanionMotion {
         return placed;
     }
 
+    /**
+     * How puffed up a pufferfish companion is at {@code seconds}: 0 (flat), 1 (half) or 2 (full), going round
+     * once in about 4.7 s - a sine of the time at 1.35 rad/s cut into three equal bands, as the reference does (ADR-0473).
+     */
+    public static int puff(double seconds) {
+        double s = (Math.sin(seconds * 1.35) + 1.0) * 0.5;
+        return s < 0.33 ? 0 : s < 0.66 ? 1 : 2;
+    }
+
     /** Whether the creature is standing on something: not while it is up in a hop or flying. */
     public boolean grounded(CompanionKind.Gait gait) {
         return gait != CompanionKind.Gait.FLY && hop < 0.02;
