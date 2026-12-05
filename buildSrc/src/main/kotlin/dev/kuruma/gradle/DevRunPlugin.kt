@@ -85,6 +85,15 @@ class DevRunPlugin : Plugin<Project> {
             }
         }
 
+        // `-Pqa=pause|wardrobe|wardrobe:<item>` has the client open that menu by itself once in the world
+        // (dev.kuruma.hooks.gui.QaScreens), for screenshots of a window that never gets focus.
+        val qa = project.providers.gradleProperty("qa").orNull
+        if (qa != null) {
+            loom.runs.named("client") {
+                vmArg("-Dkuruma.qa.screen=$qa")
+            }
+        }
+
         // `-Pprofile` turns on the client's own timings (dev.kuruma.core.perf.Timings): every ten
         // seconds the log gets the time each part of the client took per frame.
         if (project.providers.gradleProperty("profile").isPresent) {

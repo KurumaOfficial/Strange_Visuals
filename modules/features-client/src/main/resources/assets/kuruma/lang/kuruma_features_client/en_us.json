@@ -1241,5 +1241,11 @@
   "discordrpc.frame.autumn.1": "Golden leaves",
   "discordrpc.frame.autumn.2": "Autumn rain",
   "discordrpc.frame.autumn.3": "Harvest time",
-  "discordrpc.frame.autumn.4": "Fog over the fields"
+  "discordrpc.frame.autumn.4": "Fog over the fields",
+  "feature.startintro.name": "Start-up Intro",
+  "feature.startintro.desc": "When the game starts, the client's intro plays with its sound in place of the Mojang logo: white blocks fly together into a creeper's face",
+  "setting.startintro.sound.name": "Sound",
+  "setting.startintro.sound.desc": "The intro's sound; its loudness is multiplied by the game's master volume",
+  "setting.startintro.volume.name": "Volume",
+  "setting.startintro.volume.desc": "How loud the intro's sound is, from 0 to 1"
 }

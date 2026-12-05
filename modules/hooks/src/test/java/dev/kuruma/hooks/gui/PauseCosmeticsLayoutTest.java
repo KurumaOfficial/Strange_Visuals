@@ -12,11 +12,11 @@ final class PauseCosmeticsLayoutTest {
     void docksThePanelOnTheRightAndKeepsFullSizeVanillaButtonsOnTheLeft() {
         var layout = PauseCosmeticsLayout.fit(640, 360);
         assertNotNull(layout);
-        assertEquals(220, layout.panel().width());
+        assertEquals(170, layout.panel().width());
         assertEquals(624, layout.panel().right());
         assertEquals(204, layout.buttonWidth(204));
         assertTrue(layout.buttonsX() + layout.buttonsWidth() < layout.panel().x());
-        assertTrue(layout.doll().right() < layout.list().x());
+        assertTrue(layout.doll().bottom() < layout.list().y(), "the doll is above the list");
     }
 
     @Test

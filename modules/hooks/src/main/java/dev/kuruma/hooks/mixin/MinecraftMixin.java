@@ -3,6 +3,7 @@ package dev.kuruma.hooks.mixin;
 import dev.kuruma.api.client.OverrideSlots.OverlayEffect;
 import dev.kuruma.hooks.ClientResourcePacks;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.gui.QaScreens;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -40,6 +41,7 @@ public abstract class MinecraftMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void kuruma$tick(CallbackInfo callbackInfo) {
         RuntimeBridge.tick();
+        QaScreens.tick();
     }
 
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)

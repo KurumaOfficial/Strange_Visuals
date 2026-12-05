@@ -9,6 +9,7 @@ import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.PlayerNameplates;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.gui.CosmeticDoll;
 import dev.kuruma.hooks.SelfNameTag;
 import dev.kuruma.hooks.layer.DecorationLayer;
 import dev.kuruma.render.PlayerNameplate;
@@ -53,7 +54,7 @@ abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.wo
         at = @At("TAIL"))
     private void kuruma$cosmeticAppearance(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo callback) {
         if (KurumaRuntime.isReady()) {
-            KurumaRuntime.services().require(Cosmetics.class).prepare(state);
+            KurumaRuntime.services().require(Cosmetics.class).prepare(state, CosmeticDoll.drawing());
         }
         if (RuntimeBridge.animated(state)) {
             state.rightHandItemState.clear();

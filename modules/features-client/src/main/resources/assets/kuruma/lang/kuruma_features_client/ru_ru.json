@@ -1241,5 +1241,11 @@
   "discordrpc.frame.autumn.1": "Золотые листья",
   "discordrpc.frame.autumn.2": "Осенний дождь",
   "discordrpc.frame.autumn.3": "Время урожая",
-  "discordrpc.frame.autumn.4": "Туман над полями"
+  "discordrpc.frame.autumn.4": "Туман над полями",
+  "feature.startintro.name": "Заставка при запуске",
+  "feature.startintro.desc": "При запуске игры вместо логотипа Mojang играет заставка клиента со звуком: белые блоки слетаются в лицо крипера",
+  "setting.startintro.sound.name": "Звук",
+  "setting.startintro.sound.desc": "Звук заставки; громкость умножается на общую громкость игры",
+  "setting.startintro.volume.name": "Громкость",
+  "setting.startintro.volume.desc": "Громкость звука заставки, от 0 до 1"
 }

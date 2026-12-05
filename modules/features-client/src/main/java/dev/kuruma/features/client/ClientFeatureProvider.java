@@ -2,6 +2,7 @@ package dev.kuruma.features.client;
 
 import dev.kuruma.api.feature.FeatureProvider;
 import dev.kuruma.api.feature.FeatureRegistry;
+import dev.kuruma.features.client.intro.StartIntroFeature;
 
 /** The client feature pack: a provider only lists features. */
 public final class ClientFeatureProvider implements FeatureProvider {
@@ -37,5 +38,6 @@ public final class ClientFeatureProvider implements FeatureProvider {
         registry.register(new HeldItemFadeFeature());
         registry.register(new EmojiFeature());
         registry.register(new DiscordPresenceFeature());
+        registry.register(new StartIntroFeature());
     }
 }

@@ -39,7 +39,7 @@ public interface Cosmetics {
     /**
      * Labels use the client's localization; a name key that begins with {@code =} is shown as it is, without
      * the {@code =}, for a name that comes from the player (a file's name). Render callbacks are only called
-     * for equipped items.
+     * for equipped items, and on the doll for the item being tried on ({@link #preview}).
      */
     record Item(String id, String nameKey, String descriptionKey, List<Setting<?>> settings,
                 BooleanSupplier equipped, Consumer<Boolean> equip, Appearance appearance) {
@@ -74,8 +74,17 @@ public interface Cosmetics {
 
     List<Item> items(String categoryId);
 
-    /** Applies cosmetics drawn by the game's own layers before their render state is submitted. */
-    void prepare(AvatarRenderState state);
+    /**
+     * Tries {@code itemId} on the doll without wearing it (ADR-0476): the doll shows it, in place of what is worn
+     * from its category, until another item or {@code null} is tried on. The world keeps what is worn.
+     */
+    void preview(String itemId);
+
+    /** The item being tried on, or {@code null}. */
+    String previewed();
+
+    /** Applies cosmetics drawn by the game's own layers, for the world avatar or the doll, before the state is submitted. */
+    void prepare(AvatarRenderState state, boolean doll);
 
     /** Submits the selected model parts for either the world avatar or the pause-menu doll. */
     void submit(boolean doll, PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state, PlayerModel model);

@@ -102,6 +102,8 @@ public final class OverrideSlots {
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
     /** Another picture for a living entity's model: the raven companion is a parrot in black (ADR-0474). */
     public static final OverrideSlot<EntityTexture> ENTITY_TEXTURE = new OverrideSlot<>("entity_texture", EntityTexture.class);
+    /** The start-up intro played over the game's first loading screen in place of its logo (ADR-0475). */
+    public static final OverrideSlot<LoadingIntro> LOADING_INTRO = new OverrideSlot<>("loading_intro", LoadingIntro.class);
     /** Players' capes drawn as waving cloth in place of the game's stiff board (ADR-0473). */
     public static final OverrideSlot<CapeLook> CAPE_LOOK = new OverrideSlot<>("cape_look", CapeLook.class);
     /** The worn companion creature, submitted in the entity pass beside the death effect (ADR-0425). */

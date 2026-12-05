@@ -1,7 +1,6 @@
 {
   "client.name.alternate": "Strange",
   "cosmetics.title": "Косметика",
-  "cosmetics.turn": "Повернуть",
   "cosmetics.category.hats": "Шапки",
   "cosmetics.back": "Назад",
   "cosmetics.equip": "Надето",
@@ -97,5 +96,16 @@
   "activity.weekday.7": "Вс",
   "hud.editor.grid": "Сетка",
   "hud.editor.free": "Привязка к краям",
-  "hud.editor.hint": "Alt: без привязки | Ctrl+Z: отмена | Средняя кнопка: на место"
+  "hud.editor.hint": "Alt: без привязки | Ctrl+Z: отмена | Средняя кнопка: на место",
+  "cosmetics.open": "Открыть гардероб",
+  "cosmetics.worn": "Надето",
+  "cosmetics.worn.none": "Ничего не надето",
+  "cosmetics.worn.more": "и ещё %s",
+  "cosmetics.worn.count": "надето %s",
+  "cosmetics.all": "Все",
+  "cosmetics.search": "Поиск…",
+  "cosmetics.trying": "Примерка: %s",
+  "cosmetics.cardhint": "ЛКМ — надеть · ПКМ — настройки",
+  "cosmetics.hint": "Тяни — повернуть · колесо — ближе",
+  "cosmetics.empty": "Ничего не найдено"
 }

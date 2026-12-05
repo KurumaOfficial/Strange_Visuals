@@ -1,7 +1,6 @@
 {
   "client.name.alternate": "Strange",
   "cosmetics.title": "Cosmetics",
-  "cosmetics.turn": "Rotate",
   "cosmetics.category.hats": "Hats",
   "cosmetics.back": "Back",
   "cosmetics.equip": "Equipped",
@@ -97,5 +96,16 @@
   "activity.weekday.7": "Sun",
   "hud.editor.grid": "Grid",
   "hud.editor.free": "Free",
-  "hud.editor.hint": "Alt: no snapping | Ctrl+Z: undo | Middle button: default place"
+  "hud.editor.hint": "Alt: no snapping | Ctrl+Z: undo | Middle button: default place",
+  "cosmetics.open": "Open wardrobe",
+  "cosmetics.worn": "Worn",
+  "cosmetics.worn.none": "Nothing worn",
+  "cosmetics.worn.more": "and %s more",
+  "cosmetics.worn.count": "%s worn",
+  "cosmetics.all": "All",
+  "cosmetics.search": "Search…",
+  "cosmetics.trying": "Trying on: %s",
+  "cosmetics.cardhint": "Left click: wear · right click: settings",
+  "cosmetics.hint": "Drag to turn · scroll to zoom",
+  "cosmetics.empty": "Nothing found"
 }
